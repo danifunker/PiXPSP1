@@ -1,0 +1,95 @@
+#ntdiff nt/tools/ia64mk.inc
++!IF 0
+=1 4 3
++    armmk.inc
+=1 8 3
++    The ARM (ARMv7-A, Thumb-2) build controls of the Raspberry Pi port, included by
++    makefile.def as $(TARGET_DIRECTORY)mk.inc, as ia64mk.inc is for IA64 and alphamk.inc
++    was for Alpha. The compiler is Microsoft C for ARM (MSVC 14.44, the only 32-bit ARM
++    compiler with NT's structured exception handling); it makes Thumb-2 code alone.
++
++    The port's build scripts (build/msvc.sh) give the compiler its options themselves;
++    the defines below (CDEFINES, ARM_CDEFINES) are those makefile.def gives each compile,
++    which the scripts take from here.
+=1 25 8
+=1 37 4
++UMBASE=$(UMBASE:*=arm)
++UMLIBS=$(UMLIBS:*=arm)
++NTRES=$(NTRES:*=arm)
++UMRES=$(UMRES:*=arm)
++UMOBJS=$(UMOBJS:*=arm)
++LINKLIBS=$(LINKLIBS:*=arm)
++GDI_DRIVER_LIBS=$(GDI_DRIVER_LIBS:*=arm)
++DLLBASE=$(DLLBASE:*=arm)
++DLLDEF=$(DLLDEF:*=arm)
++MACHINE_TARGETLIBS=$(MACHINE_TARGETLIBS:*=arm)
++TARGET=$(TARGET:*=arm)
++DYNLINK_LIB=$(DYNLINK_LIB:*=arm)
++TARGETEXEFILES=$(TARGETEXEFILES:*=arm)
++TARGETLIBFILES=$(TARGETLIBFILES:*=arm)
++TARGETOBJFILES=$(TARGETOBJFILES:*=arm)
++UMOBJFILES=$(UMOBJFILES:*=arm)
++UMEXEFILES=$(UMEXEFILES:*=arm)
++HEADERFILE=$(HEADERFILE:*=arm)
++HEADEROBJNAME=$(HEADEROBJNAME:*=arm)
++HEADEROBJ=$(HEADEROBJ:*=arm)
++PRECOMPILED=$(PRECOMPILED:*=arm)
++PRECOMPILED_CXX=$(PRECOMPILED_CXX:*=arm)
++PRECOMPILED_TARGET=$(PRECOMPILED_TARGET:*=arm)
++MFC_STATIC_LIB=$(MFC_STATIC_LIB:*=arm)
++CRT_LIB_PATH=$(CRT_LIB_PATH:*=arm)
++SDK_LIB_PATH=$(SDK_LIB_PATH:*=arm)
++DDK_LIB_PATH=$(DDK_LIB_PATH:*=arm)
++IFSKIT_LIB_PATH=$(IFSKIT_LIB_PATH:*=arm)
++HALKIT_LIB_PATH=$(HALKIT_LIB_PATH:*=arm)
++PROCESSOR_LIB_PATH=$(PROCESSOR_LIB_PATH:*=arm)
++ORDER=$(ORDER:*=arm)
++OBJLIBFILES=$(OBJLIBFILES:*=arm)
++MISCFILES=$(MISCFILES) $(ARM_MISCFILES)
++
++!ifdef NTTARGETFILES
++NTTARGETFILES=$(NTTARGETFILES:*=arm)
+=1 78 2
++NTTARGETFILE0=$(NTTARGETFILE0:*=arm)
+=1 81 2
++NTTARGETFILE1=$(NTTARGETFILE1:*=arm)
++!endif
+=1 86 1
++PROJECT_LIB_PATH=$(PROJECT_LIB_PATH:*=arm)
+=1 88 5
++DEFAULT_STACKRESERVE=0x40000
++DEFAULT_STACKCOMMIT=0x1000
++
++!IF DEFINED(ARM_WARNING_LEVEL)
++MSC_WARNING_LEVEL=$(ARM_WARNING_LEVEL)
++!ENDIF
+=1 114 4
++!if defined(ARM_OPTIMIZATION)
++MSC_OPTIMIZATION=$(ARM_OPTIMIZATION)
++!elseif !defined(MSC_OPTIMIZATION)
+=1 134 2
+=1 154 1
+=1 156 3
++!if defined(ARM_CPPFLAGS)
++MSC_CPPFLAGS=$(ARM_CPPFLAGS)
++!endif
+=1 164 22
++STDFLAGS= /c /Zp8 /Gy $(CBSTRING) $(MSC_WARNING_LEVEL) $(EH_FLAGS) $(RTTI_FLAGS) $(STRING_POOLING)
+=1 199 3
++!ENDIF
++
+=1 207 2
+=1 217 3
+=1 221 2
++LINKER_FLAGS = $(LINKER_FLAGS) $(SECTION_ALIGNMENT)
+=1 244 7
++STD_DEFINES= -D_ARM_=1 -DARM=1 -DNO_HW_DETECT $(HALDEF) $(STD_DEFINES)
+=1 264 4
++CFLAGS=$(ARM_FLAGS) $(NTARMFLAGS) $(STDFLAGS) $(DBGFLAGS) $(PERFFLAGS) $(USER_C_FLAGS)
++ARM_ASMFLAGS=$(STD_DEFINES) $(ASM_DBG_DEFINES) $(TARGET_DBG_DEFINES) $(ASM_DEFINES)
++ARM_CDEFINES=$(CDEFINES)
++ARM_CFLAGS=$(CFLAGS)
++
++CC_NAME = cl -nologo
+=1 277 3
++ARM_ASSEMBLER_NAME  = armasm

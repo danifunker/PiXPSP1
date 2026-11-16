@@ -1,0 +1,19 @@
+!IF 0
+
+The ARM sources of the kernel's run-time library (rtl\mp\alpha\sources: XP lacks rtl\alpha,
+Windows 2000's ntos\rtl\alpha is the Alpha reference): the unwinder, exception dispatch, context.
+
+!ENDIF
+
+ARM_SOURCES=..\byteswap.c \
+              ..\arm\capture.asm \
+              ..\arm\context.c \
+              ..\arm\debugstb.asm \
+              ..\arm\exdsptch.c \
+              ..\arm\getcalr.c \
+              ..\arm\largeint.c \
+              ..\arm\mvmem.asm \
+              ..\arm\trampoln.asm \
+              ..\arm\unwindr.c \
+              ..\arm\chandler.c \
+              ..\arm\xcptmisc.asm

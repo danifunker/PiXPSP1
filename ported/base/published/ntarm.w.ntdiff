@@ -1,0 +1,267 @@
+#ntdiff nt/base/published/ntalpha.w public/sdk/inc/ntmips.h
++/*++ BUILD Version: 0001    // Increment this if a change has global effects
++
++Copyright (c) Microsoft Corporation. All rights reserved.
+=1 4 3
++    ntarm.h
+=1 8 3
++    User mode visible ARM (ARMv7-A, Thumb-2) specific structures and constants:
++    the analog of ntalpha.h, with its sections and extraction tags, and the ARM
++    definitions of PINT's NT 4.0 port (ntarm.h). The register set is r0-r12, sp,
++    lr, pc, cpsr and the VFPv4/NEON d0-d31; CONTEXT is the 416-byte layout of
++    Windows on ARM, and exceptions unwind by the .pdata and .xdata of Microsoft
++    C for ARM.
+=1 41 3
++#ifndef _NTARM_
++#define _NTARM_
+=1 46 9
++#ifdef _ARM_                    // ntddk wdm nthal
++
++//
++// Cfront doesn't support the volatile attribute.
+=1 62 7
++
++//
++// Define breakpoint codes: the value in r12 of a debug service trap
++// (THUMB_DEBUG_SERVICE below), or the code of a breakpoint.
+=2 84 11
++#define STACK_OVERFLOW_BREAKPOINT 9         // stack overflow breakpoint
+=2 96 7
++#define DEBUG_COMMAND_STRING_BREAKPOINT 25  // command string breakpoint
++
++//
++// The debug service codes by the names of NT 5 (as IA64 has them).
++//
++
++#define BREAKPOINT_PRINT          DEBUG_PRINT_BREAKPOINT
++#define BREAKPOINT_PROMPT         DEBUG_PROMPT_BREAKPOINT
++#define BREAKPOINT_STOP           DEBUG_STOP_BREAKPOINT
++#define BREAKPOINT_LOAD_SYMBOLS   DEBUG_LOAD_SYMBOLS_BREAKPOINT
++#define BREAKPOINT_UNLOAD_SYMBOLS DEBUG_UNLOAD_SYMBOLS_BREAKPOINT
++#define BREAKPOINT_BREAKIN        BREAKIN_BREAKPOINT
++#define BREAKPOINT_COMMAND_STRING DEBUG_COMMAND_STRING_BREAKPOINT
++
++//
++// Define the undefined instructions of the Thumb instruction set that serve
++// as traps, as Microsoft C for ARM and Windows on ARM use them: a breakpoint,
++// a debug service (with one of the codes above in r12), an assertion, a fast
++// fail, a cycle counter read and an integer divide by zero.
++//
++
++#define THUMB_BREAKPOINT 0xdefe
++#define THUMB_DEBUG_SERVICE 0xdefd
++#define THUMB_ASSERT 0xdefc
++#define THUMB_FASTFAIL 0xdefb
++#define THUMB_READ_CYCLES 0xdefa
++#define THUMB_DIVIDE_BY_0 0xdef9
+=1 112 16
+=1 134 2
+=2 111 10
+=1 148 12
++// begin_winnt
++
++//
++// Define function to return the current Thread Environment Block: the
++// address of the TEB is placed into the user read/write thread id register
++// (TPIDRURW) at context switch time, as Windows on ARM does, and read from it
++// with the coprocessor intrinsic of the compiler.
++//
++
++#if defined(_M_ARM)
++
++#ifdef __cplusplus
++extern "C" unsigned int _MoveFromCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
++#else
++unsigned int _MoveFromCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
++#endif
++#pragma intrinsic(_MoveFromCoprocessor)
++
++#define NtCurrentTeb() ((struct _TEB *)_MoveFromCoprocessor(15, 0, 13, 0, 2))
+=1 131 3
+=1 187 2
+=1 135 4
+=1 192 4
++#ifdef _ARM_
+=1 197 11
++#define CONTEXT_ARM    0x00200000L
++
++#define CONTEXT_CONTROL         (CONTEXT_ARM | 0x00000001L)
++#define CONTEXT_INTEGER         (CONTEXT_ARM | 0x00000002L)
++#define CONTEXT_FLOATING_POINT  (CONTEXT_ARM | 0x00000004L)
++#define CONTEXT_DEBUG_REGISTERS (CONTEXT_ARM | 0x00000008L)
++
++#define CONTEXT_FULL (CONTEXT_CONTROL | CONTEXT_INTEGER | CONTEXT_FLOATING_POINT)
+=1 135 3
++#define ARM_MAX_BREAKPOINTS 8
++#define ARM_MAX_WATCHPOINTS 1
+=1 219 11
++//  a multiple of 16 bytes in length (416 bytes, as on Windows on ARM).
+=1 233 5
+=1 338 18
+=1 274 5
++
++    ULONG R0;
++    ULONG R1;
++    ULONG R2;
++    ULONG R3;
++    ULONG R4;
++    ULONG R5;
++    ULONG R6;
++    ULONG R7;
++    ULONG R8;
++    ULONG R9;
++    ULONG R10;
++    ULONG R11;
++    ULONG R12;
+=1 236 3
++    // the flag CONTEXT_CONTROL. Sp, Lr and Pc are r13, r14 and r15.
++    //
++
++    ULONG Sp;
++    ULONG Lr;
++    ULONG Pc;
++    ULONG Cpsr;
+=1 236 6
++    ULONG Fpscr;
++    ULONG Padding;
++    union {
++        ULONGLONG D[32];
++        ULONG S[32];
++    } u;
+=1 236 3
++    // the flag CONTEXT_DEBUG_REGISTERS.
++    //
++
++    ULONG Bvr[ARM_MAX_BREAKPOINTS];
++    ULONG Bcr[ARM_MAX_BREAKPOINTS];
++    ULONG Wvr[ARM_MAX_WATCHPOINTS];
++    ULONG Wcr[ARM_MAX_WATCHPOINTS];
++
++    ULONG Padding2[2];
+=1 357 3
+=1 150 2
++#endif // _ARM_
+=1 369 3
++#define CONTEXT_TO_PROGRAM_COUNTER(Context) ((Context)->Pc)
++#define PROGRAM_COUNTER_TO_CONTEXT(Context, ProgramCounter) ((Context)->Pc = (ProgramCounter))
+=2 792 6
++// Nonvolatile context pointer record: the AAPCS callee-saved registers r4-r11
++// and lr, and the VFP d8-d15.
+=1 381 3
++    PULONG R4;
++    PULONG R5;
++    PULONG R6;
++    PULONG R7;
++    PULONG R8;
++    PULONG R9;
++    PULONG R10;
++    PULONG R11;
++    PULONG Lr;
++    PULONGLONG D8;
++    PULONGLONG D9;
++    PULONGLONG D10;
++    PULONGLONG D11;
++    PULONGLONG D12;
++    PULONGLONG D13;
++    PULONGLONG D14;
++    PULONGLONG D15;
+=1 453 1
++
++//
++// Define the processor types reported by SystemProcessorInformation: the
++// core's part number, MIDR[15:4].
++//
++
++#define PROCESSOR_ARM_CORTEX_A7 0xC07       // winnt
++#define PROCESSOR_ARM_CORTEX_A53 0xD03      // winnt
++#define PROCESSOR_ARM_CORTEX_A72 0xD08      // winnt
+=1 539 3
++// Define address space layout: user space below 2 GB, KSEG0 the cached
++// direct map of physical memory, KSEG2 the mapped system space.
+=2 1071 6
++
++// end_nthal
++
++//
++// Define ARM exception handling structures and function prototypes.
++//
++// Function table entry structure definition: the .pdata entry the compiler
++// makes for each function, the image relative address of the function, with
++// the Thumb state bit set, and either the image relative address of its
++// unwind data in .xdata (the low two bits clear) or, for a function of
++// canonical form, the packed unwind data (the low two bits not clear).
+=2 1084 4
++    ULONG UnwindData;
+=2 1092 3
+=1 602 2
++//
+=1 604 2
++    LIST_ENTRY Links;
++    PRUNTIME_FUNCTION FunctionTable;
++    ULONG EntryCount;
++    LARGE_INTEGER TimeStamp;
++    ULONG_PTR MinimumAddress;
++    ULONG_PTR MaximumAddress;
++    ULONG_PTR BaseAddress;
++    BOOLEAN Sorted;
+=1 613 3
++// Scope table structure definition: the data of the C specific handler,
++// which follows the address of the handler in the unwind data. The addresses
++// are image relative, with the Thumb state bit set. A handler address of one
++// is a filter that returns EXCEPTION_EXECUTE_HANDLER, and a jump target of
++// zero describes a termination handler.
+=1 621 6
+=2 1101 8
++// Nonvolatile register record: the nonvolatile registers of a frame, which
++// its exception filters and termination handlers address its locals with.
++//
++
++typedef struct _NONVOLATILE_REGISTERS {
++    ULONG R[8];
++    ULONGLONG D[8];
++} NONVOLATILE_REGISTERS, *PNONVOLATILE_REGISTERS;
++
++//
++// Define the context flag a virtual unwind sets when the program counter of
++// the context is the return address of a call.
++//
++
++#define CONTEXT_UNWOUND_TO_CALL 0x20000000
++
++//
++// Define the if-then execution state bits of the status register, which
++// continuing elsewhere than at the interrupted instruction clears.
++//
++
++#define CPSR_IT_MASK 0x0600fc00
+=1 662 12
++    IN ULONG ControlPc,
++    OUT PULONG ImageBase
+=1 680 5
++    IN ULONG EntryCount,
++    IN ULONG BaseAddress
+=1 686 12
++PEXCEPTION_ROUTINE
++RtlVirtualUnwind (
++    IN ULONG ImageBase,
+=2 1124 3
++    OUT PVOID *HandlerData,
+=2 1128 10
++    ULONG ImageBase;
+=2 1138 2
++    ULONG TargetPc;
+=2 1140 1
++    PEXCEPTION_ROUTINE LanguageHandler;
++    PVOID HandlerData;
++    PNONVOLATILE_REGISTERS NonVolatileRegisters;
+=1 722 7
++    struct _EXCEPTION_POINTERS *ExceptionPointers,
++    ULONG EstablisherFrame
+=1 730 5
++    BOOLEAN is_abnormal,
++    ULONG EstablisherFrame
++    );
++
++#endif // _ARM_                 // ntddk wdm nthal
+=1 754 5
++#endif // _NTARM_

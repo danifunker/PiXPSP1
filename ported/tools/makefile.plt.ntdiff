@@ -1,0 +1,26 @@
+#ntdiff nt/tools/makefile.plt
+=1 1 303
++# ARM (ARMv7-A, Thumb-2): the Raspberry Pi port
++!IFNDEF ARM
++ARM=0
+=1 302 11
++!IF !$(386) && !$(ARM)
+=1 314 147
++!elseif $(ARM)
++
++# ARM: a 32-bit RISC machine of the Alpha port's lineage (ARC boot, KSEG0, PCR), built
++# with Microsoft C for ARM (Thumb-2) and armasm
++
++ASM_SUFFIX=asm
+=1 416 2
+=1 389 2
++TARGET_DEFINES=-DARM -D_ARM_
++TARGET_DIRECTORY=arm
+=1 393 6
++! ifdef _NTARMTREE
++_NTTREE=$(_NTARMTREE)
+=1 373 7
++MACHINE_TYPE=arm
+=1 459 3
++!error Must define the target as 386, mppc, ia64 or arm.
+=1 463 54

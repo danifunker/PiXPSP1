@@ -1,0 +1,28 @@
+#ntdiff nt/base/ntos/makefil0
+=1 1 12
++                $(SDK_INC_PATH)\ntarm.h \
+=1 13 17
++                $(NTOSINC)\arm.h \
+=1 30 26
++                $(SDK_INC_PATH)\ntarm.h \
+=1 56 17
++                $(NTOSINC)\arm.h \
+=1 73 23
++                $(SDK_INC_PATH)\ntarm.h \
+=1 96 18
++                $(NTOSINC)\ia64.h \
++                $(NTOSINC)\arm.h
++
+=1 115 18
++                $(SDK_INC_PATH)\ntarm.h \
+=1 133 16
+=1 12 1
++                $(SDK_INC_PATH)\ntarm.h
++
+=1 150 16
++                $(NTOSINC)\arm.h \
+=1 166 40
++                $(NTOSINC)\arm.h \
+=1 206 29
++                $(NTOSINC)\arm.h \
+=1 235 2083

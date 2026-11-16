@@ -1,0 +1,9 @@
+#ntdiff nt/base/ntos/ke/apcsup.c
+=1 1 135
++#elif defined(_ARM_)
++
++        if ((TrapFrame->Pc >= (ULONG)&ExpInterlockedPopEntrySListResume) &&
++            (TrapFrame->Pc <= (ULONG)&ExpInterlockedPopEntrySListEnd)) {
++
++            TrapFrame->Pc = (ULONG)&ExpInterlockedPopEntrySListResume;
+=1 134 339

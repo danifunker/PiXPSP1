@@ -1,0 +1,602 @@
+#ntdiff nt/base/ntos/inc/alpha.h private/ntos/inc/mips.h public/sdk/inc/ntmips.h nt/base/ntos/inc/ia64.h
++/*++ BUILD Version: 0001    // Increment this if a change has global effects
++
++Copyright (c) Microsoft Corporation. All rights reserved.
+=1 4 3
++    arm.h
+=1 8 3
++    The ARM (ARMv7-A, Thumb-2) hardware specific header file: the analog of
++    alpha.h, with its sections and extraction tags (ntddk, wdm, nthal, ntndis,
++    ntosp), and the ARM definitions of PINT's NT 4.0 port (arm.h).
++
++    PCR access: the privileged per-CPU pointer register TPIDRPRW (cp15 c13 op2 4)
++    holds the address of this processor's KPCR, the ARM analog of the Alpha
++    __rdpcr. The user read only thread id register TPIDRURO holds the current
++    thread, the user read/write one TPIDRURW the TEB, as on Windows on ARM.
+=1 25 3
++#ifndef _ARMH_
++#define _ARMH_
+=1 2167 2
++
++#if defined(_ARM_)
+=1 35 20
++// Indicate that the ARM compiler supports the pragma textout construct.
+=1 56 4
++// end_wdm end_ntndis end_ntosp
+=4 152 3
++// The intrinsic functions of Microsoft C for ARM that the ARM definitions use:
++// coprocessor register moves, the program status change and the barriers.
++//
++
++#if defined(_M_ARM)
++
++unsigned int _MoveFromCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
++void _MoveToCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
++void __cps(unsigned int, unsigned int, unsigned int);
++void __dmb(unsigned int);
++void __dsb(unsigned int);
++void __isb(unsigned int);
++void __wfi(void);
++void __wfe(void);
++void __sev(void);
++void __yield(void);
++unsigned int _CountLeadingZeros(unsigned long);
++
++#pragma intrinsic(_MoveFromCoprocessor)
++#pragma intrinsic(_MoveToCoprocessor)
++#pragma intrinsic(__cps)
++#pragma intrinsic(__dmb)
++#pragma intrinsic(__dsb)
++#pragma intrinsic(__isb)
++#pragma intrinsic(__wfi)
++#pragma intrinsic(__wfe)
++#pragma intrinsic(__sev)
++#pragma intrinsic(__yield)
++#pragma intrinsic(_CountLeadingZeros)
++
++#define _ARM_BARRIER_SY 0xF
++
++#define _ARM_CPS_ENABLE_INTERRUPTS 1
++#define _ARM_CPS_DISABLE_INTERRUPTS 2
++#define _ARM_CPS_INTERRUPT_FLAG_F 1
++#define _ARM_CPS_INTERRUPT_FLAG_I 2
+=1 1706 5
++//
++// Define the processor trap routine type.
+=1 140 16
++// Define length of exception code dispatch vector: the ARMv7-A exception
++// vector has eight entries (reset, undefined, svc, prefetch abort, data
++// abort, reserved, irq and fiq).
++//
++
++#define XCODE_VECTOR_LENGTH 8
+=3 128 5
+=1 158 5
++// Define the interrupt vector the processor's IRQ input is dispatched through:
++// the kernel calls the PCR interrupt routine of this vector, which the HAL sets
++// to its interrupt controller dispatcher.
++//
++
++#define IRQ_VECTOR 15
+=3 134 66
++// Pointer to the thread environment block.
+=3 201 3
+=4 3092 20
++// Processor identification from the main ID register.
+=3 224 40
++// Cache policy, right justified.
+=3 266 36
++// Cache policy, PTE field aligned.
+=3 304 5
++// Interrupt request: bit n set requests an interrupt at IRQL n, held until
++// IRQL drops below n - a software interrupt (APC_LEVEL or DISPATCH_LEVEL),
++// for which ARM has no cause bit, or a hardware interrupt the HAL masked
++// because it arrived at or below the current IRQL.
++//
++
++    ULONG InterruptRequest;
+=4 3169 8
+=3 315 6
+=3 328 11
+=3 340 12
++// Physical address of the current page directory and the current process
++// id's hardware first-level table.
++//
++
++    ULONG CurrentPdr;
++    ULONG CurrentTb;
+=3 356 13
+=1 361 4
++// Interrupt stack, panic stack and DPC stack.
+=3 374 3
++    PVOID PanicStack;
+=1 328 3
++// Exception handler values: the fault address and status of an abort, and
++// the state saved while the trap entry builds its trap frame.
++//
++
++    ULONG FaultAddress;
++    ULONG FaultStatus;
++    ULONG SavedR0;
++    ULONG SavedR1;
++    ULONG SavedPc;
++    ULONG SavedCpsr;
+=3 389 2
++    PVOID SystemTib;
+=1 363 7
++} KPCR, *PKPCR;                         // ntddk nthal
+=1 589 4
++// Define the page table entry format for memory management: the R4000
++// EntryLo layout, so the memory manager's page tables are exactly the MIPS
++// ones. Dirty is the hardware write enable; Write and CopyOnWrite are
++// software bits. The ARMv7-A MMU does not walk these tables: the TB miss
++// handler copies a valid entry into a small page descriptor.
++//
++//   ARMv7-A small page descriptor       <-  HARDWARE_PTE
++//   [1:0]   = 0b10 (small page)             Valid
++//   [3:2] C,B  [8:6] TEX                    CachePolicy (UNCACHED_POLICY = device)
++//   [5:4] AP[1:0], [9] AP[2]                Dirty (writable), user below 2 GB
++//   [11]    nG                              !Global, or a per-process region
++//   [31:12] page base                       PageFrameNumber
+=3 873 15
+=1 448 4
+=1 452 2 -3
++     ((PHARDWARE_PTE)(dirbase))->Valid = 1; \
+=1 454 1 -3
++     ((PHARDWARE_PTE)(dirbase))->CachePolicy = PCR->CachePolicy
+=2 263 3
+=1 469 5
++#define PCR ((struct _KPCR *)_MoveFromCoprocessor(15, 0, 13, 0, 4))
+=1 475 3
++//
++// Define the address of the shared user data page in the kernel, where the
++// fixed part of the TB maps it.
++//
++
++#define KI_USER_SHARED_DATA 0xffffe000UL
+=1 487 4
++
+=1 491 3
++
+=1 494 6
+=2 201 8
++#define SYNCH_LEVEL DISPATCH_LEVEL      // Synchronization level
+=1 506 3
+=4 485 3
+=2 211 9
+=2 224 5
++
++//
++// Sanitize the processor status and the floating status and control register
++// based on processor mode.
+=2 232 2
++//      force supervisor mode and Thumb state, and
++//      let caller specify the condition flags, IT, GE, E, A, I and F.
++//
++// If user mode, then
++//      force user mode with A, I and F clear, and
++//      let caller specify the condition flags, IT, GE, E and T.
++//
++
++#define PSR_THUMB 0x20
+=2 258 3
++        (((psr) & 0xfe0fffc0) | PSR_THUMB | 0x13) : \
++        (((psr) & 0xfe0ffe20) | 0x10)))
++
++#define SANITIZE_FPSCR(fpscr, mode) ( \
++    ((mode) == KernelMode ? (fpscr) : ((fpscr) & 0xfff79f9f)))
+=1 903 3
++// Exception frame
++//
++//  This frame holds the AAPCS callee-saved registers (r4-r11, lr) and the
++//  callee-saved VFP registers (d8-d15) preserved across a context switch.
++//
++//  N.B. This frame must be a multiple of 8 bytes in length.
+=1 559 3
++    ULONGLONG D8;
++    ULONGLONG D9;
++    ULONGLONG D10;
++    ULONGLONG D11;
++    ULONGLONG D12;
++    ULONGLONG D13;
++    ULONGLONG D14;
++    ULONGLONG D15;
++    ULONG R4;
++    ULONG R5;
++    ULONG R6;
++    ULONG R7;
++    ULONG R8;
++    ULONG R9;
++    ULONG R10;
++    ULONG R11;
++    ULONG Fpscr;
++    ULONG Psr;
++    ULONG SwapReturn;
++    ULONG Lr;
+=1 588 5
++// Trap frame
++//
++//  This frame holds the volatile state captured on entry to an exception or
++//  interrupt: r0-r3, r12, the banked sp/lr, the return address and saved
++//  psr, and - saved only by the exception and system service paths - the
++//  volatile floating registers d0-d7 and d16-d31. An interrupt keeps the on
++//  interrupt stack indicator in u, a system service the trap frame address
++//  of the thread before the service.
++//
++//  N.B. This frame must be a multiple of 8 bytes in length.
+=1 608 3
++    ULONG R0;
++    ULONG R1;
++    ULONG R2;
++    ULONG R3;
++    ULONG R12;
++    ULONG Sp;
++    ULONG Lr;
++    ULONG Pc;
++    ULONG Cpsr;
++    ULONG Fpscr;
++    ULONG ExceptionActive;
++    ULONG PreviousMode;
++    ULONG OldIrql;
++    ULONG FaultAddress;
++    ULONG FaultStatus;
+=2 1081 4
++    ULONGLONG VolatileD[24];
+=1 691 2
++#define KTRAP_FRAME_LENGTH ((sizeof(KTRAP_FRAME) + 7) & (~7))
+=2 1090 2
++#define KTRAP_FRAME_ARGUMENTS (4 * 12)
+=2 1092 6
++    ULONGLONG D8;                   // saved floating registers d8 - d15
++    ULONGLONG D9;                   //
++    ULONGLONG D10;                  //
++    ULONGLONG D11;                  //
++    ULONGLONG D12;                  //
++    ULONGLONG D13;                  //
++    ULONGLONG D14;                  //
++    ULONGLONG D15;                  //
+=2 1120 2
++    ULONG   Fpscr;                  // saved floating status
+=2 1123 1
++    ULONG   R4;                     // saved integer registers r4 - r11
++    ULONG   R5;                     //
++    ULONG   R6;                     //
++    ULONG   R7;                     //
++    ULONG   R8;                     //
++    ULONG   R9;                     //
++    ULONG   R10;                    //
++    ULONG   R11;                    //
++    ULONG   Lr;                     // saved return address
++    ULONG   R0;                     // saved argument registers r0 - r1
++    ULONG   R1;                     //
++    ULONG   Pad;                    // (a multiple of 8 bytes)
+=1 831 7
++    ULONG Sp;
++    ULONG Lr;
+=1 840 2
+=1 865 4
++// Non-volatile floating point state: the floating status and control
++// register (the VFP registers are saved with each thread); the size of the
++// i386/WDM one.
+=1 870 3
++    ULONG   Fpscr;
++    ULONG   Reserved1;
++    ULONG   Reserved2;
++    ULONG   Reserved3;
++    ULONG   Reserved4;
++    ULONG   Reserved5;
+=4 2184 4
+=1 543 2
++// Processor State structure: the context and the translation registers.
+=1 921 4
++    ULONG Sctlr;
++    ULONG Ttbr0;
++    ULONG Ttbr1;
++    ULONG Ttbcr;
++    ULONG Dacr;
++    ULONG Contextidr;
+=1 925 12
+=2 1173 16
+=1 951 9
+=2 1199 6
++    ULONG SystemReserved[15];
+=2 1206 7
+=4 2750 2
+=1 965 2
++//
+=1 967 39
++// DPC stack (the stack trace of the run-time library reads it).
+=1 326 5
++// Processor speed in MHz (power management).
++//
++
++    ULONG MHz;
+=1 1004 3
++// kernel image. We give each processor it's own copy of the data
+=1 1008 4
+=1 1016 29
++// Reserved for future counters.
+=1 1046 26
++// Spare per processor hot data.
++//
+=1 1080 3
+=1 1085 25
+=2 1290 3
++    UCHAR ReservedPad[(30 * 8) - 4];
+=4 2851 19
+=1 1141 6
+=4 2881 7
+=1 1153 10
+=4 2901 8
+=1 1170 7
++// Processor power state
++//
++
+=1 1179 4
++// end_ntosp
+=2 263 3
++// Get current IRQL: a function, as on Alpha, which reads the IRQL of the
++// processor it runs on with interrupts disabled: a thread a context switch
++// moved to another processor between reading the address of the PCR and its
++// IRQL would read the IRQL of the processor it left.
++//
+=1 1736 3
++NTKERNELAPI
++KIRQL
++KeGetCurrentIrql (
+=1 145 3
+=4 846 15
++// Get address of current kernel thread object: the user read only thread id
++// register, which the context switch loads with the thread, as Windows on ARM
++// does, so that one instruction reads it on any processor (the Alpha
++// __rdthread). The user read/write one holds the TEB.
++//
++
++#define KeGetCurrentThread() ((struct _KTHREAD *)_MoveFromCoprocessor(15, 0, 13, 0, 3))
+=1 1781 5
++#define KeGetCurrentProcessorNumber() ((ULONG)PCR->Number)
+=2 310 10
++// Set the address of the processor control region.
++//
++
++#define KiSetProcessorControlRegion(Pcr) _MoveToCoprocessor((ULONG)(Pcr), 15, 0, 13, 0, 4)
++
++//
++// Set the current thread of this processor and its TEB.
++//
++
++#define KiSetCurrentThread(Thread) _MoveToCoprocessor((ULONG)(Thread), 15, 0, 13, 0, 3)
++#define KiSetCurrentTeb(Teb) _MoveToCoprocessor((ULONG)(Teb), 15, 0, 13, 0, 2)
+=2 318 5
++#define KeGetPreviousMode() (KPROCESSOR_MODE)KeGetCurrentThread()->PreviousMode
+=2 324 7
+=1 1737 4
++    OUT PKFLOATING_SAVE FloatSave
+=1 1742 4
++    IN PKFLOATING_SAVE FloatSave
+=1 1747 3
+=1 1766 4
++
+=1 1770 5
+=2 338 13
+=2 371 40
++// begin_ntddk begin_wdm begin_ntndis
+=2 412 12
++// end_ntddk end_wdm end_ntndis
+=1 1846 14
++#define KeYieldProcessor() __yield()
+=4 1212 24
+=1 1887 7
+=2 468 28
+=4 1075 6
+=1 136 3
++// Synchronize the process ids of the other processors after a process id
++// rollover.
+=1 1801 3
++KiSynchronizeProcessIds (
+=1 145 3
++// begin_nthal
++//
++// Disable and enable interrupts: the CPSR IRQ mask, which serves as the
++// Alpha __di and __ei.
++//
++
++#define _disable() __cps(_ARM_CPS_DISABLE_INTERRUPTS, _ARM_CPS_INTERRUPT_FLAG_I, 0)
++#define _enable() __cps(_ARM_CPS_ENABLE_INTERRUPTS, _ARM_CPS_INTERRUPT_FLAG_I, 0)
+=1 1920 22
+=4 1320 13
+=1 2084 4
+=1 37 3
++// The acquire and release fast lock macros: the spinlock ones, as on Alpha.
++//
++
++#define ExAcquireFastLock(Lock, OldIrql) ExAcquireSpinLock(Lock, OldIrql)
++#define ExReleaseFastLock(Lock, OldIrql) ExReleaseSpinLock(Lock, OldIrql)
+=2 587 29
++// Define query system time macro. The parts of a time are read in order, with
++// a barrier between the reads, as another processor writes them.
+=2 620 3
++    do {                                                                \
++        (CurrentTime)->HighPart = SharedUserData->SystemTime.High1Time; \
++        __dmb(_ARM_BARRIER_SY);                                         \
++        (CurrentTime)->LowPart = SharedUserData->SystemTime.LowPart;    \
++        __dmb(_ARM_BARRIER_SY);                                         \
++    } while ((CurrentTime)->HighPart != SharedUserData->SystemTime.High2Time)
+=1 2036 4
++
++// begin_ntddk begin_wdm begin_nthal begin_ntosp
++
++#if defined(_NTDRIVER_) || defined(_NTDDK_) || defined(_NTIFS_) || defined(_NTHAL_)
++
++#define KeQueryTickCount(CurrentCount ) { \
+=2 633 1
++    do {                                                          \
++        (CurrentCount)->HighPart = _TickCount->High1Time;          \
++        __dmb(_ARM_BARRIER_SY);                                    \
++        (CurrentCount)->LowPart = _TickCount->LowPart;             \
++        __dmb(_ARM_BARRIER_SY);                                    \
++    } while ((CurrentCount)->HighPart != _TickCount->High2Time);   \
+=2 635 4
+=1 507 2
+=2 639 1
++    do {                                                        \
++        (CurrentCount)->HighPart = KeTickCount.High1Time;       \
++        __dmb(_ARM_BARRIER_SY);                                 \
++        (CurrentCount)->LowPart = KeTickCount.LowPart;          \
++        __dmb(_ARM_BARRIER_SY);                                 \
++    } while ((CurrentCount)->HighPart != KeTickCount.High2Time)
++
++// begin_ntddk begin_wdm begin_nthal begin_ntosp
+=2 641 9
+=1 507 2
+=2 652 7
++    do {                                                                    \
++        (CurrentTime)->HighPart = SharedUserData->InterruptTime.High1Time;  \
++        __dmb(_ARM_BARRIER_SY);                                             \
++        (CurrentTime)->LowPart = SharedUserData->InterruptTime.LowPart;     \
++        __dmb(_ARM_BARRIER_SY);                                             \
++    } while ((CurrentTime)->HighPart != SharedUserData->InterruptTime.High2Time)
+=2 660 6
+=1 1996 7
+=1 2032 5
++// begin_ntddk begin_wdm begin_nthal begin_ntosp
++//
++// Define the memory barrier: none on a uniprocessor, a data memory barrier
++// on a multiprocessor (as IA64).
+=1 1927 4
+=4 933 6
++#define KeMemoryBarrier() __dmb(_ARM_BARRIER_SY)
+=1 456 3
+=1 507 2
+=1 1183 4
++// The ARM peripherals are memory mapped (there is no separate I/O space), so
++// the port and register forms are the same. KeFlushWriteBuffer drains the
++// write buffer (a data synchronization barrier).
+=2 724 83
+=2 808 18
++    PUSHORT readBuffer = y;                                           \
+=2 827 56
+=1 1373 24
+=1 1398 1
++    ExArmInterlockedIncrementLong(Addend)
+=1 1400 2
++    ExArmInterlockedDecrementLong(Addend)
+=1 1403 2
++    ExArmInterlockedExchangeUlong(Target, Value)
+=1 1406 3
++ExArmInterlockedIncrementLong (
+=1 1410 5
++ExArmInterlockedDecrementLong (
+=1 1416 5
++ExArmInterlockedExchangeUlong (
+=1 1422 5
++//
++// The interlocked functions: the intrinsics of Microsoft C for ARM (load and
++// store exclusive, with barriers).
++//
++
++#if defined(_M_ARM) && !defined(RC_INVOKED)
+=2 143 6
+=1 1454 3
++#define InterlockedOr _InterlockedOr
++#define InterlockedAnd _InterlockedAnd
++#define InterlockedXor _InterlockedXor
+=4 303 4
+=1 1434 3
+=4 334 4
+=1 1441 1
+=4 334 4
+=1 1446 1
+=4 346 5
++InterlockedExchangeAdd (
+=4 353 5
+=4 359 7
+=4 393 7
+=1 1474 1
+=4 410 4
+=1 1479 2
+=4 402 1
+=1 1482 4
+=4 462 4
+=1 1438 3
+=4 441 2
++    IN LONG Set
+=1 1438 3
++InterlockedXor (
+=4 464 2
+=1 1464 3
++InterlockedIncrement64 (
+=4 368 4
++InterlockedDecrement64 (
+=4 368 4
++InterlockedExchange64 (
+=4 380 5
++InterlockedExchangeAdd64 (
+=4 387 4
+=1 1539 5
+=1 1492 3
++#pragma intrinsic(_InterlockedOr)
++#pragma intrinsic(_InterlockedAnd)
++#pragma intrinsic(_InterlockedXor)
+=4 421 3
+=4 425 1
+=1 456 3
+=1 507 2
+=1 32 1
++//
++// Define the page size for the ARMv7-A small page as 4096 (0x1000).
++//
++
++#define PAGE_SIZE 0x1000
+=2 1391 9
+=1 1572 4
++// field of a PTE (the memory manager's page tables are the MIPS R4000 ones).
+=2 1404 11
+=1 148 2
+=1 1608 5
+=1 1621 4
+=1 1628 26
++#define PDE_BASE (ULONG)0xC0300000      // page directory address
+=1 1670 1
+=1 1675 7
+=1 1689 3
+=1 1694 5
+=1 1705 2
++// end_ntddk end_wdm
+=1 1716 3
++//
++// Define cache policies: UNCACHED_POLICY maps device memory, the processor's
++// PCR->CachePolicy maps normal write-back cacheable memory.
+=2 1457 3
++#define CACHED_POLICY 3                 // cached write-back
++
++//
++// Physical addresses below 1 GB, memory and VideoCore memory, are reached
++// through the kernel direct map (KSEG0). The BCM2835 peripherals (at 0x3F000000
++// on the BCM2836 and BCM2837, 0xFE000000 on the BCM2711) and the per-core
++// block (0x40000000 or 0xFF800000) are the HAL's fixed device windows, above
++// the nonpaged pool.
++//
++
++#define PERIPHERAL_VIRTUAL 0xFEC00000
++#define LOCAL_PERIPHERAL_VIRTUAL 0xFFD00000
+=1 2167 2
++
+=1 2169 3
++
++#endif // defined(_ARM_)
++
+=1 2173 2
++#if defined(_ARM_)
++
++//
++// ARM function definitions
+=1 2127 10
++//  state has been saved in it's context information. On ARM the numeric
++//  (VFP) state is always saved.
+=2 1477 19
++// N.B. All x86 features test TRUE on ARM systems.
+=1 2164 4
++#endif // defined(_ARM_)
++
++#endif // _ARMH_

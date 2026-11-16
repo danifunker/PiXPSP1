@@ -1,11 +1,26 @@
 #!/bin/bash
-# portdir.sh DIR: the directory of the port's versions of the files of an NT directory
-# (/work/private/<path>, lower case): crt/<path> for the C run-time of Visual C++
-# (sdktools\vctools\crt), apps/<path> for the NT trees of applications the port keeps
-# with its own (apps/sdktools for SDKTOOLS), else ported/<path>; ported/public/<path> for
-# one of /work/public (the MFC 4.2 headers).
-APPS="sdktools"
-case $1 in /work/public/*) echo /work/RASPI/ported/public/$(echo ${1#/work/public/} | tr A-Z a-z); exit ;; esac
-p=$(echo ${1#/work/private/} | tr A-Z a-z)
-case $p in sdktools/vctools/crt/*) echo /work/RASPI/crt/${p#sdktools/vctools/crt/}; exit ;; esac
-case " $APPS " in *" ${p%%/*} "*) echo /work/RASPI/apps/$p ;; *) echo /work/RASPI/ported/$p ;; esac
+# portdir.sh DIR: the directory of the port's versions of the files of an NT directory (lower
+# case). The XP SP1 tree (/work/nt/<path>) is the port's own tree: base\ntos goes to kernel/,
+# base\boot to boot/, base\hals to hal/, the rest to ported/<path>. The NT 4.0 tree, which the
+# port still takes some files from (the firmware's bases, soundlib, oleaut32...), goes to
+# ported/nt4/<path>: /work/private/<path>, the C run-time of Visual C++ (sdktools\vctools\crt)
+# to crt/<path>, and /work/public/<path> to ported/nt4/public/<path>.
+R=/work/RASPI
+l() { echo "$1" | tr A-Z a-z; }
+case $1 in
+/work/nt/*)
+    p=$(l "${1#/work/nt/}")
+    case $p in
+    base/ntos|base/ntos/*) echo $R/kernel${p#base/ntos} ;;
+    base/boot|base/boot/*) echo $R/boot${p#base/boot} ;;
+    base/hals|base/hals/*) echo $R/hal${p#base/hals} ;;
+    *) echo $R/ported/$p ;;
+    esac ;;
+/work/public/*) echo $R/ported/nt4/public/$(l "${1#/work/public/}") ;;
+*)
+    p=$(l "${1#/work/private/}")
+    case $p in
+    sdktools/vctools/crt/*) echo $R/crt/${p#sdktools/vctools/crt/} ;;
+    *) echo $R/ported/nt4/$p ;;
+    esac ;;
+esac

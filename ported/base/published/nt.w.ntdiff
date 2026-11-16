@@ -1,0 +1,8 @@
+#ntdiff nt/base/published/nt.w
+=1 1 69
++#elif defined(_ARM_)
++#include "ntarm.h"
+=1 69 39
++#elif defined(_ARM_)
++#include "nxarm.h"
+=1 107 16

@@ -1,0 +1,9 @@
+!IF 0
+
+The ARM sources of process structure (ps\alpha\sources; pswrap, the Alpha PAL wrapper, has none).
+
+!ENDIF
+
+ARM_SOURCES=..\arm\psctxarm.c \
+              ..\arm\psldt.c \
+              ..\arm\psvdm.c

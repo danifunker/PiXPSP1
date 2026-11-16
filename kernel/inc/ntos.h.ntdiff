@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/inc/ntos.h
+=1 1 45
++#elif defined(_ARM_)
++#include "arm.h"
+=1 46 50

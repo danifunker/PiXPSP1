@@ -20,7 +20,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NT40="$(cd ../.. && pwd)"
 B=$NT40/RASPI/build
 
-docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40":/work -v "$NT40/private":/work/private:ro -v "$NT40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -eu
 H=/work/RASPI/obj/host
 T=/tmp/tools
@@ -60,6 +60,10 @@ tool mkmsg $S/vctools/msg
 tool kbdtool $S/kbdtool
 # (the alias objects of oldnames.lib of the C run-time, crt/make-crt.sh OLDNAMES)
 tool aliasobj $S/vctools/crt/libw32/tools/source
+# (XP: MUNGE of the header pass of ntos\makefil0, wdm.h from wdm.mng)
+tool munge /work/nt/sdktools/munge
+# (XP: GENLVL of the header pass, the debug print filter of base\published\componentid.tab)
+tool genlvl /work/nt/sdktools/genlvl
 mkdir -p /tmp/src && cp -p /work/RASPI/tools/pe2img.c /work/RASPI/tools/midl/midlcpp.c /work/RASPI/tools/msvcexe.c /tmp/src/
 tool pe2img /tmp/src
 tool midlcpp /tmp/src
@@ -81,7 +85,7 @@ for c in windows/base/client/daytona:kernel32 ntos/w32/ntuser/client/daytona:use
 done
 fi
 
-docker run --rm -e CJ="${CJ:-4}" -e ONLY="${1:-}" -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40":/work -v "$NT40/private":/work/private:ro -v "$NT40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+docker run --rm -e CJ="${CJ:-4}" -e ONLY="${1:-}" -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -eu
 . ./msvc.sh
 H=/work/RASPI/obj/host
