@@ -1,0 +1,275 @@
+#ntdiff private/ntos/mm/mips/mir4000.h private/ntos/mm/i386/mi386.h private/ntos/mm/alpha/mialpha.h private/ntos/mm/mips/mir3000.h nt/base/ntos/mm/alpha/mialpha.h nt/base/ntos/mm/i386/mi386.h
+=1 1 6
++    miarm.h
+=1 8 3
++    Hardware-dependent Memory Manager definitions for ARMv7-A - the per-arch MM
++    header (the mi386.h / mir4000.h analog) that mi.h pulls under the _ARM_ gate.
++
++    The ARM memory manager keeps the R4000 page table layout and PTE format
++    unchanged (HARDWARE_PTE in ntarm.h is the R4000 EntryLo). As on MIPS, where
++    the TLB is a software-refilled cache of these PTEs, the ARMv7 hardware
++    translation tables are a cache of them filled on translation faults and
++    purged by the TB flush routines (ke/tbarm.c).
++
++Original Author (MIR4000.H):
+=1 18 7
++//
++// The ARMv7 data cache is physically indexed, so pages have a single primary
++// color and only secondary (L2) colors are tracked, as on Alpha.
+=1 30 3
++// Physical pages below 1 GB are reached through KSEG0 (hyperspace maps the
++// rest), as on Alpha.
+=3 228 4
+=1 340 3
+=1 39 69
++        FCFFFFFF | NonPaged System area               |
+=1 43 1
++        FD000000 | HAL PCI memory window (16 MB):     |
++                 |   the PCI Express bus of a BCM2711 |
+=1 43 1
++        FEC00000 | HAL peripheral window (16 MB):     |
++                 |   the BCM2835 peripherals          |
+=1 109 31
+=3 111 2
+=1 142 34
++//
++// The nonpaged pool ends below the HAL device windows (KE\ARM\TBARM.C).
++//
++
++#define MM_NONPAGED_POOL_END ((PVOID)(0xFCFE0000))
+=1 177 51
++// The number of bits in a physical address. ARMv7-A short-descriptor (non-LPAE)
++// addresses 32-bit physical space; the R4000 used 36.
+=4 206 4
+=2 229 2
+=1 235 31
++//
++// The bitmap of the reserved 64 KB of user space (NT 5), a page, as on x86.
++//
++
++#define VAD_BITMAP_SPACE    ((PVOID)((ULONG)ZEROING_PAGE_PTE + PAGE_SIZE))
++
++#define WORKING_SET_LIST   ((PVOID)((ULONG)VAD_BITMAP_SPACE + PAGE_SIZE))
+=1 267 85
++//
++// ARMv7-A second-level table = 256 entries (1 KB), maps one 1 MB section. The MIPS
++// value was 1024 (4 KB page table). The system-cache build / MiBuildPagedPool walk
++// `PointerPte += PTE_PER_PAGE` per 1 MB PDE (MiGetPdeAddress is >>20 = 1 MB here), so
++// PTE_PER_PAGE MUST be 256 or PointerPte runs 4x ahead of StartPde out of the PTE
++// window. (Four 1 KB L2s pack into one 4 KB page in the self-map window - that is a
++// storage detail, not the per-PDE PTE count.)
++//
+=1 351 10
++// A physically indexed data cache has one color.
+=4 220 11
+=1 373 9
+=4 234 8
+=1 390 4
+=3 293 12
+=1 406 388
+=6 1060 1
++    ((PPFN)->PteAddress = (PMMPTE)((ULONG)(PPFN)->PteAddress & 0x7FFFFFFF))
+=1 795 52
+=3 838 6
+=1 865 18
+=3 863 2
+=2 853 26
+=3 891 51
+=2 935 26
+=1 1011 45
+=2 1011 2
+=1 1058 6
+=2 1008 3
+=1 1068 366
++            (((ULONG)(proto_va) < (ULONG)KSEG2_BASE) ?             \
+=1 1435 68
++            (((ULONG)(VA) < (ULONG)KSEG2_BASE) ?                  \
+=1 1504 363
++            if (MI_FAULT_STATUS_INDICATES_WRITE(TEMP) && ((PPTE)->u.Hard.Dirty == MM_PTE_CLEAN)) {  \
+=1 1868 100
++#define MI_CONVERT_PHYSICAL_TO_PFN(Va)    (((ULONG)Va << 2) >> 14)
+=1 1969 7
+=6 2423 3
+=1 1978 14
++// HARDWARE_PTE (the MMPTE.u.Hard valid form) is defined in inc/ntarm.h - the NT
++// software PTE with the portable field set, plus the ARMv7-A hardware-descriptor
++// translation the MMU-fill code applies. The MM_PTE_*_MASK values and MI_* macros
++// below match that bit layout (MIPS R4000 lineage).
+=1 1993 54
++// HARDWARE_PTE (the .u.Hard valid form) lives in inc/ntarm.h - same field set
++// and bit layout as the block formerly inlined here, plus the ARMv7-A hardware
++// short-descriptor translation notes.
++
++//
++// A Page Table Entry has the following definition (the .u.Hard valid form is
++// the ARMv7-A NT software PTE from ntarm.h; the other forms are invalid PTEs).
+=1 2060 16
++
++//
++// The NT 5 definitions of the memory manager (XP's mm\alpha\mialpha.h, the
++// 32-bit machine of a software filled TB, as ARM is), on the ARM PTE formats
++// above.
++//
+=5 102 3
+=5 118 3
++// Session space is where the system mapped views were (as on Alpha).
++//
++
++#define MM_SESSION_SPACE_DEFAULT (0xDE000000)
+=6 182 5
++// The number of bits of a virtual page number (4 KB pages).
+=6 146 6
++// The PTE has no owner bit: user pages are those below KSEG0 (as on MIPS).
++//
++
++#define MM_PTE_OWNER_MASK 0
++
++#define MM_EMPTY_LIST ((ULONG)0xFFFFFFFF)
++#define MM_EMPTY_PTE_LIST ((ULONG)0xFFFFF) // N.B. tied to MMPTE_LIST.NextEntry
++
++#define MI_PTE_LOOKUP_NEEDED (0xfffff)  // N.B. tied to MMPTE_SOFTWARE.PageFileHigh
++
++//
++// The paging file number (PageFileLow, bits 9-11) and offset (PageFileHigh,
++// bits 12-31) of a software PTE, its protection kept.
++//
+=5 1426 4
++       (OUTPTE).u.Long |= ((((FILEINFO) & 0x7) << 9) | ((OFFSET) << 12));
++
++//
++// Memory barriers for zeroed pages: the zeroing completes before the page is
++// handed out, a data memory barrier on a multiprocessor.
++//
++
+=5 2713 1
++
++#if defined(NT_UP)
++#define MI_BARRIER_SYNCHRONIZE(TimeStamp) NOTHING
++#else
++#define MI_BARRIER_SYNCHRONIZE(TimeStamp) __dmb(_ARM_BARRIER_SY);
++#endif
++
++//
++// Session space TB flushes: the entire TB, as on Alpha.
+=5 2785 4
+=5 2757 6
+=5 1061 3
+=5 2326 5
++//
++// The PTE holds no working set index (as on Alpha).
++//
+=5 662 2
+=5 398 1
+=5 639 2
+=5 685 2
+=5 2558 3
+=5 2508 3
+=5 2533 3
+=5 2484 3
+=5 2584 4
+=5 2609 3
+=5 2633 2
++           (PVOID)(VA) <= (PVOID)MmSystemCacheEnd))
+=5 111 3
+=5 2402 3
+=5 2375 3
+=5 2429 3
+=5 2459 3
+=5 1721 2
++//
++// Two levels: no page directory parents.
++//
+=5 1671 2
+=5 1768 1
+=5 1848 2
++//
++// The address a PDE maps, through the self map (as on x86).
++//
++
++#define MiGetVirtualAddressMappedByPde(PDE) \
++    MiGetVirtualAddressMappedByPte(MiGetVirtualAddressMappedByPte(PDE))
+=5 1894 2
+=5 1872 2
+=5 365 2
+=5 363 2
+=6 2555 3
+=6 477 2
++#define PTE_TOP 0xC03FFFFF
++
++//
++// The kernel maps the memory below 1 GB cached through KSEG0. ARMv7 forbids
++// mapping a frame with another memory type at the same time, so those frames
++// are only ever mapped cached.
++//
++
++#define MI_PAGE_FRAME_INDEX_MUST_BE_CACHED(PageFrameIndex) \
++            ((PageFrameIndex) < MM_PAGES_IN_KSEG0)
+=6 2434 3
+=6 3018 2
++//
++// The fault status the trap handler passes MmAccessFault: bit 0 set for a
++// write (the WnR bit of the data fault status).
++//
+=6 622 3
++//
++// The mapped system space after KSEG0 and KSEG1, and the end of the range
++// mi.h sizes the session space of a 32-bit system by: its maximum is the
++// session space region, 0xDE000000 to the paged pool at 0xE1000000.
++//
++
++#define MM_KSEG2_BASE ((ULONG)0xC0000000)
++
++#define MM_SYSTEM_CACHE_END_EXTRA \
++            (MM_KSEG2_BASE + ((ULONG)MM_PAGED_POOL_START - MM_SESSION_SPACE_DEFAULT))
++
++#define IMAGE_FILE_MACHINE_NATIVE   IMAGE_FILE_MACHINE_ARMNT
++
++//
++// Before a frame is mapped noncached, no cached copy of it may stay: the TB
++// and the data cache are flushed (ARMv7 forbids mismatched memory types).
++//
++
+=6 743 3
++            KeSweepDcache (TRUE);                                           \
+=4 874 3
++// A deleted frame has bit 31 of its PTE address clear (MI_SET_PFN_DELETED).
++//
+=6 1084 2
++    PPFN->PteAddress = (PMMPTE)((ULONG)PPFN->PteAddress | 0x80000000);
++
++//
++// The system PTEs reserved to zero pages with (NT 5), as on x86.
++//
+=6 359 3
++#define MM_SESSION_SPACE_DEFAULT_END ((ULONG)MM_PAGED_POOL_START)
+=2 121 3
++//
++// The system space of a 32-bit system that a boot option may extend (x86's
++// /USERVA), and the extra PTEs of such a system: none on ARM (dataarm.c).
++//
+=6 206 2
+=6 209 1
++extern ULONG MiExtraPtes1;
+=2 123 3
++//
++// A range mapped with another cache attribute: MI_PREPARE_FOR_NONCACHED has
++// flushed the data cache already (as on x86, nothing more).
++//
++
+=6 776 2
+=6 3038 1
++            KdPrint(("MM:***PC %p, CPSR %p\n",                          \
++                     ((PKTRAP_FRAME) (TrapInformation))->Pc,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->Cpsr));        \
++            KdPrint(("MM:***R0 %p, R1 %p R2 %p R3 %p\n",                \
++                     ((PKTRAP_FRAME) (TrapInformation))->R0,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->R1,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->R2,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->R3));
+=6 215 2
+=6 621 1
+=6 625 2
++//
++// Pages are executable whenever readable (no execute permission in the PTE).
++//
+=6 626 2

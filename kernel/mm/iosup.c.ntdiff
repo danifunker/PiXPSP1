@@ -1,0 +1,11 @@
+#ntdiff nt/base/ntos/mm/iosup.c
+=1 1 4744
++#elif defined(_ARM_)
++            OriginalPte.u.Hard.CachePolicy = PteContents.u.Soft.PageFileLow;
+=1 4745 41
++#elif defined(_ARM_)
++            PteContents.u.Soft.PageFileLow = OriginalPte.u.Hard.CachePolicy;
+=1 4786 24
++#elif defined(_ARM_)
++            PteContents.u.Hard.CachePolicy = OriginalPte.u.Hard.CachePolicy;
+=1 4810 6995

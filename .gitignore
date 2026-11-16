@@ -66,3 +66,13 @@ ported/base/published/arc.w
 ported/base/published/ntimage.w
 boot/inc/bldr.h
 boot/lib/blcache.c
+kernel/io/iomgr/dumpctl.h
+kernel/init/init.c
+kernel/mm/mi.h
+kernel/mm/arm/miarm.h
+kernel/mm/sysptes.c
+kernel/mm/specpool.c
+kernel/mm/mapcache.c
+kernel/mm/mmfault.c
+kernel/mm/iosup.c
+kernel/mm/debugsup.c

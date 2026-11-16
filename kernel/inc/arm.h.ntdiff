@@ -329,6 +329,9 @@
 =1 1153 10
 =4 2901 8
 =1 1170 7
++// Float of the I/O manager's per processor IRP lookaside lists.
+=4 2820 4
++//
 +// Processor power state
 +//
 +

@@ -1,0 +1,4 @@
+#ntdiff nt/base/ntos/mm/specpool.c
+=1 1 129
++#if defined (_X86_) || defined (_ARM_)
+=1 131 2470

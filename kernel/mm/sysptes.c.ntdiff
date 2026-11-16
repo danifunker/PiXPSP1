@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/mm/sysptes.c
+=1 1 228
++#elif defined(_X86_) || defined(_ARM_)
+=1 230 64
++#elif defined(_X86_) || defined(_ARM_)
+=1 295 2121

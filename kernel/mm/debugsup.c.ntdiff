@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/mm/debugsup.c
+=1 1 104
++#if defined(NT_UP) || defined(_IA64_) || defined(_ARM_)
+=1 106 21
++#if defined(NT_UP) || defined(_IA64_) || defined(_ARM_)
+=1 128 820

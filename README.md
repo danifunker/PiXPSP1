@@ -90,6 +90,15 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
 
 0. **Headers and build.** ARM sections in the public headers, ksarm.h, PINT's build scripts reading XP's
    `sources.inc`/`dirs`, ARM sources taken from the Alpha lists. Done when ntoskrnl's libraries compile.
+   Status: every library of `base\ntos` compiles for ARM, uniprocessor and multiprocessor, from XP's portable
+   sources (`build/make-xplib.sh`, with `ARMSTUB=1` for the ARM sources of each `arm\sources` list, which phase 1
+   writes from PINT's and Alpha's). Two of ex's sources, `exinit.c` and `systime.c`, are in no tree (Gaps); phase 1
+   writes them, once ntoskrnl links. mm's machine header, `mm\arm\miarm.h`, is PINT's (the MIPS R4000 page tables and
+   PTE formats PINT's ARM TB code fills from: 4 KB pages, 4 MB page directory entries, the self map at 0xC0000000)
+   with NT 5's additions taken from XP's Alpha and x86 headers: session space at 0xDE000000 (where Alpha has it),
+   the VAD bitmap page in hyperspace, the zeroing PTEs, the paging file and fault status encodings. XP's own Alpha
+   no longer compiled there (its 32-bit headers lack NT 5's fields), so where XP's generic 32-bit code assumes x86's
+   PTE bits (owner, large pages, cache bits), ARM takes the 64-bit or Alpha path instead.
 1. **Kernel to a console in QEMU.** ke (traps, context switch, IRQL, spinlocks, APCs, callbacks, KPCR/KPRCB), mm
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
