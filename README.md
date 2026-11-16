@@ -47,7 +47,10 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    multiprocessor kernel. Done at the desktop with SMP. **Pi.**
 4. **Devices.** bcmeth on NDIS 5.1 with TCP/IP, bcmusb input, bcmsound, bcmwlan. Done when the network and sound work on
    real hardware. **Pi.**
-5. **Setup card.** XP's text and GUI setup on ARC, as PINT 4.0's setup card.
+5. **DirectX 8.1.** DirectDraw, DirectSound, DirectInput, DirectMusic, DirectPlay, Direct3D on the software
+   rasterizer. **Pi.**
+6. **Setup card.** XP's text and GUI setup on ARC, as PINT 4.0's setup card, files expanded, one FAT32 partition.
+7. **Direct3D on the GPU.** A Direct3D driver for the VideoCore GPU, after everything else works. **Pi.**
 
 ## Drivers
 
@@ -71,40 +74,95 @@ carry over; GUI setup is all PnP and INFs. The hives come from XP's `hive*.inx`,
 
 ## Gaps in the XP SP1 tree
 
-Everything is compiled for ARM, so a component the tree has only as x86 libraries is as missing as one it lacks.
+Everything is compiled for ARM, so a component the tree has only as x86 libraries is as missing as one it lacks. The
+same leak has Windows Server 2003 (`nt5src/Source/Win2K3`, same NT 5 code base); it was checked for every gap below
+and fills only the Remote Desktop stack.
 
 Filled from the other leaks or from PINT:
 
-- **winlogon.exe**: not in XP's tree (`ds/security/gina/winlogon`); Windows 2000's (`windows/gina/winlogon`) as the base.
+- **winlogon.exe**: not in XP's tree nor Server 2003's (`ds/security/gina/winlogon`: both `dirs` files name it, neither
+  tree has it; the only `TARGETNAME=winlogon` is the `sunlogon` stub); Windows 2000's (`windows/gina/winlogon`) as the
+  base, under XP's msgina (which both trees have).
 - **mswsock, msafd** (Winsock's provider; nothing networks without them): Windows 2000's `net/sockets/winsock2`.
 - **oleaut32** (and stdole2.tlb): NT 4.0's `oleauto`, as PINT builds it.
 - **rsaenh/rsabase**: NT 4.0's `windows/base/ntcrypto/scp`.
 - **rsa32, bignum** (SHA, MD5, RC4, DES for advapi32, rpcrt4...; x86 libraries only): written anew, on BearSSL (in PINT's IE).
 - **winhlp32**: NT 4.0's `win4help`. **mfc42**: PINT's MFC 4.2.
+- **Remote Desktop** (rdpwd, rdpdd, tsddd, rdpclip, mstsc; Fast User Switching may want tsddd): Server 2003's
+  `termsrv`. Later.
 
-Missing everywhere; written, stubbed or left out:
+Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left out:
 
-- **cabinet.dll** (FDI/FCI): text setup and setupapi decompress with it. A new one, or a setup card with expanded files.
+- **cabinet.dll** (FDI/FCI): not needed for setup, whose card has its files expanded (below). setupapi and the text
+  setup driver still link it; a stub that reports "no cabinet" until something needs a real one.
 - **usp10** (Uniscribe): lpk and riched20 link it. A stub without complex scripts.
 - **jscript, vbscript, Windows Script Host, msxml**: the Help and Support Center and parts of the shell use them. Out.
 - **fontsub, t2embed, the Type 1 font drivers**: stubs.
-- **DirectShow, Windows Media Player, the RDP stack (Fast User Switching may want tsddd), COM+, MDAC, activation
-  (licdll), the command-line TCP/IP tools**: out, or later (PINT has ping, tracert, netstat from this tree).
-- No ARM in the Direct3D geometry libraries (x86 only); `base/mvdm` and `wow64` are x86 only and skipped.
+- **DirectShow** (quartz: video in games' cutscenes, media playback), **Windows Media Player, COM+, MDAC**: out, or
+  later. Old AVI playback (Video for Windows, mciavi32) is in the tree.
+- **arp, route, hostname, ftp, tftp, finger, rsh...**: the tree has ipconfig, netstat, pathping, ping, tracert.
+- `base/mvdm` (NTVDM, 16-bit Windows) and `wow64` are x86 only and skipped.
 
-## From an XP SP1 CD (I386)
+## Decisions
+
+- **Setup card with expanded files.** The setup card holds every file uncompressed (space is no concern), as PINT
+  4.0's does; text setup copies them as they are, so no cabinet.dll and no `*.??_` names.
+- **One FAT32 partition** on the card, for the Pi's boot files, NT and the data, grown with the card
+  (`fatresize`/GParted). XP's fastfat and its loader (`base/boot/lib/fatboot.c`, `IsBpbFat32`) read FAT32, and XP mounts
+  FAT32 volumes larger than the 32 GB its own format makes. Two changes: PINT's firmware reads the card with NT 4.0's
+  boot library (`boot.lib`, `build/build.sh`), which has no FAT32, so it links XP's instead; and
+  `sdcard/make-sd-image.sh` formats with `mkfs.vfat -F 32` instead of `-F 16`. Files stay under 4 GB (FAT32's limit).
+- **No activation.** Nothing needs patching out:
+  - the logon-time activation check is XP's winlogon, which the tree lacks; Windows 2000's winlogon, used instead,
+    has none;
+  - licdll (the license agent) and wpabaln (the reminder balloons) are not in the tree and not built;
+  - setup's `Activationrequired()` (`base/ntsetup/syssetup/utils.cpp`) only decides whether to auto-activate and
+    whether to put back the "Activate Windows" shortcut; without licdll it says "required", so the shortcut is dropped
+    from `syssetup.inx` (data, not code) and OOBE is skipped (unattended setup, as PINT's);
+  - the kernel's expiry (`ExpNtExpirationData`) is set only by evaluation media's hives; the build's hives don't.
+- **No product key.** XP's key check (`pidgen.dll`, `base/ntsetup/pidgen`) links `shortsig.lib`, `bignum.lib` and
+  `rsa32.lib`, which exist only as x86 libraries, so it cannot be built for ARM at all. Its place takes our own
+  `pidgen.dll` with the same seven exports (`PIDGenA/W`, `PIDGenSimpA/W`, `SetupPIDGenA/W`, `VerifyPIDSequenceW`) that
+  takes any key and returns a well-formed product ID, the way the other missing DLLs get replacements; and the
+  unattended answer file gives a fixed placeholder key, so setup never shows the key page (`syssetup/pid.c`: a key in
+  the answer file skips the dialog). No change to setup's code.
+- **DirectX 8.1** (XP SP1's) is part of the system, below.
+
+## DirectX 8.1
+
+The tree has all of it, the same as Server 2003 (both DirectX 8.x; neither has DirectX 9):
+
+| Part | Where | On the Pi |
+|---|---|---|
+| DirectDraw (`ddraw`, `dxg.sys`) | `multimedia/directx/dxg/dd`, `windows/core/dxkernel` | works in emulation on any display driver; a DirectDraw HAL in bcmvideo's display driver (primary surface, flip, blits to the framebuffer) for full-screen page flipping |
+| Direct3D 8 (`d3d8`, `d3d8thk`) | `dxg/d3d8` | the x86 geometry libraries (ikpsgp, iwpsgp, x3d) are already left out for AMD64 and IA64 (`d3d8/bldlink.inc`): ARM takes the same path, the portable C pipeline |
+| Direct3D 7 and earlier (`d3dim700`) | `dxg/d3d` | as d3d8 |
+| software rasterizers | `dxg/swrast/rgb` (`d3d8rgb`, C spans in `cspan`, the MMX spans x86 only), `dxg/ref8` (`d3dref8`) | the Pi has no Direct3D hardware driver, so 3D runs on these |
+| DirectSound, DirectSound3D | `directx/dsound` | over bcmsound's wave device (emulated mode) |
+| DirectInput 7 and 8 | `directx/dinput` | keyboard and mouse; joysticks only with HID (bcmusb today has none) |
+| DirectMusic (`dmusic`, `dmime`, `dmsynth`...) | `directx/dmusic` | software synthesizer over DirectSound |
+| DirectPlay 4 and 8 | `media/dplayx`, `directx/dplay` | over Winsock (needs mswsock, from Windows 2000) |
+| `dxdiag` | `directx/dxdiag` | |
+
+3D in games: they ask for a hardware ("HAL") Direct3D device, and without a GPU driver there is none. Until the rest
+works, Direct3D runs on the software rasterizer. The Direct3D driver for the VideoCore GPU (Mesa's vc4 and v3d drivers
+as the reference) is a large project of its own, taken up after everything else works.
+
+## From the XP SP1 CD
+
+`Software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso` on the NAS: volume
+`XRMPFPP_EN`, Windows XP Professional with SP1, 29 August 2002, 6,659 files, complete. Data only, no CD code is used
+(`DRIVER.CAB`, `SP1.CAB` and the rest are x86 code). Its names are `layout.inx`'s with the extension's last letter `_`
+(`NTCMDSW.CH_`), expanded with `cabextract`/`expand`; Professional's help files end in `W` (Home's in `P`).
 
 The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallpapers, Luna's bitmaps (packthem makes
-`luna.msstyles`), the NLS tables and the setup INFs and hives. The CD gives what it lacks; names are `layout.inx`'s with
-the extension's last letter `_` (`NTCMDSP.CH_`), expanded with `cabextract`/`expand`. Data only, no CD code is used:
+`luna.msstyles`), the NLS tables and the setup INFs and hives. From the CD's `I386`:
 
-- help: `ntdefp.chm`, `ntartp.chm`, `ntcmdsp.chm`, `windp.chm`, `wind_p.chq`, `glosp.chm`, `howtop.chm`,
-  `whatnewp.chm`, `common.chm`, `notepad.chm`, `mspaint.chm`, `calc.chm`, `sysdmp.chm`, `displayp.chm`, `mouse.chm`,
-  `access.chm`, `iexplore.chm`, `windows.hlp`, `winhlp32.hlp`, `windows.cnt`, `winhlp32.cnt`;
-  `pchdt_p3.cab` only if the Help and Support Center ever runs (it needs the script engines);
-- sounds: `sound*.wav`, `wmpaud1-9.wav`, `music.wma`;
-- the themes `luna.the`, `classic.the`;
-- OOBE and activation art (`wpa*.jpg`, `oemcoa.jpg`, `mslogo.jpg`...) only if OOBE runs.
+- help: `NTDEFW.CH_`, `NTARTW.CH_`, `NTCMDSW.CH_`, `WIND_W.CH_`, `GLOSW.CH_`, `HOWTOW.CH_`, `WINDOWS.HL_` and the
+  rest of the `*.CH_`, `*.HL_`, `*.CN_` files `layout.inx` names (262 `.CH_` on the CD); `PCHDT_W3.CA_` only if the
+  Help and Support Center ever runs (it needs the script engines);
+- sounds: `SOUND*.WA_`, `MUSIC.WM_`;
+- themes: `LUNA.TH_`, `CLASSIC.TH_`.
 
 ## QEMU
 
