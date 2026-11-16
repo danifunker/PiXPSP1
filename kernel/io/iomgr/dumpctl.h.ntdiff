@@ -1,0 +1,8 @@
+#ntdiff nt/base/ntos/io/iomgr/dumpctl.h
+=1 1 80
++#elif defined(_ARM_)
++
++#define PROGRAM_COUNTER(_context)   ((_context)->Pc)
++#define STACK_POINTER(_context)     ((_context)->Sp)
++#define CURRENT_IMAGE_TYPE()        IMAGE_FILE_MACHINE_ARMNT
+=1 79 118

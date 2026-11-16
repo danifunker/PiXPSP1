@@ -20,12 +20,11 @@ set -u
 B=$(cd "$(dirname "$0")" && pwd)
 R=/work/RASPI G=$R/obj/xp/gen
 V=$(bash $B/xptree.sh) || exit 1
-if [ -f $G/.stamp ] && [ -z "$(find $R/ported $R/kernel/makefil0 $R/kernel/inc $B/xpgen.sh $B/nmk.awk -newer $G/.stamp -print -quit 2>/dev/null)" ]; then
+if [ -f $G/.stamp ] && [ -z "$(find $R/ported $R/kernel/makefil0 $R/kernel/inc $B/xpgen.sh $B/xpnmk.sh $B/nmk.awk -newer $G/.stamp -print -quit 2>/dev/null)" ]; then
     exit 0
 fi
 echo ">> header pass (xpgen.sh)"
 rm -rf $G; mkdir -p $G/obj
-HOST="bash $R/tools/host.sh"
 
 # The path macros of makefile.plt (srcmacro.sh: SDK_INC_PATH, PROJECT_ROOT...) as paths of the view
 MACROS=$(bash $B/srcmacro.sh /work/nt/base/ntos/ke/up/sources "*" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" |
@@ -33,48 +32,10 @@ MACROS=$(bash $B/srcmacro.sh /work/nt/base/ntos/ke/up/sources "*" | grep -E "^[A
 # (inputs in the view, outputs of a publish in obj/xp/gen at the path of the view they stand for)
 togen() { local p=$1; case $p in $V/*) echo $G/${p#$V/} ;; *) echo $p ;; esac; }
 
-# nmk.awk's commands: an output (its directory made); a publish ({a=b} of PUBLISH_CMD) to gen
-nmk_o() { mkdir -p "$(dirname "$1")"; echo "$1"; }
-nmk_new() { cat > "$(nmk_o $1)"; }
-nmk_add() { cat >> "$(nmk_o $1)"; }
-nmk_cat() { cat "$1" >> "$(nmk_o $2)"; }
-nmk_type() { cat "$1" > "$(nmk_o $2)"; }
-nmk_copy() { cp "$1" "$(nmk_o $(togen $2))"; }
-nmk_hextract() {
-    local a=()
-    while [ $# -gt 0 ]; do
-        case $1 in
-        -o) a+=(-o "$(nmk_o $2)"); shift 2 ;;
-        -lt) a+=(-lt "$2"); shift 2 ;;
-        -bt) a+=(-bt "$2" "$3"); shift 3 ;;
-        *) a+=("$1"); shift ;;
-        esac
-    done
-    $HOST hextract "${a[@]}" > $G/obj/hextract.log 2>&1 || { cat $G/obj/hextract.log >&2; return 1; }
-    ! grep -qi "unable" $G/obj/hextract.log || { cat $G/obj/hextract.log >&2; return 1; }
-}
-# run DIR MAKEFILE TARGET O: TARGET in DIR of the view as nmake makes it, $(O) being O: first
-# the dependents the makefile has rules for (once each), then its recipe
-nmk() {
-    local d=$V/$1 o=$4
-    ( cd $d && NMK_KEEP=" " NMK_MACROS="$MACROS
-O=$o
-COPYRIGHT_STRING=Copyright (c) Microsoft Corporation. All rights reserved." NMK_TARGET="$3" awk -f $B/nmk.awk $d/$2 )
-}
-made=" "
-run() {
-    local t
-    mkdir -p $4
-    # (the pass starts from nothing: a target there was made by it, or put there for it)
-    [ -e "$3" ] && return 0
-    case $made in *" $1/$2:$3 "*) return 0 ;; esac
-    made="$made$1/$2:$3 "
-    NMK_RULE=1 nmk "$@" > /dev/null || return 0
-    for t in $(NMK_DEPS=1 nmk "$@" | tr -s " \t" "\n\n"); do
-        case $t in $4/*) run $1 $2 $t $4 || return 1 ;; esac
-    done
-    nmk "$@" > $G/obj/nmk.sh && ( cd $V/$1 && . $G/obj/nmk.sh ) < /dev/null || { echo "xpgen: $1/$2 $3 failed" >&2; return 1; }
-}
+# the recipes, run as nmake runs them (xpnmk.sh), their work in gen's obj
+W=$G/obj
+. $B/xpnmk.sh
+
 # publish FILE DEST...: FILE (of the view) as each DEST (paths of the view) in gen
 publish() { local f=$1 t; shift; for t; do mkdir -p $(dirname $(togen $t)); cp $f $(togen $t); done; }
 

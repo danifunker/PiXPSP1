@@ -49,6 +49,26 @@ CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3
 
 DIR=/tmp/xplib; rm -rf $DIR; mkdir -p $DIR
 OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
+
+# Pass 0: what the makefile.inc of the component makes for its sources, by its rules
+# (..\error.c: $(O)\error.h, of generr.obj), in $(O) of the component in the view (obj\arm, on its
+# include path), made anew each build; an object of no recipe is compiled from its source
+# (nmk_obj: nmake inference rule), as the sources are
+MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
+if [ -n "$MK" ]; then
+  O=$VD/obj/arm W=$DIR/nmk
+  rm -rf $O; mkdir -p $O $W
+  MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
+  nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
+  . ./xpnmk.sh
+  for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+    t=$(echo $s | tr "\\\\" /)
+    NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null || continue
+    for d in $(NMK_DEPS=1 nmk ${COMP} $MK "$t" $O | tr -s " \t" "\n\n"); do
+      case $d in $O/*) run ${COMP} $MK $d $O || { echo "   pass 0 failed: $d"; exit 1; } ; echo "   pass 0: ${d#$VD/}" ;; esac
+    done
+  done
+fi
 echo ">> compiling $COMP ($NAME.lib)"
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)

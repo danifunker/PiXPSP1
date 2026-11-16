@@ -6,8 +6,7 @@
 # GUIDLIB runs) come first, with the C run-time and
 # headers of the SDK of Microsoft C, as NT took them from the SDK of the machine it
 # was built on. Then the header pass (build/mkgen.sh), ksarm.h, NT's C run-time (each
-# made when missing) and the import libraries of kernel32, user32 and advapi32; then GENSRV, GENERR (and
-# rtl\error.h), RC, RCPP, MIDL with its parser tools, SOLIDPP, UIXPORT, MAPMSG and GUIDLIB,
+# made when missing) and the import libraries of kernel32, user32 and advapi32; then GENSRV, RC, RCPP, MIDL with its parser tools, SOLIDPP, UIXPORT, MAPMSG and GUIDLIB,
 # NT console programs of NT's headers and static C run-time (RC is its front end and RCDLL
 # in one program), and the import library of ntdll the registry tools take. MIBCC links
 # snmp.lib, the import library of snmpapi.dll, which the build makes: it is made alone, after it.
@@ -64,6 +63,8 @@ tool aliasobj $S/vctools/crt/libw32/tools/source
 tool munge /work/nt/sdktools/munge
 # (XP: GENLVL of the header pass, the debug print filter of base\published\componentid.tab)
 tool genlvl /work/nt/sdktools/genlvl
+# (XP: GENERR, rtl's error.h from the table of generr.c, make-xplib.sh pass 0)
+tool generr /work/nt/sdktools/generr
 mkdir -p /tmp/src && cp -p /work/RASPI/tools/pe2img.c /work/RASPI/tools/midl/midlcpp.c /work/RASPI/tools/msvcexe.c /tmp/src/
 tool pe2img /tmp/src
 tool midlcpp /tmp/src
@@ -134,13 +135,7 @@ if [ "$ONLY" != mibcc ]; then
 ntc $T/gensrv $S/gensrv $(macro $S/gensrv C_DEFINES) -- $S/gensrv/gensrv.c
 prog gensrv libc $T/gensrv/gensrv.obj
 
-# GENERR, as rtl\user\makefile.inc builds and runs it: rtl\error.h
-D=/work/private/ntos/rtl/user
-ntc $T/generr $D $(macro $D C_DEFINES) -- /work/private/ntos/rtl/generr.c
-prog generr libc $T/generr/generr.obj
-host generr $T/error.h > /dev/null
-tr -d "\r" < $T/error.h > /work/RASPI/obj/gen/error.h
-echo "   obj/gen/error.h"
+# (GENERR is XP's, above: rtl's error.h is made by the pass 0 of make-xplib.sh)
 
 # RC: RCDLL, the compiler, with its front end, and the message table of RCDLL
 # (rcmsgs.mc, by mc in mcinc.sh as rcdll\makefile.inc makes it). RC compiles its own

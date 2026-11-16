@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/mm/mi.h
+=1 1 54
++#elif defined(_ARM_)
++#include "..\mm\arm\miarm.h"
+=1 54 7430

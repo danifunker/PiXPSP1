@@ -219,7 +219,7 @@ function command(cmd,    a, n, f, i) {
         sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
         return "nmk_riscdef " substr(cmd, 9)
     }
-    if (a[1] == "rcpp" || a[1] == "solidpp" || a[1] == "binplace" || a[1] == "link32" || a[1] == "uixport" || a[1] == "gensrv" || a[1] == "guidlib" || a[1] == "kbdtool" || a[1] == "prodfilt" || a[1] == "xdosnet" || a[1] == "mibcc")
+    if (a[1] == "rcpp" || a[1] == "solidpp" || a[1] == "binplace" || a[1] == "link32" || a[1] == "uixport" || a[1] == "gensrv" || a[1] == "guidlib" || a[1] == "kbdtool" || a[1] == "prodfilt" || a[1] == "xdosnet" || a[1] == "mibcc" || a[1] == "generr")
         return "nmk_" cmd
     # mkmsg, by the directory of its build (vctools' $(MKMSG_DIR)\mkmsg)
     if (tolower(a[1]) ~ /(^|\/)mkmsg(\.exe)?$/)
