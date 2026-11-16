@@ -1,5 +1,5 @@
-#ntdiff private/ntos/inc/arc.h
-=1 1 1150
+#ntdiff nt/base/published/arc.w
+=1 1 1346
 +//
 +// ARM port: the state a processor starts or restarts in from its restart block,
 +// loaded by the firmware: the integer registers, the stack pointer and the link
@@ -29,19 +29,20 @@
 +    ULONG Lr;
 +    ULONG Pc;
 +    ULONG Cpsr;
-=1 911 7
+=1 993 7
 +} ARM_RESTART_STATE, *PARM_RESTART_STATE;
-=1 1150 19
+=1 1346 20
 +        ARM_RESTART_STATE Arm;
-=1 1169 50
+=1 1366 40
 +#elif defined(_ARM_)
 +
 +//
 +// ARM port: the ARC firmware (arcfw) builds the system parameter block at
 +// physical 0x1000, as the Jazz firmware does.
 +//
-=1 1202 3
-=1 1219 387
++
++#define SYSTEM_BLOCK ((PSYSTEM_PARAMETER_BLOCK)(KSEG0_BASE | 0x1000))
+=1 1405 567
 +//
 +// ARM port (not in the original NT 3.5 arc.h): the processor state the kernel
 +// needs at entry, as the MIPS block, filled by BlSetupForNt. The union is the
@@ -52,8 +53,11 @@
 +// each zero terminated, ended by an empty one, in the loader's heap.
 +//
 +typedef struct _ARM_LOADER_BLOCK {
-=1 1504 5
-=1 1510 8
++    ULONG InterruptStack;
+=1 1807 4
++    ULONG PanicStack;
+=1 1813 6
++    ULONG PcrPage2;
 +    PCHAR Environment;
 +} ARM_LOADER_BLOCK, *PARM_LOADER_BLOCK;
 +
@@ -71,6 +75,6 @@
 +    CHAR VideoFirmwareDate[12];
 +    CHAR VideoFirmwareVersion[64];
 +} ARM_SYSTEM_FIRMWARE_DATA, *PARM_SYSTEM_FIRMWARE_DATA;
-=1 1605 30
+=1 1971 73
 +        ARM_LOADER_BLOCK Arm;
-=1 1635 6
+=1 2044 8

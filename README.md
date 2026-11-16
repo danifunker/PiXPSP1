@@ -166,9 +166,18 @@ Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left ou
   4.0's does; text setup copies them as they are, so no cabinet.dll and no `*.??_` names.
 - **One FAT32 partition** on the card, for the Pi's boot files, NT and the data, grown with the card
   (`fatresize`/GParted). XP's fastfat and its loader (`base/boot/lib/fatboot.c`, `IsBpbFat32`) read FAT32, and XP mounts
-  FAT32 volumes larger than the 32 GB its own format makes. Two changes: PINT's firmware reads the card with NT 4.0's
-  boot library (`boot.lib`, `build/build.sh`), which has no FAT32, so it links XP's instead; and
-  `sdcard/make-sd-image.sh` formats with `mkfs.vfat -F 32` instead of `-F 16`. Files stay under 4 GB (FAT32's limit).
+  FAT32 volumes larger than the 32 GB its own format makes. Files stay under 4 GB (FAT32's limit). Done:
+  - The firmware links XP's boot library, not NT 4.0's (`build/build.sh`): fatboot (FAT32), cdfsboot, nlsboot, and
+    the disk cache and range lists fatboot reads through. The firmware's drivers keep their contexts in the boot
+    library's file table, so the whole firmware is compiled against XP's headers, with the boot library's include
+    path and defines. The firmware's ARM additions to `arc.h` are now in XP's `arc.w`, where the loader and kernel
+    take them too. `arcfw/arm/fwblmem.c` gives the cache the loader routines it calls (descriptors, `ArcCacheClose`):
+    the firmware never starts the cache, so fatboot reads the card directly. The boot run-time library and the C
+    run-time are still PINT's NT 4.0 builds, until the ARM rtl is built from XP's tree.
+  - `sdcard/make-sd-image.sh` makes a FAT32 partition (type 0x0c). The setup card stays FAT16 until it installs XP
+    (it installs NT 4.0, which can't read FAT32).
+  - Checked in QEMU on a FAT32 card: the boot menu, the ARC DOS shell listing a directory of 120 files over many
+    clusters and reading a nested file, and the default entry starting the loader from `\os\winnt50`.
 - **No activation.** Nothing needs patching out:
   - the logon-time activation check is XP's winlogon, which the tree lacks; Windows 2000's winlogon, used instead,
     has none;
