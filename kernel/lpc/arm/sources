@@ -1,0 +1,7 @@
+!IF 0
+
+The ARM sources of LPC (lpc\alpha\sources).
+
+!ENDIF
+
+ARM_SOURCES=..\arm\lpcmove.c

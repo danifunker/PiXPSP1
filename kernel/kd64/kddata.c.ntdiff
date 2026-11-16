@@ -1,0 +1,8 @@
+#ntdiff nt/base/ntos/kd64/kddata.c
+=1 1 446
++#elif defined(_ARM_)
++
++//
++// No checks for now: no debugger knows the ARM layouts yet.
++//
+=1 446 6

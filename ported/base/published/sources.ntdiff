@@ -1,0 +1,6 @@
+#ntdiff nt/base/published/sources
+=1 1 94
++    {ntarm.w=$(SDK_INC_PATH)\ntarm.h;$(DDK_INC_PATH)\ntarm.h} \
+=1 95 26
++    {nxarm.w=$(SDK_INC_PATH)\nxarm.h}\
+=1 121 161

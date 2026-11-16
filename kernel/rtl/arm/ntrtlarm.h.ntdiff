@@ -1,0 +1,20 @@
+#ntdiff w2k/private/ntos/rtl/alpha/ntrtlalp.h
+=1 1 6
++    ntrtlarm.h
+=1 8 3
++    ARM specific parts of ntrtlp.h: as Windows 2000's ntrtlalp.h (XP lacks
++    rtl\alpha), the routines PINT's ARM run-time library implements to call
++    the exception and termination handlers of a frame (xcptmisc.asm) and to
++    continue at a context (trampoln.asm).
+=1 22 3
+=1 29 3
++    IN ULONG EstablisherFrame,
+=1 33 8
++    IN ULONG EstablisherFrame,
+=1 33 5
+=1 52 4
++    ULONG EstablisherFrame
+=1 57 6
++    ULONG EstablisherFrame
+=1 57 3
+=1 71 3

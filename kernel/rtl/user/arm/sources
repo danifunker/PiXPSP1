@@ -1,0 +1,19 @@
+!IF 0
+
+The ARM sources of the user mode run-time library of ntdll (rtl\user\alpha\sources).
+
+!ENDIF
+
+ARM_SOURCES=..\byteswap.c \
+              ..\arm\capture.asm \
+              ..\arm\context.c \
+              ..\arm\debugstb.asm \
+              ..\arm\exdsptch.c \
+              ..\arm\getcalr.c \
+              ..\arm\largeint.c \
+              ..\arm\mvmem.asm \
+              ..\arm\trampoln.asm \
+              ..\arm\unwindr.c \
+              ..\arm\chandler.c \
+              ..\arm\xcptmisc.asm \
+              ..\arm\slist.asm

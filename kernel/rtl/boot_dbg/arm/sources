@@ -1,0 +1,9 @@
+!IF 0
+
+The ARM sources of the loader's run-time library (rtl\boot_dbg\alpha\sources).
+
+!ENDIF
+
+ARM_SOURCES=..\arm\debugstb.asm \
+              ..\arm\largeint.c \
+              ..\arm\mvmem.asm

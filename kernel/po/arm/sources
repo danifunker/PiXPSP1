@@ -1,0 +1,7 @@
+!IF 0
+
+The ARM sources of power management (po\alpha\sources: the checksum of the hibernation file).
+
+!ENDIF
+
+ARM_SOURCES=..\arm\xsum.c

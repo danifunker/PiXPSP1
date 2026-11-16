@@ -1,0 +1,4 @@
+#ntdiff nt/base/ntos/inc/hal.h
+=1 1 302
++#if defined(_ALPHA_) || defined(_IA64_) || defined(_ARM_) // ntddk ntifs ntndis ntosp
+=1 304 2314

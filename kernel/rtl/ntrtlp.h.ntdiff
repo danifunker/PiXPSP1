@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/rtl/ntrtlp.h
+=1 1 43
++#elif defined(_ARM_)
++#include "arm\ntrtlarm.h"
+=1 43 445

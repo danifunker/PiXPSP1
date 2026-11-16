@@ -21,7 +21,8 @@ resolve() {
         case $c in
         ..) p=$(dirname "$p") ;;
         .) ;;
-        *) n=$(ls "${p:-/}" 2>/dev/null | grep -ix -- "$c" | head -1); [ -n "$n" ] || return 1; p=$p/$n ;;
+        # (nmake's "sources." is the file sources: a trailing dot names a file of no extension)
+        *) c=${c%.}; n=$(ls "${p:-/}" 2>/dev/null | grep -ix -- "$c" | head -1); [ -n "$n" ] || return 1; p=$p/$n ;;
         esac
     done
     echo "$p"
@@ -30,10 +31,13 @@ resolve() {
 portfile() {
     local p
     case $2 in /*) p=$2 ;; *) p=$1/$2 ;; esac
-    p=$(bash "$(dirname "$0")/portdir.sh" "$(realpath -m "$(echo "$p" | tr '\\' /)")")
+    p=$(bash "$(dirname "$0")/portdir.sh" "$(realpath -m "$(echo "$p" | tr '\\' / | sed "s/\\.\$//")")")
     [ -f "$p" ] && echo "$p"
 }
 [ "$1" = --resolve ] && { resolve "$2" "$3" || portfile "$2" "$3"; exit; }
+# (in the XP tree the port's version of a file comes first: its makefile.def, the arm\sources
+# of a component)
+[ "$1" = --resolve-port ] && { portfile "$2" "$3" || resolve "$2" "$3"; exit; }
 # (a component of the port alone, whose directory the tree lacks: the MFC 4.2 DLLs, which NT's
 # build did not make, in a directory of the tree's MFC sources)
 src=$(cd "$(dirname "$1")" 2>/dev/null && pwd || realpath -m "$(dirname "$1")")/$(basename "$1")
@@ -45,8 +49,35 @@ port=$(bash "$(dirname "$0")/portdir.sh" "$(dirname "$src")")/$(basename "$src" 
 [ -f "$port" ] || port=$src
 # (or the one the build made, in a directory the tree leaves empty: ntuser\kbd\tmp\kbdus)
 [ -f "$port" ] || [ ! -f "/tmp/f/gen/${src#/work/private/}" ] || port=/tmp/f/gen/${src#/work/private/}
-awk -v k="$2" -v self="$0" -v src="$src" -v port="$port" -v mk="$mk" '
-function expand(s,    out, name) {
+# The XP tree (/work/nt) is read as nmake reads it under XP's build.exe: the makefile.def of
+# its tools (the port's, with the ARM machine: ported/tools) is read whole, with makefile.plt,
+# project.mk, the SOURCES and the arm\sources of the component (the port's: ARM_SOURCES), and
+# the port's armmk.inc. Macros are kept as defined and expanded when used (a definition that
+# names itself, X=$(X) y, takes its value then), $(X:a=b) substitutes, an undefined macro is
+# empty, and conditions are nmake's expressions (EXIST, [command], comparisons, parentheses).
+case $src in /work/nt/*) xp=1 ;; *) xp=${SRCXP:-0} ;; esac
+awk -v k="$2" -v self="$0" -v src="$src" -v port="$port" -v mk="$mk" -v xp=$xp '
+function expand(s, d,    out, name, i, sb, a, b, v, rs, rl) {
+    if (xp) {
+        if (d > 40) return s
+        out = ""
+        while (match(s, /\$(\$|\([A-Za-z0-9_]+(:[^)]*)?\)|[A-Za-z0-9_@*<?])/)) {
+            # (RSTART and RLENGTH of this match: the expansion of the value matches again)
+            rs = RSTART; rl = RLENGTH
+            name = substr(s, rs + 1, rl - 1); sb = ""
+            if (rl > 2) {
+                name = substr(name, 2, rl - 3)
+                if ((i = index(name, ":")) > 0) { sb = substr(name, i + 1); name = substr(name, 1, i - 1) }
+            }
+            if (name == "$") v = "$"
+            else if (name == "MAKEDIR") v = cwd
+            else v = (name in mac) ? expand(mac[name], d + 1) : ""
+            if (sb != "" && (i = index(sb, "=")) > 0) v = subst(v, substr(sb, 1, i - 1), substr(sb, i + 1))
+            out = out substr(s, 1, rs - 1) v
+            s = substr(s, rs + rl)
+        }
+        return out s
+    }
     out = ""
     while (match(s, /\$(\$|\([A-Za-z0-9_]+\)|[A-Za-z0-9_])/)) {
         name = substr(s, RSTART + 1, RLENGTH - 1)
@@ -57,6 +88,74 @@ function expand(s,    out, name) {
     }
     return out s
 }
+# $(X:a=b): every a of the value b, as nmake substitutes (a literal string, case-sensitive)
+function subst(v, a, b,    out, i) {
+    if (a == "") return v
+    out = ""
+    while ((i = index(v, a)) > 0) { out = out substr(v, 1, i - 1) b; v = substr(v, i + length(a)) }
+    return out v
+}
+# nmake expressions of the XP tree: || && ! == != < > <= >=, parentheses, defined(X), exist(path),
+# "strings", numbers (0x hex too) and [command] (taken as one that succeeded: false)
+function xnum(v) { return v ~ /^-?[0-9]+$/ || v ~ /^0[xX][0-9A-Fa-f]+$/ }
+function xval(v,    n, i) {
+    if (v !~ /^0[xX]/) return v + 0
+    n = 0; v = tolower(substr(v, 3))
+    for (i = 1; i <= length(v); i++) n = n * 16 + index("0123456789abcdef", substr(v, i, 1)) - 1
+    return n
+}
+function xtrue(v) { return xnum(v) ? xval(v) != 0 : (v != "" && v != "0") }
+function xtok(s,    c, w, n, j) {
+    nt = 0; tp = 1
+    while (s != "") {
+        if (match(s, /^[ \t]+/)) { s = substr(s, RLENGTH + 1); continue }
+        c = substr(s, 1, 2)
+        if (c == "||" || c == "&&" || c == "==" || c == "!=" || c == "<=" || c == ">=") { tk[++nt] = c; s = substr(s, 3); continue }
+        c = substr(s, 1, 1)
+        if (c == "(" || c == ")" || c == "!" || c == "<" || c == ">") { tk[++nt] = c; s = substr(s, 2); continue }
+        if (c == "\"") { j = index(substr(s, 2), "\""); if (!j) j = length(s); tk[++nt] = "S" substr(s, 2, j - 1); s = substr(s, j + 2); continue }
+        if (c == "[") { j = index(s, "]"); if (!j) j = length(s); tk[++nt] = "N0"; s = substr(s, j + 1); continue }
+        match(s, /^[^ \t()!<>=|&"]+/)
+        if (RLENGTH <= 0) { s = substr(s, 2); continue }
+        w = substr(s, 1, RLENGTH); s = substr(s, RLENGTH + 1)
+        if ((tolower(w) == "defined" || tolower(w) == "exist" || tolower(w) == "exists") && match(s, /^[ \t]*\(/)) {
+            s = substr(s, RLENGTH + 1); n = 1; j = 0
+            while (n > 0 && j < length(s)) { j++; c = substr(s, j, 1); if (c == "(") n++; else if (c == ")") n-- }
+            tk[++nt] = (tolower(w) == "defined" ? "D" : "E") trim(substr(s, 1, j - 1)); s = substr(s, j + 1)
+            continue
+        }
+        tk[++nt] = "S" w
+    }
+}
+function xor(    v) { v = xand(); while (tp <= nt && tk[tp] == "||") { tp++; v = xand() || v } return v }
+function xand(    v) { v = xtrue(xcmp()); while (tp <= nt && tk[tp] == "&&") { tp++; v = xtrue(xcmp()) && v } return v }
+function xcmp(    a, b, op) {
+    a = xun()
+    if (tp <= nt && (tk[tp] == "==" || tk[tp] == "!=" || tk[tp] == "<" || tk[tp] == ">" || tk[tp] == "<=" || tk[tp] == ">=")) {
+        op = tk[tp++]; b = xun()
+        if (xnum(a) && xnum(b)) { a = xval(a); b = xval(b) }
+        if (op == "==") return a == b; if (op == "!=") return a != b
+        if (op == "<") return a < b; if (op == ">") return a > b
+        if (op == "<=") return a <= b; return a >= b
+    }
+    return a
+}
+function xun(    t, v, cmd, r) {
+    if (tp > nt) return ""
+    t = tk[tp++]
+    if (t == "!") return !xtrue(xun())
+    if (t == "(") { v = xor(); if (tp <= nt && tk[tp] == ")") tp++; return v }
+    if (t ~ /^D/) return (substr(t, 2) in mac) ? 1 : 0
+    if (t ~ /^E/) {
+        t = substr(t, 2); gsub(/"/, "", t)
+        cmd = "bash \"" self "\" --resolve-port \"" cwd "\" \"" t "\""
+        r = ""; cmd | getline r; close(cmd)
+        return r != "" ? 1 : 0
+    }
+    if (t ~ /^N/) return substr(t, 2) + 0
+    return substr(t, 2)
+}
+function xcond(s) { xtok(expand(s)); return xtrue(xor()) }
 function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
 function term(s,    a, op) {
     s = trim(s)
@@ -76,6 +175,7 @@ function term(s,    a, op) {
     return s != "" && s != "0" && s !~ /^\$\(/
 }
 function cond(s,    n, i, j, m, a, b, v) {
+    if (xp) return xcond(s)
     s = expand(s)
     gsub(/\$\([A-Za-z0-9_]+\)/, "", s)
     n = split(s, a, /\|\|/)
@@ -94,6 +194,7 @@ function dirof(f) { sub(/\/[^\/]*$/, "", f); return f }
 # undefined macro leaves it unresolved.
 function locate(p,    i, cmd, r) {
     gsub(/\\/, "/", p); gsub(/["<>]/, "", p)
+    if (xp) return xlocate(p)
     sub(/^\$\((BASEDIR|_NTROOT|_NTBINDIR)\)/, "/work", p)
     if (p ~ /\$/) return ""
     for (i = nest; i >= 1; i--) {
@@ -102,6 +203,30 @@ function locate(p,    i, cmd, r) {
         if (r != "") return r
     }
     return ""
+}
+# In the XP tree: an absolute path; a path from . or .. from the directory nmake runs in (that of
+# the component: the .\sources. of makefile.def, ..\$(TARGET_DIRECTORY)\sources.); a name from the
+# directory of the including file, then those of the files including it, then that of the component.
+# The version of the port of each is taken first (srcmacro.sh --resolve-port).
+function xlocate(p,    i) {
+    if (p ~ /^\//) return xres("", p)
+    if (p ~ /^\.\.?\//) return xres(cwd, p)
+    for (i = nest; i >= 1; i--) if (xres(dirs[i], p) != "") return xfound
+    return xres(cwd, p)
+}
+# (the directory of a file found, xdir, is that of the tree it stands for, also for the version
+# of the port: the includes of the makefile.plt of the port are those of the tools of the tree)
+function xnorm(p,    n, a, i, o, k) {
+    n = split(p, a, "/"); k = 0
+    for (i = 1; i <= n; i++) { if (a[i] == "" || a[i] == ".") continue; if (a[i] == "..") { if (k) k--; continue } o[++k] = a[i] }
+    p = ""; for (i = 1; i <= k; i++) p = p "/" o[i]
+    return p
+}
+function xres(d, p,    cmd, r) {
+    cmd = "bash \"" self "\" --resolve-port \"" (d == "" ? "/" : d) "\" \"" p "\""
+    r = ""; cmd | getline r; close(cmd)
+    xfound = r; xdir = dirof(xnorm((p ~ /^\// ? "" : d "/") p))
+    return r
 }
 function include(f, d,    line) {
     dirs[++nest] = d != "" ? d : dirof(f)
@@ -126,6 +251,13 @@ function take(line,    d, w, rest, c, more, n, v, f) {
             c = !taken[depth] && cond(rest)
             if (c) taken[depth] = 1
             on[depth] = on[depth - 1] && c
+        } else if (w == "ELSE" && toupper(rest) ~ /^IF(N?DEF)?([ \t(]|$)/) {
+            # (!ELSE IF, !ELSE IFDEF, !ELSE IFNDEF: an !ELSEIF)
+            w = toupper(rest); sub(/[ \t(].*/, "", w); rest = substr(rest, length(w) + 1)
+            c = w == "IF" ? cond(rest) : (w == "IFDEF" ? (trim(rest) in mac) : !(trim(rest) in mac))
+            c = !taken[depth] && c
+            if (c) taken[depth] = 1
+            on[depth] = on[depth - 1] && c
         } else if (w == "ELSE") {
             on[depth] = on[depth - 1] && !taken[depth]; taken[depth] = 1
         } else if (w == "ENDIF") {
@@ -134,7 +266,8 @@ function take(line,    d, w, rest, c, more, n, v, f) {
             delete mac[trim(rest)]
         } else if (on[depth] && w == "INCLUDE") {
             f = trim(expand(rest))
-            if (tolower(f) ~ /makefile\.def$/) { if (!sources++) { include(port, dirof(src)); mfc() } }
+            if (xp) { if ((f = locate(f)) != "") include(f, xdir) }
+            else if (tolower(f) ~ /makefile\.def$/) { if (!sources++) { include(port, dirof(src)); mfc() } }
             else if ((f = locate(f)) != "") include(f)
         }
         return
@@ -147,9 +280,13 @@ function take(line,    d, w, rest, c, more, n, v, f) {
     if (cont != "") line = cont " " line
     if (more) { cont = line; return }
     cont = ""
-    if (line !~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) return
+    # (XP: a name may start with a digit, 386=0; a rule, x: y, or a command is no definition)
+    if (xp) { if (line !~ /^[A-Za-z0-9_]+[ \t]*=/) return }
+    else if (line !~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) return
     n = line; sub(/[ \t]*=.*/, "", n)
     v = line; sub(/^[^=]*=[ \t]*/, "", v)
+    # (XP: kept as defined, to be expanded when used, but a definition that names itself)
+    if (xp && index(v, "$(" n ")") == 0 && index(v, "$(" n ":") == 0) { mac[n] = trim(v); return }
     v = trim(expand(v)); mac[n] = v
 }
 # makefile.def after the SOURCES of a component of MFC (USE_MFC, USE_MFCUNICODE): the entry, run-time
@@ -190,12 +327,16 @@ function mfc(    u, s, v, d, l) {
     mac["MFC_FLAGS"] = v
 }
 BEGIN {
-    depth = 0; on[0] = 1; nest = 0; sources = 0
+    depth = 0; on[0] = 1; nest = 0; sources = 0; cwd = dirof(src)
     mac["NTMAKEENV"] = "\\nt\\public\\oak\\bin"; mac["FREEBUILD"] = "1"
+    # (the XP tree: its BASEDIR, makefile.def in its tools, an ARM build)
+    if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" }
     n = split(ENVIRON["SRCMACROS"], pre, " ")
     for (i = 1; i <= n; i++) if ((j = index(pre[i], "=")) > 1) mac[substr(pre[i], 1, j - 1)] = substr(pre[i], j + 1)
     if (mk != "") include(mk, dirof(src))
-    if (!sources) { depth = 0; include(port, dirof(src)); mfc() }
-    if (k == "*") for (n in mac) print n "=" mac[n]
-    else print (k in mac) ? mac[k] : ""
+    # (XP: a component of the port alone, of no makefile: makefile.def itself)
+    if (xp && mk == "") { depth = 0; f = locate(mac["NTMAKEENV"] "/makefile.def"); if (f != "") include(f) }
+    else if (!xp && !sources) { depth = 0; include(port, dirof(src)); mfc() }
+    if (k == "*") for (n in mac) print n "=" (xp ? expand(mac[n]) : mac[n])
+    else print (k in mac) ? (xp ? expand(mac[k]) : mac[k]) : ""
 }' | tr -s ' \t' ' '

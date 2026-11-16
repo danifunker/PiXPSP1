@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/inc/ex.h
+=1 1 391
++#if defined(_ALPHA_) || defined(_IA64_) || defined(_AMD64_) || defined(_ARM_)
+=1 393 106
++#if defined(_AMD64_) || defined(_AXP64_) || defined(_IA64_) || defined(_ARM_)
+=1 500 4712

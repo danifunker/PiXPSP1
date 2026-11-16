@@ -1,0 +1,8 @@
+#ntdiff nt/base/published/mce.h
+=1 1 30
++#if defined(_X86_) || defined(_IA64_) || defined(_AMD64_) || defined(_ARM_)
+=1 32 46
++#if defined(_X86_) || defined(_ARM_)
+=1 79 32
++#if defined(_X86_) || defined(_AMD64_) || defined(_ARM_)
+=1 112 1130

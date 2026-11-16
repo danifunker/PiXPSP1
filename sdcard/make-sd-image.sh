@@ -79,7 +79,7 @@ done' _ "${new[@]}"
 fi
 
 echo ">> assembling $IMG (MBR + FAT16: firmware, config.txt, arcfw.bin, root/)"
-docker run --rm -v "$ROOT":/work -v "$ROOT/../private":/nt/private:ro -v "$ROOT/../public":/nt/public:ro -w /work/sdcard -e IMG="$IMG" -e SIZE_MB="$SIZE_MB" \
+docker run --rm -v "$ROOT":/work -v "$ROOT/../../nt40/private":/nt/private:ro -v "$ROOT/../../nt40/public":/nt/public:ro -w /work/sdcard -e IMG="$IMG" -e SIZE_MB="$SIZE_MB" \
     --entrypoint bash tenox7/msvc-arm32 -c '
 set -e
 rm -rf /tmp/sd && mkdir -p /tmp/sd

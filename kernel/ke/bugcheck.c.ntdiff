@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/ke/bugcheck.c
+=1 1 56
++#elif defined(_ARM_)
++
++#define PROGRAM_COUNTER(_trapframe) ((_trapframe)->Pc)
+=1 56 1854

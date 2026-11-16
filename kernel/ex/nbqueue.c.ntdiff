@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/ex/nbqueue.c
+=1 1 41
++#elif defined(_X86_) || defined(_ARM_)
+=1 43 68
++#elif defined(_X86_) || defined(_ARM_)
+=1 112 394

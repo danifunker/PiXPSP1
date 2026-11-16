@@ -1,0 +1,12 @@
+!IF 0
+
+The ARM sources of memory management (mm\alpha\sources): ARMv7 page tables.
+
+!ENDIF
+
+ARM_SOURCES=..\arm\initarm.c \
+              ..\arm\dataarm.c \
+              ..\arm\debugsup.c \
+              ..\arm\hypermap.c \
+              ..\arm\setdirty.c \
+              ..\arm\physsect.c

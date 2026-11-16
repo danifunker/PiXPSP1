@@ -14,24 +14,77 @@ it changes. The XP tree itself is not part of this repository.
     arcfw/     PINT's ARC firmware (Pi boot, SD, USB, HDMI console); the loaders boot from it as from an Alpha's ARC
     boot/      osloader and setupldr on ARC (base/boot: the ARC path of lib/, bldr/, setup/), kdcom, bootvid
     hal/       halarm.dll: NT 5's HAL interface (dispatch tables, PnP and power hooks) over PINT's NT 4.0 HAL
-    kernel/    ke, mm, rtl, ex, ps, kd64 for ARM; headers (ntarm.h, ksarm.h, the ARM parts of winnt.h and ntddk.h)
+    kernel/    base\ntos for ARM: ke, mm, rtl, ex, ps, kd64 (each <comp>\arm\sources, as Alpha's alpha\sources),
+               headers (ntos\inc: arm.h, the ARM parts of the others)
     drivers/   PINT's drivers: bcmemmc (SCSI miniport), bcmeth and bcmwlan (NDIS miniports), bcmusb, bcmvideo, bcmsound
     crt/       msvcrt for ARM
-    ported/    the edit scripts for the rest of the tree (ntdll, win32k, csrss, services, setup, shell...)
+    ported/    the edit scripts for the rest of the tree (ntdll, win32k, csrss, services, setup, shell...); tools/
+               the build's own: makefile.def and makefile.plt with an ARM machine, armmk.inc; nt4/ for files of the
+               NT 4.0 tree
     sdcard/    the system and setup disk images, config.txt, the hives
     build/     the build scripts (PINT's, adapted to XP's sources.inc, dirs and makefile.def)
     tools/     host tools
 
 ## Build
 
-As PINT's: in Docker with Microsoft C for ARM (msvc-arm32). The XP tree (`XPSP1`) goes beside this tree; on the
-development machine it is `BigDisk/src/nt5src/Source/XPSP1/NT`, and outputs go to BigDisk, not the root disk.
+As PINT's: in Docker with Microsoft C for ARM (msvc-arm32), from a mirror of this repository named `RASPI`. The
+build tree is laid out like PINT's, and on the development machine it is `BigDisk/pixp-build`:
+
+    pixp-build/XPSP1          -> the XP SP1 tree (src/nt5src/Source/XPSP1/NT), mounted at /work/nt
+    pixp-build/nt35           -> PINT's (msvc, the ADK of the ARC DOS shell)
+    pixp-build/nt40/private   -> the NT 4.0 tree (the firmware's bases, soundlib, oleaut32...), at /work/private
+    pixp-build/nt40/public    -> the NT 4.0 public tree, at /work/public
+    pixp-build/work/RASPI     the mirror (rsync of `git ls-files -co --exclude-standard`), with obj/
+    pixp-build/work/{nt,private,public}   empty: the containers mount the trees there
+
+The mount points must be real directories: a symlink inside `/work` makes Docker mount the tree at the
+symlink's host path, and `realpath` then leaves `/work`. ntdiffs name XP's files `nt/...` and NT 4.0's
+`private/...`. Outputs go to BigDisk, not the root disk.
+
+A component of the XP tree is read as XP's own build reads it. `build/srcmacro.sh` takes a `sources`
+under `/work/nt` through XP's `makefile.def` and `makefile.plt` (the port's, with an ARM machine), the
+port's `armmk.inc`, `project.mk`, the component's `sources`, `sources.inc` and `arm\sources`. It
+follows nmake's rules: macros expanded when used, `$(X:a=b)`, `EXIST()`, and full `!IF` expressions.
+So `TARGETNAME`, `SOURCES`, `ARM_SOURCES`, the include path (`INCPATH1`) and the defines (`CDEFINES`:
+`_WIN32_WINNT=0x0501`, `NT_UP`, `_NTSYSTEM_`...) are the ones XP's build gives. The sources are read
+from `obj/xp/tree` (`build/xptree.sh`): the XP tree as links, with the port's versions of its files in
+their place, so a header of the tree includes the port's version of its neighbour. Unlike NT 4.0's
+sources, XP's are not filtered; their ARM parts are ntdiffs.
+
+    build/make-xplib.sh base/ntos/rtl/up             # a LIBRARY of the XP tree -> obj/xp/lib/<component>/
+    ARMSTUB=1 build/make-xplib.sh base/ntos/ke/up    # leaving out the ARM sources the port doesn't have yet
+    build/make-ksarm.sh                              # ksarm.h from ke\arm\genarm.c and XP's structures
+
+Before compiling, `make-xplib.sh` runs the header pass (`build/xpgen.sh`, when the port's headers changed). It
+publishes the port's `published` sources and regenerates the public headers with XP's own recipes, into
+`obj/xp/gen`, which the view lays over the tree. XP's build tools that the pass needs are built for the image's
+ARM Wine from XP's sources, as PINT builds NT 4.0's (`tools/make-tools.sh`): `genlvl` (the debug print filter
+of `componentid.tab`), with `munge` (wdm.h) next. ksarm.h goes to `obj/xp/ks`, where XP's ke makefile.inc puts
+`ks$(TARGET_DIRECTORY).h` (`public\sdk\inc`).
 
 ## Plan
 
 The reference for the processor-specific code is XP's Alpha port (32-bit, RISC, ARC boot): `ke/alpha` (24,000
-lines), `mm/alpha`, `ex/alpha`, `ps/alpha`, the Alpha headers in `public/sdk/inc` and the ARC code of `base/boot`.
-PINT's NT 4.0 ARM code is the other half: the same processor work, against older structures.
+lines), `mm/alpha`, `ex/alpha`, `ps/alpha`, `lpc/alpha`, `config/alpha`, `po/alpha`, `ntos/inc/alpha.h` and
+`public/sdk/inc/ntalpha.h`. PINT's NT 4.0 ARM code is the other half: the same processor work, against older structures.
+
+XP SP1 had already started dropping the Alpha port, and its tree has holes there:
+
+- **`rtl/alpha` and `kd64/alpha` are gone.** `rtl/up/alpha/sources` still lists the unwinder and exception dispatch,
+  but the files are not there. Windows 2000's tree has both (`ntos/rtl/alpha`, `ntos/kd64/alpha`), and they are the
+  Alpha reference for those parts, next to PINT's ARM rtl.
+- **No Alpha in the build.** There is no `alphamk.inc`, and `makefile.plt` sets `ALPHA=0`. `ntos/makefil0` makes
+  ntddk.h, wdm.h, nthal.h and ntosp.h from the i386, amd64 and ia64 headers only. The port adds ARM where XP's
+  build does: an `ARM` machine in `makefile.plt`/`makefile.def` and `armmk.inc`; `ntarm.w` and `nxarm.w` in
+  `base/published` (published as `ntarm.h` and `nxarm.h`, as `ntalpha.w` is); `ntos/inc/arm.h` (XP's `alpha.h`
+  layout and tags, PINT's ARM definitions); and ARM branches in `ntdef.w`, `nt.w`, `ntrtl.w`, `ke.h`, `ex.h`,
+  `ntos.h`, `ntrtlp.h` and `ntdbg.w`. The public headers are then made again from these sources by XP's own
+  recipes (`build/xpgen.sh`: `base/published/makefile.inc` for winnt.h, `ntos/makefil0` for ntddk.h, nthal.h,
+  miniport.h, ntifs.h, ntosp.h). Run on the tree's own sources, those recipes reproduce the shipped headers
+  exactly, so the generated headers are the tree's plus ARM.
+- **No 32-bit Alpha loader.** `base/boot/bldr` has only i386 and ia64, and `base/boot/lib` has amd64, axp64, i386,
+  ia64 and a leftover `mips`. Windows 2000's tree has no boot code at all. The ARC model for osloader and setupldr
+  is ia64's ARC path in `base/boot`, alongside PINT's NT 4.0 ARM osloader.
 
 Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real Pi is checked at the marked points.
 
@@ -90,6 +143,10 @@ Filled from the other leaks or from PINT:
 - **winhlp32**: NT 4.0's `win4help`. **mfc42**: PINT's MFC 4.2.
 - **Remote Desktop** (rdpwd, rdpdd, tsddd, rdpclip, mstsc; Fast User Switching may want tsddd): Server 2003's
   `termsrv`. Later.
+
+- **ex\exinit.c, ex\systime.c** (the executive's initialization; system time and time zones): named by
+  `ex/sources.inc` but in none of the XP, Server 2003 or Windows 2000 trees. NT 4.0's (`ntos/ex`) as the base,
+  brought up to XP's interfaces, with XP's ntoskrnl.exe as the reference for what NT 5 added.
 
 Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left out:
 
@@ -151,8 +208,9 @@ as the reference) is a large project of its own, taken up after everything else 
 ## From the XP SP1 CD
 
 `Software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso` on the NAS: volume
-`XRMPFPP_EN`, Windows XP Professional with SP1, 29 August 2002, 6,659 files, complete. Data only, no CD code is used
-(`DRIVER.CAB`, `SP1.CAB` and the rest are x86 code). Its names are `layout.inx`'s with the extension's last letter `_`
+`XRMPFPP_EN`, Windows XP Professional with SP1, 29 August 2002, 6,659 files, complete. Its code is x86
+(`DRIVER.CAB`, `SP1.CAB` and the rest), so none of it runs on the Pi. Where the trees lack something, its binaries are
+the reference for reverse engineering, and their data (resources, dialogs, strings, bitmaps) can be lifted or patched. Its names are `layout.inx`'s with the extension's last letter `_`
 (`NTCMDSW.CH_`), expanded with `cabextract`/`expand`; Professional's help files end in `W` (Home's in `P`).
 
 The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallpapers, Luna's bitmaps (packthem makes

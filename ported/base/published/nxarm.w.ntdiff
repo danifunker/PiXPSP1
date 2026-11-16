@@ -1,0 +1,15 @@
+#ntdiff nt/base/published/nxalpha.w
++/*++
++
++Copyright (c) Microsoft Corporation. All rights reserved.
+=1 4 3
++    nxarm.w
+=1 8 3
++    User mode visible ARM specific structures and constants: the definitions
++    that are included after all other files have been included from nt.h (as
++    nxalpha.w, which has none either).
+=1 21 3
++#ifndef _NXARM_
++#define _NXARM_
+=1 26 13
++#endif // _NXARM_

@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/ps/create.c
+=1 1 508
++#elif defined(_ARM_)
++
++            Thread->Win32StartAddress = (PVOID)ThreadContext->R0;
+=1 508 1932

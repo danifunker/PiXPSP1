@@ -1,0 +1,6 @@
+#ntdiff nt/base/published/ntrtl.w
+=1 1 4578
++#if defined(_X86_) || defined(_IA64_) || defined(_ARM_)
+=1 4580 11
++#endif // defined(_X86_) || defined(_IA64_) || defined(_ARM_)
+=1 4592 2951

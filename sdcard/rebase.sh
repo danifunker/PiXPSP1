@@ -22,7 +22,7 @@ for f in ../obj/REBASE.EXE ../obj/IMAGECFG.EXE root/WINNT/System32/IMAGEHLP.DLL;
 done
 
 echo ">> rebasing the images of root/WINNT and root/SDKTOOLS"
-docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40":/work -v "$NT40/private":/work/private:ro -v "$NT40/public":/work/public:ro -w /work/RASPI/sdcard --entrypoint bash tenox7/msvc-arm32 -c '
+docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/sdcard --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 O=/work/RASPI/obj
 W=/work/RASPI/sdcard/root/WINNT

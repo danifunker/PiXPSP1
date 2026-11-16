@@ -1,0 +1,8 @@
+#ntdiff nt/base/ntos/ke/aligntrk.c
+=1 1 74
++#if defined(_WIN64)
+=1 75 1
++#else
++#define IsWow64Process() FALSE
++#endif
+=1 76 1240

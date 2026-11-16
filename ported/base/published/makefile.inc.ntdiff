@@ -1,0 +1,6 @@
+#ntdiff nt/base/published/makefile.inc
+=1 1 59
++                ntarm.w \
+=1 60 19
++                nxarm.w \
+=1 79 146

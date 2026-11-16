@@ -1,0 +1,40 @@
+!IF 0
+
+The ARM sources of the kernel (ke\alpha\sources: Alpha's trap, context switch, IRQL, PCR,
+spinlock, APC, callback, IPI and TB code, and the alignment fixups; the byte and floating point
+emulation of Alpha is not needed on ARMv7, which has byte loads and stores and VFP).
+
+!ENDIF
+
+ARM_SOURCES=..\arm\alignem.c \
+              ..\arm\allproc.c \
+              ..\arm\apcuser.c \
+              ..\arm\buserror.c \
+              ..\arm\callback.c \
+              ..\arm\callout.asm \
+              ..\arm\clock.c \
+              ..\arm\ctxsw.asm \
+              ..\arm\dmpstate.c \
+              ..\arm\exceptn.c \
+              ..\arm\flush.c \
+              ..\arm\initkr.c \
+              ..\arm\interlock.asm \
+              ..\arm\intobj.c \
+              ..\arm\intsup.asm \
+              ..\arm\irql.asm \
+              ..\arm\kearm.c \
+              ..\arm\miscs.asm \
+              ..\arm\mpipi.asm \
+              ..\arm\mpipi.c \
+              ..\arm\spinlock.asm \
+              ..\arm\start.asm \
+              $(O)\sysstubs.asm \
+              $(O)\systable.asm \
+              ..\arm\tbarm.c \
+              ..\arm\threadbg.asm \
+              ..\arm\thredini.c \
+              ..\arm\timindex.c \
+              ..\arm\trap.asm \
+              ..\arm\trapc.c \
+              ..\arm\vdm.c \
+              ..\aligntrk.c

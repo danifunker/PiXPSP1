@@ -36,7 +36,7 @@ for f in bootcode.bin start.elf fixup.dat bcm2709-rpi-2-b.dtb start4.elf fixup4.
 done
 
 echo ">> assembling $IMG (MBR + FAT16: firmware, config.txt, arcfw.bin, \\cdrom_w.40, \\arm)"
-docker run --rm -v "$ROOT":/work -v "$ROOT/../private":/nt/private:ro -v "$ROOT/../public":/nt/public:ro -w /work/sdcard -e IMG="$IMG" -e SIZE_MB="$SIZE_MB" \
+docker run --rm -v "$ROOT":/work -v "$ROOT/../../nt40/private":/nt/private:ro -v "$ROOT/../../nt40/public":/nt/public:ro -w /work/sdcard -e IMG="$IMG" -e SIZE_MB="$SIZE_MB" \
     -e G="/work/$G" --entrypoint bash tenox7/msvc-arm32 -c '
 set -e
 rm -rf /tmp/sd /tmp/gen && mkdir -p /tmp/sd /tmp/gen
