@@ -52,6 +52,8 @@ their place, so a header of the tree includes the port's version of its neighbou
 sources, XP's are not filtered; their ARM parts are ntdiffs.
 
     build/make-xplib.sh base/ntos/rtl/up             # a LIBRARY of the XP tree -> obj/xp/lib/<component>/
+    build/make-xplib.sh base/boot/kdcom              # an image (HAL, driver, DLL) -> obj/xp/image/, its import
+                                                     # library from its .def -> obj/xp/lib/
     ARMSTUB=1 build/make-xplib.sh base/ntos/ke/up    # leaving out the ARM sources the port doesn't have yet
     build/make-ksarm.sh                              # ksarm.h from ke\arm\genarm.c and XP's structures
     build/make-xpkernel.sh up                       # ntoskrnl.exe from the libraries (mp: ntkrnlmp.exe)
@@ -105,7 +107,7 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
    Status: every library of `base\ntos` compiles with its ARM sources, uniprocessor and multiprocessor, and the
-   kernel links (`build/make-xpkernel.sh`) but for the images it imports from: the HAL, kdcom, bootvid. ke runs
+   kernel links (`build/make-xpkernel.sh`) but for the images it imports from: the HAL and bootvid. ke runs
    on NT 5's scheduler: `KiSwapThread` is XP's C, and ARM's `ctxsw.asm` gives it `KiSwapContext`, the
    dispatch interrupt and the idle loop on the protocol of XP's AMD64 kernel (the per-processor queued
    dispatcher and context swap locks, `IdleSwapBlock`), on PINT's frames; the queued spinlocks are AMD64's
@@ -114,6 +116,8 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    with ARM's registers and AMD64's control space; the debug services take XP's arguments. ex's `exinit.c` and
    `systime.c` are NT 4.0's with XP's additions (Gaps), and the SLIST routines with their fault resume are
    AMD64's on `ldrexd`/`strexd`.
+   kdcom.dll is XP's with a PL011 port layer (`boot/kdcom/armkdcom.c`, in place of the 16550 one): UART0 in the
+   HAL's fixed device window as COM1, at 48 MHz; it links but for the HAL's `KdComPortInUse`.
 2. **Native and Win32 boot.** ntdll, smss, csrss, kernel32, win32k (with the GDI engine), the storage stack (scsiport
    with bcmemmc, disk, partmgr, mountmgr, ftdisk, fastfat, NTFS), the PnP root enumerator, bcmvideo. A system disk
    made by the build (hives included), as PINT's is, not by setup. Done at winlogon. **Pi.**

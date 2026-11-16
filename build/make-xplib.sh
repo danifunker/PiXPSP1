@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a LIBRARY component of the XP tree with Microsoft C for ARM, as XP's build.exe and
+# Build a component of the XP tree with Microsoft C for ARM, as XP's build.exe and
 # makefile.def build it: srcmacro.sh reads the component as nmake does (makefile.def and
 # makefile.plt of the port with the ARM machine, armmk.inc, the component's sources and the
 # port's arm\sources), giving TARGETNAME, SOURCES and ARM_SOURCES, the include path
@@ -8,6 +8,13 @@
 # port's files in place (xptree.sh). The objects of $(O) (obj\arm: those the component's
 # makefile.inc generates) come from the build of the component's generated files.
 # Output: obj/xp/lib/<component>/<targetname>.lib.
+#
+# A component that makes an image (TARGETTYPE HAL, DRIVER, EXPORT_DRIVER, MINIPORT, DYNLINK) is
+# linked as makefile.def links it: its import library from its DLLDEF (LIB -def, as XP's pass 1
+# makes it, so images that import from each other build in any order) in obj/xp/lib/<name>.lib,
+# the image with the libraries of TARGETTYPE and TARGETLIBS built here (found by name in obj/xp/lib
+# and obj/xp/kernel/up), in obj/xp/image/. ALLOW_UNRESOLVED=1 links what resolves and lists the
+# rest (obj/xp/image/<name>.unresolved).
 #
 # Usage:  build/make-xplib.sh base/ntos/rtl/up
 #         ARMSTUB=1 build/make-xplib.sh base/ntos/ke/up   # the ARM sources the port does not have
@@ -19,7 +26,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
-docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -30,7 +37,8 @@ D=/work/nt/$COMP VD=$V/$COMP
 MAC=$(bash srcmacro.sh $D/sources "*")
 macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
 NAME=$(macro TARGETNAME | tr -d " ")
-[ "$(macro TARGETTYPE | tr -d " ")" = LIBRARY ] || { echo ">> $COMP: not a LIBRARY ($(macro TARGETTYPE))"; exit 1; }
+TT=$(macro TARGETTYPE | tr -d " ")
+case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|DYNLINK) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
 
 # a path of the component (relative to its directory) or of the tree, in the view, each of its
 # names found whatever its case, as NT finds it (the makefiles of XP write public\internal\DS)
@@ -116,5 +124,50 @@ pwait
 echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", sources missing")"
 [ $PARFAIL -eq 0 ] && [ ! -e $DIR/missing ] || exit 1
 [ -z "$ONLY" ] || exit 0
-ntlib $OUT/$NAME.lib $DIR/*.obj && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib"
+[ $TT = LIBRARY ] && { ntlib $OUT/$NAME.lib $DIR/*.obj && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib"; exit; }
+
+# An image (makefile.def): its import library from its DLLDEF, then the image, linked native with
+# the libraries it names that are built here
+ntlib $DIR/objs.lib $DIR/*.obj || exit 1
+IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image; mkdir -p $IMG
+case $TT in HAL|DYNLINK) EXT=dll ;; *) EXT=sys ;; esac
+# (the extension by the type: TARGETEXT is lib outside the DLL pass of XP)
+DEFA=
+DEF=$(macro DLLDEF | tr -d " ")
+if [ -n "$DEF" ]; then
+  tr -d "\r" < "$(inview $DEF)" > $DIR/$NAME.def
+  lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+  echo "   wrote obj/xp/lib/$NAME.lib (import library)"
+  DEFA=-def:$DIR/$NAME.def
+fi
+LIBS=
+KLIB=; case $TT in LIBRARY|DYNLINK) ;; *) KLIB=ntoskrnl.lib ;; esac
+for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
+  b=$(basename "$(echo $l | tr "\\\\" /)")
+  f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b"
+done
+# the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
+ENTRY=-noentry
+case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
+[ $TT = HAL ] && link -dump -symbols $DIR/objs.lib 2> /dev/null | grep -q "External *| HalInitSystem$" && ENTRY=-entry:HalInitSystem
+DE=$(macro DLLENTRY | tr -d " "); case $DE in "") ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
+case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; *) DLL=; BASE=0x10000 ;; esac
+[ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
+BASE=0x${BASE: -8}; BASE=${BASE/0x0x/0x}; [ "$BASE" = 0x ] && BASE=0x10000
+FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
+link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
+     -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE \
+     $DIR/objs.lib $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/link.err 2>&1
+st=$?
+cp $DIR/link.err $IMG/$NAME.link.err
+grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved
+if [ "$ALLOW_UNRESOLVED" = 1 ] || [ $st -ne 0 ]; then
+  [ -s $IMG/$NAME.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/$NAME.unresolved)"
+  grep -E "LNK1[0-9]+|LNK2005" $DIR/link.err | grep -v LNK1120 | head -10
+fi
+[ $st -eq 0 ] || [ "$ALLOW_UNRESOLVED" = 1 ] || { echo ">> LINK FAILED (obj/xp/image/$NAME.link.err)"; exit 1; }
+# (subsystem version 5.01, the version of XP: the linker writes its own)
+[ $st -eq 0 ] && ntver $IMG/$NAME.$EXT 5.01 > /dev/null
+echo "   wrote obj/xp/image/$NAME.$EXT"
 '
