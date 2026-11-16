@@ -1,0 +1,45 @@
+#ntdiff nt/base/ntos/kd64/ia64/kdtrap.c
+=1 1 14
++    ARM: KD64\IA64\KDTRAP.C, the arguments of a debug service in r0-r3
++    (rtl\arm\debugstb.asm) and its instruction 16 bits, the Thumb debug
++    service opcode, past which the PC is advanced.
+=1 14 10
+=1 28 47
++    ULONG OldPc;
++
+=1 82 24
++            // Arguments (rtl\arm\debugstb.asm):
+=1 109 14
++            ContextRecord->Pc += 2;
+=1 126 5
++            ContextRecord->R0 = KdpPrint((ULONG)ContextRecord->R2,
++                                            (ULONG)ContextRecord->R3,
++                                            (PCHAR)ContextRecord->R0,
++                                            (USHORT)ContextRecord->R1,
+=1 135 23
++            ContextRecord->Pc += 2;
++
++
++            ContextRecord->R0 = KdpPrompt((PCHAR)ContextRecord->R0,
++                                             (USHORT)ContextRecord->R1,
++                                             (PCHAR)ContextRecord->R2,
++                                             (USHORT)ContextRecord->R3,
+=1 167 23
++            OldPc = ContextRecord->Pc;
++            KdpSymbol((PSTRING)ContextRecord->R0,
++                      (PKD_SYMBOLS_INFO)ContextRecord->R1,
+=1 194 11
++            if (ContextRecord->Pc == OldPc) {
++            	ContextRecord->Pc += 2;
+=1 210 5
++            OldPc = ContextRecord->Pc;
++            KdpCommandString((PSTRING)ContextRecord->R0,
++                             (PSTRING)ContextRecord->R1,
+=1 219 10
++            if (ContextRecord->Pc == OldPc) {
++            	ContextRecord->Pc += 2;
+=1 234 15
++            ContextRecord->Pc += 2;
+=1 252 212
++        ContextRecord->Pc += 2;
+=1 467 8

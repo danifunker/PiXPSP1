@@ -63,14 +63,18 @@
 =1 1706 5
 +//
 +// Define the processor trap routine type.
-=1 140 16
+=1 140 15
++// begin_ntosp
++
++//
 +// Define length of exception code dispatch vector: the ARMv7-A exception
 +// vector has eight entries (reset, undefined, svc, prefetch abort, data
 +// abort, reserved, irq and fiq).
 +//
 +
 +#define XCODE_VECTOR_LENGTH 8
-=3 128 5
+=1 589 4
+=3 130 3
 =1 158 5
 +// Define the interrupt vector the processor's IRQ input is dispatched through:
 +// the kernel calls the PCR interrupt routine of this vector, which the HAL sets
@@ -302,7 +306,8 @@
 +    ULONG SystemReserved[15];
 =2 1206 7
 =4 2750 2
-=1 965 2
++//
+=1 2063 1
 +//
 =1 967 39
 +// DPC stack (the stack trace of the run-time library reads it).
@@ -335,9 +340,10 @@
 +// Processor power state
 +//
 +
-=1 1179 4
-+// end_ntosp
-=2 263 3
+=1 1179 2
++} KPRCB, *PKPRCB, *RESTRICTED_POINTER PRKPRCB;      // ntddk nthal ntosp
+=4 797 3
++//
 +// Get current IRQL: a function, as on Alpha, which reads the IRQL of the
 +// processor it runs on with interrupts disabled: a thread a context switch
 +// moved to another processor between reading the address of the PCR and its
@@ -415,7 +421,21 @@
 +
 +#define ExAcquireFastLock(Lock, OldIrql) ExAcquireSpinLock(Lock, OldIrql)
 +#define ExReleaseFastLock(Lock, OldIrql) ExReleaseSpinLock(Lock, OldIrql)
-=2 587 29
++
++//
++// Disable interrupts and restore them as they were (ex\arm\intrlock.c).
+=1 336 3
++// Try to acquire a spin lock at DISPATCH_LEVEL without spinning (ke\arm\spinlock.asm).
+=1 1760 3
++KiTryToAcquireSpinLock (
+=1 1903 3
++BOOLEAN
++KiDisableInterrupts (
+=2 559 4
++KiRestoreInterrupts (
++    IN BOOLEAN Enable
+=1 1765 3
+=2 589 27
 +// Define query system time macro. The parts of a time are read in order, with
 +// a barrier between the reads, as another processor writes them.
 =2 620 3

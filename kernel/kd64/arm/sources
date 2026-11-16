@@ -1,10 +1,10 @@
 !IF 0
 
-The ARM sources of the kernel debugger (XP has none for Alpha; Windows 2000's ntos\kd64\alpha\sources).
+The ARM sources of the kernel debugger: those of IA64 (kd64\ia64\sources) with the
+registers and control space of ARM; XP has none for Alpha.
 
 !ENDIF
 
 ARM_SOURCES=..\arm\kdtrap.c \
-              ..\arm\kdreboot.c \
               ..\arm\kdcpuapi.c \
-              ..\arm\kdcmsup.c
+              ..\ia64\kdcmsup.c

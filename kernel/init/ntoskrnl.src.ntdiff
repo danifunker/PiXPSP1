@@ -1,0 +1,10 @@
+#ntdiff nt/base/ntos/init/ntoskrnl.src
+=1 1 946
++#if !defined(_WIN64) && !defined(_ARM_)
+=1 948 39
++#if !defined(_WIN64) && !defined(_ARM_)
+=1 988 13
++#if !defined(_WIN64) && !defined(_ARM_)
+=1 1002 80
++#if !defined(_WIN64) && !defined(_ARM_)
+=1 1083 423

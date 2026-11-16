@@ -5,5 +5,5 @@ The ARM sources of process structure (ps\alpha\sources; pswrap, the Alpha PAL wr
 !ENDIF
 
 ARM_SOURCES=..\arm\psctxarm.c \
-              ..\arm\psldt.c \
-              ..\arm\psvdm.c
+              ..\alpha\psldt.c \
+              ..\alpha\psvdm.c

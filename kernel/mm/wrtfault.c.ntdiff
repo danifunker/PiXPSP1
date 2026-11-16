@@ -1,0 +1,4 @@
+#ntdiff nt/base/ntos/mm/wrtfault.c
+=1 1 274
++#if !defined(NT_UP) || defined (_IA64_) || defined (_ARM_)
+=1 276 96

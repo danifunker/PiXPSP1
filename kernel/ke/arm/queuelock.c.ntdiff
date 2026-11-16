@@ -1,0 +1,23 @@
+#ntdiff nt/base/ntos/ke/amd64/queuelock.c
+=1 1 10
++    This module implements the queued spin locks of ARM, those of AMD64 with
++    the barriers of the ARM memory model: an acquire is ordered before the
++    accesses of the lock owner, a release after them, and the wait state of
++    a lock queue entry is set before the entry is queued.
+=1 13 54
++        LockQueue->Lock = (PKSPIN_LOCK)((ULONG_PTR)LockQueue->Lock | LOCK_QUEUE_WAIT);
++        KeMemoryBarrier();
+=1 68 2
++        } while (((ULONG_PTR)LockQueue->Lock & LOCK_QUEUE_WAIT) != 0);
++    }
++
++    KeMemoryBarrier();
+=1 72 49
++    KeMemoryBarrier();
+=1 120 40
++    KeMemoryBarrier();
+=1 160 12
++    ASSERT(((ULONG_PTR)NextQueue->Lock & LOCK_QUEUE_WAIT) != 0);
++
++    NextQueue->Lock = (PKSPIN_LOCK)((ULONG_PTR)NextQueue->Lock ^ LOCK_QUEUE_WAIT);
+=1 175 492

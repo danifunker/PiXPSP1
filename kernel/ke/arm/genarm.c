@@ -181,6 +181,12 @@ GEN_ASSERT((sizeof(KCALLOUT_FRAME) & 7) == 0 && (sizeof(UCALLOUT_FRAME) & 7) == 
     OFF(PbDpcQueueDepth, KPRCB, DpcQueueDepth);
     OFF(PbDpcRoutineActive, KPRCB, DpcRoutineActive);
     OFF(PbDpcInterruptRequested, KPRCB, DpcInterruptRequested);
+    OFF(PbLockQueue, KPRCB, LockQueue);
+    OFF(PbPowerState, KPRCB, PowerState);
+    OFF(PpIdleFunction, PROCESSOR_POWER_STATE, IdleFunction);
+    DEF(LockQueueDispatcherLock, LockQueueDispatcherLock);
+    DEF(LockQueueContextSwapLock, LockQueueContextSwapLock);
+    DEF(KSPIN_LOCK_QUEUE_LENGTH, sizeof(KSPIN_LOCK_QUEUE));
 
     //
     // Process and thread objects, and APC state.
@@ -212,6 +218,7 @@ GEN_ASSERT((sizeof(KCALLOUT_FRAME) & 7) == 0 && (sizeof(UCALLOUT_FRAME) & 7) == 
     OFF(ThAffinity, KTHREAD, Affinity);
     OFF(ThIdealProcessor, KTHREAD, IdealProcessor);
     OFF(ThNextProcessor, KTHREAD, NextProcessor);
+    OFF(ThIdleSwapBlock, KTHREAD, IdleSwapBlock);
 
     //
     // Deferred procedure call object.
