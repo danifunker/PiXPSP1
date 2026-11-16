@@ -110,3 +110,5 @@ kernel/kd64/arm/kdcpuapi.c
 kernel/init/ntoskrnl.src
 kernel/ex/exinit.c
 kernel/ex/systime.c
+ported/base/inc/kdcom.h
+boot/kdcom/sources

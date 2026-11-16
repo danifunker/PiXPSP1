@@ -33,22 +33,33 @@ for c in arb cache config dbgk fsrtl fstub init io io/iomgr io/pnpmgr kd64 ke lp
   [ -n "$l" ] || { echo ">> no library of $c ($VAR): build/make-xplib.sh base/ntos/$c/$VAR"; exit 1; }
   LIBS="$LIBS $l"
 done
+# and those of LINKLIBS outside base\ntos: the kernel library of the LSA and the kernel shim engine
+for l in ds/security/base/lsa/client/kernel/lsakrnlp.lib windows/appcompat/sdbapi/kmode/sdbapint.lib; do
+  [ -f /work/RASPI/obj/xp/lib/$l ] || { echo ">> no $l: build/make-xplib.sh $(dirname $l)"; exit 1; }
+  LIBS="$LIBS /work/RASPI/obj/xp/lib/$l"
+done
 
 # the exports: ntoskrnl.src and the machine s, through the C preprocessor (makefile.inc)
 MAC=$(bash srcmacro.sh /work/nt/base/ntos/init/$VAR/sources "*")
 macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
 cat $V/base/ntos/init/ntoskrnl.src $V/base/ntos/init/armdef.src | tr -d "\032\r" > $DIR/$NAME.pp
 cl -nologo -EP $(macro TARGET_DEFINES) $(macro C_DEFINES) -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
+# its import library first, as the makefile.inc of XP makes it (LIB -def), for the images that import from
+# it (the HAL, kdcom, bootvid) to link before it does
+lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.exe -out:/work/RASPI/obj/xp/lib/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
 
 # the import libraries of the images it imports from, where they are built
 IMPS=
 for i in hal kdcom bootvid; do [ -f /work/RASPI/obj/xp/lib/$i.lib ] && IMPS="$IMPS /work/RASPI/obj/xp/lib/$i.lib"; done
 
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
+# the C run-time functions the components import (compiled with _DLL, as XP compiles them) that
+# ntoskrnl.src does not export: included from libcntpr.lib, the imports bind to them in the image
+CRTINC=; for s in _memicmp _wtoi _wtol iswdigit iswxdigit strtol wcstol; do CRTINC="$CRTINC -include:$s"; done
 echo ">> linking $NAME.exe ($VAR)"
-link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib $LINKVER \
+link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib -version:5.01 -osversion:5.01 \
      -merge:PAGECONST=PAGE -merge:INITCONST=INIT -merge:INITDATA=INIT -merge:PAGELKCONST=PAGELK -merge:PAGEVRFY_CONST=PAGEVRFY \
-     -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE \
+     -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE $CRTINC \
      $LIBS /work/RASPI/obj/libcntpr.lib $IMPS > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $OUT/$NAME.link.err
@@ -66,5 +77,6 @@ if [ "$ALLOW_UNRESOLVED" = 1 ]; then
   exit 0
 fi
 [ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/kernel/$VAR/$NAME.link.err)"; grep -E "error|unresolved" $DIR/link.err | head -40; exit 1; }
+ntver $OUT/$NAME.exe 5.01 > /dev/null
 echo "   wrote obj/xp/kernel/$VAR/$NAME.exe"
 '

@@ -1,0 +1,21 @@
+#ntdiff nt/base/inc/kdcom.h
+=1 1 22
++#if defined(_ARM_)
++
++//
++// ARM: the PL011 UART0 of the BCM283x and BCM2711 (offset 0x201000 of the
++// peripherals, in the HAL's fixed device window), the port the firmware and
++// the loader use. The other ports name the mini UART, which the kernel
++// debugger does not drive: they are never found.
++//
++
++#define COM1_PORT   (PERIPHERAL_VIRTUAL + 0x201000)
++#define COM2_PORT   (PERIPHERAL_VIRTUAL + 0x215040)
++#define COM3_PORT   (PERIPHERAL_VIRTUAL + 0x215040)
++#define COM4_PORT   (PERIPHERAL_VIRTUAL + 0x215040)
++
++#else
+=1 22 6
++#endif
+=1 27 145
++

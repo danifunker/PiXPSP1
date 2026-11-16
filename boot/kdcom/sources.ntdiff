@@ -1,0 +1,10 @@
+#ntdiff nt/base/boot/kdcom/sources
+=1 1 20
++        xxkdsup.c
++
++!IF $(ARM)
++SOURCES=$(SOURCES) armkdcom.c
++!ELSE
++SOURCES=$(SOURCES) ixkdcom.c
++!ENDIF
+=1 23 9
