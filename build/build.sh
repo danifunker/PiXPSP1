@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Build the ARC firmware with Microsoft C for ARM: the firmware (arcfw/arm) linked
-# with the boot library (FATBOOT, CDFSBOOT: boot.lib), the boot run-time library
-# (bldrrtl.lib) and the C run-time (libcntpr.lib), laid out at 0x8000, where the
-# Raspberry Pi firmware loads it: obj/arcfw.bin, and obj/arcfw.elf for QEMU.
+# Build the ARC firmware with Microsoft C for ARM: the firmware (arcfw/arm) linked with the
+# file systems of XP's boot library (base\boot\lib: fatboot with FAT32, cdfsboot, with the disk
+# cache and range lists fatboot reads through, and nlsboot), the boot run-time library
+# (bldrrtl.lib) and the C run-time (libcntpr.lib), laid out at 0x8000, where the Raspberry Pi
+# firmware loads it: obj/arcfw.bin, and obj/arcfw.elf for QEMU.
+#   The firmware shares the boot library's file table (BL_FILE_TABLE) and structure contexts,
+# so all of it is compiled as XP's boot library is: its include path and defines, of XP's
+# makefile.def (srcmacro.sh), from the view of the tree with the port's files in place
+# (xptree.sh; the header pass first, xpgen.sh).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -11,14 +16,29 @@ set -u
 . /work/RASPI/build/msvc.sh
 A=/work/RASPI/arcfw D=/work/RASPI/drivers
 O=/work/RASPI/obj
-bash $B/mkfarm.sh /tmp/f > /dev/null
+bash $B/xpgen.sh || exit 1
+V=$(bash $B/xptree.sh) || exit 1
+L=$V/base/boot/lib
+MAC=$(bash $B/srcmacro.sh /work/nt/base/boot/lib/daytona/sources "*")
+macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
+inview() {
+  local p=$(echo "$1" | tr "\\\\" /)
+  case $p in /work/nt/*) echo $V/${p#/work/nt/} ;; /*) echo $p ;; *) echo $L/daytona/$p ;; esac
+}
+BLINCS=; for i in $(macro INCPATH1); do BLINCS="$BLINCS -I$(inview ${i#-I})"; done
+COMPILER_WARNINGS=-FI$V/public/sdk/inc/warning.h
 DIR=/tmp/fw; rm -rf $DIR; mkdir -p $DIR
-INCS="-I$A/arm -I$D/bcmeth -I$D/bcmwlan -I$D/bcmsound -I$K/inc -I/tmp/f/ovr $(bash $B/incdirs.sh /work/private/ntos/boot/lib "..\inc;..\..\inc;..\..\fastfat;..\..\cdfs;..\..\cntfs;..\..\config") -I/tmp/f/priv -I/tmp/f/pinc -I/tmp/f/oak -I/tmp/f/pub -I/tmp/f/crt"
-DEFS="$NTDEFINES -D_NTSYSTEM_"
+INCS="-I$A/arm -I$D/bcmvideo -I$D/bcmeth -I$D/bcmwlan -I$D/bcmsound -I$L $BLINCS"
+# (but _DLL: the firmware links the static C run-time)
+DEFS="$(macro CDEFINES | sed "s/ -D_DLL=1//")"
 fail=0
 for s in main init mmu mailbox pcie jxvendor jxmemory fwio fwprint jxserial jxdisp jxkbd usb sdcard config fwload \
-         jxenvir jxboot fwtime jxsysid jxreboot fwusa arcdos_rt; do
+         jxenvir jxboot fwtime jxsysid jxreboot fwusa fwblmem arcdos_rt; do
   par ntcc $DIR/$s.obj $A/arm/$s.c $DEFS $INCS
+done
+# the file systems of the boot library, and what fatboot reads through
+for s in fatboot cdfsboot blcache blrange nlsboot; do
+  par ntcc $DIR/bl_$s.obj $L/$s.c $DEFS $INCS
 done
 # the USB host and its xHCI, shared with the keyboard and pointer port driver
 ntcc $DIR/usbhost.obj $D/bcmusb/usbhost.c $DEFS -DUSB_FIRMWARE $INCS || fail=1
@@ -34,6 +54,6 @@ pwait; [ $PARFAIL -eq 0 ] || fail=1
 [ $fail = 0 ] || exit 1
 link -nologo -machine:arm -subsystem:native -entry:FwStart -base:0x10000 -fixed:no \
      -nodefaultlib -debug -pdb:$O/arcfw.pdb -map:$O/arcfw.map -out:$O/arcfw.exe $DIR/start.obj $(ls $DIR/*.obj | grep -v /start.obj) \
-     $O/boot.lib $O/bldrrtl.lib $O/libcntpr.lib > $DIR/link.err 2>&1 || { cat $DIR/link.err; exit 1; }
+     $O/bldrrtl.lib $O/libcntpr.lib > $DIR/link.err 2>&1 || { cat $DIR/link.err; exit 1; }
 bash /work/RASPI/tools/host.sh pe2img $O/arcfw.exe 0x8000 $O/arcfw.bin $O/arcfw.elf
 '

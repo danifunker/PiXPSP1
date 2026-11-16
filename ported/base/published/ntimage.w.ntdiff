@@ -1,0 +1,6 @@
+#ntdiff nt/base/published/ntimage.w
+=1 1 225
++#define IMAGE_FILE_MACHINE_ARMNT             0x01c4  // ARM Thumb-2 Little-Endian
+=1 226 905
++#define IMAGE_REL_BASED_THUMB_MOV32           7
+=1 1131 699

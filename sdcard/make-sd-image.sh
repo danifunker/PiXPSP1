@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Build the system disk: MBR + one FAT16 partition holding the Pi GPU firmware,
+# Build the system disk: MBR + one FAT32 partition holding the Pi GPU firmware,
 # config.txt, the ARC firmware (arcfw.bin, the kernel= image) and the NT tree in
 # sdcard/root (\os\winnt40: OSLOADER and the HAL; \WINNT\...) with the registry hives of
 # obj/gen/hives and the NLS tables, fonts and other data files of the NT tree where NT 4.0 Setup
 # puts them (\WINNT\System32, \WINNT\System32\config, \WINNT\Fonts), the hive of the Default User profile,
 # and the setup aid of a developer install for the first boot (ported/oak/registry.ini, the
 # program groups in \WINNT\IDW).
-# FAT16 because both the GPU firmware and NT read it.
+# FAT32, which the GPU firmware, the ARC firmware (XP's fatboot) and XP read; it can be grown with
+# the card (fatresize, GParted). Files stay under 4 GB.
 # Flash it for a real Pi 2, 3 or 4, or attach it in QEMU with -drive if=sd. With -u the disk of
 # the last build is updated in place, keeping what NT wrote on it: the files built since
 # go in (a new disk when the hives or this script changed).
@@ -78,7 +79,7 @@ done' _ "${new[@]}"
   exit 0
 fi
 
-echo ">> assembling $IMG (MBR + FAT16: firmware, config.txt, arcfw.bin, root/)"
+echo ">> assembling $IMG (MBR + FAT32: firmware, config.txt, arcfw.bin, root/)"
 docker run --rm -v "$ROOT":/work -v "$ROOT/../../nt40/private":/nt/private:ro -v "$ROOT/../../nt40/public":/nt/public:ro -w /work/sdcard -e IMG="$IMG" -e SIZE_MB="$SIZE_MB" \
     --entrypoint bash tenox7/msvc-arm32 -c '
 set -e
@@ -148,10 +149,10 @@ mkdir -p /tmp/sd/WINNT/IDW
 for g in main accesori games admin; do cp /nt/private/windows/shell/progman/$g.grp /tmp/sd/WINNT/IDW/; done
 
 dd if=/dev/zero of="$IMG" bs=1M count="$SIZE_MB" status=none
-printf "label: dos\nstart=2048, type=06, bootable\n" | sfdisk "$IMG" >/dev/null
+printf "label: dos\nstart=2048, type=0c, bootable\n" | sfdisk "$IMG" >/dev/null
 psect=$(( SIZE_MB*2048 - 2048 ))
 dd if=/dev/zero of=/tmp/part.img bs=512 count="$psect" status=none
-mkfs.vfat -F 16 -n NTBOOT /tmp/part.img >/dev/null
+mkfs.vfat -F 32 -n NTBOOT /tmp/part.img >/dev/null
 mcopy -s -i /tmp/part.img /tmp/sd/* ::
 # GUI setup hides the fonts of [HiddenFontFiles] of FONT.INF, which the Fonts folder does not show
 for f in $(tr -d "\r" < /nt/private/windows/setup/inf/win4/inf/font.inx | sed -n "/^\[HiddenFontFiles\]/,/^\[/p" | grep -a "^[a-z0-9_]*\.[a-z]*$"); do

@@ -25,7 +25,6 @@ arcfw/arm/jxsysid.c
 arcfw/arm/jxvendor.c
 arcfw/arm/sdcard.c
 drivers/bcmvideo/bcmvideo.c
-arcfw/inc/arc.h
 arcfw/arcdos/arcdos.c
 
 # the XP build files of the port, from their edit scripts
@@ -62,3 +61,8 @@ kernel/rtl/arm/ntrtlarm.h
 kernel/wmi/dataprov.c
 kernel/kd64/kddata.c
 ported/public/sdk/inc/crt/setjmp.h
+drivers/bcmvideo/bcmvdeo.h
+ported/base/published/arc.w
+ported/base/published/ntimage.w
+boot/inc/bldr.h
+boot/lib/blcache.c
