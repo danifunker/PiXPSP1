@@ -107,7 +107,7 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
    Status: every library of `base\ntos` compiles with its ARM sources, uniprocessor and multiprocessor, and the
-   kernel links (`build/make-xpkernel.sh`) but for the images it imports from: the HAL and bootvid. ke runs
+   kernel links (`build/make-xpkernel.sh`) but for the HAL's exports. ke runs
    on NT 5's scheduler: `KiSwapThread` is XP's C, and ARM's `ctxsw.asm` gives it `KiSwapContext`, the
    dispatch interrupt and the idle loop on the protocol of XP's AMD64 kernel (the per-processor queued
    dispatcher and context swap locks, `IdleSwapBlock`), on PINT's frames; the queued spinlocks are AMD64's
@@ -118,6 +118,10 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    AMD64's on `ldrexd`/`strexd`.
    kdcom.dll is XP's with a PL011 port layer (`boot/kdcom/armkdcom.c`, in place of the 16550 one): UART0 in the
    HAL's fixed device window as COM1, at 48 MHz; it links but for the HAL's `KdComPortInUse`.
+   bootvid.dll keeps XP's 640x480 16 color screen, which the kernel's boot screen draws on, as palette indices
+   shown centered and enlarged by a whole factor on the frame buffer the firmware describes in the configuration
+   tree (`boot/bootvid/armvid.c`: vga.c's text, scrolling and bitmaps over a shadow screen, a palette change
+   redrawing it; bootdata.c's font).
 2. **Native and Win32 boot.** ntdll, smss, csrss, kernel32, win32k (with the GDI engine), the storage stack (scsiport
    with bcmemmc, disk, partmgr, mountmgr, ftdisk, fastfat, NTFS), the PnP root enumerator, bcmvideo. A system disk
    made by the build (hives included), as PINT's is, not by setup. Done at winlogon. **Pi.**
