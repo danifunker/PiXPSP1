@@ -1,0 +1,29 @@
+# build outputs
+/obj/
+
+# the wireless chips' firmware, fetched by sdcard/make-sd-image.sh (Raspberry Pi hardware only)
+sdcard/root/WINNT/System32/Drivers/BCMWLAN/
+
+# screen dumps
+*.ppm
+
+# the sources made from their edit scripts (*.ntdiff, tools/ntdiff.pl)
+arcfw/arm/fwio.c
+arcfw/arm/fwload.c
+arcfw/arm/fwp.h
+arcfw/arm/fwprint.c
+arcfw/arm/fwstring.h
+arcfw/arm/fwusa.c
+arcfw/arm/jxboot.c
+arcfw/arm/jxdisp.c
+arcfw/arm/jxenvir.c
+arcfw/arm/jxkbd.c
+arcfw/arm/jxmemory.c
+arcfw/arm/jxreboot.c
+arcfw/arm/jxserial.c
+arcfw/arm/jxsysid.c
+arcfw/arm/jxvendor.c
+arcfw/arm/sdcard.c
+drivers/bcmvideo/bcmvideo.c
+arcfw/inc/arc.h
+arcfw/arcdos/arcdos.c
