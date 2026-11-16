@@ -1,0 +1,78 @@
+    ExAcquireFastMutex
+    ExReleaseFastMutex
+    ExTryToAcquireFastMutex
+    ExArmInterlockedDecrementLong
+    ExArmInterlockedIncrementLong
+    ExArmInterlockedExchangeUlong
+    ExpInterlockedCompareExchange64
+    ExpInterlockedFlushSList
+    ExpInterlockedPopEntrySList
+    ExpInterlockedPushEntrySList
+    InterlockedIncrement
+    InterlockedDecrement
+    InterlockedExchange
+    InterlockedCompareExchange
+    InterlockedExchangeAdd
+    KeAcquireSpinLock
+    KeAcquireSpinLockRaiseToDpc
+    KeReleaseSpinLock
+    KeAcquireQueuedSpinLock
+    KeAcquireQueuedSpinLockRaiseToSynch
+    KeReleaseQueuedSpinLock
+    KeTryToAcquireQueuedSpinLock
+    KeTryToAcquireQueuedSpinLockRaiseToSynch
+    KeAcquireInStackQueuedSpinLock
+    KeAcquireInStackQueuedSpinLockRaiseToSynch
+    KeReleaseInStackQueuedSpinLock
+    KeRaiseIrql
+    KfRaiseIrql
+    KeLowerIrql
+    KeRaiseIrqlToDpcLevel
+    KeRaiseIrqlToSynchLevel
+    KeGetCurrentIrql
+    KeFlushCurrentTb
+    KeFlushIoBuffers
+    KeIpiInterrupt
+    KiIpiGenericCall
+    KiIpiSendPacket
+    KiRequestSoftwareInterrupt
+    KeSaveFloatingPointState
+    KeRestoreFloatingPointState
+    KeNumberProcessIds CONSTANT // Data - use pointer for access
+    MmLockPagableImageSection=MmLockPagableDataSection
+    __C_specific_handler
+    __jump_unwind
+    RtlCaptureContext
+    RtlLookupFunctionEntry
+    RtlVirtualUnwind
+    RtlUnwind2
+    RtlConvertLongToLargeInteger = _RtlConvertLongToLargeInteger
+    RtlConvertUlongToLargeInteger = _RtlConvertUlongToLargeInteger
+    RtlEnlargedIntegerMultiply = _RtlEnlargedIntegerMultiply
+    RtlEnlargedUnsignedDivide = _RtlEnlargedUnsignedDivide
+    RtlEnlargedUnsignedMultiply = _RtlEnlargedUnsignedMultiply
+    RtlExtendedIntegerMultiply
+    RtlExtendedLargeIntegerDivide
+    RtlExtendedMagicDivide
+    RtlLargeIntegerAdd = _RtlLargeIntegerAdd
+    RtlLargeIntegerArithmeticShift = _RtlLargeIntegerArithmeticShift
+    RtlLargeIntegerDivide
+    RtlLargeIntegerNegate = _RtlLargeIntegerNegate
+    RtlLargeIntegerShiftLeft = _RtlLargeIntegerShiftLeft
+    RtlLargeIntegerShiftRight = _RtlLargeIntegerShiftRight
+    RtlLargeIntegerSubtract = _RtlLargeIntegerSubtract
+    memcmp
+    memcpy
+    memmove
+    memset
+    strcat
+    strcmp
+    strcpy
+    strlen
+    __rt_sdiv
+    __rt_udiv
+    __rt_sdiv64
+    __rt_udiv64
+    __rt_srsh
+    __rt_ursh
+    __chkstk

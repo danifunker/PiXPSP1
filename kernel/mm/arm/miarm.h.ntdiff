@@ -50,7 +50,9 @@
 +#define VAD_BITMAP_SPACE    ((PVOID)((ULONG)ZEROING_PAGE_PTE + PAGE_SIZE))
 +
 +#define WORKING_SET_LIST   ((PVOID)((ULONG)VAD_BITMAP_SPACE + PAGE_SIZE))
-=1 267 85
+=1 267 14
++#define MM_PTE_CACHE_ENABLE_MASK  (CACHED_POLICY << 3) // the cache policy of the PTE: write-back
+=1 282 70
 +//
 +// ARMv7-A second-level table = 256 entries (1 KB), maps one 1 MB section. The MIPS
 +// value was 1024 (4 KB page table). The system-cache build / MiBuildPagedPool walk

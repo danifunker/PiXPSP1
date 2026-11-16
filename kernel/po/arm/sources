@@ -4,4 +4,4 @@ The ARM sources of power management (po\alpha\sources: the checksum of the hiber
 
 !ENDIF
 
-ARM_SOURCES=..\arm\xsum.c
+ARM_SOURCES=..\arm\xsum.asm

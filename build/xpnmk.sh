@@ -30,12 +30,20 @@ nmk_hextract() {
 # generr OBJ OUT: the error table of rtl (generr.c compiled) as error.h
 nmk_generr() { $HOST generr "$1" "$(nmk_o $2)" > $W/generr.log 2>&1 && [ -s "$2" ] || { cat $W/generr.log >&2; return 1; }; }
 
+# nmk_flat FILE: FILE with the files it !INCLUDEs by a relative name in their place, found from its
+# directory (ke\mp\makefile.inc: !INCLUDE ..\up\makefile.inc), which nmk.awk does not follow
+nmk_flat() {
+    perl -e 'sub f { my ($p) = @_; open(my $h, "<", $p) or return; (my $dir = $p) =~ s{/[^/]*$}{};
+        while (<$h>) { s/\r//; if (/^\s*!\s*include\s+([^\$<\s]+)\s*$/i) { (my $i = $1) =~ tr{\\}{/}; f("$dir/$i"); next } print } }
+        f($ARGV[0])' "$1"
+}
 # nmk DIR MAKEFILE TARGET O: the shell of the recipe of TARGET in DIR of the view, $(O) being O
 nmk() {
     local d=$V/$1 o=$4
+    nmk_flat $d/$2 > $W/flat.mk
     ( cd $d && NMK_KEEP=" " NMK_MACROS="$MACROS
 O=$o
-COPYRIGHT_STRING=Copyright (c) Microsoft Corporation. All rights reserved." NMK_TARGET="$3" awk -f $B/nmk.awk $d/$2 )
+COPYRIGHT_STRING=Copyright (c) Microsoft Corporation. All rights reserved." NMK_TARGET="$3" awk -f $B/nmk.awk $W/flat.mk )
 }
 # run DIR MAKEFILE TARGET O: TARGET as nmake makes it: first the dependents of $(O) the makefile
 # has rules for (once each), then its recipe; an object of no recipe from its .c (nmk_obj). A
@@ -56,4 +64,24 @@ run() {
         case $3 in *.obj) nmk_obj "$3" "$(cd $V/$1 && realpath -m "$c")"; return ;; esac
     fi
     ( cd $V/$1 && . $W/nmk.sh ) < /dev/null || { echo "nmk: $1/$2 $3 failed" >&2; return 1; }
+}
+
+# cl (the C_PREPROCESSOR of a recipe, cl -nologo -EP): ARGS \> OUT
+nmk_cpp() {
+    local a=() o=
+    while [ $# -gt 0 ]; do case $1 in '>') o=$2; shift 2 ;; *) a+=("$1"); shift ;; esac; done
+    cl "${a[@]}" > "$W/cpp.out" 2> $W/cpp.err || { cat $W/cpp.err >&2; return 1; }
+    tr -d '\r' < $W/cpp.out > "$(nmk_o $o)"
+}
+# gensrv -d O -e EXT -g SERVICES_DIR -B -s STUBS_DIR: the system service stubs and table of
+# services.tab by the templates of the machine (ke\arm\services.stb, table.stb), XP's GENSRV;
+# the lines of its macros indented, which armasm, after the C preprocessor, takes as
+# instructions only there (as PINT does)
+nmk_gensrv() {
+    local d= a f
+    for a; do [ "$d" = next ] && d=$a; [ "$a" = -d ] && d=next; done
+    $HOST gensrv "$@" > $W/gensrv.log 2>&1 || { cat $W/gensrv.log >&2; return 1; }
+    for f in $d/*.asm; do
+        [ -f "$f" ] && sed -i -E "s/\r$//; s/^(STUBS_|SYSSTUBS_|USRSTUBS_|TABLE_|ARGTBL_)/        &/" "$f"
+    done
 }

@@ -1,0 +1,184 @@
+#ntdiff private/ntos/ex/exinit.c
+=1 1 24
++#include <inbv.h>
++
++#define MINIMUM_LOOKASIDE_DEPTH 4
+=1 25 31
++#pragma alloc_text(INIT, ExInitializeSystemLookasideList)
++#pragma alloc_text(PAGE, ExVerifySuite)
+=1 56 228
+=1 285 2
+=1 288 19
++    // Initialize the key manipulation resource.
++    //
++
++    ExInitializeResourceLite(&ExpKeyManipLock);
++
++    //
++    // Initialize the lookaside list heads and locks: the general ones
++    // (ExInitialize[N]PagedLookasideList), the pool's and the system's.
+=1 362 6
++    InitializeListHead(&ExPoolLookasideListHead);
++    InitializeListHead(&ExSystemLookasideListHead);
++
++    //
++    // Initialize the nonpaged and paged small pool lookaside lists, to which
++    // the pool lookaside pointers of each processor point.
+=1 308 3
++        ExInitializeSystemLookasideList(&ExpSmallNPagedPoolLookasideLists[Index],
++                                        NonPagedPool,
++                                        (Index + 1) * sizeof (POOL_BLOCK),
++                                        'looP',
++                                        256,
++                                        &ExPoolLookasideListHead);
++
++        ExInitializeSystemLookasideList(&ExpSmallPagedPoolLookasideLists[Index],
++                                        PagedPool,
++                                        (Index + 1) * sizeof (POOL_BLOCK),
++                                        'looP',
++                                        256,
++                                        &ExPoolLookasideListHead);
+=1 1141 4
+=1 370 702
+=1 1073 9
++    // Initialize the worker threads.
++    //
++
++    if (!NT_SUCCESS (ExpWorkerInitialization())) {
+=1 1086 22
++
+=1 1109 4
++
+=1 1118 15
++    if (ExpUuidInitialization() == FALSE) {
++        Initialized = FALSE;
++        KdPrint(("Executive: Uuid initialization failed\n"));
++    }
++
++    if (!NT_SUCCESS (ExpKeyedEventInitialization ())) {
++        Initialized = FALSE;
++        KdPrint(("Executive: Keyed event initialization failed\n"));
+=1 1136 184
++    POWER_ACTION SystemAction;
++
++    //
++    // The shutdown is a system power action, with the shutdown privilege
++    // checked by NtSetSystemPowerState.
++    //
++
++    switch (Action) {
++        case ShutdownNoReboot:  SystemAction = PowerActionShutdown;       break;
++        case ShutdownReboot:    SystemAction = PowerActionShutdownReset;  break;
++        case ShutdownPowerOff:  SystemAction = PowerActionShutdownOff;    break;
++        default:
+=1 1332 1 4
++    }
++
++    return NtSetSystemPowerState (SystemAction,
++                                  PowerSystemSleeping3,
++                                  POWER_ACTION_OVERRIDE_APPS |
++                                  POWER_ACTION_DISABLE_WAKES |
++                                  POWER_ACTION_CRITICAL);
+=1 1392 156
++        InbvDisplayString( (PUCHAR)AnsiString.Buffer );
+=1 1549 61
++
++//
++// NT 5.1: the per processor pool lookaside pointers, the system lookaside
++// lists, the product suite check, and the executive data other components
++// share (Terminal Server's multiple users, the registry key manipulation lock).
++//
++
++ULONG ExpMultiUserTS;
++
++ULONG ExpHydraEnabled;
++
++ERESOURCE ExpKeyManipLock;
++
++VOID
++ExInitPoolLookasidePointers (
+=1 215 7
++    This function initializes the pool lookaside pointers of the current
++    processor: each small pool lookaside list of the processor is the
++    system's (both its per processor and its overflow list).
+=1 224 7
++    None.
+=1 233 4
++    ULONG Index;
++    PGENERAL_LOOKASIDE Lookaside;
++    PKPRCB Prcb;
++
++    Prcb = KeGetCurrentPrcb();
+=1 310 2
++        Prcb->PPNPagedLookasideList[Index].P = Lookaside;
++        Prcb->PPNPagedLookasideList[Index].L = Lookaside;
+=1 326 2
++        Prcb->PPPagedLookasideList[Index].P = Lookaside;
++        Prcb->PPPagedLookasideList[Index].L = Lookaside;
++    }
++
++    return;
++}
++
++VOID
++ExInitializeSystemLookasideList (
++    IN PGENERAL_LOOKASIDE Lookaside,
++    IN POOL_TYPE Type,
++    IN ULONG Size,
++    IN ULONG Tag,
++    IN USHORT Depth,
++    IN PLIST_ENTRY ListHead
+=1 216 6
++    This function initializes a system lookaside list (one of the pool, or a
++    per processor list of a component) and inserts it in the specified list
++    of lookaside lists, whose depths the balance set manager adjusts.
+=1 224 3
++    Lookaside - Supplies a pointer to the lookaside list.
++
++    Type - Supplies the pool type of its entries.
++
++    Size - Supplies the size of its entries.
++
++    Tag - Supplies the pool tag of its entries.
++
++    Depth - Supplies the maximum depth of the list.
++
++    ListHead - Supplies the list of lookaside lists it joins.
+=1 228 3
++    None.
+=1 233 4
++    InitializeSListHead(&Lookaside->ListHead);
++    Lookaside->Depth = MINIMUM_LOOKASIDE_DEPTH;
++    Lookaside->MaximumDepth = Depth;
+=1 317 1 -4
++    Lookaside->AllocateMisses = 0;
+=1 319 1 -4
++    Lookaside->FreeMisses = 0;
++    Lookaside->Type = Type;
++    Lookaside->Tag = Tag;
++    Lookaside->Size = Size;
++    Lookaside->Allocate = ExAllocatePoolWithTag;
++    Lookaside->Free = ExFreePool;
+=1 321 1 -4
++    Lookaside->LastAllocateMisses = 0;
++    InsertTailList(ListHead, &Lookaside->ListEntry);
++    return;
++}
++
++BOOLEAN
++ExVerifySuite (
++    SUITE_TYPE SuiteType
+=1 216 6
++    This function determines whether the specified product suite is
++    installed: whether its bit is set in the suite mask of the system.
+=1 224 3
++    SuiteType - Supplies the product suite.
+=1 228 3
++    TRUE if the suite is installed, FALSE otherwise.
+=1 233 4
++    if ((ULONG)SuiteType >= MaxSuiteType) {
++        return FALSE;
++    }
++
++    return (BOOLEAN)((SharedUserData->SuiteMask & (1 << SuiteType)) != 0);
++}

@@ -13,7 +13,8 @@
 +
 +ASM_SUFFIX=asm
 =1 416 2
-=1 389 2
++# (gensrv -B: the stubs as C macros, which the templates of ke\arm expand)
+=1 418 2
 +TARGET_DEFINES=-DARM -D_ARM_
 +TARGET_DIRECTORY=arm
 =1 393 6

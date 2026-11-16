@@ -26,8 +26,9 @@ ARM_SOURCES=..\arm\alignem.c \
               ..\arm\miscs.asm \
               ..\arm\mpipi.asm \
               ..\arm\mpipi.c \
+              ..\arm\queuelock.c \
               ..\arm\spinlock.asm \
-              ..\arm\start.asm \
+              ..\arm\armstart.asm \
               $(O)\sysstubs.asm \
               $(O)\systable.asm \
               ..\arm\tbarm.c \
@@ -36,5 +37,5 @@ ARM_SOURCES=..\arm\alignem.c \
               ..\arm\timindex.c \
               ..\arm\trap.asm \
               ..\arm\trapc.c \
-              ..\arm\vdm.c \
+              ..\alpha\vdm.c \
               ..\aligntrk.c

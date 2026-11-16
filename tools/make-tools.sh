@@ -6,7 +6,7 @@
 # GUIDLIB runs) come first, with the C run-time and
 # headers of the SDK of Microsoft C, as NT took them from the SDK of the machine it
 # was built on. Then the header pass (build/mkgen.sh), ksarm.h, NT's C run-time (each
-# made when missing) and the import libraries of kernel32, user32 and advapi32; then GENSRV, RC, RCPP, MIDL with its parser tools, SOLIDPP, UIXPORT, MAPMSG and GUIDLIB,
+# made when missing) and the import libraries of kernel32, user32 and advapi32; then RC, RCPP, MIDL with its parser tools, SOLIDPP, UIXPORT, MAPMSG and GUIDLIB,
 # NT console programs of NT's headers and static C run-time (RC is its front end and RCDLL
 # in one program), and the import library of ntdll the registry tools take. MIBCC links
 # snmp.lib, the import library of snmpapi.dll, which the build makes: it is made alone, after it.
@@ -65,6 +65,8 @@ tool munge /work/nt/sdktools/munge
 tool genlvl /work/nt/sdktools/genlvl
 # (XP: GENERR, rtl's error.h from the table of generr.c, make-xplib.sh pass 0)
 tool generr /work/nt/sdktools/generr
+# (XP: GENSRV, the system service stubs of ke, make-xplib.sh pass 0; NT 4.0's, below, no more)
+tool gensrv /work/nt/sdktools/gensrv
 mkdir -p /tmp/src && cp -p /work/RASPI/tools/pe2img.c /work/RASPI/tools/midl/midlcpp.c /work/RASPI/tools/msvcexe.c /tmp/src/
 tool pe2img /tmp/src
 tool midlcpp /tmp/src
@@ -131,9 +133,7 @@ prog() {
 }
 mkdir -p $T
 if [ "$ONLY" != mibcc ]; then
-
-ntc $T/gensrv $S/gensrv $(macro $S/gensrv C_DEFINES) -- $S/gensrv/gensrv.c
-prog gensrv libc $T/gensrv/gensrv.obj
+# (GENSRV is XP's, above)
 
 # (GENERR is XP's, above: rtl's error.h is made by the pass 0 of make-xplib.sh)
 

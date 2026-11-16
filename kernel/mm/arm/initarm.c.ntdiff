@@ -1,0 +1,92 @@
+#ntdiff nt/base/ntos/mm/alpha/inialpha.c nt/base/ntos/mm/i386/init386.c
+=1 1 7
++    initarm.c
+=1 9 5
++    ARM architecture.
++
++    ARM: MM\ALPHA\INIALPHA.C of NT 5, whose KSEG0 maps the first gigabyte
++    of physical memory as that of the port does, with the cache policy of
++    the PTEs and the colors of the R4000 style PTE of the port (MM\MIPS\
++    INITMIPS.C) and the hyperspace of NT 5.1 (MM\I386\INIT386.C): the VAD
++    bitmap and the working set list in the hyperspace page table, the
++    zeroing PTEs, PFN entries of NT 5.1.
+=1 15 24
+=2 61 1
++extern PMMPTE MiFirstReservedZeroingPte;
+=1 38 87
++    PointerPte->u.Hard.Dirty = 1;
++    PointerPte->u.Hard.Valid = 1;
++    PointerPte->u.Hard.Global = 1;
++    PointerPte->u.Hard.Write = 0;
+=1 124 422
++    EndPde = MiGetPdeAddress (MiSessionSpaceEnd);
+=1 547 186
++        MmSecondaryColors = PCR->SecondLevelDcacheSize;
+=1 734 15
++    MmSecondaryColorMask = (MmSecondaryColors - 1) & ~MM_COLOR_MASK;
+=1 750 228
++    Pfn1->u4.PteFrame = PdePage;
+=1 979 4
+=2 2329 1 -8
+=1 983 16
++            Pfn1->u4.PteFrame = PointerPde->u.Hard.PageFrameNumber;
+=2 2369 5
+=1 1004 9
+=2 2406 1 -8
+=2 2408 4 -8
+=1 1017 22
++            Pfn1->u4.PteFrame = PdePage;
+=2 2326 4
+=1 1043 27
+=2 2368 6 -4
+=1 1075 69
+=2 2368 1 8
+=2 3175 5 8
+=1 1149 111
+=1 1275 23
++    //
++    // The page table of hyperspace: that the loader built, or a page now. It
++    // is the process's own (not global), and maps the mapping PTEs, the VAD
++    // bitmap and the working set list.
++    //
+=2 2966 5
++    if (PointerPde->u.Hard.Valid == 0) {
++        TempPte = ValidKernelPdeLocal;
++        TempPte.u.Hard.PageFrameNumber = MiRemoveAnyPage (0);
+=1 1380 1 4
++    }
++    else {
+=1 1381 1 4
++        PointerPde->u.Hard.Write = 1;
++
++        //
++        // The PFN element of the page table the loader built has been
++        // initialized: zero the reference count and the share count so they
++        // won't be wrong.
++        //
++
++        Pfn1 = MI_PFN_ELEMENT (PointerPde->u.Hard.PageFrameNumber);
+=1 1463 2
+=2 2429 4
+=1 1401 2
+=1 1365 1
+=2 2999 11
++    //
++    // Create zeroing PTEs for the zero page thread: the page frame number
++    // field of the first PTE is the offset of the available zeroing PTEs.
+=2 3014 8
+=2 3027 3
++    // Create the VAD bitmap for this process (the global bit off).
+=2 3031 8
+=2 3043 4
+=2 3051 2
+=2 3065 2
+=2 3087 20
+=2 3121 4
+=1 1358 2
+=2 3125 7
+=2 3137 4
++    KeFlushCurrentTb ();
+=2 3146 6
+=1 1413 5
+=1 1419 56

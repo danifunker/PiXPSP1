@@ -8,4 +8,4 @@ ARM_SOURCES=..\arm\fmutex.c \
               ..\arm\hifreqlk.asm \
               ..\arm\intrlock.c \
               ..\arm\raisests.c \
-              ..\arm\splocks.c
+              ..\alpha\splocks.c

@@ -1,0 +1,41 @@
+#ntdiff nt/base/ntos/mm/alpha/datalpha.c
+=1 1 7
++   dataarm.c
+=1 9 6
++    ARM: the PTEs of MM\ALPHA\DATALPHA.C with the cache enable and global
++    bits of the MIPS R4000 style PTE of the port (miarm.h), and the system
++    space variables of MM\I386\DATA386.C.
+=1 14 22
++const MMPTE ZeroKernelPte = { MM_PTE_GLOBAL_MASK };
+=1 37 2
++                         MM_PTE_CACHE_ENABLE_MASK |
+=1 39 5
++                                    MM_PTE_CACHE_ENABLE_MASK |
+=1 44 4
++                               MM_PTE_CACHE_ENABLE_MASK |
+=1 48 5
++                              MM_PTE_CACHE_ENABLE_MASK |
+=1 53 4
++                              MM_PTE_CACHE_ENABLE_MASK |
+=1 57 4
++                           MM_PTE_CACHE_ENABLE_MASK |
+=1 61 5
++                                      MM_PTE_CACHE_ENABLE_MASK |
+=1 66 25
++PVOID MmPagedPoolStart = (PVOID)(MM_PAGED_POOL_START);
+=1 92 7
++PMMPTE MmDebugPte = (MiGetPteAddress((PVOID)MM_NONPAGED_POOL_END));
+=1 100 5
++PMMPTE MmCrashDumpPte = (MiGetPteAddress((PVOID)MM_NONPAGED_POOL_END));
+=1 106 16
++
++//
++// Additional system PTEs and system space (MM\I386\DATA386.C): none on ARM,
++// whose system space is laid out at build time, but the system PTE code of
++// NT 5.1 reads them.
++//
++
++ULONG MiExtraPtes1;
++ULONG MiMaximumSystemExtraSystemPdes;
++ULONG_PTR MiUseMaximumSystemSpace;
++ULONG_PTR MiUseMaximumSystemSpaceEnd;

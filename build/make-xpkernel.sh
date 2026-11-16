@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Link NT 5.1's kernel for ARM as XP's base\ntos\init makefiles link it: the libraries of the
+# components (make-xplib.sh; ke, mm, kd64 and init of the kernel's own variant, the rest of
+# the same) with the C run-time of the kernel (libcntpr.lib), the exports of ntoskrnl.src and of
+# the machine (init\armdef.src) through the C preprocessor with the machine's defines, entry
+# KiSystemStartup, and the imports of the HAL, the debugger transport (kdcom) and the boot
+# video driver (bootvid) by their import libraries.
+#
+# Usage:  build/make-xpkernel.sh [up|mp]            # ntoskrnl.exe (up) or ntkrnlmp.exe (mp)
+#         ALLOW_UNRESOLVED=1 build/make-xpkernel.sh # link what is there and list each symbol
+#                                                   # still unresolved, with the objects naming it
+# Output: obj/xp/kernel/<variant>/ntoskrnl.exe (ntkrnlmp.exe), its map and import library.
+set -uo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+W="$(cd ../.. && pwd)"
+VAR=${1:-up}
+
+docker run --rm -e VAR="$VAR" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
+    -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+set -u
+. ./msvc.sh
+V=$(bash xptree.sh) || exit 1
+L=/work/RASPI/obj/xp/lib/base/ntos
+OUT=/work/RASPI/obj/xp/kernel/$VAR; mkdir -p $OUT
+NAME=ntoskrnl; [ $VAR = mp ] && NAME=ntkrnlmp
+DIR=/tmp/xpk; rm -rf $DIR; mkdir -p $DIR
+
+# the libraries of KERNEL_LIBS (init\up\sources.cmn)
+LIBS=
+for c in arb cache config dbgk fsrtl fstub init io io/iomgr io/pnpmgr kd64 ke lpc mm ob po ps raw rtl se vdm verifier wmi perf ex; do
+  l=$(ls $L/$c/$VAR/*.lib 2>/dev/null | head -1)
+  [ -n "$l" ] || { echo ">> no library of $c ($VAR): build/make-xplib.sh base/ntos/$c/$VAR"; exit 1; }
+  LIBS="$LIBS $l"
+done
+
+# the exports: ntoskrnl.src and the machine s, through the C preprocessor (makefile.inc)
+MAC=$(bash srcmacro.sh /work/nt/base/ntos/init/$VAR/sources "*")
+macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
+cat $V/base/ntos/init/ntoskrnl.src $V/base/ntos/init/armdef.src | tr -d "\032\r" > $DIR/$NAME.pp
+cl -nologo -EP $(macro TARGET_DEFINES) $(macro C_DEFINES) -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
+
+# the import libraries of the images it imports from, where they are built
+IMPS=
+for i in hal kdcom bootvid; do [ -f /work/RASPI/obj/xp/lib/$i.lib ] && IMPS="$IMPS /work/RASPI/obj/xp/lib/$i.lib"; done
+
+FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
+echo ">> linking $NAME.exe ($VAR)"
+link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib $LINKVER \
+     -merge:PAGECONST=PAGE -merge:INITCONST=INIT -merge:INITDATA=INIT -merge:PAGELKCONST=PAGELK -merge:PAGEVRFY_CONST=PAGEVRFY \
+     -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE \
+     $LIBS /work/RASPI/obj/libcntpr.lib $IMPS > $DIR/link.err 2>&1
+st=$?
+cp $DIR/link.err $OUT/$NAME.link.err
+if [ "$ALLOW_UNRESOLVED" = 1 ]; then
+  # each unresolved symbol, once, with the number of objects that name it
+  # (the exports of the .def first, then the image linked without them: the import library
+  # is made first, and an export missing stops the link there)
+  link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib \
+       -out:$DIR/nodef.exe -force:unresolved $LIBS /work/RASPI/obj/libcntpr.lib $IMPS > $DIR/nodef.err 2>&1
+  cat $DIR/link.err $DIR/nodef.err > $OUT/$NAME.link.err
+  { grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1 (export)/"
+    grep -E "LNK2001|LNK2019" $DIR/nodef.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/"; } | sort | uniq -c | sort -k2 > $OUT/$NAME.unresolved
+  echo "   $(wc -l < $OUT/$NAME.unresolved) symbols unresolved (obj/xp/kernel/$VAR/$NAME.unresolved)"
+  grep -E "LNK2005|LNK1169|LNK2011|fatal" $DIR/link.err | head -20
+  exit 0
+fi
+[ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/kernel/$VAR/$NAME.link.err)"; grep -E "error|unresolved" $DIR/link.err | head -40; exit 1; }
+echo "   wrote obj/xp/kernel/$VAR/$NAME.exe"
+'

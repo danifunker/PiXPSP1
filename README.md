@@ -54,6 +54,8 @@ sources, XP's are not filtered; their ARM parts are ntdiffs.
     build/make-xplib.sh base/ntos/rtl/up             # a LIBRARY of the XP tree -> obj/xp/lib/<component>/
     ARMSTUB=1 build/make-xplib.sh base/ntos/ke/up    # leaving out the ARM sources the port doesn't have yet
     build/make-ksarm.sh                              # ksarm.h from ke\arm\genarm.c and XP's structures
+    build/make-xpkernel.sh up                       # ntoskrnl.exe from the libraries (mp: ntkrnlmp.exe)
+    ALLOW_UNRESOLVED=1 build/make-xpkernel.sh       # list what does not resolve yet
 
 Before compiling, `make-xplib.sh` runs the header pass (`build/xpgen.sh`, when the port's headers changed). It
 publishes the port's `published` sources and regenerates the public headers with XP's own recipes, into
@@ -102,6 +104,16 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
 1. **Kernel to a console in QEMU.** ke (traps, context switch, IRQL, spinlocks, APCs, callbacks, KPCR/KPRCB), mm
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
+   Status: every library of `base\ntos` compiles with its ARM sources, uniprocessor and multiprocessor, and the
+   kernel links (`build/make-xpkernel.sh`) but for the images it imports from: the HAL, kdcom, bootvid. ke runs
+   on NT 5's scheduler: `KiSwapThread` is XP's C, and ARM's `ctxsw.asm` gives it `KiSwapContext`, the
+   dispatch interrupt and the idle loop on the protocol of XP's AMD64 kernel (the per-processor queued
+   dispatcher and context swap locks, `IdleSwapBlock`), on PINT's frames; the queued spinlocks are AMD64's
+   `queuelock.c` with ARM's barriers. mm's `initarm.c` is XP's Alpha one (its 1 GB KSEG0 is the port's) with the
+   R4000 cache policy of PINT's and XP's hyperspace (VAD bitmap, working set list, zeroing PTEs). kd64 is IA-64's
+   with ARM's registers and AMD64's control space; the debug services take XP's arguments. ex's `exinit.c` and
+   `systime.c` are NT 4.0's with XP's additions (Gaps), and the SLIST routines with their fault resume are
+   AMD64's on `ldrexd`/`strexd`.
 2. **Native and Win32 boot.** ntdll, smss, csrss, kernel32, win32k (with the GDI engine), the storage stack (scsiport
    with bcmemmc, disk, partmgr, mountmgr, ftdisk, fastfat, NTFS), the PnP root enumerator, bcmvideo. A system disk
    made by the build (hives included), as PINT's is, not by setup. Done at winlogon. **Pi.**
@@ -154,8 +166,14 @@ Filled from the other leaks or from PINT:
   `termsrv`. Later.
 
 - **ex\exinit.c, ex\systime.c** (the executive's initialization; system time and time zones): named by
-  `ex/sources.inc` but in none of the XP, Server 2003 or Windows 2000 trees. NT 4.0's (`ntos/ex`) as the base,
-  brought up to XP's interfaces, with XP's ntoskrnl.exe as the reference for what NT 5 added.
+  `ex/sources.inc` but in none of the XP, Server 2003 or Windows 2000 trees. Written as ntdiffs of NT 4.0's
+  (`ntos/ex`): XP's phase 1 initializers, the system lookaside lists and the per-processor pool lookaside pointers,
+  `ExVerifySuite`, the time refresh lock and `ExUpdateSystemTimeFromCmos`, `ExSetTimerResolution`, and
+  `NtShutdownSystem` as XP's (from its ntoskrnl.exe: the power manager's shutdown actions). NT 4.0's product type
+  and evaluation checks stay, as XP's config still honours their protected keys.
+- **NtLockProductActivationKeys** (product activation's service, `config`): cut from the tree. `config\cmwpa.c`
+  returns what XP's does (from its ntoskrnl.exe: the activation private version, the safe boot mode); XP's also pins
+  its activation key, whose path it keeps encrypted, which the port leaves out.
 
 Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left out:
 
@@ -171,6 +189,17 @@ Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left ou
 
 ## Decisions
 
+- **No product activation.** XP's activation servers are gone, and its activation engine is not in the tree:
+  XP's build copied it in as prebuilt, obfuscated x86 binaries (`licdll.dll` and the SKU-dependent WPA DLLs,
+  `tools/postbuildscripts/scp_wpafiles.cmd`). The port has no activation: `licdll.dll` is a same-export
+  replacement that reports the system activated, with no grace period (phase 3, with winlogon), and the kernel's
+  `NtLockProductActivationKeys` (`config\cmwpa.c`) returns XP's values and locks nothing.
+- **Pi 2, 3 and 4; not the Pi 5.** The port is 32-bit ARMv7, which the Pi 2's Cortex-A7 and the Cortex-A53
+  and A72 of the Pi 3 and 4 run at every privilege level. The Pi 5's Cortex-A76 runs 32-bit code only in user
+  mode, so a 32-bit kernel cannot run on it, natively or under a hypervisor; and its USB, Ethernet and SD hang off
+  the RP1 chip, which needs drivers of its own. On a Pi 5 it runs in QEMU; natively it would need an AArch64
+  kernel. The Pi 4 differs from the Pi 2 and 3 in its interrupt controller (GIC-400), peripheral base, SD
+  controller and USB (PCIe xHCI): a HAL and drivers of its own, the same kernel.
 - **Setup card with expanded files.** The setup card holds every file uncompressed (space is no concern), as PINT
   4.0's does; text setup copies them as they are, so no cabinet.dll and no `*.??_` names.
 - **One FAT32 partition** on the card, for the Pi's boot files, NT and the data, grown with the card
@@ -239,6 +268,21 @@ The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallp
   Help and Support Center ever runs (it needs the script engines);
 - sounds: `SOUND*.WA_`, `MUSIC.WM_`;
 - themes: `LUNA.TH_`, `CLASSIC.TH_`.
+
+## Windows 2000 RC2 for Alpha (reference)
+
+`Software/DEC-Alpha/Windows NT5 Betas` on the NAS: Windows 2000 Professional 5.00.2128.1 (RC2, the last
+Alpha build) and 5.00.2072.1, for 32-bit Alpha on ARC; an installed RC2 disk in
+`Software/MiSTer_Images/DECAlphaStation200`. The nearest thing to NT 5 on a RISC machine booted by ARC firmware, the
+path XP's tree dropped. Used as a reference only, like the XP CD (extracted to `pixp-build/alpha`):
+
+- `OSLOADER.EXE` and `SETUPLDR`: NT 5's ARC loader and setup loader. RC2's osloader keeps its COFF symbol table
+  (`tools/coffsyms.pl`: 1,091 functions), the model for the ARM osloader (its machine-specific parts: `BlSetupForNt`,
+  the PAL loading, granularity hints, the Bd debugger).
+- 24 `HAL*.DLL`: NT 5's HAL interface on ARC machines without ACPI, the model for `halarm.dll`.
+- `NTOSKRNL.EXE`, `NTKRNLMP.EXE` (no symbols): NT 5's kernel on a software-filled TB, where XP's Alpha headers no
+  longer compile; a reference for `exinit.c` and `systime.c`.
+- `TXTSETUP.SIF`, `HIVESYS.INF`, `HAL.INF`: setup data of an ARC machine (phase 6).
 
 ## QEMU
 

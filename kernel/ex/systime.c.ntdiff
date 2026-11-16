@@ -1,0 +1,147 @@
+#ntdiff private/ntos/ex/systime.c
+=1 1 22
++BOOLEAN
++ExpRefreshTimeZoneInformation (
+=1 464 1
++    );
++
++extern ERESOURCE ExpTimeRefreshLock;
+=1 22 3
++#pragma alloc_text(PAGE,ExpRefreshTimeZoneInformation)
+=1 26 310
++    ExInitializeResourceLite (&ExpTimeRefreshLock);
++
+=1 336 127
++ExpRefreshTimeZoneInformation(
+=1 464 436
++            KeSetSystemTime(&NewTime, &CurrentTime, FALSE, &CmosTime);
+=1 901 8
++            ExpRefreshTimeZoneInformation(&CmosTime);
+=1 910 39
++            if ( ExpRefreshTimeZoneInformation(&CmosTime) ) {
+=1 950 22
++                        KeSetSystemTime(&NewTime,&CurrentTime,FALSE,NULL);
+=1 973 651
++
++//
++// NT 5.1: the time refresh lock, which serializes setting the system time
++// from the realtime clock (the time refresh, the power manager on resume
++// and the kernel debugger after a break) with system power state changes.
++//
++
++ERESOURCE ExpTimeRefreshLock;
++
++BOOLEAN
++ExAcquireTimeRefreshLock (
++    IN BOOLEAN Wait
+=1 705 6
++    This function acquires the time refresh lock exclusive, in a critical
++    region.
+=1 713 3
++    Wait - Supplies whether to wait for the lock.
+=1 718 3
++    TRUE if the lock is acquired, FALSE if it is not (Wait is FALSE and the
++    lock is owned).
+=1 725 4
++    KeEnterCriticalRegion();
++    if (ExAcquireResourceExclusiveLite(&ExpTimeRefreshLock, Wait) == FALSE) {
++        KeLeaveCriticalRegion();
++        return FALSE;
++    }
+=1 695 4
++VOID
++ExReleaseTimeRefreshLock (
++    VOID
+=1 705 6
++    This function releases the time refresh lock and leaves the critical
++    region.
+=1 725 4
++    ExReleaseResourceLite(&ExpTimeRefreshLock);
++    KeLeaveCriticalRegion();
+=1 305 3
++ExUpdateSystemTimeFromCmos (
++    IN BOOLEAN UpdateInterruptTime,
++    IN ULONG MaxSepInSeconds
+=1 705 6
++    This function sets the system time from the realtime clock when they
++    differ by more than the specified separation. The caller owns the time
++    refresh lock, which this function releases.
+=1 713 3
++    UpdateInterruptTime - Supplies whether the interrupt time and tick count
++        move with the system time (on resume from a sleep state).
++
++    MaxSepInSeconds - Supplies the separation tolerated, or zero for that of
++        the time refresh.
+=1 718 3
++    None.
+=1 725 4
+=1 102 2
++    LARGE_INTEGER MaxSeparation;
+=1 101 1
+=1 104 2
++
++    if (MaxSepInSeconds != 0) {
++        MaxSeparation.QuadPart = Int32x32To64(MaxSepInSeconds, 10 * 1000 * 1000);
++    } else {
++        MaxSeparation = ExpMaximumTimeSeperation;
++    }
++
++    if ((KeTimeSynchronization != FALSE) &&
++        (HalQueryRealTimeClock(&TimeFields) != FALSE) &&
++        RtlTimeFieldsToTime(&TimeFields, &CmosTime)) {
+=1 255 2
++        ExLocalTimeToSystemTime(&CmosTime, &SystemTime);
++        if (SystemTime.QuadPart > KeTime.QuadPart) {
+=1 214 1 -12
++        } else {
++            TimeDiff.QuadPart = KeTime.QuadPart - SystemTime.QuadPart;
++        }
++
++        if (TimeDiff.QuadPart > MaxSeparation.QuadPart) {
++            KeSetSystemTime(&SystemTime, &KeTime, UpdateInterruptTime, NULL);
+=1 183 3 -4
++    ExReleaseTimeRefreshLock();
+=1 319 3
++// NT 5.1: whether the realtime clock was set successfully the last time the
++// system time was set (KeSetSystemTime), and the timer resolution of kernel
++// mode callers.
++//
++
++BOOLEAN ExCmosClockIsSane = TRUE;
++
++ULONG ExpKernelResolutionCount;
++
++ULONG
++ExSetTimerResolution (
++    IN ULONG DesiredTime,
++    IN BOOLEAN SetResolution
+=1 705 6
++    This function sets or resets the timer resolution for kernel mode
++    callers, as NtSetTimerResolution does for a process: the requests of all
++    kernel mode callers count as one request of the system.
+=1 713 3
++    DesiredTime - Supplies the desired timer resolution in 100ns units.
++
++    SetResolution - Supplies whether the resolution is set (TRUE) or a
++        previous request is withdrawn (FALSE).
+=1 718 3
++    The timer resolution in effect, in 100ns units.
+=1 725 4
++    ULONG NewResolution;
+=1 110 3
+=1 1122 1
+=1 1145 1 -4
+=1 1147 1 -4
++        if (ExpKernelResolutionCount != 0) {
++            ExpKernelResolutionCount -= 1;
++            if (ExpKernelResolutionCount == 0) {
+=1 1160 1
+=1 1167 7
+=1 1173 3 -4
++        if (ExpKernelResolutionCount == 0) {
+=1 1185 3 -4
++        ExpKernelResolutionCount += 1;
+=1 1195 12 -4
+=1 1234 1
++    return NewResolution;
++}

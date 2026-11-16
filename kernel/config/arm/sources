@@ -1,7 +1,9 @@
 !IF 0
 
-The ARM sources of the configuration manager (config\alpha\sources: the ARC tree to the registry).
+The ARM sources of the configuration manager (config\alpha\sources: the ARC tree to the registry),
+and the product activation service XP's tree does not have (cmwpa.c, machine independent).
 
 !ENDIF
 
-ARM_SOURCES=..\arm\init.c
+ARM_SOURCES=..\arm\initarm.c \
+              ..\cmwpa.c

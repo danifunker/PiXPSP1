@@ -1,0 +1,111 @@
+#ntdiff private/ntos/rtl/mips/getcalr.c
+=1 1 12
++    specified procedure (the ARM port of RTL\MIPS\GETCALR.C).
+=1 14 60
++    PVOID HandlerData;
++    ULONG ImageBase;
+=1 75 16
++    NextPc = ContextRecord.Pc - 2;
+=1 92 11
++    FunctionEntry = RtlLookupFunctionEntry(NextPc, &ImageBase);
+=1 104 7
++        RtlVirtualUnwind(ImageBase,
++                         NextPc,
+=1 112 2 -9
++                         &HandlerData,
+=1 115 3 -9
++        NextPc = ContextRecord.Pc - 2;
+=1 117 5
++        FunctionEntry = RtlLookupFunctionEntry(NextPc, &ImageBase);
++        if ((FunctionEntry != NULL) && (ContextRecord.Sp < HighLimit)) {
+=1 124 7
++            RtlVirtualUnwind(ImageBase,
++                             NextPc,
+=1 112 2 -5
++                             &HandlerData,
+=1 115 3 -5
++            NextPc = ContextRecord.Pc - 2;
++            *CallersPc = (PVOID)ContextRecord.Pc;
+=1 139 6
++            FunctionEntry = RtlLookupFunctionEntry(NextPc, &ImageBase);
++            if ((FunctionEntry != NULL) && (ContextRecord.Sp < HighLimit)) {
+=1 147 8
++                RtlVirtualUnwind(ImageBase,
++                                 NextPc,
+=1 112 2 -1
++                                 &HandlerData,
+=1 115 3 -1
++                *CallersCallersPc = (PVOID)ContextRecord.Pc;
+=1 163 17
++
++ULONG
++RtlWalkFrameChain (
++    OUT PVOID *Callers,
++    IN ULONG Count,
++    IN ULONG Flags
+=1 38 6
++    This function walks the call frames of the stack and returns the
++    addresses the frames return to, as RtlGetCallersAddress walks them
++    (RTL\IA64\GETCALR.C on the unwind of ARM): the walk ends at a frame of no
++    function entry, at the bounds of the stack, or at an access fault. In the
++    kernel there is no walk above PASSIVE_LEVEL, where the stack of a walk
++    may not be resident.
+=1 48 3
++    Callers - Supplies an array that receives the return addresses.
++
++    Count - Supplies the number of entries of the array.
++
++    Flags - Supplies flags of the walk (none on ARM: user mode frames are
++        not walked from kernel mode).
+=1 57 3
++    The number of return addresses found.
+=1 66 4
+=1 71 3
++    PVOID HandlerData;
++    ULONG ImageBase;
+=1 75 2
++    ULONG CallersFound;
++
++    UNREFERENCED_PARAMETER(Flags);
++
++#ifdef NTOS_KERNEL_RUNTIME
++    if (KeGetCurrentIrql() > PASSIVE_LEVEL) {
++        return 0;
++    }
++#endif
++
++    CallersFound = 0;
++    RtlZeroMemory(Callers, Count * sizeof(PVOID));
+=1 90 1
+=1 97 2
++    try {
++        while (CallersFound < Count) {
++            NextPc = ContextRecord.Pc - 2;
++            FunctionEntry = RtlLookupFunctionEntry(NextPc, &ImageBase);
++            if (FunctionEntry == NULL) {
++                break;
++            }
++
++            if ((ContextRecord.Sp >= HighLimit) || (ContextRecord.Sp < LowLimit)) {
++                break;
++            }
++
++            RtlVirtualUnwind(ImageBase,
++                             NextPc,
+=1 112 2 -5
++                             &HandlerData,
+=1 115 3 -5
++            if (ContextRecord.Pc == 0) {
++                break;
++            }
++
++            Callers[CallersFound] = (PVOID)ContextRecord.Pc;
++            CallersFound += 1;
++        }
++
++    } except (EXCEPTION_EXECUTE_HANDLER) {
++        CallersFound = 0;
++    }
++
++    return CallersFound;
++}
