@@ -1,0 +1,26 @@
+Windows Registry Editor Version 5.00
+
+; The SYSTEM hive of text setup on the setup card (SETUPREG.HIV, build/make-xphive.sh: setupreg.ini
+; as XP makes it, with this merged). Setup loads the drivers txtsetup.sif names, and the kernel
+; binds the devices of Plug and Play to them by its [HardwareIdsDatabase]; the SD card's miniport,
+; Bcmemmc, takes its controller from Plug and Play on the Internal bus (the HAL enumerates it as
+; ARC\ScsiAdapter) only when its key says so (PnpInterface 0, the Internal interface type), as on
+; the system card (build/xpcard.reg).
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\bcmemmc]
+"ErrorControl"=dword:00000001
+"Group"="SCSI miniport"
+"Start"=dword:00000000
+"Tag"=dword:00000001
+"Type"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\bcmemmc\Parameters]
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\bcmemmc\Parameters\PnpInterface]
+"0"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase]
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\arc#scsiadapter]
+"Service"="bcmemmc"
+"ClassGUID"="{4D36E97B-E325-11CE-BFC1-08002BE10318}"

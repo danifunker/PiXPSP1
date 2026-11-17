@@ -1,0 +1,13 @@
+#ntdiff nt/mergedcomponents/setupinfs/layout.inx
+#crlf
+=1 1 86
++@@:@r:[SourceDisksNames.arm]
++@@:@r:1  = %cdname%,%cdtagfilei%,,\arm
+=1 86 10303
++@@:@r:[SourceDisksFiles.arm]
++@@:@r:bcmemmc.sys  = 1,,,,,,5_,4,0,0,,1,4
++@@:@r:bcmusb.sys   = 1,,,,,,4_,4,1,,,1,4
++@@:@r:bcmvideo.sys = 1,,,,,,3_,4,1,,,1,4
+=1 10690 1 -3 @@:@r:
++@@:@r:osloader.exe = 1,,,,,,_x,,3,3
+=1 10388 1135

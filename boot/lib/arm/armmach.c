@@ -14,7 +14,8 @@ Abstract:
       boots from the network: BlBootingFromNet is FALSE, and the network
       routines the loader calls behind it fail as without a PXE ROM.
     - The boot debugger (bd): not on ARM; the kernel debugger is kdcom's.
-    - Headless redirection: none (no redirection block).
+    - Headless redirection: none (no redirection block). The setup loader's network
+      boot path and headless port, likewise: none.
     - BlPrint, on the ARC console; KeFlushWriteBuffer, a barrier.
 
 --*/
@@ -149,4 +150,128 @@ Routine Description:
 
 {
     __dsb(_ARM_BARRIER_SY);
+}
+
+//
+// The setup loader's view of network boot (setup\setup.c, behind BlBootingFromNet): the addresses
+// and boot path of a network boot, none, and the PXE queries of lib\netboot2.c, failing.
+//
+
+ULONG NetLocalIpAddress;
+ULONG NetLocalSubnetMask;
+ULONG NetGatewayIpAddress;
+CHAR NetBootPath[129];
+
+VOID
+NetGetRebootParameters (
+    OUT PULONGLONG Param OPTIONAL,
+    OUT PUCHAR RebootFile OPTIONAL,
+    OUT PUCHAR SifFile OPTIONAL,
+    OUT PUCHAR User OPTIONAL,
+    OUT PUCHAR Domain OPTIONAL,
+    OUT PUCHAR Password OPTIONAL,
+    OUT PUCHAR AdministratorPassword OPTIONAL,
+    BOOLEAN ClearRestartBlock
+    )
+
+/*++
+
+Routine Description:
+
+    This function returns the parameters a network boot leaves for the next
+    one: none, as no network boot made them.
+
+--*/
+
+{
+    UNREFERENCED_PARAMETER(ClearRestartBlock);
+
+    if (Param != NULL) {
+        *Param = 0;
+    }
+
+    if (RebootFile != NULL) {
+        *RebootFile = 0;
+    }
+
+    if (SifFile != NULL) {
+        *SifFile = 0;
+    }
+
+    if (User != NULL) {
+        *User = 0;
+    }
+
+    if (Domain != NULL) {
+        *Domain = 0;
+    }
+
+    if (Password != NULL) {
+        *Password = 0;
+    }
+
+    if (AdministratorPassword != NULL) {
+        *AdministratorPassword = 0;
+    }
+}
+
+NTSTATUS
+NetQueryCardInfo (
+    IN OUT PNET_CARD_INFO CardInfo
+    )
+{
+    UNREFERENCED_PARAMETER(CardInfo);
+    return STATUS_NOT_SUPPORTED;
+}
+
+NTSTATUS
+NetQueryDriverInfo (
+    IN PNET_CARD_INFO CardInfo,
+    IN PCHAR SetupPath,
+    IN PCHAR NtBootPathName,
+    IN OUT PWCHAR HardwareId,
+    IN ULONG HardwareIdLength,
+    IN OUT PWCHAR DriverName,
+    IN OUT PCHAR DriverNameAnsi,
+    IN ULONG DriverNameLength,
+    IN OUT PWCHAR ServiceName,
+    IN ULONG ServiceNameLength,
+    OUT PCHAR * Registry,
+    OUT ULONG * RegistryLength
+    )
+{
+    UNREFERENCED_PARAMETER(CardInfo);
+    UNREFERENCED_PARAMETER(SetupPath);
+    UNREFERENCED_PARAMETER(NtBootPathName);
+    UNREFERENCED_PARAMETER(HardwareId);
+    UNREFERENCED_PARAMETER(HardwareIdLength);
+    UNREFERENCED_PARAMETER(DriverName);
+    UNREFERENCED_PARAMETER(DriverNameAnsi);
+    UNREFERENCED_PARAMETER(DriverNameLength);
+    UNREFERENCED_PARAMETER(ServiceName);
+    UNREFERENCED_PARAMETER(ServiceNameLength);
+    *Registry = NULL;
+    *RegistryLength = 0;
+    return STATUS_NOT_SUPPORTED;
+}
+
+//
+// Headless redirection: the firmware leaves no redirection information (an ACPI SPCR table on a
+// PC), and there is no headless port to start.
+//
+
+LOGICAL
+BlRetrieveBIOSRedirectionInformation (
+    VOID
+    )
+{
+    return FALSE;
+}
+
+VOID
+BlInitializeHeadlessPort (
+    VOID
+    )
+{
+    return;
 }

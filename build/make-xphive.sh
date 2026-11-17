@@ -30,6 +30,9 @@ rc=0; host regini -h SYSTEM System SYSTEM.PP > SYSTEM.OUT 2>&1 || rc=$?
 tr -d "\r" < SYSTEM.OUT > SYSTEM.REG; rm -f SYSTEM.OUT
 [ $rc = 0 ] || { echo ">> regini failed ($rc): obj/xp/hives/SYSTEM.REG"; tail -5 SYSTEM.REG; exit 1; }
 host hivedmp -f SYSTEM | tr -d "\r" > SYSTEM.DMP 2>&1 || true
+# (the hive of text setup, SETUPREG.HIV, is this hive as setupreg.ini makes it, before what text setup
+# adds for the installed system, with build/xpsetupreg.reg merged by the host below)
+cp SYSTEM SETUPREG.HIV
 echo "   obj/xp/hives/SYSTEM: $(stat -c %s SYSTEM) bytes, $(grep -c "" SYSTEM.DMP) dump lines, $(grep -c "^REGINI:\|) : error:" SYSTEM.REG) REGINI errors"
 # (the hive: for the host to finish, below)
 chown -R $HUID $D
@@ -46,4 +49,6 @@ perl $W/RASPI/tools/inf2reg.pl "$XPINF/HIVESYS.INF" > $D/hivesys.reg
 chmod u+w $D/SYSTEM
 hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $D/SYSTEM $D/hivesys.reg
 hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $D/SYSTEM $W/RASPI/build/xphive-setup.reg
+hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $D/SETUPREG.HIV $W/RASPI/build/xpsetupreg.reg
+echo "   obj/xp/hives/SETUPREG.HIV, the hive of text setup, with xpsetupreg.reg: $(stat -c %s $D/SETUPREG.HIV) bytes"
 echo "   obj/xp/hives/SYSTEM with HIVESYS.INF and xphive-setup.reg: $(stat -c %s $D/SYSTEM) bytes"

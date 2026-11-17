@@ -5,7 +5,7 @@
 # undefined ones are empty, as in nmake; $(NAME:a=b) substitutes; $O, a name of one letter), conditionals (!IF
 # with || && ! and parentheses, !IFDEF, !IFNDEF, !ELSEIF, !ELSE, !ENDIF), continued command lines,
 # "type << > f" and "type << >> f" inline files (ended by <<, <<KEEP or <<NOKEEP),
-# "type a > b", "type a >> b", hextract, hsplit, munge, "wcshdr < a > b" and "ws2hdr < a" (also in a
+# "type a > b", "type a >> b", cd, hextract, hsplit, munge, "wcshdr < a > b" and "ws2hdr < a" (also in a
 # pipe, without the redirection), midl, mc, copy and cp (also "copy a + b c"),
 # del/erase, md/mkdir, delnode, attrib (nothing), lib (also link -lib), rcpp, solidpp, binplace, link32 -dump, uixport, guidlib, kbdtool, prodfilt, xdosnet, mibcc and mkmsg, piped with "|", "mapmsg ... > f", "listmung list template > f", "riscdef ... > f",
 # the generators (set, "nmake obj\x.obj", link with an inline response file, "obj\machine\x.exe args")
@@ -197,6 +197,10 @@ function command(cmd,    a, n, f, i) {
         return "nmk_hextract " substr(cmd, 10)
     if (a[1] == "hsplit")
         return "nmk_hsplit " substr(cmd, 8)
+    if (tolower(a[1]) ~ /\.bat$/)
+        return "nmk_bat " cmd
+    if (tolower(a[1]) == "cd")
+        return "cd " a[2]
     if (tolower(a[1]) == "munge")
         return "nmk_munge " substr(cmd, 7)
     if (a[1] == "type" && a[3] == ">>")

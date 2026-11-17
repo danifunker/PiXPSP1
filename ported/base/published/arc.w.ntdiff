@@ -38,10 +38,11 @@
 +
 +//
 +// ARM port: the ARC firmware (arcfw) builds the system parameter block at
-+// physical 0x1000, as the Jazz firmware does.
++// physical 0x1000, as the Jazz firmware does, seen through KSEG0 (0x80000000, written out so
++// that arc.h needs no other header: the boot SSP library includes it alone).
 +//
 +
-+#define SYSTEM_BLOCK ((PSYSTEM_PARAMETER_BLOCK)(KSEG0_BASE | 0x1000))
++#define SYSTEM_BLOCK ((PSYSTEM_PARAMETER_BLOCK)(0x80000000 | 0x1000))
 =1 1405 567
 +//
 +// ARM port (not in the original NT 3.5 arc.h): the processor state the kernel

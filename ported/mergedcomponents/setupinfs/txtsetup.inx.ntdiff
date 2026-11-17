@@ -1,0 +1,109 @@
+#ntdiff nt/mergedcomponents/setupinfs/txtsetup.inx
+#crlf
+=1 1 22
++@r:@@:SetupSourceDevice = \device\harddisk0\partition1
+=1 23 17
++@r:OsLoadOptions = "/debug"
+=1 40 12
++@r:OsLoadOptions = "/nodebug"
+=1 52 20
++@r:Architecture = arm
+=1 72 30
+=1 96 1 -6 @r:@w:
+=1 97 1 -6 @r:@s:
+=1 102 5
+=1 106 1 -6 @r:@@:
+=1 107 2653
++@@!r:dmboot     = dmboot.sys
++
++[FileSystems.Load]
++@@!r:ksecdd   = ksecdd.sys
++@@:fat      = fastfat.sys
++@@!r:ntfs     = ntfs.sys
+=1 2766 9
++@r:ARC\ScsiAdapter = "bcmemmc",{4D36E97B-E325-11CE-BFC1-08002BE10318}
+=1 2775 373
++@r:raspi_up        = "*Raspberry"
+=1 3147 22
++@r:raspi_up        = hal.dll     ,2,hal.dll
+=1 3168 19
++@r:raspi_up        = hal.dll
+=1 3186 18
++@r:bcmvideo = "BCM2835 VideoCore"
++
++[Display.Load]
++@@!r:vga      = vga.sys
++@r:bcmvideo = bcmvideo.sys
+=1 3207 13
++@r:bcmusb   = "USB MOUSE"
+=1 3220 16
++@r:bcmusb   = PCAT_ENHANCED
+=1 3236 19
++@r:bcmemmc  = "*EMMC"
++@r:bcmemmc  = "*SDHOST"
+=1 3255 11
++@r:bcmemmc = bcmemmc.sys,4
+=1 3266 48
++@@!r:pci      = pci.sys
++@@!r:acpi     = acpi.sys
++@@!r:isapnp   = isapnp.sys
++@@!r:acpiec   = acpiec.sys
++@@!r:ohci1394 = ohci1394.sys
++
++[BusExtenders.Load]
++@@!r:pcmcia   = pcmcia.sys
++@@!r:pciide   = pciide.sys
++@@!r:intelide = intelide.sys
++@@!r:viaide   = viaide.sys
++@@!r:cmdide   = cmdide.sys
++@@!r:toside   = toside.sys
++@@!r:aliide   = aliide.sys
+=1 3328 3
++@@!r:fdc      = fdc.sys
++@@!r:dmload   = dmload.sys
++@@!r:dmio     = dmio.sys
++@@!r:sbp2port = sbp2port.sys
+=1 3335 8
++@@!r:usbehci  = usbehci.sys
++@@!r:usbohci  = usbohci.sys
++@@!r:usbuhci  = usbuhci.sys
++@@!r:usbhub   = usbhub.sys
++@@!r:usbccgp  = usbccgp.sys
++@@!r:hidusb   = hidusb.sys
++@@!r:serial   = serial.sys
++@@!r:serenum  = serenum.sys
++@@!r:usbstor  = usbstor.sys
+=1 3352 5
++@@!r:STANDARD = i8042prt.sys
++@@!r:kbdhid   = kbdhid.sys
++@r:bcmusb = bcmusb.sys
+=1 3359 59
++@@!r:vga.sys,4
++@@!r:framebuf.dll,2
++@@!r:vga.dll,2
+=1 3421 6
++@r:[files.bcmvideo]
++@r:bcmvideo.sys,4
++
++@r:[files.bcmusb]
++@r:bcmusb.sys,4
++
+=1 3427 62
++@r:osloader.exe,""
+=1 3489 87
++@@!r:cdrom  = cdrom.sys
++disk   = disk.sys
++@@!r:floppy = sfloppy.sys
++@@!r:ramdisk = ramdisk.sys
+=1 3580 3
++@@!r:flpydisk = flpydisk.sys
++@@!r:fat    = fastfat.sys
++
++[CdRomDrivers.Load]
++@@!r:cdfs = cdfs.sys
+=1 3588 3
++@@!r:mouhid = mouhid.sys
+=1 3592 3
++@@!r:Multiprocessor = ntkrnlmp.exe,2,ntoskrnl.exe
++@r:Multiprocessor = ntoskrnl.exe,2
+=1 3596 1524

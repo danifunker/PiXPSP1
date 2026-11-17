@@ -1,0 +1,8 @@
+#
+# The ARM part of the video port: no x86 BIOS emulator (x86new.lib of the HAL kit, that
+# AMD64 and IA64 link for int 10), there being no PC video BIOS on ARM (portarm.c).
+#
+
+ARM_SOURCES=arm\portarm.c
+
+LINKLIBS=$(DDK_LIB_PATH)\ntoskrnl.lib $(DDK_LIB_PATH)\hal.lib

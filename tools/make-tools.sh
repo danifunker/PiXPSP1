@@ -60,6 +60,15 @@ tool mc $S/vctools/mc
 tool mkmsg $S/vctools/msg
 # (the keyboard layouts, ntuser\kbd: the sources of each from its kbd*.txt)
 tool kbdtool $S/kbdtool
+# (XP: XPKBDTOOL, kbdtool of XP, whose -k makes the fallback layout win32k.sys embeds, kbdus.c of
+# ntuser\kernel; that of NT 4.0 makes the layouts of NT 4.0)
+[ -d /work/RASPI/obj/xp/gen ] && tool xpkbdtool /work/nt/sdktools/kbdtool -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -I$(bash xptree.sh)/public/sdk/inc -I/work/nt/public/internal/windows/inc
+# (XP: XPLISTMUNG, listmung of XP, which leaves out the BeginTranslate and EndTranslate tags of the
+# list of the simple calls of win32k, ntuser\inc\scf.lst; that of NT 4.0 has none)
+[ -d /work/RASPI/obj/xp/gen ] && tool xplistmung /work/nt/sdktools/listmung
+# (XP: XPPRODFILT, prodfilt of XP, which filters the setup INFs by product and platform, with the
+# letter the port gives ARM, r, among the 32-bit platforms (build/make-xptxtsetup.sh))
+[ -d /work/RASPI/obj/xp/gen ] && tool xpprodfilt /work/nt/base/ntsetup/inf/win4/tools/prodfilt -DUNICODE -D_UNICODE
 # (the alias objects of oldnames.lib of the C run-time, crt/make-crt.sh OLDNAMES)
 tool aliasobj $S/vctools/crt/libw32/tools/source
 # (XP: MUNGE of the header pass of ntos\makefil0, wdm.h from wdm.mng: a program of the headers

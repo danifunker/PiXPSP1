@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Make the setup INFs of text setup for ARM, LAYOUT.INF and TXTSETUP.SIF, as XP's
+# mergedcomponents\setupinfs\makefile.inc makes them for its platforms: each .inx and its English
+# strings (usa\*.txt) through the C preprocessor (LANGUAGE_ID 0x409), then filtered by XP's prodfilt
+# (tools/make-tools.sh XPPRODFILT), layout.inf by the product (w, Professional) and then the platform,
+# txtsetup.sif by the platform and then the product, and txtsetup.sif is layout.inf followed by its
+# own sections. The platform of ARM is the port's letter r (prodfilt.c.ntdiff, among the 32-bit
+# platforms with i), whose lines txtsetup.inx.ntdiff and layout.inx.ntdiff add: the Pi's machine,
+# HAL, display, SD card, USB keyboard and mouse, the setup source in \arm, and the PC's buses, input
+# and the drivers not built for ARM yet left out.
+#
+# Usage:  build/make-xptxtsetup.sh          # -> obj/xp/setup/layout.inf, obj/xp/setup/txtsetup.sif
+set -uo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+W="$(cd ../.. && pwd)"
+
+docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
+    -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+set -u
+. ./msvc.sh
+V=$(bash xptree.sh) || exit 1
+S=$V/mergedcomponents/setupinfs L=$V/mergedcomponents/setupinfs/usa
+O=/work/RASPI/obj/xp/setup T=/tmp/xptxt
+rm -rf $T; mkdir -p $O $T
+HOST="bash /work/RASPI/tools/host.sh"
+cpp() { cl -nologo -EP -DLANGUAGE_ID=0x0409 -Tc "$1" 2> $T/cpp.err > "$2" || { cat $T/cpp.err; exit 1; }; }
+filt() { $HOST xpprodfilt -s "$1" "$2" +$3 > $T/filt.log 2>&1 && [ -s "$2" ] || { cat $T/filt.log; exit 1; }; }
+
+# layout.inf: the files of the setup source, by product then platform (its strings with the names and
+# tag files of the media, mednames.txt)
+cpp $S/layout.inx $T/layout.inx
+cpp $L/layout.txt $T/layout.txt
+cpp $L/mednames.txt $T/mednames.txt
+cat $T/layout.inx $T/layout.txt $T/mednames.txt > $T/layout.tmp1
+filt $T/layout.tmp1 $T/layout.tmp2 w
+filt $T/layout.tmp2 $O/layout.inf r
+
+# txtsetup.sif: layout.inf and the sections of text setup, by platform then product
+cpp $S/txtsetup.inx $T/txtsetup.inx
+cpp $L/txtsetup.txt $T/txtsetup.txt
+cpp $L/dskspace.txt $T/dskspace.txt
+cat $T/txtsetup.inx $T/txtsetup.txt $T/dskspace.txt > $T/txtsetup.tmp1
+filt $T/txtsetup.tmp1 $T/txtsetup.tmp2 r
+filt $T/txtsetup.tmp2 $T/txtsetup.tmp1 w
+cat $O/layout.inf $T/txtsetup.tmp1 > $O/txtsetup.sif
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines)"
+'

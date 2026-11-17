@@ -1,0 +1,12 @@
+!IF 0
+
+The ARM sources of kernel32 (base\win32\client\alpha\sources): the context of a new thread, process
+or fiber, and the fiber switch and the stack switch of a terminating thread (PINT's, of NT 4.0's
+MIPS), and the interlocked operations kernel32 exports on a 32-bit machine (critsect.asm, as
+Alpha's); the critical sections are ntdll's, as on AMD64.
+
+!ENDIF
+
+ARM_SOURCES=..\arm\context.c \
+            ..\arm\critsect.asm \
+            ..\arm\thunk.asm

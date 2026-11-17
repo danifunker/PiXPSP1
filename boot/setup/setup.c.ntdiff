@@ -1,0 +1,22 @@
+#ntdiff nt/base/boot/setup/setup.c
+#crlf
+=1 1 41
++#if defined(_ARM_)
++#include "bldrarm.h"
+=1 40 96
++#elif defined(_ARM_)
++PCHAR PlatformExtension = ".arm";
+=1 136 102
++#elif defined(_ARM_)
++
++//
++// (ARM: the setup loader is started by the ARC firmware from a disk, never from an El Torito CD.)
++//
++#define ElToritoCDBoot FALSE
+=1 238 280
++//
++// (On ARM the firmware starts the setup loader at SlInit, as on the ARC machines of NT 4.0: no
++// startup code of the loader (SuMain, EFI) has initialized its memory.)
++//
++#if (0 && !defined(_IA64_)) || defined(_ARM_)
+=1 519 6191

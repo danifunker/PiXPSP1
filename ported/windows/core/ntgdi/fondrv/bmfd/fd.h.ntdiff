@@ -1,0 +1,5 @@
+#ntdiff nt/windows/core/ntgdi/fondrv/bmfd/fd.h
+#crlf
+=1 1 29
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
+=1 31 112
