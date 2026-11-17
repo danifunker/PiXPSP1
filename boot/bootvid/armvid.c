@@ -53,7 +53,15 @@ typedef struct _BCM_VIDEO_CONFIGURATION_DATA {
 } BCM_VIDEO_CONFIGURATION_DATA, *PBCM_VIDEO_CONFIGURATION_DATA;
 
 extern UCHAR FontData[];
-extern PLOADER_PARAMETER_BLOCK KeLoaderBlock;
+
+//
+// The loader block of the kernel, data the kernel exports: reached through
+// its import (the kernel's ke.h, which hal.h brings in, declares it as the
+// kernel's own, so a declaration as imported here would not take).
+//
+
+extern PLOADER_PARAMETER_BLOCK *__imp_KeLoaderBlock;
+#define BvLoaderBlock (*__imp_KeLoaderBlock)
 
 #define FONT_HEIGHT     13
 #define STRING_HEIGHT   14
@@ -257,7 +265,8 @@ InitializePalette (
 
 Routine Description:
 
-    This function loads the palette of vga.c (6 bits a component, 0x00RRGGBB).
+    This function loads the palette of vga.c (6 bits a component, 0x00BBGGRR:
+    vga.c writes the low byte to the DAC first, which takes red first).
 
 --*/
 
@@ -273,9 +282,9 @@ Routine Description:
 
     for (i = 0; i < 16; i += 1) {
         Value = VgaPalette[i];
-        Palette[i] = PixelValue((((Value >> 16) & 0x3F) * 255) / 63,
+        Palette[i] = PixelValue(((Value & 0x3F) * 255) / 63,
                                 (((Value >> 8) & 0x3F) * 255) / 63,
-                                ((Value & 0x3F) * 255) / 63);
+                                (((Value >> 16) & 0x3F) * 255) / 63);
     }
 }
 
@@ -336,11 +345,11 @@ Return Value:
     ULONG ScaleX, ScaleY;
 
     if (FrameBuffer == NULL) {
-        if ((KeLoaderBlock == NULL) || (KeLoaderBlock->ConfigurationRoot == NULL)) {
+        if ((BvLoaderBlock == NULL) || (BvLoaderBlock->ConfigurationRoot == NULL)) {
             return FALSE;
         }
 
-        Controller = KeFindConfigurationEntry(KeLoaderBlock->ConfigurationRoot,
+        Controller = KeFindConfigurationEntry(BvLoaderBlock->ConfigurationRoot,
                                               ControllerClass,
                                               DisplayController,
                                               NULL);

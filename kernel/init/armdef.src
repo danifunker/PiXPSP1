@@ -13,6 +13,9 @@
     InterlockedExchange
     InterlockedCompareExchange
     InterlockedExchangeAdd
+    InterlockedPopEntrySList
+    InterlockedPushEntrySList
+    InterlockedPushListSList
     KeAcquireSpinLock
     KeAcquireSpinLockRaiseToDpc
     KeReleaseSpinLock

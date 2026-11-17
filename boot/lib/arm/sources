@@ -1,0 +1,14 @@
+!IF 0
+
+The ARM sources of the boot library (boot\lib\mips\sources): the machine setup before the kernel runs
+(PINT's ARM ntsetup.c, of NT 4.0's MIPS one), the processor and floating point ids (query.asm), the
+loader's stubs of kernel routines (mips\stubs.c) and the HAL detection.
+
+!ENDIF
+
+ARM_SOURCES=..\arm\ntsetup.c  \
+            ..\haldtect.c     \
+            ..\arm\query.asm  \
+            ..\mips\stubs.c   \
+            ..\arm\armcons.c  \
+            ..\arm\armmach.c

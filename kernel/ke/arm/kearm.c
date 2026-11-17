@@ -123,7 +123,7 @@ VOID KiArmInitialize(PLOADER_PARAMETER_BLOCK LoaderBlock)
     Pcr->Prcb = (PKPRCB)LoaderBlock->Prcb;
     Pcr->InitialStack = (PVOID)LoaderBlock->KernelStack;
     Pcr->PanicStack = (PVOID)LoaderBlock->u.Arm.PanicStack;
-    Pcr->InterruptStack = LoaderBlock->u.Arm.InterruptStack;
+    Pcr->InterruptStack = (PVOID)LoaderBlock->u.Arm.InterruptStack;
     Pcr->CurrentThread = (PKTHREAD)LoaderBlock->Thread;
     Pcr->Teb = NULL;
     Pcr->ProcessorId = Midr;

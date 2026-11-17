@@ -56,11 +56,16 @@ FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # the C run-time functions the components import (compiled with _DLL, as XP compiles them) that
 # ntoskrnl.src does not export: included from libcntpr.lib, the imports bind to them in the image
 CRTINC=; for s in _memicmp _wtoi _wtol iswdigit iswxdigit strtol wcstol; do CRTINC="$CRTINC -include:$s"; done
+# the resources of init\ntoskrnl.rc: the messages of the bugchecks (nls\bugcodes.mc, through mc as
+# nls\sources makes them, ANSI) and the bitmaps of the boot screen
+RES=$DIR/res; mkdir -p $RES
+bash /work/RASPI/tools/host.sh mc -h $RES -r $RES $V/base/ntos/nls/bugcodes.mc > $DIR/mc.err 2>&1 || { cat $DIR/mc.err; echo ">> mc bugcodes.mc failed"; exit 1; }
+(cd $V/base/ntos/init && rc -nologo -I$RES -I$V/public/sdk/inc -I$V/public/sdk/inc/crt -DKERNEL_NAME=$NAME.exe -fo $DIR/$NAME.res ntoskrnl.rc) > $DIR/rc.err 2>&1 || { cat $DIR/rc.err; echo ">> rc ntoskrnl.rc failed"; exit 1; }
 echo ">> linking $NAME.exe ($VAR)"
 link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib -version:5.01 -osversion:5.01 \
      -merge:PAGECONST=PAGE -merge:INITCONST=INIT -merge:INITDATA=INIT -merge:PAGELKCONST=PAGELK -merge:PAGEVRFY_CONST=PAGEVRFY \
      -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE $CRTINC \
-     $LIBS /work/RASPI/obj/libcntpr.lib $IMPS > $DIR/link.err 2>&1
+     $LIBS /work/RASPI/obj/libcntpr.lib $IMPS $DIR/$NAME.res > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $OUT/$NAME.link.err
 if [ "$ALLOW_UNRESOLVED" = 1 ]; then

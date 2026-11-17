@@ -6,4 +6,6 @@
 =1 98 34
 +#if defined(_ARM_)
 =1 116 1
-=1 130 1583
+=1 130 1561
++#if defined(_IA64_) || defined(_X86_) || defined(_ARM_)
+=1 1692 21

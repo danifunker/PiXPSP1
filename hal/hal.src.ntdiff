@@ -1,0 +1,16 @@
+#ntdiff nt/base/hals/hal.src
+=1 1 166
++#if defined(_ARM_)
++    //
++    // ARM: the cache, page and DMA routines of a RISC HAL, as the MIPS HAL exports them.
++    //
++    HalChangeColorPage
++    HalFlushDcachePage
++    HalFlushIoBuffers
+=1 147 1
++    HalPurgeDcachePage
++    HalPurgeIcachePage
+=1 153 4
++    HalZeroPage
++#endif
+=1 167 1

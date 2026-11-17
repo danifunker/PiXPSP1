@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# The system card of phase 1: MBR and one FAT32 partition with the Pi's GPU firmware, config.txt
+# and the ARC firmware (as sdcard/make-sd-image.sh lays them out), and NT 5.1 where its loader on
+# ARC looks: OSLOADER.EXE in \os\winnt50 (the firmware's OSLOADER), and in \WINDOWS\system32
+# (OSLOADFILENAME) the kernel, the HAL, kdcom and bootvid, XP's NLS tables of the system code
+# pages (1252, 437) and language, and config\system, the SYSTEM hive of NT 5 (build/make-xphive.sh,
+# with build/xpcard-phase1.reg merged); XP's OEM font in \WINDOWS\Fonts.
+#
+# Usage:  build/make-xpcard.sh [mp]        # -> obj/xp/xp-sd.img (mp: the multiprocessor kernel)
+# Run:    IMG=obj/xp/xp-sd.img build/run.sh -display none
+set -euo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+R="$(cd .. && pwd)"
+X="$R/../../XPSP1"
+O=$R/obj
+IMG=$O/xp/xp-sd.img
+SIZE_MB=${SIZE_MB:-256}
+KERNEL=$O/xp/kernel/up/ntoskrnl.exe
+[ "${1:-}" = mp ] && KERNEL=$O/xp/kernel/mp/ntkrnlmp.exe
+
+for f in $O/arcfw.bin $O/xp/image/OSLOADER.EXE $KERNEL $O/xp/image/hal.dll $O/xp/image/kdcom.dll \
+         $O/xp/image/bootvid.dll $O/xp/hives/SYSTEM; do
+    [ -f $f ] || { echo "make-xpcard: no $f"; exit 1; }
+done
+
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+F=$R/sdcard/firmware
+cp $F/bootcode.bin $F/start.elf $F/fixup.dat $F/bcm2709-rpi-2-b.dtb $F/start4.elf $F/fixup4.dat $T/
+cp $R/sdcard/config.txt $O/arcfw.bin $T/
+mkdir -p $T/os/winnt50 $T/WINDOWS/system32/config $T/WINDOWS/Fonts
+cp $O/xp/image/OSLOADER.EXE $T/os/winnt50/osloader.exe
+cp $KERNEL $T/WINDOWS/system32/ntoskrnl.exe
+cp $O/xp/image/hal.dll $O/xp/image/kdcom.dll $O/xp/image/bootvid.dll $T/WINDOWS/system32/
+N=$X/base/win32/winnls/data
+cp $N/codepage/ansi/c_1252.nls $N/codepage/oem/c_437.nls $N/other/l_intl.nls $T/WINDOWS/system32/
+cp $X/windows/core/ntgdi/fonts/vgaoem.fon $T/WINDOWS/Fonts/
+cp $O/xp/hives/SYSTEM $T/WINDOWS/system32/config/system
+chmod u+w $T/WINDOWS/system32/config/system
+hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $T/WINDOWS/system32/config/system $R/build/xpcard-phase1.reg
+# the boot drivers: the file system of the boot volume, which the loader adds itself
+mkdir -p $T/WINDOWS/system32/drivers
+cp $O/xp/image/fastfat.sys $T/WINDOWS/system32/drivers/
+
+echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
+mkdir -p $(dirname $IMG)
+dd if=/dev/zero of="$IMG" bs=1M count="$SIZE_MB" status=none
+printf "label: dos\nstart=2048, type=0c, bootable\n" | sfdisk "$IMG" > /dev/null
+dd if=/dev/zero of=$T.part bs=512 count=$(( SIZE_MB * 2048 - 2048 )) status=none
+mkfs.vfat -F 32 -n PIXPSP1 $T.part > /dev/null
+(cd $T && mcopy -s -i $T.part ./* ::)
+dd if=$T.part of="$IMG" bs=512 seek=2048 conv=notrunc status=none
+rm -f $T.part
+echo "   wrote ${IMG#$R/}"

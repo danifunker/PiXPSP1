@@ -20,6 +20,7 @@ RES=WxH sets the resolution (default 1920x1080), as framebuffer_width/height of 
   -device usb-kbd       console on the HDMI window, with a USB keyboard
   -device usb-tablet    absolute pointer (no mouse grab)
   -display none         no window
+  -display none -vnc 127.0.0.1:1   the screen over VNC (vncviewer -Shared 127.0.0.1:1)
   -snapshot             leave the SD image unchanged
   -gdb tcp::1235        gdb server for lldb (gdb-remote 1235)
 EOF

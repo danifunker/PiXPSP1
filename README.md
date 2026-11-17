@@ -106,8 +106,24 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
 1. **Kernel to a console in QEMU.** ke (traps, context switch, IRQL, spinlocks, APCs, callbacks, KPCR/KPRCB), mm
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
-   Status: every library of `base\ntos` compiles with its ARM sources, uniprocessor and multiprocessor, and the
-   kernel links (`build/make-xpkernel.sh`) but for the HAL's exports. ke runs
+   Status: in QEMU the kernel runs through its initialization, phase 0 and phase 1 (the HAL, the
+   object manager, the registry, PnP, I/O), and stops where it mounts the boot volume
+   (INACCESSIBLE_BOOT_DEVICE): the card has no NT 5 storage stack yet (phase 2). The pieces:
+   - `OSLOADER.EXE` (`build/make-xposloader.sh`): XP's `base\boot\bldr` and `base\boot\lib` on the
+     ARC firmware, which starts it. Its ARM parts are `boot/lib/arm`: PINT's `ntsetup.c` (the
+     loader block's ARM part), the console the loader takes from the BIOS on x86 (`armcons.c`),
+     and the network boot and boot debugger it does without (`armmach.c`).
+   - ntoskrnl.exe with its resources (the bugcheck messages of `nls\bugcodes.mc`, the boot
+     screen's bitmaps), hal.dll (`hal/halarm`: PINT's HAL on NT 5's interface, `hal.src`'s ARM
+     exports), kdcom.dll, bootvid.dll and XP's fastfat.sys, each built by `build/make-xplib.sh`.
+   - The SYSTEM hive (`build/make-xphive.sh`): the one XP's setup starts from, its
+     `setupreg.ini` through REGINI as PINT makes its hives, with what text setup then adds:
+     HIVESYS.INF of the CD (`tools/inf2reg.pl`) and `build/xphive-setup.reg` (the code pages,
+     the HAL's OEM font, the license data the kernel checks).
+   - The card (`build/make-xpcard.sh` -> `obj/xp/xp-sd.img`): the firmware, the loader in
+     `\os\winnt50`, the system in `\WINDOWS`.
+
+   Every library of `base\ntos` compiles with its ARM sources, uniprocessor and multiprocessor. ke runs
    on NT 5's scheduler: `KiSwapThread` is XP's C, and ARM's `ctxsw.asm` gives it `KiSwapContext`, the
    dispatch interrupt and the idle loop on the protocol of XP's AMD64 kernel (the per-processor queued
    dispatcher and context swap locks, `IdleSwapBlock`), on PINT's frames; the queued spinlocks are AMD64's
@@ -117,7 +133,7 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    `systime.c` are NT 4.0's with XP's additions (Gaps), and the SLIST routines with their fault resume are
    AMD64's on `ldrexd`/`strexd`.
    kdcom.dll is XP's with a PL011 port layer (`boot/kdcom/armkdcom.c`, in place of the 16550 one): UART0 in the
-   HAL's fixed device window as COM1, at 48 MHz; it links but for the HAL's `KdComPortInUse`.
+   HAL's fixed device window as COM1, at 48 MHz.
    bootvid.dll keeps XP's 640x480 16 color screen, which the kernel's boot screen draws on, as palette indices
    shown centered and enlarged by a whole factor on the frame buffer the firmware describes in the configuration
    tree (`boot/bootvid/armvid.c`: vga.c's text, scrolling and bitmaps over a shadow screen, a palette change
@@ -276,6 +292,8 @@ The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallp
   Help and Support Center ever runs (it needs the script engines);
 - sounds: `SOUND*.WA_`, `MUSIC.WM_`;
 - themes: `LUNA.TH_`, `CLASSIC.TH_`.
+- setup data: `HIVESYS.INF`, the SYSTEM hive's keys that text setup adds (`build/make-xphive.sh`, from
+  `pixp-build/xpcd/inf`: `7z e` of the ISO's `I386/HIVESYS.INF`), which the tree lacks.
 
 ## Windows 2000 RC2 for Alpha (reference)
 
@@ -300,6 +318,8 @@ QEMU on this machine is emulation (TCG on x86), not KVM, so a boot is slow; the 
 - the gdb stub (`run.sh -gdb`) and `-d int,guest_errors` for the kernel's first steps, before KD works;
 - a qcow2 overlay over the built disk (`-snapshot`, `savevm`/`loadvm`), so a test starts after the boots it doesn't test;
 - one QEMU at a time (several at once crashed the machine).
+- the screen of a headless boot: `build/run.sh -display none -vnc 127.0.0.1:1`, watched with `vncviewer -Shared
+  127.0.0.1:1`; the monitor's `screendump` takes a picture of it.
 
 QEMU does not model the caches, so instruction cache and TLB maintenance, SMP memory ordering, SDHOST and SDIO, HDMI and
 jack audio, and the real USB controller are checked on the Pi.

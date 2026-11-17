@@ -1,0 +1,13 @@
+#ntdiff nt/base/boot/lib/sources.inc
+=1 1 74
+=1 76 14
++!IF !$(ARM)
++
++#
++# (PXE network boot, of the PC's and EFI's firmware: not on ARM.)
++#
++
++SOURCES=$(SOURCES) ..\netboot.c
++!ENDIF
++
++

@@ -1,0 +1,60 @@
+#ntdiff nt/base/ntos/rtl/ldrreloc.c
+=1 1 100
++#if defined(_ARM_)
++
++//
++// The 16 bit immediate of a Thumb-2 MOVW or MOVT (encoding T3): imm4 in the
++// first halfword (bits 0-3) and i (bit 10), imm3 (bits 12-14) and imm8 (bits
++// 0-7) in the second.
++//
++
++static ULONG
++LdrpThumbMov16 (
++    IN USHORT UNALIGNED *Instruction
++    )
++{
++    return ((Instruction[0] & 0x000f) << 12) |
++           ((Instruction[0] & 0x0400) << 1) |
++           ((Instruction[1] & 0x7000) >> 4) |
++           (Instruction[1] & 0x00ff);
++}
++
++static VOID
++LdrpSetThumbMov16 (
++    IN USHORT UNALIGNED *Instruction,
++    IN USHORT Value
++    )
++{
++    Instruction[0] = (USHORT)((Instruction[0] & ~0x040f) |
++                              ((Value >> 12) & 0x000f) |
++                              ((Value >> 1) & 0x0400));
++    Instruction[1] = (USHORT)((Instruction[1] & ~0x70ff) |
++                              ((Value << 4) & 0x7000) |
++                              (Value & 0x00ff));
++}
+=1 51 3
+=1 101 322
++#if defined(_ARM_)
++            case IMAGE_REL_BASED_THUMB_MOV32 :
++                //
++                // Thumb MOV32 - (2 x 32-bits) relocate the address a MOVW and
++                //      MOVT pair loads: each holds 16 bits of it as
++                //      imm4:i:imm3:imm8 in its two halfwords.
++                //
++
++                Temp32 = LdrpThumbMov16((PUSHORT)FixupVA) |
++                         (LdrpThumbMov16((PUSHORT)FixupVA + 2) << 16);
++                Temp32 += (ULONG) Diff;
++                LdrpSetThumbMov16((PUSHORT)FixupVA, (USHORT)Temp32);
++                LdrpSetThumbMov16((PUSHORT)FixupVA + 2, (USHORT)(Temp32 >> 16));
++                break;
++#endif
+=1 422 147
++#if !defined(_ARM_)
++
++            //
++            // (On ARM type 7 is IMAGE_REL_BASED_THUMB_MOV32.)
++            //
+=1 568 6
++#endif
+=1 574 228

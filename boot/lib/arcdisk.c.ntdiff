@@ -1,0 +1,5 @@
+#ntdiff nt/base/boot/lib/arcdisk.c
+=1 1 34
++#if defined(_ARM_)
++#include "bldrarm.h"
+=1 33 790

@@ -20,7 +20,32 @@
 +    PointerPte->u.Hard.Write = 0;
 =1 124 422
 +    EndPde = MiGetPdeAddress (MiSessionSpaceEnd);
-=1 547 186
+=1 547 44
++    // ARM: the shared user data page (KI_USER_SHARED_DATA), which the TB code
++    // maps from the loader's second PCR page (ke\arm\tbarm.c), gets a kernel
++    // PTE as on the other machines, which memory management reads to map it at
++    // MM_SHARED_USER_DATA_VA (mminit.c): the page table of the last 4 MB is
++    // made here if it is not there, both written through KSEG0. Their PFN
++    // elements are made with those of nonpaged system space below.
++    //
++
++    StartPde = MiGetPdeAddress (KI_USER_SHARED_DATA);
+=1 569 1 -4
++        TempPte = ValidKernelPde;
+=1 575 1
++        RtlZeroMemory ((PVOID)(KSEG0_BASE | (NextPhysicalPage << PAGE_SHIFT)), PAGE_SIZE);
+=1 576 2
+=1 579 1
+=1 582 4
++    }
++
++    PointerPte = (PMMPTE)(KSEG0_BASE | (StartPde->u.Hard.PageFrameNumber << PAGE_SHIFT)) +
++                 MiGetPteOffset (KI_USER_SHARED_DATA);
+=1 566 1
++    TempPte.u.Hard.PageFrameNumber = LoaderBlock->u.Arm.PcrPage2;
+=2 3045 1
+=1 566 2
+=1 590 143
 +        MmSecondaryColors = PCR->SecondLevelDcacheSize;
 =1 734 15
 +    MmSecondaryColorMask = (MmSecondaryColors - 1) & ~MM_COLOR_MASK;
