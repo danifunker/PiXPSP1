@@ -139,3 +139,8 @@ boot/bldr/advboot.c
 boot/bldr/regboot.c
 boot/bldr/osloader.c
 kernel/mm/sysload.c
+kernel/rtl/heappriv.h
+kernel/rtl/heappage.c
+ported/base/ntdll/arm/ldrctx.c
+ported/base/wmi/ntdll/tracelib.h
+kernel/mm/creasect.c

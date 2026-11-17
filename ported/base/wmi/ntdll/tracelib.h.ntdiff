@@ -1,0 +1,20 @@
+#ntdiff nt/base/wmi/ntdll/tracelib.h
+#crlf
+=1 1 72
++#elif defined(_ARM_)
++//
++// ARM user mode has no cycle counter of its own (the PMU's is the kernel's):
++// the interrupt time of the shared user data, which counts 100ns units and
++// takes no kernel mode transition either, stands for it.
++//
+=1 60 5
++    ULARGE_INTEGER Time;
++
++    do {
++        Time.HighPart = USER_SHARED_DATA->InterruptTime.High1Time;
++        Time.LowPart = USER_SHARED_DATA->InterruptTime.LowPart;
++    } while (Time.HighPart != (ULONG)USER_SHARED_DATA->InterruptTime.High2Time);
++
++    return (LONGLONG)Time.QuadPart;
++}
+=1 73 37

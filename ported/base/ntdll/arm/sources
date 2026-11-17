@@ -1,0 +1,12 @@
+!IF 0
+
+The ARM sources of ntdll (ntdll\alpha\sources, ntdll\amd64\sources): the loader thunk, the start
+context of a relocated program, the critical sections (AMD64's, in C), and the system service
+stubs that gensrv makes from ke\arm\services.stb (makefile.inc).
+
+!ENDIF
+
+ARM_SOURCES=..\amd64\critsect.c \
+            ..\arm\ldrthunk.asm \
+            ..\arm\ldrctx.c     \
+            $(O)\usrstubs.asm

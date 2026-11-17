@@ -37,6 +37,12 @@
 +        KeSweepCurrentIcache();
 =1 241 4
 +            (PKINTERRUPT_ROUTINE)((ULONG)(&KxUnexpectedInterrupt.DispatchCode) | 1);
-=1 246 74
+=1 246 58
++    // Initialize the processor's power state (its idle function, which the
++    // idle loop calls), as NT 5's Alpha does.
++    //
++
++    PoInitializePrcb(Prcb);
+=1 302 18
 +        if (KdInitSystem(0, LoaderBlock) == FALSE) {
 =1 321 143

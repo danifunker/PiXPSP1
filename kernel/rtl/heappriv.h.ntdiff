@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/rtl/heappriv.h
+#crlf
+=1 1 1161
++        #if defined(_X86_)
+=1 1163 139

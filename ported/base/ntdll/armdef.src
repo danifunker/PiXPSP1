@@ -1,0 +1,20 @@
+;
+; The exports of ntdll for ARM (ntdll\alphadef.src): the run-time library parts of the machine
+; (the unwinder, exception dispatch, the context capture) and the C run-time helpers of Microsoft
+; C for ARM that the system's programs import from ntdll, as PINT's NT 4.0 ntdll exports them.
+;
+    __C_specific_handler
+    __jump_unwind
+    longjmp
+    setjmp
+    _setjmpex
+    RtlCaptureContext
+    RtlLookupFunctionEntry
+    RtlVirtualUnwind
+    __rt_sdiv
+    __rt_udiv
+    __rt_sdiv64
+    __rt_udiv64
+    __rt_srsh
+    __rt_ursh
+    __chkstk

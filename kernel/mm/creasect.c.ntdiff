@@ -1,0 +1,14 @@
+#ntdiff nt/base/ntos/mm/creasect.c
+#crlf
+=1 1 3777
++//
++// (The machine of a 32-bit image: the processor's, ARM's on ARM.)
++//
++
++#if defined(_ARM_)
++#define MI_IMAGE_MACHINE_32 IMAGE_FILE_MACHINE_ARMNT
++#else
++#define MI_IMAGE_MACHINE_32 IMAGE_FILE_MACHINE_I386
+=1 3776 32
++        !((Hdr)->FileHeader.Machine == MI_IMAGE_MACHINE_32) ) { \
+=1 3809 1720

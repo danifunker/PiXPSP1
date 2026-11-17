@@ -1,0 +1,15 @@
+!IF 0
+
+rsa32.lib: the library of message digests and ciphers the system links (DS_LIB_PATH), which the
+XP SP1 tree has only as a binary of x86. The port's has what the system's programs take from it:
+MD5 (md5.c), as its header (public\internal\ds\inc\crypto\md5.h) defines it.
+
+!ENDIF
+
+TARGETNAME=rsa32
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+INCLUDES=$(BASEDIR)\public\internal\ds\inc\crypto
+
+SOURCES=md5.c

@@ -107,8 +107,9 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
    Status: in QEMU the kernel runs through its initialization, phase 0 and phase 1 (the HAL, the
-   object manager, the registry, PnP, I/O), mounts the boot volume (phase 2's storage stack) and
-   stops where it loads the system DLL: the card has no ntdll.dll yet (phase 2). The pieces:
+   object manager, the registry, PnP, I/O), mounts the boot volume (phase 2's storage stack), loads
+   ntdll.dll and starts smss.exe, which runs and stops the system (STATUS_SYSTEM_PROCESS_TERMINATED)
+   because the card has no Windows subsystem yet (csrss, win32k: phase 2). Done in QEMU. The pieces:
    - `OSLOADER.EXE` (`build/make-xposloader.sh`): XP's `base\boot\bldr` and `base\boot\lib` on the
      ARC firmware, which starts it. Its ARM parts are `boot/lib/arm`: PINT's `ntsetup.c` (the
      loader block's ARM part), the console the loader takes from the BIOS on x86 (`armcons.c`),
@@ -152,6 +153,12 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    `DMA_ADAPTER`, scatter/gather lists from the runs `IoMapTransfer` gives, no map registers). mm on
    ARM: a free system PTE is zero (as on x86 and Alpha), and memory may be mapped uncached (DMA common
    buffers) as normal noncacheable memory beside its cached KSEG0 mapping.
+   ntdll.dll and smss.exe build from XP's sources: ntdll's ARM part is small (`ported/base/ntdll`: the
+   loader thunk of PINT, `ldrctx.c` of Alpha's, AMD64's critical sections in C, the system service
+   stubs gensrv makes from `ke\arm\services.stb`), over the user mode rtl (`kernel/rtl/user/arm`,
+   with the large integer and 64-bit compare and exchange entries ntdll exports); rsa32.lib, a binary
+   of x86 in the tree, is the port's own MD5 (`ported/ds/security/rsa32`). mm takes an image of ARM's
+   machine as a 32-bit image (`creasect.c`), and ke initializes the idle function (`PoInitializePrcb`).
 3. **User mode to the desktop.** lsass, services and svchost, winlogon/msgina, explorer and the shell, the
    multiprocessor kernel. Done at the desktop with SMP. **Pi.**
 4. **Devices.** bcmeth on NDIS 5.1 with TCP/IP, bcmusb input, bcmsound, bcmwlan. Done when the network and sound work on

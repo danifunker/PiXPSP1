@@ -1,0 +1,8 @@
+#ntdiff nt/base/ntdll/alpha/ldrctx.c
+#crlf
+=1 1 52
++    Context->R0 += (ULONG)Diff;
+=1 55 22
++    Context->R0 = (ULONG)CorExeMain;
++}
++
