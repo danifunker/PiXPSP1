@@ -1,0 +1,9 @@
+#ntdiff nt/base/ntsetup/inf/win4/tools/prodfilt/prodfilt.c
+#crlf
+=1 1 103
++//          @r -> ARM (arm)
+=1 104 5
++//          @3 -> 32 bit  (i386+arm)
+=1 110 14
++                           { TEXT('3'), TEXT('r') },
+=1 124 872

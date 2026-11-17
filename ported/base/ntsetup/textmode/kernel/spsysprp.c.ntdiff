@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntsetup/textmode/kernel/spsysprp.c
+#crlf
+=1 1 3151
++#elif defined(_ARM_)
++    pReqPacket->Architecture = PROCESSOR_ARCHITECTURE_ARM;
+=1 3152 1488

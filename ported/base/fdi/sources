@@ -1,0 +1,13 @@
+!IF 0
+
+fdi.lib: the cabinet decompressor (FDI) the setup loader and text setup link (SDK_LIB_PATH), which the
+XP SP1 tree has only as binaries of x86, IA64 and AMD64. The port's has its interface (public\sdk\inc\fdi.h):
+it tells a cabinet from another file, and extracts none, the setup card holding every file expanded.
+
+!ENDIF
+
+TARGETNAME=fdi
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+SOURCES=fdi.c

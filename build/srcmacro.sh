@@ -238,7 +238,7 @@ function include(f, d,    line) {
 }
 # Directives are taken where they stand, also inside a definition continued over
 # lines; the lines of a branch not taken are skipped.
-function take(line,    d, w, rest, c, more, n, v, f) {
+function take(line,    d, w, rest, c, more, n, v, f, old, out, i) {
     gsub(/[\r\032]/, "", line)
     if (line ~ /^[ \t]*!/) {
         d = line; sub(/^[ \t]*![ \t]*/, "", d)
@@ -285,8 +285,16 @@ function take(line,    d, w, rest, c, more, n, v, f) {
     else if (line !~ /^[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) return
     n = line; sub(/[ \t]*=.*/, "", n)
     v = line; sub(/^[^=]*=[ \t]*/, "", v)
-    # (XP: kept as defined, to be expanded when used, but a definition that names itself)
+    # (XP: kept as defined, to be expanded when used; a definition that names itself, X=$(X) y, takes
+    # the old value of X there, as nmake does, and keeps its other macros to be expanded when used:
+    # C_DEFINES=$(C_DEFINES) $(DEFINE_SYSTEM_COMPATIBLE_ASSEMBLY_NAME), which makefile.def defines
+    # after the SOURCES; $(X:a=b) of itself is expanded at once)
     if (xp && index(v, "$(" n ")") == 0 && index(v, "$(" n ":") == 0) { mac[n] = trim(v); return }
+    if (xp && index(v, "$(" n ":") == 0) {
+        old = (n in mac) ? mac[n] : ""; out = ""
+        while ((i = index(v, "$(" n ")")) > 0) { out = out substr(v, 1, i - 1) old; v = substr(v, i + length(n) + 3) }
+        mac[n] = trim(out v); return
+    }
     v = trim(expand(v)); mac[n] = v
 }
 # makefile.def after the SOURCES of a component of MFC (USE_MFC, USE_MFCUNICODE): the entry, run-time

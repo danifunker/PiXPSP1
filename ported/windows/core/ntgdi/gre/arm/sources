@@ -1,0 +1,10 @@
+#
+# The machine sources of gre on ARM: the tiler of C of AMD64 and IA64 (tiler.cxx; that of i386
+# is of assembly), and none of assembly, so no structure offsets for it: none of gdiarm.inc,
+# which daytona\sources makes (NTTARGETFILE0) of geninc.m4 by m4 and genxx for the assembly
+# of the machine.
+#
+
+ARM_SOURCES=..\amd64\tiler.cxx
+
+NTTARGETFILE0=

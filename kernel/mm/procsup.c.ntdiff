@@ -1,0 +1,22 @@
+#ntdiff nt/base/ntos/mm/procsup.c
+#crlf
+=1 1 729
++#if defined (_ARM_)
++
++        //
++        // On ARM system space continues above the page table window and
++        // hyperspace (session space and paged pool are above them): copy the
++        // system space below and above them, but not the new process's own
++        // page directory and hyperspace entries made above.
++        //
+=1 690 3
++                       ((PTE_BASE - CODE_START) / MM_VA_MAPPED_BY_PDE) * sizeof(MMPTE));
++
++        PointerFillPte = &PointerPte[MiGetPdeOffset(MM_SYSTEM_SPACE_START)];
++        CurrentAddressSpacePde = MiGetPdeAddress(MM_SYSTEM_SPACE_START);
+=1 690 3
++                       ((MM_SESSION_SPACE_DEFAULT_END - MM_SYSTEM_SPACE_START) / MM_VA_MAPPED_BY_PDE) * sizeof(MMPTE));
++#else
+=1 730 3
++#endif
+=1 733 5863

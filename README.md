@@ -159,6 +159,13 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    with the large integer and 64-bit compare and exchange entries ntdll exports); rsa32.lib, a binary
    of x86 in the tree, is the port's own MD5 (`ported/ds/security/rsa32`). mm takes an image of ARM's
    machine as a 32-bit image (`creasect.c`), and ke initializes the idle function (`PoInitializePrcb`).
+   The Win32 subsystem builds from XP's sources: win32k.sys (its service table and the stubs of user32 and
+   gdi32 from `ported/windows/core/kmode/arm`'s templates, gre with AMD64's C tiler), csrss, csrsrv,
+   basesrv, winsrv, kernel32, user32, gdi32, msimg32, powrprof, videoprt (`portarm.c`: no PC video BIOS),
+   watchdog and dxapi. A new process's page directory no longer takes its parent's page table window and
+   hyperspace (`mm/procsup.c`: on ARM session space and paged pool lie above them), which had smss
+   running on the System process's working set list. In QEMU smss now loads win32k and stops with
+   STATUS_NO_MEMORY (being debugged). advapi32 (a merged DLL with MIDL stubs) is not built yet.
 3. **User mode to the desktop.** lsass, services and svchost, winlogon/msgina, explorer and the shell, the
    multiprocessor kernel. Done at the desktop with SMP. **Pi.**
 4. **Devices.** bcmeth on NDIS 5.1 with TCP/IP, bcmusb input, bcmsound, bcmwlan. Done when the network and sound work on
@@ -166,6 +173,21 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
 5. **DirectX 8.1.** DirectDraw, DirectSound, DirectInput, DirectMusic, DirectPlay, Direct3D on the software
    rasterizer. **Pi.**
 6. **Setup card.** XP's text and GUI setup on ARC, as PINT 4.0's setup card, files expanded, one FAT32 partition.
+   Status: text setup reaches its Welcome screen in QEMU (`build/make-xpsetupcard.sh`, `obj/xp/xp-setup-sd.img`).
+   The firmware's environment starts `\arm\setupldr` (`build/make-xpsetupldr.sh`: XP's `boot\setup` on ARC,
+   with Alpha's ARC HAL detection and IA64's ARC video and SCSI detection, `haldtect.c` and `arcdtect.c`).
+   It loads the kernel, the HAL, the SD card's storage stack, bcmvideo, the input class drivers and setupdd.sys,
+   and the kernel starts usetup.exe as `\arm\system32\smss.exe`, as XP's media do; setupdd draws on the Pi's
+   frame buffer through bcmvideo. TXTSETUP.SIF and LAYOUT.INF are made from XP's `mergedcomponents\setupinfs`
+   (`build/make-xptxtsetup.sh`, XP's prodfilt with the port's platform letter `r`): the ntdiffs of
+   `txtsetup.inx`, `layout.inx` and `usa\txtsetup.txt` add the Pi's machine, HAL, display, SD card, USB input
+   and `\arm`, and leave out the PC's buses and input, and the drivers not yet built (NTFS and ksecdd need
+   EFS and the kernel crypto libraries, which are binaries in the tree). SETUPREG.HIV is setupreg.ini's hive
+   with the SD miniport's key (`build/xpsetupreg.reg`). The setup loader always loads `ntkrnlmp.exe`: the
+   uniprocessor kernel stands in for it until phase 3. The port's own libraries for what the tree has only as
+   binaries: `fdi.lib` (`ported/base/fdi`: tells a cabinet from a file; the card's files are expanded) and,
+   in rsa32, MD4, RC4 and DES (with the LAN Manager hash), checked against the standards' test vectors.
+   Keyboard input in text setup (bcmusb) is not checked yet: QEMU's raspi2b has no USB keyboard here.
 7. **Direct3D on the GPU.** A Direct3D driver for the VideoCore GPU, after everything else works. **Pi.**
 
 ## Drivers

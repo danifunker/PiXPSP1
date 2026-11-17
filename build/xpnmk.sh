@@ -27,6 +27,22 @@ nmk_hextract() {
     $HOST hextract "${a[@]}" > $W/hextract.log 2>&1 || { cat $W/hextract.log >&2; return 1; }
     ! grep -qi "unable" $W/hextract.log || { cat $W/hextract.log >&2; return 1; }
 }
+# kbdtool -k LAYOUT: the C source of a keyboard layout in the current directory (cd $(O) before it),
+# as win32k embeds the US layout (kbdus.c of ntuser\kernel), by the kbdtool of XP, which names it in
+# capitals (KBDUS.C): by the name the rule gives it, as the file system of NT finds it
+nmk_kbdtool() { $HOST xpkbdtool "$@" > $W/kbdtool.log 2>&1 || { cat $W/kbdtool.log >&2; return 1; }; local f l; for f in *.[CcHh]; do [ -f "$f" ] || continue; l=$(echo "$f" | tr A-Z a-z); [ "$f" = "$l" ] || mv "$f" "$l"; sed -i "s/\r$//" "$l"; done; return 0; }
+# listmung LIST TEMPLATE \> OUT: the template filled with the names of the list (callcf.c of ntuser\kernel,
+# its files found whatever the case of their names, ..\..\inc\DAYTONA\$(O)\scf.lst,
+# from the list of ntuser\inc)
+nmk_listmung() {
+    local l=$(case_path "$1") t=$(case_path "$2")
+    [ -f "$l" ] || { echo "nmk: no $1" >&2; return 1; }
+    $HOST xplistmung "$l" "$t" > $W/listmung.out 2> $W/listmung.log || { cat $W/listmung.log >&2; return 1; }
+    tr -d "\r" < $W/listmung.out > "$(nmk_o $4)"
+}
+# mc OPTION... FILE.mc: the header, the binary of the messages and the resource script of a message
+# file (strid.mc of ntuser\kernel), by the mc of the build
+nmk_mc() { $HOST mc "$@" > $W/mc.log 2>&1 || { cat $W/mc.log >&2; return 1; }; }
 # munge SCRIPT OPTION... FILE: the substitutions of SCRIPT made in FILE, in place (wdm.mng over
 # wdm.nt), its status ignored, as the recipe runs it (-munge)
 nmk_munge() { $HOST munge "$@" > $W/munge.log 2>&1 || true; [ -s "${!#}" ] || { cat $W/munge.log >&2; return 1; }; }
@@ -46,27 +62,46 @@ nmk() {
     nmk_flat $d/$2 > $W/flat.mk
     ( cd $d && NMK_KEEP=" " NMK_MACROS="$MACROS
 O=$o
+MAKEDIR=$d
 COPYRIGHT_STRING=Copyright (c) Microsoft Corporation. All rights reserved." NMK_TARGET="$3" awk -f $B/nmk.awk $W/flat.mk )
+}
+# nmk_paths O: stdin with the paths of a recipe as the file system has them: $(O) after a
+# directory, ..\..\inc\$(O)\scf.lst of ntuser\kernel, the obj\arm of that directory, as nmake makes
+# it of the relative $(O) of the build (here $(O) is the full path of the obj\arm of the
+# component); after a full path too, $(WUMODE_PATH)\$(ALT_PROJECT)\$(O) of umode, which the full
+# $(O) follows as //work/...; and the paths of the view in the case of its names, as NT finds them
+# whatever their case (Windows\core\umode\DAYTONA of WINCORE_PATH and ALT_PROJECT; a name the
+# view lacks is kept)
+nmk_paths() {
+    O_ABS="$1" VIEW="$V" perl -pe 'sub fix { my ($p) = @_; my $r = $ENV{VIEW}; my @c = split m{/}, substr($p, length $r);
+            for my $i (0 .. $#c) { next if $c[$i] eq ""; if (!-e "$r/$c[$i]" && opendir(my $d, $r)) {
+            my ($n) = grep { lc $_ eq lc $c[$i] } readdir $d; $c[$i] = $n if defined $n } $r .= "/$c[$i]" } $r }
+        s{((?:\.\.?/)+[^\s/]+(?:/[^\s/]+)*)/+\Q$ENV{O_ABS}\E/}{$1/obj/arm/}g;
+        s{(\S)/+\Q$ENV{O_ABS}\E(?=[/\s]|$)}{$1/obj/arm}g;
+        s{(\Q$ENV{VIEW}\E/[^\s"><|]+)}{fix($1)}ge'
 }
 # run DIR MAKEFILE TARGET O: TARGET as nmake makes it: first the dependents of $(O) the makefile
 # has rules for (once each), then its recipe; an object of no recipe from its .c (nmk_obj). A
-# target that is there is not made again: the caller starts each pass from an empty $(O).
+# target that is there is not made again: the caller starts each pass from an empty $(O). The
+# target and its dependents are named as the makefile names them (its rules are found by those
+# names), and are where nmk_paths puts them.
 made=" "
 run() {
     local t c=
     mkdir -p $4
-    [ -e "$3" ] && return 0
+    [ -e "$(echo "$3" | nmk_paths $4)" ] && return 0
     case $made in *" $1/$2:$3 "*) return 0 ;; esac
     made="$made$1/$2:$3 "
     NMK_RULE=1 nmk "$@" > /dev/null || return 0
     for t in $(NMK_DEPS=1 nmk "$@" | tr -s " \t" "\n\n"); do
-        case $t in $4/*) run $1 $2 $t $4 || return 1 ;; *.c|*.C) c=$t ;; esac
+        case $(echo "$t" | nmk_paths $4) in $4/*) run $1 $2 $t $4 || return 1 ;; *.c|*.C) c=$t ;; esac
     done
-    nmk "$@" > $W/nmk.sh || { echo "nmk: $1/$2 $3 failed" >&2; return 1; }
+    nmk "$@" > $W/nmk.raw || { echo "nmk: $1/$2 $3 failed" >&2; return 1; }
+    nmk_paths $4 < $W/nmk.raw > $W/nmk.sh
     if [ -n "$c" ] && ! grep -q "^nmk_\|^[a-z]" $W/nmk.sh; then
         case $3 in *.obj) nmk_obj "$3" "$(cd $V/$1 && realpath -m "$c")"; return ;; esac
     fi
-    ( cd $V/$1 && . $W/nmk.sh ) < /dev/null || { echo "nmk: $1/$2 $3 failed" >&2; return 1; }
+    ( cd $V/$1 && . $W/nmk.sh ) < /dev/null || { echo "nmk: $1/$2 $3 failed, running:" >&2; sed "s/^/      /" $W/nmk.sh >&2; return 1; }
 }
 
 # copy a + b c: a and b, one after the other, in c, as cmd copies the files it joins, as text (each
@@ -94,7 +129,41 @@ nmk_gensrv() {
     for a; do [ "$d" = next ] && d=$a; [ "$a" = -d ] && d=next; done
     $HOST gensrv "$@" > $W/gensrv.log 2>&1 || { cat $W/gensrv.log >&2; return 1; }
     for f in $d/*.asm; do
-        [ -f "$f" ] && sed -i -E "s/\r$//; s/^(STUBS_|SYSSTUBS_|USRSTUBS_|TABLE_|ARGTBL_)/        &/" "$f"
+        [ -f "$f" ] && sed -i -E "s/\r$//; s/^(STUBS_|SYSSTUBS_|USRSTUBS_|TABLE_|ARGTBL_|ERRTBL_|DECLARE_DISPATCH_COUNT)/        &/" "$f"
     done
     return 0
+}
+
+# x.bat ARG...: a batch file of the build of the kind the headers of win32k are made with (ptag.bat
+# of ntuser\kernel, dbgtag.bat of w32inc): "for /F "eol=; tokens=1,2,3 delims=," %%I in (%1) do
+# @echo TEXT >> %2" lines, each line of the input file split into the tokens %%I, %%J..., the text
+# appended to the output; "if exist %2 del %2" and the echo and REM lines of cmd. Any other
+# command of a batch file fails.
+nmk_bat() {
+    local b=$(case_path "$1"); shift
+    [ -f "$b" ] || { echo "nmk: no $b" >&2; return 1; }
+    perl -e '
+        my ($bat, @arg) = @ARGV;
+        open(my $f, "<", $bat) or die "nmk_bat: $bat: $!\n";
+        my @lines = map { s/\r?\n$//; $_ } <$f>;
+        sub arg { my ($s) = @_; $s =~ s/%(\d)/$arg[$1 - 1]/ge; $s }
+        for my $l (@lines) {
+            next if $l =~ /^\s*$/ || $l =~ /^\s*\@?(rem|echo off|if "%_echo%")/i;
+            if ($l =~ /^\s*if exist (\S+) del (\S+)\s*$/i) { unlink arg($2); next }
+            if ($l =~ /^\s*for \/F "([^"]*)" %%([A-Za-z]) in \(([^)]*)\) do \@?echo (.*?)\s*>>\s*(\S+)\s*$/i) {
+                my ($opt, $var, $in, $text, $out) = ($1, $2, arg($3), $4, arg($5));
+                my ($eol) = $opt =~ /eol=(.)/; my ($tok) = $opt =~ /tokens=([\d,]+)/; my ($dl) = $opt =~ /delims=(.*)$/;
+                my @t = split(/,/, $tok // "1"); my $re = defined $dl ? qr/[\Q$dl\E]+/ : qr/[ \t]+/;
+                open(my $i, "<", $in) or die "nmk_bat: $in: $!\n"; open(my $o, ">>", $out) or die "nmk_bat: $out: $!\n";
+                while (my $line = <$i>) {
+                    $line =~ s/\r?\n$//; next if defined $eol && substr($line, 0, 1) eq $eol;
+                    my @w = grep { $_ ne "" } split($re, $line); next unless @w;
+                    my %v; my $c = ord($var); for my $n (@t) { $v{chr($c++)} = $w[$n - 1] // "" }
+                    (my $s = $text) =~ s/%%([A-Za-z])/exists $v{$1} ? $v{$1} : "%%$1"/ge;
+                    print $o "$s\n";
+                }
+                next;
+            }
+            die "nmk_bat: $bat: $l: not a command it runs\n";
+        }' "$b" "$@"
 }

@@ -1,0 +1,10 @@
+!IF 0
+
+The ARM sources of the floating point library of GDI (efloat.lib): AMD64's (amd64\sources), C++ on
+the IEEE floats of the processor, which ARM has in kernel mode as AMD64 has (FLOATL is FLOAT, and
+engine.hxx takes AMD64's efloat.hxx).
+
+!ENDIF
+
+ARM_SOURCES=amd64\math.cxx \
+            amd64\xformer.cxx

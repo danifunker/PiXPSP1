@@ -1,0 +1,6 @@
+#
+# The ARC machine part of the setup loader (as mips\sources): the detection of the
+# hardware the firmware describes, for the machine of text setup.
+#
+
+ARM_SOURCES=..\arcdtect.c

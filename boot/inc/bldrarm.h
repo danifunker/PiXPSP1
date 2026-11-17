@@ -129,6 +129,13 @@ BlArmGetCounter(
     VOID
     );
 
+//
+// No headless terminal (bldr.h: BlIsTerminalConnected is FALSE); the setup loader's display
+// (setup\arcdisp.c) reads the flag itself.
+//
+
+#define BlTerminalConnected     FALSE
+
 #define HW_CURSOR(x, y)         BlArmHardwareCursor(x, y)
 #define REBOOT_PROCESSOR()      ArcReboot()
 #define GET_COUNTER()           BlArmGetCounter()

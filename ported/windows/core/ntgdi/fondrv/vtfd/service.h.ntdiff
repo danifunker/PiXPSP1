@@ -1,0 +1,7 @@
+#ntdiff nt/windows/core/ntgdi/fondrv/vtfd/service.h
+#crlf
+=1 1 11
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
+=1 13 26
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
+=1 40 14

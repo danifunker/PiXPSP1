@@ -1,0 +1,5 @@
+#ntdiff nt/base/boot/lib/haldtect.c
+#crlf
+=1 1 20
++#if defined(_ALPHA_) || defined(_AXP64_) || defined(_MIPS_) || defined(_PPC_) || defined(_ARM_)
+=1 22 66

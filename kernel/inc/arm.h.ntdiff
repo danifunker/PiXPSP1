@@ -380,20 +380,23 @@
 =2 318 5
 +#define KeGetPreviousMode() (KPROCESSOR_MODE)KeGetCurrentThread()->PreviousMode
 =2 324 7
-=1 1737 4
+=4 833 2
++NTKERNELAPI
+=1 1739 2
 +    OUT PKFLOATING_SAVE FloatSave
-=1 1742 4
+=1 1411 3
+=1 1744 2
 +    IN PKFLOATING_SAVE FloatSave
-=1 1747 3
-=1 1766 4
++    );
+=4 3363 4
+=1 1768 2
 +
 =1 1770 5
 =2 338 13
 =2 371 40
-+// begin_ntddk begin_wdm begin_ntndis
++// begin_ntddk begin_wdm begin_ntndis begin_ntosp
 =2 412 12
-+// end_ntddk end_wdm end_ntndis
-=1 1846 14
+=1 1845 15
 +#define KeYieldProcessor() __yield()
 =4 1212 24
 =1 1887 7
@@ -414,9 +417,7 @@
 +#define _disable() __cps(_ARM_CPS_DISABLE_INTERRUPTS, _ARM_CPS_INTERRUPT_FLAG_I, 0)
 +#define _enable() __cps(_ARM_CPS_ENABLE_INTERRUPTS, _ARM_CPS_INTERRUPT_FLAG_I, 0)
 =1 1920 22
-=4 1320 13
-=1 2084 4
-=1 37 3
+=4 1320 26
 +// The acquire and release fast lock macros: the spinlock ones, as on Alpha.
 +//
 +

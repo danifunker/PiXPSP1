@@ -1,0 +1,6 @@
+#ntdiff nt/base/boot/setup/arcdisp.c
+#crlf
+=1 1 36
++#if defined(_ARM_)
++#include "bldrarm.h"
+=1 35 2071

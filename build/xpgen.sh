@@ -48,6 +48,20 @@ mkdir -p $O $G/base/published/obj/arm
 $HOST genlvl -t $G/base/published/obj/arm $V/base/published > $G/obj/genlvl.log 2>&1 &&
     [ -s $G/base/published/obj/arm/dpfilter.h ] || { cat $G/obj/genlvl.log >&2; exit 1; }
 cp $G/base/published/obj/arm/dpfilter.h $O/
+#    And the message files of its SOURCES, ntstatus.mc and winerror.mc, as build.exe compiles them
+#    there with its MC_FLAGS (-b): the resource scripts ntstatus.rc and winerror.rc and the message
+#    tables they name, ntstatus_msg00001.bin and winerror_msg00001.bin, which the resources of ntdll
+#    and kernel32 include. The mc of the build (NT 4.0's) has no -b: its MSG00001.bin is renamed so.
+for m in ntstatus winerror; do
+    rm -rf $G/obj/mc; mkdir -p $G/obj/mc
+    $HOST mc -h $G/obj/mc -r $G/obj/mc $V/base/published/$m.mc > $G/obj/mc.log 2>&1 &&
+        [ -s $G/obj/mc/$m.rc ] || { cat $G/obj/mc.log >&2; exit 1; }
+    for b in $G/obj/mc/[Mm][Ss][Gg]*.[Bb][Ii][Nn]; do
+        n=$(basename $b | tr A-Z a-z); cp $b $G/base/published/obj/arm/${m}_$n
+        sed -i "s/$(basename $b)/${m}_$n/I" $G/obj/mc/$m.rc
+    done
+    cp $G/obj/mc/$m.rc $G/base/published/obj/arm/
+done
 
 # 1. the .w files of the port in a published directory of the tree (base\published,
 #    sdktools\debuggers\published), as the PASS0_PUBLISH of its sources puts them: the .w

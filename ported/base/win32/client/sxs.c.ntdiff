@@ -1,0 +1,6 @@
+#ntdiff nt/base/win32/client/sxs.c
+#crlf
+=1 1 257
++#elif defined(_M_ARM)
++    Result = PROCESSOR_ARCHITECTURE_ARM;
+=1 258 2242

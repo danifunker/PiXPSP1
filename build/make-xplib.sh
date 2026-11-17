@@ -22,12 +22,15 @@
 #         ONLY="string.c wait.c" build/make-xplib.sh ...  # those sources alone, their messages in
 #                                                        # full (no library)
 #         KEEP=1 build/make-xplib.sh ...                 # the objects too, in obj/xp/objs/<component>
+#         IMPLIB=1 build/make-xplib.sh ...               # the import libraries of its DLLDEF alone (as
+#                                                        # the pass of XP that makes them): of a DLL
+#                                                        # that is not built yet, winsta of user32
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
-docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -39,7 +42,7 @@ MAC=$(bash srcmacro.sh $D/sources "*")
 macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
 NAME=$(macro TARGETNAME | tr -d " ")
 TT=$(macro TARGETTYPE | tr -d " ")
-case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|DYNLINK|PROGRAM) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
+case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|DYNLINK|PROGRAM|NOTARGET) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
 
 # a path of the component (relative to its directory) or of the tree, in the view, each of its
 # names found whatever its case, as NT finds it (the makefiles of XP write public\internal\DS)
@@ -64,11 +67,14 @@ inview() {
 INCS="-I$VD/arm -I$VD"; for i in $(macro INCPATH1); do INCS="$INCS -I$(inview ${i#-I})"; done
 CW=; for i in $(macro COMPILER_WARNINGS); do case $i in -FI*|/FI*) CW="$CW -FI$(inview ${i#??I})" ;; *) CW="$CW $i" ;; esac; done
 COMPILER_WARNINGS=$CW
-CDEFS=$(macro CDEFINES)
+# (with the quotes the command line of cmd takes off a define: -DX="\"string\"" is -DX="string",
+# DEFINE_SYSTEM_COMPATIBLE_ASSEMBLY_NAME of makefile.def)
+CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g")
 ADEFS="$(macro ASM_DEFINES)"
 # the options of makefile.def (armmk.inc STDFLAGS: /Zp8, /Gy, /W3, string pooling) on the compiler
 # of today: no default libraries, wchar_t as NT unsigned short, no security checks, the C++ of VC7
-CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- $(macro STRING_POOLING)"
+# (implicit int too, as VC7 takes it: extern "C" gbJpn98FixPitch of gre)
+CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -wd4430 $(macro STRING_POOLING)"
 
 DIR=/tmp/xplib; rm -rf $DIR; mkdir -p $DIR
 OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
@@ -83,14 +89,14 @@ if [ -n "$MK" ]; then
   rm -rf $O; mkdir -p $O $W
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
   MACROS="$MACROS
-C_PREPROCESSOR=cl -nologo -EP -Tc"
+C_PREPROCESSOR=cl -nologo $CDEFS -EP -Tc"
   # (and those of the machine its rules name: $(O)\sysstubs.$(ASM_SUFFIX), ..\$(TARGET_DIRECTORY)\table.stb)
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTORY|TARGET_BRACES)=")"
   # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
   # TARGET_CPP /EP with CDEFINES)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES)=" | tr "\\\\" / | sed "s|^DLLDEF=obj/arm/|DLLDEF=$O/|")
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET)=" | tr "\\\\" / | sed "s|^DLLDEF=obj/arm/|DLLDEF=$O/|")
 TARGET_CPP=cl"
   nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
   . ./xpnmk.sh
@@ -125,6 +131,9 @@ for s in $(macro SOURCES); do
   echo "   mc $s"
   INCS="-I$HD $INCS"
 done
+# (a component of no target, NOTARGET: what pass 0 makes, the lists and headers of ntuser\inc;
+# with sources, their objects too, which its PASS1_PUBLISH publishes as libraries below)
+[ $TT = NOTARGET ] && [ -z "$(macro SOURCES | tr -d " ")" ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
 echo ">> compiling $COMP ($NAME.lib)"
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)
@@ -135,11 +144,15 @@ one() {
 }
 skipped=
 for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+  [ "$IMPLIB" = 1 ] && continue
   case $s in *.[Cc]|*.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]|*.[Aa][Ss][Mm]) ;; *) continue ;; esac
   [ -z "$ONLY" ] || case " $ONLY " in *" $(basename $(echo $s | tr "\\\\" /)) "*) ;; *) continue ;; esac
   f=$(inview $s)
   # (the file of that name whatever its case, as NT finds it)
   [ -f "$f" ] || { n=$(ls "$(dirname $f)" 2>/dev/null | grep -ixF "$(basename $f)" | head -1) && f=$(dirname $f)/$n; }
+  # (or, a source named without a directory, in the directory above, as the inference rules of
+  # makefile.def find it, {..\}.cxx{$(O)}.obj: fontmath.cxx of ntgdi\math\daytona)
+  case $s in *[\\/]*) ;; *) [ -f "$f" ] || { n=$(ls "$(dirname $VD)" 2>/dev/null | grep -ixF "$s" | head -1) && [ -n "$n" ] && f=$(dirname $VD)/$n; } ;; esac
   if [ ! -f "$f" ]; then
     case "$ARMSTUB: $(macro ARM_SOURCES) " in 1:*" $s "*) skipped="$skipped $(basename $s)"; continue ;; esac
     echo "   no source $s"; touch $DIR/missing; continue
@@ -155,21 +168,46 @@ pwait
 echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", sources missing")"
 [ $PARFAIL -eq 0 ] && [ ! -e $DIR/missing ] || exit 1
 [ -z "$ONLY" ] || exit 0
-[ $TT = LIBRARY ] && { ntlib $OUT/$NAME.lib $DIR/*.obj && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib"; exit; }
+# (a library with the objects of the libraries of OBJLIBFILES, as makefile.def merges them: the
+# dload.lib of mergedcomponents, of the dload libraries of each project, found by name)
+OLIBS=
+for l in $(macro OBJLIBFILES); do
+  b=$(basename "$(echo $l | tr "\\\\" /)"); f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] && OLIBS="$OLIBS $f" || echo "   not built yet: $b"
+done
+[ $TT = LIBRARY ] && { ntlib $OUT/$NAME.lib $DIR/*.obj $OLIBS && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib"; exit; }
+# (NOTARGET: an object of $(O) that PASS1_PUBLISH publishes as a library, {$(O)\x.obj=...\y.lib}, in
+# obj/xp/lib: kernel32dloadhandler.lib of base\dloadhandler, the delay-load helper of DELAYLOAD)
+if [ $TT = NOTARGET ]; then
+  for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
+    o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
+    case $o:$l in *.[Oo][Bb][Jj]:*.[Ll][Ii][Bb]) ntlib /work/RASPI/obj/xp/lib/$l $DIR/${o%.*}.obj && echo "   wrote obj/xp/lib/$l" ;; esac
+  done
+  exit 0
+fi
 
 # An image (makefile.def): its import library from its DLLDEF, then the image, linked native with
 # the libraries it names that are built here
-ntlib $DIR/objs.lib $DIR/*.obj || exit 1
+# (an image of libraries alone has none: winsrv, of usersrvl.lib and consrvl.lib)
+OL=; if [ "$IMPLIB" != 1 ] && ls $DIR/*.obj > /dev/null 2>&1; then ntlib $DIR/objs.lib $DIR/*.obj || exit 1; OL=$DIR/objs.lib; fi
 IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image; mkdir -p $IMG
 case $TT in HAL|DYNLINK) EXT=dll ;; PROGRAM) EXT=exe ;; *) EXT=sys ;; esac
-# (the extension by the type: TARGETEXT is lib outside the DLL pass of XP)
+# (the extension by the type: TARGETEXT is lib outside the DLL pass of XP, in which it is that of
+# the sources: drv of winspool.drv)
+if [ $TT = DYNLINK ]; then X=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETEXT | tr -d " "); case $X in ""|lib|dll) ;; *) EXT=$X ;; esac; fi
 DEFA=
 DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
 # (the default of makefile.def, $(@B).def, names no file for a driver that exports nothing; a .def
-# of $(O) is made by the rule of makefile.def from the .src of its name: class.src, wmilib.src)
+# of $(O) is made by the rules of makefile.def from the .src of its name, there or in the directory
+# above, {..\}.src{$(O)}.def: class.src, wmilib.src, ..\kernel32.src of kernel32\daytona)
 DEFF=; [ -n "$DEF" ] && DEFF=$(inview $DEF)
 if [ -n "$DEF" ] && [ ! -f "$DEFF" ]; then
-  DEFF=$(ls $VD/* 2>/dev/null | grep -ixF "$VD/$(basename $(echo $DEF | tr "\\\\" /) .def).src" | head -1)
+  B=$(basename $(echo $DEF | tr "\\\\" /) .def).src
+  DEFF=$(ls $VD/* 2>/dev/null | grep -ixF "$VD/$B" | head -1)
+  [ -n "$DEFF" ] || DEFF=$(ls $(dirname $VD)/* 2>/dev/null | grep -ixF "$(dirname $VD)/$B" | head -1)
+  # (or from the .def of its name in the directory, {}.def{$(O)}.def: basesrv.def)
+  B=${B%.src}.def
+  [ -n "$DEFF" ] || DEFF=$(ls $VD/* 2>/dev/null | grep -ixF "$VD/$B" | head -1)
 fi
 if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # (through the C preprocessor with the defines of the machine when it has directives: hal.src)
@@ -182,25 +220,59 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
   DEFA=-def:$DIR/$NAME.def
+  # (and the private import library, of the exports PRIVATE too, that the makefile.inc of the
+  # component makes in the pass of the images of XP of its .def with PRIVATE defined empty, which
+  # images of the system link: user32p.lib (TARGETNAMEP), kernl32p.lib (the rule of its .def))
+  PN=$(macro TARGETNAMEP | tr -d " ")
+  [ -n "$PN" ] || [ -z "$MK" ] || PN=$(nmk_flat $VD/$MK | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+p)\\.def *:.*/\\1/p" | head -1)
+  if [ -n "$PN" ]; then
+    sed -E "s/[[:space:]]PRIVATE([[:space:]]|$)/\\1/" $DIR/$NAME.def > $DIR/$PN.def
+    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$IL/$PN.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+    echo "   wrote obj/xp/lib/$PN.lib (private import library)"
+  fi
 fi
+[ "$IMPLIB" = 1 ] && exit 0
 LIBS=
 # the libraries makefile.def gives the type (TARGETLIB: a driver ntoskrnl, hal and wmilib), but the
 # image s own, and those of the component
 # (in the link pass of XP, MAKEDLL: an EXPORT_DRIVER has none before)
-KLIB=; case $TT in LIBRARY|DYNLINK) ;; PROGRAM) KLIB="$(macro TARGETLIB) $(macro UMLIBS)" ;; *) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB); [ -n "$KLIB" ] || KLIB=ntoskrnl.lib ;; esac
+KLIB=; case $TT in LIBRARY) ;; DYNLINK) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB) ;; PROGRAM) KLIB="$(macro TARGETLIB) $(macro UMLIBS)" ;; *) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB); [ -n "$KLIB" ] || KLIB=ntoskrnl.lib ;; esac
 # (a program: the libraries of its UMTYPE, ntdll.lib, nt.lib and smdll.lib of an ntss program)
 for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   b=$(basename "$(echo $l | tr "\\\\" /)")
   [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
-  f=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; [ -f $IL/$c/$b ] && f=$IL/$c/$b ;; esac
-  [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up /work/RASPI/obj -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
-  # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else the NT 4.0
-  # library the build makes, uuid.lib)
+  # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
+  f=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
+  # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
+  # NT 4.0 build, the C run-time, uuid.lib: those of XP before those of NT 4.0 of the same name, gre.lib)
   [ -n "$f" ] || f=$(find $IL -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] || f=$(find /work/RASPI/obj -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   [ -n "$f" ] || f=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b"
+done
+# the DLLs it loads when first called (DELAYLOAD, as makefile.def links it: -delayload of each,
+# and the helper that loads them, of DLOAD_ERROR_HANDLER kernel32: kernel32dloadhandler.lib of
+# base\dloadhandler, with kernl32p.lib; else delayload.lib)
+DLF=
+for d in $(macro DELAYLOAD | tr ";" " "); do DLF="$DLF -delayload:$d"; done
+if [ -n "$DLF" ]; then
+  case $(macro DLOAD_ERROR_HANDLER | tr -d " " | tr A-Z a-z) in kernel32|kernel32.dll) h="kernel32dloadhandler.lib kernl32p.lib" ;; *) h=delayload.lib ;; esac
+  for b in $h; do f=$(find $IL -maxdepth 1 -iname $b | head -1); [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b"; done
+fi
+# the resource scripts of SOURCES, compiled by rc in their directory with the defines and include
+# path of the sources (winsrv.rc: the strings and fonts of winsrv), linked into the image
+RES=
+for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+  case $s in *.[Rr][Cc]) ;; *) continue ;; esac
+  f=$(inview $s); b=$(basename $f); b=${b%.*}
+  [ -f "$f" ] || { echo "   no $s"; exit 1; }
+  # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
+  case " $RES " in *" $DIR/$b.res "*) continue ;; esac
+  (cd $(dirname $f) && rc -nologo $CDEFS $INCS -fo $DIR/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+  RES="$RES $DIR/$b.res"
 done
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
 ENTRY=-noentry
@@ -218,14 +290,16 @@ if [ $TT = PROGRAM ]; then
   SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$].*//"); [ -n "$SUB" ] || SUB=console
   CB=$(macro COFFBASE | tr -d " "); BASE="@$(macro COFFBASE_TXT_FILE | tr -d " "),${CB:-usermode}"
 fi
-[ $TT = DYNLINK ] && DRV=
+# (a DLL: the subsystem of its UMTYPE too, windows by default, as makefile.def links it; a DLL of
+# the native subsystem would take no DELAYLOAD)
+if [ $TT = DYNLINK ]; then DRV=; SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$].*//"); [ -n "$SUB" ] || SUB=windows; fi
 # (@file,name: the base of name in the file, coffbase.txt)
 case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1)); BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
 BASE=0x${BASE: -8}; BASE=${BASE/0x0x/0x}; [ "$BASE" = 0x ] && BASE=0x10000
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
-     -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE \
-     $DIR/objs.lib $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/link.err 2>&1
+     -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF \
+     $OL $RES $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $IMG/$NAME.link.err
 grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved
