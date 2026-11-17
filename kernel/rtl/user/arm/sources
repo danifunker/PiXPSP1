@@ -11,6 +11,7 @@ ARM_SOURCES=..\byteswap.c \
               ..\arm\exdsptch.c \
               ..\arm\getcalr.c \
               ..\arm\largeint.c \
+              ..\arm\largexp.asm \
               ..\arm\xxmvmem.asm \
               ..\arm\trampoln.asm \
               ..\arm\vunwind.c \

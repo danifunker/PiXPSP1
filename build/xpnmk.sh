@@ -69,6 +69,15 @@ run() {
     ( cd $V/$1 && . $W/nmk.sh ) < /dev/null || { echo "nmk: $1/$2 $3 failed" >&2; return 1; }
 }
 
+# copy a + b c: a and b, one after the other, in c, as cmd copies the files it joins, as text (each
+# up to its end of file mark, ^Z), the .def of ntdll of its parts; del: files removed
+nmk_copycat() {
+    local d=$1 f t=$W/copycat.out; shift
+    : > $t
+    for f; do [ -f "$f" ] || { echo "nmk: no $f" >&2; return 1; }; perl -0777 -pe 's/\x1a.*//s' "$f" >> $t; done
+    mv $t "$(nmk_o $d)"
+}
+nmk_del() { local f; for f; do rm -f "$f"; done; }
 # cl (the C_PREPROCESSOR of a recipe, cl -nologo -EP): ARGS \> OUT
 nmk_cpp() {
     local a=() o=
@@ -87,4 +96,5 @@ nmk_gensrv() {
     for f in $d/*.asm; do
         [ -f "$f" ] && sed -i -E "s/\r$//; s/^(STUBS_|SYSSTUBS_|USRSTUBS_|TABLE_|ARGTBL_)/        &/" "$f"
     done
+    return 0
 }

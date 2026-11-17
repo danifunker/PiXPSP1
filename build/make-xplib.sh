@@ -9,7 +9,7 @@
 # makefile.inc generates) come from the build of the component's generated files.
 # Output: obj/xp/lib/<component>/<targetname>.lib.
 #
-# A component that makes an image (TARGETTYPE HAL, DRIVER, EXPORT_DRIVER, MINIPORT, DYNLINK) is
+# A component that makes an image (TARGETTYPE HAL, DRIVER, EXPORT_DRIVER, MINIPORT, DYNLINK, PROGRAM) is
 # linked as makefile.def links it: its import library from its DLLDEF (LIB -def, as XP's pass 1
 # makes it, so images that import from each other build in any order) in obj/xp/lib/<name>.lib,
 # the image with the libraries of TARGETTYPE and TARGETLIBS built here (found by name in obj/xp/lib
@@ -39,7 +39,7 @@ MAC=$(bash srcmacro.sh $D/sources "*")
 macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
 NAME=$(macro TARGETNAME | tr -d " ")
 TT=$(macro TARGETTYPE | tr -d " ")
-case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|DYNLINK) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
+case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|DYNLINK|PROGRAM) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
 
 # a path of the component (relative to its directory) or of the tree, in the view, each of its
 # names found whatever its case, as NT finds it (the makefiles of XP write public\internal\DS)
@@ -87,6 +87,11 @@ C_PREPROCESSOR=cl -nologo -EP -Tc"
   # (and those of the machine its rules name: $(O)\sysstubs.$(ASM_SUFFIX), ..\$(TARGET_DIRECTORY)\table.stb)
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTORY|TARGET_BRACES)=")"
+  # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
+  # TARGET_CPP /EP with CDEFINES)
+  MACROS="$MACROS
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES)=" | tr "\\\\" / | sed "s|^DLLDEF=obj/arm/|DLLDEF=$O/|")
+TARGET_CPP=cl"
   nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
   . ./xpnmk.sh
   for s in $(macro SOURCES) $(macro ARM_SOURCES); do
@@ -101,6 +106,11 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
     for d in $(NMK_DEPS=1 nmk ${COMP} $MK "$t" $O | tr -s " \t" "\n\n"); do
       case $d in $O/*) run ${COMP} $MK $d $O || { echo "   pass 0 failed: $d"; exit 1; } ; echo "   pass 0: ${d#$VD/}" ;; esac
     done
+  done
+  # and the targets of NTTARGETFILE0 (the .def of ntdll, which its makefile.inc makes)
+  for t in $(macro NTTARGETFILE0); do
+    t=$(echo $t | tr "\\\\" /)
+    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t" ;; esac
   done
 fi
 # the message files of SOURCES in the directory of the component, as makefile.def compiles them
@@ -151,7 +161,7 @@ echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", source
 # the libraries it names that are built here
 ntlib $DIR/objs.lib $DIR/*.obj || exit 1
 IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image; mkdir -p $IMG
-case $TT in HAL|DYNLINK) EXT=dll ;; *) EXT=sys ;; esac
+case $TT in HAL|DYNLINK) EXT=dll ;; PROGRAM) EXT=exe ;; *) EXT=sys ;; esac
 # (the extension by the type: TARGETEXT is lib outside the DLL pass of XP)
 DEFA=
 DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
@@ -177,11 +187,19 @@ LIBS=
 # the libraries makefile.def gives the type (TARGETLIB: a driver ntoskrnl, hal and wmilib), but the
 # image s own, and those of the component
 # (in the link pass of XP, MAKEDLL: an EXPORT_DRIVER has none before)
-KLIB=; case $TT in LIBRARY|DYNLINK) ;; *) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB); [ -n "$KLIB" ] || KLIB=ntoskrnl.lib ;; esac
+KLIB=; case $TT in LIBRARY|DYNLINK) ;; PROGRAM) KLIB="$(macro TARGETLIB) $(macro UMLIBS)" ;; *) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB); [ -n "$KLIB" ] || KLIB=ntoskrnl.lib ;; esac
+# (a program: the libraries of its UMTYPE, ntdll.lib, nt.lib and smdll.lib of an ntss program)
 for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   b=$(basename "$(echo $l | tr "\\\\" /)")
   [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
-  f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
+  # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
+  # the build of that component; one of the SDK or of the system by its name)
+  f=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; [ -f $IL/$c/$b ] && f=$IL/$c/$b ;; esac
+  [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up /work/RASPI/obj -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
+  # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else the NT 4.0
+  # library the build makes, uuid.lib)
+  [ -n "$f" ] || f=$(find $IL -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] || f=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b"
 done
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
@@ -191,9 +209,21 @@ case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
 DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE in "") ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
 case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; *) DLL=; BASE=0x10000 ;; esac
 [ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
+# a program: the entry and subsystem of its UMTYPE (ntss: NtProcessStartup, native), at the base
+# of its COFFBASE (else usermode) in coffbase.txt; a driver and a HAL are linked -driver
+DRV=-driver SUB=native
+if [ $TT = PROGRAM ]; then
+  DRV=
+  ENTRY=$(macro UMENTRY | tr -d " "); [ -n "$ENTRY" ] || ENTRY=-entry:mainCRTStartup
+  SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$].*//"); [ -n "$SUB" ] || SUB=console
+  CB=$(macro COFFBASE | tr -d " "); BASE="@$(macro COFFBASE_TXT_FILE | tr -d " "),${CB:-usermode}"
+fi
+[ $TT = DYNLINK ] && DRV=
+# (@file,name: the base of name in the file, coffbase.txt)
+case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1)); BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
 BASE=0x${BASE: -8}; BASE=${BASE/0x0x/0x}; [ "$BASE" = 0x ] && BASE=0x10000
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
-link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
+link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
      -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE \
      $DIR/objs.lib $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/link.err 2>&1
 st=$?

@@ -22,7 +22,7 @@ DRV=; for d in bcmemmc scsiport wmilib classpnp disk partmgr ftdisk mountmgr vol
 [ "${1:-}" = mp ] && KERNEL=$O/xp/kernel/mp/ntkrnlmp.exe
 
 for f in $O/arcfw.bin $O/xp/image/OSLOADER.EXE $KERNEL $O/xp/image/hal.dll $O/xp/image/kdcom.dll \
-         $O/xp/image/bootvid.dll $O/xp/hives/SYSTEM $DRV; do
+         $O/xp/image/bootvid.dll $O/xp/image/ntdll.dll $O/xp/image/smss.exe $O/xp/hives/SYSTEM $DRV; do
     [ -f $f ] || { echo "make-xpcard: no $f"; exit 1; }
 done
 
@@ -35,6 +35,8 @@ mkdir -p $T/os/winnt50 $T/WINDOWS/system32/config $T/WINDOWS/Fonts
 cp $O/xp/image/OSLOADER.EXE $T/os/winnt50/osloader.exe
 cp $KERNEL $T/WINDOWS/system32/ntoskrnl.exe
 cp $O/xp/image/hal.dll $O/xp/image/kdcom.dll $O/xp/image/bootvid.dll $T/WINDOWS/system32/
+# user mode: the system DLL and the session manager, the first process
+cp $O/xp/image/ntdll.dll $O/xp/image/smss.exe $T/WINDOWS/system32/
 N=$X/base/win32/winnls/data
 cp $N/codepage/ansi/c_1252.nls $N/codepage/oem/c_437.nls $N/other/l_intl.nls $T/WINDOWS/system32/
 cp $X/windows/core/ntgdi/fonts/vgaoem.fon $T/WINDOWS/Fonts/

@@ -222,5 +222,63 @@ ExpInterlockedPopEntrySListEnd
         b       InterlockedPushListSList
         LEAF_END RtlpInterlockedPushListSList
 
+;++
+;
+; PSINGLE_LIST_ENTRY
+; FirstEntrySList (
+;    IN const SLIST_HEADER *ListHead
+;    )
+;
+; Routine Description:
+;
+;    This function returns the first entry of a sequenced singly linked list
+;    without removing it (ntdll's RtlFirstEntrySList, as AMD64's): the low
+;    word of the head.
+;
+;--
+
+        LEAF_ENTRY FirstEntrySList
+        ldr     r0, [r0]                        ; the first entry
+        bx      lr
+        LEAF_END FirstEntrySList
+
+;++
+;
+; LONGLONG
+; FASTCALL
+; RtlInterlockedCompareExchange64 (
+;    IN OUT PLONGLONG Destination,
+;    IN PLONGLONG Exchange,
+;    IN PLONGLONG Comperand
+;    )
+;
+; Routine Description:
+;
+;    This function stores the exchange value in the destination if the
+;    destination holds the comparand, atomically, and returns what the
+;    destination held: the 64-bit compare and exchange of the heap of a
+;    32-bit machine (rtl\heaplowf.c; rtl\i386\slist.asm on cmpxchg8b), on
+;    ldrexd and strexd, as ke\arm\interlock.asm's ExpInterlockedCompareExchange64.
+;
+;--
+
+        NESTED_ENTRY RtlInterlockedCompareExchange64
+        PROLOG_PUSH {r4-r6, lr}
+        mov     r12, r0                         ; destination
+        ldrd    r4, r5, [r2]                    ; comperand
+        ldrd    r2, r3, [r1]                    ; exchange value
+        dmb
+10      ldrexd  r0, r1, [r12]                   ; old value
+        cmp     r0, r4
+        it      eq
+        cmpeq   r1, r5
+        bne     %F20                            ; not the comperand
+        strexd  r6, r2, r3, [r12]
+        cmp     r6, #0
+        bne     %B10
+20      dmb
+        EPILOG_POP {r4-r6, pc}
+        NESTED_END RtlInterlockedCompareExchange64
+
 
         END
