@@ -47,7 +47,10 @@ tool() {
         -Fe$H/$(echo $n | tr a-z A-Z).EXE user32.lib > cl.err 2>&1) || { tr -d "\r" < $T/$n/cl.err | grep -m5 -E "error|fatal"; exit 1; }
     echo "   obj/host/$(echo $n | tr a-z A-Z).EXE"
 }
-tool hextract $S/hextract
+# (HEXTRACT of XP: the header pass of XP takes its -f2, which keeps ULONGLONG and ULONG_PTR, and
+# -xt; its -f is that of NT 4.0. It names its copyright from the version headers of XP)
+mkdir -p /tmp/src/xpver && cp -p /work/nt/public/sdk/inc/common.ver /work/nt/public/sdk/inc/ntverp.h /work/nt/public/sdk/inc/ieverp.h /tmp/src/xpver/
+tool hextract /work/nt/sdktools/hextract -I/tmp/src/xpver
 tool hsplit $S/hsplit
 tool wcshdr $S/wcshdr -D_OS2_20_=0 -Dnear= -Dfar= -Dpascal=
 tool ws2hdr $S/ws2hdr
@@ -59,13 +62,24 @@ tool mkmsg $S/vctools/msg
 tool kbdtool $S/kbdtool
 # (the alias objects of oldnames.lib of the C run-time, crt/make-crt.sh OLDNAMES)
 tool aliasobj $S/vctools/crt/libw32/tools/source
-# (XP: MUNGE of the header pass of ntos\makefil0, wdm.h from wdm.mng)
-tool munge /work/nt/sdktools/munge
+# (XP: MUNGE of the header pass of ntos\makefil0, wdm.h from wdm.mng: a program of the headers
+# of NT, those of XP the header pass made (obj/xp/gen, in the view of xptree.sh), with the routines
+# of ztools it calls, forfile and those it takes (with the defines of ztools), and the Rtl routines
+# of ntdll; try and except are the keywords of the excpt.h of XP, which the C run-time of Microsoft C lacks)
+if [ -d /work/RASPI/obj/xp/gen ]; then
+    Z=/work/nt/sdktools/ztools XV=$(bash xptree.sh)
+    mkdir -p /tmp/src/munge
+    cp -p /work/nt/sdktools/munge/munge.[ch] /work/nt/sdktools/munge/munge.rc $Z/src/forfile.c $Z/src/find.c $Z/src/update.c \
+          $Z/src/string.c $Z/src/pathchr.c $Z/src/pname.c $Z/src/zalloc.c $Z/src/cvtoem.c /tmp/src/munge/
+    tool munge /tmp/src/munge -I$XV/public/sdk/inc -I$Z/inc -D_OS2_20_=0 -Dnear= -Dfar= -Dpascal= -Dregister= -DNPSZ=LPSTR \
+        -Dtry=__try -Dexcept=__except -Dfinally=__finally -Dleave=__leave \
+        forfile.c find.c update.c string.c pathchr.c pname.c zalloc.c cvtoem.c ntdll.lib
+fi
 # (XP: GENLVL of the header pass, the debug print filter of base\published\componentid.tab)
 tool genlvl /work/nt/sdktools/genlvl
-# (XP: GENERR, rtl's error.h from the table of generr.c, make-xplib.sh pass 0)
+# (XP: GENERR, error.h of rtl from the table of generr.c, make-xplib.sh pass 0)
 tool generr /work/nt/sdktools/generr
-# (XP: GENSRV, the system service stubs of ke, make-xplib.sh pass 0; NT 4.0's, below, no more)
+# (XP: GENSRV, the system service stubs of ke, make-xplib.sh pass 0; that of NT 4.0, below, no more)
 tool gensrv /work/nt/sdktools/gensrv
 mkdir -p /tmp/src && cp -p /work/RASPI/tools/pe2img.c /work/RASPI/tools/midl/midlcpp.c /work/RASPI/tools/msvcexe.c /tmp/src/
 tool pe2img /tmp/src
@@ -133,9 +147,9 @@ prog() {
 }
 mkdir -p $T
 if [ "$ONLY" != mibcc ]; then
-# (GENSRV is XP's, above)
+# (GENSRV is that of XP, above)
 
-# (GENERR is XP's, above: rtl's error.h is made by the pass 0 of make-xplib.sh)
+# (GENERR is that of XP, above: error.h of rtl is made by the pass 0 of make-xplib.sh)
 
 # RC: RCDLL, the compiler, with its front end, and the message table of RCDLL
 # (rcmsgs.mc, by mc in mcinc.sh as rcdll\makefile.inc makes it). RC compiles its own

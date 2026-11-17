@@ -1,7 +1,8 @@
 #!/bin/bash
 # xptree.sh: the XP tree as the compiler reads it, obj/xp/tree: the directories of the tree
 # (/work/nt), real, with a link to each of its files, and in place of a file the port's
-# version of it (kernel/ for base\ntos, boot/ for base\boot, hal/ for base\hals, ported/ for
+# version of it (kernel/ for base\ntos, boot/ for base\boot, hal/ for base\hals, drivers/ for
+# drivers\raspi (the drivers of the Pi), ported/ for
 # the rest; the files the edit scripts made too), with the files and directories the port alone
 # has (ke\arm). The tree is not filtered: its ARM parts are the port's versions of its files
 # (*.ntdiff). Every path of the tree is one of the view, also through .. (which the compiler
@@ -46,6 +47,7 @@ port() {
 port $R/kernel base/ntos
 port $R/boot base/boot
 port $R/hal base/hals
+port $R/drivers drivers/raspi
 port $R/ported ""
 # (and the headers of the header pass, xpgen.sh, over all)
 port $R/obj/xp/gen ""

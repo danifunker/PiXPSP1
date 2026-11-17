@@ -1,0 +1,33 @@
+Windows Registry Editor Version 5.00
+
+; The card (build/make-xpcard.sh), on the SYSTEM hive of build/make-xphive.sh (setupreg.ini and
+; HIVESYS.INF):
+;
+; - setupdd, the driver of text setup, which the hive of text setup starts at boot: the card has
+;   no setup.
+; - Bcmemmc, the SD card's miniport, as PINT's hive has it: a boot driver of the SCSI miniport
+;   group. Its controller is a device of the Internal bus, which the HAL enumerates (armpnp.c:
+;   ARC\ScsiAdapter, with the resources the firmware gives it): the Internal bus is one that
+;   scsiport takes from Plug and Play (PnpInterface 0, the Internal interface type), and the
+;   CriticalDeviceDatabase binds the device to the miniport at boot, in the class of SCSI
+;   adapters. Disk, partmgr, ftdisk and mountmgr, which HIVESYS.INF starts at boot, make the boot
+;   volume over it.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\setupdd]
+"start"=dword:00000004
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Bcmemmc]
+"ErrorControl"=dword:00000001
+"Group"="SCSI miniport"
+"Start"=dword:00000000
+"Tag"=dword:00000001
+"Type"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Bcmemmc\Parameters]
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Bcmemmc\Parameters\PnpInterface]
+"0"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\arc#scsiadapter]
+"Service"="Bcmemmc"
+"ClassGUID"="{4D36E97B-E325-11CE-BFC1-08002BE10318}"

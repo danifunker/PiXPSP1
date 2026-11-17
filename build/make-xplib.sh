@@ -58,8 +58,10 @@ inview() {
   case $p in /work/nt/*) p=$V/${p#/work/nt/} ;; /work/nt) p=$V ;; /*) ;; *) p=$VD/$p ;; esac
   case_path "$p"
 }
-# the -I of makefile.def, in the view; the forced include of COMPILER_WARNINGS too
-INCS=; for i in $(macro INCPATH1); do INCS="$INCS -I$(inview ${i#-I})"; done
+# the -I of GLOBAL_C_FLAGS of the machine (i386mk.inc, ia64mk.inc: -Ii386\ -I. before INCPATH1: the
+# directory of the machine and that of the component, where <partmgr.h> is), and those of makefile.def, in the
+# view; the forced include of COMPILER_WARNINGS too
+INCS="-I$VD/arm -I$VD"; for i in $(macro INCPATH1); do INCS="$INCS -I$(inview ${i#-I})"; done
 CW=; for i in $(macro COMPILER_WARNINGS); do case $i in -FI*|/FI*) CW="$CW -FI$(inview ${i#??I})" ;; *) CW="$CW $i" ;; esac; done
 COMPILER_WARNINGS=$CW
 CDEFS=$(macro CDEFINES)
@@ -101,6 +103,18 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
     done
   done
 fi
+# the message files of SOURCES in the directory of the component, as makefile.def compiles them
+# (.mc{$(PASS0_HEADERDIR)}.h: mc -h PASS0_HEADERDIR -r MC_SOURCEDIR): the header and message table
+# where the sources include them (ftlog.h of ftdisk), that directory on the include path
+for s in $(macro SOURCES); do
+  case $s in *.[Mm][Cc]) ;; *) continue ;; esac
+  case $(echo $s | tr "\\\\" /) in obj/*) continue ;; esac
+  HD=$(macro PASS0_HEADERDIR | tr -d " "); HD=$(inview ${HD:-.}); SD=$(macro PASS0_SOURCEDIR | tr -d " "); SD=$(inview ${SD:-.})
+  mkdir -p $HD $SD
+  bash /work/RASPI/tools/host.sh mc -h $HD -r $SD $(inview $s) > $DIR/mc.log 2>&1 || { cat $DIR/mc.log; echo "   mc $s failed"; exit 1; }
+  echo "   mc $s"
+  INCS="-I$HD $INCS"
+done
 echo ">> compiling $COMP ($NAME.lib)"
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)
@@ -140,12 +154,17 @@ IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image; mkdir -p $IMG
 case $TT in HAL|DYNLINK) EXT=dll ;; *) EXT=sys ;; esac
 # (the extension by the type: TARGETEXT is lib outside the DLL pass of XP)
 DEFA=
-DEF=$(macro DLLDEF | tr -d " ")
-# (the default of makefile.def, $(@B).def, names no file for a driver that exports nothing)
-if [ -n "$DEF" ] && [ -f "$(inview $DEF)" ]; then
+DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
+# (the default of makefile.def, $(@B).def, names no file for a driver that exports nothing; a .def
+# of $(O) is made by the rule of makefile.def from the .src of its name: class.src, wmilib.src)
+DEFF=; [ -n "$DEF" ] && DEFF=$(inview $DEF)
+if [ -n "$DEF" ] && [ ! -f "$DEFF" ]; then
+  DEFF=$(ls $VD/* 2>/dev/null | grep -ixF "$VD/$(basename $(echo $DEF | tr "\\\\" /) .def).src" | head -1)
+fi
+if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # (through the C preprocessor with the defines of the machine when it has directives: hal.src)
-  tr -d "\r\032" < "$(inview $DEF)" > $DIR/$NAME.pp
-  if grep -q "^ *#" $DIR/$NAME.pp; then
+  tr -d "\r\032" < "$DEFF" > $DIR/$NAME.pp
+  if grep -q "^ *#" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
     cl -nologo -EP $CDEFS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
   else
     cp $DIR/$NAME.pp $DIR/$NAME.def
@@ -155,9 +174,13 @@ if [ -n "$DEF" ] && [ -f "$(inview $DEF)" ]; then
   DEFA=-def:$DIR/$NAME.def
 fi
 LIBS=
-KLIB=; case $TT in LIBRARY|DYNLINK) ;; *) KLIB=ntoskrnl.lib ;; esac
+# the libraries makefile.def gives the type (TARGETLIB: a driver ntoskrnl, hal and wmilib), but the
+# image s own, and those of the component
+# (in the link pass of XP, MAKEDLL: an EXPORT_DRIVER has none before)
+KLIB=; case $TT in LIBRARY|DYNLINK) ;; *) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB); [ -n "$KLIB" ] || KLIB=ntoskrnl.lib ;; esac
 for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   b=$(basename "$(echo $l | tr "\\\\" /)")
+  [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
   f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b"
 done

@@ -234,7 +234,11 @@
 +//
 +
 +#define CPSR_IT_MASK 0x0600fc00
-=1 662 12
+=1 662 5
++NTSYSAPI
++VOID
++NTAPI
+=1 668 6
 +    IN ULONG ControlPc,
 +    OUT PULONG ImageBase
 =1 680 5

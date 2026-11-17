@@ -52,7 +52,10 @@
 +#define WORKING_SET_LIST   ((PVOID)((ULONG)VAD_BITMAP_SPACE + PAGE_SIZE))
 =1 267 14
 +#define MM_PTE_CACHE_ENABLE_MASK  (CACHED_POLICY << 3) // the cache policy of the PTE: write-back
-=1 282 70
+=1 282 27
++// Zero Kernel PTE (zero, as ZeroKernelPte of dataarm.c)
+=2 352 4
+=1 314 38
 +//
 +// ARMv7-A second-level table = 256 entries (1 KB), maps one 1 MB section. The MIPS
 +// value was 1024 (4 KB page table). The system-cache build / MiBuildPagedPool walk
@@ -199,13 +202,20 @@
 +#define PTE_TOP 0xC03FFFFF
 +
 +//
-+// The kernel maps the memory below 1 GB cached through KSEG0. ARMv7 forbids
-+// mapping a frame with another memory type at the same time, so those frames
-+// are only ever mapped cached.
++// No frame must be mapped cached only. The kernel maps all the memory of the
++// system cached through KSEG0, so a frame of memory mapped uncached (a common
++// buffer of DMA, HalAllocateCommonBuffer) is mapped both ways: its uncached
++// mapping is normal noncacheable memory (ke\arm\tbarm.c), the attribute
++// mismatch ARMv7 allows a cacheable and a noncacheable mapping of normal
++// memory, coherent once the frame's cached lines are cleaned and invalidated,
++// which the HAL does before it maps a frame uncached, as PINT's NT 4.0 does.
++// (Were the frames of KSEG0 cached only, as x86 keeps the frames of its large
++// pages, no memory could ever be mapped uncached.) The rest of the direct map is
++// not cached: the VideoCore memory above the system's, normal noncacheable, and
++// on the BCM2836 and BCM2837 the peripherals, device memory.
 +//
 +
-+#define MI_PAGE_FRAME_INDEX_MUST_BE_CACHED(PageFrameIndex) \
-+            ((PageFrameIndex) < MM_PAGES_IN_KSEG0)
++#define MI_PAGE_FRAME_INDEX_MUST_BE_CACHED(PageFrameIndex) FALSE
 =6 2434 3
 =6 3018 2
 +//

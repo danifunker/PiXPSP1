@@ -56,6 +56,9 @@
 =1 1929 1
 =1 558 3
 +    RtlZeroMemory(AdapterObject, sizeof(ADAPTER_OBJECT));
++    AdapterObject->DmaHeader.Version = 1;
++    AdapterObject->DmaHeader.Size = sizeof(ADAPTER_OBJECT);
++    AdapterObject->DmaHeader.DmaOperations = (PDMA_OPERATIONS)&HalpDmaOperations;
 =1 1160 1 -8
 +    AdapterObject->Size = sizeof(ADAPTER_OBJECT);
 +    AdapterObject->MasterDevice = TRUE;

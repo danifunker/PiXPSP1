@@ -233,7 +233,11 @@
 +//
 +// Define adapter object structure: BusMemoryBase is the bus address of
 +// physical memory zero for the bus masters of its bus.
-=1 38 5
+=4 308 3
++// (An adapter object is a DMA adapter of NT 5 first: IoGetDmaAdapter, armdma.c.)
+=1 38 3
++    DMA_ADAPTER DmaHeader;
+=1 41 2
 =1 44 1
 =1 46 4
 =2 76 1
@@ -250,7 +254,25 @@
 =3 113 15
 +HalpInitializePCIExpress (
 =2 181 3
-=4 529 29
+=4 529 10
++//
++// The DMA adapters of NT 5 (armdma.c).
++//
++
++extern const DMA_OPERATIONS HalpDmaOperations;
++
++PDMA_ADAPTER
++HaliGetDmaAdapter (
++    IN PVOID Context,
++    IN struct _DEVICE_DESCRIPTION *DeviceDescriptor,
+=4 639 3
++//
++// The HAL's Plug and Play driver (armpnp.c).
+=4 235 3
++HaliInitPnpDriver (
+=1 78 3
++extern PLOADER_PARAMETER_BLOCK HalpLoaderBlock;
+=4 538 20
 =4 690 33
 =4 559 2
 +    IN OUT PIO_RESOURCE_REQUIREMENTS_LIST *pResourceList,

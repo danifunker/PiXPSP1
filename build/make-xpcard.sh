@@ -4,7 +4,7 @@
 # ARC looks: OSLOADER.EXE in \os\winnt50 (the firmware's OSLOADER), and in \WINDOWS\system32
 # (OSLOADFILENAME) the kernel, the HAL, kdcom and bootvid, XP's NLS tables of the system code
 # pages (1252, 437) and language, and config\system, the SYSTEM hive of NT 5 (build/make-xphive.sh,
-# with build/xpcard-phase1.reg merged); XP's OEM font in \WINDOWS\Fonts.
+# with build/xpcard.reg merged); XP's OEM font in \WINDOWS\Fonts.
 #
 # Usage:  build/make-xpcard.sh [mp]        # -> obj/xp/xp-sd.img (mp: the multiprocessor kernel)
 # Run:    IMG=obj/xp/xp-sd.img build/run.sh -display none
@@ -16,10 +16,13 @@ O=$R/obj
 IMG=$O/xp/xp-sd.img
 SIZE_MB=${SIZE_MB:-256}
 KERNEL=$O/xp/kernel/up/ntoskrnl.exe
+# the boot drivers: the SD card's miniport and the storage stack of NT 5 over it, the file system of
+# the boot volume (which the loader adds itself), and the export drivers they import
+DRV=; for d in bcmemmc scsiport wmilib classpnp disk partmgr ftdisk mountmgr volsnap fastfat; do DRV="$DRV $O/xp/image/$d.sys"; done
 [ "${1:-}" = mp ] && KERNEL=$O/xp/kernel/mp/ntkrnlmp.exe
 
 for f in $O/arcfw.bin $O/xp/image/OSLOADER.EXE $KERNEL $O/xp/image/hal.dll $O/xp/image/kdcom.dll \
-         $O/xp/image/bootvid.dll $O/xp/hives/SYSTEM; do
+         $O/xp/image/bootvid.dll $O/xp/hives/SYSTEM $DRV; do
     [ -f $f ] || { echo "make-xpcard: no $f"; exit 1; }
 done
 
@@ -37,10 +40,9 @@ cp $N/codepage/ansi/c_1252.nls $N/codepage/oem/c_437.nls $N/other/l_intl.nls $T/
 cp $X/windows/core/ntgdi/fonts/vgaoem.fon $T/WINDOWS/Fonts/
 cp $O/xp/hives/SYSTEM $T/WINDOWS/system32/config/system
 chmod u+w $T/WINDOWS/system32/config/system
-hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $T/WINDOWS/system32/config/system $R/build/xpcard-phase1.reg
-# the boot drivers: the file system of the boot volume, which the loader adds itself
+hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $T/WINDOWS/system32/config/system $R/build/xpcard.reg
 mkdir -p $T/WINDOWS/system32/drivers
-cp $O/xp/image/fastfat.sys $T/WINDOWS/system32/drivers/
+cp $DRV $T/WINDOWS/system32/drivers/
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)

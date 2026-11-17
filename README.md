@@ -107,8 +107,8 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    (ARMv7 page tables with NT 5's session space and system PTEs), rtl (unwinder, exception dispatch), ex, ps, kd64 and
    kdcom.dll, the HAL, bootvid.dll, the ARC osloader. Uniprocessor kernel first. Done when NT 5 starts smss. **Pi.**
    Status: in QEMU the kernel runs through its initialization, phase 0 and phase 1 (the HAL, the
-   object manager, the registry, PnP, I/O), and stops where it mounts the boot volume
-   (INACCESSIBLE_BOOT_DEVICE): the card has no NT 5 storage stack yet (phase 2). The pieces:
+   object manager, the registry, PnP, I/O), mounts the boot volume (phase 2's storage stack) and
+   stops where it loads the system DLL: the card has no ntdll.dll yet (phase 2). The pieces:
    - `OSLOADER.EXE` (`build/make-xposloader.sh`): XP's `base\boot\bldr` and `base\boot\lib` on the
      ARC firmware, which starts it. Its ARM parts are `boot/lib/arm`: PINT's `ntsetup.c` (the
      loader block's ARM part), the console the loader takes from the BIOS on x86 (`armcons.c`),
@@ -141,6 +141,17 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
 2. **Native and Win32 boot.** ntdll, smss, csrss, kernel32, win32k (with the GDI engine), the storage stack (scsiport
    with bcmemmc, disk, partmgr, mountmgr, ftdisk, fastfat, NTFS), the PnP root enumerator, bcmvideo. A system disk
    made by the build (hives included), as PINT's is, not by setup. Done at winlogon. **Pi.**
+   Status: the storage stack runs in QEMU and mounts the card. XP's scsiport, classpnp, disk, partmgr,
+   ftdisk (`drivers\storage\newft`), mountmgr, volsnap and wmilib build unchanged; PINT's SD miniport
+   (`drivers/bcmemmc`, in the view as `drivers\raspi\bcmemmc`) runs on XP's scsiport as it is. NT 5's
+   scsiport takes an adapter of the Internal bus only from Plug and Play, so the HAL is a Plug and Play
+   driver as x86's is (`hal/halarm/armpnp.c`): it enumerates the SD controller the firmware describes
+   (`ARC\ScsiAdapter`, with the firmware's resources as its boot configuration) and translates the
+   interrupts of its devices; `build/xpcard.reg` binds the device to bcmemmc (CriticalDeviceDatabase,
+   `PnpInterface`). The HAL gives NT 5's DMA adapters too (`armdma.c`: its adapter object begins with a
+   `DMA_ADAPTER`, scatter/gather lists from the runs `IoMapTransfer` gives, no map registers). mm on
+   ARM: a free system PTE is zero (as on x86 and Alpha), and memory may be mapped uncached (DMA common
+   buffers) as normal noncacheable memory beside its cached KSEG0 mapping.
 3. **User mode to the desktop.** lsass, services and svchost, winlogon/msgina, explorer and the shell, the
    multiprocessor kernel. Done at the desktop with SMP. **Pi.**
 4. **Devices.** bcmeth on NDIS 5.1 with TCP/IP, bcmusb input, bcmsound, bcmwlan. Done when the network and sound work on
@@ -294,6 +305,14 @@ The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallp
 - themes: `LUNA.TH_`, `CLASSIC.TH_`.
 - setup data: `HIVESYS.INF`, the SYSTEM hive's keys that text setup adds (`build/make-xphive.sh`, from
   `pixp-build/xpcd/inf`: `7z e` of the ISO's `I386/HIVESYS.INF`), which the tree lacks.
+
+## Windows Server 2003 source (reference)
+
+The Server 2003 tree (build 3790, `src/nt5src/Source/Win2K3/NT` next to XP SP1's in the same archive) is a second
+reference, not a source of missing files. It has no Alpha at all (no `ke/alpha`, `rtl/alpha`, `kd64/alpha` or 32-bit ARC
+loader), and it lacks `ex\exinit.c`, `ex\systime.c` and `hivesys.inx` just as XP SP1 does. Where both have a
+component (the storage stack: `drivers/storage/newft` (ftdisk), `drivers/filters/mountmgr`, scsiport; AMD64),
+XP SP1's is built and Server 2003's is compared for later fixes.
 
 ## Windows 2000 RC2 for Alpha (reference)
 

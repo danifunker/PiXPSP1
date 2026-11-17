@@ -5,9 +5,11 @@
 +    ARM: the PTEs of MM\ALPHA\DATALPHA.C with the cache enable and global
 +    bits of the MIPS R4000 style PTE of the port (miarm.h), and the system
 +    space variables of MM\I386\DATA386.C.
-=1 14 22
-+const MMPTE ZeroKernelPte = { MM_PTE_GLOBAL_MASK };
-=1 37 2
+=1 14 19
++// A kernel zero PTE: zero, as on Alpha and x86 (the global bit of an invalid
++// PTE means nothing to the TB, and NT 5 takes a free system PTE to be zero:
++// MmFreeMappingAddress, MmUnmapReservedMapping).
+=1 34 5
 +                         MM_PTE_CACHE_ENABLE_MASK |
 =1 39 5
 +                                    MM_PTE_CACHE_ENABLE_MASK |
