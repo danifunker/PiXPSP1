@@ -35,7 +35,8 @@ docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e O
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh
-bash xpgen.sh || exit 1
+# (the header pass under a lock: builds that run at once wait for the one that makes the headers)
+mkdir -p /work/RASPI/obj/xp; ( flock 9 && bash xpgen.sh ) 9> /work/RASPI/obj/xp/gen.lock || exit 1
 V=$(bash xptree.sh) || exit 1
 D=/work/nt/$COMP VD=$V/$COMP
 MAC=$(bash srcmacro.sh $D/sources "*")
@@ -73,8 +74,9 @@ CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g")
 ADEFS="$(macro ASM_DEFINES)"
 # the options of makefile.def (armmk.inc STDFLAGS: /Zp8, /Gy, /W3, string pooling) on the compiler
 # of today: no default libraries, wchar_t as NT unsigned short, no security checks, the C++ of VC7
-# (implicit int too, as VC7 takes it: extern "C" gbJpn98FixPitch of gre)
-CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -wd4430 $(macro STRING_POOLING)"
+# (implicit int too, as VC7 takes it: extern "C" gbJpn98FixPitch of gre, and the names of templates looked up
+# as VC7 looks them up, without typename: the STL of public\sdk\inc\crt)
+CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 $(macro STRING_POOLING)"
 
 DIR=/tmp/xplib; rm -rf $DIR; mkdir -p $DIR
 OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
@@ -84,7 +86,7 @@ OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
 # include path), made anew each build; an object of no recipe is compiled from its source
 # (nmk_obj: nmake inference rule), as the sources are
 MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
-if [ -n "$MK" ]; then
+# (the macros and the recipes of the makefiles of the tree, xpnmk.sh, for makefile.inc and makefil0)
   O=$VD/obj/arm W=$DIR/nmk
   rm -rf $O; mkdir -p $O $W
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
@@ -96,10 +98,12 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
   # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
   # TARGET_CPP /EP with CDEFINES)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET)=" | tr "\\\\" / | sed "s|^DLLDEF=obj/arm/|DLLDEF=$O/|")
-TARGET_CPP=cl"
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0)=" | tr "\\\\" / | sed "s|^DLLDEF=obj/arm/|DLLDEF=$O/|")
+TARGET_CPP=cl
+MIDL_CPP=/work/RASPI/obj/host/MIDLCPP.EXE"
   nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
   . ./xpnmk.sh
+if [ -n "$MK" ]; then
   for s in $(macro SOURCES) $(macro ARM_SOURCES); do
     t=$(echo $s | tr "\\\\" /)
     # (a source of $(O) is itself made: $(O)\sysstubs.asm of ke, by gensrv)
@@ -119,6 +123,17 @@ TARGET_CPP=cl"
     case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t" ;; esac
   done
 fi
+# and the makefil0 of the component, or of a directory above it, as build.exe makes them in pass 0:
+# its first target (all), each dependent it has a rule for (the interface of base\eventlog\makefil0:
+# elf.h and its stubs, in eventlog\elfclnt and eventlog\server)
+for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
+  m0=$(ls $V/$d 2>/dev/null | grep -ix makefil0 | head -1)
+  [ -n "$m0" ] || continue
+  t0=$(nmk_flat $V/$d/$m0 | sed -nE "s/^([A-Za-z_][A-Za-z0-9_.]*)[ \t]*:[^=].*/\\1/p" | head -1)
+  [ -n "$t0" ] || continue
+  RUN_ALL=1 run $d $m0 $t0 $O || { echo "   pass 0 failed: $d/$m0"; exit 1; }
+  echo "   pass 0: $d/$m0 ($t0)"
+done
 # the message files of SOURCES in the directory of the component, as makefile.def compiles them
 # (.mc{$(PASS0_HEADERDIR)}.h: mc -h PASS0_HEADERDIR -r MC_SOURCEDIR): the header and message table
 # where the sources include them (ftlog.h of ftdisk), that directory on the include path
@@ -130,6 +145,32 @@ for s in $(macro SOURCES); do
   bash /work/RASPI/tools/host.sh mc -h $HD -r $SD $(inview $s) > $DIR/mc.log 2>&1 || { cat $DIR/mc.log; echo "   mc $s failed"; exit 1; }
   echo "   mc $s"
   INCS="-I$HD $INCS"
+done
+# the interfaces of SOURCES, as makefile.def compiles them in pass 0 (.idl{$(PASS0_HEADERDIR)}.h),
+# by XP MIDL (build/make-xpmidl.sh, obj/host/XPMIDL.EXE) with the C preprocessor of the build
+# (MIDLCPP.EXE): the header in PASS0_HEADERDIR (on the include path), and by IDL_TYPE the client and
+# server stubs of an RPC interface (PASS0_CLIENTDIR, PASS0_SERVERDIR) or the proxy, the interface ids
+# and dlldata.c of an OLE one (PASS0_SOURCEDIR, MIDL_UUIDDIR), which SOURCES then name
+pdir() { local v=$(macro $1 | tr -d " "); v=${v:-$2}; inview $(echo $v | tr "\\\\" /); }
+for s in $(macro SOURCES); do
+  case $s in *.[Ii][Dd][Ll]) ;; *) continue ;; esac
+  f=$(inview $s); b=$(basename $f); b=${b%.*}
+  [ -f "$f" ] || { echo "   no $s"; exit 1; }
+  HD=$(pdir PASS0_HEADERDIR .)
+  if [ "$(macro IDL_TYPE | tr -d " " | tr a-z A-Z)" = RPC ]; then
+    CD=$(pdir PASS0_CLIENTDIR $(macro TARGETPATH | tr -d " ")); SV=$(pdir PASS0_SERVERDIR $CD)
+    OUTS="-cstub $CD/${b}_c.c -sstub $SV/${b}_s.c"; mkdir -p $CD $SV
+  else
+    SD=$(pdir PASS0_SOURCEDIR .); UD=$(pdir MIDL_UUIDDIR $SD)
+    OUTS="-proxy $SD/${b}_p.c -dlldata $SD/dlldata.c -iid $UD/${b}_i.c"; mkdir -p $SD $UD
+  fi
+  mkdir -p $HD
+  (cd $(dirname $f) && bash /work/RASPI/tools/host.sh xpmidl -Zp8 $INCS -char unsigned -ms_ext -c_ext $OUTS \
+     -header $HD/$b.h -cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE $CDEFS $(macro MIDL_FLAGS) $(macro MIDL_OPTIMIZATION) \
+     -no_stamp -nologo $(basename $f)) < /dev/null > $DIR/$b.midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $DIR/$b.midl.log ||
+    { grep -m5 -E "error" $DIR/$b.midl.log; echo "   midl $s failed"; exit 1; }
+  echo "   midl $s"
+  case " $INCS " in *" -I$HD "*) ;; *) INCS="-I$HD $INCS" ;; esac
 done
 # (a component of no target, NOTARGET: what pass 0 makes, the lists and headers of ntuser\inc;
 # with sources, their objects too, which its PASS1_PUBLISH publishes as libraries below)

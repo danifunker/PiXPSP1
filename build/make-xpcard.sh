@@ -14,7 +14,7 @@ R="$(cd .. && pwd)"
 X="$R/../../XPSP1"
 O=$R/obj
 IMG=$O/xp/xp-sd.img
-SIZE_MB=${SIZE_MB:-256}
+SIZE_MB=${SIZE_MB:-4096}
 KERNEL=$O/xp/kernel/up/ntoskrnl.exe
 # the boot drivers: the SD card's miniport and the storage stack of NT 5 over it, the file system of
 # the boot volume (which the loader adds itself), and the export drivers they import
@@ -56,11 +56,11 @@ cp $KDRV $T/WINDOWS/system32/drivers/
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)
-dd if=/dev/zero of="$IMG" bs=1M count="$SIZE_MB" status=none
+truncate -s 0 "$IMG"; truncate -s ${SIZE_MB}M "$IMG"
 printf "label: dos\nstart=2048, type=0c, bootable\n" | sfdisk "$IMG" > /dev/null
-dd if=/dev/zero of=$T.part bs=512 count=$(( SIZE_MB * 2048 - 2048 )) status=none
+truncate -s $(( (SIZE_MB * 2048 - 2048) * 512 )) $T.part
 mkfs.vfat -F 32 -n PIXPSP1 $T.part > /dev/null
 (cd $T && mcopy -s -i $T.part ./* ::)
-dd if=$T.part of="$IMG" bs=512 seek=2048 conv=notrunc status=none
+dd if=$T.part of="$IMG" bs=1M seek=1 conv=notrunc,sparse status=none
 rm -f $T.part
 echo "   wrote ${IMG#$R/}"
