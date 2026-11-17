@@ -1,0 +1,72 @@
+#ntdiff nt/base/ntsetup/textmode/kernel/sppart3.c
+#crlf
+=1 1 2957
++                    // (ARM: the system partition of its ARC firmware is on an MBR disk.)
++                    //
++#if defined(_ARM_)
++                    if (FALSE) {
++#else
+=1 2958 1
++#endif
+=1 2959 1112
++#if defined(_ARM_)
++
++//
++// ARM: an ARC machine whose disk is an MBR disk, as the ARC machines of NT 4.0, where a new system
++// has no boot entry yet: its system partitions are also those the firmware's SYSTEMPARTITION
++// variable names (a list of ARC names separated by semicolons), as NT 4.0's setup took them.
++//
++
++BOOLEAN
++SpPtnIsFirmwareSystemPartition(
++    IN PWSTR NtName
++    )
++{
++    CHAR Value[512];
++    WCHAR Arc[256];
++    PCHAR p, q;
++    ULONG i;
++    PWSTR Nt;
++    BOOLEAN Found = FALSE;
++
++    if (HalGetEnvironmentVariable("SYSTEMPARTITION", sizeof(Value), Value) != ESUCCESS) {
++        return FALSE;
++    }
++
++    for (p = Value; *p && !Found; p = q) {
++        q = strchr(p, ';');
++        if (q == NULL) {
++            q = p + strlen(p);
++        }
++
++        for (i = 0; (p + i < q) && (i < 255); i++) {
++            Arc[i] = (WCHAR)p[i];
++        }
++
++        Arc[i] = 0;
++        if (*q == ';') {
++            q++;
++        }
++
++        Nt = SpArcToNt(Arc);
++        if (Nt != NULL) {
++            Found = (BOOLEAN)(_wcsicmp(Nt, NtName) == 0);
++            SpMemFree(Nt);
+=1 144 3
++    return Found;
+=1 3378 4
+=1 4071 64
++        // (ARM: an ARC machine whose disk, the SD card, is an MBR disk, as the ARC machines of
++        // NT 4.0: its system partition is the one a boot entry of the firmware names.)
++        //
++#if !defined(_ARM_)
+=1 4135 3
++#endif
+=1 4138 26
++#if defined(_ARM_)
++                if (SpPtnIsFirmwareSystemPartition(TemporaryBuffer) &&
++                    !SPPT_IS_REGION_SYSTEMPARTITION(Region)) {
+=1 4170 4 -8
++
++#endif
+=1 4164 459

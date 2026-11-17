@@ -1,0 +1,13 @@
+#ntdiff nt/base/ntsetup/textmode/kernel/spvideo.c
+#crlf
+=1 1 922
++
++    //
++    // (The headless terminal mirrors the screen in 80 columns: without one, as SpvidScrollUp does,
++    // nothing more to do. A frame buffer screen may be wider, 128 columns at 1024 pixels on the
++    // Raspberry Pi, where a region from column 80 on would overrun TerminalLine below.)
++    //
+=1 972 1
++        return;
++    }
+=1 923 128

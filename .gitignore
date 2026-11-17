@@ -177,3 +177,9 @@ ported/base/ntsetup/inf/win4/tools/prodfilt/prodfilt.c
 ported/mergedcomponents/setupinfs/txtsetup.inx
 ported/mergedcomponents/setupinfs/layout.inx
 ported/mergedcomponents/setupinfs/usa/txtsetup.txt
+ported/mergedcomponents/setupinfs/usa/dskspace.txt
+ported/base/ntsetup/textmode/kernel/sppart3.c
+ported/public/sdk/inc/ndr64types.h
+ported/mergedcomponents/setupinfs/usa/mednames.txt
+ported/public/sdk/inc/comdef.h
+ported/base/ntsetup/textmode/kernel/spvideo.c

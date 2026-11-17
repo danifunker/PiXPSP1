@@ -94,7 +94,13 @@ run() {
     made="$made$1/$2:$3 "
     NMK_RULE=1 nmk "$@" > /dev/null || return 0
     for t in $(NMK_DEPS=1 nmk "$@" | tr -s " \t" "\n\n"); do
-        case $(echo "$t" | nmk_paths $4) in $4/*) run $1 $2 $t $4 || return 1 ;; *.c|*.C) c=$t ;; esac
+        case $(echo "$t" | nmk_paths $4) in
+        $4/*) run $1 $2 $t $4 || return 1 ;;
+        *.c|*.C) if [ -n "${RUN_ALL:-}" ] && NMK_RULE=1 nmk $1 $2 $t $4 > /dev/null; then run $1 $2 $t $4 || return 1; else c=$t; fi ;;
+        # (RUN_ALL, the makefil0 of a directory: each dependent it has a rule for, its directory
+        # whichever it is, the elf.h and the stubs of base\eventlog\makefil0)
+        *) [ -n "${RUN_ALL:-}" ] && NMK_RULE=1 nmk $1 $2 $t $4 > /dev/null && { run $1 $2 $t $4 || return 1; } ;;
+        esac
     done
     nmk "$@" > $W/nmk.raw || { echo "nmk: $1/$2 $3 failed" >&2; return 1; }
     nmk_paths $4 < $W/nmk.raw > $W/nmk.sh
@@ -166,4 +172,21 @@ nmk_bat() {
             }
             die "nmk_bat: $bat: $l: not a command it runs\n";
         }' "$b" "$@"
+}
+
+# midl OPTION... FILE: an interface of a recipe compiled by XP MIDL (build/make-xpmidl.sh), its C
+# preprocessor that of the build (-cpp_cmd, MIDLCPP.EXE), an include path of several directories
+# (-Ia;b, which nmk.awk keeps one argument) given one by one
+nmk_midl() {
+    local a=() x p
+    while [ $# -gt 0 ]; do
+        case $1 in
+        -cpp_cmd) a+=(-cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE); shift 2 ;;
+        -I) x=$2; shift 2; for p in $(echo "$x" | tr ";" " "); do a+=("-I$p"); done ;;
+        -I*) x=${1#-I}; shift; for p in $(echo "$x" | tr ";" " "); do a+=("-I$p"); done ;;
+        *) a+=("$1"); shift ;;
+        esac
+    done
+    $HOST xpmidl "${a[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log ||
+        { cat $W/midl.log >&2; return 1; }
 }

@@ -187,7 +187,18 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    uniprocessor kernel stands in for it until phase 3. The port's own libraries for what the tree has only as
    binaries: `fdi.lib` (`ported/base/fdi`: tells a cabinet from a file; the card's files are expanded) and,
    in rsa32, MD4, RC4 and DES (with the LAN Manager hash), checked against the standards' test vectors.
-   Keyboard input in text setup (bcmusb) is not checked yet: QEMU's raspi2b has no USB keyboard here.
+   With a USB keyboard (`-device usb-kbd`), setup goes through the license (the CD's EULA.TXT and SETUPP.INI,
+   data of the CD), the partition list (the card through bcmemmc) and the file system choice, and starts the
+   copy, where it stops with STOP 0x50 (being debugged). On the Pi's ARC firmware the card is an MBR disk:
+   setupdd takes its system partition from the firmware's SYSTEMPARTITION, as NT 4.0's setup did
+   (`sppart3.c`: XP took ARC system partitions from EFI boot entries on GPT disks only). The card is 4 GB
+   (sparse). What setup copies (`tools/xpsetupfiles.pl`: 2,571 files on a new install) is on the card when
+   the port has it: the CD's data files, expanded (`build/make-xpcddata.sh`: INFs, fonts, help, sounds;
+   never its code), and the images built here (`build/build-xplist.sh` builds the components of the 1,444
+   code files in bulk, from the list the report makes). XP's MIDL 6.00 is a host tool
+   (`build/make-xpmidl.sh`; its driver starts midlc by the Unix spawn of Wine, `tools/midl/xpmidlexec.cxx`),
+   and make-xplib compiles the `.idl` of SOURCES and runs a component's `makefil0` in pass 0 (eventlog's
+   stubs): the RPC parts of the system build.
 7. **Direct3D on the GPU.** A Direct3D driver for the VideoCore GPU, after everything else works. **Pi.**
 
 ## Drivers

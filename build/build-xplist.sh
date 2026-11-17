@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Build a list of components of the XP tree with build/make-xplib.sh, one after the other, and log
+# one line for each: the component, OK (its library or image written, with the count of names it
+# still leaves unresolved) or FAIL (the first error). For the bulk of what text setup copies
+# (tools/xpsetupfiles.pl, the components that make each file): images link with what resolves
+# (ALLOW_UNRESOLVED=1, each writes its import library first), so a second run of the list links
+# each against the import libraries the first run made.
+#
+# Usage:  build/build-xplist.sh LIST LOG     # LIST: a component of the tree on each line
+set -uo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIST=${1:?usage: build-xplist.sh LIST LOG}
+LOG=${2:?usage: build-xplist.sh LIST LOG}
+n=0; ok=0
+while read -r c; do
+    [ -n "$c" ] || continue
+    n=$((n + 1))
+    out=$(ALLOW_UNRESOLVED=1 bash make-xplib.sh "$c" 2>&1)
+    if echo "$out" | grep -q "^   wrote obj/xp/\(image\|lib\)/.*\.\(sys\|dll\|exe\|drv\|cpl\|ocx\|scr\|com\|ime\|ax\|tsp\|acm\|lib\)$"; then
+        u=$(echo "$out" | grep -m1 "^   unresolved:" | wc -w); u=$(( u > 0 ? u - 1 : 0 ))
+        echo "$c	OK	$u unresolved" >> "$LOG"; ok=$((ok + 1))
+    else
+        e=$(echo "$out" | grep -m1 -E "CC FAIL|AS FAIL|RC FAIL|LINK FAILED|failed|not built yet|TARGETTYPE|no lib|error" | cut -c1-220)
+        echo "$c	FAIL	${e:-$(echo "$out" | tail -1 | cut -c1-200)}" >> "$LOG"
+    fi
+done < "$LIST"
+echo "$ok of $n built" >> "$LOG"

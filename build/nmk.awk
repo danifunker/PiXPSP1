@@ -103,6 +103,8 @@ function colon(s,    i, c, depth) {
 
 # The head names the target: as its whole list of targets, or as one of them.
 function names(h, t,    w, n, i) {
+    # (a name of a directory either way: server\elf_s.c of a rule, server/elf_s.c among dependents)
+    gsub(/\\/, "/", h); gsub(/\\/, "/", t)
     if (h == t)
         return 1
     if (t ~ /[ \t]/)

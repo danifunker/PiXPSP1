@@ -20,14 +20,14 @@ X="$R/../../XPSP1"
 O=$R/obj
 I=$O/xp/image
 IMG=$O/xp/xp-setup-sd.img
-SIZE_MB=${SIZE_MB:-512}
+SIZE_MB=${SIZE_MB:-4096}
 KERNEL=$O/xp/kernel/up/ntoskrnl.exe
 
 # the images of the setup source: those text setup needs (missing: an error), then those it can
 # start without (missing: listed)
 NEED="ntdll.dll setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll bcmemmc.sys scsiport.sys classpnp.sys
       disk.sys partmgr.sys ftdisk.sys mountmgr.sys fastfat.sys wmilib.sys bcmvideo.sys videoprt.sys kbdus.dll"
-WANT="kbdclass.sys mouclass.sys bcmusb.sys ntfs.sys ksecdd.sys"
+WANT="kbdclass.sys mouclass.sys bcmusb.sys"
 for f in $O/arcfw.bin $I/SETUPLDR $I/usetup.exe $KERNEL $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf \
          $O/xp/hives/SETUPREG.HIV; do
     [ -f $f ] || { echo "make-xpsetupcard: no $f"; exit 1; }
@@ -39,12 +39,19 @@ trap 'rm -rf "$T"' EXIT
 F=$R/sdcard/firmware
 cp $F/bootcode.bin $F/start.elf $F/fixup.dat $F/bcm2709-rpi-2-b.dtb $F/start4.elf $F/fixup4.dat $T/
 cp $R/sdcard/config.txt $O/arcfw.bin $T/
-printf 'Windows XP Professional\r\n' > $T/win51ip
+# the data of the XP SP1 CD (pixp-build/xpcd/setup: 7z e of its ISO, I386/EULA.TXT and SETUPP.INI, WIN51IP,
+# WIN51IP.SP1): the tag files of the CD, the license agreement text setup shows and the product's
+# identity of the media (setupp.ini: a full retail product, not an upgrade)
+C=${XPSETUP:-$R/../../xpcd/setup}
+for f in EULA.TXT SETUPP.INI WIN51IP WIN51IP.SP1; do [ -f $C/$f ] || { echo "make-xpsetupcard: no $C/$f (7z e of the CD's ISO)"; exit 1; }; done
+cp $C/WIN51IP $T/win51ip; cp $C/WIN51IP.SP1 $T/win51ip.sp1
 S=$T/arm
 mkdir -p $S/system32
 cp $I/SETUPLDR $S/setupldr
 cp $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $S/
 cp $O/xp/hives/SETUPREG.HIV $S/setupreg.hiv
+cp $C/EULA.TXT $S/eula.txt
+cp $C/SETUPP.INI $S/setupp.ini
 cp $KERNEL $S/ntoskrnl.exe
 # (the setup loader loads the multiprocessor kernel, ntkrnlmp.exe, always: the uniprocessor kernel
 # stands for it until the multiprocessor one is built, phase 3)
@@ -56,15 +63,30 @@ cp $N/codepage/ansi/c_1252.nls $N/codepage/oem/c_437.nls $N/other/l_intl.nls $S/
 cp $X/windows/core/ntgdi/fonts/vgaoem.fon $S/
 cp $I/usetup.exe $S/system32/smss.exe
 cp $I/ntdll.dll $S/system32/
+# and the rest of what text setup copies on a new install (tools/xpsetupfiles.pl): the data files of the
+# CD, expanded (build/make-xpcddata.sh), and the images the port builds, but those that still have
+# unresolved names (obj/xp/image/NAME.unresolved)
+D=$R/../../xpcd
+if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
+    cp -n $D/files/* $S/
+    k=0; while IFS=$'\t' read -r name dir tgt src; do
+        b=$(basename "$src"); u=$I/${b%.*}.unresolved
+        [ -s "$u" ] && { echo "   not on the card (unresolved names): $name"; continue; }
+        [ -f $S/$(echo $name | tr A-Z a-z) ] || cp "$src" $S/$(echo $name | tr A-Z a-z); k=$((k + 1))
+    done < $D/report/built.txt
+    echo "   $(ls $D/files | wc -l) data files of the CD and $k built images that setup copies"
+else
+    echo "   no pixp-build/xpcd/files: only what setup loads (build/make-xpcddata.sh)"
+fi
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)
-dd if=/dev/zero of="$IMG" bs=1M count="$SIZE_MB" status=none
+truncate -s 0 "$IMG"; truncate -s ${SIZE_MB}M "$IMG"
 printf "label: dos\nstart=2048, type=0c, bootable\n" | sfdisk "$IMG" > /dev/null
-dd if=/dev/zero of=$T.part bs=512 count=$(( SIZE_MB * 2048 - 2048 )) status=none
+truncate -s $(( (SIZE_MB * 2048 - 2048) * 512 )) $T.part
 mkfs.vfat -F 32 -n XPSETUP $T.part > /dev/null
 (cd $T && mcopy -s -i $T.part ./* ::)
-dd if=$T.part of="$IMG" bs=512 seek=2048 conv=notrunc status=none
+dd if=$T.part of="$IMG" bs=1M seek=1 conv=notrunc,sparse status=none
 rm -f $T.part
 P="scsi(0)disk(0)rdisk(0)partition(1)"
 perl $R/sdcard/arcenv.pl "$IMG" "SYSTEMPARTITION=$P" "OSLOADER=$P\\arm\\setupldr" "OSLOADPARTITION=$P" \
