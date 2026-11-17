@@ -1,0 +1,14 @@
+#ntdiff nt/base/ntos/mm/sysload.c
+=1 1 6627
++#if defined(_ARM_)
++
++        //
++        // ARM: a boot driver the loader placed in KSEG0 (physical memory, as
++        // NT 4.0's MIPS loader places them) has no PTEs to move it by: it stays
++        // there, nonpaged, as the kernel and the HAL do.
++        //
++
++        if (MI_IS_PHYSICAL_ADDRESS (DataTableEntry->DllBase)) {
+=1 3763 3
++#endif
+=1 6627 1141

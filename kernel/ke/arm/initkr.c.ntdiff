@@ -37,4 +37,6 @@
 +        KeSweepCurrentIcache();
 =1 241 4
 +            (PKINTERRUPT_ROUTINE)((ULONG)(&KxUnexpectedInterrupt.DispatchCode) | 1);
-=1 246 218
+=1 246 74
++        if (KdInitSystem(0, LoaderBlock) == FALSE) {
+=1 321 143

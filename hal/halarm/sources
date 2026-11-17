@@ -1,0 +1,44 @@
+!IF 0
+
+The HAL of the Raspberry Pi 2, 3 and 4 (BCM2836, BCM2837, BCM2711): PINT's NT 4.0 HAL (the MIPS
+Jazz HAL, nthals\halfxs, on the Pi's interrupt controllers, timers, mailbox and frame buffer)
+brought to NT 5's interface, with XP's machine-independent HAL sources (bushnd.c, drivesup.c,
+rangesup.c) as halx86 has them, and XP's hal.src.
+
+!ENDIF
+
+!include $(PROJECT_ROOT)\hals\hals.inc
+
+TARGETNAME=hal
+TARGETPATH=obj
+TARGETTYPE=HAL
+
+INCLUDES=.;$(INCLUDES);..\inc;$(DDK_INC_PATH);$(HALKIT_INC_PATH);$(WDM_INC_PATH);/work/RASPI/drivers/bcmvideo
+
+DLLDEF=..\hal.src
+
+SOURCES=
+
+ARM_SOURCES=..\bushnd.c      \
+            ..\drivesup.c    \
+            ..\rangesup.c    \
+            adjust.c         \
+            busdata.c        \
+            clock.c          \
+            initsys.c        \
+            j4cache.asm      \
+            j4flshio.c       \
+            jxbeep.c         \
+            jxdisp.c         \
+            jxenvirv.c       \
+            jxhwsup.c        \
+            jxport.c         \
+            jxreturn.c       \
+            jxtime.c         \
+            jxusage.c        \
+            pcibus.c         \
+            pcisup.c         \
+            sysint.c         \
+            xxintsup.asm
+
+HALBASE=0x80010000

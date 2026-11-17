@@ -1,0 +1,12 @@
+#ntdiff nt/base/boot/bldr/osloader.c
+=1 1 45
++
++#if defined(_ARM_)
++#include "bldrarm.h"
+=1 45 1093
++//
++// (On ARM the firmware starts the loader at BlOsLoader, as on the ARC machines of NT 4.0: no
++// startup code of the loader (SuMain, EFI) has initialized its memory.)
++//
++#if (0 && !defined(_IA64_)) || defined(_ARM_)
+=1 1139 2404

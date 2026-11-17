@@ -1,0 +1,26 @@
+Windows Registry Editor Version 5.00
+
+; What text setup writes to the SYSTEM hive (build/make-xphive.sh) besides HIVESYS.INF:
+;
+; - The code pages and language, from intl.inf for the locale it installs: those of US English
+;   (0409), ANSI 1252, OEM 437 and Macintosh 10000, the tables the loader loads (OEM 437's file,
+;   whose value HIVESYS.INF leaves empty for setup to fill), and the OEM font of the HAL
+;   (OEMHAL), which the loader of a machine other than x86 requires (cmboot.c) and loads from
+;   \WINDOWS\Fonts.
+; - Setup\SystemPrefix, the license data the kernel requires (exinit.c; SYSTEM_LICENSE_VIOLATION
+;   4 without it), as SpSaveSKUStuff (spconfig.c) makes it of the hive's RESTRICT_CPU: no
+;   evaluation time (bits 13-44), a workstation (bit 58 clear), licensed for 4 processors (bits 5-9,
+;   ~(4 - 1) << 5: 0x380), and the bits setup fills at random left zero.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Nls\CodePage]
+"ACP"="1252"
+"OEMCP"="437"
+"MACCP"="10000"
+"437"="c_437.nls"
+"OEMHAL"="vgaoem.fon"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Nls\Language]
+"Default"="0409"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\Setup]
+"SystemPrefix"=hex:80,03,00,00,00,00,00,00

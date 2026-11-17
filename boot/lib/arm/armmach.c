@@ -1,0 +1,152 @@
+/*++
+
+Module Name:
+
+    armmach.c
+
+Abstract:
+
+    The machine parts of the loader that x86 and IA64 take from their
+    firmware's services and ARM's ARC firmware has not, or has otherwise:
+
+    - Network boot: the PXE ROM of the PC and EFI (lib\netboot.c, netboot2.c,
+      tftplib) has no counterpart on the Pi's firmware, so the loader never
+      boots from the network: BlBootingFromNet is FALSE, and the network
+      routines the loader calls behind it fail as without a PXE ROM.
+    - The boot debugger (bd): not on ARM; the kernel debugger is kdcom's.
+    - Headless redirection: none (no redirection block).
+    - BlPrint, on the ARC console; KeFlushWriteBuffer, a barrier.
+
+--*/
+
+#include "bldr.h"
+#include "bldrarm.h"
+#include "netfs.h"
+#include "stdio.h"
+#include "stdarg.h"
+#include "string.h"
+
+BOOLEAN BlBootingFromNet = FALSE;
+ULONG NetServerIpAddress;
+LOGICAL BdDebuggerEnabled = FALSE;
+HEADLESS_LOADER_BLOCK LoaderRedirectionInformation;
+
+PBL_DEVICE_ENTRY_TABLE
+IsNetFileStructure (
+    IN ULONG DeviceId,
+    IN PVOID StructureContext
+    )
+{
+    UNREFERENCED_PARAMETER(DeviceId);
+    UNREFERENCED_PARAMETER(StructureContext);
+    return NULL;
+}
+
+ARC_STATUS
+NetInitialize (
+    VOID
+    )
+{
+    //
+    // (Not booting from the network is no error, as on a PC without PXE.)
+    //
+
+    return ESUCCESS;
+}
+
+VOID
+NetTerminate (
+    VOID
+    )
+{
+    return;
+}
+
+ARC_STATUS
+NetFillNetworkLoaderBlock (
+    PNETWORK_LOADER_BLOCK NetworkLoaderBlock
+    )
+{
+    UNREFERENCED_PARAMETER(NetworkLoaderBlock);
+    return ENODEV;
+}
+
+ULONG
+RomMtftpReadFile (
+    IN PUCHAR FileName,
+    IN PVOID Buffer,
+    IN ULONG BufferLength,
+    IN ULONG ServerIPAddress,
+    IN ULONG MCastIPAddress,
+    IN USHORT MCastCPort,
+    IN USHORT MCastSPort,
+    IN USHORT Timeout,
+    IN USHORT Delay,
+    OUT PULONG DownloadSize
+    )
+{
+    UNREFERENCED_PARAMETER(FileName);
+    UNREFERENCED_PARAMETER(Buffer);
+    UNREFERENCED_PARAMETER(BufferLength);
+    UNREFERENCED_PARAMETER(ServerIPAddress);
+    UNREFERENCED_PARAMETER(MCastIPAddress);
+    UNREFERENCED_PARAMETER(MCastCPort);
+    UNREFERENCED_PARAMETER(MCastSPort);
+    UNREFERENCED_PARAMETER(Timeout);
+    UNREFERENCED_PARAMETER(Delay);
+    *DownloadSize = 0;
+    return (ULONG)-1;
+}
+
+NTSTATUS
+TftpGetPut (
+    IN PTFTP_REQUEST Request
+    )
+{
+    UNREFERENCED_PARAMETER(Request);
+    return STATUS_NOT_SUPPORTED;
+}
+
+VOID
+BlPrint (
+    PTCHAR cp,
+    ...
+    )
+
+/*++
+
+Routine Description:
+
+    This function formats a string, as printf does, and writes it on the
+    console.
+
+--*/
+
+{
+    CHAR Buffer[512];
+    ULONG Count;
+    va_list Arguments;
+
+    va_start(Arguments, cp);
+    _vsnprintf(Buffer, sizeof(Buffer) - 1, cp, Arguments);
+    va_end(Arguments);
+    Buffer[sizeof(Buffer) - 1] = 0;
+    ArcWrite(BlConsoleOutDeviceId, Buffer, strlen(Buffer), &Count);
+}
+
+VOID
+KeFlushWriteBuffer (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function waits for the writes of the processor to complete.
+
+--*/
+
+{
+    __dsb(_ARM_BARRIER_SY);
+}

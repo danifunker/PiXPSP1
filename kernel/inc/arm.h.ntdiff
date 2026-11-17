@@ -600,7 +600,14 @@
 +// block (0x40000000 or 0xFF800000) are the HAL's fixed device windows, above
 +// the nonpaged pool.
 +//
-=4 798 3
+=4 798 4
++// The profile interval limits of the HAL (NT 4.0's mips.h), 100ns units.
++//
++
++#define DEFAULT_PROFILE_INTERVAL (10 * 500)            // 500 microseconds
++#define MAXIMUM_PROFILE_INTERVAL (10 * 1000 * 1000)    // 1 second
++#define MINIMUM_PROFILE_INTERVAL (10 * 40)             // 40 microseconds
++
 +#define PERIPHERAL_VIRTUAL 0xFEC00000
 +#define LOCAL_PERIPHERAL_VIRTUAL 0xFFD00000
 =1 135 3

@@ -21,12 +21,13 @@
 #                                                        # yet are left out (phase 0), and named
 #         ONLY="string.c wait.c" build/make-xplib.sh ...  # those sources alone, their messages in
 #                                                        # full (no library)
+#         KEEP=1 build/make-xplib.sh ...                 # the objects too, in obj/xp/objs/<component>
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
-docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -89,7 +90,11 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
   for s in $(macro SOURCES) $(macro ARM_SOURCES); do
     t=$(echo $s | tr "\\\\" /)
     # (a source of $(O) is itself made: $(O)\sysstubs.asm of ke, by gensrv)
-    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t"; continue ;; esac
+    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t";
+      # (a message file then through mc, as build.exe compiles a .mc of SOURCES: its header and
+      # message table in $(O), PASS0_HEADERDIR and PASS0_SOURCEDIR)
+      case $t in *.mc) bash /work/RASPI/tools/host.sh mc -h $O -r $O $O/${t#obj/arm/} > $W/mc.log 2>&1 || { cat $W/mc.log; echo "   pass 0 failed: mc $t"; exit 1; }; echo "   pass 0: mc $t" ;; esac
+      continue ;; esac
     NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null || continue
     for d in $(NMK_DEPS=1 nmk ${COMP} $MK "$t" $O | tr -s " \t" "\n\n"); do
       case $d in $O/*) run ${COMP} $MK $d $O || { echo "   pass 0 failed: $d"; exit 1; } ; echo "   pass 0: ${d#$VD/}" ;; esac
@@ -118,8 +123,10 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   par one $f
 done
 pwait
+# (KEEP=1: the objects, in obj/xp/objs/<component>)
+[ "${KEEP:-0}" = 1 ] && { mkdir -p /work/RASPI/obj/xp/objs/$COMP; cp $DIR/*.obj /work/RASPI/obj/xp/objs/$COMP/; }
 # (ONLY: the messages of each, the first errors)
-[ -z "$ONLY" ] || for e in $DIR/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error|warning C4013" $e | head -${ERRS:-15}; }; done
+[ -z "$ONLY" ] || for e in $DIR/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error|warning C4013|warning C40(20|24|28|47)|warning C4133" $e | head -${ERRS:-15}; }; done
 [ -z "$skipped" ] || echo "   ARM sources not yet in the port (ARMSTUB):$skipped"
 echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", sources missing")"
 [ $PARFAIL -eq 0 ] && [ ! -e $DIR/missing ] || exit 1
@@ -134,8 +141,15 @@ case $TT in HAL|DYNLINK) EXT=dll ;; *) EXT=sys ;; esac
 # (the extension by the type: TARGETEXT is lib outside the DLL pass of XP)
 DEFA=
 DEF=$(macro DLLDEF | tr -d " ")
-if [ -n "$DEF" ]; then
-  tr -d "\r" < "$(inview $DEF)" > $DIR/$NAME.def
+# (the default of makefile.def, $(@B).def, names no file for a driver that exports nothing)
+if [ -n "$DEF" ] && [ -f "$(inview $DEF)" ]; then
+  # (through the C preprocessor with the defines of the machine when it has directives: hal.src)
+  tr -d "\r\032" < "$(inview $DEF)" > $DIR/$NAME.pp
+  if grep -q "^ *#" $DIR/$NAME.pp; then
+    cl -nologo -EP $CDEFS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
+  else
+    cp $DIR/$NAME.pp $DIR/$NAME.def
+  fi
   lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
   DEFA=-def:$DIR/$NAME.def
@@ -151,7 +165,7 @@ done
 ENTRY=-noentry
 case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
 [ $TT = HAL ] && link -dump -symbols $DIR/objs.lib 2> /dev/null | grep -q "External *| HalInitSystem$" && ENTRY=-entry:HalInitSystem
-DE=$(macro DLLENTRY | tr -d " "); case $DE in "") ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
+DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE in "") ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
 case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; *) DLL=; BASE=0x10000 ;; esac
 [ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
 BASE=0x${BASE: -8}; BASE=${BASE/0x0x/0x}; [ "$BASE" = 0x ] && BASE=0x10000

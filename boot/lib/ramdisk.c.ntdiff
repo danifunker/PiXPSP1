@@ -1,0 +1,12 @@
+#ntdiff nt/base/boot/lib/ramdisk.c
+=1 1 33
++#if defined(_ARM_)
++#include "bldrarm.h"
++
++//
++// (The ARC path parser of the x86 and EFI firmware emulations is the boot
++// library's on an ARC machine.)
++//
++
++#define FwGetPathMnemonicKey BlGetPathMnemonicKey
+=1 33 3114
