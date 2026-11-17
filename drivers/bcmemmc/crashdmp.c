@@ -28,6 +28,7 @@ Environment:
 --*/
 
 #include <ntddk.h>
+#include <stdio.h>
 
 #define CONTROL_PATH        L"\\Registry\\Machine\\System\\CurrentControlSet\\Control"
 #define CRASH_CONTROL_PATH  CONTROL_PATH L"\\CrashControl"

@@ -7,7 +7,7 @@
 #      among its inputs), from the .w files;
 #   3. the headers ntos\makefil0 (the port's: ntos\inc\arm.h and ntarm.h among the inputs)
 #      makes from the ntos and SDK headers, and publishes: ntddk.h, nthal.h, miniport.h,
-#      ntifs.h, ntosp.h, wmikm.h.
+#      ntifs.h, ntosp.h, wmikm.h, and wdm.nt (wdm.h).
 # Every input is read from the view of the tree (xptree.sh: the port's files in place); the
 # outputs go to obj/xp/gen at the path of the tree they stand for, which the view then takes
 # in place of the tree's (the shipped headers are exactly what these recipes make from the
@@ -89,6 +89,10 @@ for t in ntddk.h:$DDK/ntddk.h nthal.h:$V/public/halkit/inc/nthal.h miniport.h:$D
     run base/ntos makefil0 $O/${t%%:*} $O || exit 1
     publish $O/${t%%:*} ${t#*:}
 done
+# and wdm.nt (MUNGE of wdm.mng over its extract, tools/make-tools.sh), published as wdm.nt and, as
+# public\sdk\inc and ddk\inc\wdm have it, as wdm.h
+run base/ntos makefil0 $O/wdm.nt $O || exit 1
+publish $O/wdm.nt $SDK/wdm.nt $SDK/wdm.h $DDK/wdm/wdm.h
 bash $B/xptree.sh > /dev/null || exit 1
 touch $G/.stamp
 echo "   wrote $(cd $G && find . -path ./obj -prune -o -type f -print | grep -v stamp | wc -l) headers to obj/xp/gen"

@@ -27,6 +27,9 @@ nmk_hextract() {
     $HOST hextract "${a[@]}" > $W/hextract.log 2>&1 || { cat $W/hextract.log >&2; return 1; }
     ! grep -qi "unable" $W/hextract.log || { cat $W/hextract.log >&2; return 1; }
 }
+# munge SCRIPT OPTION... FILE: the substitutions of SCRIPT made in FILE, in place (wdm.mng over
+# wdm.nt), its status ignored, as the recipe runs it (-munge)
+nmk_munge() { $HOST munge "$@" > $W/munge.log 2>&1 || true; [ -s "${!#}" ] || { cat $W/munge.log >&2; return 1; }; }
 # generr OBJ OUT: the error table of rtl (generr.c compiled) as error.h
 nmk_generr() { $HOST generr "$1" "$(nmk_o $2)" > $W/generr.log 2>&1 && [ -s "$2" ] || { cat $W/generr.log >&2; return 1; }; }
 

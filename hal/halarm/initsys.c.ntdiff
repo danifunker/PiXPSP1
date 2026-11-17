@@ -45,6 +45,17 @@
 =1 195 1
 +            HalpInitializeClock(LoaderBlock);
 +            HalpInitializeEnvironment(LoaderBlock);
++
++            //
++            // The HAL's Plug and Play driver (armpnp.c), which IoInitSystem
++            // starts, the DMA adapters of NT 5 (armdma.c), and the loader
++            // block, whose configuration tree the Plug and Play driver
++            // enumerates (the loader block lasts until IoInitSystem is done).
++            //
++
++            HalInitPnpDriver = HaliInitPnpDriver;
++            HalGetDmaAdapter = HaliGetDmaAdapter;
++            HalpLoaderBlock = LoaderBlock;
 +        }
 =1 230 3
 +    }

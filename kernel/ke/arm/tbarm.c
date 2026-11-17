@@ -169,7 +169,10 @@ ULONGLONG KiMasterSequence = 1;
 // The VideoCore memory, above the memory of the system and below the
 // peripherals (pages KiVideoCoreFirstPage up to KiVideoCoreEndPage), holds the
 // frame buffer. Its uncached mappings are normal noncacheable memory, as in the
-// direct map, so that the processor's writes merge into bursts; every other
+// direct map, so that the processor's writes merge into bursts, and so are the
+// uncached mappings of the memory of the system (DMA common buffers), which the
+// direct map maps cached: normal memory of two cache policies, which ARMv7
+// allows (mm\arm\miarm.h, MI_PAGE_FRAME_INDEX_MUST_BE_CACHED). Every other
 // uncached mapping is device memory, where each access is a bus access of its
 // own.
 //
@@ -469,8 +472,7 @@ Routine Description:
 
     Descriptor = (Pte.PageFrameNumber << PAGE_SHIFT) | L2_SMALL;
     if (Pte.CachePolicy == UNCACHED_POLICY) {
-        if ((Pte.PageFrameNumber >= KiVideoCoreFirstPage) &&
-            (Pte.PageFrameNumber < KiVideoCoreEndPage)) {
+        if (Pte.PageFrameNumber < KiVideoCoreEndPage) {
             Descriptor |= L2_TEX_NORMAL | L2_SHAREABLE | L2_XN;
 
         } else {
