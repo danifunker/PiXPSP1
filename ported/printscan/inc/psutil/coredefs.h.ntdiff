@@ -1,0 +1,5 @@
+#ntdiff nt/printscan/inc/psutil/coredefs.h
+#crlf
+=1 1 80
++                    DBGMSG(DBG_INFO, ("Failed: " TSTR ", File: " TSTR ", Line: %d\n", #expr, __FILE__, __LINE__)); \
+=1 82 55

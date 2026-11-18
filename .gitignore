@@ -243,3 +243,13 @@ ported/com/ole32/com/dcomrem/crossctx.hxx
 ported/com/ole32/com/catalog/services.cxx
 ported/com/ole32/com/objact/actvator.cxx
 ported/printscan/print/spooler/spoolss/client/prnprst.cxx
+ported/printscan/inc/psutil/coredefs.h
+ported/printscan/print/spooler/spllib/dbgmsg.h
+ported/printscan/print/spooler/spllib/loadlib.cxx
+ported/printscan/print/spooler/spoolss/client/prnstrm.cxx
+ported/com/ole32/com/objact/dllcache.cxx
+ported/com/ole32/com/class/alocdbg.cxx
+ported/com/ole32/com/dcomrem/excepn.cxx
+ported/com/ole32/common/stackwlk.cxx
+ported/com/ole32/com/txf/callframe/oleautglue.h
+ported/shell/comctl32/v6/cutils.c
