@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/lowdisk.cpp
+#crlf
+=1 1 61
++class CLowDiskSpaceUI : public IQueryContinue
+=1 63 339

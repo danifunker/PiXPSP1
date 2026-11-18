@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/unicpp/deskstat.h
+#crlf
+=1 1 101
++class CActiveDesktop : public IActiveDesktop, public IActiveDesktopP, public IADesktopP2, public IPropertyBag
+=1 103 186

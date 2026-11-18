@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/shpif.cpp
+#crlf
+=1 1 17
++class PifFile : public IShellExtInit, public IExtractIcon, public IPersistFile
+=1 19 293

@@ -2,4 +2,6 @@
 #crlf
 =1 1 756
 +        xszUserAccount = GetUserAccountName(vUserSid.vt == VT_NULL ? (LPTSTR)xszSidString : (LPTSTR)vUserSid.bstrVal);
-=1 758 691
+=1 758 275
++                                    vUserSid.vt == VT_NULL ? (LPTSTR)xszSidString : (LPTSTR)vUserSid.bstrVal,
+=1 1034 415

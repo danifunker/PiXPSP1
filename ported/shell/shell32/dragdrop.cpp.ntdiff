@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/dragdrop.cpp
+#crlf
+=1 1 30
++class CDragImages : public IDragSourceHelper, public IDropTargetHelper
+=1 32 2312

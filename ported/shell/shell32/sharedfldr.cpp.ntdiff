@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/sharedfldr.cpp
+#crlf
+=1 1 74
++class CSharedDocuments : public IDelegateFolder, public IPersistFolder2, public IShellFolder2, public IShellIconOverlay
+=1 76 1167

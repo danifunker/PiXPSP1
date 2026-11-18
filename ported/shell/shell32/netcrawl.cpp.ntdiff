@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/netcrawl.cpp
+#crlf
+=1 1 15
++class CWorkgroupCrawler : public INetCrawler, public IPersistPropertyBag
+=1 17 898

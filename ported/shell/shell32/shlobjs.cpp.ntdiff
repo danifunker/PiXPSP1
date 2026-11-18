@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/shlobjs.cpp
+#crlf
+=1 1 217
++class CShellExecMenu : public IShellExtInit, public IContextMenu, public IShellPropSheetExt, public CObjectWithSite
+=1 219 923

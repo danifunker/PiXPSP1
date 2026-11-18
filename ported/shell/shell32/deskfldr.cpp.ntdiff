@@ -1,0 +1,7 @@
+#ntdiff nt/shell/shell32/deskfldr.cpp
+#crlf
+=1 1 287
++class CDesktopFolder : public CObjectWithSite
+=1 289 171
++class CDesktopFolderDropTarget : public IDropTarget, public CObjectWithSite
+=1 461 2076

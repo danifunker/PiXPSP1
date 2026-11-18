@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/exedrop.cpp
+#crlf
+=1 1 16
++class CExeDropTarget : public IDropTarget, public IPersistFile, public CObjectWithSite
+=1 18 344

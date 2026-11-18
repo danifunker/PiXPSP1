@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/openwith.cpp
+#crlf
+=1 1 211
++class COpenWithMenu : public IContextMenu3, public IShellExtInit
+=1 213 561

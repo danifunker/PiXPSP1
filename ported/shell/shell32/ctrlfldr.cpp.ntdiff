@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/ctrlfldr.cpp
+#crlf
+=1 1 103
++class CControlPanelFolder : public CAggregatedUnknown, public IShellFolder2, public IPersistFolder2
+=1 105 2735
