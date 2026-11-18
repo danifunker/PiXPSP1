@@ -34,6 +34,8 @@ docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e O
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
+# what pass 0 could not make: the end of the build, but for an import library, which needs none of it
+fail0() { if [ "$IMPLIB" = 1 ]; then echo "   pass 0: $1 not made (left: an import library needs none of it)"; else echo "   pass 0 failed: $1"; exit 1; fi; }
 . ./msvc.sh
 # (the header pass under a lock: builds that run at once wait for the one that makes the headers)
 mkdir -p /work/RASPI/obj/xp; ( flock 9 && bash xpgen.sh ) 9> /work/RASPI/obj/xp/gen.lock || exit 1
@@ -135,7 +137,7 @@ for s in $(macro SOURCES); do
   case $s in *.[Ii][Dd][Ll]) ;; *) continue ;; esac
   f=$(inview $s); b=$(basename $f); b=${b%.*}
   # (an interface the makefile.inc of the component copies beside it first: audiosrv.idl of winmm\daytona)
-  if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { echo "   pass 0 failed: $s"; exit 1; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); fi
+  if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { fail0 "$s"; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); fi
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   HD=$(pdir PASS0_HEADERDIR .)
   if [ "$(macro IDL_TYPE | tr -d " " | tr a-z A-Z)" = RPC ]; then
@@ -165,20 +167,20 @@ if [ -n "$MK" ]; then
   for s in $(macro SOURCES) $(macro ARM_SOURCES); do
     t=$(echo $s | tr "\\\\" /)
     # (a source of $(O) is itself made: $(O)\sysstubs.asm of ke, by gensrv)
-    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t";
+    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t";
       # (a message file then through mc, as build.exe compiles a .mc of SOURCES: its header and
       # message table in $(O), PASS0_HEADERDIR and PASS0_SOURCEDIR)
       case $t in *.mc) bash /work/RASPI/tools/host.sh mc -U -h $O -r $O $O/${t#obj/arm/} > $W/mc.log 2>&1 || { cat $W/mc.log; echo "   pass 0 failed: mc $t"; exit 1; }; echo "   pass 0: mc $t" ;; esac
       continue ;; esac
     NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null || continue
     for d in $(NMK_DEPS=1 nmk ${COMP} $MK "$t" $O | tr -s " \t" "\n\n"); do
-      case $d in $O/*) run ${COMP} $MK $d $O || { echo "   pass 0 failed: $d"; exit 1; } ; echo "   pass 0: ${d#$VD/}" ;; esac
+      case $d in $O/*) run ${COMP} $MK $d $O || { fail0 "$d"; } ; echo "   pass 0: ${d#$VD/}" ;; esac
     done
   done
   # and the targets of NTTARGETFILE0 (the .def of ntdll, which its makefile.inc makes)
   for t in $(macro NTTARGETFILE0); do
     t=$(echo $t | tr "\\\\" /)
-    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t" ;;
+    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t" ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
       */*) case $t in /work/nt/*/obj/arm/*) t=$V/${t#/work/nt/}; t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
@@ -198,7 +200,7 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   # (never its clean, should that come first)
   [ "$t0" != clean ] || continue
   [ -n "$t0" ] || continue
-  RUN_ALL=1 run $d $m0 $t0 $O || { echo "   pass 0 failed: $d/$m0"; exit 1; }
+  RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
   echo "   pass 0: $d/$m0 ($t0)"
 done
 # the message files of SOURCES in the directory of the component, as makefile.def compiles them
@@ -208,7 +210,7 @@ for s in $(macro SOURCES); do
   case $s in *.[Mm][Cc]) ;; *) continue ;; esac
   case $(echo $s | tr "\\\\" /) in obj/*) continue ;; esac
   # (a message file the makefile copies there first: rtmsg.mc of ntlib\src, that of ulib)
-  [ -f "$(inview $s)" ] || [ -z "$MK" ] || run ${COMP} $MK "$(echo $s | tr "\\\\" /)" $O || { echo "   pass 0 failed: $s"; exit 1; }
+  [ -f "$(inview $s)" ] || [ -z "$MK" ] || run ${COMP} $MK "$(echo $s | tr "\\\\" /)" $O || { fail0 "$s"; }
   HD=$(macro PASS0_HEADERDIR | tr -d " "); HD=$(inview ${HD:-.}); SD=$(macro PASS0_SOURCEDIR | tr -d " "); SD=$(inview ${SD:-.})
   mkdir -p $HD $SD
   bash /work/RASPI/tools/host.sh mc -U -h $HD -r $SD $(inview $s) > $DIR/mc.log 2>&1 || { cat $DIR/mc.log; echo "   mc $s failed"; exit 1; }
@@ -298,6 +300,12 @@ fi
 # (NOTARGET: an object of $(O) that PASS1_PUBLISH publishes as a library, {$(O)\x.obj=...\y.lib}, in
 # obj/xp/lib: kernel32dloadhandler.lib of base\dloadhandler, the delay-load helper of DELAYLOAD)
 if [ $TT = NOTARGET ]; then
+  # (and the libraries its makefile makes of its objects in pass 1, NTTARGETFILE1: shguid.lib of
+  # $(O)\shguid.obj, "lib -out:$@ $**" of shell\lib\shguid; each of the object of its name)
+  for t in $(macro NTTARGETFILE1); do
+    l=$(basename "$(echo $t | tr "\\\\" /)")
+    case $l in *.[Ll][Ii][Bb]) [ -f $DIR/${l%.*}.obj ] && ntlib /work/RASPI/obj/xp/lib/$l $DIR/${l%.*}.obj && echo "   wrote obj/xp/lib/$l" ;; esac
+  done
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
     o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
     case $o:$l in *.[Oo][Bb][Jj]:*.[Ll][Ii][Bb]) ntlib /work/RASPI/obj/xp/lib/$l $DIR/${o%.*}.obj && echo "   wrote obj/xp/lib/$l" ;; esac
@@ -322,7 +330,7 @@ DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
 DEFF=; [ -n "$DEF" ] && DEFF=$(inview $DEF)
 # (a .def the makefile.inc of the component makes: $(O)\creduip.def of credui, of its .src)
 if [ -n "$DEF" ] && [ ! -f "$DEFF" ] && [ -n "$MK" ] && NMK_RULE=1 nmk ${COMP} $MK "$DEFF" $O > /dev/null 2>&1; then
-  run ${COMP} $MK "$DEFF" $O || { echo "   pass 0 failed: $DEF"; exit 1; }
+  run ${COMP} $MK "$DEFF" $O || { fail0 "$DEF"; }
 fi
 if [ -n "$DEF" ] && [ ! -f "$DEFF" ]; then
   B=$(basename $(echo $DEF | tr "\\\\" /) .def).src
@@ -337,7 +345,7 @@ fi
 if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # (through the C preprocessor with the defines of the machine when it has directives: hal.src)
   tr -d "\r\032" < "$DEFF" > $DIR/$NAME.pp
-  if grep -q "^ *#" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
+  if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
     # (ULTRAPRIVATE, of the .src of the shell: PRIVATE in every import library, shell\makefile.inc)
     cl -nologo -EP -DULTRAPRIVATE=PRIVATE $CDEFS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
     # (and the private import library of a DLL of the shell, PRIV_LIB, shlwapip.lib: the exports the
