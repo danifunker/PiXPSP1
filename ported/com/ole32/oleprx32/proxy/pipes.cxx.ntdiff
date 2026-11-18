@@ -1,0 +1,16 @@
+#ntdiff nt/com/ole32/oleprx32/proxy/pipes.cxx
+#crlf
+=1 1 657
++    PullStateFunc[1] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::NbNaRgtRA1; // No Buffer, No async outstanding, Request > Read ahead
++    PullStateFunc[2] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::NbaRltRA2;  // No Buffer, async call outstanding, Request < Read Ahead
++    PullStateFunc[3] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::NbaRgtRA3;  // No Buffer, async, Req >= Read ahead
++    PullStateFunc[4] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::baRltB4;    // Buffer, async, Request < Buffer size
++    PullStateFunc[5] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::baRgtB5;    // Buffer, async, Request >= Buffer size
++    PullStateFunc[6] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::PullDone6;  // done.
+=1 664 3
++    PushStateFunc[1] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::NbNf1;     // No Buffer, No free buffer space
++    PushStateFunc[2] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::bfPgtF2;   // Buffer, free space in buffer, push size >= free size
++    PushStateFunc[3] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::bfPltF3;   // Buffer, free, push < free
++    PushStateFunc[4] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::bPSz4;     // Buffer, push size zero
++    PushStateFunc[5] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::PushDone5; // Done
+=1 672 1339

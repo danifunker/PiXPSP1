@@ -107,7 +107,10 @@ OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
 MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
 # (the macros and the recipes of the makefiles of the tree, xpnmk.sh, for makefile.inc and makefil0)
   O=$VD/obj/arm W=$DIR/nmk
-  rm -rf $O; mkdir -p $O $W
+  # (made anew each build, but for what another component put there for this one, the stubs MIDL makes
+  # of the interfaces of oleprx32\idl in the $(O) of oleprx32\proxy: their names are in .foreign)
+  if [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
+  mkdir -p $O $W
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
   # (and the directories its sources file names by their path from the component, CRYPTO_INC=..\..\..\..\inc
   # of dpapi\server, which the rules of its makefile.inc are written with)
@@ -150,6 +153,9 @@ for s in $(macro SOURCES); do
   else
     SD=$(pdir PASS0_SOURCEDIR .); UD=$(pdir MIDL_UUIDDIR $SD)
     OUTS="-proxy $SD/${b}_p.c -dlldata $SD/dlldata.c -iid $UD/${b}_i.c"; mkdir -p $SD $UD
+    # (stubs for the $(O) of another component, PASS0_SOURCEDIR=..\..\proxy\daytona\$(O): kept there when
+    # that component is built)
+    for d in $SD $UD; do case $d in $O|$O/*) ;; */obj/arm) printf "%s\n" ${b}_p.c dlldata.c ${b}_i.c >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign ;; esac; done
   fi
   mkdir -p $HD
   # (a type library the OLE of the host cannot write, MIDL2020: the interface once more without it,
