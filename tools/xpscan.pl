@@ -29,10 +29,16 @@ system("mkdir", "-p", $out);
 my (%libdirs, %gen);
 if (open(my $f, "<", "$REP/libindex.txt")) { while (<$f>) { chomp; my ($l, $d) = split /\t/; push @{$libdirs{lc $l}}, $d if defined $d } }
 if (open(my $f, "<", "$REP/genindex.txt")) { while (<$f>) { chomp; my ($n, $d) = split /\t/; $gen{lc $n} //= $d if defined $d } }
-# (the directory of the NT build of a library, as build-xpdeps.sh picks it)
+# pick LIBRARY COMPONENT [UNDER]: of the directories that make a library of that name, one below
+# UNDER if any (the directory its path names, which has no sources itself: ..\hwdb\$(O)\utils.lib),
+# else the nearest to the component that links it (unicode.lib of cryptoapi\common, not of a keyboard)
 sub pick {
-    my @c = grep { !m{wow6432|chicago|win9x|w95|nec_98|/win95|/fe$|/server$|/kmode$|/boot$}i } @{$libdirs{lc $_[0]} || []};
-    @c = sort { ($a !~ m{/(daytona|winnt|usa|nt|umode|client)$}) <=> ($b !~ m{/(daytona|winnt|usa|nt|umode|client)$}) || length($a) <=> length($b) } @c;
+    my ($lib, $c, $under) = @_;
+    my @c = grep { !m{wow6432|chicago|win9x|w95|nec_98|/win95|/fe$|/server$|/kmode$|/boot$}i } @{$libdirs{lc $lib} || []};
+    if (defined $under) { my @u = grep { m{^\Q$under\E/}i } @c; @c = @u if @u }
+    my @p = split m{/}, lc($c // "");
+    my $near = sub { my @q = split m{/}, lc $_[0]; my $i = 0; $i++ while $i < @p && $i < @q && $p[$i] eq $q[$i]; $i };
+    @c = sort { $near->($b) <=> $near->($a) || ($a !~ m{/(daytona|winnt|usa|nt|umode|client)$}) <=> ($b !~ m{/(daytona|winnt|usa|nt|umode|client)$}) || length($a) <=> length($b) } @c;
     for my $d (@c) { return $d if has_sources($d) }
     for my $d (@c) { for my $s (qw(daytona winnt nt unicode usa)) { return "$d/$s" if has_sources("$d/$s") } }
     return $c[0];
@@ -78,12 +84,14 @@ while (defined(my $c = shift @queue)) {
     for my $l (split " ", join(" ", map { $m->{$_} // "" } qw(TARGETLIBS LINKLIBS UMLIBS OBJLIBFILES))) {
         (my $p = $l) =~ tr{\\}{/}; next unless $p =~ /\.lib$/i; my ($b) = $p =~ m{([^/]+)$};
         next if $b =~ /^(libc\w*|libcmt\w*|libcntpr|msvcrt\w*|msvcirt|oldnames|libcp\w*|nt|ntdll|hal|ntoskrnl|chkstk|int64|bufferoverflow\w*)\.lib$/i;
-        my $d;
+        my ($d, $under);
         if ($p =~ m{^(.*)/obj/arm/[^/]+$} || $p =~ m{^(.*)/obj/[^/]+$}) {
             $d = $1; $d = $d =~ m{^\Q$NT\E/(.*)} ? $1 : norm("$c/$d");
+            $under = $d unless has_sources($d);
+            $under = $d unless has_sources($d);
             $d = undef unless has_sources($d);
         }
-        $d //= pick($b);
+        $d //= pick($b, $c, $under);
         if (defined $d) { my $v = ci("$V/$d"); ($d = $v) =~ s{^\Q$V\E/}{} if $v; need($c, $d, "links $b") }
         else { $nobuilder{lc $b}{$c} = 1 }
     }
