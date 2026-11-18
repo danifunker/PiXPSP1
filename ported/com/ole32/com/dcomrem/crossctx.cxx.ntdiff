@@ -1,0 +1,5 @@
+#ntdiff nt/com/ole32/com/dcomrem/crossctx.cxx
+#crlf
+=1 1 1573
++    CRpcCall rpcClient((const IUnknown *&)pUnk, &message, riid, hrPolicy, CALLSOURCE_CROSSCTX);
+=1 1575 4137

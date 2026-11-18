@@ -1,0 +1,11 @@
+#ntdiff nt/shell/shell32/menuband/track.cpp
+#crlf
+=1 1 334
++STDMETHODIMP CTrackShellMenu::SetToolbar(HWND hwnd, DWORD dwFlags)
+=1 336 11
++STDMETHODIMP CTrackShellMenu::SetMinWidth(int cxMenu)
+=1 348 11
++STDMETHODIMP CTrackShellMenu::SetNoBorder(BOOL fNoBorder)
+=1 360 11
++STDMETHODIMP CTrackShellMenu::SetTheme(LPCWSTR pszTheme)
+=1 372 345
