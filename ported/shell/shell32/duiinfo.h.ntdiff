@@ -1,0 +1,6 @@
+#ntdiff nt/shell/shell32/duiinfo.h
+#crlf
+=1 1 31
++    // (declared: the compiler of today defines no destructor it was not told of)
++    virtual ~CNameSpaceItemInfoList();
+=1 32 126

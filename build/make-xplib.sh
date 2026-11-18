@@ -300,13 +300,22 @@ if [ $TT = LIBRARY ]; then
   # (a library its TARGETPATH puts in the $(O) of a directory above, ..\..\$(_OBJ_DIR) of hwdb\utils\main:
   # there too, where what links it names it, ..\hwdb\$(O)\utils.lib)
   TP=$(macro TARGETPATH | tr -d " " | tr "\\\\" /)
-  case $TP in ..*) td=$(realpath -m "/$COMP/$TP"); td=${td%/obj}; mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;; esac
+  case $TP in ..*) td=$(realpath -m "/$COMP/$TP"); td=${td%/obj}; mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;;
+    # (or of a directory of libraries of its project, $(SECURITY_LIB_DEST)\obj: ds\security\lib, where
+    # crypt32 names unicode.lib; not the library of that name of another project)
+    /work/nt/*/obj) td=/${TP#/work/nt/}; td=${td%/obj}; mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;;
+  esac
   # (and under the name PASS1_PUBLISH publishes it by, {$(O)\crypt.lib=$(PROJECT_LIB_PATH)\sys003.lib}:
   # what the images that link it name)
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
     o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
     case $o:$l in *.[Ll][Ii][Bb]:*.[Ll][Ii][Bb]) ;; *) continue ;; esac
-    [ "$(echo $o | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && [ "$(echo $l | tr A-Z a-z)" != "$(echo $o | tr A-Z a-z)" ] || continue
+    [ "$(echo $o | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] || continue
+    # (and where its path puts it among the published libraries of its project, public\internal\shell\lib:
+    # dload.lib is the name of a library of every project)
+    pd=$(dirname "$(echo ${p#*=} | tr "\\\\" / | tr A-Z a-z)"); case $pd in /work/nt/public/*) pd=${pd#/work/nt}; pd=${pd%/arm}; mkdir -p /work/RASPI/obj/xp/lib$pd && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$pd/$l ;; esac
+    # (under its own name too when it is published to the libraries of the SDK: uuid.lib of mergedcomponents)
+    [ "$(echo $l | tr A-Z a-z)" != "$(echo $o | tr A-Z a-z)" ] || case $(echo ${p#*=} | tr "\\\\" / | tr A-Z a-z) in */public/sdk/lib/*) ;; *) continue ;; esac
     cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib/$l && echo "   wrote obj/xp/lib/$l (published)"
   done
   exit 0
@@ -408,6 +417,7 @@ for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
   f=; p=$(echo $l | tr "\\\\" /); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/arm/*) pd=$(dirname "$(echo $p | tr A-Z a-z)"); pd=${pd#/work/nt}; pd=${pd%/arm}; [ -n "$f" ] || f=$(find $IL$pd -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
   # NT 4.0 build, the C run-time, uuid.lib: those of XP before those of NT 4.0 of the same name, gre.lib)
