@@ -44,5 +44,23 @@ cat $T/txtsetup.inx $T/txtsetup.txt $T/dskspace.txt > $T/txtsetup.tmp1
 filt $T/txtsetup.tmp1 $T/txtsetup.tmp2 r
 filt $T/txtsetup.tmp2 $T/txtsetup.tmp1 w
 cat $O/layout.inf $T/txtsetup.tmp1 > $O/txtsetup.sif
+
+# the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
+# of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
+# hivesft.inx, token.per, are the build and version numbers of ntverp.h)
+printf "#include \"%s/public/sdk/inc/ntverp.h\"\nB VER_PRODUCTBUILD\nQ VER_PRODUCTBUILD_QFE\nJ VER_MAJOR_PRODUCTVER\nN VER_MINOR_PRODUCTVER\n" $V > $T/ver.c
+cpp $T/ver.c $T/ver.txt
+tok() { grep "^$1 " $T/ver.txt | tr -d "\r" | cut -d" " -f2; }
+B=$(tok B) Q=$(tok Q) J=$(tok J) N=$(tok N); X=$(printf "%04x" $B)
+for h in hivesys hivesft hivedef hivecls hiveusd; do
+    cpp $L/$h.txt $T/$h.txt
+    cat $S/$h.inx $T/$h.txt > $T/$h.tmp1
+    case $h in hivedef|hiveusd) ;; *) cpp $T/$h.tmp1 $T/$h.tmp0; mv $T/$h.tmp0 $T/$h.tmp1 ;; esac
+    filt $T/$h.tmp1 $T/$h.tmp2 w
+    filt $T/$h.tmp2 $T/$h.tmp3 r
+    sed -e "s/TOK_BLDNUMSTR/${X:0:2},${X:2:2}/g" -e "s/TOK_BUILDNUM/$B/g" -e "s/TOK_FULLQFE/.$Q/g" -e "s/TOK_QFE/$Q/g" \
+        -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
+done
+echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
 echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines)"
 '

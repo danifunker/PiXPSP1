@@ -1,0 +1,8 @@
+#ntdiff w2k/private/windows/gina/winlogon/sas.c
+#crlf
+=1 1 670
++// (not a notification of the USER of XP)
++#ifdef LOGON_PLAYPOWERSOUND
+=1 671 4
++#endif
+=1 675 591

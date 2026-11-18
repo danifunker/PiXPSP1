@@ -48,6 +48,8 @@ cp $C/WIN51IP $T/win51ip; cp $C/WIN51IP.SP1 $T/win51ip.sp1
 S=$T/arm
 mkdir -p $S/system32
 cp $I/SETUPLDR $S/setupldr
+# (the loader of the installed system, which setup copies to the system partition: [SystemPartitionFiles])
+[ -f $I/OSLOADER.EXE ] && cp $I/OSLOADER.EXE $S/osloader.exe || echo "   not on the card yet: osloader.exe"
 cp $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $S/
 cp $O/xp/hives/SETUPREG.HIV $S/setupreg.hiv
 cp $C/EULA.TXT $S/eula.txt
@@ -68,7 +70,7 @@ cp $I/ntdll.dll $S/system32/
 # unresolved names (obj/xp/image/NAME.unresolved)
 D=$R/../../xpcd
 if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
-    cp -n $D/files/* $S/
+    cp --update=none $D/files/* $S/
     k=0; while IFS=$'\t' read -r name dir tgt src; do
         b=$(basename "$src"); u=$I/${b%.*}.unresolved
         [ -s "$u" ] && { echo "   not on the card (unresolved names): $name"; continue; }
@@ -78,6 +80,19 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
 else
     echo "   no pixp-build/xpcd/files: only what setup loads (build/make-xpcddata.sh)"
 fi
+# (and the stand-ins for what is not built yet, pixp-build/xpcd/standin: the C run-time DLL of the NT 4.0
+# port, build/make-xpcddata.sh)
+if [ -d $D/standin ]; then for f in $D/standin/*; do [ -f "$f" ] && [ ! -f $S/$(basename $f) ] && cp "$f" $S/; done; fi
+# the hive INFs, of which text setup makes the registry of the new system (build/make-xptxtsetup.sh)
+for h in hivesys hivesft hivedef hivecls hiveusd; do
+    [ -f $O/xp/setup/$h.inf ] || { echo "make-xpsetupcard: no obj/xp/setup/$h.inf"; exit 1; }
+    cp $O/xp/setup/$h.inf $S/
+done
+# the driver cabinet and its index, which setup opens before it copies: the port's own, of the drivers
+# it has built (tools/xpdrivercab.pl; the cabinets of the CD are x86 code)
+perl $R/tools/xpdrivercab.pl $D/files/drvindex.inf $I $S || exit 1
+# what setup would copy and the card lacks: out of the card's TXTSETUP.SIF, into SETUP-GAPS.txt
+perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-components2.txt $S/txtsetup.sif $R/SETUP-GAPS.txt
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)

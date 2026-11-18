@@ -1,0 +1,9 @@
+#ntdiff nt/public/sdk/inc/crt/iterator
+#crlf
+=1 1 71
++	typedef typename _C::value_type value_type;
+=1 73 24
++	typedef typename _C::value_type value_type;
+=1 98 24
++	typedef typename _C::value_type value_type;
+=1 123 152

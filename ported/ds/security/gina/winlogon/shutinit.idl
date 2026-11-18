@@ -1,0 +1,53 @@
+//
+// shutinit.idl: the interface of remote shutdown, InitShutdown, which winlogon serves on the pipe
+// \PIPE\InitShutdown and advapi32 calls (InitiateSystemShutdown, AbortSystemShutdown). Neither the
+// tree of XP nor that of Windows 2000 has this file, only the header MIDL made of it
+// (public\internal\ds\inc\shutinit.h): written again after that header, with the interface id of
+// winlogon.exe and advapi32.dll of XP SP1.
+//
+
+[
+    uuid(894de0c0-0d55-11d3-a322-00c04fa321a1),
+    pointer_default(unique),
+    version(1.0)
+]
+interface InitShutdown
+{
+
+import "wtypes.idl";
+
+cpp_quote("#define SHUTDOWN_INTERFACE_NAME  L\"InitShutdown\"")
+
+typedef [handle] wchar_t * PREGISTRY_SERVER_NAME;
+
+typedef struct _REG_UNICODE_STRING {
+    USHORT Length;
+    USHORT MaximumLength;
+    [size_is(MaximumLength / 2), length_is(Length / 2)] USHORT * Buffer;
+} *PREG_UNICODE_STRING;
+
+ULONG
+BaseInitiateShutdown(
+    [in, unique] PREGISTRY_SERVER_NAME ServerName,
+    [in, unique] PREG_UNICODE_STRING lpMessage,
+    [in] DWORD dwTimeout,
+    [in] BOOLEAN bForceAppsClosed,
+    [in] BOOLEAN bRebootAfterShutdown
+    );
+
+ULONG
+BaseAbortShutdown(
+    [in, unique] PREGISTRY_SERVER_NAME ServerName
+    );
+
+ULONG
+BaseInitiateShutdownEx(
+    [in, unique] PREGISTRY_SERVER_NAME ServerName,
+    [in, unique] PREG_UNICODE_STRING lpMessage,
+    [in] DWORD dwTimeout,
+    [in] BOOLEAN bForceAppsClosed,
+    [in] BOOLEAN bRebootAfterShutdown,
+    [in] DWORD dwReason
+    );
+
+}

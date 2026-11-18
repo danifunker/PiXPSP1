@@ -109,6 +109,8 @@ function xtok(s,    c, w, n, j) {
     nt = 0; tp = 1
     while (s != "") {
         if (match(s, /^[ \t]+/)) { s = substr(s, RLENGTH + 1); continue }
+        # (the backslash of a continued line, joined)
+        if (match(s, /^\\([ \t]+|$)/)) { s = substr(s, RLENGTH + 1); continue }
         c = substr(s, 1, 2)
         if (c == "||" || c == "&&" || c == "==" || c == "!=" || c == "<=" || c == ">=") { tk[++nt] = c; s = substr(s, 3); continue }
         c = substr(s, 1, 1)

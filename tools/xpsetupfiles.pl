@@ -17,7 +17,7 @@ die "usage: xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR]\n" unless defi
 $out //= ".";
 
 # the file of a code module, which only a build makes
-my $code = qr/\.(exe|dll|sys|drv|cpl|ocx|scr|com|acm|ax|tsp|ime|efi|mod|vxd|386|tlb|olb|rll|ds|ppd_?)$/i;
+my $code = qr/\.(exe|dll|sys|drv|cpl|ocx|scr|com|acm|ax|tsp|ime|efi|mod|vxd|386|tlb|olb|rll|ds|ppd_?|cab|tsk|rom)$/i;
 
 my (%sec, $cur);
 open(my $f, "<", $sif) or die "$sif: $!\n";

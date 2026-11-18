@@ -1,0 +1,10 @@
+#ntdiff nt/inetcore/urlmon/inc/clist.hxx
+#crlf
+=1 1 334
++typename CList<TYPE, ARG_TYPE>::CNode*
++CList<TYPE, ARG_TYPE>::NewNode(typename CList<TYPE, ARG_TYPE>::CNode* pPrev, typename CList<TYPE, ARG_TYPE>::CNode* pNext)
+=1 337 19
++    typename CList<TYPE, ARG_TYPE>::CNode* pNode = m_pNodeFree;
+=1 357 11
++void CList<TYPE, ARG_TYPE>::FreeNode(typename CList<TYPE, ARG_TYPE>::CNode* pNode)
+=1 369 305

@@ -1,0 +1,47 @@
+# Files of Wine
+
+The files here are part of [Wine](https://www.winehq.org/), release **11.0** (`VERSION`), copied from
+its source archive (`https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz`). Wine is free
+software under the **GNU Lesser General Public License, version 2.1 or (at your option) any later
+version**: see `LICENSE` and `COPYING.LIB`, and `AUTHORS` for who wrote it. Each file keeps its own
+copyright notice. The licence of Wine covers these files and the modules built of them; it does not
+change the terms of anything else in this repository.
+
+The port uses Wine for system files that none of the Microsoft source trees has the source of. Each
+is built as a library of its own, with the same exports as the original, by `build/make-winelib.sh`:
+
+| Module | Built of | Stands in for |
+| --- | --- | --- |
+| `cabinet.dll` | `dlls/cabinet`, `libs/zlib` | the cabinet library |
+| `jscript.dll` | `dlls/jscript` | the JScript engine |
+| `vbscript.dll` | `dlls/vbscript` | the VBScript engine |
+
+## What is here
+
+- `dlls/NAME`, `libs/NAME` — the sources of each module of `MODULES`, without its tests, and
+  `dlls/winecrt0`, the start-up library every module of Wine links.
+- `include/` — the headers of Wine those sources include, and only those.
+- `gen/` — files that Wine's own tools generate from the sources above, kept here so that a build
+  needs neither a tree of Wine nor its tools: the headers `widl` makes of the `.idl` files
+  (`gen/include`), and for each module its parsers (`bison`), type libraries and registration
+  resources (`gen/mod`).
+- `patches/` — the changes the port makes to the files of Wine, each with its reason. They are
+  already applied to the copies here; everything else is as Wine released it.
+
+## Changes to Wine
+
+| Patch | File | Change |
+| --- | --- | --- |
+| `jscript-arraybuf-align.patch` | `dlls/jscript/arraybuf.c` | `DECLSPEC_ALIGN(sizeof(double))` written as `DECLSPEC_ALIGN(8)`: Microsoft C takes no `sizeof` there |
+
+What a module needs that the system here lacks (a few routines of newer C run-times and of newer
+versions of Windows) is not patched into Wine but supplied beside it, in `tools/wine/winecompat.c`
+and `tools/wine/winecompat.h`.
+
+## Adding a module or moving to another release
+
+1. `build/get-wine.sh` fetches the release named there into `src/wine` beside the NT trees, builds
+   its `widl` and generates the headers.
+2. Add the module to `MODULES` (and a patch to `patches/` if its sources need one).
+3. `tools/wine-vendor.sh` rebuilds every module of `MODULES` from the whole tree and copies here
+   what the builds read, then applies the patches.

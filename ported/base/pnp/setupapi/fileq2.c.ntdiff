@@ -1,0 +1,9 @@
+#ntdiff nt/base/pnp/setupapi/fileq2.c
+#crlf
+=1 1 879
++#elif defined(_ARM_)
++            if(!lstrcmpi(LastPathPart,TEXT("arm"))) {
+=1 880 2327
++#elif defined(_ARM_)
++         TEXT("arm");
+=1 3207 15

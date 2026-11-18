@@ -1,0 +1,162 @@
+#ntdiff nt/base/ntos/init/port.c
+#crlf
+=1 1 261
++#if defined(_ARM_)
++
++//
++// The serial port of the headless terminal on ARM: the PL011 UART0 of the
++// BCM283x and BCM2711 (the one the kernel debugger takes when it is on,
++// boot\kdcom\armkdcom.c), in the fixed device window, clocked at 48 MHz. The
++// com port package below is that of the 16550 of a PC and stays as it is:
++// its register reads and writes are carried out on the PL011 here. The data
++// register and the line status are the UART's own; the divisor latch sets
++// its baud rate; it has no modem control this package uses, so the modem
++// status always shows a carrier, and the rest is remembered and read back.
++//
++
++#define ARM_UART0_PHYSICAL  0x3F201000      // (taken at its offset in the device window)
++#define ARM_WINDOW_SIZE     0x1000000
++#define ARM_UART_CLOCK      48000000
++
++#define ARM_UART_DR         0x00
++#define ARM_UART_FR         0x18
++#define ARM_UART_IBRD       0x24
++#define ARM_UART_FBRD       0x28
++#define ARM_UART_LCRH       0x2C
++#define ARM_UART_CR         0x30
++#define ARM_UART_IMSC       0x38
++#define ARM_UART_ICR        0x44
++
++#define ARM_FR_BUSY         0x08
++#define ARM_FR_RXFE         0x10
++#define ARM_FR_TXFF         0x20
++
++#define ARM_UART(Addr, Offset) \
++    (*(volatile ULONG *)(((ULONG_PTR)(Addr) & ~0xFFF) + (Offset)))
++
++UCHAR ArmUartShadow[8];
++USHORT ArmUartLatch;
++
++UCHAR
++ArmUartRead (
++    IN PUCHAR Addr
++    )
++{
++    ULONG Register = (ULONG)((ULONG_PTR)Addr & 7);
++    ULONG Flags;
++    UCHAR Status;
++
++    switch (Register) {
++    case 0:                                 // COM_DAT, COM_DLL
++        if ((ArmUartShadow[3] & 0x80) != 0) {
++            return (UCHAR)ArmUartLatch;
++        }
++        return (UCHAR)ARM_UART(Addr, ARM_UART_DR);
++
++    case 5:                                 // COM_LSR: data ready, holding and shift registers empty
++        Flags = ARM_UART(Addr, ARM_UART_FR);
++        Status = 0;
++        if ((Flags & ARM_FR_RXFE) == 0) {
++            Status |= 0x01;
++        }
++        if ((Flags & ARM_FR_TXFF) == 0) {
++            Status |= 0x20;
++        }
++        if ((Flags & ARM_FR_BUSY) == 0) {
++            Status |= 0x40;
++        }
++        return Status;
++
++    case 6:                                 // COM_MSR: DSR, CTS and carrier
++        return 0xB0;
++
++    default:
++        return ArmUartShadow[Register];
+=1 503 3
++VOID
++ArmUartWrite (
++    IN PUCHAR Addr,
++    IN UCHAR Value
++    )
++{
++    ULONG Register = (ULONG)((ULONG_PTR)Addr & 7);
++    ULONG Divisor;
++    ULONG Rate;
++    ULONG Wait;
++
++    if ((ArmUartShadow[3] & 0x80) != 0 && Register <= 1) {
++
++        //
++        // The divisor latch, of a 1.8432 MHz clock: its low byte, then (or
++        // before) its high one. The baud rate is set when the latch closes.
++        //
++
++        if (Register == 0) {
++            ArmUartLatch = (USHORT)((ArmUartLatch & 0xFF00) | Value);
++        } else {
++            ArmUartLatch = (USHORT)((ArmUartLatch & 0x00FF) | (Value << 8));
++        }
++        return;
++    }
++
++    switch (Register) {
++    case 0:                                 // COM_DAT
++        for (Wait = 0; Wait < 1024 * 200; Wait += 1) {
++            if ((ARM_UART(Addr, ARM_UART_FR) & ARM_FR_TXFF) == 0) {
++                break;
++            }
++        }
++        ARM_UART(Addr, ARM_UART_DR) = Value;
++        return;
++
++    case 3:                                 // COM_LCR
++        if ((ArmUartShadow[3] & 0x80) != 0 && (Value & 0x80) == 0 && ArmUartLatch != 0) {
++            Rate = 115200 / ArmUartLatch;
++            Divisor = (ARM_UART_CLOCK * 4 + Rate / 2) / Rate;
++            for (Wait = 0; Wait < 1024 * 200; Wait += 1) {
++                if ((ARM_UART(Addr, ARM_UART_FR) & ARM_FR_BUSY) == 0) {
++                    break;
++                }
++            }
++            ARM_UART(Addr, ARM_UART_CR) = 0;
++            ARM_UART(Addr, ARM_UART_IMSC) = 0;
++            ARM_UART(Addr, ARM_UART_ICR) = 0x7FF;
++            ARM_UART(Addr, ARM_UART_IBRD) = Divisor >> 6;
++            ARM_UART(Addr, ARM_UART_FBRD) = Divisor & 0x3F;
++            ARM_UART(Addr, ARM_UART_LCRH) = 0x70;          // 8 bits, FIFOs
++            ARM_UART(Addr, ARM_UART_CR) = 0x301;           // enabled, transmit and receive
++        }
++        ArmUartShadow[3] = Value;
++        return;
++
++    default:                                // interrupt enable, FIFO and modem control: none
++        ArmUartShadow[Register] = Value;
++        return;
+=1 503 3
++#endif // defined(_ARM_)
++
++
+=1 262 45
++#if defined(_ARM_)
++
++    //
++    // The one port of the machine: the PL011, whichever port is asked for.
++    //
++
++    PortNumber = 1;
++    if (PortAddress == NULL) {
++        PortAddress = (PUCHAR)ARM_UART0_PHYSICAL;
++    }
++
++    IsMMIOAddress = TRUE;
++
++#endif
+=1 306 60
++#if defined(_ARM_)
++        PortAddress = (PUCHAR)(PERIPHERAL_VIRTUAL + (PtrToUlong(PortAddress) & (ARM_WINDOW_SIZE - 1)));
++        READ_UCHAR = ArmUartRead;
++        WRITE_UCHAR = ArmUartWrite;
++#else
+=1 366 10
++#endif
+=1 376 671

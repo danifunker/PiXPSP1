@@ -1,0 +1,8 @@
+#ntdiff nt/base/fs/utils/untfs/inc/indxbuff.hxx
+#crlf
+=1 1 37
++    // (the three private members of NTFS_INDEX_TREE that were friends here, which the C++ of today
++    // does not let a friend declaration name: the class)
++    friend class NTFS_INDEX_TREE;
++
+=1 58 326

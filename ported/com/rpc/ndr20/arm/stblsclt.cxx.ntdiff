@@ -1,0 +1,14 @@
+#ntdiff nt/com/rpc/ndr20/i386/stblsclt.cxx nt/com/rpc/ndr20/amd64/stblsclt.cxx
+#crlf
+=1 1 47
++//
++// ARM: the vtable of the stubless methods is the table of 1024 of the 64-bit machines (amd64\stblsclt.cxx),
++// its methods in arm\stubless.asm, and the client that of i386, which pops no arguments.
++//
++
+=1 98 3
++
+=1 105 16
+=2 66 2046
+=1 377 129
+=1 515 2

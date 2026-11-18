@@ -23,7 +23,9 @@
 +// Indicate that the ARM compiler supports the pragma textout construct.
 =1 56 4
 +// end_wdm end_ntndis end_ntosp
-=4 152 3
++// begin_wdm begin_ntosp
++
++//
 +// The intrinsic functions of Microsoft C for ARM that the ARM definitions use:
 +// coprocessor register moves, the program status change and the barriers.
 +//
@@ -60,8 +62,8 @@
 +#define _ARM_CPS_DISABLE_INTERRUPTS 2
 +#define _ARM_CPS_INTERRUPT_FLAG_F 1
 +#define _ARM_CPS_INTERRUPT_FLAG_I 2
-=1 1706 5
-+//
+=1 456 3
+=4 3364 3
 +// Define the processor trap routine type.
 =1 140 15
 +// begin_ntosp

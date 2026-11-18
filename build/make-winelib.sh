@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Build a module of Wine (LGPL; its tree beside the NT trees, pixp-build/../src/wine, never in this
+# repository) with Microsoft C for ARM, for a file of the system that no Microsoft tree has the
+# source of (cabinet.dll, the script engines, the cryptographic providers): the same exports, so a
+# drop-in for the original. Its sources are those of its Makefile.in, compiled against Wine's own
+# headers (include/, and its C run-time headers), its exports those of its .spec (tools/winespec.pl),
+# its entry and debug channel support Wine's winecrt0; it links the import libraries of the port
+# (obj/xp/lib) for the DLLs of its IMPORTS, and the C run-time DLL the port has.
+#
+# Usage:  build/make-winelib.sh dlls/cabinet [LIBS-OF-WINE...]     # LIBS: libs/zlib, compiled in
+#         -> obj/xp/image/NAME.dll (or .exe), obj/xp/lib/NAME.lib
+#         ONLY="fdi.c" ...  those sources alone, their messages shown
+set -uo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+W="$(cd ../.. && pwd)"
+MOD=${1:?usage: make-winelib.sh dlls/NAME [libs/NAME...]}; shift
+# (the tree of Wine: the files of it the repository carries, third_party/wine (tools/wine-vendor.sh puts
+# there what a module is built of, the headers widl and bison made included: VENDORED, nothing is
+# generated), or WINE, a whole tree, src/wine beside the NT trees (build/get-wine.sh))
+VENDORED=
+if [ -z "${WINE:-}" ] && [ -d ../third_party/wine/$MOD ]; then WINE=$(cd ../third_party/wine && pwd); WINEGEN=$WINE/gen; VENDORED=1; fi
+WINE=${WINE:-$(cd "$W/../.." && pwd)/src/wine}
+# (the headers widl makes of the .idl of its include/, for ARM: made once with the widl of a native build of
+# Wine, src/wine-gen/include)
+WINEGEN=${WINEGEN:-$(dirname "$WINE")/wine-gen}
+[ -d "$WINE/$MOD" ] || { echo "make-winelib: no $WINE/$MOD"; exit 1; }
+
+# What the module makes of its own sources before it compiles, as the makefiles of Wine do (tools/makedep.c),
+# with the tools of the host, into src/wine-gen/mod/MOD: of an .idl what its "#pragma makedep" lines name
+# (its header always; _r.res its registration, _t.res and _l.res its type library, _i.c, _p.c, _c.c, _s.c),
+# by the widl of the native build of Wine (build/get-wine.sh); of a .y its parser, by bison.
+WIDL=${WIDL:-$(dirname "$WINE")/wine-build/tools/widl/widl}
+GENM=$WINEGEN/mod/$MOD
+if [ -z "$VENDORED" ]; then
+rm -rf "$GENM"; mkdir -p "$GENM" "$WINEGEN/tlb"
+widl() { "$WIDL" -b arm-windows -I"$WINE/$MOD" -I"$GENM" -I"$WINE/include" -I"$WINEGEN/include" -L"$WINEGEN/tlb" -D__WINESRC__ "$@"; }
+# (the type library the others import: stdole2.tlb)
+[ -s "$WINEGEN/tlb/stdole2.tlb" ] || "$WIDL" -b arm-windows -I"$WINE/include" -I"$WINEGEN/include" -D__WINESRC__ -t -o "$WINEGEN/tlb/stdole2.tlb" "$WINE/dlls/stdole2.tlb/stdole2.idl" 2> /dev/null || true
+SRCS=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$WINE/$MOD/Makefile.in" | sed -n 's/^\(SOURCES\|C_SRCS\|IDL_SRCS\|BISON_SRCS\)[ \t]*=[ \t]*//p' | tr -s ' \t\n' ' ')
+for s in $SRCS; do
+    b=${s%.*}; mkdir -p "$(dirname "$GENM/$s")"
+    case $s in
+    *.idl)
+        widl -o "$GENM/$b.h" "$WINE/$MOD/$s" 2> "$GENM/widl.err" || echo "   no header of $s: $(head -1 "$GENM/widl.err")"
+        for k in $(sed -n 's/^#pragma makedep //p' "$WINE/$MOD/$s"); do
+            case $k in register) o=_r.res ;; regtypelib) o=_t.res ;; typelib) o=_l.res ;; ident) o=_i.c ;; proxy) o=_p.c ;; client) o=_c.c ;; server) o=_s.c ;; *) continue ;; esac
+            widl -o "$GENM/$b$o" "$WINE/$MOD/$s" 2> "$GENM/widl.err" || echo "   no $b$o: $(head -1 "$GENM/widl.err")"
+        done ;;
+    *.y) bison -o "$GENM/$b.tab.c" --defines="$GENM/$b.tab.h" "$WINE/$MOD/$s" 2> "$GENM/bison.err" || echo "   no parser of $s: $(grep -m1 error "$GENM/bison.err")" ;;
+    esac
+done
+fi
+
+docker run --rm -e CJ="${CJ:-4}" -e MOD="$MOD" -e XLIBS="$*" -e ONLY="${ONLY:-}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work \
+    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
+    -v "$WINE":/work/wine:ro -v "$WINEGEN":/work/winegen:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+set -u
+. ./msvc.sh
+WS=/work/wine D=/work/wine/$MOD T=/tmp/winelib IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image
+rm -rf $T; mkdir -p $T $IMG $IL
+# the Makefile.in of the module: a variable of it, its continuation lines joined
+mkvar() { sed -e ":a" -e "/\\\\\$/N; s/\\\\\\n//; ta" $D/Makefile.in | sed -n "s/^$1[ \t]*=[ \t]*//p" | tr -s " \t" " "; }
+MODULE=$(mkvar MODULE | tr -d " "); NAME=${MODULE%.*}; EXT=${MODULE##*.}
+SOURCES=$(mkvar SOURCES); [ -n "$SOURCES" ] || SOURCES=$(mkvar C_SRCS)
+IMPORTS="$(mkvar IMPORTS) $(mkvar DELAYIMPORTS)"
+echo ">> $MOD ($MODULE of Wine $(cat $WS/VERSION | sed "s/.* //"))"
+# the options: as the images of the port (no default libraries, Thumb-2), the headers of Wine, its
+# sources marked as such, no trace and debug messages (errors and fixmes stay: winecrt0 prints them)
+GM=/work/winegen/mod/$MOD
+INC="-I$D -I$GM -I$WS/include -I/work/winegen/include -I$WS/include/msvcrt"
+for l in $XLIBS; do INC="$INC -I$WS/$l"; done
+DEFS="-D__WINESRC__ -D_ARM_ -D__arm__ -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
+# (what the configure of Wine gives the users of one of its libraries: ZLIB_PE_CFLAGS)
+for l in $XLIBS; do case $l in libs/zlib) DEFS="$DEFS -DFAR= -DZ_SOLO" ;; esac; done
+# (no intrinsic functions: the C run-time headers of Wine define some of those the compiler has built in)
+OPT="-nologo -c -O2 -Oi- -Zl -Gy -GS- -W0 -Zc:wchar_t- -FI/work/RASPI/tools/wine/winecompat.h"
+fail=0
+cc() {   # cc SOURCE OBJECT
+    cl $OPT -showIncludes $DEFS $INC -Fo$2 $1 > $2.err 2>&1 || { echo "   CC FAIL ${1#$WS/}: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $2.err | sed "s/.*[\\\\\\/]\\([^\\\\\\/]*([0-9]*)\\)/\\1/")"; return 1; }
+}
+n=0
+for s in $SOURCES; do
+    case $s in *.c) ;; *) continue ;; esac
+    [ -z "$ONLY" ] || case " $ONLY " in *" $s "*) ;; *) continue ;; esac
+    cc $D/$s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1))
+done
+# (and the sources made of its .idl and .y, on the host: above)
+for s in $(ls $GM/*.c 2>/dev/null); do [ -z "$ONLY" ] || continue; cc $s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done
+# (the libraries of Wine the module compiles in: libs/zlib)
+for l in $XLIBS; do for s in $WS/$l/*.c; do [ -z "$ONLY" ] || continue; cc $s $T/$(basename $l)_$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
+# (and winecrt0, the start-up library of the modules of Wine, as a library: the entry of a DLL or a
+# program, the default DllMain and DllGetVersion, the debug channels; with the compatibility source of
+# the port, tools/wine/winecompat.c. Those of its sources that are for other machines or for the Unix
+# side of Wine are left out)
+if [ -z "$ONLY" ]; then
+    mkdir -p $T/crt0
+    for s in $WS/dlls/winecrt0/*.c /work/RASPI/tools/wine/winecompat.c; do
+        case $(basename $s) in arm64ec.c|dll_soinit.c|exception.c|setjmp.c|unix_lib.c|exe16_entry.c|crt_dllmain.c|crt_fltused.c) continue ;; esac
+        cl $OPT -showIncludes $DEFS $INC -Fo$T/crt0/$(basename ${s%.c}).obj $s > $T/crt0/$(basename ${s%.c}).err 2>&1 || echo "   (winecrt0: $(basename $s) not compiled: $(grep -m1 -E "error|fatal" $T/crt0/$(basename ${s%.c}).err | sed "s/.*[\\\\\\/]//" | cut -c1-100))"
+    done
+    lib -nologo -out:$T/winecrt0.lib $T/crt0/*.obj > /dev/null 2>&1
+fi
+[ -z "$ONLY" ] || { for e in $T/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error" $e | head -${ERRS:-20} | sed "s/^Z:[^ ]*[\\\\\\/]//"; }; done; }
+cat $T/*.err $T/crt0/*.err 2>/dev/null | tr -d "\r" | tr "\\\\" / | sed -n "s|^Note: including file: *[A-Za-z]:/work/\\(wine[a-z]*/.*\\)|\\1|p" | sort -u > $IMG/$NAME.wine-files
+echo "   $n compiled, $fail failed"
+[ $fail -eq 0 ] && [ -z "$ONLY" ] || exit 1
+# its resources
+RES=
+for s in $SOURCES; do
+    case $s in *.rc) ;; *) continue ;; esac
+    (cd $D && cl -nologo -E -showIncludes -DRC_INVOKED -D__WINESRC__ -I$D -I$WS/include -Tc $s 2>&1 > /dev/null | tr -d "\r" | tr "\\\\" / | sed -n "s|^Note: including file: *[A-Za-z]:/work/\\(wine[a-z]*/.*\\)|\\1|p" >> $IMG/$NAME.wine-files)
+    (cd $D && rc -nologo -D__WINESRC__ -I$D -I$WS/include -fo $T/${s%.rc}.res $s) > $T/rc.err 2>&1 && RES="$RES $T/${s%.rc}.res" || echo "   no resources ($s: $(grep -m1 -iE "error|fatal" $T/rc.err | cut -c1-120))"
+done
+for s in $(ls $GM/*.res 2>/dev/null); do RES="$RES $s"; done
+# its exports and its import library
+DEFA=
+if [ -f $D/$NAME.spec ]; then
+    perl /work/RASPI/tools/winespec.pl $D/$NAME.spec $NAME > $T/$NAME.def
+    lib -nologo -machine:arm -def:$T/$NAME.def -name:$MODULE -out:$IL/$NAME.lib > $T/implib.err 2>&1 || { cat $T/implib.err; exit 1; }
+    echo "   wrote obj/xp/lib/$NAME.lib (import library)"
+    DEFA=-def:$T/$NAME.def
+fi
+# the import libraries of the port for what it imports, and the C run-time
+LIBS=
+for i in $IMPORTS kernel32 ntdll; do
+    case $i in "\$("*) continue ;; esac
+    f=$(find $IL -maxdepth 1 -iname "$i.lib" | head -1)
+    [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $i.lib"
+done
+case $EXT in exe) KIND="-entry:__wine_spec_exe_entry -subsystem:console" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
+link -nologo -machine:arm -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
+     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $T/*.obj $T/winecrt0.lib $RES $LIBS \
+     /work/RASPI/obj/um/msvcrt.lib /work/RASPI/obj/libcntpr.lib > $T/link.err 2>&1
+cp $T/link.err $IMG/$NAME.link.err
+tr -d "\r" < $T/link.err | grep -E "LNK2001|LNK2019" | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved
+[ -s $IMG/$NAME.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/$NAME.unresolved | cut -c1-900)"
+[ -s $IMG/$MODULE ] && { ntver $IMG/$MODULE 5.01 > /dev/null; echo "   wrote obj/xp/image/$MODULE"; } || { echo ">> LINK FAILED: no image (obj/xp/image/$NAME.link.err)"; exit 1; }
+'

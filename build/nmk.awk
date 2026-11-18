@@ -162,6 +162,11 @@ function command(cmd,    a, n, f, i) {
         sub(/^[ \t]*[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]*/, "", cmd)
         return "if nmk_exists " f "; then " command(cmd) "; fi"
     }
+    if (tolower(a[1]) == "if" && tolower(a[2]) == "not" && tolower(a[3]) == "exist") {
+        f = a[4]
+        sub(/^[ \t]*[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]*/, "", cmd)
+        return "if ! nmk_exists " f "; then " command(cmd) "; fi"
+    }
     if (tolower(a[1]) == "copy" && a[3] == "+") {
         f = ""
         for (i = 2; i < n; i++) if (a[i] != "+") f = f " " a[i]

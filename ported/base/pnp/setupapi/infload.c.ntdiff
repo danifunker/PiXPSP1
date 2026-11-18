@@ -1,0 +1,6 @@
+#ntdiff nt/base/pnp/setupapi/infload.c
+#crlf
+=1 1 185
++CONST TCHAR pszNtArmSuffix[]                    = DISTR_INF_NTARM_SUFFIX,
++            pszArmSrcDiskSuffix[]               = DISTR_INF_SRCDISK_SUFFIX_ARM;
+=1 185 5962

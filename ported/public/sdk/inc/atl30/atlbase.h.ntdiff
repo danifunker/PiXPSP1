@@ -1,0 +1,29 @@
+#ntdiff nt/public/sdk/inc/atl30/atlbase.h
+#crlf
+=1 1 327
++#elif defined(_M_ARM)
++// ARM: two instructions of ARM (not Thumb) code, which a call through a pointer enters as it is
++// (the address of the thunk has no Thumb bit), and the two words they load
++#pragma pack(push,4)
+=1 264 2
++        DWORD   m_mov_r0;       // ldr r0, [pc]         (pThis, in place of the first argument)
++        DWORD   m_mov_pc;       // ldr pc, [pc]         (proc)
++        DWORD   m_pThis;
++        DWORD   m_pFunc;
+=1 270 2
++                m_mov_r0 = 0xE59F0000;
++                m_mov_pc = 0xE59FF000;
++                m_pThis = (DWORD)(DWORD_PTR)pThis;
++                m_pFunc = (DWORD)proc;
+=1 278 4
+=1 328 601
++        _NoAddRefReleaseOnCComPtr<IUnknown>* operator->() const
+=1 621 2
++                return (_NoAddRefReleaseOnCComPtr<IUnknown>*)p;
+=1 933 43
++        HRESULT CopyTo(IUnknown** ppT)
+=1 685 20
++                return ::CoCreateInstance(rclsid, pUnkOuter, dwClsContext, __uuidof(IUnknown), (void**)&p);
+=1 706 7
++                        hr = ::CoCreateInstance(clsid, pUnkOuter, dwClsContext, __uuidof(IUnknown), (void**)&p);
+=1 1006 5379

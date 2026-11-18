@@ -14,8 +14,8 @@ Abstract:
       boots from the network: BlBootingFromNet is FALSE, and the network
       routines the loader calls behind it fail as without a PXE ROM.
     - The boot debugger (bd): not on ARM; the kernel debugger is kdcom's.
-    - Headless redirection: none (no redirection block). The setup loader's network
-      boot path and headless port, likewise: none.
+    - Headless redirection: to the serial port when the firmware console is there (below). The setup loader's network
+      boot path: none.
     - BlPrint, on the ARC console; KeFlushWriteBuffer, a barrier.
 
 --*/
@@ -26,6 +26,7 @@ Abstract:
 #include "stdio.h"
 #include "stdarg.h"
 #include "string.h"
+#include "stdlib.h"
 
 BOOLEAN BlBootingFromNet = FALSE;
 ULONG NetServerIpAddress;
@@ -256,16 +257,59 @@ NetQueryDriverInfo (
 }
 
 //
-// Headless redirection: the firmware leaves no redirection information (an ACPI SPCR table on a
-// PC), and there is no headless port to start.
+// Headless redirection. The firmware leaves no redirection table (the ACPI SPCR of a PC); what it
+// has is its console. When that is the serial port (CONSOLEOUT names it: the firmware puts its
+// console there when the machine has no keyboard), or the environment variable HEADLESS asks for it
+// (HEADLESS=1, or a baud rate; HEADLESS=0 for none whatever the console is), the system is told to
+// redirect to the same port, the PL011 UART0: the kernel then shows its bug checks there, text
+// setup its screens and takes its keys from it, and the SAC driver answers on it. The loaders
+// themselves do not start a terminal: their console is the firmware's, serial already. A kernel
+// debugger on the port (/DEBUG) has it to itself.
 //
+
+#define ARM_UART0_PHYSICAL 0x3F201000
 
 LOGICAL
 BlRetrieveBIOSRedirectionInformation (
     VOID
     )
 {
-    return FALSE;
+    PCHAR Value;
+    ULONG BaudRate = 115200;
+
+    Value = ArcGetEnvironmentVariable("OSLOADOPTIONS");
+    if ((Value != NULL) && (strstr(Value, "DEBUG") != NULL) && (strstr(Value, "NODEBUG") == NULL)) {
+        return FALSE;
+    }
+
+    Value = ArcGetEnvironmentVariable("HEADLESS");
+    if (Value != NULL) {
+        if ((Value[0] == '0') || (Value[0] == 'N') || (Value[0] == 'n')) {
+            return FALSE;
+        }
+
+        if (atol(Value) >= 9600) {
+            BaudRate = (ULONG)atol(Value);
+        }
+
+    } else {
+        Value = ArcGetEnvironmentVariable("CONSOLEOUT");
+        if ((Value == NULL) || (strstr(Value, "serial") == NULL)) {
+            return FALSE;
+        }
+    }
+
+    RtlZeroMemory(&LoaderRedirectionInformation, sizeof(HEADLESS_LOADER_BLOCK));
+    LoaderRedirectionInformation.UsedBiosSettings = FALSE;
+    LoaderRedirectionInformation.DataBits = 8;
+    LoaderRedirectionInformation.StopBits = 1;
+    LoaderRedirectionInformation.Parity = FALSE;
+    LoaderRedirectionInformation.BaudRate = BaudRate;
+    LoaderRedirectionInformation.PortNumber = 1;
+    LoaderRedirectionInformation.PortAddress = (PUCHAR)ARM_UART0_PHYSICAL;
+    LoaderRedirectionInformation.IsMMIODevice = TRUE;
+    LoaderRedirectionInformation.TerminalType = 0;      // VT100
+    return TRUE;
 }
 
 VOID

@@ -1,0 +1,5 @@
+#ntdiff nt/public/sdk/inc/atl30/atlctl.h
+#crlf
+=1 1 2879
++	public CComObjectRootEx<typename T::_ThreadModel::ThreadModelNoCS>,
+=1 2881 515

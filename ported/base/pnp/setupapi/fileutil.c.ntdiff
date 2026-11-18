@@ -1,0 +1,6 @@
+#ntdiff nt/base/pnp/setupapi/fileutil.c
+#crlf
+=1 1 5494
++#elif defined(_ARM_)
++                                PROCESSOR_ARCHITECTURE_ARM;
+=1 5495 83

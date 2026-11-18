@@ -1,0 +1,6 @@
+#ntdiff nt/com/rpc/ndrlib/sources.inc
+#crlf
+=1 1 51
++
++# (ARM: the data conversions of NDR 1.0 too, as the 32-bit machines have them)
++ARM_SOURCES=$(i386_SOURCES)

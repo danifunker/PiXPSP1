@@ -1,0 +1,101 @@
+# winlogon.exe of the port. The XP tree has no winlogon (ds\security\gina holds only a test stub,
+# sunlogon); this is that of Windows 2000 (private\windows\gina\winlogon, the *.ntdiff here are edit
+# scripts over it), brought to the headers and the GINA interface of XP, with the port's own shutinit.c
+# (the tree of Windows 2000 lacks it).
+
+TARGETNAME=winlogon
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+
+INCLUDES=$(DS_INC_PATH)\crypto; \
+         $(WINDOWS_INC_PATH);   \
+         $(BASE_INC_PATH);      \
+         $(SHELL_INC_PATH);     \
+         $(DS_INC_PATH);        \
+         $(TERMSRV_INC_PATH);   \
+         $(COM_INC_PATH);       \
+         $(NET_INC_PATH)
+
+PASS0_HEADERDIR=$(O)
+PASS0_SOURCEDIR=$(O)
+
+C_DEFINES=-DUNICODE -D_UNICODE
+BACKGROUND_USE=1
+LINKER_STACKCOMMITSIZE=8192
+
+IDL_TYPE=RPC
+MIDL_FLAGS=-oldnames
+PASS0_CLIENTDIR=$(O)
+PASS0_SERVERDIR=$(O)
+
+SOURCES= \
+         shutinit.idl   \
+         access.c       \
+         autoenrl.c     \
+         debug.c        \
+         callback.c     \
+         connect.c      \
+         envvar.c       \
+         ginamgr.c      \
+         logoff.c       \
+         misc.c         \
+         msgalias.c     \
+         provider.c     \
+         removabl.c     \
+         res.rc         \
+         sas.c          \
+         scrnsave.c     \
+         secutil.c      \
+         setup.c        \
+         shell.c        \
+         sysinit.c      \
+         sysshut.c      \
+         termutil.c     \
+         timeout.c      \
+         usrenv.c       \
+         usrpro.c       \
+         win31mig.c     \
+         winlogon.c     \
+         winutil.c      \
+         wlx.c          \
+         rng.c          \
+         secboot.c      \
+         notify.c       \
+         sc.c           \
+         wlxutil.c      \
+         jobwait.c      \
+         samwait.c      \
+         shutinit.c     \
+         wlevents.mc
+
+USE_MSVCRT=1
+UMTYPE=windows
+UMENTRY=winmain
+
+LINKLIBS= \
+         $(SDK_LIB_PATH)\rpcutil.lib \
+         $(SDK_LIB_PATH)\rpcrt4.lib \
+         $(SDK_LIB_PATH)\rpcndr.lib \
+         $(SDK_LIB_PATH)\netapi32.lib \
+         $(DS_LIB_PATH)\lsadll.lib \
+         $(WINDOWS_LIB_PATH)\user32p.lib \
+         $(WINDOWS_LIB_PATH)\gdi32p.lib \
+         $(SDK_LIB_PATH)\kernl32p.lib \
+         $(SDK_LIB_PATH)\kernel32.lib \
+         $(SDK_LIB_PATH)\advapi32.lib \
+         $(SDK_LIB_PATH)\ntdll.lib \
+         $(SDK_LIB_PATH)\winmm.lib \
+         $(SDK_LIB_PATH)\userenv.lib \
+         $(SDK_LIB_PATH)\crypt32.lib \
+         $(SDK_LIB_PATH)\certcli.lib \
+         $(SDK_LIB_PATH)\wintrust.lib \
+         $(SDK_LIB_PATH)\sfc.lib \
+         $(SDK_LIB_PATH)\setupapi.lib \
+         $(SDK_LIB_PATH)\ole32.lib \
+         $(SDK_LIB_PATH)\secur32.lib \
+         $(DS_LIB_PATH)\profmap.lib \
+         $(DS_LIB_PATH)\rsa32.lib \
+         $(DS_LIB_PATH)\wxapisrv.lib
+
+DELAYLOAD=winmm.dll;certcli.dll;netapi32.dll;ole32.dll;crypt32.dll
+DLOAD_ERROR_HANDLER=kernel32
