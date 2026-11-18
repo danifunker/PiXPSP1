@@ -1,0 +1,6 @@
+#ntdiff w2k/private/windows/gina/winlogon/logoff.h
+#crlf
+=1 1 75
++// (ras.h: the headers of XP no longer bring it in)
++#include <ras.h>
+=1 75 6

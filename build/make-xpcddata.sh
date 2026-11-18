@@ -17,6 +17,11 @@ C=$P/xpcd
 [ -f "$ISO" ] || { echo "make-xpcddata: no $ISO (XPISO=)"; exit 1; }
 mkdir -p $C/list $C/report $C/raw $C/files
 [ -s $C/list/cdfiles.txt ] || 7z l -slt "$ISO" | awk -F' = ' '/^Path = /{p=$2} /^Size = /{print p"\t"$2}' > $C/list/cdfiles.txt
+# (the C run-time DLL of the NT 4.0 port, PINT, stands in for that of XP, base\crts, which is not built
+# yet: what the port links the components of XP against, obj/um/msvcrt.lib. NT4IMAGES: its system32;
+# pixp-build/xpcd/standin, which the setup card takes after the images built here)
+N4=${NT4IMAGES:-$P/../pint-build/work/RASPI/sdcard/root/WINNT/System32}
+mkdir -p $C/standin; [ -f $N4/MSVCRT.DLL ] && cp -u $N4/MSVCRT.DLL $C/standin/msvcrt.dll
 perl $R/tools/xpsetupfiles.pl $R/obj/xp/setup/txtsetup.sif $R/obj/xp/image $C/list/cdfiles.txt $C/report
 
 # the files of the CD not extracted yet

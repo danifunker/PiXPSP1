@@ -42,7 +42,8 @@ nmk_listmung() {
 }
 # mc OPTION... FILE.mc: the header, the binary of the messages and the resource script of a message
 # file (strid.mc of ntuser\kernel), by the mc of the build
-nmk_mc() { $HOST mc "$@" > $W/mc.log 2>&1 || { cat $W/mc.log >&2; return 1; }; }
+# (the message tables in Unicode, as the mc of XP writes them unless told -A: that of the host is of NT 4.0)
+nmk_mc() { local u=-U; case " $* " in *" -A "*) u= ;; esac; $HOST mc $u "$@" > $W/mc.log 2>&1 || { cat $W/mc.log >&2; return 1; }; }
 # munge SCRIPT OPTION... FILE: the substitutions of SCRIPT made in FILE, in place (wdm.mng over
 # wdm.nt), its status ignored, as the recipe runs it (-munge)
 nmk_munge() { $HOST munge "$@" > $W/munge.log 2>&1 || true; [ -s "${!#}" ] || { cat $W/munge.log >&2; return 1; }; }
@@ -190,3 +191,24 @@ nmk_midl() {
     $HOST xpmidl "${a[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log ||
         { cat $W/midl.log >&2; return 1; }
 }
+# hsplit (the public and the private part of a header, shell\published\inc): -o names its two outputs
+nmk_hsplit() {
+    local a=()
+    while [ $# -gt 0 ]; do
+        case $1 in
+        -[Oo]) a+=(-o "$(nmk_o $2)" "$(nmk_o $3)"); shift 3 ;;
+        -[Cc]|-[Ll][Tt]?) a+=("$1" "$2"); shift 2 ;;
+        -[Bb][Tt]?) a+=("$1" "$2" "$3"); shift 3 ;;
+        *) a+=("$1"); shift ;;
+        esac
+    done
+    $HOST hsplit "${a[@]}" > $W/hsplit.log 2>&1 || { cat $W/hsplit.log >&2; return 1; }
+}
+# IF EXIST name: the file there, by its name in any case (what MIDL wrote)
+nmk_exists() { [ -e "$1" ] || [ -n "$(ls "$(dirname "$1")" 2>/dev/null | grep -ixF -- "$(basename "$1")" | head -1)" ]; }
+# md, delnode, rename, echo (what a recipe says, nothing to make), lib (a library of objects or of a .def)
+nmk_md() { local f; for f; do mkdir -p "$f" || return 1; done; }
+nmk_delnode() { local f; for f; do case $f in -*|/[A-Za-z]) ;; *) rm -rf "$f" ;; esac; done; }
+nmk_rename() { mv "$1" "$(dirname "$1")/$2"; }
+nmk_echo() { mkdir -p "$(dirname "$2")"; if [ "$1" = -a ]; then printf "%s\r\n" "$3" >> "$2"; else printf "%s\r\n" "$3" > "$2"; fi; }
+nmk_lib() { local a r= b=(); for a; do if [ "$a" = @- ]; then r=$(cat); else b+=("$a"); fi; done; lib -nologo -machine:arm "${b[@]}" $r > $W/lib.log 2>&1 || { cat $W/lib.log >&2; return 1; }; }

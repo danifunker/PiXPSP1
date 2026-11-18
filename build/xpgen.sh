@@ -14,13 +14,15 @@
 # tree's sources: the ARM parts are the port's sources, and the headers follow).
 # The recipes run with build/nmk.awk; hextract is a host tool (tools/host.sh), given the
 # absolute paths of the view.
-#   Made again when an input of the port is newer than the last pass (obj/xp/gen/.stamp).
+#   Made again when an input of the port is newer than the last pass (obj/xp/gen/.stamp): those of
+#   base\published, base\ntos, public and windows (the pass takes the tree down while it runs, so not
+#   for every file of the port: a build beside it would lose its headers).
 # Usage (in the container): bash xpgen.sh
 set -u
 B=$(cd "$(dirname "$0")" && pwd)
 R=/work/RASPI G=$R/obj/xp/gen
 V=$(bash $B/xptree.sh) || exit 1
-if [ -f $G/.stamp ] && [ -z "$(find $R/ported $R/kernel/makefil0 $R/kernel/inc $B/xpgen.sh $B/xpnmk.sh $B/nmk.awk -newer $G/.stamp -print -quit 2>/dev/null)" ]; then
+if [ -f $G/.stamp ] && [ -z "$(find $R/ported/base/published $R/ported/base/ntos $R/ported/public $R/ported/windows $R/kernel/makefil0 $R/kernel/inc $B/xpgen.sh $B/xpnmk.sh $B/nmk.awk -newer $G/.stamp -print -quit 2>/dev/null)" ]; then
     exit 0
 fi
 echo ">> header pass (xpgen.sh)"

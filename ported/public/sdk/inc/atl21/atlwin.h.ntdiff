@@ -1,0 +1,19 @@
+#ntdiff nt/public/sdk/inc/atl21/atlwin.h
+#crlf
+=1 1 975
++#elif defined(_M_ARM)
++// ARM: two instructions of ARM (not Thumb) code, which a call through a pointer enters as it is
++// (the address of the thunk has no Thumb bit), and the two words they load
++#pragma pack(push,4)
+=1 912 2
++        DWORD   m_mov_r0;       // ldr r0, [pc]         (pThis, in place of the first argument)
++        DWORD   m_mov_pc;       // ldr pc, [pc]         (proc)
++        DWORD   m_pThis;
++        DWORD   m_pFunc;
+=1 918 2
++                m_mov_r0 = 0xE59F0000;
++                m_mov_pc = 0xE59FF000;
++                m_pThis = (DWORD)(DWORD_PTR)pThis;
++                m_pFunc = (DWORD)proc;
+=1 926 4
+=1 976 428

@@ -1,0 +1,5 @@
+#ntdiff w2k/private/windows/gina/winlogon/winlogon.c
+#crlf
+=1 1 359
++    if (SfcInitProt( SFC_REGISTRY_DEFAULT, SFC_DISABLE_NORMAL, SFC_SCAN_NORMAL, SFC_QUOTA_DEFAULT, NULL, NULL, NULL )) {
+=1 361 1015

@@ -1,0 +1,6 @@
+#ntdiff nt/base/pnp/setupapi/infinst.c
+#crlf
+=1 1 3943
++    #elif defined(_ARM_)
++                // (ARM has no other machine whose images run on it)
+=1 3944 5321

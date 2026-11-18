@@ -1,0 +1,6 @@
+#ntdiff nt/public/internal/base/inc/wowshlp.h
+#crlf
+=1 1 10
++// (the compiler of today takes no name it does not know as a parameter type: LPSZ, which shell32 defines after)
++typedef LPSTR LPSZ;
+=1 11 21

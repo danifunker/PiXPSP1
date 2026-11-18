@@ -1,0 +1,37 @@
+#ntdiff nt/public/sdk/inc/atl30/atlcom.h
+#crlf
+=1 1 2283
++        typedef typename _ThreadModel::AutoCriticalSection _CritSec;
+=1 2285 24
++        typedef typename _ThreadModel::AutoCriticalSection _CritSec;
+=1 2310 324
++        public CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >
+=1 2635 11
++                CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalConstruct();
+=1 2647 4
++                CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalRelease();
+=1 2652 74
++        public CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >
+=1 2727 12
++                CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalConstruct();
+=1 2740 6
++                CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalRelease();
+=1 2747 106
++        public CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >
+=1 2854 13
++                CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalConstruct();
+=1 2647 4
++                CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalRelease();
+=1 2873 662
++#if defined(_M_IA64) || defined(_M_ARM)
+=1 3536 441
++typename IDispEventImpl<nID, T, piid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 3978 69
++typename IDispatchImpl<T, piid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 4048 23
++typename IProvideClassInfoImpl<pcoclsid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 4072 36
++typename IProvideClassInfo2Impl<pcoclsid, psrcid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 4109 325
++        typename CollType::iterator m_iter;
+=1 4435 807

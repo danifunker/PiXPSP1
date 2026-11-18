@@ -1,0 +1,6 @@
+#ntdiff nt/com/rpc/runtime/mtrt/osfclnt.cxx
+#crlf
+=1 1 11181
++            uTime,
++            5000);   // (the default of the typedef, rpctrans.hxx)
+=1 11183 793

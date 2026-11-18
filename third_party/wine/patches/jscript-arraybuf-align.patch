@@ -1,0 +1,13 @@
+The alignment of a member as a number: Microsoft C takes no sizeof in __declspec(align()).
+
+--- a/dlls/jscript/arraybuf.c
++++ b/dlls/jscript/arraybuf.c
+@@ -37,7 +37,7 @@
+ typedef struct {
+     jsdisp_t dispex;
+     DWORD size;
+-    DECLSPEC_ALIGN(sizeof(double)) BYTE buf[];
++    DECLSPEC_ALIGN(8) BYTE buf[];
+ } ArrayBufferInstance;
+ 
+ typedef struct {

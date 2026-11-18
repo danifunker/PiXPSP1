@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/ntalpha.w public/sdk/inc/ntmips.h
+#crlf
 +/*++ BUILD Version: 0001    // Increment this if a change has global effects
 +
 +Copyright (c) Microsoft Corporation. All rights reserved.
@@ -235,10 +236,8 @@
 +
 +#define CPSR_IT_MASK 0x0600fc00
 =1 662 5
-+NTSYSAPI
-+VOID
-+NTAPI
-=1 668 6
++// (RtlCaptureContext: ntrtl.h declares it, and MIDL takes a second declaration for an error)
+=1 671 3
 +    IN ULONG ControlPc,
 +    OUT PULONG ImageBase
 =1 680 5

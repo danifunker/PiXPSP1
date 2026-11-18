@@ -1,0 +1,7 @@
+#ntdiff nt/net/sockets/winsock2/ws2_32/src/nscatent.cpp
+#crlf
+=1 1 129
++    sprintf(keyname, "%0" SEQUENCE_KEY_DIGITS_STRING "i", SequenceNum);
+=1 131 220
++    sprintf(keyname, "%0" SEQUENCE_KEY_DIGITS_STRING "i", SequenceNum);
+=1 352 456

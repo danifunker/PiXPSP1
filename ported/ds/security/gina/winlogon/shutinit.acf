@@ -1,0 +1,6 @@
+[
+    auto_handle
+]
+interface InitShutdown
+{
+}

@@ -1,0 +1,6 @@
+#ntdiff nt/com/rpc/runtime/trans/common/sources.inc
+#crlf
+=1 1 87
++# (ARM: the name cache of the IPX transport too, as i386)
++ARM_SOURCES= \
+=1 86 15

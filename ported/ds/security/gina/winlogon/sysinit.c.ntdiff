@@ -1,0 +1,13 @@
+#ntdiff w2k/private/windows/gina/winlogon/sysinit.c
+#crlf
+=1 1 731
++    // (the crash state query of Windows 2000 is not one of XP, where savedump runs by other means:
++    // none here)
++    struct { ULONG ValidCrashDump; } CrashState = { 0 };
+=1 733 140
++#if 0
+=1 873 4
++#endif
+=1 877 331
++
+#noeol

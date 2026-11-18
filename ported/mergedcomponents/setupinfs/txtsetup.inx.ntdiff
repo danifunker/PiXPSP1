@@ -106,4 +106,9 @@
 =1 3592 3
 +@@!r:Multiprocessor = ntkrnlmp.exe,2,ntoskrnl.exe
 +@r:Multiprocessor = ntoskrnl.exe,2
-=1 3596 1524
+=1 3596 107
++@@!r:AddReg = dmreg.inf,DM.AddReg
+=1 3704 19
++@@!r:DelReg = dmreg.inf,DM.DelReg
++@@!r:AddReg = dmreg.inf,DM.AddReg
+=1 3725 1395

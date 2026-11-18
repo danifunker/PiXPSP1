@@ -1,0 +1,29 @@
+#ntdiff nt/public/sdk/inc/atl21/atlcom.h
+#crlf
+=1 1 512
++	typedef typename _ThreadModel::AutoCriticalSection _CritSec;
+=1 514 41
++	typedef typename _ThreadModel::AutoCriticalSection _CritSec;
+=1 556 270
++		public CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >
+=1 827 11
++		CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalConstruct();
+=1 839 4
++		CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalRelease();
+=1 844 41
++		public CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >
+=1 886 11
++		CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalConstruct();
+=1 839 4
++		CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalRelease();
+=1 903 70
++	public CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >
+=1 974 13
++		CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalConstruct();
+=1 839 4
++		CComObjectRootEx< typename contained::_ThreadModel::ThreadModelNoCS >::FinalRelease();
+=1 993 349
++typename IDispatchImpl<T, piid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 1343 41
++typename IProvideClassInfo2Impl<pcoclsid, psrcid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 1385 797

@@ -1,6 +1,9 @@
 #ntdiff nt/mergedcomponents/setupinfs/usa/txtsetup.txt
 #crlf
-=1 1 40
+=1 1 37
++@@!r:STANDARD = "XT, AT, or Enhanced Keyboard (83-104 keys)",files.i8042,i8042prt
++@r:STANDARD = "Raspberry Pi USB Keyboard",files.bcmusb,bcmusb
+=1 39 2
 +@r:bcmusb   = "Raspberry Pi USB Keyboard",files.bcmusb,bcmusb
 =1 41 569
 +@r:bcmemmc  = "Raspberry Pi SD Card Controller"

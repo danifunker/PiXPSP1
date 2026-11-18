@@ -1,0 +1,5 @@
+#ntdiff nt/base/fs/utils/untfs/src/mftfile.cxx
+#crlf
+=1 1 288
++                             /* MFT_BITMAP_INITIAL_SIZE/ClusterSize */ 0);
+=1 290 460

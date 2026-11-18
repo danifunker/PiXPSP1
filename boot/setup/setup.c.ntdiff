@@ -19,4 +19,14 @@
 +// startup code of the loader (SuMain, EFI) has initialized its memory.)
 +//
 +#if (0 && !defined(_IA64_)) || defined(_ARM_)
-=1 519 6191
+=1 519 151
++#if defined(_ARM_)
++
++    //
++    // (what the firmware has of it: its console on the serial port, lib\arm\armmach.c)
++    //
++
++    if (LoaderRedirectionInformation.PortAddress == NULL) {
++        BlRetrieveBIOSRedirectionInformation();
+=1 536 3
+=1 670 6040

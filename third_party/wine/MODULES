@@ -1,0 +1,4 @@
+# The modules of Wine the port builds (build/make-winelib.sh), and the libraries of Wine compiled into each
+dlls/cabinet libs/zlib
+dlls/jscript
+dlls/vbscript

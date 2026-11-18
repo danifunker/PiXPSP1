@@ -1,0 +1,14 @@
+#ntdiff nt/base/pnp/setupapi/inf.h
+#crlf
+=1 1 500
++// (ARM, the port: the decoration of a section of an INF, .NTARM, and the suffix of its source disks)
++#define DISTR_INF_NTARM_SUFFIX             (TEXT(".NTARM"))
++#define DISTR_INF_SRCDISK_SUFFIX_ARM    (TEXT("arm"))
+=1 501 30
++extern CONST TCHAR pszNtArmSuffix[SIZECHARS(DISTR_INF_NTARM_SUFFIX)],
++                   pszArmSrcDiskSuffix[SIZECHARS(DISTR_INF_SRCDISK_SUFFIX_ARM)];
+=1 531 19
++#elif defined(_ARM_)
++#define pszNtPlatformSuffix       pszNtArmSuffix
++#define pszPlatformSrcDiskSuffix  pszArmSrcDiskSuffix
+=1 550 269

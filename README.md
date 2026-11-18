@@ -24,6 +24,7 @@ it changes. The XP tree itself is not part of this repository.
     sdcard/    the system and setup disk images, config.txt, the hives
     build/     the build scripts (PINT's, adapted to XP's sources.inc, dirs and makefile.def)
     tools/     host tools
+    third_party/wine/  the files of Wine (LGPL) that stand-in modules are built of: see "Wine" below
 
 ## Build
 
@@ -182,14 +183,17 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    (`build/make-xptxtsetup.sh`, XP's prodfilt with the port's platform letter `r`): the ntdiffs of
    `txtsetup.inx`, `layout.inx` and `usa\txtsetup.txt` add the Pi's machine, HAL, display, SD card, USB input
    and `\arm`, and leave out the PC's buses and input, and the drivers not yet built (NTFS and ksecdd need
-   EFS and the kernel crypto libraries, which are binaries in the tree). SETUPREG.HIV is setupreg.ini's hive
+   EFS and the kernel crypto libraries, which are binaries in the tree). `r` counts as a 32-bit platform
+   (XP's `@3`), and XP tags its 16-bit support `@3` too, as 64-bit Windows has none: the ntdiffs of
+   `layout.inx` and `usa\layout.txt` make those entries x86-only (`@i`): NTVDM, WOW, the DOS kernel and
+   programs, the Win16 DLLs and drivers, their VDDs (about 110 files), and 6to4svc.dll. SETUPREG.HIV is setupreg.ini's hive
    with the SD miniport's key (`build/xpsetupreg.reg`). The setup loader always loads `ntkrnlmp.exe`: the
    uniprocessor kernel stands in for it until phase 3. The port's own libraries for what the tree has only as
    binaries: `fdi.lib` (`ported/base/fdi`: tells a cabinet from a file; the card's files are expanded) and,
    in rsa32, MD4, RC4 and DES (with the LAN Manager hash), checked against the standards' test vectors.
    With a USB keyboard (`-device usb-kbd`), setup goes through the license (the CD's EULA.TXT and SETUPP.INI,
    data of the CD), the partition list (the card through bcmemmc) and the file system choice, and starts the
-   copy, where it stops with STOP 0x50 (being debugged). On the Pi's ARC firmware the card is an MBR disk:
+   copy. On the Pi's ARC firmware the card is an MBR disk:
    setupdd takes its system partition from the firmware's SYSTEMPARTITION, as NT 4.0's setup did
    (`sppart3.c`: XP took ARC system partitions from EFI boot entries on GPT disks only). The card is 4 GB
    (sparse). What setup copies (`tools/xpsetupfiles.pl`: 2,571 files on a new install) is on the card when
@@ -199,6 +203,43 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    (`build/make-xpmidl.sh`; its driver starts midlc by the Unix spawn of Wine, `tools/midl/xpmidlexec.cxx`),
    and make-xplib compiles the `.idl` of SOURCES and runs a component's `makefil0` in pass 0 (eventlog's
    stubs): the RPC parts of the system build.
+
+   Text setup now runs to its end in QEMU with no error screen ("This portion of Setup has completed
+   successfully"), and the installed system boots from its own disk:
+   - *What setup copies and the card lacks* stays in the card's TXTSETUP.SIF but marked not to be copied
+     (`tools/xpsetupgaps.pl`: codes 3,3; setup looks some files up by name), and is listed with the
+     component that builds each in `SETUP-GAPS.txt`, the list to work off.
+   - *The registry*: `hivesys/sft/def/cls/usd.inf` are made for ARM of the tree's `.inx`
+     (`build/make-xptxtsetup.sh`). The ntdiff of `hivesys.inx` adds what the Pi needs to boot: the SD
+     miniport's critical device entry and `PnpInterface` (without them the second stage stops with 0x7B:
+     after the first boot the loader takes `system.sav`, the hive setup saved, until GUI setup ends, so
+     the keys must come from setup itself), and the video miniport's service with the frame buffer
+     display driver. `dmreg.inf` (dynamic disks: Veritas binaries, no source) is left out on ARM.
+   - *The driver cabinet*: setup wants `drvindex.inf` and the cabinets it names; the CD's are x86 code, so
+     the card has its own `driver.cab` of the drivers built here (`tools/xpdrivercab.pl`, stored).
+   - `autochk.exe` is built (the file system utilities' native library, `base\fs\utils\ntlib`), so
+     the check of the drive runs. XP's setup takes a keyboard that is not HID for the PC's i8042:
+     on ARM that entry names the Pi's USB driver.
+   - *The first boot* reaches the XP boot screen ("Setup is being restarted", sprestrt), win32k.sys
+     loads and initializes (with its resources: the script names of GDI), and csrss.exe runs. kernel32,
+     advapi32 (673 of 673 exports) and rpcrt4 (511 of 511) are whole, compared with the CD's
+     (`tools/xpcompare.pl` reads the export and import tables of each image the port builds and of its
+     x86 original, which is only read). rpcrt4 is XP's RPC run-time and NDR engine: the ARM parts of
+     NDR are `ported/com/rpc/ndr20/arm` (the call of a server routine, the stubless proxy methods and the
+     forwarders, after PINT's of NT 4.0; float and 64-bit arguments by value are not handled yet).
+     rsa32 gained SHA-1 and the public key operation of RSA, checked against known answers.
+   - *What the tree lacks*: winlogon is not in the XP SP1 tree (nor in Server 2003's); the port's is
+     that of Windows 2000 (`ported/ds/security/gina/winlogon`, edit scripts over `w2k`), which compiles
+     against XP's headers, with `shutinit.idl` written again after its generated header. The C run-time
+     DLL is PINT's of NT 4.0 for now (XP's `base\crts` is not built yet).
+   - *The build*: `build/build-xpdeps.sh` builds a component after the components whose libraries it
+     links (an index of the 7,400 libraries of the tree and of its `.idl` and `.mc` names the directory
+     of each); a library the tree builds is never taken from the NT 4.0 build. makefile conditions
+     continued over lines are read right (every component had been compiled as a Far East build), a
+     `.def` a makefile makes is used (DLLs had no exports), ATL 3.0 and `math.h` take ARM, and
+     GDI display drivers (`GDI_DRIVER`: framebuf.dll) are linked.
+   - A run of setup in QEMU is driven by its screens (the status bar names
+     the prompt), about 5 minutes from the firmware to the reboot.
 7. **Direct3D on the GPU.** A Direct3D driver for the VideoCore GPU, after everything else works. **Pi.**
 
 ## Drivers
@@ -346,6 +387,24 @@ The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallp
 - setup data: `HIVESYS.INF`, the SYSTEM hive's keys that text setup adds (`build/make-xphive.sh`, from
   `pixp-build/xpcd/inf`: `7z e` of the ISO's `I386/HIVESYS.INF`), which the tree lacks.
 
+## Wine (files with no Microsoft source)
+
+Some files of the system have no source in any of the Microsoft trees (the cabinet library, the
+script engines, the cryptographic providers). For those the port builds the corresponding module of
+[Wine](https://www.winehq.org/) with the same compiler as everything else: same exports, a drop-in
+for the original. The files of Wine used are in the repository, `third_party/wine` (release 11.0,
+GNU LGPL 2.1 or later; its `README.md` has the notices, the list of modules and the changes made),
+so a build needs nothing fetched:
+
+    build/make-winelib.sh dlls/jscript          # -> obj/xp/image/jscript.dll, obj/xp/lib/jscript.lib
+    build/make-winelib.sh dlls/cabinet libs/zlib
+
+Built so far: `cabinet.dll`, `jscript.dll`, `vbscript.dll`. To add a module, or move to another
+release of Wine: `build/get-wine.sh` (fetches the whole release beside the NT trees and builds its
+`widl`), then `tools/wine-vendor.sh` (copies into `third_party/wine` what the modules of its
+`MODULES` list are built of). Running x86 programs is not part of this: it is planned as a separate,
+optional component.
+
 ## Windows Server 2003 source (reference)
 
 The Server 2003 tree (build 3790, `src/nt5src/Source/Win2K3/NT` next to XP SP1's in the same archive) is a second
@@ -368,6 +427,38 @@ path XP's tree dropped. Used as a reference only, like the XP CD (extracted to `
 - `NTOSKRNL.EXE`, `NTKRNLMP.EXE` (no symbols): NT 5's kernel on a software-filled TB, where XP's Alpha headers no
   longer compile; a reference for `exinit.c` and `systime.c`.
 - `TXTSETUP.SIF`, `HIVESYS.INF`, `HAL.INF`: setup data of an ARC machine (phase 6).
+
+## Serial console (a board on a debug cable)
+
+The system can be watched and driven over the serial port alone, UART0 (the PL011) on GPIO 14 and 15
+of the header, 115200 8N1: a USB serial cable on pins 8 (TXD), 10 (RXD) and 6 (ground). It is NT's own
+headless support (the Emergency Management Services of XP's tree), on the PL011:
+
+- **Firmware and loaders.** With no USB keyboard attached the firmware puts its console on the serial
+  port (its menu, the loaders' progress and messages), and takes its keys from it.
+- **The system.** The loaders then tell the kernel to redirect (`boot/lib/arm/armmach.c`; the environment
+  variable `HEADLESS=1` asks for it whatever the console is, `HEADLESS=0` never; a kernel debugger on
+  the port, `/DEBUG`, has it to itself). The kernel's headless terminal is XP's, its port package on the
+  PL011 (`kernel/init/port.c`). From then on:
+  - a **bug check** is written to the serial port as text, stop code and parameters included;
+  - **text setup** shows its screens there and takes its keys from it (and offers its Express Setup);
+  - the kernel's boot messages appear there;
+  - in the running system `sacdrv.sys`, the Special Administration Console, answers at a `SAC>` prompt:
+    `t` lists the processes, `k` kills one, `d` dumps the kernel log, `restart`, `shutdown`, `crashdump`
+    (`?` for the rest).
+
+`tools/serialterm.pl` is the terminal for scripts: it keeps the serial stream, shows the screen as text
+(a VT100, 25 by 80) and sends keys. The same for a real board and for QEMU:
+
+    perl tools/serialterm.pl run /dev/ttyUSB0 /tmp/pi &         # or the socket of QEMU: -serial unix:ser.sock,server,nowait
+    perl tools/serialterm.pl wait /tmp/pi "Welcome to Setup" 300
+    perl tools/serialterm.pl key /tmp/pi enter                  # enter esc f8 up down ... or text: t enter
+    perl tools/serialterm.pl screen /tmp/pi                     # the screen now
+    perl tools/serialterm.pl tail /tmp/pi 60                    # what scrolled by (SAC output, a bug check)
+
+In QEMU, leave out `-device usb-kbd` to get the serial console. Verified there: the firmware menu, the
+loader, text setup's first screens with keys, a bug check, and the SAC prompt of the installed system.
+Not yet on a board. GUI-mode setup and the desktop are not on the serial port: only the SAC is.
 
 ## QEMU
 

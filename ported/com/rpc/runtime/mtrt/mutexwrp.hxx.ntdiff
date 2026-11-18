@@ -1,0 +1,8 @@
+#ntdiff nt/com/rpc/runtime/mtrt/mutexwrp.hxx
+#crlf
+=1 1 5
++// (the mutex by the variable that points to it, a reference: the C++ of today takes no pointer of run
++// time for a template argument, which the compiler of XP read as the variable)
++template <MUTEX *&m> class MutexWrap
+=1 7 87
+#noeol

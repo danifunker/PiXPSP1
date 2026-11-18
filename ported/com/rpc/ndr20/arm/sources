@@ -1,0 +1,9 @@
+#
+# The machine sources of the NDR engine on ARM: the call of a server routine and the methods of
+# the stubless proxies (stubless.asm), the forwarding functions of delegation (forward.asm) and the
+# stubless client with its vtable (stblsclt.cxx, made of those of i386 and amd64).
+#
+
+ARM_SOURCES=..\arm\stblsclt.cxx  \
+            ..\arm\forward.asm \
+            ..\arm\stubless.asm

@@ -1,0 +1,12 @@
+#ntdiff nt/shell/themes/inc/simpstr.h
+#crlf
+=1 1 122
++// (the array of the themes, not ATL's of the same name, which the compiler of today finds too where
++// ATL is in use, an ambiguous name: ATL's under its name first, then the themes' under its own)
++#if defined(__has_include)
++#if __has_include(<atlbase.h>)
++#include <atlbase.h>
++#endif
++#endif
++#define CSimpleArray CThemeSimpleArray
+=1 123 125

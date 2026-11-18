@@ -15,6 +15,9 @@
 set -u
 B=$(cd "$(dirname "$0")" && pwd)
 R=/work/RASPI V=$R/obj/xp/tree
+# (one run at a time: builds run side by side, and a run that reads the list of another as it is
+# written would put the tree's files back in place of the port's)
+mkdir -p $R/obj/xp; exec 9> $R/obj/xp/tree.lock; flock 9
 if [ ! -e $V/.made ]; then
     rm -rf $V; mkdir -p $(dirname $V)
     cp -as /work/nt $V.$$ && mv $V.$$ $V && : > $V/.made || { echo "xptree: cannot make $V" >&2; exit 1; }
