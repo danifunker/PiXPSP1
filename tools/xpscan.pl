@@ -206,7 +206,8 @@ for my $r (values %comp) {
         my ($b) = $h =~ m{([^/\\]+)$}; next if $made{lc $b};
         next if grep { ci("$_/$h") } @path;
         (my $stem = lc $b) =~ s/(_c|_s|_i|_p)?\.\w+$//;
-        if (my $g = $gen{$stem}) { next if lc $g eq lc $c; push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is generated in $g"]; need($c, $g, "generates $h"); next }
+        # (the directory whose makefile puts it where it is included from before the one of its interface)
+        if (my $g = (!$allhdr{lc $b} && mkgen($c, $b)) || $gen{$stem}) { next if lc $g eq lc $c; push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is generated in $g"]; need($c, $g, "generates $h"); next }
         next if $h =~ m{^/} || $h =~ /^\w:/;
         if (!$allhdr{lc $b} and my $g = mkgen($c, $b)) { push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is made in $g"]; need($c, $g, "makes $h"); next }
         if (my $g = $pubhdr{lc $b}) { next if lc $g eq lc $c; push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is published by $g"]; need($c, $g, "publishes $h"); next }

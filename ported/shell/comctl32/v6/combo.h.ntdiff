@@ -1,0 +1,10 @@
+#ntdiff nt/shell/comctl32/v6/combo.h
+#crlf
+=1 1 151
++// (PWND, the window of user, is no type here: the compiler of today takes no name it does not know
++// as a parameter type, where that of 2001 took the list for one of names)
++#ifndef _PWND_DEFINED
++#define _PWND_DEFINED
++typedef PVOID PWND;
++#endif
+=1 152 19
