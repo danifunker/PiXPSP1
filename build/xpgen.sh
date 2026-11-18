@@ -36,6 +36,8 @@ togen() { local p=$1; case $p in $V/*) echo $G/${p#$V/} ;; *) echo $p ;; esac; }
 
 # the recipes, run as nmake runs them (xpnmk.sh), their work in gen's obj
 W=$G/obj
+# (the header pass keeps the hsplit of NT 4.0 its headers were made with)
+NMK_NT4_HSPLIT=1
 . $B/xpnmk.sh
 
 # publish FILE DEST...: FILE (of the view) as each DEST (paths of the view) in gen

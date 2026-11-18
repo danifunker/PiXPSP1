@@ -202,7 +202,9 @@ nmk_hsplit() {
         *) a+=("$1"); shift ;;
         esac
     done
-    $HOST hsplit "${a[@]}" > $W/hsplit.log 2>&1 || { cat $W/hsplit.log >&2; return 1; }
+    # (that of XP where the tools have it: the .w files of the shell)
+    local t=hsplit; [ -f /work/RASPI/obj/host/XPHSPLIT.EXE ] && [ -z "${NMK_NT4_HSPLIT:-}" ] && t=xphsplit
+    $HOST $t "${a[@]}" > $W/hsplit.log 2>&1 || { cat $W/hsplit.log >&2; return 1; }
 }
 # IF EXIST name: the file there, by its name in any case (what MIDL wrote)
 nmk_exists() { [ -e "$1" ] || [ -n "$(ls "$(dirname "$1")" 2>/dev/null | grep -ixF -- "$(basename "$1")" | head -1)" ]; }
