@@ -13,7 +13,8 @@ nmk_new() { cat > "$(nmk_o $1)"; }
 nmk_add() { cat >> "$(nmk_o $1)"; }
 nmk_cat() { cat "$1" >> "$(nmk_o $2)"; }
 nmk_type() { cat "$1" > "$(nmk_o $2)"; }
-nmk_copy() { cp "$1" "$(nmk_o $(togen $2))"; }
+# (the source by its name in any case: MSG00001.bin, as mc writes msg00001.bin)
+nmk_copy() { local s=$1; [ -e "$s" ] || { local n=$(ls "$(dirname "$s")" 2>/dev/null | grep -ixF -- "$(basename "$s")" | head -1); [ -n "$n" ] && s=$(dirname "$s")/$n; }; cp "$s" "$(nmk_o $(togen $2))"; }
 nmk_hextract() {
     local a=()
     while [ $# -gt 0 ]; do
@@ -54,7 +55,7 @@ nmk_generr() { $HOST generr "$1" "$(nmk_o $2)" > $W/generr.log 2>&1 && [ -s "$2"
 # directory (ke\mp\makefile.inc: !INCLUDE ..\up\makefile.inc), which nmk.awk does not follow
 nmk_flat() {
     perl -e 'sub f { my ($p) = @_; open(my $h, "<", $p) or return; (my $dir = $p) =~ s{/[^/]*$}{};
-        while (<$h>) { s/\r//; if (/^\s*!\s*include\s+([^\$<\s]+)\s*$/i) { (my $i = $1) =~ tr{\\}{/}; f("$dir/$i"); next } print } }
+        while (<$h>) { s/\r//; if (/^\s*!\s*include\s+"?([^\$<\s"]+)"?\s*$/i) { (my $i = $1) =~ tr{\\}{/}; f("$dir/$i"); next } print } }
         f($ARGV[0])' "$1"
 }
 # nmk DIR MAKEFILE TARGET O: the shell of the recipe of TARGET in DIR of the view, $(O) being O
