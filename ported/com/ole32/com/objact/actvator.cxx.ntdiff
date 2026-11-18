@@ -2,4 +2,6 @@
 #crlf
 =1 1 1117
 +                           ppOutActProperties, &CProcessActivator::GCOCallback);
-=1 1119 1363
+=1 1119 69
++                           ppOutActProperties, &CProcessActivator::CCICallback);
+=1 1189 1293

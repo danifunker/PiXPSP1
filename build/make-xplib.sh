@@ -59,6 +59,8 @@ case_path() {
 }
 inview() {
   local p=$(echo "$1" | tr "\\\\" /)
+  # (and one from the root of the tree, $(_NTROOT)\public\internal\qfe\inc: \nt)
+  case $p in /nt/*) p=/work$p ;; esac
   case $p in /work/nt/*) p=$V/${p#/work/nt/} ;; /work/nt) p=$V ;; /*) ;; *) p=$VD/$p ;; esac
   case_path "$p"
 }

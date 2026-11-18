@@ -1,0 +1,6 @@
+#ntdiff nt/ds/security/passport/atlmfc/atlbase.h
+#crlf
+=1 1 172
++	__declspec(property(get=__GetOuter)) typename T::_ContainingClass* outer;
++	typename T::_ContainingClass* __GetOuter()
+=1 175 10525

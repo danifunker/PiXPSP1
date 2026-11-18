@@ -1,0 +1,18 @@
+#ntdiff nt/shell/shlwapi/nullstm.cpp
+#crlf
+=1 1 116
++        &CNullStream::QueryInterface, 
++        &CNullStream::AddRef,
++        &CNullStream::Release,
++        &CNullStream::Read,
++        &CNullStream::Write,
++        &CNullStream::Seek,
++        &CNullStream::SetSize,
++        &CNullStream::CopyTo,
++        &CNullStream::Commit,
++        &CNullStream::Revert,
++        &CNullStream::LockRegion,
++        &CNullStream::UnlockRegion,
++        &CNullStream::Stat,
++        &CNullStream::Clone,
+=1 131 8

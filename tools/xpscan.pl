@@ -61,7 +61,9 @@ sub macros {
 }
 
 my (%comp, @queue, %edge, %nobuilder, @order);
-sub need { my ($c, $d, $why) = @_; return if !defined $d || lc $d eq lc $c; $edge{$c}{$d} //= $why; push @queue, $d unless $comp{lc $d} }
+# (a directory of directories named as what makes something: its NT build below it)
+sub buildable { my $d = shift; return $d if !defined $d || has_sources($d); for my $s (qw(daytona winnt nt unicode usa client server dll)) { return "$d/$s" if has_sources("$d/$s") } return $d }
+sub need { my ($c, $d, $why) = @_; $d = buildable($d); return if !defined $d || lc $d eq lc $c; $edge{$c}{$d} //= $why; push @queue, $d unless $comp{lc $d} }
 my %whole; @queue = @targets; $whole{lc $_} = 1 for @targets;
 while (defined(my $c = shift @queue)) {
     next if $comp{lc $c}; my $r = $comp{lc $c} = { name => $c, issues => [] };
@@ -98,6 +100,22 @@ for my $s (`ls -d $V/*/published/sources $V/*/published/*/sources $V/*/published
         for my $q (split " ", $t) { my ($b) = $q =~ m{([^/]+)$}; next unless defined $b; $b = "$1.h" if $b =~ /^(.*)\.idl$/i; $pubhdr{lc $b} //= $d if $b =~ /\.(h|hxx|inl|rh)$/i }
     }
 }
+# what the makefiles of a project make in their $(O) (unsup.h of wininet\inc, keysvc.h of
+# keysvc\server): the directory that makes NAME, the nearest to the component that asks
+my (%mk, %mkdone);
+sub mkgen {
+    my ($c, $name) = @_; my ($top) = $c =~ m{^([^/]+)};
+    if (!$mkdone{lc $top}++) {
+        for my $f (`find -L $V/$top -type f \\( -iname sources -o -iname sources.inc -o -iname makefile.inc -o -iname makefil0 \\) 2>/dev/null`) {
+            chomp $f; open(my $h, "<:raw", $f) or next; (my $d = $f) =~ s{/[^/]+$}{}; $d =~ s{^\Q$V\E/}{};
+            while (my $l = <$h>) { while ($l =~ /\$\(?O\)?[\\\/]([\w.-]+\.(?:h|hxx|c|cpp|cxx|inl|idl))\b/gi) { push @{$mk{lc $1}}, $d } }
+        }
+    }
+    my @d = grep { lc $_ ne lc $c } @{$mk{lc $name} || []}; return undef unless @d;
+    my @p = split m{/}, lc $c;
+    my $score = sub { my @q = split m{/}, lc $_[0]; my $i = 0; $i++ while $i < @p && $i < @q && $p[$i] eq $q[$i]; $i };
+    return (sort { $score->($b) <=> $score->($a) || length($a) <=> length($b) } @d)[0];
+}
 # the sources of each component
 my %hdrcache;
 sub scan_file {
@@ -128,13 +146,14 @@ sub scan_file {
         }
         next unless $l =~ /["<:]|operator|extern/;
         my $w;
-        if ($l =~ /"/ && $l !~ m{^\s*(//|#)}) {
+        if ($l =~ /"/ && $l !~ m{^\s*(//|#\s*(include|pragma|error|if|elif))}) {
             my ($pk, $pv) = ("", "");
             while ($l =~ /\G(?:("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')|([A-Za-z_]\w*)|(\s+)|(\/\/.*)|(.))/gc) {
                 last if defined $5;
                 my ($k, $v) = defined $1 ? ("s", $1) : defined $3 ? ("i", $3) : ("o", "");
                 $w = "string literal against a macro name (needs a space): $v" if $pk eq "s" && $k eq "i" && $v =~ /^[A-Z_][A-Z0-9_]{2,}$/;
                 $w = "string literal against a macro name (needs a space): $pv" if $pk eq "i" && $k eq "s" && $pv =~ /^[A-Z_][A-Z0-9_]{2,}$/ && $pv !~ /^(LR?|U8?|TEXT)$/;
+                $w = "narrow string literal against a wide one (\"...\"L\"...\")" if $pk eq "s" && $k eq "i" && $v eq "L" && $l =~ /\G"/;
                 ($pk, $pv) = ($k, $v);
             }
         }
@@ -160,7 +179,7 @@ for my $r (values %comp) {
         if ($p =~ m{(^|/)obj/arm/}) {
             next if $made{lc $b};
             (my $stem = lc $b) =~ s/(_c|_s|_i|_p|_c_stub|_s_stub)?\.\w+$//;
-            my $g = $gen{$stem};
+            my $g = $gen{$stem} // mkgen($c, $b);
             if ($g && lc $g ne lc $c) { push @{$r->{issues}}, [1, "order", "generated source $b comes from $g"]; need($c, $g, "generates $b") }
             elsif (!$g) { push @{$r->{issues}}, [3, "missing", "generated source $s: nothing in the tree is known to make it"] }
             next;
@@ -174,14 +193,14 @@ for my $r (values %comp) {
     push @{$r->{issues}}, [3, "arm", "sources of x86 with none for ARM: $i386"] if $i386 ne "" && ($m->{ARM_SOURCES} // "") !~ /\S/;
     # its sources and the headers beside them
     my %seen; my @hdrs;
-    for my $d (grep { defined } $dir, ci("$dir/.."), (grep { defined } map { ci(m{^/} ? (s{^\Q$NT\E}{$V}r) : "$dir/$_") } grep { !m{public[\\/]|obj[\\/]} && /\S/ } split /;/, ($m->{INCLUDES} // ""))) {
+    for my $d (grep { defined } $dir, ci("$dir/.."), (grep { defined } map { ci(m{^[\\/]nt[\\/]}i ? (s{^[\\/]nt}{$V}ir) : m{^/} ? (s{^\Q$NT\E}{$V}r) : "$dir/$_") } grep { !m{public[\\/]|obj[\\/]} && /\S/ } split /;/, ($m->{INCLUDES} // ""))) {
         next if $seen{$d}++ || $d !~ m{^\Q$V\E/[^/]+/[^/]+}; my $e = entries($d);
         push @hdrs, map { "$d/$e->{$_}" } grep { /\.(h|hxx|hpp|inl|inc)$/ } keys %$e;
     }
     scan_file($r, $_, \%incs, 1) for @files, grep { -s $_ && -s _ < 2_000_000 } @hdrs;
     push @{$r->{issues}}, [2, "arm", "inline assembly outside a processor switch: " . join(", ", grep { defined } (map { "$_($r->{asm}{$_})" } sort keys %{$r->{asm}})[0 .. 3])] if $r->{asm};
     # what it includes
-    my @path = grep { defined } map { ci(m{^/} ? (s{^\Q$NT\E}{$V}r) : "$dir/$_") } grep { /\S/ } split /;/, ($m->{INCLUDES} // "");
+    my @path = grep { defined } map { ci(m{^[\\/]nt[\\/]}i ? (s{^[\\/]nt}{$V}ir) : m{^/} ? (s{^\Q$NT\E}{$V}r) : "$dir/$_") } grep { /\S/ } split /;/, ($m->{INCLUDES} // "");
     push @path, grep { defined } $dir, ci("$dir/.."), map { ci("$V/$_") } qw(public/sdk/inc public/sdk/inc/crt public/ddk/inc public/sdk/inc/atl30 public/sdk/inc/mfc42 public/internal/base/inc public/oak/inc);
     for my $h (sort keys %incs) {
         my ($b) = $h =~ m{([^/\\]+)$}; next if $made{lc $b};
@@ -189,6 +208,7 @@ for my $r (values %comp) {
         (my $stem = lc $b) =~ s/(_c|_s|_i|_p)?\.\w+$//;
         if (my $g = $gen{$stem}) { next if lc $g eq lc $c; push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is generated in $g"]; need($c, $g, "generates $h"); next }
         next if $h =~ m{^/} || $h =~ /^\w:/;
+        if (!$allhdr{lc $b} and my $g = mkgen($c, $b)) { push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is made in $g"]; need($c, $g, "makes $h"); next }
         if (my $g = $pubhdr{lc $b}) { next if lc $g eq lc $c; push @{$r->{issues}}, [1, "order", "$incs{$h}: <$h> is published by $g"]; need($c, $g, "publishes $h"); next }
         # (somewhere in the tree: a matter of the include path, not listed)
         if ($allhdr{lc $b}) { $r->{pathonly}++; next }
