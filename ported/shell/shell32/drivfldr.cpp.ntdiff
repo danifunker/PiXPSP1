@@ -2,6 +2,4 @@
 #crlf
 =1 1 71
 +class CDrivesFolder : public CAggregatedUnknown, public IShellFolder2, public IPersistFolder2, public IShellIconOverlay
-=1 73 2083
-+class CDriveExtractImage : public IExtractImage
-=1 2157 492
+=1 73 2576

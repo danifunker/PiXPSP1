@@ -2,6 +2,4 @@
 #crlf
 =1 1 17
 +class CSendToMenu : public IContextMenu3, public IShellExtInit, public IOleWindow
-=1 19 1707
-+class CNewMenu : public CObjectWithSite
-=1 1727 1601
+=1 19 3309

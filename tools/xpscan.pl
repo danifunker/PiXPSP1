@@ -116,7 +116,14 @@ sub mkgen {
     if (!$mkdone{lc $top}++) {
         for my $f (`find -L $V/$top -type f \\( -iname sources -o -iname sources.inc -o -iname makefile.inc -o -iname makefil0 \\) 2>/dev/null`) {
             chomp $f; open(my $h, "<:raw", $f) or next; (my $d = $f) =~ s{/[^/]+$}{}; $d =~ s{^\Q$V\E/}{};
-            while (my $l = <$h>) { while ($l =~ /\$\(?O\)?[\\\/]([\w.-]+\.(?:h|hxx|c|cpp|cxx|inl|idl))\b/gi) { push @{$mk{lc $1}}, $d } }
+            # (in the $(O) of that directory, or of the one a path before it names: ..\inc\$(O)\x_i.c,
+            # which a rule of a uuid directory copies from the directory of the interfaces)
+            while (my $l = <$h>) {
+                while ($l =~ /((?:\.\.?[\\\/][\w.\\\/-]*?)?)\$\(?O\)?[\\\/]([\w.-]+\.(?:h|hxx|c|cpp|cxx|inl|idl))\b/gi) {
+                    my ($pre, $name) = ($1, $2); my $w = $pre ne "" ? norm("$d/$pre") : $d;
+                    if ($pre ne "") { unshift @{$mk{lc $name}}, $w } else { push @{$mk{lc $name}}, $w }
+                }
+            }
         }
     }
     my @d = grep { lc $_ ne lc $c } @{$mk{lc $name} || []}; return undef unless @d;

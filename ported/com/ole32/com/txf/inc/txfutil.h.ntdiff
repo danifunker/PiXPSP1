@@ -1,0 +1,13 @@
+#ntdiff nt/com/ole32/com/txf/inc/txfutil.h
+#crlf
+=1 1 505
++#if defined(_ARM_)
++    //
++    // ARM: the 64-bit compare and exchange of the compiler (ldrexd, strexd).
++    //
++    extern "C" __int64 _InterlockedCompareExchange64(__int64 volatile *, __int64, __int64);
++    #pragma intrinsic(_InterlockedCompareExchange64)
+=1 482 2
++        return _InterlockedCompareExchange64(pDestination, exchange, comperand);
+=1 52 3
+=1 506 849
