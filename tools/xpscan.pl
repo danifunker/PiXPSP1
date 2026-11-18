@@ -202,6 +202,14 @@ for my $r (values %comp) {
     for my $u (@{$uses{lc $c} || []}) { need($c, $u, "its rules take files of its \$(O)") if has_sources($u) }
     for my $i (split /;/, ($m->{INCLUDES} // "")) {
         (my $p = $i) =~ tr{\\}{/}; $p =~ s/^\s+|\s+$//g;
+        if ($p !~ m{/obj/arm(/|$)}i && $p !~ m{^/} && $p =~ m{^\.\.}) {
+            # (or a directory beside it that makes headers where it stands, of its interfaces and
+            # message files: ..\idl of spoolss\perf, whose messages.h MC writes there)
+            my $d = norm("$c/$p"); my $v = ci("$V/$d") or next; my $e = entries($v); next unless $e->{sources};
+            ($d = $v) =~ s{^\Q$V\E/}{}; next if lc $d eq lc $c;
+            if (open(my $sf, "<:raw", "$v/$e->{sources}")) { local $/; my $t = <$sf>; need($c, $d, "includes from it, which makes headers there") if $t =~ /\.(idl|mc)\b/i }
+            next;
+        }
         next unless $p =~ m{^(.*?)/obj/arm(/|$)}i; my $d = $1;
         if ($d =~ m{^\Q$NT\E/(.*)}i) { $d = $1 } elsif ($d =~ m{^/}) { next } else { $d = norm("$c/$d") }
         my $v = ci("$V/$d") or next; ($d = $v) =~ s{^\Q$V\E/}{};
