@@ -1,0 +1,5 @@
+#ntdiff nt/printscan/print/spooler/spllib/loadlib.cxx
+#crlf
+=1 1 32
++        DBGMSG( DBG_WARN, ( "Library.ctr: unable to load " TSTR "\n", pszLibName ));
+=1 34 66

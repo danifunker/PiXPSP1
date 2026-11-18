@@ -1,0 +1,25 @@
+#ntdiff nt/printscan/print/spooler/spoolss/client/prnstrm.cxx
+#crlf
+=1 1 185
++    DBGMSG( DBG_TRACE, ( "Printer Name : %x " TSTR " File: " TSTR " \n" , m_hPrinterHandle , (LPCTSTR)m_strPrnName , (LPCTSTR)m_strFileName) );
+=1 187 174
++                DBGMSG(DBG_TRACE , ("RESOLVE for " TSTR "\n" , (LPCTSTR)m_strPrnName));
+=1 362 5
++                DBGMSG(DBG_TRACE , ("FORCE to " TSTR "\n" , (LPCTSTR)strStoredPrnName));
+=1 368 452
++            DBGMSG(DBG_TRACE , (" Stored Prn Name: " TSTR " Share:" TSTR "\n" , *ppszStoredPrnName , *ppShareName));
+=1 821 12
++                    DBGMSG(DBG_TRACE , (" RESOLVE Printer : " TSTR " Share:" TSTR " old : " TSTR "\n" , *ppszStoredPrnName , *ppShareName , pDestinationPI2->pShareName));
+=1 834 12
++                    DBGMSG(DBG_TRACE , (" FORCE Printer : " TSTR " Share:" TSTR "\n" , *ppszStoredPrnName , *ppShareName));
+=1 847 116
++                DBGMSG(DBG_TRACE , (" RESOLVE Printer : " TSTR " Share:" TSTR "\n" , *ppszStoredPrnName , *ppShareName));
+=1 964 732
++                    DBGMSG( DBG_TRACE, ( "DisassociateColorProfileWithDevice  " TSTR " ::  " TSTR " \n" ,
+=1 1697 82
++                    DBGMSG( DBG_TRACE, ( "AssociateColorProfileWithDevice  " TSTR " ::  " TSTR " \n" ,
+=1 1780 583
++        DBGMSG( DBG_TRACE, ( "PrnName " TSTR " \n" , static_cast<LPCTSTR>(strPrnName)));
+=1 2364 29
++                    DBGMSG( DBG_TRACE, ( "PrnName " TSTR " \n" , static_cast<LPCTSTR>(strPrnName)));
+=1 2394 2442

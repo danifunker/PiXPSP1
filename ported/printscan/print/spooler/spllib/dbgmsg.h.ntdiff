@@ -1,0 +1,5 @@
+#ntdiff nt/printscan/print/spooler/spllib/dbgmsg.h
+#crlf
+=1 1 71
++                ( "LPTSTR " TSTR ", LPSTR %s, LPWSTR %ws\n",
+=1 73 243

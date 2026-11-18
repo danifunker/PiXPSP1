@@ -1,0 +1,6 @@
+#ntdiff nt/shell/comctl32/v6/cutils.c
+#crlf
+=1 1 1839
++#elif defined(_ARM_)
++#define CC_SIDEBYSIDE TEXT("\\arm_comctl32_6.0.0.0_0000")
+=1 1840 1351
