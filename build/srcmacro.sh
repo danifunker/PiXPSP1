@@ -15,9 +15,11 @@
 # sets from them for a component of MFC (mfc()).
 # Usage: srcmacro.sh SOURCES NAME       (NAME * prints every macro as NAME=value)
 resolve() {
-    local p=$1 c n
-    case $2 in /*) p= ;; esac
-    for c in $(echo "$2" | tr '\\/' '  '); do
+    local p= c n q=$2
+    # (from the root, name by name: the directory too may be named in another case than the tree has it,
+    # \nt\COM\ole32 of com\project.mk, whose daytona.inc includes the ole.inc beside it)
+    case $2 in /*) ;; *) q=$1/$2 ;; esac
+    for c in $(echo "$q" | tr '\\/' '  '); do
         case $c in
         ..) p=$(dirname "$p") ;;
         .) ;;

@@ -262,3 +262,4 @@ ported/shell/shell32/contextmenu.h
 ported/ds/security/gina/userenv/rsop/diagprov.cpp
 ported/shell/comctl32/v6/combo.h
 ported/net/winnet/mprinit.cxx
+ported/inetcore/wininet/http/cookie.cxx
