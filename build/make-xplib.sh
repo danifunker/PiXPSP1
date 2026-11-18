@@ -109,6 +109,10 @@ MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
   O=$VD/obj/arm W=$DIR/nmk
   rm -rf $O; mkdir -p $O $W
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
+  # (and the directories its sources file names by their path from the component, CRYPTO_INC=..\..\..\..\inc
+  # of dpapi\server, which the rules of its makefile.inc are written with)
+  MACROS="$MACROS
+$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=\.\.?[\\\\/][^ ;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES)=" | tr "\\\\" /)"
   MACROS="$MACROS
 C_PREPROCESSOR=cl -nologo $CDEFS -EP -Tc
 C_PREPROCESSOR_NAME=cl
@@ -182,7 +186,7 @@ if [ -n "$MK" ]; then
     t=$(echo $t | tr "\\\\" /)
     case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t" ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
-      */*) case $t in /work/nt/*/obj/arm/*) t=$V/${t#/work/nt/}; t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
+      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/} ;; esac; case $t in */obj/arm/*) t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; fi ;;
     esac
