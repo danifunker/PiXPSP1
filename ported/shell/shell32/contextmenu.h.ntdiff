@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/contextmenu.h
+#crlf
+=1 1 20
++class CContextMenuForwarder : public IContextMenu3, public IObjectWithSite
+=1 22 39

@@ -2,4 +2,8 @@
 #crlf
 =1 1 1573
 +    CRpcCall rpcClient((const IUnknown *&)pUnk, &message, riid, hrPolicy, CALLSOURCE_CROSSCTX);
-=1 1575 4137
+=1 1575 258
++        CRpcCall rpcCall ((const IUnknown *&)pUnk, &rpcoleMessage, IID_NULL, hrRet, CALLSOURCE_CROSSCTX);
+=1 1834 105
++    CRpcCall rpcServer((const IUnknown *&)pUnk, pMessage, riid, hrPolicy, CALLSOURCE_CROSSCTX);
+=1 1940 3772

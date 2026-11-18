@@ -258,3 +258,6 @@ ported/shell/shell32/menuband/track.cpp
 ported/ds/security/gina/rsoputil/rsopinc.h
 ported/com/ole32/com/dcomrem/crossctx.cxx
 ported/ds/security/passport/atlmfc/atlbase.h
+ported/shell/shell32/contextmenu.h
+ported/ds/security/gina/userenv/rsop/diagprov.cpp
+ported/shell/comctl32/v6/combo.h

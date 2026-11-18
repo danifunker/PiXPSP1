@@ -68,6 +68,21 @@ inview() {
 # directory of the machine and that of the component, where <partmgr.h> is), and those of makefile.def, in the
 # view; the forced include of COMPILER_WARNINGS too
 INCS="-I$VD/arm -I$VD"; for i in $(macro INCPATH1 | sed "s|\*|arm|g"); do INCS="$INCS -I$(inview ${i#-I})"; done
+# (a precompiled header another directory makes, PRECOMPILED_OPTION=/Fp..\inc\obj\*\wininetp.pch: the
+# port compiles without, so what that header reads of its own $(O), the unsup.h of wininet\inc, is
+# found by that directory on the include path)
+for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | sed "s|\*|arm|g"); do INCS="$INCS -I$(inview $i)"; done
+# (and that directory, with the include path of its own sources file: the header was compiled there)
+PCHI=
+for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/obj/[^/]*/[^/]*$|\1|p"); do
+  pd=$(inview $i); ps=$(ls $pd 2>/dev/null | grep -ix sources | head -1); [ -n "$ps" ] || continue
+  PCHI="$PCHI -I$pd"
+  for j in $(bash srcmacro.sh /work/nt/${pd#$V/}/$ps INCLUDES 2>/dev/null | tr "\\\\" / | tr ";" " "); do
+    case $j in /work/nt/*|/nt/*) PCHI="$PCHI -I$(inview $j)" ;; /*) ;; *) PCHI="$PCHI -I$(cd $pd && realpath -m $j)" ;; esac
+  done
+done
+# (before the directories of the system, as they stood when the header was compiled: passport.h of inetcore\\passport)
+[ -z "$PCHI" ] || INCS=$(echo "$INCS" | sed "s|^-I$VD/arm -I$VD|-I$VD/arm -I$VD $PCHI|")
 CW=; for i in $(macro COMPILER_WARNINGS); do case $i in -FI*|/FI*) CW="$CW -FI$(inview ${i#??I})" ;; *) CW="$CW $i" ;; esac; done
 COMPILER_WARNINGS=$CW
 # (with the quotes the command line of cmd takes off a define: -DX="\"string\"" is -DX="string",

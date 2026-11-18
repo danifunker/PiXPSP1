@@ -1,0 +1,5 @@
+#ntdiff nt/ds/security/gina/userenv/rsop/diagprov.cpp
+#crlf
+=1 1 756
++        xszUserAccount = GetUserAccountName(vUserSid.vt == VT_NULL ? (LPTSTR)xszSidString : (LPTSTR)vUserSid.bstrVal);
+=1 758 691
