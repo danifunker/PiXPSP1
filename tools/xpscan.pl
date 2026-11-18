@@ -92,7 +92,7 @@ while (defined(my $c = shift @queue)) {
 # the headers there are anywhere in the view, by name; those the published directories make and
 # publish (NTTARGETFILE0, PASS0_PUBLISH and the interfaces of */published/*), and the directory of each
 my (%allhdr, %pubhdr);
-for (`find -L $V -type f \\( -iname "*.h" -o -iname "*.hxx" -o -iname "*.hpp" -o -iname "*.inl" \\) -printf "%f\\n" 2>/dev/null`) { chomp; $allhdr{lc $_} = 1 }
+for (`find -L $V -type f -not -path "*/obj/*" \\( -iname "*.h" -o -iname "*.hxx" -o -iname "*.hpp" -o -iname "*.inl" \\) -printf "%f\\n" 2>/dev/null`) { chomp; $allhdr{lc $_} = 1 }
 for my $s (`ls -d $V/*/published/sources $V/*/published/*/sources $V/*/published/*/*/sources 2>/dev/null`) {
     chomp $s; (my $d = $s) =~ s{/sources$}{}; $d =~ s{^\Q$V\E/}{}; my $m = macros($d) or next;
     for my $t (split " ", join(" ", map { $m->{$_} // "" } qw(NTTARGETFILE0 PASS0_PUBLISH SOURCES))) {

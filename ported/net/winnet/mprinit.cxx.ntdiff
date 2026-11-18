@@ -1,0 +1,7 @@
+#ntdiff nt/net/winnet/mprinit.cxx
+#crlf
+=1 1 1262
++                     "Freeing Library for " FORMAT_LPTSTR " \n",
+=1 1264 10
++                     "Freeing authentication library for " FORMAT_LPTSTR " \n",
+=1 1275 481
