@@ -212,3 +212,24 @@ nmk_delnode() { local f; for f; do case $f in -*|/[A-Za-z]) ;; *) rm -rf "$f" ;;
 nmk_rename() { mv "$1" "$(dirname "$1")/$2"; }
 nmk_echo() { mkdir -p "$(dirname "$2")"; if [ "$1" = -a ]; then printf "%s\r\n" "$3" >> "$2"; else printf "%s\r\n" "$3" > "$2"; fi; }
 nmk_lib() { local a r= b=(); for a; do if [ "$a" = @- ]; then r=$(cat); else b+=("$a"); fi; done; lib -nologo -machine:arm "${b[@]}" $r > $W/lib.log 2>&1 || { cat $W/lib.log >&2; return 1; }; }
+# shfusion2 FILE: the header FILE with its isolation aware stubs, on stdout (tools\shfusion2.bat of
+# the tree, a Perl script in a batch file)
+# (as the Perl of today and a path of this file system take it: its "pop(ARGV)" of Perl 5.6, the header
+# named by a path with / and in its own case)
+nmk_shfusion2() {
+    tr -d "\r" < /work/nt/tools/shfusion2.bat |
+        sed -E -e "s/\b(pop|shift)\(ARGV\)/\1(@ARGV)/g" -e "s/^\\\$headerName = MakeLower\(\\\$ARGV\[0\]\);/\$headerName = \$ARGV[0];/" \
+               -e "s/^if \(\\\$headerName =~ \/\\\\\\\\\/\)/if (\$headerName =~ m{[\\\\\\\\\/]})/" \
+               -e "s/\(\\\$headerName =~ \/\.\+\\\\\\\\\(\.\+\)\/\)/(\$headerName =~ m{.+[\\\\\\\\\/](.+)})/" > $W/shfusion2.pl
+    # (its files are read as on Windows, without their carriage returns)
+    PERLIO=:crlf perl -I/work/RASPI/obj/host/perl -x $W/shfusion2.pl "$@"
+}
+# wcshdr IN OUT, ws2hdr IN OUT: the filters of the tree ("-" for a pipe), as mkgen.sh has them
+type nmk_wcshdr > /dev/null 2>&1 || {
+nmk_filter() {
+    local t=$1 i=$2 o=$3
+    if [ "$i" = - ]; then $HOST $t; else $HOST $t < "$i"; fi | if [ "$o" = - ]; then cat; else cat > "$(nmk_o "$o")"; fi
+}
+nmk_wcshdr() { nmk_filter wcshdr "$@"; }
+nmk_ws2hdr() { nmk_filter ws2hdr "$@"; }
+}

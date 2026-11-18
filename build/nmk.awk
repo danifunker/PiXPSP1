@@ -202,6 +202,9 @@ function command(cmd,    a, n, f, i) {
     }
     if (a[1] == "hextract")
         return "nmk_hextract " substr(cmd, 10)
+    # (shfusion2.bat of the tools of the tree, a Perl script: the isolation aware stubs of a header)
+    if (a[1] == "shfusion2")
+        return "nmk_shfusion2 " substr(cmd, 11)
     if (a[1] == "hsplit")
         return "nmk_hsplit " substr(cmd, 8)
     if (tolower(a[1]) ~ /\.bat$/)
@@ -285,6 +288,7 @@ function infer(    r, s, fe, te, fd, td, paths, ext, dir, base, src, i, l) {
                 print (endinl(l) ? "NMK_EOF" : text(l))
                 continue
             }
+            gsub(/\$\(\*R\)/, base, l); gsub(/\$\(\*B\)/, b, l)
             gsub(/\$\(<B\)/, b, l); gsub(/\$\(<F\)/, src, l); gsub(/\$\(@B\)/, b, l); gsub(/\$\(@F\)/, tgt, l)
             gsub(/\$\(<R\)/, s, l); gsub(/\$\(@R\)/, base, l)
             gsub(/\$\(\*\*\)/, src, l); gsub(/\$\*\*/, src, l)
@@ -374,6 +378,11 @@ infinline { infc[inf, ++infn[inf]] = "\001" $0; if (endinl($0)) infinline = 0; n
 # Comment lines, in and out of recipes.
 /^#/ { next }
 
+# The rule of the target is over at the next line that is no command. If it had none, the target
+# takes an inference rule, which may come later in the file (shell\published\inc: the dependency
+# lines of the .w files first, the rules that make headers of them at the end): the reading goes on.
+inrecipe && !headcont && !ncmds && cmdcont == "" && /^[^ \t]/ { inrecipe = 0; finished = 1 }
+
 # Inference rules (.FROM.TO:) and their commands, for a target without a rule of its own.
 ininf && /^[ \t]+[^ \t]/ { infc[inf, ++infn[inf]] = $0; if ($0 ~ /<<[ \t]*(>|$)/) infinline = 1; next }
 ininf { ininf = 0 }
@@ -401,7 +410,7 @@ ininf { ininf = 0 }
 }
 
 # The rule of the target (its dependents continued over lines ending in a backslash).
-!inrecipe {
+!inrecipe && !finished {
     c = colon($0)
     head = substr($0, 1, c - 1); sub(/[ \t]+$/, "", head)
     if (c && names(expand(head), expand(target))) {
