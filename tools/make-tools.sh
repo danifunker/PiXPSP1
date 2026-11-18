@@ -11,13 +11,22 @@
 # in one program), and the import library of ntdll the registry tools take. MIBCC links
 # snmp.lib, the import library of snmpapi.dll, which the build makes: it is made alone, after it.
 #
-# Usage:  tools/make-tools.sh            # all the tools but MIBCC
-#         tools/make-tools.sh headers    # the tools of the headers and the header pass
+# The host tools are a step of their own, before any build of the system: "host" makes them and
+# nothing else (the tools of the headers, those of XP among them, and what they need of the host:
+# a module of Perl the Perl of the build image lacks). The build scripts make no tool themselves.
+#
+# Usage:  tools/make-tools.sh host       # the host tools alone (obj/host): run first, and again when one is added
+#         tools/make-tools.sh            # those, then the header pass, the C run-time and the rest of the tools but MIBCC
 #         tools/make-tools.sh mibcc      # those and MIBCC alone
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NT40="$(cd ../.. && pwd)"
 B=$NT40/RASPI/build
+
+# (a module of Perl a script of the XP tree uses, tools\shfusion2.bat, which makes the isolation aware
+# stubs of the headers of the shell, and the Perl of the build image does not have: that of the host)
+PM=$NT40/RASPI/obj/host/perl/Class/Struct.pm
+[ -f "$PM" ] || { mkdir -p "$(dirname "$PM")" && cp "$(perl -MClass::Struct -e 'print $INC{q(Class/Struct.pm)}')" "$PM"; }
 
 docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -eu
@@ -100,7 +109,7 @@ tool msvcexe /tmp/src
 for t in CL LINK; do cmp -s $H/MSVCEXE.EXE $H/$t.EXE || cp $H/MSVCEXE.EXE $H/$t.EXE; done
 bash mkfarm.sh /tmp/f > /dev/null
 '
-[ "${1:-}" != headers ] || exit 0
+case "${1:-}" in host|headers) exit 0 ;; esac
 
 if [ "${1:-}" != mibcc ]; then
 "$B/make-ksarm.sh"
