@@ -39,7 +39,7 @@ one() {
 export -f one
 for l in $(cut -f1 $LV | sort -un); do
     [ "$l" -ge "${FROM:-0}" ] || continue
-    awk -F"\t" -v l=$l '$1 == l { print $2 "\t" $3 }' $LV | grep -vE "${SKIP:-^(base|windows)/published(/|\t)|^public/}" | { [ -n "${ONLY:-}" ] && grep -E "$ONLY" || cat; } |
+    awk -F"\t" -v l=$l '$1 == l { print $2 "\t" $3 }' $LV | grep -vE "${SKIP:-^(base|windows)/published(/|[[:space:]])|^public/}" | { [ -n "${ONLY:-}" ] && grep -E "$ONLY" || cat; } |
         # (DONE=log of an earlier run: the libraries and import libraries it made are not made again;
         # a library is whole whatever became of what its component links. The rest is.)
         { if [ -n "${DONE:-}" ]; then awk -F"\t" 'NR == FNR { if ($2 == "LIB" || $2 == "IMPLIB") ok[$1] = 1; next } !($1 in ok)' "$DONE" -; else cat; fi; } |
