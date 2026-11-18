@@ -1,0 +1,7 @@
+#ntdiff nt/shell/shell32/folderviewhost.cpp
+#crlf
+=1 1 11
++class CViewHostBrowser : public IShellBrowser, public ICommDlgBrowser2, public IServiceProvider
+=1 13 179
++class CFolderViewHost : public IFolderViewHost, public IServiceProvider, public IOleWindow, public IFolderView, public CObjectWithSite
+=1 193 216

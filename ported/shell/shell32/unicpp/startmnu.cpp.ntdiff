@@ -1,0 +1,7 @@
+#ntdiff nt/shell/shell32/unicpp/startmnu.cpp
+#crlf
+=1 1 564
++class CStartMenuCallbackBase : public IShellMenuCallback
+=1 566 130
++class CStartContextMenu : public IContextMenu
+=1 697 2298

@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/stgfldr.cpp
+#crlf
+=1 1 66
++class CStgFolder : public CAggregatedUnknown, public IShellFolder2, public IPersistFolder3, public IShellFolderViewCB, public IStorage, public IPersistStorage
+=1 68 1808

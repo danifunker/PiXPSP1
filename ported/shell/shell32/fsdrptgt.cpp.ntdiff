@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/fsdrptgt.cpp
+#crlf
+=1 1 132
++class CFSDropTarget : public CObjectWithSite, public IDropTarget
+=1 134 3126

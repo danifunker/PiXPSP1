@@ -364,6 +364,14 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   fi
   lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
+  # (and an import library its makefile makes of another definition of the same DLL, NTTARGETFILES:
+  # mprp.lib of mprp.def, with the exports mpr.def keeps PRIVATE; net\winnet)
+  for t in $(macro NTTARGETFILES) $(macro NTTARGETFILE1); do
+    l=$(basename "$(echo $t | tr "\\\\" /)"); case $l in *.[Ll][Ii][Bb]) ;; *) continue ;; esac
+    d2=$(ls $VD 2>/dev/null | grep -ixF "${l%.*}.def" | head -1); [ -n "$d2" ] && [ "${l%.*}" != "$NAME" ] || continue
+    tr -d "\r\032" < $VD/$d2 > $DIR/${l%.*}.def
+    lib -nologo -machine:arm -def:$DIR/${l%.*}.def -name:$NAME.$EXT -out:$IL/$l > $DIR/implib2.err 2>&1 && echo "   wrote obj/xp/lib/$l (import library of ${d2})"
+  done
   DEFA=-def:$DIR/$NAME.def
   # (and the private import library, of the exports PRIVATE too, that the makefile.inc of the
   # component makes in the pass of the images of XP of its .def with PRIVATE defined empty, which

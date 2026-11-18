@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/enumidlist.h
+#crlf
+=1 1 6
++class CEnumIDListBase : public CObjectWithSite, public IEnumIDList
+=1 8 45

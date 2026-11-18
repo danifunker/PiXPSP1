@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/wirelessfldr.cpp
+#crlf
+=1 1 38
++class CWirelessDeviceFolder : public IShellFolder2, public IPersistFolder2, public IShellFolderViewCB, public IDelegateFolder
+=1 40 1283

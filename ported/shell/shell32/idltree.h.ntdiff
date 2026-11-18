@@ -1,0 +1,5 @@
+#ntdiff nt/shell/shell32/idltree.h
+#crlf
+=1 1 78
++class CIDLTree : public CIDLNode
+=1 80 14
