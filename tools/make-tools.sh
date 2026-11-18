@@ -66,6 +66,9 @@ tool kbdtool $S/kbdtool
 # (XP: XPLISTMUNG, listmung of XP, which leaves out the BeginTranslate and EndTranslate tags of the
 # list of the simple calls of win32k, ntuser\inc\scf.lst; that of NT 4.0 has none)
 [ -d /work/RASPI/obj/xp/gen ] && tool xplistmung /work/nt/sdktools/listmung
+# (XP: XPHSPLIT, hsplit of XP, for the .w files of its shell: their ;begin_internal blocks and its -e;
+# the recipes of the components run it, build/xpnmk.sh)
+[ -d /work/RASPI/obj/xp/gen ] && tool xphsplit /work/nt/sdktools/hsplit -DLATEST_WIN32_WINNT_VERSION=0x0501
 # (XP: XPPRODFILT, prodfilt of XP, which filters the setup INFs by product and platform, with the
 # letter the port gives ARM, r, among the 32-bit platforms (build/make-xptxtsetup.sh))
 [ -d /work/RASPI/obj/xp/gen ] && tool xpprodfilt /work/nt/base/ntsetup/inf/win4/tools/prodfilt -DUNICODE -D_UNICODE
