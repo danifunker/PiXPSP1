@@ -117,7 +117,7 @@ for my $s (`ls -d $V/*/published/sources $V/*/published/*/sources $V/*/published
 }
 # what the makefiles of a project make in their $(O) (unsup.h of wininet\inc, keysvc.h of
 # keysvc\server): the directory that makes NAME, the nearest to the component that asks
-my (%mk, %mkdone, %mkfrom, %into);
+my (%mk, %mkdone, %mkfrom, %into, %uses);
 sub mkgen {
     my ($c, $name) = @_; my ($top) = $c =~ m{^([^/]+)};
     if (!$mkdone{lc $top}++) {
@@ -129,6 +129,9 @@ sub mkgen {
                 # (a directory whose MIDL puts its stubs or identifiers in the $(O) of another,
                 # MIDL_UUIDDIR=..\uuid\$(O) of ctf\inc: that other is built after it)
                 if ($l =~ /^\s*(?:MIDL_UUIDDIR|PASS0_SOURCEDIR|PASS0_CLIENTDIR|PASS0_SERVERDIR|PASS0_HEADERDIR)\s*=\s*(\.\.[\\\/][\w.\\\/-]*?)[\\\/]?\$\(?O\)?\s*$/i) { push @{$into{lc norm("$d/$1")}}, $d }
+                # (or that names the $(O) of another by a macro of its own, RPC_SOURCE_DIR=..\rpc\$(O) of
+                # certsrv's idl\com, whose rules copy stubs from there: it is built after that other)
+                elsif ($l =~ /^\s*\w+\s*=\s*(\.\.[\\\/][\w.\\\/-]*?)[\\\/]?\$\(?O\)?\s*$/) { push @{$uses{lc $d}}, norm("$d/$1") }
                 while ($l =~ /((?:\.\.?[\\\/][\w.\\\/-]*?)?)\$\(?O\)?[\\\/]([\w.-]+\.(?:h|hxx|c|cpp|cxx|inl|idl))\b/gi) {
                     my ($pre, $name) = ($1, $2); my $w = $pre ne "" ? norm("$d/$pre") : $d;
                     if ($pre ne "") { unshift @{$mk{lc $name}}, $w; push @{$mkfrom{lc $name}}, [$d, $w] } else { push @{$mk{lc $name}}, $w }
@@ -196,6 +199,7 @@ for my $r (values %comp) {
     # $(O) of other directories on its include path: those are built before it
     mkgen($c, "");
     need($c, $_, "puts its stubs in its \$(O)") for @{$into{lc $c} || []};
+    for my $u (@{$uses{lc $c} || []}) { need($c, $u, "its rules take files of its \$(O)") if has_sources($u) }
     for my $i (split /;/, ($m->{INCLUDES} // "")) {
         (my $p = $i) =~ tr{\\}{/}; $p =~ s/^\s+|\s+$//g;
         next unless $p =~ m{^(.*?)/obj/arm(/|$)}i; my $d = $1;
