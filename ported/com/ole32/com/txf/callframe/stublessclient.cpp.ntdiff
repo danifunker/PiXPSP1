@@ -1,0 +1,5 @@
+#ntdiff nt/com/ole32/com/txf/callframe/stublessclient.cpp
+#crlf
+=1 1 145
++#if defined(_AMD64_) || defined(_ARM_)
+=1 147 29

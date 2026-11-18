@@ -297,3 +297,9 @@ ported/com/ole32/oleprx32/proxy/pipes.cxx
 ported/com/ole32/com/txf/inc/txfutil.h
 ported/ds/security/cryptoapi/common/unicode/guid.cpp
 ported/shell/shell32/duiinfo.h
+ported/com/ole32/com/txf/callframe/stublessclient.cpp
+ported/com/ole32/com/txf/callframe/forwarder.cpp
+ported/com/ole32/com/txf/callframe/callframe.cpp
+ported/com/ole32/com/txf/callframe/invoke.h
+ported/com/ole32/com/txf/callframe/cleginterface.h
+ported/com/ole32/com/txf/callframe/interceptor.cpp

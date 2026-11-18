@@ -1,0 +1,9 @@
+#
+# The machine sources of the call frames of the COM interceptors on ARM: the forwarding functions
+# of proxies and stubs (forwardarm.asm) and the call of a function with a frame (stubless.asm:
+# Invoke). The methods of the interceptor and of the stubless client are C on ARM, as on AMD64
+# (interceptor.cpp, stublessclient.cpp).
+#
+
+ARM_SOURCES=..\arm\forwardarm.asm \
+            ..\arm\stubless.asm

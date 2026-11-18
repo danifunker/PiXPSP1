@@ -156,7 +156,9 @@ for s in $(macro SOURCES); do
     OUTS="-cstub $CD/${b}_c.c -sstub $SV/${b}_s.c"; mkdir -p $CD $SV
   else
     SD=$(pdir PASS0_SOURCEDIR .); UD=$(pdir MIDL_UUIDDIR $SD)
-    OUTS="-proxy $SD/${b}_p.c -dlldata $SD/dlldata.c -iid $UD/${b}_i.c"; mkdir -p $SD $UD
+    # (the proxy data of each interface under its own name, USE_IDLBASED_DLLDATA: callframeinternal_dlldata.c)
+    DD=dlldata.c; [ -z "$(macro USE_IDLBASED_DLLDATA | tr -d " ")" ] || DD=${b}_dlldata.c
+    OUTS="-proxy $SD/${b}_p.c -dlldata $SD/$DD -iid $UD/${b}_i.c"; mkdir -p $SD $UD
     # (stubs for the $(O) of another component, PASS0_SOURCEDIR=..\..\proxy\daytona\$(O): kept there when
     # that component is built)
     for d in $SD $UD; do case $d in $O|$O/*) ;; */obj/arm) printf "%s\n" ${b}_p.c dlldata.c ${b}_i.c >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign ;; esac; done

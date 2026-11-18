@@ -1,0 +1,28 @@
+#ntdiff nt/com/ole32/com/txf/callframe/forwarder.cpp
+#crlf
+=1 1 188
++#if defined(_ARM_)
++
++//
++// ARM: the object a forwarding function calls and its method (arm\forwardarm.asm, which
++// keeps the arguments of the caller and jumps there with the new "this").
++//
++
++extern "C" void* ForwarderProxyTargetArm(void* This, ULONG iMethod, void** ppNewThis)
++    {
++    void* pBase = ForwardingInterfaceProxy::From(This)->m_pBaseProxy;
++    *ppNewThis = pBase;
++    return (*(void***)pBase)[iMethod];
++    }
++
++extern "C" void* ForwarderStubTargetArm(void* This, ULONG iMethod, void** ppNewThis)
++    {
++    void* pServer = (void*)ForwardingInterfaceStub::From((const void*)This)->m_punkServerObject;
++    *ppNewThis = pServer;
++    return (*(void***)pServer)[iMethod];
++    }
++
++#endif // _ARM_
++
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
+=1 190 23
