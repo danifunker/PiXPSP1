@@ -75,9 +75,9 @@ while (defined(my $c = shift @queue)) {
     # it, which its export definition gives; it is not read further unless asked for itself)
     if (!$whole{lc $c} && $m->{TARGETTYPE} =~ /^(DYNLINK|PROGRAM|PROGLIB|EXPORT_DRIVER|DRIVER|GDI_DRIVER)$/) { $r->{import} = 1; delete $r->{mac}; next }
     # what it links
-    for my $l (split " ", join(" ", map { $m->{$_} // "" } qw(TARGETLIBS LINKLIBS UMLIBS))) {
+    for my $l (split " ", join(" ", map { $m->{$_} // "" } qw(TARGETLIBS LINKLIBS UMLIBS OBJLIBFILES))) {
         (my $p = $l) =~ tr{\\}{/}; next unless $p =~ /\.lib$/i; my ($b) = $p =~ m{([^/]+)$};
-        next if $b =~ /^(libc\w*|libcmt\w*|libcntpr|msvcrt\w*|msvcirt|oldnames|libcp\w*|nt|ntdll|hal|ntoskrnl|chkstk|int64|bufferoverflow\w*|uuid)\.lib$/i;
+        next if $b =~ /^(libc\w*|libcmt\w*|libcntpr|msvcrt\w*|msvcirt|oldnames|libcp\w*|nt|ntdll|hal|ntoskrnl|chkstk|int64|bufferoverflow\w*)\.lib$/i;
         my $d;
         if ($p =~ m{^(.*)/obj/arm/[^/]+$} || $p =~ m{^(.*)/obj/[^/]+$}) {
             $d = $1; $d = $d =~ m{^\Q$NT\E/(.*)} ? $1 : norm("$c/$d");
