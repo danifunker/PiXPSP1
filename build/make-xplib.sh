@@ -112,6 +112,10 @@ MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
   if [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
   mkdir -p $O $W
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
+  # (and its include path, which a rule may give MIDL: -I$(INCLUDES:;= -I) of ole32\com\accctrl; no
+  # empty entries, which would leave an -I without its directory)
+  MACROS="$MACROS
+$(printf "%s\n" "$MAC" | grep -E "^INCLUDES=" | tr "\\\\" / | sed -E "s#/work/nt#$V#g; s#;[; ]*#;#g; s#=;#=#; s#;\$##")"
   # (and the directories its sources file names by their path from the component, CRYPTO_INC=..\..\..\..\inc
   # of dpapi\server, which the rules of its makefile.inc are written with)
   MACROS="$MACROS
@@ -126,7 +130,7 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
   # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
   # TARGET_CPP /EP with CDEFINES)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0|NTTARGETFILE0|NTTARGETFILES|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^NTTARGETFILE[0S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0|[A-Z0-9_]*NTTARGETFILE[0-9S]|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^[A-Z0-9_]*NTTARGETFILE[0-9S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
 TARGET_CPP=cl
 CLEANSE_PUBLISHED_HDR=copy
 BASEDIR=$V
@@ -261,6 +265,9 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   case $s in *[\\/]*) ;; *) [ -f "$f" ] || { n=$(ls "$(dirname $VD)" 2>/dev/null | grep -ixF "$s" | head -1) && [ -n "$n" ] && f=$(dirname $VD)/$n; } ;; esac
   # (or in $(O), where pass 0 made it: the stubs of rpc\runtime\rtifs, {$(O)\}.c{$(O)\}.obj)
   case $s in *[\\/]*) ;; *) [ -f "$f" ] || { n=$(ls "$O" 2>/dev/null | grep -ixF "$s" | head -1) && [ -n "$n" ] && f=$O/$n; } ;; esac
+  # (or one of $(O) that MIDL wrote in the directory of the component, MIDL_UUIDDIR=. of spooler\idl:
+  # $(O)\bidispl_i.c)
+  case $(echo $s | tr "\\\\" /) in obj/arm/*) [ -f "$f" ] || { n=$(ls "$VD" 2>/dev/null | grep -ixF "$(basename "$(echo $s | tr "\\\\" /)")" | head -1) && [ -n "$n" ] && f=$VD/$n; } ;; esac
   # (or the source of that name of another language, in its directory or in $(O): the object is
   # made of whichever is there, by the inference rules; ..\agfxc.c and ..\audiosrv_c.cpp of winmm,
   # which are agfxc.cpp and the audiosrv_c.c MIDL made)

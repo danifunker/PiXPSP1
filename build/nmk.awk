@@ -32,11 +32,16 @@ function subst(s, f, t,    out, i) {
 # s with the file name macros of target t ($@, $(@D) its directory, $(@B) its base name, $(@F)
 # its file name, $(@R) it without its extension), with pre before each: $ in a dependency line,
 # where nmake reads $$@ and $$(@D) as the target's (its dynamic dependents).
-function tnames(s, t, pre,    d, f, b) {
+function tnames(s, t, pre,    d, f, b, ref, i) {
     if (match(t, /.*[\/\\]/)) { d = substr(t, 1, RLENGTH - 1); f = substr(t, RLENGTH + 1) } else { d = "."; f = t }
     b = f; sub(/\.[^.]*$/, "", b)
     s = subst(s, pre "$(@D)", d); s = subst(s, pre "$(@B)", b); s = subst(s, pre "$(@F)", f)
     s = subst(s, pre "$(@R)", substr(t, 1, length(t) - length(f)) b)
+    # (the target with a substitution, $(@:.h=_c.c): the stub MIDL writes beside the header it is asked for)
+    while (match(s, /\$\(@:[^=)]*=[^)]*\)/)) {
+        ref = substr(s, RSTART + 4, RLENGTH - 5); i = index(ref, "=")
+        s = substr(s, 1, RSTART - 1) subst(t, substr(ref, 1, i - 1), substr(ref, i + 1)) substr(s, RSTART + RLENGTH)
+    }
     return subst(s, pre "$@", t)
 }
 

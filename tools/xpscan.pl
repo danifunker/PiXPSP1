@@ -28,7 +28,14 @@ system("mkdir", "-p", $out);
 # the libraries of the tree and the directories that make each; the interfaces and message files
 my (%libdirs, %gen);
 if (open(my $f, "<", "$REP/libindex.txt")) { while (<$f>) { chomp; my ($l, $d) = split /\t/; push @{$libdirs{lc $l}}, $d if defined $d } }
-if (open(my $f, "<", "$REP/genindex.txt")) { while (<$f>) { chomp; my ($n, $d) = split /\t/; $gen{lc $n} //= $d if defined $d } }
+# (the directory of the NT build of an interface before that of Windows 9x, and before the copy the SDK has of it)
+if (open(my $f, "<", "$REP/genindex.txt")) {
+    my %all; while (<$f>) { chomp; my ($n, $d) = split /\t/; push @{$all{lc $n}}, $d if defined $d }
+    for my $n (keys %all) {
+        my @d = sort { ($a =~ m{chicago|win9x|w95|cairo|^public/}i) <=> ($b =~ m{chicago|win9x|w95|cairo|^public/}i) } @{$all{$n}};
+        $gen{$n} = $d[0];
+    }
+}
 # pick LIBRARY COMPONENT [UNDER]: of the directories that make a library of that name, one below
 # UNDER if any (the directory its path names, which has no sources itself: ..\hwdb\$(O)\utils.lib),
 # else the nearest to the component that links it (unicode.lib of cryptoapi\common, not of a keyboard)
@@ -110,7 +117,7 @@ for my $s (`ls -d $V/*/published/sources $V/*/published/*/sources $V/*/published
 }
 # what the makefiles of a project make in their $(O) (unsup.h of wininet\inc, keysvc.h of
 # keysvc\server): the directory that makes NAME, the nearest to the component that asks
-my (%mk, %mkdone, %mkfrom);
+my (%mk, %mkdone, %mkfrom, %into);
 sub mkgen {
     my ($c, $name) = @_; my ($top) = $c =~ m{^([^/]+)};
     if (!$mkdone{lc $top}++) {
@@ -119,6 +126,9 @@ sub mkgen {
             # (in the $(O) of that directory, or of the one a path before it names: ..\inc\$(O)\x_i.c,
             # which a rule of a uuid directory copies from the directory of the interfaces)
             while (my $l = <$h>) {
+                # (a directory whose MIDL puts its stubs or identifiers in the $(O) of another,
+                # MIDL_UUIDDIR=..\uuid\$(O) of ctf\inc: that other is built after it)
+                if ($l =~ /^\s*(?:MIDL_UUIDDIR|PASS0_SOURCEDIR|PASS0_CLIENTDIR|PASS0_SERVERDIR|PASS0_HEADERDIR)\s*=\s*(\.\.[\\\/][\w.\\\/-]*?)[\\\/]?\$\(?O\)?\s*$/i) { push @{$into{lc norm("$d/$1")}}, $d }
                 while ($l =~ /((?:\.\.?[\\\/][\w.\\\/-]*?)?)\$\(?O\)?[\\\/]([\w.-]+\.(?:h|hxx|c|cpp|cxx|inl|idl))\b/gi) {
                     my ($pre, $name) = ($1, $2); my $w = $pre ne "" ? norm("$d/$pre") : $d;
                     if ($pre ne "") { unshift @{$mk{lc $name}}, $w; push @{$mkfrom{lc $name}}, [$d, $w] } else { push @{$mk{lc $name}}, $w }
@@ -182,6 +192,17 @@ sub scan_file {
 for my $r (values %comp) {
     my $m = $r->{mac} or next; my $c = $r->{name}; my $dir = ci("$V/$c") or next;
     my (%incs, %made);
+    # what another directory puts in its $(O) (the makefiles of its project read first), and the
+    # $(O) of other directories on its include path: those are built before it
+    mkgen($c, "");
+    need($c, $_, "puts its stubs in its \$(O)") for @{$into{lc $c} || []};
+    for my $i (split /;/, ($m->{INCLUDES} // "")) {
+        (my $p = $i) =~ tr{\\}{/}; $p =~ s/^\s+|\s+$//g;
+        next unless $p =~ m{^(.*?)/obj/arm(/|$)}i; my $d = $1;
+        if ($d =~ m{^\Q$NT\E/(.*)}i) { $d = $1 } elsif ($d =~ m{^/}) { next } else { $d = norm("$c/$d") }
+        my $v = ci("$V/$d") or next; ($d = $v) =~ s{^\Q$V\E/}{};
+        need($c, $d, "includes from its \$(O)") if has_sources($d);
+    }
     # what it makes itself: of its interfaces and message files, of its makefile
     for my $s (split " ", join(" ", map { $m->{$_} // "" } qw(SOURCES NTTARGETFILE0 NTTARGETFILES PASS0_PUBLISH))) {
         (my $p = $s) =~ tr{\\}{/}; $p =~ s/[{}=;]/ /g;
