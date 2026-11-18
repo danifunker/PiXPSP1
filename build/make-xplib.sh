@@ -30,11 +30,6 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
-# (a module of Perl a script of the tree uses, tools\shfusion2.bat, and the Perl of the build image
-# does not have: that of the host, beside the host tools)
-PM=$W/RASPI/obj/host/perl/Class/Struct.pm
-[ -f "$PM" ] || { mkdir -p "$(dirname "$PM")" && cp "$(perl -MClass::Struct -e "print \$INC{q(Class/Struct.pm)}")" "$PM"; } 2> /dev/null
-
 docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
@@ -105,7 +100,7 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
   # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
   # TARGET_CPP /EP with CDEFINES)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0|NTTARGETFILE0|NTTARGETFILES)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^NTTARGETFILE[0S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0|NTTARGETFILE0|NTTARGETFILES|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^NTTARGETFILE[0S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
 TARGET_CPP=cl
 CLEANSE_PUBLISHED_HDR=copy
 BASEDIR=$V
@@ -168,7 +163,7 @@ if [ -n "$MK" ]; then
     t=$(echo $t | tr "\\\\" /)
     case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t" ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
-      */*) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O || { echo "   pass 0 failed: $t"; exit 1; }; echo "   pass 0: $t"; fi ;;
+      */*) case $t in /work/nt/*/obj/arm/*) t=$V/${t#/work/nt/}; t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; fi ;;
     esac
@@ -182,7 +177,9 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   [ -n "$m0" ] || continue
   # (that of base\ntos makes the headers of the kernel: the header pass of the port, xpgen.sh, has)
   case $d in base/ntos) continue ;; esac
-  t0=$(nmk_flat $V/$d/$m0 | sed -nE "s/^([A-Za-z_][A-Za-z0-9_.]*)[ \t]*:[^=].*/\\1/p" | head -1)
+  t0=$(nmk_flat $V/$d/$m0 | sed -nE "s/^([A-Za-z_][A-Za-z0-9_.]*)[ \t]*:([^=].*)?$/\\1/p" | head -1)
+  # (never its clean, should that come first)
+  [ "$t0" != clean ] || continue
   [ -n "$t0" ] || continue
   RUN_ALL=1 run $d $m0 $t0 $O || { echo "   pass 0 failed: $d/$m0"; exit 1; }
   echo "   pass 0: $d/$m0 ($t0)"

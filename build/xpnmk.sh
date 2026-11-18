@@ -235,3 +235,5 @@ nmk_filter() {
 nmk_wcshdr() { nmk_filter wcshdr "$@"; }
 nmk_ws2hdr() { nmk_filter ws2hdr "$@"; }
 }
+# cleaninf [-w] IN OUT: the INF, its comments left in
+nmk_cleaninf() { local a=("$@"); cp "${a[-2]}" "$(nmk_o "${a[-1]}")"; }
