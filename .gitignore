@@ -296,3 +296,4 @@ ported/shell/shell32/unicpp/startmnu.cpp
 ported/com/ole32/oleprx32/proxy/pipes.cxx
 ported/com/ole32/com/txf/inc/txfutil.h
 ported/ds/security/cryptoapi/common/unicode/guid.cpp
+ported/shell/shell32/duiinfo.h
