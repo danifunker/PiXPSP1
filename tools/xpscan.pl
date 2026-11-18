@@ -110,7 +110,7 @@ for my $s (`ls -d $V/*/published/sources $V/*/published/*/sources $V/*/published
 }
 # what the makefiles of a project make in their $(O) (unsup.h of wininet\inc, keysvc.h of
 # keysvc\server): the directory that makes NAME, the nearest to the component that asks
-my (%mk, %mkdone);
+my (%mk, %mkdone, %mkfrom);
 sub mkgen {
     my ($c, $name) = @_; my ($top) = $c =~ m{^([^/]+)};
     if (!$mkdone{lc $top}++) {
@@ -121,7 +121,7 @@ sub mkgen {
             while (my $l = <$h>) {
                 while ($l =~ /((?:\.\.?[\\\/][\w.\\\/-]*?)?)\$\(?O\)?[\\\/]([\w.-]+\.(?:h|hxx|c|cpp|cxx|inl|idl))\b/gi) {
                     my ($pre, $name) = ($1, $2); my $w = $pre ne "" ? norm("$d/$pre") : $d;
-                    if ($pre ne "") { unshift @{$mk{lc $name}}, $w } else { push @{$mk{lc $name}}, $w }
+                    if ($pre ne "") { unshift @{$mk{lc $name}}, $w; push @{$mkfrom{lc $name}}, [$d, $w] } else { push @{$mk{lc $name}}, $w }
                 }
             }
         }
@@ -192,6 +192,8 @@ for my $r (values %comp) {
     for my $s (@src) {
         (my $p = $s) =~ tr{\\}{/}; next unless $p =~ /\.(c|cpp|cxx|asm|s)$/i; my ($b) = $p =~ m{([^/]+)$};
         if ($p =~ m{(^|/)obj/arm/}) {
+            # (one a rule of its makefile copies from the $(O) of another directory: that one first)
+            mkgen($c, $b); for my $e (@{$mkfrom{lc $b} || []}) { need($c, $e->[1], "makes $b") if lc $e->[0] eq lc $c }
             next if $made{lc $b};
             (my $stem = lc $b) =~ s/(_c|_s|_i|_p|_c_stub|_s_stub)?\.\w+$//;
             my $g = $gen{$stem} // mkgen($c, $b);
