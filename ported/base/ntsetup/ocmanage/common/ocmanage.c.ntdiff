@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntsetup/ocmanage/common/ocmanage.c
+#crlf
+=1 1 1270
++#elif defined(_ARM_)
++    lstrcat(ComponentsSection,TEXT(".arm"));
+=1 1271 1837

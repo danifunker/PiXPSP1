@@ -1,0 +1,5 @@
+#ntdiff nt/base/subsys/sm/sfc/files/sfcfiles.c
+#crlf
+=1 1 38
++#elif defined(_X86_) || defined(_ARM_)    // (the files of the 32-bit system on ARM: those of x86)
+=1 40 328

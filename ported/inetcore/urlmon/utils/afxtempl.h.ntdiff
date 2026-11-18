@@ -1,0 +1,9 @@
+#ntdiff nt/inetcore/urlmon/utils/afxtempl.h
+#crlf
+=1 1 825
++typename CList<TYPE, ARG_TYPE>::CNode*
+=1 827 519
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1347 43
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1391 360

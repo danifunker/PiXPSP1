@@ -1,0 +1,5 @@
+#ntdiff nt/com/ole32/com/objact/actvator.cxx
+#crlf
+=1 1 1117
++                           ppOutActProperties, &CProcessActivator::GCOCallback);
+=1 1119 1363

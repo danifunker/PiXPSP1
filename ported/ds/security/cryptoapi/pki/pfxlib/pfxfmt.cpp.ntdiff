@@ -1,0 +1,11 @@
+#ntdiff nt/ds/security/cryptoapi/pki/pfxlib/pfxfmt.cpp
+#crlf
+=1 1 1447
++    if (!IPFX_Asn1ToObjectID( (OID)&szOID_PKCS_12_KEY_BAG, &oKeyBag))
++	    return FALSE;
++
++    if (!IPFX_Asn1ToObjectID( (OID)&szOID_PKCS_12_CERT_BAG, &oCertBag))
++	    return FALSE;
++
++    if (!IPFX_Asn1ToObjectID( (OID)&szOID_PKCS_12_SHROUDEDKEY_BAG, &oShroudedKeyBag))
+=1 1455 415

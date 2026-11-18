@@ -1,0 +1,5 @@
+#ntdiff nt/com/ole32/ih/getif.hxx
+#crlf
+=1 1 25
++extern "C" int GetInterfaceFromWindowProp(
+=1 27 6

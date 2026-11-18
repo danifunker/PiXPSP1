@@ -1,0 +1,5 @@
+#ntdiff nt/com/ole32/com/dcomrem/stdid.hxx
+#crlf
+=1 1 107
++    const IUnknown *&GetIdentity(void){ return (const IUnknown *&)m_pUnkControl; };
+=1 109 128

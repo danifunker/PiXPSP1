@@ -103,6 +103,8 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
 $(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0|NTTARGETFILE0|NTTARGETFILES)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^NTTARGETFILE[0S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
 TARGET_CPP=cl
 CLEANSE_PUBLISHED_HDR=copy
+BASEDIR=$V
+_OBJ_DIR=obj
 MIDL_CPP=/work/RASPI/obj/host/MIDLCPP.EXE"
   nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
   . ./xpnmk.sh

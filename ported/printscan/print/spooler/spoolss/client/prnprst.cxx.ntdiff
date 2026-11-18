@@ -1,0 +1,6 @@
+#ntdiff nt/printscan/print/spooler/spoolss/client/prnprst.cxx
+#crlf
+=1 1 522
++    LPCTSTR pszPrinterTemp;
++    LPCTSTR pszFile;
+=1 525 145
