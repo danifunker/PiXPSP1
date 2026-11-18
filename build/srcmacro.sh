@@ -246,6 +246,8 @@ function take(line,    d, w, rest, c, more, n, v, f, old, out, i) {
         d = line; sub(/^[ \t]*![ \t]*/, "", d)
         w = toupper(d); sub(/[ \t(].*/, "", w)
         rest = d; sub(/^[A-Za-z]+[ \t]*/, "", rest)
+        # (a comment after the name: "!ifdef NTMAKEENV    # Prevent ...", the makefiles of shell\lib)
+        if (w == "IFDEF" || w == "IFNDEF") sub(/[ \t]*#.*/, "", rest)
         if (w == "IF" || w == "IFDEF" || w == "IFNDEF") {
             c = w == "IF" ? cond(rest) : (w == "IFDEF" ? (trim(rest) in mac) : !(trim(rest) in mac))
             depth++; taken[depth] = c; on[depth] = on[depth - 1] && c

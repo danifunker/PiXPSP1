@@ -30,6 +30,11 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
+# (a module of Perl a script of the tree uses, tools\shfusion2.bat, and the Perl of the build image
+# does not have: that of the host, beside the host tools)
+PM=$W/RASPI/obj/host/perl/Class/Struct.pm
+[ -f "$PM" ] || { mkdir -p "$(dirname "$PM")" && cp "$(perl -MClass::Struct -e "print \$INC{q(Class/Struct.pm)}")" "$PM"; } 2> /dev/null
+
 docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
