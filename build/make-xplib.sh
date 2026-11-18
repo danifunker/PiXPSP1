@@ -291,6 +291,10 @@ for l in $(macro OBJLIBFILES); do
 done
 if [ $TT = LIBRARY ]; then
   ntlib $OUT/$NAME.lib $DIR/*.obj $OLIBS && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib" || exit 1
+  # (a library its TARGETPATH puts in the $(O) of a directory above, ..\..\$(_OBJ_DIR) of hwdb\utils\main:
+  # there too, where what links it names it, ..\hwdb\$(O)\utils.lib)
+  TP=$(macro TARGETPATH | tr -d " " | tr "\\\\" /)
+  case $TP in ..*) td=$(realpath -m "/$COMP/$TP"); td=${td%/obj}; mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;; esac
   # (and under the name PASS1_PUBLISH publishes it by, {$(O)\crypt.lib=$(PROJECT_LIB_PATH)\sys003.lib}:
   # what the images that link it name)
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
@@ -397,7 +401,7 @@ for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
-  f=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  f=; p=$(echo $l | tr "\\\\" /); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
   # NT 4.0 build, the C run-time, uuid.lib: those of XP before those of NT 4.0 of the same name, gre.lib)
