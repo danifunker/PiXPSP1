@@ -1,0 +1,17 @@
+#ntdiff nt/com/ole32/com/txf/inc/txfmalloc.h
+#crlf
+=1 1 114
++    inline void* __cdecl operator new(size_t cb)                     
+=1 116 3
++    inline void* __stdcall operator new(size_t cb, POOL_TYPE poolType) 
+=1 120 3
++    inline void* __stdcall operator new(size_t cb, POOL_TYPE poolType, PVOID pvReturnAddress) 
+=1 124 4
++    inline void __cdecl operator delete(void* pv) 
+=1 129 11
++    inline void* __cdecl operator new(size_t cb)
+=1 141 3
++    inline void* __cdecl operator new(size_t cb, POOL_TYPE poolType)
+=1 145 3
++    inline void __cdecl operator delete(void* pv) 
+=1 149 182

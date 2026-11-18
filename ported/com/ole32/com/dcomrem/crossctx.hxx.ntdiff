@@ -1,0 +1,5 @@
+#ntdiff nt/com/ole32/com/dcomrem/crossctx.hxx
+#crlf
+=1 1 489
++    const IUnknown *&GetIdentity()     { return((const IUnknown *&)_pServer); }
+=1 491 357

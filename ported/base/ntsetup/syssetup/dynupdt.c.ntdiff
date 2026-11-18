@@ -1,0 +1,9 @@
+#ntdiff nt/base/ntsetup/syssetup/dynupdt.c
+#crlf
+=1 1 263
++#elif defined(_ARM_)
++                    TEXT("\\arm")
+=1 264 527
++#elif defined(_ARM_)
++        TEXT("arm"),
+=1 791 947
