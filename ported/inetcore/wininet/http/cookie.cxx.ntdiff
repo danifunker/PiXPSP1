@@ -1,0 +1,17 @@
+#ntdiff nt/inetcore/wininet/http/cookie.cxx
+#crlf
+=1 1 1096
++    Purge(&CCookie::PurgeAll, NULL);
+=1 1098 66
++        Purge(&CCookie::PurgePersistent, NULL);
+=1 1165 5
++    if (!_fReadFromCacheFileNeeded && Purge(&CCookie::PurgeExpired, pftCurrent))
+=1 1171 11
++        _fReadFromCacheFileNeeded |= Purge(&CCookie::PurgeAll, NULL);
+=1 1183 246
++    Purge(&CCookie::PurgePersistent, NULL);
+=1 1430 1139
++                fWriteToCacheFileNeeded |= pLocation->Purge(&CCookie::PurgeByName, pchName);
+=1 2570 93
++        if (pLocationVictim->Purge(&CCookie::PurgeThis, pCookieVictim))
+=1 2664 1285
