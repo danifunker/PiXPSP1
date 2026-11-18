@@ -1,10 +1,13 @@
 #ntdiff nt/com/ole32/com/dcomrem/surract.cxx
 #crlf
-=1 1 141
+=1 1 86
++    static const int PING_INTERVAL;
+=1 88 54
 +    static const int TIMEOUT_SERVICES;
 =1 143 61
 +    static const int TIMEOUT_SPINLOCK;
 =1 205 51
 +const int CSurrogateProcessActivator::TIMEOUT_SPINLOCK = 1000;
 +const int CSurrogateProcessActivator::TIMEOUT_SERVICES = 20000;
-=1 258 2291
++const int CSurrogateProcessActivator::PING_INTERVAL    = 30000;
+=1 259 2290

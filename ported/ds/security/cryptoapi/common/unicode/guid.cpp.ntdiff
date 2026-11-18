@@ -1,0 +1,7 @@
+#ntdiff nt/ds/security/cryptoapi/common/unicode/guid.cpp
+#crlf
+=1 1 92
++    LPCWSTR pwsz;
++
++    pwsz = &pwszIn[1];  // pass the first {
+=1 96 118

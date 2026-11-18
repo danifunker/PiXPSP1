@@ -1,7 +1,5 @@
 #ntdiff nt/shell/shell32/regfldr.cpp
 #crlf
-=1 1 141
-+class CRegFolder : public CAggregatedUnknown
-=1 143 188
+=1 1 330
 +class CRegFolderEnum : public CObjectWithSite, public IEnumIDList
 =1 332 3435

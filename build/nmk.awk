@@ -105,6 +105,8 @@ function colon(s,    i, c, depth) {
 function names(h, t,    w, n, i) {
     # (a name of a directory either way: server\elf_s.c of a rule, server/elf_s.c among dependents)
     gsub(/\\/, "/", h); gsub(/\\/, "/", t)
+    # (in any case, as nmake takes the names of files: CommonControls_i.c of a rule, commoncontrols_i.c of SOURCES)
+    h = tolower(h); t = tolower(t)
     if (h == t)
         return 1
     if (t ~ /[ \t]/)
