@@ -1,0 +1,44 @@
+#!/usr/bin/perl
+# xpstartmenu.pl DIR OUTDIR: the Start menu of programs put on the setup card to try (the directory
+# EXTRA of build/make-xpsetupcard.sh, whose content goes to the root of the card): for each program
+# under DIR, a shortcut in a group of the Start menu of all users, made when the system is installed.
+# Written as XP's setup takes such additions: OUTDIR is the $OEM$ directory of the installation
+# source, with
+#   pintapps.inf   a setup INF whose [DefaultInstall] names a ProfileItems section for each program
+#                  (the name of the shortcut, its group, the program by the root of the system
+#                  drive, directory id 24, and its directory as the working directory);
+#   CMDLINES.TXT   the command that installs it, which setup runs before the first logon:
+#                  rundll32 setupapi,InstallHinfSection DefaultInstall 128 .\pintapps.inf
+# The groups: "PiNT Games" for what is in a directory named GAMES, "PiNT Apps" for the rest (the
+# programs are builds for NT 4.0 on ARM, of PINT and of ports for it). The name of a shortcut is
+# that of its program, as its file has it.
+use strict; use warnings;
+my ($dir, $out) = @ARGV;
+die "usage: xpstartmenu.pl DIR OUTDIR\n" unless defined $out && -d $dir;
+my @exe;
+sub walk { my $d = shift; opendir(my $h, "$dir/$d") or return; for my $e (sort readdir $h) { next if $e =~ /^\./; my $p = $d eq '' ? $e : "$d/$e"; if (-d "$dir/$p") { walk($p) } elsif ($e =~ /\.exe$/i) { push @exe, $p } } }
+walk('');
+exit 0 unless @exe;
+my (%seen, @item);
+for my $p (@exe) {
+    my @part = split m{/}, $p; my $file = pop @part;
+    (my $name = $file) =~ s/\.exe$//i;
+    my $group = (grep { lc $_ eq 'games' } @part) ? 'PiNT Games' : 'PiNT Apps';
+    # (two programs of one name in a group: the directory of the second with it)
+    $name .= " ($part[-1])" if $seen{lc "$group/$name"}++ && @part;
+    push @item, [$name, $group, join('\\', @part), $file];
+}
+mkdir $out unless -d $out;
+open(my $i, '>:raw', "$out/pintapps.inf") or die "xpstartmenu: $out/pintapps.inf: $!\n";
+my $n = 0; my @sec = map { 'Item' . ++$n } @item;
+print $i "; The Start menu groups of the programs put on the setup card to try (tools/xpstartmenu.pl).\r\n";
+print $i "[Version]\r\nSignature=\"\$Windows NT\$\"\r\n\r\n[DefaultInstall]\r\nProfileItems=", join(',', @sec), "\r\n";
+for my $k (0 .. $#item) {
+    my ($name, $group, $sub, $file) = @{$item[$k]};
+    print $i "\r\n[$sec[$k]]\r\nName=\"$name\"\r\nSubDir=\"$group\"\r\nCmdLine=24,\"$sub\",\"$file\"\r\nWorkingDir=24,\"$sub\"\r\n";
+}
+close $i;
+open(my $c, '>:raw', "$out/CMDLINES.TXT") or die "xpstartmenu: $out/CMDLINES.TXT: $!\n";
+print $c "[Commands]\r\n\"rundll32 setupapi,InstallHinfSection DefaultInstall 128 .\\pintapps.inf\"\r\n";
+close $c;
+print "   Start menu: ", scalar(@item), " programs in ", join(' and ', do { my %g; grep { !$g{$_}++ } map { $_->[1] } @item }), " (\$OEM\$\\pintapps.inf)\n";

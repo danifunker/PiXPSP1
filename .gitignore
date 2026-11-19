@@ -407,3 +407,4 @@ ported/base/crts/crtw32/stdcpp64/dlldef.cpp
 ported/shell/ext/shgina/dllreg.cpp
 ported/net/sockets/sockutil/sockutil.mc
 ported/net/tcpip/apis/iphlpapi/lib/ipconfig.c
+ported/com/ole32/dll/sources.inc

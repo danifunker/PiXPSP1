@@ -23,7 +23,8 @@ Abstract:
       - makes the directories of the user profiles (InitializeProfiles and
         CopySystemProfile of userenv.dll), saves the hive of the
         default user, and registers the DLLs syssetup.inf names
-        (RegisterOleControls of ctls.c);
+        (RegisterOleControls of ctls.c), and runs the commands of the
+        source's $OEM$\CMDLINES.TXT (ExecutePreinstallCommands of preinst.c);
       - creates the user account named on its command line, with no password,
         a member of Users (CreateLocalUserAccount);
       - ends setup in the registry as GUI setup does when it finishes: setup
@@ -606,6 +607,108 @@ Routine Description:
 }
 
 static
+VOID
+ExecutePreinstallCommands (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function runs the commands of the installation source's
+    $OEM$\CMDLINES.TXT, the place of XP's setup for what the maker of a
+    machine adds to an installation (ExecutePreinstallCommands of
+    syssetup\preinst.c): each line of its [Commands] section is a command
+    line in quotes, run in turn with $OEM$ the current directory and waited
+    for. Setup runs them before it saves the hive of the default user, so
+    that what they set for the user is every user's.
+
+    The port's setup card has such a file when it carries programs to try
+    (build/make-xpsetupcard.sh): its command installs the INF that makes
+    their groups of the Start menu.
+
+--*/
+
+{
+    WCHAR Directory[MAX_PATH + 32];
+    WCHAR FileName[MAX_PATH + 48];
+    WCHAR OldDirectory[MAX_PATH];
+    WCHAR Command[1024];
+    HINF Inf;
+    INFCONTEXT Context;
+    LONG Count;
+    LONG Index;
+    STARTUPINFOW StartupInfo;
+    PROCESS_INFORMATION Process;
+    DWORD ExitCode;
+
+    if (!GetSourcePath(Directory, MAX_PATH)) {
+        return;
+    }
+
+    wcscat(Directory, L"\\arm\\$OEM$");
+    wcscpy(FileName, Directory);
+    wcscat(FileName, L"\\CMDLINES.TXT");
+    if (GetFileAttributesW(FileName) == INVALID_FILE_ATTRIBUTES) {
+        return;
+    }
+
+    Inf = SetupOpenInfFileW(FileName, NULL, INF_STYLE_OLDNT, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        Log("%ls: error %lu", FileName, GetLastError());
+        return;
+    }
+
+    if (GetCurrentDirectoryW(MAX_PATH, OldDirectory) == 0) {
+        OldDirectory[0] = 0;
+    }
+
+    SetCurrentDirectoryW(Directory);
+    Count = SetupGetLineCountW(Inf, L"Commands");
+    for (Index = 0; Index < Count; Index += 1) {
+        if (!SetupGetLineByIndexW(Inf, L"Commands", (DWORD)Index, &Context) ||
+            !SetupGetStringFieldW(&Context, 1, Command, sizeof(Command) / sizeof(WCHAR), NULL)) {
+
+            Log("%ls: line %ld of [Commands] is not a command", FileName, Index + 1);
+            continue;
+        }
+
+        RtlZeroMemory(&StartupInfo, sizeof(StartupInfo));
+        StartupInfo.cb = sizeof(StartupInfo);
+        if (!CreateProcessW(NULL, Command, NULL, NULL, FALSE, 0, NULL, NULL, &StartupInfo, &Process)) {
+            Log("command \"%ls\": error %lu", Command, GetLastError());
+            continue;
+        }
+
+        //
+        // (setup waits for as long as the command takes; here no longer
+        // than five minutes, so that one that hangs does not hold the
+        // installation for ever)
+        //
+
+        if (WaitForSingleObject(Process.hProcess, 5 * 60 * 1000) == WAIT_OBJECT_0 &&
+            GetExitCodeProcess(Process.hProcess, &ExitCode)) {
+
+            Log("command \"%ls\": exit code %lu", Command, ExitCode);
+
+        } else {
+            Log("command \"%ls\" has not ended after five minutes", Command);
+        }
+
+        CloseHandle(Process.hThread);
+        CloseHandle(Process.hProcess);
+    }
+
+    SetupCloseInfFile(Inf);
+    if (OldDirectory[0] != 0) {
+        SetCurrentDirectoryW(OldDirectory);
+    }
+
+    return;
+}
+
+static
 BOOL
 InitializeUserProfiles (
     VOID
@@ -665,6 +768,13 @@ Routine Description:
     //
 
     RegisterOleControls();
+
+    //
+    // The commands of the installation source, before the hive of the
+    // default user is saved.
+    //
+
+    ExecutePreinstallCommands();
 
     //
     // The registry of a new user: the hive of the default user as setup has
@@ -809,6 +919,22 @@ WinMain (
     Log("pixpsetup %ws", CommandLine);
     while (*CommandLine == L' ') {
         CommandLine += 1;
+    }
+
+    //
+    // Its argument is the first word: as the prefix of the command of GUI
+    // setup (SetupCmdlinePrepend of txtsetup.sif) it is followed by that
+    // command, "setup -newsetup", which is left.
+    //
+
+    {
+        PWSTR End = CommandLine;
+
+        while (*End != 0 && *End != L' ') {
+            End += 1;
+        }
+
+        *End = 0;
     }
 
     if (!GetComputerNameW(ComputerName, &Length)) {

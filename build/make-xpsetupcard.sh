@@ -1,6 +1,3 @@
-# the side by side assemblies, which the setup pass of the installed system hands to sxs.dll
-# ([AssemblyDirectories] of syssetup.inf: asms under the directory of the platform; build/make-xpasms.sh)
-if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the card yet: asms (build/make-xpasms.sh)"; fi
 #!/usr/bin/env bash
 # The setup card of NT 5.1: MBR and one FAT32 partition with the Pi's GPU firmware, config.txt and
 # the ARC firmware (as build/make-xpcard.sh lays them out), the tag file of Windows XP Professional's
@@ -94,8 +91,17 @@ done
 # the driver cabinet and its index, which setup opens before it copies: the port's own, of the drivers
 # it has built (tools/xpdrivercab.pl; the cabinets of the CD are x86 code)
 perl $R/tools/xpdrivercab.pl $D/files/drvindex.inf $I $S || exit 1
+# the side by side assemblies, which the setup pass of the installed system hands to sxs.dll
+# ([AssemblyDirectories] of syssetup.inf: asms under the directory of the platform; build/make-xpasms.sh)
+if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the card yet: asms (build/make-xpasms.sh)"; fi
 # what setup would copy and the card lacks: out of the card's TXTSETUP.SIF, into SETUP-GAPS.txt
 perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-components2.txt $S/txtsetup.sif $R/SETUP-GAPS.txt
+
+# programs to try on the installed system, outside the system itself: a directory copied to the root of
+# the card as it is (EXTRA, by default pixp-build/nt4apps/disk when it is there: programs built for
+# NT 4.0 on ARM, \NT4APPS; none of it is in this repository)
+EXTRA=${EXTRA-$R/../../nt4apps/disk}
+if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then cp -r "$EXTRA"/. $T/; echo "   with $(ls "$EXTRA" | tr "\n" " ")of $EXTRA"; perl $R/tools/xpstartmenu.pl "$EXTRA" "$S/\$OEM\$"; fi
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)

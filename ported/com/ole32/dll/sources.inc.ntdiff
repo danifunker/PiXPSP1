@@ -1,0 +1,6 @@
+#ntdiff nt/com/ole32/dll/sources.inc
+#crlf
+=1 1 3
++# (the port: not on ARM, which has no Wx86, the x86 emulator of the RISC ports)
++!IF $(386) || $(WIN64) || $(ARM)
+=1 5 4
