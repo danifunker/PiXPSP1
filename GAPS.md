@@ -96,8 +96,7 @@ setup would copy that are not built yet.)
   pictures other than bitmaps, icons and metafiles (GIF, JPEG, PNG) do not load, as Wine decodes them
   through the Windows Imaging Component, which XP does not have (`OleLoadPicture` fails with E_NOTIMPL);
   `GetFinalPathNameByHandleW`, `RegDeleteKeyExW` and `GdiGetCharDimensions` are supplied beside it
-  (`tools/wine/winecompat.c`). It is built from a whole tree of Wine and is not yet in `third_party/wine`
-  (`tools/wine-vendor.sh`). Whether XP's `stdole2.tlb` and type library registration work with it has
+  (`tools/wine/winecompat.c`).  Whether XP's `stdole2.tlb` and type library registration work with it has
   not been tried.
 - **msvcp60.dll** is built of XP's sources of the C++ library, but against NT 4.0's `msvcrt.dll`, which
   does not export the locale state the library reads. That state is linked into msvcp60.dll itself

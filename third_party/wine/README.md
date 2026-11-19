@@ -15,6 +15,7 @@ is built as a library of its own, with the same exports as the original, by `bui
 | `cabinet.dll` | `dlls/cabinet`, `libs/zlib` | the cabinet library |
 | `jscript.dll` | `dlls/jscript` | the JScript engine |
 | `vbscript.dll` | `dlls/vbscript` | the VBScript engine |
+| `oleaut32.dll` | `dlls/oleaut32` | OLE Automation (no Microsoft tree has a source XP's images can use) |
 
 ## What is here
 
@@ -33,6 +34,7 @@ is built as a library of its own, with the same exports as the original, by `bui
 | Patch | File | Change |
 | --- | --- | --- |
 | `jscript-arraybuf-align.patch` | `dlls/jscript/arraybuf.c` | `DECLSPEC_ALIGN(sizeof(double))` written as `DECLSPEC_ALIGN(8)`: Microsoft C takes no `sizeof` there |
+| `asm-block-end.patch` | `include/wine/asm.h` | a line continuation missing in two macros, which left a brace alone in the file for a compiler that is not GNU C |
 
 What a module needs that the system here lacks (a few routines of newer C run-times and of newer
 versions of Windows) is not patched into Wine but supplied beside it, in `tools/wine/winecompat.c`

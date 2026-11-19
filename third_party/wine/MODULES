@@ -2,3 +2,4 @@
 dlls/cabinet libs/zlib
 dlls/jscript
 dlls/vbscript
+dlls/oleaut32
