@@ -1,0 +1,16 @@
+#ntdiff nt/base/ntdll/amd64/critsect.c
+#crlf
+=1 1 156
++
++    } else {
++
++        //
++        // A recursive entry counted the lock as well (RtlEnterCriticalSection,
++        // RtlTryEnterCriticalSection): it is given back, as the leave of x86
++        // does (i386\critsect.asm). Without this the lock count of a section
++        // entered recursively never returns to free, and after its owner has
++        // left it RtlTryEnterCriticalSection fails for ever.
++        //
++
++        InterlockedDecrement(&CriticalSection->LockCount);
+=1 157 63

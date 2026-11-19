@@ -152,7 +152,9 @@ Routine Description:
     InitializeObjectAttributes(&ObjectAttributes, NULL, 0, NULL, NULL);
     ObjectAttributes.SecurityQualityOfService = &SecurityQualityOfService;
 
+    Log("opening the policy of the LSA");
     Status = LsaOpenPolicy(NULL, &ObjectAttributes, MAXIMUM_ALLOWED, &PolicyHandle);
+    Log("LsaOpenPolicy: status %08lx", Status);
     if (!NT_SUCCESS(Status)) {
         Log("LsaOpenPolicy: status %08lx", Status);
         return FALSE;
@@ -358,6 +360,7 @@ WinMain (
     }
 
     Result = WaitForSam();
+    Log("the SAM service has started");
     Result = Result && SetDomains(ComputerName);
     if (Result && *CommandLine != 0) {
         Result = CreateUser(CommandLine);

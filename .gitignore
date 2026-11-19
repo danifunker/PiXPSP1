@@ -365,3 +365,4 @@ ported/base/win32/client/process.c
 ported/base/win32/client/vdm.c
 ported/base/win32/server/srvsxs.c
 ported/base/stublibs/delay/sources
+ported/base/ntdll/amd64/critsect.c
