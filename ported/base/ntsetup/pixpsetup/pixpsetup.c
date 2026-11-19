@@ -14,12 +14,16 @@ Abstract:
     security of the installation, with the same calls, and marks setup done:
 
       - waits for SAM (WaitForSamService of syssetup.c);
+      - installs the side by side assemblies of the installation source
+        (SideBySidePopulateCopyQueue and SideBySideFinish of copy.c);
       - names the account domain after the computer (SetAccountsDomainSid of
         syssetup\security.c);
       - puts the computer in the workgroup WORKGROUP (the network setup's
         default, NetpSetLsaPrimaryDomain);
       - makes the directories of the user profiles (InitializeProfiles and
-        CopySystemProfile of userenv.dll);
+        CopySystemProfile of userenv.dll), saves the hive of the
+        default user, and registers the DLLs syssetup.inf names
+        (RegisterOleControls of ctls.c);
       - creates the user account named on its command line, with no password,
         a member of Users (CreateLocalUserAccount);
       - ends setup in the registry as GUI setup does when it finishes: setup
@@ -40,6 +44,7 @@ Abstract:
 #include <ntlsa.h>
 #include <lm.h>
 #include <setupapi.h>
+#include <sxsapi.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
@@ -256,6 +261,243 @@ Routine Description:
 
     Log("user %ws, member of %ws", UserName, GroupName);
     return TRUE;
+}
+
+static
+BOOL
+GetSourcePath (
+    OUT PWSTR Path,
+    IN ULONG PathChars
+    )
+
+/*++
+
+Routine Description:
+
+    This function returns the directory setup installs from, as text setup
+    recorded it for GUI setup: "sourcepath" of [data] in $winnt$.inf of the
+    system directory, the name of a device of NT
+    (\device\harddisk0\partition1\). It is given as a path of Win32: by the
+    drive letter of the volume the device is, as syssetup makes its
+    SourcePath.
+
+--*/
+
+{
+    WCHAR InfName[MAX_PATH + 16];
+    WCHAR NtPath[MAX_PATH];
+    WCHAR Target[MAX_PATH];
+    WCHAR DriveTarget[MAX_PATH];
+    WCHAR Drive[3];
+    UNICODE_STRING Name;
+    UNICODE_STRING Link;
+    OBJECT_ATTRIBUTES ObjectAttributes;
+    HANDLE Handle;
+    NTSTATUS Status;
+    PWSTR Rest;
+    WCHAR Saved;
+    ULONG Length;
+
+    GetSystemDirectoryW(InfName, MAX_PATH);
+    wcscat(InfName, L"\\$winnt$.inf");
+    if (GetPrivateProfileStringW(L"data", L"sourcepath", L"", NtPath, MAX_PATH, InfName) == 0) {
+        Log("no sourcepath in $winnt$.inf");
+        return FALSE;
+    }
+
+    //
+    // The device is the path as far as it names objects: one component is
+    // taken off the end until what is left opens as a symbolic link
+    // (\device\harddisk0\partition1) or nothing is left.
+    //
+
+    Length = wcslen(NtPath);
+    while (Length > 1 && NtPath[Length - 1] == L'\\') {
+        Length -= 1;
+        NtPath[Length] = 0;
+    }
+
+    Rest = NtPath + Length;
+    wcscpy(Target, NtPath);
+    for (;;) {
+        Saved = *Rest;
+        *Rest = 0;
+        RtlInitUnicodeString(&Name, NtPath);
+        InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, NULL, NULL);
+        Status = NtOpenSymbolicLinkObject(&Handle, SYMBOLIC_LINK_QUERY, &ObjectAttributes);
+        *Rest = Saved;
+        if (NT_SUCCESS(Status)) {
+            Link.Buffer = Target;
+            Link.Length = 0;
+            Link.MaximumLength = sizeof(Target) - sizeof(WCHAR);
+            Status = NtQuerySymbolicLinkObject(Handle, &Link, NULL);
+            NtClose(Handle);
+            if (!NT_SUCCESS(Status)) {
+                Log("the device of %ls: status %08lx", NtPath, Status);
+                return FALSE;
+            }
+
+            Target[Link.Length / sizeof(WCHAR)] = 0;
+            break;
+        }
+
+        while (Rest > NtPath && *--Rest != L'\\') {
+        }
+
+        if (Rest == NtPath) {
+
+            //
+            // No link in it: the device as it is named.
+            //
+
+            Rest = NtPath + wcslen(NtPath);
+            break;
+        }
+    }
+
+    //
+    // The drive letter whose device this is.
+    //
+
+    Drive[1] = L':';
+    Drive[2] = 0;
+    for (Drive[0] = L'A'; Drive[0] <= L'Z'; Drive[0] += 1) {
+        if (QueryDosDeviceW(Drive, DriveTarget, MAX_PATH) != 0 &&
+            _wcsicmp(DriveTarget, Target) == 0) {
+
+            if (wcslen(Rest) + 3 > PathChars) {
+                return FALSE;
+            }
+
+            wcscpy(Path, Drive);
+            wcscat(Path, Rest);
+            return TRUE;
+        }
+    }
+
+    Log("no drive letter for %ls (%ls)", NtPath, Target);
+    return FALSE;
+}
+
+static
+VOID
+InstallAssemblies (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function installs the side by side assemblies of the system: the
+    "asms" directory of the installation source ([AssemblyDirectories] of
+    syssetup.inf, under the directory of the platform) handed to the side by
+    side installer, sxs.dll, which makes WinSxS of it. It is what GUI setup
+    does (syssetup\copy.c, SideBySidePopulateCopyQueue and SideBySideFinish):
+    the same three calls with the same flags, without a file queue (the
+    installer copies the files itself) and without the prompt for a disk.
+
+    A source without that directory is no failure: there are then no
+    assemblies, and what needs one does not start.
+
+--*/
+
+{
+    WCHAR Root[MAX_PATH + 32];
+    HMODULE Sxs;
+    PSXS_BEGIN_ASSEMBLY_INSTALL BeginInstall;
+    PSXS_END_ASSEMBLY_INSTALL EndInstall;
+    PSXS_INSTALL_W Install;
+    SXS_INSTALLW InstallData;
+    SXS_INSTALL_REFERENCEW Reference;
+    PVOID Context;
+    BOOL Success;
+    DWORD Error;
+
+    if (!GetSourcePath(Root, MAX_PATH)) {
+        return;
+    }
+
+    wcscat(Root, L"\\arm\\asms");
+    if (GetFileAttributesW(Root) == INVALID_FILE_ATTRIBUTES) {
+        Log("no assemblies to install: no %ls", Root);
+        return;
+    }
+
+    Sxs = LoadLibraryW(SXS_DLL_NAME_W);
+    if (Sxs == NULL) {
+        Log("sxs.dll: error %lu", GetLastError());
+        return;
+    }
+
+    BeginInstall = (PSXS_BEGIN_ASSEMBLY_INSTALL)GetProcAddress(Sxs, SXS_BEGIN_ASSEMBLY_INSTALL);
+    EndInstall = (PSXS_END_ASSEMBLY_INSTALL)GetProcAddress(Sxs, SXS_END_ASSEMBLY_INSTALL);
+    Install = (PSXS_INSTALL_W)GetProcAddress(Sxs, SXS_INSTALL_W);
+    if (BeginInstall == NULL || EndInstall == NULL || Install == NULL) {
+        Log("sxs.dll lacks the routines that install assemblies");
+        FreeLibrary(Sxs);
+        return;
+    }
+
+    Context = NULL;
+    if (!BeginInstall(SXS_BEGIN_ASSEMBLY_INSTALL_FLAG_NOT_TRANSACTIONAL |
+                          SXS_BEGIN_ASSEMBLY_INSTALL_FLAG_NO_VERIFY |
+                          SXS_BEGIN_ASSEMBLY_INSTALL_FLAG_REPLACE_EXISTING,
+                      NULL,
+                      NULL,
+                      NULL,
+                      NULL,
+                      &Context)) {
+
+        Log("SxsBeginAssemblyInstall: error %lu", GetLastError());
+        FreeLibrary(Sxs);
+        return;
+    }
+
+    //
+    // All of them are assemblies the installation of the system put there.
+    //
+
+    RtlZeroMemory(&Reference, sizeof(Reference));
+    Reference.cbSize = sizeof(Reference);
+    Reference.guidScheme = SXS_INSTALL_REFERENCE_SCHEME_OSINSTALL;
+
+    RtlZeroMemory(&InstallData, sizeof(InstallData));
+    InstallData.cbSize = sizeof(InstallData);
+    InstallData.dwFlags = SXS_INSTALL_FLAG_FROM_DIRECTORY |
+                          SXS_INSTALL_FLAG_FROM_DIRECTORY_RECURSIVE |
+                          SXS_INSTALL_FLAG_REFERENCE_VALID |
+                          SXS_INSTALL_FLAG_REFRESH_PROMPT_VALID |
+                          SXS_INSTALL_FLAG_INSTALL_COOKIE_VALID |
+                          SXS_INSTALL_FLAG_INSTALLED_BY_OSSETUP |
+                          SXS_INSTALL_FLAG_CODEBASE_URL_VALID;
+
+    InstallData.lpReference = &Reference;
+    InstallData.lpRefreshPrompt = L"Windows XP";
+    InstallData.pvInstallCookie = Context;
+    InstallData.lpCodebaseURL = Root;
+    InstallData.lpManifestPath = Root;
+
+    Success = Install(&InstallData);
+    Error = GetLastError();
+    if (!Success) {
+        Log("SxsInstallW of %ls: error %lu", Root, Error);
+    }
+
+    if (!EndInstall(Context,
+                    Success ? SXS_END_ASSEMBLY_INSTALL_FLAG_COMMIT : SXS_END_ASSEMBLY_INSTALL_FLAG_ABORT,
+                    NULL)) {
+
+        Log("SxsEndAssemblyInstall: error %lu", GetLastError());
+        Success = FALSE;
+    }
+
+    if (Success) {
+        Log("the assemblies of %ls are installed", Root);
+    }
+
+    FreeLibrary(Sxs);
+    return;
 }
 
 static ULONG ControlsRegistered;
@@ -576,6 +818,24 @@ WinMain (
 
     Result = WaitForSam();
     Log("the SAM service has started");
+    InstallAssemblies();
+
+    //
+    // "/asms" alone: the assemblies of the installation source installed again
+    // on a system that is set up (a boot with setup in progress and this the
+    // setup command), and nothing else.
+    //
+
+    if (_wcsicmp(CommandLine, L"/asms") == 0) {
+        EndSetup();
+        Log("done");
+        if (LogFile != INVALID_HANDLE_VALUE) {
+            CloseHandle(LogFile);
+        }
+
+        return 0;
+    }
+
     Result = InitializeUserProfiles() && Result;
     Result = Result && SetDomains(ComputerName);
     if (Result && *CommandLine != 0) {

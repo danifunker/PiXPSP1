@@ -1,3 +1,6 @@
+# the side by side assemblies, which the setup pass of the installed system hands to sxs.dll
+# ([AssemblyDirectories] of syssetup.inf: asms under the directory of the platform; build/make-xpasms.sh)
+if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the card yet: asms (build/make-xpasms.sh)"; fi
 #!/usr/bin/env bash
 # The setup card of NT 5.1: MBR and one FAT32 partition with the Pi's GPU firmware, config.txt and
 # the ARC firmware (as build/make-xpcard.sh lays them out), the tag file of Windows XP Professional's

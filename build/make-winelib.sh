@@ -122,7 +122,7 @@ for l in $XLIBS; do for s in $WS/$l/*.c; do [ -z "$ONLY" ] || continue; cc $s $T
 # side of Wine are left out)
 if [ -z "$ONLY" ]; then
     mkdir -p $T/crt0
-    for s in $WS/dlls/winecrt0/*.c /work/RASPI/tools/wine/winecompat.c; do
+    for s in $WS/dlls/winecrt0/*.c /work/RASPI/tools/wine/winecompat*.c; do
         case $(basename $s) in arm64ec.c|dll_soinit.c|exception.c|setjmp.c|unix_lib.c|exe16_entry.c|crt_dllmain.c|crt_fltused.c) continue ;; esac
         cl $OPT -showIncludes $DEFS $INC -Fo$T/crt0/$(basename ${s%.c}).obj $s > $T/crt0/$(basename ${s%.c}).err 2>&1 || echo "   (winecrt0: $(basename $s) not compiled: $(grep -m1 -E "error|fatal" $T/crt0/$(basename ${s%.c}).err | sed "s/.*[\\\\\\/]//" | cut -c1-100))"
     done

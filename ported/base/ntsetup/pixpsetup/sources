@@ -19,7 +19,7 @@ UMTYPE=windows
 UMENTRY=winmain
 USE_MSVCRT=1
 
-INCLUDES=$(BASE_INC_PATH);$(DS_INC_PATH)
+INCLUDES=$(BASEDIR)\public\internal\base\inc;$(BASEDIR)\public\internal\ds\inc
 
 C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
 

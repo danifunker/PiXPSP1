@@ -58,16 +58,27 @@ setup would copy that are not built yet.)
   profiles (`InitializeProfiles`, `CopySystemProfile` of userenv), the hive of the default user
   (`Default User\NTUSER.DAT` saved of `HKEY_USERS\.DEFAULT`), the registration of the DLLs
   `syssetup.inf` lists (`RegistrationPhase1`, `RegistrationCrypto`, `RegistrationPhase2` through
-  `SetupInstallFromInfSection`), the names of the account domain and workgroup, one account (member of
+  `SetupInstallFromInfSection`), the side by side assemblies of the installation source, the names of the account domain and workgroup, one account (member of
   Users, blank password), and the end of setup (`ProductType`, `BootExecute`, the Setup values). Everything
   else GUI setup does is missing: the Administrator's password and the Guest account's state as setup leaves
   them, regional settings, the INF installs of optional components, device installation, Start Menu
-  groups, side by side assemblies (below), security templates, `setupapi.log`/`setuperr.log`. The earlier
+  groups, security templates, `setupapi.log`/`setuperr.log`. The earlier
   crash of setup.exe was the empty delay-load helper (fixed); real GUI setup has not been tried again since.
-- **Side by side assemblies.** `WinSxS` is empty: GUI setup installs the assemblies (`asms`), and the port
-  builds neither the assembly manifests nor the catalogs. `system32\comctl32.dll` is the version 6 build
-  (`shell\comctl32\v6`), where XP has version 5.82 there and version 6 in `WinSxS`; `logonui.exe.manifest`
-  (the dependency on Common-Controls 6.0.0.0) is not installed, as activation would fail without the assembly.
+- **Side by side assemblies** are installed as XP installs them: the build lays out the `asms` tree
+  (`build/make-xpasms.sh`), the setup pass hands it to `sxs.dll` (`SxsBeginAssemblyInstall`, `SxsInstallW`,
+  `SxsEndAssemblyInstall` with syssetup's flags), and `sxs.dll` makes `WinSxS`. So far Common-Controls
+  6.0.10.0 and its policy (6.0.0.0-6.0.10.0); `system32\comctl32.dll` is version 5.82. What differs from XP:
+  - *The catalogs are unsigned* (`tools/xpmakecat.pl`; XP's `makecat` needs catalog functions the Wine of
+    the build host only stubs). The installer copies a catalog without checking it while setup is in
+    progress, which is how these install. An assembly installed outside setup (an application's own), and
+    a Windows File Protection scan of `WinSxS`, check the signature and the strong name against the
+    public key token: neither can pass for the port's assemblies. The structure was checked with
+    `openssl asn1parse`, not by a reader of Windows.
+  - *The file hashes* of the manifests are computed by the port (`tools/xpsxsman.pl`: the PE digest stream
+    of imagehlp, re-implemented from `dice.cxx`). `sxs.dll` verified the one of comctl32.dll at install; a
+    64-bit image, or one with a `.debug` section, has not been through it.
+  - *Not built yet:* GDI+ (gdiplus.dll itself is not built), the C run-time assemblies of `base\crts\asms`
+    (they wait for XP's own msvcrt), the manifests XP carries as resources of programs were not reviewed.
 - **Blank passwords at the console.** winlogon sets the MSV1_0 process options (allow blank password, no
   admin lockout, no forced guest) after the services are up, as XP's winlogon is understood to; where exactly
   the XP binary does it was not checked.
@@ -104,18 +115,11 @@ setup would copy that are not built yet.)
   collation, case mapping and time formatting it needs are XP's sources compiled as for one thread
   (`crtstr.c`, `crtmap.c`, `crttime.c`). Only `std::_Lockit` is known to be exercised (oleacc). Closes
   with XP's own msvcrt.dll.
-- **shgina's DllInstall** (the Welcome screen as the default for a workgroup machine, the manifests of
-  logonui) is not reached by the setup pass that made the present test disk: `LogonType` is seeded
-  (`build/xpwelcome.reg`). With oleaut32 working its `DllRegisterServer` may now succeed and `DllInstall`
-  run (it does: next entry).
 - **Explorer** runs as the shell once the setup pass has registered the shell's DLLs (shell32, browseui,
   shdocvw must be on the disk when it runs; explorer.exe in the Windows directory). Seen: taskbar, Start
   menu, Recycle Bin, as Administrator and as the limited user. Nothing in it was exercised beyond that.
-- **logonui and its manifest.** shgina's `DllInstall` now runs in the setup pass and writes
-  `logonui.exe.manifest` and `WindowsLogon.manifest` (a dependency on Common-Controls 6.0.0.0). With them
-  there logonui does not start, the assembly not being in `WinSxS`, and winlogon shows the classic
-  dialog. On the test disk the two files are deleted by hand after the setup pass, and `LogonType` is
-  still seeded (`build/xpwelcome.reg`: shgina sets it for x86 alone). Closes with the side by side
-  assemblies installed.
+- **The Welcome screen as the default.** shgina sets `LogonType` when it is registered (`DllInstall`), in XP
+  for x86 alone; the port has it for ARM too (`dllreg.cpp`). logonui runs with the manifest shgina writes
+  for it, against the Common-Controls assembly of `WinSxS`. No seed and nothing by hand any more.
 - **credui.dll** lacks `SCardUIInit`/`SCardUIExit`: `scuisupp.lib` is written with MFC, which is not built
   for ARM. It is kept off the disk. comdlg32.dll links whole (its `ntcpp` library was not built before).
