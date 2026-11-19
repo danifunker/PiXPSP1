@@ -448,7 +448,7 @@ for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
-  f=; p=$(echo $l | tr "\\\\" /); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  f=; c=; p=$(echo $l | tr "\\\\" /); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
   case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/arm/*) pd=$(dirname "$(echo $p | tr A-Z a-z)"); pd=${pd#/work/nt}; pd=${pd%/arm}; [ -n "$f" ] || f=$(find $IL$pd -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
