@@ -1,0 +1,32 @@
+!IF 0
+
+rsa32k.lib: rsa32.lib for the drivers of the system (ksecdd), which the tree has as another x86
+binary: the same sources (they call nothing of the system).
+
+rsa32.lib: the library of message digests and ciphers the system links (DS_LIB_PATH), which the
+XP SP1 tree has only as a binary of x86. The port's has what the system's programs take from it:
+MD4 (md4.c), MD5 (md5.c), SHA-1 (sha.c), HMAC over MD5 (hmac.c), RC4 (rc4.c), DES (des.c, with DES_ECB_LM of the LAN Manager
+hashes), DESX (desx.c), triple DES (tripldes.c), RC2 (rc2.c), the CBC and CFB chaining modes (modes.c: the ciphers of
+an exported certificate, PKCS #12, in crypt32) and the public key operation of RSA (rsapub.c),
+as their headers (public\internal\ds\inc\crypto: md4.h, md5.h, rc4.h, des.h, descrypt.h, tripldes.h,
+rc2.h, modes.h) define them. Each is checked against the vectors of its standard.
+
+!ENDIF
+
+TARGETNAME=rsa32k
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+INCLUDES=$(BASEDIR)\public\internal\ds\inc\crypto
+
+SOURCES=..\rsa32\md4.c \
+        ..\rsa32\hmac.c \
+        ..\rsa32\desx.c \
+        ..\rsa32\md5.c \
+        ..\rsa32\rc4.c \
+        ..\rsa32\des.c \
+        ..\rsa32\tripldes.c \
+        ..\rsa32\rc2.c \
+        ..\rsa32\modes.c \
+        ..\rsa32\sha.c \
+        ..\rsa32\rsapub.c
