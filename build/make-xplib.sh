@@ -116,6 +116,9 @@ MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
   if [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
   mkdir -p $O $W
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
+  # (and the message compiler by the name makefile.def gives it, $(MC) of the rules of wsock32 and iphlpapi)
+  MACROS="$MACROS
+MC=mc"
   # (and its include path, which a rule may give MIDL: -I$(INCLUDES:;= -I) of ole32\com\accctrl; no
   # empty entries, which would leave an -I without its directory)
   MACROS="$MACROS
