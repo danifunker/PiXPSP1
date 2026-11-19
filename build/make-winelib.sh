@@ -49,11 +49,32 @@ for s in $SRCS; do
     *.y) bison -o "$GENM/$b.tab.c" --defines="$GENM/$b.tab.h" "$WINE/$MOD/$s" 2> "$GENM/bison.err" || echo "   no parser of $s: $(grep -m1 error "$GENM/bison.err")" ;;
     esac
 done
+# (and dlldata.c, the class factory and registration of the proxies, of all the .idl that have them:
+# as the makefiles of Wine, widl --dlldata-only)
+PX=$(for s in $SRCS; do case $s in *.idl) grep -q '^#pragma makedep.* proxy' "$WINE/$MOD/$s" 2>/dev/null && echo "${s%.idl}" ;; esac; done | tr '\n' ' ')
+[ -z "$PX" ] || "$WIDL" --dlldata-only -o "$GENM/dlldata.c" $PX 2> "$GENM/widl.err" || echo "   no dlldata.c: $(head -1 "$GENM/widl.err")"
+fi
+
+# (from a whole tree of Wine: the changes of the port, third_party/wine/patches, which the copies of the
+# repository have applied already, are laid over the files they change, each a copy mounted in place of
+# the file of the tree, which stays as Wine released it)
+PMOUNTS=()
+if [ -z "$VENDORED" ]; then
+    PT=$(mktemp -d); trap 'rm -rf "$PT"' EXIT
+    for p in ../third_party/wine/patches/*.patch; do
+        [ -f "$p" ] || continue
+        for f in $(sed -n 's|^+++ b/\([^[:space:]]*\).*|\1|p' "$p"); do
+            [ -f "$WINE/$f" ] || continue
+            mkdir -p "$PT/$(dirname "$f")"; [ -f "$PT/$f" ] || cp "$WINE/$f" "$PT/$f"
+        done
+        patch -s -p1 -d "$PT" < "$p" > /dev/null 2>&1 || echo "   $(basename "$p") does not apply to this tree of Wine"
+    done
+    for f in $(cd "$PT" && find . -type f ! -name "*.orig" ! -name "*.rej" | sed 's|^\./||'); do PMOUNTS+=(-v "$PT/$f":"/work/wine/$f":ro); done
 fi
 
 docker run --rm -e CJ="${CJ:-4}" -e MOD="$MOD" -e XLIBS="$*" -e ONLY="${ONLY:-}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
-    -v "$WINE":/work/wine:ro -v "$WINEGEN":/work/winegen:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+    -v "$WINE":/work/wine:ro "${PMOUNTS[@]}" -v "$WINEGEN":/work/winegen:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh
 WS=/work/wine D=/work/wine/$MOD T=/tmp/winelib IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image
@@ -82,10 +103,17 @@ n=0
 for s in $SOURCES; do
     case $s in *.c) ;; *) continue ;; esac
     [ -z "$ONLY" ] || case " $ONLY " in *" $s "*) ;; *) continue ;; esac
+    # (a source that is assembly written for GNU C inside C: the same for the assembler of Microsoft,
+    # tools/wine/asm/MODULE/SOURCE.asm, in its place: thunks.c of oleaut32)
+    a=/work/RASPI/tools/wine/asm/$NAME/$(basename ${s%.c}).asm
+    if [ -f $a ]; then ntas $T/$(basename ${s%.c}).obj $a && n=$((n + 1)) || fail=$((fail + 1)); continue; fi
     cc $D/$s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1))
 done
 # (and the sources made of its .idl and .y, on the host: above)
-for s in $(ls $GM/*.c 2>/dev/null); do [ -z "$ONLY" ] || continue; cc $s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done
+# (dlldata.c with the defines the makefile gives it, dlldata_EXTRADEFS)
+DEFS0=$DEFS
+for s in $(ls $GM/*.c 2>/dev/null); do [ -z "$ONLY" ] || continue; DEFS=$DEFS0; [ $(basename $s) != dlldata.c ] || DEFS="$DEFS0 $(mkvar dlldata_EXTRADEFS)"; cc $s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done
+DEFS=$DEFS0
 # (the libraries of Wine the module compiles in: libs/zlib)
 for l in $XLIBS; do for s in $WS/$l/*.c; do [ -z "$ONLY" ] || continue; cc $s $T/$(basename $l)_$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
 # (and winecrt0, the start-up library of the modules of Wine, as a library: the entry of a DLL or a
@@ -122,14 +150,26 @@ if [ -f $D/$NAME.spec ]; then
 fi
 # the import libraries of the port for what it imports, and the C run-time
 LIBS=
-for i in $IMPORTS kernel32 ntdll; do
+for i in $IMPORTS kernel32 ntdll lz32; do
     case $i in "\$("*) continue ;; esac
     f=$(find $IL -maxdepth 1 -iname "$i.lib" | head -1)
     [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $i.lib"
 done
+# (and for what the module itself calls of the routines its .spec marks -import, tools/wine/imports.txt:
+# an import library of them alone, by the DLL of XP that has each, which exports them outside its
+# own import library: GetErrorInfo of ole32, PRIVATE in its .def)
+for d in $(awk -v m=$NAME "tolower(\$1) == tolower(m) { print \$3 }" /work/RASPI/tools/wine/imports.txt | sort -u); do
+    { echo "LIBRARY $d"; echo "EXPORTS"; awk -v m=$NAME -v d=$d "tolower(\$1) == tolower(m) && \$3 == d { print \"    \" \$2 }" /work/RASPI/tools/wine/imports.txt; } > $T/imports_$d.def
+    lib -nologo -machine:arm -def:$T/imports_$d.def -name:$d.dll -out:$T/imports_$d.lib > $T/imports_$d.err 2>&1 && LIBS="$LIBS $T/imports_$d.lib"
+done
+# (the DLLs of DELAYIMPORTS loaded when first called, as Wine links them: -delayload of each the port has
+# an import library of, with the helper of the port, base\delayload, ahead of the one in winecrt0)
+DLF=; DLH=
+for i in $(mkvar DELAYIMPORTS); do f=$(find $IL -maxdepth 1 -iname "$i.lib" | head -1); [ -z "$f" ] || DLF="$DLF -delayload:$i.dll"; done
+[ -z "$DLF" ] || DLH=$(find $IL -maxdepth 1 -iname delayload.lib | head -1)
 case $EXT in exe) KIND="-entry:__wine_spec_exe_entry -subsystem:console" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
 link -nologo -machine:arm -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
-     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $T/*.obj $T/winecrt0.lib $RES $LIBS \
+     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $T/winecrt0.lib $RES $LIBS \
      /work/RASPI/obj/um/msvcrt.lib /work/RASPI/obj/libcntpr.lib > $T/link.err 2>&1
 cp $T/link.err $IMG/$NAME.link.err
 tr -d "\r" < $T/link.err | grep -E "LNK2001|LNK2019" | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved

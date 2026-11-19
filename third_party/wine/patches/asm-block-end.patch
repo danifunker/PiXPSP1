@@ -1,0 +1,23 @@
+A continuation line missing in two macros: __ASM_BLOCK_END stood alone in the file, a brace of its
+own for a compiler that is not GNU C (Microsoft C: every source that includes the header failed).
+
+--- a/include/wine/asm.h	2026-11-19 08:37:27.060902391 -0500
++++ b/include/wine/asm.h	2026-11-19 08:37:27.064178057 -0500
+@@ -115,7 +115,7 @@
+          ".balign 8\n\t" \
+          __ASM_GLOBL(name) "\n\t" \
+          ".quad " value "\n\t" \
+-         ".text" );
++         ".text" ); \
+     __ASM_BLOCK_END
+ #else
+ #define __ASM_GLOBAL_POINTER(name,value) \
+@@ -124,7 +124,7 @@
+          ".balign 4\n\t" \
+          __ASM_GLOBL(name) "\n\t" \
+          ".long " value "\n\t" \
+-         ".text" );
++         ".text" ); \
+     __ASM_BLOCK_END
+ #endif
+ 

@@ -118,3 +118,86 @@ long __cdecl lround(double x)
 {
     return (long)(x < 0 ? x - 0.5 : x + 0.5);
 }
+
+/*
+ * Routines of Windows after XP, and of Wine's own DLLs, that oleaut32 calls.
+ *
+ * RegDeleteKeyExW: the key deleted in the view of the registry the access mask names. A 32-bit
+ * system has one view: RegDeleteKeyW.
+ */
+
+__declspec(dllimport) long __stdcall RegDeleteKeyW(void *key, const unsigned short *subkey);
+
+long __stdcall RegDeleteKeyExW(void *key, const unsigned short *subkey, unsigned long access, unsigned long reserved)
+{
+    return RegDeleteKeyW(key, subkey);
+}
+void *__imp_RegDeleteKeyExW = (void *)RegDeleteKeyExW;
+
+/*
+ * GetFinalPathNameByHandleW (Windows Vista): the path of an open file with its links followed.
+ * Not available: no path is returned (0, ERROR_CALL_NOT_IMPLEMENTED) and the buffer is left as it
+ * is. LoadTypeLibEx, its one caller, has the path it opened the file by in that buffer and goes on
+ * with it: a type library reached through a link is then known by the name of the link.
+ */
+
+__declspec(dllimport) void __stdcall SetLastError(unsigned long error);
+
+unsigned long __stdcall GetFinalPathNameByHandleW(void *file, unsigned short *path, unsigned long size, unsigned long flags)
+{
+    SetLastError(120 /* ERROR_CALL_NOT_IMPLEMENTED */);
+    return 0;
+}
+void *__imp_GetFinalPathNameByHandleW = (void *)GetFinalPathNameByHandleW;
+
+/*
+ * GdiGetCharDimensions (an export of Wine's gdi32, GetCharDimensions of user32 on Windows): the
+ * average width of a character of the font of a DC, as dialogs measure it (the extent of the 52
+ * letters, halved and rounded, by 26), and the height of the font.
+ */
+
+typedef struct { long cx, cy; } WC_SIZE;
+typedef struct { long tmHeight; long rest[14]; } WC_TEXTMETRIC;   /* larger than TEXTMETRICW */
+
+__declspec(dllimport) int __stdcall GetTextMetricsW(void *dc, void *metrics);
+__declspec(dllimport) int __stdcall GetTextExtentPointW(void *dc, const unsigned short *str, int count, WC_SIZE *size);
+
+long __stdcall GdiGetCharDimensions(void *dc, void *metrics, long *height)
+{
+    static const unsigned short alphabet[] = {
+        'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z',
+        'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z' };
+    WC_TEXTMETRIC tm;
+    WC_SIZE size;
+
+    if (metrics != 0) {
+        if (!GetTextMetricsW(dc, metrics)) return 0;
+        tm.tmHeight = *(long *)metrics;
+    } else if (!GetTextMetricsW(dc, &tm)) {
+        return 0;
+    }
+
+    if (!GetTextExtentPointW(dc, alphabet, 52, &size)) return 0;
+    if (height != 0) *height = tm.tmHeight;
+    return (size.cx / 26 + 1) / 2;
+}
+void *__imp_GdiGetCharDimensions = (void *)GdiGetCharDimensions;
+
+/*
+ * The Windows Imaging Component (windowscodecs.dll, Windows Vista; an update for XP SP2), by which
+ * Wine's oleaut32 decodes the pictures that are not bitmaps, icons or metafiles (GIF, JPEG, PNG).
+ * It is not on the system: no factory, and OleLoadPicture of such a picture fails with this error
+ * (E_NOTIMPL). GAPS.md.
+ */
+
+long __stdcall WICCreateImagingFactory_Proxy(unsigned int version, void **factory)
+{
+    if (factory != 0) *factory = 0;
+    return 0x80004001L;
+}
+
+long __stdcall WICConvertBitmapSource(const void *format, void *source, void **converted)
+{
+    if (converted != 0) *converted = 0;
+    return 0x80004001L;
+}
