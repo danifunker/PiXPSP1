@@ -1,0 +1,37 @@
+#ntdiff nt/public/sdk/inc/crt/sstream
+#crlf
+=1 1 42
++	virtual int_type overflow(int_type _C = typename _Tr::eof())
++		{if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
++			return (typename _Tr::not_eof(_C));
+=1 46 1
++			{*_Pninc() = typename _Tr::to_char_type(_C);
+=1 48 2
++			return (typename _Tr::eof());
+=1 51 5
++				typename _Tr::copy(_P, eback(), _Os);
+=1 57 17
++			*_Pninc() = typename _Tr::to_char_type(_C);
++			return (_C); }}
++	virtual int_type pbackfail(int_type _C = typename _Tr::eof())
+=1 77 1
++			|| !typename _Tr::eq_int_type(typename _Tr::eof(), _C)
++				&& !typename _Tr::eq(typename _Tr::to_char_type(_C), gptr()[-1])
+=1 80 1
++			return (typename _Tr::eof());
++		else
++			{gbump(-1);
++			if (!typename _Tr::eq_int_type(typename _Tr::eof(), _C))
++				*gptr() = typename _Tr::to_char_type(_C);
++			return (typename _Tr::not_eof(_C)); }}
+=1 87 2
++			return (typename _Tr::eof());
+=1 90 1
++			return (typename _Tr::to_int_type(*gptr()));
+=1 92 2
++			return (typename _Tr::eof());
+=1 95 4
++			return (typename _Tr::to_int_type(*gptr())); }}
+=1 100 63
++			typename _Tr::copy(_P, _S, _N);
+=1 164 126

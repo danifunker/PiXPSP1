@@ -1,0 +1,7 @@
+#ntdiff nt/public/sdk/inc/crt/xloctime
+#crlf
+=1 1 154
++	locale::id typename time_get<_E, _II>::id;
+=1 156 77
++	locale::id typename time_put<_E, _OI>::id;
+=1 234 39

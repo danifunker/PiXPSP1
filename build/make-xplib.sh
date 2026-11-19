@@ -173,9 +173,13 @@ for s in $(macro SOURCES); do
   # -notlb; a component that carries the library as a resource then lacks it)
   ok=0
   for tlb in "" -notlb; do
-    (cd $(dirname $f) && bash /work/RASPI/tools/host.sh xpmidl -Zp8 $INCS -char unsigned -ms_ext -c_ext $OUTS $tlb \
+    # (in the directory of the component, as the build of XP runs it, when the interface is beside it: what
+    # ..\\reposit.idl of wbem\\common\\idl\\reposit imports as "..\\wmiutils.idl" is found from there; the directory
+    # of the interface is searched as well)
+    MD=$(dirname $f); MF=$(basename $f); MI=; case $(echo $s | tr "\\\\" /) in ../*) [ "$(realpath -m $VD/..)" = "$(realpath -m $MD)" ] && { MD=$VD; MF=../$(basename $f); MI=-I$(dirname $f); } ;; esac
+    (cd $MD && bash /work/RASPI/tools/host.sh xpmidl -Zp8 $INCS -char unsigned -ms_ext -c_ext $OUTS $tlb \
        -header $HD/$b.h -cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE $CDEFS $(macro MIDL_FLAGS | tr -d "\"") $(macro MIDL_OPTIMIZATION) \
-       -no_stamp -nologo $(basename $f)) < /dev/null > $DIR/$b.midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $DIR/$b.midl.log &&
+       -no_stamp -nologo $MI $MF) < /dev/null > $DIR/$b.midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $DIR/$b.midl.log &&
       { ok=1; break; }
     grep -q "MIDL2020" $DIR/$b.midl.log || break
   done
@@ -414,7 +418,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   tr -d "\r\032" < "$DEFF" > $DIR/$NAME.pp
   # (an export by ordinal of a C++ function, by the decorated name the map of the last link of the image
   # has for it, as the librarian of XP finds it in the objects: tools/xpdefdeco.pl)
-  [ ! -f $IMG/$NAME.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$NAME.map $DIR/$NAME.pp
+  [ ! -f $IMG/$NAME.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$NAME.map $DIR/$NAME.pp $DIR/cppnames.asm
   # (what it includes found from its own directory: ..\\query.org of query.def)
   if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
     # (ULTRAPRIVATE, of the .src of the shell: PRIVATE in every import library, shell\makefile.inc)
@@ -434,6 +438,10 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   fi
   lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
+  # (and the C++ names of its exports by name, each a jump to the export: AccRewriteSetNamedRights of ntmarta)
+  if [ -s $DIR/cppnames.asm ]; then
+    ntas $DIR/cppnames_asm.obj $DIR/cppnames.asm && lib -nologo -out:$IL/$NAME.lib $IL/$NAME.lib $DIR/cppnames_asm.obj > $DIR/implibc.err 2>&1 && echo "   C++ names of exports in obj/xp/lib/$NAME.lib" || { cat $DIR/implibc.err 2>/dev/null; exit 1; }
+  fi
   # (and the objects the DLL gives those that link it, in its import library, DLLLIBOBJECTS: the constant
   # in6addr_any of ws2_32, $(O)\ipconst.obj, which is data of each image and no export)
   for o in $(macro DLLLIBOBJECTS); do

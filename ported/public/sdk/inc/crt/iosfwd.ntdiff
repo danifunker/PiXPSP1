@@ -1,0 +1,5 @@
+#ntdiff nt/public/sdk/inc/crt/iosfwd
+#crlf
+=1 1 71
++        _St typename fpos<_St>::_Stz;
+=1 73 248

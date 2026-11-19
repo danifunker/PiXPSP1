@@ -1,0 +1,9 @@
+#ntdiff nt/public/sdk/inc/crt/xlocnum
+#crlf
+=1 1 77
++        locale::id typename numpunct<_E>::id;
+=1 79 366
++        locale::id typename num_get<_E, _II>::id;
+=1 446 263
++        locale::id typename num_put<_E, _OI>::id;
+=1 710 29
