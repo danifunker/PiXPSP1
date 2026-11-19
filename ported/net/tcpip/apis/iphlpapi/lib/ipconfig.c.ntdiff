@@ -1,0 +1,5 @@
+#ntdiff nt/net/tcpip/apis/iphlpapi/lib/ipconfig.c
+#crlf
+=1 1 154
++LPSTR  MapTimeEx(PIP_ADAPTER_INFO, DWORD_PTR);
+=1 156 5675
