@@ -11,7 +11,7 @@
 # component then builds as it is (build/make-xplib.sh .../engine/parser).
 #
 # Not as XP's: a failed allocation inside the scanner is reported through yyerror (YY_FATAL_ERROR
-# of scan.l), not through *pfRes, whose only writer was XP's skeleton; see SETUP-GAPS.txt.
+# of scan.l), not through *pfRes, whose only writer was XP's skeleton; see GAPS.md.
 #
 # Usage:  build/make-xpduiparser.sh        (on the host: needs bison and flex)
 set -euo pipefail

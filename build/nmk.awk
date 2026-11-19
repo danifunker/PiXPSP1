@@ -182,6 +182,14 @@ function command(cmd,    a, n, f, i) {
         for (i = 2; i < n; i++) if (a[i] != "+") f = f " " a[i]
         return "nmk_copycat " a[n] f
     }
+    # (a publish, "$(PUBLISH_CMD) {file=place;place}": the file to each place; the command itself is
+    # empty outside the build lab, which leaves the braces alone: setup_browser.c of browser\common)
+    if (cmd ~ /^[^ \t{]*[ \t]*\{[^=}]+=[^}]+\}[ \t]*$/) {
+        f = cmd; sub(/^[^{]*\{/, "", f); sub(/\}[ \t]*$/, "", f)
+        i = index(f, "=")
+        cmd = substr(f, i + 1); gsub(/;/, " ", cmd)
+        return "nmk_publish " substr(f, 1, i - 1) " " cmd
+    }
     if (tolower(a[1]) == "copy" || a[1] == "cp")
         return "nmk_copy " a[2] " " (n > 2 ? a[3] : ".")
     # attrib: the file attributes (the archive bit) do not matter here

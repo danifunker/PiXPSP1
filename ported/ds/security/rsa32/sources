@@ -3,7 +3,7 @@
 rsa32.lib: the library of message digests and ciphers the system links (DS_LIB_PATH), which the
 XP SP1 tree has only as a binary of x86. The port's has what the system's programs take from it:
 MD4 (md4.c), MD5 (md5.c), SHA-1 (sha.c), RC4 (rc4.c), DES (des.c, with DES_ECB_LM of the LAN Manager
-hashes), triple DES (tripldes.c), RC2 (rc2.c), the CBC and CFB chaining modes (modes.c: the ciphers of
+hashes), DESX (desx.c), triple DES (tripldes.c), RC2 (rc2.c), the CBC and CFB chaining modes (modes.c: the ciphers of
 an exported certificate, PKCS #12, in crypt32) and the public key operation of RSA (rsapub.c),
 as their headers (public\internal\ds\inc\crypto: md4.h, md5.h, rc4.h, des.h, descrypt.h, tripldes.h,
 rc2.h, modes.h) define them. Each is checked against the vectors of its standard.
@@ -17,6 +17,7 @@ TARGETTYPE=LIBRARY
 INCLUDES=$(BASEDIR)\public\internal\ds\inc\crypto
 
 SOURCES=md4.c \
+        desx.c \
         md5.c \
         rc4.c \
         des.c \

@@ -13,6 +13,8 @@ nmk_new() { cat > "$(nmk_o $1)"; }
 nmk_add() { cat >> "$(nmk_o $1)"; }
 nmk_cat() { cat "$1" >> "$(nmk_o $2)"; }
 nmk_type() { cat "$1" > "$(nmk_o $2)"; }
+# nmk_publish FILE PLACE...: FILE copied to each PLACE (a place of the view may be a link into the tree: made anew)
+nmk_publish() { local s=$1 t; shift; for t; do t=$(togen "$t"); mkdir -p "$(dirname "$t")"; rm -f "$t"; cp "$s" "$t" || return 1; done; }
 # (the source by its name in any case: MSG00001.bin, as mc writes msg00001.bin)
 nmk_copy() { local s=$1; [ -e "$s" ] || { local n=$(ls "$(dirname "$s")" 2>/dev/null | grep -ixF -- "$(basename "$s")" | head -1); [ -n "$n" ] && s=$(dirname "$s")/$n; }; cp "$s" "$(nmk_o $(togen $2))"; }
 nmk_hextract() {

@@ -182,6 +182,24 @@ for s in $(macro SOURCES); do
   echo "   midl $s${tlb:+ (no type library: the OLE of the host cannot write it)}"
   case " $INCS " in *" -I$HD "*) ;; *) INCS="-I$HD $INCS" ;; esac
 done
+# the makefil0 of the component, or of a directory above it, as build.exe makes them in pass 0, before
+# the targets of the makefile.inc (which may copy what it made: netdfs_c.c of dfs\\client, of ..\\$(O)):
+# its first target (all), each dependent it has a rule for (the interface of base\eventlog\makefil0:
+# elf.h and its stubs, in eventlog\elfclnt and eventlog\server)
+for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
+  m0=$(ls $V/$d 2>/dev/null | grep -ix makefil0 | head -1)
+  [ -n "$m0" ] || continue
+  # (that of base\ntos makes the headers of the kernel: the header pass of the port, xpgen.sh, has)
+  case $d in base/ntos) continue ;; esac
+  t0=$(nmk_flat $V/$d/$m0 | sed -nE "s/^([A-Za-z_][A-Za-z0-9_.]*)[ \t]*:([^=].*)?$/\\1/p" | head -1)
+  # (never its clean, should that come first)
+  [ "$t0" != clean ] || continue
+  [ -n "$t0" ] || continue
+  # (its own $(O), which it makes itself, "!if [mkdir $(O)]": that of its directory, netdfs_c.c of dfs)
+  mkdir -p $V/$d/obj/arm
+  RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
+  echo "   pass 0: $d/$m0 ($t0)"
+done
 # (before the targets of the makefile: its rules take the headers MIDL made, hsplit of shell\\published)
 if [ -n "$MK" ]; then
   for s in $(macro SOURCES) $(macro ARM_SOURCES); do
@@ -208,21 +226,6 @@ if [ -n "$MK" ]; then
     esac
   done
 fi
-# and the makefil0 of the component, or of a directory above it, as build.exe makes them in pass 0:
-# its first target (all), each dependent it has a rule for (the interface of base\eventlog\makefil0:
-# elf.h and its stubs, in eventlog\elfclnt and eventlog\server)
-for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
-  m0=$(ls $V/$d 2>/dev/null | grep -ix makefil0 | head -1)
-  [ -n "$m0" ] || continue
-  # (that of base\ntos makes the headers of the kernel: the header pass of the port, xpgen.sh, has)
-  case $d in base/ntos) continue ;; esac
-  t0=$(nmk_flat $V/$d/$m0 | sed -nE "s/^([A-Za-z_][A-Za-z0-9_.]*)[ \t]*:([^=].*)?$/\\1/p" | head -1)
-  # (never its clean, should that come first)
-  [ "$t0" != clean ] || continue
-  [ -n "$t0" ] || continue
-  RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
-  echo "   pass 0: $d/$m0 ($t0)"
-done
 # the message files of SOURCES in the directory of the component, as makefile.def compiles them
 # (.mc{$(PASS0_HEADERDIR)}.h: mc -h PASS0_HEADERDIR -r MC_SOURCEDIR): the header and message table
 # where the sources include them (ftlog.h of ftdisk), that directory on the include path
@@ -460,6 +463,8 @@ for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   n4=; [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] && [ -n "$n4" ] && echo "   NT 4.0 library: $b"
+  # (and with the run-time of NT 4.0, what XP takes of its own that the older lacks: base\\crtsup of the port)
+  if [ -n "$f" ] && [ -n "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then LIBS="$LIBS $IL/base/crtsup/msvcrtxp.lib"; fi
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 # the DLLs it loads when first called (DELAYLOAD, as makefile.def links it: -delayload of each,
