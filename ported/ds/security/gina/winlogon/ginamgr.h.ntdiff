@@ -1,3 +1,42 @@
 #ntdiff w2k/private/windows/gina/winlogon/ginamgr.h
 #crlf
-=1 1 177
+=1 1 114
++//
++// Exports of the XP msgina by ordinal (public\internal\ds\inc\msginaexports.h)
++//
++
++#define SHELL_ORDINAL_ISFRIENDLYUIACTIVE        2
++#define SHELL_ORDINAL_STATUSHOSTBEGIN           11
++#define SHELL_ORDINAL_STATUSHOSTEND             12
++#define SHELL_ORDINAL_STATUSHOSTSHUTTINGDOWN    18
++#define SHELL_ORDINAL_STATUSHOSTHIDE            27
++#define SHELL_ORDINAL_STATUSHOSTSHOW            28
++
++#define HOST_START_NORMAL       0
++#define HOST_START_SHUTDOWN     1
++#define HOST_START_WAIT         2
++
++#define HOST_END_HIDE           0
++#define HOST_END_TERMINATE      1
++#define HOST_END_FAILURE        2
++
++typedef BOOL (WINAPI * PSHELL_ISFRIENDLYUIACTIVE)(VOID);
++typedef VOID (WINAPI * PSHELL_STATUSHOSTBEGIN)(UINT uiStartType);
++typedef VOID (WINAPI * PSHELL_STATUSHOSTEND)(UINT uiEndType);
++typedef VOID (WINAPI * PSHELL_STATUSHOSTNOTIFY)(VOID);
+=1 114 24
++
++    //
++    // The Welcome screen of Windows XP. The XP winlogon calls these exports of
++    // the XP msgina by ordinal (the source of that winlogon is not available;
++    // what each expects of its caller is in the XP msgina, shell\ext\gina).
++    // All are NULL for another GINA.
++    //
++
++    PSHELL_ISFRIENDLYUIACTIVE pShellIsFriendlyUIActive;         // ordinal 2
++    PSHELL_STATUSHOSTBEGIN    pShellStatusHostBegin;            // ordinal 11
++    PSHELL_STATUSHOSTEND      pShellStatusHostEnd;              // ordinal 12
++    PSHELL_STATUSHOSTNOTIFY   pShellStatusHostShuttingDown;     // ordinal 18
++    PSHELL_STATUSHOSTNOTIFY   pShellStatusHostHide;             // ordinal 27
++    PSHELL_STATUSHOSTNOTIFY   pShellStatusHostShow;             // ordinal 28
+=1 138 40
