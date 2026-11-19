@@ -549,6 +549,9 @@ RES=
 for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   case $s in *.[Rr][Cc]) ;; *) continue ;; esac
   f=$(inview $s); b=$(basename $f); b=${b%.*}
+  # (a script SOURCES names in the directory above that a rule of the makefile makes in this one, which
+  # the inference rules of makefile.def find by its name alone: ..\rtmsg.rc of ulib\src\usa)
+  [ -f "$f" ] || { [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); true; }
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
   case " $RES " in *" $DIR/$b.res "*) continue ;; esac
@@ -664,8 +667,9 @@ done
 [ -f $DIR/link1.err ] && cat $DIR/link1.err >> $DIR/link.err
 # (a DLL whose .def names no export: its exports are those its sources mark, __declspec(dllexport), the
 # C++ library msvcp60 of base\crts. The import library is then the one the linker made of the objects,
-# under its name and the names PASS1_PUBLISH publishes it by)
-if [ -n "$DEFA" ] && [ -s $DIR/$NAME.implib.lib ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; then
+# under its name and the names PASS1_PUBLISH publishes it by. The same for a DLL with no .def at all:
+# ulib.dll of base\fs\utils)
+if [ -s $DIR/$NAME.implib.lib ] && { { [ -z "$DEFA" ] && [ "$TT" = DYNLINK ]; } || { [ -n "$DEFA" ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; }; }; then
   cp $DIR/$NAME.implib.lib $ILN/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
     o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
