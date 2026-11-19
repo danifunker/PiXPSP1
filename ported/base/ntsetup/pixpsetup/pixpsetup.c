@@ -23,8 +23,12 @@ Abstract:
       - makes the directories of the user profiles (InitializeProfiles and
         CopySystemProfile of userenv.dll), saves the hive of the
         default user, and registers the DLLs syssetup.inf names
-        (RegisterOleControls of ctls.c), and runs the commands of the
-        source's $OEM$\CMDLINES.TXT (ExecutePreinstallCommands of preinst.c);
+        (RegisterOleControls of ctls.c), makes the Start menu (the groups
+        and items of syssetup.inf, CreateStartMenuItems of strtmenu.c, and
+        the ProfileItems of the INFs and optional components setup
+        installs, for the programs that are on the disk), and runs the
+        commands of the source's $OEM$\CMDLINES.TXT
+        (ExecutePreinstallCommands of preinst.c);
       - creates the user account named on its command line, with no password,
         a member of Users (CreateLocalUserAccount);
       - ends setup in the registry as GUI setup does when it finishes: setup
@@ -606,6 +610,557 @@ Routine Description:
     return;
 }
 
+//
+// The Start menu.
+//
+
+#define PIXP_CSIDL_PROGRAMS         0x0002
+#define PIXP_CSIDL_COMMON_PROGRAMS  0x0017
+
+typedef BOOL (WINAPI *PCREATE_GROUP_EX)(PCWSTR Group, BOOL Common, PCWSTR ResourceFile, UINT ResourceId);
+typedef BOOL (WINAPI *PCREATE_LINK_FILE_EX)(INT Csidl, PCWSTR SubDirectory, PCWSTR Name, PCWSTR CommandLine,
+                                            PCWSTR IconPath, INT IconIndex, PCWSTR WorkingDirectory, WORD HotKey,
+                                            INT ShowCmd, PCWSTR Description, PCWSTR ResourceFile, UINT ResourceId);
+
+static PCREATE_GROUP_EX CreateGroupEx;
+static PCREATE_LINK_FILE_EX CreateLinkFileEx;
+static ULONG MenuItemsMade;
+static ULONG MenuItemsSkipped;
+
+static
+PCWSTR
+InfField (
+    IN PINFCONTEXT Context,
+    IN DWORD Field,
+    OUT PWSTR Buffer,
+    IN DWORD Size
+    )
+
+/*++
+
+Routine Description:
+
+    This function returns a field of a line of an INF, or NULL when the
+    line has no such field (pSetupGetField of the setup API, which is not
+    exported to programs).
+
+--*/
+
+{
+    if (!SetupGetStringFieldW(Context, Field, Buffer, Size, NULL)) {
+        return NULL;
+    }
+
+    return Buffer;
+}
+
+static
+VOID
+AddItemsToGroup (
+    IN HINF Inf,
+    IN PCWSTR GroupDescription OPTIONAL,
+    IN PCWSTR SectionName,
+    IN BOOL CommonGroup
+    )
+
+/*++
+
+Routine Description:
+
+    This function makes the items of a group of the Start menu: the lines
+    of a section of syssetup.inf,
+
+        description = binary,commandline,iconfile,iconnum,infotip,resDLL,resID
+
+    each a shortcut if the binary is found on the path (or none is named).
+    It is AddItemsToGroup of syssetup\strtmenu.c.
+
+--*/
+
+{
+    INFCONTEXT Context;
+    LONG Count;
+    LONG Index;
+    WCHAR DescriptionBuffer[MAX_PATH];
+    WCHAR BinaryBuffer[MAX_PATH];
+    WCHAR CommandBuffer[1024];
+    WCHAR IconBuffer[MAX_PATH];
+    WCHAR NumberBuffer[32];
+    WCHAR TipBuffer[MAX_PATH];
+    WCHAR ResourceBuffer[MAX_PATH];
+    PCWSTR Description;
+    PCWSTR Binary;
+    PCWSTR Command;
+    PCWSTR Icon;
+    PCWSTR Number;
+    PCWSTR Tip;
+    PCWSTR Resource;
+    INT ResourceId;
+    WCHAR Dummy;
+    PWSTR FilePart;
+
+    Count = SetupGetLineCountW(Inf, SectionName);
+    for (Index = 0; Index < Count; Index += 1) {
+        if (!SetupGetLineByIndexW(Inf, SectionName, (DWORD)Index, &Context)) {
+            continue;
+        }
+
+        Description = InfField(&Context, 0, DescriptionBuffer, MAX_PATH);
+        Binary = InfField(&Context, 1, BinaryBuffer, MAX_PATH);
+        Command = InfField(&Context, 2, CommandBuffer, 1024);
+        Icon = InfField(&Context, 3, IconBuffer, MAX_PATH);
+        Number = InfField(&Context, 4, NumberBuffer, 32);
+        Tip = InfField(&Context, 5, TipBuffer, MAX_PATH);
+        Resource = InfField(&Context, 6, ResourceBuffer, MAX_PATH);
+        ResourceId = 0;
+        SetupGetIntField(&Context, 7, &ResourceId);
+        if (Description == NULL || Command == NULL) {
+            continue;
+        }
+
+        if (Icon == NULL) {
+            Icon = L"";
+        }
+
+        if (Binary != NULL && *Binary != 0 && SearchPathW(NULL, Binary, NULL, 0, &Dummy, &FilePart) == 0) {
+            Log("Start menu: no \"%ls\" (%ls is not there)", Description, Binary);
+            MenuItemsSkipped += 1;
+            continue;
+        }
+
+        if (CreateLinkFileEx(CommonGroup ? PIXP_CSIDL_COMMON_PROGRAMS : PIXP_CSIDL_PROGRAMS,
+                             GroupDescription,
+                             Description,
+                             Command,
+                             Icon,
+                             (Number != NULL && *Number != 0) ? (INT)wcstoul(Number, NULL, 10) : 0,
+                             NULL,
+                             0,
+                             SW_SHOWNORMAL,
+                             Tip,
+                             (Resource != NULL && Resource[0] != 0) ? Resource : NULL,
+                             (Resource != NULL && Resource[0] != 0) ? (UINT)ResourceId : 0)) {
+
+            MenuItemsMade += 1;
+
+        } else {
+            Log("Start menu: \"%ls\" was not made, error %lu", Description, GetLastError());
+        }
+    }
+
+    return;
+}
+
+static
+VOID
+CreateStartMenuItems (
+    IN HINF Inf
+    )
+
+/*++
+
+Routine Description:
+
+    This function makes the groups of the Start menu that syssetup.inf
+    lists ([StartMenuGroups]: identifier = description,common,resDLL,resID)
+    and the items of each (the section of its identifier), then the items
+    of the menu itself ([StartMenuItems]). It is DoMenuGroupsAndItems of
+    syssetup\strtmenu.c for a new installation. A group that is not common
+    is made in the profile setup runs with, which becomes that of the
+    default user.
+
+--*/
+
+{
+    INFCONTEXT Context;
+    WCHAR Id[MAX_PATH];
+    WCHAR Description[MAX_PATH];
+    WCHAR Attribute[32];
+    WCHAR ResourceBuffer[MAX_PATH];
+    PCWSTR Resource;
+    INT ResourceId;
+    BOOL Common;
+
+    if (!SetupFindFirstLineW(Inf, L"StartMenuGroups", NULL, &Context)) {
+        Log("syssetup.inf has no [StartMenuGroups]");
+        return;
+    }
+
+    do {
+        if (InfField(&Context, 0, Id, MAX_PATH) == NULL ||
+            InfField(&Context, 1, Description, MAX_PATH) == NULL ||
+            InfField(&Context, 2, Attribute, 32) == NULL) {
+
+            continue;
+        }
+
+        Common = (_wtoi(Attribute) != 0);
+        Resource = InfField(&Context, 3, ResourceBuffer, MAX_PATH);
+        ResourceId = 0;
+        SetupGetIntField(&Context, 4, &ResourceId);
+        if (!CreateGroupEx(Description,
+                           Common,
+                           (Resource != NULL && Resource[0] != 0) ? Resource : NULL,
+                           (Resource != NULL && Resource[0] != 0) ? (UINT)ResourceId : 0)) {
+
+            Log("Start menu: the group \"%ls\" was not made, error %lu", Description, GetLastError());
+        }
+
+        AddItemsToGroup(Inf, Description, Id, Common);
+    } while (SetupFindNextLine(&Context, &Context));
+
+    AddItemsToGroup(Inf, NULL, L"StartMenuItems", FALSE);
+    return;
+}
+
+static
+BOOL
+ProfileItemProgramIsThere (
+    IN HINF Inf,
+    IN PCWSTR Item,
+    OUT PBOOL IsLink,
+    OUT PWSTR Program
+    )
+
+/*++
+
+Routine Description:
+
+    This function tells whether the program a ProfileItems section of an
+    INF makes a shortcut to is on the disk. Its CmdLine line is
+    "dirid,subdirectory,file and arguments"; a section without one makes
+    or deletes a group, or deletes an item.
+
+Arguments:
+
+    IsLink - Set to whether the section makes a shortcut.
+
+    Program - Receives the path of the program looked for (MAX_PATH * 2).
+
+Return Value:
+
+    FALSE if the section makes a shortcut to a file that is not there.
+    TRUE otherwise, and when the directory of the line is one this
+    function does not know.
+
+--*/
+
+{
+    INFCONTEXT Context;
+    INT DirId;
+    WCHAR SubDirectory[MAX_PATH];
+    WCHAR File[MAX_PATH];
+    WCHAR Path[MAX_PATH * 2];
+    PWSTR Name;
+    PWSTR End;
+
+    *IsLink = FALSE;
+    Program[0] = 0;
+    if (!SetupFindFirstLineW(Inf, Item, L"CmdLine", &Context)) {
+        return TRUE;
+    }
+
+    *IsLink = TRUE;
+    if (!SetupGetIntField(&Context, 1, &DirId) ||
+        InfField(&Context, 3, File, MAX_PATH) == NULL) {
+
+        return TRUE;
+    }
+
+    if (InfField(&Context, 2, SubDirectory, MAX_PATH) == NULL) {
+        SubDirectory[0] = 0;
+    }
+
+    switch (DirId) {
+    case 10:
+        GetWindowsDirectoryW(Path, MAX_PATH);
+        break;
+
+    case 11:
+        GetSystemDirectoryW(Path, MAX_PATH);
+        break;
+
+    case 24:
+        GetWindowsDirectoryW(Path, MAX_PATH);
+        Path[2] = 0;
+        break;
+
+    case 16422:
+        if (GetEnvironmentVariableW(L"ProgramFiles", Path, MAX_PATH) == 0) {
+            return TRUE;
+        }
+
+        break;
+
+    case 16427:
+        if (GetEnvironmentVariableW(L"CommonProgramFiles", Path, MAX_PATH) == 0) {
+            return TRUE;
+        }
+
+        break;
+
+    default:
+        return TRUE;
+    }
+
+    //
+    // The file is the first word of the field, or what its quotes hold.
+    //
+
+    Name = File;
+    while (*Name == L' ') {
+        Name += 1;
+    }
+
+    if (*Name == L'"') {
+        Name += 1;
+        End = wcschr(Name, L'"');
+
+    } else {
+        End = wcschr(Name, L' ');
+    }
+
+    if (End != NULL) {
+        *End = 0;
+    }
+
+    if (SubDirectory[0] != 0) {
+        wcscat(Path, L"\\");
+        wcscat(Path, SubDirectory);
+    }
+
+    wcscat(Path, L"\\");
+    wcscat(Path, Name);
+    if (ExpandEnvironmentStringsW(Path, Program, MAX_PATH * 2) == 0) {
+        wcscpy(Program, Path);
+    }
+
+    return GetFileAttributesW(Program) != INVALID_FILE_ATTRIBUTES;
+}
+
+static
+VOID
+InstallProfileItems (
+    IN PCWSTR InfName,
+    IN PCWSTR SectionName
+    )
+
+/*++
+
+Routine Description:
+
+    This function makes the items of the Start menu that an install section
+    of an INF names (its ProfileItems lines), by the setup API
+    (SPINST_PROFILEITEMS), leaving out those whose program is not on the
+    disk: the port does not build every program yet, and setup has
+    copied only those it has. The others of the section are named in a
+    section of a small INF of this function's, which the INF itself is
+    appended to, and that section is installed. Nothing is made when no
+    program of the section is there.
+
+    XP's setup installs the whole section, files and registry too.
+
+--*/
+
+{
+    HINF Inf;
+    HINF Wrapper;
+    INFCONTEXT Context;
+    WCHAR Item[MAX_PATH];
+    WCHAR Program[MAX_PATH * 2];
+    WCHAR WrapperFile[MAX_PATH + 32];
+    CHAR List[4096];
+    CHAR Text[4096 + 128];
+    HANDLE File;
+    DWORD Field;
+    DWORD Written;
+    BOOL IsLink;
+    ULONG Links = 0;
+
+    Inf = SetupOpenInfFileW(InfName, NULL, INF_STYLE_WIN4, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        return;
+    }
+
+    List[0] = 0;
+    if (SetupFindFirstLineW(Inf, SectionName, L"ProfileItems", &Context)) {
+        do {
+            for (Field = 1; InfField(&Context, Field, Item, MAX_PATH) != NULL; Field += 1) {
+                if (!ProfileItemProgramIsThere(Inf, Item, &IsLink, Program)) {
+                    Log("Start menu: no item of [%ls] of %ls (%ls is not there)", Item, InfName, Program);
+                    MenuItemsSkipped += 1;
+                    continue;
+                }
+
+                if (strlen(List) + wcslen(Item) + 2 >= sizeof(List)) {
+                    break;
+                }
+
+                if (IsLink) {
+                    Links += 1;
+                }
+
+                sprintf(List + strlen(List), "%s%ls", List[0] != 0 ? "," : "", Item);
+            }
+        } while (SetupFindNextMatchLineW(&Context, L"ProfileItems", &Context));
+    }
+
+    SetupCloseInfFile(Inf);
+    if (Links == 0) {
+        return;
+    }
+
+    GetWindowsDirectoryW(WrapperFile, MAX_PATH);
+    wcscat(WrapperFile, L"\\pixpitem.inf");
+    File = CreateFileW(WrapperFile, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (File == INVALID_HANDLE_VALUE) {
+        Log("%ls: error %lu", WrapperFile, GetLastError());
+        return;
+    }
+
+    sprintf(Text, "[Version]\r\nSignature=\"$Windows NT$\"\r\n\r\n[PixpItems]\r\nProfileItems=%s\r\n", List);
+    WriteFile(File, Text, (DWORD)strlen(Text), &Written, NULL);
+    CloseHandle(File);
+    Wrapper = SetupOpenInfFileW(WrapperFile, NULL, INF_STYLE_WIN4, NULL);
+    if (Wrapper != INVALID_HANDLE_VALUE) {
+        if (!SetupOpenAppendInfFileW(InfName, Wrapper, NULL) ||
+            !SetupInstallFromInfSectionW(NULL, Wrapper, L"PixpItems", SPINST_PROFILEITEMS, NULL, NULL, 0, NULL, NULL, NULL, NULL)) {
+
+            Log("Start menu: the items of [%ls] of %ls: error %lu", SectionName, InfName, GetLastError());
+
+        } else {
+            MenuItemsMade += Links;
+        }
+
+        SetupCloseInfFile(Wrapper);
+    }
+
+    DeleteFileW(WrapperFile);
+    return;
+}
+
+static
+VOID
+CreateStartMenu (
+    IN HMODULE UserEnv
+    )
+
+/*++
+
+Routine Description:
+
+    This function makes the Start menu of a new installation, from the
+    three places GUI setup makes it from:
+
+      - the groups and items of syssetup.inf (CreateStartMenuItems of
+        syssetup\strtmenu.c), by the routines of userenv.dll setup calls
+        (CreateGroupEx and CreateLinkFileEx: ordinals 137 and 139);
+
+      - the INFs syssetup.inf lists to install always ([Infs.Always]: an
+        INF and its section), of which only the ProfileItems are done;
+
+      - the optional components of sysoc.inf that the generic component
+        DLL installs (ocgen.dll: accessories, games, multimedia ...): each
+        section the [Optional Components] of a component's INF names, if
+        its Modes line has the typical installation (1), again the
+        ProfileItems alone.
+
+    An item is made only if its program is on the disk.
+
+--*/
+
+{
+    HINF Inf;
+    HINF Component;
+    INFCONTEXT Context;
+    INFCONTEXT Option;
+    INFCONTEXT Modes;
+    WCHAR Dll[MAX_PATH];
+    WCHAR InfName[MAX_PATH];
+    WCHAR Section[MAX_PATH];
+    DWORD Field;
+    INT Mode;
+    BOOL Typical;
+
+    CreateGroupEx = (PCREATE_GROUP_EX)GetProcAddress(UserEnv, (LPCSTR)137);
+    CreateLinkFileEx = (PCREATE_LINK_FILE_EX)GetProcAddress(UserEnv, (LPCSTR)139);
+    if (CreateGroupEx == NULL || CreateLinkFileEx == NULL) {
+        Log("userenv.dll lacks CreateGroupEx or CreateLinkFileEx");
+        return;
+    }
+
+    Inf = SetupOpenInfFileW(L"syssetup.inf", NULL, INF_STYLE_WIN4, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        Log("syssetup.inf: error %lu", GetLastError());
+        return;
+    }
+
+    CreateStartMenuItems(Inf);
+    if (SetupFindFirstLineW(Inf, L"Infs.Always", NULL, &Context)) {
+        do {
+            if (InfField(&Context, 1, InfName, MAX_PATH) != NULL &&
+                InfField(&Context, 2, Section, MAX_PATH) != NULL &&
+                _wcsicmp(InfName, L"syssetup.inf") != 0) {
+
+                InstallProfileItems(InfName, Section);
+            }
+        } while (SetupFindNextLine(&Context, &Context));
+    }
+
+    SetupCloseInfFile(Inf);
+    Inf = SetupOpenInfFileW(L"sysoc.inf", NULL, INF_STYLE_WIN4, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        Log("sysoc.inf: error %lu", GetLastError());
+
+    } else {
+        if (SetupFindFirstLineW(Inf, L"Components", NULL, &Context)) {
+            do {
+                if (InfField(&Context, 1, Dll, MAX_PATH) == NULL ||
+                    _wcsicmp(Dll, L"ocgen.dll") != 0 ||
+                    InfField(&Context, 3, InfName, MAX_PATH) == NULL) {
+
+                    continue;
+                }
+
+                Component = SetupOpenInfFileW(InfName, NULL, INF_STYLE_WIN4, NULL);
+                if (Component == INVALID_HANDLE_VALUE) {
+                    continue;
+                }
+
+                if (SetupFindFirstLineW(Component, L"Optional Components", NULL, &Option)) {
+                    do {
+                        if (InfField(&Option, 1, Section, MAX_PATH) == NULL &&
+                            InfField(&Option, 0, Section, MAX_PATH) == NULL) {
+
+                            continue;
+                        }
+
+                        Typical = FALSE;
+                        if (SetupFindFirstLineW(Component, Section, L"Modes", &Modes)) {
+                            for (Field = 1; SetupGetIntField(&Modes, Field, &Mode); Field += 1) {
+                                if (Mode == 1) {
+                                    Typical = TRUE;
+                                }
+                            }
+                        }
+
+                        if (Typical) {
+                            InstallProfileItems(InfName, Section);
+                        }
+                    } while (SetupFindNextLine(&Option, &Option));
+                }
+
+                SetupCloseInfFile(Component);
+            } while (SetupFindNextLine(&Context, &Context));
+        }
+
+        SetupCloseInfFile(Inf);
+    }
+
+    Log("Start menu: %lu items made, %lu left out (no program)", MenuItemsMade, MenuItemsSkipped);
+    return;
+}
+
 static
 VOID
 ExecutePreinstallCommands (
@@ -768,6 +1323,13 @@ Routine Description:
     //
 
     RegisterOleControls();
+
+    //
+    // The Start menu, with the DLLs of the shell registered (a shortcut is
+    // made by one of its objects).
+    //
+
+    CreateStartMenu(UserEnv);
 
     //
     // The commands of the installation source, before the hive of the
