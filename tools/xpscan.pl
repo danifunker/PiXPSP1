@@ -40,12 +40,29 @@ if (open(my $f, "<", "$REP/genindex.txt")) {
 # UNDER if any (the directory its path names, which has no sources itself: ..\hwdb\$(O)\utils.lib),
 # else the nearest to the component that links it (unicode.lib of cryptoapi\common, not of a keyboard)
 sub pick {
-    my ($lib, $c, $under) = @_;
+    my ($lib, $c, $under, $path) = @_;
     my @c = grep { !m{wow6432|chicago|win9x|w95|nec_98|/win95|/fe$|/server$|/kmode$|/boot$}i } @{$libdirs{lc $lib} || []};
     if (defined $under) { my @u = grep { m{^\Q$under\E/}i } @c; @c = @u if @u }
+    # (the directory that publishes a library of that name where the path of the one linked puts
+    # it, $(WINDOWS_LIB_PATH)\directui.lib: the library of duser\directui, not the DLL of another)
+    my $mac = !defined $path ? undef : $path =~ m{public/internal/(\w+)/lib}i ? uc($1) . "_LIB_PATH" : $path =~ m{public/sdk/lib}i ? "SDK_LIB_PATH" : undef;
+    my %pub;
+    if (defined $mac && @c > 1) {
+        for my $d (@c) {
+            my $v = ci("$V/$d") or next; my $t = "";
+            for my $dir ($v, ci("$v/..")) {
+                next unless defined $dir; my $e = entries($dir);
+                for my $f (grep { defined } $e->{sources}, $e->{"sources.inc"}) { next if $dir ne $v && $f eq ($e->{sources} // ""); if (open(my $h, "<:raw", "$dir/$f")) { local $/; $t .= <$h> } }
+            }
+            next unless $t =~ /PASS1_PUBLISH/ && $t =~ /\$\(\Q$mac\E\)/i;
+            # (and in the same place there: $(WINDOWS_LIB_PATH)\obj\duser.lib is not $(WINDOWS_LIB_PATH)\duser.lib)
+            my $inobj = ($t =~ /\$\(\Q$mac\E\)\\(?:\$\(_OBJ_DIR\)|obj)\\/i) ? 1 : 0;
+            $pub{$d} = ($inobj == ($path =~ m{/lib/(?:arm/)?obj/|/lib/obj/}i ? 1 : 0)) ? 2 : 1;
+        }
+    }
     my @p = split m{/}, lc($c // "");
     my $near = sub { my @q = split m{/}, lc $_[0]; my $i = 0; $i++ while $i < @p && $i < @q && $p[$i] eq $q[$i]; $i };
-    @c = sort { $near->($b) <=> $near->($a) || ($a !~ m{/(daytona|winnt|usa|nt|umode|client)$}) <=> ($b !~ m{/(daytona|winnt|usa|nt|umode|client)$}) || length($a) <=> length($b) } @c;
+    @c = sort { ($pub{$b} // 0) <=> ($pub{$a} // 0) || $near->($b) <=> $near->($a) || ($a !~ m{/(daytona|winnt|usa|nt|umode|client)$}) <=> ($b !~ m{/(daytona|winnt|usa|nt|umode|client)$}) || length($a) <=> length($b) } @c;
     for my $d (@c) { return $d if has_sources($d) }
     for my $d (@c) { for my $s (qw(daytona winnt nt unicode usa)) { return "$d/$s" if has_sources("$d/$s") } }
     return $c[0];
@@ -98,7 +115,7 @@ while (defined(my $c = shift @queue)) {
             $under = $d unless has_sources($d);
             $d = undef unless has_sources($d);
         }
-        $d //= pick($b, $c, $under);
+        $d //= pick($b, $c, $under, $p);
         if (defined $d) { my $v = ci("$V/$d"); ($d = $v) =~ s{^\Q$V\E/}{} if $v; need($c, $d, "links $b") }
         else { $nobuilder{lc $b}{$c} = 1 }
     }

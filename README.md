@@ -376,6 +376,14 @@ as the reference) is a large project of its own, taken up after everything else 
 the reference for reverse engineering, and their data (resources, dialogs, strings, bitmaps) can be lifted or patched. Its names are `layout.inx`'s with the extension's last letter `_`
 (`NTCMDSW.CH_`), expanded with `cabextract`/`expand`; Professional's help files end in `W` (Home's in `P`).
 
+**Type libraries** come from the CD too. A DLL that embeds one (`1 TYPELIB "shldisp.tlb"` in shell32's
+resources) gets it in the tree from MIDL, and the MIDL of the port, which runs on the host, cannot
+write type libraries. A type library describes interfaces (names, identifiers, argument types) and is
+the same on every processor, so the build takes the `TYPELIB` resource of the CD's image of the same
+name and embeds that (`tools/xptlb.pl`, used by `build/make-xplib.sh` when the resource compiler asks
+for a `.tlb` that is not there; the images are those `build/make-xpcddata.sh` puts in
+`pixp-build/xpcd/code/files`).
+
 The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallpapers, Luna's bitmaps (packthem makes
 `luna.msstyles`), the NLS tables and the setup INFs and hives. From the CD's `I386`:
 

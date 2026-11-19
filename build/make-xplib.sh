@@ -31,7 +31,7 @@ W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
 docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
-    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
+    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 # what pass 0 could not make: the end of the build, but for an import library, which needs none of it
@@ -468,7 +468,22 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
     { macro SXS_MANIFEST_DEFINES | perl /work/RASPI/tools/xpsxsdefs.pl; echo "#include \"$(basename $f)\""; } > $DIR/$b.sxs.rc
     RCF=$DIR/$b.sxs.rc
   fi
-  (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+# (a type library the script embeds, "1 TYPELIB shldisp.tlb", which the MIDL of the port cannot write:
+  # that of the image of the XP SP1 CD, tools/xptlb.pl, in $(O); it describes interfaces, the same on
+  # every processor. The resource of the number the script gives it, of the image of this name.)
+  for try in 1 2 3 4 5; do
+      (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
+    t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.[Tt][Ll][Bb]\) *$/\1/p" | head -1)
+    cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1)
+    [ -n "$t" ] && [ -n "$cd" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+    tn=$(basename "$(echo $t | tr "\\\\" /)")
+    id=$(grep -rihE "^[ \t]*[0-9A-Za-z_]+[ \t]+TYPELIB[ \t].*$tn" $(dirname $f) $VD 2>/dev/null | head -1 | awk "{ print \$1 }"); id=${id:-1}
+    mkdir -p ${O:-$VD/obj/arm}
+    perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$cd $id ${O:-$VD/obj/arm}/$tn 2> $DIR/tlb.err || perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$cd - ${O:-$VD/obj/arm}/$tn 2> $DIR/tlb.err ||
+      { echo "   RC FAIL $s: no type library $tn ($(head -1 $DIR/tlb.err))"; exit 1; }
+    echo "   type library $tn of the CD image $cd"
+  done
+  [ $try -lt 5 ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
   RES="$RES $DIR/$b.res"
 done
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
