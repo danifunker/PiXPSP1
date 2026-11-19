@@ -1,0 +1,18 @@
+#ntdiff nt/base/crts/crtw32/h/math.h
+#crlf
+=1 1 323
++#if     defined(_M_ARM)
++
++/* ARM: the float versions are functions (the compiler has them built in and
++   takes no inline definition of them); with the run-time DLL of the port they
++   are in the library beside its import library (base\crtsup of the port) */
++
+=1 371 7 -8
+=1 380 3 -8
+=1 385 4 -8
+=1 391 2 -8
+=1 355 5 -8
++#endif  /* _M_ARM */
+=1 323 202
++#if     !defined(_M_MRX000) && !defined(_M_ALPHA) && !defined(_M_IA64) && !defined(_M_ARM)
+=1 526 212

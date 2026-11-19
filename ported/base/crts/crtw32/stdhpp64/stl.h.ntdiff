@@ -1,0 +1,17 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/stl.h
+#crlf
+=1 1 169
++	class _Pr = less<typename _C::value_type> >
++	class Priority_queue
++		: public priority_queue<typename _C::value_type, _C, _Pr,
++			allocator<typename _C::value_type> > {
++public:
++	typedef typename _C::value_type _Ty;
++	typedef allocator<typename _C::value_type> _A;
+=1 177 10
++		: public queue<typename _C::value_type, _C,
++			allocator<typename _C::value_type> > {
+=1 189 5
++		: public stack<typename _C::value_type, _C,
++			allocator<typename _C::value_type> > {
+=1 196 37

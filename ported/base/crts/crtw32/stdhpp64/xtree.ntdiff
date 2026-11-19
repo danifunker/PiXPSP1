@@ -1,0 +1,8 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/xtree
+#crlf
+=1 1 46
++        typedef typename _A::size_type size_type;
++        typedef typename _A::difference_type difference_type;
+=1 49 542
++        typename _Tree<_K, _Ty, _Kfn, _Pr, _A>::_Nodeptr
+=1 592 64

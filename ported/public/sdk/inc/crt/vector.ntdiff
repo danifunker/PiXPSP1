@@ -8,7 +8,9 @@
 +	typedef typename _A::reference reference;
 +	typedef typename _A::const_reference const_reference;
 +	typedef typename _A::value_type value_type;
-=1 26 225
+=1 26 218
++template<> class vector<_Bool, _Bool_allocator> {
+=1 245 6
 +	typedef typename _A::size_type size_type;
 +	typedef typename _A::difference_type difference_type;
 =1 253 274

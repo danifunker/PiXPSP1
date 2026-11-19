@@ -1,0 +1,76 @@
+!IF 0
+msvcp60.dll, the C++ run-time library (the Standard C++ Library of Visual C++ 6.0), which images
+of XP import (oleacc.dll: std::_Lockit). XP's tree has its sources here, the version Microsoft
+built for its 64-bit systems (sources.nt, which makes a static library of them for the build of
+the run-time outside the NT build), and no sources file that makes the DLL: this is the port's.
+The exports are those the sources mark (_CRTIMP2, CRTDLL2 defined), as libw32\sysprt64.src,
+the definition file of the DLL, has none of its own; the headers are those the sources were written
+with (stdhpp64), before the internal headers of the run-time (h). The import library is
+msvcprt.lib.
+!ENDIF
+TARGETNAME=msvcp60
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLDEF=msvcp60.def
+DLLENTRY=_DllMainCRTStartup
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+INCLUDES=..\stdhpp64;..\h
+C_DEFINES=$(C_DEFINES) -D_CRTBLD -D_MT -D_DLL -DCRTDLL2
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib
+PASS1_PUBLISH={$(O)\msvcp60.lib=$(SDK_LIB_PATH)\msvcprt.lib}
+SOURCES=crtstate.cpp \
+        crtstr.c \
+        crtmap.c \
+        crttime.c \
+        dlldef.cpp delop.cpp \
+        fiopen.cpp \
+        iomanip.cpp \
+        ios.cpp \
+        iostream.cpp \
+        locale.cpp \
+        locale0.cpp \
+        newop.cpp \
+        newop2.cpp \
+        nomemory.cpp \
+        string.cpp \
+        strstrea.cpp \
+        uncaught.cpp \
+        wiostrea.cpp \
+        wctrans.c \
+        wctype.c \
+        wlocale.cpp \
+        xcosh.c \
+        xdnorm.c \
+        xdscale.c \
+        xdtest.c \
+        xexp.c \
+        xfcosh.c \
+        xfdnorm.c \
+        xfdscale.c \
+        xfdtest.c \
+        xfexp.c \
+        xfsinh.c \
+        xfvalues.c \
+        xlcosh.c \
+        xldnorm.c \
+        xldscale.c \
+        xldtest.c \
+        xlexp.c \
+        xlocale.cpp \
+        xlock.cpp \
+        xlpoly.c \
+        xlsinh.c \
+        xlvalues.c \
+        xmbtowc.c \
+        xpoly.c \
+        xsinh.c \
+        xstod.c \
+        xstrcoll.c \
+        xstrxfrm.c \
+        _tolower.c \
+        _toupper.c \
+        xvalues.c \
+        xwcscoll.c \
+        xwcsxfrm.c \
+        xwctomb.c

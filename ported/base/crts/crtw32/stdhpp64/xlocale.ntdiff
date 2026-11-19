@@ -1,0 +1,11 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/xlocale
+#crlf
+=1 1 149
++                return (_X._Addfac(_Fac, typename _F::id, _F::_Getcat())); }
+=1 151 19
++        int _Narrow(_E _C)      // needs typename _E::operator char()
+=1 171 120
++template<> class _CRTIMP2 codecvt<wchar_t, char, mbstate_t> : public codecvt_base {
+=1 292 222
++template<> class _CRTIMP2 ctype<char> : public ctype_base {
+=1 515 128

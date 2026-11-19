@@ -1,0 +1,10 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/fstream
+#crlf
+=1 1 64
++	typedef codecvt<_E, char, typename _Tr::state_type> _Cvt;
+=1 66 142
++		{static typename _Tr::state_type _Stinit;
+=1 209 24
++	typename _Tr::state_type _State0;
++	typename _Tr::state_type _State;
+=1 235 160

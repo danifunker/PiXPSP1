@@ -1,0 +1,33 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/istream
+#crlf
+=1 1 43
++					&& _Fac.is(typename _Ctype::space,
+=1 45 443
++	const typename _Myis::sentry _Ok(_I);
+=1 489 4
++		typename _Myis::int_type _C = _I.rdbuf()->sgetc();
+=1 494 4
++			else if (_Fac.is(typename _Ctype::space,
+=1 499 13
++	typename _Myis::int_type _C;
+=1 486 1
++	const typename _Myis::sentry _Ok(_I);
+=1 515 36
++	const typename _Myis::sentry _Ok(_I, true);
+=1 489 3
++		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
+=1 556 4
++			else if (!_Fac.is(typename _Ctype::space,
+=1 561 10
++	const typename basic_istream<_E, _Tr>::sentry _Ok(_I, true);
+=1 572 3
++		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
+=1 556 4
++			else if (!_Fac.is(typename ctype<_E>::space,
+=1 581 10
++	const typename basic_istream<_E, _Tr>::sentry _Ok(_I, true);
+=1 572 3
++		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
+=1 556 4
++			else if (_Fac.is(typename ctype<_E>::space,
+=1 601 46

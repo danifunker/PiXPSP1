@@ -1,0 +1,11 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/utility
+#crlf
+=1 1 79
++	typedef typename _It::iterator_category iterator_category;
++	typedef typename _It::value_type value_type;
++	typedef typename _It::distance_type distance_type;
+=1 83 142
++		: public iterator<input_iterator_tag, _E, typename _Tr::off_type> {
+=1 226 4
++	typedef typename _Tr::int_type int_type;
+=1 231 133

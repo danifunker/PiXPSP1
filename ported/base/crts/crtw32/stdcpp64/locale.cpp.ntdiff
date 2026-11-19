@@ -1,0 +1,5 @@
+#ntdiff nt/base/crts/crtw32/stdcpp64/locale.cpp
+#crlf
+=1 1 85
++locale::id ctype<char>::id;
+=1 87 110
