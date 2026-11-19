@@ -32,7 +32,7 @@ PASS0_SERVERDIR=$(O)
 SOURCES= \
          shutinit.idl   \
          access.c       \
-         autoenrl.c     \
+         noenroll.c     \
          debug.c        \
          callback.c     \
          connect.c      \
@@ -88,7 +88,6 @@ LINKLIBS= \
          $(SDK_LIB_PATH)\winmm.lib \
          $(SDK_LIB_PATH)\userenv.lib \
          $(SDK_LIB_PATH)\crypt32.lib \
-         $(SDK_LIB_PATH)\certcli.lib \
          $(SDK_LIB_PATH)\wintrust.lib \
          $(SDK_LIB_PATH)\sfc.lib \
          $(SDK_LIB_PATH)\setupapi.lib \
@@ -98,5 +97,5 @@ LINKLIBS= \
          $(DS_LIB_PATH)\rsa32.lib \
          $(DS_LIB_PATH)\wxapisrv.lib
 
-DELAYLOAD=winmm.dll;certcli.dll;netapi32.dll;ole32.dll;crypt32.dll
+DELAYLOAD=winmm.dll;netapi32.dll;ole32.dll;crypt32.dll
 DLOAD_ERROR_HANDLER=kernel32
