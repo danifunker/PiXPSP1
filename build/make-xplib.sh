@@ -85,6 +85,9 @@ for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/
 done
 # (before the directories of the system, as they stood when the header was compiled: passport.h of inetcore\\passport)
 [ -z "$PCHI" ] || INCS=$(echo "$INCS" | sed "s|^-I$VD/arm -I$VD|-I$VD/arm -I$VD $PCHI|")
+# (a precompiled header that is not stdafx.h: the lines before its include, which /Yu skips, may name
+# stdafx.h; build/pchskip has an empty one, found last)
+case $(macro PRECOMPILED_INCLUDE | tr A-Z a-z | tr -d " ") in ""|stdafx.h|*[/\\]stdafx.h) ;; *) INCS="$INCS -I/work/RASPI/build/pchskip" ;; esac
 CW=; for i in $(macro COMPILER_WARNINGS); do case $i in -FI*|/FI*) CW="$CW -FI$(inview ${i#??I})" ;; *) CW="$CW $i" ;; esac; done
 COMPILER_WARNINGS=$CW
 # (with the quotes the command line of cmd takes off a define: -DX="\"string\"" is -DX="string",
