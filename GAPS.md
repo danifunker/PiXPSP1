@@ -78,7 +78,12 @@ setup would copy that are not built yet.)
     of imagehlp, re-implemented from `dice.cxx`). `sxs.dll` verified the one of comctl32.dll at install; a
     64-bit image, or one with a `.debug` section, has not been through it.
   - *Not built yet:* GDI+ (gdiplus.dll itself is not built), the C run-time assemblies of `base\crts\asms`
-    (they wait for XP's own msvcrt), the manifests XP carries as resources of programs were not reviewed.
+    (they wait for XP's own msvcrt).
+  - *Manifests in the resources of images* (`SXS_MANIFEST_IN_RESOURCES`: 250 components of the tree name one)
+    are now put there by the build (`build/make-xplib.sh`), but only images linked since carry theirs:
+    explorer.exe, shell32.dll, browseui.dll, shdocvw.dll so far. Every other image built before still has
+    none and gets the controls of version 5.82 where XP's gets version 6; each needs a relink. An image
+    whose manifest names an assembly that is not installed (GDI+) will not start once it has it.
 - **Blank passwords at the console.** winlogon sets the MSV1_0 process options (allow blank password, no
   admin lockout, no forced guest) after the services are up, as XP's winlogon is understood to; where exactly
   the XP binary does it was not checked.

@@ -570,6 +570,26 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   [ $try -lt 5 ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
   RES="$RES $DIR/$b.res"
 done
+# the manifest of the image among its resources (SXS_MANIFEST_IN_RESOURCES of makefile.def, which
+# SXS_APPLICATION_MANIFEST sets: by it a program or DLL of the system takes the side by side
+# assemblies it names, the common controls of version 6 above all). makefile.def has the resource
+# compiler append "<id> RT_MANIFEST <the preprocessed manifest>" to the script of the component
+# (RC_FORCE_INCLUDE_STRING); here it is a resource file of its own, linked with the others. The
+# manifest is preprocessed as that of an assembly (tools/xpsxsman.pl), found in the directory of
+# the component or of those above it, as the rules of makefile.def look for it.
+if [ -n "$(macro SXS_MANIFEST_IN_RESOURCES | tr -d " ")" ] && [ -n "$(macro SXS_MANIFEST | tr -d " ")" ]; then
+  sm=$(macro SXS_MANIFEST | tr -d " " | tr "\\\\" /); mf=
+  for up in . .. ../..; do
+    md=$(cd $VD/$(dirname $sm)/$up 2> /dev/null && pwd) || continue
+    m=$(ls $md | grep -ixF "$(basename $sm)" | head -1); [ -z "$m" ] || { mf=$md/$m; break; }
+  done
+  [ -n "$mf" ] || { echo "   no manifest $sm"; exit 1; }
+  id=$(macro SXS_MANIFEST_RESOURCE_ID | tr -d " ")
+  macro SXS_MANIFEST_DEFINES | perl /work/RASPI/tools/xpsxsman.pl $mf $DIR/sxs.man || exit 1
+  printf "#include <windows.h>\n%s RT_MANIFEST \"sxs.man\"\n" "${id:-1}" > $DIR/sxsman.rc
+  (cd $DIR && rc -nologo $INCS -fo $DIR/sxsman.res sxsman.rc) > $DIR/sxsman.rc.err 2>&1 || { echo "   RC FAIL the manifest $sm: $(grep -m1 -iE "error|fatal" $DIR/sxsman.rc.err)"; exit 1; }
+  RES="$RES $DIR/sxsman.res"; echo "   manifest $(basename $mf) in the resources (${id:-1})"
+fi
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
 ENTRY=-noentry
 case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
