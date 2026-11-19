@@ -53,9 +53,18 @@ nmk_generr() { $HOST generr "$1" "$(nmk_o $2)" > $W/generr.log 2>&1 && [ -s "$2"
 
 # nmk_flat FILE: FILE with the files it !INCLUDEs by a relative name in their place, found from its
 # directory (ke\mp\makefile.inc: !INCLUDE ..\up\makefile.inc), which nmk.awk does not follow
+# (and by a path of the tree a macro of MACROS names, !include $(CCSHELL_DIR)\makefile.inc of the
+# shell, whose rules make the registration INF of each of its DLLs; the path in any case)
 nmk_flat() {
-    perl -e 'sub f { my ($p) = @_; open(my $h, "<", $p) or return; (my $dir = $p) =~ s{/[^/]*$}{};
-        while (<$h>) { s/\r//; if (/^\s*!\s*include\s+"?([^\$<\s"]+)"?\s*$/i) { (my $i = $1) =~ tr{\\}{/}; f("$dir/$i"); next } print } }
+    NMK_FLAT_MACROS="${MACROS:-}" perl -e 'my %m; for (split /\n/, $ENV{NMK_FLAT_MACROS}) { $m{$1} = $2 if /^(\w+)=(.*)$/ }
+        sub ci { my ($p) = @_; return $p if -e $p; my $r = ""; for my $c (grep { $_ ne "" } split m{/}, $p) {
+                 if (-e "$r/$c") { $r .= "/$c"; next } opendir(my $d, $r eq "" ? "/" : $r) or return $p;
+                 my ($n) = grep { lc $_ eq lc $c } readdir $d; return $p unless defined $n; $r .= "/$n" } $r }
+        sub f { my ($p) = @_; open(my $h, "<", $p) or return; (my $dir = $p) =~ s{/[^/]*$}{};
+        while (<$h>) { s/\r//; if (/^\s*!\s*include\s+"?([^<\s"]+)"?\s*$/i) { (my $i = $1) =~ tr{\\}{/};
+            $i =~ s/\$\((\w+)\)/exists $m{$1} ? $m{$1} : "\$($1)"/ge; $i =~ tr{\\}{/};
+            if ($i !~ /\$/) { f(ci($i =~ m{^/} ? $i : "$dir/$i")); next } }
+            print } }
         f($ARGV[0])' "$1"
 }
 # nmk DIR MAKEFILE TARGET O: the shell of the recipe of TARGET in DIR of the view, $(O) being O
