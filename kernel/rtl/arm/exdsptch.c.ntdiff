@@ -69,7 +69,17 @@
 +                DispatcherContext.ImageBase = ImageBase;
 =1 220 2
 +                DispatcherContext.TargetPc = 0;
-=1 222 1
++
++                //
++                // The context record of the dispatcher context is the copy this
++                // routine unwinds in, not the record of the exception: a handler
++                // that unwinds captures its own context there (RtlUnwind2), and
++                // the record of the exception, in the frame of the user mode
++                // exception dispatcher, is what that frame is unwound from. (As
++                // RtlDispatchException of AMD64.)
++                //
++
++                DispatcherContext.ContextRecord = &ContextRecord1;
 +                DispatcherContext.LanguageHandler = ExceptionRoutine;
 +                DispatcherContext.HandlerData = HandlerData;
 +                DispatcherContext.NonVolatileRegisters = &NonVolatileRegisters;
