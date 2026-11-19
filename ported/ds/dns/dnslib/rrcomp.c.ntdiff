@@ -1,0 +1,7 @@
+#ntdiff nt/ds/dns/dnslib/rrcomp.c
+#crlf
+=1 1 565
++            (pRecord1)->Flags.S.CharSet = RECORD_CHARSET(pRecord2);
+=1 567 4
++            (pRecord2)->Flags.S.CharSet = RECORD_CHARSET(pRecord1);
+=1 572 441
