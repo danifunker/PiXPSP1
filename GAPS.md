@@ -80,10 +80,12 @@ setup would copy that are not built yet.)
   - *Not built yet:* GDI+ (gdiplus.dll itself is not built), the C run-time assemblies of `base\crts\asms`
     (they wait for XP's own msvcrt).
   - *Manifests in the resources of images* (`SXS_MANIFEST_IN_RESOURCES`: 250 components of the tree name one)
-    are now put there by the build (`build/make-xplib.sh`), but only images linked since carry theirs:
-    explorer.exe, shell32.dll, browseui.dll, shdocvw.dll so far. Every other image built before still has
-    none and gets the controls of version 5.82 where XP's gets version 6; each needs a relink. An image
-    whose manifest names an assembly that is not installed (GDI+) will not start once it has it.
+    are put there by the build (`build/make-xplib.sh`). Of the 253 components, 50 have an image so far; 40
+    were relinked with theirs (2026-11-19: explorer, shell32, browseui, shdocvw, shlwapi, setupapi, cryptui,
+    winver, the control panels and accessories that are built). Seen working: Explorer, and winver with
+    its SysLink control, as the limited user. Left as they were: syssetup.dll and keymgr, whose manifests
+    name GDI+ (not installed: they would not load); rasdlg.dll, rasphone.exe (do not link). The 203
+    components not built yet get theirs when they are.
 - **Blank passwords at the console.** winlogon sets the MSV1_0 process options (allow blank password, no
   admin lockout, no forced guest) after the services are up, as XP's winlogon is understood to; where exactly
   the XP binary does it was not checked.
