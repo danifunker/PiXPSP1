@@ -120,6 +120,10 @@ $(printf "%s\n" "$MAC" | grep -E "^INCLUDES=" | tr "\\\\" / | sed -E "s#/work/nt
   # of dpapi\server, which the rules of its makefile.inc are written with)
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=\.\.?[\\\\/][^ ;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES)=" | tr "\\\\" /)"
+  # (and a file of its own $(O) it names a rule by, SELFREGNAME=$(O)\selfreg_comctlv6.inf of comctl32,
+  # the target of the rule of shell\makefile.inc that makes the registration INF)
+  MACROS="$MACROS
+$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]arm[\\\\/][^ ;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES|[A-Z0-9_]*NTTARGETFILE[0-9S])=" | tr "\\\\" / | sed "s#=obj/arm/#=$O/#")"
   MACROS="$MACROS
 C_PREPROCESSOR=cl -nologo $CDEFS -EP -Tc
 C_PREPROCESSOR_NAME=cl
@@ -457,7 +461,7 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
   case " $RES " in *" $DIR/$b.res "*) continue ;; esac
-  (cd $(dirname $f) && rc -nologo $CDEFS $INCS -fo $DIR/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+  (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I${O:-$VD/obj/arm} -fo $DIR/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
   RES="$RES $DIR/$b.res"
 done
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY

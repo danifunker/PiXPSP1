@@ -37,6 +37,9 @@ function tnames(s, t, pre,    d, f, b, ref, i) {
     b = f; sub(/\.[^.]*$/, "", b)
     s = subst(s, pre "$(@D)", d); s = subst(s, pre "$(@B)", b); s = subst(s, pre "$(@F)", f)
     s = subst(s, pre "$(@R)", substr(t, 1, length(t) - length(f)) b)
+    # ($*, the target without its extension, where it is not the $** of the dependents: $*.cln of the
+    # rule of shell\makefile.inc)
+    if (pre == "") while (match(s, /\$\*([^*]|$)/)) s = substr(s, 1, RSTART - 1) substr(t, 1, length(t) - length(f)) b substr(s, RSTART + 2)
     # (the target with a substitution, $(@:.h=_c.c): the stub MIDL writes beside the header it is asked for)
     while (match(s, /\$\(@:[^=)]*=[^)]*\)/)) {
         ref = substr(s, RSTART + 4, RLENGTH - 5); i = index(ref, "=")
