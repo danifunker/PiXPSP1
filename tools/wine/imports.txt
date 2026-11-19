@@ -1,0 +1,12 @@
+# The exports of a module of Wine that its .spec marks -import: the module does not implement them,
+# its export is the routine of another DLL (in Wine combase, by an import the linker of Wine makes
+# into an export). Here they are forwards, to the DLL of XP that has the routine:
+#   MODULE EXPORT DLL
+# (ole32 of XP exports these three for oleaut32, which forwards to them)
+oleaut32 GetErrorInfo ole32
+oleaut32 SetErrorInfo ole32
+oleaut32 CreateErrorInfo ole32
+# (rpcrt4 of XP exports these two for oleaut32 alone, PRIVATE in its .def: the proxies and stubs
+# made of a type library)
+oleaut32 CreateProxyFromTypeInfo rpcrt4
+oleaut32 CreateStubFromTypeInfo rpcrt4

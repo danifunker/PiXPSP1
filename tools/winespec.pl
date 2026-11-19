@@ -8,6 +8,9 @@
 # TARGET is the routine of the module that implements the export, or MODULE.NAME, a forward.
 use strict; use warnings;
 my ($spec, $lib) = @ARGV;
+my %importfrom;
+(my $tab = $0) =~ s{[^/]*$}{wine/imports.txt};
+if (open(my $t, "<", $tab)) { while (<$t>) { next if /^\s*(#|$)/; my ($m, $n, $d) = split; $importfrom{$n} = $d if lc $m eq lc $lib } close $t }
 die "usage: winespec.pl NAME.spec LIBRARY\n" unless defined $lib;
 open(my $f, "<", $spec) or die "$spec: $!\n";
 print "LIBRARY $lib\n\nEXPORTS\n";
@@ -27,6 +30,8 @@ while (my $l = <$f>) {
     if ($type eq "extern") { ($name, $target) = split " ", $rest }
     else { ($name, $target) = $rest =~ /^([^\s(]+)\s*\([^)]*\)\s*(\S+)?/ or next }
     next if $flag{register} || $flag{norelay} && 0;
+    # (-import: a forward to the DLL that has the routine, tools/wine/imports.txt)
+    $target = "$importfrom{$name}.$name" if $flag{import} && (!defined $target || $target eq "") && $importfrom{$name};
     my $e = "    $name";
     $e .= "=$target" if defined $target && $target ne "" && $target ne $name;
     $e .= " \@$ord" if $ord ne "\@";
