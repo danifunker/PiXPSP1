@@ -1,3 +1,33 @@
 #ntdiff w2k/private/windows/gina/winlogon/ginamgr.c
 #crlf
-=1 1 628
+=1 1 291
++    //
++    // The Welcome screen: the exports of the XP msgina that start and end the
++    // host of the friendly logon (logonui.exe), by ordinal, as the XP winlogon
++    // imports them. Another GINA has none (its ordinals are its own).
++    //
++
++    if ( _wcsicmp( lpGinaName, TEXT("msgina.dll") ) == 0 )
++    {
++        pTerm->Gina.pShellIsFriendlyUIActive = (PSHELL_ISFRIENDLYUIACTIVE)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_ISFRIENDLYUIACTIVE );
++        pTerm->Gina.pShellStatusHostBegin = (PSHELL_STATUSHOSTBEGIN)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTBEGIN );
++        pTerm->Gina.pShellStatusHostEnd = (PSHELL_STATUSHOSTEND)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTEND );
++        pTerm->Gina.pShellStatusHostShuttingDown = (PSHELL_STATUSHOSTNOTIFY)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTSHUTTINGDOWN );
++        pTerm->Gina.pShellStatusHostHide = (PSHELL_STATUSHOSTNOTIFY)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTHIDE );
++        pTerm->Gina.pShellStatusHostShow = (PSHELL_STATUSHOSTNOTIFY)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTSHOW );
++
++        if ( !pTerm->Gina.pShellIsFriendlyUIActive ||
++             !pTerm->Gina.pShellStatusHostBegin ||
++             !pTerm->Gina.pShellStatusHostEnd )
++        {
++            pTerm->Gina.pShellIsFriendlyUIActive = NULL ;
++            pTerm->Gina.pShellStatusHostBegin = NULL ;
++            pTerm->Gina.pShellStatusHostEnd = NULL ;
++        }
+=1 290 339

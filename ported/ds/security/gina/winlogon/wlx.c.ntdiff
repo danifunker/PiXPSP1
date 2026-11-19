@@ -1,3 +1,55 @@
 #ntdiff w2k/private/windows/gina/winlogon/wlx.c
 #crlf
-=1 1 3377
+=1 1 2360
+=1 177 2
++//  Function:   ShellStatusHostBegin, ShellStatusHostEnd
++//
++//  Synopsis:   Start and end the host of the Welcome screen of Windows XP
++//              (logonui.exe), which the XP msgina runs when asked to through
++//              its exports of these names. Nothing happens with another
++//              GINA, or when the friendly logon is not in use (a domain
++//              member, LogonType 0): the GINA then shows its own dialogs.
+=1 1385 3
++VOID
++ShellStatusHostBegin(PTERMINAL pTerm, UINT uiStartType)
++{
++    if (pTerm->Gina.pShellStatusHostBegin &&
++        pTerm->Gina.pShellIsFriendlyUIActive())
++    {
++        pTerm->Gina.pShellStatusHostBegin(uiStartType);
+=1 211 3
++VOID
++ShellStatusHostEnd(PTERMINAL pTerm, UINT uiEndType)
++{
++    if (pTerm->Gina.pShellStatusHostEnd)
++    {
++        pTerm->Gina.pShellStatusHostEnd(uiEndType);
+=1 211 3
+=1 2361 7
++
++    //
++    // The user is logged on and the desktop is theirs: the host of the
++    // Welcome screen ends.
++    //
++
++    ShellStatusHostEnd(pTerm, HOST_END_HIDE);
++
+=1 2368 117
++    //
++    // The Welcome screen: once the GINA is initialized (which makes what the
++    // status host needs), on this thread (that of the Winlogon desktop), and
++    // before the first status message, so that "Windows is starting up" is
++    // shown by the host.
++    //
++
++    ShellStatusHostBegin(pTerm, HOST_START_NORMAL);
+=1 2484 393
++        //
++        // Back on the Winlogon desktop to log off or shut down: the host of
++        // the Welcome screen again, for the status of the logoff and for the
++        // next logon (the GINA shows the classic dialog when it finds none).
++        //
++
++        ShellStatusHostBegin(pTerm,
++                             IsShutdown(WlxResult) ? HOST_START_SHUTDOWN : HOST_START_NORMAL);
+=1 2876 502
