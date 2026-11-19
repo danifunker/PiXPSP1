@@ -1,0 +1,7 @@
+#ntdiff nt/windows/advcore/duser/engine/core/treegadget.inl
+#crlf
+=1 1 379
++    UpdateDeepAllState(hint, &DuVisual::CheckIsTrivial, gspDeepTrivial);
+=1 381 7
++    UpdateDeepAnyState(hint, &DuVisual::CheckIsWantMouseFocus, gspDeepMouseFocus);
+=1 389 4

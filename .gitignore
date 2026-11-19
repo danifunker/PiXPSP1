@@ -366,3 +366,10 @@ ported/base/win32/client/vdm.c
 ported/base/win32/server/srvsxs.c
 ported/base/stublibs/delay/sources
 ported/base/ntdll/amd64/critsect.c
+ported/windows/advcore/duser/engine/base/allocpool.inl
+ported/shell/ext/shgina/cuser.cpp
+ported/shell/services/hdsrv/shhwdtct/misc.h
+ported/tools/directmt.gml
+ported/windows/advcore/duser/engine/core/treegadget.inl
+ported/windows/advcore/duser/engine/ctrl/sequence.cpp
+ported/windows/advcore/duser/engine/core/init.cpp

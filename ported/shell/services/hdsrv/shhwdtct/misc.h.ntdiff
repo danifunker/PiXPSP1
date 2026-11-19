@@ -1,0 +1,6 @@
+#ntdiff nt/shell/services/hdsrv/shhwdtct/misc.h
+#crlf
+=1 1 37
++#define SHDEVICEEVENTROOT(a) TEXT("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers\\") a
++
++#endif //_MISC_H

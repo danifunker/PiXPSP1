@@ -1,0 +1,7 @@
+#ntdiff nt/shell/ext/shgina/cuser.cpp
+#crlf
+=1 1 793
++#define MAP_SETTING(x)          { L#x, &CLogonUser::_Get##x, &CLogonUser::_Put##x }
++#define MAP_SETTING_GET_ONLY(x) { L#x, &CLogonUser::_Get##x, NULL                }
++#define MAP_SETTING_PUT_ONLY(x) { L#x, NULL,                &CLogonUser::_Put##x }
+=1 797 1086
