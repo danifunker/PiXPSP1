@@ -30,3 +30,17 @@ setup would copy that are not built yet.)
 - **ole32: `CoGetIIDFromMarshaledInterface`** is not exported: it exists only for the x86 emulation thunks
   (`WX86OLE`), which the port does not have.
 - **C run-time**: `msvcrt.dll` is still PINT's NT 4.0 run-time; XP's `base\crts` is not built.
+
+## Setup and logon
+
+- **GUI setup does not complete** (2026-11-19). winlogon runs `setup -newsetup` and setup.exe starts, then dies
+  with an illegal instruction (the processor in ARM state at an even address inside a DLL loaded away from its
+  preferred base: syssetup.dll or setupapi.dll, both linked at the default base 0x10000). Not resolved. The test
+  disk is taken past GUI setup by `build/xpsetupdone.reg` (setup not in progress, no `sprestrt`, `ProductType`
+  "WinNT"), and what GUI setup would have made is seeded by hand as it turns out to be needed. To close: find
+  the bad jump (a debugger that can read user pages not yet in the hardware page table would help: the gdb
+  stub of QEMU cannot), and give the DLLs of the tree their bases of `coffbase.txt`.
+- **Fast User Switching and Terminal Services logons.** winlogon is Windows 2000's with XP's additions written
+  in. `WlxQueryConsoleSwitchCredentials` (dispatch table 1.4) answers that there are no credentials: winlogon
+  takes no part in connecting another session to the console. The msgina exports for switching users, the
+  logon mutex and the power button (ordinals 3, 4, 13, 20, 21, 22, 24, 25, 26) are not called.

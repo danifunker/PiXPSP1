@@ -1,3 +1,8 @@
 #ntdiff w2k/private/windows/gina/winlogon/wlxutil.h
 #crlf
-=1 1 95
+=1 1 46
++DWORD WINAPI WlxQueryConsoleSwitchCredentials( PWLX_CONSOLESWITCH_CREDENTIALS_INFO_V1_0 );
++BOOL WINAPI WlxQueryTsLogonCredentials( PWLX_CLIENT_CREDENTIALS_INFO_V2_0 );
+=1 47 18
++extern  WLX_DISPATCH_VERSION_1_4    WlxDispatchTable;
+=1 66 30
