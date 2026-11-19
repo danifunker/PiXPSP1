@@ -1,13 +1,16 @@
 #!/usr/bin/perl
-# xpdefdeco.pl MAP DEF: in DEF (edited in place), an export by ordinal alone (NONAME) whose name is
-# that of a C++ function is given the decorated name the image's link map has for it:
-# GetTemplateInfoFromHandle @550 NONAME of shlwapi, ?GetTemplateInfoFromHandle@@YAJPAXPAEPAK@Z.
-# XP's librarian finds that name itself, in the objects of the DLL it is given with the .def; the
-# port makes import libraries before the objects (build/make-xplib.sh), so it takes it from the map
-# of the image's last link. What imports the function names it decorated, and the ordinal is all the
-# loader uses.
+# xpdefdeco.pl MAP DEF [THUNKS.asm]: the exports of DEF that are C++ functions, which a .def names
+# undecorated while what links the DLL names them decorated. XP's librarian matches the two itself,
+# in the objects of the DLL it is given with the .def; the port makes import libraries before the
+# objects (build/make-xplib.sh), so it takes the decorated name from the map of the image's last link:
+#  - an export by ordinal alone (NONAME) gets the decorated name in DEF (edited in place), the ordinal
+#    being all the loader uses: GetTemplateInfoFromHandle @550 NONAME of shlwapi;
+#  - an export by name keeps its name (the loader binds by it), and THUNKS.asm gets a jump of the
+#    decorated name to it, for the import library: AccRewriteSetNamedRights of ntmarta, which scesrv
+#    calls as a C++ function.
+# The first build of such a DLL has no map yet: its import library is right from the second on.
 use strict;
-my ($map, $def) = @ARGV;
+my ($map, $def, $asm) = @ARGV;
 my (%pub, %deco);
 open(my $m, '<', $map) or exit 0;
 while (<$m>) {
@@ -16,12 +19,27 @@ while (<$m>) {
     push @{$deco{$1}}, $s if $s =~ /^\?([A-Za-z_]\w*)\@\@Y/;
 }
 open(my $d, '<', $def) or die "$def: $!\n"; my @l = <$d>; close $d;
-my ($in, $n) = (0, 0);
+my ($in, $n, @thunk) = (0, 0);
 for (@l) {
     $in = 1 if /^\s*EXPORTS\b/i;
-    next unless $in && /^(\s*)([A-Za-z_]\w*)(\s+\@\s*\d+\s+NONAME\b.*)$/s;
-    my ($sp, $name, $rest) = ($1, $2, $3);
-    next if $pub{$name} || !$deco{$name} || @{$deco{$name}} != 1;
-    $_ = "$sp$deco{$name}[0]$rest"; $n++;
+    next unless $in;
+    if (/^(\s*)([A-Za-z_]\w*)(\s+\@\s*\d+\s+NONAME\b.*)$/s) {
+        my ($sp, $name, $rest) = ($1, $2, $3);
+        next if $pub{$name} || !$deco{$name} || @{$deco{$name}} != 1;
+        $_ = "$sp$deco{$name}[0]$rest"; $n++;
+    } elsif (/^\s*([A-Za-z_]\w*)\s*(?:\@\s*\d+\s*)?(?:;.*)?$/) {
+        my $name = $1;
+        next if $pub{$name} || !$deco{$name} || @{$deco{$name}} != 1;
+        push @thunk, [ $deco{$name}[0], $name ];
+    }
 }
 if ($n) { open($d, '>', $def) or die "$def: $!\n"; print $d @l; close $d }
+if (defined $asm && @thunk) {
+    open(my $a, '>', $asm) or die "$asm: $!\n";
+    print $a "; the C++ names of exports by name, for the import library (tools/xpdefdeco.pl)\n";
+    for (@thunk) {
+        my ($dn, $name) = @$_;
+        print $a "        AREA    |.text|, CODE, READONLY, THUMB\n        EXPORT  |$dn|\n        IMPORT  $name\n|$dn| PROC\n        b.w     $name\n        ENDP\n\n";
+    }
+    print $a "        END\n";
+}

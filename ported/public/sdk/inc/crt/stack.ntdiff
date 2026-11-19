@@ -1,0 +1,7 @@
+#ntdiff nt/public/sdk/inc/crt/stack
+#crlf
+=1 1 13
++	typedef typename _C::allocator_type allocator_type;
++	typedef typename _C::value_type value_type;
++	typedef typename _C::size_type size_type;
+=1 17 59

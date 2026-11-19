@@ -1,0 +1,33 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/esscomp/noncom/ncobjapi/event.cpp
+#crlf
+=1 1 63
++            m_pFunc = &CEvent::AddStringW;
+=1 65 8
++            m_pFunc = &CEvent::AddFloat;
+=1 74 6
++            m_pFunc = &CEvent::AddDWORD;
+=1 81 8
++            m_pFunc = &CEvent::AddDWORD;
+=1 90 7
++            m_pFunc = &CEvent::AddDWORD64;
+=1 98 7
++            m_pFunc = &CEvent::AddBYTE;
+=1 106 5
++            m_pFunc = &CEvent::AddObject;
+=1 112 6
++            m_pFunc = &CEvent::AddWmiObject;
+=1 119 18
++        if (m_pFunc == &CEvent::AddStringW)
++            m_pFunc = &CEvent::AddStringArray;
++        else if (m_pFunc == &CEvent::AddObject)
++            m_pFunc = &CEvent::AddObjectArray;
++        else if (m_pFunc == &CEvent::AddWmiObject)
++            // m_pFunc = &CEvent::AddWmiObjectArray;
++            return FALSE;
++        else
++            m_pFunc = &CEvent::AddScalarArray;
+=1 146 21
++        if (m_pFunc != &CEvent::AddObjectArray && 
++            m_pFunc != &CEvent::AddStringArray &&
++            m_pFunc != &CEvent::AddWmiObjectArray)
+=1 170 1313

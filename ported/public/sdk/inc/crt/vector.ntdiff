@@ -1,0 +1,16 @@
+#ntdiff nt/public/sdk/inc/crt/vector
+#crlf
+=1 1 18
++	typedef typename _A::size_type size_type;
++	typedef typename _A::difference_type difference_type;
++	typedef typename _A::pointer _Tptr;
++	typedef typename _A::const_pointer _Ctptr;
++	typedef typename _A::reference reference;
++	typedef typename _A::const_reference const_reference;
++	typedef typename _A::value_type value_type;
+=1 26 225
++	typedef typename _A::size_type size_type;
++	typedef typename _A::difference_type difference_type;
+=1 253 274
++		{for (typename _Vbtype::iterator _S = _Vec.begin();
+=1 528 87

@@ -1,0 +1,98 @@
+#ntdiff nt/public/sdk/inc/crt/istream
+#crlf
+=1 1 42
++				while (!typename _Tr::eq_int_type(typename _Tr::eof(), _C)
++					&& _Fac.is(typename _Ctype::space,
++						typename _Tr::to_char_type(_C)))
+=1 46 166
++				if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 213 4
++						if (typename _Tr::eq_int_type(typename _Tr::eof(),
++							_Pb->sputc(typename _Tr::to_char_type(_C))))
+=1 219 14
++			_C = typename _Tr::eof();
+=1 234 3
++			if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 238 16
++				if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 213 2
++				else if (typename _Tr::to_char_type(_C) == _D)
++					break;
++				else
++					*_S++ = typename _Tr::to_char_type(_C), ++_Chcount;
+=1 261 6
++		if (!typename _Tr::eq_int_type(typename _Tr::eof(), _C))
++			_X = typename _Tr::to_char_type(_C);
+=1 269 11
++				if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 213 4
++						_E _Ch = typename _Tr::to_char_type(_C);
++						if (_Ch == _D
++							|| typename _Tr::eq_int_type(typename _Tr::eof(),
+=1 288 18
++			{int_type _Di = typename _Tr::to_int_type(_D);
+=1 307 3
++				if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 311 11
++					*_S++ = typename _Tr::to_char_type(_C); }
+=1 323 4
++	_Myt& ignore(streamsize _N = 1, int_type _Di = typename _Tr::eof())
+=1 328 9
++				else if (typename _Tr::eq_int_type(typename _Tr::eof(),
+=1 338 41
++			_C = typename _Tr::eof();
++		else
++			{_TRY_IO_BEGIN
++			if (typename _Tr::eq_int_type(typename _Tr::eof(),
+=1 383 11
++			if (typename _Tr::eq_int_type(typename _Tr::eof(),
+=1 395 11
++			if (typename _Tr::eq_int_type(typename _Tr::eof(),
+=1 407 71
++	const typename _Myis::sentry _Ok(_I);
+=1 479 4
++		typename _Myis::int_type _C = _I.rdbuf()->sgetc();
+=1 484 1
++			if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 486 2
++			else if (_Fac.is(typename _Ctype::space,
++				typename _Tr::to_char_type(_C)))
++				break;
++			else
++				*_S++ = typename _Tr::to_char_type(_C);
+=1 493 9
++	typename _Myis::int_type _C;
+=1 476 1
++	const typename _Myis::sentry _Ok(_I);
+=1 505 3
++		if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 509 2
++			_X = typename _Tr::to_char_type(_C);
+=1 512 29
++	const typename _Myis::sentry _Ok(_I, true);
+=1 479 3
++		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
+=1 546 1
++			if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 486 2
++			else if (!_Fac.is(typename _Ctype::space,
++				typename _Tr::to_char_type(_C)))
+=1 552 9
++	const typename basic_istream<_E, _Tr>::sentry _Ok(_I, true);
+=1 562 3
++		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
+=1 546 1
++			if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 486 2
++			else if (!_Fac.is(typename ctype<_E>::space,
++				typename _Tr::to_char_type(_C)))
+=1 572 9
++	const typename basic_istream<_E, _Tr>::sentry _Ok(_I, true);
+=1 562 3
++		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
+=1 546 1
++			if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
+=1 486 2
++			else if (_Fac.is(typename ctype<_E>::space,
++				typename _Tr::to_char_type(_C)))
+=1 592 43

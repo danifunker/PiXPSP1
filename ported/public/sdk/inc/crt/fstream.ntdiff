@@ -1,0 +1,65 @@
+#ntdiff nt/public/sdk/inc/crt/fstream
+#crlf
+=1 1 64
++	typedef codecvt<_E, char, typename _Tr::state_type> _Cvt;
+=1 66 27
++	virtual int_type overflow(int_type _C = typename _Tr::eof())
++		{if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
++			return (typename _Tr::not_eof(_C));
+=1 96 1
++			{*_Pninc() = typename _Tr::to_char_type(_C);
+=1 98 2
++			return (typename _Tr::eof());
++		else if (_Pcvt == 0)
++			return (_Fputc(typename _Tr::to_char_type(_C), _File)
++				? _C : typename _Tr::eof());
++		else
++			{const int _NC = 8;
++			const _E _X = typename _Tr::to_char_type(_C);
+=1 107 10
++						return (typename _Tr::eof());
+=1 118 3
++						== _N ? _C : typename _Tr::eof()); } 
+=1 122 1
++					return (_Fputc(_X, _File) ? _C : typename _Tr::eof());
++				default:
++					return (typename _Tr::eof()); }}}}
++	virtual int_type pbackfail(int_type _C = typename _Tr::eof())
+=1 127 1
++			&& (typename _Tr::eq_int_type(typename _Tr::eof(), _C)
++			 || typename _Tr::eq_int_type(typename _Tr::to_int_type(gptr()[-1]),
++				_C)))
++			{_Gndec();
++			return (typename _Tr::not_eof(_C)); }
++		else if (_File == 0 || typename _Tr::eq_int_type(typename _Tr::eof(), _C))
++			return (typename _Tr::eof());
++		else if (_Pcvt == 0)
++			return (_Ungetc(typename _Tr::to_char_type(_C), _File)
++				? _C : typename _Tr::eof());
+=1 138 6
++			return (typename _Tr::eof()); }
+=1 145 2
++			return (typename _Tr::to_int_type(*gptr()));
+=1 148 4
++			return (typename _Tr::to_int_type(*_Gninc()));
++		else if (_File == 0)
++			return (typename _Tr::eof());
+=1 155 2
++			return (_Fgetc(_C, _File) ? typename _Tr::to_int_type(_C)
++				: typename _Tr::eof()); }
+=1 159 6
++					return (typename _Tr::eof());	// partial char?
+=1 166 12
++					return (typename _Tr::to_int_type(_X)); 
++				default:
++					return (typename _Tr::eof()); }}}
+=1 181 27
++		{static typename _Tr::state_type _Stinit;
+=1 209 5
++		typename _Mysb::_Init();
+=1 215 1
++			{typename _Mysb::_Init((_E **)&_Fp->_base,
+=1 217 16
++	typename _Tr::state_type _State0;
++	typename _Tr::state_type _State;
+=1 235 140

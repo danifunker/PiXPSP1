@@ -1,0 +1,11 @@
+#ntdiff nt/public/sdk/inc/crt/xlocmon
+#crlf
+=1 1 132
++	const bool typename moneypunct<_E, _Intl>::intl = _Intl;
+=1 132 1
++	locale::id typename moneypunct<_E, _Intl>::id;
+=1 136 179
++	locale::id typename money_get<_E, _II>::id;
+=1 316 150
++	locale::id typename money_put<_E, _OI>::id;
+=1 467 41

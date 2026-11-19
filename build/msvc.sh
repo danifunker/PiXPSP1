@@ -62,7 +62,7 @@ ntdefines() {
     fi
     echo "$d"
 }
-CLOPTS="-nologo -c -Zl -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -GF- -Oy- -Z7 -W1 -wd4430 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit-"
+CLOPTS="-nologo -c -Zl -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -GF- -Oy- -Z7 -W1 -wd4430 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:tlsGuards-"
 # The forced include of every C and C++ compile, as in makefile.def (warning.h: the try,
 # except, finally and leave of C); a SOURCES may set its own, also none (make-lib.sh).
 COMPILER_WARNINGS=${COMPILER_WARNINGS--FI/tmp/f/pub/warning.h}

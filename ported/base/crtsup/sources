@@ -8,6 +8,9 @@ msvcrt.dll is built:
     _resetstkoflw (crtw32\heap\resetstk.c), which the LSA calls after a stack overflow. Its test
     for Windows 9x, _osplatform, is a variable of the newer run-time: always Windows NT here.
 
+    __tls_guard and __dyn_tls_on_demand_init (tlsguard.c), which the compiler of today calls where
+    a source reads a thread variable of another (scesrv).
+
 !ENDIF
 
 TARGETNAME=msvcrtxp
@@ -16,4 +19,5 @@ TARGETTYPE=LIBRARY
 
 C_DEFINES=$(C_DEFINES) -D_osplatform=VER_PLATFORM_WIN32_NT
 
-SOURCES=resetstk.c
+SOURCES=resetstk.c \
+        tlsguard.c
