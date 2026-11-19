@@ -30,7 +30,8 @@ sub entries {
     }
     return @e;
 }
-my ($type) = grep { uc $_->[0] eq "TYPELIB" && $_->[2] } entries(0);
+my $want = uc($ENV{XPRES_TYPE} || "TYPELIB");   # (or another kind of data: MOFDATA, the binary MOF of an image)
+my ($type) = grep { uc $_->[0] eq $want && $_->[2] } entries(0);
 my @libs = $type ? entries($type->[1]) : ();
 if (!defined $id) { for my $l (@libs) { my ($lang) = entries($l->[1]); my ($rva, $size) = unpack("VV", substr($d, $base + $lang->[1], 8)); print "$l->[0]\t$size\n" } exit(@libs ? 0 : 1) }
 die "usage: xptlb.pl IMAGE ID OUT.tlb\n" unless defined $out;
@@ -39,5 +40,5 @@ my ($lib) = $id eq "-" ? (@libs == 1 ? @libs : ()) : grep { lc $_->[0] eq lc $id
 die "xptlb: $img has no type library $id (it has: " . join(" ", map { $_->[0] } @libs) . ")\n" unless $lib;
 my ($lang) = entries($lib->[1]); my ($rva, $size) = unpack("VV", substr($d, $base + $lang->[1], 8));
 my $t = substr($d, off($rva), $size);
-die "xptlb: resource $lib->[0] of $img is no type library\n" unless $t =~ /^(MSFT|SLTG)/;
+die "xptlb: resource $lib->[0] of $img is no type library\n" unless $want ne "TYPELIB" || $t =~ /^(MSFT|SLTG)/;
 open(my $o, ">:raw", $out) or die "xptlb: $out: $!\n"; print $o $t; close $o;
