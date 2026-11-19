@@ -1,0 +1,6 @@
+#
+# The machine sources of GUI setup on ARM: its platform initialization, which does nothing, as on
+# IA-64 (the firmware is ARC; no boot.ini, no system partition of x86).
+#
+
+ARM_SOURCES=arm\platform.c

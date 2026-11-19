@@ -518,10 +518,13 @@ case $TT:$SUB in DYNLINK:native|PROGRAM:native) ;; DYNLINK:*|PROGRAM:*) FORCE="$
 # (the objects of a DLL or a program as objects, all of them, as makefile.def links them: its own
 # DllMain before that of the C run-time library, which the linker would take first of a library)
 WA=; case $TT in DYNLINK|PROGRAM) [ -n "$OL" ] && WA=-wholearchive:$OL ;; esac
+# (and ntdll last for a DLL or a program, for the Rtl routines its libraries call without naming it:
+# unicode.lib of cryptoapi in crypt32, wininet)
+NTD=; case $TT:$NAME in DYNLINK:ntdll|PROGRAM:ntdll) ;; DYNLINK:*|PROGRAM:*) [ -f $IL/ntdll.lib ] && NTD=$IL/ntdll.lib ;; esac
 for try in 1 2 3 4; do
   link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF \
-       $WA $OL $RES $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/link.err 2>&1
+       $WA $OL $RES $LIBS /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
   st=$?
   # (_fltused, the mark of floating point use, of gre.lib and of the stubs of the helper library both: the
   # same word either way, the first one taken)
