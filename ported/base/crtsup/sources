@@ -1,0 +1,19 @@
+!IF 0
+
+msvcrtxp.lib: what programs of XP take of the C run-time DLL that the run-time the port still
+uses, PINT's of NT 4.0, does not have, compiled from XP's own run-time sources (base\crts) and
+linked into each image beside the import library of msvcrt.dll (build/make-xplib.sh), until XP's
+msvcrt.dll is built:
+
+    _resetstkoflw (crtw32\heap\resetstk.c), which the LSA calls after a stack overflow. Its test
+    for Windows 9x, _osplatform, is a variable of the newer run-time: always Windows NT here.
+
+!ENDIF
+
+TARGETNAME=msvcrtxp
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+C_DEFINES=$(C_DEFINES) -D_osplatform=VER_PLATFORM_WIN32_NT
+
+SOURCES=resetstk.c

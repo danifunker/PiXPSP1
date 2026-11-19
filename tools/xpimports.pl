@@ -5,8 +5,9 @@
 #   xpimports.pl IMAGEDIR[:DIR...] IMAGE...      one line for an image with nothing missing, else the names
 #   xpimports.pl -r IMAGEDIR[:DIR...] IMAGE...   the same for every DLL they load in turn, and those of delay loads;
 #                                                -l: only the files of that set, one a line (what to put on a disk)
+#                                                -s: without the DLLs of delay loads (what must be there to start)
 use strict; use warnings;
-my ($rec, $list) = (0, 0); while (@ARGV && $ARGV[0] =~ /^-([rl])$/) { $rec = 1; $list = 1 if $1 eq "l"; shift }
+my ($rec, $list, $static) = (0, 0, 0); while (@ARGV && $ARGV[0] =~ /^-([rls])$/) { if ($1 eq "s") { $static = 1 } else { $rec = 1; $list = 1 if $1 eq "l" } shift }
 my ($dirs, @imgs) = @ARGV;
 die "usage: xpimports.pl IMAGEDIR[:DIR...] IMAGE...\n" unless @imgs;
 my %file;
@@ -26,7 +27,7 @@ sub pe {
         for my $i (0 .. $nn - 1) { $exp{$str->(unpack("V", substr($d, $off->($an) + 4 * $i, 4)))} = 1 }
         for my $i (0 .. $nf - 1) { $exp{"#" . ($base + $i)} = 1 if unpack("V", substr($d, $off->($af) + 4 * $i, 4)) }
     }
-    for my $dir ([$dd + 8, 20, 12, 0, 16], [$dd + 13 * 8, 32, 4, 16, 12]) {
+    for my $dir ([$dd + 8, 20, 12, 0, 16], $static ? () : [$dd + 13 * 8, 32, 4, 16, 12]) {
         my ($at, $len, $nameo, $into, $iato) = @$dir;
         my ($irva) = unpack("V", substr($d, $at, 4)); next unless $irva; my $p = $off->($irva); next unless defined $p;
         for (;; $p += $len) {
