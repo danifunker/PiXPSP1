@@ -169,6 +169,18 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    STATUS_NO_MEMORY (being debugged). advapi32 (a merged DLL with MIDL stubs) is not built yet.
 3. **User mode to the desktop.** lsass, services and svchost, winlogon/msgina, explorer and the shell, the
    multiprocessor kernel. Done at the desktop with SMP. **Pi.**
+   Status (2026-11-19, QEMU raspi3b, the disk text setup installs): the system starts to the
+   **Welcome screen** of XP (winlogon, lsass, services, msgina; logonui.exe with shgina, DirectUser and
+   DirectUI), and the limited account `User` (blank password) logs on from its tile: profile made of
+   `Default User`, userinit run, the user's desktop shown. Explorer starts as the shell and exits before it
+   has made the tray and desktop (the shell's DLLs are not registered on that disk yet), so the desktop is
+   empty. GUI setup is not run: `pixpsetup.exe` (`ported/base/ntsetup/pixpsetup`) is the setup command of
+   the first boot and does its part (profiles, the registration of `syssetup.inf`'s DLLs, the account,
+   the end of setup); `GAPS.md` lists what that leaves out, and everything else known to differ from XP.
+   What was missing and how it was filled: the interface compiler of DirectUser, GIDL, written anew
+   (`tools/xpgidl.pl`); `msvcp60.dll` built of XP's own run-time sources (`base\crts\crtw32\stdcpp64`, a
+   `sources` file of the port); `oleaut32.dll` of Wine (below); XP's additions to winlogon written into
+   Windows 2000's (the Welcome screen's status host, the profile server, dispatch table 1.4).
 4. **Devices.** bcmeth on NDIS 5.1 with TCP/IP, bcmusb input, bcmsound, bcmwlan. Done when the network and sound work on
    real hardware. **Pi.**
 5. **DirectX 8.1.** DirectDraw, DirectSound, DirectInput, DirectMusic, DirectPlay, Direct3D on the software
@@ -274,7 +286,7 @@ Filled from the other leaks or from PINT:
   tree has it; the only `TARGETNAME=winlogon` is the `sunlogon` stub); Windows 2000's (`windows/gina/winlogon`) as the
   base, under XP's msgina (which both trees have).
 - **mswsock, msafd** (Winsock's provider; nothing networks without them): Windows 2000's `net/sockets/winsock2`.
-- **oleaut32** (and stdole2.tlb): NT 4.0's `oleauto`, as PINT builds it.
+- **oleaut32** (and stdole2.tlb): Wine's (see "Wine" below); NT 4.0's `oleauto` still makes `stdole32.tlb` with its mktyplib.
 - **rsaenh/rsabase**: NT 4.0's `windows/base/ntcrypto/scp`.
 - **rsa32, bignum** (SHA, MD5, RC4, DES for advapi32, rpcrt4...; x86 libraries only): written anew, on BearSSL (in PINT's IE).
 - **winhlp32**: NT 4.0's `win4help`. **mfc42**: PINT's MFC 4.2.
@@ -398,7 +410,9 @@ The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallp
 ## Wine (files with no Microsoft source)
 
 Some files of the system have no source in any of the Microsoft trees (the cabinet library, the
-script engines, the cryptographic providers). For those the port builds the corresponding module of
+script engines, the cryptographic providers, OLE Automation). Wine is the last resort: a file is
+taken from it only when none of the XP SP1, Server 2003, Windows 2000 and NT 4.0 trees has a source
+that XP's images can use, and each such case is named here. For those the port builds the corresponding module of
 [Wine](https://www.winehq.org/) with the same compiler as everything else: same exports, a drop-in
 for the original. The files of Wine used are in the repository, `third_party/wine` (release 11.0,
 GNU LGPL 2.1 or later; its `README.md` has the notices, the list of modules and the changes made),
@@ -407,7 +421,11 @@ so a build needs nothing fetched:
     build/make-winelib.sh dlls/jscript          # -> obj/xp/image/jscript.dll, obj/xp/lib/jscript.lib
     build/make-winelib.sh dlls/cabinet libs/zlib
 
-Built so far: `cabinet.dll`, `jscript.dll`, `vbscript.dll`. To add a module, or move to another
+Built so far: `cabinet.dll`, `jscript.dll`, `vbscript.dll`, and `oleaut32.dll` (built from the whole
+tree of Wine for now, `WINE=.../src/wine build/make-winelib.sh dlls/oleaut32`: not yet copied into
+`third_party/wine`). oleaut32: the XP tree has only the stub it links against (`enduser\stuff\oleaut32`),
+Server 2003 nothing, Windows 2000 `mktyplib` alone, and NT 4.0's OLE Automation lacks exports XP's
+images import and reads only the older type library format. To add a module, or move to another
 release of Wine: `build/get-wine.sh` (fetches the whole release beside the NT trees and builds its
 `widl`), then `tools/wine-vendor.sh` (copies into `third_party/wine` what the modules of its
 `MODULES` list are built of). Running x86 programs is not part of this: it is planned as a separate,

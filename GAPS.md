@@ -89,3 +89,27 @@ setup would copy that are not built yet.)
   the arrow). XP is not changed: the ARC firmware asks the Pi for BGR order (`arcfw/arm/jxdisp.c`), the
   layout of PC adapters. Seen fixed in QEMU; if a board's firmware refuses BGR and keeps RGB (the order
   granted is read back and used), the box comes back there. Not tried on a board.
+
+## Wine modules and the C++ run-time
+
+- **oleaut32.dll is Wine's** (no Microsoft tree has a usable source: README, "Wine"). Differences known:
+  pictures other than bitmaps, icons and metafiles (GIF, JPEG, PNG) do not load, as Wine decodes them
+  through the Windows Imaging Component, which XP does not have (`OleLoadPicture` fails with E_NOTIMPL);
+  `GetFinalPathNameByHandleW`, `RegDeleteKeyExW` and `GdiGetCharDimensions` are supplied beside it
+  (`tools/wine/winecompat.c`). It is built from a whole tree of Wine and is not yet in `third_party/wine`
+  (`tools/wine-vendor.sh`). Whether XP's `stdole2.tlb` and type library registration work with it has
+  not been tried.
+- **msvcp60.dll** is built of XP's sources of the C++ library, but against NT 4.0's `msvcrt.dll`, which
+  does not export the locale state the library reads. That state is linked into msvcp60.dll itself
+  (`crtstate.cpp`): its locale is always "C" (a `setlocale` in msvcrt does not reach it), and the
+  collation, case mapping and time formatting it needs are XP's sources compiled as for one thread
+  (`crtstr.c`, `crtmap.c`, `crttime.c`). Only `std::_Lockit` is known to be exercised (oleacc). Closes
+  with XP's own msvcrt.dll.
+- **shgina's DllInstall** (the Welcome screen as the default for a workgroup machine, the manifests of
+  logonui) is not reached by the setup pass that made the present test disk: `LogonType` is seeded
+  (`build/xpwelcome.reg`). With oleaut32 working its `DllRegisterServer` may now succeed and `DllInstall`
+  run, which writes `logonui.exe.manifest`: logonui will then need the Common-Controls 6.0 assembly in
+  `WinSxS`, which is not installed (above). Not tried yet.
+- **Explorer** starts as the shell and exits (code 1) before the tray and desktop exist. The shell's DLLs
+  (shell32, browseui, shdocvw) were not on the disk when the setup pass registered `syssetup.inf`'s DLLs;
+  a setup pass with them there has not been run.
