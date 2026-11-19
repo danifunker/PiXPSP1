@@ -61,7 +61,9 @@
 =2 261 3
 =1 138 11
 +                               (PVOID)(ImageBase + JumpTarget),
-=1 150 14
+=1 150 2
++                               DispatcherContext->ContextRecord);
+=1 153 11
 +        TargetPc = (DispatcherContext->TargetPc & ~1) - ImageBase;
 =1 122 1
 +            BeginAddress = ScopeTable->ScopeRecord[Index].BeginAddress & ~1;
