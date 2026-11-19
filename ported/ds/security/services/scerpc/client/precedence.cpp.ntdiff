@@ -1,0 +1,11 @@
+#ntdiff nt/ds/security/services/scerpc/client/precedence.cpp
+#crlf
+=1 1 130
++                 L"%s" PLANNING_GPT_DIR L"gpt*.*",
+=1 132 3
++                 L"%s" DIAGNOSIS_GPT_DIR L"gpt*.*",
+=1 136 115
++                     L"%s" PLANNING_GPT_DIR L"%s",
+=1 252 3
++                     L"%s" DIAGNOSIS_GPT_DIR L"%s",
+=1 256 3043

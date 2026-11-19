@@ -1,0 +1,15 @@
+#ntdiff nt/ds/security/services/scerpc/client/polclnt.cpp
+#crlf
+=1 1 2396
++                 L"%s" PLANNING_GPT_DIR L"tmpgptfl.inf\0",
+=1 2398 4
++                 L"%s" DIAGNOSIS_GPT_DIR L"tmpgptfl.inf\0",
+=1 2403 21
++                     L"%s" PLANNING_GPT_DIR L"gpt%05d.*\0",
+=1 2425 4
++                     L"%s" DIAGNOSIS_GPT_DIR L"gpt%05d.*\0",
+=1 2430 13
++                         L"%s" PLANNING_GPT_DIR L"gpt%05d.*\0",
+=1 2444 4
++                         L"%s" DIAGNOSIS_GPT_DIR L"gpt%05d.*\0",
+=1 2449 1275

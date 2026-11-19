@@ -1,0 +1,5 @@
+#ntdiff nt/base/screg/sc/server/bootcfg.cxx
+#crlf
+=1 1 1252
++    SC_LOG1(TRACE,"ScGetCtrlSetHandle: ControlSetName = " FORMAT_LPWSTR"\n",
+=1 1254 1518

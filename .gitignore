@@ -308,3 +308,10 @@ ported/shell/shell32/atldisp.h
 ported/shell/shell32/mtptarun2.cpp
 ported/public/sdk/inc/stralign.h
 ported/shell/published/inc/uastrfnc.h
+ported/base/screg/sc/server/driver.cxx
+ported/base/screg/sc/server/dataman.cxx
+ported/base/screg/sc/server/bootcfg.cxx
+ported/ds/security/services/scerpc/client/precedence.cpp
+ported/ds/security/services/scerpc/client/polclnt.cpp
+ported/shell/services/hdsrv/shhwdtct/vol.cpp
+ported/windows/advcore/duser/engine/autoutil/debugcore.cpp

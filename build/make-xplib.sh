@@ -310,6 +310,18 @@ for l in $(macro OBJLIBFILES); do
 done
 if [ $TT = LIBRARY ]; then
   ntlib $OUT/$NAME.lib $DIR/*.obj $OLIBS && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib" || exit 1
+  # (and the libraries its makefile.inc makes beside it in pass 1, NTTARGETFILES: cmole32.lib of
+  # ole32\common, of rwlock.cxx compiled once more and common.lib; tools/xpmklibs.pl reads the rules)
+  if [ -n "$MK" ] && [ -n "$(macro NTTARGETFILES)$(macro NTTARGETFILE1)" ]; then
+    XL=; XO=
+    while read -r k n s d; do
+      case $k in
+      L) [ -z "$XL" ] || { ntlib $OUT/$XL $XO && echo "   wrote ${OUT#/work/RASPI/}/$XL"; }; XL=$n; XO= ;;
+      O) ntcc $DIR/x_$n $(inview $s) $CDEFS $d $INCS && XO="$XO $DIR/x_$n" || exit 1 ;;
+      A) XO="$XO $OUT/$n" ;;
+      esac
+    done < <(nmk_flat $VD/$MK | perl /work/RASPI/tools/xpmklibs.pl $(macro NTTARGETFILES) $(macro NTTARGETFILE1); echo L)
+  fi
   # (a library its TARGETPATH puts in the $(O) of a directory above, ..\..\$(_OBJ_DIR) of hwdb\utils\main:
   # there too, where what links it names it, ..\hwdb\$(O)\utils.lib)
   TP=$(macro TARGETPATH | tr -d " " | tr "\\\\" /)
