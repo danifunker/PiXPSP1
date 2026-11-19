@@ -408,6 +408,10 @@ case $TT in HAL|DYNLINK|GDI_DRIVER) EXT=dll ;; PROGRAM) EXT=exe ;; *) EXT=sys ;;
 if [ $TT = DYNLINK ]; then X=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETEXT | tr -d " "); case $X in ""|lib|dll) ;; *) EXT=$X ;; esac; fi
 DEFA=
 DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
+# (a program is linked with no .def unless its sources file names one: the default of makefile.def,
+# $(@B).def, is for DLLs. notepad.def and fontview.def, kept from the 16-bit programs, name window
+# procedures that are not exported)
+case $TT in PROGRAM|PROGLIB|UMAPPL_NOLIB) grep -qi "DLLDEF" $D/sources 2> /dev/null || DEF= ;; esac
 # (the default of makefile.def, $(@B).def, names no file for a driver that exports nothing; a .def
 # of $(O) is made by the rules of makefile.def from the .src of its name, there or in the directory
 # above, {..\}.src{$(O)}.def: class.src, wmilib.src, ..\kernel32.src of kernel32\daytona)
@@ -606,6 +610,13 @@ DRV=-driver SUB=native
 if [ $TT = PROGRAM ]; then
   DRV=
   ENTRY=$(macro UMENTRY | tr -d " "); [ -n "$ENTRY" ] || ENTRY=-entry:mainCRTStartup
+  # (an entry that is a C++ function, UMENTRYABS=ModuleEntry of taskmgr: by its decorated name, which
+  # the linker of XP finds itself)
+  en=${ENTRY#-entry:}
+  if [ "$en" != "$ENTRY" ] && ! link -dump -symbols $DIR/objs.lib 2> /dev/null | grep -q "External *| $en\$"; then
+    dn=$(link -dump -symbols $DIR/objs.lib 2> /dev/null | tr -d "\r" | sed -n "s/.*External *| \(?$en@@Y[^ ]*\).*/\1/p" | head -1)
+    [ -z "$dn" ] || ENTRY=-entry:$dn
+  fi
   SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$].*//"); [ -n "$SUB" ] || SUB=console
   CB=$(macro COFFBASE | tr -d " "); BASE="@$(macro COFFBASE_TXT_FILE | tr -d " "),${CB:-usermode}"
 fi
