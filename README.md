@@ -172,9 +172,9 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    Status (2026-11-19, QEMU raspi3b, the disk text setup installs): the system starts to the
    **Welcome screen** of XP (winlogon, lsass, services, msgina; logonui.exe with shgina, DirectUser and
    DirectUI), and the limited account `User` (blank password) logs on from its tile: profile made of
-   `Default User`, userinit run, the user's desktop shown. Explorer starts as the shell and exits before it
-   has made the tray and desktop (the shell's DLLs are not registered on that disk yet), so the desktop is
-   empty. GUI setup is not run: `pixpsetup.exe` (`ported/base/ntsetup/pixpsetup`) is the setup command of
+   `Default User`, userinit run, and **Explorer as the shell**: taskbar, Start menu, Recycle Bin (classic
+   look: visual styles are not installed). One thing is done by hand on the test disk: the two manifests
+   shgina writes for logonui are deleted, because the side by side assemblies are not installed (`GAPS.md`). GUI setup is not run: `pixpsetup.exe` (`ported/base/ntsetup/pixpsetup`) is the setup command of
    the first boot and does its part (profiles, the registration of `syssetup.inf`'s DLLs, the account,
    the end of setup); `GAPS.md` lists what that leaves out, and everything else known to differ from XP.
    What was missing and how it was filled: the interface compiler of DirectUser, GIDL, written anew

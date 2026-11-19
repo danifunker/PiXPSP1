@@ -107,8 +107,15 @@ setup would copy that are not built yet.)
 - **shgina's DllInstall** (the Welcome screen as the default for a workgroup machine, the manifests of
   logonui) is not reached by the setup pass that made the present test disk: `LogonType` is seeded
   (`build/xpwelcome.reg`). With oleaut32 working its `DllRegisterServer` may now succeed and `DllInstall`
-  run, which writes `logonui.exe.manifest`: logonui will then need the Common-Controls 6.0 assembly in
-  `WinSxS`, which is not installed (above). Not tried yet.
-- **Explorer** starts as the shell and exits (code 1) before the tray and desktop exist. The shell's DLLs
-  (shell32, browseui, shdocvw) were not on the disk when the setup pass registered `syssetup.inf`'s DLLs;
-  a setup pass with them there has not been run.
+  run (it does: next entry).
+- **Explorer** runs as the shell once the setup pass has registered the shell's DLLs (shell32, browseui,
+  shdocvw must be on the disk when it runs; explorer.exe in the Windows directory). Seen: taskbar, Start
+  menu, Recycle Bin, as Administrator and as the limited user. Nothing in it was exercised beyond that.
+- **logonui and its manifest.** shgina's `DllInstall` now runs in the setup pass and writes
+  `logonui.exe.manifest` and `WindowsLogon.manifest` (a dependency on Common-Controls 6.0.0.0). With them
+  there logonui does not start, the assembly not being in `WinSxS`, and winlogon shows the classic
+  dialog. On the test disk the two files are deleted by hand after the setup pass, and `LogonType` is
+  still seeded (`build/xpwelcome.reg`: shgina sets it for x86 alone). Closes with the side by side
+  assemblies installed.
+- **credui.dll** lacks `SCardUIInit`/`SCardUIExit`: `scuisupp.lib` is written with MFC, which is not built
+  for ARM. It is kept off the disk. comdlg32.dll links whole (its `ntcpp` library was not built before).
