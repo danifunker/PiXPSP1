@@ -3,7 +3,10 @@
 # there (in IMAGEDIR or one of the other directories), with every function the image takes of it.
 # For the modules built of Wine's sources above all, which are written for newer systems than XP.
 #   xpimports.pl IMAGEDIR[:DIR...] IMAGE...      one line for an image with nothing missing, else the names
+#   xpimports.pl -r IMAGEDIR[:DIR...] IMAGE...   the same for every DLL they load in turn, and those of delay loads;
+#                                                -l: only the files of that set, one a line (what to put on a disk)
 use strict; use warnings;
+my ($rec, $list) = (0, 0); while (@ARGV && $ARGV[0] =~ /^-([rl])$/) { $rec = 1; $list = 1 if $1 eq "l"; shift }
 my ($dirs, @imgs) = @ARGV;
 die "usage: xpimports.pl IMAGEDIR[:DIR...] IMAGE...\n" unless @imgs;
 my %file;
@@ -35,15 +38,18 @@ sub pe {
     }
     return (\%exp, \%imp);
 }
-my %cache;
-for my $i (@imgs) {
-    my $f = $file{lc $i} or do { print "$i\tnot built\n"; next };
+my (%cache, %seen);
+while (defined(my $i = shift @imgs)) {
+    next if $seen{lc $i}++;
+    my $f = $file{lc $i} or do { print "$i\tnot built\n" unless $list; next };
+    if ($list) { print "$f\n" }
     my (undef, $imp) = pe($f); my @bad;
+    push @imgs, grep { $file{$_} } sort keys %$imp if $rec;
     for my $dll (sort keys %$imp) {
         my $df = $file{$dll} or do { push @bad, "$dll (not there)"; next };
         $cache{$dll} //= (pe($df))[0];
         my @m = sort grep { !$cache{$dll}{$_} } keys %{$imp->{$dll}};
         push @bad, "$dll: @m" if @m;
     }
-    print "$i\t", (@bad ? "MISSING " . join("; ", @bad) : "all imports there (" . join(" ", sort keys %$imp) . ")"), "\n";
+    print "$i\t", (@bad ? "MISSING " . join("; ", @bad) : "all imports there (" . join(" ", sort keys %$imp) . ")"), "\n" unless $list;
 }

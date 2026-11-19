@@ -20,9 +20,9 @@ END
     # (yylex through a wrapper that turns a failed scanner into the end of the input, the parse
     # marked out of memory; Bison's own stack from DirectUI's heap)
     s{(//\} // namespace DirectUI\n)}{$1$add} or die "parse.y: no prologue\n";
-    # (and the namespace the prologue opens, closed after the parser)
-    $_ .= "\n%%\n" unless /\n%%.*\n%%/s;
-    $_ .= "\n} // namespace DirectUI\n";
+    # (the namespace the prologue opens stays open over the parser, as the tail of XP's skeleton left
+    # it closed before the last section, which opens it again: here that section goes on in it)
+    s/(\n%%\n.*\n%%\n)\s*namespace DirectUI\s*\{/$1/s or die "parse.y: no namespace\n";
 } else {
     my $top = <<'END';
 %top{
@@ -48,6 +48,9 @@ DUI_NAMESPACE_OPEN
 
 #define YY_NEVER_INTERACTIVE 1
 #define YY_NO_UNISTD_H 1
+// (the scanner reads through YY_INPUT, never from a file or a terminal)
+#define isatty(fd) 0
+#define fileno(f) 0
 #define YY_DECL int yylex(BOOL* pfRes)
 #define yyrestart DUIFlexRestart
 }

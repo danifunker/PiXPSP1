@@ -11,6 +11,7 @@
     RtlCaptureContext
     RtlLookupFunctionEntry
     RtlVirtualUnwind
+    RtlExtendedMagicDivide
     __rt_sdiv
     __rt_udiv
     __rt_sdiv64

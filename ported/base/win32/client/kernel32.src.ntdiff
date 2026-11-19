@@ -1,0 +1,11 @@
+#ntdiff nt/base/win32/client/kernel32.src
+#crlf
+=1 1 946
++#elif defined(_ARM_)
++
++    ; (as the RISC kernel32 of NT 4.0 and of Alpha: the unwinder of ntdll, for the C run-time)
+=1 921 1
++    RtlRaiseException = NTDLL.RtlRaiseException
+=1 924 2
+=1 929 1
+=1 946 82
