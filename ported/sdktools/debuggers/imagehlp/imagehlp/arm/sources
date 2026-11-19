@@ -1,0 +1,8 @@
+!IF 0
+
+The ARM sources of imagehlp.dll: the checksum of an image, which the other machines have in
+assembly (i386\chksum.asm, ia64\chksum.s).
+
+!ENDIF
+
+ARM_SOURCES=..\arm\chksum.c

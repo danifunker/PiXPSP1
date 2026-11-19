@@ -434,6 +434,13 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   fi
   lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
+  # (and the objects the DLL gives those that link it, in its import library, DLLLIBOBJECTS: the constant
+  # in6addr_any of ws2_32, $(O)\ipconst.obj, which is data of each image and no export)
+  for o in $(macro DLLLIBOBJECTS); do
+    ob=$(basename "$(echo $o | tr "\\\\" /)" | tr A-Z a-z)
+    if [ -f $DIR/$ob ]; then lib -nologo -out:$IL/$NAME.lib $IL/$NAME.lib $DIR/$ob > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
+    else echo "   the import library lacks $ob (its sources are not compiled for an import library alone)"; fi
+  done
   # (and an import library its makefile makes of another definition of the same DLL, NTTARGETFILES:
   # mprp.lib of mprp.def, with the exports mpr.def keeps PRIVATE; net\winnet)
   for t in $(macro NTTARGETFILES) $(macro NTTARGETFILE1); do
@@ -467,7 +474,15 @@ for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
-  f=; c=; p=$(echo $l | tr "\\\\" /); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  # (the directory of the objects written obj\\*\\, the star for the machine: the libraries of rpcss)
+  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|"); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  # (an object of a library of that component named by itself, wxcli.obj of wxlpc\client for samsrv: out of
+  # the library, where the objects of a component are kept)
+  case $b in *.[Oo][Bb][Jj]) if [ -z "$f" ] && [ -n "$c" ]; then
+    for xl in $(find $IL -ipath "$IL/$c/*.lib" 2>/dev/null); do
+      m=$(lib -nologo -list $xl 2>/dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])$b\$" | head -1)
+      [ -n "$m" ] && lib -nologo -extract:$m -out:$DIR/x_$b $xl > /dev/null 2>&1 && { f=$DIR/x_$b; break; }
+    done; fi ;; esac
   case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/arm/*) pd=$(dirname "$(echo $p | tr A-Z a-z)"); pd=${pd#/work/nt}; pd=${pd%/arm}; [ -n "$f" ] || f=$(find $IL$pd -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
@@ -510,11 +525,14 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # every processor. The resource of the number the script gives it, of the image of this name.)
   for try in 1 2 3 4 5; do
       (cd $(dirname $f) && rc -nologo $CDEFS "${SXA[@]}" $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
-    t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.[Tt][Ll][Bb]\) *$/\1/p" | head -1)
+    t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.[TtBb][LlMm][BbFf]\) *$/\1/p" | head -1)
     cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1)
     [ -n "$t" ] && [ -n "$cd" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
     tn=$(basename "$(echo $t | tr "\\\\" /)")
-    id=$(grep -rihE "^[ \t]*[0-9A-Za-z_]+[ \t]+TYPELIB[ \t].*$tn" $(dirname $f) $VD 2>/dev/null | head -1 | awk "{ print \$1 }"); id=${id:-1}
+    # (or the binary MOF of its WMI events, "MofResource MOFDATA msv1_0.bmf", which mofcomp makes of a .mof
+    # in the build of XP: data of the same kind, of the same image)
+    rt=TYPELIB; case $tn in *.[Bb][Mm][Ff]) rt=MOFDATA ;; esac; export XPRES_TYPE=$rt
+    id=$(grep -rihE "^[ \t]*[0-9A-Za-z_]+[ \t]+$rt[ \t].*$tn" $(dirname $f) $VD 2>/dev/null | head -1 | awk "{ print \$1 }"); id=${id:-1}
     mkdir -p ${O:-$VD/obj/arm}
     perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$cd $id ${O:-$VD/obj/arm}/$tn 2> $DIR/tlb.err || perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$cd - ${O:-$VD/obj/arm}/$tn 2> $DIR/tlb.err ||
       { echo "   RC FAIL $s: no type library $tn ($(head -1 $DIR/tlb.err))"; exit 1; }
