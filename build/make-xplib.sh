@@ -462,17 +462,14 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
   case " $RES " in *" $DIR/$b.res "*) continue ;; esac
   # (with the side by side defines of the component, which makefile.def gives RC on its command line:
-  # here in a script that includes the one of the component, tools/xpsxsdefs.pl)
-  RCF=$(basename $f)
-  if [ -n "$(macro SXS_MANIFEST_DEFINES | tr -d " ")" ]; then
-    { macro SXS_MANIFEST_DEFINES | perl /work/RASPI/tools/xpsxsdefs.pl; echo "#include \"$(basename $f)\""; } > $DIR/$b.sxs.rc
-    RCF=$DIR/$b.sxs.rc
-  fi
+  # each an argument with its quotes, tools/xpsxsdefs.pl)
+  RCF=$(basename $f); SXA=()
+  [ -z "$(macro SXS_MANIFEST_DEFINES | tr -d " ")" ] || mapfile -t SXA < <(macro SXS_MANIFEST_DEFINES | perl /work/RASPI/tools/xpsxsdefs.pl)
 # (a type library the script embeds, "1 TYPELIB shldisp.tlb", which the MIDL of the port cannot write:
   # that of the image of the XP SP1 CD, tools/xptlb.pl, in $(O); it describes interfaces, the same on
   # every processor. The resource of the number the script gives it, of the image of this name.)
   for try in 1 2 3 4 5; do
-      (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
+      (cd $(dirname $f) && rc -nologo $CDEFS "${SXA[@]}" $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
     t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.[Tt][Ll][Bb]\) *$/\1/p" | head -1)
     cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1)
     [ -n "$t" ] && [ -n "$cd" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
