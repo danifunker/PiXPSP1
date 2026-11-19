@@ -39,6 +39,7 @@ Abstract:
 #include <windows.h>
 #include <ntlsa.h>
 #include <lm.h>
+#include <setupapi.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
@@ -257,6 +258,111 @@ Routine Description:
     return TRUE;
 }
 
+static ULONG ControlsRegistered;
+static ULONG ControlsFailed;
+
+static
+UINT
+CALLBACK
+RegistrationCallback (
+    IN PVOID Context,
+    IN UINT Notification,
+    IN UINT_PTR Param1,
+    IN UINT_PTR Param2
+    )
+
+/*++
+
+Routine Description:
+
+    This function is called by the setup API before and after each file a
+    RegisterDlls section names is registered (RegistrationQueueCallback of
+    syssetup\ctls.c). A file that does not register is logged with the step
+    that failed; the others are counted.
+
+--*/
+
+{
+    PSP_REGISTER_CONTROL_STATUSW Status = (PSP_REGISTER_CONTROL_STATUSW)Param1;
+    PCSTR Step;
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(Param2);
+
+    if (Notification == SPFILENOTIFY_ENDREGISTRATION) {
+        if (Status->FailureCode == SPREG_SUCCESS) {
+            ControlsRegistered += 1;
+
+        } else {
+            switch (Status->FailureCode) {
+            case SPREG_LOADLIBRARY: Step = "LoadLibrary"; break;
+            case SPREG_GETPROCADDR: Step = "GetProcAddress"; break;
+            case SPREG_REGSVR:      Step = "DllRegisterServer"; break;
+            case SPREG_DLLINSTALL:  Step = "DllInstall"; break;
+            case SPREG_TIMEOUT:     Step = "timed out"; break;
+            default:                Step = "unknown"; break;
+            }
+
+            ControlsFailed += 1;
+            Log("not registered: %ls (%s, error %lu)", Status->FileName, Step, Status->Win32Error);
+        }
+    }
+
+    return FILEOP_DOIT;
+}
+
+static
+VOID
+RegisterOleControls (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function registers the DLLs of the system as GUI setup does
+    (RegisterOleControls of syssetup\ctls.c): the files the RegisterDlls
+    lines of three sections of syssetup.inf name, each loaded and its
+    DllRegisterServer or DllInstall called by the setup API. A file the
+    disk lacks or that does not register is no failure of setup, there as
+    here; it is logged.
+
+--*/
+
+{
+    static CONST PCWSTR Sections[] = { L"RegistrationPhase1", L"RegistrationCrypto", L"RegistrationPhase2" };
+    HINF Inf;
+    ULONG Index;
+
+    Inf = SetupOpenInfFileW(L"syssetup.inf", NULL, INF_STYLE_WIN4, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        Log("syssetup.inf: error %lu", GetLastError());
+        return;
+    }
+
+    for (Index = 0; Index < sizeof(Sections) / sizeof(Sections[0]); Index += 1) {
+        if (!SetupInstallFromInfSectionW(NULL,
+                                         Inf,
+                                         Sections[Index],
+                                         SPINST_REGSVR | SPINST_REGISTERCALLBACKAWARE,
+                                         NULL,
+                                         NULL,
+                                         0,
+                                         RegistrationCallback,
+                                         NULL,
+                                         NULL,
+                                         NULL)) {
+
+            Log("registering the files of %ls: error %lu", Sections[Index], GetLastError());
+        }
+    }
+
+    SetupCloseInfFile(Inf);
+    Log("%lu files registered, %lu not", ControlsRegistered, ControlsFailed);
+    return;
+}
+
 static
 BOOL
 InitializeUserProfiles (
@@ -268,8 +374,8 @@ InitializeUserProfiles (
 Routine Description:
 
     This function makes the directories of the user profiles (Documents and
-    Settings, All Users, Default User with its registry hive) and moves the
-    profile of the system there, by the internal routines of userenv.dll
+    Settings, All Users, Default User) and the registry hive of the default
+    user, and moves the profile of the system there, by the internal routines of userenv.dll
     that GUI setup calls for it (syssetup.c: InitializeProfiles(TRUE) for a
     new installation, CopySystemProfile(TRUE) at its end). winlogon has set
     where the profiles go before it runs the setup command
@@ -281,9 +387,16 @@ Routine Description:
 {
     typedef BOOL (WINAPI *PINITIALIZE_PROFILES)(BOOL GuiModeSetup);
     typedef BOOL (WINAPI *PCOPY_SYSTEM_PROFILE)(BOOL CleanInstall);
+    typedef BOOL (WINAPI *PGET_DEFAULT_DIRECTORY)(PWSTR Directory, PDWORD Length);
     HMODULE UserEnv;
     PINITIALIZE_PROFILES InitializeProfiles;
     PCOPY_SYSTEM_PROFILE CopySystemProfile;
+    PGET_DEFAULT_DIRECTORY GetDefaultDirectory;
+    WCHAR HiveFile[MAX_PATH + 16];
+    DWORD Length;
+    BOOLEAN WasEnabled;
+    HKEY DefaultKey;
+    LONG Error;
     BOOL Result = TRUE;
 
     UserEnv = LoadLibraryW(L"userenv.dll");
@@ -302,6 +415,47 @@ Routine Description:
     if (!InitializeProfiles(TRUE)) {
         Log("InitializeProfiles: error %lu", GetLastError());
         Result = FALSE;
+    }
+
+    //
+    // The DLLs of the system registered, with the profiles there (they
+    // may ask for the folders of the shell).
+    //
+
+    RegisterOleControls();
+
+    //
+    // The registry of a new user: the hive of the default user as setup has
+    // made it, saved in the profile of the default user (syssetup.c, "Save
+    // off the userdef hive": SaveHive of HKEY_USERS\.DEFAULT to NTUSER.DAT,
+    // in the standard format, the file hidden). A profile is made of it
+    // at the first logon of an account.
+    //
+
+    GetDefaultDirectory = (PGET_DEFAULT_DIRECTORY)GetProcAddress(UserEnv, "GetDefaultUserProfileDirectoryW");
+    Length = MAX_PATH;
+    if (GetDefaultDirectory == NULL || !GetDefaultDirectory(HiveFile, &Length)) {
+        Log("GetDefaultUserProfileDirectory: error %lu", GetLastError());
+        Result = FALSE;
+
+    } else {
+        wcscat(HiveFile, L"\\NTUSER.DAT");
+        RtlAdjustPrivilege(SE_BACKUP_PRIVILEGE, TRUE, FALSE, &WasEnabled);
+        SetFileAttributesW(HiveFile, FILE_ATTRIBUTE_NORMAL);
+        DeleteFileW(HiveFile);
+        Error = RegOpenKeyExW(HKEY_USERS, L".DEFAULT", 0, KEY_READ, &DefaultKey);
+        if (Error == ERROR_SUCCESS) {
+            Error = RegSaveKeyExW(DefaultKey, HiveFile, NULL, REG_STANDARD_FORMAT);
+            RegCloseKey(DefaultKey);
+        }
+
+        if (Error != ERROR_SUCCESS) {
+            Log("saving the hive of the default user in %ls: error %ld", HiveFile, Error);
+            Result = FALSE;
+
+        } else {
+            SetFileAttributesW(HiveFile, FILE_ATTRIBUTE_HIDDEN);
+        }
     }
 
     if (!CopySystemProfile(TRUE)) {
