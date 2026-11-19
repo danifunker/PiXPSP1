@@ -476,7 +476,11 @@ LIBS=
 # (in the link pass of XP, MAKEDLL: an EXPORT_DRIVER has none before)
 KLIB=; case $TT in LIBRARY) ;; DYNLINK) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB) ;; PROGRAM) KLIB="$(macro TARGETLIB) $(macro UMLIBS)" ;; *) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETLIB); [ -n "$KLIB" ] || KLIB=ntoskrnl.lib ;; esac
 # (a program: the libraries of its UMTYPE, ntdll.lib, nt.lib and smdll.lib of an ntss program)
-for l in $KLIB $(macro TARGETLIBS) $(macro LINKLIBS); do
+# (in the order of makefile.def: a DLL its LINKLIBS first, then the libraries of its type with the C
+# run-time, then TARGETLIBS, so that the DllMain of a library of LINKLIBS, that of ole32 in class.lib, is
+# there before the run-time offers its own; a program the run-time and TARGETLIBS first)
+LORDER="$KLIB $(macro TARGETLIBS) $(macro LINKLIBS)"; [ $TT = DYNLINK ] && LORDER="$(macro LINKLIBS) $KLIB $(macro TARGETLIBS)"
+for l in $LORDER; do
   b=$(basename "$(echo $l | tr "\\\\" /)")
   [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
@@ -584,9 +588,14 @@ WA=; case $TT in DYNLINK|PROGRAM) [ -n "$OL" ] && WA=-wholearchive:$OL ;; esac
 # (and ntdll last for a DLL or a program, for the Rtl routines its libraries call without naming it:
 # unicode.lib of cryptoapi in crypt32, wininet)
 NTD=; case $TT:$NAME in DYNLINK:ntdll|PROGRAM:ntdll) ;; DYNLINK:*|PROGRAM:*) [ -f $IL/ntdll.lib ] && NTD=$IL/ntdll.lib ;; esac
+# (a DLL that starts in the C run-time: its DllMain looked for from the first library on, where the
+# linker would take the default one of the run-time library, beside the reference to it, before that
+# of a library of the DLL: ole32, whose DllMain is in class.lib. XP links the export file first,
+# which brings the objects of the exports, and compobj.obj with them, before the entry.)
+INCM=; case $TT:$ENTRY in DYNLINK:-entry:_DllMainCRTStartup*) INCM=-include:DllMain ;; esac
 for try in 1 2 3 4; do
   link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
-       -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF \
+       -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
        $WA $OL $RES $LIBS /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
   st=$?
   # (_fltused, the mark of floating point use, of gre.lib and of the stubs of the helper library both: the
