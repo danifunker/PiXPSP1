@@ -1,0 +1,7 @@
+#ntdiff nt/base/stublibs/delay/sources
+#crlf
+=1 1 6
++# (the library of AMD64 alone, as its place says: delayload.lib of the port is base\delayload)
++!if $(AMD64)
+=1 7 1
++!endif

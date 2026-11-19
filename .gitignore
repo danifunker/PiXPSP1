@@ -364,3 +364,4 @@ ported/base/win32/fusion/sxs/sxsactctx.cpp
 ported/base/win32/client/process.c
 ported/base/win32/client/vdm.c
 ported/base/win32/server/srvsxs.c
+ported/base/stublibs/delay/sources

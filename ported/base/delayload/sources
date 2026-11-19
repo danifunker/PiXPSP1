@@ -1,0 +1,24 @@
+!IF 0
+
+delayload.lib: the helper of delay loaded imports, which images of the tree that load DLLs on
+first use link when their loads are not handled by kernel32 (makefile.def: DELAYLOAD without
+DLOAD_ERROR_HANDLER=kernel32). XP's is a binary of the compiler (public\sdk\lib\*\delayload.lib);
+the tree's own source of that name, base\stublibs\delay, is an empty function for the AMD64 build
+of its day. The port's is the helper as public\sdk\inc\delayimp.h describes it, version 2 (the
+descriptors hold RVAs): delayhlp.cpp is the version 1 helper of the tree (the copy in
+admin\wmi\wbem\sdk\activex\controls\msgdlg) taken to version 2. The two hook variables are in
+sources of their own, so that an image that defines one of them supplies it.
+
+!ENDIF
+
+TARGETNAME=delayload
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+PASS1_PUBLISH={$(O)\delayload.lib=$(SDK_LIB_PATH)\delayload.lib}
+
+C_DEFINES=$(C_DEFINES) -DDELAYLOAD_VERSION=0x0200
+
+SOURCES=delayhlp.cpp \
+        dlinotfy.cpp \
+        dlifail.cpp
