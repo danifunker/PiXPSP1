@@ -1,3 +1,54 @@
 #ntdiff w2k/private/windows/gina/winlogon/wlxutil.c
 #crlf
-=1 1 2769
+=1 1 35
++//
++// The dispatch table of version 1.4, which the msgina of Windows XP takes
++// (it asks for the size of the table, and without the table of its own
++// version it does not initialize): that of Windows 2000, version 1.3, and
++// the two functions XP added.
++//
++
++WLX_DISPATCH_VERSION_1_4 WlxDispatchTable = {
+=1 37 24
++    WlxQueryTerminalServicesData,
++    WlxQueryConsoleSwitchCredentials,
++    WlxQueryTsLogonCredentials
+=1 62 1661
++ *  WlxQueryTsLogonCredentials
++ *
++ *   The logon information of the client of a Terminal Services session, with
++ *   what version 2 of the structure adds: as WlxQueryClientCredentials, of
++ *   which XP made this the form its GINA calls. The console has no client.
+=1 1675 4
++WlxQueryTsLogonCredentials(
++    PWLX_CLIENT_CREDENTIALS_INFO_V2_0 pInfo
++    )
++{
+=1 1692 4
++    if( pInfo->dwType != WLX_CREDENTIAL_TYPE_V2_0 ) {
+=1 1693 4
++    // The first version of the structure begins the second.
++    //
++
++    if( !WlxQueryClientCredentials( (PWLX_CLIENT_CREDENTIALS_INFO_V1_0) pInfo ) ) {
+=1 1116 3
++    pInfo->fDisconnectOnLogonFailure = FALSE;
+=1 1145 4
+=1 1660 2
++ *  WlxQueryConsoleSwitchCredentials
++ *
++ *   The credentials of a user whose session is being connected to the
++ *   console (Fast User Switching, a remote session taken over at the
++ *   console), which Terminal Services hands the winlogon of the console
++ *   session for the GINA to log on with. This winlogon is never handed any:
++ *   it does not take part in the switching of sessions (GAPS.md), so the
++ *   answer is that there are none, and the GINA shows its logon.
+=1 1675 3
++DWORD
++WlxQueryConsoleSwitchCredentials(
++    PWLX_CONSOLESWITCH_CREDENTIALS_INFO_V1_0 pCred
++    )
++{
++    UNREFERENCED_PARAMETER( pCred );
+=1 1456 4
+=1 1721 1049
