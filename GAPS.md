@@ -64,6 +64,24 @@ setup would copy that are not built yet.)
   them, regional settings, the INF installs of optional components, device installation, Start Menu
   groups, security templates, `setupapi.log`/`setuperr.log`. The earlier
   crash of setup.exe was the empty delay-load helper (fixed); real GUI setup has not been tried again since.
+- **An installation from the setup card, start to end** (2026-11-19, QEMU): text setup (Enter, F8, Enter,
+  Enter at the keyboard), then nothing touched: the restart, the setup pass (`pixpsetup`), the restart, the
+  Welcome screen within 15 minutes of the keys, logon as the limited user, Explorer. Not tried on a
+  Pi. In the setup pass 19 of the 317 entries `syssetup.inf` registers succeed; most of the rest name files not
+  built yet. `rundll32 modemui.dll,CountryRunOnce` (TAPI's country setting) does not return and is
+  left after the registration's time-out of a minute (the TAPI service is not built); before
+  modemui.dll was built the same entry stopped setup with an error box until a key was pressed. Still
+  failing: oleaut32, jscript and vbscript (`DllRegisterServer`: 0x80004002), userenv (`DllInstall`),
+  hlink (no `DllRegisterServer`).
+- **Images that failed to link for an import library made later** stay unlinked until their component is
+  built again; nothing looks for them. A sweep on 2026-11-19 (unresolved names that some import library
+  now has) linked 24 more: linkinfo, modemui, uniplat, dllhost, dllhst3g, expand, fsutil, icmp,
+  inetmib1, iprop, lmhsvc, mgmtapi, mpnotify, rassapi, security, sensapi, senscfg, setupdll, svcpack,
+  tcmsetup, tcpmib, traffic, wdigest, wship6.
+- **"Preparing network connections"** at each start is winlogon waiting for Netlogon, RpcSs, the MUP
+  (the event of the Workstation service) and the directory service. Of the network there is so far
+  mup.sys alone: no NDIS, TCP/IP, Workstation or Netlogon. The start to the Welcome screen took 49 s in
+  QEMU with mup.sys on the disk; not measured without it, nor on a Pi.
 - **Side by side assemblies** are installed as XP installs them: the build lays out the `asms` tree
   (`build/make-xpasms.sh`), the setup pass hands it to `sxs.dll` (`SxsBeginAssemblyInstall`, `SxsInstallW`,
   `SxsEndAssemblyInstall` with syssetup's flags), and `sxs.dll` makes `WinSxS`. So far Common-Controls
@@ -143,7 +161,13 @@ setup would copy that are not built yet.)
   XP's has the library linked in, so the setup card installs it. Symbols of `.pdb` files are not read.
 - **Programs of NT 4.0 for ARM** (PINT's applications and games, ports for it, two RDP clients) can
   be put on the setup card to try (`EXTRA` of `build/make-xpsetupcard.sh`, with Start menu groups
-  made at installation: `tools/xpstartmenu.pl`). They are other people's builds, not in this
-  repository, and nothing in the port is there for them. Seen running: 2048.
+  made at installation: `tools/xpstartmenu.pl` writes an INF of `ProfileItems` and the
+  `$OEM$\CMDLINES.TXT` that installs it; "PiNT Apps" and "PiNT Games", 24 shortcuts, seen in the Start
+  menu of the limited user after an installation in QEMU). They are other people's builds, not in this
+  repository, and nothing in the port is there for them. Seen running: 2048, started from its shortcut.
+- **A delay-loaded DLL that is not on the disk** is a call through a null pointer wherever the tree has
+  no failure stub for it (`dload.lib` of each project; XP is believed to do the same, not checked); with half of the system's DLLs not
+  built yet this is met more often than there. Found so: shell32 saving a shortcut whose target exists
+  (`CreateLinkInfoW` of linkinfo.dll, which is built now).
 - **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver. Built and not tried:
   rundll32, fontview. `sockutil.mc` of wsock32.dll is NT 4.0's (the XP tree lacks the file).
