@@ -9,12 +9,97 @@
 #    from the standard input as makefile.def has them) replaced by its value wherever it stands,
 #    in the order of the definitions; the value is the string with its quotes, as the command line
 #    leaves it (name=SXS_ASSEMBLY_NAME becomes name="Microsoft.Windows.Common-Controls");
-#  - the hashes of the files, which the tools of the build lab put in after the build (they are not
-#    in the tree): each <file name="X"> of the manifest whose file is in ASSEMBLY-DIR gets
-#    hash="<its SHA-1>" hashalg="SHA1", as the manifests of the XP CD have them.
+#  - the hashes of the files, which the tools of the build lab put in after the build: each
+#    <file name="X"> of the manifest whose file is in ASSEMBLY-DIR gets hash="..." hashalg="SHA1",
+#    the SHA-1 the installer checks it by (below: of an image not its bytes but its digest stream).
 use strict; use warnings;
+# The hash of a file as the side by side installer computes it (sxs\hashfile.cpp, HASHFLAG_AUTODETECT):
+# of a PE image the digest stream of imagehlp (ImageGetDigestStream of sdktools\debuggers\imagehlp\dice.cxx,
+# at the level CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO: resources and debug information left out), of
+# any other file its bytes. The stream of an image, as that routine emits it:
+#   - the file up to its NT headers;
+#   - the NT headers (248 bytes, those of a 32-bit image) with the checksum, the security directory,
+#     the resource directory, SizeOfImage and SizeOfInitializedData zero, and the address of the
+#     relocation directory zero when the resources come before it;
+#   - the section headers, those of the resource section and of a section named .debug with their
+#     sizes and addresses zero (the relocation section's addresses too, in the case above);
+#   - the raw data of each section, without the resource directory and without a .debug section.
+# Returns the bytes to hash, or undef for a file that is no such image.
+sub image_digest_stream {
+    my $d = shift;
+    return undef unless length($d) >= 0x40 && substr($d, 0, 2) eq 'MZ';
+    my $nt = unpack 'V', substr($d, 0x3c, 4);
+    return undef unless $nt + 248 <= length($d) && substr($d, $nt, 4) eq "PE\0\0";
+    my ($nsec, $optsize) = (unpack('v', substr($d, $nt + 6, 2)), unpack('v', substr($d, $nt + 20, 2)));
+    my $opt = $nt + 24;
+    return undef unless unpack('v', substr($d, $opt, 2)) == 0x10b;      # (32-bit images: the port's)
+    my $dir = $opt + 96;
+    my ($resva, $ressize) = unpack 'VV', substr($d, $dir + 8 * 2, 8);
+    my ($relva, $relsize) = unpack 'VV', substr($d, $dir + 8 * 5, 8);
+    my $hdr = substr($d, $nt, 248);
+    my $o = 24;     # (the optional header within the copy)
+    substr($hdr, $o + 64, 4) = "\0" x 4;                # CheckSum
+    substr($hdr, $o + 96 + 8 * 4, 8) = "\0" x 8;        # the security directory
+    my $sh = $opt + $optsize;
+    my @sec = map { [unpack 'a8VVVV', substr($d, $sh + 40 * $_, 24)] } 0 .. $nsec - 1;   # name, vsize, va, rawsize, rawptr
+    my @copy = map { substr($d, $sh + 40 * $_, 40) } 0 .. $nsec - 1;
+    my ($relhdr, $debugoff, $debugadded, @ex) = (-1, 0xffffffff, 1);
+    my $zero = sub { substr($copy[$_[0]], 8, 16) = "\0" x 16 };
+    for my $i (0 .. $nsec - 1) {
+        my ($name, $vsize, $va, $rawsize, $rawptr) = @{$sec[$i]};
+        $relhdr = $i if $relsize && $va <= $relva && $va + $vsize >= $relva + $relsize;
+        $zero->($i) if $ressize && $va <= $resva && $va + $vsize >= $resva + $ressize;
+        if (substr($name, 0, 7) eq ".debug\0") {
+            ($debugoff) = unpack 'V', substr($copy[$i], 12, 4);
+            push @ex, [$rawptr, unpack('V', substr($copy[$i], 16, 4))];
+            $zero->($i); $debugadded = 0;
+        }
+    }
+    my $relzero = sub {
+        substr($hdr, $o + 96 + 8 * 5, 4) = "\0" x 4;
+        substr($copy[$relhdr], 20, 4) = "\0" x 4; substr($copy[$relhdr], 12, 4) = "\0" x 4;
+    };
+    # (the resources are not in the digest)
+    $relzero->() if $resva < $relva && $relhdr != -1;
+    substr($hdr, $o + 96 + 8 * 2, 8) = "\0" x 8;
+    substr($hdr, $o + 56, 4) = "\0" x 4; substr($hdr, $o + 8, 4) = "\0" x 4;      # SizeOfImage, SizeOfInitializedData
+    {   # (the resource directory by its place in the file: ImageRvaToVa)
+        my ($s) = grep { $resva >= $_->[2] && $resva < $_->[2] + ($_->[1] > $_->[3] ? $_->[1] : $_->[3]) } @sec;
+        push @ex, [$resva - $s->[2] + $s->[4], $ressize] if $s && $ressize;
+    }
+    $relzero->() if !$debugadded && $debugoff < $relva && $relhdr != -1;
+    @ex = sort { $a->[0] <=> $b->[0] } @ex;
+    # (a range of the file without the excluded ranges, as EXCLUDE_LIST::Emit walks them)
+    my $emit = sub {
+        my ($off, $size) = @_; my $out = '';
+        for my $e (@ex) {
+            last unless $size > 0;
+            if ($e->[0] >= $off) {
+                my $n = $e->[0] - $off; $n = $size if $n > $size;
+                if ($n) { $out .= substr($d, $off, $n); $size -= $n; $off += $n }
+            }
+            if ($size && $e->[0] + $e->[1] >= $off) {
+                my $n = $e->[0] + $e->[1] - $off; $n = $size if $n > $size;
+                $size -= $n; $off += $n;
+            }
+        }
+        $out .= substr($d, $off, $size) if $size;
+        $out;
+    };
+    my $stream = ($nt ? $emit->(0, $nt) : '') . $hdr . join('', @copy);
+    $stream .= $emit->($_->[4], $_->[3]) for @sec;
+    $stream;
+}
+
 # (the SHA-1 by sha1sum: the Perl of the build image has no Digest::SHA)
-sub sha1hex { open(my $p, "-|", "sha1sum", "-b", $_[0]) or die "xpsxsman: sha1sum: $!\n"; my $l = <$p>; close $p; $l =~ /^([0-9a-f]{40})/ or die "xpsxsman: no hash of $_[0]\n"; $1 }
+sub sha1hex {
+    my $f = shift;
+    open(my $h, "<:raw", $f) or die "xpsxsman: $f: $!\n"; my $d = do { local $/; <$h> }; close $h;
+    my $s = image_digest_stream($d) // $d;
+    my $t = "$f.hash.tmp"; open(my $o, ">:raw", $t) or die "xpsxsman: $t: $!\n"; print $o $s; close $o;
+    open(my $p, "-|", "sha1sum", "-b", $t) or die "xpsxsman: sha1sum: $!\n"; my $l = <$p>; close $p; unlink $t;
+    $l =~ /^([0-9a-f]{40})/ or die "xpsxsman: no hash of $f\n"; $1
+}
 my ($src, $out, $dir) = @ARGV;
 die "usage: xpsxsman.pl SOURCE OUT [ASSEMBLY-DIR] < DEFINES\n" unless defined $out;
 my $d = do { local $/; <STDIN> } // '';

@@ -173,8 +173,9 @@ Everything up to the desktop is done in QEMU (raspi2b, raspi3b, raspi4b); a real
    **Welcome screen** of XP (winlogon, lsass, services, msgina; logonui.exe with shgina, DirectUser and
    DirectUI), and the limited account `User` (blank password) logs on from its tile: profile made of
    `Default User`, userinit run, and **Explorer as the shell**: taskbar, Start menu, Recycle Bin (classic
-   look: visual styles are not installed). One thing is done by hand on the test disk: the two manifests
-   shgina writes for logonui are deleted, because the side by side assemblies are not installed (`GAPS.md`). GUI setup is not run: `pixpsetup.exe` (`ported/base/ntsetup/pixpsetup`) is the setup command of
+   look: visual styles are not installed). The side by side assemblies are installed by XP's own installer, `sxs.dll`, from an `asms` tree
+   the build makes (`build/make-xpasms.sh`): Common-Controls 6.0 and its policy so far, with version
+   5.82 in `system32`. GUI setup is not run: `pixpsetup.exe` (`ported/base/ntsetup/pixpsetup`) is the setup command of
    the first boot and does its part (profiles, the registration of `syssetup.inf`'s DLLs, the account,
    the end of setup); `GAPS.md` lists what that leaves out, and everything else known to differ from XP.
    What was missing and how it was filled: the interface compiler of DirectUser, GIDL, written anew

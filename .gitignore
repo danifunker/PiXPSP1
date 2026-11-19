@@ -404,3 +404,4 @@ ported/base/crts/crtw32/stdcpp64/wlocale.cpp
 ported/base/crts/crtw32/stdhpp64/limits
 ported/base/crts/crtw32/stdhpp64/complex
 ported/base/crts/crtw32/stdcpp64/dlldef.cpp
+ported/shell/ext/shgina/dllreg.cpp
