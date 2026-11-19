@@ -33,6 +33,7 @@ SOURCES= \
          shutinit.idl   \
          access.c       \
          noenroll.c     \
+         nddeagnt.c     \
          debug.c        \
          callback.c     \
          connect.c      \
@@ -94,6 +95,8 @@ LINKLIBS= \
          $(SDK_LIB_PATH)\ole32.lib \
          $(SDK_LIB_PATH)\secur32.lib \
          $(DS_LIB_PATH)\profmap.lib \
+         $(SDK_LIB_PATH)\nddeapi.lib \
+         $(DS_LIB_PATH)\netapi32p.lib \
          $(DS_LIB_PATH)\rsa32.lib \
          $(DS_LIB_PATH)\wxapisrv.lib
 
