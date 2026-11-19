@@ -79,3 +79,13 @@ setup would copy that are not built yet.)
   in. `WlxQueryConsoleSwitchCredentials` (dispatch table 1.4) answers that there are no credentials: winlogon
   takes no part in connecting another session to the console. The msgina exports for switching users, the
   logon mutex and the power button (ordinals 3, 4, 13, 20, 21, 22, 24, 25, 26) are not called.
+
+## Display
+
+- **32-bit screens with red in the low byte.** GDI's sprites (the pointer with its shadow, layered windows)
+  take a sprite to be in the screen's format when the depth and `red mask | blue mask` agree
+  (`gre\sprite.cxx`), which is the same value for BGR and RGB 32-bit layouts. On an RGB screen the
+  alpha-blended pointer was then read through the screen's palette and drawn opaque (a black box behind
+  the arrow). XP is not changed: the ARC firmware asks the Pi for BGR order (`arcfw/arm/jxdisp.c`), the
+  layout of PC adapters. Seen fixed in QEMU; if a board's firmware refuses BGR and keeps RGB (the order
+  granted is read back and used), the box comes back there. Not tried on a board.

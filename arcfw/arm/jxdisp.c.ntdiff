@@ -210,7 +210,17 @@
 +    Message[Index++] = TAG_SET_PIXEL_ORDER;
 +    Message[Index++] = 4;
 +    Message[Index++] = 4;
-+    Message[Index++] = BCM_PIXEL_ORDER_RGB;
++
++    //
++    // Blue in the low byte, as the frame buffers of PC display adapters:
++    // what Windows takes a 32-bit screen to be where it does not look (the
++    // sprites of GDI in XP know a format by its red and blue masks or-ed
++    // together, the same for either order: on a screen with red low the
++    // shadowed pointer is drawn opaque). The order the firmware of the Pi
++    // grants is read back below, and used whichever it is.
++    //
++
++    Message[Index++] = BCM_PIXEL_ORDER_BGR;
 +    BufferIndex = Index;
 +    Message[Index++] = TAG_ALLOCATE_BUFFER;
 +    Message[Index++] = 8;
