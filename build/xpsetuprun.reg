@@ -1,0 +1,10 @@
+Windows Registry Editor Version 5.00
+
+; The setup command of a test disk, while XP's GUI setup does not complete on the port (README,
+; GAPS.md): the first boot of the installed system stays a setup pass, as text setup leaves it, and
+; winlogon runs pixpsetup.exe (ported/base/ntsetup/pixpsetup) in place of "setup -newsetup". It
+; creates the account named here and ends setup. Merged into WINDOWS\system32\config\system and
+; system.sav (hivexregedit --merge --prefix HKEY_LOCAL_MACHINE\SYSTEM).
+
+[HKEY_LOCAL_MACHINE\SYSTEM\Setup]
+"CmdLine"="pixpsetup User"

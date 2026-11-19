@@ -1,0 +1,31 @@
+!IF 0
+
+pixpsetup.exe: the end of GUI setup for a test disk, while XP's own GUI setup (setup -newsetup,
+syssetup.dll) does not complete on the port (README, GAPS.md). winlogon runs it as the command of
+HKLM\SYSTEM\Setup (CmdLine) in a boot that is a setup pass, in which the LSA and SAM make their
+databases; it does what syssetup does of the security of a new installation and ends setup:
+
+    pixpsetup [USER]
+
+It is not part of the system: a disk installed by GUI setup has no use for it.
+
+!ENDIF
+
+TARGETNAME=pixpsetup
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+
+UMTYPE=windows
+UMENTRY=winmain
+USE_MSVCRT=1
+
+INCLUDES=$(BASE_INC_PATH);$(DS_INC_PATH)
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+SOURCES=pixpsetup.c
+
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\netapi32.lib \
+           $(SDK_LIB_PATH)\ntdll.lib
