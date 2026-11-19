@@ -361,3 +361,6 @@ ported/base/win32/fusion/sxs/csecuritymetadata.cpp
 ported/base/win32/fusion/sxs/sxsdebug.cpp
 ported/base/win32/fusion/sxs/actctxgen.cpp
 ported/base/win32/fusion/sxs/sxsactctx.cpp
+ported/base/win32/client/process.c
+ported/base/win32/client/vdm.c
+ported/base/win32/server/srvsxs.c
