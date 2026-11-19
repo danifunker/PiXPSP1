@@ -316,3 +316,5 @@ ported/ds/security/services/scerpc/client/polclnt.cpp
 ported/shell/services/hdsrv/shhwdtct/vol.cpp
 ported/windows/advcore/duser/engine/autoutil/debugcore.cpp
 ported/base/win32/client/kernel32.src
+ported/ds/dns/dnslib/rrcomp.c
+ported/ds/security/base/lsa/netclient/sources

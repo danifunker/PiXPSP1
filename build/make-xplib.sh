@@ -98,6 +98,7 @@ ADEFS="$(macro ASM_DEFINES)"
 CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 -wd4839 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
 
 DIR=/tmp/xplib; rm -rf $DIR; mkdir -p $DIR
+: > $DIR/start
 OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
 
 # Pass 0: what the makefile.inc of the component makes for its sources, by its rules
@@ -134,7 +135,7 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
   # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
   # TARGET_CPP /EP with CDEFINES)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION|IDL_TYPE|C_DEFINES|INCPATH0|[A-Z0-9_]*NTTARGETFILE[0-9S]|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^[A-Z0-9_]*NTTARGETFILE[0-9S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION[A-Z0-9_]*|IDL_TYPE|IDL_NAME|C_DEFINES|INCPATH0|[A-Z0-9_]*NTTARGETFILE[0-9S]|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^[A-Z0-9_]*NTTARGETFILE[0-9S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
 TARGET_CPP=cl
 CLEANSE_PUBLISHED_HDR=copy
 BASEDIR=$V
@@ -243,6 +244,13 @@ done
 # (a component of no target, NOTARGET: what pass 0 makes, the lists and headers of ntuser\inc;
 # with sources, their objects too, which its PASS1_PUBLISH publishes as libraries below)
 [ $TT = NOTARGET ] && [ -z "$(macro SOURCES | tr -d " ")" ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
+# (what pass 0 made in the $(O) of a directory beside this one, the server stubs rtifs makes in
+# ..\epmap\$(O): kept there when that directory is built, as the stubs MIDL puts there are, .foreign)
+for d in $(dirname $VD)/*/obj/arm; do
+  [ -d "$d" ] && [ "$d" != "$O" ] || continue
+  n=$(find $d -maxdepth 1 -type f -newer $DIR/start ! -name .foreign -printf "%f\n")
+  [ -z "$n" ] || { printf "%s\n" $n >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign; }
+done
 echo ">> compiling $COMP ($NAME.lib)"
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)
@@ -286,6 +294,14 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
       n=$(ls "$(dirname $p)" 2>/dev/null | grep -ixF "$b.$e" | head -1); [ -n "$n" ] && { f=$(dirname $p)/$n; break; }
       n=$(ls "$O" 2>/dev/null | grep -ixF "$b.$e" | head -1); [ -n "$n" ] && { f=$O/$n; break; }
     done
+  fi
+  # (or one named in the directory above that is in the directory of the component itself or in its
+  # $(O), by the same rules: ..\epmap.c and ..\DbgIdl_s.c of rpc\runtime\epmap, ..\credapi.c of lsa\netclient)
+  if [ ! -f "$f" ]; then
+    case $(echo $s | tr "\\\\" /) in ../*) b=$(basename "$(echo $s | tr "\\\\" /)")
+      n=$(ls "$VD" 2>/dev/null | grep -ixF "$b" | head -1)
+      if [ -n "$n" ]; then f=$VD/$n; else n=$(ls "$O" 2>/dev/null | grep -ixF "$b" | head -1); [ -n "$n" ] && f=$O/$n; fi ;;
+    esac
   fi
   if [ ! -f "$f" ]; then
     case "$ARMSTUB: $(macro ARM_SOURCES) " in 1:*" $s "*) skipped="$skipped $(basename $s)"; continue ;; esac
