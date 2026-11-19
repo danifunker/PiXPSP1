@@ -4,42 +4,4 @@
 +	typedef typename _Tr::int_type int_type;
 +	typedef typename _Tr::pos_type pos_type;
 +	typedef typename _Tr::off_type off_type;
-=1 27 28
-+			? typename _Tr::to_int_type(*_Gninc()) : uflow()); }
-=1 56 2
-+			? typename _Tr::to_int_type(*gptr()) : underflow()); }
-=1 59 3
-+		{return (typename _Tr::eq_int_type(typename _Tr::eof(), sbumpc())
-+			? typename _Tr::eof() : sgetc()); }
-=1 64 2
-+			&& typename _Tr::eq(_C, gptr()[-1])
-+			? typename _Tr::to_int_type(*_Gndec())
-+			: pbackfail(typename _Tr::to_int_type(_C))); }
-=1 69 7
-+			? typename _Tr::to_int_type(*_Gndec()) : pbackfail()); }
-=1 77 2
-+			? typename _Tr::to_int_type(*_Pninc() = _C)
-+			: overflow(typename _Tr::to_int_type(_C))); }
-=1 81 46
-+	virtual int_type overflow(int_type = typename _Tr::eof())
-+		{return (typename _Tr::eof()); }
-+	virtual int_type pbackfail(int_type = typename _Tr::eof())
-+		{return (typename _Tr::eof()); }
-=1 131 3
-+		{return (typename _Tr::eof()); }
-=1 135 1
-+		{return (typename _Tr::eq_int_type(typename _Tr::eof(), underflow())
-+			? typename _Tr::eof() : typename _Tr::to_int_type(*_Gninc())); }
-=1 138 7
-+				typename _Tr::copy(_S, gptr(), _M);
-=1 146 1
-+			else if (typename _Tr::eq_int_type(typename _Tr::eof(), _C = uflow()))
-+				break;
-+			else
-+				*_S++ = typename _Tr::to_char_type(_C), ++_Ns, --_N;
-=1 151 7
-+				typename _Tr::copy(pptr(), _S, _M);
-=1 159 1
-+			else if (typename _Tr::eq_int_type(typename _Tr::eof(),
-+				overflow(typename _Tr::to_int_type(*_S))))
-=1 162 44
+=1 27 179

@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/sxs/sxsdebug.cpp
+#crlf
+=1 1 1396
++            pszTemp2 = ::SxspInterlockedExchange(&g_AlternateAssemblyStoreRoot, static_cast<PCWSTR>(pszTemp));
+=1 1398 18

@@ -1,0 +1,33 @@
+#ntdiff nt/base/win32/fusion/inc/fusionbuffer.h
+#crlf
+=1 1 112
++    typedef typename TCharTraits::TChar TChar;
++    typedef typename TCharTraits::TMutableString TMutableString;
++    typedef typename TCharTraits::TConstantString TConstantString;
+=1 116 907
++                (cchRightCount + 1)*sizeof(typename TCharTraits::TChar));
+=1 1024 193
++        { TConstantString constDot = NULL; IFW32FALSE_EXIT(TCharTraits::Win32ReverseFind(constDot, m_prgchBuffer, m_cch, this->DotChar(), false)); dot = const_cast<TMutableString>(constDot); }
+=1 1218 60
++        { TConstantString constDot = NULL; IFW32FALSE_EXIT(TCharTraits::Win32ReverseFind(constDot, m_prgchBuffer, m_cch, this->DotChar(), false)); dot = const_cast<TMutableString>(constDot); }
+=1 1279 168
++    typedef typename CGenericBaseStringBuffer<TCharTraits>::TChar TChar;
+=1 1448 71
++    operator typename TCharTraits::TMutableString() const { ASSERT_NTC(this->IsAttached()); return m_pszBuffer; }
+=1 1520 3
++    typename TCharTraits::TMutableString GetBufferPtr() const { ASSERT_NTC(IsAttached()); return m_pszBuffer; }
+=1 1524 12
++    typename TCharTraits::TMutableString m_pszBuffer;
+=1 1537 15
++        typename TCharTraits::TMutableString String = NULL;
++        String = reinterpret_cast<typename TCharTraits::TMutableString>(::FusionpHeapAllocEx(
+=1 1554 2
++                                                                        cch * sizeof(typename TCharTraits::TChar),
+=1 1557 47
++        typename TCharTraits::TMutableString String = NULL;
++        String = reinterpret_cast<typename TCharTraits::TMutableString>(::FusionpHeapAllocEx(
+=1 1606 2
++                                                                        cch * sizeof(typename TCharTraits::TChar),
+=1 1609 120
++template <>
+=1 1729 48

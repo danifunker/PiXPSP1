@@ -1,31 +1,7 @@
 #ntdiff nt/public/sdk/inc/crt/ostream
 #crlf
-=1 1 229
-+			for (int_type _C = typename _Tr::eof(); ; _Copied = true)
-+				{_TRY_BEGIN
-+				_C = typename _Tr::eq_int_type(typename _Tr::eof(), _C)
-=1 233 5
-+				if (typename _Tr::eq_int_type(typename _Tr::eof(),_C))
-+					break;
-+				_TRY_IO_BEGIN
-+					if (typename _Tr::eq_int_type(typename _Tr::eof(),
-+						rdbuf()->sputc(typename _Tr::to_char_type(_C))))
-=1 243 13
-+			 if (typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 257 53
-+	size_t _N = typename _Tr::length(_X);
-=1 311 2
+=1 1 312
 +	const typename _Myos::sentry _Ok(_O);
-=1 314 7
-+				if (typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 322 8
-+				if (typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 331 12
+=1 314 29
 +	const typename _Myos::sentry _Ok(_O);
-=1 344 6
-+				if (typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 351 3
-+			&& typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 355 3
-+			if (typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 359 109
+=1 344 124

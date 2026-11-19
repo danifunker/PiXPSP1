@@ -6,25 +6,12 @@
 +		typename _A::size_type _N = 0 < _I.width()
 =1 120 2
 +		typename _Tr::int_type _C = _I.rdbuf()->sgetc();
-=1 123 1
-+			if(typename _Tr::eq_int_type(typename _Tr::eof(), _C))
-=1 125 2
+=1 123 4
 +			else if (_Fac.is(typename _Ctype::space,
-+				typename _Tr::to_char_type(_C)))
-+				break;
-+			else
-+				{_X.append(1, typename _Tr::to_char_type(_C));
-=1 132 18
+=1 128 22
 +	const typename _Myis::sentry _Ok(_I, true);
 =1 151 2
 +		typename _Tr::int_type _C = _I.rdbuf()->sgetc();
-=1 154 1
-+			if (typename _Tr::eq_int_type(typename _Tr::eof(), _C))
-=1 125 2
-+			else if (typename _Tr::eq((_E)_C, _D))
-=1 159 7
-+				_X += typename _Tr::to_char_type(_C), _Chg = true;
-=1 167 10
+=1 154 23
 +	for (typename _A::size_type _N = 0; _N < _X.size(); ++_N)
-+		if (typename _Tr::eq_int_type(typename _Tr::eof(),
-=1 179 172
+=1 178 173

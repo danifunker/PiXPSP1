@@ -1,0 +1,15 @@
+#ntdiff nt/base/win32/fusion/inc/fusionhash.h
+#crlf
+=1 1 76
++    CCountedStringHolder(typename TCharTraits::TConstantString sz) : m_psz(sz), m_cch(TCharTraits::Cch(sz)) { }
+=1 78 3
++    typename TCharTraits::TConstantString m_psz;
+=1 82 619
++            m_Buckets.Clear<CLEAR_CALLBACK_BLOCK<T> >(&CallbackBlock, &typename CLEAR_CALLBACK_BLOCK<T>::DoClear);
+=1 702 204
++            typename THashTable::CBucket *pCBucket = m_Iter.RemoveCurrent(eDequeIteratorMoveForward);
+=1 907 95
++    typename THashTable::CBucketIterator m_Iter;
+=1 1003 344
++    inline typename TCharTraits::TConstantString GetKey() const
+=1 1348 278

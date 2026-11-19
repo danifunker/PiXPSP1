@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/sxs/actctxgen.cpp
+#crlf
+=1 1 504
++            CEventLogString((pszAssemblyName != NULL) ? static_cast<PCWSTR>(pszAssemblyName) : L"Assembly Name Unknown"),
+=1 506 1221

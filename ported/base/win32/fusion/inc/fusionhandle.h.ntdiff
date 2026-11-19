@@ -1,0 +1,9 @@
+#ntdiff nt/base/win32/fusion/inc/fusionhandle.h
+#crlf
+=1 1 738
++void typename CHandleTemplate<invalidValue, Closer>::operator=(const void* handle)
+=1 740 36
++typename CHandleTemplate<invalidValue, Closer>::operator void*() const
+=1 777 5
++typename CHandleTemplate<invalidValue, Closer>::operator const void*() const
+=1 783 7
