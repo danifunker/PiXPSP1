@@ -392,6 +392,16 @@ fi
 # (an image of libraries alone has none: winsrv, of usersrvl.lib and consrvl.lib)
 OL=; if [ "$IMPLIB" != 1 ] && ls $DIR/*.obj > /dev/null 2>&1; then ntlib $DIR/objs.lib $DIR/*.obj || exit 1; OL=$DIR/objs.lib; fi
 IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image; mkdir -p $IMG
+# (the image of a side by side assembly, SXS_BINPLACE_DIR3 of makefile.def without SXS_BINPLACE_ALSO_ROOT, is
+# no file of system32: XP places it in the "asms" tree alone. Here obj/xp/image/asms/<version>/<short name>,
+# of which make-xpasms.sh makes the assembly: comctl32.dll version 6, beside the version 5 of system32)
+SXD=$(macro SXS_BINPLACE_DIR3 | tr -d " " | tr "\\\\" / | tr A-Z a-z)
+if [ -n "$SXD" ] && [ -z "$(macro SXS_BINPLACE_ALSO_ROOT | tr -d " ")" ]; then IMG=$IMG/$SXD; mkdir -p $IMG; fi
+# (and the import libraries of a DLL that publishes none, where another DLL of its name publishes its own
+# (PASS1_PUBLISH of NAME.lib): with the libraries of its component, not over the published ones)
+ILN=$IL; OWN=$IL/.published/$(echo $NAME | tr A-Z a-z)
+if macro PASS1_PUBLISH | grep -qi "$NAME\.lib *="; then mkdir -p $IL/.published; echo $COMP > $OWN
+elif [ -f $OWN ] && [ "$(cat $OWN)" != "$COMP" ]; then ILN=$IL/$COMP; mkdir -p $ILN; echo "   import libraries in obj/xp/lib/$COMP ($(cat $OWN) publishes $NAME.lib)"; fi
 case $TT in HAL|DYNLINK|GDI_DRIVER) EXT=dll ;; PROGRAM) EXT=exe ;; *) EXT=sys ;; esac
 # (the extension by the type: TARGETEXT is lib outside the DLL pass of XP, in which it is that of
 # the sources: drv of winspool.drv)
@@ -434,22 +444,22 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     PX=-DPRIVATE=; grep -q PRIVATEEXPORT $DIR/$NAME.pp && PX=-DPRIVATEEXPORT=
     if [ -n "$PL" ]; then
       cl -nologo -EP $PX -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.priv.def
-      lib -nologo -machine:arm -def:$DIR/$NAME.priv.def -name:$NAME.$EXT -out:$IL/$PL > $DIR/implibp.err 2>&1 && echo "   wrote obj/xp/lib/$PL (private import library)"
+      lib -nologo -machine:arm -def:$DIR/$NAME.priv.def -name:$NAME.$EXT -out:$ILN/$PL > $DIR/implibp.err 2>&1 && echo "   wrote obj/xp/lib/$PL (private import library)"
     fi
   else
     cp $DIR/$NAME.pp $DIR/$NAME.def
   fi
-  lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$IL/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+  lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$ILN/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
   # (and the C++ names of its exports by name, each a jump to the export: AccRewriteSetNamedRights of ntmarta)
   if [ -s $DIR/cppnames.asm ]; then
-    ntas $DIR/cppnames_asm.obj $DIR/cppnames.asm && lib -nologo -out:$IL/$NAME.lib $IL/$NAME.lib $DIR/cppnames_asm.obj > $DIR/implibc.err 2>&1 && echo "   C++ names of exports in obj/xp/lib/$NAME.lib" || { cat $DIR/implibc.err 2>/dev/null; exit 1; }
+    ntas $DIR/cppnames_asm.obj $DIR/cppnames.asm && lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/cppnames_asm.obj > $DIR/implibc.err 2>&1 && echo "   C++ names of exports in obj/xp/lib/$NAME.lib" || { cat $DIR/implibc.err 2>/dev/null; exit 1; }
   fi
   # (and the objects the DLL gives those that link it, in its import library, DLLLIBOBJECTS: the constant
   # in6addr_any of ws2_32, $(O)\ipconst.obj, which is data of each image and no export)
   for o in $(macro DLLLIBOBJECTS); do
     ob=$(basename "$(echo $o | tr "\\\\" /)" | tr A-Z a-z)
-    if [ -f $DIR/$ob ]; then lib -nologo -out:$IL/$NAME.lib $IL/$NAME.lib $DIR/$ob > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
+    if [ -f $DIR/$ob ]; then lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/$ob > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
     else echo "   the import library lacks $ob (its sources are not compiled for an import library alone)"; fi
   done
   # (and an import library its makefile makes of another definition of the same DLL, NTTARGETFILES:
@@ -468,12 +478,12 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   [ -n "$PN" ] || [ -z "$MK" ] || PN=$(nmk_flat $VD/$MK | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+p)\\.def *:.*/\\1/p" | head -1)
   if [ -n "$PN" ]; then
     sed -E "s/[[:space:]]PRIVATE([[:space:]]|$)/\\1/" $DIR/$NAME.def > $DIR/$PN.def
-    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$IL/$PN.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
     echo "   wrote obj/xp/lib/$PN.lib (private import library)"
     # (under the name the rule of the library gives it, where that is not the name of its .def:
     # $(O)\mshtmlp.lib: $(O)\forms3p.def of mshtml)
     PLN=; [ -z "$MK" ] || PLN=$(nmk_flat $VD/$MK | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+)\\.lib *: *\\\$\\(O\\)\\\\$PN\\.def.*/\\1/p" | head -1)
-    if [ -n "$PLN" ] && [ "$PLN" != "$PN" ]; then cp $IL/$PN.lib $IL/$PLN.lib; echo "   wrote obj/xp/lib/$PLN.lib (private import library)"; fi
+    if [ -n "$PLN" ] && [ "$PLN" != "$PN" ]; then cp $ILN/$PN.lib $ILN/$PLN.lib; echo "   wrote obj/xp/lib/$PLN.lib (private import library)"; fi
   fi
 fi
 [ "$IMPLIB" = 1 ] && exit 0
@@ -622,7 +632,7 @@ done
 # C++ library msvcp60 of base\crts. The import library is then the one the linker made of the objects,
 # under its name and the names PASS1_PUBLISH publishes it by)
 if [ -n "$DEFA" ] && [ -s $DIR/$NAME.implib.lib ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; then
-  cp $DIR/$NAME.implib.lib $IL/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
+  cp $DIR/$NAME.implib.lib $ILN/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
     o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
     [ "$(echo $o | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && [ "$o" != "$l" ] && cp $DIR/$NAME.implib.lib $IL/$l && echo "   wrote obj/xp/lib/$l"
