@@ -45,16 +45,16 @@ setup would copy that are not built yet.)
   library. It matters only for data exchanged with a Microsoft-built system (EFS file keys); the LSA's uses
   (secrets held in memory) are self-contained. To close: compare with a known DESX ciphertext from an x86
   system.
-- **ole32: `CoGetIIDFromMarshaledInterface`** is not exported: it exists only for the x86 emulation thunks
-  (`WX86OLE`), which the port does not have.
+- **ole32** is built without the hooks of Wx86, the x86 emulator of XP's RISC ports (`WX86OLE`), which
+  ARM does not have: `CoGetIIDFromMarshaledInterface` and `Wx86LoadNotification` are not exported.
 - **C run-time**: `msvcrt.dll` is still PINT's NT 4.0 run-time; XP's `base\crts` is not built.
 
 ## Setup and logon
 
 - **GUI setup and OOBE are not run** (2026-11-19). XP creates the Administrator in GUI setup and the first
-  named users in OOBE (msoobe) at the first boot. On the test disk winlogon runs
-  `pixpsetup.exe` (`ported/base/ntsetup/pixpsetup`, `build/xpsetuprun.reg`) as the setup command instead of
-  `setup -newsetup`. It does, by the system's own routines and in the manner of `syssetup.dll`: the user
+  named users in OOBE (msoobe) at the first boot. The setup card has `pixpsetup.exe`
+  (`ported/base/ntsetup/pixpsetup`) run in their place: `SetupCmdlinePrepend = "pixpsetup User"` in its
+  `txtsetup.sif` (XP's own key) puts it in front of `setup -newsetup`, and it ends setup itself. It does, by the system's own routines and in the manner of `syssetup.dll`: the user
   profiles (`InitializeProfiles`, `CopySystemProfile` of userenv), the hive of the default user
   (`Default User\NTUSER.DAT` saved of `HKEY_USERS\.DEFAULT`), the registration of the DLLs
   `syssetup.inf` lists (`RegistrationPhase1`, `RegistrationCrypto`, `RegistrationPhase2` through
@@ -130,3 +130,20 @@ setup would copy that are not built yet.)
   for it, against the Common-Controls assembly of `WinSxS`. No seed and nothing by hand any more.
 - **credui.dll** lacks `SCardUIInit`/`SCardUIExit`: `scuisupp.lib` is written with MFC, which is not built
   for ARM. It is kept off the disk. comdlg32.dll links whole (its `ntcpp` library was not built before).
+
+## Programs
+
+- **MFC.** No Microsoft tree here has the source of the MFC library (XP's has its headers,
+  `public\sdk\inc\mfc42`, and x86 `.lib` files). What is written with it cannot be built for ARM:
+  mmc.exe and its snap-ins (so the Event Viewer, `eventvwr.msc`; `eventvwr.exe` itself, a stub that
+  starts the console, is built), mspaint.exe, and the smart card dialogs of credui.dll
+  (`scuisupp.lib`). To close: the MFC 4.2 sources of Visual C++ 6.0 (`MFC\SRC`), built for ARM.
+- **msdbi60l.dll** (the reader of program databases) is the stub of the XP tree
+  (`enduser\stuff\msdbi60l`: no source of the real one); imagehlp.dll of the port imports it where
+  XP's has the library linked in, so the setup card installs it. Symbols of `.pdb` files are not read.
+- **Programs of NT 4.0 for ARM** (PINT's applications and games, ports for it, two RDP clients) can
+  be put on the setup card to try (`EXTRA` of `build/make-xpsetupcard.sh`, with Start menu groups
+  made at installation: `tools/xpstartmenu.pl`). They are other people's builds, not in this
+  repository, and nothing in the port is there for them. Seen running: 2048.
+- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver. Built and not tried:
+  rundll32, fontview. `sockutil.mc` of wsock32.dll is NT 4.0's (the XP tree lacks the file).
