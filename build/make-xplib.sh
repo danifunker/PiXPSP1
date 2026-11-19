@@ -393,14 +393,21 @@ fi
 if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # (through the C preprocessor with the defines of the machine when it has directives: hal.src)
   tr -d "\r\032" < "$DEFF" > $DIR/$NAME.pp
+  # (an export by ordinal of a C++ function, by the decorated name the map of the last link of the image
+  # has for it, as the librarian of XP finds it in the objects: tools/xpdefdeco.pl)
+  [ ! -f $IMG/$NAME.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$NAME.map $DIR/$NAME.pp
+  # (what it includes found from its own directory: ..\\query.org of query.def)
   if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
     # (ULTRAPRIVATE, of the .src of the shell: PRIVATE in every import library, shell\makefile.inc)
-    cl -nologo -EP -DULTRAPRIVATE=PRIVATE $CDEFS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
+    cl -nologo -EP -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
     # (and the private import library of a DLL of the shell, PRIV_LIB, shlwapip.lib: the exports the
     # .src marks PRIVATE in it too, for the other DLLs of the shell)
-    PL=$(macro PRIVLIB | tr -d " ")
+    # (or those the .src marks PRIVATEEXPORT, PRIVATE unless that is defined empty: certclip.lib of certcli,
+    # $(O)\\certclip.lib, which its makefile.inc makes so; the library by its name)
+    PL=$(basename "$(macro PRIVLIB | tr -d " " | tr "\\\\" /)")
+    PX=-DPRIVATE=; grep -q PRIVATEEXPORT $DIR/$NAME.pp && PX=-DPRIVATEEXPORT=
     if [ -n "$PL" ]; then
-      cl -nologo -EP -DPRIVATE= -DULTRAPRIVATE=PRIVATE $CDEFS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.priv.def
+      cl -nologo -EP $PX -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.priv.def
       lib -nologo -machine:arm -def:$DIR/$NAME.priv.def -name:$NAME.$EXT -out:$IL/$PL > $DIR/implibp.err 2>&1 && echo "   wrote obj/xp/lib/$PL (private import library)"
     fi
   else
