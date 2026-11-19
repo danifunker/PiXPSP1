@@ -10,6 +10,8 @@ msvcrt.dll is built:
 
     __tls_guard and __dyn_tls_on_demand_init (tlsguard.c), which the compiler of today calls where
     a source reads a thread variable of another (scesrv).
+    The float versions of the math functions (fltmath.c), which the compiler calls by name on ARM
+    (msvcp60).
 
 !ENDIF
 
@@ -20,4 +22,5 @@ TARGETTYPE=LIBRARY
 C_DEFINES=$(C_DEFINES) -D_osplatform=VER_PLATFORM_WIN32_NT
 
 SOURCES=resetstk.c \
-        tlsguard.c
+        tlsguard.c \
+        fltmath.c

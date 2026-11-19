@@ -1,0 +1,18 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/vector
+#crlf
+=1 1 18
++	typedef typename _A::size_type size_type;
++	typedef typename _A::difference_type difference_type;
++	typedef typename _A::pointer _Tptr;
++	typedef typename _A::const_pointer _Ctptr;
++	typedef typename _A::reference reference;
++	typedef typename _A::const_reference const_reference;
++	typedef typename _A::value_type value_type;
+=1 26 218
++template<> class vector<_Bool, _Bool_allocator> {
+=1 245 6
++	typedef typename _A::size_type size_type;
++	typedef typename _A::difference_type difference_type;
+=1 253 274
++		{for (typename _Vbtype::iterator _S = _Vec.begin();
+=1 528 87

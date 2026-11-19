@@ -1,0 +1,13 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/queue
+#crlf
+=1 1 15
++	typedef typename _C::allocator_type allocator_type;
++	typedef typename _C::value_type value_type;
++	typedef typename _C::size_type size_type;
+=1 19 37
++	class _Pr = less<typename _C::value_type> >
+=1 57 2
++	typedef typename _C::allocator_type allocator_type;
++	typedef typename _C::value_type value_type;
++	typedef typename _C::size_type size_type;
+=1 62 57

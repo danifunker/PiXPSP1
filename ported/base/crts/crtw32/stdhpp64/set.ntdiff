@@ -1,0 +1,37 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/set
+#crlf
+=1 1 27
++	typedef typename _Imp::size_type size_type;
++	typedef typename _Imp::difference_type difference_type;
++	typedef typename _Imp::reference reference;
++	typedef typename _Imp::const_reference const_reference;
++	typedef typename _Imp::iterator iterator;
++	typedef typename _Imp::const_iterator const_iterator;
++	typedef typename _Imp::reverse_iterator reverse_iterator;
++	typedef typename _Imp::const_reverse_iterator const_reverse_iterator;
+=1 36 39
++		{typename _Imp::_Pairib _Ans = _Tr.insert(_X);
+=1 76 2
++		{return (_Tr.insert((typename _Imp::iterator&)_P, _X)); }
+=1 79 4
++		{return (_Tr.erase((typename _Imp::iterator&)_P)); }
+=1 84 1
++		{return (_Tr.erase((typename _Imp::iterator&)_F,
++			(typename _Imp::iterator&)_L)); }
+=1 87 76
++	typedef typename _Imp::size_type size_type;
++	typedef typename _Imp::difference_type difference_type;
++	typedef typename _Imp::reference reference;
++	typedef typename _Imp::const_reference const_reference;
++	typedef typename _Imp::iterator iterator;
++	typedef typename _Imp::const_iterator const_iterator;
++	typedef typename _Imp::reverse_iterator reverse_iterator;
++	typedef typename _Imp::const_reverse_iterator const_reverse_iterator;
+=1 171 41
++		{return (_Tr.insert((typename _Imp::iterator&)_P, _X)); }
+=1 79 4
++		{return (_Tr.erase((typename _Imp::iterator&)_P)); }
+=1 84 1
++		{return (_Tr.erase((typename _Imp::iterator&)_F,
++			(typename _Imp::iterator&)_L)); }
+=1 221 88

@@ -320,7 +320,7 @@ pwait
 # (KEEP=1: the objects, in obj/xp/objs/<component>)
 [ "${KEEP:-0}" = 1 ] && { mkdir -p /work/RASPI/obj/xp/objs/$COMP; cp $DIR/*.obj /work/RASPI/obj/xp/objs/$COMP/; }
 # (ONLY: the messages of each, the first errors)
-[ -z "$ONLY" ] || for e in $DIR/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error|warning C4013|warning C40(20|24|28|47)|warning C4133" $e | head -${ERRS:-15}; }; done
+[ -z "$ONLY" ] || for e in $DIR/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error|could be|while trying|warning C4013|warning C40(20|24|28|47)|warning C4133" $e | head -${ERRS:-15}; }; done
 [ -z "$skipped" ] || echo "   ARM sources not yet in the port (ARMSTUB):$skipped"
 echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", sources missing")"
 [ $PARFAIL -eq 0 ] && [ ! -e $DIR/missing ] || exit 1
@@ -618,6 +618,16 @@ for try in 1 2 3 4; do
   echo "   exports without a definition yet, left out: $(tr "\n" " " < $DIR/noexport)"
 done
 [ -f $DIR/link1.err ] && cat $DIR/link1.err >> $DIR/link.err
+# (a DLL whose .def names no export: its exports are those its sources mark, __declspec(dllexport), the
+# C++ library msvcp60 of base\crts. The import library is then the one the linker made of the objects,
+# under its name and the names PASS1_PUBLISH publishes it by)
+if [ -n "$DEFA" ] && [ -s $DIR/$NAME.implib.lib ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; then
+  cp $DIR/$NAME.implib.lib $IL/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
+  for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
+    o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
+    [ "$(echo $o | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && [ "$o" != "$l" ] && cp $DIR/$NAME.implib.lib $IL/$l && echo "   wrote obj/xp/lib/$l"
+  done
+fi
 # (no image of a link that failed: none is better than an empty one)
 [ $st -eq 0 ] || [ -s $IMG/$NAME.$EXT ] || rm -f $IMG/$NAME.$EXT
 cp $DIR/link.err $IMG/$NAME.link.err

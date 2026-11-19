@@ -1,0 +1,12 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/iterator
+#crlf
+=1 1 71
++	typedef typename _C::value_type value_type;
+=1 73 24
++	typedef typename _C::value_type value_type;
+=1 98 24
++	typedef typename _C::value_type value_type;
++	insert_iterator(_C& _X, typename _C::iterator _I)
+=1 124 14
++	typename _C::iterator iter;
+=1 139 136

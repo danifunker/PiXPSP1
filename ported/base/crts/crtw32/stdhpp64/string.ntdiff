@@ -1,0 +1,17 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/string
+#crlf
+=1 1 114
++	const typename _Myis::sentry _Ok(_I);
+=1 116 3
++		typename _A::size_type _N = 0 < _I.width()
+=1 120 2
++		typename _Tr::int_type _C = _I.rdbuf()->sgetc();
+=1 123 4
++			else if (_Fac.is(typename _Ctype::space,
+=1 128 22
++	const typename _Myis::sentry _Ok(_I, true);
+=1 151 2
++		typename _Tr::int_type _C = _I.rdbuf()->sgetc();
+=1 154 23
++	for (typename _A::size_type _N = 0; _N < _X.size(); ++_N)
+=1 178 175

@@ -1,0 +1,5 @@
+#ntdiff nt/base/crts/crtw32/stdcpp64/wlocale.cpp
+#crlf
+=1 1 33
++locale::id codecvt<wchar_t, char, mbstate_t>::id;
+=1 35 38

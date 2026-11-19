@@ -1,0 +1,7 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/streambuf
+#crlf
+=1 1 23
++	typedef typename _Tr::int_type int_type;
++	typedef typename _Tr::pos_type pos_type;
++	typedef typename _Tr::off_type off_type;
+=1 27 184

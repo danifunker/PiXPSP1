@@ -1,0 +1,21 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/complex
+#crlf
+=1 1 53
++template<> class _CRTIMP2 _Ctr<long double> {
+=1 55 34
++template<> class _CRTIMP2 _Ctr<double> {
+=1 90 33
++template<> class _CRTIMP2 _Ctr<float> {
+=1 124 35
++template<> class _CRTIMP2 complex<float>;
++template<> class _CRTIMP2 complex<double>;
++template<> class _CRTIMP2 complex<long double>;
+=1 162 41
++template<> class _CRTIMP2 complex<float> : public _Complex_base<float> {
+=1 204 12
++template<> class _CRTIMP2 complex<double> : public _Complex_base<double> {
+=1 217 12
++template<> class _CRTIMP2 complex<long double> : public _Complex_base<long double> {
+=1 230 121
++	_S << (_E)'(' << real(_X) << (_E)',' << imag(_X) << (_E)')';
+=1 352 16

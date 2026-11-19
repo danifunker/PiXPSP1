@@ -1,0 +1,29 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/limits
+#crlf
+=1 1 99
++template<> class _CRTIMP2 numeric_limits<char> : public _Num_int_base {
+=1 101 24
++template<> class _CRTIMP2 numeric_limits<_Bool> : public _Num_int_base {
+=1 126 23
++template<> class _CRTIMP2 numeric_limits<signed char> : public _Num_int_base {
+=1 150 23
++template<> class _CRTIMP2 numeric_limits<unsigned char> : public _Num_int_base {
+=1 174 23
++template<> class _CRTIMP2 numeric_limits<short> : public _Num_int_base {
+=1 198 24
++template<> class _CRTIMP2 numeric_limits<unsigned short> : public _Num_int_base {
+=1 223 24
++template<> class _CRTIMP2 numeric_limits<int> : public _Num_int_base {
+=1 248 24
++template<> class _CRTIMP2 numeric_limits<unsigned int> : public _Num_int_base {
+=1 273 24
++template<> class _CRTIMP2 numeric_limits<long> : public _Num_int_base {
+=1 298 24
++template<> class _CRTIMP2 numeric_limits<unsigned long> : public _Num_int_base {
+=1 323 24
++template<> class _CRTIMP2 numeric_limits<float> : public _Num_float_base {
+=1 348 26
++template<> class _CRTIMP2 numeric_limits<double> : public _Num_float_base {
+=1 375 26
++template<> class _CRTIMP2 numeric_limits<long double> : public _Num_float_base {
+=1 402 36

@@ -1,0 +1,7 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/ostream
+#crlf
+=1 1 317
++	const typename _Myos::sentry _Ok(_O);
+=1 319 29
++	const typename _Myos::sentry _Ok(_O);
+=1 349 126
