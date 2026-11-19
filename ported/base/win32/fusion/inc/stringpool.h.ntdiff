@@ -1,0 +1,7 @@
+#ntdiff nt/base/win32/fusion/inc/stringpool.h
+#crlf
+=1 1 65
++        m_dequeSegments.Clear<CStringPoolHeap>(this, &CStringPoolHeap::ClearSegment);
++        m_dequeSingletons.Clear<CStringPoolHeap>(this, &CStringPoolHeap::ClearSingleton);
+=1 68 109
+#noeol

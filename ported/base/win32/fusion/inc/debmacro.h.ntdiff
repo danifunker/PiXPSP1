@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/inc/debmacro.h
+#crlf
+=1 1 1044
++#define FN_TRACE() DEFINE_STATIC_FN_TRACE_CONTEXT(); FN_TRACE_EX(__stc, FALSE)
+=1 1046 143

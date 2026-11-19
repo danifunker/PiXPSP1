@@ -1,0 +1,25 @@
+#ntdiff nt/base/win32/fusion/inc/smartptr.h
+#crlf
+=1 1 71
++// (the name of the type by the address of the variable that holds it: a template argument is a constant)
++template <typename T, PCSTR *ppszTypeName>
++class CSxsPointer : public CSxsPointerBase<T, CSxsPointer<T, ppszTypeName> >
++{
++    typedef CSxsPointerBase<T, CSxsPointer<T, ppszTypeName> > Base;
+=1 76 9
++    HRESULT HrAllocate(PCSTR pszFileName, int nLine) { return Base::HrAllocateBase(pszFileName, nLine, *ppszTypeName); }
++    BOOL Win32Allocate(PCSTR pszFileName, int nLine) { return Base::Win32AllocateBase(pszFileName, nLine, *ppszTypeName); }
++};
++
++#define SMARTPTR(_T) CSxsPointer<_T, &_T::ms_szTypeName>
+=1 90 4
++class CSxsArrayPointer : public CSxsPointerBase<T, CSxsArrayPointer<T> >
++{
++    typedef CSxsPointerBase<T, CSxsArrayPointer<T> > Base;
+=1 97 14
++class CSxsPointerWithNamedDestructor : public CSxsPointerBase<T, CSxsPointerWithNamedDestructor<T, Destructor> >
++{
++    typedef CSxsPointerBase<T, CSxsPointerWithNamedDestructor<T, Destructor> > Base;
+=1 114 25
++inline void typename CSxsPointerBase<T, Derived>::operator=(T* p)
+=1 140 12

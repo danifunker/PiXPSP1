@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/sxs/sxsactctx.cpp
+#crlf
+=1 1 269
++            CEventLogString((Parameters->Manifest.Path != NULL) ? static_cast<PCWSTR>(Parameters->Manifest.Path) : L"Manifest Filename Unknown"),
+=1 271 13

@@ -8,13 +8,4 @@
 +		: public iterator<input_iterator_tag, _E, typename _Tr::off_type> {
 =1 226 4
 +	typedef typename _Tr::int_type int_type;
-=1 231 31
-+			|| typename _Tr::eq_int_type(typename _Tr::eof(), _Sbuf->sbumpc()))
-=1 263 6
-+			|| typename _Tr::eq_int_type(typename _Tr::eof(), _C = _Sbuf->sgetc()))
-+			_Sbuf = 0;
-+		else
-+			_Val = typename _Tr::to_char_type(_C);
-=1 273 30
-+			|| typename _Tr::eq_int_type(typename _Tr::eof(), _Sbuf->sputc(_X)))
-=1 304 60
+=1 231 133

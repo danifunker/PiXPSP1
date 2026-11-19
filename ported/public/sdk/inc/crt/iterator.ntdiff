@@ -9,6 +9,4 @@
 +	insert_iterator(_C& _X, typename _C::iterator _I)
 =1 124 14
 +	typename _C::iterator iter;
-=1 139 3
-+	{return (insert_iterator<_C>(_X, typename _C::iterator(_I))); }
-=1 143 132
+=1 139 136

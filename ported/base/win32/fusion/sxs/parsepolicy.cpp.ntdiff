@@ -1,0 +1,9 @@
+#ntdiff nt/base/win32/fusion/sxs/parsepolicy.cpp
+#crlf
+=1 1 33
++extern PCSTR NodefactoryTypeNamePointer = NodefactoryTypeName;
+=1 34 13
++    CSxsPointer<CNodeFactory, &NodefactoryTypeNamePointer>   NodeFactory;
+=1 48 170
++    CSxsPointer<CNodeFactory, &NodefactoryTypeNamePointer> NodeFactory;
+=1 219 83

@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/sxs/csecuritymetadata.cpp
+#crlf
+=1 1 131
++    const CFusionByteArray *pFoundData = NULL;
+=1 133 842

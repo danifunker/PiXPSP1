@@ -17,15 +17,11 @@
 +		const typename _Bfn::first_argument_type& _Y)
 =1 155 5
 +	typename _Bfn::first_argument_type value;
-=1 161 5
-+			typename _Bfn::first_argument_type(_Y))); }
-=1 167 3
+=1 161 9
 +	: public unary_function<typename _Bfn::first_argument_type,
 +		typename _Bfn::result_type> {
 =1 172 2
 +		const typename _Bfn::second_argument_type& _Y)
 =1 175 5
 +	typename _Bfn::second_argument_type value;
-=1 181 5
-+			typename _Bfn::second_argument_type(_Y))); }
-=1 187 122
+=1 181 128

@@ -1,0 +1,17 @@
+#ntdiff nt/base/win32/fusion/inc/fusionchartraits.h
+#crlf
+=1 1 65
++    inline static typename ReturnStrategy::ReturnType
+=1 67 44
++    inline static typename ReturnStrategy::ReturnType
+=1 112 64
++    inline static typename ReturnStrategy::ReturnType
+=1 177 127
++    inline static typename ReturnStrategy::ReturnType
+=1 305 168
++    inline static typename ReturnStrategy::ReturnType
+=1 474 106
++    inline static typename ReturnStrategy::ReturnType
+=1 581 51
++    inline static typename ReturnStrategy::ReturnType
+=1 633 80

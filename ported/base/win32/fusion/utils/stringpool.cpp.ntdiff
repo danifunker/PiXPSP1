@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/utils/stringpool.cpp
+#crlf
+=1 1 334
++    m_dequeEntryClumps.Clear<CStringPool>(this, &CStringPool::ClearDequeEntry);
+=1 336 139
