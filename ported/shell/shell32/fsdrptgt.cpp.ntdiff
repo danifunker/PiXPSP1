@@ -2,4 +2,7 @@
 #crlf
 =1 1 132
 +class CFSDropTarget : public CObjectWithSite, public IDropTarget
-=1 134 3126
+=1 134 1754
++#define  FSDH(pfn, cf, dva, tymed) { {              0, NULL, dva, -1, tymed }, &CFSDropTarget::pfn, &cf  }
++#define _FSDH(pfn, cf, dva, tymed) { { (CLIPFORMAT)cf, NULL, dva, -1, tymed }, &CFSDropTarget::pfn, NULL }
+=1 1890 1370

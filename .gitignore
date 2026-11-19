@@ -303,3 +303,5 @@ ported/com/ole32/com/txf/callframe/callframe.cpp
 ported/com/ole32/com/txf/callframe/invoke.h
 ported/com/ole32/com/txf/callframe/cleginterface.h
 ported/com/ole32/com/txf/callframe/interceptor.cpp
+ported/shell/shell32/atldisp.h
+ported/shell/shell32/mtptarun2.cpp

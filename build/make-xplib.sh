@@ -461,7 +461,14 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
   case " $RES " in *" $DIR/$b.res "*) continue ;; esac
-  (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I${O:-$VD/obj/arm} -fo $DIR/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+  # (with the side by side defines of the component, which makefile.def gives RC on its command line:
+  # here in a script that includes the one of the component, tools/xpsxsdefs.pl)
+  RCF=$(basename $f)
+  if [ -n "$(macro SXS_MANIFEST_DEFINES | tr -d " ")" ]; then
+    { macro SXS_MANIFEST_DEFINES | perl /work/RASPI/tools/xpsxsdefs.pl; echo "#include \"$(basename $f)\""; } > $DIR/$b.sxs.rc
+    RCF=$DIR/$b.sxs.rc
+  fi
+  (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
   RES="$RES $DIR/$b.res"
 done
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
