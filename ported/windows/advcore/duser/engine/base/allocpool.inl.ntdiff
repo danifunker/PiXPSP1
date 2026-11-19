@@ -1,0 +1,19 @@
+#ntdiff nt/windows/advcore/duser/engine/base/allocpool.inl
+#crlf
+=1 1 27
++AllocPoolNL<T, cbBlock, heap>::AllocPoolNL()
+=1 29 8
++AllocPoolNL<T, cbBlock, heap>::~AllocPoolNL()
+=1 38 8
++AllocPoolNL<T, cbBlock, heap>::Destroy()
+=1 47 11
++AllocPoolNL<T, cbBlock, heap>::New()
+=1 59 35
++AllocPoolNL<T, cbBlock, heap>::Delete(T * pvMem)
+=1 95 18
++AllocPoolNL<T, cbBlock, heap>::IsEmpty() const
+=1 114 19
++    T * pNew = AllocPoolNL<T, cbBlock, ProcessHeap>::New();
+=1 134 11
++    AllocPoolNL<T, cbBlock, ProcessHeap>::Delete(pvMem);
+=1 146 5

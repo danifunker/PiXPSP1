@@ -267,6 +267,9 @@ function command(cmd,    a, n, f, i) {
     }
     if (a[1] == "rcpp" || a[1] == "solidpp" || a[1] == "binplace" || a[1] == "link32" || a[1] == "uixport" || a[1] == "gensrv" || a[1] == "guidlib" || a[1] == "kbdtool" || a[1] == "prodfilt" || a[1] == "xdosnet" || a[1] == "mibcc" || a[1] == "generr")
         return "nmk_" cmd
+    # (GIDL, the interface compiler of DirectUser, a tool the tree has as an x86 program only: tools/xpgidl.pl)
+    if (tolower(a[1]) ~ /^gidl(\.exe)?$/)
+        return "nmk_gidl " substr(cmd, length(a[1]) + 2)
     # mkmsg, by the directory of its build (vctools' $(MKMSG_DIR)\mkmsg)
     if (tolower(a[1]) ~ /(^|\/)mkmsg(\.exe)?$/)
         return "nmk_mkmsg " substr(cmd, length(a[1]) + 2)

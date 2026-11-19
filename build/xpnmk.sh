@@ -252,3 +252,6 @@ nmk_ws2hdr() { nmk_filter ws2hdr "$@"; }
 }
 # cleaninf [-w] IN OUT: the INF, its comments left in
 nmk_cleaninf() { local a=("$@"); cp "${a[-2]}" "$(nmk_o "${a[-1]}")"; }
+# gidl ARGS: the stub and super classes of DirectUser gadgets (stub.cpp, super.cpp, stub.h, super.h); the
+# template (-t$(NTMAKEENV)\DirectMT.gml) by the view of the tree, where the port has its version of it
+nmk_gidl() { local a=() x; for x; do case $x in -t/work/nt/*) x=-t/work/RASPI/obj/xp/tree/${x#-t/work/nt/} ;; esac; a+=("$x"); done; perl /work/RASPI/tools/xpgidl.pl "${a[@]}"; }

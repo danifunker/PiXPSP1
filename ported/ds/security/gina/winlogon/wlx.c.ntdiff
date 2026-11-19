@@ -2,6 +2,77 @@
 #crlf
 =1 1 2360
 =1 177 2
++//  Function:   SetMsvProcessOptions
++//
++//  Synopsis:   Tell the MSV1_0 authentication package what logons made from
++//              this process, those of the console, may do that others may
++//              not, as the winlogon of Windows XP does (it is the one caller
++//              the options are for): log on an account whose password is
++//              blank (LimitBlankPasswordUse keeps such accounts to the
++//              console), log on the administrator whatever the lockout
++//              state, and not be made a guest logon (ForceGuest is for
++//              logons from the network).
++//
++//              Windows 2000 has neither the options nor the call. Which
++//              options the XP winlogon sets is taken from what they mean
++//              (ntmsv1_0.h), not read out of its binary.
++//
++//  Notes:      The LSA must be up: after WaitForServices.
+=1 1385 3
++VOID
++SetMsvProcessOptions(
++    VOID
++    )
++{
++    NTSTATUS Status;
++    NTSTATUS ProtocolStatus;
++    STRING Name;
++    HANDLE LsaHandle;
++    LSA_OPERATIONAL_MODE Mode;
++    ULONG Package;
++    MSV1_0_SETPROCESSOPTION_REQUEST Request;
++    PVOID Response;
++    ULONG ResponseSize;
++
++    RtlInitString(&Name, "Winlogon");
++    Status = LsaRegisterLogonProcess(&Name, &LsaHandle, &Mode);
++    if (!NT_SUCCESS(Status))
++    {
++        DebugLog((DEB_ERROR, "SetMsvProcessOptions: LsaRegisterLogonProcess %x\n", Status));
+=1 131 3
++    RtlInitString(&Name, MSV1_0_PACKAGE_NAME);
++    Status = LsaLookupAuthenticationPackage(LsaHandle, &Name, &Package);
+=1 202 2
++        RtlZeroMemory(&Request, sizeof(Request));
++        Request.MessageType = MsV1_0SetProcessOption;
++        Request.ProcessOptions = MSV1_0_OPTION_ALLOW_BLANK_PASSWORD |
++                                 MSV1_0_OPTION_DISABLE_ADMIN_LOCKOUT |
++                                 MSV1_0_OPTION_DISABLE_FORCE_GUEST;
++        Request.DisableOptions = FALSE;
++        Response = NULL;
++        Status = LsaCallAuthenticationPackage(LsaHandle,
++                                              Package,
++                                              &Request,
++                                              sizeof(Request),
++                                              &Response,
++                                              &ResponseSize,
++                                              &ProtocolStatus);
++
+=1 202 2 4
++            Status = ProtocolStatus;
++        }
++
++        if (Response != NULL)
++        {
++            LsaFreeReturnBuffer(Response);
+=1 235 3
++    if (!NT_SUCCESS(Status))
++    {
++        DebugLog((DEB_ERROR, "SetMsvProcessOptions: %x\n", Status));
++    }
++
++    LsaDeregisterLogonProcess(LsaHandle);
+=1 1359 4
 +//  Function:   ShellStatusHostBegin, ShellStatusHostEnd
 +//
 +//  Synopsis:   Start and end the host of the Welcome screen of Windows XP
@@ -43,7 +114,14 @@
 +    //
 +
 +    ShellStatusHostBegin(pTerm, HOST_START_NORMAL);
-=1 2484 393
+=1 2484 8
++
++        //
++        // The logons of the console, for MSV1_0 (as the winlogon of XP).
++        //
++
++        SetMsvProcessOptions();
+=1 2492 385
 +        //
 +        // Back on the Winlogon desktop to log off or shut down: the host of
 +        // the Welcome screen again, for the status of the logoff and for the

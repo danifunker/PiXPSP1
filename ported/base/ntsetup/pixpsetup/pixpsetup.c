@@ -18,6 +18,8 @@ Abstract:
         syssetup\security.c);
       - puts the computer in the workgroup WORKGROUP (the network setup's
         default, NetpSetLsaPrimaryDomain);
+      - makes the directories of the user profiles (InitializeProfiles and
+        CopySystemProfile of userenv.dll);
       - creates the user account named on its command line, with no password,
         a member of Users (CreateLocalUserAccount);
       - ends setup in the registry as GUI setup does when it finishes: setup
@@ -257,6 +259,65 @@ Routine Description:
 
 static
 BOOL
+InitializeUserProfiles (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function makes the directories of the user profiles (Documents and
+    Settings, All Users, Default User with its registry hive) and moves the
+    profile of the system there, by the internal routines of userenv.dll
+    that GUI setup calls for it (syssetup.c: InitializeProfiles(TRUE) for a
+    new installation, CopySystemProfile(TRUE) at its end). winlogon has set
+    where the profiles go before it runs the setup command
+    (DetermineProfilesLocation). They are exported by ordinal alone
+    (userenv.def: 100 and 155).
+
+--*/
+
+{
+    typedef BOOL (WINAPI *PINITIALIZE_PROFILES)(BOOL GuiModeSetup);
+    typedef BOOL (WINAPI *PCOPY_SYSTEM_PROFILE)(BOOL CleanInstall);
+    HMODULE UserEnv;
+    PINITIALIZE_PROFILES InitializeProfiles;
+    PCOPY_SYSTEM_PROFILE CopySystemProfile;
+    BOOL Result = TRUE;
+
+    UserEnv = LoadLibraryW(L"userenv.dll");
+    if (UserEnv == NULL) {
+        Log("userenv.dll: error %lu", GetLastError());
+        return FALSE;
+    }
+
+    InitializeProfiles = (PINITIALIZE_PROFILES)GetProcAddress(UserEnv, (LPCSTR)100);
+    CopySystemProfile = (PCOPY_SYSTEM_PROFILE)GetProcAddress(UserEnv, (LPCSTR)155);
+    if (InitializeProfiles == NULL || CopySystemProfile == NULL) {
+        Log("userenv.dll lacks InitializeProfiles or CopySystemProfile");
+        return FALSE;
+    }
+
+    if (!InitializeProfiles(TRUE)) {
+        Log("InitializeProfiles: error %lu", GetLastError());
+        Result = FALSE;
+    }
+
+    if (!CopySystemProfile(TRUE)) {
+        Log("CopySystemProfile: error %lu", GetLastError());
+        Result = FALSE;
+    }
+
+    if (Result) {
+        Log("the user profiles are set up");
+    }
+
+    return Result;
+}
+
+static
+BOOL
 SetValue (
     IN PCWSTR KeyName,
     IN PCWSTR ValueName,
@@ -361,6 +422,7 @@ WinMain (
 
     Result = WaitForSam();
     Log("the SAM service has started");
+    Result = InitializeUserProfiles() && Result;
     Result = Result && SetDomains(ComputerName);
     if (Result && *CommandLine != 0) {
         Result = CreateUser(CommandLine);

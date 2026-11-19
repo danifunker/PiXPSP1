@@ -1,0 +1,11 @@
+#ntdiff nt/windows/advcore/duser/engine/core/init.cpp
+#crlf
+=1 1 21
++    { DUser::Event<DuEventGadget, EventMsg>(&DuEventGadget::ApiOnEvent), L"OnEvent" },
++    { DUser::Method<DuEventGadget, EventGadget::GetFilterMsg>(&DuEventGadget::ApiGetFilter), L"GetFilter" },
++    { DUser::Method<DuEventGadget, EventGadget::SetFilterMsg>(&DuEventGadget::ApiSetFilter), L"SetFilter" },
++    { DUser::Method<DuEventGadget, EventGadget::AddHandlerGMsg>(&DuEventGadget::ApiAddHandlerG), L"AddHandlerG" },
++    { DUser::Method<DuEventGadget, EventGadget::AddHandlerDMsg>(&DuEventGadget::ApiAddHandlerD), L"AddHandlerD" },
++    { DUser::Method<DuEventGadget, EventGadget::RemoveHandlerGMsg>(&DuEventGadget::ApiRemoveHandlerG), L"RemoveHandlerG" },
++    { DUser::Method<DuEventGadget, EventGadget::RemoveHandlerDMsg>(&DuEventGadget::ApiRemoveHandlerD), L"RemoveHandlerD" },
+=1 29 35

@@ -1,0 +1,11 @@
+#ntdiff nt/tools/directmt.gml
+#crlf
+=1 1 684
++        { (DUser::Method<me, $<class>::$<func.short>Msg>(&me::Api$<func.short>)), L"$<func.short>" }, \\
+=1 686 2
++        { (DUser::Event<me, EventMsg>(&me::Api$<func.short>)), L"$<func.short>" }, \\
+=1 689 4
++        { (DUser::Method<me, $<class>::$<func.short>Msg>(&me::Api$<func.short>) != DUser::Method<super, $<super>::$<func.short>Msg>(&super::Api$<func.short>) ? DUser::Method<me, $<class>::$<func.short>Msg>(&me::Api$<func.short>) : NULL), L"$<func.short>" }, \\
+=1 686 2
++        { (DUser::Event<me, EventMsg>(&me::Api$<func.short>) != DUser::Event<super, EventMsg>(&super::Api$<func.short>) ? DUser::Event<me, EventMsg>(&me::Api$<func.short>) : NULL), L"$<func.short>" }, \\
+=1 697 153
