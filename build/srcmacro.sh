@@ -244,6 +244,9 @@ function include(f, d,    line) {
 # lines; the lines of a branch not taken are skipped.
 function take(line,    d, w, rest, c, more, n, v, f, old, out, i) {
     gsub(/[\r\032]/, "", line)
+    # (a directive continued over lines, the !if of ole32\ole.inc that gives _OLE32_: joined first)
+    if (dcont != "") { line = dcont " " line; dcont = "" }
+    if (line ~ /^[ \t]*!/ && line ~ /\\[ \t]*$/) { sub(/\\[ \t]*$/, "", line); dcont = line; return }
     if (line ~ /^[ \t]*!/) {
         d = line; sub(/^[ \t]*![ \t]*/, "", d)
         w = toupper(d); sub(/[ \t(].*/, "", w)

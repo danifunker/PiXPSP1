@@ -1,0 +1,15 @@
+#ntdiff nt/base/screg/sc/server/driver.cxx
+#crlf
+=1 1 151
++    SC_LOG1(TRACE,"In ScLoadDeviceDriver for " FORMAT_LPWSTR" Driver\n",
+=1 153 256
++    SC_LOG1(TRACE,"In ScControlDriver for " FORMAT_LPWSTR" Driver\n",
+=1 410 178
++    SC_LOG1(TRACE,"In ScGetDriverStatus for " FORMAT_LPWSTR" Driver\n",
+=1 589 161
++            SC_LOG1(TRACE,"ScGetDriverStatus: " FORMAT_LPWSTR" Driver is "
+=1 751 9
++        SC_LOG1(TRACE,"ScGetDriverStatus: " FORMAT_LPWSTR" Driver is "
+=1 761 292
++        "" FORMAT_LPWSTR "\n",ServiceRecord->ServiceName);
+=1 1054 147

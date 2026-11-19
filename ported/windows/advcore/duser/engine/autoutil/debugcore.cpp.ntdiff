@@ -1,0 +1,11 @@
+#ntdiff nt/windows/advcore/duser/engine/autoutil/debugcore.cpp
+#crlf
+=1 1 432
++#elif defined(_M_ARM)
++            dwMachType                  = IMAGE_FILE_MACHINE_ARM;
++            stackFrame.AddrPC.Offset    = threadContext.Pc;
++            stackFrame.AddrStack.Offset = threadContext.Sp;
+=1 424 1
++            stackFrame.AddrFrame.Offset = threadContext.R11;
+=1 426 1
+=1 433 75

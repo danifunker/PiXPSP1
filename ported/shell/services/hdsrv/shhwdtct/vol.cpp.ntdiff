@@ -1,0 +1,6 @@
+#ntdiff nt/shell/services/hdsrv/shhwdtct/vol.cpp
+#crlf
+=1 1 1651
++#elif defined(_ARM_)
++            LPWSTR pszSection = TEXT("AutoRun.Arm");
+=1 1652 1530

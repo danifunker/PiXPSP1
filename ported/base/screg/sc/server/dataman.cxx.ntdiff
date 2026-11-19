@@ -1,0 +1,9 @@
+#ntdiff nt/base/screg/sc/server/dataman.cxx
+#crlf
+=1 1 923
++        "\t" FORMAT_LPWSTR" \n", ServiceRecord->ServiceName);
+=1 925 169
++            "\t" FORMAT_LPWSTR" \n", ServiceRecord->ServiceName);
+=1 1095 21
++            SC_LOG1(USECOUNT,"ScProcessDeferredList:DELETING THE (" FORMAT_LPWSTR") SERVICE\n",
+=1 1117 1417
