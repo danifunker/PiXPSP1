@@ -1,0 +1,9 @@
+#ntdiff nt/base/win32/client/vdm.c
+#crlf
+=1 1 276
++#if defined(_ARM_)
++        case IMAGE_FILE_MACHINE_ARM:
++        case IMAGE_FILE_MACHINE_THUMB:
++        case IMAGE_FILE_MACHINE_ARMNT:
++#endif
+=1 277 3731
