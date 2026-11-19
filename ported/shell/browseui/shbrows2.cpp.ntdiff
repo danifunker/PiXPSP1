@@ -1,0 +1,5 @@
+#ntdiff nt/shell/browseui/shbrows2.cpp
+#crlf
+=1 1 9252
++    if (&CShellBrowser2::v_InitMembers == &CShellBrowser2::v_InitMembers) 
+=1 9254 3084

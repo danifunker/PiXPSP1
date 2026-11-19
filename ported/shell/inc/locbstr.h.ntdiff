@@ -1,0 +1,5 @@
+#ntdiff nt/shell/inc/locbstr.h
+#crlf
+=1 1 1755
++			(LPCTSTR)strFormat, 0, 0, (LPTSTR)&lpszTemp, 0, &argList) == 0 || lpszTemp == NULL)
+=1 1757 314

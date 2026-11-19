@@ -373,3 +373,8 @@ ported/tools/directmt.gml
 ported/windows/advcore/duser/engine/core/treegadget.inl
 ported/windows/advcore/duser/engine/ctrl/sequence.cpp
 ported/windows/advcore/duser/engine/core/init.cpp
+ported/shell/inc/cfdefs.h
+ported/shell/inc/locbstr.h
+ported/shell/browseui/mediaband.cpp
+ported/shell/browseui/shbrows2.cpp
+ported/shell/shdocvw/hlframe.h

@@ -470,6 +470,10 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     sed -E "s/[[:space:]]PRIVATE([[:space:]]|$)/\\1/" $DIR/$NAME.def > $DIR/$PN.def
     lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$IL/$PN.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
     echo "   wrote obj/xp/lib/$PN.lib (private import library)"
+    # (under the name the rule of the library gives it, where that is not the name of its .def:
+    # $(O)\mshtmlp.lib: $(O)\forms3p.def of mshtml)
+    PLN=; [ -z "$MK" ] || PLN=$(nmk_flat $VD/$MK | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+)\\.lib *: *\\\$\\(O\\)\\\\$PN\\.def.*/\\1/p" | head -1)
+    if [ -n "$PLN" ] && [ "$PLN" != "$PN" ]; then cp $IL/$PN.lib $IL/$PLN.lib; echo "   wrote obj/xp/lib/$PLN.lib (private import library)"; fi
   fi
 fi
 [ "$IMPLIB" = 1 ] && exit 0
