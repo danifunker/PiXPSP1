@@ -1,0 +1,9 @@
+#ntdiff nt/shell/inc/cfdefs.h
+#crlf
+=1 1 98
++    &CClassFactory::QueryInterface,  
++    &CClassFactory::AddRef, 
++    &CClassFactory::Release,
++    &CClassFactory::CreateInstance,
++    &CClassFactory::LockServer
+=1 104 51

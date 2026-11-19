@@ -1,0 +1,7 @@
+#ntdiff nt/shell/browseui/mediaband.cpp
+#crlf
+=1 1 550
++        ||  (L'\0' == (*V_BSTR(pvarargMime))))
+=1 552 8
++        ||  (L'\0' == (*V_BSTR(pvarargUrl))))
+=1 561 3878
