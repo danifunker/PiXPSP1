@@ -63,6 +63,9 @@ nmk_flat() {
         sub f { my ($p) = @_; open(my $h, "<", $p) or return; (my $dir = $p) =~ s{/[^/]*$}{};
         while (<$h>) { s/\r//; if (/^\s*!\s*include\s+"?([^<\s"]+)"?\s*$/i) { (my $i = $1) =~ tr{\\}{/};
             $i =~ s/\$\((\w+)\)/exists $m{$1} ? $m{$1} : "\$($1)"/ge; $i =~ tr{\\}{/};
+            # (not the makefiles of the build itself, makefile.plt and makefile.def: what they define the
+            # caller gives, for ARM)
+            next if $i =~ m{(^|/)makefile\.(plt|def)$}i;
             if ($i !~ /\$/) { f(ci($i =~ m{^/} ? $i : "$dir/$i")); next } }
             print } }
         f($ARGV[0])' "$1"
