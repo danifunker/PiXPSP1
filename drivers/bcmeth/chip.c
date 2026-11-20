@@ -548,19 +548,37 @@ Return Value:
     LONG Length;
     NDIS_STATUS Status = NDIS_STATUS_ADAPTER_NOT_FOUND;
 
-    for (Index = 0; UsbGetFunction(Index, &Function); Index += 1) {
-        if (Function.Vendor == USB_VENDOR_SMSC && Function.Product == USB_PRODUCT_LAN9500) {
-            Adapter->Chip = CHIP_LAN9500;
-        } else if (Function.Vendor == USB_VENDOR_SMSC && Function.Product == USB_PRODUCT_LAN7800) {
-            Adapter->Chip = CHIP_LAN7800;
-        } else if (Function.Class == USB_CLASS_COMMUNICATION) {
-            Adapter->Chip = CHIP_CDC;
-        } else {
-            continue;
+    LARGE_INTEGER Interval;
+    ULONG Attempt;
+
+    //
+    // The USB host finds the functions behind a hub from its thread, some
+    // time after it is up, and NT 5 starts this miniport as soon as its
+    // device is enumerated, early in the start of the system (NT 4.0
+    // started it with the network, much later): wait for the function to
+    // be there, ten seconds at most.
+    //
+
+    Interval.QuadPart = -100 * 10000;
+    for (Attempt = 0; Attempt < 100 && Adapter->Chip == 0; Attempt += 1) {
+        for (Index = 0; UsbGetFunction(Index, &Function); Index += 1) {
+            if (Function.Vendor == USB_VENDOR_SMSC && Function.Product == USB_PRODUCT_LAN9500) {
+                Adapter->Chip = CHIP_LAN9500;
+            } else if (Function.Vendor == USB_VENDOR_SMSC && Function.Product == USB_PRODUCT_LAN7800) {
+                Adapter->Chip = CHIP_LAN7800;
+            } else if (Function.Class == USB_CLASS_COMMUNICATION) {
+                Adapter->Chip = CHIP_CDC;
+            } else {
+                continue;
+            }
+
+            Adapter->Device = Function.Device;
+            break;
         }
 
-        Adapter->Device = Function.Device;
-        break;
+        if (Adapter->Chip == 0) {
+            KeDelayExecutionThread(KernelMode, FALSE, &Interval);
+        }
     }
 
     if (Adapter->Chip == 0 ||
