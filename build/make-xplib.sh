@@ -30,7 +30,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
-docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -43,6 +43,17 @@ V=$(bash xptree.sh) || exit 1
 D=/work/nt/$COMP VD=$V/$COMP
 MAC=$(bash srcmacro.sh $D/sources "*")
 macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
+# (UMAPP: a program of the UMAPPL of the component, which makefile.def builds beside its library, of the
+# source of its name, the resources of UMRES and the libraries of UMLIBS: control.exe of
+# shell\applets\control, whose library is ctrllib.lib. The script runs again for each, below; the
+# program is then the target, as a PROGRAM of that one source is)
+if [ -n "${UMAPP:-}" ]; then
+  usrc=$(for e in c cpp cxx; do [ -f $D/$UMAPP.$e ] && echo $UMAPP.$e; done | head -1)
+  [ -n "$usrc" ] || { echo ">> $COMP: no source of the program $UMAPP"; exit 1; }
+  ures=$(macro UMRES | tr "\\\\" / | sed "s/.*\///; s/\.res.*//" | tr -d " ")
+  [ -z "$ures" ] || [ ! -f $D/$ures.rc ] || usrc="$usrc $ures.rc"
+  MAC=$(printf "%s\n" "$MAC" | grep -vE "^(TARGETNAME|TARGETTYPE|SOURCES|ARM_SOURCES|TARGETLIBS|DLLDEF|DLLENTRY|PASS1_PUBLISH|UMAPPL)="; echo "TARGETNAME=$UMAPP"; echo "TARGETTYPE=PROGRAM"; echo "SOURCES=$usrc")
+fi
 NAME=$(macro TARGETNAME | tr -d " ")
 TT=$(macro TARGETTYPE | tr -d " ")
 case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|GDI_DRIVER|DYNLINK|PROGRAM|NOTARGET) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
@@ -691,3 +702,11 @@ fi
 [ $st -eq 0 ] && ntver $IMG/$NAME.$EXT 5.01 > /dev/null
 [ -s $IMG/$NAME.$EXT ] && echo "   wrote obj/xp/image/$NAME.$EXT" || echo ">> LINK FAILED: no image (obj/xp/image/$NAME.link.err)"
 '
+st=$?
+# the programs of its UMAPPL, each as a run of its own (UMAPP, above)
+if [ -z "${UMAPP:-}" ] && [ "${IMPLIB:-0}" != 1 ] && [ -z "${ONLY:-}" ] && [ -f "$W/../XPSP1/$COMP/sources" ]; then
+    for a in $(tr -d '\r' < "$W/../XPSP1/$COMP/sources" | sed -n 's/^UMAPPL[ \t]*=[ \t]*//p' | head -1 | tr '*' ' '); do
+        UMAPP=$a bash "$PWD/make-xplib.sh" "$COMP" || st=$?
+    done
+fi
+exit $st
