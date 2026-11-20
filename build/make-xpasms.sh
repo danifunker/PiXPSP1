@@ -47,4 +47,19 @@ for c in $COMPS; do
     perl /work/RASPI/tools/xpmakecat.pl $out/$base.cat $out/$base.man || exit 1
     echo "   obj/xp/asms/${out#$A/}: $(ls $out | tr "\n" " ")"
 done
+# The common controls as version 6.0.0.0 as well (asms\6000 of the XP SP1 CD: the DLL of the first
+# release of XP, which SP1 keeps beside its own 6.0.10.0). The manifests of the system ask for
+# 6.0.0.0, and the policy that takes them to 6.0.10.0 is not applied while setup is in progress
+# (sxs: probedassemblyinformation.cpp), when setup registers the DLLs that have such manifests. The
+# tree builds the DLL of SP1 alone, so the assembly of 6.0.0.0 here is that same DLL under the older
+# version: its manifest with the version changed, and a catalog of it.
+s6=$A/60100/msft/windows/common/controls; o6=$A/6000/msft/windows/common/controls
+if [ -d $s6 ]; then
+    rm -rf $o6; mkdir -p $o6; cp $s6/*.dll $o6/
+    for m in $s6/*.man; do
+        sed "s/version=\"6\.0\.10\.0\"/version=\"6.0.0.0\"/" $m > $o6/$(basename $m)
+        perl /work/RASPI/tools/xpmakecat.pl $o6/$(basename ${m%.man}).cat $o6/$(basename $m) || exit 1
+    done
+    echo "   obj/xp/asms/${o6#$A/}: $(ls $o6 | tr "\n" " ")"
+fi
 '
