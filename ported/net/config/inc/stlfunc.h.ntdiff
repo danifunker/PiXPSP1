@@ -1,0 +1,31 @@
+#ntdiff nt/net/config/inc/stlfunc.h
+#crlf
+=1 1 183
++: public unary_function<typename _Ufn::argument_type, bool>
+=1 185 7
++    bool operator()(const typename _Ufn::argument_type& _X) const
+=1 193 17
++: public binary_function<typename _Bfn::first_argument_type,
++typename _Bfn::second_argument_type, bool>
+=1 212 7
++    bool operator()(const typename _Bfn::first_argument_type& _X,
++                    const typename _Bfn::second_argument_type& _Y) const
+=1 221 17
++: public unary_function<typename _Bfn::second_argument_type,
++typename _Bfn::result_type>
+=1 240 3
++              const typename _Bfn::first_argument_type& _Y)
+=1 244 10
++    typename _Bfn::first_argument_type value;
+=1 255 7
++                            typename _Bfn::first_argument_type(_Y)));
+=1 263 5
++: public unary_function<typename _Bfn::first_argument_type,
++typename _Bfn::result_type>
+=1 270 3
++              const typename _Bfn::second_argument_type& _Y)
+=1 274 10
++    typename _Bfn::second_argument_type value;
+=1 285 7
++                            typename _Bfn::second_argument_type(_Y)));
+=1 293 184

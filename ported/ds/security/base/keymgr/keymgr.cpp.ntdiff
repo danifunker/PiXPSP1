@@ -1,0 +1,5 @@
+#ntdiff nt/ds/security/base/keymgr/keymgr.cpp
+#crlf
+=1 1 71
++extern "C" LONG APIENTRY CPlApplet(HWND hwndCPl,UINT uMsg,LPARAM lParam1,LPARAM lParam2)
+=1 73 82

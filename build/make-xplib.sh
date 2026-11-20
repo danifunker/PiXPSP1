@@ -526,9 +526,10 @@ LORDER="$KLIB $(macro TARGETLIBS) $(macro LINKLIBS)"; [ $TT = DYNLINK ] && LORDE
 # component puts a library of its own there to have it searched last, the proxy of els.dll)
 LORDER="$LORDER $(macro CRTLIBS | tr " " "\n" | grep -i "\.lib" | grep -v "^\$(" | tr "\n" " ")"
 # (and the COM support library of the compiler, which its headers name themselves, comdef.h: #pragma
-# comment(lib, "comsupp.lib"); the port links without default libraries, so it is named here for every
+# comment(lib, "comsupp.lib"), and makefile.def links for USE_VCCOM: the tree builds it as vccomsup.lib,
+# enduser\\vccomsupport; the port links without default libraries, so it is named here for every
 # image, and taken where something of it is wanted)
-case $TT:$NAME in DYNLINK:*|PROGRAM:*) [ ! -f $IL/comsupp.lib ] || LORDER="$LORDER comsupp.lib" ;; esac
+case $TT:$NAME in DYNLINK:*|PROGRAM:*) [ ! -f $IL/vccomsup.lib ] || LORDER="$LORDER vccomsup.lib" ;; esac
 for l in $LORDER; do
   b=$(basename "$(echo $l | tr "\\\\" /)")
   # (not the import library of the image itself; a program may link a library of its own name, though:
