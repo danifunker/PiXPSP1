@@ -229,6 +229,9 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   # (never its clean, should that come first)
   [ "$t0" != clean ] || continue
   [ -n "$t0" ] || continue
+  # (one of a directory above that runs build.exe in another directory, multimedia\\dshow for the
+  # interfaces of filterus\\dexter\\idl: the build of that component, not a part of this one)
+  if [ "$d" != "$COMP" ] && nmk_flat $V/$d/$m0 | grep -qiE "^[ \t]+build([ \t]|$)"; then continue; fi
   # (its own $(O), which it makes itself, "!if [mkdir $(O)]": that of its directory, netdfs_c.c of dfs)
   mkdir -p $V/$d/obj/arm
   RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
