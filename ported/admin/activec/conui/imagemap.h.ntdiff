@@ -1,0 +1,7 @@
+#ntdiff nt/admin/activec/conui/imagemap.h
+#crlf
+=1 1 36
++template<> inline UINT HashKey<PImageIndexMapKey>(PImageIndexMapKey keyPtr)   // (specializations: the maps call HashKey<ARG_KEY> and DestructElements<KEY>, which only VC6 took for these overloads)
+=1 38 5
++template<> inline void DestructElements<PImageIndexMapKey>(PImageIndexMapKey *keyArray, int nCount)
+=1 44 23

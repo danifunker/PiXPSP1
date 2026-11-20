@@ -457,3 +457,5 @@ ported/admin/snapin/framewrk/inc/stdcooki.h
 ported/inetcore/xml/**
 !ported/inetcore/xml/**/
 !ported/inetcore/xml/**/*.ntdiff
+ported/admin/snapin/corecopy/mmctempl.h
+ported/admin/activec/conui/imagemap.h

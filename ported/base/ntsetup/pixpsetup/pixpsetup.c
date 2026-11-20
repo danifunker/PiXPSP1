@@ -23,7 +23,8 @@ Abstract:
       - makes the directories of the user profiles (InitializeProfiles and
         CopySystemProfile of userenv.dll), saves the hive of the
         default user, and registers the DLLs syssetup.inf names
-        (RegisterOleControls of ctls.c), makes the Start menu (the groups
+        (RegisterOleControls of ctls.c), installs the device setup
+        classes (InstallPnpClassInstallers of syspnp.c), makes the Start menu (the groups
         and items of syssetup.inf, CreateStartMenuItems of strtmenu.c, and
         the ProfileItems of the INFs and optional components setup
         installs, for the programs that are on the disk), and runs the
@@ -1064,6 +1065,78 @@ Routine Description:
 
 static
 VOID
+InstallDeviceClasses (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function installs the device setup classes of the system: the
+    class of each INF of [DeviceInfsToInstall] of syssetup.inf, as GUI
+    setup does (InstallPnpClassInstallers of syssetup\syspnp.c). A class
+    has its name, icon and installer from this: without it the Device
+    Manager shows the devices of the class as unknown. The files a class
+    asks for are copied from the installation source, those it has.
+
+--*/
+
+{
+    HINF Inf;
+    INFCONTEXT Line;
+    HSPFILEQ Queue;
+    PVOID Context;
+    WCHAR Name[MAX_PATH];
+    ULONG Installed = 0;
+    ULONG Failed = 0;
+
+    Inf = SetupOpenInfFileW(L"syssetup.inf", NULL, INF_STYLE_WIN4, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        Log("the device classes: syssetup.inf, error %lu", GetLastError());
+        return;
+    }
+
+    Queue = SetupOpenFileQueue();
+    if (Queue == INVALID_HANDLE_VALUE) {
+        SetupCloseInfFile(Inf);
+        return;
+    }
+
+    if (SetupFindFirstLineW(Inf, L"DeviceInfsToInstall", NULL, &Line)) {
+        do {
+            if (!SetupGetStringFieldW(&Line, 1, Name, MAX_PATH, NULL)) {
+                continue;
+            }
+
+            if (SetupDiInstallClassW(NULL, Name, DI_NOVCP | DI_FORCECOPY, Queue)) {
+                Installed += 1;
+
+            } else {
+                Failed += 1;
+                Log("the device class of %ls: error %lx", Name, GetLastError());
+            }
+
+        } while (SetupFindNextLine(&Line, &Line));
+    }
+
+    Context = SetupInitDefaultQueueCallbackEx(NULL, INVALID_HANDLE_VALUE, 0, 0, NULL);
+    if (Context != NULL) {
+        if (!SetupCommitFileQueueW(NULL, Queue, ComponentCopyCallback, Context)) {
+            Log("copying the files of the device classes: error %lu", GetLastError());
+        }
+
+        SetupTermDefaultQueueCallback(Context);
+    }
+
+    SetupCloseFileQueue(Queue);
+    SetupCloseInfFile(Inf);
+    Log("device classes: %lu installed, %lu not", Installed, Failed);
+    return;
+}
+
+static
+VOID
 CopyComponentFiles (
     IN PCWSTR InfName,
     IN PCWSTR SectionName
@@ -1524,6 +1597,12 @@ Routine Description:
     //
 
     RegisterOleControls();
+
+    //
+    // The device setup classes, their installers registered.
+    //
+
+    InstallDeviceClasses();
 
     //
     // The Start menu, with the DLLs of the shell registered (a shortcut is
