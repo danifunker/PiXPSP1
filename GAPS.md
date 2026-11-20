@@ -215,17 +215,19 @@ setup would copy that are not built yet.)
   it, added by hand (File, Add/Remove Snap-in) and seen in QEMU: the logs with their events, the list
   of services, the tree of devices. Computer Management (mycomput.dll) is built and registers, not
   looked at further. What is missing:
-  - *Console files* (`eventvwr.msc`, `services.msc`, `devmgmt.msc`, `compmgmt.msc`: "MMC cannot open
-    the file"): they are XML, read through `CLSID_DOMDocument` of MSXML, which is not built. No source
-    of it in the XP or 2003 trees; the tree of Windows 2000 has it (`private\inet\xml`), being built.
-    So the shortcuts of Administrative Tools do not work yet.
+  - *Console files* (`eventvwr.msc` ...) are XML, read through `CLSID_DOMDocument`: that is msxml.dll
+    now, built from the tree of Windows 2000 (`private\inet\xml`, at `inetcore\xml` here: no source of
+    MSXML in the XP or 2003 trees). `eventvwr.msc` opens with it. On XP that class is msxml3.dll's
+    (MSXML 3.0); msxml2.dll and msxml3.dll are not built, so what asks for the newer classes
+    (`DOMDocument30`, the SAX reader, XSLT 1.0) finds none. The debug support of the parser
+    (`debug\src`, of a checked build) is left out.
   - *The Extended view* of Services is blank: an HTML page in the web browser control (mshtml,
     shdocvw: Internet Explorer is not built). The Standard view is the list.
   - *The devices* show under "Unknown" or "Other devices" where their setup class is not installed:
     the port's setup step now installs the classes of `[DeviceInfsToInstall]` as GUI setup does
     (pixpsetup, `InstallDeviceClasses`); the devices themselves are not installed from their INFs
     (no device installation pass: the drivers are those text setup put in the registry).
-  - mmcshext.dll (the shell extension for console files) does not link.
+  - Add/Remove Programs (appwiz.cpl) builds and registers, and shows no window (it returns without an error; not looked into).
   Two faults of the compiler change were behind what did not work, both silent: VC6's `template<>`
   before the copy constructor and assignment of `_com_ptr_t` (comip.h) makes today's compiler leave
   them out, so a copied smart pointer took no reference (the snap-in of the console root was freed
