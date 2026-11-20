@@ -1,0 +1,6 @@
+#ntdiff nt/admin/activec/inc/guidhelp.h
+#crlf
+=1 1 86
++template <template <class> class comparator>    // (a template itself: less, greater ...)
++inline bool CompareCLSID (const CLSID& x, const CLSID& y)
+=1 89 33

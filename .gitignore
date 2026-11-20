@@ -421,3 +421,11 @@ ported/enduser/mfc42/src/*
 ported/public/sdk/inc/mfc42/afxtempl.h
 ported/public/sdk/inc/mfc42/afx.h
 ported/public/sdk/inc/mfc42/afxinet.h
+ported/admin/activec/inc/mmctempl.h
+ported/admin/activec/inc/countof.h
+ported/admin/activec/inc/tiedobj.h
+ported/admin/activec/inc/xmlbase.h
+ported/admin/activec/inc/guidhelp.h
+ported/admin/activec/inc/events.h
+ported/admin/activec/core/xmlbase.cpp
+ported/admin/activec/inc/enumerator.h

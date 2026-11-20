@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/core/xmlbase.cpp
+#crlf
+=1 1 2662
++    LPCOLESTR pInput = bstrSource;   // (LPCOLESTR, as decode takes it by reference)
+=1 2664 2268

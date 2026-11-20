@@ -1,0 +1,7 @@
+#ntdiff nt/admin/activec/inc/enumerator.h
+#crlf
+=1 1 49
++template <class BaseClass, class _Position, class EnumImplementor = typename BaseClass::CMyTiedObject>
+=1 51 6
++    SC ScGetEnumImplementor(typename BaseClass::CMyTiedObject * &pObj) { return ScGetTiedObject(pObj); }
+=1 58 163
