@@ -112,7 +112,7 @@ bool operator!=(const allocator<_Ty>&, const allocator<_U>&)
 }
 
 // CLASS allocator<void>
-class /*_CRTIMP*/ allocator<void>
+template<> class /*_CRTIMP*/ allocator<void>
 {
 public:
     typedef void _Ty;
