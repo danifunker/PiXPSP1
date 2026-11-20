@@ -1,0 +1,13 @@
+#ntdiff nt/ds/ese98/src/inc/_bf.hxx
+#crlf
+=1 1 158
++	typename CApproximateIndex< LGPOS, BF, OffsetOfOB0IC >::CInvasiveContext	ob0ic;
+=1 160 39
++	typename CLRUKResourceUtilityManager< Kmax, BF, OffsetOfLRUKIC, IFMPPGNO >::CInvasiveContext	lrukic;
+=1 200 26
++	typename CApproximateIndex< LGPOS, BF, OffsetOfOB0IC >::CInvasiveContext	ob0ic;
+=1 227 52
++	typename CLRUKResourceUtilityManager< Kmax, BF, OffsetOfLRUKIC, IFMPPGNO >::CInvasiveContext	lrukic;
+=1 280 115
++template<> inline ULONG_PTR BFLRUK::CHistoryTable::CKeyEntry::Hash( const IFMPPGNO& ifmppgno )
+=1 396 329

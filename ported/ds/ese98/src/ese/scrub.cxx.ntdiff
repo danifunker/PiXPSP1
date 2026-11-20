@@ -1,0 +1,5 @@
+#ntdiff nt/ds/ese98/src/ese/scrub.cxx
+#crlf
+=1 1 1147
++		sprintf( szSeconds, "%" FMTSZ3264 "d", ulSecs );
+=1 1149 21

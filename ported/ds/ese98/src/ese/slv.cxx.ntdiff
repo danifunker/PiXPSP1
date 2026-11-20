@@ -1,0 +1,5 @@
+#ntdiff nt/ds/ese98/src/ese/slv.cxx
+#crlf
+=1 1 1272
++	static const SIGNATURE signNil = SIGNATURE();	// (said: the compiler of today wants a const object initialized; it is all zero as before)
+=1 1274 7257

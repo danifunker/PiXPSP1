@@ -504,3 +504,17 @@ ported/ds/ese98/export/sync.hxx
 ported/ds/ese98/export/dht.hxx
 ported/ds/ese98/export/resmgr.hxx
 ported/ds/ese98/export/collection.hxx
+ported/ds/ese98/src/inc/_bf.hxx
+ported/ds/ese98/src/inc/_os/task.hxx
+ported/ds/ese98/src/ese/_oswinnt/_osslv.hxx
+ported/ds/ese98/src/ese/_oswinnt/_osfile.hxx
+ported/ds/ese98/src/ese/_oswinnt/trace.cxx
+ported/ds/ese98/src/ese/_oswinnt/osfile.cxx
+ported/ds/ese98/src/inc/daeconst.hxx
+ported/ds/ese98/src/ese/_log/logutil.cxx
+ported/ds/ese98/src/ese/scrub.cxx
+ported/ds/ese98/src/ese/slv.cxx
+ported/ds/ese98/src/ese/_oswinnt/osslv.cxx
+ported/ds/ese98/src/ese/dump.cxx
+ported/ds/ese98/src/ese/repair.cxx
+ported/ds/ese98/src/ese/_log/log.cxx

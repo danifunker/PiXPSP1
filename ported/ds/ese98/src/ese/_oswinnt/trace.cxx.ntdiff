@@ -1,0 +1,5 @@
+#ntdiff nt/ds/ese98/src/ese/_oswinnt/trace.cxx
+#crlf
+=1 1 23
++		typename CInvasiveList< COSInfoString, OffsetOfILE >::CElement	m_ile;
+=1 25 866

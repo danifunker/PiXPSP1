@@ -2,31 +2,121 @@
 #crlf
 =1 1 379
 +inline typename CInvasiveList< CObject, OffsetOfILE >::CElement* CInvasiveList< CObject, OffsetOfILE >::
-=1 381 225
+=1 381 44
++				typename CInvasiveList< CEntry, OffsetOfILE >::CElement	m_ile;
+=1 426 92
++		typedef CDynamicHashTable< typename CBucket::ID, CBucket > CBucketTable;
+=1 519 16
++				typename CBucketTable::CLock	m_lock;
+=1 536 8
++		typename CBucket::ID _IdFromKeyPtr( const CKey& key, CEntry* const pentry ) const;
++		typename CBucket::ID _DeltaId( const typename CBucket::ID id, const long did ) const;
++		long _SubId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const;
++		long _CmpId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const;
+=1 548 1
++		BOOL _FExpandIdRange( const typename CBucket::ID idNew );
+=1 550 14
++		typename CBucket::ID			m_maskBucketKey;
++		typename CBucket::ID			m_maskBucketPtr;
++		typename CBucket::ID			m_maskBucketID;
+=1 567 7
++		typename CBucket::ID			m_idRangeFirst;
++		typename CBucket::ID			m_idRangeLast;
+=1 576 30
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 607 238
+=1 607 15
++	const typename CBucket::ID cbucketHashMin = typename CBucket::ID( ( 1.0 - dblSpeedSizeTradeoff ) * OSSyncGetProcessorCount() );
+=1 623 13
++			cbucketHashMin > typename CBucket::ID( 1 ) << m_shfBucketHash && m_shfBucketHash < sizeof( typename CBucket::ID ) * 8;
++			m_maskBucketPtr |= typename CBucket::ID( 1 ) << m_shfBucketHash++ )
+=1 638 3
++	m_maskBucketKey = typename CBucket::ID( maskKey >> m_shfKeyUncertainty );
++
++	m_shfFillMSB = sizeof( typename CBucket::ID ) * 8 - m_shfKeyPrecision + m_shfKeyUncertainty - m_shfBucketHash;
+=1 644 2
++	m_maskBucketID = ( ~typename CBucket::ID( 0 ) ) >> m_shfFillMSB;
+=1 647 10
++	const typename CBucket::ID cbucketHashMax = typename CBucket::ID( 1.0 * OSSyncGetProcessorCountMax() );
+=1 658 2
++			cbucketHashMax > typename CBucket::ID( 1 ) << shfBucketHashMax && shfBucketHashMax < sizeof( typename CBucket::ID ) * 8;
+=1 661 5
++	shfFillMSBMin = sizeof( typename CBucket::ID ) * 8 - m_shfKeyPrecision + m_shfKeyUncertainty - shfBucketHashMax;
+=1 667 3
++			shfFillMSBMin > sizeof( typename CBucket::ID ) * 8 - shfBucketHashMax )
+=1 671 147
++	const typename CBucket::ID cBucketHash = 1 << m_shfBucketHash;
++	
++	typename CBucket::ID idFirstLeast = m_idRangeLast - m_didRangeMost;
+=1 821 11
++	const typename CBucket::ID cBucketHash = 1 << m_shfBucketHash;
++	
++	typename CBucket::ID idLastMost = m_idRangeFirst + m_didRangeMost;
+=1 835 10
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 =1 846 19
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 866 52
+=1 866 2
++	typename CBucketTable::ERR err;
+=1 869 49
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 919 51
+=1 919 23
++		const typename CBucketTable::ERR err = m_bt.ErrReplaceEntry( &plock->m_lock, plock->m_bucket );
+=1 943 27
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 971 92
+=1 971 9
++	typename CBucketTable::ERR errBT;
+=1 981 37
++	typename CBucketTable::ERR errBT = m_bt.ErrReplaceEntry( &plock->m_lock, plock->m_bucket );
+=1 1019 44
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 =1 1064 37
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 1102 202
+=1 1102 141
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::CBucket::ID CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1244 10
++	const typename CBucket::ID	iBucketKey		= typename CBucket::ID( key >> m_shfKeyUncertainty );
++	const typename CBucket::ID	iBucketPtr		= typename CBucket::ID( DWORD_PTR( pentry ) / sizeof( CEntry ) );
+=1 1256 7
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::CBucket::ID CApproximateIndex< CKey, CEntry, OffsetOfIC >::
++_DeltaId( const typename CBucket::ID id, const long did ) const
++	{
++	return ( id + typename CBucket::ID( did ) ) & m_maskBucketID;
+=1 1267 6
++_SubId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const
+=1 1274 9
++	return typename CBucket::ID( ( lid1 - lid2 ) >> m_shfFillMSB );
+=1 1284 6
++_CmpId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const
+=1 1291 13
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::CInvasiveContext* CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 1305 117
+=1 1305 11
++_FExpandIdRange( const typename CBucket::ID idNew )
+=1 1317 4
++	const typename CBucket::ID	idFirst		= m_idRangeFirst;
++	const typename CBucket::ID	idLast		= m_idRangeLast;
+=1 1323 38
++	const typename CBucket::ID	idFirstMic	= _DeltaId( idFirst, -( m_didRangeMost - didRange + 1 ) );
++	const typename CBucket::ID	idLastMax	= _DeltaId( idLast, m_didRangeMost - didRange + 1 );
+=1 1363 23
++	typename CBucket::ID	idFirstNew	= idFirst;
++	typename CBucket::ID	idLastNew	= idLast;
+=1 1388 34
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 1423 39
+=1 1423 18
++	typename CBucketTable::ERR err;
+=1 1442 20
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 =1 1463 29
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 1493 122
+=1 1493 19
++			const typename CBucketTable::ERR err = m_bt.ErrDeleteEntry( &plock->m_lock );
+=1 1513 102
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
-=1 1616 311
+=1 1616 19
++			const typename CBucketTable::ERR err = m_bt.ErrDeleteEntry( &plock->m_lock );
+=1 1636 163
++				typename CInvasiveList< CObject, OffsetOfILE >::CElement	m_ile;
+=1 1800 127
 +inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::
 =1 1928 109
 +inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::
@@ -40,10 +130,26 @@
 +inline typename CArray< CEntry >::ERR CArray< CEntry >::
 =1 2468 48
 +inline typename CArray< CEntry >::ERR CArray< CEntry >::
-=1 2517 170
+=1 2517 132
++	:	m_pfnSearch( &CTable< CKey, CEntry >::_LinearSearch )
+=1 2650 21
++		m_pfnSearch = &CTable< CKey, CEntry >::_BinarySearch;
+=1 2672 7
++		m_pfnSearch = &CTable< CKey, CEntry >::_LinearSearch;
+=1 2680 7
 +inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
-=1 2688 47
+=1 2688 2
++	typename CArray< CKeyEntry >::ERR	err			= CArray< CKeyEntry >::errSuccess;
+=1 2691 31
++		m_pfnSearch = &CTable< CKey, CEntry >::_BinarySearch;
+=1 329 3
++		m_pfnSearch = &CTable< CKey, CEntry >::_LinearSearch;
+=1 2727 8
 +inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
-=1 2736 18
+=1 2736 2
++	typename CArray< CKeyEntry >::ERR err = CArray< CKeyEntry >::errSuccess;
+=1 2739 15
 +inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
-=1 2755 400
+=1 2755 147
++inline const typename CTable< CKey, CEntry >::CKeyEntry& CTable< CKey, CEntry >::
+=1 2903 252
