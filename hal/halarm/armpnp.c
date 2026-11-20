@@ -61,6 +61,8 @@ typedef struct _HALP_PDO_EXTENSION {
     PDEVICE_OBJECT Self;
     struct _HALP_PDO_EXTENSION *Next;
     PCWSTR Name;                            // the ARC type: ScsiAdapter
+    ULONG Key;                              // the key of the component among those of its type
+    BOOLEAN Unique;                         // its instance is its key, the same at every start
     WCHAR Identifier[32];                   // the component's identifier
     ULONG Count;                            // the resources: memory and interrupts
     CM_PARTIAL_RESOURCE_DESCRIPTOR Resources[4];
@@ -193,7 +195,8 @@ HalpAddChild (
     IN PHALP_FDO_EXTENSION FdoExtension,
     IN CONFIGURATION_CLASS Class,
     IN CONFIGURATION_TYPE Type,
-    IN PCWSTR Name
+    IN PCWSTR Name,
+    IN PULONG Key OPTIONAL
     )
 
 /*++
@@ -202,7 +205,10 @@ Routine Description:
 
     This function enumerates a component of the configuration tree as a
     device of the HAL's: a PDO with the component's identifier and the
-    memory and interrupt resources of its configuration data.
+    memory and interrupt resources of its configuration data. With a key it
+    is the component of that key, and its instance is the key (a network
+    controller: the Ethernet controller is 0 and the wireless one is 1, by
+    the firmware), so that what is installed for it finds it again.
 
 --*/
 
@@ -218,7 +224,7 @@ Routine Description:
         return;
     }
 
-    Component = KeFindConfigurationEntry(HalpLoaderBlock->ConfigurationRoot, Class, Type, NULL);
+    Component = KeFindConfigurationEntry(HalpLoaderBlock->ConfigurationRoot, Class, Type, Key);
     if ((Component == NULL) || (Component->ConfigurationData == NULL)) {
         return;
     }
@@ -238,6 +244,11 @@ Routine Description:
     Extension->Type = HalpPdoExtension;
     Extension->Self = Pdo;
     Extension->Name = Name;
+    if (Key != NULL) {
+        Extension->Key = *Key;
+        Extension->Unique = TRUE;
+    }
+
     Identifier = Component->ComponentEntry.Identifier;
     for (Index = 0;
          (Identifier != NULL) && (Identifier[Index] != 0) &&
@@ -281,6 +292,7 @@ Routine Description:
     PHALP_FDO_EXTENSION Extension;
     PDEVICE_OBJECT Fdo;
     NTSTATUS Status;
+    ULONG Key;
 
     PAGED_CODE();
 
@@ -312,7 +324,18 @@ Routine Description:
     // The devices of the configuration tree started through Plug and Play.
     //
 
-    HalpAddChild(Extension, AdapterClass, ScsiAdapter, L"ScsiAdapter");
+    HalpAddChild(Extension, AdapterClass, ScsiAdapter, L"ScsiAdapter", NULL);
+
+    //
+    // The network controllers: NDIS starts a miniport on a device of Plug
+    // and Play alone, and takes its interrupt and its registers from the
+    // resources of that device.
+    //
+
+    for (Key = 0; Key < 2; Key += 1) {
+        HalpAddChild(Extension, ControllerClass, NetworkController, L"NetworkController", &Key);
+    }
+
     return STATUS_SUCCESS;
 }
 
@@ -528,7 +551,7 @@ Routine Description:
         break;
 
     case BusQueryInstanceID:
-        Buffer[0] = L'0';
+        Buffer[0] = (WCHAR)(L'0' + (Extension->Unique ? Extension->Key : 0));
         Length = 2;
         break;
 
@@ -704,7 +727,7 @@ Routine Description:
 
             Capabilities->Size = sizeof(DEVICE_CAPABILITIES);
             Capabilities->Version = 1;
-            Capabilities->UniqueID = FALSE;
+            Capabilities->UniqueID = Extension->Unique;
             Capabilities->SilentInstall = TRUE;
             Capabilities->RawDeviceOK = FALSE;
             Capabilities->Address = (ULONG)-1;
