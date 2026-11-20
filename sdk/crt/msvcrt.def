@@ -47,4 +47,8 @@ EXPORTS
     xpi__wfopen EXPORTAS _wfopen
     xpi__wstat EXPORTAS _wstat
     xpi__wstati64 EXPORTAS _wstati64
+    xpi_strftime EXPORTAS strftime
+    xpi_wcsftime EXPORTAS wcsftime
+    xpi_strtod EXPORTAS strtod
+    xpi__pctype DATA EXPORTAS _pctype
     xpi_type_info_name EXPORTAS ?name@type_info@@QBAPBDXZ

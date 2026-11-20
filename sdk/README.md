@@ -11,6 +11,9 @@ headers and those of its Windows SDK; this SDK adds what it lacks for XP on ARM:
   Universal CRT, which the system does not have, so `xpcrt.lib` (`sdk/crt`, the port's own code)
   gives what those headers expect on top of what `msvcrt.dll` exports; `msvcrt.lib` is the
   startup code and import library of `msvcrt.dll`, `msvcrtxp.lib` a few functions more;
+- **the C++ standard library**: the compiler's own, linked statically into the program
+  (`libcpmt.lib` of the compiler, not part of this SDK); `xpcrt.lib` gives it what it asks of the
+  run-time and of later Windows;
 - **the subsystem version**: the linker of today writes no version below 6.02 for ARM, and XP
   loads no image above 5.01, so the version is written into the image after the link.
 
@@ -42,7 +45,7 @@ The same by hand, with any Visual C++ for ARM of 2017 or later:
 
     cl -c -MT -EHsc -Zc:threadSafeInit- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 app.c
     link -machine:arm -nodefaultlib -subsystem:console -entry:mainCRTStartup app.obj ^
-         -libpath:%XPARM_SDK%\lib\arm xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib ...
+         -libpath:%XPARM_SDK%\lib\arm libcpmt.lib xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib ...
     powershell -File xpsubsys.ps1 app.exe
 
 Entry points: `mainCRTStartup`, `wmainCRTStartup`, `WinMainCRTStartup`, `wWinMainCRTStartup`,
@@ -54,13 +57,16 @@ Seen running on the port (QEMU), built with the cross compiler: the tests of `sd
 printf and scanf families with the formats of today (`%lld`, `%zu`), `snprintf`, 64-bit `time_t`,
 `stat`, `strtoll`, the `_s` functions, C99 rounding and classification, files over 2 GB by
 position, `/GS` stack cookies. C++: classes, virtual functions, `new`/`delete` in their forms,
-static constructors, exceptions, `dynamic_cast` and `typeid`, templates. A windowed program.
+static constructors, exceptions, `dynamic_cast` and `typeid`, templates. The C++ standard library:
+strings, containers, algorithms, smart pointers, `std::function`, string and file streams,
+`cout` (`stltest.cpp`). A windowed program.
 
 Not there:
 
-- **The C++ standard library** (`<string>`, `<vector>`, `<iostream>` ...): its compiled part
-  (`msvcprt`) is not in the system. Headers that are templates alone may work; nothing of it is
-  tried. `<exception>`, `<new>` and `<typeinfo>` work.
+- **Threads of the C++ standard library** (`<thread>`, `<mutex>`, `<condition_variable>`,
+  `<future>`) and `<filesystem>`: not tried, and not expected to link (they rest on Windows
+  Vista and later). Use the Win32 calls. The locale of `<locale>` and of the streams is always
+  the "C" locale: `msvcrt.dll` keeps its own to itself.
 - **Thread-safe statics of functions** (`-Zc:threadSafeInit-` is required) and `thread_local`.
 - **Functions of the Universal CRT not bridged**: only what is listed in `sdk/crt` is added to
   what `msvcrt.dll` of NT 4.0 exports (the port still runs that one, GAPS.md). A missing one

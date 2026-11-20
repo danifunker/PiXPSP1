@@ -50,3 +50,7 @@
 #define _wfopen xpi__wfopen
 #define _wstat xpi__wstat
 #define _wstati64 xpi__wstati64
+#define strftime xpi_strftime
+#define wcsftime xpi_wcsftime
+#define strtod xpi_strtod
+#define _pctype xpi__pctype

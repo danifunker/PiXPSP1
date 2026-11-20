@@ -67,8 +67,9 @@ for f in $S/test/*.c $S/test/*.cpp; do
     grep -q "WinMain" $f && { sub=windows; entry=WinMainCRTStartup; }
     cl -nologo -c -MT -O2 -EHsc -Zc:threadSafeInit- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -Fo$O/test/$b.obj $f < /dev/null > $O/test/$b.cl.log 2>&1 ||
         { echo "   test $b: CC FAIL"; grep -m6 -E "error|fatal" $O/test/$b.cl.log | tr -d "\r"; continue; }
-    LIB=$(echo "Z:$O/lib/arm" | tr / "\\\\") link -nologo -machine:arm -subsystem:$sub -nodefaultlib -entry:$entry -out:$O/test/$b.exe $O/test/$b.obj \
-        xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib comctl32.lib comdlg32.lib uuid.lib \
+    # (the C++ standard library is that of the compiler, static: libcpmt.lib, searched after the SDK)
+    LIB="$(echo "Z:$O/lib/arm" | tr / "\\\\");$(echo "Z:$(ls -d /opt/msvc/VC/Tools/MSVC/*/lib/arm | tail -1)" | tr / "\\\\")" link -nologo -machine:arm -subsystem:$sub -nodefaultlib -entry:$entry -out:$O/test/$b.exe $O/test/$b.obj \
+        libcpmt.lib xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib comctl32.lib comdlg32.lib uuid.lib \
         < /dev/null > $O/test/$b.link.log 2>&1
     if [ -s $O/test/$b.exe ]; then
         bash /work/RASPI/tools/host.sh pe2img -version 5.01 -misc $O/test/$b.exe > /dev/null && echo "   test $b: obj/xp/sdk/test/$b.exe"

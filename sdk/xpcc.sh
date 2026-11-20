@@ -53,8 +53,8 @@ for s in $XP_SRCS; do
     grep -E "warning|error" $T/cl.log | tr -d "\r"
     objs="$objs $o"
 done
-LIB="Z:\\sdk\\lib\\arm" link -nologo -machine:arm -nodefaultlib $XP_LFLAGS -out:$T/out.img $objs $XP_LIBS \
-    xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib comctl32.lib comdlg32.lib uuid.lib \
+LIB="Z:\\sdk\\lib\\arm;$(echo "Z:$(ls -d /opt/msvc/VC/Tools/MSVC/*/lib/arm | tail -1)" | tr / "\\\\")" link -nologo -machine:arm -nodefaultlib $XP_LFLAGS -out:$T/out.img $objs $XP_LIBS \
+    libcpmt.lib xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib comctl32.lib comdlg32.lib uuid.lib \
     < /dev/null > $T/link.log 2>&1 || { tr -d "\r" < $T/link.log; wineserver -k; exit 1; }
 grep -E "warning" $T/link.log | tr -d "\r"
 # (the subsystem and operating system version of XP: the linker writes 6.02 at least for ARM)
