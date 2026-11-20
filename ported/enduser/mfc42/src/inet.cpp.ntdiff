@@ -11,4 +11,6 @@
 +BOOL CInternetSession::GetCookie(LPCTSTR pstrUrl, LPCTSTR pstrCookieName, CString& strCookieData)
 =1 702 885
 +		lstrcpyn(pstrName, (LPCTSTR) strTemp, (int)(*lpdwLen -1));   // (max(0, unsigned): the unsigned itself; an error to newer compilers)
-=1 1588 1292
+=1 1588 1107
++#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)
+=1 2696 184
