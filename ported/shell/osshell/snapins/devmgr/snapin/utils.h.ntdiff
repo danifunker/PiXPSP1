@@ -1,0 +1,6 @@
+#ntdiff nt/shell/osshell/snapins/devmgr/snapin/utils.h
+#crlf
+=1 1 493
++typename CList<TYPE, ARG_TYPE>::CNode*
++CList<TYPE, ARG_TYPE>::NewNode(typename CList<TYPE, ARG_TYPE>::CNode* pPrev, typename CList<TYPE, ARG_TYPE>::CNode* pNext)
+=1 496 638

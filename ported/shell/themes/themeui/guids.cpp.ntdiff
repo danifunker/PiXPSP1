@@ -1,0 +1,6 @@
+#ntdiff nt/shell/themes/themeui/guids.cpp
+#crlf
+=1 1 13
++#include <objbase.h>
++#include <cguid.h>     // (GUID_NULL, which a header of ATL names before it is declared)
+=1 14 3

@@ -412,3 +412,6 @@ ported/shell/osshell/games/sol/game.h
 ported/tools/coffbase.txt
 ported/public/internal/printscan/inc/splsetup.h
 ported/printscan/print/spooler/splsetup/util.c
+ported/shell/osshell/snapins/devmgr/snapin/utils.h
+ported/shell/themes/themeui/screensaverpg.cpp
+ported/shell/themes/themeui/guids.cpp
