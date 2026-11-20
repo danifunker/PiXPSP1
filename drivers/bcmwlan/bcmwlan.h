@@ -18,6 +18,8 @@ Abstract:
 
 #include <ndis.h>
 #include <stdarg.h>
+#include <stdio.h>      // (sprintf and atol: the ndis.h of NT 4.0 brought their declarations, that of XP does not)
+#include <stdlib.h>
 #include "bcmwlanhw.h"
 
 #define BCMWLAN_NDIS_MAJOR_VERSION  3

@@ -1,0 +1,20 @@
+#ntdiff nt/net/published/inc/makefile.inc
+#crlf
+=1 1 215
++
++# (the same five headers by rules of their own: the build of the port does not chain the two
++# inference rules above, .w to $(O) and $(O) to $(PROJECT_ROOT)\inc\$(O))
++$(PROJECT_ROOT)\inc\$(O)\ndismain.h : ndismain.w
++    copy $? $@
++
++$(PROJECT_ROOT)\inc\$(O)\ndisprot.h : ndisprot.w
++    copy $? $@
++
++$(PROJECT_ROOT)\inc\$(O)\ndismac.h : ndismac.w
++    copy $? $@
++
++$(PROJECT_ROOT)\inc\$(O)\ndismini.h : ndismini.w
++    copy $? $@
++
++$(PROJECT_ROOT)\inc\$(O)\ndisco.h : ndisco.w
++    copy $? $@

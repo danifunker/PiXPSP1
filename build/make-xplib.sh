@@ -602,6 +602,9 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # (a script SOURCES names in the directory above that a rule of the makefile makes in this one, which
   # the inference rules of makefile.def find by its name alone: ..\rtmsg.rc of ulib\src\usa)
   [ -f "$f" ] || { [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); true; }
+  # (or one named here that is in the directory above, as the inference rules of makefile.def search
+  # it, {..\}.rc: tcpip.rc of tcpip\driver\sys for its nt directory)
+  [ -f "$f" ] || { [ -f "$VD/../$(basename $f)" ] && f=$VD/../$(basename $f); true; }
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
   case " $RES " in *" $DIR/$b.res "*) continue ;; esac

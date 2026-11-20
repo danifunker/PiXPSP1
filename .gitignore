@@ -493,3 +493,7 @@ ported/net/published/inc/ndismain.w
 ported/drivers/sound/sndsys32/**
 !ported/drivers/sound/sndsys32/**/
 !ported/drivers/sound/sndsys32/**/*.ntdiff
+ported/net/tcpip/driver/tcp/tlcommon.h
+ported/net/tcpip/driver/tcp/nt/sources
+!ported/net/sockets/winsock2/mswsock/mswsock/dllinit.c
+!ported/net/sockets/winsock2/wsp/msafd/msafdnam.h

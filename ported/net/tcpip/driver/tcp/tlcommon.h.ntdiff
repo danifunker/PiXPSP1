@@ -1,0 +1,5 @@
+#ntdiff nt/net/tcpip/driver/tcp/tlcommon.h
+#crlf
+=1 1 25
++#define TCP_TA_SIZE     ((offsetof(TRANSPORT_ADDRESS, Address) + offsetof(TA_ADDRESS, Address))   /* (the two members one by one: "Address->Address" is no constant to the compiler of today) */ + \
+=1 27 87
