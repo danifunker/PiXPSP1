@@ -1,0 +1,5 @@
+#ntdiff nt/shell/osshell/control/mmsys_5.1/src/sources
+#crlf
+=1 1 33
++INCLUDES=..\idl\$(O);..\..\..\..\..\public\sdk\inc\atl30;..\..\..\..\..\public\internal\shell\inc;..\..\h;$(MULTIMEDIA_INC_PATH)
+=1 35 23
