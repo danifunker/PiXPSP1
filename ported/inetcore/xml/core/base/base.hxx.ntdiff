@@ -1,0 +1,5 @@
+#ntdiff w2k/private/inet/xml/core/base/base.hxx
+#crlf
+=1 1 227
++friend class Hashtable;   // (its friend declaration of Base::FreeObjects needs access to it)
+=1 228 309

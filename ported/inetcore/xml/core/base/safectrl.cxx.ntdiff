@@ -1,0 +1,5 @@
+#ntdiff w2k/private/inet/xml/core/base/safectrl.cxx
+#crlf
+=1 1 14
++#include "xml/resource/messages.h"   // (by its path: nothing puts the directory of the message table on the include path)
+=1 16 414

@@ -1,0 +1,5 @@
+#ntdiff nt/net/config/inc/stlxmem.h
+#crlf
+=1 1 114
++template<> class /*_CRTIMP*/ allocator<void>
+=1 116 37
