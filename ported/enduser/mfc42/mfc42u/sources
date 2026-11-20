@@ -25,6 +25,7 @@ INCLUDES=..\src;$(SDK_INC_PATH)\mfc42;$(SDK_INC_PATH)\atl30
 C_DEFINES=$(C_DEFINES) -D_AFX_CORE_IMPL -D_AFX_OLE_IMPL -D_AFX_DB_IMPL -D_AFX_NET_IMPL \
           -D_WINDLL -D_AFXDLL -D_UNICODE -DUNICODE -D_MT -D_DLL
 
+
 PRECOMPILED_CXX=1
 PRECOMPILED_INCLUDE=..\src\stdafx.h
 
@@ -258,7 +259,7 @@ SOURCES= \
         ..\src\dllinit.cpp \
         ..\src\mfcdll.rc
 
-ARM_SOURCES=..\arm\olecall_.asm
+ARM_SOURCES=..\arm\olecall_.asm ..\arm\daouuid.c
 
 TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
            $(SDK_LIB_PATH)\gdi32.lib \
