@@ -196,5 +196,14 @@ setup would copy that are not built yet.)
   no failure stub for it (`dload.lib` of each project; XP is believed to do the same, not checked); with half of the system's DLLs not
   built yet this is met more often than there. Found so: shell32 saving a shortcut whose target exists
   (`CreateLinkInfoW` of linkinfo.dll, which is built now).
-- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), freecell, sol, rundll32
+- **Base addresses.** The images are linked at the bases of `tools\coffbase.txt`, as XP links them; XP
+  then rebases and binds the product (shell32.dll of the CD is at 0x773d0000, not the 0x69800000 of the
+  file), which the port does not. Many ARM images are larger than their slots or have no entry (base
+  0x10000) and are relocated when loaded, which costs time and shared pages but is allowed, except for
+  kernel32, user32 and ntdll. shell32 (8.4 MB in a 3 MB slot) reached into user32: a program that loaded
+  shell32 first stopped with "illegal system DLL relocation" (calc). It has the free slot before its own
+  too (`ported/tools/coffbase.txt.ntdiff`). To close: a rebase of the built images.
+- **The text of a hard error box** (the "System Error" of a DLL not found, c0000135) shows as empty
+  squares: the message is there, its characters are not what the box draws. Not looked into.
+- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), freecell, sol, rundll32, calc, winmine, cmd (`ver`, `dir`)
   (`shell32.dll,ShellAboutW`; desk.cpl is not built). `sockutil.mc` of wsock32.dll is NT 4.0's (the XP tree lacks the file).
