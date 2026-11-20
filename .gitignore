@@ -410,3 +410,5 @@ ported/net/tcpip/apis/iphlpapi/lib/ipconfig.c
 ported/com/ole32/dll/sources.inc
 ported/shell/osshell/games/sol/game.h
 ported/tools/coffbase.txt
+ported/public/internal/printscan/inc/splsetup.h
+ported/printscan/print/spooler/splsetup/util.c

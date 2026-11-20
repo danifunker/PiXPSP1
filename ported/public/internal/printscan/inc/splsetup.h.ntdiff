@@ -1,0 +1,6 @@
+#ntdiff nt/public/internal/printscan/inc/splsetup.h
+#crlf
+=1 1 39
++    PlatformAlpha64,
++    PlatformARM
+=1 41 640
