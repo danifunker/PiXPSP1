@@ -112,8 +112,15 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","DisplayName",0x00000000,"Raspberry Pi Sound Driver"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound\Parameters\Device0",,0x00000010
 +@@:@r:; (TCP/IP and Winsock as the INF of TCP/IP and the network configuration engine set them up, nettcpip.inx and
-+@@:@r:; netcfg\engine\ncwins.cpp: the engine, netcfgx.dll, is not built, GAPS.md. Without IPSec and NetBT, which are
-+@@:@r:; not built: TCP/IP and the DHCP client do not wait for them)
++@@:@r:; netcfg\engine\ncwins.cpp: the engine, netcfgx.dll, is not built, GAPS.md. Without NetBT, which is not built:
++@@:@r:; the DHCP client does not wait for it. TCP/IP does not start without the IPSec driver)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","DisplayName",0x00000000,"IPSEC driver"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","Start",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","ImagePath",0x00020000,"system32\DRIVERS\ipsec.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","Group",0x00000000,"PNP_TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","DependOnService",0x00010000,"IPSec"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","DisplayName",0x00000000,"TCP/IP Protocol Driver"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Type",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Start",0x00010001,1
@@ -150,7 +157,7 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","HelperDllName",0x00020000,"%SystemRoot%\System32\wshtcpip.dll"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","MaxSockAddrLength",0x00010001,16
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","MinSockAddrLength",0x00010001,16
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","Mapping",0x00000001,\
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","Mapping",0x00000001,0b,00,00,00,03,00,00,00,02,00,00,00,01,00,00,00,06,00,00,00,02,00,00,00,01,00,00,00,00,00,00,00,02,00,00,00,00,00,00,00,06,00,00,00,00,00,00,00,00,00,00,00,06,00,00,00,00,00,00,00,01,00,00,00,06,00,00,00,02,00,00,00,02,00,00,00,11,00,00,00,02,00,00,00,02,00,00,00,00,00,00,00,02,00,00,00,00,00,00,00,11,00,00,00,00,00,00,00,00,00,00,00,11,00,00,00,00,00,00,00,02,00,00,00,11,00,00,00,02,00,00,00,03,00,00,00,00,00,00,00
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock","ErrorControl",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock","Start",0x00010001,3
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock","Type",0x00010001,4
