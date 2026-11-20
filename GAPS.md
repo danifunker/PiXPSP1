@@ -288,9 +288,12 @@ setup would copy that are not built yet.)
 - **The network** (2026-11-20). Built: ndis.sys, tdi.sys, tcpip.sys (its checksum for ARM in C,
   `tcp\nt\arm\xsum.c`), ipsec.sys (TCP/IP does not start without it), afd.sys, msgpc.sys; PINT's
   bcmeth.sys and bcmwlan.sys against the NDIS of XP; mswsock.dll (below), the DHCP and DNS client
-  services, netstat, net, telnet. In QEMU (a USB network function on the user network) the Ethernet
-  miniport starts and TCP/IP binds to it and sends (the address conflict probes of an automatic
-  address were captured). What is not as on XP, or missing:
+  services, netstat, net, telnet. In QEMU (a USB network function on its user network; the QEMU for
+  this is built with libslirp, privately, `pixp-build/qemu-slirp`) on a fresh installation: the
+  Ethernet miniport starts, DHCP gives the address, ping to the gateway answers, and telnet connects
+  over TCP to a listener on the host. Not on a Pi yet. What is not as on XP, or missing:
+  - *Names are not resolved* (`ping example.com`: "could not find host"): no DNS query leaves the
+    system, though DHCP stored the server. Not looked into yet.
   - *No network configuration engine* (netcfgx.dll, with netshell.dll and netman.dll: Network
     Connections, and ipconfig.exe, which imports netman.dll, does not load). What the class
     installer and the engine write is in the hive instead (`hivesys.inx` of the port): the two
@@ -300,7 +303,9 @@ setup would copy that are not built yet.)
   - *The adapters' devices* are those the HAL enumerates of the configuration tree
     (`ARC\NetworkController\0` Ethernet, `\1` wireless), with the interrupt and registers NDIS takes
     from a device's resources. The USB host driver is a boot driver for this: bcmeth.sys imports
-    it, and Plug and Play starts the miniport before the drivers of the system start group.
+    it, and Plug and Play starts the miniport before the drivers of the system start group (text
+    setup gives a keyboard port the system start: the port's setup step changes it, pixpsetup). The
+    proper cure is an interface between the two drivers that needs no import.
   - *bcmwlan* (the wireless adapter) is installed the same way and has never run: QEMU has no
     such device. It is an 802.3 miniport with the supplicant in the chip (the network name and key
     in `CONFIG.TXT`, as on PINT): no Wireless Zero Configuration.
@@ -318,3 +323,6 @@ setup would copy that are not built yet.)
   fails for most devices: the class installers and co-installers are refused as unsigned
   ("blocked (server install)", setupapi.log), the port's catalogs being unsigned. So devices show
   with a warning in the Device Manager though their drivers run.
+- **"Error loading sti_ci.dll"** (a RUNDLL box in the setup pass, since the device classes are
+  installed): the class installer of imaging devices is not built; the box waits for Enter and
+  setup goes on.
