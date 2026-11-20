@@ -6,6 +6,17 @@
 +	_AFX_SYMBOL_INFO &siSymbol)
 =1 80 15
 +	memset(&siSymbol, 0, sizeof(_AFX_SYMBOL_INFO));
-=1 96 263
+=1 96 228
++#elif defined(_M_ARM)
++			// (ARM, the port: the images are Thumb-2 code)
++			dwMachType                  = IMAGE_FILE_MACHINE_THUMB;
+=1 305 2
++			stackFrame.AddrPC.Offset    = threadContext.Pc;
++			stackFrame.AddrStack.Offset = threadContext.Sp;
+=1 309 1
++			stackFrame.AddrFrame.Offset = threadContext.R11;
+=1 311 1
++#else
+=1 325 34
 +		_AFX_SYMBOL_INFO info;
 =1 360 18
