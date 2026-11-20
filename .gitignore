@@ -452,3 +452,4 @@ ported/public/internal/shell/inc/cleanoc.h
 ported/inetcore/urlmon/download/cdl.cxx
 ported/ds/adsi/router/auto_h.h
 ported/ds/adsi/router/crowset.cxx
+ported/public/sdk/inc/comip.h

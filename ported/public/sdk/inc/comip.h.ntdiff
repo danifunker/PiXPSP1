@@ -1,0 +1,25 @@
+#ntdiff nt/public/sdk/inc/comip.h
+#crlf
+=1 1 86
++	explicit _com_ptr_t(_com_ptr_t* const & p) throw(_com_error)
+=1 88 30
++	_com_ptr_t(const _com_ptr_t& cp) throw()
+=1 119 26
++	_com_ptr_t(const _variant_t& varSrc) throw(_com_error)
+=1 146 81
++	_com_ptr_t& operator=(const _com_ptr_t& cp) throw()
+=1 228 18
++	_com_ptr_t& operator=(const _variant_t& varSrc) throw(_com_error)
+=1 247 124
++	bool operator==(Interface* p) throw(_com_error)
+=1 372 6
++	bool operator==(_com_ptr_t& p) throw()
+=1 379 6
++	bool operator==(int null) throw(_com_error)
+=1 386 17
++	bool operator!=(Interface* p) throw(_com_error)
+=1 404 6
++	bool operator!=(_com_ptr_t& p) throw(_com_error)
+=1 411 6
++	bool operator!=(int null) throw(_com_error)
+=1 418 462
