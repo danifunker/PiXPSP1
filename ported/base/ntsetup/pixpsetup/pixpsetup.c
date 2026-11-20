@@ -1199,7 +1199,8 @@ Routine Description:
         (CreateGroupEx and CreateLinkFileEx: ordinals 137 and 139);
 
       - the INFs syssetup.inf lists to install always ([Infs.Always]: an
-        INF and its section), of which only the ProfileItems are done;
+        INF and its section), of which the files are copied and the
+        ProfileItems done (not the registry or the DLL registrations);
 
       - the optional components of sysoc.inf that the generic component
         DLL installs (ocgen.dll: accessories, games, multimedia ...): each
@@ -1245,6 +1246,7 @@ Routine Description:
                 InfField(&Context, 2, Section, MAX_PATH) != NULL &&
                 _wcsicmp(InfName, L"syssetup.inf") != 0) {
 
+                CopyComponentFiles(InfName, Section);
                 InstallProfileItems(InfName, Section);
             }
         } while (SetupFindNextLine(&Context, &Context));

@@ -66,6 +66,11 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
         if ($opt ne "" && $opt == 3 && !$seen{"gui " . lc $name}++) {
             if (exists $img{lc $name}) { push @{$list{gui}}, join("\t", $name, "-", $name, $img{lc $name}) }
             elsif ($name =~ $code) { push @{$list{guicode}}, join("\t", $name, "-", $name, "-") }
+            else {
+                (my $z = lc $name) =~ s/.$/_/;
+                my $p = $cd{"i386/" . lc $name} // $cd{"i386/$z"};
+                push @{$list{guidata}}, join("\t", $name, "-", $name, $p) if defined $p;
+            }
         }
         next if $opt eq "" || $opt == 3;
         next if $seen{lc $name}++;
@@ -83,7 +88,7 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
         push @{$list{$kind}}, join("\t", $name, $dir, $tgt, $src);
     }
 }
-for my $k (qw(built cddata code nodata gui guicode)) {
+for my $k (qw(built cddata code nodata gui guicode guidata)) {
     open(my $o, ">", "$out/$k.txt") or die "$out/$k.txt: $!\n";
     print $o "$_\n" for sort @{$list{$k} || []};
     close $o;
