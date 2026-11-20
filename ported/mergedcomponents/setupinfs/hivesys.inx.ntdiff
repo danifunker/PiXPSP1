@@ -47,9 +47,6 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Linkage","UpperBind",0x00010000,"Tcpip"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-4554-4830-8001-000000000001}\Connection","Name",0x00000000,"Local Area Connection"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-4554-4830-8001-000000000001}\Connection","PnpInstanceID",0x00000000,"ARC\NetworkController\0"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Bind",0x0001000A,"\Device\{5049584E-4554-4830-8001-000000000001}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Export",0x0001000A,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Route",0x0001000A,"""{5049584E-4554-4830-8001-000000000001}"""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-4554-4830-8001-000000000001}","IpConfig",0x00010000,"Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-4554-4830-8001-000000000001}","LLInterface",0x00010001,0
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","EnableDHCP",0x00010001,1
@@ -59,11 +56,6 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","NameServer",0x00000000,""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","Domain",0x00000000,""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","UseZeroBroadcast",0x00010001,0
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Bind",0x0001000A,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Export",0x0001000A,"\Device\NetBT_Tcpip_{5049584E-4554-4830-8001-000000000001}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Route",0x0001000A,"""Tcpip"" ""{5049584E-4554-4830-8001-000000000001}"""
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NameServerList",0x00010000,""
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NetbiosOptions",0x00010001,0
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","Type",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","Start",0x00010001,3
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","ErrorControl",0x00010001,1
@@ -93,9 +85,6 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Linkage","UpperBind",0x00010000,"Tcpip"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-574C-4E30-8001-000000000002}\Connection","Name",0x00000000,"Wireless Network Connection"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-574C-4E30-8001-000000000002}\Connection","PnpInstanceID",0x00000000,"ARC\NetworkController\1"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Bind",0x0001000A,"\Device\{5049584E-574C-4E30-8001-000000000002}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Export",0x0001000A,"\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Route",0x0001000A,"""{5049584E-574C-4E30-8001-000000000002}"""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-574C-4E30-8001-000000000002}","IpConfig",0x00010000,"Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-574C-4E30-8001-000000000002}","LLInterface",0x00010001,0
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","EnableDHCP",0x00010001,1
@@ -105,13 +94,12 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","NameServer",0x00000000,""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","Domain",0x00000000,""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","UseZeroBroadcast",0x00010001,0
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Bind",0x0001000A,"\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Export",0x0001000A,"\Device\NetBT_Tcpip_{5049584E-574C-4E30-8001-000000000002}"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Route",0x0001000A,"""Tcpip"" ""{5049584E-574C-4E30-8001-000000000002}"""
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NameServerList",0x00010000,""
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NetbiosOptions",0x00010001,0
 +@@:@r:; (the sound driver of the Pi, drivers\raspi\bcmsound: a driver of the kind NT 4.0 had, which finds the audio
 +@@:@r:; controller in the configuration tree itself; winmm loads its user half, bcmsnd32.dll, by Drivers32 of the software hive)
++@@:@r:; (the bindings of TCP/IP to the two adapters: whole values, text setup appends nothing to one)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Bind",0x00010000,"\Device\{5049584E-4554-4830-8001-000000000001}","\Device\{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Export",0x00010000,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Route",0x00010000,"""{5049584E-4554-4830-8001-000000000001}""","""{5049584E-574C-4E30-8001-000000000002}"""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Type",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Start",0x00010001,2
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ErrorControl",0x00010001,0
