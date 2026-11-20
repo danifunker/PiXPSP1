@@ -294,8 +294,8 @@ setup would copy that are not built yet.)
   over TCP to a listener on the host. Not on a Pi yet. What is not as on XP, or missing:
   - Names resolve (`ping example.com` answers; nslookup). The name space provider is that of
     Windows 2000 in mswsock.dll, which hands ws2_32 the table of that release (no `NSPIoctl`).
-  - *No network configuration engine* (netcfgx.dll, with netshell.dll and netman.dll: Network
-    Connections, and ipconfig.exe, which imports netman.dll, does not load). What the class
+  - *No network configuration engine* (netcfgx.dll and netshell.dll: no Network
+    Connections folder; import libraries only). What the class
     installer and the engine write is in the hive instead (`hivesys.inx` of the port): the two
     adapters as devices with their class instances, bound to TCP/IP with DHCP, as XP's own hive
     has an adapter for an installation over the network; the services as nettcpip.inx sets them;
@@ -330,9 +330,13 @@ setup would copy that are not built yet.)
     ports of Berkeley programs (their notices are in the binaries): the BSD sources are where to
     look when one of these misbehaves. netsh.exe is not built
     (`TARGETTYPE=PROGLIB`); net1.exe imports netrap.dll, which is not built.
-  - *ipconfig.exe* does not run yet: it and iphlpapi.dll (`GetAdaptersAddresses`) call netman.dll
-    for the name of a connection, and netman.dll needs rasapi32, rasman, tapi32, mprapi and wzcsvc
-    under it: being built.
+  - *ipconfig.exe* runs (`ipconfig /all` in QEMU: the connection by its name, the lease). It and
+    iphlpapi.dll call netman.dll for the name of a connection; netman.dll, mprapi.dll, rasapi32.dll,
+    rasman.dll, tapi32.dll, wzcsvc.dll and esent.dll build from the XP tree. Of the DLLs netman
+    loads on first call, netcfgx.dll is not built and rasdlg.dll has unresolved symbols. ESE
+    (esent.dll) is compiled on its portable paths; nothing has opened a database with it on ARM.
+    esentutl.exe has not been relinked against it. finger and tftp (binary GET) were run against
+    servers on the host; ftp transfers and tftp PUT were not.
 - **Device installation** runs (the Plug and Play service installs a new device from its INF) and
   fails for most devices: the class installers and co-installers are refused as unsigned
   ("blocked (server install)", setupapi.log), the port's catalogs being unsigned. So devices show
