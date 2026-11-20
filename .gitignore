@@ -448,3 +448,5 @@ ported/admin/activec/conui/cclvctl.cpp
 ported/admin/activec/conui/ocxview.cpp
 ported/admin/activec/conui/amc.cpp
 ported/admin/activec/conui/strtable.h
+ported/public/internal/shell/inc/cleanoc.h
+ported/inetcore/urlmon/download/cdl.cxx
