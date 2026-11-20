@@ -1,0 +1,8 @@
+#ntdiff nt/tools/coffbase.txt
+#crlf
+=1 1 1373
++; (ARM: shell32 is 8.4 MB, three slots: from 0x69800000 it reached into user32 at 0x69e00000,
++; which may not be relocated. It takes the free slot before its own too. XP moves it after the
++; build, to 0x773d0000 on x86.)
++shell32     0x69500000  0x10900000
+=1 1376 138
