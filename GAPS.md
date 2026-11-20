@@ -182,11 +182,33 @@ setup would copy that are not built yet.)
 
 ## Programs
 
-- **MFC.** No Microsoft tree here has the source of the MFC library (XP's has its headers,
-  `public\sdk\inc\mfc42`, and x86 `.lib` files). What is written with it cannot be built for ARM:
-  mmc.exe and its snap-ins (so the Event Viewer, `eventvwr.msc`; `eventvwr.exe` itself, a stub that
-  starts the console, is built), mspaint.exe, and the smart card dialogs of credui.dll
-  (`scuisupp.lib`). To close: the MFC 4.2 sources of Visual C++ 6.0 (`MFC\SRC`), built for ARM.
+- **MFC** (2026-11-20). No Windows tree has the source of the MFC library (XP's has its headers,
+  `public\sdk\inc\mfc42`, and x86 `.lib` files). It is that of Visual C++ 6.0 (`VC98\MFC\SRC` of its CD,
+  `build/get-mfc.sh`; never in the repository: `ported/enduser/mfc42/src` are edit scripts over it), built
+  as its own makefiles build the release DLLs: `mfc42u.dll`, `mfc42.dll`, and the static parts
+  `mfcs42u.lib`, `mfcs42.lib`. Built with it so far: mmc.exe, mmcbase.dll, mmcndmgr.dll, cic.dll,
+  mspaint.exe, wordpad.exe, mshearts.exe. What differs from XP's own mfc42:
+  - *The sources are of 1998, the headers of the XP tree newer* (a later 4.2 with mirroring and 64-bit
+    types). Where they disagreed the source follows the header (`CFileDialog::m_ofn`, the cookie
+    functions of `CInternetSession`, `ScreenToClient(LPRECT)` inline). A member the newer headers
+    declare and the old source lacks would show as an unresolved name when a program uses it; none
+    met yet. XP's DLL is version 6.2; this one has the version resource of 6.0.
+  - *The export lists* are those of the Alpha release (`PLATFORM\MFC42.DEF`, the only RISC lists there
+    are), by ordinal, with the names the ARM compiler gives (`tools/mfcdef.pl`). Left out, 15 of 7,700:
+    six functions that exist only as objects of the Alpha release (`_AfxOleCreateFontIndirect` ...), and
+    inline helpers of the headers that release happened to export (`IsEqualGUID`, `operator==` of
+    GUIDs, `ocslen`, `TestStyle` ...). The ordinals are not those of the x86 DLL: an x86 list is not on
+    that CD, and nothing built for ARM depends on them.
+  - *Automation calls* (`_AfxDispatchCall`, the argument layout of `PushStackArgs`) are the port's, for
+    the ARM calling convention with VFP registers (`ported/enduser/mfc42/arm/olecall_.asm`,
+    `oledisp1.cpp`). Compiled, not exercised: nothing has called an MFC automation object yet.
+  - *DAO* (the database classes): compiled against the DAO headers of the same CD; the DAO engine
+    itself (Jet) is not part of the port, so they fail at run time as on a system without it.
+  - *The static library* (`nafxcw.lib`, `uafxcw.lib`: USE_STATIC_MFC) is not built yet; nor the
+    debug variants. Still MFC and not built: magnify (its hook DLL), ntbackup, the snap-ins.
+- **comsupp.lib** (the COM support library of the compiler: `_com_issue_error`, `_bstr_t` conversions)
+  is the port's own (`ported/base/crtsup/comsupp`): no tree has its source. Missing in it: the
+  `IDispatch` helpers of `#import` (`_com_dispatch_method` ...).
 - **msdbi60l.dll** (the reader of program databases) is the stub of the XP tree
   (`enduser\stuff\msdbi60l`: no source of the real one); imagehlp.dll of the port imports it where
   XP's has the library linked in, so the setup card installs it. Symbols of `.pdb` files are not read.
