@@ -1,0 +1,5 @@
+#ntdiff nt/ds/adsi/router/auto_h.h
+#crlf
+=1 1 23
++    auto_handle<T>& m_ah;    // (was "mutable": a reference cannot be, and needs none)
+=1 25 86
