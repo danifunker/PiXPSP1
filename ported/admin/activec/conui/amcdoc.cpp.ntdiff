@@ -1,0 +1,7 @@
+#ntdiff nt/admin/activec/conui/amcdoc.cpp
+#crlf
+=1 1 116
++typedef CMMCNewEnumImpl<_CMMCViews, CAMCViewPosition, CAMCDoc> CMMCViews;   // (the tied object named: its typedef in _CMMCViews is protected)
+=1 118 1751
++    sc = ScFireEvent(&CAMCDocumentObserver::ScDocumentLoadCompleted, this);
+=1 1870 2126

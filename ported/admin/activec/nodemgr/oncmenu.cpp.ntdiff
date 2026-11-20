@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/nodemgr/oncmenu.cpp
+#crlf
+=1 1 53
++#define DECLARE_MENU_ITEM(_item) const LPCTSTR sz##_item = TEXT("_") TEXT(#_item);
+=1 55 3316

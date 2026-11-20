@@ -521,7 +521,9 @@ LORDER="$KLIB $(macro TARGETLIBS) $(macro LINKLIBS)"; [ $TT = DYNLINK ] && LORDE
 case $TT:$NAME in DYNLINK:*|PROGRAM:*) [ ! -f $IL/comsupp.lib ] || LORDER="$LORDER comsupp.lib" ;; esac
 for l in $LORDER; do
   b=$(basename "$(echo $l | tr "\\\\" /)")
-  [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
+  # (not the import library of the image itself; a program may link a library of its own name, though:
+  # mmc.exe and mmc.lib, the library of the snap-ins)
+  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)

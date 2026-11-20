@@ -1,0 +1,19 @@
+#ntdiff nt/admin/activec/conui/amcview.cpp
+#crlf
+=1 1 163
++        sc = ScFireEvent(&CAMCViewObserver::ScOnResultSelectionChange, this);
+=1 165 2645
++    sc = ScFireEvent(&CAMCViewObserver::ScOnViewCreated, this);
+=1 2811 785
++    sc = ScFireEvent(&CAMCViewObserver::ScOnViewChange, this, hNode);
+=1 3597 1251
++    sc = ScFireEvent(&CAMCViewObserver::ScOnViewTitleChanged, this);
+=1 4849 1041
++    sc = ScFireEvent(&CAMCViewObserver::ScOnViewResized, this, nType, cx, cy);
+=1 5891 3490
++    sc = ScFireEvent(&CAMCViewObserver::ScOnCloseView, this);
+=1 9382 19
++    sc = ScFireEvent(&CAMCViewObserver::ScOnViewDestroyed, this);
+=1 9402 3878
++    sc = ScFireEvent(&CAMCViewObserver::ScOnListViewItemUpdated, this, nIndex);
+=1 13281 48

@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/nodemgr/typeinfo.cpp
+#crlf
+=1 1 47
++    sc = GetSingletonObject().ScFireEvent(&COleCacheCleanupObserver::ScOnReleaseCachedOleObjects);
+=1 49 87

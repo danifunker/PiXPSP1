@@ -1,0 +1,13 @@
+#ntdiff nt/admin/activec/conui/treectrl.cpp
+#crlf
+=1 1 516
++                    SC sc = ScFireEvent (&CTreeViewObserver::ScOnSelectedItemTextChanged,
+=1 518 207
++    sc = ScFireEvent(&CTreeViewObserver::ScOnItemAdded, &tvInsertStruct, hti, hMTNode);
+=1 726 134
++        sc = ScFireEvent(&CTreeViewObserver::ScOnItemDeselected, hNode);
+=1 861 544
++       SC sc = ScFireEvent(&CTreeViewObserver::ScOnItemDeleted, hNode, dni.htiToDelete);
+=1 1406 651
++        sc = ScFireEvent(&CTreeViewObserver::ScOnTreeViewActivated);
+=1 2058 120
