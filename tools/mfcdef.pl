@@ -25,5 +25,7 @@ $n += s/^( \?FreeData\@CString\@\@K)I(XPAUCStringData\@\@\@Z \@ \d+ NONAME)/$1A$
 $n += s/^( \S*)PBU_ITEMIDLIST\@\@(\S* \@ \d+ NONAME)/$1PFBU_ITEMIDLIST\@\@$2/mg;
 $n += s/^( \S*)PAU_ITEMIDLIST\@\@(\S* \@ \d+ NONAME)/$1PFAU_ITEMIDLIST\@\@$2/mg;
 $n += s/^( \?KillTimer\@CWnd\@\@QAAH)H(\@Z \@ \d+ NONAME)/$1I$2/mg;
+# (afxChNil: C++ linkage in the headers of the XP tree; done by hand in each list, the type being
+# that of TCHAR: " ?afxChNil@@3GA @ 7424 NONAME DATA" and "?afxChNil@@3DA")
 print STDERR "mfcdef: $n names changed\n";
 1;
