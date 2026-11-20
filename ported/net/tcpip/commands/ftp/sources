@@ -1,0 +1,25 @@
+!IF 0
+
+ftp.exe: the file transfer command. No tree has its source (XP SP1,
+Server 2003, Windows 2000, NT 4.0); this is the port's, written to the behaviour of the
+ftp.exe of XP SP1 (its message texts, localmsg.mc).
+
+!ENDIF
+
+TARGETNAME=ftp
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+
+C_DEFINES=-DNT
+UMTYPE=console
+USE_MSVCRT=1
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\user32.lib \
+    $(SDK_LIB_PATH)\advapi32.lib \
+    $(SDK_LIB_PATH)\ws2_32.lib
+
+SOURCES=\
+    localmsg.mc \
+    ftp.c \
+    ftp.rc
