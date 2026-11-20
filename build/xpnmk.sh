@@ -208,15 +208,17 @@ nmk_bat() {
 # preprocessor that of the build (-cpp_cmd, MIDLCPP.EXE), an include path of several directories
 # (-Ia;b, which nmk.awk keeps one argument) given one by one
 nmk_midl() {
-    local a=() x p
+    local a=() x p c=
     while [ $# -gt 0 ]; do
         case $1 in
-        -cpp_cmd) a+=(-cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE); shift 2 ;;
+        -cpp_cmd) a+=(-cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE); c=1; shift 2 ;;
         -I) x=$2; shift 2; for p in $(echo "$x" | tr ";" " "); do a+=("-I$p"); done ;;
         -I*) x=${1#-I}; shift; for p in $(echo "$x" | tr ";" " "); do a+=("-I$p"); done ;;
         *) a+=("$1"); shift ;;
         esac
     done
+    # (a recipe that names no preprocessor has cl, which build.exe finds on its path)
+    [ -n "$c" ] || a=(-cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE "${a[@]}")
     $HOST xpmidl "${a[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log ||
         { cat $W/midl.log >&2; return 1; }
 }

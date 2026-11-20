@@ -1192,8 +1192,8 @@ Routine Description:
     was told of (pInstallPnpEnumeratedDeviceThread of syspnp.c): the
     installers asked whether to, the files of the driver copied from the
     installation source (those it has), the co-installers registered, the
-    interfaces and the device installed. A device no INF describes has the
-    null driver, so that it is not found new at each boot.
+    interfaces and the device installed. A device no INF describes is left
+    as it is.
 
 --*/
 
@@ -1225,30 +1225,17 @@ Routine Description:
         }
 
         //
-        // The null driver (SyssetupInstallNullDriver): first as it is, then
-        // marked as an installation that failed.
+        // A device no INF describes is left as it is. GUI setup gives it
+        // the null driver (SyssetupInstallNullDriver), which takes the
+        // service from a device that is not enumerated by the root; the
+        // devices of the port have no INF, and the SD host, which the
+        // system starts from, has its service from the critical device
+        // database, which is consulted again only for a device whose
+        // installation is marked failed, as it stays marked here.
         //
 
-        SetupDiSetSelectedDriverW(Set, Device, NULL);
-        if (SetupDiCallClassInstaller(DIF_INSTALLDEVICE, Set, Device)) {
-            Log("device %ls: no driver, the null driver installed", Context->DeviceId);
-            return 0;
-        }
-
-        Params.cbSize = sizeof(Params);
-        if (SetupDiGetDeviceInstallParamsW(Set, Device, &Params)) {
-            Params.Flags |= DI_QUIETINSTALL;
-            Params.FlagsEx |= DI_FLAGSEX_SETFAILEDINSTALL;
-            SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
-        }
-
-        if (SetupDiCallClassInstaller(DIF_INSTALLDEVICE, Set, Device)) {
-            Log("device %ls: no driver, marked so", Context->DeviceId);
-            return 0;
-        }
-
-        Log("device %ls: no driver, and the null driver: error %lx", Context->DeviceId, GetLastError());
-        return 1;
+        Log("device %ls: no INF describes it, left as it is", Context->DeviceId);
+        return 0;
     }
 
     Driver.cbSize = sizeof(Driver);
