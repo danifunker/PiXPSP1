@@ -416,3 +416,6 @@ ported/shell/osshell/snapins/devmgr/snapin/utils.h
 ported/shell/themes/themeui/screensaverpg.cpp
 ported/shell/themes/themeui/guids.cpp
 ported/public/sdk/inc/mfc42/afxv_cpu.h
+ported/enduser/mfc42/src/*
+!ported/enduser/mfc42/src/*.ntdiff
+ported/public/sdk/inc/mfc42/afxtempl.h
