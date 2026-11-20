@@ -1,0 +1,49 @@
+#ntdiff nt/ds/ese98/export/collection.hxx
+#crlf
+=1 1 379
++inline typename CInvasiveList< CObject, OffsetOfILE >::CElement* CInvasiveList< CObject, OffsetOfILE >::
+=1 381 225
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 607 238
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 846 19
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 866 52
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 919 51
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 971 92
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1064 37
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1102 202
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::CInvasiveContext* CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1305 117
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1423 39
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1463 29
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1493 122
++inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
+=1 1616 311
++inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::
+=1 1928 109
++inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::
+=1 2038 94
++inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::
+=1 2133 29
++inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::
+=1 2163 269
++inline typename CArray< CEntry >::ERR CArray< CEntry >::
+=1 2433 34
++inline typename CArray< CEntry >::ERR CArray< CEntry >::
+=1 2468 48
++inline typename CArray< CEntry >::ERR CArray< CEntry >::
+=1 2517 170
++inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
+=1 2688 47
++inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
+=1 2736 18
++inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
+=1 2755 400

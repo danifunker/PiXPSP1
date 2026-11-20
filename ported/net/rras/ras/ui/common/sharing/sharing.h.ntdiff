@@ -1,0 +1,5 @@
+#ntdiff nt/net/rras/ras/ui/common/sharing/sharing.h
+#crlf
+=1 1 91
++    struct _IP_INTERFACE_INFO *,    // (PIP_INTERFACE_INFO, not declared yet where this is read: the compiler of XP took the names for an old-style list)
+=1 93 260

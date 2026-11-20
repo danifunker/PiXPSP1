@@ -498,3 +498,9 @@ ported/net/tcpip/driver/tcp/nt/sources
 !ported/net/sockets/winsock2/mswsock/mswsock/dllinit.c
 !ported/net/sockets/winsock2/wsp/msafd/msafdnam.h
 ported/mergedcomponents/setupinfs/hivesft.inx
+ported/net/rras/ras/rasman/common/inc/structs.h
+ported/net/rras/ras/ui/common/sharing/sharing.h
+ported/ds/ese98/export/sync.hxx
+ported/ds/ese98/export/dht.hxx
+ported/ds/ese98/export/resmgr.hxx
+ported/ds/ese98/export/collection.hxx

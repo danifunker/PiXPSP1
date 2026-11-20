@@ -241,6 +241,9 @@ function command(cmd,    a, n, f, i) {
         return "nmk_bat " cmd
     if (tolower(a[1]) == "cd")
         return "cd " a[2]
+    # (touch, of the tools of the tree: the time of a file copied, esentprf.ini of ESE)
+    if (tolower(a[1]) == "touch")
+        return "touch " substr(cmd, 7)
     if (tolower(a[1]) == "munge")
         return "nmk_munge " substr(cmd, 7)
     if (a[1] == "type" && a[3] == ">>")

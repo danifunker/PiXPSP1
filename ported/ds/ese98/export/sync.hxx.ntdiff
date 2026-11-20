@@ -1,0 +1,11 @@
+#ntdiff nt/ds/ese98/export/sync.hxx
+#crlf
+=1 1 1133
++				void SetUser( const OSSYNC::CSyncObject* const psyncobj );
+=1 1135 10
++				const OSSYNC::CSyncObject* const PsyncobjUser() const { return m_psyncobjUser; }
+=1 1146 30
++				const OSSYNC::CSyncObject* volatile	m_psyncobjUser;
+=1 1177 249
++inline void CKernelSemaphorePool::CReferencedKernelSemaphore::SetUser( const OSSYNC::CSyncObject* const psyncobj )
+=1 1427 5767
