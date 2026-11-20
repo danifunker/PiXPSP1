@@ -1065,6 +1065,67 @@ Routine Description:
 
 static
 VOID
+InstallWinsockCatalog (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function makes the Winsock 2 catalog for TCP/IP, as the network
+    configuration engine does when it installs a transport whose INF has a
+    Winsock section (HrInstallWinsockDependancy of
+    net\config\netcfg\engine\ncwins.cpp): the name space provider of the
+    INF of TCP/IP is installed (its [Install.TcpipWinsock]: DNS, in
+    mswsock.dll), and mswsock.dll is asked to bring the catalog in line
+    with the transports of the registry (MigrateWinsockConfiguration: it
+    asks the helper DLL of each, wshtcpip.dll, for its protocols and
+    installs them). The engine, netcfgx.dll, is not built: the transport
+    itself is in the hive (hivesys.inx of the port).
+
+--*/
+
+{
+    typedef INT (WINAPI *PINSTALL_NAME_SPACE)(PWSTR Identifier, PWSTR Path, DWORD NameSpace, DWORD Version, GUID *ProviderId);
+    typedef DWORD (WINAPI *PMIGRATE_WINSOCK)(PVOID Disposition, PVOID Callback, DWORD Context);
+    static GUID TcpipNameSpace = { 0x22059d40, 0x7e9e, 0x11cf, { 0xae, 0x5a, 0x00, 0xaa, 0x00, 0xa7, 0x11, 0x2b } };
+    HMODULE Winsock;
+    HMODULE Mswsock;
+    PINSTALL_NAME_SPACE InstallNameSpace;
+    PMIGRATE_WINSOCK Migrate;
+    ULONG Disposition = 0;
+    DWORD Error;
+
+    Winsock = LoadLibraryW(L"ws2_32.dll");
+    Mswsock = LoadLibraryW(L"mswsock.dll");
+    if (Winsock == NULL || Mswsock == NULL) {
+        Log("the Winsock catalog: ws2_32.dll or mswsock.dll is not there, error %lu", GetLastError());
+        return;
+    }
+
+    InstallNameSpace = (PINSTALL_NAME_SPACE)GetProcAddress(Winsock, "WSCInstallNameSpace");
+    Migrate = (PMIGRATE_WINSOCK)GetProcAddress(Mswsock, "MigrateWinsockConfiguration");
+    if (InstallNameSpace == NULL || Migrate == NULL) {
+        Log("the Winsock catalog: a function is not exported, error %lu", GetLastError());
+        return;
+    }
+
+    //
+    // (NS_DNS is 12)
+    //
+
+    if (InstallNameSpace(L"Tcpip", L"%SystemRoot%\\System32\\mswsock.dll", 12, 0, &TcpipNameSpace) != 0) {
+        Log("the Winsock catalog: the name space provider, error %lu", GetLastError());
+    }
+
+    Error = Migrate(&Disposition, NULL, 0);
+    Log("the Winsock catalog: made, status %lu, disposition %lu", Error, Disposition);
+    return;
+}
+
+static
+VOID
 InstallDeviceClasses (
     VOID
     )
@@ -1603,6 +1664,12 @@ Routine Description:
     //
 
     InstallDeviceClasses();
+
+    //
+    // The Winsock catalog of TCP/IP.
+    //
+
+    InstallWinsockCatalog();
 
     //
     // The Start menu, with the DLLs of the shell registered (a shortcut is

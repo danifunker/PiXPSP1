@@ -119,6 +119,90 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ImagePath",0x00020000,"System32\drivers\bcmsound.sys"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","DisplayName",0x00000000,"Raspberry Pi Sound Driver"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound\Parameters\Device0",,0x00000010
++@@:@r:; (TCP/IP and Winsock as the INF of TCP/IP and the network configuration engine set them up, nettcpip.inx and
++@@:@r:; netcfg\engine\ncwins.cpp: the engine, netcfgx.dll, is not built, GAPS.md. Without IPSec and NetBT, which are
++@@:@r:; not built: TCP/IP and the DHCP client do not wait for them)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","DisplayName",0x00000000,"TCP/IP Protocol Driver"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Start",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","ImagePath",0x00020000,"system32\DRIVERS\tcpip.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Group",0x00000000,"PNP_TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\PersistentRoutes",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\ServiceProvider\Order","ExcludedProviders",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\ServiceProvider\Order","ProviderOrder",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","Class",0x00010001,8
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","DnsPriority",0x00010001,2000
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","HostsPriority",0x00010001,500
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","LocalPriority",0x00010001,499
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","ProviderPath",0x00020000,"%SystemRoot%\System32\wsock32.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","NetbtPriority",0x00010001,2001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider","Name",0x00000000,"TCP/IP"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","DataBasePath",0x00020000,"%SystemRoot%\System32\drivers\etc"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","NameServer",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","ForwardBroadcasts",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","IPEnableRouter",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","Domain",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","Hostname",0x00000000,"MACHINENAME"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","NV Hostname",0x00000000,"MACHINENAME"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","SearchList",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","UseDomainNameDevolution",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","EnableICMPRedirect",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","DeadGWDetectDefault",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","DontAddDefaultGatewayDefault",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters","EnableSecurityFilters",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","UseDelayedAcceptance",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","HelperDllName",0x00020000,"%SystemRoot%\System32\wshtcpip.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","MaxSockAddrLength",0x00010001,16
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","MinSockAddrLength",0x00010001,16
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Winsock","Mapping",0x00000001,\
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock","Type",0x00010001,4
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Winsock\Parameters","Transports",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\AFD","DisplayName",0x00000000,"AFD Networking Support Environment"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\AFD","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\AFD","Start",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\AFD","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\AFD","ImagePath",0x00020000,"\SystemRoot\System32\drivers\afd.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\AFD","Group",0x00000000,"TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","DisplayName",0x00000000,"DHCP Client"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","Type",0x00010001,0x20
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","Start",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","ImagePath",0x00020000,"%SystemRoot%\System32\svchost.exe -k netsvcs"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","Group",0x00000000,"TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","DependOnService",0x00010000,"Tcpip","Afd"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp","ObjectName",0x00000000,"LocalSystem"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Configurations",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Linkage\Disabled",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\dhcpcsvc.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\1","KeyType",0x00010001,0x00000007
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\1","RegLocation",0x00010000,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\?\DhcpSubnetMaskOpt","SYSTEM\CurrentControlSet\Services\?\Parameters\Tcpip\DhcpSubnetMaskOpt"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\15","KeyType",0x00010001,0x00000001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\15","RegLocation",0x00010000,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\?\DhcpDomain","SYSTEM\CurrentControlSet\Services\TcpIp\Parameters\DhcpDomain"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\3","KeyType",0x00010001,0x00000007
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\3","RegLocation",0x00010000,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\?\DhcpDefaultGateway","SYSTEM\CurrentControlSet\Services\?\Parameters\Tcpip\DhcpDefaultGateway"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\6","KeyType",0x00010001,0x00000001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\6","RegLocation",0x00010000,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\?\DhcpNameServer","SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\DhcpNameServer"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\44","KeyType",0x00010001,0x00000001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\46","KeyType",0x00010001,0x00000004
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\47","KeyType",0x00010001,0x00000001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\DhcpNetbiosOptions","KeyType",0x00010001,0x00000004
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\DhcpNetbiosOptions","OptionId",0x00010001,0x00000001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dhcp\Parameters\Options\DhcpNetbiosOptions","VendorType",0x00010001,0x00000001
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","DisplayName",0x00000000,"DNS Client"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","Type",0x00010001,0x20
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","Start",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","ImagePath",0x00020000,"%SystemRoot%\System32\svchost.exe -k NetworkService"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","Group",0x00000000,"TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","DependOnService",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","ObjectName",0x00000000,"NT AUTHORITY\NetworkService"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\dnsrslvr.dll"
 =1 3100 333
 +@@:@r:; (the Special Administration Console on ARM in every product: a prompt on the serial port when the system is
 +@@:@r:; headless (the firmware console there), which is how a board on a debug cable is driven; it does not load otherwise)
