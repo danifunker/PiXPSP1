@@ -1,5 +1,7 @@
 # The modules of Wine the port builds (build/make-winelib.sh), and the libraries of Wine compiled into each
+# (usp10: Uniscribe, which Wine has inside gdi32, compiled in as a library is: patches/usp10-standalone.patch)
 dlls/cabinet libs/zlib
 dlls/jscript
 dlls/vbscript
 dlls/oleaut32
+dlls/usp10 dlls/gdi32/uniscribe
