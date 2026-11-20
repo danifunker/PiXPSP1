@@ -61,9 +61,26 @@ setup would copy that are not built yet.)
   `SetupInstallFromInfSection`), the side by side assemblies of the installation source, the names of the account domain and workgroup, one account (member of
   Users, blank password), and the end of setup (`ProductType`, `BootExecute`, the Setup values). Everything
   else GUI setup does is missing: the Administrator's password and the Guest account's state as setup leaves
-  them, regional settings, the INF installs of optional components, device installation, Start Menu
-  groups, security templates, `setupapi.log`/`setuperr.log`. The earlier
+  them, regional settings, device installation, security templates, `setuperr.log`, and of the INFs and
+  optional components all but what is said next. The earlier
   crash of setup.exe was the empty delay-load helper (fixed); real GUI setup has not been tried again since.
+- **The Start menu and the optional components** (2026-11-19). `pixpsetup` makes the Start menu from the
+  three places GUI setup makes it from: the groups and items of `syssetup.inf` (`CreateStartMenuItems` of
+  `syssetup\strtmenu.c`, by `CreateGroupEx` and `CreateLinkFileEx` of userenv); the `ProfileItems` of
+  the INFs of `[Infs.Always]`; and the components of `sysoc.inf` that `ocgen.dll` installs (accessories,
+  games, multimedia, communications ...), each section of a typical installation: its files copied from
+  the source through a file queue, its `ProfileItems`, its registry and .ini lines. Not as XP's:
+  - an item is made only if its program is on the disk (XP has them all), by installing a section of a
+    small INF that names the items left and has the component's INF appended; each item left out is
+    named in `pixpsetup.log`;
+  - of an `[Infs.Always]` INF only the `ProfileItems` are done, not its files, registry or DLL
+    registrations (XP installs the whole section);
+  - the registry of a component is installed only if one of its programs is there; the OC Manager itself
+    (`sysocmgr`, the components with DLLs of their own: IIS, fax, the network components, Terminal
+    Services, Messenger) is not run; the help files of the components are not on the card;
+  - groups whose programs are all missing stay empty, as `syssetup.inf` makes every group.
+  The card carries the built images that text setup leaves to GUI setup (`gui.txt` of
+  `tools/xpsetupfiles.pl`).
 - **An installation from the setup card, start to end** (2026-11-19, QEMU): text setup (Enter, F8, Enter,
   Enter at the keyboard), then nothing touched: the restart, the setup pass (`pixpsetup`), the restart, the
   Welcome screen within 15 minutes of the keys, logon as the limited user, Explorer. Not tried on a

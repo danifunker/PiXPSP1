@@ -9,7 +9,9 @@
 #             the compressed I386\NAM_), which the setup card may carry: never its code;
 #   code    - code (by its extension) the port has not built yet;
 #   nodata  - a data file the CD lacks too.
-# Writes OUTDIR/{built,cddata,code,nodata}.txt ("name<TAB>targetdir<TAB>targetname<TAB>source")
+# gui and guicode are the built and unbuilt images among the files text setup leaves to GUI setup
+# (copy option 3), which the components of sysoc.inf copy.
+# Writes OUTDIR/{built,cddata,code,nodata,gui,guicode}.txt ("name<TAB>targetdir<TAB>targetname<TAB>source")
 # and prints the counts.
 use strict; use warnings;
 my ($sif, $imgdir, $cdlist, $out) = @ARGV;
@@ -58,6 +60,13 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
     for (@{$sec{$s} || []}) {
         my ($name, @f) = fields($_) or next;
         my $opt = $f[9] // "";
+        # (a file text setup never copies: GUI setup copies it from the source if it installs the
+        # component it belongs to, sysoc.inf; the images among them that the port builds, and those it
+        # does not yet)
+        if ($opt ne "" && $opt == 3 && !$seen{"gui " . lc $name}++) {
+            if (exists $img{lc $name}) { push @{$list{gui}}, join("\t", $name, "-", $name, $img{lc $name}) }
+            elsif ($name =~ $code) { push @{$list{guicode}}, join("\t", $name, "-", $name, "-") }
+        }
         next if $opt eq "" || $opt == 3;
         next if $seen{lc $name}++;
         my $dir = defined $f[7] && exists $dirs{$f[7]} ? $dirs{$f[7]} : "?$f[7]";
@@ -74,7 +83,7 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
         push @{$list{$kind}}, join("\t", $name, $dir, $tgt, $src);
     }
 }
-for my $k (qw(built cddata code nodata)) {
+for my $k (qw(built cddata code nodata gui guicode)) {
     open(my $o, ">", "$out/$k.txt") or die "$out/$k.txt: $!\n";
     print $o "$_\n" for sort @{$list{$k} || []};
     close $o;
