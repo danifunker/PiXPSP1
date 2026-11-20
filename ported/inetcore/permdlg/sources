@@ -1,0 +1,15 @@
+!IF 0
+
+permdlg.lib: the identifiers of the Java permissions dialog (public\sdk\inc\pdlgguid.h), which the
+Internet control panel names. The XP tree has this library as a binary for each of its machines
+(public\sdk\lib\*\permdlg.lib) and no source: here it is made of the header.
+
+!ENDIF
+
+TARGETNAME=permdlg
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+PASS1_PUBLISH={$(O)\permdlg.lib=$(SDK_LIB_PATH)\permdlg.lib}
+
+SOURCES=permdlg.c
