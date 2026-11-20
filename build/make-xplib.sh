@@ -148,9 +148,11 @@ $(printf "%s\n" "$MAC" | grep -E "^INCLUDES=" | tr "\\\\" / | sed -E "s#/work/nt
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=\.\.?[\\\\/][^ ;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES)=" | tr "\\\\" /)"
   # (and a file of its own $(O) it names a rule by, SELFREGNAME=$(O)\selfreg_comctlv6.inf of comctl32,
-  # the target of the rule of shell\makefile.inc that makes the registration INF)
+  # the target of the rule of shell\makefile.inc that makes the registration INF;
+  # or several such files: TARGETSRCS_PRIV of printscan\wia\inc, the files MIDL makes of an interface,
+  # which name the rule that makes them)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]arm[\\\\/][^ ;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES|[A-Z0-9_]*NTTARGETFILE[0-9S])=" | tr "\\\\" / | sed "s#=obj/arm/#=$O/#")"
+$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]arm[\\\\/][^;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES|[A-Z0-9_]*NTTARGETFILE[0-9S])=" | tr "\\\\" / | sed -e "s#=obj/arm/#=$O/#" -e "s# obj/arm/# $O/#g")"
   MACROS="$MACROS
 C_PREPROCESSOR=cl -nologo $CDEFS -EP -Tc
 C_PREPROCESSOR_NAME=cl
