@@ -1,0 +1,13 @@
+#ntdiff nt/net/config/inc/stlqueue.h
+#crlf
+=1 1 26
++	typedef typename _C::allocator_type allocator_type;
++	typedef typename _C::value_type value_type;
++	typedef typename _C::size_type size_type;
+=1 30 37
++	class _Pr = less<typename _C::value_type> >
+=1 68 2
++	typedef typename _C::allocator_type allocator_type;
++	typedef typename _C::value_type value_type;
++	typedef typename _C::size_type size_type;
+=1 73 57

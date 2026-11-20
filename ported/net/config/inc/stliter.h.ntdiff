@@ -1,0 +1,14 @@
+#ntdiff nt/net/config/inc/stliter.h
+#crlf
+=1 1 92
++    typedef typename _C::value_type value_type;
+=1 94 34
++    typedef typename _C::value_type value_type;
+=1 129 37
++    typedef typename _C::value_type value_type;
++    insert_iterator(_C& _X, typename _C::iterator _I) : container(_X), iter(_I)
+=1 168 23
++    typename _C::iterator iter;
+=1 192 5
++    return (insert_iterator<_C>(_X, typename _C::iterator(_I)));
+=1 198 184

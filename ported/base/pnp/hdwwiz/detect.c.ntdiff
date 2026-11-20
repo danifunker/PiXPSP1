@@ -1,0 +1,6 @@
+#ntdiff nt/base/pnp/hdwwiz/detect.c
+#crlf
+=1 1 1092
++    ListView_EnsureVisible(hwndDetectList, 0, FALSE);   // (the source has an empty argument here and below, which the compiler of XP let pass)
++    ListView_SetColumnWidth(hwndDetectList, 0, LVSCW_AUTOSIZE_USEHEADER);
+=1 1095 193

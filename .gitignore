@@ -459,3 +459,17 @@ ported/inetcore/xml/**
 !ported/inetcore/xml/**/*.ntdiff
 ported/admin/snapin/corecopy/mmctempl.h
 ported/admin/activec/conui/imagemap.h
+ported/enduser/vccomsupport/comdef.h
+ported/enduser/vccomsupport/comip.h
+ported/ds/security/base/keymgr/keymgr.cpp
+ported/net/config/inc/stlutil.h
+ported/base/pnp/hdwwiz/detect.c
+ported/net/config/inc/stldeque.h
+ported/net/config/inc/stlfunc.h
+ported/net/config/inc/stliter.h
+ported/net/config/inc/stllist.h
+ported/net/config/inc/stlmap.h
+ported/net/config/inc/stlqueue.h
+ported/net/config/inc/stlset.h
+ported/net/config/inc/stlvec.h
+ported/net/config/inc/stlxtree.h

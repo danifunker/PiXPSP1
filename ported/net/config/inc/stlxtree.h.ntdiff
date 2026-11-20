@@ -1,0 +1,6 @@
+#ntdiff nt/net/config/inc/stlxtree.h
+#crlf
+=1 1 70
++    typedef typename _A::size_type size_type;
++    typedef typename _A::difference_type difference_type;
+=1 73 888

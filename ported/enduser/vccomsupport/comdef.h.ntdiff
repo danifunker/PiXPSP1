@@ -1,0 +1,5 @@
+#ntdiff nt/enduser/vccomsupport/comdef.h
+#crlf
+=1 1 265
++  #if defined(_COM_SMARTPTR_LEVEL2)
+=1 267 837

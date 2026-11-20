@@ -232,9 +232,8 @@ setup would copy that are not built yet.)
   while in use); and a call `HashKey<ARG_KEY>(key)` never takes a plain overload, as it did then, so
   the icons a snap-in gave the list view were never found (imagemap.h). The tree was searched for more
   of the first kind: none. Of the second kind only the cases that fail to compile, or show, are found.
-- **comsupp.lib** (the COM support library of the compiler: `_com_issue_error`, `_bstr_t` conversions)
-  is the port's own (`ported/base/crtsup/comsupp`): no tree has its source. Missing in it: the
-  `IDispatch` helpers of `#import` (`_com_dispatch_method` ...).
+- **comsupp.lib** (the COM support library of the compiler, which comdef.h names) is the tree's
+  vccomsup.lib (`enduser\vccomsupport`), linked under that name.
 - **msdbi60l.dll** (the reader of program databases) is the stub of the XP tree
   (`enduser\stuff\msdbi60l`: no source of the real one); imagehlp.dll of the port imports it where
   XP's has the library linked in, so the setup card installs it. Symbols of `.pdb` files are not read.

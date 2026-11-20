@@ -1,0 +1,9 @@
+#ntdiff nt/net/config/inc/stlutil.h
+#crlf
+=1 1 118
++   typedef typename _It::iterator_category iterator_category;
++   typedef typename _It::value_type value_type;
++   typedef typename _It::distance_type distance_type;
+=1 122 240
++    typedef typename _Tr::int_type int_type;
+=1 363 186
