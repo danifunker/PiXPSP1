@@ -6,6 +6,7 @@
     ExArmInterlockedExchangeUlong
     ExpInterlockedCompareExchange64
     ExpInterlockedFlushSList
+    ExInterlockedFlushSList
     ExpInterlockedPopEntrySList
     ExpInterlockedPushEntrySList
     InterlockedIncrement

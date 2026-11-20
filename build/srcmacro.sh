@@ -352,6 +352,8 @@ BEGIN {
     mac["NTMAKEENV"] = "\\nt\\public\\oak\\bin"; mac["FREEBUILD"] = "1"
     # (the XP tree: its BASEDIR, makefile.def in its tools, an ARM build)
     if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" }
+    # (the name of who builds, which razzle sets and ndis.sys keeps as text: -DBUILT_BY=$(_NTUSER))
+    mac["_NTUSER"] = "pixp"
     n = split(ENVIRON["SRCMACROS"], pre, " ")
     for (i = 1; i <= n; i++) if ((j = index(pre[i], "=")) > 1) mac[substr(pre[i], 1, j - 1)] = substr(pre[i], j + 1)
     if (mk != "") include(mk, dirof(src))
