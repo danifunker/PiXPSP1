@@ -1,3 +1,7 @@
 #ntdiff vc6/VC98/MFC/SRC/STDAFX.H
 #crlf
++// (PiXP: comparisons of unsigned values with zero, which these sources of 1998 have and the build of XP
++// makes an error, warning.h)
++#pragma warning(disable: 4296)
++
 =1 1 213

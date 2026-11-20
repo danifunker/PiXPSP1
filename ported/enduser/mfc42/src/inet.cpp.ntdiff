@@ -1,3 +1,14 @@
 #ntdiff vc6/VC98/MFC/SRC/INET.CPP
 #crlf
-=1 1 2879
+=1 1 674
++BOOL CInternetSession::SetCookie(LPCTSTR pstrUrl,   // (LPCTSTR, as the header of the XP tree declares it)
++	 LPCTSTR pstrCookieName, LPCTSTR pstrCookieData)
+=1 676 6
++BOOL CInternetSession::GetCookie(LPCTSTR pstrUrl, LPCTSTR pstrCookieName, LPTSTR pstrCookieData, DWORD dwBufLen)
+=1 683 7
++DWORD CInternetSession::GetCookieLength(LPCTSTR pstrUrl, LPCTSTR pstrCookieName)
+=1 691 10
++BOOL CInternetSession::GetCookie(LPCTSTR pstrUrl, LPCTSTR pstrCookieName, CString& strCookieData)
+=1 702 885
++		lstrcpyn(pstrName, (LPCTSTR) strTemp, (int)(*lpdwLen -1));   // (max(0, unsigned): the unsigned itself; an error to newer compilers)
+=1 1588 1292
