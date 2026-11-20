@@ -337,10 +337,34 @@ setup would copy that are not built yet.)
     (esent.dll) is compiled on its portable paths; nothing has opened a database with it on ARM.
     esentutl.exe has not been relinked against it. finger and tftp (binary GET) were run against
     servers on the host; ftp transfers and tftp PUT were not.
-- **Device installation** runs (the Plug and Play service installs a new device from its INF) and
-  fails for most devices: the class installers and co-installers are refused as unsigned
-  ("blocked (server install)", setupapi.log), the port's catalogs being unsigned. So devices show
-  with a warning in the Device Manager though their drivers run.
-- **"Error loading sti_ci.dll"** (a RUNDLL box in the setup pass, since the device classes are
-  installed): the class installer of imaging devices is not built; the box waits for Enter and
-  setup goes on.
+- **Device installation.** In the boot that is a setup pass the Plug and Play service installs
+  nothing itself: it hands each device to setup over a named pipe, and setup, a program with a
+  window station, installs it (syssetup, `InstallPnpDevices`). The port's setup step had no such
+  end of the pipe, so the devices waited for the next boot, where the service, which may ask
+  nobody, refuses whatever is not signed ("blocked (server install)", setupapi.log): the class
+  installers themselves (syssetup.dll), the port having no signed catalog of its files. pixpsetup
+  now is that end of the pipe (`InstallPnpDevices`: both passes of the service, each device with
+  the best compatible driver) and sets the policy for unsigned files, of
+  drivers and of the rest, to Ignore, as an answer file with `DriverSigningPolicy=Ignore` does
+  (`SetCodeSigningPolicy`). **Not run yet** (written while the emulator was taken). What stays
+  as it is:
+  - Nothing is signed: no nt5.cat, and the catalog service (cryptsvc.dll), mscat32.dll and the
+    RSA provider (rsaenh.dll: the hash setupapi keeps of the policy is not made) are not built.
+    A device found after setup (a USB device plugged in later) is still refused by the service,
+    and installed when an administrator logs on (the client side, newdev), as XP does with an
+    unsigned driver; a limited user cannot install it.
+  - Class installers and property page providers that are not built: storprop.dll (disk drives
+    and CD-ROMs: their installation stops at "could not load the installer"),
+    netcfgx.dll, usbui.dll, printui.dll, batt.dll, mdminst.dll, irclass.dll,
+    winscard.dll.
+  - The port's own devices (SD host, Ethernet, wireless LAN, sound, USB, video) have no INF: the
+    hive names their services. pixpsetup leaves a device no INF describes as it is, where GUI
+    setup gives it the null driver: that takes the service from a device the root does not
+    enumerate, and the SD host has its service from the critical device database, which the
+    kernel consults again only while the installation is marked failed. So these devices stay
+    marked so (a warning in the Device Manager) though their drivers run.
+- **sti_ci.dll**, the class installer of imaging devices, builds (printscan\wia\inc, core\rpc,
+  common\stirt\winnt, setup\clsinst\winnt; nothing unresolved). Without it the setup pass
+  showed a RUNDLL box, "Error loading sti_ci.dll", since the device classes are installed: sti.inf
+  has the class run `sti_ci.dll,InstallWiaService` once. **Not run yet**: what
+  `InstallWiaService` does without the WIA service (wiaservc.dll is not built) has not been seen.
