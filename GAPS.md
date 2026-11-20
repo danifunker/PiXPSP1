@@ -210,6 +210,13 @@ setup would copy that are not built yet.)
     itself (Jet) is not part of the port, so they fail at run time as on a system without it.
   - *The static library* (`nafxcw.lib`, `uafxcw.lib`: USE_STATIC_MFC) is not built yet; nor the
     debug variants. Still MFC and not built: magnify (its hook DLL), ntbackup, the snap-ins.
+- **mmc.exe does not come up yet** (2026-11-20). It starts, makes its frame and tree, and stops when the
+  console root is expanded: `CExtensionsIterator::ScInitialize` of mmcndmgr.dll is handed a `CSnapIn *`
+  that is not one (its first word points into text), from `CMTNode::Init`. Not found yet why. Before
+  that it needed: its node manager registered (the 6.0.0.0 assembly, below) and run-time type
+  information (`USE_RTTI`, which the build did not honour: a `dynamic_cast` then read type data that
+  was not there). The snap-ins: els.dll (Event Viewer) and its ADSI DLLs (activeds, adsldpc, atl) are
+  built and not tried; filemgmt (Services), mycomput (Computer Management) and mmcshext do not build.
 - **comsupp.lib** (the COM support library of the compiler: `_com_issue_error`, `_bstr_t` conversions)
   is the port's own (`ported/base/crtsup/comsupp`): no tree has its source. Missing in it: the
   `IDispatch` helpers of `#import` (`_com_dispatch_method` ...).
@@ -236,5 +243,5 @@ setup would copy that are not built yet.)
   too (`ported/tools/coffbase.txt.ntdiff`). To close: a rebase of the built images.
 - **The text of a hard error box** (the "System Error" of a DLL not found, c0000135) shows as empty
   squares: the message is there, its characters are not what the box draws. Not looked into.
-- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), freecell, sol, rundll32, calc, winmine, cmd (`ver`, `dir`)
+- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), freecell, sol, rundll32, calc, winmine, cmd (`ver`, `dir`), regedit, mspaint and mshearts (MFC), the control panels desk.cpl (all five tabs), sysdm.cpl, timedate.cpl and the Control Panel folder (control.exe)
   (`shell32.dll,ShellAboutW`; desk.cpl is not built). `sockutil.mc` of wsock32.dll is NT 4.0's (the XP tree lacks the file).
