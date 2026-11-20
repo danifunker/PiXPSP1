@@ -268,3 +268,13 @@ setup would copy that are not built yet.)
   listed in `sdk/README.md`: its threads and file system,
   thread-safe statics, whatever of the Universal CRT is not bridged yet, and a trial of the
   Visual Studio 2017 toolset files (`sdk/vs2017`), which no Visual Studio has loaded.
+- **Sound** (2026-11-20): the user side builds (msacm32.dll and its mapper msacm32.drv, ksuser.dll,
+  wdmaud.drv, sndvol32.exe, SndRec32.exe), none of it tried: there is no audio driver for the
+  Raspberry Pi yet, so the system has no audio device (CoolPlayer says so). mplay32.exe lacks two
+  identifiers of the shell at link time; mmsys.cpl compiles and is not linked yet.
+- **Control panels built on 2026-11-20**: powercfg.cpl, inetcpl.cpl (four of its pages) and
+  hdwwiz.cpl open; ncpa.cpl builds (the folder it opens, netshell.dll, is not built); appwiz.cpl
+  shows no window; nusrmgr.cpl (User Accounts) is an HTML application and waits for mshtml.
+- **The files of the device classes** are not copied by the port's setup step (the commit of their
+  file queue ends with error 800B0003, the check of a signature): the classes themselves are
+  installed (41 of 45).
