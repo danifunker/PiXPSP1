@@ -1,0 +1,5 @@
+#ntdiff nt/public/sdk/inc/mfc42/afx.h
+#crlf
+=1 1 1465
++#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)    // (ARM: as x86 has it)
+=1 1467 576

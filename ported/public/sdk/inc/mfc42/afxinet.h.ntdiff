@@ -1,0 +1,5 @@
+#ntdiff nt/public/sdk/inc/mfc42/afxinet.h
+#crlf
+=1 1 636
++#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)    // (ARM: as x86 has it)
+=1 638 68
