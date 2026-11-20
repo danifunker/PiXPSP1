@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Platform toolset "v141_xparm" (Toolset.props): the targets of v141, and after the link the
+     subsystem version of XP written into the image (xpsubsys.ps1, beside this file). -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(VCTargetsPath)\Platforms\$(Platform)\PlatformToolsets\v141\Toolset.targets" />
+  <Target Name="XPArmSubsystemVersion" AfterTargets="Link" Condition="'$(ConfigurationType)' == 'Application' or '$(ConfigurationType)' == 'DynamicLibrary'">
+    <Error Condition="'$(XPArmSdkDir)' == ''" Text="v141_xparm: set the environment variable XPARM_SDK to the directory of the SDK (the one with lib\arm)." />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)xpsubsys.ps1&quot; &quot;$(TargetPath)&quot; 5 1" />
+  </Target>
+</Project>

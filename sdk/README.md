@@ -1,0 +1,75 @@
+# An SDK for the port: programs built with Visual C++ of today
+
+Programs for the ARM port of Windows XP can be built with a current Microsoft compiler for ARM:
+the cross compiler the port itself is built with (MSVC 14.44 in the container
+`tenox7/msvc-arm32`), or the ARM tools of Visual Studio 2017 (v141). The compiler brings its own
+headers and those of its Windows SDK; this SDK adds what it lacks for XP on ARM:
+
+- **the libraries** (`lib/arm`): the import libraries of the system DLLs the port builds, and the
+  C run-time;
+- **the C run-time**: `msvcrt.dll` of the system. The headers of the compiler are those of the
+  Universal CRT, which the system does not have, so `xpcrt.lib` (`sdk/crt`, the port's own code)
+  gives what those headers expect on top of what `msvcrt.dll` exports; `msvcrt.lib` is the
+  startup code and import library of `msvcrt.dll`, `msvcrtxp.lib` a few functions more;
+- **the subsystem version**: the linker of today writes no version below 6.02 for ARM, and XP
+  loads no image above 5.01, so the version is written into the image after the link.
+
+Make it with `build/make-xpsdk.sh` (after the components are built): the result is
+`obj/xp/sdk`, with the tests of `sdk/test` built the same way.
+
+## With the cross compiler
+
+    sdk/xpcc.sh hello.c                     # hello.exe, a console program
+    sdk/xpcc.sh -windows -o app.exe app.c more.c winmm.lib
+    sdk/xpcc.sh -dll -o my.dll my.c my.def
+
+Run it in the directory of the sources. `XPARM_SDK` names the SDK when it is not `obj/xp/sdk`
+beside the script.
+
+## With Visual Studio 2017
+
+Not tried in Visual Studio yet: the toolset is written from the layout of one, with the options
+the cross compiler is run with.
+
+1. Install the ARM compiler of Visual Studio 2017 ("Visual C++ compilers and libraries for ARM").
+2. Copy `vs2017` of the SDK to
+   `<Visual Studio>\Common7\IDE\VC\VCTargets\Platforms\ARM\PlatformToolsets\v141_xparm`
+   (`Toolset.props`, `Toolset.targets`, `xpsubsys.ps1`).
+3. Set the environment variable `XPARM_SDK` to the directory of the SDK (the one with `lib\arm`).
+4. In a project for the platform ARM, choose the platform toolset `v141_xparm`.
+
+The same by hand, with any Visual C++ for ARM of 2017 or later:
+
+    cl -c -MT -EHsc -Zc:threadSafeInit- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 app.c
+    link -machine:arm -nodefaultlib -subsystem:console -entry:mainCRTStartup app.obj ^
+         -libpath:%XPARM_SDK%\lib\arm xpcrt.lib msvcrt.lib msvcrtxp.lib kernel32.lib user32.lib ...
+    powershell -File xpsubsys.ps1 app.exe
+
+Entry points: `mainCRTStartup`, `wmainCRTStartup`, `WinMainCRTStartup`, `wWinMainCRTStartup`,
+`_DllMainCRTStartup`.
+
+## What works, and what does not
+
+Seen running on the port (QEMU), built with the cross compiler: the tests of `sdk/test`. C: the
+printf and scanf families with the formats of today (`%lld`, `%zu`), `snprintf`, 64-bit `time_t`,
+`stat`, `strtoll`, the `_s` functions, C99 rounding and classification, files over 2 GB by
+position, `/GS` stack cookies. C++: classes, virtual functions, `new`/`delete` in their forms,
+static constructors, exceptions, `dynamic_cast` and `typeid`, templates. A windowed program.
+
+Not there:
+
+- **The C++ standard library** (`<string>`, `<vector>`, `<iostream>` ...): its compiled part
+  (`msvcprt`) is not in the system. Headers that are templates alone may work; nothing of it is
+  tried. `<exception>`, `<new>` and `<typeinfo>` work.
+- **Thread-safe statics of functions** (`-Zc:threadSafeInit-` is required) and `thread_local`.
+- **Functions of the Universal CRT not bridged**: only what is listed in `sdk/crt` is added to
+  what `msvcrt.dll` of NT 4.0 exports (the port still runs that one, GAPS.md). A missing one
+  shows as an unresolved symbol at link time, never at run time. Locale arguments (`_l`
+  functions) and `%a` formats are not handled; `time_t` values past 2038 are refused.
+- **`/MD`**: compile with `/MT`. No code of the static run-time is linked (there are no default
+  libraries); `/MT` only keeps the headers from declaring the functions as imports.
+- **The API of later Windows**: the headers of the Windows SDK declare all of it; what XP SP1
+  does not export shows as an unresolved symbol, and a DLL the port does not build yet has no
+  import library here.
+- The handler of `/GS` frames does not check the cookie while an exception unwinds (it is
+  checked when the function returns).

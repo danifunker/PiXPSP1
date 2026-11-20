@@ -259,3 +259,9 @@ setup would copy that are not built yet.)
   squares: the message is there, its characters are not what the box draws. Not looked into.
 - **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), freecell, sol, rundll32, calc, winmine, cmd (`ver`, `dir`), regedit, mspaint and mshearts (MFC), the control panels desk.cpl (all five tabs), sysdm.cpl, timedate.cpl and the Control Panel folder (control.exe)
   (`shell32.dll,ShellAboutW`; desk.cpl is not built). `sockutil.mc` of wsock32.dll is NT 4.0's (the XP tree lacks the file).
+- **The SDK for programs built with Visual C++ of today** (`sdk/`, `build/make-xpsdk.sh`,
+  2026-11-20): the port's libraries and a bridge (`xpcrt.lib`) from the headers of the Universal
+  CRT to the `msvcrt.dll` of the system. Its tests pass on the port in QEMU, built with the cross
+  compiler (`sdk/xpcc.sh`). Missing, listed in `sdk/README.md`: the C++ standard library,
+  thread-safe statics, whatever of the Universal CRT is not bridged yet, and a trial of the
+  Visual Studio 2017 toolset files (`sdk/vs2017`), which no Visual Studio has loaded.
