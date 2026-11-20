@@ -204,6 +204,10 @@ for s in $(macro SOURCES); do
     grep -q "MIDL2020" $DIR/$b.midl.log || break
   done
   [ $ok = 1 ] || { grep -m5 -E "error" $DIR/$b.midl.log; echo "   midl $s failed"; exit 1; }
+  # (a cpp_quote that spans lines, the #define lists of filemgmt.idl: MIDL writes the line end of the
+  # interface and its own, CR CR LF, after the backslash, which the compiler of XP took as a
+  # continued line and this one does not)
+  [ ! -f $HD/$b.h ] || perl -0pi -e "s/\r\r\n/\r\n/g" $HD/$b.h
   echo "   midl $s${tlb:+ (no type library: the OLE of the host cannot write it)}"
   case " $INCS " in *" -I$HD "*) ;; *) INCS="-I$HD $INCS" ;; esac
 done

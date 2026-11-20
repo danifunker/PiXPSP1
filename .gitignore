@@ -453,3 +453,7 @@ ported/inetcore/urlmon/download/cdl.cxx
 ported/ds/adsi/router/auto_h.h
 ported/ds/adsi/router/crowset.cxx
 ported/public/sdk/inc/comip.h
+ported/admin/snapin/framewrk/inc/stdcooki.h
+ported/inetcore/xml/**
+!ported/inetcore/xml/**/
+!ported/inetcore/xml/**/*.ntdiff
