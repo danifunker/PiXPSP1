@@ -1,0 +1,27 @@
+!IF 0
+
+route.exe: the command that prints and changes the IP routing table. No tree has its source (XP
+SP1, Server 2003, Windows 2000, NT 4.0); this is the port's, written to the behaviour of the
+route.exe of XP SP1 (its switches, its output and its message texts, localmsg.mc), over the
+routing functions of iphlpapi.dll that one imports.
+
+!ENDIF
+
+TARGETNAME=route
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+
+C_DEFINES=-DNT
+UMTYPE=console
+USE_MSVCRT=1
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\iphlpapi.lib \
+    $(SDK_LIB_PATH)\advapi32.lib \
+    $(SDK_LIB_PATH)\user32.lib \
+    $(SDK_LIB_PATH)\ws2_32.lib
+
+SOURCES=\
+    localmsg.mc \
+    route.c \
+    route.rc
