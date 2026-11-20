@@ -52,7 +52,9 @@
 +;?wcspbrk@@YAPAGPAGPBG@Z @ 7374 NONAME
 +;?wcsrchr@@YAPAGPAGG@Z @ 7375 NONAME
 +;?wcsstr@@YAPAGPAGPBG@Z @ 7376 NONAME
-=1 7141 56
+=1 7141 47
++ ?afxChNil@@3GA @ 7424 NONAME DATA
+=1 7189 8
 +; (PiXP: the six that follow are in no source of the library: objects of the Alpha release alone,
 +; al-compu.obj, kept there for programs built with earlier libraries. ARM has no such programs.)
 +; _AfxOleCreateFontIndirect @ 7433 NONAME

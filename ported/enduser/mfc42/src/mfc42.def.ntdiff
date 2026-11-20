@@ -45,7 +45,9 @@
 =1 6825 183
 +;NOT-ARM ?TestExStyle@@YAKPAVCWnd@@K@Z @ 7244 NONAME
 +;NOT-ARM ?TestStyle@@YAKPAVCWnd@@K@Z @ 7245 NONAME
-=1 7010 182
+=1 7010 173
++ ?afxChNil@@3DA @ 7419 NONAME DATA
+=1 7184 8
 +;NOT-ARM _AfxOleCreateFontIndirect @ 7428 NONAME
 +;NOT-ARM _AfxOleCreatePictureIndirect @ 7429 NONAME
 +;NOT-ARM _AfxOleCreatePropertyFrame @ 7430 NONAME
