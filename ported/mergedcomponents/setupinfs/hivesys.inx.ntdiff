@@ -14,10 +14,6 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo\Device0","InstalledDisplayDrivers",0x00010000,"framebuf"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo\Device0","Device Description",0x00000000,"Raspberry Pi VideoCore Frame Buffer"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo\Device0","VgaCompatible",0x00010001,0
-+@@:@r:; (the USB host driver starts with the boot drivers: bcmeth.sys imports it, and Plug and Play starts that one
-+@@:@r:; before the drivers of the system start group, where the keyboard port is. Loaded for the import alone it is not
-+@@:@r:; initialized, and its own start is then refused: no keyboard, no mouse)
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Start",0x00010001,0
 +@@:@r:; (the network adapters of the Pi, drivers\raspi\bcmeth and bcmwlan: NDIS miniports on the devices the HAL
 +@@:@r:; enumerates of the network controllers of the configuration tree, ARC\NetworkController\0 (Ethernet) and 1
 +@@:@r:; (wireless). What the network class installer writes for an adapter and its bindings is given here, an

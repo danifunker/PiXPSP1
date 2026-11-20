@@ -1785,6 +1785,18 @@ Routine Description:
     Result &= SetValue(L"SYSTEM\\CurrentControlSet\\Control\\Session Manager", L"BootExecute",
                        REG_MULTI_SZ, BootExecute, sizeof(BootExecute));
 
+
+    //
+    // The USB host driver of the Pi, the keyboard and pointer port, starts
+    // with the boot drivers (text setup gives a keyboard port the system
+    // start): the Ethernet miniport imports it, and Plug and Play starts
+    // that one before the drivers of the system start group. Loaded for the
+    // import alone the host driver is not initialized, and its own start is
+    // then refused: no keyboard, no mouse.
+    //
+
+    SetValue(L"SYSTEM\\CurrentControlSet\\Services\\bcmusb", L"Start", REG_DWORD, &Zero, sizeof(Zero));
+
     Result &= SetValue(L"SYSTEM\\Setup", L"CmdLine", REG_SZ, L"", sizeof(WCHAR));
     Result &= SetValue(L"SYSTEM\\Setup", L"RestartSetup", REG_DWORD, &Zero, sizeof(Zero));
     Result &= SetValue(L"SYSTEM\\Setup", L"SetupType", REG_DWORD, &Zero, sizeof(Zero));
