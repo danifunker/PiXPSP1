@@ -500,7 +500,11 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # in6addr_any of ws2_32, $(O)\ipconst.obj, which is data of each image and no export)
   for o in $(macro DLLLIBOBJECTS); do
     ob=$(basename "$(echo $o | tr "\\\\" /)" | tr A-Z a-z)
-    if [ -f $DIR/$ob ]; then lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/$ob > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
+    # (a library of another component among them, the identifiers of the shell in shell32.lib:
+    # shguid.lib of shell\\lib, which mplay32 takes CLSID_ShellLink from: by its name, built)
+    ol=; case $ob in *.lib) ol=$(find $IL -iname "$ob" 2>/dev/null | head -1) ;; esac
+    if [ -n "$ol" ]; then lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $ol > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
+    elif [ -f $DIR/$ob ]; then lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/$ob > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
     else echo "   the import library lacks $ob (its sources are not compiled for an import library alone)"; fi
   done
   # (and an import library its makefile makes of another definition of the same DLL, NTTARGETFILES:

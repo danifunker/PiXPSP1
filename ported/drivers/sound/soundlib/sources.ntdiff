@@ -1,0 +1,6 @@
+#ntdiff private/ntos/dd/sound/soundlib/sources
+#crlf
+=1 1 31
++# (in the XP tree: the headers of the DDK and those of multimedia, soundcfg.h and synth.h)
++INCLUDES=inc;$(DDK_INC_PATH);$(MULTIMEDIA_INC_PATH)
+=1 33 15

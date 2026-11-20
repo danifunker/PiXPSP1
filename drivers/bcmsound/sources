@@ -5,12 +5,23 @@ TARGETNAME=bcmsound
 TARGETPATH=\nt\public\sdk\lib
 TARGETTYPE=DRIVER
 
+# The sound library of NT 4.0 (soundlib): of the NT 4.0 tree in the build of PINT; in the build of
+# the XP port (_NTROOT is its tree: drivers\raspi\bcmsound there), which has none, the same
+# library carried to drivers\sound\soundlib, with the headers of multimedia (soundcfg.h, synth.h).
+!IFDEF _NTROOT
+INCLUDES=..\..\inc; \
+         ..\..\sound\soundlib\inc; \
+         $(BASEDIR)\public\internal\multimedia\inc
+
+TARGETLIBS=..\..\sound\soundlib\$(O)\soundlib.lib
+!ELSE
 INCLUDES=..\..\inc; \
          $(BASEDIR)\private\ntos\dd\sound\soundlib\inc; \
          $(BASEDIR)\private\inc; \
          $(BASEDIR)\private\ntos\inc
 
 TARGETLIBS=\nt\public\sdk\lib\*\soundlib.lib
+!ENDIF
 
 C_DEFINES=-DWIN32
 
