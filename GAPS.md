@@ -209,14 +209,29 @@ setup would copy that are not built yet.)
   - *DAO* (the database classes): compiled against the DAO headers of the same CD; the DAO engine
     itself (Jet) is not part of the port, so they fail at run time as on a system without it.
   - *The static library* (`nafxcw.lib`, `uafxcw.lib`: USE_STATIC_MFC) is not built yet; nor the
-    debug variants. Still MFC and not built: magnify (its hook DLL), ntbackup, the snap-ins.
-- **mmc.exe does not come up yet** (2026-11-20). It starts, makes its frame and tree, and stops when the
-  console root is expanded: `CExtensionsIterator::ScInitialize` of mmcndmgr.dll is handed a `CSnapIn *`
-  that is not one (its first word points into text), from `CMTNode::Init`. Not found yet why. Before
-  that it needed: its node manager registered (the 6.0.0.0 assembly, below) and run-time type
-  information (`USE_RTTI`, which the build did not honour: a `dynamic_cast` then read type data that
-  was not there). The snap-ins: els.dll (Event Viewer) and its ADSI DLLs (activeds, adsldpc, atl) are
-  built and not tried; filemgmt (Services), mycomput (Computer Management) and mmcshext do not build.
+    debug variants. Still MFC and not built: magnify (its hook DLL), ntbackup.
+- **mmc.exe and its snap-ins** (2026-11-20). mmc.exe opens a console, and Event Viewer (els.dll),
+  Services (filemgmt.dll) and the Device Manager (devmgr.dll with its tree control dmocx.dll) work in
+  it, added by hand (File, Add/Remove Snap-in) and seen in QEMU: the logs with their events, the list
+  of services, the tree of devices. Computer Management (mycomput.dll) is built and registers, not
+  looked at further. What is missing:
+  - *Console files* (`eventvwr.msc`, `services.msc`, `devmgmt.msc`, `compmgmt.msc`: "MMC cannot open
+    the file"): they are XML, read through `CLSID_DOMDocument` of MSXML, which is not built. No source
+    of it in the XP or 2003 trees; the tree of Windows 2000 has it (`private\inet\xml`), being built.
+    So the shortcuts of Administrative Tools do not work yet.
+  - *The Extended view* of Services is blank: an HTML page in the web browser control (mshtml,
+    shdocvw: Internet Explorer is not built). The Standard view is the list.
+  - *The devices* show under "Unknown" or "Other devices" where their setup class is not installed:
+    the port's setup step now installs the classes of `[DeviceInfsToInstall]` as GUI setup does
+    (pixpsetup, `InstallDeviceClasses`); the devices themselves are not installed from their INFs
+    (no device installation pass: the drivers are those text setup put in the registry).
+  - mmcshext.dll (the shell extension for console files) does not link.
+  Two faults of the compiler change were behind what did not work, both silent: VC6's `template<>`
+  before the copy constructor and assignment of `_com_ptr_t` (comip.h) makes today's compiler leave
+  them out, so a copied smart pointer took no reference (the snap-in of the console root was freed
+  while in use); and a call `HashKey<ARG_KEY>(key)` never takes a plain overload, as it did then, so
+  the icons a snap-in gave the list view were never found (imagemap.h). The tree was searched for more
+  of the first kind: none. Of the second kind only the cases that fail to compile, or show, are found.
 - **comsupp.lib** (the COM support library of the compiler: `_com_issue_error`, `_bstr_t` conversions)
   is the port's own (`ported/base/crtsup/comsupp`): no tree has its source. Missing in it: the
   `IDispatch` helpers of `#import` (`_com_dispatch_method` ...).
