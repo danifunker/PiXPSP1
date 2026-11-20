@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Platform toolset "v141_xparm" for Visual Studio 2017: the ARM compiler of v141 for programs that
+  run on the ARM port of Windows XP (sdk/README.md). It is the v141 toolset with:
+    - the Windows API at the level of XP (_WIN32_WINNT 0x0501);
+    - no default libraries: the C run-time is msvcrt.dll of the system, through xpcrt.lib,
+      msvcrt.lib and msvcrtxp.lib of the SDK, and the import libraries are the SDK's;
+    - the entry point named, as the startup code of msvcrt.lib has it;
+    - the subsystem version set to 5.01 after the link (Toolset.targets): the linker of today
+      writes no version below 6.02 for ARM, and XP loads none above its own.
+  The SDK is found by the environment variable XPARM_SDK (the directory with lib\arm).
+  NOT TRIED in Visual Studio yet: written from the documented layout of a toolset; the same
+  options are what build/make-xpsdk.sh and sdk/xpcc.sh pass on the command line, which is tried.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <!-- (Visual Studio refuses desktop programs for ARM unless told they are meant) -->
+    <WindowsSDKDesktopARMSupport>true</WindowsSDKDesktopARMSupport>
+    <XPArmSdkDir Condition="'$(XPArmSdkDir)' == ''">$(XPARM_SDK)</XPArmSdkDir>
+    <XPArmSdkDir Condition="'$(XPArmSdkDir)' != '' and !HasTrailingSlash('$(XPArmSdkDir)')">$(XPArmSdkDir)\</XPArmSdkDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Platforms\$(Platform)\PlatformToolsets\v141\Toolset.props" />
+  <PropertyGroup>
+    <XPArmEntry Condition="'$(ConfigurationType)' == 'DynamicLibrary'">_DllMainCRTStartup</XPArmEntry>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0501;WINVER=0x0501;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- (the static model: the headers then declare nothing an import, and every name resolves
+           to msvcrt.lib or xpcrt.lib; no code of the static run-time is linked) -->
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <!-- (statics of functions without the thread-safe guard, which needs the newer run-time) -->
+      <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <AdditionalLibraryDirectories>$(XPArmSdkDir)lib\arm;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>xpcrt.lib;msvcrt.lib;msvcrtxp.lib;kernel32.lib;user32.lib;gdi32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;comctl32.lib;comdlg32.lib;uuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol Condition="'$(ConfigurationType)' == 'DynamicLibrary'">_DllMainCRTStartup</EntryPointSymbol>
+      <EntryPointSymbol Condition="'$(ConfigurationType)' != 'DynamicLibrary' and '%(Link.SubSystem)' == 'Windows' and '$(CharacterSet)' == 'Unicode'">wWinMainCRTStartup</EntryPointSymbol>
+      <EntryPointSymbol Condition="'$(ConfigurationType)' != 'DynamicLibrary' and '%(Link.SubSystem)' == 'Windows' and '$(CharacterSet)' != 'Unicode'">WinMainCRTStartup</EntryPointSymbol>
+      <EntryPointSymbol Condition="'$(ConfigurationType)' != 'DynamicLibrary' and '%(Link.SubSystem)' != 'Windows' and '$(CharacterSet)' == 'Unicode'">wmainCRTStartup</EntryPointSymbol>
+      <EntryPointSymbol Condition="'$(ConfigurationType)' != 'DynamicLibrary' and '%(Link.SubSystem)' != 'Windows' and '$(CharacterSet)' != 'Unicode'">mainCRTStartup</EntryPointSymbol>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>
