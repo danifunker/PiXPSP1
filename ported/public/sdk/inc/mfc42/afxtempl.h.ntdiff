@@ -1,0 +1,24 @@
+#ntdiff nt/public/sdk/inc/mfc42/afxtempl.h
+#crlf
+=1 1 805
++typename CList<TYPE, ARG_TYPE>::CNode*
++CList<TYPE, ARG_TYPE>::NewNode(typename CList<TYPE, ARG_TYPE>::CNode* pPrev, typename CList<TYPE, ARG_TYPE>::CNode* pNext)
+=1 808 498
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1307 43
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1351 331
++	typedef CObList* TYPE;             // (the names of the parameters, which the members of this specialization use)
++	typedef CObList BASE_CLASS;
+=1 1682 22
++	typedef CPtrList* TYPE;             // (the names of the parameters, which the members of this specialization use)
++	typedef CPtrList BASE_CLASS;
+=1 1704 31
++	BOOL Lookup(typename BASE_CLASS::BASE_ARG_KEY key, VALUE& rValue) const
++		{ return BASE_CLASS::Lookup(key, (typename BASE_CLASS::BASE_VALUE&)rValue); }
+=1 1737 2
++	VALUE& operator[](typename BASE_CLASS::BASE_ARG_KEY key)
+=1 1740 12
++		{ BASE_CLASS::GetNextAssoc(rPosition, (typename BASE_CLASS::BASE_KEY&)rKey,
++			(typename BASE_CLASS::BASE_VALUE&)rValue); }
+=1 1754 27

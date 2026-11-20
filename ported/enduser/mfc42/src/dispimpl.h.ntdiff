@@ -1,0 +1,17 @@
+#ntdiff vc6/VC98/MFC/SRC/DISPIMPL.H
+#crlf
+=1 1 49
++#ifdef _ARM_
++// ARM (the port's): the arguments as the function takes them, the first 16 bytes its r0-r3;
++// doubles, dates and 64-bit integers aligned on 8 bytes; floating point arguments not among
++// them but in the image of s0-s15 after them (the shadow area, 8 doubles), from which
++// _AfxDispatchCall (arm\olecall_.asm) loads the registers of the VFP. The pointer of a
++// returned CY or VARIANT follows the this pointer (r1).
+=1 26 6
++#ifndef _SHADOW_DOUBLES
++#define _SHADOW_DOUBLES 8
++#endif
+=1 58 2
++#define _STACK_MIN      16      // 4 32-bit registers
+=1 48 17
+#noeol

@@ -1,0 +1,61 @@
+#ntdiff vc6/VC98/MFC/SRC/OLEDISP1.CPP
+#crlf
+=1 1 557
++			if (*pbParams == VT_R8 || *pbParams == VT_DATE || *pbParams == VT_CY)   // (ARM: a date is a double, a CY a 64-bit integer)
+=1 559 36
++#ifdef _ARM_
++	// ARM: floating point arguments are passed in the registers of the VFP while there are any,
++	// independently of the integer ones: s0-s15, a double in two of them from an even one, a
++	// float in the single one such an alignment left free before the next. The shadow area is
++	// their image, which _AfxDispatchCall loads. After the first that goes on the stack all do.
++	float* pArmSingles = (float*)(pStack + nSizeArgs);
++	UINT nArmNext = 0;      // the next free single precision register
++	UINT nArmFill = 16;     // one left free below it, 16 if none
++	memset(pArmSingles, 0, 16 * sizeof(float));
++#define _ARM_PUSH_DOUBLE(value) \
++	if (nArmNext <= 14) \
++	{ \
++		if (nArmNext & 1) \
++			nArmFill = nArmNext++; \
++		*(double*)&pArmSingles[nArmNext] = (value); \
++		nArmNext += 2; \
++	} \
++	else \
++	{ \
++		nArmNext = nArmFill = 16; \
++		pStack = (BYTE*)(((DWORD)pStack + _ALIGN_DOUBLES-1) & ~(_ALIGN_DOUBLES-1)); \
++		*(_STACK_DOUBLE*)pStack = (_STACK_DOUBLE)(value); \
++		pStack += sizeof(_STACK_DOUBLE); \
++	}
+=1 594 164
++#ifdef _ARM_
++			if (nArmFill < 16)
++			{
++				pArmSingles[nArmFill] = pArg->fltVal;
++				nArmFill = 16;
++			}
++			else if (nArmNext < 16)
++				pArmSingles[nArmNext++] = pArg->fltVal;
++			else
++			{
++				*(_STACK_FLOAT*)pStack = (_STACK_FLOAT)pArg->fltVal;
++				pStack += sizeof(_STACK_FLOAT);
++			}
++#else
+=1 758 17
+=1 774 3
++#ifdef _ARM_
++			_ARM_PUSH_DOUBLE(pArg->dblVal)
++#else
+=1 777 11
+=1 787 3
++#ifdef _ARM_
++			_ARM_PUSH_DOUBLE(pArg->date)
++#else
+=1 790 11
+=1 800 3
++#ifdef _ARM_
++			// (a 64-bit integer: in two registers from an even one, or 8 bytes aligned on the stack)
++			pStack = (BYTE*)(((DWORD)pStack + _ALIGN_DOUBLES-1) & ~(_ALIGN_DOUBLES-1));
++#endif
+=1 803 806
