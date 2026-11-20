@@ -326,7 +326,9 @@ setup would copy that are not built yet.)
     MINFO and RP bodies, IPv6 servers; ftp: IPv6 (`EPRT`), the `-T` switches, wildcards in the
     local name of put/send/append, packet tracing, and, as in XP, no passive mode (so no transfer
     through NAT or the user network of QEMU); arp reads the tables of iphlpapi, not the SNMP agent
-    XP's arp loads. Still without source and not written: rcp, rsh, rexec. netsh.exe is not built
+    XP's arp loads. rcp, rsh and rexec are left out (not wanted). XP's ftp, nslookup and finger are
+    ports of Berkeley programs (their notices are in the binaries): the BSD sources are where to
+    look when one of these misbehaves. netsh.exe is not built
     (`TARGETTYPE=PROGLIB`); net1.exe imports netrap.dll, which is not built.
   - *ipconfig.exe* does not run yet: it and iphlpapi.dll (`GetAdaptersAddresses`) call netman.dll
     for the name of a connection, and netman.dll needs rasapi32, rasman, tapi32, mprapi and wzcsvc
