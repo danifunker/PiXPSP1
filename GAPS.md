@@ -292,8 +292,8 @@ setup would copy that are not built yet.)
   this is built with libslirp, privately, `pixp-build/qemu-slirp`) on a fresh installation: the
   Ethernet miniport starts, DHCP gives the address, ping to the gateway answers, and telnet connects
   over TCP to a listener on the host. Not on a Pi yet. What is not as on XP, or missing:
-  - *Names are not resolved* (`ping example.com`: "could not find host"): no DNS query leaves the
-    system, though DHCP stored the server. Not looked into yet.
+  - Names resolve (`ping example.com` answers; nslookup). The name space provider is that of
+    Windows 2000 in mswsock.dll, which hands ws2_32 the table of that release (no `NSPIoctl`).
   - *No network configuration engine* (netcfgx.dll, with netshell.dll and netman.dll: Network
     Connections, and ipconfig.exe, which imports netman.dll, does not load). What the class
     installer and the engine write is in the hive instead (`hivesys.inx` of the port): the two
@@ -316,9 +316,21 @@ setup would copy that are not built yet.)
     as one DLL the way XP has it, with msafd.dll and rnr20.dll forwarding to it; sockutil and
     libuemul under it are those of NT 4.0. Missing of XP's: the provider for system area networks
     and the Network Location Awareness service (no source).
-  - *Commands with no source in any tree* (XP, 2003, Windows 2000, NT 4.0): route, arp, nslookup,
-    hostname, ftp, finger, tftp, rcp, rsh, rexec. netsh.exe is not built (`TARGETTYPE=PROGLIB`);
-    net1.exe imports netrap.dll, which is not built.
+  - *route, arp, hostname, nslookup, ftp, finger, tftp* have no source in any tree (XP, 2003,
+    Windows 2000, NT 4.0): `ported/net/tcpip/commands/*` are the port's own, written to the
+    behaviour of the XP SP1 binaries (their switches and output, studied in the binaries), with
+    the texts of their message tables. route print, arp -a, hostname and nslookup of a name are
+    seen working in QEMU; ftp, finger and tftp are built and not run. Not in them: route: network
+    names of the NETWORKS file; nslookup: `ls` (zone transfer), `view`, `finger`, the search list
+    (the default domain alone), `d2`, the question and record sections under `set debug`, WKS,
+    MINFO and RP bodies, IPv6 servers; ftp: IPv6 (`EPRT`), the `-T` switches, wildcards in the
+    local name of put/send/append, packet tracing, and, as in XP, no passive mode (so no transfer
+    through NAT or the user network of QEMU); arp reads the tables of iphlpapi, not the SNMP agent
+    XP's arp loads. Still without source and not written: rcp, rsh, rexec. netsh.exe is not built
+    (`TARGETTYPE=PROGLIB`); net1.exe imports netrap.dll, which is not built.
+  - *ipconfig.exe* does not run yet: it and iphlpapi.dll (`GetAdaptersAddresses`) call netman.dll
+    for the name of a connection, and netman.dll needs rasapi32, rasman, tapi32, mprapi and wzcsvc
+    under it: being built.
 - **Device installation** runs (the Plug and Play service installs a new device from its INF) and
   fails for most devices: the class installers and co-installers are refused as unsigned
   ("blocked (server install)", setupapi.log), the port's catalogs being unsigned. So devices show
