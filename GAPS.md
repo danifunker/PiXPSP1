@@ -262,6 +262,7 @@ setup would copy that are not built yet.)
 - **The SDK for programs built with Visual C++ of today** (`sdk/`, `build/make-xpsdk.sh`,
   2026-11-20): the port's libraries and a bridge (`xpcrt.lib`) from the headers of the Universal
   CRT to the `msvcrt.dll` of the system. Its tests pass on the port in QEMU, built with the cross
-  compiler (`sdk/xpcc.sh`). Missing, listed in `sdk/README.md`: the C++ standard library,
+  compiler (`sdk/xpcc.sh`), the C++ standard library of the compiler included (static). Missing,
+  listed in `sdk/README.md`: its threads and file system,
   thread-safe statics, whatever of the Universal CRT is not bridged yet, and a trial of the
   Visual Studio 2017 toolset files (`sdk/vs2017`), which no Visual Studio has loaded.

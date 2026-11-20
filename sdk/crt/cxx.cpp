@@ -6,7 +6,7 @@
 //
 #include "xpcrt.h"
 
-namespace std { struct nothrow_t { }; extern const nothrow_t nothrow; const nothrow_t nothrow; }
+namespace std { struct nothrow_t { }; }      // (std::nothrow itself is in libcpmt.lib)
 
 void * __cdecl operator new(size_t size);
 void __cdecl operator delete(void *block);
