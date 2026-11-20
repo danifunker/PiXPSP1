@@ -1,3 +1,11 @@
 #ntdiff vc6/VC98/MFC/SRC/DUMPSTAK.CPP
 #crlf
-=1 1 377
+=1 1 28
++struct _AFX_SYMBOL_INFO
+=1 30 49
++	_AFX_SYMBOL_INFO &siSymbol)
+=1 80 15
++	memset(&siSymbol, 0, sizeof(_AFX_SYMBOL_INFO));
+=1 96 263
++		_AFX_SYMBOL_INFO info;
+=1 360 18

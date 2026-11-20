@@ -15,6 +15,9 @@ DLLDEF=..\src\mfc42u.def
 DLLENTRY=_DllMainCRTStartup
 DLLBASE=0x5F800000
 
+# (as MFCDLL.MAK links it: these loaded when first called)
+DELAYLOAD=comdlg32.dll;comctl32.dll;shell32.dll;advapi32.dll;wininet.dll;wsock32.dll;ole32.dll;olepro32.dll;oleaut32.dll;oledlg.dll;urlmon.dll;odbc32.dll;winspool.drv
+
 USE_MSVCRT=1
 USE_NATIVE_EH=1
 USE_RTTI=1
