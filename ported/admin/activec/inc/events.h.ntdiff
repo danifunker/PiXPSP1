@@ -1,0 +1,19 @@
+#ntdiff nt/admin/activec/inc/events.h
+#crlf
+=1 1 109
++    typedef typename CObserverList::iterator   iterator;
+=1 111 152
++        for(typename BC::iterator iter = BC::GetObserverList().begin(); iter != BC::GetObserverList().end(); ++iter)
+=1 264 42
++        for(typename BC::iterator iter = BC::GetObserverList().begin(); iter != BC::GetObserverList().end(); ++iter)
+=1 307 43
++        for(typename BC::iterator iter = BC::GetObserverList().begin(); iter != BC::GetObserverList().end(); ++iter)
+=1 351 44
++        for(typename BC::iterator iter = BC::GetObserverList().begin(); iter != BC::GetObserverList().end(); ++iter)
+=1 396 45
++        for(typename BC::iterator iter = BC::GetObserverList().begin(); iter != BC::GetObserverList().end(); ++iter)
+=1 442 46
++        for(typename BC::iterator iter = BC::GetObserverList().begin(); iter != BC::GetObserverList().end(); ++iter)
+=1 489 58
++    typedef typename CSourceList::iterator   iterator;
+=1 548 290

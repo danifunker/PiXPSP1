@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/inc/countof.h
+#crlf
+=1 1 29
++// (the check of the compiler version that stood here stopped every newer compiler; the macro below is used as before)
+=1 33 11

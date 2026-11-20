@@ -1,0 +1,18 @@
+#ntdiff nt/admin/activec/inc/mmctempl.h
+#crlf
+=1 1 643
++typename CList<TYPE, ARG_TYPE>::CNode*
++CList<TYPE, ARG_TYPE>::NewNode(typename CList<TYPE, ARG_TYPE>::CNode* pPrev, typename CList<TYPE, ARG_TYPE>::CNode* pNext)
+=1 646 427
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1074 43
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1118 232
++    BOOL Lookup(typename BASE_CLASS::BASE_ARG_KEY key, VALUE& rValue) const
++        { return BASE_CLASS::Lookup(key, (typename BASE_CLASS::BASE_VALUE&)rValue); }
+=1 1352 2
++    VALUE& operator[](typename BASE_CLASS::BASE_ARG_KEY key)
+=1 1355 12
++        { BASE_CLASS::GetNextAssoc(rPosition, (typename BASE_CLASS::BASE_KEY&)rKey,
++            (typename BASE_CLASS::BASE_VALUE&)rValue); }
+=1 1369 4

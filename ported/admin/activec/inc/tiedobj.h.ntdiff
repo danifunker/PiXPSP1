@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/inc/tiedobj.h
+#crlf
+=1 1 170
++    friend TiedObjectClass;    // ("friend class" of a template parameter is not C++)
+=1 172 149

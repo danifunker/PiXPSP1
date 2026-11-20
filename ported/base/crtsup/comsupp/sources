@@ -1,0 +1,19 @@
+!IF 0
+
+comsupp.lib: the COM support library of the compiler, which comdef.h and comutil.h name
+(#pragma comment(lib, "comsupp.lib")): the functions behind _com_error, _bstr_t and _variant_t.
+The XP tree has it as an x86 library alone, and no tree its source; this is the port's, written
+to the documented behaviour of each function. So far: raising errors and the string conversions.
+
+!ENDIF
+
+TARGETNAME=comsupp
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+PASS1_PUBLISH={$(O)\comsupp.lib=$(SDK_LIB_PATH)\comsupp.lib}
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+SOURCES=comsupp.cpp
