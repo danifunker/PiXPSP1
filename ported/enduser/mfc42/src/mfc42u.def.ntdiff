@@ -1,76 +1,60 @@
 #ntdiff vc6/VC98/MFC/SRC/PLATFORM/MFC42U.DEF
 #crlf
 =1 1 984
-+;PIXP-MISSING ??8@YAHABU_GUID@@0@Z @ 1221 NONAME
++; (PiXP: not exported: an inline helper of the headers that the Alpha release of 1998 happened to
++; have a copy of)
++;??8@YAHABU_GUID@@0@Z @ 1221 NONAME
 =1 986 13
-+;PIXP-MISSING ??9@YAHABU_GUID@@0@Z @ 1235 NONAME
++;??9@YAHABU_GUID@@0@Z @ 1235 NONAME
 =1 1000 1250
-+;PIXP-MISSING ?ConstructElements@@YAXPAVCOleVariant@@H@Z @ 2486 NONAME
-+;PIXP-MISSING ?ConstructElements@@YAXPAVCString@@H@Z @ 2487 NONAME
++ ??$ConstructElements@VCOleVariant@@@@YAXPAVCOleVariant@@H@Z @ 2486 NONAME
++ ??$ConstructElements@VCString@@@@YAXPAVCString@@H@Z @ 2487 NONAME
 =1 2252 28
-+;PIXP-MISSING ?CopyElements@@YAXPAVCOleVariant@@PBV1@H@Z @ 2516 NONAME
-+;PIXP-MISSING ?CopyElements@@YAXPAVCString@@PBV1@H@Z @ 2517 NONAME
++ ??$CopyElements@VCOleVariant@@@@YAXPAVCOleVariant@@PBV0@H@Z @ 2516 NONAME
++ ??$CopyElements@VCString@@@@YAXPAVCString@@PBV0@H@Z @ 2517 NONAME
 =1 2282 396
-+;PIXP-MISSING ?DestructElements@@YAXPAVCOleVariant@@H@Z @ 2914 NONAME
-+;PIXP-MISSING ?DestructElements@@YAXPAVCString@@H@Z @ 2915 NONAME
++ ??$DestructElements@VCOleVariant@@@@YAXPAVCOleVariant@@H@Z @ 2914 NONAME
++ ??$DestructElements@VCString@@@@YAXPAVCString@@H@Z @ 2915 NONAME
 =1 2680 371
-+;PIXP-MISSING ?FireEventV@COleControl@@IAAXJPAEUva_list@@@Z @ 3287 NONAME
++ ?FireEventV@COleControl@@IAAXJPAEPAD@Z @ 3287 NONAME
 =1 3052 39
-+;PIXP-MISSING ?FormatV@CString@@QAAXPBGUva_list@@@Z @ 3327 NONAME
++ ?FormatV@CString@@QAAXPBGPAD@Z @ 3327 NONAME
 =1 3092 617
-+;PIXP-MISSING ?GetLength64@CFileFind@@QBA_JXZ @ 3945 NONAME
-+;PIXP-MISSING ?GetLength64@CGopherFileFind@@UBA_JXZ @ 3946 NONAME
++;?GetLength64@CFileFind@@QBA_JXZ @ 3945 NONAME
++;?GetLength64@CGopherFileFind@@UBA_JXZ @ 3946 NONAME
 =1 3711 696
-+;PIXP-MISSING ?HasChildStyle@@YAHPAVCWnd@@@Z @ 4643 NONAME
++;?HasChildStyle@@YAHPAVCWnd@@@Z @ 4643 NONAME
 =1 4408 1
 + ??$HashKey@ABUtagVARIANT@@@@YAIABUtagVARIANT@@@Z @ 4645 NONAME
-+;PIXP-MISSING ?HashKey@@YAIK@Z @ 4646 NONAME
++ ??$HashKey@K@@YAIK@Z @ 4646 NONAME
 + ??$HashKey@PBG@@YAIPBG@Z @ 4647 NONAME
-+;PIXP-MISSING xxxxyyyzzz=?HashKey@@YAIPBG@Z @ 4648 NONAME
++;xxxxyyyzzz=?HashKey@@YAIPBG@Z @ 4648 NONAME
 =1 4413 156
-+;PIXP-MISSING ?InvokeHelperV@COleControlSite@@UAAXJGGPAXPBEUva_list@@@Z @ 4805 NONAME
-+;PIXP-MISSING ?InvokeHelperV@COleDispatchDriver@@QAAXJGGPAXPBEUva_list@@@Z @ 4806 NONAME
++ ?InvokeHelperV@COleControlSite@@UAAXJGGPAXPBEPAD@Z @ 4805 NONAME
++ ?InvokeHelperV@COleDispatchDriver@@QAAXJGGPAXPBEPAD@Z @ 4806 NONAME
 =1 4571 10
-+;PIXP-MISSING ?IsControlParent@@YAHPAVCWnd@@@Z @ 4817 NONAME
++;?IsControlParent@@YAHPAVCWnd@@@Z @ 4817 NONAME
 =1 4582 26
-+;PIXP-MISSING ?IsEqualGUID@@YAHABU_GUID@@0@Z @ 4844 NONAME
++;?IsEqualGUID@@YAHABU_GUID@@0@Z @ 4844 NONAME
 =1 4609 94
-+;PIXP-MISSING ?KillTimer@CWnd@@QAAHH@Z @ 4939 NONAME
++ ?KillTimer@CWnd@@QAAHI@Z @ 4939 NONAME
 =1 4704 225
-+;PIXP-MISSING ?ocslen@@YAIPBG@Z @ 5165 NONAME
-=1 4930 454
-+;PIXP-MISSING ?OnLButtonUp@CWnd@@IAAXIVCPoint@@@Z @ 5620 NONAME
-=1 5385 3
-+;PIXP-MISSING ?OnMButtonDblClk@CWnd@@IAAXIVCPoint@@@Z @ 5624 NONAME
-=1 5389 1
-+;PIXP-MISSING ?OnMButtonDown@CWnd@@IAAXIVCPoint@@@Z @ 5626 NONAME
-=1 5391 1
-+;PIXP-MISSING ?OnMButtonUp@CWnd@@IAAXIVCPoint@@@Z @ 5628 NONAME
-=1 5393 19
-+;PIXP-MISSING ?OnMouseMove@CWnd@@IAAXIVCPoint@@@Z @ 5648 NONAME
-=1 5413 132
-+;PIXP-MISSING ?OnRButtonDblClk@CWnd@@IAAXIVCPoint@@@Z @ 5781 NONAME
-=1 5546 1
-+;PIXP-MISSING ?OnRButtonDown@CWnd@@IAAXIVCPoint@@@Z @ 5783 NONAME
-=1 5548 1
-+;PIXP-MISSING ?OnRButtonUp@CWnd@@IAAXIVCPoint@@@Z @ 5785 NONAME
-=1 5550 404
-+;PIXP-MISSING ?PushStackArgs@CCmdTarget@@IAAJPAEPBEPAXGPAUtagDISPPARAMS@@PAIPAUtagVARIANT@@@Z @ 6190 NONAME
++;?ocslen@@YAIPBG@Z @ 5165 NONAME
+=1 4930 1024
++ ?PushStackArgs@CCmdTarget@@IAAJPAEPBEPAXGPAUtagDISPPARAMS@@PAIPAUtagVARIANT@@I@Z @ 6190 NONAME
 =1 5955 562
-+;PIXP-MISSING ?SerializeElements@@YAXAAVCArchive@@PAVCOleVariant@@H@Z @ 6753 NONAME
-+;PIXP-MISSING ?SerializeElements@@YAXAAVCArchive@@PAVCString@@H@Z @ 6754 NONAME
-=1 6519 33
-+;PIXP-MISSING ?SetAt@CStringArray@@QAAXHPBG@Z @ 6788 NONAME
-=1 6553 271
-+;PIXP-MISSING ?SetPropertyV@COleControlSite@@UAAXJGUva_list@@@Z @ 7060 NONAME
++ ??$SerializeElements@VCOleVariant@@@@YAXAAVCArchive@@PAVCOleVariant@@H@Z @ 6753 NONAME
++ ??$SerializeElements@VCString@@@@YAXAAVCArchive@@PAVCString@@H@Z @ 6754 NONAME
+=1 6519 305
++ ?SetPropertyV@COleControlSite@@UAAXJGPAD@Z @ 7060 NONAME
 =1 6825 184
-+;PIXP-MISSING ?TestExStyle@@YAKPAVCWnd@@K@Z @ 7245 NONAME
-+;PIXP-MISSING ?TestStyle@@YAKPAVCWnd@@K@Z @ 7246 NONAME
++;?TestExStyle@@YAKPAVCWnd@@K@Z @ 7245 NONAME
++;?TestStyle@@YAKPAVCWnd@@K@Z @ 7246 NONAME
 =1 7011 126
-+;PIXP-MISSING ?wcschr@@YAPAGPAGG@Z @ 7373 NONAME
-+;PIXP-MISSING ?wcspbrk@@YAPAGPAGPBG@Z @ 7374 NONAME
-+;PIXP-MISSING ?wcsrchr@@YAPAGPAGG@Z @ 7375 NONAME
-+;PIXP-MISSING ?wcsstr@@YAPAGPAGPBG@Z @ 7376 NONAME
++;?wcschr@@YAPAGPAGG@Z @ 7373 NONAME
++;?wcspbrk@@YAPAGPAGPBG@Z @ 7374 NONAME
++;?wcsrchr@@YAPAGPAGG@Z @ 7375 NONAME
++;?wcsstr@@YAPAGPAGPBG@Z @ 7376 NONAME
 =1 7141 56
 +; (PiXP: the six that follow are in no source of the library: objects of the Alpha release alone,
 +; al-compu.obj, kept there for programs built with earlier libraries. ARM has no such programs.)
@@ -83,17 +67,17 @@
 =1 7203 52
 + ??$HashKey@PBD@@YAIPBD@Z @ 7491 NONAME
 =1 7256 40
-+;PIXP-MISSING ??0COleVariant@@QAA@PBU_ITEMIDLIST@@@Z @ 7529 NONAME
++ ??0COleVariant@@QAA@PFBU_ITEMIDLIST@@@Z @ 7529 NONAME
 =1 7297 49
-+;PIXP-MISSING ??3@YAXPAX0@Z @ 7579 NONAME
++;??3@YAXPAX0@Z @ 7579 NONAME
 =1 7347 115
-+;PIXP-MISSING ?FreeData@CString@@KIXPAUCStringData@@@Z @ 7695 NONAME
++ ?FreeData@CString@@KAXPAUCStringData@@@Z @ 7695 NONAME
 =1 7463 13
-+;PIXP-MISSING ?GetCookie@CInternetSession@@SAHPBDPBGAAVCString@@@Z @ 7709 NONAME
-+;PIXP-MISSING ?GetCookie@CInternetSession@@SAHPBDPBGPAGK@Z @ 7710 NONAME
-+;PIXP-MISSING ?GetCookieLength@CInternetSession@@SAKPBDPBG@Z @ 7711 NONAME
++ ?GetCookie@CInternetSession@@SAHPBG0AAVCString@@@Z @ 7709 NONAME
++ ?GetCookie@CInternetSession@@SAHPBG0PAGK@Z @ 7710 NONAME
++ ?GetCookieLength@CInternetSession@@SAKPBG0@Z @ 7711 NONAME
 =1 7479 121
-+;PIXP-MISSING ?Navigate2@CHtmlView@@QAAXPAU_ITEMIDLIST@@KPBG@Z @ 7833 NONAME
++ ?Navigate2@CHtmlView@@QAAXPFAU_ITEMIDLIST@@KPBG@Z @ 7833 NONAME
 =1 7601 88
-+;PIXP-MISSING ?SetCookie@CInternetSession@@SAHPBDPBG1@Z @ 7922 NONAME
++ ?SetCookie@CInternetSession@@SAHPBG00@Z @ 7922 NONAME
 =1 7690 50

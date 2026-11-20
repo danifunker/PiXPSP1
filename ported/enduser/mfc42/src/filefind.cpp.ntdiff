@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/FILEFIND.CPP
 #crlf
-=1 1 363
+=1 1 323
++#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)
+=1 325 39
