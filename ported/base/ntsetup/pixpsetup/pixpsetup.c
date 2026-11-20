@@ -24,7 +24,9 @@ Abstract:
         CopySystemProfile of userenv.dll), saves the hive of the
         default user, and registers the DLLs syssetup.inf names
         (RegisterOleControls of ctls.c), installs the device setup
-        classes (InstallPnpClassInstallers of syspnp.c), makes the Start menu (the groups
+        classes (InstallPnpClassInstallers of syspnp.c) and the devices the
+        Plug and Play service names (InstallPnpDevices), with the policy
+        for unsigned files set to ignore, makes the Start menu (the groups
         and items of syssetup.inf, CreateStartMenuItems of strtmenu.c, and
         the ProfileItems of the INFs and optional components setup
         installs, for the programs that are on the disk), and runs the
@@ -50,6 +52,7 @@ Abstract:
 #include <ntlsa.h>
 #include <lm.h>
 #include <setupapi.h>
+#include <regstr.h>
 #include <sxsapi.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -1063,6 +1066,450 @@ Routine Description:
     return Result;
 }
 
+//
+// The device installation of GUI setup (syssetup\syspnp.c, InstallPnpDevices).
+// In a boot in which setup is in progress the Plug and Play service installs
+// no device itself: it waits for setup to make a named pipe, writes the
+// instance of each device that needs installation into it, in batches each
+// ended by an empty name, and goes on to the next batch, after it has
+// enumerated the devices again, when setup signals that it has done one
+// (umpnpmgr\revent.c, ThreadProc_GuiSetupDeviceInstall: two passes, as
+// setup has two). Setup, a program with a window station, installs each
+// device; the service, which has none, refuses whatever is not signed.
+//
+
+#define PNP_NEW_HW_PIPE             L"\\\\.\\pipe\\PNP_New_HW_Found"
+#define PNP_CREATE_PIPE_EVENT       L"PNP_Create_Pipe_Event"
+#define PNP_BATCH_PROCESSED_EVENT   L"PNP_Batch_Processed_Event"
+#define PNP_PIPE_TIMEOUT            60000
+#define PNP_CONNECT_TIMEOUT         (2 * 60 * 1000)
+#define PNP_READ_TIMEOUT            (10 * 60 * 1000)
+#define PNP_DEVICE_TIMEOUT          (5 * 60 * 1000)
+#define PNP_DEVICE_ID_LENGTH        200
+
+typedef VOID (WINAPI *PSETUP_GET_REAL_SYSTEM_TIME)(LPSYSTEMTIME);
+
+typedef struct _PNP_DEVICE_CONTEXT {
+    HDEVINFO DeviceInfoSet;
+    SP_DEVINFO_DATA DeviceInfoData;
+    WCHAR DeviceId[PNP_DEVICE_ID_LENGTH];
+} PNP_DEVICE_CONTEXT, *PPNP_DEVICE_CONTEXT;
+
+static
+VOID
+SetCodeSigningPolicy (
+    IN BOOL DriverSigning,
+    IN BYTE NewPolicy
+    )
+
+/*++
+
+Routine Description:
+
+    This function sets the policy of the system for files that are not
+    signed, of drivers or of the rest, as setup does for the DriverSigningPolicy
+    and NonDriverSigningPolicy of an answer file (SetCodeSigningPolicy of
+    syssetup\crypto.c): through the routine of the setup API that stores the
+    value with its hash, given the seed of the installation. Where that
+    routine could not store it (it needs a cryptographic provider for the
+    hash), the value alone is written.
+
+--*/
+
+{
+    PCWSTR KeyName = DriverSigning ? L"Software\\Microsoft\\Driver Signing" : L"Software\\Microsoft\\Non-Driver Signing";
+    PSETUP_GET_REAL_SYSTEM_TIME GetRealSystemTime;
+    SYSTEMTIME RealSystemTime;
+    DWORD Seed = 0;
+    DWORD Size;
+    DWORD Type;
+    DWORD Data = 0xFFFFFFFF;
+    HKEY Key;
+    LONG Error;
+
+    Error = RegCreateKeyExW(HKEY_LOCAL_MACHINE, KeyName, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &Key, NULL);
+    if (Error != ERROR_SUCCESS) {
+        Log("the signing policy, %ls: error %ld", KeyName, Error);
+        return;
+    }
+
+    RegCloseKey(Key);
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"System\\WPA\\PnP", 0, KEY_READ, &Key) == ERROR_SUCCESS) {
+        Size = sizeof(Seed);
+        if (RegQueryValueExW(Key, L"seed", NULL, &Type, (PBYTE)&Seed, &Size) != ERROR_SUCCESS ||
+            Type != REG_DWORD || Size != sizeof(Seed)) {
+
+            Seed = 0;
+        }
+
+        RegCloseKey(Key);
+    }
+
+    GetRealSystemTime = (PSETUP_GET_REAL_SYSTEM_TIME)GetProcAddress(GetModuleHandleW(L"setupapi.dll"),
+                                                                    "pSetupGetRealSystemTime");
+
+    if (GetRealSystemTime != NULL) {
+        ZeroMemory(&RealSystemTime, sizeof(RealSystemTime));
+        RealSystemTime.wDayOfWeek = (WORD)(DriverSigning ? 4 : 0);
+        RealSystemTime.wMinute = LOWORD(Seed);
+        RealSystemTime.wYear = HIWORD(Seed);
+        RealSystemTime.wMilliseconds = (WORD)(((WORD)NewPolicy) << 10);
+        GetRealSystemTime(&RealSystemTime);
+    }
+
+    Error = RegOpenKeyExW(HKEY_LOCAL_MACHINE, KeyName, 0, KEY_READ | KEY_WRITE, &Key);
+    if (Error == ERROR_SUCCESS) {
+        Size = sizeof(Data);
+        if (RegQueryValueExW(Key, L"Policy", NULL, &Type, (PBYTE)&Data, &Size) != ERROR_SUCCESS ||
+            Type != REG_BINARY || Size < sizeof(BYTE) || *(PBYTE)&Data != NewPolicy) {
+
+            Error = RegSetValueExW(Key, L"Policy", 0, REG_BINARY, &NewPolicy, sizeof(NewPolicy));
+            Log("the signing policy, %ls: %u written (status %ld)", KeyName, NewPolicy, Error);
+
+        } else {
+            Log("the signing policy, %ls: %u", KeyName, NewPolicy);
+        }
+
+        RegCloseKey(Key);
+    }
+
+    return;
+}
+
+static
+DWORD
+WINAPI
+InstallDeviceThread (
+    IN PVOID Parameter
+    )
+
+/*++
+
+Routine Description:
+
+    This function installs one device the Plug and Play service named: the
+    best of the drivers compatible with it, as setup installs a device it
+    was told of (pInstallPnpEnumeratedDeviceThread of syspnp.c): the
+    installers asked whether to, the files of the driver copied from the
+    installation source (those it has), the co-installers registered, the
+    interfaces and the device installed. A device no INF describes has the
+    null driver, so that it is not found new at each boot.
+
+--*/
+
+{
+    PPNP_DEVICE_CONTEXT Context = Parameter;
+    HDEVINFO Set = Context->DeviceInfoSet;
+    PSP_DEVINFO_DATA Device = &Context->DeviceInfoData;
+    SP_DEVINSTALL_PARAMS_W Params;
+    SP_DRVINFO_DATA_W Driver;
+    HSPFILEQ Queue;
+    PVOID QueueContext;
+    DWORD Error;
+
+    Params.cbSize = sizeof(Params);
+    if (!SetupDiGetDeviceInstallParamsW(Set, Device, &Params)) {
+        Log("device %ls: its install parameters, error %lx", Context->DeviceId, GetLastError());
+        return 1;
+    }
+
+    Params.Flags |= DI_QUIETINSTALL;
+    SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
+    if (!SetupDiBuildDriverInfoList(Set, Device, SPDIT_COMPATDRIVER) ||
+        !SetupDiCallClassInstaller(DIF_SELECTBESTCOMPATDRV, Set, Device)) {
+
+        Error = GetLastError();
+        if (Error != ERROR_NO_COMPAT_DRIVERS) {
+            Log("device %ls: no driver chosen, error %lx", Context->DeviceId, Error);
+            return 1;
+        }
+
+        //
+        // The null driver (SyssetupInstallNullDriver): first as it is, then
+        // marked as an installation that failed.
+        //
+
+        SetupDiSetSelectedDriverW(Set, Device, NULL);
+        if (SetupDiCallClassInstaller(DIF_INSTALLDEVICE, Set, Device)) {
+            Log("device %ls: no driver, the null driver installed", Context->DeviceId);
+            return 0;
+        }
+
+        Params.cbSize = sizeof(Params);
+        if (SetupDiGetDeviceInstallParamsW(Set, Device, &Params)) {
+            Params.Flags |= DI_QUIETINSTALL;
+            Params.FlagsEx |= DI_FLAGSEX_SETFAILEDINSTALL;
+            SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
+        }
+
+        if (SetupDiCallClassInstaller(DIF_INSTALLDEVICE, Set, Device)) {
+            Log("device %ls: no driver, marked so", Context->DeviceId);
+            return 0;
+        }
+
+        Log("device %ls: no driver, and the null driver: error %lx", Context->DeviceId, GetLastError());
+        return 1;
+    }
+
+    Driver.cbSize = sizeof(Driver);
+    if (!SetupDiGetSelectedDriverW(Set, Device, &Driver)) {
+        Driver.Description[0] = 0;
+    }
+
+    if (!SetupDiCallClassInstaller(DIF_ALLOW_INSTALL, Set, Device) &&
+        (Error = GetLastError()) != ERROR_DI_DO_DEFAULT) {
+
+        Log("device %ls (%ls): its installers do not allow it, error %lx", Context->DeviceId, Driver.Description, Error);
+        return 1;
+    }
+
+    //
+    // The files of the driver: queued by the installers, copied here from
+    // the source, without the dialogs of the default callback.
+    //
+
+    Queue = SetupOpenFileQueue();
+    if (Queue != INVALID_HANDLE_VALUE) {
+        Params.cbSize = sizeof(Params);
+        if (SetupDiGetDeviceInstallParamsW(Set, Device, &Params)) {
+            Params.Flags |= DI_NOVCP | DI_FORCECOPY;
+            Params.FileQueue = Queue;
+            SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
+            if (!SetupDiCallClassInstaller(DIF_INSTALLDEVICEFILES, Set, Device)) {
+                Log("device %ls (%ls): its files, error %lx", Context->DeviceId, Driver.Description, GetLastError());
+
+            } else {
+                QueueContext = SetupInitDefaultQueueCallbackEx(NULL, INVALID_HANDLE_VALUE, 0, 0, NULL);
+                if (QueueContext != NULL) {
+                    if (!SetupCommitFileQueueW(NULL, Queue, ComponentCopyCallback, QueueContext)) {
+                        Log("device %ls (%ls): copying its files, error %lx", Context->DeviceId, Driver.Description, GetLastError());
+                    }
+
+                    SetupTermDefaultQueueCallback(QueueContext);
+                }
+            }
+
+            Params.cbSize = sizeof(Params);
+            if (SetupDiGetDeviceInstallParamsW(Set, Device, &Params)) {
+                Params.Flags &= ~(DI_NOVCP | DI_FORCECOPY);
+                Params.Flags |= DI_NOFILECOPY | DI_QUIETINSTALL;
+                Params.FileQueue = NULL;
+                SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
+            }
+        }
+
+        SetupCloseFileQueue(Queue);
+    }
+
+    if (!SetupDiCallClassInstaller(DIF_REGISTER_COINSTALLERS, Set, Device)) {
+        Log("device %ls (%ls): its co-installers, error %lx", Context->DeviceId, Driver.Description, GetLastError());
+    }
+
+    if (!SetupDiCallClassInstaller(DIF_INSTALLINTERFACES, Set, Device)) {
+        Log("device %ls (%ls): its interfaces, error %lx", Context->DeviceId, Driver.Description, GetLastError());
+    }
+
+    if (!SetupDiCallClassInstaller(DIF_INSTALLDEVICE, Set, Device)) {
+        Log("device %ls (%ls): not installed, error %lx", Context->DeviceId, Driver.Description, GetLastError());
+        return 1;
+    }
+
+    Log("device %ls: installed, %ls", Context->DeviceId, Driver.Description);
+    return 0;
+}
+
+static
+BOOL
+WaitOverlapped (
+    IN HANDLE File,
+    IN LPOVERLAPPED Overlapped,
+    IN BOOL Started,
+    IN DWORD Timeout,
+    OUT PDWORD Transferred
+    )
+
+/*++
+
+Routine Description:
+
+    This function ends an overlapped operation on the pipe: the operation
+    done, or pending and waited for no longer than the timeout, after which
+    it is cancelled.
+
+--*/
+
+{
+    DWORD Error;
+
+    *Transferred = 0;
+    if (!Started) {
+        Error = GetLastError();
+        if (Error == ERROR_PIPE_CONNECTED) {
+            return TRUE;
+        }
+
+        if (Error != ERROR_IO_PENDING) {
+            return FALSE;
+        }
+
+        if (WaitForSingleObject(Overlapped->hEvent, Timeout) != WAIT_OBJECT_0) {
+            CancelIo(File);
+            WaitForSingleObject(Overlapped->hEvent, 5000);
+            SetLastError(ERROR_TIMEOUT);
+            return FALSE;
+        }
+    }
+
+    return GetOverlappedResult(File, Overlapped, Transferred, FALSE);
+}
+
+static
+VOID
+InstallPnpDevices (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function installs the devices the Plug and Play service found: it
+    is setup's end of the pipe of that service, for the two passes the
+    service makes. No wait is without an end: a service that does not come
+    to the pipe (it is not in its setup mode) leaves the devices to be
+    installed as on any later boot.
+
+--*/
+
+{
+    HANDLE PipeEvent;
+    HANDLE BatchEvent;
+    HANDLE Pipe;
+    HANDLE Thread;
+    OVERLAPPED Overlapped;
+    WCHAR DeviceId[PNP_DEVICE_ID_LENGTH + 1];
+    PPNP_DEVICE_CONTEXT Context;
+    DWORD Transferred;
+    DWORD ThreadId;
+    ULONG Pass;
+    ULONG Devices = 0;
+    BOOL Started;
+
+    PipeEvent = CreateEventW(NULL, TRUE, FALSE, PNP_CREATE_PIPE_EVENT);
+    BatchEvent = CreateEventW(NULL, TRUE, FALSE, PNP_BATCH_PROCESSED_EVENT);
+    ZeroMemory(&Overlapped, sizeof(Overlapped));
+    Overlapped.hEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (PipeEvent == NULL || BatchEvent == NULL || Overlapped.hEvent == NULL) {
+        Log("the devices: the events of the Plug and Play service, error %lu", GetLastError());
+        return;
+    }
+
+    for (Pass = 1; Pass <= 2; Pass += 1) {
+        Pipe = CreateNamedPipeW(PNP_NEW_HW_PIPE,
+                                PIPE_ACCESS_INBOUND | FILE_FLAG_OVERLAPPED,
+                                PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE,
+                                1,
+                                sizeof(DeviceId),
+                                sizeof(DeviceId),
+                                PNP_PIPE_TIMEOUT,
+                                NULL);
+
+        SetEvent(PipeEvent);
+        if (Pipe == INVALID_HANDLE_VALUE) {
+            Log("the devices: the pipe of the Plug and Play service, error %lu", GetLastError());
+            break;
+        }
+
+        ResetEvent(Overlapped.hEvent);
+        Started = ConnectNamedPipe(Pipe, &Overlapped);
+        if (!WaitOverlapped(Pipe, &Overlapped, Started, PNP_CONNECT_TIMEOUT, &Transferred)) {
+            Log("the devices, pass %lu: the Plug and Play service did not open the pipe, error %lu", Pass, GetLastError());
+            CloseHandle(Pipe);
+            break;
+        }
+
+        for (;;) {
+            ResetEvent(Overlapped.hEvent);
+            ZeroMemory(DeviceId, sizeof(DeviceId));
+            Started = ReadFile(Pipe, DeviceId, sizeof(DeviceId) - sizeof(WCHAR), &Transferred, &Overlapped);
+            if (!WaitOverlapped(Pipe, &Overlapped, Started, PNP_READ_TIMEOUT, &Transferred)) {
+
+                //
+                // (the service closes the pipe at the end of a pass)
+                //
+
+                if (GetLastError() != ERROR_BROKEN_PIPE) {
+                    Log("the devices, pass %lu: reading the pipe, error %lu", Pass, GetLastError());
+                }
+
+                break;
+            }
+
+            if (DeviceId[0] == 0) {
+                SetEvent(BatchEvent);
+                continue;
+            }
+
+            Devices += 1;
+            Context = LocalAlloc(LPTR, sizeof(PNP_DEVICE_CONTEXT));
+            if (Context == NULL) {
+                continue;
+            }
+
+            wcsncpy(Context->DeviceId, DeviceId, PNP_DEVICE_ID_LENGTH - 1);
+            Context->DeviceInfoSet = SetupDiCreateDeviceInfoList(NULL, NULL);
+            Context->DeviceInfoData.cbSize = sizeof(SP_DEVINFO_DATA);
+            if (Context->DeviceInfoSet == INVALID_HANDLE_VALUE ||
+                !SetupDiOpenDeviceInfoW(Context->DeviceInfoSet, DeviceId, NULL, 0, &Context->DeviceInfoData)) {
+
+                Log("device %ls: not opened, error %lx", DeviceId, GetLastError());
+                if (Context->DeviceInfoSet != INVALID_HANDLE_VALUE) {
+                    SetupDiDestroyDeviceInfoList(Context->DeviceInfoSet);
+                }
+
+                LocalFree(Context);
+                continue;
+            }
+
+            //
+            // (on a thread, as setup has it: an installer that does not
+            // return is left behind, with what it holds)
+            //
+
+            Thread = CreateThread(NULL, 0, InstallDeviceThread, Context, 0, &ThreadId);
+            if (Thread == NULL) {
+                InstallDeviceThread(Context);
+
+            } else if (WaitForSingleObject(Thread, PNP_DEVICE_TIMEOUT) != WAIT_OBJECT_0) {
+                Log("device %ls: its installation does not end, left", DeviceId);
+                CloseHandle(Thread);
+                continue;
+
+            } else {
+                CloseHandle(Thread);
+            }
+
+            SetupDiDestroyDeviceInfoList(Context->DeviceInfoSet);
+            LocalFree(Context);
+        }
+
+        DisconnectNamedPipe(Pipe);
+        CloseHandle(Pipe);
+        Log("the devices: pass %lu done", Pass);
+    }
+
+    //
+    // (a service still waiting for a batch is let go)
+    //
+
+    SetEvent(BatchEvent);
+    CloseHandle(Overlapped.hEvent);
+    CloseHandle(BatchEvent);
+    CloseHandle(PipeEvent);
+    Log("the devices: %lu named by the Plug and Play service", Devices);
+    return;
+}
+
 static
 VOID
 InstallWinsockCatalog (
@@ -1660,10 +2107,25 @@ Routine Description:
     RegisterOleControls();
 
     //
+    // The policy for files that are not signed: none are, the port having
+    // no catalog of its files, so both are installed without a question,
+    // as an answer file with DriverSigningPolicy=Ignore has it.
+    //
+
+    SetCodeSigningPolicy(TRUE, DRIVERSIGN_NONE);
+    SetCodeSigningPolicy(FALSE, DRIVERSIGN_NONE);
+
+    //
     // The device setup classes, their installers registered.
     //
 
     InstallDeviceClasses();
+
+    //
+    // The devices the Plug and Play service found.
+    //
+
+    InstallPnpDevices();
 
     //
     // The Winsock catalog of TCP/IP.
