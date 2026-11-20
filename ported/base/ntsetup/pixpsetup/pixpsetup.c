@@ -853,6 +853,10 @@ Return Value:
     WCHAR Path[MAX_PATH * 2];
     PWSTR Name;
     PWSTR End;
+    typedef BOOL (WINAPI *PGET_SPECIAL_FOLDER_PATH)(HWND Owner, PWSTR Path, INT Folder, BOOL Create);
+    PGET_SPECIAL_FOLDER_PATH GetSpecialFolderPath;
+    HMODULE Shell;
+    BOOL Found;
 
     *IsLink = FALSE;
     Program[0] = 0;
@@ -885,22 +889,31 @@ Return Value:
         Path[2] = 0;
         break;
 
-    case 16422:
-        if (GetEnvironmentVariableW(L"ProgramFiles", Path, MAX_PATH) == 0) {
-            return TRUE;
-        }
-
-        break;
-
-    case 16427:
-        if (GetEnvironmentVariableW(L"CommonProgramFiles", Path, MAX_PATH) == 0) {
-            return TRUE;
-        }
-
-        break;
-
     default:
-        return TRUE;
+
+        //
+        // (a folder of the shell: 16384 and its number there, Program
+        // Files 16422, asked of the shell as the setup API asks it)
+        //
+
+        if (DirId < 16384) {
+            return TRUE;
+        }
+
+        Shell = LoadLibraryW(L"shell32.dll");
+        if (Shell == NULL) {
+            return TRUE;
+        }
+
+        GetSpecialFolderPath = (PGET_SPECIAL_FOLDER_PATH)GetProcAddress(Shell, "SHGetSpecialFolderPathW");
+        Path[0] = 0;
+        Found = GetSpecialFolderPath != NULL && GetSpecialFolderPath(NULL, Path, DirId - 16384, FALSE) && Path[0] != 0;
+        FreeLibrary(Shell);
+        if (!Found) {
+            return TRUE;
+        }
+
+        break;
     }
 
     //
@@ -939,7 +952,129 @@ Return Value:
 }
 
 static
+UINT
+CALLBACK
+ComponentCopyCallback (
+    IN PVOID Context,
+    IN UINT Notification,
+    IN UINT_PTR Param1,
+    IN UINT_PTR Param2
+    )
+
+/*++
+
+Routine Description:
+
+    This function is the callback of the file queue of a component: the
+    default one, without its dialogs. A file the source lacks, or one that
+    cannot be copied, is skipped: the port does not build every file yet.
+
+--*/
+
+{
+    PFILEPATHS_W Paths;
+    PSOURCE_MEDIA_W Media;
+    WCHAR SourceFile[MAX_PATH * 2];
+
+    switch (Notification) {
+    case SPFILENOTIFY_NEEDMEDIA:
+
+        //
+        // (the queue asks for the medium of the first file it copies, and
+        // of each file it does not find: the source is a directory of the
+        // disk, so the file is there or it is not)
+        //
+
+        Media = (PSOURCE_MEDIA_W)Param1;
+        if (Media->SourcePath != NULL && Media->SourceFile != NULL &&
+            wcslen(Media->SourcePath) + wcslen(Media->SourceFile) + 2 < MAX_PATH * 2) {
+
+            wcscpy(SourceFile, Media->SourcePath);
+            wcscat(SourceFile, L"\\");
+            wcscat(SourceFile, Media->SourceFile);
+            if (GetFileAttributesW(SourceFile) != INVALID_FILE_ATTRIBUTES) {
+                return FILEOP_DOIT;
+            }
+        }
+
+        Log("component file %ls is not on the source", Media->SourceFile != NULL ? Media->SourceFile : L"?");
+        return FILEOP_SKIP;
+
+    case SPFILENOTIFY_COPYERROR:
+    case SPFILENOTIFY_RENAMEERROR:
+    case SPFILENOTIFY_DELETEERROR:
+        Paths = (PFILEPATHS_W)Param1;
+        Log("component file %ls: error %lu", Paths->Target != NULL ? Paths->Target : L"?", Paths->Win32Error);
+        return FILEOP_SKIP;
+    }
+
+    return SetupDefaultQueueCallbackW(Context, Notification, Param1, Param2);
+}
+
+static
 VOID
+CopyComponentFiles (
+    IN PCWSTR InfName,
+    IN PCWSTR SectionName
+    )
+
+/*++
+
+Routine Description:
+
+    This function copies the files of an optional component from the
+    installation source: the CopyFiles of its section, through a file queue
+    of the setup API, as the generic component DLL of setup does
+    (ocgen.dll, OC_QUEUE_FILE_OPS). Text setup leaves these files on the
+    source (their copy option in txtsetup.sif).
+
+--*/
+
+{
+    HINF Inf;
+    HSPFILEQ Queue;
+    PVOID Context;
+    WCHAR Source[MAX_PATH];
+
+    if (!GetSourcePath(Source, MAX_PATH)) {
+        return;
+    }
+
+    Inf = SetupOpenInfFileW(InfName, NULL, INF_STYLE_WIN4, NULL);
+    if (Inf == INVALID_HANDLE_VALUE) {
+        return;
+    }
+
+    //
+    // (the layout file the INF names, for where on the source its files are)
+    //
+
+    SetupOpenAppendInfFileW(NULL, Inf, NULL);
+    Queue = SetupOpenFileQueue();
+    if (Queue != INVALID_HANDLE_VALUE) {
+        if (!SetupInstallFilesFromInfSectionW(Inf, NULL, Queue, SectionName, Source, 0)) {
+            Log("the files of [%ls] of %ls: error %lu", SectionName, InfName, GetLastError());
+
+        } else {
+            Context = SetupInitDefaultQueueCallbackEx(NULL, INVALID_HANDLE_VALUE, 0, 0, NULL);
+            if (Context != NULL) {
+                if (!SetupCommitFileQueueW(NULL, Queue, ComponentCopyCallback, Context)) {
+                    Log("copying the files of [%ls] of %ls: error %lu", SectionName, InfName, GetLastError());
+                }
+
+                SetupTermDefaultQueueCallback(Context);
+            }
+        }
+
+        SetupCloseFileQueue(Queue);
+    }
+
+    SetupCloseInfFile(Inf);
+    return;
+}
+
+static
+ULONG
 InstallProfileItems (
     IN PCWSTR InfName,
     IN PCWSTR SectionName
@@ -979,7 +1114,7 @@ Routine Description:
 
     Inf = SetupOpenInfFileW(InfName, NULL, INF_STYLE_WIN4, NULL);
     if (Inf == INVALID_HANDLE_VALUE) {
-        return;
+        return 0;
     }
 
     List[0] = 0;
@@ -1007,7 +1142,7 @@ Routine Description:
 
     SetupCloseInfFile(Inf);
     if (Links == 0) {
-        return;
+        return 0;
     }
 
     GetWindowsDirectoryW(WrapperFile, MAX_PATH);
@@ -1015,7 +1150,7 @@ Routine Description:
     File = CreateFileW(WrapperFile, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (File == INVALID_HANDLE_VALUE) {
         Log("%ls: error %lu", WrapperFile, GetLastError());
-        return;
+        return 0;
     }
 
     sprintf(Text, "[Version]\r\nSignature=\"$Windows NT$\"\r\n\r\n[PixpItems]\r\nProfileItems=%s\r\n", List);
@@ -1036,7 +1171,7 @@ Routine Description:
     }
 
     DeleteFileW(WrapperFile);
-    return;
+    return Links;
 }
 
 static
@@ -1062,8 +1197,9 @@ Routine Description:
       - the optional components of sysoc.inf that the generic component
         DLL installs (ocgen.dll: accessories, games, multimedia ...): each
         section the [Optional Components] of a component's INF names, if
-        its Modes line has the typical installation (1), again the
-        ProfileItems alone.
+        its Modes line has the typical installation (1): its files copied
+        from the source, its ProfileItems, and its registry and .ini
+        lines if any of its programs is there.
 
     An item is made only if its program is on the disk.
 
@@ -1144,8 +1280,20 @@ Routine Description:
                             }
                         }
 
+                        //
+                        // The files of the component, then its items for the
+                        // programs that are there, and with any of them its
+                        // registry.
+                        //
+
                         if (Typical) {
-                            InstallProfileItems(InfName, Section);
+                            CopyComponentFiles(InfName, Section);
+                            if (InstallProfileItems(InfName, Section) != 0 &&
+                                !SetupInstallFromInfSectionW(NULL, Component, Section, SPINST_REGISTRY | SPINST_INIFILES,
+                                                             HKEY_LOCAL_MACHINE, NULL, 0, NULL, NULL, NULL, NULL)) {
+
+                                Log("the registry of [%ls] of %ls: error %lu", Section, InfName, GetLastError());
+                            }
                         }
                     } while (SetupFindNextLine(&Option, &Option));
                 }

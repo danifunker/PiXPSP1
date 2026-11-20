@@ -77,6 +77,16 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
         [ -f $S/$(echo $name | tr A-Z a-z) ] || cp "$src" $S/$(echo $name | tr A-Z a-z); k=$((k + 1))
     done < $D/report/built.txt
     echo "   $(ls $D/files | wc -l) data files of the CD and $k built images that setup copies"
+    # (and the images of the optional components, which text setup leaves on the source for GUI
+    # setup to copy: calc.exe, sol.exe ... of accessor.inf, games.inf)
+    if [ -s $D/report/gui.txt ]; then
+        g=0; while IFS=$'\t' read -r name dir tgt src; do
+            b=$(basename "$src"); u=$I/${b%.*}.unresolved
+            [ -s "$u" ] && continue
+            [ -f $S/$(echo $name | tr A-Z a-z) ] || cp "$src" $S/$(echo $name | tr A-Z a-z); g=$((g + 1))
+        done < $D/report/gui.txt
+        echo "   $g built images of optional components"
+    fi
 else
     echo "   no pixp-build/xpcd/files: only what setup loads (build/make-xpcddata.sh)"
 fi
