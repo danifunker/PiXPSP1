@@ -19,10 +19,14 @@ resolve() {
     # (from the root, name by name: the directory too may be named in another case than the tree has it,
     # \nt\COM\ole32 of com\project.mk, whose daytona.inc includes the ole.inc beside it)
     case $2 in /*) ;; *) q=$1/$2 ;; esac
+    # (the ".." taken out first, by the names alone, as Windows reads a path: the directory before one
+    # may be the port's alone, base\hals\halarm, of which ..\project.mk is that of the tree)
+    local l=
     for c in $(echo "$q" | tr '\\/' '  '); do
+        case $c in ..) l=${l% *} ;; .) ;; *) l="$l $c" ;; esac
+    done
+    for c in $l; do
         case $c in
-        ..) p=$(dirname "$p") ;;
-        .) ;;
         # (nmake's "sources." is the file sources: a trailing dot names a file of no extension)
         *) c=${c%.}; n=$(ls "${p:-/}" 2>/dev/null | grep -ix -- "$c" | head -1); [ -n "$n" ] || return 1; p=$p/$n ;;
         esac
