@@ -1,15 +1,7 @@
 #ntdiff nt/public/sdk/inc/crt/xlocale
 #crlf
-=1 1 142
-+        _F *typename _Tidyfac<_F>::_Facsav = 0;
-=1 144 6
-+                return (_X._Addfac(_Fac, typename _F::id, _F::_Getcat())); }
-=1 151 5
-+        size_t _Id = typename _F::id;
-=1 157 13
-+        int _Narrow(_E _C)      // needs typename _E::operator char()
-=1 171 118
-+        locale::id typename codecvt<_E, _To, _St>::id;
-=1 290 221
-+        locale::id typename ctype<_E>::id;
-=1 512 126
+=1 1 290
++template<> class _CRTIMP codecvt<wchar_t, char, mbstate_t> : public codecvt_base {
+=1 292 222
++template<> class _CRTIMP ctype<char> : public ctype_base {
+=1 515 123

@@ -415,3 +415,4 @@ ported/printscan/print/spooler/splsetup/util.c
 ported/shell/osshell/snapins/devmgr/snapin/utils.h
 ported/shell/themes/themeui/screensaverpg.cpp
 ported/shell/themes/themeui/guids.cpp
+ported/public/sdk/inc/mfc42/afxv_cpu.h
