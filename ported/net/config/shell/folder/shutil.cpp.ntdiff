@@ -1,0 +1,5 @@
+#ntdiff nt/net/config/shell/folder/shutil.cpp
+#crlf
+=1 1 914
++                            TraceTag(ttidShellFolder, "HrForceRefreshNoFlush -- %d entries retrieved", apidl.size());
+=1 916 581

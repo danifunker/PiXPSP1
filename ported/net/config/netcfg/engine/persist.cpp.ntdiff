@@ -1,0 +1,5 @@
+#ntdiff nt/net/config/netcfg/engine/persist.cpp
+#crlf
+=1 1 21
++#if defined (_X86_) || defined (_ARM_)
+=1 23 694
