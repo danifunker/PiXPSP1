@@ -25,7 +25,9 @@ mkdir -p $C/standin; [ -f $N4/MSVCRT.DLL ] && cp -u $N4/MSVCRT.DLL $C/standin/ms
 perl $R/tools/xpsetupfiles.pl $R/obj/xp/setup/txtsetup.sif $R/obj/xp/image $C/list/cdfiles.txt $C/report
 
 # the files of the CD not extracted yet
-cut -f4 $C/report/cddata.txt | while read -r p; do [ -f "$C/raw/$(basename "$p")" ] || echo "$p"; done > $C/report/extract.lst
+# (those text setup copies, and those it leaves on the source for the components of GUI setup:
+# wallpapers, cursors, sounds, help: guidata.txt)
+cut -f4 $C/report/cddata.txt $C/report/guidata.txt | while read -r p; do [ -f "$C/raw/$(basename "$p")" ] || echo "$p"; done > $C/report/extract.lst
 if [ -s $C/report/extract.lst ]; then
     echo ">> extracting $(wc -l < $C/report/extract.lst) files of the CD"
     7z e -y -o$C/raw "$ISO" @$C/report/extract.lst > $C/report/extract.log
@@ -40,6 +42,6 @@ while IFS=$'\t' read -r name dir tgt src; do
     *)  cp "$C/raw/$b" "$o" ;;
     esac
     n=$((n + 1))
-done < $C/report/cddata.txt
+done < <(cat $C/report/cddata.txt $C/report/guidata.txt)
 rm -rf $C/x
 echo "   $n files expanded, $(ls $C/files | wc -l) in pixp-build/xpcd/files"

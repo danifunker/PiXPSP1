@@ -73,14 +73,15 @@ setup would copy that are not built yet.)
   - an item is made only if its program is on the disk (XP has them all), by installing a section of a
     small INF that names the items left and has the component's INF appended; each item left out is
     named in `pixpsetup.log`;
-  - of an `[Infs.Always]` INF only the `ProfileItems` are done, not its files, registry or DLL
+  - of an `[Infs.Always]` INF the files are copied and the `ProfileItems` done, not its registry or DLL
     registrations (XP installs the whole section);
   - the registry of a component is installed only if one of its programs is there; the OC Manager itself
     (`sysocmgr`, the components with DLLs of their own: IIS, fax, the network components, Terminal
-    Services, Messenger) is not run; the help files of the components are not on the card;
+    Services, Messenger) is not run;
   - groups whose programs are all missing stay empty, as `syssetup.inf` makes every group.
   The card carries the built images that text setup leaves to GUI setup (`gui.txt` of
-  `tools/xpsetupfiles.pl`).
+  `tools/xpsetupfiles.pl`) and the data files of the CD among them (`guidata.txt`: 1,038
+  wallpapers, cursors, sounds, help files, fonts).
   In the menu after an installation in QEMU: Accessories (Calculator, Command Prompt, Notepad, Windows
   Explorer, the Program Compatibility Wizard, which needs the Help Center), Games (FreeCell, Minesweeper,
   Solitaire), Windows Catalog; FreeCell and Solitaire seen running from it. Left out for want of the
