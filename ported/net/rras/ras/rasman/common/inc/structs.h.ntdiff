@@ -1,0 +1,6 @@
+#ntdiff nt/net/rras/ras/rasman/common/inc/structs.h
+#crlf
+=1 1 162
++typedef VOID (* REQFUNC) (struct PortControlBlock *, PBYTE) ;    // (pPCB is declared further down: the compiler of XP took the two names for an old-style list)
++typedef VOID (* REQFUNCTHUNK) (struct PortControlBlock *, PBYTE, DWORD);
+=1 165 1578

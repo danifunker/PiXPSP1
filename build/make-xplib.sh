@@ -373,6 +373,13 @@ for l in $(macro OBJLIBFILES); do
 done
 if [ $TT = LIBRARY ]; then
   ntlib $OUT/$NAME.lib $DIR/*.obj $OLIBS && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib" || exit 1
+  # (and the resources a library directory compiles for the image that links them by their name,
+  # ..\xlate\$(O)\extapi.res of rasapi32: beside the library; a failure is said and no more)
+  for s in $(macro SOURCES); do
+    case $s in *.[Rr][Cc]) ;; *) continue ;; esac
+    f=$(inview $s); [ -f "$f" ] || continue; b=$(basename $f); b=${b%.*}
+    (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"
+  done
   # (and the libraries its makefile.inc makes beside it in pass 1, NTTARGETFILES: cmole32.lib of
   # ole32\common, of rwlock.cxx compiled once more and common.lib; tools/xpmklibs.pl reads the rules)
   if [ -n "$MK" ] && [ -n "$(macro NTTARGETFILES)$(macro NTTARGETFILE1)" ]; then

@@ -220,6 +220,8 @@ function locate(p,    i, cmd, r) {
 # directory of the including file, then those of the files including it, then that of the component.
 # The version of the port of each is taken first (srcmacro.sh --resolve-port).
 function xlocate(p,    i) {
+    # (one named from the root of the tree, $(_NTROOT)\ds\project.mk of ds\ese98\src\project.mk: \nt)
+    if (p ~ /^\/[Nn][Tt]\//) p = "/work" p
     if (p ~ /^\//) return xres("", p)
     if (p ~ /^\.\.?\//) return xres(cwd, p)
     for (i = nest; i >= 1; i--) if (xres(dirs[i], p) != "") return xfound
@@ -358,6 +360,8 @@ BEGIN {
     if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" }
     # (the name of who builds, which razzle sets and ndis.sys keeps as text: -DBUILT_BY=$(_NTUSER))
     mac["_NTUSER"] = "pixp"
+    # (the root of the enlistment, as razzle sets it: $(SDXROOT)\public\internal\ds\inc in net\config\netman\conman)
+    if (xp) mac["SDXROOT"] = "/work/nt"
     n = split(ENVIRON["SRCMACROS"], pre, " ")
     for (i = 1; i <= n; i++) if ((j = index(pre[i], "=")) > 1) mac[substr(pre[i], 1, j - 1)] = substr(pre[i], j + 1)
     if (mk != "") include(mk, dirof(src))
