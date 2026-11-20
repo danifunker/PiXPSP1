@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/urlmon/download/cdl.cxx
+#crlf
+=1 1 22
++             BOOL bForceRemove,
++             DWORD dwIsDistUnit
+=1 25 7714

@@ -1,0 +1,17 @@
+#ntdiff nt/public/internal/shell/inc/cleanoc.h
+#crlf
+=1 1 68
++                     LPCTSTR lpszCachePath
+=1 70 195
++             BOOL bToUpper
+=1 266 74
++             BOOL bForceRemove
+=1 341 49
++             BOOL bForceRemove,
++             DWORD dwIsDistUnit
+=1 392 91
++                              SYSTEMTIME *pLastAccessTime,
++                              PFNDOBEFOREREMOVAL pfnDoBefore,
++                              PFNDOAFTERREMOVAL pfnDoAfter,
++                              DWORD dwSizeLimit
+=1 487 27
