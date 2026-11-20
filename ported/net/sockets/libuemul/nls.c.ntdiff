@@ -1,0 +1,9 @@
+#ntdiff private/net/sockets/libuemul/nls.c
+#crlf
+=1 1 32
++// (the module the messages are in: a DLL that links this library and carries its messages names
++// itself here, as mswsock.dll of Windows 2000 does (init.c); else the program, as in NT 4.0)
++HMODULE LibuemulMsgModuleHandle = NULL;
+=1 32 29
++                  (LibuemulMsgModuleHandle != NULL ? LibuemulMsgModuleHandle : GetModuleHandle(NULL)),
+=1 62 12

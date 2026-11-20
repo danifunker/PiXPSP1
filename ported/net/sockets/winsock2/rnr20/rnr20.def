@@ -1,0 +1,4 @@
+LIBRARY RNR20
+
+EXPORTS
+    NSPStartup=MSWSOCK.NSPStartup

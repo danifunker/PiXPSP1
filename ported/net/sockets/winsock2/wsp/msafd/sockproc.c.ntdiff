@@ -1,0 +1,25 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/sockproc.c
+#crlf
+=1 1 379
++    // Get the context of the socket from AFD. (The AFD of Windows XP has no
++    // request for the length of the context, IOCTL_AFD_GET_CONTEXT_LENGTH of
++    // Windows 2000: it answers STATUS_BUFFER_OVERFLOW while the buffer is too
++    // small, so the buffer on the stack is tried first and a larger one from
++    // the heap after it. If this succeeds, then it is most likely true that
++    // the handle is valid for this process.)
++    //
++
+=1 418 1 -4
++    contextLength = sizeof(contextBuffer);
++
++    for ( ; ; ) {
++
+=1 426 23 4
++        if ( status != STATUS_BUFFER_OVERFLOW || contextLength >= 0x10000 ) {
+=1 1037 3 4
++        if ( context != contextBuffer ) {
+=1 750 3 4
++        contextLength *= 2;
+=1 420 6
++    if ( !NT_SUCCESS(status) || status == STATUS_BUFFER_OVERFLOW ) {
+=1 450 3057

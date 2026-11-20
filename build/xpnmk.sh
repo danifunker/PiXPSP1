@@ -47,6 +47,20 @@ nmk_listmung() {
 # file (strid.mc of ntuser\kernel), by the mc of the build
 # (the message tables in Unicode, as the mc of XP writes them unless told -A: that of the host is of NT 4.0)
 nmk_mc() { local u=-U; case " $* " in *" -A "*) u= ;; esac; $HOST mc $u "$@" > $W/mc.log 2>&1 || { cat $W/mc.log >&2; return 1; }; }
+# mapmsg [-a FILE] SYSTEM BASE HEADER [> FILE]: the message definitions of a header as a message
+# file, written to FILE or added to that of -a (netmsg.mc of ds\netapi\messages, of ten headers)
+nmk_mapmsg() {
+    local o= args=()
+    while [ $# -gt 0 ]; do
+        case $1 in
+        -a) args+=(-a "$(nmk_o "$2")"); shift 2 ;;
+        ">") o=$(nmk_o "$2"); shift 2 ;;
+        *) args+=("$1"); shift ;;
+        esac
+    done
+    if [ -n "$o" ]; then $HOST mapmsg "${args[@]}" > "$o" 2> $W/mapmsg.log
+    else $HOST mapmsg "${args[@]}" 2> $W/mapmsg.log; fi < /dev/null || { cat $W/mapmsg.log >&2; return 1; }
+}
 # munge SCRIPT OPTION... FILE: the substitutions of SCRIPT made in FILE, in place (wdm.mng over
 # wdm.nt), its status ignored, as the recipe runs it (-munge)
 nmk_munge() { $HOST munge "$@" > $W/munge.log 2>&1 || true; [ -s "${!#}" ] || { cat $W/munge.log >&2; return 1; }; }

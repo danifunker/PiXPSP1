@@ -1,0 +1,14 @@
+#ntdiff private/net/sockets/sockutil/nls.c
+#crlf
+=1 1 32
++
++// (the module the messages are in: a DLL that links this library and carries its messages names
++// itself here, as mswsock.dll of Windows 2000 does (init.c); NULL, the program, as in NT 4.0)
++HMODULE SockUtilMsgModuleHandle = NULL;
+=1 33 30
++		  SockUtilMsgModuleHandle,
+=1 64 41
++		  SockUtilMsgModuleHandle,
+=1 106 40
++                            SockUtilMsgModuleHandle,                       // lpSource
+=1 147 9

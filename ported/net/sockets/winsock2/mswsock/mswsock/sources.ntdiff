@@ -1,0 +1,26 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/mswsock/sources
+#crlf
+=1 1 32
++# (mswsock.dll as Windows XP has it: with the service provider, msafd.dll of Windows 2000, and the
++# name space provider, rnr20.dll, in it; those two DLLs are stubs that forward here, ..\..\msafd and
++# ..\..\rnr20. The provider is a library, ..\..\wsp\msafd, compiled with its global names apart
++# from the ones of this directory, msafdnam.h there; the sources of the name space provider that
++# this DLL did not have yet are added to SOURCES, and dllinit.c is the entry of the three.)
++LINKLIBS=                                       \
++    ..\..\wsp\msafd\obj\*\msafd.lib          \
+=1 34 11
++    $(BASEDIR)\Public\Sdk\Lib\*\ws2help.lib     \
++    $(BASEDIR)\Public\Sdk\Lib\*\iphlpapi.lib    \
++    $(BASEDIR)\Public\Sdk\Lib\*\user32.lib      \
+=1 45 4
++DLLENTRY=MswsockDllEntry
+=1 50 3
++INCLUDES=.;..;..\..\inc;$(NET_INC_PATH);$(DS_INC_PATH);$(BASE_INC_PATH);..\..\..\sockreg;..\..\..\sockutil;..\..\..\libuemul
+=1 54 24
++        ..\getserv.c    \
++        ..\hstcache.c   \
++        ..\i_addr.c     \
++        ..\i_ntoa.c     \
++        ..\rnr2ops.c    \
++        dllinit.c       \
+=1 78 8

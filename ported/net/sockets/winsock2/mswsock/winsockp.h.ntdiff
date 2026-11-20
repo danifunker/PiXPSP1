@@ -1,0 +1,16 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/winsockp.h
+#crlf
+=1 1 44
++#include <uio.h>            // (sys\uio.h, crt\ctype.h, sockets\arpa\nameser.h: where the XP tree has them)
++#include <ctype.h>
+=1 47 10
++#include <nameser.h>
+=1 58 22
++//
++// (DnsFreeRRSet of the DNS API of Windows 2000, which this source calls: the record list
++// freed with its names, DnsRecordListFree of the DNS API of XP)
++//
++
++#include <windns.h>
++#define DnsFreeRRSet(pRecord, fFreeName) DnsRecordListFree((pRecord), DnsFreeRecordListDeep)
+=1 79 182

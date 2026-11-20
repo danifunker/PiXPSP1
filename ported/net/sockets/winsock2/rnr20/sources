@@ -1,0 +1,20 @@
+!IF 0
+
+rnr20.dll as Windows XP has it: no code, its one export, NSPStartup, forwarded to mswsock.dll, which
+holds the name space provider (the CD's rnr20.dll: "MSWSOCK.NSPStartup"). The provider itself is the
+source of Windows 2000, wsock32\rnrprov, linked into mswsock.dll (mswsock\mswsock).
+
+!ENDIF
+
+TARGETNAME=rnr20
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+# (no code and no entry point; not RESOURCE_ONLY_DLL, which has no exports either)
+DLLENTRY=-noentry
+DLLDEF=rnr20.def
+
+# (the linker makes a forwarder of an export only where it finds the name it forwards to)
+TARGETLIBS=$(BASEDIR)\public\sdk\lib\*\mswsock.lib
+
+SOURCES=..\mswsock\rnrprov\rnr20.rc

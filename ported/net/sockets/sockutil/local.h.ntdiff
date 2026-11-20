@@ -1,0 +1,6 @@
+#ntdiff private/net/sockets/sockutil/local.h
+=1 1 30
++#include <stropts.h>   // (sys/stropts.h and sys\uio.h of NT 4.0: where the XP tree has them)
+=1 32 15
++#include <uio.h>
+=1 48 28

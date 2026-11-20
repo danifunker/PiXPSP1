@@ -1,0 +1,6 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/setup.c
+#crlf
+=1 1 132
++// (mswsock.dll: the provider is in it in Windows XP, and its catalog names it; msafd.dll in Windows 2000)
++#define DEFAULT_PROVIDER_PATH   TEXT("%SystemRoot%\\system32\\mswsock.dll")
+=1 134 5910

@@ -1,0 +1,6 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/connect.c
+#crlf
+=1 1 22
++#include <ws2tcpip.h>   // (from inside WSPConnect below: the header of XP defines functions)
+=1 23 458
+=1 482 2167

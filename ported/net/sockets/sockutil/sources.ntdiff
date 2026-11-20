@@ -1,0 +1,4 @@
+#ntdiff private/net/sockets/sockutil/sources
+=1 1 39
++INCLUDES=.;..\..\inc;$(NET_INC_PATH);$(BASE_INC_PATH);..\sockreg;
+=1 41 18

@@ -1,0 +1,18 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/sources
+#crlf
+=1 1 29
++# (in XP this provider is part of mswsock.dll, and msafd.dll a stub that names it: a library here,
++# linked into mswsock.dll, ..\..\mswsock\mswsock)
++TARGETPATH=obj
++TARGETTYPE=LIBRARY
+=1 32 13
++INCLUDES=..\..\inc;$(NET_INC_PATH);$(BASE_INC_PATH);..\..\ws2_32\inc
++
++# (msafdnam.h: the global names of this provider that mswsock.dll has too, set apart)
++C_DEFINES=-DUSE_TEB_FIELD -D_PNP_POWER_ /FImsafdnam.h
+=1 48 3
++# (the provider for system area networks, san*.c and afdsan.c of this list, is not in the tree of
++# Windows 2000 that is at hand: its code in the other files is under _AFD_SAN_SWITCH_, not defined)
+=1 51 24
++        wspmisc.c
+=1 91 13
