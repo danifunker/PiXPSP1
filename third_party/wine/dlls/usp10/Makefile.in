@@ -1,0 +1,6 @@
+MODULE    = usp10.dll
+IMPORTLIB = usp10
+IMPORTS   = gdi32 user32 advapi32
+
+SOURCES = \
+	usp10.spec

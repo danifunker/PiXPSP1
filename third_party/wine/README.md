@@ -16,6 +16,7 @@ is built as a library of its own, with the same exports as the original, by `bui
 | `jscript.dll` | `dlls/jscript` | the JScript engine |
 | `vbscript.dll` | `dlls/vbscript` | the VBScript engine |
 | `oleaut32.dll` | `dlls/oleaut32` | OLE Automation (no Microsoft tree has a source XP's images can use) |
+| `usp10.dll` | `dlls/usp10` with `dlls/gdi32/uniscribe` | Uniscribe (no Microsoft tree has its source: 2003 has headers and a failure stub, Windows 2000 and NT 4.0 nothing). Wine has it inside gdi32; here it is a DLL of its own, as on XP (`patches/usp10-standalone.patch`) |
 
 ## What is here
 

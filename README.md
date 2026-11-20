@@ -422,7 +422,7 @@ so a build needs nothing fetched:
     build/make-winelib.sh dlls/jscript          # -> obj/xp/image/jscript.dll, obj/xp/lib/jscript.lib
     build/make-winelib.sh dlls/cabinet libs/zlib
 
-Built so far: `cabinet.dll`, `jscript.dll`, `vbscript.dll`, and `oleaut32.dll`. oleaut32: the XP tree has only the stub it links against (`enduser\stuff\oleaut32`),
+Built so far: `cabinet.dll`, `jscript.dll`, `vbscript.dll`, `oleaut32.dll` and `usp10.dll` (Uniscribe: the XP tree has only `lpk.dll`, its caller; the 2003 tree headers and a failure stub; Windows 2000 and NT 4.0 nothing. sysdm.cpl, lpk, richedit and mshtml import it). oleaut32: the XP tree has only the stub it links against (`enduser\stuff\oleaut32`),
 Server 2003 nothing, Windows 2000 `mktyplib` alone, and NT 4.0's OLE Automation lacks exports XP's
 images import and reads only the older type library format. To add a module, or move to another
 release of Wine: `build/get-wine.sh` (fetches the whole release beside the NT trees and builds its

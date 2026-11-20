@@ -155,6 +155,10 @@ setup would copy that are not built yet.)
 
 ## Wine modules and the C++ run-time
 
+- **usp10.dll is Wine's Uniscribe** (2026-11-19), built as a DLL of its own from the sources Wine has inside
+  gdi32. Six exports are stubs there as in Wine (`LpkPresent`, `ScriptPositionSingleGlyph`,
+  `ScriptSubstituteSingleGlyph`, `UspAllocCache`, `UspAllocTemp`, `UspFreeMem`). Its shaping is Wine's, not
+  Microsoft's: complex scripts may break and shape differently. Not exercised yet.
 - **oleaut32.dll is Wine's** (no Microsoft tree has a usable source: README, "Wine"). Differences known:
   pictures other than bitmaps, icons and metafiles (GIF, JPEG, PNG) do not load, as Wine decodes them
   through the Windows Imaging Component, which XP does not have (`OleLoadPicture` fails with E_NOTIMPL);
