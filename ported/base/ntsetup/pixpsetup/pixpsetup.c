@@ -982,6 +982,8 @@ Routine Description:
     PFILEPATHS_W Paths;
     PSOURCE_MEDIA_W Media;
     WCHAR SourceFile[MAX_PATH * 2];
+    UINT Result;
+    DWORD Error;
 
     switch (Notification) {
     case SPFILENOTIFY_NEEDMEDIA:
@@ -1013,9 +1015,51 @@ Routine Description:
         Paths = (PFILEPATHS_W)Param1;
         Log("component file %ls: error %lu", Paths->Target != NULL ? Paths->Target : L"?", Paths->Win32Error);
         return FILEOP_SKIP;
+
+    //
+    // (the steps the default callback only shows progress of: every file
+    // of the queue is to be done)
+    //
+
+    case SPFILENOTIFY_STARTQUEUE:
+    case SPFILENOTIFY_STARTSUBQUEUE:
+        return TRUE;
+
+    case SPFILENOTIFY_STARTCOPY:
+    case SPFILENOTIFY_STARTDELETE:
+    case SPFILENOTIFY_STARTRENAME:
+    case SPFILENOTIFY_STARTBACKUP:
+        return FILEOP_DOIT;
     }
 
-    return SetupDefaultQueueCallbackW(Context, Notification, Param1, Param2);
+    //
+    // (the default callback has no window to ask in: where it gives up on
+    // a file, the file is skipped and the rest of the queue goes on)
+    //
+
+    Result = SetupDefaultQueueCallbackW(Context, Notification, Param1, Param2);
+    if (Result == FILEOP_ABORT) {
+        Error = GetLastError();
+        switch (Notification) {
+        case SPFILENOTIFY_STARTCOPY:
+        case SPFILENOTIFY_STARTDELETE:
+        case SPFILENOTIFY_STARTRENAME:
+            Paths = (PFILEPATHS_W)Param1;
+            Log("component file %ls: notification %x given up, error %lu", Paths->Target != NULL ? Paths->Target : L"?", Notification, Error);
+            return FILEOP_SKIP;
+
+        case SPFILENOTIFY_STARTQUEUE:
+        case SPFILENOTIFY_STARTSUBQUEUE:
+        case SPFILENOTIFY_TARGETEXISTS:
+        case SPFILENOTIFY_TARGETNEWER:
+        case SPFILENOTIFY_LANGMISMATCH:
+        case SPFILENOTIFY_QUEUESCAN:
+            Log("component files: notification %x given up, error %lu", Notification, Error);
+            return TRUE;
+        }
+    }
+
+    return Result;
 }
 
 static
