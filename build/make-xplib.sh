@@ -111,6 +111,9 @@ ADEFS="$(macro ASM_DEFINES)"
 # as VC7 looks them up, without typename: the STL of public\sdk\inc\crt)
 CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 -wd4839 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
 
+# (run-time type information where the sources ask for it, USE_RTTI of makefile.def: /GR. Without it
+# a dynamic_cast reads type data that is not there: mmc.exe)
+[ -z "$(macro USE_RTTI | tr -d " ")" ] || CLOPTS=${CLOPTS/-GR-/-GR}
 DIR=/tmp/xplib; rm -rf $DIR; mkdir -p $DIR
 : > $DIR/start
 OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT

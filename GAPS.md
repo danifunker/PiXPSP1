@@ -94,10 +94,8 @@ setup would copy that are not built yet.)
 - **An installation from the setup card, start to end** (2026-11-19, QEMU): text setup (Enter, F8, Enter,
   Enter at the keyboard), then nothing touched: the restart, the setup pass (`pixpsetup`), the restart, the
   Welcome screen within 15 minutes of the keys, logon as the limited user, Explorer. Not tried on a
-  Pi. In the setup pass 19 of the 317 entries `syssetup.inf` registers succeed; most of the rest name files not
-  built yet. `rundll32 modemui.dll,CountryRunOnce` (TAPI's country setting) does not return and is
-  left after the registration's time-out of a minute (the TAPI service is not built); before
-  modemui.dll was built the same entry stopped setup with an error box until a key was pressed. Still
+  Pi. In the setup pass 28 of the 317 entries (2026-11-20) `syssetup.inf` registers succeed; most of the rest name files not
+  built yet. Still
   failing: oleaut32, jscript and vbscript (`DllRegisterServer`: 0x80004002), userenv (`DllInstall`),
   hlink (no `DllRegisterServer`).
 - **Images that failed to link for an import library made later** stay unlinked until their component is
@@ -112,7 +110,13 @@ setup would copy that are not built yet.)
 - **Side by side assemblies** are installed as XP installs them: the build lays out the `asms` tree
   (`build/make-xpasms.sh`), the setup pass hands it to `sxs.dll` (`SxsBeginAssemblyInstall`, `SxsInstallW`,
   `SxsEndAssemblyInstall` with syssetup's flags), and `sxs.dll` makes `WinSxS`. So far Common-Controls
-  6.0.10.0 and its policy (6.0.0.0-6.0.10.0); `system32\comctl32.dll` is version 5.82. What differs from XP:
+  6.0.10.0, its policy (6.0.0.0-6.0.10.0) and Common-Controls 6.0.0.0; `system32\comctl32.dll` is version
+  5.82. What differs from XP:
+  - *Common-Controls 6.0.0.0 is the DLL of 6.0.10.0* under the older version. On XP SP1 it is the DLL of
+    the first release (`asms\6000` of the CD), which the SP1 tree does not build. It has to be there:
+    while setup is in progress sxs applies no policy, so the manifests of the system, which ask for
+    6.0.0.0, are not taken to 6.0.10.0, and a DLL with such a manifest did not load when setup
+    registered it (mmcndmgr.dll; modemui.dll with an error box that held setup for a minute).
   - *The catalogs are unsigned* (`tools/xpmakecat.pl`; XP's `makecat` needs catalog functions the Wine of
     the build host only stubs). The installer copies a catalog without checking it while setup is in
     progress, which is how these install. An assembly installed outside setup (an application's own), and

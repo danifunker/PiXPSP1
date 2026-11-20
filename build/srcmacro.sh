@@ -330,6 +330,7 @@ function mfc(    u, s, v, d, l) {
             if ("MFC_USRDLL" in mac) { v = v " -D_USRDLL"; mac["LINKER_FLAGS"] = mac["LINKER_FLAGS"] " /include:__afxForceUSRDLL" }
         }
         mac["USE_NATIVE_EH"] = "1"
+        mac["USE_RTTI"] = "1"
         if (u != "" && mac["UMENTRY"] == "winmain") mac["UMENTRY"] = "wwinmain"
         else if (u != "" && mac["UMENTRY"] == "main") mac["UMENTRY"] = "wmain"
         if (!("MFC_VER" in mac)) mac["MFC_VER"] = "42"
