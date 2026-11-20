@@ -550,7 +550,9 @@ for l in $LORDER; do
   b=$(basename "$(echo $l | tr "\\\\" /)")
   # (not the import library of the image itself; a program may link a library of its own name, though:
   # mmc.exe and mmc.lib, the library of the snap-ins)
-  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && continue
+  # (unless another component publishes the library of that name: msacm32.drv, the mapper, links the
+  # msacm32.lib of msacm32.dll)
+  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && { [ ! -f "${OWN:-}" ] || [ "$(cat $OWN)" = "$COMP" ]; } && continue
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
