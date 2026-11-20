@@ -1,0 +1,5 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/winsockp.h
+#crlf
+=1 1 50
++// (afdsan.h: what it had is in afd.h in the XP tree)
+=1 52 254

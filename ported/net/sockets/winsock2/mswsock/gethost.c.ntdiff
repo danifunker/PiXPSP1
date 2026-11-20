@@ -1,0 +1,23 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/gethost.c
+#crlf
+=1 1 577
++            if ( pipAddresses->AddrArray[i] != 0 )
+=1 579 2
++                { *(LPDWORD)ap = pipAddresses->AddrArray[i]; ap += sizeof(DWORD); }   // (was a cast on the left of ++)
+=1 582 7
++        { *(LPDWORD)ap = htonl(INADDR_LOOPBACK); ap += sizeof(DWORD); }   // (was a cast on the left of ++)
+=1 590 237
++            if ( pipAddresses->AddrArray[i] != 0 )
+=1 579 2
++                { *(LPDWORD)ap = pipAddresses->AddrArray[i]; ap += sizeof(DWORD); }   // (was a cast on the left of ++)
+=1 582 7
++        { *(LPDWORD)ap = htonl(INADDR_LOOPBACK); ap += sizeof(DWORD); }   // (was a cast on the left of ++)
+=1 839 1858
++                memcpy( ap, &pTempDnsRecord->Data.A.IpAddress, length );
+=1 2698 15
++                memcpy( ap, &pTempDnsRecord->Data.AAAA.Ip6Address, length );
+=1 2714 350
++                memcpy( ap, &pTempDnsRecord->Data.A.IpAddress, length );
+=1 2698 15
++                memcpy( ap, &pTempDnsRecord->Data.AAAA.Ip6Address, length );
+=1 3081 339

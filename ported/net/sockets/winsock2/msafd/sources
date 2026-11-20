@@ -1,0 +1,20 @@
+!IF 0
+
+msafd.dll as Windows XP has it: no code, its one export, WSPStartup, forwarded to mswsock.dll, which
+holds the provider (the CD's msafd.dll: "MSWSOCK.WSPStartup"). The provider itself is the source of
+Windows 2000, wsp\msafd, linked into mswsock.dll (mswsock\mswsock). The XP tree has neither.
+
+!ENDIF
+
+TARGETNAME=msafd
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+# (no code and no entry point; not RESOURCE_ONLY_DLL, which has no exports either)
+DLLENTRY=-noentry
+DLLDEF=msafd.def
+
+# (the linker makes a forwarder of an export only where it finds the name it forwards to)
+TARGETLIBS=$(BASEDIR)\public\sdk\lib\*\mswsock.lib
+
+SOURCES=..\wsp\msafd\msafd.rc

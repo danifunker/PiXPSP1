@@ -1,0 +1,9 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/rnr2ops.c
+#crlf
+=1 1 47
++#include <dnslib.h>   // (..\..\dns\dnslib\dnslib.h: where the XP tree publishes it)
++
++// (SWAP_COUNT_BYTES of the DNS library of Windows 2000: the counts of a message header to host
++// order, DNS_BYTE_FLIP_HEADER_COUNTS of windns.h)
++#define SWAP_COUNT_BYTES(pHeader) DNS_BYTE_FLIP_HEADER_COUNTS(pHeader)
+=1 49 3762

@@ -1,0 +1,8 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/rnrprov/winsockp.h
+#crlf
+=1 1 51
++#include <uio.h>            // (sys\uio.h, crt\ctype.h, sockets\arpa\nameser.h: where the XP tree has them)
++#include <ctype.h>
+=1 54 10
++#include <nameser.h>
+=1 65 203

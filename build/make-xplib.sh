@@ -660,7 +660,10 @@ case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
 # entry DrvEnableDriver)
 [ $TT = GDI_DRIVER ] && ENTRY=-entry:DrvEnableDriver
 [ $TT = HAL ] && link -dump -symbols $DIR/objs.lib 2> /dev/null | grep -q "External *| HalInitSystem$" && ENTRY=-entry:HalInitSystem
-DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE in "") ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
+DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE in "") ;; -entry:-*) ENTRY=${DE#-entry:} ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
+# (DLLENTRY=-noentry in a sources file of the port, which the makefile.def read above turns into
+# -entry:-noentry: a DLL of forwarded exports alone, msafd.dll and rnr20.dll of XP, that is no
+# RESOURCE_ONLY_DLL, since that takes no libraries and the linker wants the one it forwards to)
 case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; GDI_DRIVER) DLL=-dll; BASE=$(macro DRIVERBASE | tr -d " "); LIBS="$LIBS $IL/win32k.lib" ;; *) DLL=; BASE=0x10000 ;; esac
 [ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
 # a program: the entry and subsystem of its UMTYPE (ntss: NtProcessStartup, native), at the base

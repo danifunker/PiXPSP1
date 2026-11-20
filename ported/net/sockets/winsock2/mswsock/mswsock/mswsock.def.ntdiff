@@ -1,0 +1,12 @@
+#ntdiff w2k/private/net/sockets/winsock2/wsock32/mswsock/mswsock.def
+#crlf
+=1 1 36
++; (of the service provider and the name space provider, which are in this DLL in Windows XP:
++; msafd.def of wsp\msafd, rnr20.def of rnrprov)
++
++        WSPStartup
++        NSPStartup
++
++; (StartWsdpService and StopWsdpService, which XP exports here too, are of the provider for system
++; area networks, whose source is missing: wsp\msafd\sources)
++
