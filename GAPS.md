@@ -81,6 +81,15 @@ setup would copy that are not built yet.)
   - groups whose programs are all missing stay empty, as `syssetup.inf` makes every group.
   The card carries the built images that text setup leaves to GUI setup (`gui.txt` of
   `tools/xpsetupfiles.pl`).
+  In the menu after an installation in QEMU: Accessories (Calculator, Command Prompt, Notepad, Windows
+  Explorer, the Program Compatibility Wizard, which needs the Help Center), Games (FreeCell, Minesweeper,
+  Solitaire), Windows Catalog; FreeCell and Solitaire seen running from it. Left out for want of the
+  program (2026-11-19): Paint, WordPad, Hearts and Magnifier (MFC); Spider and Pinball (not looked at);
+  Sound Recorder and Volume Control (ksuser and the audio libraries are not built); HyperTerminal (its
+  version resource does not preprocess); Synchronize, Windows Update, Add or Remove Programs' defaults
+  page (helper libraries missing at the link); Backup, ODBC, Narrator (speech), Remote Assistance, System
+  Restore, the Files and Settings Transfer Wizard, Movie Maker. `Program Files` is not made by the
+  installation.
 - **An installation from the setup card, start to end** (2026-11-19, QEMU): text setup (Enter, F8, Enter,
   Enter at the keyboard), then nothing touched: the restart, the setup pass (`pixpsetup`), the restart, the
   Welcome screen within 15 minutes of the keys, logon as the limited user, Explorer. Not tried on a
@@ -187,5 +196,5 @@ setup would copy that are not built yet.)
   no failure stub for it (`dload.lib` of each project; XP is believed to do the same, not checked); with half of the system's DLLs not
   built yet this is met more often than there. Found so: shell32 saving a shortcut whose target exists
   (`CreateLinkInfoW` of linkinfo.dll, which is built now).
-- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), rundll32
+- **Seen running** (QEMU, as the limited user): taskmgr, notepad, winver, fontview (Arial), freecell, sol, rundll32
   (`shell32.dll,ShellAboutW`; desk.cpl is not built). `sockutil.mc` of wsock32.dll is NT 4.0's (the XP tree lacks the file).

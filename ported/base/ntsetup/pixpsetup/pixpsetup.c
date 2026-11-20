@@ -909,8 +909,15 @@ Return Value:
         Path[0] = 0;
         Found = GetSpecialFolderPath != NULL && GetSpecialFolderPath(NULL, Path, DirId - 16384, FALSE) && Path[0] != 0;
         FreeLibrary(Shell);
+
+        //
+        // (a folder that is not there has no program in it: Program
+        // Files, until something is installed there)
+        //
+
         if (!Found) {
-            return TRUE;
+            swprintf(Program, L"the shell folder %d", DirId - 16384);
+            return FALSE;
         }
 
         break;
