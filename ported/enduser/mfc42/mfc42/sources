@@ -1,0 +1,284 @@
+!IF 0
+
+mfc42.dll: the MFC library, version 4.2, ANSI (MBCS), shared: what XP's MFC programs load (mmc,
+mspaint, wordpad ...). No Windows tree has its source; it is that of Visual C++ 6.0 (build/get-mfc.sh),
+..\src, built as its own makefiles build the release DLL (MFCDLL.MAK: LIBNAME=MFC42 DEBUG=0
+UNICODE=0, monolithic), against the headers of the XP tree (public\sdk\inc\mfc42).
+
+!ENDIF
+
+TARGETNAME=mfc42
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLDEF=..\src\mfc42.def
+DLLENTRY=_DllMainCRTStartup
+DLLBASE=0x5F400000
+
+# (as MFCDLL.MAK links it: these loaded when first called)
+DELAYLOAD=comdlg32.dll;comctl32.dll;shell32.dll;advapi32.dll;wininet.dll;wsock32.dll;ole32.dll;olepro32.dll;oleaut32.dll;oledlg.dll;urlmon.dll;odbc32.dll;winspool.drv
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+USE_RTTI=1
+UMTYPE=windows
+
+INCLUDES=..\src;$(SDK_INC_PATH)\mfc42;$(SDK_INC_PATH)\atl30
+
+C_DEFINES=$(C_DEFINES) -D_AFX_CORE_IMPL -D_AFX_OLE_IMPL -D_AFX_DB_IMPL -D_AFX_NET_IMPL \
+          -D_WINDLL -D_AFXDLL -D_MBCS -D_MT -D_DLL
+
+
+PRECOMPILED_CXX=1
+PRECOMPILED_INCLUDE=..\src\stdafx.h
+
+SOURCES= \
+        ..\src\objcore.cpp \
+        ..\src\except.cpp \
+        ..\src\validadd.cpp \
+        ..\src\dumpcont.cpp \
+        ..\src\dumpflt.cpp \
+        ..\src\arccore.cpp \
+        ..\src\arcobj.cpp \
+        ..\src\arcex.cpp \
+        ..\src\arcstrm.cpp \
+        ..\src\dumpinit.cpp \
+        ..\src\dumpout.cpp \
+        ..\src\afxasert.cpp \
+        ..\src\afxmem.cpp \
+        ..\src\afxabort.cpp \
+        ..\src\filecore.cpp \
+        ..\src\filetxt.cpp \
+        ..\src\filemem.cpp \
+        ..\src\fileshrd.cpp \
+        ..\src\filex.cpp \
+        ..\src\filest.cpp \
+        ..\src\array_b.cpp \
+        ..\src\array_d.cpp \
+        ..\src\array_p.cpp \
+        ..\src\array_o.cpp \
+        ..\src\array_s.cpp \
+        ..\src\array_u.cpp \
+        ..\src\array_w.cpp \
+        ..\src\list_o.cpp \
+        ..\src\list_p.cpp \
+        ..\src\list_s.cpp \
+        ..\src\map_pp.cpp \
+        ..\src\map_pw.cpp \
+        ..\src\map_so.cpp \
+        ..\src\map_sp.cpp \
+        ..\src\map_ss.cpp \
+        ..\src\map_wo.cpp \
+        ..\src\map_wp.cpp \
+        ..\src\plex.cpp \
+        ..\src\strcore.cpp \
+        ..\src\strex.cpp \
+        ..\src\timecore.cpp \
+        ..\src\afxdbcs.cpp \
+        ..\src\afxstate.cpp \
+        ..\src\afxtls.cpp \
+        ..\src\fixalloc.cpp \
+        ..\src\mtcore.cpp \
+        ..\src\mtex.cpp \
+        ..\src\wincore.cpp \
+        ..\src\winfrm.cpp \
+        ..\src\winfrm2.cpp \
+        ..\src\winfrmx.cpp \
+        ..\src\winmdi.cpp \
+        ..\src\tooltip.cpp \
+        ..\src\winmini.cpp \
+        ..\src\winhand.cpp \
+        ..\src\winmain.cpp \
+        ..\src\barcore.cpp \
+        ..\src\bartool.cpp \
+        ..\src\bardlg.cpp \
+        ..\src\barstat.cpp \
+        ..\src\bardock.cpp \
+        ..\src\dockcont.cpp \
+        ..\src\dockstat.cpp \
+        ..\src\dcprev.cpp \
+        ..\src\dcmeta.cpp \
+        ..\src\trckrect.cpp \
+        ..\src\barcool.cpp \
+        ..\src\winctrl1.cpp \
+        ..\src\winctrl2.cpp \
+        ..\src\winctrl3.cpp \
+        ..\src\winctrl4.cpp \
+        ..\src\winbtn.cpp \
+        ..\src\dlgcore.cpp \
+        ..\src\dlgdata.cpp \
+        ..\src\dlgfloat.cpp \
+        ..\src\dlgprop.cpp \
+        ..\src\dlgcomm.cpp \
+        ..\src\dlgfile.cpp \
+        ..\src\dlgprnt.cpp \
+        ..\src\dlgclr.cpp \
+        ..\src\dlgfnt.cpp \
+        ..\src\dlgfr.cpp \
+        ..\src\ccdata.cpp \
+        ..\src\dlgtempl.cpp \
+        ..\src\winctrl6.cpp \
+        ..\src\winctrl7.cpp \
+        ..\src\wingdi.cpp \
+        ..\src\wingdix.cpp \
+        ..\src\winstr.cpp \
+        ..\src\winmenu.cpp \
+        ..\src\auxdata.cpp \
+        ..\src\afxcrit.cpp \
+        ..\src\afxtrace.cpp \
+        ..\src\winutil.cpp \
+        ..\src\winocc.cpp \
+        ..\src\cmdtarg.cpp \
+        ..\src\doccore.cpp \
+        ..\src\doctempl.cpp \
+        ..\src\docsingl.cpp \
+        ..\src\docmulti.cpp \
+        ..\src\docmgr.cpp \
+        ..\src\viewcore.cpp \
+        ..\src\viewprnt.cpp \
+        ..\src\winsplit.cpp \
+        ..\src\viewscrl.cpp \
+        ..\src\viewform.cpp \
+        ..\src\viewedit.cpp \
+        ..\src\viewprev.cpp \
+        ..\src\viewcmn.cpp \
+        ..\src\docmapi.cpp \
+        ..\src\thrdcore.cpp \
+        ..\src\appcore.cpp \
+        ..\src\appinit.cpp \
+        ..\src\appterm.cpp \
+        ..\src\appui.cpp \
+        ..\src\appui1.cpp \
+        ..\src\appui2.cpp \
+        ..\src\appui3.cpp \
+        ..\src\appgray.cpp \
+        ..\src\appdlg.cpp \
+        ..\src\app3d.cpp \
+        ..\src\appprnt.cpp \
+        ..\src\apphelp.cpp \
+        ..\src\apphelpx.cpp \
+        ..\src\filelist.cpp \
+        ..\src\olelock.cpp \
+        ..\src\inet.cpp \
+        ..\src\filefind.cpp \
+        ..\src\sockcore.cpp \
+        ..\src\oleinit.cpp \
+        ..\src\olecli1.cpp \
+        ..\src\olecli2.cpp \
+        ..\src\olecli3.cpp \
+        ..\src\olecnvrt.cpp \
+        ..\src\oledobj1.cpp \
+        ..\src\oledobj2.cpp \
+        ..\src\oledisp1.cpp \
+        ..\src\oledisp2.cpp \
+        ..\src\oledlgs1.cpp \
+        ..\src\oledlgs2.cpp \
+        ..\src\oledlgs3.cpp \
+        ..\src\oledata.cpp \
+        ..\src\olevar.cpp \
+        ..\src\olevar1.cpp \
+        ..\src\oledoc1.cpp \
+        ..\src\oledoc2.cpp \
+        ..\src\oledrop1.cpp \
+        ..\src\oledrop2.cpp \
+        ..\src\olemsgf.cpp \
+        ..\src\oleenum.cpp \
+        ..\src\olefact.cpp \
+        ..\src\oleipfrm.cpp \
+        ..\src\olelink.cpp \
+        ..\src\olemisc.cpp \
+        ..\src\olestrm.cpp \
+        ..\src\olesvr1.cpp \
+        ..\src\olesvr2.cpp \
+        ..\src\olereg.cpp \
+        ..\src\oletsvr.cpp \
+        ..\src\oleui1.cpp \
+        ..\src\oleui2.cpp \
+        ..\src\oleunk.cpp \
+        ..\src\oleverb.cpp \
+        ..\src\olecall.cpp \
+        ..\src\viewrich.cpp \
+        ..\src\oledll.cpp \
+        ..\src\oletyplb.cpp \
+        ..\src\olemon.cpp \
+        ..\src\winctrl5.cpp \
+        ..\src\viewhtml.cpp \
+        ..\src\occmgr.cpp \
+        ..\src\occevent.cpp \
+        ..\src\occcont.cpp \
+        ..\src\occsite.cpp \
+        ..\src\occlock.cpp \
+        ..\src\occddx.cpp \
+        ..\src\occddxf.cpp \
+        ..\src\occdlg.cpp \
+        ..\src\oledocvw.cpp \
+        ..\src\oledocob.cpp \
+        ..\src\oledoctg.cpp \
+        ..\src\oledocip.cpp \
+        ..\src\oledoccl.cpp \
+        ..\src\oleasmon.cpp \
+        ..\src\olebar.cpp \
+        ..\src\ctlcache.cpp \
+        ..\src\ctlcore.cpp \
+        ..\src\ctlconn.cpp \
+        ..\src\ctldata.cpp \
+        ..\src\ctlevent.cpp \
+        ..\src\ctlmodul.cpp \
+        ..\src\ctlframe.cpp \
+        ..\src\ctlfont.cpp \
+        ..\src\ctlinplc.cpp \
+        ..\src\ctllic.cpp \
+        ..\src\oleconn.cpp \
+        ..\src\ctlobj.cpp \
+        ..\src\ctlpict.cpp \
+        ..\src\ctlpropx.cpp \
+        ..\src\ctlppg.cpp \
+        ..\src\ctlprop.cpp \
+        ..\src\ctlpset.cpp \
+        ..\src\ctlpstg.cpp \
+        ..\src\ctlpstm.cpp \
+        ..\src\ctlrefl.cpp \
+        ..\src\ctlreg.cpp \
+        ..\src\ctltrack.cpp \
+        ..\src\ctlview.cpp \
+        ..\src\olepset.cpp \
+        ..\src\ctlpbag.cpp \
+        ..\src\ctlquick.cpp \
+        ..\src\ctlnownd.cpp \
+        ..\src\ppgcolor.cpp \
+        ..\src\ppgfont.cpp \
+        ..\src\ppgpict.cpp \
+        ..\src\ppgstock.cpp \
+        ..\src\dbcore.cpp \
+        ..\src\dbrfx.cpp \
+        ..\src\dbview.cpp \
+        ..\src\dbflt.cpp \
+        ..\src\dblong.cpp \
+        ..\src\dbvar.cpp \
+        ..\src\daocore.cpp \
+        ..\src\daodfx.cpp \
+        ..\src\daoview.cpp \
+        ..\src\viewoled.cpp \
+        ..\src\dllinit.cpp \
+        ..\src\isapimix.cpp \
+        ..\src\mfcdll.rc
+
+ARM_SOURCES=..\arm\olecall_.asm ..\arm\daouuid.c ..\arm\arminl.cpp
+
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\shell32.lib \
+           $(SDK_LIB_PATH)\comdlg32.lib \
+           $(SDK_LIB_PATH)\comctl32.lib \
+           $(SDK_LIB_PATH)\winspool.lib \
+           $(SDK_LIB_PATH)\ole32.lib \
+           $(SDK_LIB_PATH)\oleaut32.lib \
+           $(SDK_LIB_PATH)\oledlg.lib \
+           $(SDK_LIB_PATH)\olepro32.lib \
+           $(SDK_LIB_PATH)\urlmon.lib \
+           $(SDK_LIB_PATH)\wininet.lib \
+           $(SDK_LIB_PATH)\wsock32.lib \
+           $(SDK_LIB_PATH)\odbc32.lib \
+           $(SDK_LIB_PATH)\uuid.lib

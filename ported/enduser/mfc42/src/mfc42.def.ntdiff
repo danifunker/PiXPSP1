@@ -1,3 +1,63 @@
 #ntdiff vc6/VC98/MFC/SRC/PLATFORM/MFC42.DEF
 #crlf
-=1 1 7739
+=1 1 983
++;NOT-ARM ??8@YAHABU_GUID@@0@Z @ 1220 NONAME
+=1 985 13
++;NOT-ARM ??9@YAHABU_GUID@@0@Z @ 1234 NONAME
+=1 999 1257
++ ??$ConstructElements@VCOleVariant@@@@YAXPAVCOleVariant@@H@Z @ 2492 NONAME
++ ??$ConstructElements@VCString@@@@YAXPAVCString@@H@Z @ 2493 NONAME
+=1 2258 28
++ ??$CopyElements@VCOleVariant@@@@YAXPAVCOleVariant@@PBV0@H@Z @ 2522 NONAME
++ ??$CopyElements@VCString@@@@YAXPAVCString@@PBV0@H@Z @ 2523 NONAME
+=1 2288 396
++ ??$DestructElements@VCOleVariant@@@@YAXPAVCOleVariant@@H@Z @ 2920 NONAME
++ ??$DestructElements@VCString@@@@YAXPAVCString@@H@Z @ 2921 NONAME
+=1 2686 369
++ ?FireEventV@COleControl@@IAAXJPAEPAD@Z @ 3291 NONAME
+=1 3056 36
++ ?FormatV@CString@@QAAXPBDPAD@Z @ 3328 NONAME
+=1 3093 1316
++;NOT-ARM ?HasChildStyle@@YAHPAVCWnd@@@Z @ 4645 NONAME
+=1 4410 1
++ ??$HashKey@ABUtagVARIANT@@@@YAIABUtagVARIANT@@@Z @ 4647 NONAME
++ ??$HashKey@K@@YAIK@Z @ 4648 NONAME
++ ??$HashKey@PBG@@YAIPBG@Z @ 4649 NONAME
++ ??$HashKey@PBD@@YAIPBD@Z @ 4650 NONAME
+=1 4415 156
++ ?InvokeHelperV@COleControlSite@@UAAXJGGPAXPBEPAD@Z @ 4807 NONAME
++ ?InvokeHelperV@COleDispatchDriver@@QAAXJGGPAXPBEPAD@Z @ 4808 NONAME
+=1 4573 10
++;NOT-ARM ?IsControlParent@@YAHPAVCWnd@@@Z @ 4819 NONAME
+=1 4584 26
++;NOT-ARM ?IsEqualGUID@@YAHABU_GUID@@0@Z @ 4846 NONAME
+=1 4611 94
++ ?KillTimer@CWnd@@QAAHI@Z @ 4941 NONAME
+=1 4706 225
++;NOT-ARM ?ocslen@@YAIPBG@Z @ 5167 NONAME
+=1 4932 1021
++ ?PushStackArgs@CCmdTarget@@IAAJPAEPBEPAXGPAUtagDISPPARAMS@@PAIPAUtagVARIANT@@I@Z @ 6189 NONAME
+=1 5954 562
++ ??$SerializeElements@VCOleVariant@@@@YAXAAVCArchive@@PAVCOleVariant@@H@Z @ 6752 NONAME
++ ??$SerializeElements@VCString@@@@YAXAAVCArchive@@PAVCString@@H@Z @ 6753 NONAME
+=1 6518 306
++ ?SetPropertyV@COleControlSite@@UAAXJGPAD@Z @ 7060 NONAME
+=1 6825 183
++;NOT-ARM ?TestExStyle@@YAKPAVCWnd@@K@Z @ 7244 NONAME
++;NOT-ARM ?TestStyle@@YAKPAVCWnd@@K@Z @ 7245 NONAME
+=1 7010 182
++;NOT-ARM _AfxOleCreateFontIndirect @ 7428 NONAME
++;NOT-ARM _AfxOleCreatePictureIndirect @ 7429 NONAME
++;NOT-ARM _AfxOleCreatePropertyFrame @ 7430 NONAME
++;NOT-ARM _AfxOleCreatePropertyFrameIndirect @ 7431 NONAME
++;NOT-ARM _AfxOleLoadPicture @ 7432 NONAME
++;NOT-ARM _AfxOleTranslateColor @ 7433 NONAME
+=1 7198 97
++ ??0COleVariant@@QAA@PFBU_ITEMIDLIST@@@Z @ 7528 NONAME
+=1 7296 49
++;NOT-ARM ??3@YAXPAX0@Z @ 7578 NONAME
+=1 7346 117
++ ?FreeData@CString@@KAXPAUCStringData@@@Z @ 7696 NONAME
+=1 7464 137
++ ?Navigate2@CHtmlView@@QAAXPFAU_ITEMIDLIST@@KPBD@Z @ 7834 NONAME
+=1 7602 138

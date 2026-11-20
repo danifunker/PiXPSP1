@@ -1,0 +1,31 @@
+!IF 0
+
+mfcs42u.lib: the part of the MFC library that a program or DLL using mfc42u.dll links itself
+(MFCDLL.MAK: STATICLINK_OBJS): its entry, the module state of a DLL, the debugging stubs.
+
+!ENDIF
+
+TARGETNAME=mfcs42u
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+PASS1_PUBLISH={$(O)\mfcs42u.lib=$(SDK_LIB_PATH)\mfcs42u.lib}
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+USE_RTTI=1
+
+INCLUDES=..\src;$(SDK_INC_PATH)\mfc42;$(SDK_INC_PATH)\atl30
+
+C_DEFINES=$(C_DEFINES) -D_AFX_CORE_IMPL -D_AFX_OLE_IMPL -D_AFX_DB_IMPL -D_AFX_NET_IMPL \
+          -D_WINDLL -D_AFXDLL -D_UNICODE -DUNICODE -D_MT -D_DLL
+
+PRECOMPILED_CXX=1
+PRECOMPILED_INCLUDE=..\src\stdafx.h
+
+SOURCES= \
+        ..\src\nolib.cpp \
+        ..\src\appmodul.cpp \
+        ..\src\dllmodul.cpp \
+        ..\src\oleexp.cpp \
+        ..\src\dumpstak.cpp
