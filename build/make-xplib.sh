@@ -515,6 +515,9 @@ KLIB=; case $TT in LIBRARY) ;; DYNLINK) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmac
 # run-time, then TARGETLIBS, so that the DllMain of a library of LINKLIBS, that of ole32 in class.lib, is
 # there before the run-time offers its own; a program the run-time and TARGETLIBS first)
 LORDER="$KLIB $(macro TARGETLIBS) $(macro LINKLIBS)"; [ $TT = DYNLINK ] && LORDER="$(macro LINKLIBS) $KLIB $(macro TARGETLIBS)"
+# (and the libraries a sources file names as CRTLIBS, which makefile.def links after the others: a
+# component puts a library of its own there to have it searched last, the proxy of els.dll)
+LORDER="$LORDER $(macro CRTLIBS | tr " " "\n" | grep -i "\.lib" | grep -v "^\$(" | tr "\n" " ")"
 # (and the COM support library of the compiler, which its headers name themselves, comdef.h: #pragma
 # comment(lib, "comsupp.lib"); the port links without default libraries, so it is named here for every
 # image, and taken where something of it is wanted)
