@@ -1,0 +1,11 @@
+#ntdiff nt/admin/snapin/framewrk/inc/stdcooki.h
+#crlf
+=1 1 75
++template<> CCookieBlock<COOKIE_TYPE>::CCookieBlock    \
+=1 77 6
++template<> CCookieBlock<COOKIE_TYPE>::~CCookieBlock() \
+=1 84 3
++template<> CCookie* CCookieBlock<COOKIE_TYPE>::QueryBaseCookie(int i) \
+=1 88 3
++template<> int CCookieBlock<COOKIE_TYPE>::QueryNumCookies()        \
+=1 92 114
