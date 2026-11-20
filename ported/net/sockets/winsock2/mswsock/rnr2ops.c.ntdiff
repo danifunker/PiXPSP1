@@ -6,4 +6,9 @@
 +// (SWAP_COUNT_BYTES of the DNS library of Windows 2000: the counts of a message header to host
 +// order, DNS_BYTE_FLIP_HEADER_COUNTS of windns.h)
 +#define SWAP_COUNT_BYTES(pHeader) DNS_BYTE_FLIP_HEADER_COUNTS(pHeader)
-=1 49 3762
+=1 49 309
++    // (the table of Windows 2000, which ends before NSPIoctl: this provider has none, and the
++    // ws2_32 of XP takes a table of this size as that of an older provider; one that claims the
++    // whole size without NSPIoctl it refuses, WSAEINVALIDPROCTABLE)
++    FIELD_OFFSET(NSP_ROUTINE, NSPIoctl),
+=1 359 3452
