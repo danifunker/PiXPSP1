@@ -1,0 +1,4 @@
+#ntdiff w2k/private/inet/xml/xml/om/xmlerror.cxx
+#crlf
++#pragma warning(disable:4296)   // (a comparison with zero of an unsigned value, kept as the source has it: an error by the warning.h of the XP tree)
+=1 1 72

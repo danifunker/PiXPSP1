@@ -93,6 +93,9 @@ function expand(s, d,    out, name, i, sb, a, b, v, rs, rl) {
 # $(X:a=b): every a of the value b, as nmake substitutes (a literal string, case-sensitive)
 function subst(v, a, b,    out, i) {
     if (a == "") return v
+    # (a directory cut from MAKEDIR, ROOT=$(MAKEDIR:\xml\dll=) of the XML parser: the value has
+    # the separators of the host)
+    if (index(v, a) == 0 && index(a, "\\") > 0 && substr(v, 1, 1) == "/") gsub(/\\/, "/", a)
     out = ""
     while ((i = index(v, a)) > 0) { out = out substr(v, 1, i - 1) b; v = substr(v, i + length(a)) }
     return out v

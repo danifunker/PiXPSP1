@@ -1,0 +1,7 @@
+#ntdiff w2k/private/inet/xml/common.inc
+#crlf
+=1 1 20
++MSC_WARNING_LEVEL=/W3
+=1 22 82
++WINDOWS_INC_PATH=$(SHELL_INC_PATH)
+=1 105 108

@@ -1,0 +1,8 @@
+#ntdiff w2k/private/inet/xml/xml/dll/sources
+#crlf
+=1 1 143
++# (the headers of the C run-time before those of core\crt, its internal ones: this build has no
++# precompiled header, in which core.hxx was compiled with the public ones)
++INCLUDES= \
++	$(CRT_INC_PATH); \
+=1 145 28

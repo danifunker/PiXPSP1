@@ -1,0 +1,4 @@
+#ntdiff w2k/private/inet/xml/mimeviewer/dirs
+#crlf
++DIRS = \
++    src

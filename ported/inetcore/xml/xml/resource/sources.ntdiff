@@ -1,0 +1,9 @@
+#ntdiff w2k/private/inet/xml/xml/resource/sources
+#crlf
++TARGETPATH = obj
++
++# (pass 0 alone, as the makefil0 of the project runs it here)
++TARGETNAME = messages
++TARGETTYPE = NOTARGET
++SOURCES = messages.mc
++
