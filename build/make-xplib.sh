@@ -86,10 +86,15 @@ INCS="-I$VD/arm -I$VD"; for i in $(macro INCPATH1 | sed "s|\*|arm|g"); do INCS="
 # found by that directory on the include path)
 for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | sed "s|\*|arm|g"); do INCS="$INCS -I$(inview $i)"; done
 # (and that directory, with the include path of its own sources file: the header was compiled there)
-PCHI=
+PCHI=; PCHFI=
 for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/obj/[^/]*/[^/]*$|\1|p"); do
   pd=$(inview $i); ps=$(ls $pd 2>/dev/null | grep -ix sources | head -1); [ -n "$ps" ] || continue
   PCHI="$PCHI -I$pd"
+  # (and where the component has a header of the same name beside its sources, core.hxx of the XML
+  # parser: /Yu takes the state of the one compiled there, never reading this one; without a
+  # precompiled header that one is included first, by force)
+  ph=$(macro PRECOMPILED_OPTION | tr " " "\n" | sed -n "s|^[-/]Yu||p" | head -1)
+  if [ -n "$ph" ] && [ "$pd" != "$VD" ] && [ -f "$pd/$ph" ] && [ -f "$VD/$ph" ]; then PCHFI="-FI$pd/$ph"; fi
   for j in $(bash srcmacro.sh /work/nt/${pd#$V/}/$ps INCLUDES 2>/dev/null | tr "\\\\" / | tr ";" " "); do
     case $j in /work/nt/*|/nt/*) PCHI="$PCHI -I$(inview $j)" ;; /*) ;; *) PCHI="$PCHI -I$(cd $pd && realpath -m $j)" ;; esac
   done
@@ -100,7 +105,7 @@ done
 # stdafx.h; build/pchskip has an empty one, found last)
 case $(macro PRECOMPILED_INCLUDE | tr A-Z a-z | tr -d " ") in ""|stdafx.h|*[/\\]stdafx.h) ;; *) INCS="$INCS -I/work/RASPI/build/pchskip" ;; esac
 CW=; for i in $(macro COMPILER_WARNINGS); do case $i in -FI*|/FI*) CW="$CW -FI$(inview ${i#??I})" ;; *) CW="$CW $i" ;; esac; done
-COMPILER_WARNINGS=$CW
+COMPILER_WARNINGS="$CW $PCHFI"
 # (with the quotes the command line of cmd takes off a define: -DX="\"string\"" is -DX="string",
 # DEFINE_SYSTEM_COMPATIBLE_ASSEMBLY_NAME of makefile.def)
 CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g")
@@ -353,6 +358,14 @@ echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", source
 OLIBS=
 for l in $(macro OBJLIBFILES); do
   c=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*} ;; esac; b=$(basename "$p"); f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | head -1)
+  # (an object its makefile.inc takes out of the C run-time library, MAIN_CRT_LIB: the XML parser, which
+  # links its own selection of libcmt.lib and no run-time DLL: out of that library of the NT 4.0 build)
+  if [ -z "$f" ]; then case $b in *.[Oo][Bb][Jj])
+    ml=$(basename "$(macro MAIN_CRT_LIB | tr -d " " | tr "\\\\" /)"); xl=; [ -z "$ml" ] || xl=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$ml" 2>/dev/null | head -1)
+    if [ -n "$xl" ]; then
+      m=$(lib -nologo -list $xl 2>/dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])$b\$" | head -1)
+      [ -n "$m" ] && lib -nologo -extract:$m -out:$DIR/crt_$b $xl > /dev/null 2>&1 && f=$DIR/crt_$b
+    fi ;; esac; fi
   [ -n "$f" ] && OLIBS="$OLIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 if [ $TT = LIBRARY ]; then

@@ -1,0 +1,6 @@
+#ntdiff w2k/private/inet/xml/core/crt/sources
+#crlf
+=1 1 27
++# (no precompiled header in this build: core.hxx reads the headers of this directory, which are the C run-time internal ones)
++C_DEFINES=$(C_DEFINES) /D_CRTBLD
+=1 27 131

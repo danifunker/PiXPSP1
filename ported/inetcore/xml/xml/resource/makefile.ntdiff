@@ -1,0 +1,6 @@
+#ntdiff w2k/private/inet/xml/xml/resource/makefile
+#crlf
+=1 1 4
++# (in this build: the message file is that of SOURCES, compiled in pass 0 as build.exe does, its
++# header and message table left here; the DLL reads them from this directory)
++!INCLUDE $(NTMAKEENV)\makefile.def

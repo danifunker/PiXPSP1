@@ -1,0 +1,5 @@
+#ntdiff w2k/private/inet/xml/xml/tokenizer/xmlstream/xmlstream.cxx
+#crlf
+=1 1 3341
++        checkhr2(push(&XMLStream::skipWhiteSpace,1));
+=1 3343 444
