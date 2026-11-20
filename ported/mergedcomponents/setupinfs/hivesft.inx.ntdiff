@@ -1,0 +1,10 @@
+#ntdiff nt/mergedcomponents/setupinfs/hivesft.inx
+#crlf
+=1 1 1233
++@@:@r:; (the multimedia driver of the sound driver of the Pi, drivers\raspi\bcmsound\bcmsnd32)
++@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","wave",0x00000002,"bcmsnd32.dll"
++@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","midi",0x00000002,"bcmsnd32.dll"
++@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux",0x00000002,"bcmsnd32.dll"
++@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer",0x00000002,"bcmsnd32.dll"
++@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\drivers.desc","bcmsnd32.dll",0x00000002,"Raspberry Pi Sound"
+=1 1234 2065

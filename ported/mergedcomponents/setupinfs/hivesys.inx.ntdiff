@@ -14,6 +14,111 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo\Device0","InstalledDisplayDrivers",0x00010000,"framebuf"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo\Device0","Device Description",0x00000000,"Raspberry Pi VideoCore Frame Buffer"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo\Device0","VgaCompatible",0x00010001,0
++@@:@r:; (the network adapters of the Pi, drivers\raspi\bcmeth and bcmwlan: NDIS miniports on the devices the HAL
++@@:@r:; enumerates of the network controllers of the configuration tree, ARC\NetworkController\0 (Ethernet) and 1
++@@:@r:; (wireless). What the network class installer writes for an adapter and its bindings is given here, an
++@@:@r:; instance and an interface each, bound to TCP/IP with DHCP: the port has no device installation yet, GAPS.md)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmeth","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmeth","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmeth","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmeth","Group",0x00000000,"NDIS"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmeth","ImagePath",0x00020000,"System32\DRIVERS\bcmeth.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmeth","DisplayName",0x00000000,"Raspberry Pi Ethernet"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","Service",0x00000000,"bcmeth"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","ClassGUID",0x00000000,"{4D36E972-E325-11CE-BFC1-08002BE10318}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","Class",0x00000000,"Net"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","Driver",0x00000000,"{4D36E972-E325-11CE-BFC1-08002BE10318}\0000"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","DeviceDesc",0x00000000,"Raspberry Pi Ethernet"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","Mfg",0x00000000,"Raspberry Pi"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\0","ConfigFlags",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","NetCfgInstanceId",0x00000000,"{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","ComponentId",0x00000000,"arc\networkcontroller"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","MatchingDeviceId",0x00000000,"arc\networkcontroller"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","Characteristics",0x00010001,0x84
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","DriverDesc",0x00000000,"Raspberry Pi Ethernet"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","ProviderName",0x00000000,"PiXP"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","MultifunctionAdapter",0x00000000,"0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000","NetworkController",0x00000000,"0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Ndi","Service",0x00000000,"bcmeth"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Ndi\Interfaces","UpperRange",0x00000000,"ndis5"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Ndi\Interfaces","LowerRange",0x00000000,"ethernet"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Linkage","Export",0x00010000,"\Device\{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Linkage","RootDevice",0x00010000,"{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0000\Linkage","UpperBind",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-4554-4830-8001-000000000001}\Connection","Name",0x00000000,"Local Area Connection"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-4554-4830-8001-000000000001}\Connection","PnpInstanceID",0x00000000,"ARC\NetworkController\0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Bind",0x0001000A,"\Device\{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Export",0x0001000A,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Route",0x0001000A,"""{5049584E-4554-4830-8001-000000000001}"""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-4554-4830-8001-000000000001}","IpConfig",0x00010000,"Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-4554-4830-8001-000000000001}","LLInterface",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","EnableDHCP",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","IPAddress",0x00010000,"0.0.0.0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","SubnetMask",0x00010000,"0.0.0.0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","DefaultGateway",0x00010000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","NameServer",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","Domain",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-4554-4830-8001-000000000001}","UseZeroBroadcast",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Bind",0x0001000A,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Export",0x0001000A,"\Device\NetBT_Tcpip_{5049584E-4554-4830-8001-000000000001}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Route",0x0001000A,"""Tcpip"" ""{5049584E-4554-4830-8001-000000000001}"""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NameServerList",0x00010000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NetbiosOptions",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","Group",0x00000000,"NDIS"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","ImagePath",0x00020000,"System32\DRIVERS\bcmwlan.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","DisplayName",0x00000000,"Raspberry Pi Wireless LAN"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","Service",0x00000000,"bcmwlan"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","ClassGUID",0x00000000,"{4D36E972-E325-11CE-BFC1-08002BE10318}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","Class",0x00000000,"Net"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","Driver",0x00000000,"{4D36E972-E325-11CE-BFC1-08002BE10318}\0001"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","DeviceDesc",0x00000000,"Raspberry Pi Wireless LAN"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","Mfg",0x00000000,"Raspberry Pi"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","ConfigFlags",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","NetCfgInstanceId",0x00000000,"{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","ComponentId",0x00000000,"arc\networkcontroller"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","MatchingDeviceId",0x00000000,"arc\networkcontroller"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","Characteristics",0x00010001,0x84
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","DriverDesc",0x00000000,"Raspberry Pi Wireless LAN"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","ProviderName",0x00000000,"PiXP"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","MultifunctionAdapter",0x00000000,"0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001","NetworkController",0x00000000,"1"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Ndi","Service",0x00000000,"bcmwlan"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Ndi\Interfaces","UpperRange",0x00000000,"ndis5"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Ndi\Interfaces","LowerRange",0x00000000,"ethernet"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Linkage","Export",0x00010000,"\Device\{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Linkage","RootDevice",0x00010000,"{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}\0001\Linkage","UpperBind",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-574C-4E30-8001-000000000002}\Connection","Name",0x00000000,"Wireless Network Connection"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}\{5049584E-574C-4E30-8001-000000000002}\Connection","PnpInstanceID",0x00000000,"ARC\NetworkController\1"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Bind",0x0001000A,"\Device\{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Export",0x0001000A,"\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Route",0x0001000A,"""{5049584E-574C-4E30-8001-000000000002}"""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-574C-4E30-8001-000000000002}","IpConfig",0x00010000,"Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters\{5049584E-574C-4E30-8001-000000000002}","LLInterface",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","EnableDHCP",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","IPAddress",0x00010000,"0.0.0.0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","SubnetMask",0x00010000,"0.0.0.0"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","DefaultGateway",0x00010000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","NameServer",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","Domain",0x00000000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{5049584E-574C-4E30-8001-000000000002}","UseZeroBroadcast",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Bind",0x0001000A,"\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Export",0x0001000A,"\Device\NetBT_Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Route",0x0001000A,"""Tcpip"" ""{5049584E-574C-4E30-8001-000000000002}"""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NameServerList",0x00010000,""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NetbiosOptions",0x00010001,0
++@@:@r:; (the sound driver of the Pi, drivers\raspi\bcmsound: a driver of the kind NT 4.0 had, which finds the audio
++@@:@r:; controller in the configuration tree itself; winmm loads its user half, bcmsnd32.dll, by Drivers32 of the software hive)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Start",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ErrorControl",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Group",0x00000000,"Base"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ImagePath",0x00020000,"System32\drivers\bcmsound.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","DisplayName",0x00000000,"Raspberry Pi Sound Driver"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound\Parameters\Device0",,0x00000010
 =1 3100 333
 +@@:@r:; (the Special Administration Console on ARM in every product: a prompt on the serial port when the system is
 +@@:@r:; headless (the firmware console there), which is how a board on a debug cable is driven; it does not load otherwise)
