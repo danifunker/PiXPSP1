@@ -1,0 +1,5 @@
+#ntdiff nt/ds/adsi/router/crowset.cxx
+#crlf
+=1 1 1783
++                       FIELD_OFFSET(OLEDBDATA, adsSearchCol));
+=1 1785 771
