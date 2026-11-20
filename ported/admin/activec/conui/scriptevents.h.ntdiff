@@ -1,0 +1,13 @@
+#ntdiff nt/admin/activec/conui/scriptevents.h
+#crlf
+=1 1 168
++    inline typename ParamCast<_param_type>::PT& CastParam(_param_type& arg) const
+=1 170 121
++#define  DISPATCH_CALL_MAP_BEGIN(_dispitf)        \
++    template<> class CEventProxy<_dispitf> : public CEventDispatcher<_##_dispitf> {     \
++    /* (the name the macros of the calls use for the interface: the parameter of the template, */ \
++    /* which a specialization does not have)                                               */ \
++    typedef _dispitf _dispinterface;
+=1 293 36
++        HRESULT (STDMETHODCALLTYPE DualIntf::*pm)_param_list = &DualIntf::_method;        \
+=1 330 126

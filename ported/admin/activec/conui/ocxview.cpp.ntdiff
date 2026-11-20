@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/conui/ocxview.cpp
+#crlf
+=1 1 334
++        sc = ScFireEvent(&COCXHostActivationObserver::ScOnOCXHostActivated);
+=1 336 591

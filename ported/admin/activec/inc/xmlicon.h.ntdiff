@@ -1,0 +1,7 @@
+#ntdiff nt/admin/activec/inc/xmlicon.h
+#crlf
+=1 1 46
++	// (and of an icon of this class, which the one above took too for the compiler of 2001: the
++	// name of the binary entry, a constant, stays)
++	CXMLIcon& operator= (const CXMLIcon& other)
+=1 42 15

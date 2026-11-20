@@ -12,6 +12,7 @@ msvcrt.dll is built:
     a source reads a thread variable of another (scesrv).
     The float versions of the math functions (fltmath.c), which the compiler calls by name on ARM
     (msvcp60).
+    operator new that does not throw (nothrow.cpp), for the console of MMC.
 
 !ENDIF
 
@@ -23,4 +24,5 @@ C_DEFINES=$(C_DEFINES) -D_osplatform=VER_PLATFORM_WIN32_NT
 
 SOURCES=resetstk.c \
         tlsguard.c \
-        fltmath.c
+        fltmath.c \
+        nothrow.cpp

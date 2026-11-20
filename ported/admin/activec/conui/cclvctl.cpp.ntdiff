@@ -1,0 +1,23 @@
+#ntdiff nt/admin/activec/conui/cclvctl.cpp
+#crlf
+=1 1 86
++typedef CMMCNewEnumImpl<CColumnsBase, int, CCCListViewCtrl> CColumns;   // (the tied object named: its typedef in CColumnsBase is protected)
+=1 88 450
++        sc = ScFireEvent(&CListViewActivationObserver::ScOnListViewActivated);
+=1 539 985
++    sc = ScFireEvent(&CListViewObserver::ScOnListViewItemInserted, nIndex);
+=1 1525 85
++    sc = ScFireEvent(&CListViewObserver::ScOnListViewItemDeleted, nItem);
+=1 1611 54
++    sc = ScFireEvent(&CListViewObserver::ScOnListViewItemUpdated, nIndex);
+=1 1666 173
++        sc = ScFireEvent(&CListViewObserver::ScOnListViewIndexesReset);
+=1 1840 352
++        SC sc = ScFireEvent(&CListViewObserver::ScOnListViewColumnInserted, nCol);
+=1 2193 32
++        SC sc = ScFireEvent(&CListViewObserver::ScOnListViewColumnDeleted, nCol);
+=1 2226 87
++        sc = ScFireEvent(&CListViewObserver::ScOnListViewIndexesReset);
+=1 2314 1097
++    sc = ScFireEvent(&CListViewObserver::ScOnListViewIndexesReset);
+=1 3412 3305

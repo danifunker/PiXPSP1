@@ -1,0 +1,12 @@
+#ntdiff nt/admin/activec/conui/strtable.h
+#crlf
+=1 1 61
++// (the stream operators of the pool are templates, strtable.inl: declared as such, so that the
++// friends below are those and not functions of their own, which nothing defines)
++template<class T> class CIdentifierPool;
++template<class T> IStream& operator>> (IStream& stm,       CIdentifierPool<T>& pool);
++template<class T> IStream& operator<< (IStream& stm, const CIdentifierPool<T>& pool);
+=1 61 9
++    friend IStream& operator>> <> (IStream& stm,       CIdentifierPool<T>& pool);
++    friend IStream& operator<< <> (IStream& stm, const CIdentifierPool<T>& pool);
+=1 72 390

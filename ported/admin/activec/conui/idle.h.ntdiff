@@ -1,0 +1,7 @@
+#ntdiff nt/admin/activec/conui/idle.h
+#crlf
+=1 1 118
++template<class _Ty, class _C = std::vector<_Ty>, class _Pr = std::less<typename _C::value_type> >
+=1 120 3
++    typedef typename _C::iterator iterator;
+=1 124 35

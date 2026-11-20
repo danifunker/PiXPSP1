@@ -1,0 +1,9 @@
+#ntdiff nt/admin/activec/conui/toolbar.cpp
+#crlf
+=1 1 1026
++    sc = ScFireEvent(&CAMCViewToolbarsObserver::ScOnActivateAMCViewToolbars, this);
+=1 1028 71
++    sc = ScFireEvent(&CAMCViewToolbarsObserver::ScOnDeactivateAMCViewToolbars);
+=1 1100 69
++    sc = ScFireEvent(&CAMCViewToolbarsObserver::ScOnToolbarButtonClicked);
+=1 1170 712

@@ -1,0 +1,5 @@
+#ntdiff nt/admin/activec/nodemgr/addsnpin.h
+#crlf
+=1 1 332
++template<> inline UINT HashKey<const GUID&>(const GUID& guid)   // (a specialization: the maps call HashKey<ARG_KEY>)
+=1 334 438

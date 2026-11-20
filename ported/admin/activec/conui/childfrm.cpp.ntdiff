@@ -1,0 +1,7 @@
+#ntdiff nt/admin/activec/conui/childfrm.cpp
+#crlf
+=1 1 764
++        sc = m_pAMCView->ScFireEvent(&CAMCViewObserver::ScOnActivateView, m_pAMCView, bFirstActiveView);
+=1 766 17
++        sc = m_pAMCView->ScFireEvent(&CAMCViewObserver::ScOnDeactivateView, m_pAMCView, bLastActiveView);
+=1 784 139
