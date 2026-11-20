@@ -268,13 +268,53 @@ setup would copy that are not built yet.)
   listed in `sdk/README.md`: its threads and file system,
   thread-safe statics, whatever of the Universal CRT is not bridged yet, and a trial of the
   Visual Studio 2017 toolset files (`sdk/vs2017`), which no Visual Studio has loaded.
-- **Sound** (2026-11-20): the user side builds (msacm32.dll and its mapper msacm32.drv, ksuser.dll,
-  wdmaud.drv, sndvol32.exe, SndRec32.exe), none of it tried: there is no audio driver for the
-  Raspberry Pi yet, so the system has no audio device (CoolPlayer says so). mplay32.exe lacks two
-  identifiers of the shell at link time; mmsys.cpl compiles and is not linked yet.
 - **Control panels built on 2026-11-20**: powercfg.cpl, inetcpl.cpl (four of its pages) and
   hdwwiz.cpl open; ncpa.cpl builds (the folder it opens, netshell.dll, is not built); appwiz.cpl
   shows no window; nusrmgr.cpl (User Accounts) is an HTML application and waits for mshtml.
 - **The files of the device classes** are not copied by the port's setup step (the commit of their
   file queue ends with error 800B0003, the check of a signature): the classes themselves are
   installed (41 of 45).
+- **Sound** (2026-11-20): PINT's sound driver builds for XP and is installed: bcmsound.sys
+  (`drivers\raspi\bcmsound`, a legacy driver on the sound library of NT 4.0, which the XP tree lacks:
+  carried unchanged to `drivers\sound\soundlib`) and its multimedia driver bcmsnd32.dll (on drvlib
+  and synthlib of the XP tree, with the FM patches of NT 4.0's sndsys32), with the service Bcmsound
+  and the `wave`, `midi`, `aux`, `mixer` entries of Drivers32 in the hives. The driver is seen
+  loaded in QEMU; nothing has played through it (QEMU has no audio device of the Pi it drives): to
+  be tried on a Pi. Also built, not tried: msacm32.dll and msacm32.drv, ksuser.dll, wdmaud.drv,
+  sndvol32.exe, SndRec32.exe, MPlay32.exe, mmsys.cpl. Not there: the Windows Audio service
+  (audiosrv) and the WDM audio stack (portcls, kmixer, sysaudio, wdmaud.sys), so DirectSound
+  hardware and the kernel mixer wait for a portcls driver. Whether XP's winmm loads a Drivers32
+  driver without audiosrv is not checked.
+- **The network** (2026-11-20). Built: ndis.sys, tdi.sys, tcpip.sys (its checksum for ARM in C,
+  `tcp\nt\arm\xsum.c`), ipsec.sys (TCP/IP does not start without it), afd.sys, msgpc.sys; PINT's
+  bcmeth.sys and bcmwlan.sys against the NDIS of XP; mswsock.dll (below), the DHCP and DNS client
+  services, netstat, net, telnet. In QEMU (a USB network function on the user network) the Ethernet
+  miniport starts and TCP/IP binds to it and sends (the address conflict probes of an automatic
+  address were captured). What is not as on XP, or missing:
+  - *No network configuration engine* (netcfgx.dll, with netshell.dll and netman.dll: Network
+    Connections, and ipconfig.exe, which imports netman.dll, does not load). What the class
+    installer and the engine write is in the hive instead (`hivesys.inx` of the port): the two
+    adapters as devices with their class instances, bound to TCP/IP with DHCP, as XP's own hive
+    has an adapter for an installation over the network; the services as nettcpip.inx sets them;
+    and the port's setup step makes the Winsock catalog (pixpsetup, `InstallWinsockCatalog`).
+  - *The adapters' devices* are those the HAL enumerates of the configuration tree
+    (`ARC\NetworkController\0` Ethernet, `\1` wireless), with the interrupt and registers NDIS takes
+    from a device's resources. The USB host driver is a boot driver for this: bcmeth.sys imports
+    it, and Plug and Play starts the miniport before the drivers of the system start group.
+  - *bcmwlan* (the wireless adapter) is installed the same way and has never run: QEMU has no
+    such device. It is an 802.3 miniport with the supplicant in the chip (the network name and key
+    in `CONFIG.TXT`, as on PINT): no Wireless Zero Configuration.
+  - *NetBT* (netbt.sys) is not built (its sources include trace headers the WPP preprocessor
+    makes: not in the build), so no NetBIOS names, no file sharing.
+  - *Winsock's providers*: mswsock.dll is built from the Winsock sources of Windows 2000
+    (`wsp\msafd`, `wsock32\mswsock`, `wsock32\rnrprov`: neither the XP nor the 2003 tree has them),
+    as one DLL the way XP has it, with msafd.dll and rnr20.dll forwarding to it; sockutil and
+    libuemul under it are those of NT 4.0. Missing of XP's: the provider for system area networks
+    and the Network Location Awareness service (no source).
+  - *Commands with no source in any tree* (XP, 2003, Windows 2000, NT 4.0): route, arp, nslookup,
+    hostname, ftp, finger, tftp, rcp, rsh, rexec. netsh.exe is not built (`TARGETTYPE=PROGLIB`);
+    net1.exe imports netrap.dll, which is not built.
+- **Device installation** runs (the Plug and Play service installs a new device from its INF) and
+  fails for most devices: the class installers and co-installers are refused as unsigned
+  ("blocked (server install)", setupapi.log), the port's catalogs being unsigned. So devices show
+  with a warning in the Device Manager though their drivers run.
