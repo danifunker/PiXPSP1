@@ -1,0 +1,9 @@
+#ntdiff nt/ds/ese98/src/ese/_oswinnt/_osslv.hxx
+#crlf
+=1 1 304
++	public:		// (private: the compiler of XP let osslv.cxx name these types where it defines the members of the table)
+=1 306 21
++						typename CInvasiveList< CRun, OffsetOfILE >::CElement	m_ile;
+=1 328 61
++				typename CInvasiveList< CExtendedEntry, OffsetOfILE >::CElement	m_ileDependent;
+=1 390 293

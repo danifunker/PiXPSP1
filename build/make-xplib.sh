@@ -108,7 +108,8 @@ CW=; for i in $(macro COMPILER_WARNINGS); do case $i in -FI*|/FI*) CW="$CW -FI$(
 COMPILER_WARNINGS="$CW $PCHFI"
 # (with the quotes the command line of cmd takes off a define: -DX="\"string\"" is -DX="string",
 # DEFINE_SYSTEM_COMPATIBLE_ASSEMBLY_NAME of makefile.def)
-CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g")
+# (and one written without the outer quotes, -DSZVERSIONNAME=\"ESENT\" of ESE: the same string)
+CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g; s/=\\\\\"([^\" ]*)\\\\\"/=\"\\1\"/g")
 ADEFS="$(macro ASM_DEFINES)"
 # the options of makefile.def (armmk.inc STDFLAGS: /Zp8, /Gy, /W3, string pooling) on the compiler
 # of today: no default libraries, wchar_t as NT unsigned short, no security checks, the C++ of VC7

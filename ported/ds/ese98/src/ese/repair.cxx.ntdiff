@@ -1,0 +1,9 @@
+#ntdiff nt/ds/ese98/src/ese/repair.cxx
+#crlf
+=1 1 2638
++				OffsetOf( DBFILEHDR_FIX, le_cbPageSize ), NULL );	// (the last argument said: a call through either of two functions has no default arguments)
+=1 2640 5902
++				OffsetOf( DBFILEHDR, le_cbPageSize ), NULL );	// (the last argument said: a call through either of two functions has no default arguments)
+=1 8543 103
++				OffsetOf( SLVFILEHDR, le_cbPageSize ), NULL );	// (the last argument said: a call through either of two functions has no default arguments)
+=1 8647 4906

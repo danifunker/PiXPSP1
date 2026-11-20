@@ -1,0 +1,13 @@
+#ntdiff nt/ds/ese98/src/ese/_oswinnt/osslv.cxx
+#crlf
+=1 1 415
++template<> inline CSLVFileTable::CEntryTable::NativeCounter CSLVFileTable::CEntryTable::CKeyEntry::Hash( const CSLVInfo::FILEID& fileid )
+=1 417 4
++template<> inline CSLVFileTable::CEntryTable::NativeCounter CSLVFileTable::CEntryTable::CKeyEntry::Hash() const
+=1 422 4
++template<> inline BOOL CSLVFileTable::CEntryTable::CKeyEntry::FEntryMatchesKey( const CSLVInfo::FILEID& fileid ) const
+=1 427 4
++template<> inline void CSLVFileTable::CEntryTable::CKeyEntry::SetEntry( const CSLVFileTable::CEntry& entry )
+=1 432 4
++template<> inline void CSLVFileTable::CEntryTable::CKeyEntry::GetEntry( CSLVFileTable::CEntry* const pentry ) const
+=1 437 4559

@@ -1,0 +1,5 @@
+#ntdiff nt/ds/ese98/src/ese/_log/logutil.cxx
+#crlf
+=1 1 1706
++		sprintf( szSeconds, "%" FMTSZ3264 "d", ulSecs );
+=1 1708 6566

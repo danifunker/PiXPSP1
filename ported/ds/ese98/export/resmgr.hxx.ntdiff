@@ -1,20 +1,68 @@
 #ntdiff nt/ds/ese98/export/resmgr.hxx
 #crlf
-=1 1 693
+=1 1 470
++				typename CApproximateIndex< TICK, CResource, OffsetOfAIIC >::CInvasiveContext	m_aiic;
+=1 472 74
++				typename CApproximateIndex< TICK, CHistory, OffsetOfAIIC >::CInvasiveContext	m_aiic;
+=1 547 39
++				typename CResourceLRUK::CLock	m_lock;
+=1 587 44
++		typename CHistoryLRUK::ERR _ErrInsertHistory( CHistory* const phist );
+=1 632 62
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
-=1 695 128
+=1 695 96
++		typename CHistoryLRUK::CLock lockHLRUK;
+=1 792 5
++			typename CHistoryLRUK::ERR errHLRUK = m_HistoryLRUK.ErrRetrieveEntry( &lockHLRUK, &phist );
+=1 798 25
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
-=1 824 130
+=1 824 4
++	typename CResourceLRUK::ERR		errLRUK;
+=1 829 125
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
 =1 955 81
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
-=1 1037 34
+=1 1037 6
++		typename CResourceLRUK::ERR errLRUK;
+=1 1044 27
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
-=1 1072 228
+=1 1072 2
++	typename CResourceLRUK::ERR errLRUK;
+=1 1075 20
++				typename CResourceLRUK::ERR	errLRUK2 = CResourceLRUK::errSuccess;
+=1 1096 67
++					typename CResourceLRUK::ERR errLRUK2;
+=1 1164 102
++					typename CResourceLRUK::ERR	errLRUK2	= CResourceLRUK::errSuccess;
+=1 1267 33
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
-=1 1301 398
+=1 1301 3
++	typename CResourceLRUK::ERR		errLRUK;
+=1 1305 83
++			typename CResourceLRUK::ERR errLRUK;
+=1 1389 49
++		typename CResourceLRUK::ERR	errLRUK	= CResourceLRUK::errSuccess;
+=1 1439 137
++	typename CHistoryTable::CLock	lockHist;
+=1 1577 45
++	typename CHistoryLRUK::ERR	errHLRUK	= CHistoryLRUK::errSuccess;
+=1 1623 76
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::CHistory* CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
-=1 1700 202
+=1 1700 2
++	typename CHistoryLRUK::ERR		errHLRUK;
++	typename CHistoryLRUK::CLock		lockHLRUK;
+=1 1704 3
++	typename CHistoryTable::ERR		errHist;
++	typename CHistoryTable::CLock	lockHist;
+=1 1709 109
++inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::CHistoryLRUK::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
+=1 1819 4
++	typename CHistoryTable::ERR		errHist;
++	typename CHistoryTable::CLock	lockHist;
++
++	typename CHistoryLRUK::ERR		errHLRUK;
++	typename CHistoryLRUK::CLock		lockHLRUK;
+=1 1828 74
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::CInvasiveContext* CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::
 =1 1903 9
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::TICK CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::

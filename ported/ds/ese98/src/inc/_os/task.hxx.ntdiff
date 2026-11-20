@@ -1,0 +1,5 @@
+#ntdiff nt/ds/ese98/src/inc/_os/task.hxx
+#crlf
+=1 1 51
++				typename CInvasiveList< CTaskNode, OffsetOfILE >::CElement m_ile;
+=1 53 106

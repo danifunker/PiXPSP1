@@ -1,6 +1,15 @@
 #ntdiff nt/ds/ese98/export/dht.hxx
 #crlf
-=1 1 3695
+=1 1 633
++				/*  stateSplitFromGrow2		*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionCopyDir,		stateSplit,				},
+=1 635 3
++				/*  stateMergeFromShrink2	*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionCopyDir,		stateMerge,				},
+=1 639 3
++				/*  stateGrow				*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionGrowShrink,	stateNil,				},
++				/*  stateShrink				*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionGrowShrink,	stateNil,				},
++				/*  stateSplit				*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionSplit,		stateGrowFromSplit,		},
++				/*  stateMerge				*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionMerge,		stateShrinkFromMerge,	},
+=1 646 3050
 +inline typename CDynamicHashTable< CKey, CEntry >::ERR CDynamicHashTable< CKey, CEntry >::
 =1 3697 265
 +inline typename CDynamicHashTable< CKey, CEntry >::ERR CDynamicHashTable< CKey, CEntry >::
