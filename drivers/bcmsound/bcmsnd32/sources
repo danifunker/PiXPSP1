@@ -6,6 +6,24 @@ TARGETPATH=obj
 TARGETTYPE=DYNLINK
 UMTYPE=windows
 
+# The driver libraries of NT's multimedia drivers (drvlib, synthlib): where the NT 4.0 tree has
+# them in the build of PINT, where the XP tree has them in the build of the XP port (_NTROOT is its
+# tree: multimedia\media\drivers; it has no sndsys32, whose FM patches, fmsynth.bin, the resources
+# take: carried to drivers\sound\sndsys32\dll).
+!IFDEF _NTROOT
+LINKLIBS=$(BASEDIR)\multimedia\media\drivers\drvlib\$(O)\drvlib.lib \
+         $(BASEDIR)\multimedia\media\drivers\synthlib\$(O)\synth.lib
+
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\kernel32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\winmm.lib
+
+INCLUDES=..; \
+         $(BASEDIR)\multimedia\media\drivers\drvlib\inc; \
+         $(BASEDIR)\public\internal\multimedia\inc; \
+         ..\..\..\sound\sndsys32\dll
+!ELSE
 LINKLIBS=$(BASEDIR)\private\windows\media\drivers\drvlib\obj\*\drvlib.lib \
          $(BASEDIR)\private\windows\media\drivers\synthlib\obj\*\synth.lib
 
@@ -18,6 +36,7 @@ INCLUDES=..; \
          $(BASEDIR)\private\windows\media\drivers\drvlib\inc; \
          $(BASEDIR)\private\windows\media\drivers\sndsys32\dll; \
          $(BASEDIR)\private\inc
+!ENDIF
 
 C_DEFINES=-DUNICODE
 
