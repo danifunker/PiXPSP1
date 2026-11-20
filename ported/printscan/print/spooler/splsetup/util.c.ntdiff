@@ -1,0 +1,15 @@
+#ntdiff nt/printscan/print/spooler/splsetup/util.c
+#crlf
+=1 1 70
++    { TEXT("Windows Alpha_AXP64") },
++    { TEXT("Windows ARM") }
+=1 72 14
++    { TEXT("axp64") },
++    { TEXT("arm") }
+=1 87 10
++   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ALPHA64 },
++   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ARM }
+=1 98 17
++#elif   defined(_ARM_)
++        PlatformARM;
+=1 115 4828
