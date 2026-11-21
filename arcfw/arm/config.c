@@ -1214,6 +1214,8 @@ FwConfigValue (
     return Line;
 }
 
+static BOOLEAN FwStatusLights = FALSE;
+
 BOOLEAN
 FwCrashDumpRequested (
     VOID
@@ -1258,6 +1260,8 @@ FwCrashDumpRequested (
                                   *Value == 'T' ||
                                   ((*Value == 'o' || *Value == 'O') &&
                                    (Value[1] == 'n' || Value[1] == 'N')));
+        } else if ((Value = FwConfigValue(Line, "debug_lights")) != NULL) {
+            FwStatusLights = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "total_mem")) != NULL) {
             for (TotalMemory = 0; *Value >= '0' && *Value <= '9'; Value += 1) {
                 TotalMemory = TotalMemory * 10 + (*Value - '0');
@@ -1267,4 +1271,23 @@ FwCrashDumpRequested (
 
     Requested = (BOOLEAN)(CrashDump && TotalMemory != 0);
     return Requested;
+}
+
+BOOLEAN
+FwStatusLightsRequested (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine tells whether config.txt has debug_lights=1: the load option
+    LIGHTS, the status lights of the HAL (hal\halarm\lights.c).
+
+--*/
+
+{
+    FwCrashDumpRequested();
+    return FwStatusLights;
 }

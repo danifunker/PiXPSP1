@@ -44,6 +44,19 @@
 =1 24 4
 +
 +//
++// The status lights of the HAL (lights.c).
++//
++
++extern ULONG HalpDeviceInterrupts;
++extern ULONG HalpClockVector;
++extern BOOLEAN HalpStatusLights;
++
++VOID
++HalpStatusLightTick (
++    IN PKTRAP_FRAME TrapFrame
++    );
++
++//
 +// The IRQL each system interrupt vector was enabled at; by bank, the enabled
 +// sources, those masked for IRQL and those of them that are requested; and,
 +// for each IRQL, the enabled sources at or below it.
@@ -415,6 +428,10 @@
 +    }
 +
 +    Service = (PHALP_INTERRUPT_ROUTINE)PCR->InterruptRoutine[DEVICE_VECTORS + Best];
++    if (Best != HalpClockVector) {
++        HalpDeviceInterrupts += 1;
++    }
++
 +    KeRaiseIrql(Irql, &OldIrql);
 +    if (((HalpEnabled[0] & ~HalpLevelSources[Irql][0]) |
 +         (HalpEnabled[1] & ~HalpLevelSources[Irql][1])) == 0) {
@@ -484,6 +501,10 @@
 +    }
 +
 +    Service = (PHALP_INTERRUPT_ROUTINE)PCR->InterruptRoutine[DEVICE_VECTORS + Vector];
++    if (Vector != HalpClockVector) {
++        HalpDeviceInterrupts += 1;
++    }
++
 +    KeRaiseIrql(Irql, &OldIrql);
 +    HalpEnableInterrupts();
 +    Service((PVOID)Service, TrapFrame);

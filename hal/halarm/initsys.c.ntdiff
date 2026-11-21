@@ -8,6 +8,9 @@
 =1 19 5
 =1 26 3
 +#include <stdio.h>
++#include <string.h>
++
++extern BOOLEAN HalpStatusLights;
 +
 +//
 +// The system on a chip, from the core's part number: the BCM2711 has the
@@ -43,7 +46,15 @@
 =1 155 1
 =1 171 1
 =1 180 2
-=1 195 1
+=1 195 3
++            // The status lights, when the load options ask for them (lights.c).
++            //
++
++            if (LoaderBlock->LoadOptions != NULL &&
++                strstr(LoaderBlock->LoadOptions, "LIGHTS") != NULL) {
++
++                HalpStatusLights = TRUE;
++            }
 +            HalpInitializeClock(LoaderBlock);
 +            HalpInitializeEnvironment(LoaderBlock);
 +

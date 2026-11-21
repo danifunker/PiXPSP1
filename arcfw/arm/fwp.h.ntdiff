@@ -224,6 +224,8 @@
 +FwAddAudio (
 =1 476 4
 +FwCrashDumpRequested (
+=1 476 4
++FwStatusLightsRequested (
 =1 116 3
 +ULONG
 +FwGetMicroseconds (

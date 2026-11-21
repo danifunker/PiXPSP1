@@ -153,6 +153,14 @@
 +            if (FwCrashDumpRequested() &&
 +                strlen(OsloadOptions) + sizeof(" CRASHDUMP") <= sizeof(OsloadOptions)) {
 +                strcat(OsloadOptions, " CRASHDUMP");
+=1 401 3
++            // debug_lights=1 of config.txt: the LIGHTS option, the status lights
++            // of the HAL.
++            //
++
++            if (FwStatusLightsRequested() &&
++                strlen(OsloadOptions) + sizeof(" LIGHTS") <= sizeof(OsloadOptions)) {
++                strcat(OsloadOptions, " LIGHTS");
 +            }
 =1 454 3
 =1 458 4
