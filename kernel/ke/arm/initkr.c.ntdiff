@@ -9,6 +9,15 @@
 =1 61 36
 +    HalInitializeProcessor(Number, LoaderBlock);
 =1 98 32
++
++    //
++    // The node of the processor: the one node of a system that is not a
++    // NUMA one (KiNode0), which has every processor (a thread takes its
++    // affinity of the node of its ideal processor).
++    //
++
++    Prcb->ParentNode = KeNodeBlock[0];
++    KeNodeBlock[0]->ProcessorMask |= Prcb->SetMember;
 +    Prcb->PcrPage = LoaderBlock->u.Arm.PcrPage;
 =1 131 37
 +    // ARM port: the processor id is the main id register (MIDR): the level
@@ -43,6 +52,15 @@
 +    //
 +
 +    PoInitializePrcb(Prcb);
++
++    //
++    // Initialize the per processor lock queue entries of the queued spin
++    // locks of the system.
++    //
++
++    KiInitQueuedSpinLocks(Prcb, Number);
 =1 302 18
 +        if (KdInitSystem(0, LoaderBlock) == FALSE) {
-=1 321 143
+=1 321 65
+=1 387 1 -4
+=1 389 75
