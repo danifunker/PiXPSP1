@@ -48,6 +48,7 @@ static const NDIS_OID BcmethSupportedOids[] = {
     OID_GEN_HARDWARE_STATUS,
     OID_GEN_MEDIA_SUPPORTED,
     OID_GEN_MEDIA_IN_USE,
+    OID_GEN_MEDIA_CONNECT_STATUS,
     OID_GEN_MAXIMUM_LOOKAHEAD,
     OID_GEN_MAXIMUM_FRAME_SIZE,
     OID_GEN_MAXIMUM_TOTAL_SIZE,
@@ -566,6 +567,23 @@ BcmethTimer(
         Adapter->TransmitStopped = FALSE;
         BcmethStartTransmit(Adapter);
     }
+
+    //
+    // The link came up or went down: the media status, which NT 5 acts on
+    // (TCP/IP asks DHCP for an address when a cable is put in, and shows
+    // the adapter as disconnected without one). NDIS takes the media for
+    // connected until told otherwise.
+    //
+
+    if (Adapter->LinkUp != Adapter->LinkIndicated) {
+        Adapter->LinkIndicated = Adapter->LinkUp;
+        NdisMIndicateStatus(Adapter->MiniportAdapterHandle,
+                            Adapter->LinkUp ? NDIS_STATUS_MEDIA_CONNECT : NDIS_STATUS_MEDIA_DISCONNECT,
+                            NULL,
+                            0);
+
+        NdisMIndicateStatusComplete(Adapter->MiniportAdapterHandle);
+    }
 }
 
 //
@@ -649,6 +667,10 @@ BcmethThread(
             GenetCheckLink(Adapter);
         } else {
             ChipCheckLink(Adapter);
+        }
+
+        if (Adapter->LinkUp != Adapter->LinkIndicated) {
+            NdisMSetTimer(&Adapter->RequestTimer, 0);
         }
     }
 
@@ -837,6 +859,7 @@ Return Value:
     }
 
     NdisZeroMemory(Adapter, sizeof(BCMETH_ADAPTER));
+    Adapter->LinkIndicated = TRUE;
     Adapter->MiniportAdapterHandle = MiniportAdapterHandle;
     NdisAllocateSpinLock(&Adapter->Lock);
     KeInitializeEvent(&Adapter->WorkEvent, SynchronizationEvent, FALSE);
@@ -1185,6 +1208,10 @@ BcmethQueryInformation(
     case OID_GEN_MEDIA_SUPPORTED:
     case OID_GEN_MEDIA_IN_USE:
         Value = NdisMedium802_3;
+        break;
+
+    case OID_GEN_MEDIA_CONNECT_STATUS:
+        Value = Adapter->LinkUp ? NdisMediaStateConnected : NdisMediaStateDisconnected;
         break;
 
     case OID_GEN_MAXIMUM_LOOKAHEAD:
