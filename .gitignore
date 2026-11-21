@@ -521,3 +521,4 @@ ported/ds/ese98/src/ese/_log/log.cxx
 ported/net/config/netcfg/engine/persist.cpp
 ported/net/config/shell/folder/shutil.cpp
 ported/net/config/netcfg/wlbscfg/netcfgconfig.cpp
+ported/base/ntos/init/bootvid.c

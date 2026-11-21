@@ -1,0 +1,7 @@
+#ntdiff nt/base/ntos/init/bootvid.c
+#crlf
+=1 1 75
++// (init.c has InbvDriverInitialize load 18 resources: 15 entries had the last three written past the
++// list, over what the linker put after it, here the lock of the boot driver and the error log port)
++#define MAX_RESOURCES 18
+=1 77 1059

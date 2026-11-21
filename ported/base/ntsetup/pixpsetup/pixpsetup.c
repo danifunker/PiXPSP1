@@ -1499,6 +1499,69 @@ Routine Description:
 
 static
 VOID
+SetEnabledProcessorCount (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    The processors the system may use, as GUI setup sets them (syssetup,
+    SetEnabledProcessorCount): RegisteredProcessors and LicensedProcessors
+    of the session manager, the number the SystemPrefix of the Setup key
+    holds (bits 5 to 9, the complement of the number less one). The
+    multiprocessor kernel starts RegisteredProcessors processors, and bug
+    checks (SYSTEM_LICENSE_VIOLATION) when LicensedProcessors is not the
+    number of the prefix.
+
+--*/
+
+{
+
+    HKEY Key;
+    LARGE_INTEGER Prefix;
+    DWORD Type;
+    DWORD Size;
+    DWORD Number;
+    LONG Error;
+
+    Error = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"System\\Setup", 0, KEY_READ, &Key);
+    if (Error != NO_ERROR) {
+        Log("the processors: no Setup key (%ld)", Error);
+        return;
+    }
+
+    Size = sizeof(Prefix);
+    Error = RegQueryValueExW(Key, L"SystemPrefix", NULL, &Type, (LPBYTE)&Prefix, &Size);
+    RegCloseKey(Key);
+    if (Error != NO_ERROR) {
+        Log("the processors: no SystemPrefix (%ld)", Error);
+        return;
+    }
+
+    Number = ((~(Prefix.LowPart >> 5)) & 0x1f) + 1;
+    Error = RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                          L"System\\CurrentControlSet\\Control\\Session Manager",
+                          0,
+                          KEY_SET_VALUE,
+                          &Key);
+
+    if (Error == NO_ERROR) {
+        Error = RegSetValueExW(Key, L"RegisteredProcessors", 0, REG_DWORD, (LPBYTE)&Number, sizeof(Number));
+        if (Error == NO_ERROR) {
+            Error = RegSetValueExW(Key, L"LicensedProcessors", 0, REG_DWORD, (LPBYTE)&Number, sizeof(Number));
+        }
+
+        RegCloseKey(Key);
+    }
+
+    Log("the processors: %lu registered and licensed (%ld)", Number, Error);
+    return;
+}
+
+static
+VOID
 InstallWinsockCatalog (
     VOID
     )
@@ -2119,6 +2182,12 @@ Routine Description:
     //
 
     InstallWinsockCatalog();
+
+    //
+    // The number of processors the system may use.
+    //
+
+    SetEnabledProcessorCount();
 
     //
     // The Start menu, with the DLLs of the shell registered (a shortcut is
