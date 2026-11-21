@@ -1,0 +1,48 @@
+; The pointer: the mice on the USB host of the Pi, which the port driver
+; (drivers\bcmusb) presents as one mouse. The HAL enumerates the pointer
+; controller of the hardware description.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Mouse
+ClassGuid={4D36E96F-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=11/21/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Raspi%=Raspi
+
+[Raspi]
+%mou.DeviceDesc% = bcmusb_Mou_Inst, ARC\PointerController
+
+[bcmusb_Mou_Inst]
+
+[bcmusb_Mou_Inst.Services]
+AddService = bcmusb, 0x000001FA, bcmusb_Service
+AddService = mouclass, 0x000001F8, mouclass_Service
+
+[bcmusb_Service]
+DisplayName    = %bcmusb.SvcDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\bcmusb.sys
+LoadOrderGroup = Keyboard Port
+
+[mouclass_Service]
+DisplayName    = %mouclass.SvcDesc%
+ServiceType    = 1
+StartType      = 1
+ErrorControl   = 1
+ServiceBinary  = %12%\mouclass.sys
+LoadOrderGroup = Pointer Class
+
+[Strings]
+Provider = "PiXPSP1"
+Raspi = "Raspberry Pi"
+mou.DeviceDesc = "Raspberry Pi USB Mouse"
+bcmusb.SvcDesc = "Raspberry Pi USB Keyboard and Mouse Port Driver"
+mouclass.SvcDesc = "Mouse Class Driver"

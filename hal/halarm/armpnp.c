@@ -63,6 +63,8 @@ typedef struct _HALP_PDO_EXTENSION {
     PCWSTR Name;                            // the ARC type: ScsiAdapter
     ULONG Key;                              // the key of the component among those of its type
     BOOLEAN Unique;                         // its instance is its key, the same at every start
+    BOOLEAN Raw;                            // it needs no driver: started as it is
+    PCWSTR Text;                            // what it is, until an INF names it
     WCHAR Identifier[32];                   // the component's identifier
     ULONG Count;                            // the resources: memory and interrupts
     CM_PARTIAL_RESOURCE_DESCRIPTOR Resources[4];
@@ -187,6 +189,34 @@ Routine Description:
         return Status;
     }
 
+    //
+    // The identifier of the computer, which the INF of the HAL names
+    // (the class Computer: the HAL of a PC is told its own by setup).
+    //
+
+    {
+        static WCHAR HardwareId[] = L"raspi_mp\0";
+        UNICODE_STRING KeyName;
+        UNICODE_STRING ValueName;
+        OBJECT_ATTRIBUTES Attributes;
+        HANDLE Key;
+
+        //
+        // (the key of the instance, where the identifiers of a device of the
+        // root are kept: the first, and only, device the HAL reports)
+        //
+
+        RtlInitUnicodeString(&KeyName,
+                             L"\\Registry\\Machine\\System\\CurrentControlSet\\Enum\\Root\\ARC_HAL\\0000");
+
+        InitializeObjectAttributes(&Attributes, &KeyName, OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE, NULL, NULL);
+        if (NT_SUCCESS(ZwOpenKey(&Key, KEY_SET_VALUE, &Attributes))) {
+            RtlInitUnicodeString(&ValueName, L"HardwareID");
+            ZwSetValueKey(Key, &ValueName, 0, REG_MULTI_SZ, HardwareId, sizeof(HardwareId));
+            ZwClose(Key);
+        }
+    }
+
     return HalpAddDevice(DriverObject, DetectedDevice);
 }
 
@@ -196,7 +226,10 @@ HalpAddChild (
     IN CONFIGURATION_CLASS Class,
     IN CONFIGURATION_TYPE Type,
     IN PCWSTR Name,
-    IN PULONG Key OPTIONAL
+    IN PULONG Key OPTIONAL,
+    IN PCWSTR Text,
+    IN BOOLEAN Resources,
+    IN BOOLEAN Raw
     )
 
 /*++
@@ -209,6 +242,14 @@ Routine Description:
     is the component of that key, and its instance is the key (a network
     controller: the Ethernet controller is 0 and the wireless one is 1, by
     the firmware), so that what is installed for it finds it again.
+
+    Without resources the device has none of its own (a processor; the
+    keyboard and the pointer, whose controller is the USB host that the
+    port driver finds and maps itself, and which the network controller
+    behind it names too: two devices with the same registers would be in
+    conflict). A raw device is started with no driver (a processor, the
+    display and the sound, whose drivers are not Plug and Play drivers and
+    find them in the hardware description).
 
 --*/
 
@@ -225,7 +266,7 @@ Routine Description:
     }
 
     Component = KeFindConfigurationEntry(HalpLoaderBlock->ConfigurationRoot, Class, Type, Key);
-    if ((Component == NULL) || (Component->ConfigurationData == NULL)) {
+    if ((Component == NULL) || (Resources && (Component->ConfigurationData == NULL))) {
         return;
     }
 
@@ -244,6 +285,8 @@ Routine Description:
     Extension->Type = HalpPdoExtension;
     Extension->Self = Pdo;
     Extension->Name = Name;
+    Extension->Text = Text;
+    Extension->Raw = Raw;
     if (Key != NULL) {
         Extension->Key = *Key;
         Extension->Unique = TRUE;
@@ -254,11 +297,16 @@ Routine Description:
          (Identifier != NULL) && (Identifier[Index] != 0) &&
          (Index < sizeof(Extension->Identifier) / sizeof(WCHAR) - 1);
          Index += 1) {
-        Extension->Identifier[Index] = (WCHAR)Identifier[Index];
+        //
+        // (no space or comma in an identifier of Plug and Play)
+        //
+
+        Extension->Identifier[Index] =
+            ((Identifier[Index] <= ' ') || (Identifier[Index] == ',')) ? L'_' : (WCHAR)Identifier[Index];
     }
 
     List = (PCM_PARTIAL_RESOURCE_LIST)Component->ConfigurationData;
-    for (Index = 0; Index < List->Count; Index += 1) {
+    for (Index = 0; Resources && (Index < List->Count); Index += 1) {
         if (((List->PartialDescriptors[Index].Type == CmResourceTypeMemory) ||
              (List->PartialDescriptors[Index].Type == CmResourceTypeInterrupt)) &&
             (Extension->Count < sizeof(Extension->Resources) / sizeof(Extension->Resources[0]))) {
@@ -324,7 +372,7 @@ Routine Description:
     // The devices of the configuration tree started through Plug and Play.
     //
 
-    HalpAddChild(Extension, AdapterClass, ScsiAdapter, L"ScsiAdapter", NULL);
+    HalpAddChild(Extension, AdapterClass, ScsiAdapter, L"ScsiAdapter", NULL, L"SD host controller", TRUE, FALSE);
 
     //
     // The network controllers: NDIS starts a miniport on a device of Plug
@@ -333,7 +381,34 @@ Routine Description:
     //
 
     for (Key = 0; Key < 2; Key += 1) {
-        HalpAddChild(Extension, ControllerClass, NetworkController, L"NetworkController", &Key);
+        HalpAddChild(Extension, ControllerClass, NetworkController, L"NetworkController", &Key,
+                     Key == 0 ? L"Raspberry Pi Ethernet" : L"Raspberry Pi Wireless LAN", TRUE, FALSE);
+    }
+
+    //
+    // The keyboard and the pointer: the devices the port driver of the USB
+    // host (bcmusb) is the function driver of, under the keyboard and the
+    // mouse class drivers. The sound and the processors: devices of their
+    // classes with no driver of Plug and Play. (Not the display: the miniport
+    // is not one of Plug and Play yet; GAPS.md.)
+    //
+
+    HalpAddChild(Extension, ControllerClass, KeyboardController, L"KeyboardController", NULL,
+                 L"USB keyboard", FALSE, FALSE);
+
+    HalpAddChild(Extension, ControllerClass, PointerController, L"PointerController", NULL,
+                 L"USB mouse", FALSE, FALSE);
+
+    HalpAddChild(Extension, ControllerClass, AudioController, L"AudioController", NULL,
+                 L"Sound", FALSE, TRUE);
+
+    for (Key = 0; (HalpLoaderBlock != NULL) && (Key < 32); Key += 1) {
+        if (KeFindConfigurationEntry(HalpLoaderBlock->ConfigurationRoot, ProcessorClass, CentralProcessor, &Key) == NULL) {
+            break;
+        }
+
+        HalpAddChild(Extension, ProcessorClass, CentralProcessor, L"CentralProcessor", &Key,
+                     L"Processor", FALSE, TRUE);
     }
 
     return STATUS_SUCCESS;
@@ -712,6 +787,24 @@ Routine Description:
         Status = HalpQueryId(Extension, IrpSp->Parameters.QueryId.IdType, (PWCHAR *)&Information);
         break;
 
+    case IRP_MN_QUERY_DEVICE_TEXT:
+        if ((IrpSp->Parameters.QueryDeviceText.DeviceTextType == DeviceTextDescription) &&
+            (Extension->Text != NULL)) {
+
+            ULONG Size = (wcslen(Extension->Text) + 1) * sizeof(WCHAR);
+            PWCHAR Text = ExAllocatePoolWithTag(PagedPool, Size, 'PlaH');
+
+            if (Text == NULL) {
+                Status = STATUS_INSUFFICIENT_RESOURCES;
+                break;
+            }
+
+            RtlCopyMemory(Text, Extension->Text, Size);
+            Information = Text;
+            Status = STATUS_SUCCESS;
+        }
+        break;
+
     case IRP_MN_QUERY_RESOURCES:
         Status = HalpQueryResources(Extension, (PCM_RESOURCE_LIST *)&Information);
         break;
@@ -729,7 +822,7 @@ Routine Description:
             Capabilities->Version = 1;
             Capabilities->UniqueID = Extension->Unique;
             Capabilities->SilentInstall = TRUE;
-            Capabilities->RawDeviceOK = FALSE;
+            Capabilities->RawDeviceOK = Extension->Raw;
             Capabilities->Address = (ULONG)-1;
             Capabilities->UINumber = (ULONG)-1;
             Capabilities->DeviceState[PowerSystemWorking] = PowerDeviceD0;

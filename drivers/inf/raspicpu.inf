@@ -1,0 +1,44 @@
+; The processors, which the HAL enumerates from the hardware description of the
+; firmware (ARC\CentralProcessor, by its identifier). They need no driver: the
+; kernel runs them, and the Pi has no processor power states for processr.sys.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Processor
+ClassGuid={50127DC3-0F36-415e-A6CC-4CB3BE910B65}
+Provider=%Provider%
+DriverVer=11/21/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[ClassInstall32]
+AddReg=Processor_Class_Addreg
+
+[Processor_Class_Addreg]
+HKR,,,0,%ProcessorClassName%
+HKR,,NoInstallClass,,1
+HKR,,Icon,,"-28"
+
+[Manufacturer]
+%Arm%=Arm
+
+[Arm]
+%A53.DeviceDesc% = Processor_Inst, ARC\ARM-CortexA53
+%A7.DeviceDesc%  = Processor_Inst, ARC\ARM-CortexA7
+%A72.DeviceDesc% = Processor_Inst, ARC\ARM-CortexA72
+%Arm.DeviceDesc% = Processor_Inst, ARC\CentralProcessor
+
+[Processor_Inst]
+
+[Processor_Inst.Services]
+AddService = ,2
+
+[Strings]
+Provider = "PiXPSP1"
+ProcessorClassName = "Processors"
+Arm = "ARM"
+A53.DeviceDesc = "ARM Cortex-A53"
+A7.DeviceDesc = "ARM Cortex-A7"
+A72.DeviceDesc = "ARM Cortex-A72"
+Arm.DeviceDesc = "ARM processor"

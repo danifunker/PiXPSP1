@@ -1,0 +1,31 @@
+; The sound: the audio of the VideoCore (HDMI and the headphone jack), which
+; drivers\bcmsound plays through. That driver is not a Plug and Play driver (it
+; finds the audio controller in the hardware description, and the multimedia
+; drivers of bcmsnd32.dll are in Drivers32): the device the HAL enumerates
+; needs none.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=MEDIA
+ClassGuid={4D36E96C-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=11/21/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Raspi%=Raspi
+
+[Raspi]
+%snd.DeviceDesc% = bcmsound_Inst, ARC\AudioController
+
+[bcmsound_Inst]
+
+[bcmsound_Inst.Services]
+AddService = ,2
+
+[Strings]
+Provider = "PiXPSP1"
+Raspi = "Raspberry Pi"
+snd.DeviceDesc = "Raspberry Pi Audio (HDMI and headphone jack)"

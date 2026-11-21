@@ -1,0 +1,44 @@
+; The SD card host controller (drivers\bcmemmc, a SCSI miniport): the SDHOST of a
+; BCM2836 or BCM2837, the EMMC or the EMMC2 of a BCM2711, as the firmware names
+; it. The system starts from it: text setup installed the driver, and the
+; service is left as it is.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=SCSIAdapter
+ClassGuid={4D36E97B-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=11/21/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Raspi%=Raspi
+
+[Raspi]
+%sdhost.DeviceDesc% = bcmemmc_Inst, ARC\BCM2835-SDHOST
+%emmc.DeviceDesc%   = bcmemmc_Inst, ARC\BCM2835-EMMC
+%emmc2.DeviceDesc%  = bcmemmc_Inst, ARC\BCM2711-EMMC2
+%sd.DeviceDesc%     = bcmemmc_Inst, ARC\ScsiAdapter
+
+[bcmemmc_Inst]
+
+[bcmemmc_Inst.Services]
+AddService = bcmemmc, 0x000001FA, bcmemmc_Service
+
+[bcmemmc_Service]
+DisplayName    = %sd.DeviceDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\bcmemmc.sys
+LoadOrderGroup = SCSI miniport
+
+[Strings]
+Provider = "PiXPSP1"
+Raspi = "Raspberry Pi"
+sdhost.DeviceDesc = "Raspberry Pi SD Host Controller (SDHOST)"
+emmc.DeviceDesc = "Raspberry Pi SD Host Controller (EMMC)"
+emmc2.DeviceDesc = "Raspberry Pi SD Host Controller (EMMC2)"
+sd.DeviceDesc = "Raspberry Pi SD Host Controller"

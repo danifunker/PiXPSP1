@@ -177,6 +177,21 @@ typedef struct _DEVICE_EXTENSION {
 
 static PDEVICE_EXTENSION FunctionHost;
 
+//
+// The device of a keyboard or a pointer of Plug and Play (below, before the
+// entry of the driver).
+//
+
+typedef struct _PORT_EXTENSION {
+    PDEVICE_OBJECT Self;
+    PDEVICE_OBJECT Lower;
+    BOOLEAN Pointer;
+    BOOLEAN Connected;
+} PORT_EXTENSION, *PPORT_EXTENSION;
+
+#define UsbIsPort(DeviceObject) \
+    ((FunctionHost == NULL) || ((DeviceObject) != FunctionHost->DeviceObject))
+
 static const INDICATOR_LIST IndicatorList[] = {
     {0x3A, KEYBOARD_CAPS_LOCK_ON},
     {0x45, KEYBOARD_NUM_LOCK_ON},
@@ -728,12 +743,18 @@ UsbOpenClose(
 static NTSTATUS
 UsbConnect(
     IN PINPUT_QUEUE Queue,
-    IN PIO_STACK_LOCATION Stack
+    IN PIO_STACK_LOCATION Stack,
+    IN BOOLEAN Port
     )
 {
     KIRQL Irql;
 
-    if (Queue->ConnectData.ClassService != NULL) {
+    //
+    // (a port of Plug and Play takes the input from the port device of the
+    // device map, which the class driver connected to first)
+    //
+
+    if (Queue->ConnectData.ClassService != NULL && !Port) {
         return STATUS_SHARING_VIOLATION;
     }
 
@@ -774,7 +795,8 @@ UsbInternalDeviceControl(
     IN PIRP Irp
     )
 {
-    PDEVICE_EXTENSION Extension = DeviceObject->DeviceExtension;
+    PDEVICE_EXTENSION Extension = FunctionHost;
+    BOOLEAN Port = (BOOLEAN)(DeviceObject != FunctionHost->DeviceObject);
     PIO_STACK_LOCATION Stack = IoGetCurrentIrpStackLocation(Irp);
     ULONG InputLength = Stack->Parameters.DeviceIoControl.InputBufferLength;
     ULONG OutputLength = Stack->Parameters.DeviceIoControl.OutputBufferLength;
@@ -786,11 +808,17 @@ UsbInternalDeviceControl(
     Irp->IoStatus.Information = 0;
     switch (Stack->Parameters.DeviceIoControl.IoControlCode) {
     case IOCTL_INTERNAL_KEYBOARD_CONNECT:
-        Status = UsbConnect(&Extension->KeyboardQueue, Stack);
+        Status = UsbConnect(&Extension->KeyboardQueue, Stack, Port);
+        if (Port && NT_SUCCESS(Status)) {
+            ((PPORT_EXTENSION)DeviceObject->DeviceExtension)->Connected = TRUE;
+        }
         break;
 
     case IOCTL_INTERNAL_MOUSE_CONNECT:
-        Status = UsbConnect(&Extension->MouseQueue, Stack);
+        Status = UsbConnect(&Extension->MouseQueue, Stack, Port);
+        if (Port && NT_SUCCESS(Status)) {
+            ((PPORT_EXTENSION)DeviceObject->DeviceExtension)->Connected = TRUE;
+        }
         break;
 
     case IOCTL_INTERNAL_KEYBOARD_DISCONNECT:
@@ -903,6 +931,212 @@ UsbInternalDeviceControl(
     Irp->IoStatus.Status = Status;
     IoCompleteRequest(Irp, IO_NO_INCREMENT);
     return Status;
+}
+
+//
+// The keyboard and the pointer as devices of Plug and Play. NT 5 knows a
+// keyboard and a mouse as devices with a function driver, the port driver,
+// under the class driver, which is the upper filter of their classes: the
+// HAL enumerates the keyboard and the pointer controllers of the hardware
+// description (ARC\KeyboardController, ARC\PointerController), and this
+// driver, the service of both, makes a device on each. The class driver
+// connects through it as through the port device of the device map, to the
+// same queues; the connection made last has the input, so that the port
+// device still serves a system that has not installed the devices (text
+// setup, before its hardware database names them).
+//
+
+static NTSTATUS
+UsbPassDown(
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp
+    )
+{
+    PPORT_EXTENSION Port = DeviceObject->DeviceExtension;
+
+    if (!UsbIsPort(DeviceObject)) {
+        Irp->IoStatus.Status = STATUS_INVALID_DEVICE_REQUEST;
+        Irp->IoStatus.Information = 0;
+        IoCompleteRequest(Irp, IO_NO_INCREMENT);
+        return STATUS_INVALID_DEVICE_REQUEST;
+    }
+
+    IoSkipCurrentIrpStackLocation(Irp);
+    return IoCallDriver(Port->Lower, Irp);
+}
+
+static NTSTATUS
+UsbPower(
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp
+    )
+{
+    PPORT_EXTENSION Port = DeviceObject->DeviceExtension;
+    NTSTATUS Status;
+
+    PoStartNextPowerIrp(Irp);
+    if (!UsbIsPort(DeviceObject)) {
+        Status = Irp->IoStatus.Status;
+        IoCompleteRequest(Irp, IO_NO_INCREMENT);
+        return Status;
+    }
+
+    IoSkipCurrentIrpStackLocation(Irp);
+    return PoCallDriver(Port->Lower, Irp);
+}
+
+static NTSTATUS
+UsbPnpCompletion(
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp,
+    IN PVOID Context
+    )
+{
+    KeSetEvent((PKEVENT)Context, 0, FALSE);
+    return STATUS_MORE_PROCESSING_REQUIRED;
+}
+
+static NTSTATUS
+UsbPnp(
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp
+    )
+{
+    PPORT_EXTENSION Port = DeviceObject->DeviceExtension;
+    PIO_STACK_LOCATION Stack = IoGetCurrentIrpStackLocation(Irp);
+    PINPUT_QUEUE Queue;
+    PDEVICE_OBJECT Lower;
+    KEVENT Event;
+    NTSTATUS Status;
+    KIRQL Irql;
+
+    if (!UsbIsPort(DeviceObject)) {
+        Status = Irp->IoStatus.Status;
+        IoCompleteRequest(Irp, IO_NO_INCREMENT);
+        return Status;
+    }
+
+    switch (Stack->MinorFunction) {
+    case IRP_MN_START_DEVICE:
+
+        //
+        // The device below first; the host is up since the driver's entry.
+        //
+
+        KeInitializeEvent(&Event, NotificationEvent, FALSE);
+        IoCopyCurrentIrpStackLocationToNext(Irp);
+        IoSetCompletionRoutine(Irp, UsbPnpCompletion, &Event, TRUE, TRUE, TRUE);
+        Status = IoCallDriver(Port->Lower, Irp);
+        if (Status == STATUS_PENDING) {
+            KeWaitForSingleObject(&Event, Executive, KernelMode, FALSE, NULL);
+            Status = Irp->IoStatus.Status;
+        }
+
+        Irp->IoStatus.Status = Status;
+        IoCompleteRequest(Irp, IO_NO_INCREMENT);
+        return Status;
+
+    case IRP_MN_QUERY_STOP_DEVICE:
+    case IRP_MN_CANCEL_STOP_DEVICE:
+    case IRP_MN_STOP_DEVICE:
+    case IRP_MN_QUERY_REMOVE_DEVICE:
+    case IRP_MN_CANCEL_REMOVE_DEVICE:
+    case IRP_MN_SURPRISE_REMOVAL:
+        Irp->IoStatus.Status = STATUS_SUCCESS;
+        break;
+
+    case IRP_MN_REMOVE_DEVICE:
+
+        //
+        // The class driver above is gone: its connection, if it is the one
+        // that has the input, is ended.
+        //
+
+        if (Port->Connected) {
+            Queue = Port->Pointer ? &FunctionHost->MouseQueue : &FunctionHost->KeyboardQueue;
+            KeAcquireSpinLock(&Queue->Lock, &Irql);
+            RtlZeroMemory(&Queue->ConnectData, sizeof(CONNECT_DATA));
+            KeReleaseSpinLock(&Queue->Lock, Irql);
+            Port->Connected = FALSE;
+        }
+
+        Lower = Port->Lower;
+        Irp->IoStatus.Status = STATUS_SUCCESS;
+        IoSkipCurrentIrpStackLocation(Irp);
+        Status = IoCallDriver(Lower, Irp);
+        IoDetachDevice(Lower);
+        IoDeleteDevice(DeviceObject);
+        return Status;
+
+    default:
+        break;
+    }
+
+    IoSkipCurrentIrpStackLocation(Irp);
+    return IoCallDriver(Port->Lower, Irp);
+}
+
+static NTSTATUS
+UsbAddDevice(
+    IN PDRIVER_OBJECT DriverObject,
+    IN PDEVICE_OBJECT PhysicalDeviceObject
+    )
+
+/*++
+
+Routine Description:
+
+    This routine makes the port device of a keyboard or a pointer that Plug
+    and Play found: the pointer if a hardware identifier of the device says
+    so (ARC\PointerController, or a mouse of the firmware mapper, *PNP0F..),
+    the keyboard otherwise.
+
+--*/
+
+{
+    static WCHAR Identifiers[256];
+    PPORT_EXTENSION Port;
+    PDEVICE_OBJECT DeviceObject;
+    BOOLEAN Pointer = FALSE;
+    ULONG Length = 0;
+    ULONG Index;
+    NTSTATUS Status;
+
+    if (FunctionHost == NULL) {
+        return STATUS_NO_SUCH_DEVICE;
+    }
+
+    RtlZeroMemory(Identifiers, sizeof(Identifiers));
+    if (NT_SUCCESS(IoGetDeviceProperty(PhysicalDeviceObject, DevicePropertyHardwareID,
+                                       sizeof(Identifiers) - 2 * sizeof(WCHAR), Identifiers, &Length))) {
+        for (Index = 0; Index + 7 < sizeof(Identifiers) / sizeof(WCHAR); Index += 1) {
+            if (_wcsnicmp(&Identifiers[Index], L"Pointer", 7) == 0 ||
+                _wcsnicmp(&Identifiers[Index], L"PNP0F", 5) == 0) {
+                Pointer = TRUE;
+                break;
+            }
+        }
+    }
+
+    Status = IoCreateDevice(DriverObject, sizeof(PORT_EXTENSION), NULL,
+                            Pointer ? FILE_DEVICE_MOUSE : FILE_DEVICE_KEYBOARD, 0, FALSE, &DeviceObject);
+    if (!NT_SUCCESS(Status)) {
+        return Status;
+    }
+
+    Port = DeviceObject->DeviceExtension;
+    RtlZeroMemory(Port, sizeof(PORT_EXTENSION));
+    Port->Self = DeviceObject;
+    Port->Pointer = Pointer;
+    Port->Lower = IoAttachDeviceToDeviceStack(DeviceObject, PhysicalDeviceObject);
+    if (Port->Lower == NULL) {
+        IoDeleteDevice(DeviceObject);
+        return STATUS_NO_SUCH_DEVICE;
+    }
+
+    DeviceObject->Flags |= DO_BUFFERED_IO | DO_POWER_PAGABLE;
+    DeviceObject->Flags &= ~DO_DEVICE_INITIALIZING;
+    return STATUS_SUCCESS;
 }
 
 //
@@ -1189,6 +1423,13 @@ Return Value:
     DriverObject->MajorFunction[IRP_MJ_CREATE] = UsbOpenClose;
     DriverObject->MajorFunction[IRP_MJ_CLOSE] = UsbOpenClose;
     DriverObject->MajorFunction[IRP_MJ_INTERNAL_DEVICE_CONTROL] = UsbInternalDeviceControl;
+    DriverObject->MajorFunction[IRP_MJ_PNP] = UsbPnp;
+    DriverObject->MajorFunction[IRP_MJ_POWER] = UsbPower;
+    DriverObject->MajorFunction[IRP_MJ_SYSTEM_CONTROL] = UsbPassDown;
+    DriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL] = UsbPassDown;
+    DriverObject->MajorFunction[IRP_MJ_CLEANUP] = UsbOpenClose;
+    DriverObject->MajorFunction[IRP_MJ_FLUSH_BUFFERS] = UsbOpenClose;
+    DriverObject->DriverExtension->AddDevice = UsbAddDevice;
 
     RtlWriteRegistryValue(RTL_REGISTRY_DEVICEMAP, DD_KEYBOARD_PORT_BASE_NAME_U,
                           DeviceName.Buffer, REG_SZ, RegistryPath->Buffer,
