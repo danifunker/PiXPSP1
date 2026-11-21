@@ -61,7 +61,17 @@ $Name   DCD     $Value
         SPINLOCK KiFreezeExecutionLock          ; freeze execution lock
         SPINLOCK KiFreezeLockBackup             ; freeze execution backup lock
         SPINLOCK KiProfileLock                  ; profile lock
-        VALUE   KiHardwareTrigger, 0            ; hardware trigger
+;
+; The hardware trigger: a bug check increments it as a 64-bit value on every
+; machine but x86 (ke\bugcheck.c, InterlockedIncrement64), which the
+; multiprocessor kernel does with an exclusive load of a doubleword: two
+; words, on a doubleword boundary (on a word boundary the load traps, in the
+; bug check itself).
+;
+
+        ALIGN   8
+        EXPORT  KiHardwareTrigger
+KiHardwareTrigger DCD 0, 0
         SPINLOCK MmPfnLock                      ; page frame database lock
         SPINLOCK MmSystemSpaceLock              ; system space lock
         SPINLOCK MmChargeCommitmentLock         ; charge commitment lock
