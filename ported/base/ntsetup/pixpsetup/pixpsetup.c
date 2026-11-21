@@ -1094,6 +1094,56 @@ typedef VOID (WINAPI *PSETUP_MODIFY_GLOBAL_FLAGS)(DWORD, DWORD);
 
 #define PIXP_PSPGF_NO_VERIFY_INF 0x00000010
 
+typedef DWORD (WINAPI *PSCE_SETUP_SYSTEM_BY_INF_NAME)(PWSTR, PCWSTR, DWORD, UINT, PVOID, PVOID);
+
+static
+VOID
+InstallSecurity (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function gives the installation its security, as setup does
+    (pSetupInstallSecurity of syssetup\syssec.c): the security
+    configuration client makes the security database
+    (security\Database\secedit.sdb) of the template of a workstation,
+    defltwk.inf, and applies its security of files and of registry keys.
+    The database is what later calls refer to: the setup API asks the same
+    client to set the security an INF gives a file it copies, and fails the
+    whole INF where that cannot be done (shl_img.inf, for the picture of
+    the guest account, after which its wallpapers were never copied).
+
+--*/
+
+{
+    PSCE_SETUP_SYSTEM_BY_INF_NAME SceSystem;
+    WCHAR LogPath[MAX_PATH];
+    HMODULE Dll;
+    DWORD Error;
+
+    Dll = LoadLibraryW(L"scecli.dll");
+    SceSystem = Dll != NULL ? (PSCE_SETUP_SYSTEM_BY_INF_NAME)GetProcAddress(Dll, "SceSetupSystemByInfName") : NULL;
+    if (SceSystem == NULL) {
+        Log("the security of the installation: scecli.dll, error %lu", GetLastError());
+        return;
+    }
+
+    GetWindowsDirectoryW(LogPath, MAX_PATH - 32);
+    wcscat(LogPath, L"\\security\\logs\\scesetup.log");
+
+    //
+    // (AREA_FILE_SECURITY | AREA_REGISTRY_SECURITY, SCESETUP_CONFIGURE_SECURITY)
+    //
+
+    Error = SceSystem(L"defltwk.inf", LogPath, 0x0040 | 0x0020, 0, NULL, NULL);
+    Log("the security of the installation (defltwk.inf): status %lu", Error);
+    FreeLibrary(Dll);
+    return;
+}
+
 static
 VOID
 SetTimeCorrectionLimits (
@@ -1457,6 +1507,75 @@ Routine Description:
     }
 
     return GetOverlappedResult(File, Overlapped, Transferred, FALSE);
+}
+
+static
+VOID
+LeaveDevicesAsStarted (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function takes the mark "installation to be finished" off the
+    devices that have no driver installed. The kernel gives it to a device
+    it starts without an installation (by the critical device database, or
+    a raw device: the SD host and its disk, the volume, the HAL, the
+    keyboard), and the Plug and Play service then asks for the installation
+    at every logon: "Found New Hardware", and for a user who is not an
+    administrator a prompt for the name and password of one. Their
+    installation is not done yet (InstallPnpDevices: the INFs of the port's
+    devices are to be written first), so they are left as the devices the
+    hive describes are, with configuration flags of zero: started by the
+    service their key names, and not asked about.
+
+--*/
+
+{
+    HDEVINFO Set;
+    SP_DEVINFO_DATA Device;
+    WCHAR DeviceId[PNP_DEVICE_ID_LENGTH];
+    WCHAR Driver[MAX_PATH];
+    DWORD Flags;
+    DWORD Index;
+    ULONG Changed = 0;
+
+    Set = SetupDiGetClassDevsW(NULL, NULL, NULL, DIGCF_ALLCLASSES);
+    if (Set == INVALID_HANDLE_VALUE) {
+        Log("the devices without a driver: error %lx", GetLastError());
+        return;
+    }
+
+    Device.cbSize = sizeof(Device);
+    for (Index = 0; SetupDiEnumDeviceInfo(Set, Index, &Device); Index += 1) {
+        if (SetupDiGetDeviceRegistryPropertyW(Set, &Device, SPDRP_DRIVER, NULL, (PBYTE)Driver, sizeof(Driver), NULL)) {
+            continue;
+        }
+
+        Flags = 0;
+        if (!SetupDiGetDeviceRegistryPropertyW(Set, &Device, SPDRP_CONFIGFLAGS, NULL, (PBYTE)&Flags, sizeof(Flags), NULL) ||
+            (Flags & CONFIGFLAG_FINISH_INSTALL) == 0) {
+
+            continue;
+        }
+
+        Flags &= ~CONFIGFLAG_FINISH_INSTALL;
+        DeviceId[0] = 0;
+        SetupDiGetDeviceInstanceIdW(Set, &Device, DeviceId, PNP_DEVICE_ID_LENGTH, NULL);
+        if (SetupDiSetDeviceRegistryPropertyW(Set, &Device, SPDRP_CONFIGFLAGS, (PBYTE)&Flags, sizeof(Flags))) {
+            Changed += 1;
+            Log("device %ls: no driver installed, left as started", DeviceId);
+
+        } else {
+            Log("device %ls: its configuration flags, error %lx", DeviceId, GetLastError());
+        }
+    }
+
+    SetupDiDestroyDeviceInfoList(Set);
+    Log("%lu devices without a driver left as started", Changed);
+    return;
 }
 
 static
@@ -2329,6 +2448,13 @@ Routine Description:
     }
 
     //
+    // The security database and the default security, before the INFs
+    // (some set the security of files they copy).
+    //
+
+    InstallSecurity();
+
+    //
     // The DLLs of the system registered, with the profiles there (they
     // may ask for the folders of the shell).
     //
@@ -2363,6 +2489,8 @@ Routine Description:
 #if 0
     InstallPnpDevices();
 #endif
+
+    LeaveDevicesAsStarted();
 
     //
     // The Winsock catalog of TCP/IP.
