@@ -1,0 +1,6 @@
+#
+# The user mode stubs of the services of spud.sys on ARM (uspud.lib of isatq.dll), that the
+# makefile.inc of spud makes with GENSRV of spuddrv\arm\services.stb.
+#
+
+ARM_SOURCES=$(O)\usrstubs.asm
