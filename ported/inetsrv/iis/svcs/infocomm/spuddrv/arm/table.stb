@@ -1,0 +1,67 @@
+4 // This is the number of in register arguments
+//++
+//
+// Module Name:
+//
+//    systable.asm
+//
+// Abstract:
+//
+//    The system service dispatch table of spud.sys on ARM (SPUDDRV\I386\TABLE.STB,
+//    as the table of win32k, windows\core\kmode\arm\table.stb): the table of the
+//    services, the number of services and the table of the bytes of arguments in
+//    memory of each service, which the driver adds as the third table of the
+//    kernel. GENSRV makes it with the stubs of the user mode library; the driver
+//    itself is not built for the machine.
+//
+//--
+
+#include "kxarm.h"
+
+#define TABLE_BEGIN1( t )
+#define TABLE_BEGIN2( t )
+#define TABLE_BEGIN3( t )
+#define TABLE_BEGIN4( t )
+#define TABLE_BEGIN5( t )
+#define TABLE_BEGIN6( t )
+#define TABLE_BEGIN7( t )
+#define TABLE_BEGIN8( t )
+#define TABLE_ENTRY( l,bias,numargs ) TENTRY SPUD##l
+#define TABLE_END( n ) TEND n
+#define ARGTBL_BEGIN ABEGIN
+#define ARGTBL_ENTRY( e0,e1,e2,e3,e4,e5,e6,e7 ) DCB e0,e1,e2,e3,e4,e5,e6,e7
+#define ARGTBL_END END
+
+        MACRO
+        TENTRY $Name
+        IMPORT  $Name
+        DCD     $Name
+        MEND
+
+        MACRO
+        TEND $Last
+        AREA    |.data|, DATA, READWRITE, ALIGN=2
+        EXPORT  SpudServiceLimit
+SpudServiceLimit
+        DCD     $Last + 1
+        MEND
+
+        MACRO
+        ABEGIN
+        AREA    |.rdata|, DATA, READONLY, ALIGN=2
+        EXPORT  SpudArgumentTable
+SpudArgumentTable
+        MEND
+
+        AREA    |.rdata|, DATA, READONLY, ALIGN=2
+        EXPORT  SpudServiceTable
+SpudServiceTable
+
+        TABLE_BEGIN1( "System Service Dispatch Table" )
+        TABLE_BEGIN2( "System Service Dispatch Table" )
+        TABLE_BEGIN3( "System Service Dispatch Table" )
+        TABLE_BEGIN4( "System Service Dispatch Table" )
+        TABLE_BEGIN5( "System Service Dispatch Table" )
+        TABLE_BEGIN6( "System Service Dispatch Table" )
+        TABLE_BEGIN7( "System Service Dispatch Table" )
+        TABLE_BEGIN8( "System Service Dispatch Table" )
