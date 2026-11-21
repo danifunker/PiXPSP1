@@ -522,3 +522,5 @@ ported/net/config/netcfg/engine/persist.cpp
 ported/net/config/shell/folder/shutil.cpp
 ported/net/config/netcfg/wlbscfg/netcfgconfig.cpp
 ported/base/ntos/init/bootvid.c
+ported/windows/richedit/re30/_dispml.h
+ported/windows/richedit/re30/tomsel.cpp
