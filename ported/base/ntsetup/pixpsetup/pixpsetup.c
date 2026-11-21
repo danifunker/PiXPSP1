@@ -1408,6 +1408,54 @@ Routine Description:
 }
 
 static
+BOOL
+ClassInstallerIsThere (
+    IN CONST GUID *Class
+    )
+
+/*++
+
+Routine Description:
+
+    This function tells whether the installer of a device setup class, the
+    DLL its Installer32 names, is among the files of the system. A class
+    whose installer is not built (that of the network adapters, netcfgx.dll)
+    has its devices left as they are: the setup API, asked to install one,
+    stops at a box that says it could not load the installer.
+
+--*/
+
+{
+    WCHAR Installer[MAX_PATH];
+    WCHAR Path[MAX_PATH];
+    PWSTR Comma;
+    DWORD Size;
+    DWORD Type;
+    HKEY Key;
+    LONG Error;
+
+    Key = SetupDiOpenClassRegKey((LPGUID)Class, KEY_READ);
+    if (Key == INVALID_HANDLE_VALUE) {
+        return TRUE;
+    }
+
+    Size = sizeof(Installer) - sizeof(WCHAR);
+    Error = RegQueryValueExW(Key, L"Installer32", NULL, &Type, (PBYTE)Installer, &Size);
+    RegCloseKey(Key);
+    if (Error != ERROR_SUCCESS || Type != REG_SZ) {
+        return TRUE;
+    }
+
+    Installer[Size / sizeof(WCHAR)] = 0;
+    Comma = wcschr(Installer, L',');
+    if (Comma != NULL) {
+        *Comma = 0;
+    }
+
+    return SearchPathW(NULL, Installer, L".dll", MAX_PATH, Path, NULL) != 0;
+}
+
+static
 DWORD
 WINAPI
 InstallDeviceThread (
@@ -1436,7 +1484,15 @@ Routine Description:
     SP_DRVINFO_DATA_W Driver;
     HSPFILEQ Queue;
     PVOID QueueContext;
+    SP_DRVINSTALL_PARAMS DriverParams;
+    SP_DRVINFO_DETAIL_DATA_W Detail;
+    WCHAR ClassName[LINE_LEN];
+    GUID Class;
+    GUID BestClass;
+    DWORD BestRank;
+    DWORD Index;
     DWORD Error;
+    DWORD Scan = 0;
 
     Params.cbSize = sizeof(Params);
     if (!SetupDiGetDeviceInstallParamsW(Set, Device, &Params)) {
@@ -1446,8 +1502,41 @@ Routine Description:
 
     Params.Flags |= DI_QUIETINSTALL;
     SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
-    if (!SetupDiBuildDriverInfoList(Set, Device, SPDIT_COMPATDRIVER) ||
-        !SetupDiCallClassInstaller(DIF_SELECTBESTCOMPATDRV, Set, Device)) {
+
+    //
+    // The class of the device: the one it has, or that of the best of the
+    // drivers compatible with it. Its installer is called for every step
+    // from here on: without it the device is left as it is.
+    //
+
+    Class = Device->ClassGuid;
+    if (!SetupDiBuildDriverInfoList(Set, Device, SPDIT_COMPATDRIVER)) {
+        Log("device %ls: the list of its drivers, error %lx", Context->DeviceId, GetLastError());
+        return 1;
+    }
+
+    BestRank = 0xFFFFFFFF;
+    Driver.cbSize = sizeof(Driver);
+    for (Index = 0; SetupDiEnumDriverInfoW(Set, Device, SPDIT_COMPATDRIVER, Index, &Driver); Index += 1) {
+        DriverParams.cbSize = sizeof(DriverParams);
+        Detail.cbSize = sizeof(Detail);
+        if (SetupDiGetDriverInstallParamsW(Set, Device, &Driver, &DriverParams) &&
+            DriverParams.Rank < BestRank &&
+            (SetupDiGetDriverInfoDetailW(Set, Device, &Driver, &Detail, sizeof(Detail), NULL) ||
+             GetLastError() == ERROR_INSUFFICIENT_BUFFER) &&
+            SetupDiGetINFClassW(Detail.InfFileName, &BestClass, ClassName, LINE_LEN, NULL)) {
+
+            BestRank = DriverParams.Rank;
+            Class = BestClass;
+        }
+    }
+
+    if (!ClassInstallerIsThere(&Class)) {
+        Log("device %ls: the installer of its class is not built, left as it is", Context->DeviceId);
+        return 0;
+    }
+
+    if (!SetupDiCallClassInstaller(DIF_SELECTBESTCOMPATDRV, Set, Device)) {
 
         Error = GetLastError();
         if (Error != ERROR_NO_COMPAT_DRIVERS) {
@@ -1495,6 +1584,25 @@ Routine Description:
             SetupDiSetDeviceInstallParamsW(Set, Device, &Params);
             if (!SetupDiCallClassInstaller(DIF_INSTALLDEVICEFILES, Set, Device)) {
                 Log("device %ls (%ls): its files, error %lx", Context->DeviceId, Driver.Description, GetLastError());
+
+            } else if (SetupScanFileQueueW(Queue,
+                                           SPQ_SCAN_FILE_PRESENCE | SPQ_SCAN_PRUNE_COPY_QUEUE,
+                                           NULL,
+                                           NULL,
+                                           NULL,
+                                           &Scan) &&
+                       Scan == 1) {
+
+                //
+                // Every file of the driver is in its place (text setup put the
+                // drivers of the system there): nothing is copied, as setup
+                // prunes its queue, and nothing is verified. A queue that is
+                // committed has its INF verified first, as a driver: unsigned,
+                // with the policy that setupapi falls back on when it cannot
+                // check the one in the registry (it wants an MD5 of the RSA
+                // provider, which is not built), it is refused, in a box that
+                // waits for an answer.
+                //
 
             } else {
                 QueueContext = SetupInitDefaultQueueCallbackEx(NULL, INVALID_HANDLE_VALUE, 0, 0, NULL);
@@ -1794,6 +1902,104 @@ Routine Description:
     CloseHandle(BatchEvent);
     CloseHandle(PipeEvent);
     Log("the devices: %lu named by the Plug and Play service", Devices);
+    return;
+}
+
+static
+VOID
+InstallPresentDevices (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function installs the devices of the system that are there and not
+    installed (no driver key, or marked to be installed again or as failed),
+    as InstallPnpDevices installs those the Plug and Play service names in
+    the boot of setup: "pixpsetup /devices", run by an administrator on a
+    system that is set up, after a driver or an INF was added. The devices
+    of the drivers that are not of Plug and Play (Root\LEGACY_...) are none
+    of its business.
+
+--*/
+
+{
+    HDEVINFO All;
+    SP_DEVINFO_DATA Data;
+    WCHAR DeviceId[PNP_DEVICE_ID_LENGTH + 1];
+    WCHAR Driver[128];
+    PPNP_DEVICE_CONTEXT Context;
+    HANDLE Thread;
+    DWORD ThreadId;
+    DWORD Flags;
+    DWORD Index;
+    ULONG Devices = 0;
+
+    All = SetupDiGetClassDevsW(NULL, NULL, NULL, DIGCF_ALLCLASSES | DIGCF_PRESENT);
+    if (All == INVALID_HANDLE_VALUE) {
+        Log("the devices: not listed, error %lx", GetLastError());
+        return;
+    }
+
+    for (Index = 0; ; Index += 1) {
+        Data.cbSize = sizeof(Data);
+        if (!SetupDiEnumDeviceInfo(All, Index, &Data)) {
+            break;
+        }
+
+        if (!SetupDiGetDeviceInstanceIdW(All, &Data, DeviceId, PNP_DEVICE_ID_LENGTH, NULL) ||
+            _wcsnicmp(DeviceId, L"Root\\LEGACY_", 12) == 0) {
+            continue;
+        }
+
+        Flags = 0;
+        SetupDiGetDeviceRegistryPropertyW(All, &Data, SPDRP_CONFIGFLAGS, NULL, (PBYTE)&Flags, sizeof(Flags), NULL);
+        if (SetupDiGetDeviceRegistryPropertyW(All, &Data, SPDRP_DRIVER, NULL, (PBYTE)Driver, sizeof(Driver), NULL) &&
+            (Flags & (CONFIGFLAG_REINSTALL | CONFIGFLAG_FAILEDINSTALL)) == 0) {
+            continue;
+        }
+
+        Devices += 1;
+        Context = LocalAlloc(LPTR, sizeof(PNP_DEVICE_CONTEXT));
+        if (Context == NULL) {
+            continue;
+        }
+
+        wcsncpy(Context->DeviceId, DeviceId, PNP_DEVICE_ID_LENGTH - 1);
+        Context->DeviceInfoSet = SetupDiCreateDeviceInfoList(NULL, NULL);
+        Context->DeviceInfoData.cbSize = sizeof(SP_DEVINFO_DATA);
+        if (Context->DeviceInfoSet == INVALID_HANDLE_VALUE ||
+            !SetupDiOpenDeviceInfoW(Context->DeviceInfoSet, DeviceId, NULL, 0, &Context->DeviceInfoData)) {
+            Log("device %ls: not opened, error %lx", DeviceId, GetLastError());
+            if (Context->DeviceInfoSet != INVALID_HANDLE_VALUE) {
+                SetupDiDestroyDeviceInfoList(Context->DeviceInfoSet);
+            }
+
+            LocalFree(Context);
+            continue;
+        }
+
+        Thread = CreateThread(NULL, 0, InstallDeviceThread, Context, 0, &ThreadId);
+        if (Thread == NULL) {
+            InstallDeviceThread(Context);
+
+        } else if (WaitForSingleObject(Thread, PNP_DEVICE_TIMEOUT) != WAIT_OBJECT_0) {
+            Log("device %ls: its installation does not end, left", DeviceId);
+            CloseHandle(Thread);
+            continue;
+
+        } else {
+            CloseHandle(Thread);
+        }
+
+        SetupDiDestroyDeviceInfoList(Context->DeviceInfoSet);
+        LocalFree(Context);
+    }
+
+    SetupDiDestroyDeviceInfoList(All);
+    Log("the devices: %lu not installed were looked at", Devices);
     return;
 }
 
@@ -2538,7 +2744,10 @@ Routine Description:
     //
     // The policy for files that are not signed: none are, the port having
     // no catalog of its files, so both are installed without a question,
-    // as an answer file with DriverSigningPolicy=Ignore has it.
+    // as an answer file with DriverSigningPolicy=Ignore has it. First the
+    // seed of the installation, and the setup API told to verify from here
+    // on (which is when it reads the seed), as GUI setup does once the
+    // cryptographic DLLs are registered.
     //
 
     MakePnpSeed();
@@ -2552,16 +2761,12 @@ Routine Description:
     InstallDeviceClasses();
 
     //
-    // The devices the Plug and Play service found: not installed yet. The
-    // keyboard device of the hive (Root\*PNP030b) matches the PS/2 keyboard
-    // of keyboard.inf, whose installation (i8042prt, which the Pi has not)
-    // fails half way and leaves the keyboard dead (install in22). To be
-    // called again when the devices of the port have an INF of their own.
+    // The devices the Plug and Play service found: those of the Pi by the
+    // INFs of the port (drivers\inf), the disk, the volume and the devices
+    // of the root by those of the system.
     //
 
-#if 0
     InstallPnpDevices();
-#endif
 
     LeaveDevicesAsStarted();
 
@@ -2739,7 +2944,7 @@ WinMain (
     CommandLineBuffer[255] = 0;
 
     if (GetWindowsDirectoryW(LogName, MAX_PATH - 16)) {
-        wcscat(LogName, L"\\pixpsetup.log");
+        wcscat(LogName, wcsstr(CommandLineBuffer, L"/devices") != NULL ? L"\\pixpdev.log" : L"\\pixpsetup.log");
         LogFile = CreateFileW(LogName, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, 0, NULL);
     }
 
@@ -2762,6 +2967,18 @@ WinMain (
         }
 
         *End = 0;
+    }
+
+    //
+    // "/devices" alone: the devices that are there and not installed, on a
+    // system that is set up (its own log, pixpdev.log), and nothing else.
+    //
+
+    if (_wcsicmp(CommandLine, L"/devices") == 0) {
+        SetCodeSigningPolicy(TRUE, DRIVERSIGN_NONE);
+        SetCodeSigningPolicy(FALSE, DRIVERSIGN_NONE);
+        InstallPresentDevices();
+        return 0;
     }
 
     if (!GetComputerNameW(ComputerName, &Length)) {

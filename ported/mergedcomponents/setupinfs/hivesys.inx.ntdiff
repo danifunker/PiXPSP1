@@ -3,6 +3,10 @@
 =1 1 247
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#scsiadapter",Service,0x00000000,bcmemmc
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#scsiadapter",ClassGUID,0x00000000,{4D36E97B-E325-11CE-BFC1-08002BE10318}
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller",Service,0x00000000,bcmusb
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller",ClassGUID,0x00000000,{4D36E96B-E325-11CE-BFC1-08002BE10318}
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller",Service,0x00000000,bcmusb
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller",ClassGUID,0x00000000,{4D36E96F-E325-11CE-BFC1-08002BE10318}
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc\Parameters\PnpInterface","0",0x00010001,1
 =1 248 2852
 +@@:@r:; (the display of the Pi: the VideoCore frame buffer miniport, drivers\raspi\bcmvideo, with the frame buffer

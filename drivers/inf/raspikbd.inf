@@ -1,0 +1,48 @@
+; The keyboard: the keyboards on the USB host of the Pi, which the port driver
+; (drivers\bcmusb) presents as one enhanced keyboard. The HAL enumerates the
+; keyboard controller of the hardware description.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Keyboard
+ClassGuid={4D36E96B-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=11/21/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Raspi%=Raspi
+
+[Raspi]
+%kbd.DeviceDesc% = bcmusb_Kbd_Inst, ARC\KeyboardController
+
+[bcmusb_Kbd_Inst]
+
+[bcmusb_Kbd_Inst.Services]
+AddService = bcmusb, 0x000001FA, bcmusb_Service
+AddService = kbdclass, 0x000001F8, kbdclass_Service
+
+[bcmusb_Service]
+DisplayName    = %bcmusb.SvcDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\bcmusb.sys
+LoadOrderGroup = Keyboard Port
+
+[kbdclass_Service]
+DisplayName    = %kbdclass.SvcDesc%
+ServiceType    = 1
+StartType      = 1
+ErrorControl   = 1
+ServiceBinary  = %12%\kbdclass.sys
+LoadOrderGroup = Keyboard Class
+
+[Strings]
+Provider = "PiXPSP1"
+Raspi = "Raspberry Pi"
+kbd.DeviceDesc = "Raspberry Pi USB Keyboard"
+bcmusb.SvcDesc = "Raspberry Pi USB Keyboard and Mouse Port Driver"
+kbdclass.SvcDesc = "Keyboard Class Driver"

@@ -1,0 +1,5 @@
+#ntdiff nt/drivers/ksfilter/ks/clock.c
+#crlf
+=1 1 17
++#if defined(_X86_)    // (the kernel of x86 alone has it as a function: any other machine the macro of ex.h)
+=1 19 2773

@@ -294,6 +294,13 @@
 +@@:@r:bcmwlan.sys  = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmsound.sys = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmsnd32.dll = 1,,,,,,,2,0,0,,1,2
++@@:@r:; (the INFs of the devices of the Pi, drivers\inf: build/make-xpsetupcard.sh)
++@@:@r:raspihal.inf = 1,,,,,,,20,0,0
++@@:@r:raspicpu.inf = 1,,,,,,,20,0,0
++@@:@r:raspisd.inf = 1,,,,,,,20,0,0
++@@:@r:raspikbd.inf = 1,,,,,,,20,0,0
++@@:@r:raspimou.inf = 1,,,,,,,20,0,0
++@@:@r:raspisnd.inf = 1,,,,,,,20,0,0
 +@@:@r:; (the firmware, NVRAM and regulatory files of the wireless chips, which bcmwlan.sys reads: of the builder, build/make-xpsetupcard.sh WLANFW)
 +@@:@r:43430.bin = 1,,,,,,,181,0,0
 +@@:@r:43430.clm = 1,,,,,,,181,0,0

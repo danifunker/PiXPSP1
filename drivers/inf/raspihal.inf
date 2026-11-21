@@ -1,0 +1,27 @@
+; The computer: the HAL of the Raspberry Pi 2, 3 and 4 (hal\halarm), whose device
+; (Root\ARC_HAL) names itself raspi_mp. Text setup put the HAL and the kernel in
+; place; nothing is copied.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Computer
+ClassGuid={4D36E966-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=11/21/2026,5.1.2600.1106
+
+[Manufacturer]
+%Raspi%=Raspi
+
+[Raspi]
+%raspi_mp.DeviceDesc% = RASPI_HAL, raspi_mp
+
+[RASPI_HAL]
+AddReg = RASPI_HAL.AddReg
+
+[RASPI_HAL.AddReg]
+HKR,,HalType,,"raspi_mp"
+
+[Strings]
+Provider = "PiXPSP1"
+Raspi = "Raspberry Pi"
+raspi_mp.DeviceDesc = "Raspberry Pi (ARM multiprocessor)"

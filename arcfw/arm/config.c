@@ -70,7 +70,7 @@ static PCHAR ArcScsiId = "BCM2835-EMMC";
 static CHAR ArcVideoId[] = BCM_VIDEO_IDENTIFIER;
 static CHAR ArcMonitorId[24];
 static CHAR ArcUsbId[] = "BCM2835-USB";
-static CHAR ArcKeyboardId[] = "PCAT_ENHANCED";
+static CHAR ArcKeyboardId[] = "USB KEYBOARD";
 static CHAR ArcPointerId[] = "USB MOUSE";
 
 //

@@ -30,6 +30,8 @@
 +@@!r:ntfs     = ntfs.sys
 =1 2766 9
 +@r:ARC\ScsiAdapter = "bcmemmc",{4D36E97B-E325-11CE-BFC1-08002BE10318}
++@r:ARC\KeyboardController = "bcmusb",{4D36E96B-E325-11CE-BFC1-08002BE10318}
++@r:ARC\PointerController = "bcmusb",{4D36E96F-E325-11CE-BFC1-08002BE10318}
 =1 2775 373
 +@r:raspi_mp        = "*Raspberry"
 =1 3147 22
@@ -45,7 +47,7 @@
 =1 3207 13
 +@r:bcmusb   = "USB MOUSE"
 =1 3220 16
-+@r:bcmusb   = PCAT_ENHANCED
++@r:bcmusb   = "USB KEYBOARD"
 =1 3236 19
 +@r:bcmemmc  = "*EMMC"
 +@r:bcmemmc  = "*SDHOST"
