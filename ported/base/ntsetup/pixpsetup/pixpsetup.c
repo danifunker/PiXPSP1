@@ -1499,6 +1499,70 @@ Routine Description:
 
 static
 VOID
+SetProgramFilesDir (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    The directory of the programs, as GUI setup sets it before anything is
+    installed (syssetup, SetProgramFilesDirInRegistry): ProgramFilesDir and
+    CommonFilesDir of Windows\CurrentVersion, "Program Files" and its
+    "Common Files" on the drive of the system, and the environment variables
+    of this process, which the INFs installed next expand. The shell
+    resolves its folders of the programs, and of all the users that lie
+    beside them, by these values: without them an INF that copies to one
+    (shl_img.inf: the wallpapers, the sample pictures and music) failed as a
+    whole. The directories are made here too.
+
+--*/
+
+{
+
+    WCHAR ProgramFiles[MAX_PATH];
+    WCHAR CommonFiles[MAX_PATH];
+    HKEY Key;
+    LONG Error;
+
+    if (GetWindowsDirectoryW(ProgramFiles, MAX_PATH - 40) < 3) {
+        Log("Program Files: no Windows directory");
+        return;
+    }
+
+    ProgramFiles[3] = 0;
+    wcscat(ProgramFiles, L"Program Files");
+    wcscpy(CommonFiles, ProgramFiles);
+    wcscat(CommonFiles, L"\\Common Files");
+    Error = RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                          L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion",
+                          0,
+                          KEY_SET_VALUE,
+                          &Key);
+
+    if (Error == NO_ERROR) {
+        Error = RegSetValueExW(Key, L"ProgramFilesDir", 0, REG_SZ, (LPBYTE)ProgramFiles,
+                               (wcslen(ProgramFiles) + 1) * sizeof(WCHAR));
+
+        if (Error == NO_ERROR) {
+            Error = RegSetValueExW(Key, L"CommonFilesDir", 0, REG_SZ, (LPBYTE)CommonFiles,
+                                   (wcslen(CommonFiles) + 1) * sizeof(WCHAR));
+        }
+
+        RegCloseKey(Key);
+    }
+
+    SetEnvironmentVariableW(L"ProgramFiles", ProgramFiles);
+    SetEnvironmentVariableW(L"CommonProgramFiles", CommonFiles);
+    CreateDirectoryW(ProgramFiles, NULL);
+    CreateDirectoryW(CommonFiles, NULL);
+    Log("Program Files: %ls (%ld)", ProgramFiles, Error);
+    return;
+}
+
+static
+VOID
 SetEnabledProcessorCount (
     VOID
     )
@@ -2143,6 +2207,12 @@ Routine Description:
         Log("userenv.dll lacks InitializeProfiles or CopySystemProfile");
         return FALSE;
     }
+
+    //
+    // The directory of the programs, before the profiles and the INFs.
+    //
+
+    SetProgramFilesDir();
 
     if (!InitializeProfiles(TRUE)) {
         Log("InitializeProfiles: error %lu", GetLastError());
