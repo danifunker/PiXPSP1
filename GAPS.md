@@ -522,3 +522,22 @@ setup would copy that are not built yet.)
   - *Not started*: Server, Workstation and NetBT (their trace headers: `build/make-xpwpp.sh`),
     telephony, Local Security Policy, Performance, Add or Remove Programs, the text of autochk on
     the screen, key names in Pinball.
+- **Clean install of 2026-11-21, evening** (in29, QEMU): setup runs through without a question (the
+  seed of the signing policy), the Welcome screen, both accounts log on to a desktop in the Luna
+  style with the two-column Start menu. What it showed:
+  - *First logon is slow and asks for an administrator*: "Found New Hardware" with a prompt for a
+    name and password comes up for each device of the port that has no INF (credui.dll is there
+    now, so the prompt works), and the per-user set-up of the theme waits behind it. Cancel each
+    one; they return at every logon until the devices have their INFs (`device-inf-wip`).
+  - *Internet time*: `w32tm /resync` synchronised the clock in QEMU once the time service was
+    allowed any correction (the setup step sets MaxPosPhaseCorrection and MaxNegPhaseCorrection to
+    "any", as on a domain member: the Pi has no clock that runs while it is off). The Internet
+    Time tab of Date and Time was not tried.
+  - *FTP server, not working*: pixpftp registers the DLLs (iislog.dll fails, 8000ffff) and makes
+    the anonymous account, then hangs creating the admin base object, which starts IISADMIN for
+    the first time; `net start msftpsvc` then fails with 1068.
+  - *Wallpapers and samples, not installed*: shl_img.inf copies the account pictures, then fails
+    as a whole ("Installation failed", the same by hand with rundll32) at its next section, with
+    nothing in setupapi.log but "Install failed"; Web\Wallpaper is not made.
+  - *reg.exe* prints nothing and changes nothing (seen with `reg add` and `reg query`).
+  - The disk check at the start after an unclean stop now shows its text.
