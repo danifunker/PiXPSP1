@@ -480,3 +480,13 @@ setup would copy that are not built yet.)
   themes of Display; windows redraw slowly at 1920x1080 (the display driver draws in the frame
   buffer with no acceleration); the wireless driver keeps a processor busy; an error sound at the
   start with nothing on the screen.
+- **Services that start with the system and had no DLL** (found 2026-11-21: the error sound at every
+  start): Windows Audio, Cryptographic Services, Error Reporting, Remote Registry, Distributed Link
+  Tracking Client, Secondary Logon, Windows Time. audiosrv.dll (with wdmguid.lib, made of the
+  tree's library as the other identifier libraries), regsvc.dll, seclogon.dll, cryptsvc.dll and
+  w32time.dll build with nothing unresolved; **none has run yet**. trkwks.dll (its .rc) and
+  ersvc.dll (6 unresolved) are left. w32tm.exe has one compile error.
+- **Reported from the Pi, open**: no network icon in the tray (netshell.dll: it needs
+  `SyncMgrRasProc` of mobsync.dll, whose type library pass does not run yet); the sound of Pinball
+  plays slightly slow (not looked into: the wireless thread held a processor at the time); key
+  names in the menus of Pinball ("Key 0x71" for F2: GetKeyNameText or MapVirtualKey).
