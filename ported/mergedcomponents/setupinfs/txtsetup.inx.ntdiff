@@ -111,10 +111,7 @@
 +@@!r:cdfs = cdfs.sys
 =1 3588 3
 +@@!r:mouhid = mouhid.sys
-=1 3592 3
-+@@!r:Multiprocessor = ntkrnlmp.exe,2,ntoskrnl.exe
-+@r:Multiprocessor = ntoskrnl.exe,2
-=1 3596 107
+=1 3592 111
 +@@!r:AddReg = dmreg.inf,DM.AddReg
 =1 3704 19
 +@@!r:DelReg = dmreg.inf,DM.DelReg

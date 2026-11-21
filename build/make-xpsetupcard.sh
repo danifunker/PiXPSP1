@@ -55,9 +55,11 @@ cp $O/xp/hives/SETUPREG.HIV $S/setupreg.hiv
 cp $C/EULA.TXT $S/eula.txt
 cp $C/SETUPP.INI $S/setupp.ini
 cp $KERNEL $S/ntoskrnl.exe
-# (the setup loader loads the multiprocessor kernel, ntkrnlmp.exe, always: the uniprocessor kernel
-# stands for it until the multiprocessor one is built, phase 3)
-cp $KERNEL $S/ntkrnlmp.exe
+# (the setup loader loads the multiprocessor kernel, ntkrnlmp.exe, always, and text setup installs it
+# as ntoskrnl.exe where it counts more than one processor: every Pi the port runs on has four. The
+# uniprocessor kernel stands for it only while the other is not built)
+KERNELMP=$O/xp/kernel/mp/ntkrnlmp.exe; [ -f $KERNELMP ] || KERNELMP=$KERNEL
+cp $KERNELMP $S/ntkrnlmp.exe
 for f in $NEED; do cp $I/$f $S/; done
 for f in $WANT; do [ -f $I/$f ] && cp $I/$f $S/ || echo "   not on the card yet: $f"; done
 N=$X/base/win32/winnls/data
