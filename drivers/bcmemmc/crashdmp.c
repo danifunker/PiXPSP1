@@ -179,6 +179,53 @@ BcmEmmcLoadOption(
     return Found;
 }
 
+//
+// Whether the system runs in QEMU: the ARC firmware marks the audio device it
+// describes (the configuration data of the AudioController of the hardware
+// tree, a resource list that ends in the data of the sound driver,
+// drivers\bcmsound\bcmsoundhw.h) as emulated when the VideoCore firmware is
+// not a real one.
+//
+
+#define AUDIO_PATH          L"\\Registry\\Machine\\Hardware\\Description\\System\\MultifunctionAdapter\\0\\AudioController\\0"
+#define AUDIO_DATA_SIZE     24
+#define AUDIO_FLAGS_OFFSET  20
+#define AUDIO_EMULATED      0x00000002
+
+BOOLEAN
+BcmEmmcEmulated(
+    VOID
+    )
+{
+    PKEY_VALUE_PARTIAL_INFORMATION Value = ReadValue(AUDIO_PATH, L"Configuration Data");
+    PCM_FULL_RESOURCE_DESCRIPTOR Full;
+    PCM_PARTIAL_RESOURCE_DESCRIPTOR Partial;
+    BOOLEAN Emulated = FALSE;
+    ULONG Count;
+    ULONG Flags;
+
+    if (Value == NULL) {
+        return FALSE;
+    }
+
+    Full = (PCM_FULL_RESOURCE_DESCRIPTOR)Value->Data;
+    if (Value->DataLength >= FIELD_OFFSET(CM_FULL_RESOURCE_DESCRIPTOR, PartialResourceList.PartialDescriptors)) {
+        Count = Full->PartialResourceList.Count;
+        Partial = Full->PartialResourceList.PartialDescriptors;
+        if (Count != 0 &&
+            (ULONG)((PUCHAR)(Partial + Count) - Value->Data) + AUDIO_DATA_SIZE <= Value->DataLength &&
+            Partial[Count - 1].Type == CmResourceTypeDeviceSpecific &&
+            Partial[Count - 1].u.DeviceSpecificData.DataSize >= AUDIO_DATA_SIZE) {
+
+            RtlCopyMemory(&Flags, (PUCHAR)(Partial + Count) + AUDIO_FLAGS_OFFSET, sizeof(Flags));
+            Emulated = (BOOLEAN)((Flags & AUDIO_EMULATED) != 0);
+        }
+    }
+
+    ExFreePool(Value);
+    return Emulated;
+}
+
 VOID
 BcmEmmcSetCrashDump(
     VOID

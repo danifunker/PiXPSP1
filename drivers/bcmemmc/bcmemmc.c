@@ -57,9 +57,9 @@ Abstract:
     too: the controller does not raise its DREQ for them), and CMD12 ends the
     transfer as before. Writes, a buffer that is not word aligned and the
     copy of the driver that writes a crash dump move their blocks by
-    programmed I/O. DMA is used in QEMU, where it was tried; on a board it
-    is used with the load option SDDMA only (never with SDPIO), not having
-    run there.
+    programmed I/O. DMA is used in QEMU, where it was tried (the firmware
+    marks the audio device it describes as emulated); on a board it is used
+    with the load option SDDMA only (never with SDPIO), not having run there.
 
 Environment:
 
@@ -282,11 +282,9 @@ typedef struct _DMA_CONTROL_BLOCK {
 #define MBOX_SUCCESS        0x80000000
 #define TAG_GET_CLOCK_RATE  0x00030002
 #define TAG_GET_MAX_CLOCK_RATE 0x00030004
-#define TAG_GET_FIRMWARE_REVISION 0x00000001
 #define TAG_GET_DMA_CHANNELS 0x00060001
 #define DMA_CHANNELS_DEFAULT 0x7F35
 #define DMA_CHANNEL_SOUND   5
-#define FIRMWARE_REAL       0x40000000
 #define CLOCK_EMMC          1
 #define CLOCK_CORE          4
 #define CLOCK_EMMC2         12
@@ -362,17 +360,13 @@ BcmEmmcResetBus(
     );
 
 //
-// Whether the blocks of a read on the SDHOST move by DMA: never (the copy of
+// Whether the blocks of a read on the SDHOST move by DMA: in QEMU or with the
+// load option SDDMA, and never with SDPIO (DriverEntry); not in the copy of
 // the driver that writes a crash dump, which is polled and whose buffers the
-// crash dump driver describes; the load option SDPIO), in QEMU only, or
-// always (the load option SDDMA).
+// crash dump driver describes.
 //
 
-#define DMA_MODE_NEVER      0
-#define DMA_MODE_EMULATED   1
-#define DMA_MODE_ALWAYS     2
-
-static ULONG BcmEmmcDmaMode = DMA_MODE_NEVER;
+static BOOLEAN BcmEmmcDma = FALSE;
 
 static ULONG
 HostRead(
@@ -2098,18 +2092,13 @@ Return Value:
     // the ARM that is not the one the firmware gives the sound driver
     // (channel 5, or else the highest of 6 to 1: arcfw, FwAddAudio). The
     // controller's registers are not among the ranges the firmware describes:
-    // they are in the peripherals 0x7000 above their base. The crash dump
-    // copy of the driver does without, and so does a board unless the load
-    // options say otherwise.
+    // they are in the peripherals 0x7000 above their base.
     //
 
     DeviceExtension->DmaEnabled = FALSE;
     DeviceExtension->DmaActive = FALSE;
     DeviceExtension->UncachedAddress = DeviceExtension->PropertyAddress;
-    if (DeviceExtension->Sdhost && BcmEmmcDmaMode != DMA_MODE_NEVER &&
-        (BcmEmmcDmaMode == DMA_MODE_ALWAYS ||
-         HostProperty(DeviceExtension, TAG_GET_FIRMWARE_REVISION, 0, 0) < FIRMWARE_REAL)) {
-
+    if (DeviceExtension->Sdhost && BcmEmmcDma) {
         Mask = HostProperty(DeviceExtension, TAG_GET_DMA_CHANNELS, 0, 0) & 0x7FFF;
         if (Mask == 0) {
             Mask = DMA_CHANNELS_DEFAULT;
@@ -2164,6 +2153,11 @@ BcmEmmcLoadOption(
     IN PWCHAR Option
     );
 
+BOOLEAN
+BcmEmmcEmulated(
+    VOID
+    );
+
 ULONG
 DriverEntry(
     IN PVOID DriverObject,
@@ -2202,11 +2196,12 @@ Return Value:
 
         //
         // And how the blocks of a read move on the SDHOST: by DMA with the
-        // load option SDDMA, never with SDPIO; with neither, by DMA in QEMU.
+        // load option SDDMA, never with SDPIO; with neither, by DMA in QEMU
+        // (where it was tried) and by programmed I/O on a board.
         //
 
-        BcmEmmcDmaMode = BcmEmmcLoadOption(L"SDPIO") ? DMA_MODE_NEVER :
-                         BcmEmmcLoadOption(L"SDDMA") ? DMA_MODE_ALWAYS : DMA_MODE_EMULATED;
+        BcmEmmcDma = (BOOLEAN)(!BcmEmmcLoadOption(L"SDPIO") &&
+                               (BcmEmmcLoadOption(L"SDDMA") || BcmEmmcEmulated()));
     }
 
     for (Index = 0; Index < sizeof(HW_INITIALIZATION_DATA); Index += 1) {
@@ -2228,7 +2223,7 @@ Return Value:
     // (and the bus addresses of a buffer, for the DMA channel of the SDHOST)
     //
 
-    HwInitializationData.NeedPhysicalAddresses = TRUE;
+    HwInitializationData.NeedPhysicalAddresses = BcmEmmcDma;
 
     return ScsiPortInitialize(DriverObject, Argument2, &HwInitializationData, NULL);
 }
