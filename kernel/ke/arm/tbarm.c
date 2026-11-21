@@ -851,8 +851,20 @@ Arguments:
 
 {
     ULONG Index;
+    KIRQL OldIrql;
 
-    ASSERT(KeGetCurrentIrql() == DISPATCH_LEVEL);
+    //
+    // The memory manager of NT 5 calls this at any IRQL up to
+    // DISPATCH_LEVEL (that of NT 4.0 held the PFN lock always): the IRQL is
+    // raised here, as the other machines of NT 5 raise it, so that the
+    // thread is not switched from with the process id wrap lock held (the
+    // next processor to flush would wait for it for ever, the PFN lock
+    // held).
+    //
+
+    ASSERT(KeGetCurrentIrql() <= DISPATCH_LEVEL);
+
+    KeRaiseIrql(DISPATCH_LEVEL, &OldIrql);
 
 #if !defined(NT_UP)
     KiAcquireSpinLock(&KiProcessIdWrapLock);
@@ -868,6 +880,8 @@ Arguments:
 #if !defined(NT_UP)
     KiReleaseSpinLock(&KiProcessIdWrapLock);
 #endif
+
+    KeLowerIrql(OldIrql);
 
 }
 
@@ -914,8 +928,11 @@ Return Value:
 
 {
     HARDWARE_PTE OldPte;
+    KIRQL OldIrql;
 
-    ASSERT(KeGetCurrentIrql() == DISPATCH_LEVEL);
+    ASSERT(KeGetCurrentIrql() <= DISPATCH_LEVEL);
+
+    KeRaiseIrql(DISPATCH_LEVEL, &OldIrql);
 
 #if !defined(NT_UP)
     KiAcquireSpinLock(&KiProcessIdWrapLock);
@@ -927,6 +944,8 @@ Return Value:
 #if !defined(NT_UP)
     KiReleaseSpinLock(&KiProcessIdWrapLock);
 #endif
+
+    KeLowerIrql(OldIrql);
 
     return OldPte;
 }
