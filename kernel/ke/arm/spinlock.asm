@@ -195,4 +195,24 @@
         bx      lr
         LEAF_END KiTryToAcquireSpinLock
 
+;
+; BOOLEAN
+; KeTestSpinLock (
+;    IN PKSPIN_LOCK SpinLock
+;    )
+;
+; Test a kernel spin lock without acquiring it: TRUE if it appears free, for
+; code that spins at low IRQL and raises only with a hope of the lock (the
+; multiprocessor kernel: InbvAcquireLock, the debugger).
+;
+
+        LEAF_ENTRY KeTestSpinLock
+        ldr     r1, [r0]
+        cmp     r1, #0
+        ite     eq
+        moveq   r0, #1                          ; TRUE
+        movne   r0, #0                          ; FALSE
+        bx      lr
+        LEAF_END KeTestSpinLock
+
         END
