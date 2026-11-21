@@ -186,6 +186,11 @@ for s in $(macro SOURCES); do
   f=$(inview $s); b=$(basename $f); b=${b%.*}
   # (an interface the makefile.inc of the component copies beside it first: audiosrv.idl of winmm\daytona)
   if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { fail0 "$s"; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); fi
+  # (or one an inference rule of the makefile.inc copies there of the SDK: {$(SDK_INC_PATH)}.idl{$(O)}.idl of
+  # syncmgr\types\idl, mobsync.idl)
+  if [ ! -f "$f" ] && [ -n "${MK:-}" ] && grep -qiF "{\$(SDK_INC_PATH)}.idl{\$(O)}.idl" $VD/$MK 2>/dev/null; then
+    si=$V/public/sdk/inc/$(basename $f); [ -f "$si" ] && { mkdir -p $(dirname $f); cp $si $f; }
+  fi
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   HD=$(pdir PASS0_HEADERDIR .)
   if [ "$(macro IDL_TYPE | tr -d " " | tr a-z A-Z)" = RPC ]; then
@@ -345,6 +350,14 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
       n=$(ls "$VD" 2>/dev/null | grep -ixF "$b" | head -1)
       if [ -n "$n" ]; then f=$VD/$n; else n=$(ls "$O" 2>/dev/null | grep -ixF "$b" | head -1); [ -n "$n" ] && f=$O/$n; fi ;;
     esac
+  fi
+  # (or one MIDL made in the $(O) of a directory of INCLUDES: mobsyncp_i.c of syncmgr\types\uuid, whose
+  # INCLUDES is ..\idl, where the interface ids of mobsyncp.idl are written)
+  if [ ! -f "$f" ]; then
+    for id in $(macro INCLUDES | tr ";" " "); do
+      case $id in *\$\(*) continue ;; esac
+      n=$(inview "$id/obj/arm/$(basename "$(echo $s | tr "\\\\" /)")"); [ -f "$n" ] && { f=$n; break; }
+    done
   fi
   if [ ! -f "$f" ]; then
     case "$ARMSTUB: $(macro ARM_SOURCES) " in 1:*" $s "*) skipped="$skipped $(basename $s)"; continue ;; esac
@@ -578,6 +591,10 @@ for l in $LORDER; do
   f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|"); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
   # (an object of a library of that component named by itself, wxcli.obj of wxlpc\client for samsrv: out of
   # the library, where the objects of a component are kept)
+  # (or every object of that component, ????????.obj, a name of eight characters or fewer as the command
+  # interpreter matches it: the libraries of the component whole. infocomm.dll takes those of common, rdns,
+  # cache2 and log\\server so)
+  case $b in *[?*]*.[Oo][Bb][Jj]) if [ -n "$c" ]; then for xl in $(find $IL -ipath "$IL/$c/*.lib" 2>/dev/null); do f="$f -wholearchive:$xl"; done; fi ;; esac
   case $b in *.[Oo][Bb][Jj]) if [ -z "$f" ] && [ -n "$c" ]; then
     for xl in $(find $IL -ipath "$IL/$c/*.lib" 2>/dev/null); do
       m=$(lib -nologo -list $xl 2>/dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])$b\$" | head -1)
@@ -747,7 +764,11 @@ done
 # C++ library msvcp60 of base\crts. The import library is then the one the linker made of the objects,
 # under its name and the names PASS1_PUBLISH publishes it by. The same for a DLL with no .def at all:
 # ulib.dll of base\fs\utils)
-if [ -s $DIR/$NAME.implib.lib ] && { { [ -z "$DEFA" ] && [ "$TT" = DYNLINK ]; } || { [ -n "$DEFA" ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; }; }; then
+# (and for a DLL whose .def names some exports and whose sources mark the others: makefile.def makes the
+# import library of the .def with the objects, LIBRARY_OBJS, which is what the linker made; it is larger
+# than the one of the .def alone exactly when the objects mark exports: iisrtl.dll, its classes)
+MORE=; [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && [ $(stat -c %s $DIR/$NAME.implib.lib) -gt $(stat -c %s $ILN/$NAME.lib) ] && MORE=1
+if [ -s $DIR/$NAME.implib.lib ] && { { [ -z "$DEFA" ] && [ "$TT" = DYNLINK ]; } || { [ -n "$DEFA" ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; } || [ -n "$MORE" ]; }; then
   cp $DIR/$NAME.implib.lib $ILN/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
     o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
