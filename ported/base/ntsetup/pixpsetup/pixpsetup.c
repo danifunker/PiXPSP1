@@ -2172,10 +2172,16 @@ Routine Description:
     InstallDeviceClasses();
 
     //
-    // The devices the Plug and Play service found.
+    // The devices the Plug and Play service found: not installed yet. The
+    // keyboard device of the hive (Root\*PNP030b) matches the PS/2 keyboard
+    // of keyboard.inf, whose installation (i8042prt, which the Pi has not)
+    // fails half way and leaves the keyboard dead (install in22). To be
+    // called again when the devices of the port have an INF of their own.
     //
 
+#if 0
     InstallPnpDevices();
+#endif
 
     //
     // The Winsock catalog of TCP/IP.

@@ -346,8 +346,12 @@ setup would copy that are not built yet.)
   now is that end of the pipe (`InstallPnpDevices`: both passes of the service, each device with
   the best compatible driver) and sets the policy for unsigned files, of
   drivers and of the rest, to Ignore, as an answer file with `DriverSigningPolicy=Ignore` does
-  (`SetCodeSigningPolicy`). **Not run yet** (written while the emulator was taken). What stays
-  as it is:
+  (`SetCodeSigningPolicy`). **Run once and switched off** (install in22, 2026-11-20): the
+  keyboard device of the hive (`Root\*PNP030b`) matches the PS/2 keyboard of keyboard.inf, whose
+  installation fails half way (no i8042prt.sys) and left the keyboard dead on the desktop; four
+  devices (the system device, ftdisk, the Ethernet adapter, the disk) did not end their
+  installation within five minutes; the volume was installed. The call is under `#if 0` until the
+  devices of the port have an INF of their own; the policy is still set. What stays as it is:
   - Nothing is signed: no nt5.cat, and the catalog service (cryptsvc.dll), mscat32.dll and the
     RSA provider (rsaenh.dll: the hash setupapi keeps of the policy is not made) are not built.
     A device found after setup (a USB device plugged in later) is still refused by the service,
@@ -368,3 +372,21 @@ setup would copy that are not built yet.)
   showed a RUNDLL box, "Error loading sti_ci.dll", since the device classes are installed: sti.inf
   has the class run `sti_ci.dll,InstallWiaService` once. **Not run yet**: what
   `InstallWiaService` does without the WIA service (wiaservc.dll is not built) has not been seen.
+- **Multiprocessor** (2026-11-20). ntkrnlmp.exe links and starts the four processors of QEMU's
+  raspi3b, to the Welcome screen and the desktop (`NUMBER_OF_PROCESSORS=4`, the console of Device
+  Manager opens). What it took: `KeTestSpinLock`; the node of a processor and the queued spin
+  locks of its block in `KiInitializeKernel`; the release of a queued spin lock clears the link of
+  its entry (the C version of amd64 in the tree does not; x86 does); the HAL built with `NT_UP=0`
+  (it was a uniprocessor HAL: `HalStartNextProcessor` empty); `MAX_RESOURCES` of init\bootvid.c 18
+  (init.c loads 18 into a list of 15: the last three went over the lock of the boot driver and the
+  error log port, in the uniprocessor kernel too); and `RegisteredProcessors` and
+  `LicensedProcessors` of the session manager, which pixpsetup now sets as GUI setup does (the
+  kernel bug checks 0x9A when the second is not the number of `SystemPrefix`). Not done: text
+  setup still installs the uniprocessor kernel as ntoskrnl.exe (the image
+  `xp-pi-installed-mp.img.xz` has the multiprocessor kernel and HAL put in by hand); the
+  uniprocessor kernel has not been run with the multiprocessor HAL; **nothing of this has run on
+  a Pi**, and QEMU does not model the caches or the memory ordering of real processors.
+- **Start menu, Log Off and Turn Off Computer:** the flat olive and dark red pictures are the
+  bitmaps explorer.exe uses when no visual style is loaded (`desktop2\logoff.cpp`,
+  `IDB_LOGOFF_NORMAL`), as on XP with the classic look; the coloured ones come with the Luna
+  theme, which is not installed.
