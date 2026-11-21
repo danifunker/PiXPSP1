@@ -181,11 +181,15 @@ MIDL_CPP=/work/RASPI/obj/host/MIDLCPP.EXE"
 # server stubs of an RPC interface (PASS0_CLIENTDIR, PASS0_SERVERDIR) or the proxy, the interface ids
 # and dlldata.c of an OLE one (PASS0_SOURCEDIR, MIDL_UUIDDIR), which SOURCES then name
 pdir() { local v=$(macro $1 | tr -d " "); v=${v:-$2}; inview $(echo $v | tr "\\\\" /); }
-for s in $(macro SOURCES); do
+# (and an interface of NTTARGETFILE0 that SOURCES does not name: $(O)\notify.idl of syncmgr\lib, copied there and
+# compiled by the same rule for its header and client stub)
+for s in $(echo $(macro SOURCES) $(macro NTTARGETFILE0 | tr " " "\n" | grep -i "[.]idl$") | tr " " "\n" | awk "!seen[tolower(\$0)]++"); do
   case $s in *.[Ii][Dd][Ll]) ;; *) continue ;; esac
   f=$(inview $s); b=$(basename $f); b=${b%.*}
   # (an interface the makefile.inc of the component copies beside it first: audiosrv.idl of winmm\daytona)
-  if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { fail0 "$s"; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); fi
+  if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { fail0 "$s"; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); [ -f "$f" ] || { [ -f "$O/$(basename $f)" ] && f=$O/$(basename $f); }; fi
+  # (or one its makefile.inc makes under the name of SOURCES or NTTARGETFILE0: $(O)\notify.idl of syncmgr\lib)
+  if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$O/$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$O/$(basename $f)" $O || { fail0 "$s"; }; [ -f "$f" ] || { [ -f "$O/$(basename $f)" ] && f=$O/$(basename $f); }; fi
   # (or one an inference rule of the makefile.inc copies there of the SDK: {$(SDK_INC_PATH)}.idl{$(O)}.idl of
   # syncmgr\types\idl, mobsync.idl)
   if [ ! -f "$f" ] && [ -n "${MK:-}" ] && grep -qiF "{\$(SDK_INC_PATH)}.idl{\$(O)}.idl" $VD/$MK 2>/dev/null; then
