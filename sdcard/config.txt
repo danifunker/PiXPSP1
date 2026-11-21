@@ -98,7 +98,8 @@ debug_sound=0
 # For a system that hangs: 1 draws status lights in the top right corner of the screen, one cell
 # for each processor (blue idle, green a program, yellow the kernel, red a driver at raised IRQL;
 # a cell that stops changing is a processor that stopped) and one for device interrupts. A
-# processor held by the kernel then stops the system with STOP 0xEA and the address it was at.
+# With 2 a processor held by the kernel also stops the system, with STOP 0xEA and the address it
+# was at (not with the wireless network on: its driver is found working at every tick).
 debug_lights=0
 
 # Crash dumps, for debugging (off by default). With crash_dump=1 and a memory limit

@@ -158,9 +158,9 @@
 +            // of the HAL.
 +            //
 +
-+            if (FwStatusLightsRequested() &&
-+                strlen(OsloadOptions) + sizeof(" LIGHTS") <= sizeof(OsloadOptions)) {
-+                strcat(OsloadOptions, " LIGHTS");
++            if (FwStatusLightsRequested() != 0 &&
++                strlen(OsloadOptions) + sizeof(" LIGHTS=STOP") <= sizeof(OsloadOptions)) {
++                strcat(OsloadOptions, FwStatusLightsRequested() == 2 ? " LIGHTS=STOP" : " LIGHTS");
 +            }
 =1 454 3
 =1 458 4

@@ -50,6 +50,7 @@ extern ULONG HalpFramePitch;
 extern ULONG HalpFrameHeight;
 
 BOOLEAN HalpStatusLights = FALSE;
+BOOLEAN HalpStatusStops = FALSE;
 ULONG HalpDeviceInterrupts = 0;
 
 #define LIGHT_PROCESSORS 4
@@ -66,6 +67,13 @@ static PVOID HalpLightThread[LIGHT_PROCESSORS];
 static ULONG HalpLightPhase[LIGHT_PROCESSORS];
 static ULONG HalpLightDevices;
 static BOOLEAN HalpLightStuck = FALSE;
+
+//
+// (the stops only with LIGHTS=STOP, debug_lights=2: a driver that polls its
+// device from a thread at the level of its interrupt, the wireless one of
+// the Pi, is found there at every tick while it works, and is not hung)
+//
+
 
 static
 VOID
@@ -145,7 +153,7 @@ Return Value:
 
     if (Irql >= DISPATCH_LEVEL && Idle == FALSE) {
         HalpLightBusy[Number] += 1;
-        if (HalpLightBusy[Number] > STUCK_TICKS && HalpLightStuck == FALSE) {
+        if (HalpStatusStops && HalpLightBusy[Number] > STUCK_TICKS && HalpLightStuck == FALSE) {
             HalpLightStuck = TRUE;
             HalpDrawLight(Number, 0x00FF0000);
             KeBugCheckEx(THREAD_STUCK_IN_DEVICE_DRIVER,
@@ -171,7 +179,7 @@ Return Value:
         HalpLightThread[Number] == (PVOID)Prcb->CurrentThread) {
 
         HalpLightKernel[Number] += 1;
-        if (HalpLightKernel[Number] > KERNEL_TICKS && HalpLightStuck == FALSE) {
+        if (HalpStatusStops && HalpLightKernel[Number] > KERNEL_TICKS && HalpLightStuck == FALSE) {
             HalpLightStuck = TRUE;
             KeBugCheckEx(THREAD_STUCK_IN_DEVICE_DRIVER,
                          TrapFrame->Pc,
