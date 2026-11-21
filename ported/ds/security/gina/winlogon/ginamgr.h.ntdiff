@@ -6,6 +6,7 @@
 +//
 +
 +#define SHELL_ORDINAL_ISFRIENDLYUIACTIVE        2
++#define SHELL_ORDINAL_NOTIFYTHEMEUSERCHANGE     10
 +#define SHELL_ORDINAL_STATUSHOSTBEGIN           11
 +#define SHELL_ORDINAL_STATUSHOSTEND             12
 +#define SHELL_ORDINAL_STATUSHOSTSHUTTINGDOWN    18
@@ -24,6 +25,21 @@
 +typedef VOID (WINAPI * PSHELL_STATUSHOSTBEGIN)(UINT uiStartType);
 +typedef VOID (WINAPI * PSHELL_STATUSHOSTEND)(UINT uiEndType);
 +typedef VOID (WINAPI * PSHELL_STATUSHOSTNOTIFY)(VOID);
++
++//
++// ShellNotifyThemeUserChange of the XP msgina (ordinal 10, USERLOGTYPE of
++// msginaexports.h): the theme service is told of the user who logs on, of
++// the start of the shell and of the logoff, as the XP winlogon tells it.
++// Without these the service has no theme for the user and no visual
++// style is offered.
++//
++
++#define SHELL_ULT_LOGON         0
++#define SHELL_ULT_LOGOFF        1
++#define SHELL_ULT_TSRECONNECT   2
++#define SHELL_ULT_STARTSHELL    3
++
++typedef VOID (WINAPI * PSHELL_NOTIFYTHEMEUSERCHANGE)(UINT eUserLogType, HANDLE hToken);
 =1 114 24
 +
 +    //
@@ -39,4 +55,5 @@
 +    PSHELL_STATUSHOSTNOTIFY   pShellStatusHostShuttingDown;     // ordinal 18
 +    PSHELL_STATUSHOSTNOTIFY   pShellStatusHostHide;             // ordinal 27
 +    PSHELL_STATUSHOSTNOTIFY   pShellStatusHostShow;             // ordinal 28
++    PSHELL_NOTIFYTHEMEUSERCHANGE pShellNotifyThemeUserChange;   // ordinal 10
 =1 138 40

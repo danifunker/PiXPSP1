@@ -21,6 +21,8 @@
 +            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTHIDE );
 +        pTerm->Gina.pShellStatusHostShow = (PSHELL_STATUSHOSTNOTIFY)
 +            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_STATUSHOSTSHOW );
++        pTerm->Gina.pShellNotifyThemeUserChange = (PSHELL_NOTIFYTHEMEUSERCHANGE)
++            GetProcAddress( pTerm->Gina.hInstance, (LPCSTR) SHELL_ORDINAL_NOTIFYTHEMEUSERCHANGE );
 +
 +        if ( !pTerm->Gina.pShellIsFriendlyUIActive ||
 +             !pTerm->Gina.pShellStatusHostBegin ||

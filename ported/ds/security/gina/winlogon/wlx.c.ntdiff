@@ -1,6 +1,16 @@
 #ntdiff w2k/private/windows/gina/winlogon/wlx.c
 #crlf
-=1 1 2360
+=1 1 13
++
++//
++// (wlx.c: the theme service told of the user, through the XP msgina)
++//
++
++VOID
++ShellNotifyThemeUserChange(PTERMINAL pTerm, UINT eUserLogType, HANDLE hToken);
+=1 14 1314
++    ShellNotifyThemeUserChange( pTerm, SHELL_ULT_STARTSHELL, NULL );
+=1 1327 1034
 =1 177 2
 +//  Function:   SetMsvProcessOptions
 +//
@@ -96,6 +106,13 @@
 +    {
 +        pTerm->Gina.pShellStatusHostEnd(uiEndType);
 =1 211 3
++VOID
++ShellNotifyThemeUserChange(PTERMINAL pTerm, UINT eUserLogType, HANDLE hToken)
++{
++    if (pTerm->Gina.pShellNotifyThemeUserChange)
++    {
++        pTerm->Gina.pShellNotifyThemeUserChange(eUserLogType, hToken);
+=1 211 3
 =1 2361 7
 +
 +    //
@@ -121,7 +138,14 @@
 +        //
 +
 +        SetMsvProcessOptions();
-=1 2492 385
+=1 2492 351
++            //
++            // The theme of the user (the XP winlogon tells msgina, which tells
++            // the theme service).
++            //
++
++            ShellNotifyThemeUserChange( pTerm, SHELL_ULT_LOGON, pTerm->pWinStaWinlogon->hToken );
+=1 2842 35
 +        //
 +        // Back on the Winlogon desktop to log off or shut down: the host of
 +        // the Welcome screen again, for the status of the logoff and for the
