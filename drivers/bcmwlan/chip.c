@@ -1497,6 +1497,8 @@ ChipServiceInterrupt(
         return 0;
     }
 
+    Adapter->StatStatus += 1;
+    Adapter->StatLastStatus = Status;
     BpWrite32(Adapter, Adapter->SdioCoreBase + SDIO_INTSTATUS, Status);
     if (Status & I_HMB_FC_CHANGE) {
         Adapter->FlowState = (BpRead32(Adapter, Adapter->SdioCoreBase + SDIO_INTSTATUS) & 0x30) != 0;

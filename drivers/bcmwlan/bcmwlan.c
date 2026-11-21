@@ -827,9 +827,36 @@ WlanThread(
     KeSetPriorityThread(KeGetCurrentThread(), LOW_REALTIME_PRIORITY);
     Interval.QuadPart = -10000 * (LONGLONG)POLL_INTERVAL_MS;
     while (!Adapter->Halting) {
-        KeWaitForSingleObject(&Adapter->WorkEvent, Executive, KernelMode, FALSE, &Interval);
+        if (KeWaitForSingleObject(&Adapter->WorkEvent, Executive, KernelMode, FALSE, &Interval) == STATUS_TIMEOUT) {
+            Adapter->StatTimeouts += 1;
+        }
+
         if (Adapter->Halting) {
             break;
+        }
+
+        //
+        // With debug_wifi, every five seconds: what the thread did.
+        //
+
+        Adapter->StatTurns += 1;
+        if (Adapter->Debug) {
+            LARGE_INTEGER Time;
+
+            KeQuerySystemTime(&Time);
+            Time.QuadPart /= 10000000;
+            if (Time.LowPart - Adapter->StatTime >= 5) {
+                if (Adapter->StatTime != 0) {
+                    WlanLog(Adapter, "%lu s: %lu turns of the thread, %lu card interrupts, %lu poll timeouts, "
+                            "%lu with chip status (last %08lx), %lu frames received",
+                            Time.LowPart - Adapter->StatTime, Adapter->StatTurns, Adapter->StatInterrupts,
+                            Adapter->StatTimeouts, Adapter->StatStatus, Adapter->StatLastStatus,
+                            Adapter->ReceiveOk);
+                }
+
+                Adapter->StatTime = Time.LowPart;
+                Adapter->StatTurns = Adapter->StatInterrupts = Adapter->StatTimeouts = Adapter->StatStatus = 0;
+            }
         }
 
         Kick = ChipService(Adapter);
@@ -944,6 +971,10 @@ WlanIsr(
 {
     PWLAN_ADAPTER Adapter = MiniportAdapterContext;
     BOOLEAN Recognized = SdioIsr(Adapter);
+
+    if (Recognized) {
+        Adapter->StatInterrupts += 1;
+    }
 
     *InterruptRecognized = Recognized;
     *QueueMiniportHandleInterrupt = Recognized;
