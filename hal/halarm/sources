@@ -13,6 +13,10 @@ TARGETNAME=hal
 TARGETPATH=obj
 TARGETTYPE=HAL
 
+# one HAL for the uniprocessor and the multiprocessor kernel: it starts the other processors and
+# sends the interprocessor interrupts (makefile.def builds for a uniprocessor unless told)
+NT_UP=0
+
 INCLUDES=.;$(INCLUDES);..\inc;$(DDK_INC_PATH);$(HALKIT_INC_PATH);$(WDM_INC_PATH);/work/RASPI/drivers/bcmvideo
 
 DLLDEF=..\hal.src
