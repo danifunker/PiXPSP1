@@ -1,6 +1,16 @@
 #ntdiff nt/mergedcomponents/setupinfs/hivesft.inx
 #crlf
-=1 1 1233
+=1 1 953
++@@:@r:; (Internet Information Services 5.1, of which the port installs the FTP Publishing Service: register_iis_core_values
++@@:@r:; of iis.inf. InstallPath and PathWWWRoot, which hold a path of the installation, are written by pixpftp.exe)
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","MajorVersion",0x00010001,5
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","MinorVersion",0x00010001,1
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","SetupString",0x00000000,"IIS5.1 BETA"
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","VersionString",0x00000000,"Version 5.1"
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","ProductString",0x00000000,"Microsoft Internet Information Services"
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","MetabaseSetMajorVersion",0x00010001,2
++@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","MetabaseSetMinorVersion",0x00010001,1
+=1 954 280
 +@@:@r:; (the multimedia driver of the sound driver of the Pi, drivers\raspi\bcmsound\bcmsnd32)
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","wave",0x00000002,"bcmsnd32.dll"
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","midi",0x00000002,"bcmsnd32.dll"

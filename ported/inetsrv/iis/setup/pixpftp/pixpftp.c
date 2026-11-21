@@ -32,7 +32,9 @@ Abstract:
 
         the FTP service started.
 
-    The services themselves, their parameters and their event sources are
+    The values of the registry that hold a path of the installation
+    (InstallPath, PathWWWRoot) are written here too. The services
+    themselves, their other parameters and their event sources are
     in the hives of the port (hivesys.inx, hivesft.inx): setup makes them of
     the sections Create_Service_IISADMIN, Create_Service_MSFTPSVC,
     register_iis_core_values and register_iis_ftp_values.
@@ -122,6 +124,65 @@ Log (
     }
 
     printf("%s", Line);
+}
+
+static
+VOID
+WriteString (
+    IN PCWSTR Key,
+    IN PCWSTR Name,
+    IN PCWSTR Value
+    )
+{
+    HKEY Handle;
+    LONG Error;
+
+    Error = RegCreateKeyExW(HKEY_LOCAL_MACHINE, Key, 0, NULL, 0, KEY_SET_VALUE, NULL, &Handle, NULL);
+    if (Error == ERROR_SUCCESS) {
+        Error = RegSetValueExW(Handle, Name, 0, REG_SZ, (CONST BYTE *)Value, (wcslen(Value) + 1) * sizeof(WCHAR));
+        RegCloseKey(Handle);
+    }
+
+    if (Error != ERROR_SUCCESS) {
+        Log("%ls\\%ls: error %ld", Key, Name, Error);
+    }
+}
+
+static
+VOID
+WritePaths (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function writes the values of the registry that hold a path of
+    this installation, which the hives cannot have: the metabase takes the
+    directory of its file from InstallPath, and takes it of a REG_SZ alone
+    (register_iis_core_values and register_iis_ftp_values of iis.inf, whose
+    directory 32768 is inetsrv of the system directory and 32770 the root
+    of the web site). The directory of the backups of the metabase is made
+    with them.
+
+--*/
+
+{
+    WCHAR Path[MAX_PATH];
+
+    GetSystemDirectoryW(Path, MAX_PATH - 32);
+    wcscat(Path, L"\\inetsrv");
+    WriteString(L"SOFTWARE\\Microsoft\\InetStp", L"InstallPath", Path);
+    WriteString(L"SYSTEM\\CurrentControlSet\\Services\\MSFTPSVC\\Parameters", L"InstallPath", Path);
+    wcscat(Path, L"\\MetaBack");
+    if (!CreateDirectoryW(Path, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
+        Log("%ls: error %lu", Path, GetLastError());
+    }
+
+    GetWindowsDirectoryW(Path, MAX_PATH - 32);
+    wcscpy(Path + 2, L"\\Inetpub\\wwwroot");
+    WriteString(L"SOFTWARE\\Microsoft\\InetStp", L"PathWWWRoot", Path);
 }
 
 static
@@ -663,7 +724,8 @@ wmain (
     Log("pixpftp: the setup of the FTP service");
 
     //
-    // The DLLs that register themselves.
+    // The paths of the installation, which the metabase needs, then the DLLs
+    // that register themselves.
     //
 
     Result = CoInitializeEx(NULL, COINIT_MULTITHREADED);
@@ -672,6 +734,7 @@ wmain (
         return 1;
     }
 
+    WritePaths();
     for (Index = 0; Index < sizeof(Dlls) / sizeof(Dlls[0]); Index += 1) {
         RegisterDll(Dlls[Index]);
     }
