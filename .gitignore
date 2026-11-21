@@ -528,3 +528,4 @@ ported/printscan/inc/psutil/cntutils.h
 ported/ds/security/services/w32time/w32tm/othercmds.cpp
 ported/drivers/storage/volsnap/vss/modules/jetwriter/ijetwriter.cpp
 ported/drivers/storage/volsnap/vss/modules/vswriter/vswrtimp.cpp
+ported/drivers/storage/volsnap/vss/modules/tracing/vs_trace.cxx
