@@ -445,3 +445,9 @@ setup would copy that are not built yet.)
   `KeFlushMultipleTb` of the port, of NT 4.0, expected DISPATCH_LEVEL; the memory manager of NT 5
   calls them lower, a thread was switched from with the process id wrap lock held, and the next
   processor to flush waited for it with the PFN lock held. They raise IRQL themselves now.
+- **The Ethernet cable** (2026-11-21, from the user's Pi 3B): bcmeth followed its link and never told
+  NDIS: with no cable at the start TCP/IP stayed on its automatic address when one was put in, and
+  kept the DHCP address when it was taken out. It now indicates media connect and disconnect (and
+  answers OID_GEN_MEDIA_CONNECT_STATUS). Checked in QEMU only that the adapter still comes up: its
+  USB adapter has no link to take away. The wireless driver, working, keeps one processor at the
+  level of its interrupt (seen on the status lights): **not looked into yet**.

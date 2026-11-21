@@ -151,6 +151,7 @@ typedef struct _BCMETH_ADAPTER {
     ULONG Work;
     BOOLEAN Halting;
     BOOLEAN LinkUp;
+    BOOLEAN LinkIndicated;
     BOOLEAN FullDuplex;
     BOOLEAN Pause;
     ULONG LinkSpeed;
