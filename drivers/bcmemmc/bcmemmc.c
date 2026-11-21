@@ -23,7 +23,8 @@ Abstract:
 
     The firmware describes the controller with its registers and the VideoCore
     mailbox as its two memory ranges. Blocks move by programmed I/O through
-    the controller's data port on its interrupts. The controller's base clock
+    the controller's data port on its interrupts, or, the blocks of a read on
+    the SDHOST, through a channel of the DMA controller (below). The controller's base clock
     is asked of the VideoCore through the mailbox property channel: the clock
     of the EMMC or the EMMC2, or for the SDHOST the core clock, whose maximum
     rate is taken, as the VideoCore may raise the core clock with load.
@@ -41,6 +42,24 @@ Abstract:
     Linux does. There is no automatic CMD12: every transfer is a multiple
     block command (CMD18, CMD25) and ends with a CMD12, whose busy interrupt,
     when the card is done, ends the request.
+
+    SDHOST, a read by DMA: a channel of the BCM2835 DMA controller the
+    VideoCore leaves to the ARM (not the one the sound driver takes) moves the
+    data from SDDATA to the pages of the buffer, paced by the DREQ of the
+    SDHOST (13), as the Linux driver has it (drivers/mmc/host/bcm2835.c). The
+    miniport has the interrupt of the SDHOST only, not that of the channel, so
+    the end of the chain is signalled through the SDHOST: its last control
+    blocks write SDHCFG with the data interrupt enabled and then move one more
+    word, after which the data interrupt (words in the FIFO) is requested. The
+    interrupt routine then moves the last words of the transfer
+    (SDHOST_DMA_TAIL) by programmed I/O, as every block moves without DMA
+    (Linux leaves the last words of a multiple block read to programmed I/O
+    too: the controller does not raise its DREQ for them), and CMD12 ends the
+    transfer as before. Writes, a buffer that is not word aligned and the
+    copy of the driver that writes a crash dump move their blocks by
+    programmed I/O. DMA is used in QEMU, where it was tried; on a board it
+    is used with the load option SDDMA only (never with SDPIO), not having
+    run there.
 
 Environment:
 
@@ -201,6 +220,56 @@ Environment:
 #define SDHOST_RESET_TIMEOUT        0xF00000
 
 //
+// The BCM2835 DMA controller: the registers of a channel, its control blocks
+// and the DREQ of the SDHOST. The controller sees the peripherals at
+// BUS_PERIPHERAL_BASE and memory at BUS_MEMORY_BASE.
+//
+
+#define DMA_OFFSET                  0x7000
+#define DMA_SIZE                    0x1000
+#define DMA_CHANNEL_SIZE            0x100
+#define DMA_ENABLE                  0xFF0
+#define DMA_CS                      0x00
+#define DMA_CONBLK_AD               0x04
+#define DMA_DEBUG                   0x20
+
+#define DMA_CS_ACTIVE               0x00000001
+#define DMA_CS_END                  0x00000002
+#define DMA_CS_INT                  0x00000004
+#define DMA_CS_ERROR                0x00000100
+#define DMA_CS_WAITING_WRITES       0x00000040
+#define DMA_CS_RESET                0x80000000
+
+#define DMA_TI_WAIT_RESP            0x00000008
+#define DMA_TI_DEST_INC             0x00000010
+#define DMA_TI_SRC_DREQ             0x00000400
+#define DMA_TI_PERMAP(Peripheral)   ((Peripheral) << 16)
+#define DMA_DREQ_SDHOST             13
+#define DMA_DEBUG_ERRORS            0x00000007
+
+#define BUS_PERIPHERAL_BASE         0x7E000000
+#define BUS_MEMORY_BASE             0xC0000000
+#define DMA_TIMEOUT                 10000
+
+typedef struct _DMA_CONTROL_BLOCK {
+    ULONG TransferInformation;
+    ULONG SourceAddress;
+    ULONG DestinationAddress;
+    ULONG TransferLength;
+    ULONG Stride;
+    ULONG NextControlBlock;
+    ULONG Reserved[2];
+} DMA_CONTROL_BLOCK, *PDMA_CONTROL_BLOCK;
+
+//
+// The last bytes of a read by DMA, which move by programmed I/O: more than
+// the FIFO holds (16 words), so that data is still to come when the chain
+// enables the data interrupt.
+//
+
+#define SDHOST_DMA_TAIL             128
+
+//
 // VideoCore mailbox registers and the property channel.
 //
 
@@ -213,6 +282,11 @@ Environment:
 #define MBOX_SUCCESS        0x80000000
 #define TAG_GET_CLOCK_RATE  0x00030002
 #define TAG_GET_MAX_CLOCK_RATE 0x00030004
+#define TAG_GET_FIRMWARE_REVISION 0x00000001
+#define TAG_GET_DMA_CHANNELS 0x00060001
+#define DMA_CHANNELS_DEFAULT 0x7F35
+#define DMA_CHANNEL_SOUND   5
+#define FIRMWARE_REAL       0x40000000
 #define CLOCK_EMMC          1
 #define CLOCK_CORE          4
 #define CLOCK_EMMC2         12
@@ -228,6 +302,25 @@ Environment:
 #define TRANSFER_PAGES      (MAXIMUM_TRANSFER / 0x1000)
 #define TIMEOUT_US          1000000
 #define BLOCK_TIMEOUT_US    100000
+
+//
+// The control blocks of a read by DMA: one for each run of the buffer that is
+// contiguous (a page at worst, and one more for a buffer that does not begin
+// on a page), the one that writes SDHCFG and the one of the last word.
+//
+
+#define DMA_CONTROL_BLOCKS  (TRANSFER_PAGES + 4)
+
+//
+// The uncached extension: the property buffer of the mailbox, the word the
+// DMA channel writes to SDHCFG, and the control blocks, each aligned to 32
+// bytes.
+//
+
+#define UNCACHED_PROPERTY   0
+#define UNCACHED_CONFIG     32
+#define UNCACHED_BLOCKS     64
+#define UNCACHED_SIZE       (UNCACHED_BLOCKS + DMA_CONTROL_BLOCKS * sizeof(DMA_CONTROL_BLOCK))
 
 typedef struct _HW_DEVICE_EXTENSION {
     PULONG Registers;
@@ -250,6 +343,15 @@ typedef struct _HW_DEVICE_EXTENSION {
     PSCSI_REQUEST_BLOCK CurrentSrb;
     PUCHAR DataBuffer;
     ULONG BlocksLeft;
+    PULONG Dma;
+    PULONG DmaChannel;
+    PULONG ControlBlocks;
+    PULONG ConfigWord;
+    ULONG UncachedAddress;
+    ULONG DmaTail;
+    ULONG DmaLastBlock;
+    BOOLEAN DmaEnabled;
+    BOOLEAN DmaActive;
     ULONG Bounce[SECTOR_ULONGS];
 } HW_DEVICE_EXTENSION, *PHW_DEVICE_EXTENSION;
 
@@ -258,6 +360,19 @@ BcmEmmcResetBus(
     IN PVOID HwDeviceExtension,
     IN ULONG PathId
     );
+
+//
+// Whether the blocks of a read on the SDHOST move by DMA: never (the copy of
+// the driver that writes a crash dump, which is polled and whose buffers the
+// crash dump driver describes; the load option SDPIO), in QEMU only, or
+// always (the load option SDDMA).
+//
+
+#define DMA_MODE_NEVER      0
+#define DMA_MODE_EMULATED   1
+#define DMA_MODE_ALWAYS     2
+
+static ULONG BcmEmmcDmaMode = DMA_MODE_NEVER;
 
 static ULONG
 HostRead(
@@ -335,16 +450,18 @@ MailboxWait(
 }
 
 //
-// Ask the VideoCore for a rate of the controller's clock: its rate, or its
-// maximum rate (Tag). The property buffer is uncached memory the VideoCore
-// reads and writes; it is filled with register writes so it is in memory
-// before the mailbox write that hands it over.
+// Ask the VideoCore for a property (Tag) with one word of input: the word
+// Word of its answer, 0 if it does not answer. The property buffer is
+// uncached memory the VideoCore reads and writes; it is filled with register
+// writes so it is in memory before the mailbox write that hands it over.
 //
 
 static ULONG
-HostGetClock(
+HostProperty(
     IN PHW_DEVICE_EXTENSION DeviceExtension,
-    IN ULONG Tag
+    IN ULONG Tag,
+    IN ULONG Input,
+    IN ULONG Word
     )
 {
     PULONG Buffer = DeviceExtension->Property;
@@ -357,7 +474,7 @@ HostGetClock(
     Request[2] = Tag;
     Request[3] = 2 * sizeof(ULONG);
     Request[4] = sizeof(ULONG);
-    Request[5] = DeviceExtension->ClockId;
+    Request[5] = Input;
     Request[6] = 0;
     Request[7] = 0;
     for (Index = 0; Index < PROPERTY_LENGTH; Index += 1) {
@@ -384,7 +501,21 @@ HostGetClock(
         return 0;
     }
 
-    return ScsiPortReadRegisterUlong(&Buffer[6]);
+    return ScsiPortReadRegisterUlong(&Buffer[5 + Word]);
+}
+
+//
+// Ask the VideoCore for a rate of the controller's clock: its rate, or its
+// maximum rate (Tag).
+//
+
+static ULONG
+HostGetClock(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Tag
+    )
+{
+    return HostProperty(DeviceExtension, Tag, DeviceExtension->ClockId, 1);
 }
 
 //
@@ -579,6 +710,235 @@ SdhostSetClock(
 }
 
 //
+// The DMA channel of the SDHOST.
+//
+
+static ULONG
+DmaRead(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Register
+    )
+{
+    return ScsiPortReadRegisterUlong(DeviceExtension->DmaChannel + Register / sizeof(ULONG));
+}
+
+static VOID
+DmaWrite(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Register,
+    IN ULONG Value
+    )
+{
+    ScsiPortWriteRegisterUlong(DeviceExtension->DmaChannel + Register / sizeof(ULONG), Value);
+}
+
+//
+// Stop the channel, as Linux does (bcm2835_dma_abort): pause it, let the
+// write it is in end, and reset it.
+//
+
+static VOID
+SdhostStopDma(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Time;
+
+    if (!DeviceExtension->DmaEnabled) {
+        return;
+    }
+
+    DeviceExtension->DmaActive = FALSE;
+    DmaWrite(DeviceExtension, DMA_CS, 0);
+    for (Time = 0; Time < DMA_TIMEOUT; Time += 1) {
+        if ((DmaRead(DeviceExtension, DMA_CS) & DMA_CS_WAITING_WRITES) == 0) {
+            break;
+        }
+
+        ScsiPortStallExecution(1);
+    }
+
+    DmaWrite(DeviceExtension, DMA_CS, DMA_CS_RESET);
+    DmaWrite(DeviceExtension, DMA_CS, DMA_CS_END | DMA_CS_INT);
+    DmaWrite(DeviceExtension, DMA_DEBUG, DMA_DEBUG_ERRORS);
+}
+
+//
+// The address the DMA controller, on the bus of the VideoCore, has for
+// memory: scsiport gives a bus address (the adapter object of the HAL), the
+// crash dump driver a physical one.
+//
+
+static ULONG
+SdhostBusAddress(
+    IN ULONG Address
+    )
+{
+    return Address < 0x40000000 ? Address | BUS_MEMORY_BASE : Address;
+}
+
+//
+// Build the control blocks of a read of Bytes bytes into the buffer of the
+// request: a block for each contiguous run of all but the last word, moved
+// from SDDATA on the DREQ of the SDHOST; one that writes SDHCFG with the data
+// interrupt enabled; and one that moves the last word, which leaves the FIFO
+// to request the interrupt when it has the words that follow. FALSE if the
+// buffer cannot be described (the blocks then move by programmed I/O).
+//
+
+static BOOLEAN
+SdhostBuildDma(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN PSCSI_REQUEST_BLOCK Srb,
+    IN ULONG Bytes
+    )
+{
+    ULONG BlocksBus = DeviceExtension->UncachedAddress + UNCACHED_BLOCKS;
+    ULONG Sdhost = BUS_PERIPHERAL_BASE + SDHOST_OFFSET;
+    PULONG Block = DeviceExtension->ControlBlocks;
+    PUCHAR Buffer = Srb->DataBuffer;
+    ULONG Count = 0;
+    ULONG Address;
+    ULONG Length;
+    ULONG Left;
+    ULONG Pass;
+    ULONG Index;
+
+    if (Bytes < 2 * sizeof(ULONG)) {
+        return FALSE;
+    }
+
+    for (Pass = 0; Pass < 2; Pass += 1) {
+
+        //
+        // All but the last word, then the last word.
+        //
+
+        Left = Pass == 0 ? Bytes - sizeof(ULONG) : sizeof(ULONG);
+        while (Left != 0) {
+            Length = 0;
+            Address = ScsiPortConvertPhysicalAddressToUlong(
+                          ScsiPortGetPhysicalAddress(DeviceExtension, Srb, Buffer, &Length));
+
+            if (Length > Left) {
+                Length = Left;
+            }
+
+            if (Length == 0 || (Length & 3) != 0 || (Address & 3) != 0 || Count + 3 > DMA_CONTROL_BLOCKS) {
+                return FALSE;
+            }
+
+            Left -= Length;
+            Buffer += Length;
+            Count += 1;
+            ScsiPortWriteRegisterUlong(&Block[0], DMA_TI_WAIT_RESP | DMA_TI_DEST_INC | DMA_TI_SRC_DREQ |
+                                                  DMA_TI_PERMAP(DMA_DREQ_SDHOST));
+            ScsiPortWriteRegisterUlong(&Block[1], Sdhost + SDDATA);
+            ScsiPortWriteRegisterUlong(&Block[2], SdhostBusAddress(Address));
+            ScsiPortWriteRegisterUlong(&Block[3], Length);
+            ScsiPortWriteRegisterUlong(&Block[4], 0);
+            ScsiPortWriteRegisterUlong(&Block[5], Left == 0 && Pass == 1 ? 0 :
+                                                  BlocksBus + Count * sizeof(DMA_CONTROL_BLOCK));
+            ScsiPortWriteRegisterUlong(&Block[6], 0);
+            ScsiPortWriteRegisterUlong(&Block[7], 0);
+            Block += sizeof(DMA_CONTROL_BLOCK) / sizeof(ULONG);
+        }
+
+        if (Pass == 0) {
+
+            //
+            // Between them, the data interrupt: the word of the uncached
+            // extension to SDHCFG.
+            //
+
+            Count += 1;
+            ScsiPortWriteRegisterUlong(&Block[0], DMA_TI_WAIT_RESP);
+            ScsiPortWriteRegisterUlong(&Block[1], DeviceExtension->UncachedAddress + UNCACHED_CONFIG);
+            ScsiPortWriteRegisterUlong(&Block[2], Sdhost + SDHCFG);
+            ScsiPortWriteRegisterUlong(&Block[3], sizeof(ULONG));
+            ScsiPortWriteRegisterUlong(&Block[4], 0);
+            ScsiPortWriteRegisterUlong(&Block[5], BlocksBus + Count * sizeof(DMA_CONTROL_BLOCK));
+            ScsiPortWriteRegisterUlong(&Block[6], 0);
+            ScsiPortWriteRegisterUlong(&Block[7], 0);
+            Block += sizeof(DMA_CONTROL_BLOCK) / sizeof(ULONG);
+        }
+    }
+
+    ScsiPortWriteRegisterUlong(DeviceExtension->ConfigWord, DeviceExtension->Config | SDHCFG_DATA_IRPT_EN);
+    DeviceExtension->DmaLastBlock = BlocksBus + (Count - 1) * sizeof(DMA_CONTROL_BLOCK);
+    return TRUE;
+}
+
+//
+// Whether the chain has enabled the data interrupt: the channel is at its
+// last control block, or past it. (SDHCFG is not read back: QEMU's model of
+// the SDHOST has no read of it.)
+//
+
+static BOOLEAN
+SdhostDmaInterruptEnabled(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Block = DmaRead(DeviceExtension, DMA_CONBLK_AD);
+
+    return (BOOLEAN)(Block == 0 || Block == DeviceExtension->DmaLastBlock);
+}
+
+//
+// Start the channel on the control blocks, once the card has taken the read
+// command.
+//
+
+static VOID
+SdhostStartDma(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    DmaWrite(DeviceExtension, DMA_CS, DMA_CS_END | DMA_CS_INT);
+    DmaWrite(DeviceExtension, DMA_DEBUG, DMA_DEBUG_ERRORS);
+    DmaWrite(DeviceExtension, DMA_CONBLK_AD, DeviceExtension->UncachedAddress + UNCACHED_BLOCKS);
+    DeviceExtension->DmaActive = TRUE;
+    DmaWrite(DeviceExtension, DMA_CS, DMA_CS_ACTIVE);
+}
+
+//
+// The data interrupt the chain enabled: wait for the last word to have moved
+// (it is in the FIFO, or the interrupt would not be requested) and see that
+// the channel ended without an error. The data interrupt is now enabled, as
+// when the blocks move by programmed I/O, and the buffer stands at the last
+// words.
+//
+
+static BOOLEAN
+SdhostFinishDma(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Status = 0;
+    ULONG Time;
+
+    for (Time = 0; Time < DMA_TIMEOUT; Time += 1) {
+        Status = DmaRead(DeviceExtension, DMA_CS);
+        if ((Status & DMA_CS_ACTIVE) == 0 && DmaRead(DeviceExtension, DMA_CONBLK_AD) == 0) {
+            break;
+        }
+
+        ScsiPortStallExecution(1);
+    }
+
+    DeviceExtension->DmaActive = FALSE;
+    DeviceExtension->Config |= SDHCFG_DATA_IRPT_EN;
+    if (Time == DMA_TIMEOUT || (Status & DMA_CS_ERROR) != 0) {
+        return FALSE;
+    }
+
+    DmaWrite(DeviceExtension, DMA_CS, DMA_CS_END | DMA_CS_INT);
+    DeviceExtension->DataBuffer += DeviceExtension->BlocksLeft * SECTOR_SIZE - DeviceExtension->DmaTail;
+    return TRUE;
+}
+
+//
 // Clear the errors and take the state machine out of a wait a failed transfer
 // left it in; the data interrupts are turned off.
 //
@@ -591,6 +951,7 @@ SdhostRecover(
     ULONG Edm = HostRead(DeviceExtension, SDEDM);
     ULONG Fsm = Edm & SDEDM_FSM_MASK;
 
+    SdhostStopDma(DeviceExtension);
     HostWrite(DeviceExtension, SDHSTS, SDHSTS_CLEAR | SDHSTS_DATA_FLAG);
     if (Fsm == SDEDM_FSM_READWAIT || Fsm == SDEDM_FSM_WRITESTART1) {
         HostWrite(DeviceExtension, SDEDM, Edm | SDEDM_FORCE_DATA_MODE);
@@ -745,7 +1106,8 @@ SdhostSetBusWidth(
 }
 
 //
-// Move the next block of the current request through the FIFO, in bursts of
+// Move the next block of the current request (or the last Bytes bytes of a
+// read by DMA, no more than a block) through the FIFO, in bursts of
 // up to 8 words as its level allows; a misaligned buffer goes through the
 // bounce block. The FIFO fills, or drains, at the SD clock: a block takes
 // some 160 microseconds at 25 MHz on the 4-bit bus. A card still busy with
@@ -758,21 +1120,22 @@ SdhostSetBusWidth(
 //
 
 static BOOLEAN
-SdhostMoveBlock(
-    IN PHW_DEVICE_EXTENSION DeviceExtension
+SdhostMoveWords(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Bytes
     )
 {
     PULONG Start = ((ULONG)DeviceExtension->DataBuffer & 3) == 0 ?
                    (PULONG)DeviceExtension->DataBuffer : DeviceExtension->Bounce;
     PULONG Buffer = Start;
-    ULONG Words = SECTOR_ULONGS;
+    ULONG Words = Bytes / sizeof(ULONG);
     ULONG Time = 0;
     ULONG Level;
     ULONG Count;
     ULONG Burst;
 
     if (!DeviceExtension->Read && Start == DeviceExtension->Bounce) {
-        ScsiPortMoveMemory(Start, DeviceExtension->DataBuffer, SECTOR_SIZE);
+        ScsiPortMoveMemory(Start, DeviceExtension->DataBuffer, Bytes);
     }
 
     while (Words != 0) {
@@ -804,11 +1167,19 @@ SdhostMoveBlock(
     }
 
     if (DeviceExtension->Read && Start == DeviceExtension->Bounce) {
-        ScsiPortMoveMemory(DeviceExtension->DataBuffer, Start, SECTOR_SIZE);
+        ScsiPortMoveMemory(DeviceExtension->DataBuffer, Start, Bytes);
     }
 
-    DeviceExtension->DataBuffer += SECTOR_SIZE;
+    DeviceExtension->DataBuffer += Bytes;
     return TRUE;
+}
+
+static BOOLEAN
+SdhostMoveBlock(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    return SdhostMoveWords(DeviceExtension, SECTOR_SIZE);
 }
 
 //
@@ -1023,6 +1394,7 @@ HostReadWrite(
     ULONG Count;
     ULONG Command;
     BOOLEAN Read = (BOOLEAN)(Srb->Cdb[0] == SCSIOP_READ);
+    BOOLEAN Dma = FALSE;
 
     Lba = ((ULONG)Cdb->CDB10.LogicalBlockByte0 << 24) | ((ULONG)Cdb->CDB10.LogicalBlockByte1 << 16) |
           ((ULONG)Cdb->CDB10.LogicalBlockByte2 << 8) | Cdb->CDB10.LogicalBlockByte3;
@@ -1048,9 +1420,21 @@ HostReadWrite(
     DeviceExtension->Read = Read;
     DeviceExtension->Stopping = FALSE;
     if (DeviceExtension->Sdhost) {
+
+        //
+        // A read into a word aligned buffer moves by DMA, all but its last
+        // words, when its control blocks can be built: the data interrupt is
+        // then left to the chain to enable.
+        //
+
+        Dma = (BOOLEAN)(DeviceExtension->DmaEnabled && Read && ((ULONG)Srb->DataBuffer & 3) == 0 &&
+                        SdhostBuildDma(DeviceExtension, Srb, Count * SECTOR_SIZE - SDHOST_DMA_TAIL));
+
         HostWrite(DeviceExtension, SDHSTS, SDHSTS_DATA_FLAG);
-        DeviceExtension->Config |= SDHCFG_DATA_IRPT_EN;
-        HostWrite(DeviceExtension, SDHCFG, DeviceExtension->Config);
+        if (!Dma) {
+            DeviceExtension->Config |= SDHCFG_DATA_IRPT_EN;
+            HostWrite(DeviceExtension, SDHCFG, DeviceExtension->Config);
+        }
     }
 
     if (!HostCommand(DeviceExtension, Command,
@@ -1064,6 +1448,11 @@ HostReadWrite(
     }
 
     DeviceExtension->DataActive = DeviceExtension->Sdhost;
+    if (Dma) {
+        DeviceExtension->DmaTail = SDHOST_DMA_TAIL;
+        SdhostStartDma(DeviceExtension);
+    }
+
     return SRB_STATUS_PENDING;
 }
 
@@ -1333,7 +1722,9 @@ SdhostAbort(
 // enabled. A block of a read moves on each data interrupt; the first block of
 // a write on the data interrupt, the next ones on the block interrupts that
 // end each block. When every block has moved, CMD12 ends the transfer, and
-// its busy interrupt, when the card is done, completes the request.
+// its busy interrupt, when the card is done, completes the request. A read by
+// DMA has one data interrupt, which its chain enables when all but the last
+// words have moved.
 //
 
 static BOOLEAN
@@ -1346,7 +1737,9 @@ SdhostInterrupt(
     ULONG Pending;
 
     Pending = Status & (SDHSTS_INTERRUPTS | SDHSTS_ERRORS);
-    if ((Status & SDHSTS_DATA_FLAG) != 0 && (DeviceExtension->Config & SDHCFG_DATA_IRPT_EN) != 0) {
+    if ((Status & SDHSTS_DATA_FLAG) != 0 &&
+        ((DeviceExtension->Config & SDHCFG_DATA_IRPT_EN) != 0 ||
+         (DeviceExtension->DmaActive && SdhostDmaInterruptEnabled(DeviceExtension)))) {
         Pending |= SDHSTS_DATA_FLAG;
     }
 
@@ -1376,7 +1769,25 @@ SdhostInterrupt(
         return TRUE;
     }
 
-    if (DeviceExtension->Read) {
+    if (DeviceExtension->DmaActive) {
+        if ((Pending & SDHSTS_DATA_FLAG) == 0) {
+            return TRUE;
+        }
+
+        //
+        // The chain of the DMA channel has enabled the data interrupt: the
+        // last words of the read move here.
+        //
+
+        if (!SdhostFinishDma(DeviceExtension) ||
+            !SdhostMoveWords(DeviceExtension, DeviceExtension->DmaTail)) {
+            SdhostAbort(DeviceExtension, Srb);
+            return TRUE;
+        }
+
+        DeviceExtension->BlocksLeft = 0;
+
+    } else if (DeviceExtension->Read) {
         if ((Pending & SDHSTS_DATA_FLAG) != 0 && DeviceExtension->BlocksLeft != 0) {
             if (!SdhostMoveBlock(DeviceExtension)) {
                 SdhostAbort(DeviceExtension, Srb);
@@ -1582,6 +1993,9 @@ Return Value:
     PACCESS_RANGE Range = &(*ConfigInfo->AccessRanges)[0];
     ULONG Offset;
     ULONG Length;
+    ULONG Mask;
+    ULONG Sound;
+    ULONG Channel;
 
     *Again = FALSE;
     if (Range[0].RangeLength == 0 || Range[1].RangeLength == 0) {
@@ -1625,12 +2039,18 @@ Return Value:
     //
 
     DeviceExtension->Property = ScsiPortGetUncachedExtension(DeviceExtension, ConfigInfo,
-                                                             PROPERTY_LENGTH * sizeof(ULONG) + 16);
+                                                             UNCACHED_SIZE + 32);
     if (DeviceExtension->Property == NULL) {
         return SP_RETURN_ERROR;
     }
 
-    DeviceExtension->Property = (PULONG)(((ULONG)DeviceExtension->Property + 15) & ~15);
+    //
+    // (and the control blocks of the DMA channel to 32 bytes)
+    //
+
+    DeviceExtension->Property = (PULONG)(((ULONG)DeviceExtension->Property + 31) & ~31);
+    DeviceExtension->ConfigWord = DeviceExtension->Property + UNCACHED_CONFIG / sizeof(ULONG);
+    DeviceExtension->ControlBlocks = DeviceExtension->Property + UNCACHED_BLOCKS / sizeof(ULONG);
 
     DeviceExtension->PropertyAddress = ScsiPortConvertPhysicalAddressToUlong(
         ScsiPortGetPhysicalAddress(DeviceExtension, NULL, DeviceExtension->Property, &Length));
@@ -1673,6 +2093,63 @@ Return Value:
         return SP_RETURN_ERROR;
     }
 
+    //
+    // The DMA channel of the SDHOST: the first one the VideoCore leaves to
+    // the ARM that is not the one the firmware gives the sound driver
+    // (channel 5, or else the highest of 6 to 1: arcfw, FwAddAudio). The
+    // controller's registers are not among the ranges the firmware describes:
+    // they are in the peripherals 0x7000 above their base. The crash dump
+    // copy of the driver does without, and so does a board unless the load
+    // options say otherwise.
+    //
+
+    DeviceExtension->DmaEnabled = FALSE;
+    DeviceExtension->DmaActive = FALSE;
+    DeviceExtension->UncachedAddress = DeviceExtension->PropertyAddress;
+    if (DeviceExtension->Sdhost && BcmEmmcDmaMode != DMA_MODE_NEVER &&
+        (BcmEmmcDmaMode == DMA_MODE_ALWAYS ||
+         HostProperty(DeviceExtension, TAG_GET_FIRMWARE_REVISION, 0, 0) < FIRMWARE_REAL)) {
+
+        Mask = HostProperty(DeviceExtension, TAG_GET_DMA_CHANNELS, 0, 0) & 0x7FFF;
+        if (Mask == 0) {
+            Mask = DMA_CHANNELS_DEFAULT;
+        }
+
+        Sound = DMA_CHANNEL_SOUND;
+        if ((Mask & (1 << Sound)) == 0) {
+            for (Sound = 6; Sound > 0 && (Mask & (1 << Sound)) == 0; Sound -= 1) {
+            }
+        }
+
+        for (Channel = 0; Channel < 15; Channel += 1) {
+            if ((Mask & (1 << Channel)) != 0 && Channel != Sound) {
+                break;
+            }
+        }
+
+        if (Channel < 15) {
+            DeviceExtension->Dma = ScsiPortGetDeviceBase(
+                                       DeviceExtension,
+                                       ConfigInfo->AdapterInterfaceType,
+                                       ConfigInfo->SystemIoBusNumber,
+                                       ScsiPortConvertUlongToPhysicalAddress(
+                                           ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart) -
+                                           SDHOST_OFFSET + DMA_OFFSET),
+                                       DMA_SIZE,
+                                       FALSE);
+
+            if (DeviceExtension->Dma != NULL) {
+                DeviceExtension->DmaChannel = DeviceExtension->Dma + Channel * DMA_CHANNEL_SIZE / sizeof(ULONG);
+                ScsiPortWriteRegisterUlong(
+                    DeviceExtension->Dma + DMA_ENABLE / sizeof(ULONG),
+                    ScsiPortReadRegisterUlong(DeviceExtension->Dma + DMA_ENABLE / sizeof(ULONG)) | (1 << Channel));
+
+                DeviceExtension->DmaEnabled = TRUE;
+                SdhostStopDma(DeviceExtension);
+            }
+        }
+    }
+
     DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
     return SP_RETURN_FOUND;
 }
@@ -1680,6 +2157,11 @@ Return Value:
 VOID
 BcmEmmcSetCrashDump(
     VOID
+    );
+
+BOOLEAN
+BcmEmmcLoadOption(
+    IN PWCHAR Option
     );
 
 ULONG
@@ -1717,6 +2199,14 @@ Return Value:
 
     if (DriverObject != NULL) {
         BcmEmmcSetCrashDump();
+
+        //
+        // And how the blocks of a read move on the SDHOST: by DMA with the
+        // load option SDDMA, never with SDPIO; with neither, by DMA in QEMU.
+        //
+
+        BcmEmmcDmaMode = BcmEmmcLoadOption(L"SDPIO") ? DMA_MODE_NEVER :
+                         BcmEmmcLoadOption(L"SDDMA") ? DMA_MODE_ALWAYS : DMA_MODE_EMULATED;
     }
 
     for (Index = 0; Index < sizeof(HW_INITIALIZATION_DATA); Index += 1) {
@@ -1733,6 +2223,12 @@ Return Value:
     HwInitializationData.DeviceExtensionSize = sizeof(HW_DEVICE_EXTENSION);
     HwInitializationData.NumberOfAccessRanges = 2;
     HwInitializationData.MapBuffers = TRUE;
+
+    //
+    // (and the bus addresses of a buffer, for the DMA channel of the SDHOST)
+    //
+
+    HwInitializationData.NeedPhysicalAddresses = TRUE;
 
     return ScsiPortInitialize(DriverObject, Argument2, &HwInitializationData, NULL);
 }

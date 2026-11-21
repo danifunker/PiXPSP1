@@ -131,19 +131,24 @@ SameValue(
 }
 
 //
-// Whether the load options (SystemStartOptions) hold CRASHDUMP.
+// Whether the load options (SystemStartOptions) hold the word Option (in
+// upper case).
 //
 
-static BOOLEAN
-CrashDumpOption(
-    VOID
+BOOLEAN
+BcmEmmcLoadOption(
+    IN PWCHAR Option
     )
 {
     PKEY_VALUE_PARTIAL_INFORMATION Value = ReadValue(CONTROL_PATH, L"SystemStartOptions");
     PWCHAR Text;
     PWCHAR Word;
     BOOLEAN Found = FALSE;
+    ULONG Size;
     ULONG Index;
+
+    for (Size = 0; Option[Size] != 0; Size += 1) {
+    }
 
     if (Value == NULL) {
         return FALSE;
@@ -161,11 +166,11 @@ CrashDumpOption(
                 Text += 1;
             }
 
-            if (Text - Word == 9) {
-                for (Index = 0; Index < 9 && RtlUpcaseUnicodeChar(Word[Index]) == L"CRASHDUMP"[Index]; Index += 1) {
+            if ((ULONG)(Text - Word) == Size) {
+                for (Index = 0; Index < Size && RtlUpcaseUnicodeChar(Word[Index]) == Option[Index]; Index += 1) {
                 }
 
-                Found = (BOOLEAN)(Index == 9);
+                Found = (BOOLEAN)(Index == Size);
             }
         }
     }
@@ -205,7 +210,7 @@ Return Value:
     ULONG Enabled;
     ULONG Megabytes;
     ULONG Length;
-    BOOLEAN Dump = CrashDumpOption();
+    BOOLEAN Dump = BcmEmmcLoadOption(L"CRASHDUMP");
 
     Enabled = Dump ? 1 : 0;
     Current = ReadValue(CRASH_CONTROL_PATH, L"CrashDumpEnabled");
