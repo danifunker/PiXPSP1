@@ -451,3 +451,10 @@ setup would copy that are not built yet.)
   answers OID_GEN_MEDIA_CONNECT_STATUS). Checked in QEMU only that the adapter still comes up: its
   USB adapter has no link to take away. The wireless driver, working, keeps one processor at the
   level of its interrupt (seen on the status lights): **not looked into yet**.
+- **Task Manager** did not start: taskmgr.exe imports vdmdbg.dll, which the layout left out with the
+  16-bit files (it builds, and is installed now). **The error boxes of the system showed squares**:
+  winsrv takes the texts of ntdll's message table for Unicode, as XP's mc writes them (XP's
+  ntdll.dll and kernel32.dll: every entry flagged Unicode), and the port made ntstatus and winerror
+  with the mc of NT 4.0 in ANSI; `-U` now (`build/xpgen.sh`). With the texts right autochk does its
+  work on a volume left dirty, which takes minutes in QEMU **with a black screen** (its text is
+  not shown: not looked into); the images are to be taken after a shutdown.
