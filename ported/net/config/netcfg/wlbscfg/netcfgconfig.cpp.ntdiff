@@ -1,0 +1,9 @@
+#ntdiff nt/net/config/netcfg/wlbscfg/netcfgconfig.cpp
+#crlf
+=1 1 72
++typedef bool (WINAPI* ParamReadRegFUNC)(const GUID& AdaperGuid, PWLBS_REG_PARAMS reg_data, bool fUpgradeFromWin2k, bool *pfPortRulesInBinaryForm);
+=1 74 5
++typedef bool (WINAPI* ParamDeleteRegFUNC)(const GUID& AdaperGuid, bool fDeleteObsoleteEntries);
+=1 80 613
++        m_pConfig->m_pWlbsApiFuncs->pfnParamDeleteReg(m_AdapterGuid, false); 
+=1 694 2556
