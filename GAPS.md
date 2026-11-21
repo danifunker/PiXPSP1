@@ -397,3 +397,18 @@ setup would copy that are not built yet.)
   bitmaps explorer.exe uses when no visual style is loaded (`desktop2\logoff.cpp`,
   `IDB_LOGOFF_NORMAL`), as on XP with the classic look; the coloured ones come with the Luna
   theme, which is not installed.
+- **Hangs on the Pi** (2026-11-20): on the user's boards the image with the network, wireless and
+  sound drivers did not reach the Welcome screen: with a wireless network in config.txt it stayed
+  at the text of the kernel (Zero 2 W, 3A, 3B, uniprocessor kernel), and without one a 3B stayed
+  at the black screen with the pointer, which stopped moving. Not reproduced in QEMU (its USB
+  network adapter is not the LAN9514 of the board, and it has no wireless chip or sound) and
+  **not explained**. The drivers are those of the NT 4.0 port, which run on these boards; only
+  bcmeth differs (it waits up to ten seconds for its USB function). For the next run the HAL has
+  status lights (`debug_lights=1` of config.txt, `hal\halarm\lights.c`): what each processor's
+  clock interrupted, and a bug check 0xEA with the address when a processor stays at
+  DISPATCH_LEVEL for ten seconds or one thread in kernel mode for a minute.
+- **The black screen before the Welcome screen** is the system loading from the card, not a wait:
+  sampled in QEMU, no processor is idle and some 40% of the time is the SD card driver reading the
+  data register word by word in its interrupt routine (`SdhostMoveBlock`); logonui.exe, started
+  where XP starts it (the status host, before the services), paints its first screen some twelve
+  seconds later. The driver's transfers by DMA: being written.

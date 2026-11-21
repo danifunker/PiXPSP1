@@ -42,6 +42,7 @@ ARM_SOURCES=..\bushnd.c      \
             jxreturn.c       \
             jxtime.c         \
             jxusage.c        \
+            lights.c         \
             pcibus.c         \
             pcisup.c         \
             sysint.c         \

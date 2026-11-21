@@ -19,6 +19,18 @@
 =2 17 5
 =1 30 3
 +
++//
++// The status lights of the HAL (lights.c).
++//
++
++extern ULONG HalpDeviceInterrupts;
++extern BOOLEAN HalpStatusLights;
++
++VOID
++HalpStatusLightTick (
++    IN PKTRAP_FRAME TrapFrame
++    );
++
 +#define TIMER_FREQUENCY 1000000
 +
 +//
@@ -68,7 +80,7 @@
 +static ULONG HalpIntervalCount;
 +static ULONG HalpMillisecondTicks;
 +static ULONGLONG HalpClockCompare;
-+static ULONG HalpClockVector;
++ULONG HalpClockVector;
 +static ULONG HalpProfileVector;
 +static ULONG HalpProfileCount;
 +static BOOLEAN HalpProfileRunning;
@@ -169,6 +181,7 @@
 +        HAL_REG(HAL_ST_C3) = Compare;
 +    }
 +
++    HalpStatusLightTick(TrapFrame);
 +    KeUpdateSystemTime(TrapFrame, TimeIncrement);
 +}
 +
@@ -207,6 +220,7 @@
 +    HalpClockCompare = Compare;
 +    HalpWriteVirtualCompare(Compare);
 +    __isb(_ARM_BARRIER_SY);
++    HalpStatusLightTick(TrapFrame);
 +    KeUpdateSystemTime(TrapFrame, TimeIncrement);
 +}
 +
@@ -271,6 +285,7 @@
 +    HalpProcessorCompareHigh = (ULONG)(Compare >> 32);
 +    HalpWriteVirtualCompare(Compare);
 +    __isb(_ARM_BARRIER_SY);
++    HalpStatusLightTick(TrapFrame);
 +    KeUpdateRunTime(TrapFrame);
 +}
 +
