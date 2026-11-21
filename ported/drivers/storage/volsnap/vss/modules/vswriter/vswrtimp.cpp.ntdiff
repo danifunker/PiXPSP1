@@ -4,4 +4,7 @@
 +    ::VssFreeString((LPCWSTR &) m_pwszLocalVolumeNameList);
 =1 253 237
 +    ::VssFreeString((LPCWSTR &) m_pwszLocalVolumeNameList);
-=1 491 1954
+=1 491 414
++        L"*** Warning ***: Writer %s with ID " WSTR_GUID_FMT
++        L"attempts to reset the previous sequence with Snapshot Set ID " WSTR_GUID_FMT
+=1 907 1538

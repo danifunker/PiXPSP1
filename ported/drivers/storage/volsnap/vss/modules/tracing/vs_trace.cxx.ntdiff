@@ -1,0 +1,5 @@
+#ntdiff nt/drivers/storage/volsnap/vss/modules/tracing/vs_trace.cxx
+#crlf
+=1 1 290
++    ::VssFreeString((LPCWSTR &) m_pwszTraceFileName);
+=1 292 944
