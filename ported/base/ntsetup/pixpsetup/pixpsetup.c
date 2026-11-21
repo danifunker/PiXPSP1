@@ -51,6 +51,7 @@ Abstract:
 #include <windows.h>
 #include <ntlsa.h>
 #include <lm.h>
+#include <wincrypt.h>
 #include <setupapi.h>
 #include <regstr.h>
 #include <sxsapi.h>
@@ -1088,6 +1089,77 @@ Routine Description:
 #define PNP_DEVICE_ID_LENGTH        200
 
 typedef VOID (WINAPI *PSETUP_GET_REAL_SYSTEM_TIME)(LPSYSTEMTIME);
+
+typedef VOID (WINAPI *PSETUP_MODIFY_GLOBAL_FLAGS)(DWORD, DWORD);
+
+#define PIXP_PSPGF_NO_VERIFY_INF 0x00000010
+
+static
+VOID
+MakePnpSeed (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function gives the installation its seed, as setup does (GetSeed
+    of syssetup\crypto.c): a random number under System\WPA\PnP, with which
+    the setup API tells the calls that set the signing policy from those
+    that ask for it. The setup API reads the seed when it is loaded, and
+    again when the flag that holds off the verification of INF files is
+    taken away, which is how setup has it read the new one; so is it done
+    here. Without a seed the number is zero, and any call whose stack
+    happens to hold zeros sets the policy to what else lies there.
+
+--*/
+
+{
+    PSETUP_MODIFY_GLOBAL_FLAGS ModifyGlobalFlags;
+    HCRYPTPROV Provider;
+    DWORD Seed = 0;
+    DWORD Size;
+    DWORD Type;
+    HKEY Key;
+    LONG Error;
+
+    Error = RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"System\\WPA\\PnP", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &Key, NULL);
+    if (Error != ERROR_SUCCESS) {
+        Log("the seed of the signing policy: error %ld", Error);
+        return;
+    }
+
+    Size = sizeof(Seed);
+    if (RegQueryValueExW(Key, L"seed", NULL, &Type, (PBYTE)&Seed, &Size) != ERROR_SUCCESS ||
+        Type != REG_DWORD || Size != sizeof(Seed) || Seed == 0) {
+
+        Seed = 0;
+        if (CryptAcquireContextW(&Provider, NULL, NULL, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT)) {
+            CryptGenRandom(Provider, sizeof(Seed), (PBYTE)&Seed);
+            CryptReleaseContext(Provider, 0);
+        }
+
+        if (LOWORD(Seed) == 0 || HIWORD(Seed) == 0) {
+            Seed ^= GetTickCount() | 0x00010001;
+        }
+
+        Error = RegSetValueExW(Key, L"seed", 0, REG_DWORD, (PBYTE)&Seed, sizeof(Seed));
+        Log("the seed of the signing policy: made (status %ld)", Error);
+    }
+
+    RegCloseKey(Key);
+    ModifyGlobalFlags = (PSETUP_MODIFY_GLOBAL_FLAGS)GetProcAddress(GetModuleHandleW(L"setupapi.dll"),
+                                                                    "pSetupModifyGlobalFlags");
+
+    if (ModifyGlobalFlags != NULL) {
+        ModifyGlobalFlags(PIXP_PSPGF_NO_VERIFY_INF, PIXP_PSPGF_NO_VERIFY_INF);
+        ModifyGlobalFlags(PIXP_PSPGF_NO_VERIFY_INF, 0);
+    }
+
+    return;
+}
+
 
 typedef struct _PNP_DEVICE_CONTEXT {
     HDEVINFO DeviceInfoSet;
@@ -2232,6 +2304,7 @@ Routine Description:
     // as an answer file with DriverSigningPolicy=Ignore has it.
     //
 
+    MakePnpSeed();
     SetCodeSigningPolicy(TRUE, DRIVERSIGN_NONE);
     SetCodeSigningPolicy(FALSE, DRIVERSIGN_NONE);
 

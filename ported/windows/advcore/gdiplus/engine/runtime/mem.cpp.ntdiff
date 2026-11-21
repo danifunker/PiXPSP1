@@ -1,0 +1,19 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/runtime/mem.cpp
+#crlf
+=1 1 1008
++
++// (the operators mem.h declares: see there)
++
++void* __cdecl operator new(size_t size)
+=1 717 4
++void __cdecl operator delete(void* p)
++{
++    GpFree(p);
++}
++
++void* __cdecl operator new[](size_t size)
+=1 717 4
++void __cdecl operator delete[](void* p)
++{
++    GpFree(p);
++}
