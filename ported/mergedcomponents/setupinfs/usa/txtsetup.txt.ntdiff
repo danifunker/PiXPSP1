@@ -8,7 +8,7 @@
 =1 41 569
 +@r:bcmemmc  = "Raspberry Pi SD Card Controller"
 =1 610 76
-+@r:raspi_up    = "Raspberry Pi",files.none
++@r:raspi_mp    = "Raspberry Pi",files.none
 =1 686 9
 +@r:bcmvideo   = "Raspberry Pi VideoCore Frame Buffer",files.bcmvideo
 =1 695 13

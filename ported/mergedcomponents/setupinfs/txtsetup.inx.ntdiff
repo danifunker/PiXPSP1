@@ -31,11 +31,11 @@
 =1 2766 9
 +@r:ARC\ScsiAdapter = "bcmemmc",{4D36E97B-E325-11CE-BFC1-08002BE10318}
 =1 2775 373
-+@r:raspi_up        = "*Raspberry"
++@r:raspi_mp        = "*Raspberry"
 =1 3147 22
-+@r:raspi_up        = hal.dll     ,2,hal.dll
++@r:raspi_mp        = hal.dll     ,2,hal.dll
 =1 3168 19
-+@r:raspi_up        = hal.dll
++@r:raspi_mp        = hal.dll
 =1 3186 18
 +@r:bcmvideo = "BCM2835 VideoCore"
 +
