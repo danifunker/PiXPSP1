@@ -715,10 +715,18 @@ NTD=; case $TT:$NAME in DYNLINK:ntdll|PROGRAM:ntdll) ;; DYNLINK:*|PROGRAM:*) [ -
 # of a library of the DLL: ole32, whose DllMain is in class.lib. XP links the export file first,
 # which brings the objects of the exports, and compobj.obj with them, before the entry.)
 INCM=; case $TT:$ENTRY in DYNLINK:-entry:_DllMainCRTStartup*) INCM=-include:DllMain ;; esac
+# (the C run-time DLL again before the helper library of the kernel: a reference of a library linked after
+# the run-time is looked for from that library on, and would find the swscanf or wcsstr of libcntpr.lib
+# before the search comes round to msvcrt.lib; with the run-time named again there it is the DLL, as in a
+# link of XP, which has no libcntpr.lib. UxTheme took swscanf of libcntpr.lib and ungetwc, which that
+# has not, of msvcrt.dll, which locks the stream as a file: a string on the stack, and winlogon died of
+# STATUS_INVALID_HANDLE in the critical section whenever the theme code put a character back)
+# (under another name: the linker takes a library named twice once)
+CRTL=$(for l in $LIBS; do b=$(basename $l | tr A-Z a-z); case $b in msvcrt.lib|msvcrtxp.lib) cp $l $DIR/again_$b && echo $DIR/again_$b ;; esac; done | tr "\n" " ")
 for try in 1 2 3 4; do
   link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
-       $WA $OL $RES $LIBS /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
+       $WA $OL $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
   st=$?
   # (_fltused, the mark of floating point use, of gre.lib and of the stubs of the helper library both: the
   # same word either way, the first one taken)
