@@ -53,7 +53,7 @@ Environment:
 NDIS_PHYSICAL_ADDRESS HighestAcceptableMax = NDIS_PHYSICAL_ADDRESS_CONST(-1, -1);
 
 #define POLL_INTERVAL_MS            10
-#define JOIN_WAIT_MS                20000
+#define JOIN_WAIT_MS                0
 #define NOTICE_LINES                8
 #define LOG_LINES                   4000
 
@@ -1046,7 +1046,10 @@ Routine Description:
     the card interrupt and starts the thread, which joins the network. The
     first join is waited for (up to JOIN_WAIT_MS, or until it fails: a wrong
     passphrase, no such network), so that the protocols bound next find the
-    link up: TCP/IP's DHCP asks for an address at once.
+    link up: TCP/IP's DHCP asks for an address at once. On NT 5 it is not
+    waited for (JOIN_WAIT_MS is 0): the miniport is started with its device,
+    while the system starts, which would stand still for the join; the
+    media connect indication of the join has DHCP ask for the address.
 
 Arguments:
 
@@ -1191,6 +1194,8 @@ Return Value:
     // The first join.
     //
 
+#if JOIN_WAIT_MS
+
     Interval.QuadPart = -10000 * 100;
     for (Waited = 0;
          Waited < JOIN_WAIT_MS && Adapter->LinkState != LINK_UP && Adapter->JoinFailures == 0 &&
@@ -1198,6 +1203,8 @@ Return Value:
          Waited += 100) {
         KeDelayExecutionThread(KernelMode, FALSE, &Interval);
     }
+
+#endif
 
     WlanLog(Adapter, "Initialized; the link is %s", Adapter->LinkState == LINK_UP ? "up" : "not up yet");
 
