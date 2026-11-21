@@ -131,12 +131,12 @@ OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
 MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
 # (the macros and the recipes of the makefiles of the tree, xpnmk.sh, for makefile.inc and makefil0)
   O=$VD/obj/arm W=$DIR/nmk
-  # (the trace headers of a component with RUN_WPP, made on the host: build/make-xpwpp.sh)
-  if [ -d /work/RASPI/obj/xp/wpp/$COMP ]; then mkdir -p $O; cp /work/RASPI/obj/xp/wpp/$COMP/*.tmh $O/ 2>/dev/null; fi
   # (made anew each build, but for what another component put there for this one, the stubs MIDL makes
   # of the interfaces of oleprx32\idl in the $(O) of oleprx32\proxy: their names are in .foreign)
   if [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
   mkdir -p $O $W
+  # (the trace headers of a component with RUN_WPP, made on the host: build/make-xpwpp.sh)
+  if [ -d /work/RASPI/obj/xp/wpp/$COMP ]; then mkdir -p $O; cp /work/RASPI/obj/xp/wpp/$COMP/*.tmh $O/ 2>/dev/null; fi
   MACROS=$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=/work/nt([\\\\/]|$)" | grep -vE "^(O|BASEDIR)=" | sed -E "s#=/work/nt#=$V#; s#\\\\#/#g")
   # (and the message compiler by the name makefile.def gives it, $(MC) of the rules of wsock32 and iphlpapi)
   MACROS="$MACROS
