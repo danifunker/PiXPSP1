@@ -544,7 +544,10 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     l=$(basename "$(echo $t | tr "\\\\" /)"); case $l in *.[Ll][Ii][Bb]) ;; *) continue ;; esac
     d2=$(ls $VD 2>/dev/null | grep -ixF "${l%.*}.def" | head -1); [ -n "$d2" ] && [ "${l%.*}" != "$NAME" ] || continue
     tr -d "\r\032" < $VD/$d2 > $DIR/${l%.*}.def
-    lib -nologo -machine:arm -def:$DIR/${l%.*}.def -name:$NAME.$EXT -out:$IL/$l > $DIR/implib2.err 2>&1 && echo "   wrote obj/xp/lib/$l (import library of ${d2})"
+    # (with the objects where the rule of the makefile has them, $(LIBRARY_OBJS): a C++ function among the
+    # exports is then imported under its decorated name, SyncMgrRasProc of mobsyncp.lib, which netshell takes)
+    PLO2=; [ -z "$MK" ] || [ -z "$OL" ] || ! grep -qi "LIBRARY_OBJS" $VD/$MK || PLO2=$OL
+    lib -nologo -machine:arm -def:$DIR/${l%.*}.def -name:$NAME.$EXT -out:$IL/$l ${PLO2:+-nodefaultlib $PLO2} > $DIR/implib2.err 2>&1 && echo "   wrote obj/xp/lib/$l (import library of ${d2})" || { echo "   LIB FAIL $l"; grep -m3 -E "error|LNK" $DIR/implib2.err | tr -d "\r"; }
   done
   DEFA=-def:$DIR/$NAME.def
   # (and the private import library, of the exports PRIVATE too, that the makefile.inc of the
@@ -554,7 +557,10 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   [ -n "$PN" ] || [ -z "$MK" ] || PN=$(nmk_flat $VD/$MK | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+p)\\.def *:.*/\\1/p" | head -1)
   if [ -n "$PN" ]; then
     sed -E "s/[[:space:]]PRIVATE([[:space:]]|$)/\\1/" $DIR/$NAME.def > $DIR/$PN.def
-    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+    # (with the objects of the image where its makefile.inc makes the library of them too, $(LIBRARY_OBJS):
+    # an export that is a C++ function is then imported under its decorated name, SyncMgrRasProc of mobsync)
+    PLO=; [ -z "$MK" ] || [ -z "$OL" ] || ! grep -qi "LIBRARY_OBJS" $VD/$MK || PLO=$OL
+    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib ${PLO:+-nodefaultlib $PLO} > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
     echo "   wrote obj/xp/lib/$PN.lib (private import library)"
     # (under the name the rule of the library gives it, where that is not the name of its .def:
     # $(O)\mshtmlp.lib: $(O)\forms3p.def of mshtml)
