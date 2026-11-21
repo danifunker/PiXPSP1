@@ -244,6 +244,19 @@ typedef struct _WLAN_ADAPTER {
 
     ULONG TransmitOk;
     ULONG ReceiveOk;
+
+    //
+    // What the thread did, for the log of debug_wifi: its turns, those the
+    // card interrupt started and those the poll interval did, the interrupt
+    // status of the chip that was not zero, and the last one.
+    //
+
+    ULONG StatTurns;
+    ULONG StatInterrupts;
+    ULONG StatTimeouts;
+    ULONG StatStatus;
+    ULONG StatLastStatus;
+    ULONG StatTime;
     ULONG TransmitError;
     ULONG ReceiveError;
     ULONG ReceiveNoBuffer;
