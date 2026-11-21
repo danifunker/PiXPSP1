@@ -104,6 +104,12 @@ perl $R/tools/xpdrivercab.pl $D/files/drvindex.inf $I $S || exit 1
 # the side by side assemblies, which the setup pass of the installed system hands to sxs.dll
 # ([AssemblyDirectories] of syssetup.inf: asms under the directory of the platform; build/make-xpasms.sh)
 if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the card yet: asms (build/make-xpasms.sh)"; fi
+# the firmware, NVRAM and regulatory files of the wireless chips of the Pi, which bcmwlan.sys reads from
+# system32\drivers\BCMWLAN (layout.inx of the port names them): files of the chip maker, not in this
+# repository (WLANFW, by default those of the NT 4.0 port, pint-build; without them setup is told not to
+# copy them, and the wireless adapter does not start)
+WLANFW=${WLANFW-$R/../../../pint-build/work/RASPI/sdcard/root/WINNT/System32/Drivers/BCMWLAN}
+if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then for f in "$WLANFW"/*; do cp "$f" $S/$(basename "$f" | tr A-Z a-z); done; echo "   with the wireless firmware of $WLANFW"; else echo "   not on the card: the wireless firmware (WLANFW=)"; fi
 # what setup would copy and the card lacks: out of the card's TXTSETUP.SIF, into SETUP-GAPS.txt
 perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-components2.txt $S/txtsetup.sif $R/SETUP-GAPS.txt
 
