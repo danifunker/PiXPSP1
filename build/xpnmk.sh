@@ -108,7 +108,7 @@ nmk_paths() {
             for my $i (0 .. $#c) { next if $c[$i] eq ""; if (!-e "$r/$c[$i]" && opendir(my $d, $r)) {
             my ($n) = grep { lc $_ eq lc $c[$i] } readdir $d; $c[$i] = $n if defined $n } $r .= "/$c[$i]" } $r }
         s{((?:\.\.?/)+[^\s/]+(?:/[^\s/]+)*)/+\Q$ENV{O_ABS}\E/}{$1/obj/arm/}g;
-        s{(\S)/+\Q$ENV{O_ABS}\E(?=[/\s]|$)}{$1/obj/arm}g;
+        s{(\S)/+\Q$ENV{O_ABS}\E(?=[/\s;]|$)}{$1/obj/arm}g;
         s{(\Q$ENV{VIEW}\E/[^\s"><|]+)}{fix($1)}ge'
 }
 # run DIR MAKEFILE TARGET O: TARGET as nmake makes it: first the dependents of $(O) the makefile
@@ -244,6 +244,8 @@ nmk_exists() { [ -e "$1" ] || [ -n "$(ls "$(dirname "$1")" 2>/dev/null | grep -i
 nmk_md() { local f; for f; do mkdir -p "$f" || return 1; done; }
 nmk_delnode() { local f; for f; do case $f in -*|/[A-Za-z]) ;; *) rm -rf "$f" ;; esac; done; }
 nmk_rename() { mv "$1" "$(dirname "$1")/$2"; }
+# move FILE PLACE: the file to another name or directory (msg.h of the FTP service, made as tmp.h)
+nmk_move() { local d=$2; [ -d "$d" ] && d=$d/$(basename "$1"); mv -f "$1" "$(nmk_o "$d")"; }
 nmk_echo() { mkdir -p "$(dirname "$2")"; if [ "$1" = -a ]; then printf "%s\r\n" "$3" >> "$2"; else printf "%s\r\n" "$3" > "$2"; fi; }
 nmk_lib() { local a r= b=(); for a; do if [ "$a" = @- ]; then r=$(cat); else b+=("$a"); fi; done; lib -nologo -machine:arm "${b[@]}" $r > $W/lib.log 2>&1 || { cat $W/lib.log >&2; return 1; }; }
 # shfusion2 FILE: the header FILE with its isolation aware stubs, on stdout (tools\shfusion2.bat of

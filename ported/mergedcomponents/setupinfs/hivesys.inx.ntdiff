@@ -203,7 +203,42 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","DependOnService",0x00010000,"Tcpip"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","ObjectName",0x00000000,"NT AUTHORITY\NetworkService"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\dnsrslvr.dll"
-=1 3100 333
+=1 3100 276
++@@:@r:; (the FTP Publishing Service of Internet Information Services 5.1 and the IIS Admin service it depends on, both
++@@:@r:; in inetinfo.exe: what iis.inf has setup make of Create_Service_IISADMIN, Create_Service_MSFTPSVC,
++@@:@r:; register_iis_core_values and register_iis_ftp_values, written here because the setup of IIS, iis.dll, is not
++@@:@r:; built. XP starts both automatically; here they are started on demand (net start msftpsvc) until pixpftp.exe,
++@@:@r:; which writes the metabase and the install path, has run. InstallPath is written by pixpftp.exe)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","DependOnService",0x00010002,"RPCSS","SamSS"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","Description",0x00000000,"Allows administration of Web and FTP services through the Internet Information Services snap-in"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","DisplayName",0x00000000,"IIS Admin"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","ErrorControl",0x00010003,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","ImagePath",0x00020002,"%SystemRoot%\system32\inetsrv\inetinfo.exe"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","ObjectName",0x00000002,"LocalSystem"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","Start",0x00010003,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IISADMIN","Type",0x00010003,32
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","DependOnService",0x00010002,"IISADMIN"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","Description",0x00000000,"Provides FTP connectivity and administration through the Internet Information Services snap-in"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","DisplayName",0x00000000,"FTP Publishing"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","ErrorControl",0x00010003,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","ImagePath",0x00020002,"%SystemRoot%\system32\inetsrv\inetinfo.exe"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","ObjectName",0x00000002,"LocalSystem"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","Start",0x00010003,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC","Type",0x00010003,32
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC\Parameters","MajorVersion",0x00010001,5
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC\Parameters","MinorVersion",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC\Parameters","AllowGuestAccess",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MSFTPSVC\Parameters","EnablePortAttack",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\InetInfo\Parameters","ListenBackLog",0x00010003,25
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\MSFTPSVC","EventMessageFile",0x00020000,"%SystemRoot%\system32\inetsrv\ftpsvc2.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\MSFTPSVC","TypesSupported",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\IISMAP","EventMessageFile",0x00020000,"%SystemRoot%\system32\iismap.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\IISMAP","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\IISLOG","EventMessageFile",0x00020000,"%SystemRoot%\system32\inetsrv\iscomlog.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\IISLOG","TypesSupported",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\Application\IISADMIN","EventMessageFile",0x00020000,"%SystemRoot%\system32\inetsrv\svcext.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\Application\IISADMIN","TypesSupported",0x00010001,15
+=1 3376 57
 +@@:@r:; (the Special Administration Console on ARM in every product: a prompt on the serial port when the system is
 +@@:@r:; headless (the firmware console there), which is how a board on a debug cable is driven; it does not load otherwise)
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\sacdrv","ErrorControl",0x00010003,0
