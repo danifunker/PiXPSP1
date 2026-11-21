@@ -634,6 +634,9 @@ if [ -n "$DLF" ]; then
   case $(macro DLOAD_ERROR_HANDLER | tr -d " " | tr A-Z a-z) in kernel32|kernel32.dll) h="kernel32dloadhandler.lib kernl32p.lib" ;; *) h=delayload.lib ;; esac
   for b in $h; do f=$(find $IL -maxdepth 1 -iname $b | head -1); [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b"; done
 fi
+# (with -n, the strings of the tables ended by a null, where the makefile.inc of the component asks for it,
+# RCOPTIONS=-N: net\config, whose code takes a string of the resources where it lies)
+RCN=; if cat $VD/makefile.inc $VD/../makefile.inc $VD/../../makefile.inc $VD/../../../makefile.inc 2>/dev/null | tr -d "\r" | grep -qiE "^[[:space:]]*RCOPTIONS[[:space:]]*=.*-N([[:space:]]|$)"; then RCN=-n; fi
 # the resource scripts of SOURCES, compiled by rc in their directory with the defines and include
 # path of the sources (winsrv.rc: the strings and fonts of winsrv), linked into the image
 RES=
@@ -657,7 +660,7 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # that of the image of the XP SP1 CD, tools/xptlb.pl, in $(O); it describes interfaces, the same on
   # every processor. The resource of the number the script gives it, of the image of this name.)
   for try in 1 2 3 4 5; do
-      (cd $(dirname $f) && rc -nologo $CDEFS "${SXA[@]}" $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
+      (cd $(dirname $f) && rc -nologo $RCN $CDEFS "${SXA[@]}" $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
     t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.[TtBb][LlMm][BbFf]\) *$/\1/p" | head -1)
     cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1)
     [ -n "$t" ] && [ -n "$cd" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
