@@ -62,6 +62,11 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","Group",0x00000000,"NDIS"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","ImagePath",0x00020000,"System32\DRIVERS\bcmwlan.sys"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmwlan","DisplayName",0x00000000,"Raspberry Pi Wireless LAN"
++@@:@r:; (the events of the two miniports are those of NDIS, NdisWriteErrorLogEntry: netevent.dll has their texts)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Eventlog\System\bcmeth","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Eventlog\System\bcmeth","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Eventlog\System\bcmwlan","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Eventlog\System\bcmwlan","TypesSupported",0x00010001,7
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","Service",0x00000000,"bcmwlan"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","ClassGUID",0x00000000,"{4D36E972-E325-11CE-BFC1-08002BE10318}"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Enum\ARC\NetworkController\1","Class",0x00000000,"Net"
