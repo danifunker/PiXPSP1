@@ -389,9 +389,7 @@ setup would copy that are not built yet.)
   error log port, in the uniprocessor kernel too); and `RegisteredProcessors` and
   `LicensedProcessors` of the session manager, which pixpsetup now sets as GUI setup does (the
   kernel bug checks 0x9A when the second is not the number of `SystemPrefix`). Not done: text
-  setup still installs the uniprocessor kernel as ntoskrnl.exe (the image
-  `xp-pi-installed-mp.img.xz` has the multiprocessor kernel and HAL put in by hand); the
-  uniprocessor kernel has not been run with the multiprocessor HAL; **nothing of this has run on
+  the uniprocessor kernel with the multiprocessor HAL reaches the desktop in QEMU (install in23); **nothing of this has run on
   a Pi**, and QEMU does not model the caches or the memory ordering of real processors.
 - **Start menu, Log Off and Turn Off Computer:** the flat olive and dark red pictures are the
   bitmaps explorer.exe uses when no visual style is loaded (`desktop2\logoff.cpp`,
@@ -411,4 +409,34 @@ setup would copy that are not built yet.)
   sampled in QEMU, no processor is idle and some 40% of the time is the SD card driver reading the
   data register word by word in its interrupt routine (`SdhostMoveBlock`); logonui.exe, started
   where XP starts it (the status host, before the services), paints its first screen some twelve
-  seconds later. The driver's transfers by DMA: being written.
+  seconds later. A read on the SDHOST now moves through a channel of the BCM2835 DMA controller (DREQ 13, as
+  Linux's bcm2835.c), all but its last 128 bytes; the chain itself enables the data interrupt of the
+  SDHOST, the miniport having no interrupt of the channel under XP's scsiport. Used in QEMU (the
+  firmware marks the audio device as emulated), where the Welcome screen comes 5 to 10 seconds
+  sooner and files read back identical; on a board only with the load option SDDMA, never with
+  SDPIO: **it has not run on a board**, and QEMU's DMA does not pace by DREQ. Writes, buffers that
+  are not word aligned and the crash dump copy move by programmed I/O; config.txt has no key for
+  it yet. Most of the black phase is processor work, not the card.
+- **STOP c000021a, the logon process ended with 0xC0000008** (found 2026-11-21; seen on the user's Pi
+  and now and then in QEMU, with either kernel). UxTheme.dll had the `swscanf` of libcntpr.lib, the
+  helper library of the kernel that the port appends to every link, and the `ungetwc` that library
+  lacks of msvcrt.dll: a reference from a library linked after the C run-time (ThemeLdr.lib) is
+  looked for from there on, and libcntpr.lib came before the search went round to msvcrt.lib.
+  `ungetwc` of the DLL locks its stream as a file; the stream of swscanf is a structure on the
+  stack, what follows it was taken for a critical section, and `RtlpWaitForCriticalSection` raised
+  STATUS_INVALID_HANDLE in winlogon whenever the theme code put a character back. The link now
+  names the run-time DLL again before libcntpr.lib (`build/make-xplib.sh`); UxTheme.dll and
+  powercfg.cpl, the two images with that mix, are relinked and import swscanf as XP's do. Images
+  linked before this keep what they took of libcntpr.lib (sixteen have its sprintf or sscanf, whole,
+  which is harmless) until they are built again.
+- **A bug check of the multiprocessor kernel hung** instead of stopping: ke\bugcheck.c increments
+  `KiHardwareTrigger` as a 64-bit value on every machine but x86, the multiprocessor kernel with an
+  exclusive load of a doubleword, and the port had it as one word on a word boundary: the load
+  trapped inside the bug check, again and again. So every stop of that kernel was a black screen,
+  the one above among them. Two words on a doubleword boundary now (`ex\arm\hifreqlk.asm`).
+- **Three of four processors** on the user's Pi 3B (the status lights: three cells, the fourth never
+  drawn): the system runs on them, as QEMU does with the fourth start refused. Why the fourth does
+  not start on the board is **not known**: the HAL names a processor the firmware never made ready,
+  and the kernel one whose memory is not in KSEG0, on the text screen of the next run.
+- **Setup installs the multiprocessor kernel** (text setup runs on it and copies ntkrnlmp.exe as
+  ntoskrnl.exe, as XP does on a machine with more than one processor).
