@@ -20,4 +20,12 @@
 +    ASSERT(((ULONG_PTR)NextQueue->Lock & LOCK_QUEUE_WAIT) != 0);
 +
 +    NextQueue->Lock = (PKSPIN_LOCK)((ULONG_PTR)NextQueue->Lock ^ LOCK_QUEUE_WAIT);
++
++    //
++    // The entry is no longer in the queue (the release of x86 clears the
++    // link too, spinlock.asm: left set, the next acquisition of the lock
++    // with this entry would find a successor that is not there).
++    //
++
++    LockQueue->Next = NULL;
 =1 175 492
