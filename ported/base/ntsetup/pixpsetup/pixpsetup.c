@@ -1096,6 +1096,43 @@ typedef VOID (WINAPI *PSETUP_MODIFY_GLOBAL_FLAGS)(DWORD, DWORD);
 
 static
 VOID
+SetTimeCorrectionLimits (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function lets the time service correct the clock by any amount,
+    as it does on a member of a domain. The registration of w32time.dll
+    gives a computer that stands alone a limit of 15 hours, which a machine
+    with a clock that keeps the time while it is off stays within. The
+    Raspberry Pi has no such clock: it starts at a time far from the right
+    one, and the service would refuse every correction.
+
+--*/
+
+{
+    DWORD Any = 0xFFFFFFFF;
+    HKEY Key;
+    LONG Error;
+
+    Error = RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"System\\CurrentControlSet\\Services\\W32Time\\Config", 0, NULL, 0,
+                            KEY_WRITE, NULL, &Key, NULL);
+
+    if (Error == ERROR_SUCCESS) {
+        RegSetValueExW(Key, L"MaxPosPhaseCorrection", 0, REG_DWORD, (PBYTE)&Any, sizeof(Any));
+        Error = RegSetValueExW(Key, L"MaxNegPhaseCorrection", 0, REG_DWORD, (PBYTE)&Any, sizeof(Any));
+        RegCloseKey(Key);
+    }
+
+    Log("the limits of the time service: status %ld", Error);
+    return;
+}
+
+static
+VOID
 MakePnpSeed (
     VOID
     )
@@ -2297,6 +2334,7 @@ Routine Description:
     //
 
     RegisterOleControls();
+    SetTimeCorrectionLimits();
 
     //
     // The policy for files that are not signed: none are, the port having
