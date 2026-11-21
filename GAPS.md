@@ -490,3 +490,35 @@ setup would copy that are not built yet.)
   `SyncMgrRasProc` of mobsync.dll, whose type library pass does not run yet); the sound of Pinball
   plays slightly slow (not looked into: the wireless thread held a processor at the time); key
   names in the menus of Pinball ("Key 0x71" for F2: GetKeyNameText or MapVirtualKey).
+- **State of 2026-11-21, afternoon** (seen in QEMU on a disk updated by hand; a clean install with
+  all of it is the next check):
+  - *Luna*: the visual style of XP (luna.msstyles from the tree's theme sources, shellstyle.dll for
+    the three colours, `build/make-xpthemes.sh`), the Welcome screen, the two-column Start menu,
+    Tahoma and the task panes of Explorer. Themes of Display were not tried beyond the default.
+  - *Network Connections*: netshell.dll, netman.dll, ncpa.cpl, mobsync.dll and credui.dll build; the
+    folder lists the connection with its labels. The properties of a connection need netcfgx.dll
+    (it wants clusapi.dll), so does the option that shows the icon in the tray: XP shows none for a
+    connected LAN unless that option is set.
+  - *Services*: Windows Audio, Remote Registry, Secondary Logon, Windows Time and Themes run.
+    Cryptographic Services fails with error 126 (certcli.dll is not built). Windows Time has not
+    been asked to synchronise against a server yet; the Internet Time tab is untested.
+  - *FTP server* (IIS 5.1: iisadmin, the metabase, ftpsvc2 and their closure, 20 images, and
+    pixpftp.exe, the port's program that makes the metabase entries iis.inf would): built, the
+    services registered for manual start, **never run**.
+  - *Program Files and the files of the shell* (wallpapers, sample pictures and music of
+    shl_img.inf): the setup step sets ProgramFilesDir and CommonFilesDir before the INFs run; not
+    yet seen on an install. The default wallpaper, Bliss, is a JPEG that webvw.dll converts through
+    shimgvw.dll and gdiplus.dll: none of the three builds yet (GDI+: path case of pdrivers headers,
+    pointers to members without `&Class::` in render and imaging, the nested codec libraries).
+  - *Signing policy*: the setup step makes the seed of the installation (System\WPA\PnP) as setup
+    does; without it the "Ignore" policy did not hold once a cryptographic provider was there
+    (rsaenh.dll, the module of Wine), and a class install asked about an unsigned class.
+  - *Devices*: the INFs of the port's devices, the HAL's reporting of them and their installation
+    in the setup step are unfinished on the branch `device-inf-wip` (text setup fails to start the
+    video with it). Until then: Found New Hardware at logon for devices without an INF, code 19
+    and 39 in Device Manager, empty Hardware tabs.
+  - *PiBGInfo* (`apps/pibginfo`): the port's own program, not part of XP; seen working in QEMU. Not
+    on the setup card yet.
+  - *Not started*: Server, Workstation and NetBT (their trace headers: `build/make-xpwpp.sh`),
+    telephony, Local Security Policy, Performance, Add or Remove Programs, the text of autochk on
+    the screen, key names in Pinball.
