@@ -58,7 +58,8 @@ cp $G/base/published/obj/arm/dpfilter.h $O/
 #    and kernel32 include. The mc of the build (NT 4.0's) has no -b: its MSG00001.bin is renamed so.
 for m in ntstatus winerror; do
     rm -rf $G/obj/mc; mkdir -p $G/obj/mc
-    $HOST mc -h $G/obj/mc -r $G/obj/mc $V/base/published/$m.mc > $G/obj/mc.log 2>&1 &&
+    # (in Unicode, as the mc of XP writes them: winsrv takes the texts of ntdll for Unicode in its error boxes)
+    $HOST mc -U -h $G/obj/mc -r $G/obj/mc $V/base/published/$m.mc > $G/obj/mc.log 2>&1 &&
         [ -s $G/obj/mc/$m.rc ] || { cat $G/obj/mc.log >&2; exit 1; }
     for b in $G/obj/mc/[Mm][Ss][Gg]*.[Bb][Ii][Nn]; do
         n=$(basename $b | tr A-Z a-z); cp $b $G/base/published/obj/arm/${m}_$n
