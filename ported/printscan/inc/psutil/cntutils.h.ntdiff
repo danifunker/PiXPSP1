@@ -1,0 +1,13 @@
+#ntdiff nt/printscan/inc/psutil/cntutils.h
+#crlf
+=1 1 298
++class CSortedArray: public ::CSimpleArray<T>
+=1 300 3
++    CSortedArray(int iGrow): ::CSimpleArray<T>(iGrow) { }
+=1 304 5
++        return ::CSimpleArray<T>::Insert(
+=1 310 12
++    int Append(const T &item)               { ::CSimpleArray<T>::Append(item);        }
++    int Insert(int i, const T &item)        { ::CSimpleArray<T>::Insert(i, item);     }
++    HRESULT Sort(PFN_COMPARE pfnCompare)    { ::CSimpleArray<T>::Sort(pfnCompare);    }
+=1 325 49

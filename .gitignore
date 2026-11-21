@@ -524,3 +524,4 @@ ported/net/config/netcfg/wlbscfg/netcfgconfig.cpp
 ported/base/ntos/init/bootvid.c
 ported/windows/richedit/re30/_dispml.h
 ported/windows/richedit/re30/tomsel.cpp
+ported/printscan/inc/psutil/cntutils.h
