@@ -28,9 +28,10 @@ Abstract:
     DISPATCH_LEVEL or above for some ten seconds, the idle thread aside, is
     a hang the system cannot leave, and so is a thread found in kernel mode
     at every tick of the better part of a minute: the HAL then bug checks
-    with THREAD_STUCK_IN_DEVICE_DRIVER, the thread, the address it was
-    interrupted at, its link register and the IRQL (with 0x100 for the
-    second case), which the stop screen shows. The cell of the devices
+    with THREAD_STUCK_IN_DEVICE_DRIVER: the address it was interrupted at,
+    its link register, zero (the bug check takes the third parameter of
+    this code for the name of a driver) and the processor and IRQL (with
+    0x100 for the second case), which the stop screen shows. The cell of the devices
     counts interrupts: the USB host of the Pi is polled by a thread and
     has none.
 
@@ -148,10 +149,10 @@ Return Value:
             HalpLightStuck = TRUE;
             HalpDrawLight(Number, 0x00FF0000);
             KeBugCheckEx(THREAD_STUCK_IN_DEVICE_DRIVER,
-                         (ULONG_PTR)Prcb->CurrentThread,
                          TrapFrame->Pc,
                          TrapFrame->Lr,
-                         Irql);
+                         0,
+                         (Number << 16) | Irql);
         }
 
     } else {
@@ -173,10 +174,10 @@ Return Value:
         if (HalpLightKernel[Number] > KERNEL_TICKS && HalpLightStuck == FALSE) {
             HalpLightStuck = TRUE;
             KeBugCheckEx(THREAD_STUCK_IN_DEVICE_DRIVER,
-                         (ULONG_PTR)Prcb->CurrentThread,
                          TrapFrame->Pc,
                          TrapFrame->Lr,
-                         0x100 | Irql);
+                         0,
+                         (Number << 16) | 0x100 | Irql);
         }
 
     } else {
