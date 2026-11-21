@@ -17,6 +17,7 @@ is built as a library of its own, with the same exports as the original, by `bui
 | `vbscript.dll` | `dlls/vbscript` | the VBScript engine |
 | `oleaut32.dll` | `dlls/oleaut32` | OLE Automation (no Microsoft tree has a source XP's images can use) |
 | `usp10.dll` | `dlls/usp10` with `dlls/gdi32/uniscribe` | Uniscribe (no Microsoft tree has its source: 2003 has headers and a failure stub, Windows 2000 and NT 4.0 nothing). Wine has it inside gdi32; here it is a DLL of its own, as on XP (`patches/usp10-standalone.patch`) |
+| `rsaenh.dll` | `dlls/rsaenh`, `libs/tomcrypt` | the RSA cryptographic provider (CryptAcquireContext of PROV_RSA_FULL; uxtheme checks the signature of a visual style through it). No Microsoft tree has one that builds: XP has `ds\win32\ntcrypto\rsaaes`, an orphan its `dirs` does not name, out of step with its own headers and without its delay-load stubs, and like NT 4.0's `ntcrypto\scp` it needs the engine library rsa32.lib, an x86 binary; Server 2003 and Windows 2000 have the headers only. advapi32 of the tree, built outside the build lab, takes a provider without the signature of Microsoft (`PROMISCUOUS_ADVAPI`, mergedcomponents\advapi32\sources). `InitializeCriticalSectionEx` is in `tools/wine/winecompat.c` |
 
 ## What is here
 

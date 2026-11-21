@@ -5,3 +5,4 @@ dlls/jscript
 dlls/vbscript
 dlls/oleaut32
 dlls/usp10 dlls/gdi32/uniscribe
+dlls/rsaenh libs/tomcrypt

@@ -136,7 +136,7 @@ if [ -z "$ONLY" ]; then
     lib -nologo -out:$T/winecrt0.lib $T/crt0/*.obj > /dev/null 2>&1
 fi
 [ -z "$ONLY" ] || { for e in $T/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error" $e | head -${ERRS:-20} | sed "s/^Z:[^ ]*[\\\\\\/]//"; }; done; }
-cat $T/*.err $T/crt0/*.err 2>/dev/null | tr -d "\r" | tr "\\\\" / | sed -n "s|^Note: including file: *[A-Za-z]:/work/\\(wine[a-z]*/.*\\)|\\1|p" | sort -u > $IMG/$NAME.wine-files
+cat $T/*.err $T/xl/*.err $T/crt0/*.err 2>/dev/null | tr -d "\r" | tr "\\\\" / | sed -n "s|^Note: including file: *[A-Za-z]:/work/\\(wine[a-z]*/.*\\)|\\1|p" | sort -u > $IMG/$NAME.wine-files
 echo "   $n compiled, $fail failed"
 [ $fail -eq 0 ] && [ -z "$ONLY" ] || exit 1
 # its resources
