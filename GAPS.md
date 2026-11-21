@@ -306,6 +306,13 @@ setup would copy that are not built yet.)
     it, and Plug and Play starts the miniport before the drivers of the system start group (text
     setup gives a keyboard port the system start: the port's setup step changes it, pixpsetup). The
     proper cure is an interface between the two drivers that needs no import.
+  - *The wireless network is that of config.txt*, as on the NT 4.0 port, and stays so (decided
+    2026-11-20): bcmwlan.sys joins the network `wifi_ssid`, `wifi_password`, `wifi_security`,
+    `wifi_country` of C:\CONFIG.TXT name (`debug_wifi=1`: C:\WLAN.LOG) and shows the system an
+    Ethernet adapter (802.3: no wireless OIDs, nothing for Wireless Zero Configuration to do, no
+    list of networks in Windows). The firmware files of the chips are not in the repository: the
+    setup card takes them from `WLANFW` (by default those of pint-build) and text setup copies
+    them to system32\drivers\BCMWLAN.
   - *bcmwlan* (the wireless adapter) is installed the same way and has never run: QEMU has no
     such device. It is an 802.3 miniport with the supplicant in the chip (the network name and key
     in `CONFIG.TXT`, as on PINT): no Wireless Zero Configuration.
