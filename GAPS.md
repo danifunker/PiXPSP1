@@ -438,5 +438,10 @@ setup would copy that are not built yet.)
   drawn): the system runs on them, as QEMU does with the fourth start refused. Why the fourth does
   not start on the board is **not known**: the HAL names a processor the firmware never made ready,
   and the kernel one whose memory is not in KSEG0, on the text screen of the next run.
-- **Setup installs the multiprocessor kernel** (text setup runs on it and copies ntkrnlmp.exe as
-  ntoskrnl.exe, as XP does on a machine with more than one processor).
+- **Setup installs the multiprocessor kernel**: text setup runs on it and copies ntkrnlmp.exe as
+  ntoskrnl.exe for a computer whose name ends in _mp, as XP has it (the Pi is `raspi_mp`). A clean
+  install in QEMU (in26) logs on with four processors.
+- **The multiprocessor kernel stood still at the first logon**: `KeFlushSingleTb` and
+  `KeFlushMultipleTb` of the port, of NT 4.0, expected DISPATCH_LEVEL; the memory manager of NT 5
+  calls them lower, a thread was switched from with the process id wrap lock held, and the next
+  processor to flush waited for it with the PFN lock held. They raise IRQL themselves now.
