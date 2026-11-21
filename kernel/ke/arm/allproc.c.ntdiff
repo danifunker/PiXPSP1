@@ -1,9 +1,39 @@
 #ntdiff private/ntos/ke/mips/allproc.c
-=1 1 136
+=1 1 28
++#include <stdio.h>
+=1 29 47
++#if !defined(NT_UP)
++
++static
++VOID
++KiReportProcessorBlock (
++    IN ULONG Number,
++    IN ULONG Block
+=1 79 6
++    This function names on the display a processor that is not started
++    because the memory of its stacks, PCR and processor block is not in
++    KSEG0 (the processor enters the kernel on the translation of the
++    firmware, which has no other) or is not there.
+=1 95 4
++    CHAR Text[96];
++
++    sprintf(Text,
++            "KE: processor %lu is not started: its memory is at %08lx, not in KSEG0\n",
++            Number,
++            Block);
++
++    HalDisplayString(Text);
++}
+=1 33 3
+=1 76 61
 +    ProcessorState.ContextFrame.R0 = (ULONG)KeLoaderBlock;
 +    ProcessorState.ContextFrame.Pc = (ULONG)KiInitializeSystem & ~1;
 +    ProcessorState.ContextFrame.Cpsr = PSR_THUMB | 0x1D3;
-=1 139 41
+=1 139 12
++            KiReportProcessorBlock(Number, MemoryBlock1);
+=1 151 10
++            KiReportProcessorBlock(Number, MemoryBlock2);
+=1 161 19
 +        KeLoaderBlock->u.Arm.InterruptStack = MemoryBlock1 + (1 * KERNEL_STACK_SIZE);
 =1 181 6
 +        ProcessorState.ContextFrame.Sp = KeLoaderBlock->KernelStack;
