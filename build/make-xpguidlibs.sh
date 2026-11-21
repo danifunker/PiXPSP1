@@ -2,7 +2,7 @@
 # The GUID libraries the XP tree has only as x86 binaries, for ARM: the identifiers they hold
 # (data, the same on every processor) read out of the x86 library by tools/xpguidlib.pl and compiled:
 # svcguid.lib (COM+: GUID_FinalizerCID of ole32), oledb.lib and mdacuuid.lib (OLE DB), osptk.lib,
-# wiaguid.lib (WIA), hlinkuuid.obj (hlink), which mergedcomponents\uuid merges into uuid.lib or
+# wiaguid.lib (WIA), wdmguid.lib (the device interface and bus type identifiers: audiosrv), hlinkuuid.obj (hlink), which mergedcomponents\uuid merges into uuid.lib or
 # images link by name; and of d3dx.lib (which holds code as well) the DirectDraw identifiers alone,
 # all shell32 takes of it. -> obj/xp/lib/NAME.lib
 #
@@ -27,6 +27,7 @@ one $S/svcguid.lib svcguid.lib
 one $S/oledb.lib oledb.lib
 one $S/osptk.lib osptk.lib
 one $S/wiaguid.lib wiaguid.lib
+one $S/wdmguid.lib wdmguid.lib
 one $E/mdacuuid.lib mdacuuid.lib
 one $E/hlinkuuid.obj hlinkuuid.obj
 one $S/d3dx.lib d3dx.lib "^(CLSID|IID)_I?DirectDraw"
