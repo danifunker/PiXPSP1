@@ -7,6 +7,7 @@
 +    Raspberry Pi 2 (the Jazz HAL's xxinithl.c, allstart.c and xxidle.s).
 =1 19 5
 =1 26 3
++#include <stdio.h>
 +
 +//
 +// The system on a chip, from the core's part number: the BCM2711 has the
@@ -127,8 +128,28 @@
 +            HalpFlushRestartBlock(NextRestartBlock);
 +            __sev();
 =1 510 7
-+#else
++    //
++    // No processor is ready and not started: a processor that never became
++    // ready in the firmware is named on the display, with the boot status
++    // of its restart block (none when every processor was started).
+=1 497 3
++    for (NextRestartBlock = SYSTEM_BLOCK->RestartBlock;
++         NextRestartBlock != NULL;
++         NextRestartBlock = NextRestartBlock->NextRestartBlock) {
 +
++        BootStatus = NextRestartBlock->BootStatus;
++        if (BootStatus.ProcessorStart == FALSE) {
++            CHAR Text[80];
++
++            sprintf(Text,
++                    "HAL: processor %lu was not started: boot status %08lx (not ready in the firmware)\n",
++                    Number,
++                    *(PULONG)&BootStatus);
++
++            HalDisplayString(Text);
+=1 511 3
++    }
+=1 324 3
 +    UNREFERENCED_PARAMETER(LoaderBlock);
 +    UNREFERENCED_PARAMETER(ProcessorState);
 =1 516 5
