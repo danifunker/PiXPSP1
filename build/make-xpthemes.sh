@@ -38,5 +38,6 @@ chmod 666 luna.mst
 # the signature (appended to the file), and its check
 (cd $O && wine $X/packthem.exe -s luna.mst > $O/sign.log 2>&1 && wine $X/packthem.exe -c luna.mst >> $O/sign.log 2>&1) || { cat $O/sign.log; echo "make-xpthemes: not signed"; exit 1; }
 grep -q "signature is valid" $O/sign.log || { cat $O/sign.log; echo "make-xpthemes: the signature does not check"; exit 1; }
-cp $O/luna.mst $R/obj/xp/image/luna.mst
+# (the directory of the images is written by the container of the build)
+docker run --rm -v "$W":/work --entrypoint cp tenox7/msvc-arm32 /work/RASPI/obj/xp/themes/luna.mst /work/RASPI/obj/xp/image/luna.mst
 echo "   wrote obj/xp/image/luna.mst ($(stat -c %s $O/luna.mst) bytes, signed)"
