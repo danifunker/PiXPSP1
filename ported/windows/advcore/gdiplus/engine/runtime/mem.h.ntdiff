@@ -1,0 +1,17 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/runtime/mem.h
+#crlf
+=1 1 88
++// (the four operators that replace those of the language are not inline, nor static, for the compiler of
++// today: declared here, defined once in mem.cpp; the DLL is its own, there is nothing to clash with)
++void* __cdecl operator new(size_t size);
++
++void __cdecl operator delete(void* p);
++
++void* __cdecl operator new[](size_t size);
++
++void __cdecl operator delete[](void* p);
++
++inline void* __cdecl operator new(size_t size, GpTag tag, int bApi)
+=1 110 10
++inline void* __cdecl operator new[](size_t size, GpTag tag, int bApi)
+=1 121 31

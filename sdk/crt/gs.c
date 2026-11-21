@@ -60,6 +60,13 @@ void __cdecl __report_gsfailure(unsigned cookie)
     TerminateProcess(GetCurrentProcess(), 0xC0000409);      /* STATUS_STACK_BUFFER_OVERRUN */
 }
 
+/* an index the compiler checks before it stores through it (/GS) is out of range: the program ends */
+void __cdecl __report_rangecheckfailure(void)
+{
+    OutputDebugStringA("xpcrt: range check failure detected (/GS), the program is terminated\n");
+    TerminateProcess(GetCurrentProcess(), 0xC0000409);      /* STATUS_STACK_BUFFER_OVERRUN */
+}
+
 void __cdecl __security_check_cookie(unsigned cookie)
 {
     if (cookie != __security_cookie) {
