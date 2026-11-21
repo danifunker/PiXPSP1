@@ -458,3 +458,25 @@ setup would copy that are not built yet.)
   with the mc of NT 4.0 in ANSI; `-U` now (`build/xpgen.sh`). With the texts right autochk does its
   work on a volume left dirty, which takes minutes in QEMU **with a black screen** (its text is
   not shown: not looked into); the images are to be taken after a shutdown.
+- **Printers and Faxes** took Explorer down: shell32 loads printui.dll when first called, it was not
+  built, and the call went to address zero. printui.dll builds (`printscan\ui\printui`, with
+  psutil.lib: `::CSimpleArray` named so in cntutils.h, where ATL's is in scope too) and the folder
+  opens, empty. No printer has been added; the spooler's drivers are not looked into.
+- **Event Viewer, the details of an event** (2026-11-21): the page is a dialog with a RichEdit control,
+  and riched20.dll was not built: the property sheet came up with no page ("No properties are
+  available on this object", and nothing on a double click after the first). riched20.dll builds
+  from `windows\richedit\re30` (a friend declared as the class where the tree names a private member
+  function; two pointers to members written `&CTxtSelection::End`, `&CTxtSelection::Home`), and
+  riched32.dll, the wrapper of XP, links against it. Seen in QEMU: the properties of an event of the
+  System log, with its description and data. bcmeth and bcmwlan are sources of the System log with
+  the texts of netevent.dll. Events left at every logon: Userenv 1090 (no WMI for the RSoP log).
+  msftedit.dll (`re41`) is not built.
+- **Reported from the Pi and open** (2026-11-21): Add or Remove Programs shows no window; Phone and
+  Modem Options ends with "a problem starting the telephony service" after minutes; Internet time
+  says the computer is not connected; the Hardware tabs of Mouse and of Sounds list nothing; the
+  keyboard device has code 19 and three devices are unknown (the devices of the port have no INF);
+  Local Security Policy and Performance are missing of Administrative Tools; no Server service
+  (Shared Folders, Storage of Computer Management empty); HKEY_CURRENT_CONFIG nearly empty; the
+  themes of Display; windows redraw slowly at 1920x1080 (the display driver draws in the frame
+  buffer with no acceleration); the wireless driver keeps a processor busy; an error sound at the
+  start with nothing on the screen.
