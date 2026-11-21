@@ -11,6 +11,7 @@
 +#include <string.h>
 +
 +extern BOOLEAN HalpStatusLights;
++extern BOOLEAN HalpStatusStops;
 +
 +//
 +// The system on a chip, from the core's part number: the BCM2711 has the
@@ -54,6 +55,7 @@
 +                strstr(LoaderBlock->LoadOptions, "LIGHTS") != NULL) {
 +
 +                HalpStatusLights = TRUE;
++                HalpStatusStops = (BOOLEAN)(strstr(LoaderBlock->LoadOptions, "LIGHTS=STOP") != NULL);
 +            }
 +            HalpInitializeClock(LoaderBlock);
 +            HalpInitializeEnvironment(LoaderBlock);

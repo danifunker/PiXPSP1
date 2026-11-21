@@ -1214,7 +1214,7 @@ FwConfigValue (
     return Line;
 }
 
-static BOOLEAN FwStatusLights = FALSE;
+static UCHAR FwStatusLights = 0;
 
 BOOLEAN
 FwCrashDumpRequested (
@@ -1261,7 +1261,7 @@ FwCrashDumpRequested (
                                   ((*Value == 'o' || *Value == 'O') &&
                                    (Value[1] == 'n' || Value[1] == 'N')));
         } else if ((Value = FwConfigValue(Line, "debug_lights")) != NULL) {
-            FwStatusLights = (BOOLEAN)(*Value == '1');
+            FwStatusLights = (UCHAR)(*Value == '2' ? 2 : *Value == '1' ? 1 : 0);
         } else if ((Value = FwConfigValue(Line, "total_mem")) != NULL) {
             for (TotalMemory = 0; *Value >= '0' && *Value <= '9'; Value += 1) {
                 TotalMemory = TotalMemory * 10 + (*Value - '0');
@@ -1273,7 +1273,7 @@ FwCrashDumpRequested (
     return Requested;
 }
 
-BOOLEAN
+UCHAR
 FwStatusLightsRequested (
     VOID
     )
@@ -1282,8 +1282,9 @@ FwStatusLightsRequested (
 
 Routine Description:
 
-    This routine tells whether config.txt has debug_lights=1: the load option
-    LIGHTS, the status lights of the HAL (hal\halarm\lights.c).
+    This routine tells whether config.txt has debug_lights=1, the load option
+    LIGHTS, the status lights of the HAL (hal\halarm\lights.c), or 2, LIGHTS=STOP:
+    the lights, and a processor that is held stops the system.
 
 --*/
 
