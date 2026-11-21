@@ -541,3 +541,20 @@ setup would copy that are not built yet.)
     nothing in setupapi.log but "Install failed"; Web\Wallpaper is not made.
   - *reg.exe* prints nothing and changes nothing (seen with `reg add` and `reg query`).
   - The disk check at the start after an unclean stop now shows its text.
+- **Clean install in30** (2026-11-21, QEMU): what in29 left open, closed or explained.
+  - *Wallpapers and samples, installed*: the setup step gives the installation its security as
+    setup does (SceSetupSystemByInfName with defltwk.inf: the security database and the default
+    security of files and registry keys). Without the database the setup API could not set the
+    security shl_img.inf gives the picture of the guest account, and failed the whole INF. Now:
+    20 wallpapers in Web\Wallpaper, the sample pictures and music, the sounds of Media; no INF
+    reports a copy error any more. The default wallpaper is still none: Bliss is a JPEG, and
+    shimgvw.dll and gdiplus.dll, which draw and convert it, are not built.
+  - *First logon without questions*: the devices the kernel starts without an installation (SD
+    host and disk, volume, HAL, keyboard, the two root devices: seven) carried the mark
+    "installation to be finished", and the Plug and Play service asked for it at every logon.
+    The setup step takes the mark off devices that have no driver installed. They are still not
+    installed (no class, no name in Device Manager): that is the device INF work (`device-inf`).
+    Only an installation in QEMU was checked; a board that reports another device would ask again.
+  - *reg.exe works* (add, query, delete seen). The earlier report was a test script named reg.cmd
+    in the root of the test disk, which the prompt ran in its place.
+  - First logon still takes minutes in QEMU on a loaded host (the per-user set-up of the theme).
