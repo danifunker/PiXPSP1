@@ -75,6 +75,20 @@ int __stdcall FindStringOrdinal(unsigned long flag, const unsigned short *src, i
 void *__imp_FindStringOrdinal = (void *)FindStringOrdinal;
 
 /*
+ * InitializeCriticalSectionEx (Windows Vista): rsaenh makes the lock of its handle table with it,
+ * for the flag that keeps its debug information. On Windows XP every critical section has that.
+ */
+
+__declspec(dllimport) int __stdcall InitializeCriticalSectionAndSpinCount(void *section, unsigned long spin);
+
+int __stdcall InitializeCriticalSectionEx(void *section, unsigned long spin, unsigned long flags)
+{
+    return InitializeCriticalSectionAndSpinCount(section, spin);
+}
+
+void *__imp_InitializeCriticalSectionEx = (void *)InitializeCriticalSectionEx;
+
+/*
  * Routines of the C run-time of today the script engines call, which the run-time of the system
  * (msvcrt.dll of 2001) does not have. The engines format numbers and dates in the C locale: a
  * locale made by _create_locale is that one, whichever it names.

@@ -93,6 +93,9 @@ for l in $XLIBS; do INC="$INC -I$WS/$l"; done
 DEFS="-D__WINESRC__ -D_ARM_ -D__arm__ -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
 # (what the configure of Wine gives the users of one of its libraries: ZLIB_PE_CFLAGS)
 for l in $XLIBS; do case $l in libs/zlib) DEFS="$DEFS -DFAR= -DZ_SOLO" ;; esac; done
+# (TOMCRYPT_PE_CFLAGS, and the EXTRADEFS of the library itself: its sources and those of rsaenh; the
+# byte order said, which its header knows of the compilers of GNU for ARM only)
+for l in $XLIBS; do case $l in libs/tomcrypt) INC="$INC -I$WS/libs/tomcrypt/src/headers"; DEFS="$DEFS -DLTC_NO_PROTOTYPES -DLTC_SOURCE -DLTC_NO_TEST -DMP_32BIT= -DENDIAN_LITTLE -DENDIAN_32BITWORD" ;; esac; done
 # (no intrinsic functions: the C run-time headers of Wine define some of those the compiler has built in)
 OPT="-nologo -c -O2 -Oi- -Zl -Gy -GS- -W0 -Zc:wchar_t- -FI/work/RASPI/tools/wine/winecompat.h"
 fail=0
@@ -115,7 +118,11 @@ DEFS0=$DEFS
 for s in $(ls $GM/*.c 2>/dev/null); do [ -z "$ONLY" ] || continue; DEFS=$DEFS0; [ $(basename $s) != dlldata.c ] || DEFS="$DEFS0 $(mkvar dlldata_EXTRADEFS)"; cc $s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done
 DEFS=$DEFS0
 # (the libraries of Wine the module compiles in: libs/zlib)
-for l in $XLIBS; do for s in $WS/$l/*.c; do [ -z "$ONLY" ] || continue; cc $s $T/$(basename $l)_$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
+# (all its sources, those of its subdirectories too: libs/tomcrypt)
+for l in $XLIBS; do for s in $(cd $WS/$l && find . -name "*.c" | sed "s|^\./||" | sort); do [ -z "$ONLY" ] || continue; mkdir -p $T/xl; cc $WS/$l/$s $T/xl/$(basename $l)_$(echo ${s%.c} | tr / _).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
+# (as a library, of which the linker takes what the module refers to, as the makefiles of Wine link it:
+# tomcrypt has algorithms rsaenh does not use, whose tests are not in the tree of Wine)
+XL=; if ls $T/xl/*.obj > /dev/null 2>&1; then lib -nologo -out:$T/xlibs.lib $T/xl/*.obj > /dev/null 2>&1; XL=$T/xlibs.lib; fi
 # (and winecrt0, the start-up library of the modules of Wine, as a library: the entry of a DLL or a
 # program, the default DllMain and DllGetVersion, the debug channels; with the compatibility source of
 # the port, tools/wine/winecompat.c. Those of its sources that are for other machines or for the Unix
@@ -169,7 +176,7 @@ for i in $(mkvar DELAYIMPORTS); do f=$(find $IL -maxdepth 1 -iname "$i.lib" | he
 [ -z "$DLF" ] || DLH=$(find $IL -maxdepth 1 -iname delayload.lib | head -1)
 case $EXT in exe) KIND="-entry:__wine_spec_exe_entry -subsystem:console" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
 link -nologo -machine:arm -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
-     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $T/winecrt0.lib $RES $LIBS \
+     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $XL $T/winecrt0.lib $RES $LIBS \
      /work/RASPI/obj/um/msvcrt.lib /work/RASPI/obj/libcntpr.lib > $T/link.err 2>&1
 cp $T/link.err $IMG/$NAME.link.err
 tr -d "\r" < $T/link.err | grep -E "LNK2001|LNK2019" | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved

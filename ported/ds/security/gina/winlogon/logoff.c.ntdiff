@@ -1,3 +1,12 @@
 #ntdiff w2k/private/windows/gina/winlogon/logoff.c
 #crlf
-=1 1 1652
+=1 1 14
++//
++// (wlx.c: the theme service told of the user, through the XP msgina)
++//
++
++VOID
++ShellNotifyThemeUserChange(PTERMINAL pTerm, UINT eUserLogType, HANDLE hToken);
+=1 14 1104
++    ShellNotifyThemeUserChange( pTerm, SHELL_ULT_LOGOFF, NULL );
+=1 1118 535

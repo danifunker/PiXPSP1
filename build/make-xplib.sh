@@ -156,9 +156,11 @@ $(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=\.\.?[\\\\/][^ ;]*$" | grep -vE "^
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]arm[\\\\/][^;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES|[A-Z0-9_]*NTTARGETFILE[0-9S])=" | tr "\\\\" / | sed -e "s#=obj/arm/#=$O/#" -e "s# obj/arm/# $O/#g")"
   MACROS="$MACROS
-C_PREPROCESSOR=cl -nologo $CDEFS -EP -Tc
+C_PREPROCESSOR=cl -nologo $INCS $CDEFS -EP -Tc
 C_PREPROCESSOR_NAME=cl
-C_PREPROCESSOR_FLAGS=-nologo $CDEFS -EP -Tc"
+C_PREPROCESSOR_FLAGS=-nologo $INCS $CDEFS -EP -Tc"
+  # (with the include paths of the component, as makefile.def has them in the flags of the
+  # preprocessor: the .uix of shellstyle include directuipp.h of INCLUDES)
   # (and those of the machine its rules name: $(O)\sysstubs.$(ASM_SUFFIX), ..\$(TARGET_DIRECTORY)\table.stb)
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTORY|TARGET_BRACES)=")"
