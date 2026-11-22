@@ -345,6 +345,17 @@ MakeScsiData(
     Partial[0].u.Interrupt.Level = EMMC_LEVEL;
     Partial[0].u.Interrupt.Vector = EMMC_VECTOR;
 
+    //
+    // The EMMC and the EMMC2 of a BCM2711 interrupt on one line of the GIC (SPI 126):
+    // the card on the EMMC2 and the wireless chip on the EMMC share it, so it is
+    // shared, or NT's arbiter gives it to one of the two devices and leaves
+    // the other unstarted (the card's adapter, STOP 7B on a Pi 4 with wireless).
+    //
+
+    if (FwBcm2711) {
+        Partial[0].ShareDisposition = CmResourceShareShared;
+    }
+
     SetDescriptor(&Partial[1], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
     Partial[1].u.Memory.Start.LowPart = FwBcm2711 ? EMMC2_PHYSICAL_BASE : EMMC_PHYSICAL_BASE;
     Partial[1].u.Memory.Length = EMMC_REGISTERS_SIZE;
@@ -562,6 +573,17 @@ FwAddWlan (
     SetDescriptor(&Partial[0], CmResourceTypeInterrupt, CM_RESOURCE_INTERRUPT_LEVEL_SENSITIVE);
     Partial[0].u.Interrupt.Level = EMMC_LEVEL;
     Partial[0].u.Interrupt.Vector = EMMC_VECTOR;
+
+    //
+    // The EMMC and the EMMC2 of a BCM2711 interrupt on one line of the GIC (SPI 126):
+    // the card on the EMMC2 and the wireless chip on the EMMC share it, so it is
+    // shared, or NT's arbiter gives it to one of the two devices and leaves
+    // the other unstarted (the card's adapter, STOP 7B on a Pi 4 with wireless).
+    //
+
+    if (FwBcm2711) {
+        Partial[0].ShareDisposition = CmResourceShareShared;
+    }
 
     SetDescriptor(&Partial[1], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
     Partial[1].u.Memory.Start.LowPart = EMMC_PHYSICAL_BASE;
@@ -1215,6 +1237,7 @@ FwConfigValue (
 }
 
 static UCHAR FwStatusLights = 0;
+static BOOLEAN FwSdTrace = FALSE;
 
 BOOLEAN
 FwCrashDumpRequested (
@@ -1262,6 +1285,8 @@ FwCrashDumpRequested (
                                    (Value[1] == 'n' || Value[1] == 'N')));
         } else if ((Value = FwConfigValue(Line, "debug_lights")) != NULL) {
             FwStatusLights = (UCHAR)(*Value == '2' ? 2 : *Value == '1' ? 1 : 0);
+        } else if ((Value = FwConfigValue(Line, "sd_trace")) != NULL) {
+            FwSdTrace = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "total_mem")) != NULL) {
             for (TotalMemory = 0; *Value >= '0' && *Value <= '9'; Value += 1) {
                 TotalMemory = TotalMemory * 10 + (*Value - '0');
@@ -1271,6 +1296,26 @@ FwCrashDumpRequested (
 
     Requested = (BOOLEAN)(CrashDump && TotalMemory != 0);
     return Requested;
+}
+
+BOOLEAN
+FwSdTraceRequested (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine tells whether config.txt has sd_trace=1: the load options SOS
+    and SDTRACE, the trace of the SD card driver (bcmemmc) on the boot screen
+    and the serial port, for a board on which it finds no disk.
+
+--*/
+
+{
+    FwCrashDumpRequested();
+    return FwSdTrace;
 }
 
 UCHAR

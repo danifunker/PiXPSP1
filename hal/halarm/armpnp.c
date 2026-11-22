@@ -311,7 +311,17 @@ Routine Description:
              (List->PartialDescriptors[Index].Type == CmResourceTypeInterrupt)) &&
             (Extension->Count < sizeof(Extension->Resources) / sizeof(Extension->Resources[0]))) {
             Extension->Resources[Extension->Count] = List->PartialDescriptors[Index];
-            Extension->Resources[Extension->Count].ShareDisposition = CmResourceShareDeviceExclusive;
+            //
+            // (exclusive to the device, but an interrupt the firmware calls shared:
+            // the line of the EMMC and the EMMC2 of a BCM2711, which the SD card's
+            // adapter and the wireless controller both have)
+            //
+
+            if ((List->PartialDescriptors[Index].Type != CmResourceTypeInterrupt) ||
+                (List->PartialDescriptors[Index].ShareDisposition != CmResourceShareShared)) {
+                Extension->Resources[Extension->Count].ShareDisposition = CmResourceShareDeviceExclusive;
+            }
+
             Extension->Count += 1;
         }
     }
