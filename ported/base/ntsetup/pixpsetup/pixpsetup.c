@@ -560,6 +560,16 @@ Routine Description:
     } else {
         Log("the context of setup: common controls 6.0 and GDI+");
     }
+
+    //
+    // The search path the DLLs registered here are loaded by: gpedit.dll
+    // needs framedyn.dll of System32\Wbem, which the Path of the system
+    // (Session Manager\Environment) names.
+    //
+
+    if (GetEnvironmentVariableW(L"PATH", Module, MAX_PATH) != 0) {
+        Log("PATH: %ls", Module);
+    }
 }
 
 static ULONG ControlsRegistered;

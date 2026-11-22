@@ -618,3 +618,14 @@ setup would copy that are not built yet.)
     and IPC$. Not yet seen from another computer. *Workstation*: does not start: rdbss.sys fails in its
     DriverEntry with error 2 (not looked into: needs the kernel debugger), so MRxSmb and the
     Workstation service do not start (1068).
+- **Clean install in34** (2026-11-22, QEMU): the first logon of User shows **Bliss**, made at setup by
+  webvw.dll through GDI+ (pixpsetup: the setup context, then RegistrationPhase2 after [Infs.Always] as
+  GUI setup orders them); the account pictures draw. At boot, with XP's start types: NetBT, MRxSmb,
+  the Server, the Workstation and the Computer Browser run (one NetBT 4311 per boot: the binding to the
+  wireless adapter, which QEMU lacks; not yet seen on a Pi). A share of the Server lists over the
+  Workstation (`dir \\127.0.0.1\share`, in32). Local Security Policy opens (Account Policies, Local
+  Policies) once gpedit.dll is registered; at setup it does not load (error 126: framedyn.dll is in
+  System32\Wbem; pixpsetup now logs its PATH to tell why), by hand it registers. Its other extensions
+  (Public Key, Software Restriction, IP Security policies) are not built. logoff.exe is not built.
+  Images: `xp-pi-installed-luna.img.xz` and `xp-setup-sd.img.xz` are in34 now (in30's kept as
+  `*.in30.img.xz`).
