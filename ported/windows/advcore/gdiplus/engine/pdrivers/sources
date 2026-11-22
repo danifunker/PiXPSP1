@@ -1,0 +1,36 @@
+# PDrivers: the GDI+ drivers (DriverGdi, DriverMulti, DriverD3D, DriverInfo,
+# DriverMeta, DriverPrint, DriverPS, DriverNonPS) and the ConvertToGdi helper
+# classes. The directory is missing from the XP and 2003 trees; written for the
+# port after the x86 XP SP1 gdiplus.dll, on the model of engine\entry\sources.
+
+!ifndef GDIPROOT
+GDIPROOT=$(ADVCORE_PATH)\gdiplus
+!endif
+
+!include $(GDIPROOT)\sources.inc
+
+MAJORCOMP=windows
+MINORCOMP=gdiplus
+
+TARGETPATH=$(_OBJ_DIR)
+TARGETNAME=PDrivers
+TARGETTYPE=LIBRARY
+
+INCLUDES=$(INCLUDES);..\Common;..\Runtime;..\Entry
+
+SOURCES=\
+        converttogdi.cpp \
+        drivergdi.cpp \
+        drivermulti.cpp \
+        driverd3d.cpp \
+        driverinfo.cpp \
+        drivermeta.cpp \
+        driverprint.cpp \
+        drivernonps.cpp \
+        driverps.cpp
+
+!ifndef DISABLE_PCH
+PRECOMPILED_INCLUDE=precomp.hpp
+PRECOMPILED_PCH=PCHpdrivers.pch
+PRECOMPILED_OBJ=PCHpdrivers.obj
+!endif

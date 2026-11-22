@@ -1,0 +1,5 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/text/imager/sources
+#crlf
+=1 1 37
++         ..\..\..\..\..\richedit\lsinc;                   \
+=1 39 42

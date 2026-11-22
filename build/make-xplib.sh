@@ -31,7 +31,7 @@ W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 
 docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
-    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro \
+    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro -v "$W/../xpcd/asmsx":/work/xpcdasms:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 # what pass 0 could not make: the end of the build, but for an import library, which needs none of it
@@ -622,7 +622,9 @@ for l in $LORDER; do
   [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] && [ -n "$n4" ] && echo "   NT 4.0 library: $b"
   # (and with the run-time of NT 4.0, what XP takes of its own that the older lacks: base\\crtsup of the port)
-  if [ -n "$f" ] && [ -n "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then LIBS="$LIBS $IL/base/crtsup/msvcrtxp.lib"; fi
+  # (or with its static libraries, libc.lib and libcmt.lib: gdiplus.dll links the run-time into itself, and
+  # takes cosf and sinf of it)
+  if [ -n "$f" ] && [ -n "$n4" ] && case $(echo $b | tr A-Z a-z) in msvcrt.lib|libc.lib|libcmt.lib) true ;; *) false ;; esac && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then LIBS="$LIBS $IL/base/crtsup/msvcrtxp.lib"; fi
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 # the DLLs it loads when first called (DELAYLOAD, as makefile.def links it: -delayload of each,
@@ -661,18 +663,30 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # every processor. The resource of the number the script gives it, of the image of this name.)
   for try in 1 2 3 4 5; do
       (cd $(dirname $f) && rc -nologo $RCN $CDEFS "${SXA[@]}" $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
-    t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.[TtBb][LlMm][BbFf]\) *$/\1/p" | head -1)
-    cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1)
-    [ -n "$t" ] && [ -n "$cd" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
-    tn=$(basename "$(echo $t | tr "\\\\" /)")
+    t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.\([Tt][Ll][Bb]\|[Bb][Mm][Ff]\|[Bb][Ii][Nn]\)\) *$/\1/p" | head -1)
+    cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1); cdf=${cd:+/work/xpcdfiles/$cd}
+    # (or the image of a side by side assembly, in the asms tree of the CD: gdiplus.dll)
+    [ -n "$cdf" ] || { cdf=$(find /work/xpcdasms -type f -iname "$NAME.$EXT" 2>/dev/null | head -1); cd=${cdf#/work/xpcdasms/}; }
+    [ -n "$t" ] && [ -n "$cdf" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+    tn=$(basename "$(echo $t | tr "\\\\" /)"); out=${O:-$VD/obj/arm}/$tn
     # (or the binary MOF of its WMI events, "MofResource MOFDATA msv1_0.bmf", which mofcomp makes of a .mof
     # in the build of XP: data of the same kind, of the same image)
-    rt=TYPELIB; case $tn in *.[Bb][Mm][Ff]) rt=MOFDATA ;; esac; export XPRES_TYPE=$rt
-    id=$(grep -rihE "^[ \t]*[0-9A-Za-z_]+[ \t]+$rt[ \t].*$tn" $(dirname $f) $VD 2>/dev/null | head -1 | awk "{ print \$1 }"); id=${id:-1}
-    mkdir -p ${O:-$VD/obj/arm}
-    perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$cd $id ${O:-$VD/obj/arm}/$tn 2> $DIR/tlb.err || perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$cd - ${O:-$VD/obj/arm}/$tn 2> $DIR/tlb.err ||
-      { echo "   RC FAIL $s: no type library $tn ($(head -1 $DIR/tlb.err))"; exit 1; }
-    echo "   type library $tn of the CD image $cd"
+    rt=TYPELIB; case $tn in *.[Bb][Mm][Ff]) rt=MOFDATA ;; esac
+    # (or data of a type of its own that the tree lacks the file of, "SIAMMAIN SIAMDB ..\Text\Uniscribe\siammain.bin"
+    # of gdiplus: the Thai dictionaries, the same on every processor; the type the script gives it, the
+    # file where the script names it, from the directory rc runs in; the name of the line of the script)
+    idb=
+    case $tn in *.[Bb][Ii][Nn])
+      l=$(grep -ihE "^[ \t]*[0-9A-Za-z_]+[ \t]+[0-9A-Za-z_]+[ \t].*$tn" $f 2>/dev/null | head -1)
+      rt=$(echo "$l" | awk "{ print \$2 }"); idb=$(echo "$l" | awk "{ print \$1 }")
+      out=$(case_path "$(dirname $f)/$(echo $t | tr "\\\\" /)") ;;
+    esac
+    export XPRES_TYPE=$rt
+    id=${idb:-$(grep -rihE "^[ \t]*[0-9A-Za-z_]+[ \t]+$rt[ \t].*$tn" $(dirname $f) $VD 2>/dev/null | head -1 | awk "{ print \$1 }")}; id=${id:-1}
+    mkdir -p ${O:-$VD/obj/arm} "$(dirname $out)"
+    perl /work/RASPI/tools/xptlb.pl $cdf $id $out 2> $DIR/tlb.err || perl /work/RASPI/tools/xptlb.pl $cdf - $out 2> $DIR/tlb.err ||
+      { echo "   RC FAIL $s: no $rt resource $tn ($(head -1 $DIR/tlb.err))"; exit 1; }
+    echo "   $rt $tn of the CD image $cd"
   done
   [ $try -lt 5 ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
   RES="$RES $DIR/$b.res"

@@ -30,7 +30,7 @@ sub entries {
     }
     return @e;
 }
-my $want = uc($ENV{XPRES_TYPE} || "TYPELIB");   # (or another kind of data: MOFDATA, the binary MOF of an image)
+my $want = uc($ENV{XPRES_TYPE} || "TYPELIB");   # (or another kind of data: MOFDATA, the binary MOF of an image; SIAMDB, the Thai dictionaries of gdiplus.dll)
 my ($type) = grep { uc $_->[0] eq $want && $_->[2] } entries(0);
 my @libs = $type ? entries($type->[1]) : ();
 if (!defined $id) { for my $l (@libs) { my ($lang) = entries($l->[1]); my ($rva, $size) = unpack("VV", substr($d, $base + $lang->[1], 8)); print "$l->[0]\t$size\n" } exit(@libs ? 0 : 1) }

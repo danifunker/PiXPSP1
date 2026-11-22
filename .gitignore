@@ -542,3 +542,6 @@ ported/windows/advcore/gdiplus/engine/render/aaline.cpp
 ported/windows/advcore/gdiplus/engine/imaging/api/codecmgr.cpp
 ported/ds/ese98/src/ese/_osu/fileu.cxx
 ported/shell/ext/webvw/dxmplay.h
+ported/windows/advcore/gdiplus/engine/text/imager/sources
+ported/windows/advcore/gdiplus/engine/imaging/sources.inc
+ported/ds/security/services/ca/include/tptrlist.h
