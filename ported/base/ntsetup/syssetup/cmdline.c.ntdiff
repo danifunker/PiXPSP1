@@ -1,0 +1,10 @@
+#ntdiff nt/base/ntsetup/syssetup/cmdline.c
+#crlf
+=1 1 1620
++
++    case PROCESSOR_ARCHITECTURE_ARM:
++        // ARM: the files of the card are in its arm directory, the assemblies in arm\asms
++        ProcessorName = L"ARM";
++        PlatformName = L"arm";
++        PrinterPlatform = L"w32arm";
+=1 1620 1955

@@ -1,0 +1,44 @@
+diff -ruN a/dlls/winecrt0/register.c b/dlls/winecrt0/register.c
+--- a/dlls/winecrt0/register.c	2026-11-22 07:24:32.497094491 -0500
++++ b/dlls/winecrt0/register.c	2026-11-22 07:24:32.498441441 -0500
+@@ -55,6 +55,30 @@
+ static HMODULE atl100;
+ static HRESULT (WINAPI *pAtlCreateRegistrar)(IRegistrar**);
+ 
++/* PiXP: Windows XP has no atl100.dll. Its own atl.dll (ATL 3.0) has the same registrar, the class
++   CLSID_Registrar of its DllGetClassObject, with the same IRegistrar; it is taken from there directly,
++   since the registry need not name the class yet (GUI setup registers the cryptographic providers,
++   RegistrationCrypto, before atl.dll itself) */
++static const WCHAR atlW[] = {'a','t','l','.','d','l','l',0};
++static const IID iid_class_factory = {0x00000001,0x0000,0x0000,{0xc0,0x00,0x00,0x00,0x00,0x00,0x00,0x46}};
++
++static HRESULT WINAPI xp_create_registrar( IRegistrar **registrar )
++{
++    HRESULT (WINAPI *get_class_object)(REFCLSID, REFIID, void **);
++    IClassFactory *factory;
++    HMODULE atl;
++    HRESULT hr;
++
++    if (!(atl = LoadLibraryW( atlW )) ||
++        !(get_class_object = (void *)GetProcAddress( atl, "DllGetClassObject" )))
++        return E_NOINTERFACE;
++    hr = get_class_object( &CLSID_Registrar, &iid_class_factory, (void **)&factory );
++    if (FAILED( hr )) return hr;
++    hr = IClassFactory_CreateInstance( factory, NULL, &IID_IRegistrar, (void **)registrar );
++    IClassFactory_Release( factory );
++    return hr;
++}
++
+ static IRegistrar *create_registrar( HMODULE inst, struct reg_info *info )
+ {
+     if (!pAtlCreateRegistrar)
+@@ -62,8 +86,7 @@
+         if (!(atl100 = LoadLibraryW( atl100W )) ||
+             !(pAtlCreateRegistrar = (void *)GetProcAddress( atl100, "AtlCreateRegistrar" )))
+         {
+-            info->result = E_NOINTERFACE;
+-            return NULL;
++            pAtlCreateRegistrar = xp_create_registrar; /* PiXP: see above */
+         }
+     }
+ 

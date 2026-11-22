@@ -37,6 +37,7 @@ is built as a library of its own, with the same exports as the original, by `bui
 | --- | --- | --- |
 | `jscript-arraybuf-align.patch` | `dlls/jscript/arraybuf.c` | `DECLSPEC_ALIGN(sizeof(double))` written as `DECLSPEC_ALIGN(8)`: Microsoft C takes no `sizeof` there |
 | `asm-block-end.patch` | `include/wine/asm.h` | a line continuation missing in two macros, which left a brace alone in the file for a compiler that is not GNU C |
+| `winecrt0-xp-registrar.patch` | `dlls/winecrt0/register.c` | the registrar a module registers itself through (its `DllRegisterServer`, the `WINE_REGISTRY` resources) taken from XP's `atl.dll` (`DllGetClassObject`, `CLSID_Registrar`) where there is no `atl100.dll`, as on XP: before, every module of Wine failed to register (80004002) |
 
 What a module needs that the system here lacks (a few routines of newer C run-times and of newer
 versions of Windows) is not patched into Wine but supplied beside it, in `tools/wine/winecompat.c`
