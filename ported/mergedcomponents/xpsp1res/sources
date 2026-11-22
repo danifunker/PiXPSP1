@@ -1,0 +1,23 @@
+!IF 0
+
+xpsp1res.dll: the resources Service Pack 1 added to XP (strings, dialogs, bitmaps, icons, an HTML page
+and a message table), kept in a DLL of their own so that the localized DLLs it changed did not need new
+resources. Add or Remove Programs loads it before anything else (appwzdui\arp.cpp: ARP gives up, with
+no window and no message, when it is missing); so do the SP1 parts of the shell and of Internet
+Explorer's setup. Neither the XP nor the 2003 tree has its source: its resources come from the image of
+the XP SP1 CD (tools/xpres.pl, at the build, into $(O)), data that is the same on every processor, in a
+DLL of no code.
+
+!ENDIF
+
+TARGETNAME=xpsp1res
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLENTRY=-noentry
+
+# (the resource file the makefile.inc writes in pass 0, linked as the libraries are)
+NTTARGETFILE0=$(O)\xpsp1res.res
+TARGETLIBS=$(O)\xpsp1res.res
+
+SOURCES=

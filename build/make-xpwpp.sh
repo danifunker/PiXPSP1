@@ -17,12 +17,20 @@ export WINEDEBUG=-all
 for c; do
     d=$R/obj/xp/wpp/$c
     [ -f $NT/$c/sources ] || { echo "make-xpwpp: no $c in the tree"; exit 1; }
-    # RUN_WPP of the sources file, its continuation lines joined; $(SOURCES) is every C and C++ file
-    # of the directory that includes a trace header
-    a=$(tr -d '\r' < $NT/$c/sources | perl -0pe 's/\\\n/ /g' | sed -n 's/^ *RUN_WPP *= *//p' | tail -1)
+    # the sources file with the files it includes (!include ..\sources.inc of base\fs\srv\daytonam:
+    # paths from the directory of the component), its continuation lines joined
+    t=$(perl -e 'sub rd { my ($f) = @_; open my $h, "<", $f or return ""; local $/; my $s = <$h>; $s =~ s/\r//g;
+            $s =~ s/^!include\s+(\S+)/my $i = $1; $i =~ s|\\|\/|g; rd("$ARGV[0]\/$i")/gmie; $s }
+        my $s = rd("$ARGV[0]/sources"); $s =~ s/\\\n/ /g; print $s' $NT/$c)
+    # RUN_WPP, its last definition, without an -odir of its own (-odir:$(O) of netbt); $(SOURCES):
+    # the C and C++ files of the SOURCES macro (or, without one, of the directory) that include a
+    # trace header
+    a=$(echo "$t" | sed -n 's/^ *RUN_WPP *= *//p' | tail -1 | sed 's/-odir:[^ ]*//')
     [ -n "$a" ] || { echo "make-xpwpp: $c: no RUN_WPP in its sources file"; exit 1; }
-    s=$(cd $NT/$c && grep -l -i '#include *"[a-z0-9_]*\.tmh"' *.c *.cpp *.cxx 2>/dev/null | tr '\n' ' ' || true)
-    a=$(echo "$a" | sed "s/\$(SOURCES)/$s/")
+    l=$(echo "$t" | sed -n 's/^ *SOURCES *= *//p' | tail -1 | tr '\\' / | tr ' \t' '\n' | grep -iE '\.(c|cpp|cxx)$' || true)
+    [ -n "$l" ] || l=$(cd $NT/$c && ls *.c *.cpp *.cxx 2>/dev/null || true)
+    s=$(cd $NT/$c && for f in $l; do grep -l -i '#include *"[a-z0-9_]*\.tmh"' $f 2>/dev/null || true; done | tr '/\n' '\\ ')
+    a=$(S="$s" perl -pe 's/\$\(SOURCES\)/$ENV{S}/' <<< "$a")
     mkdir -p $d
     (cd $NT/$c && wine $NT/tools/x86/tracewpp.exe "-cfgdir:$(winepath -w $NT/tools/wppconfig/rev1)" "-odir:$(winepath -w $d)" $a) | sed "s|^|   $c: |"
 done
