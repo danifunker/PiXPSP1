@@ -722,11 +722,15 @@ setup would copy that are not built yet.)
 - **Task Scheduler** builds (mstask.dll, schedsvc.dll, mstask.exe, mstinit.exe; admin\services\sched);
   not yet run.
 - **logoff.exe** builds (termsrv\admtools\logoff with utilsub.lib); not yet run.
-- **Raspberry Pi 4: STOP 0x0000007B** (0xF4B0B678, 0xC0000034, 0, 0; the user, 2026-11-22):
-  INACCESSIBLE_BOOT_DEVICE, the boot device's object not found (STATUS_OBJECT_NAME_NOT_FOUND): the
-  kernel finds no disk for the ARC name of the boot partition. bcmemmc has the Pi 4's EMMC2 (BCM2711-EMMC2),
-  so the cause is not known; not looked into yet (a serial log of the boot would show how far the
-  card's driver got). The Pi 3A+ and the Pi Zero 2 W boot.
+- **Raspberry Pi 4: STOP 0x0000007B** (0xF4B0B678, 0xC0000034; the user, 2026-11-22), **fixed** (af64f1a,
+  seen booting on the user's Pi 4B 1 GB): on a BCM2711 the EMMC2, which holds the card, and the EMMC,
+  which holds the wireless chip, interrupt on one line of the GIC (SPI 126). The firmware described
+  both devices with it as exclusive, and the HAL made every resource exclusive, so XP's arbiter gave
+  the line to the wireless controller and never started the SD card's adapter (NT 4.0, which has
+  no arbiter, PiNT, boots with the same description; QEMU's Pi 4 has no wireless chip). The firmware
+  now calls the interrupt shared on a BCM2711 and the HAL keeps it so; bcmemmc and bcmwlan take a
+  shared line. Found with `sd_trace=1` of config.txt: the firmware adds the load options SOS and
+  SDTRACE, and bcmemmc writes its steps to the PL011 (the serial port) directly.
 - **Windows Time** sets no limit to the correction of the clock for a computer not in a domain
   (`MaxPosPhaseCorrection`, `MaxNegPhaseCorrection` 0xFFFFFFFF, w32time register.cpp; XP: 54000 s,
   15 hours, which domain members and controllers have unlimited already): a Pi keeps no time while
