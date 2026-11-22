@@ -464,6 +464,9 @@ fi
 # the libraries it names that are built here
 # (an image of libraries alone has none: winsrv, of usersrvl.lib and consrvl.lib)
 OL=; if [ "$IMPLIB" != 1 ] && ls $DIR/*.obj > /dev/null 2>&1; then ntlib $DIR/objs.lib $DIR/*.obj || exit 1; OL=$DIR/objs.lib; fi
+# (kept where the libraries of the component are, for another that links an object of this one by its
+# path: ..\smlogsvc\$(O)\utils.obj of smlogcfg, of the program smlogsvc)
+case $TT in PROGRAM|DYNLINK) [ -z "$OL" ] || cp $OL $OUT/objs.lib ;; esac
 IL=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image; mkdir -p $IMG
 # (the image of a side by side assembly, SXS_BINPLACE_DIR3 of makefile.def without SXS_BINPLACE_ALSO_ROOT, is
 # no file of system32: XP places it in the "asms" tree alone. Here obj/xp/image/asms/<version>/<short name>,
@@ -510,9 +513,10 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # has for it, as the librarian of XP finds it in the objects: tools/xpdefdeco.pl)
   [ ! -f $IMG/$NAME.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$NAME.map $DIR/$NAME.pp $DIR/cppnames.asm
   # (what it includes found from its own directory: ..\\query.org of query.def)
+  # (and from the include path of the component: rxovride.h of rdbss.src, in rdbss\inc)
   if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
     # (ULTRAPRIVATE, of the .src of the shell: PRIVATE in every import library, shell\makefile.inc)
-    cl -nologo -EP -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
+    cl -nologo -EP -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") $INCS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
     # (and the private import library of a DLL of the shell, PRIV_LIB, shlwapip.lib: the exports the
     # .src marks PRIVATE in it too, for the other DLLs of the shell)
     # (or those the .src marks PRIVATEEXPORT, PRIVATE unless that is defined empty: certclip.lib of certcli,
@@ -520,7 +524,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     PL=$(basename "$(macro PRIVLIB | tr -d " " | tr "\\\\" /)")
     PX=-DPRIVATE=; grep -q PRIVATEEXPORT $DIR/$NAME.pp && PX=-DPRIVATEEXPORT=
     if [ -n "$PL" ]; then
-      cl -nologo -EP $PX -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.priv.def
+      cl -nologo -EP $PX -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") $INCS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.priv.def
       lib -nologo -machine:arm -def:$DIR/$NAME.priv.def -name:$NAME.$EXT -out:$ILN/$PL > $DIR/implibp.err 2>&1 && echo "   wrote obj/xp/lib/$PL (private import library)"
     fi
   else
@@ -677,6 +681,9 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
     # (or the binary MOF of its WMI events, "MofResource MOFDATA msv1_0.bmf", which mofcomp makes of a .mof
     # in the build of XP: data of the same kind, of the same image)
     rt=TYPELIB; case $tn in *.[Bb][Mm][Ff]) rt=MOFDATA ;; esac
+    # (where the script names it, when it names a directory: ..\..\..\lib\vsEvent.tlb of eventcls.rc, which rc
+    # looks for there, from the directory it runs in)
+    case $t in *[\\/]*) out=$(case_path "$(dirname $f)/$(echo $t | tr "\\\\" /)") ;; esac
     # (or data of a type of its own that the tree lacks the file of, "SIAMMAIN SIAMDB ..\Text\Uniscribe\siammain.bin"
     # of gdiplus: the Thai dictionaries, the same on every processor; the type the script gives it, the
     # file where the script names it, from the directory rc runs in; the name of the line of the script)

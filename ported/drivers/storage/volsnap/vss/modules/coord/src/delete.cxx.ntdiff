@@ -1,0 +1,5 @@
+#ntdiff nt/drivers/storage/volsnap/vss/modules/coord/src/delete.cxx
+#crlf
+=1 1 230
++    					    L"DeleteSnapshots(" WSTR_GUID_FMT L", %d, %d, [%ld],[" WSTR_GUID_FMT L"]) failed",
+=1 232 21

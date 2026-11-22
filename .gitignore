@@ -546,3 +546,8 @@ ported/windows/advcore/gdiplus/engine/text/imager/sources
 ported/windows/advcore/gdiplus/engine/imaging/sources.inc
 ported/ds/security/services/ca/include/tptrlist.h
 ported/admin/controls/smonctrl/colefont.cpp
+ported/drivers/storage/volsnap/vss/inc/vs_str.hxx
+ported/drivers/storage/volsnap/vss/inc/ichannel.hxx
+ported/drivers/storage/volsnap/vss/modules/coord/src/delete.cxx
+ported/drivers/storage/volsnap/vss/modules/coord/src/snap_set.cxx
+ported/drivers/storage/volsnap/vss/modules/coord/src/coord.cxx
