@@ -15,7 +15,7 @@ Abstract:
 
     Only the thread of the miniport (and its initialization) uses the
     controller. The one register the interrupt service routine writes is the
-    signal enable of the card interrupt (IRPT_EN). The controller loses a
+    card interrupt's enables (IRPT_EN and IRPT_MASK). The controller loses a
     register write that follows another within two SD clocks: so each write
     is followed by a delay, and once the interrupt is connected the writes of
     the thread are synchronized with the interrupt service routine, which may
@@ -631,9 +631,8 @@ Routine Description:
     This routine resets the controller and brings the chip's SDIO interface
     up: CMD0, CMD5 until the card is ready, CMD3 (its address), CMD7 (select),
     the 4-bit bus (CCCR 0x07) and high speed (CCCR 0x13) when the card has it,
-    then the transfer clock. The card interrupt shows in the interrupt status
-    register (its status enable is on, its signal off until
-    SdioEnableInterrupt).
+    then the transfer clock. The card interrupt is off, its status enable and
+    its signal enable, until SdioEnableInterrupt.
 
 Arguments:
 
@@ -668,7 +667,7 @@ Return Value:
     }
 
     HostWrite(Adapter, IRPT_EN, 0);
-    HostWrite(Adapter, IRPT_MASK, 0xFFFFFFFF);
+    HostWrite(Adapter, IRPT_MASK, 0xFFFFFFFF & ~INT_CARD);
     HostWrite(Adapter, INTERRUPT, 0xFFFFFFFF);
     Adapter->InterruptEnable = 0;
     KeStallExecutionProcessor(10000);
@@ -761,9 +760,14 @@ Return Value:
 }
 
 //
-// The signal of the card interrupt: on once the thread has served the chip,
-// off in the interrupt service routine until then. As the writes of the
-// thread (HostWrite), with the delay after it.
+// The card interrupt: on once the thread has served the chip, off in the
+// interrupt service routine until then. Both of its enables are set and
+// cleared: the controller latches the card interrupt in its status (SDHCI
+// 3.0, 2.2.17), and only clearing the status enable clears the latch; with
+// the signal enable alone toggled, the interrupt came again at each enable,
+// whether or not the card still signalled (on a Pi 3, 32000 a second, a
+// core busy with them). Off, the signal goes first; on, the status first.
+// As the writes of the thread (HostWrite), with the delay after each.
 //
 
 static BOOLEAN
@@ -772,8 +776,18 @@ SdioSetInterrupt(
     )
 {
     PWLAN_ADAPTER Adapter = Context;
+    ULONG Mask = (0xFFFFFFFF & ~INT_CARD) | Adapter->InterruptEnable;
 
-    WRITE_REGISTER_ULONG((PULONG)(Adapter->Registers + IRPT_EN), Adapter->InterruptEnable);
+    if (Adapter->InterruptEnable == 0) {
+        WRITE_REGISTER_ULONG((PULONG)(Adapter->Registers + IRPT_EN), 0);
+        KeStallExecutionProcessor(Adapter->WriteDelay);
+        WRITE_REGISTER_ULONG((PULONG)(Adapter->Registers + IRPT_MASK), Mask);
+    } else {
+        WRITE_REGISTER_ULONG((PULONG)(Adapter->Registers + IRPT_MASK), Mask);
+        KeStallExecutionProcessor(Adapter->WriteDelay);
+        WRITE_REGISTER_ULONG((PULONG)(Adapter->Registers + IRPT_EN), Adapter->InterruptEnable);
+    }
+
     KeStallExecutionProcessor(Adapter->WriteDelay);
     return TRUE;
 }
