@@ -731,3 +731,5 @@ setup would copy that are not built yet.)
   (`MaxPosPhaseCorrection`, `MaxNegPhaseCorrection` 0xFFFFFFFF, w32time register.cpp; XP: 54000 s,
   15 hours, which domain members and controllers have unlimited already): a Pi keeps no time while
   it is off and boots far from the time of its server, which XP's limit made w32time refuse.
+  The two values are in the hive from text setup on as well (hivesys.inx), before the service first
+  runs.
