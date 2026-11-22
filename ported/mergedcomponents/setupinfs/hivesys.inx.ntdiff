@@ -231,9 +231,9 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","Size/Small/Medium/Large",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","SessionKeepAlive",0x00010001,3600000
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","TransportBindName",0x00000000,"\Device\"
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NameServerList",0x00010000,
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NameServerList",0x00010000
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NetbiosOptions",0x00010001,0
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NameServerList",0x00010000,
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NameServerList",0x00010000
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NetbiosOptions",0x00010001,0
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","DisplayName",0x00000000,"Srv"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","Type",0x00010001,2
