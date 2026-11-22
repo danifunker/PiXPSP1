@@ -28,7 +28,7 @@ B=$NT40/RASPI/build
 PM=$NT40/RASPI/obj/host/perl/Class/Struct.pm
 [ -f "$PM" ] || { mkdir -p "$(dirname "$PM")" && cp "$(perl -MClass::Struct -e 'print $INC{q(Class/Struct.pm)}')" "$PM"; }
 
-docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40/../ws03":/work/ws03:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -eu
 H=/work/RASPI/obj/host
 T=/tmp/tools
@@ -123,7 +123,7 @@ for c in windows/base/client/daytona:kernel32 ntos/w32/ntuser/client/daytona:use
 done
 fi
 
-docker run --rm -e CJ="${CJ:-4}" -e ONLY="${1:-}" -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+docker run --rm -e CJ="${CJ:-4}" -e ONLY="${1:-}" -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40/../ws03":/work/ws03:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -eu
 . ./msvc.sh
 H=/work/RASPI/obj/host
