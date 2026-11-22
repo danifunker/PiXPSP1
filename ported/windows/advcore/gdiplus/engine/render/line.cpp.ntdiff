@@ -1,0 +1,8 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/render/line.cpp
+#crlf
+=1 1 39
++    &OnePixelLineDDAAliased::DrawXMajor, 
++    &OnePixelLineDDAAliased::DrawYMajor, 
++    &OnePixelLineDDAAliased::DrawXMajorClip, 
++    &OnePixelLineDDAAliased::DrawYMajorClip, 
+=1 44 1667

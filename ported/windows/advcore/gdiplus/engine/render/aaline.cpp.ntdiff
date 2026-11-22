@@ -1,0 +1,8 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/render/aaline.cpp
+#crlf
+=1 1 46
++    &OnePixelLineDDAAntiAliased::DrawXMajor, 
++    &OnePixelLineDDAAntiAliased::DrawYMajor, 
++    &OnePixelLineDDAAntiAliased::DrawXMajorClip, 
++    &OnePixelLineDDAAntiAliased::DrawYMajorClip, 
+=1 51 1836

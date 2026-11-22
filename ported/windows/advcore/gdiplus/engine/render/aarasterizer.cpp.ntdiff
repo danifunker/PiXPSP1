@@ -1,0 +1,9 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/render/aarasterizer.cpp
+#crlf
+=1 1 3693
++            ? (EpFillerFunction) (&EpAntialiasedFiller::FillEdgesAlternate)
++            : (EpFillerFunction) (&EpAntialiasedFiller::FillEdgesWinding);
+=1 3696 30
++            ? (EpFillerFunction) (&EpAliasedFiller::FillEdgesAlternate)
++            : (EpFillerFunction) (&EpAliasedFiller::FillEdgesWinding);
+=1 3728 31

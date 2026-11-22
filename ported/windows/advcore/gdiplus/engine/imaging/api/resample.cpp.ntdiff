@@ -1,0 +1,22 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/imaging/api/resample.cpp
+#crlf
+=1 1 307
++        xscaleProc = &GpBitmapScaler::ScaleLineBilinear;
+=1 309 8
++            xscaleProc = &GpBitmapScaler::ScaleLineBilinear;
++        else
++        {
++            xscaleProc = &GpBitmapScaler::ScaleLineAveraging;
+=1 321 5
++        xscaleProc = &GpBitmapScaler::ScaleLineBicubic;
+=1 327 4
++        xscaleProc = &GpBitmapScaler::ScaleLineNearestNeighbor;
+=1 332 24
++            pushSrcLineProc = &GpBitmapScaler::PushSrcLineAveraging;
+=1 357 20
++        pushSrcLineProc = &GpBitmapScaler::PushSrcLineBicubic;
+=1 378 22
++        pushSrcLineProc = &GpBitmapScaler::PushSrcLineNearestNeighbor;
+=1 401 610
++    pushSrcLineProc = &GpBitmapScaler::PushSrcLineBilinear;
+=1 1012 769

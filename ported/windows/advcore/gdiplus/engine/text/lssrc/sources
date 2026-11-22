@@ -1,0 +1,87 @@
+!IF 0
+
+msls31.lib: Line Services, which the text imager of GDI+ formats its lines with
+(text\imager\lineservicesowner.cpp, lineservicescallbacks.cpp). GDI+ built its own copy as a
+library in text\lssrc, which neither the XP nor the 2003 tree has; RichEdit's (windows\richedit\
+lssrc, msls31.dll of riched20.dll) is the same Line Services 3.1, and its headers (richedit\lsinc)
+are those the imager includes (text\lsinc of GDI+'s tree is missing too). Compiled here as a
+library with RichEdit's flags, /Zp1 and _NO_WINDOWS, without the resource script.
+
+!ENDIF
+
+!include ..\sources.inc
+
+MAJORCOMP=windows
+MINORCOMP=gdiplus
+
+TARGETNAME=msls31
+TARGETTYPE=LIBRARY
+TARGETPATH=..\lib\$(_OBJ_DIR)
+
+UMTYPE=windows
+
+LS=..\..\..\..\..\richedit\lssrc
+
+INCLUDES=..\..\..\..\..\richedit\inci;..\..\..\..\..\richedit\lsinc
+
+USER_C_DEFINES=/Zp1
+
+C_DEFINES=/D_NO_WINDOWS
+
+SOURCES= \
+    $(LS)\autonum.c \
+    $(LS)\break.c \
+    $(LS)\chnutils.c \
+    $(LS)\dispmain.c \
+    $(LS)\dispmisc.c \
+    $(LS)\disptext.c \
+    $(LS)\dispul.c \
+    $(LS)\dnutils.c \
+    $(LS)\enumcore.c \
+    $(LS)\hih.c \
+    $(LS)\lscontxt.c \
+    $(LS)\lscrline.c \
+    $(LS)\lscrsubl.c \
+    $(LS)\lsdnfin.c \
+    $(LS)\lsdnset.c \
+    $(LS)\lsdntext.c \
+    $(LS)\lsdsply.c \
+    $(LS)\lsdssubl.c \
+    $(LS)\lsensubl.c \
+    $(LS)\lsenum.c \
+    $(LS)\lsfetch.c \
+    $(LS)\lsqcore.c \
+    $(LS)\lsqline.c \
+    $(LS)\lsqsubl.c \
+    $(LS)\lssetdoc.c \
+    $(LS)\lsstring.c \
+    $(LS)\lssubset.c \
+    $(LS)\lstfset.c \
+    $(LS)\lstxtbr1.c \
+    $(LS)\lstxtbrk.c \
+    $(LS)\lstxtbrs.c \
+    $(LS)\lstxtcmp.c \
+    $(LS)\lstxtfmt.c \
+    $(LS)\lstxtglf.c \
+    $(LS)\lstxtini.c \
+    $(LS)\lstxtjst.c \
+    $(LS)\lstxtmap.c \
+    $(LS)\lstxtmod.c \
+    $(LS)\lstxtnti.c \
+    $(LS)\lstxtqry.c \
+    $(LS)\lstxtscl.c \
+    $(LS)\lstxttab.c \
+    $(LS)\lstxtwrd.c \
+    $(LS)\ntiman.c \
+    $(LS)\objhelp.c \
+    $(LS)\prepdisp.c \
+    $(LS)\qheap.c \
+    $(LS)\robj.c \
+    $(LS)\ruby.c \
+    $(LS)\sobjhelp.c \
+    $(LS)\sublutil.c \
+    $(LS)\tabutils.c \
+    $(LS)\tatenak.c \
+    $(LS)\textenum.c \
+    $(LS)\warichu.c \
+    $(LS)\zqfromza.c
