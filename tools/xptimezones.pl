@@ -18,6 +18,8 @@
 #   -format regini    NT 4.0 / 3.5's timezone.ini (regini): Display, Dlt, (MapID with -mapid), TZI
 #   -release NAME     the tz release, for the comment the output starts with
 #   -report FILE      a line for each zone: its tz zone, its rule, and the years the rule misses
+#   -block N          with -format regini, the zones alone, their keys indented N spaces and their values N+4:
+#                     the key Time Zones of a software.ini (regini) to put them in, LEGACY being that file
 #   -nt               the legacy list is NT 4.0 / 3.5's (timezone.ini) and so are the key names kept; with
 #                     -format reg no Std or Index (values of XP only). Implied by -format regini
 #
@@ -91,9 +93,14 @@ my (@leg, %leg);
 {
     open my $f, '<', $legacy or die "$legacy: $!\n"; local $/; my $t = <$f>; $t =~ s/\r//g;
     if ($o{nt}) {
-        my $cur;
+        # (a regini script: timezone.ini, or the key Time Zones of a whole software.ini, its block ending
+        # at the first line no deeper than its own)
+        my ($cur, $in); my $w = sub { my $s = shift; $s =~ s/\t/        /g; length $s };
         for (split /\n/, $t) {
-            if (/^\s+(\S.*?)\s*$/ && !/=/ && $1 ne 'Time Zones' && !/^\\/) { $cur = $1; push @leg, $cur; $leg{$cur} = {} }
+            if (!defined $in) { $in = $w->($1) if /^(\s*)Time Zones\b/; next }
+            next unless /\S/;
+            /^(\s*)/; last if $w->($1) <= $in;
+            if (/^\s+(\S.*?)\s*$/ && !/=/) { $cur = $1; push @leg, $cur; $leg{$cur} = {} }
             elsif ($cur && /^\s+(\w+)\s*=\s*(.*?)\s*$/) { $leg{$cur}{$1} = $2 }
         }
     } else {
@@ -201,9 +208,10 @@ sub gmt { my $d = shift; $d =~ s/^\(UTC\)/(GMT)/; $d =~ s/^\(UTC\+00:00\)/(GMT)/
 my $regkey = 'SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones';
 my @out;
 push @out, "; The time zones of Windows today (Unicode CLDR windowsZones.xml), their rules of tz $o{release}",
-           "; for the years 2028 to 2047 (tools/xptimezones.pl)" unless $o{format} eq 'reg';
+           "; for the years 2028 to 2047 (tools/xptimezones.pl)" unless $o{format} eq 'reg' || defined $o{block};
 push @out, "REGEDIT4", "" if $o{format} eq 'reg';
-push @out, "\\registry\\machine\\software\\microsoft\\windows nt\\currentversion", "    Time Zones" if $o{format} eq 'regini';
+push @out, "\\registry\\machine\\software\\microsoft\\windows nt\\currentversion", "    Time Zones" if $o{format} eq 'regini' && !defined $o{block};
+my $ki = ' ' x ($o{block} // 8); my $vi = $ki . '    ';
 my %legidx = map { $_ => 1 } grep { defined } map { $leg{$_}{Index} } keys %leg;
 for (@list) {
     my ($k, $w) = @$_;
@@ -231,9 +239,9 @@ for (@list) {
                    ($o{nt} ? () : (sprintf("\"Index\"=dword:%08x", $idx))), "\"TZI\"=hex:" . join(',', map { sprintf '%02x', $_ } @b), "";
     } else {
         my @w = unpack 'V11', $t;
-        push @out, "        $k", "            Display = $disp", "            Dlt = $dlt";
-        push @out, "            MapID = $mapid" if $o{mapid};
-        push @out, "", "            TZI = REG_BINARY 0x2C " . join(' ', map { sprintf '0x%08X', $_ } @w), "";
+        push @out, "$ki$k", "${vi}Display = $disp", "${vi}Dlt = $dlt";
+        push @out, "${vi}MapID = $mapid" if $o{mapid};
+        push @out, "", "${vi}TZI = REG_BINARY 0x2C " . join(' ', map { sprintf '0x%08X', $_ } @w), "";
     }
 }
 print map { "$_\r\n" } @out;
