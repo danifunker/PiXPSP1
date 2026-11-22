@@ -1,0 +1,11 @@
+#ntdiff nt/admin/pchealth/core/pchsvc/helpsvc.cpp
+#crlf
+=1 1 69
++    m_svc_Timer    	 ( this, &ServiceHandler_HelpSvc::ServiceShutdownCallback                    ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_batch_Event  	 ( this, &ServiceHandler_HelpSvc::BatchCallback                              ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_batch_Timer  	 ( this, &ServiceHandler_HelpSvc::BatchCallback2                             ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_dc_Timer     	 ( this, &ServiceHandler_HelpSvc::DataCollectionCallback                     ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_dc_TimerRestart( this, &ServiceHandler_HelpSvc::DataCollectionRestartCallback              ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_dc_EventStart	 ( this, &ServiceHandler_HelpSvc::IdleStartCallback     , WT_EXECUTEONLYONCE ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_dc_EventStop 	 ( this, &ServiceHandler_HelpSvc::IdleStopCallback      , WT_EXECUTEONLYONCE ) /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 77 348

@@ -1,0 +1,7 @@
+#ntdiff nt/admin/pchealth/sr/datastor/datastormgr.cpp
+#crlf
+=1 1 1473
++    dwErr = ForAllDrives (&CDataStore::SaveDataStore, (LONG_PTR) hFile); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 1475 597
++    dwErr = _dt.ForAllDrives (&CDataStore::FreezeDrive, NULL); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 2073 448

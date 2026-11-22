@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/jetblue/lowlevel/session.cpp
+#crlf
+=1 1 382
++    (void)MPC::_MPC_Module.RegisterCallback( this, (void (JetBlue::SessionPool::*)())&JetBlue::SessionPool::Shutdown /* PiXP: a pointer to member written out, as the compiler of today wants it */ );
+=1 384 439

@@ -1,0 +1,9 @@
+#ntdiff nt/admin/pchealth/helpctr/shell/misc/events.cpp
+#crlf
+=1 1 929
++        m_TimerExpire.Start( this, (HRESULT (CPCHWebBrowserEvents::*)(VARIANT))&CPCHWebBrowserEvents::OnTimer, 2000 ); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 931 3
++        m_TimerExpire.Start( this, (HRESULT (CPCHWebBrowserEvents::*)(VARIANT))&CPCHWebBrowserEvents::OnTimer, 100 ); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 935 3
++        m_TimerDelay .Start( this, (HRESULT (CPCHWebBrowserEvents::*)(VARIANT))&CPCHWebBrowserEvents::OnTimer, 20 ); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 939 150

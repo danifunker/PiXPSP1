@@ -1,0 +1,11 @@
+#ntdiff nt/admin/pchealth/helpctr/service/scriptingframework/setofhelptopics.cpp
+#crlf
+=1 1 844
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHSetOfHelpTopics::RunInitFromDisk, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 846 36
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHSetOfHelpTopics::RunInitFromServer, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 883 245
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHSetOfHelpTopics::RunInstall, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 1129 29
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHSetOfHelpTopics::RunUninstall, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 1159 588

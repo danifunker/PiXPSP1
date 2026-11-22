@@ -16,11 +16,7 @@
 +	catch (CFileException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
 =1 1069 3
 +	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
-=1 1073 34
-+	catch (CFileException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
-=1 1069 3
-+	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
-=1 1112 119
+=1 1073 158
 +	catch (CFileException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
 =1 1069 3
 +	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */

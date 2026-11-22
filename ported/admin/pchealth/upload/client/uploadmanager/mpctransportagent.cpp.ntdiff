@@ -1,0 +1,7 @@
+#ntdiff nt/admin/pchealth/upload/client/uploadmanager/mpctransportagent.cpp
+#crlf
+=1 1 141
++        __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CMPCRequestTimeout::Run, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 143 75
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CMPCTransportAgent::Run, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 219 1214

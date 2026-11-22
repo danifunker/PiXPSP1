@@ -1,0 +1,6 @@
+#ntdiff nt/admin/pchealth/core/include/mpc_com.h
+#crlf
+=1 1 1511
++            /* PiXP: CONNECTION_POINT_ENTRY((*piid)) written out with piid itself: the compiler of today takes _ICPLocator<&(*piid)> for another class than the _ICPLocator<piid> IConnectionPointImpl derives from */
++            {offsetofclass(_ICPLocator<piid>, _atl_conn_classtype)-offsetofclass(IConnectionPointContainerImpl<_atl_conn_classtype>, _atl_conn_classtype)},
+=1 1513 173

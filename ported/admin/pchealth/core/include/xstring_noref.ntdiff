@@ -1,0 +1,15 @@
+#ntdiff nt/admin/pchealth/core/include/xstring_noref
+#crlf
+=1 1 23
++	typedef typename _A::size_type size_type; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::difference_type difference_type; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::pointer pointer; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::const_pointer const_pointer; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::reference reference; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::const_reference const_reference; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::value_type value_type; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::pointer iterator; /* PiXP: typename, which the compiler of today needs for a dependent type */
++	typedef typename _A::const_pointer const_iterator; /* PiXP: typename, which the compiler of today needs for a dependent type */
+=1 33 566
++	const typename basic_stringNR<_E, _Tr, _A>::size_type /* PiXP: typename (a dependent type) */
+=1 600 23
