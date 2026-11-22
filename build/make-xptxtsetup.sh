@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Make the setup INFs of text setup for ARM, LAYOUT.INF and TXTSETUP.SIF, as XP's
+# Make the setup INFs of text setup for ARM, LAYOUT.INF and TXTSETUP.SIF (and GUI setup's SYSSETUP.INF), as XP's
 # mergedcomponents\setupinfs\makefile.inc makes them for its platforms: each .inx and its English
 # strings (usa\*.txt) through the C preprocessor (LANGUAGE_ID 0x409), then filtered by XP's prodfilt
 # (tools/make-tools.sh XPPRODFILT), layout.inf by the product (w, Professional) and then the platform,
@@ -45,6 +45,15 @@ filt $T/txtsetup.tmp1 $T/txtsetup.tmp2 r
 filt $T/txtsetup.tmp2 $T/txtsetup.tmp1 w
 cat $O/layout.inf $T/txtsetup.tmp1 > $O/txtsetup.sif
 
+# syssetup.inf, the INF of GUI setup (its registrations, its INFs to install, its product catalogs), by
+# product then platform: that of the CD is the x86 one (the same lines as this one made for i), with the x86
+# catalogs, optional components and PC devices ARM has none of
+cpp $S/syssetup.inx $T/syssetup.inx
+cpp $L/syssetup.txt $T/syssetup.txt
+cat $T/syssetup.inx $T/syssetup.txt > $T/syssetup.tmp1
+filt $T/syssetup.tmp1 $T/syssetup.tmp2 w
+filt $T/syssetup.tmp2 $O/syssetup.inf r
+
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
 # of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
 # hivesft.inx, token.per, are the build and version numbers of ntverp.h)
@@ -62,5 +71,5 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
-echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines)"
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf"
 '

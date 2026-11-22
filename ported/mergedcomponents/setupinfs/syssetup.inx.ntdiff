@@ -1,0 +1,9 @@
+#ntdiff nt/mergedcomponents/setupinfs/syssetup.inx
+#crlf
+=1 1 631
++;PiXP: the 16-bit subsystem (NTVDM, WOW) is left out on ARM: these files and the DOS configuration below for x86 only
+=1 632 1
+=1 633 23 -6 @@:@i:
+=1 656 5
+=1 661 2 -6 @@:@i:
+=1 663 603
