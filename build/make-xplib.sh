@@ -569,7 +569,10 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     # (with the objects of the image where its makefile.inc makes the library of them too, $(LIBRARY_OBJS):
     # an export that is a C++ function is then imported under its decorated name, SyncMgrRasProc of mobsync)
     PLO=; [ -z "$MK" ] || [ -z "$OL" ] || ! grep -qi "LIBRARY_OBJS" $VD/$MK || PLO=$OL
-    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib ${PLO:+-nodefaultlib $PLO} > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+    # (or of the definition alone, where exports are in the libraries the image links rather than in its
+    # objects: the PdhiPla functions of pdhp.lib, in pdhpla.lib of the LINKLIBS of pdh.dll)
+    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib ${PLO:+-nodefaultlib $PLO} > $DIR/implib.err 2>&1 ||
+      { [ -n "$PLO" ] && lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib > $DIR/implib.err 2>&1; } || { cat $DIR/implib.err; exit 1; }
     echo "   wrote obj/xp/lib/$PN.lib (private import library)"
     # (under the name the rule of the library gives it, where that is not the name of its .def:
     # $(O)\mshtmlp.lib: $(O)\forms3p.def of mshtml)
@@ -757,7 +760,8 @@ fi
 if [ $TT = DYNLINK ]; then DRV=; SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$].*//"); [ -n "$SUB" ] || SUB=windows; fi
 # (@file,name: the base of name in the file, coffbase.txt)
 case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1)); BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
-BASE=0x${BASE: -8}; BASE=${BASE/0x0x/0x}; [ "$BASE" = 0x ] && BASE=0x10000
+# (its low 32 bits, of a base of fewer than eight digits too: DLLBASE=0x7A00000 of pdh.dll)
+case $BASE in 0[xX]*) BASE=$(printf "0x%08X" $(( BASE & 0xFFFFFFFF ))) ;; [0-9]*) BASE=$(printf "0x%08X" $(( 0x${BASE: -8} ))) ;; *) BASE=0x10000 ;; esac
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # (an image of the Windows subsystem: RaiseException of kernel32 before that of the helper library of the
 # kernel, libcntpr.lib, whose floating point object defines its own: the first definition, no error)
