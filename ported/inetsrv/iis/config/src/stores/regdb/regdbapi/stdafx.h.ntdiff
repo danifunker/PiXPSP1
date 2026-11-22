@@ -1,0 +1,8 @@
+#ntdiff nt/inetsrv/iis/config/src/stores/regdb/regdbapi/stdafx.h
+#crlf
+=1 1 15
++// PiXPSP1: not COMRegStructs.h and COMRegBlobs.h, the RegDB schema of COM+ 1.0 that this 2002 tree has
++// (COMRegBlobs.h defines COMRegSchemaBlob): clbcatq.dll has the COMReg schema of COM+ 1.5 (with the
++// partitions), which the code of the DLL supplies; regdbapi.cpp declares COMRegSchemaBlob.
+=1 18 6
+#noeol

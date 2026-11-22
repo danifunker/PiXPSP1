@@ -1,0 +1,10 @@
+LIBRARY colbact
+
+EXPORTS
+    DllGetClassObject           PRIVATE
+    DllRegisterServer           PRIVATE
+    DllUnregisterServer         PRIVATE
+    GetClassInfoForCurrentUser
+    GetDefaultPartitionForCurrentUser
+    GetDefaultPartitionForSid
+    PartitionAccessCheck

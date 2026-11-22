@@ -1,0 +1,9 @@
+#ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgdef.h
+#crlf
+=1 1 27
++// PiXPSP1: four arguments in COM+ 1.5 (see TableHash in StgDatabase.cpp)
++typedef ULONG (*PFN_HASH_PERSIST)(ULONG OldHashValue, DBTYPE dbType, const BYTE *pbData, ULONG cbData);
+=1 29 90
++	CTF_CASEINSENSITIVE		= 0x00,		// PiXPSP1: COM+ 1.5 has no case insensitive column (2002: 0x10), see
++										// ICRSCHEMA_COL_MASK in icmprecs.h: its tests in this source are false
+=1 120 347

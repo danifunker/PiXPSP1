@@ -1,0 +1,88 @@
+// comexp.idl: IComExport and IComExport2, the export of COM+ applications and partitions as
+// Windows Installer packages (implemented in catsrvut.dll; COMEXPLib, its TYPELIB 1), and the
+// structures export.idl shares. The second of the proxy files of catsrvps.dll.
+// No tree has its source: written after the x86 XP SP1 binaries (the names and types from
+// catsrvut.dll's type library, the attributes from the MIDL 6.00.347 format strings of
+// catsrvps.dll, which MIDL -Os makes byte for byte from this file). The structure names
+// (_tagCLASSINFO ...) are the type library's, the typedef names this file's. The file name is
+// inferred: MIDL lists the proxy files of a DLL alphabetically (dlldata.c), and catsrvps.dll has
+// them in the order catsrv, comexp, export, import, register (COMEXPLib, EXPORTLib, IMPORTLib).
+
+#ifndef _COMEXP_IDL_
+#define _COMEXP_IDL_
+
+import "oaidl.idl";
+import "ocidl.idl";
+
+// An interface of a proxy/stub DLL
+typedef struct _tagPSITFINFO
+{
+	GUID	iid;
+	[string] LPWSTR	pszInterfaceName;
+} PSITFINFO;
+
+// A class of a proxy/stub DLL, with the interfaces it marshals
+typedef struct _tagPSCLASSINFO
+{
+	GUID	PSClsid;
+	[string] LPWSTR	pszPSClassName;
+	ULONG	nInterfaces;
+	[size_is(nInterfaces)] PSITFINFO* pPSItfInfo;
+} PSCLASSINFO;
+
+// A class of an application, with its ProgIDs
+typedef struct _tagCLASSINFO
+{
+	GUID	Clsid;
+	[string] LPWSTR	pszClassName;
+	ULONG	nProgIDs;
+	[size_is(nProgIDs)] LPWSTR* ppszProgID;
+} CLASSINFO;
+
+[
+	object,
+	uuid(CFADAC84-E12C-11D1-B34C-00C04F990D54),
+	helpstring("IComClientExport Interface"),
+	pointer_default(unique)
+]
+interface IComExport : IUnknown
+{
+	[id(1), helpstring("method ExportAsMSI")] HRESULT ExportAsMSI([in] REFGUID rApplID, [in] LPWSTR pszMSIPath, [in] LPWSTR pszRSN, [in] DWORD dwFlags);
+	[id(2), helpstring("method GetRemoteClassInfo")] HRESULT GetRemoteClassInfo([in, out] ULONG* nNumRemClass, [out, size_is(*nNumRemClass)] CLASSINFO** parrRemClassInfo);
+	[id(3), helpstring("method GetTypeLibInfo")] HRESULT GetTypeLibInfo([in, out] ULONG* nNumTLBs, [out] LPWSTR* arrTLBs);
+	[id(4), helpstring("method GetPSDlls")] HRESULT GetPSDlls([in, out] ULONG* nNumPSDlls, [out, size_is(*nNumPSDlls)] LPWSTR* arrPSDlls);
+	[id(5), helpstring("method GetPSInfo")] HRESULT GetPSClassInfo([in] ULONG nPSDllIndex, [in, out] ULONG* nPSClassInfo, [out, size_is(*nPSClassInfo)] PSCLASSINFO** arrPSClassInfo);
+};
+
+[
+	object,
+	uuid(F131EA3E-B7BE-480E-A60D-51CB2785779E),
+	pointer_default(unique)
+]
+interface IComExport2 : IUnknown
+{
+	HRESULT ExportPartitionAsMSI([in] REFGUID guidPartitionId, [in] LPWSTR pszMSIPath, [in] LPWSTR pszRSN, [in] DWORD dwFlags);
+};
+
+[
+	uuid(CFADAC75-E12C-11D1-B34C-00C04F990D54),
+	version(1.0),
+	helpstring("ComExp 1.0 Type Library")
+]
+library COMEXPLib
+{
+	importlib("stdole32.tlb");
+	importlib("stdole2.tlb");
+
+	[
+		uuid(CFADAC85-E12C-11D1-B34C-00C04F990D54),
+		helpstring("ComExport Class")
+	]
+	coclass ComExport
+	{
+		[default] interface IComExport;
+		interface IComExport2;
+	};
+};
+
+#endif

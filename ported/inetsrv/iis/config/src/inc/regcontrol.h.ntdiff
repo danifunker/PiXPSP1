@@ -1,0 +1,7 @@
+#ntdiff nt/inetsrv/iis/config/src/inc/regcontrol.h
+#crlf
+=1 1 39
++// PiXPSP1: COM+ 1.5 opens the table in the global name space: "Global\\ComPlusCOMRegTable" (x86 clbcatq.dll
++// of XP SP1, 76fd78d8, OpenFileMappingA of CoRegInitialize and _RegGetLatestVersion)
++#define REGISTRATION_TABLE_NAME			"Global\\ComPlusCOMRegTable"
+=1 41 71

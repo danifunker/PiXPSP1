@@ -1,0 +1,7 @@
+#ntdiff vc6/VC98/MFC/SRC/ELEMENTS.H
++//
++// elements.h: the CString element helpers of the collections of MfcSubs.dll (COM+),
++// VC98\MFC\SRC\ELEMENTS.H of Visual C++ 6.0 (MFC 4.2) as it is.
++//
++
+=1 1 61

@@ -1,0 +1,36 @@
+#ntdiff vc6/VC98/MFC/SRC/STRCORE.CPP
++//
++// strcore.cpp: CString of MfcSubs.dll (COM+), VC98\MFC\SRC\STRCORE.CPP of Visual C++ 6.0 (MFC 4.2)
++// as the x86 MfcSubs.dll of XP SP1 has it (the CString of MFC before Visual C++ 6):
++// - no fixed-size allocators: every buffer is new BYTE[], freed by delete[] (no FreeData);
++// - AllocBuffer leaves the string as it was when new returns NULL (nothing throws in MfcSubs);
++//   the callers then copy as MFC's do, into the shared empty string, as the image does;
++// - the default constructor is out of line (as with _AFXDLL);
++// - Find(TCHAR) has no start index.
++//
++
+=1 1 11
+=1 13 31
+=1 45 4
+=1 50 17
+=1 81 11
++		CStringData* pData = (CStringData*)
+=1 118 1 -1
++		if (pData != NULL)
++		{
+=1 119 1
++			pData->nRefs = 1;
++			pData->data()[nLen] = '\0';
++			pData->nDataLength = nLen;
++			m_pchData = pData->data();
+=1 257 4
+=1 150 6
++			delete[] (BYTE*)GetData();
+=1 157 10
++			delete[] (BYTE*)pData;
+=1 168 43
++			delete[] (BYTE*)GetData();
+=1 212 348
+=1 569 1
++	LPTSTR lpsz = _tcschr(m_pchData, (_TUCHAR)ch);
+=1 571 108

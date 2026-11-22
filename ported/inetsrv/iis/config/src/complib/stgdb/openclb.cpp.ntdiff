@@ -1,0 +1,15 @@
+#ntdiff nt/inetsrv/iis/config/src/complib/stgdb/openclb.cpp
+#crlf
+=1 1 13
++// PiXPSP1: COM+ 1.5 (the x86 clbcatq.dll of XP SP1: 76ff35fc, 76ff365f) has CreateComponentLibraryEx and
++// OpenComponentLibraryEx of three arguments (ret 0xc), without the pAttributes this 2002 source added,
++// and opens the file with no security attributes: InitDatabase(szName, dwMode, 0, 0, 0, 0, 0).
+=1 13 11
+=1 152 2
+=1 27 21
++    if (FAILED(hr = pDB->InitDatabase(szName, dwMode, 0, 0, 0, 0, 0)))
+=1 49 17
+=1 152 18
+=1 43 5
++    if (FAILED(hr = pDB->InitDatabase(szName, dwMode, 0, 0, 0, 0, 0)))
+=1 91 135

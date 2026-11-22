@@ -1,0 +1,36 @@
+!IF 0
+
+MfcSubs.dll: the subset of MFC that COM+ 1.5 shares among its DLLs (catsrvut.dll and comadmin.dll
+import it): CString, CStringArray, CMapStringToPtr, CPlex, CSyncObject and CCriticalSection,
+Unicode, over a CObject of no run-time class (mfcsubs.h). No tree has its sources; it is built as
+the x86 MfcSubs.dll of XP SP1 is: the MFC 4.2 sources of Visual C++ 6.0 (build/get-mfc.sh) that
+make those classes, edited to that DLL (*.ntdiff: strcore, strex, array_s, map_sp, plex,
+elements.h), and its own few functions (mfcsubs.cpp). It takes only kernel32 and msvcrt.
+
+!ENDIF
+
+TARGETNAME=mfcsubs
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLDEF=mfcsubs.def
+DLLENTRY=_DllMainCRTStartup
+DLLBASE=0x61990000
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+INCLUDES=.
+
+SOURCES=\
+    strcore.cpp \
+    strex.cpp \
+    array_s.cpp \
+    map_sp.cpp \
+    plex.cpp \
+    mfcsubs.cpp \
+    mfcsubs.rc
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\kernel32.lib

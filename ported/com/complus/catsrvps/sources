@@ -1,0 +1,58 @@
+!IF 0
+
+catsrvps.dll: the proxies and stubs of the interfaces of the COM+ catalog server (catsrv.dll,
+catsrvut.dll: ICatalogSession, ICatalogTableRead1 ... IRegister2), the MIDL proxy DLL of five
+interface files, ..\catinc\catsrv.idl, comexp.idl, export.idl, import.idl, register.idl. No tree has
+its sources file; this one builds it as the XP SP1 image is made: MIDL 6.00.347 -Os (its proxies are
+explicit code, but for the three methods MIDL makes interpreted), the routines of rpcproxy.h with
+REGISTER_PROXY_DLL (DllMain, DllRegisterServer by NdrDllRegisterProxy), the class of the proxies
+that of the first interface of the first file (INTServiceConfig, 7F43B400-1A0E-4D57-BBC9-6B0C65F7A889).
+The headers MIDL makes here are those catsrv.dll and comadmin.dll take (they compile the same
+interface files).
+
+!ENDIF
+
+TARGETNAME=catsrvps
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLDEF=catsrvps.def
+DLLENTRY=_DllMainCRTStartup
+DLLBASE=0x6FBB0000
+USE_MSVCRT=1
+
+# (as the image: its proxies are MIDL's explicit marshalling code, -Os)
+MIDL_OPTIMIZATION=-Os
+
+C_DEFINES=$(C_DEFINES) -DREGISTER_PROXY_DLL
+
+PASS0_HEADERDIR=$(O)
+PASS0_SOURCEDIR=$(O)
+MIDL_UUIDDIR=$(O)
+
+INCLUDES=$(O);..\catinc
+
+SOURCES=\
+    ..\catinc\catsrv.idl \
+    ..\catinc\comexp.idl \
+    ..\catinc\export.idl \
+    ..\catinc\import.idl \
+    ..\catinc\register.idl \
+    $(O)\dlldata.c \
+    $(O)\catsrv_p.c \
+    $(O)\catsrv_i.c \
+    $(O)\comexp_p.c \
+    $(O)\comexp_i.c \
+    $(O)\export_p.c \
+    $(O)\export_i.c \
+    $(O)\import_p.c \
+    $(O)\import_i.c \
+    $(O)\register_p.c \
+    $(O)\register_i.c \
+    catsrvps.rc
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\rpcrt4.lib \
+    $(SDK_LIB_PATH)\oleaut32.lib \
+    $(SDK_LIB_PATH)\uuid.lib

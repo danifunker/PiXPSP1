@@ -1,0 +1,5 @@
+#ntdiff nt/inetsrv/iis/config/src/inc/map_t.h
+#crlf
+=1 1 468
++	typedef typename Map<D,R,H,Base>::Assoc Assoc;
+=1 470 106

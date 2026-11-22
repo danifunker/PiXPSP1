@@ -1,0 +1,50 @@
+#ntdiff vc6/VC98/MFC/SRC/ARRAY_S.CPP
++//
++// array_s.cpp: CStringArray of MfcSubs.dll (COM+), VC98\MFC\SRC\ARRAY_S.CPP of Visual C++ 6.0
++// (MFC 4.2) as the x86 MfcSubs.dll of XP SP1 has it (the CStringArray of MFC before Visual C++ 6,
++// over MfcSubs's CObject): no InsertEmpty, no SetAtGrow / InsertAt of a CString, no serialization;
++// SetSize raises ERROR_OUTOFMEMORY as a structured exception when new returns NULL (nothing
++// throws in MfcSubs) and FreeExtra then keeps the array as it is.
++//
++
+=1 1 38
++static void _ConstructElements(CString* pNewData, int nCount)
+=1 40 10
++static void _DestructElements(CString* pOldData, int nCount)
+=1 51 10
++static void _CopyElements(CString* pDest, CString* pSrc, int nCount)
+=1 62 24
++	_DestructElements(m_pData, m_nSize);
+=1 87 15
++		_DestructElements(m_pData, m_nSize);
+=1 103 11
++		if (m_pData == NULL)
++			RaiseException(ERROR_OUTOFMEMORY, 0, 0, NULL);
++
++		_ConstructElements(m_pData, nNewSize);
+=1 116 10
++			_ConstructElements(&m_pData[m_nSize], nNewSize-m_nSize);
+=1 127 4
++			_DestructElements(&m_pData[nNewSize], m_nSize-nNewSize);
+=1 132 24
++		if (pNewData == NULL)
++			RaiseException(ERROR_OUTOFMEMORY, 0, 0, NULL);
+=1 156 7
++		_ConstructElements(&pNewData[m_nSize], nNewSize-m_nSize);
+=1 164 18
++	_CopyElements(m_pData + nOldSize, src.m_pData, src.m_nSize);
+=1 183 11
++	_CopyElements(m_pData, src.m_pData, src.m_nSize);
+=1 195 17
++			if (pNewData == NULL)
++				return;
+=1 212 24
+=1 278 3
+=1 250 20
++		_ConstructElements(&m_pData[nIndex], nCount);
+=1 271 5
+=1 301 15
++	_DestructElements(&m_pData[nIndex], nCount);
+=1 317 24
+=1 370 39
+=1 11 2

@@ -1,0 +1,109 @@
+// import.idl: IAppImport and IAppImport2, the installation of a COM+ application or partition
+// from an exported package (implemented in catsrvut.dll; IMPORTLib, its TYPELIB 3). The fourth of
+// the proxy files of catsrvps.dll.
+// No tree has its source: written after the x86 XP SP1 binaries (the names and types from
+// catsrvut.dll's type library, the attributes from the MIDL 6.00.347 format strings of
+// catsrvps.dll, which MIDL -Os makes byte for byte from this file). The structure names are the
+// type library's, the typedef names this file's. The file name is inferred: see comexp.idl.
+
+#ifndef _IMPORT_IDL_
+#define _IMPORT_IDL_
+
+import "oaidl.idl";
+import "ocidl.idl";
+
+// An application of a package (IAppImport2::QueryApplication2)
+typedef struct tagImportAppInfo
+{
+	[string] LPWSTR	wszApplicationName;
+	[string] LPWSTR	wszApplicationDescription;
+	BOOL	fHasUsers;
+	BOOL	fIsProxy;
+	BOOL	fIsService;
+	ULONG	cFiles;
+	[size_is(cFiles)] LPWSTR* rgszFileName;
+} ImportAppInfo;
+
+// The partition of a package, with its applications
+typedef struct tagImportPartInfo
+{
+	[string] LPWSTR	wszPartitionName;
+	[string] LPWSTR	wszPartitionDescription;
+	GUID	guidPartition;
+	ULONG	cApplications;
+	[size_is(cApplications)] ImportAppInfo* rgAppInfo;
+} ImportPartInfo;
+
+[
+	object,
+	uuid(C2BE6970-DF9E-11D1-8B87-00C04FD7A924),
+	helpstring("IAppImport Interface"),
+	pointer_default(unique)
+]
+interface IAppImport : IUnknown
+{
+	[id(1), helpstring("method ImportApplication")] HRESULT ImportApplication(
+			[in, unique] LPWSTR pwszDest,
+			[in] LPWSTR pwszCLBFileName,
+			[in, unique] LPWSTR pwszUser,
+			[in, unique] LPWSTR pwszPassword,
+			[in, unique] LPWSTR wszRemoteServerName,
+			[in] DWORD dwFlags,
+			[in] REFGUID refguidApplID,
+			[in] DWORD dwType,
+			[out] ULONG* nNumFiles,
+			[out, size_is(, *nNumFiles)] DWORD** parrFileFlags,
+			[out, size_is(, *nNumFiles)] LPWSTR** pwszarrFileNames,
+			[out] ULONG* nNumClasses,
+			[out, size_is(, *nNumClasses)] GUID** parrRegisteredClasses,
+			[out, size_is(, *nNumClasses)] LPWSTR** pwszarrRegisteredClassNames,
+			[out, size_is(, *nNumClasses)] DWORD** parrComponentFlags,
+			[out, size_is(, *nNumClasses)] long** parrComponentInstallHRs);
+	[id(2), helpstring("method QueryApplication")] HRESULT QueryApplication(
+			[in] LPWSTR pwszCLBFileName,
+			[out] DWORD* pdwApps,
+			[out, size_is(, *pdwApps)] LPWSTR** parrApplicationName,
+			[out, size_is(, *pdwApps)] LPWSTR** parrDesc,
+			[out] DWORD* pdwUsers,
+			[out] DWORD* pdwIsProxy,
+			[out] DWORD* pdwNumFiles,
+			[out, size_is(, *pdwNumFiles)] LPWSTR** parrFileNames);
+	[id(3), helpstring("method GetFileTypeAndAppID")] HRESULT GetFileTypeAndAppID([in] LPWSTR wszDest, [out] DWORD* pdwFileType, [out] GUID* gpuidApplID);
+	[id(4), helpstring("method SetAppIdentity")] HRESULT SetAppIdentity([in] REFGUID refguidApplID, [in] LPWSTR wszUser, [in] LPWSTR wszPassword);
+};
+
+[
+	object,
+	uuid(1F7B1697-ECB2-4CBB-8A0E-75C427F4A6F0),
+	helpstring("IAppImport2 Interface"),
+	pointer_default(unique)
+]
+interface IAppImport2 : IUnknown
+{
+	[helpstring("method SetPartition")] HRESULT SetPartition([in] REFGUID refguidPartitionID, [out] GUID* o_pguidAppIdForPartition);
+	[helpstring("method QueryApplication2")] HRESULT QueryApplication2([in] LPWSTR pwszFileName, [out] ImportPartInfo* pPartInfo);
+	[helpstring("method GetDefaultAppInstallDirectory")] HRESULT GetDefaultAppInstallDirectory([in, unique] GUID* pguidAppId, [in] LPWSTR pwszSrcAplOrPDF, [out] LPWSTR* pwszDest);
+};
+
+[
+	uuid(C2BE6961-DF9E-11D1-8B87-00C04FD7A924),
+	version(1.0),
+	helpstring("Import 1.0 Type Library")
+]
+library IMPORTLib
+{
+	importlib("stdole32.tlb");
+	importlib("stdole2.tlb");
+
+	[
+		uuid(C2BE6971-DF9E-11D1-8B87-00C04FD7A924),
+		helpstring("AppImport Class")
+	]
+	coclass AppImport
+	{
+		[default] interface IAppImport;
+		interface IAppImport2;
+	};
+};
+
+#endif

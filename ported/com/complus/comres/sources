@@ -1,0 +1,26 @@
+!IF 0
+
+COMRes.dll: the resources of COM+ (the message table of its event log entries, the strings, dialogs,
+icons and bitmaps of comsvcs, the catalog, the setup and the Component Services snap-in) and one
+function, COMResModuleInstance, by which the other COM+ DLLs find it to load them. No tree has its
+source: the resources come from the image of the XP SP1 CD (tools/xpres.pl, at the build, into $(O)),
+data that is the same on every processor; comres.c is the code of that image, written after its x86
+disassembly.
+
+!ENDIF
+
+TARGETNAME=comres
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLDEF=comres.def
+DLLENTRY=DllMain
+DLLBASE=0x77050000
+
+USE_NOLIBS=1
+
+# (the resource file the makefile.inc writes in pass 0, linked as the libraries are)
+NTTARGETFILE0=$(O)\comres.res
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib $(O)\comres.res
+
+SOURCES=comres.c

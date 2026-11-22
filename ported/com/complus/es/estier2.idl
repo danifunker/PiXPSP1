@@ -1,0 +1,163 @@
+//
+// estier2.idl: the private interfaces of COM+ Events between its tiers: tier 1, the objects in the
+// process of a publisher or an administrator (es.dll in process: CEventSystem, CEventClass,
+// CEventSubscription, the firing agent), and tier 2, the event system in the EventSystem service
+// (es.dll in svchost: the store, its notifications and its cache), which keeps its data in the
+// registry (tier 3). es.dll marshals them itself (its third ProxyFileInfo).
+//
+// Reconstructed from es.dll of XP SP1: the interface names, their ids, the methods, their order and
+// their parameters (types, directions, iid_is, the fixed arrays of PROPVARIANT) are those of its MIDL
+// proxy; the XP tree has no source of them. The names of the methods and of their parameters are
+// ours (the proxy does not keep them); what each does is said in the code that implements it
+// (tier2\eventsystem2.cpp and the others).
+//
+
+import "oaidl.idl";
+import "ocidl.idl";
+import "propidl.idl";
+
+interface IEventSystemTier2;
+interface IEventSubscriptionTier2;
+interface ICollectionNotify;
+
+// The kinds of object tier 2 keeps (an index of its tables: 0 the event classes, 1 the subscriptions)
+typedef enum tagES_OBJECT_TYPE
+{
+    ES_OBJECT_EVENTCLASS   = 0,
+    ES_OBJECT_SUBSCRIPTION = 1
+} ES_OBJECT_TYPE;
+
+// The fields of an event class and of a subscription as tier 2 keeps them, in this order
+cpp_quote("#define ES_EVENTCLASS_FIELDS    14")
+cpp_quote("#define ES_SUBSCRIPTION_FIELDS  18")
+
+[
+    object,
+    uuid(97312C82-D4C2-11D1-B682-00805FC79216),
+    helpstring("ICollectionNotify Interface"),
+    pointer_default(unique)
+]
+interface ICollectionNotify : IUnknown
+{
+    HRESULT ItemAdded([in, string] LPCWSTR pszItemID);
+    HRESULT ItemRemoved([in, string] LPCWSTR pszItemID);
+    HRESULT ItemChanged([in, string] LPCWSTR pszItemID);
+};
+
+[
+    object,
+    uuid(609B954B-4FB6-11D1-9971-00C04FBBB345),
+    helpstring("IEventSystemTier2 Interface"),
+    pointer_default(unique)
+]
+interface IEventSystemTier2 : IUnknown
+{
+    HRESULT Advise([in] ICollectionNotify* pNotify);
+    HRESULT Unadvise([in] ICollectionNotify* pNotify);
+
+    HRESULT RegisterTransientObject([in, string] LPCWSTR pszID, [in] IUnknown* punkObject);
+    HRESULT GetTransientObject([in, string] LPCWSTR pszID, [out] IUnknown** ppunkObject);
+    HRESULT ChangeReference([in, string] LPCWSTR pszID, [in] BOOL fAddRef);
+
+    HRESULT NotifyChange([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszID,
+                         [in, string] LPCWSTR pszOwnerID);
+    HRESULT NotifyChange2([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszID,
+                          [in, string] LPCWSTR pszOwnerID, [in, string] LPCWSTR pszPartitionID,
+                          [in, string] LPCWSTR pszApplicationID);
+
+    HRESULT Query([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszCriteria, [in] BOOL fFlags,
+                  [out] int* pErrorIndex, [out] IEnumUnknown** ppEnum);
+    HRESULT Remove([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszCriteria,
+                   [in, string] LPCWSTR pszOwnerSID, [out] int* pErrorIndex);
+    HRESULT GetObjectByID([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszID, [in] BOOL fFlags,
+                          [in] REFIID riid, [out, iid_is(riid)] IUnknown** ppv);
+    HRESULT CreateObject([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszID, [in] REFIID riid,
+                         [out, iid_is(riid)] IUnknown** ppv);
+    HRESULT RemoveByID([in] ES_OBJECT_TYPE type, [in, string] LPCWSTR pszID, [in] BOOL fFlags);
+
+    HRESULT GetSubscription([in, string] LPCWSTR pszID, [in] BOOL fFlags,
+                            [out] IEventSubscriptionTier2** ppSubscription);
+    HRESULT VerifyTransientSubscribers([in, string] LPCWSTR pszReserved);
+};
+
+[
+    object,
+    uuid(64B8F404-A4AE-11D1-B7B6-00C04FB926AF),
+    helpstring("IEventSystemTier2Factory Interface"),
+    pointer_default(unique)
+]
+interface IEventSystemTier2Factory : IClassFactory
+{
+    HRESULT CreateInstanceForUser([in, string] LPCWSTR pszUser, [in] REFIID riid,
+                                  [out, iid_is(riid)] IUnknown** ppv);
+};
+
+[
+    object,
+    uuid(609B9555-4FB6-11D1-9971-00C04FBBB345),
+    helpstring("IEventClassTier2 Interface"),
+    pointer_default(unique)
+]
+interface IEventClassTier2 : IUnknown
+{
+    HRESULT Initialize([in] IEventSystemTier2* pTier2, [in] PROPVARIANT fields[14],
+                       [in, unique, string] LPCWSTR pszReserved);
+    HRESULT GetFields([out] PROPVARIANT fields[14]);
+};
+
+[
+    object,
+    uuid(609B9557-4FB6-11D1-9971-00C04FBBB345),
+    helpstring("IEventSubscriptionTier2 Interface"),
+    pointer_default(unique)
+]
+interface IEventSubscriptionTier2 : IUnknown
+{
+    HRESULT Initialize([in] IEventSystemTier2* pTier2, [in] PROPVARIANT fields[18],
+                       [in, unique] PROPVARIANT* pPublisherProperties,
+                       [in, unique] PROPVARIANT* pSubscriberProperties,
+                       [in, unique] PROPVARIANT* pReserved1, [in, unique] PROPVARIANT* pReserved2,
+                       [in] IUnknown* punkSubscriber, [in] BOOL fFlags1, [in] BOOL fFlags2);
+    HRESULT GetFields([in] IEventSystemTier2* pTier2, [out] PROPVARIANT fields[18],
+                      [out] PROPVARIANT* pPublisherProperties, [out] PROPVARIANT* pSubscriberProperties,
+                      [out] PROPVARIANT* pReserved1, [out] PROPVARIANT* pReserved2,
+                      [out] IStream** ppstmSubscriber);
+};
+
+[
+    object,
+    uuid(A0E8F279-888C-11D1-B763-00C04FB926AF),
+    helpstring("IEventSystemPersistable Interface"),
+    pointer_default(unique)
+]
+interface IEventSystemPersistable : IUnknown
+{
+    HRESULT Load([in, string] LPCWSTR pszID, [in] BOOL fFlags1, [in] BOOL fFlags2,
+                 [in] IEventSystemTier2* pTier2);
+    HRESULT Save([in] BOOL fFlags, [in] IEventSystemTier2* pTier2);
+    HRESULT GetID([out] BSTR* pbstrID);
+};
+
+[
+    object,
+    uuid(A0E8F27A-888C-11D1-B763-00C04FB926AF),
+    helpstring("IEventSystemInitialize Interface"),
+    pointer_default(unique)
+]
+interface IEventSystemInitialize : IUnknown
+{
+    HRESULT SetCOMCatalogBehaviour([in] BOOL fFlags);
+};
+
+[
+    object,
+    uuid(1208D09A-A197-11D1-B7A7-00C04FB926AF),
+    helpstring("IEventPropertyBag Interface"),
+    pointer_default(unique)
+]
+interface IEventPropertyBag : IUnknown
+{
+    HRESULT GetProperty([in] BSTR bstrName, [out] VARIANT* pvarValue);
+    HRESULT PutProperty([in] BSTR bstrName, [in] VARIANT* pvarValue);
+    HRESULT GetPropertyEnumerator([out] IUnknown** ppunkEnum);
+};

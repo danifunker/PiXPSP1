@@ -1,0 +1,115 @@
+//
+// eventsys2.idl: the interfaces COM+ Events added to those of eventsys.idl for COM+ 1.5 (partitions,
+// subscriber monikers, the parallel firing timeout), as es.dll of XP SP1 implements and marshals them.
+//
+// Reconstructed: the XP tree has only the interface ids MIDL made of this file
+// (enduser\stuff\svcguid\eventsys2_i.c: IEventClass3, IEventSubscription2, IEventSubscription3,
+// IEventSystem2); the methods, their order and their parameters are those of the MIDL proxy
+// es.dll carries for them (its second ProxyFileInfo, "IEventSubscription2 IEventClass3
+// IEventClassParallelFiringTimeout IEventSubscription3 IEventSystem2"), the property names those of
+// the fields es.dll stores (FilterCriteria, SubscriberMoniker, EventClassPartitionID, ...).
+// IEventClassParallelFiringTimeout is not in eventsys2_i.c; its id is the one of the proxy.
+//
+
+import "oaidl.idl";
+import "ocidl.idl";
+import "eventsys.idl";
+
+[
+    object,
+    uuid(4A6B0E16-2E38-11D1-9965-00C04FBBB345),
+    dual,
+    helpstring("IEventSubscription2 Interface"),
+    pointer_default(unique)
+]
+interface IEventSubscription2 : IEventSubscription
+{
+    [id(22), propget, helpstring("property FilterCriteria")]
+        HRESULT FilterCriteria([out,retval] BSTR* pbstrFilterCriteria);
+    [id(22), propput, helpstring("property FilterCriteria")]
+        HRESULT FilterCriteria([in] BSTR bstrFilterCriteria);
+
+    [id(23), propget, helpstring("property SubscriberMoniker")]
+        HRESULT SubscriberMoniker([out,retval] BSTR* pbstrMoniker);
+    [id(23), propput, helpstring("property SubscriberMoniker")]
+        HRESULT SubscriberMoniker([in] BSTR bstrMoniker);
+};
+
+[
+    object,
+    uuid(7FB7EA43-2D76-4ea8-8CD9-3DECC270295E),
+    dual,
+    helpstring("IEventClass3 Interface"),
+    pointer_default(unique)
+]
+interface IEventClass3 : IEventClass2
+{
+    [id(12), propget, helpstring("property EventClassPartitionID")]
+        HRESULT EventClassPartitionID([out,retval] BSTR* pbstrEventClassPartitionID);
+    [id(12), propput, helpstring("property EventClassPartitionID")]
+        HRESULT EventClassPartitionID([in] BSTR bstrEventClassPartitionID);
+
+    [id(13), propget, helpstring("property EventClassApplicationID")]
+        HRESULT EventClassApplicationID([out,retval] BSTR* pbstrEventClassApplicationID);
+    [id(13), propput, helpstring("property EventClassApplicationID")]
+        HRESULT EventClassApplicationID([in] BSTR bstrEventClassApplicationID);
+};
+
+[
+    object,
+    uuid(A5657E5C-7BAE-4e81-9C17-284655918763),
+    helpstring("IEventClassParallelFiringTimeout Interface"),
+    pointer_default(unique)
+]
+interface IEventClassParallelFiringTimeout : IUnknown
+{
+    [propget, helpstring("property ParallelFiringTimeout")]
+        HRESULT ParallelFiringTimeout([out,retval] long* plTimeout);
+    [propput, helpstring("property ParallelFiringTimeout")]
+        HRESULT ParallelFiringTimeout([in] long lTimeout);
+};
+
+[
+    object,
+    uuid(FBC1D17D-C498-43a0-81AF-423DDD530AF6),
+    dual,
+    helpstring("IEventSubscription3 Interface"),
+    pointer_default(unique)
+]
+interface IEventSubscription3 : IEventSubscription2
+{
+    [id(24), propget, helpstring("property EventClassPartitionID")]
+        HRESULT EventClassPartitionID([out,retval] BSTR* pbstrEventClassPartitionID);
+    [id(24), propput, helpstring("property EventClassPartitionID")]
+        HRESULT EventClassPartitionID([in] BSTR bstrEventClassPartitionID);
+
+    [id(25), propget, helpstring("property EventClassApplicationID")]
+        HRESULT EventClassApplicationID([out,retval] BSTR* pbstrEventClassApplicationID);
+    [id(25), propput, helpstring("property EventClassApplicationID")]
+        HRESULT EventClassApplicationID([in] BSTR bstrEventClassApplicationID);
+
+    [id(26), propget, helpstring("property SubscriberPartitionID")]
+        HRESULT SubscriberPartitionID([out,retval] BSTR* pbstrSubscriberPartitionID);
+    [id(26), propput, helpstring("property SubscriberPartitionID")]
+        HRESULT SubscriberPartitionID([in] BSTR bstrSubscriberPartitionID);
+
+    [id(27), propget, helpstring("property SubscriberApplicationID")]
+        HRESULT SubscriberApplicationID([out,retval] BSTR* pbstrSubscriberApplicationID);
+    [id(27), propput, helpstring("property SubscriberApplicationID")]
+        HRESULT SubscriberApplicationID([in] BSTR bstrSubscriberApplicationID);
+};
+
+[
+    object,
+    uuid(99CC098F-A48A-4e9c-8E58-965C0AFC19D5),
+    dual,
+    helpstring("IEventSystem2 Interface"),
+    pointer_default(unique)
+]
+interface IEventSystem2 : IEventSystem
+{
+    [id(7), helpstring("method GetVersion")]
+        HRESULT GetVersion([out,retval] int* pnVersion);
+    [id(8), helpstring("method VerifyTransientSubscribers")]
+        HRESULT VerifyTransientSubscribers();
+};

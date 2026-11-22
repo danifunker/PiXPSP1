@@ -1,0 +1,14 @@
+#ntdiff vc6/VC98/MFC/SRC/PLEX.CPP
++//
++// plex.cpp: CPlex of MfcSubs.dll (COM+), VC98\MFC\SRC\PLEX.CPP of Visual C++ 6.0 (MFC 4.2) as the
++// x86 MfcSubs.dll of XP SP1 has it: Create returns NULL when there is no memory (nothing throws in
++// MfcSubs) instead of linking a block that is not there.
++//
++
+=1 1 31
++	if (p != NULL)
++	{
++		p->pNext = pHead;
++		pHead = p;  // change head (adds in reverse order for simplicity)
++	}
+=1 35 14

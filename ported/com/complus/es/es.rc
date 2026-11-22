@@ -1,0 +1,19 @@
+//
+// es.rc: the resources of es.dll (COM+ Events): its version and its type library (ESTlb, the
+// interfaces of the public eventsys.idl), as the XP SP1 es.dll has them (TYPELIB 1, VERSION 1).
+// The type library is that of the CD image (build/make-xplib.sh takes es.tlb from it, the MIDL of
+// the port writing none); es.dll's strings and messages are COMRes.dll's.
+//
+
+#include <windows.h>
+#include <ntverp.h>
+
+#define VER_FILETYPE                VFT_DLL
+#define VER_FILESUBTYPE             VFT2_UNKNOWN
+#define VER_FILEDESCRIPTION_STR     "COM+ Event System"
+#define VER_INTERNALNAME_STR        "ES.DLL"
+#define VER_ORIGINALFILENAME_STR    "ES.DLL"
+
+#include "common.ver"
+
+1 TYPELIB es.tlb
