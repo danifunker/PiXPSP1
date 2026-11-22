@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR]: the files XP's text setup copies on a new
+# xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR [CDRAW]]: the files XP's text setup copies on a new
 # install, as setupdd's spcopy.c makes its copy list: each line of [SourceDisksFiles] and
 # [SourceDisksFiles.arm] whose copy option for a new install (its 10th field, INDEX_WINNTFILE) is
 # set and not 3 (COPY_NEVER), into the directory its 8th field names in [WinntDirectories], under
@@ -9,13 +9,19 @@
 #             the compressed I386\NAM_), which the setup card may carry: never its code;
 #   code    - code (by its extension) the port has not built yet;
 #   nodata  - a data file the CD lacks too.
+# A cabinet counts as code, but one of the CD whose files are all data (tools/xpdatafile.pl), which is
+# data: pchdt_w3.cab, the help content pchealth.inf copies. It is read in CDRAW, the files of the CD as
+# extracted (pixp-build/xpcd/raw); one CDRAW lacks is code this time, and its path on the CD is put in
+# OUTDIR/cabcheck.txt, to extract and run again (build/make-xpcddata.sh).
 # gui and guicode are the built and unbuilt images among the files text setup leaves to GUI setup
 # (copy option 3 or none), which the INFs and components GUI setup installs copy.
 # Writes OUTDIR/{built,cddata,code,nodata,gui,guicode}.txt ("name<TAB>targetdir<TAB>targetname<TAB>source")
-# and prints the counts.
+# and cabcheck.txt, and prints the counts.
 use strict; use warnings;
-my ($sif, $imgdir, $cdlist, $out) = @ARGV;
-die "usage: xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR]\n" unless defined $cdlist;
+my ($sif, $imgdir, $cdlist, $out, $cdraw) = @ARGV;
+die "usage: xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR [CDRAW]]\n" unless defined $cdlist;
+use FindBin;
+require "$FindBin::Bin/xpdatafile.pl";
 $out //= ".";
 
 # the file of a code module, which only a build makes
@@ -55,6 +61,23 @@ open(my $c, "<", $cdlist) or die "$cdlist: $!\n";
 while (<$c>) { chomp; my ($p) = split /\t/; $cd{lc $p} = $p if $p =~ m{^I386/[^/]+$}i }
 close $c;
 
+# the files of CDRAW, by their names in lower case
+my %raw;
+if (defined $cdraw && opendir(my $rd, $cdraw)) { $raw{lc $_} = "$cdraw/$_" for grep { -f "$cdraw/$_" } readdir $rd; closedir $rd }
+# code, by its name; but a cabinet of the CD whose files are data, read in CDRAW (one CDRAW lacks: cabcheck.txt)
+my @cabcheck;
+sub iscode {
+    my ($name) = @_;
+    return 0 unless $name =~ $code;
+    return 1 unless $name =~ /\.cab$/i;
+    (my $z = lc $name) =~ s/.$/_/;
+    my $p = $cd{"i386/" . lc $name} // $cd{"i386/$z"};
+    return 1 unless defined $p;
+    (my $b = lc $p) =~ s{.*/}{};
+    unless (exists $raw{$b}) { push @cabcheck, $p; return 1 }
+    return XPDataFile::is_data($raw{$b}) ? 0 : 1;
+}
+
 my (%list, %seen);
 for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
     for (@{$sec{$s} || []}) {
@@ -65,7 +88,7 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
         # the images among them that the port builds, and those it does not yet)
         if (($opt eq "" || $opt == 3) && !$seen{"gui " . lc $name}++) {
             if (exists $img{lc $name}) { push @{$list{gui}}, join("\t", $name, "-", $name, $img{lc $name}) }
-            elsif ($name =~ $code) { push @{$list{guicode}}, join("\t", $name, "-", $name, "-") }
+            elsif (iscode($name)) { push @{$list{guicode}}, join("\t", $name, "-", $name, "-") }
             else {
                 (my $z = lc $name) =~ s/.$/_/;
                 my $p = $cd{"i386/" . lc $name} // $cd{"i386/$z"};
@@ -78,7 +101,7 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
         my $tgt = (defined $f[10] && $f[10] ne "") ? $f[10] : $name;
         my ($kind, $src);
         if (exists $img{lc $name}) { ($kind, $src) = ("built", $img{lc $name}) }
-        elsif ($name =~ $code) { ($kind, $src) = ("code", "") }
+        elsif (iscode($name)) { ($kind, $src) = ("code", "") }
         else {
             (my $z = lc $name) =~ s/.$/_/;
             if (exists $cd{"i386/" . lc $name}) { ($kind, $src) = ("cddata", $cd{"i386/" . lc $name}) }
@@ -94,3 +117,6 @@ for my $k (qw(built cddata code nodata gui guicode guidata)) {
     close $o;
     printf "%-7s %5d\n", $k, scalar @{$list{$k} || []};
 }
+open(my $cc, ">", "$out/cabcheck.txt") or die "$out/cabcheck.txt: $!\n";
+my %cs; print $cc "$_\n" for grep { !$cs{$_}++ } sort @cabcheck;
+close $cc;

@@ -21,8 +21,24 @@ mkdir -p $C/list $C/report $C/raw $C/files
 # yet: what the port links the components of XP against, obj/um/msvcrt.lib. NT4IMAGES: its system32;
 # pixp-build/xpcd/standin, which the setup card takes after the images built here)
 N4=${NT4IMAGES:-$P/../pint-build/work/RASPI/sdcard/root/WINNT/System32}
-mkdir -p $C/standin; [ -f $N4/MSVCRT.DLL ] && cp -u $N4/MSVCRT.DLL $C/standin/msvcrt.dll
-perl $R/tools/xpsetupfiles.pl $R/obj/xp/setup/txtsetup.sif $R/obj/xp/image $C/list/cdfiles.txt $C/report
+# Its __C_specific_handler is made a forwarder to ntdll's (tools/xpforward.pl): the one of the NT 4.0
+# build does not read the scope tables of the compiler of the port, and the DLL entry of msvcrt.lib takes
+# it for every image that links the run-time DLL, so an exception unwound through a __try of such an
+# image hung or killed its thread (crypt32.dll in winlogon: no logon)
+# (the NT 4.0 image as it is in xpcd/nt4, which the card does not take)
+mkdir -p $C/standin $C/nt4
+if [ -f $N4/MSVCRT.DLL ]; then
+    cp -u $N4/MSVCRT.DLL $C/nt4/msvcrt.dll
+    [ $C/standin/msvcrt.dll -nt $C/nt4/msvcrt.dll ] || perl $R/tools/xpforward.pl $C/nt4/msvcrt.dll $C/standin/msvcrt.dll __C_specific_handler=NTDLL.__C_specific_handler || exit 1
+fi
+perl $R/tools/xpsetupfiles.pl $R/obj/xp/setup/txtsetup.sif $R/obj/xp/image $C/list/cdfiles.txt $C/report $C/raw
+# (the cabinets of the CD it could not look into yet, extracted, and the list made again: a cabinet whose
+# files are all data is data, pchdt_w3.cab of pchealth.inf; tools/xpdatafile.pl)
+if [ -s $C/report/cabcheck.txt ]; then
+    echo ">> extracting $(wc -l < $C/report/cabcheck.txt) cabinets of the CD to look into"
+    7z e -y -o$C/raw "$ISO" @$C/report/cabcheck.txt > $C/report/cabcheck.log
+    perl $R/tools/xpsetupfiles.pl $R/obj/xp/setup/txtsetup.sif $R/obj/xp/image $C/list/cdfiles.txt $C/report $C/raw
+fi
 
 # the files of the CD not extracted yet
 # (those text setup copies, and those it leaves on the source for the components of GUI setup:
