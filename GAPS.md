@@ -591,3 +591,14 @@ setup would copy that are not built yet.)
     and netbt by `build/make-xpwpp.sh`); srv.sys, wkssvc.dll and mrxsmb.sys (Client Side Caching and the
     kernel security calls) not yet; none is in the hive yet (the network configuration engine that would
     install them is not built).
+  - *COM+, no source in any tree*: comsvcs, clbcatq (the COM+ catalog), comadmin, es.dll (the Event
+    System), txflog, colbact, catsrv are in neither the XP, the 2003 nor the 2000 tree (com\mts is
+    empty), and Wine has only pieces. So the event class and the software provider of Volume Shadow
+    Copy (eventcls.dll, swprv.dll) do not register (DllInstall: E_UNEXPECTED): vssvc.exe registers and
+    runs as a service, but no shadow copy can be made, and writers (IIS's metabase writer) can still log
+    VSS errors.
+  - *The network provider of the Workstation, ntlanman.dll*, has no source in any tree (its NP*
+    functions): Explorer's Entire Network and mapped drives through MPR do not work; `net use` and
+    `net view` (netapi32 to the Workstation service) do not need it. Not in the hive.
+  - *Performance*: pdh.dll, sysmon.ocx, smlogcfg.dll and smlogsvc.exe build (in31 lacked pdh.dll:
+    sysmon.ocx and smlogcfg.dll did not load).
