@@ -1,0 +1,39 @@
+!IF 0
+
+sdtclb: the data tables of the Simple Tables v1 over the .clb files of COM+ (comcat\sdtclb of the COM+
+tree, which no tree has): CLSID 07d26616-... of clbcatq.dll, the read-only tables of the RegDB and of
+the application export files, straight from the storage engine (..\complib); and the schemas of those
+files that clbcatq.dll compiles in (..\schema\schemablobs.cpp, made by tools\xpcomplusdata.pl from the
+image). Written after the x86 clbcatq.dll of the XP SP1 CD. The defines and the include path of the
+storage engine are those of ..\complib (the tree's sources.vip of inetsrv\iis\config).
+
+!ENDIF
+
+TARGETNAME=sdtclb
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+CFGSRC=..\..\..\..\inetsrv\iis\config\src
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+PASS0_HEADERDIR=$(O)
+PASS0_SOURCEDIR=$(O)
+MIDL_UUIDDIR=$(O)
+
+INCLUDES=$(O);..\inc;..\..\inc;..\..\catinc;$(CFGSRC)\complib\inc;$(CFGSRC)\inc;$(SDK_INC_PATH)\atl30;..\..\..\..\inetsrv\iis\iisrearc\import\inc
+
+SOURCES=\
+        ..\..\catinc\comexp.idl \
+        ..\..\catinc\export.idl \
+        ..\..\catinc\import.idl \
+        ..\..\catinc\register.idl \
+        ..\..\catinc\catsrv.idl \
+        ..\..\catinc\sdtread.idl \
+        ..\schema\schemablobs.cpp \
+        simpletable.cpp \
+        clbdtdisp.cpp \
+        sdtclb_com.cpp
