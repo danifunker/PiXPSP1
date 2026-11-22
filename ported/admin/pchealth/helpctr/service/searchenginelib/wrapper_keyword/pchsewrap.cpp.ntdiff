@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/searchenginelib/wrapper_keyword/pchsewrap.cpp
+#crlf
+=1 1 159
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &SearchEngine::WrapperKeyword::ExecQuery, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 161 103

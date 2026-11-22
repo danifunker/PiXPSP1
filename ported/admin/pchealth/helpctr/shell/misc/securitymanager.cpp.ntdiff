@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/shell/misc/securitymanager.cpp
+#crlf
+=1 1 79
++			if(SUCCEEDED(Thread_Start( this, &CPCHSecurityManager::ActivateService, NULL ))) /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 81 116

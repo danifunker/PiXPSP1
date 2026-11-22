@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/core/mpc_common/utils.cpp
+#crlf
+=1 1 392
++        int        iTimeZone = (int)abs((int)dTimeZone) /* PiXP: the int abs of the compiler of XP, which took the double as an int */ * 24 * 60;
+=1 394 1536

@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/core/mpc_common/utils_com.cpp
+#crlf
+=1 1 589
++    return Thread_Start( this, &MPC::AsyncInvoke::Thread_Run, NULL ); /* PiXP: a pointer to member written out, as the compiler of today wants it */
+=1 591 477

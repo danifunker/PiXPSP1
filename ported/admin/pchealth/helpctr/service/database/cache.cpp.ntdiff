@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/database/cache.cpp
+#crlf
+=1 1 1179
++    (void)MPC::_MPC_Module.RegisterCallback( this, (void (Taxonomy::Cache::*)())&Taxonomy::Cache::Shutdown /* PiXP: a pointer to member written out, as the compiler of today wants it */ );
+=1 1181 345

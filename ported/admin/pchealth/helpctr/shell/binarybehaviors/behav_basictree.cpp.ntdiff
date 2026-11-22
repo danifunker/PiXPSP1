@@ -1,0 +1,7 @@
+#ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_basictree.cpp
+#crlf
+=1 1 1253
++            m_Timer.Start( this, &CPCHBehavior_BasicTree::TimerCallback_ScrollIntoView, 100 ); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 1255 90
++    __MPC_EXIT_IF_METHOD_FAILS(hr, AttachToEvents( s_events, (CLASS_METHOD)&CPCHBehavior_BasicTree::onMouse )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 1346 310

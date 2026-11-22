@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/scriptingframework/cabinet.cpp
+#crlf
+=1 1 249
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CSAFCabinet::Run, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 251 127

@@ -1,0 +1,6 @@
+#ntdiff nt/admin/pchealth/binary_release/sources
+#crlf
+=1 1 32
++!if $(386) || $(ARM)
++# PiXP: the package of the 32-bit system on ARM, as on x86 (with the layouts of Remote Assistance the ia64 one lacks); the cabinets are data
+=1 34 16

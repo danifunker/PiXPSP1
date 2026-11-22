@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/accounts/slave.cpp
+#crlf
+=1 1 316
++    (void)MPC::_MPC_Module.RegisterCallback( this, (void (CPCHUserProcess::*)())&CPCHUserProcess::Shutdown /* PiXP: a pointer to member written out, as the compiler of today wants it */ );
+=1 318 431

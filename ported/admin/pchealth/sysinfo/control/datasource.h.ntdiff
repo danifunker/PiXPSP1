@@ -1,0 +1,6 @@
+#ntdiff nt/admin/pchealth/sysinfo/control/datasource.h
+#crlf
+=1 1 209
++		catch(COleException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 211 95
+#noeol

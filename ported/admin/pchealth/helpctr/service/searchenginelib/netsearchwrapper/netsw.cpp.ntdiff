@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/searchenginelib/netsearchwrapper/netsw.cpp
+#crlf
+=1 1 402
++    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &SearchEngine::WrapperNetSearch::ExecQuery, NULL ) ); /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 404 103

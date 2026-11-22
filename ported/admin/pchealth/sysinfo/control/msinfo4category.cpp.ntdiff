@@ -1,0 +1,10 @@
+#ntdiff nt/admin/pchealth/sysinfo/control/msinfo4category.cpp
+#crlf
+=1 1 397
++    catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 399 3
++    catch (COleException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 403 75
++    catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 479 327
+#noeol

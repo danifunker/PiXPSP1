@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/helpctr/service/include/trustedscripts.h
+#crlf
+=1 1 250
++    public CComCoClass< CPCHScriptWrapper_ClientSide<pWrappedCLSID>, pWrappedCLSID > /* PiXP: with its arguments: in its base list the class has no injected name yet for the compiler of today */
+=1 252 160
