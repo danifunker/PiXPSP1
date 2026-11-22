@@ -1,0 +1,5 @@
+#ntdiff nt/net/config/netoc/netoc.cpp
+#crlf
+=1 1 1531
++    static const WCHAR c_szDotServices[] = L"." INFSTR_SUBKEY_SERVICES;
+=1 1533 1080

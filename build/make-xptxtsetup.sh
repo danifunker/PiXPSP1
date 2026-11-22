@@ -53,6 +53,13 @@ cpp $L/syssetup.txt $T/syssetup.txt
 cat $T/syssetup.inx $T/syssetup.txt > $T/syssetup.tmp1
 filt $T/syssetup.tmp1 $T/syssetup.tmp2 w
 filt $T/syssetup.tmp2 $O/syssetup.inf r
+# sysoc.inf, the optional components GUI setup installs (and Add or Remove Windows Components lists), the same
+# way: that of the CD is the x86 one
+cpp $S/sysoc.inx $T/sysoc.inx
+cpp $L/sysoc.txt $T/sysoc.txt
+cat $T/sysoc.inx $T/sysoc.txt > $T/sysoc.tmp1
+filt $T/sysoc.tmp1 $T/sysoc.tmp2 w
+filt $T/sysoc.tmp2 $O/sysoc.inf r
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
 # of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
@@ -71,5 +78,5 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
-echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf"
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf"
 '

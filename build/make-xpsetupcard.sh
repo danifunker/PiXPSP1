@@ -28,7 +28,7 @@ KERNEL=$O/xp/kernel/up/ntoskrnl.exe
 NEED="ntdll.dll setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll bcmemmc.sys scsiport.sys classpnp.sys
       disk.sys partmgr.sys ftdisk.sys mountmgr.sys fastfat.sys wmilib.sys bcmvideo.sys videoprt.sys kbdus.dll"
 WANT="kbdclass.sys mouclass.sys bcmusb.sys"
-for f in $O/arcfw.bin $I/SETUPLDR $I/usetup.exe $KERNEL $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf \
+for f in $O/arcfw.bin $I/SETUPLDR $I/usetup.exe $KERNEL $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $O/xp/setup/sysoc.inf \
          $O/xp/hives/SETUPREG.HIV; do
     [ -f $f ] || { echo "make-xpsetupcard: no $f"; exit 1; }
 done
@@ -50,7 +50,7 @@ mkdir -p $S/system32
 cp $I/SETUPLDR $S/setupldr
 # (the loader of the installed system, which setup copies to the system partition: [SystemPartitionFiles])
 [ -f $I/OSLOADER.EXE ] && cp $I/OSLOADER.EXE $S/osloader.exe || echo "   not on the card yet: osloader.exe"
-cp $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $S/
+cp $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $O/xp/setup/sysoc.inf $S/
 cp $O/xp/hives/SETUPREG.HIV $S/setupreg.hiv
 cp $C/EULA.TXT $S/eula.txt
 cp $C/SETUPP.INI $S/setupp.ini
