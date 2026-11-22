@@ -15,7 +15,8 @@ set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 # the assemblies the port builds so far
-[ $# -gt 0 ] || set -- shell/comctl32/v6/multilingual shell/comctl32/policy_6.0/xpsp1/regular
+[ $# -gt 0 ] || set -- shell/comctl32/v6/multilingual shell/comctl32/policy_6.0/xpsp1/regular \
+    windows/advcore/gdiplus/engine/flat/dll windows/advcore/gdiplus/engine/sp1_policy_1.0 base/win32/fusion/syscompact
 docker run --rm -e COMPS="$*" -v "$W":/work -v "$W/../XPSP1":/work/nt:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 V=$(bash xptree.sh) || exit 1
@@ -61,5 +62,18 @@ if [ -d $s6 ]; then
         perl /work/RASPI/tools/xpmakecat.pl $o6/$(basename ${m%.man}).cat $o6/$(basename $m) || exit 1
     done
     echo "   obj/xp/asms/${o6#$A/}: $(ls $o6 | tr "\n" " ")"
+fi
+# GDI+ as version 1.0.0.0 as well, for the same reason (asms\1000 of the CD: the DLL of the first release):
+# the System Compatible assembly (base\win32\fusion\syscompact), by which every process finds gdiplus.dll
+# (shimgvw.dll imports it with no manifest of its own for it), names 1.0.0.0, and webvw.dll converts
+# the default wallpaper through it while setup is in progress
+s1=$A/10100/msft/windows/gdiplus; o1=$A/1000/msft/windows/gdiplus
+if [ -d $s1 ]; then
+    rm -rf $o1; mkdir -p $o1; cp $s1/*.dll $o1/
+    for m in $s1/*.man; do
+        sed "s/version=\"1\.0\.10\.0\"/version=\"1.0.0.0\"/" $m > $o1/$(basename $m)
+        perl /work/RASPI/tools/xpmakecat.pl $o1/$(basename ${m%.man}).cat $o1/$(basename $m) || exit 1
+    done
+    echo "   obj/xp/asms/${o1#$A/}: $(ls $o1 | tr "\n" " ")"
 fi
 '

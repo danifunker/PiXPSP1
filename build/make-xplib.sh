@@ -322,7 +322,12 @@ for p in $(macro PASS0_PUBLISH | tr -d " \t" | tr "}" "\n" | tr -d "{"); do
   done
 done
 skipped=
-for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+# (and the source of the precompiled header, PRECOMPILED_SOURCEFILE, which makefile.def compiles and links
+# with the objects where SOURCES does not name it: stdafx.cpp of wsecmgr and smlogcfg, whose strings and
+# functions are defined there)
+PCSF=$(macro PRECOMPILED_SOURCEFILE | tr -d " ")
+[ -z "$PCSF" ] || ! macro SOURCES | tr " \\\\" "\n/" | grep -qixF "$(basename "$(echo $PCSF | tr "\\\\" /)")" || PCSF=
+for s in $(macro SOURCES) $(macro ARM_SOURCES) $PCSF; do
   [ "$IMPLIB" = 1 ] && continue
   case $s in *.[Cc]|*.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]|*.[Aa][Ss][Mm]) ;; *) continue ;; esac
   [ -z "$ONLY" ] || case " $ONLY " in *" $(basename $(echo $s | tr "\\\\" /)) "*) ;; *) continue ;; esac
