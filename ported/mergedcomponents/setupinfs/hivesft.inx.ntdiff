@@ -17,4 +17,882 @@
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux",0x00000002,"bcmsnd32.dll"
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer",0x00000002,"bcmsnd32.dll"
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\drivers.desc","bcmsnd32.dll",0x00000002,"Raspberry Pi Sound"
-=1 1234 2065
+=1 1234 882
++; The time zones of Windows today (Unicode CLDR windowsZones.xml), their rules of tz 2026f
++; for the years 2028 to 2047 (tools/xptimezones.pl)
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Dateline Standard Time","Display",0x00000002,"(GMT-12:00) International Date Line West"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Dateline Standard Time","Dlt",0x00000002,"Dateline Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Dateline Standard Time","Std",0x00000002,"Dateline Standard Time"
+=1 2119 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Samoa Standard Time","Display",0x00000002,"(GMT+13:00) Samoa"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Samoa Standard Time","Dlt",0x00000002,"Samoa Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Samoa Standard Time","Std",0x00000002,"Samoa Standard Time"
+=1 2129 3
+=1 2862 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Hawaiian Standard Time","Display",0x00000002,"(GMT-10:00) Hawaii"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Hawaiian Standard Time","Dlt",0x00000002,"Hawaiian Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Hawaiian Standard Time","Std",0x00000002,"Hawaiian Standard Time"
+=1 2139 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alaskan Standard Time","Display",0x00000002,"(GMT-09:00) Alaska"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alaskan Standard Time","Dlt",0x00000002,"Alaskan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alaskan Standard Time","Std",0x00000002,"Alaskan Standard Time"
+=1 2149 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time","Display",0x00000002,"(GMT-08:00) Pacific Time (US & Canada)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time","Dlt",0x00000002,"Pacific Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time","Std",0x00000002,"Pacific Standard Time"
+=1 2159 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mountain Standard Time","Display",0x00000002,"(GMT-07:00) Mountain Time (US & Canada)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mountain Standard Time","Dlt",0x00000002,"Mountain Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mountain Standard Time","Std",0x00000002,"Mountain Standard Time"
+=1 2169 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time 2","Display",0x00000002,"(GMT-07:00) La Paz, Mazatlan"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time 2","Dlt",0x00000002,"Mexico Daylight Time 2"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time 2","Std",0x00000002,"Mexico Standard Time 2"
+=1 2179 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\US Mountain Standard Time","Display",0x00000002,"(GMT-07:00) Arizona"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\US Mountain Standard Time","Dlt",0x00000002,"US Mountain Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\US Mountain Standard Time","Std",0x00000002,"US Mountain Standard Time"
+=1 2189 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Standard Time","Display",0x00000002,"(GMT-06:00) Central Time (US & Canada)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Standard Time","Dlt",0x00000002,"Central Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Standard Time","Std",0x00000002,"Central Standard Time"
+=1 2199 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Canada Central Standard Time","Display",0x00000002,"(GMT-06:00) Saskatchewan"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Canada Central Standard Time","Dlt",0x00000002,"Canada Central Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Canada Central Standard Time","Std",0x00000002,"Canada Central Standard Time"
+=1 2209 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time","Display",0x00000002,"(GMT-06:00) Guadalajara, Mexico City, Monterrey"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time","Dlt",0x00000002,"Mexico Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time","Std",0x00000002,"Mexico Standard Time"
+=1 2219 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mexico Standard Time","TZI",0x00030003,\
+=1 2212 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central America Standard Time","Display",0x00000002,"(GMT-06:00) Central America"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central America Standard Time","Dlt",0x00000002,"Central America Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central America Standard Time","Std",0x00000002,"Central America Standard Time"
+=1 2229 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time","Display",0x00000002,"(GMT-05:00) Eastern Time (US & Canada)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time","Dlt",0x00000002,"Eastern Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time","Std",0x00000002,"Eastern Standard Time"
+=1 2239 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\US Eastern Standard Time","Display",0x00000002,"(GMT-05:00) Indiana (East)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\US Eastern Standard Time","Dlt",0x00000002,"US Eastern Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\US Eastern Standard Time","Std",0x00000002,"US Eastern Standard Time"
+=1 2249 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Pacific Standard Time","Display",0x00000002,"(GMT-05:00) Bogota, Lima, Quito, Rio Branco"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Pacific Standard Time","Dlt",0x00000002,"SA Pacific Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Pacific Standard Time","Std",0x00000002,"SA Pacific Standard Time"
+=1 2259 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Atlantic Standard Time","Display",0x00000002,"(GMT-04:00) Atlantic Time (Canada)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Atlantic Standard Time","Dlt",0x00000002,"Atlantic Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Atlantic Standard Time","Std",0x00000002,"Atlantic Standard Time"
+=1 2269 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Western Standard Time","Display",0x00000002,"(GMT-04:00) Georgetown, La Paz, Manaus, San Juan"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Western Standard Time","Dlt",0x00000002,"SA Western Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Western Standard Time","Std",0x00000002,"SA Western Standard Time"
+=1 2279 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific SA Standard Time","Display",0x00000002,"(GMT-04:00) Santiago"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific SA Standard Time","Dlt",0x00000002,"Pacific SA Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific SA Standard Time","Std",0x00000002,"Pacific SA Standard Time"
+=1 2289 4
++00,00,04,00,06,00,01,00,17,00,3b,00,3b,00,e7,03,\
++00,00,09,00,06,00,01,00,17,00,3b,00,3b,00,e7,03
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Newfoundland Standard Time","Display",0x00000002,"(GMT-03:30) Newfoundland"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Newfoundland Standard Time","Dlt",0x00000002,"Newfoundland Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Newfoundland Standard Time","Std",0x00000002,"Newfoundland Standard Time"
+=1 2299 4
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. South America Standard Time","Display",0x00000002,"(GMT-03:00) Brasilia"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. South America Standard Time","Dlt",0x00000002,"E. South America Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. South America Standard Time","Std",0x00000002,"E. South America Standard Time"
+=1 2309 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Eastern Standard Time","Display",0x00000002,"(GMT-03:00) Cayenne, Fortaleza"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Eastern Standard Time","Dlt",0x00000002,"SA Eastern Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SA Eastern Standard Time","Std",0x00000002,"SA Eastern Standard Time"
+=1 2319 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Greenland Standard Time","Display",0x00000002,"(GMT-03:00) Greenland"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Greenland Standard Time","Dlt",0x00000002,"Greenland Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Greenland Standard Time","Std",0x00000002,"Greenland Standard Time"
+=1 2329 3
+=1 2342 1
++00,00,0a,00,00,00,05,00,00,00,00,00,00,00,00,00,\
++00,00,03,00,06,00,05,00,17,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mid-Atlantic Standard Time","Display",0x00000002,"(GMT-02:00) Coordinated Universal Time-02"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mid-Atlantic Standard Time","Dlt",0x00000002,"Mid-Atlantic Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mid-Atlantic Standard Time","Std",0x00000002,"Mid-Atlantic Standard Time"
+=1 2339 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azores Standard Time","Display",0x00000002,"(GMT-01:00) Azores"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azores Standard Time","Dlt",0x00000002,"Azores Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azores Standard Time","Std",0x00000002,"Azores Standard Time"
+=1 2349 4
+=1 2443 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cape Verde Standard Time","Display",0x00000002,"(GMT-01:00) Cabo Verde Is."
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cape Verde Standard Time","Dlt",0x00000002,"Cape Verde Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cape Verde Standard Time","Std",0x00000002,"Cape Verde Standard Time"
+=1 2359 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GMT Standard Time","Display",0x00000002,"(GMT) Dublin, Edinburgh, Lisbon, London"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GMT Standard Time","Dlt",0x00000002,"GMT Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GMT Standard Time","Std",0x00000002,"GMT Standard Time"
+=1 2369 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GMT Standard Time","TZI",0x00030003,\
+=1 2372 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Greenwich Standard Time","Display",0x00000002,"(GMT) Monrovia, Reykjavik"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Greenwich Standard Time","Dlt",0x00000002,"Greenwich Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Greenwich Standard Time","Std",0x00000002,"Greenwich Standard Time"
+=1 2379 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Europe Standard Time","Display",0x00000002,"(GMT+01:00) Belgrade, Bratislava, Budapest, Ljubljana, Prague"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Europe Standard Time","Dlt",0x00000002,"Central Europe Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Europe Standard Time","Std",0x00000002,"Central Europe Standard Time"
+=1 2389 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central European Standard Time","Display",0x00000002,"(GMT+01:00) Sarajevo, Skopje, Warsaw, Zagreb"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central European Standard Time","Dlt",0x00000002,"Central European Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central European Standard Time","Std",0x00000002,"Central European Standard Time"
+=1 2399 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Romance Standard Time","Display",0x00000002,"(GMT+01:00) Brussels, Copenhagen, Madrid, Paris"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Romance Standard Time","Dlt",0x00000002,"Romance Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Romance Standard Time","Std",0x00000002,"Romance Standard Time"
+=1 2409 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Europe Standard Time","Display",0x00000002,"(GMT+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Europe Standard Time","Dlt",0x00000002,"W. Europe Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Europe Standard Time","Std",0x00000002,"W. Europe Standard Time"
+=1 2419 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Central Africa Standard Time","Display",0x00000002,"(GMT+01:00) West Central Africa"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Central Africa Standard Time","Dlt",0x00000002,"W. Central Africa Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Central Africa Standard Time","Std",0x00000002,"W. Central Africa Standard Time"
+=1 2429 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Europe Standard Time","Display",0x00000002,"(GMT+02:00) Chisinau"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Europe Standard Time","Dlt",0x00000002,"E. Europe Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Europe Standard Time","Std",0x00000002,"E. Europe Standard Time"
+=1 2439 4
+=1 2463 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Egypt Standard Time","Display",0x00000002,"(GMT+02:00) Cairo"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Egypt Standard Time","Dlt",0x00000002,"Egypt Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Egypt Standard Time","Std",0x00000002,"Egypt Standard Time"
+=1 2449 4
++00,00,0a,00,04,00,05,00,17,00,3b,00,3b,00,e7,03,\
++00,00,04,00,05,00,05,00,00,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\FLE Standard Time","Display",0x00000002,"(GMT+02:00) Helsinki, Kyiv, Riga, Sofia, Tallinn, Vilnius"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\FLE Standard Time","Dlt",0x00000002,"FLE Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\FLE Standard Time","Std",0x00000002,"FLE Standard Time"
+=1 2459 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GTB Standard Time","Display",0x00000002,"(GMT+02:00) Athens, Bucharest"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GTB Standard Time","Dlt",0x00000002,"GTB Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\GTB Standard Time","Std",0x00000002,"GTB Standard Time"
+=1 2469 4
+=1 2463 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Israel Standard Time","Display",0x00000002,"(GMT+02:00) Jerusalem"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Israel Standard Time","Dlt",0x00000002,"Jerusalem Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Israel Standard Time","Std",0x00000002,"Jerusalem Standard Time"
+=1 2479 4
+=1 2153 1
++00,00,03,00,05,00,04,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Africa Standard Time","Display",0x00000002,"(GMT+02:00) Harare, Pretoria"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Africa Standard Time","Dlt",0x00000002,"South Africa Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Africa Standard Time","Std",0x00000002,"South Africa Standard Time"
+=1 2489 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russian Standard Time","Display",0x00000002,"(GMT+03:00) Moscow, St. Petersburg"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russian Standard Time","Dlt",0x00000002,"Russian Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russian Standard Time","Std",0x00000002,"Russian Standard Time"
+=1 2499 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arab Standard Time","Display",0x00000002,"(GMT+03:00) Kuwait, Riyadh"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arab Standard Time","Dlt",0x00000002,"Arab Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arab Standard Time","Std",0x00000002,"Arab Standard Time"
+=1 2509 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Africa Standard Time","Display",0x00000002,"(GMT+03:00) Nairobi"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Africa Standard Time","Dlt",0x00000002,"E. Africa Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Africa Standard Time","Std",0x00000002,"E. Africa Standard Time"
+=1 2519 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arabic Standard Time","Display",0x00000002,"(GMT+03:00) Baghdad"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arabic Standard Time","Dlt",0x00000002,"Arabic Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arabic Standard Time","Std",0x00000002,"Arabic Standard Time"
+=1 2529 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Iran Standard Time","Display",0x00000002,"(GMT+03:30) Tehran"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Iran Standard Time","Dlt",0x00000002,"Iran Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Iran Standard Time","Std",0x00000002,"Iran Standard Time"
+=1 2539 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arabian Standard Time","Display",0x00000002,"(GMT+04:00) Abu Dhabi, Muscat"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arabian Standard Time","Dlt",0x00000002,"Arabian Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Arabian Standard Time","Std",0x00000002,"Arabian Standard Time"
+=1 2549 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Caucasus Standard Time","Display",0x00000002,"(GMT+04:00) Yerevan"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Caucasus Standard Time","Dlt",0x00000002,"Caucasus Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Caucasus Standard Time","Std",0x00000002,"Caucasus Standard Time"
+=1 2559 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Afghanistan Standard Time","Display",0x00000002,"(GMT+04:30) Kabul"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Afghanistan Standard Time","Dlt",0x00000002,"Afghanistan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Afghanistan Standard Time","Std",0x00000002,"Afghanistan Standard Time"
+=1 2569 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ekaterinburg Standard Time","Display",0x00000002,"(GMT+05:00) Ekaterinburg"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ekaterinburg Standard Time","Dlt",0x00000002,"Ekaterinburg Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ekaterinburg Standard Time","Std",0x00000002,"Ekaterinburg Standard Time"
+=1 2579 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Asia Standard Time","Display",0x00000002,"(GMT+05:00) Ashgabat, Tashkent"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Asia Standard Time","Dlt",0x00000002,"West Asia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Asia Standard Time","Std",0x00000002,"West Asia Standard Time"
+=1 2589 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\India Standard Time","Display",0x00000002,"(GMT+05:30) Chennai, Kolkata, Mumbai, New Delhi"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\India Standard Time","Dlt",0x00000002,"India Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\India Standard Time","Std",0x00000002,"India Standard Time"
+=1 2599 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Nepal Standard Time","Display",0x00000002,"(GMT+05:45) Kathmandu"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Nepal Standard Time","Dlt",0x00000002,"Nepal Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Nepal Standard Time","Std",0x00000002,"Nepal Standard Time"
+=1 2609 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Asia Standard Time","Display",0x00000002,"(GMT+06:00) Astana"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Asia Standard Time","Dlt",0x00000002,"Central Asia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Asia Standard Time","Std",0x00000002,"Central Asia Standard Time"
+=1 2619 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sri Lanka Standard Time","Display",0x00000002,"(GMT+05:30) Sri Jayawardenepura"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sri Lanka Standard Time","Dlt",0x00000002,"Sri Lanka Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sri Lanka Standard Time","Std",0x00000002,"Sri Lanka Standard Time"
+=1 2629 3
+=1 2602 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\N. Central Asia Standard Time","Display",0x00000002,"(GMT+07:00) Novosibirsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\N. Central Asia Standard Time","Dlt",0x00000002,"N. Central Asia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\N. Central Asia Standard Time","Std",0x00000002,"N. Central Asia Standard Time"
+=1 2639 3
+=1 2662 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Myanmar Standard Time","Display",0x00000002,"(GMT+06:30) Yangon (Rangoon)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Myanmar Standard Time","Dlt",0x00000002,"Myanmar Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Myanmar Standard Time","Std",0x00000002,"Myanmar Standard Time"
+=1 2649 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SE Asia Standard Time","Display",0x00000002,"(GMT+07:00) Bangkok, Hanoi, Jakarta"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SE Asia Standard Time","Dlt",0x00000002,"SE Asia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\SE Asia Standard Time","Std",0x00000002,"SE Asia Standard Time"
+=1 2659 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Asia Standard Time","Display",0x00000002,"(GMT+07:00) Krasnoyarsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Asia Standard Time","Dlt",0x00000002,"North Asia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Asia Standard Time","Std",0x00000002,"North Asia Standard Time"
+=1 2669 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\China Standard Time","Display",0x00000002,"(GMT+08:00) Beijing, Chongqing, Hong Kong, Urumqi"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\China Standard Time","Dlt",0x00000002,"China Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\China Standard Time","Std",0x00000002,"China Standard Time"
+=1 2679 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Singapore Standard Time","Display",0x00000002,"(GMT+08:00) Kuala Lumpur, Singapore"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Singapore Standard Time","Dlt",0x00000002,"Malay Peninsula Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Singapore Standard Time","Std",0x00000002,"Malay Peninsula Standard Time"
+=1 2689 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Taipei Standard Time","Display",0x00000002,"(GMT+08:00) Taipei"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Taipei Standard Time","Dlt",0x00000002,"Taipei Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Taipei Standard Time","Std",0x00000002,"Taipei Standard Time"
+=1 2699 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Australia Standard Time","Display",0x00000002,"(GMT+08:00) Perth"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Australia Standard Time","Dlt",0x00000002,"W. Australia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Australia Standard Time","Std",0x00000002,"W. Australia Standard Time"
+=1 2709 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Asia East Standard Time","Display",0x00000002,"(GMT+08:00) Irkutsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Asia East Standard Time","Dlt",0x00000002,"North Asia East Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Asia East Standard Time","Std",0x00000002,"North Asia East Standard Time"
+=1 2719 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Korea Standard Time","Display",0x00000002,"(GMT+09:00) Seoul"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Korea Standard Time","Dlt",0x00000002,"Korea Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Korea Standard Time","Std",0x00000002,"Korea Standard Time"
+=1 2729 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tokyo Standard Time","Display",0x00000002,"(GMT+09:00) Osaka, Sapporo, Tokyo"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tokyo Standard Time","Dlt",0x00000002,"Tokyo Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tokyo Standard Time","Std",0x00000002,"Tokyo Standard Time"
+=1 2739 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yakutsk Standard Time","Display",0x00000002,"(GMT+09:00) Yakutsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yakutsk Standard Time","Dlt",0x00000002,"Yakutsk Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yakutsk Standard Time","Std",0x00000002,"Yakutsk Standard Time"
+=1 2749 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\AUS Central Standard Time","Display",0x00000002,"(GMT+09:30) Darwin"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\AUS Central Standard Time","Dlt",0x00000002,"AUS Central Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\AUS Central Standard Time","Std",0x00000002,"AUS Central Standard Time"
+=1 2759 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cen. Australia Standard Time","Display",0x00000002,"(GMT+09:30) Adelaide"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cen. Australia Standard Time","Dlt",0x00000002,"Cen. Australia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cen. Australia Standard Time","Std",0x00000002,"Cen. Australia Standard Time"
+=1 2769 4
++00,00,04,00,00,00,01,00,03,00,00,00,00,00,00,00,\
+=1 2804 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\AUS Eastern Standard Time","Display",0x00000002,"(GMT+10:00) Canberra, Melbourne, Sydney"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\AUS Eastern Standard Time","Dlt",0x00000002,"AUS Eastern Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\AUS Eastern Standard Time","Std",0x00000002,"AUS Eastern Standard Time"
+=1 2779 4
++00,00,04,00,00,00,01,00,03,00,00,00,00,00,00,00,\
+=1 2804 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Australia Standard Time","Display",0x00000002,"(GMT+10:00) Brisbane"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Australia Standard Time","Dlt",0x00000002,"E. Australia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\E. Australia Standard Time","Std",0x00000002,"E. Australia Standard Time"
+=1 2789 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tasmania Standard Time","Display",0x00000002,"(GMT+10:00) Hobart"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tasmania Standard Time","Dlt",0x00000002,"Tasmania Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tasmania Standard Time","Std",0x00000002,"Tasmania Standard Time"
+=1 2799 4
++00,00,04,00,00,00,01,00,03,00,00,00,00,00,00,00,\
+=1 2804 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Vladivostok Standard Time","Display",0x00000002,"(GMT+10:00) Vladivostok"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Vladivostok Standard Time","Dlt",0x00000002,"Vladivostok Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Vladivostok Standard Time","Std",0x00000002,"Vladivostok Standard Time"
+=1 2809 4
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Pacific Standard Time","Display",0x00000002,"(GMT+10:00) Guam, Port Moresby"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Pacific Standard Time","Dlt",0x00000002,"West Pacific Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Pacific Standard Time","Std",0x00000002,"West Pacific Standard Time"
+=1 2819 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Pacific Standard Time","Display",0x00000002,"(GMT+11:00) Solomon Is., New Caledonia"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Pacific Standard Time","Dlt",0x00000002,"Central Pacific Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Pacific Standard Time","Std",0x00000002,"Central Pacific Standard Time"
+=1 2829 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Fiji Standard Time","Display",0x00000002,"(GMT+12:00) Fiji"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Fiji Standard Time","Dlt",0x00000002,"Fiji Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Fiji Standard Time","Std",0x00000002,"Fiji Standard Time"
+=1 2839 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\New Zealand Standard Time","Display",0x00000002,"(GMT+12:00) Auckland, Wellington"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\New Zealand Standard Time","Dlt",0x00000002,"New Zealand Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\New Zealand Standard Time","Std",0x00000002,"New Zealand Standard Time"
+=1 2849 4
++00,00,04,00,00,00,01,00,03,00,00,00,00,00,00,00,\
++00,00,09,00,00,00,05,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tonga Standard Time","Display",0x00000002,"(GMT+13:00) Nuku'alofa"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tonga Standard Time","Dlt",0x00000002,"Tonga Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tonga Standard Time","Std",0x00000002,"Tonga Standard Time"
+=1 2859 7
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-11","Display",0x00000002,"(GMT-11:00) Coordinated Universal Time-11"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-11","Dlt",0x00000002,"UTC-11"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-11","Std",0x00000002,"UTC-11"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-11","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-11","Index",0x00010001,500
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-11","TZI",0x00030003,\
+=1 2132 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aleutian Standard Time","Display",0x00000002,"(GMT-10:00) Aleutian Islands"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aleutian Standard Time","Dlt",0x00000002,"Aleutian Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aleutian Standard Time","Std",0x00000002,"Aleutian Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aleutian Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aleutian Standard Time","Index",0x00010001,501
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aleutian Standard Time","TZI",0x00030003,\
+=1 2142 1
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Marquesas Standard Time","Display",0x00000002,"(GMT-09:30) Marquesas Islands"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Marquesas Standard Time","Dlt",0x00000002,"Marquesas Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Marquesas Standard Time","Std",0x00000002,"Marquesas Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Marquesas Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Marquesas Standard Time","Index",0x00010001,502
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Marquesas Standard Time","TZI",0x00030003,\
++3a,02,00,00,00,00,00,00,c4,ff,ff,ff,\
+=1 2143 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-09","Display",0x00000002,"(GMT-09:00) Coordinated Universal Time-09"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-09","Dlt",0x00000002,"UTC-09"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-09","Std",0x00000002,"UTC-09"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-09","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-09","Index",0x00010001,503
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-09","TZI",0x00030003,\
+=1 2152 1
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time (Mexico)","Display",0x00000002,"(GMT-08:00) Baja California"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time (Mexico)","Dlt",0x00000002,"Pacific Daylight Time (Mexico)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time (Mexico)","Std",0x00000002,"Pacific Standard Time (Mexico)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time (Mexico)","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time (Mexico)","Index",0x00010001,504
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pacific Standard Time (Mexico)","TZI",0x00030003,\
+=1 2162 1
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-08","Display",0x00000002,"(GMT-08:00) Coordinated Universal Time-08"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-08","Dlt",0x00000002,"UTC-08"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-08","Std",0x00000002,"UTC-08"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-08","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-08","Index",0x00010001,505
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC-08","TZI",0x00030003,\
+=1 2162 1
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\British Columbia Standard Time","Display",0x00000002,"(GMT-07:00) Pacific Time (British Columbia)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\British Columbia Standard Time","Dlt",0x00000002,"British Columbia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\British Columbia Standard Time","Std",0x00000002,"British Columbia Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\British Columbia Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\British Columbia Standard Time","Index",0x00010001,506
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\British Columbia Standard Time","TZI",0x00030003,\
+=1 2192 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yukon Standard Time","Display",0x00000002,"(GMT-07:00) Yukon"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yukon Standard Time","Dlt",0x00000002,"Yukon Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yukon Standard Time","Std",0x00000002,"Yukon Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yukon Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yukon Standard Time","Index",0x00010001,507
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Yukon Standard Time","TZI",0x00030003,\
+=1 2192 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alberta Standard Time","Display",0x00000002,"(GMT-06:00) Mountain Time (Alberta)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alberta Standard Time","Dlt",0x00000002,"Alberta Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alberta Standard Time","Std",0x00000002,"Alberta Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alberta Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alberta Standard Time","Index",0x00010001,508
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Alberta Standard Time","TZI",0x00030003,\
+=1 2212 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Easter Island Standard Time","Display",0x00000002,"(GMT-06:00) Easter Island"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Easter Island Standard Time","Dlt",0x00000002,"Easter Island Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Easter Island Standard Time","Std",0x00000002,"Easter Island Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Easter Island Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Easter Island Standard Time","Index",0x00010001,509
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Easter Island Standard Time","TZI",0x00030003,\
+=1 2202 1
++00,00,04,00,06,00,01,00,16,00,00,00,00,00,00,00,\
++00,00,09,00,06,00,01,00,16,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Manitoba Standard Time","Display",0x00000002,"(GMT-05:00) Manitoba"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Manitoba Standard Time","Dlt",0x00000002,"Manitoba Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Manitoba Standard Time","Std",0x00000002,"Manitoba Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Manitoba Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Manitoba Standard Time","Index",0x00010001,510
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Manitoba Standard Time","TZI",0x00030003,\
+=1 2252 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time (Mexico)","Display",0x00000002,"(GMT-05:00) Chetumal"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time (Mexico)","Dlt",0x00000002,"Eastern Daylight Time (Mexico)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time (Mexico)","Std",0x00000002,"Eastern Standard Time (Mexico)"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time (Mexico)","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time (Mexico)","Index",0x00010001,511
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Eastern Standard Time (Mexico)","TZI",0x00030003,\
+=1 2252 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Haiti Standard Time","Display",0x00000002,"(GMT-05:00) Haiti"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Haiti Standard Time","Dlt",0x00000002,"Haiti Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Haiti Standard Time","Std",0x00000002,"Haiti Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Haiti Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Haiti Standard Time","Index",0x00010001,512
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Haiti Standard Time","TZI",0x00030003,\
+=1 2242 1
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cuba Standard Time","Display",0x00000002,"(GMT-05:00) Havana"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cuba Standard Time","Dlt",0x00000002,"Cuba Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cuba Standard Time","Std",0x00000002,"Cuba Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cuba Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cuba Standard Time","Index",0x00010001,513
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Cuba Standard Time","TZI",0x00030003,\
+=1 2242 1
++00,00,0b,00,00,00,01,00,01,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,00,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turks And Caicos Standard Time","Display",0x00000002,"(GMT-05:00) Turks and Caicos"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turks And Caicos Standard Time","Dlt",0x00000002,"Turks And Caicos Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turks And Caicos Standard Time","Std",0x00000002,"Turks And Caicos Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turks And Caicos Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turks And Caicos Standard Time","Index",0x00010001,514
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turks And Caicos Standard Time","TZI",0x00030003,\
+=1 2242 1
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Paraguay Standard Time","Display",0x00000002,"(GMT-04:00) Asuncion"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Paraguay Standard Time","Dlt",0x00000002,"Paraguay Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Paraguay Standard Time","Std",0x00000002,"Paraguay Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Paraguay Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Paraguay Standard Time","Index",0x00010001,515
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Paraguay Standard Time","TZI",0x00030003,\
+=1 2322 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Venezuela Standard Time","Display",0x00000002,"(GMT-04:00) Caracas"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Venezuela Standard Time","Dlt",0x00000002,"Venezuela Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Venezuela Standard Time","Std",0x00000002,"Venezuela Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Venezuela Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Venezuela Standard Time","Index",0x00010001,516
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Venezuela Standard Time","TZI",0x00030003,\
+=1 2282 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Brazilian Standard Time","Display",0x00000002,"(GMT-04:00) Cuiaba"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Brazilian Standard Time","Dlt",0x00000002,"Central Brazilian Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Brazilian Standard Time","Std",0x00000002,"Central Brazilian Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Brazilian Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Brazilian Standard Time","Index",0x00010001,517
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Central Brazilian Standard Time","TZI",0x00030003,\
+=1 2282 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tocantins Standard Time","Display",0x00000002,"(GMT-03:00) Araguaina"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tocantins Standard Time","Dlt",0x00000002,"Tocantins Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tocantins Standard Time","Std",0x00000002,"Tocantins Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tocantins Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tocantins Standard Time","Index",0x00010001,518
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tocantins Standard Time","TZI",0x00030003,\
+=1 2322 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Argentina Standard Time","Display",0x00000002,"(GMT-03:00) City of Buenos Aires"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Argentina Standard Time","Dlt",0x00000002,"Argentina Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Argentina Standard Time","Std",0x00000002,"Argentina Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Argentina Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Argentina Standard Time","Index",0x00010001,519
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Argentina Standard Time","TZI",0x00030003,\
+=1 2322 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Montevideo Standard Time","Display",0x00000002,"(GMT-03:00) Montevideo"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Montevideo Standard Time","Dlt",0x00000002,"Montevideo Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Montevideo Standard Time","Std",0x00000002,"Montevideo Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Montevideo Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Montevideo Standard Time","Index",0x00010001,520
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Montevideo Standard Time","TZI",0x00030003,\
+=1 2322 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magallanes Standard Time","Display",0x00000002,"(GMT-03:00) Punta Arenas"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magallanes Standard Time","Dlt",0x00000002,"Magallanes Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magallanes Standard Time","Std",0x00000002,"Magallanes Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magallanes Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magallanes Standard Time","Index",0x00010001,521
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magallanes Standard Time","TZI",0x00030003,\
+=1 2322 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saint Pierre Standard Time","Display",0x00000002,"(GMT-03:00) Saint Pierre and Miquelon"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saint Pierre Standard Time","Dlt",0x00000002,"Saint Pierre Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saint Pierre Standard Time","Std",0x00000002,"Saint Pierre Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saint Pierre Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saint Pierre Standard Time","Index",0x00010001,522
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saint Pierre Standard Time","TZI",0x00030003,\
+=1 2312 1
++00,00,0b,00,00,00,01,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,00,00,02,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bahia Standard Time","Display",0x00000002,"(GMT-03:00) Salvador"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bahia Standard Time","Dlt",0x00000002,"Bahia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bahia Standard Time","Std",0x00000002,"Bahia Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bahia Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bahia Standard Time","Index",0x00010001,523
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bahia Standard Time","TZI",0x00030003,\
+=1 2322 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC","Display",0x00000002,"(GMT) Coordinated Universal Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC","Dlt",0x00000002,"UTC"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC","Std",0x00000002,"UTC"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC","Index",0x00010001,524
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC","TZI",0x00030003,\
+=1 2382 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sao Tome Standard Time","Display",0x00000002,"(GMT) Sao Tome"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sao Tome Standard Time","Dlt",0x00000002,"Sao Tome Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sao Tome Standard Time","Std",0x00000002,"Sao Tome Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sao Tome Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sao Tome Standard Time","Index",0x00010001,525
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sao Tome Standard Time","TZI",0x00030003,\
+=1 2382 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Morocco Standard Time","Display",0x00000002,"(GMT+01:00) Casablanca"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Morocco Standard Time","Dlt",0x00000002,"Morocco Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Morocco Standard Time","Std",0x00000002,"Morocco Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Morocco Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Morocco Standard Time","Index",0x00010001,526
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Morocco Standard Time","TZI",0x00030003,\
+=1 2382 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Jordan Standard Time","Display",0x00000002,"(GMT+02:00) Amman"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Jordan Standard Time","Dlt",0x00000002,"Jordan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Jordan Standard Time","Std",0x00000002,"Jordan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Jordan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Jordan Standard Time","Index",0x00010001,527
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Jordan Standard Time","TZI",0x00030003,\
+=1 2512 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Middle East Standard Time","Display",0x00000002,"(GMT+02:00) Beirut"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Middle East Standard Time","Dlt",0x00000002,"Middle East Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Middle East Standard Time","Std",0x00000002,"Middle East Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Middle East Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Middle East Standard Time","Index",0x00010001,528
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Middle East Standard Time","TZI",0x00030003,\
+=1 2442 1
++00,00,0a,00,00,00,05,00,00,00,00,00,00,00,00,00,\
+=1 2444 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Syria Standard Time","Display",0x00000002,"(GMT+02:00) Damascus"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Syria Standard Time","Dlt",0x00000002,"Syria Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Syria Standard Time","Std",0x00000002,"Syria Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Syria Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Syria Standard Time","Index",0x00010001,529
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Syria Standard Time","TZI",0x00030003,\
+=1 2512 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Bank Standard Time","Display",0x00000002,"(GMT+02:00) Gaza, Hebron"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Bank Standard Time","Dlt",0x00000002,"West Bank Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Bank Standard Time","Std",0x00000002,"West Bank Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Bank Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Bank Standard Time","Index",0x00010001,530
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\West Bank Standard Time","TZI",0x00030003,\
+=1 2442 1
++00,00,0a,00,06,00,05,00,02,00,00,00,00,00,00,00,\
++00,00,03,00,06,00,05,00,02,00,00,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Sudan Standard Time","Display",0x00000002,"(GMT+02:00) Juba"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Sudan Standard Time","Dlt",0x00000002,"South Sudan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Sudan Standard Time","Std",0x00000002,"South Sudan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Sudan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Sudan Standard Time","Index",0x00010001,531
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\South Sudan Standard Time","TZI",0x00030003,\
+=1 2482 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Kaliningrad Standard Time","Display",0x00000002,"(GMT+02:00) Kaliningrad"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Kaliningrad Standard Time","Dlt",0x00000002,"Kaliningrad Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Kaliningrad Standard Time","Std",0x00000002,"Kaliningrad Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Kaliningrad Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Kaliningrad Standard Time","Index",0x00010001,532
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Kaliningrad Standard Time","TZI",0x00030003,\
+=1 2482 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sudan Standard Time","Display",0x00000002,"(GMT+02:00) Khartoum"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sudan Standard Time","Dlt",0x00000002,"Sudan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sudan Standard Time","Std",0x00000002,"Sudan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sudan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sudan Standard Time","Index",0x00010001,533
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sudan Standard Time","TZI",0x00030003,\
+=1 2482 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Libya Standard Time","Display",0x00000002,"(GMT+02:00) Tripoli"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Libya Standard Time","Dlt",0x00000002,"Libya Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Libya Standard Time","Std",0x00000002,"Libya Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Libya Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Libya Standard Time","Index",0x00010001,534
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Libya Standard Time","TZI",0x00030003,\
+=1 2482 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Namibia Standard Time","Display",0x00000002,"(GMT+02:00) Windhoek"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Namibia Standard Time","Dlt",0x00000002,"Namibia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Namibia Standard Time","Std",0x00000002,"Namibia Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Namibia Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Namibia Standard Time","Index",0x00010001,535
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Namibia Standard Time","TZI",0x00030003,\
+=1 2482 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turkey Standard Time","Display",0x00000002,"(GMT+03:00) Istanbul"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turkey Standard Time","Dlt",0x00000002,"Turkey Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turkey Standard Time","Std",0x00000002,"Turkey Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turkey Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turkey Standard Time","Index",0x00010001,536
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Turkey Standard Time","TZI",0x00030003,\
+=1 2512 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Belarus Standard Time","Display",0x00000002,"(GMT+03:00) Minsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Belarus Standard Time","Dlt",0x00000002,"Belarus Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Belarus Standard Time","Std",0x00000002,"Belarus Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Belarus Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Belarus Standard Time","Index",0x00010001,537
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Belarus Standard Time","TZI",0x00030003,\
+=1 2512 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Astrakhan Standard Time","Display",0x00000002,"(GMT+04:00) Astrakhan, Ulyanovsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Astrakhan Standard Time","Dlt",0x00000002,"Astrakhan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Astrakhan Standard Time","Std",0x00000002,"Astrakhan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Astrakhan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Astrakhan Standard Time","Index",0x00010001,538
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Astrakhan Standard Time","TZI",0x00030003,\
+=1 2552 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azerbaijan Standard Time","Display",0x00000002,"(GMT+04:00) Baku"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azerbaijan Standard Time","Dlt",0x00000002,"Azerbaijan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azerbaijan Standard Time","Std",0x00000002,"Azerbaijan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azerbaijan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azerbaijan Standard Time","Index",0x00010001,539
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Azerbaijan Standard Time","TZI",0x00030003,\
+=1 2552 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 3","Display",0x00000002,"(GMT+04:00) Izhevsk, Samara"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 3","Dlt",0x00000002,"Russia Time Zone 3"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 3","Std",0x00000002,"Russia Time Zone 3"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 3","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 3","Index",0x00010001,540
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 3","TZI",0x00030003,\
+=1 2552 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mauritius Standard Time","Display",0x00000002,"(GMT+04:00) Port Louis"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mauritius Standard Time","Dlt",0x00000002,"Mauritius Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mauritius Standard Time","Std",0x00000002,"Mauritius Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mauritius Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mauritius Standard Time","Index",0x00010001,541
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Mauritius Standard Time","TZI",0x00030003,\
+=1 2552 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saratov Standard Time","Display",0x00000002,"(GMT+04:00) Saratov"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saratov Standard Time","Dlt",0x00000002,"Saratov Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saratov Standard Time","Std",0x00000002,"Saratov Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saratov Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saratov Standard Time","Index",0x00010001,542
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Saratov Standard Time","TZI",0x00030003,\
+=1 2552 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Georgian Standard Time","Display",0x00000002,"(GMT+04:00) Tbilisi"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Georgian Standard Time","Dlt",0x00000002,"Georgian Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Georgian Standard Time","Std",0x00000002,"Georgian Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Georgian Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Georgian Standard Time","Index",0x00010001,543
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Georgian Standard Time","TZI",0x00030003,\
+=1 2552 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Volgograd Standard Time","Display",0x00000002,"(GMT+04:00) Volgograd"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Volgograd Standard Time","Dlt",0x00000002,"Volgograd Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Volgograd Standard Time","Std",0x00000002,"Volgograd Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Volgograd Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Volgograd Standard Time","Index",0x00010001,544
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Volgograd Standard Time","TZI",0x00030003,\
+=1 2512 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pakistan Standard Time","Display",0x00000002,"(GMT+05:00) Islamabad, Karachi"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pakistan Standard Time","Dlt",0x00000002,"Pakistan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pakistan Standard Time","Std",0x00000002,"Pakistan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pakistan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pakistan Standard Time","Index",0x00010001,545
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Pakistan Standard Time","TZI",0x00030003,\
+=1 2592 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Qyzylorda Standard Time","Display",0x00000002,"(GMT+05:00) Qyzylorda"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Qyzylorda Standard Time","Dlt",0x00000002,"Qyzylorda Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Qyzylorda Standard Time","Std",0x00000002,"Qyzylorda Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Qyzylorda Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Qyzylorda Standard Time","Index",0x00010001,546
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Qyzylorda Standard Time","TZI",0x00030003,\
+=1 2592 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bangladesh Standard Time","Display",0x00000002,"(GMT+06:00) Dhaka"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bangladesh Standard Time","Dlt",0x00000002,"Bangladesh Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bangladesh Standard Time","Std",0x00000002,"Bangladesh Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bangladesh Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bangladesh Standard Time","Index",0x00010001,547
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bangladesh Standard Time","TZI",0x00030003,\
+=1 2622 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Omsk Standard Time","Display",0x00000002,"(GMT+06:00) Omsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Omsk Standard Time","Dlt",0x00000002,"Omsk Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Omsk Standard Time","Std",0x00000002,"Omsk Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Omsk Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Omsk Standard Time","Index",0x00010001,548
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Omsk Standard Time","TZI",0x00030003,\
+=1 2622 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Altai Standard Time","Display",0x00000002,"(GMT+07:00) Barnaul, Gorno-Altaysk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Altai Standard Time","Dlt",0x00000002,"Altai Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Altai Standard Time","Std",0x00000002,"Altai Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Altai Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Altai Standard Time","Index",0x00010001,549
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Altai Standard Time","TZI",0x00030003,\
+=1 2662 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Mongolia Standard Time","Display",0x00000002,"(GMT+07:00) Hovd"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Mongolia Standard Time","Dlt",0x00000002,"W. Mongolia Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Mongolia Standard Time","Std",0x00000002,"W. Mongolia Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Mongolia Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Mongolia Standard Time","Index",0x00010001,550
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\W. Mongolia Standard Time","TZI",0x00030003,\
+=1 2662 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tomsk Standard Time","Display",0x00000002,"(GMT+07:00) Tomsk"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tomsk Standard Time","Dlt",0x00000002,"Tomsk Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tomsk Standard Time","Std",0x00000002,"Tomsk Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tomsk Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tomsk Standard Time","Index",0x00010001,551
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Tomsk Standard Time","TZI",0x00030003,\
+=1 2662 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ulaanbaatar Standard Time","Display",0x00000002,"(GMT+08:00) Ulaanbaatar"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ulaanbaatar Standard Time","Dlt",0x00000002,"Ulaanbaatar Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ulaanbaatar Standard Time","Std",0x00000002,"Ulaanbaatar Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ulaanbaatar Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ulaanbaatar Standard Time","Index",0x00010001,552
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Ulaanbaatar Standard Time","TZI",0x00030003,\
+=1 2682 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aus Central W. Standard Time","Display",0x00000002,"(GMT+08:45) Eucla"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aus Central W. Standard Time","Dlt",0x00000002,"Aus Central W. Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aus Central W. Standard Time","Std",0x00000002,"Aus Central W. Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aus Central W. Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aus Central W. Standard Time","Index",0x00010001,553
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Aus Central W. Standard Time","TZI",0x00030003,\
++f3,fd,ff,ff,00,00,00,00,c4,ff,ff,ff,\
+=1 2123 3
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Transbaikal Standard Time","Display",0x00000002,"(GMT+09:00) Chita"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Transbaikal Standard Time","Dlt",0x00000002,"Transbaikal Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Transbaikal Standard Time","Std",0x00000002,"Transbaikal Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Transbaikal Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Transbaikal Standard Time","Index",0x00010001,554
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Transbaikal Standard Time","TZI",0x00030003,\
+=1 2732 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Korea Standard Time","Display",0x00000002,"(GMT+09:00) Pyongyang"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Korea Standard Time","Dlt",0x00000002,"North Korea Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Korea Standard Time","Std",0x00000002,"North Korea Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Korea Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Korea Standard Time","Index",0x00010001,555
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\North Korea Standard Time","TZI",0x00030003,\
+=1 2732 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Lord Howe Standard Time","Display",0x00000002,"(GMT+10:30) Lord Howe Island"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Lord Howe Standard Time","Dlt",0x00000002,"Lord Howe Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Lord Howe Standard Time","Std",0x00000002,"Lord Howe Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Lord Howe Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Lord Howe Standard Time","Index",0x00010001,556
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Lord Howe Standard Time","TZI",0x00030003,\
++8a,fd,ff,ff,00,00,00,00,e2,ff,ff,ff,\
++00,00,04,00,00,00,01,00,02,00,00,00,00,00,00,00,\
+=1 2804 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bougainville Standard Time","Display",0x00000002,"(GMT+11:00) Bougainville Island"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bougainville Standard Time","Dlt",0x00000002,"Bougainville Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bougainville Standard Time","Std",0x00000002,"Bougainville Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bougainville Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bougainville Standard Time","Index",0x00010001,557
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Bougainville Standard Time","TZI",0x00030003,\
+=1 2832 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 10","Display",0x00000002,"(GMT+11:00) Chokurdakh"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 10","Dlt",0x00000002,"Russia Time Zone 10"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 10","Std",0x00000002,"Russia Time Zone 10"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 10","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 10","Index",0x00010001,558
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 10","TZI",0x00030003,\
+=1 2832 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magadan Standard Time","Display",0x00000002,"(GMT+11:00) Magadan"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magadan Standard Time","Dlt",0x00000002,"Magadan Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magadan Standard Time","Std",0x00000002,"Magadan Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magadan Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magadan Standard Time","Index",0x00010001,559
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Magadan Standard Time","TZI",0x00030003,\
+=1 2832 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Norfolk Standard Time","Display",0x00000002,"(GMT+11:00) Norfolk Island"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Norfolk Standard Time","Dlt",0x00000002,"Norfolk Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Norfolk Standard Time","Std",0x00000002,"Norfolk Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Norfolk Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Norfolk Standard Time","Index",0x00010001,560
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Norfolk Standard Time","TZI",0x00030003,\
+=1 2832 1
++00,00,04,00,00,00,01,00,03,00,00,00,00,00,00,00,\
+=1 2804 2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sakhalin Standard Time","Display",0x00000002,"(GMT+11:00) Sakhalin"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sakhalin Standard Time","Dlt",0x00000002,"Sakhalin Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sakhalin Standard Time","Std",0x00000002,"Sakhalin Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sakhalin Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sakhalin Standard Time","Index",0x00010001,561
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Sakhalin Standard Time","TZI",0x00030003,\
+=1 2832 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 11","Display",0x00000002,"(GMT+12:00) Anadyr, Petropavlovsk-Kamchatsky"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 11","Dlt",0x00000002,"Russia Time Zone 11"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 11","Std",0x00000002,"Russia Time Zone 11"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 11","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 11","Index",0x00010001,562
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Russia Time Zone 11","TZI",0x00030003,\
+=1 2842 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+12","Display",0x00000002,"(GMT+12:00) Coordinated Universal Time+12"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+12","Dlt",0x00000002,"UTC+12"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+12","Std",0x00000002,"UTC+12"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+12","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+12","Index",0x00010001,563
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+12","TZI",0x00030003,\
+=1 2842 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Chatham Islands Standard Time","Display",0x00000002,"(GMT+12:45) Chatham Islands"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Chatham Islands Standard Time","Dlt",0x00000002,"Chatham Islands Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Chatham Islands Standard Time","Std",0x00000002,"Chatham Islands Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Chatham Islands Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Chatham Islands Standard Time","Index",0x00010001,564
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Chatham Islands Standard Time","TZI",0x00030003,\
++03,fd,ff,ff,00,00,00,00,c4,ff,ff,ff,\
++00,00,04,00,00,00,01,00,03,00,2d,00,00,00,00,00,\
++00,00,09,00,00,00,05,00,02,00,2d,00,00,00,00,00
++
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+13","Display",0x00000002,"(GMT+13:00) Coordinated Universal Time+13"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+13","Dlt",0x00000002,"UTC+13"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+13","Std",0x00000002,"UTC+13"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+13","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+13","Index",0x00010001,565
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\UTC+13","TZI",0x00030003,\
+=1 2862 4
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Line Islands Standard Time","Display",0x00000002,"(GMT+14:00) Kiritimati Island"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Line Islands Standard Time","Dlt",0x00000002,"Line Islands Daylight Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Line Islands Standard Time","Std",0x00000002,"Line Islands Standard Time"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Line Islands Standard Time","MapID",0x00000002,"-1,-1"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Line Islands Standard Time","Index",0x00010001,566
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Line Islands Standard Time","TZI",0x00030003,\
++b8,fc,ff,ff,00,00,00,00,c4,ff,ff,ff,\
+=1 2123 3
+=1 2865 434

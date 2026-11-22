@@ -742,3 +742,23 @@ setup would copy that are not built yet.)
   it is off and boots far from the time of its server, which XP's limit made w32time refuse.
   The two values are in the hive from text setup on as well (hivesys.inx), before the service first
   runs.
+- **Time zones of today** (the user, 2026-11-22: "update ALL of the timezones ... 25+ years of time zone
+  changes"; a change to Windows' own data, made on purpose). XP SP1's 74 zones are of 2002: more than
+  half of their rules have changed since (the US and Canada in 2007; Russia, Mexico, Brazil, Iran, Iraq,
+  Turkey, Belarus, Kazakhstan no longer keep daylight time; Samoa crossed the date line; Sri Lanka,
+  Novosibirsk, Chile, Egypt, Israel, Australia, New Zealand, the EU's eastern zones, Greenland), and
+  Windows has 142. `hivesft.inx` now has all 142 (`tools/xptimezones.pl`): the zones of Windows today
+  (Unicode CLDR `windowsZones.xml`), each one's rule computed from the IANA tz database 2026f for the
+  years 2028 to 2047. Among them Canada's of 2026: British Columbia Standard Time (UTC-7), Alberta
+  Standard Time (UTC-6, Alberta and the Northwest Territories), Manitoba Standard Time (UTC-5), all
+  without daylight time, and Yukon Standard Time (UTC-7 since 2020). XP's own 74 keys are kept, with
+  their Index (setup's IndexMapping) and MapID (timedate.cpl's map), and take today's rules and display
+  names; the three Windows renamed take their successors' (Mexico Standard Time, Mexico Standard Time 2,
+  Mid-Atlantic Standard Time). Display names keep XP's "(GMT+hh:mm)". What XP cannot say: one rule a
+  zone for every year (Windows' "dynamic" rules came with Vista), so a zone whose rule is not "the n-th
+  weekday" misses a few years of the twenty: Greenland and the West Bank 4, Israel 3 (the report of the
+  tool lists them); and a system already installed keeps the rule of its own zone in
+  `Control\TimeZoneInformation` until the zone is chosen again in Date and Time. The same tool makes a
+  .reg for an installed XP, and for NT 4.0 and 3.5 (PiNT) their timezone.ini (regini) or a .reg of NT
+  4.0's 51 keys, mapped the same way (GMT, Lisbon Warsaw, Czech, GFT, Sydney, Bangkok, Saudi Arabia
+  Standard Time to today's).
