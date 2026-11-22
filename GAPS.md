@@ -629,3 +629,13 @@ setup would copy that are not built yet.)
   (Public Key, Software Restriction, IP Security policies) are not built. logoff.exe is not built.
   Images: `xp-pi-installed-luna.img.xz` and `xp-setup-sd.img.xz` are in34 now (in30's kept as
   `*.in30.img.xz`).
+- **Devices (clean install in35, 2026-11-22, QEMU)**: the branch `device-inf` is in the main line. Setup
+  installs the devices of the Pi from their INFs (`drivers/inf`): the computer (Raspberry Pi, ARM
+  multiprocessor), the four processors, the SD host and the card's disk, the USB keyboard and mouse
+  (bcmusb as their function driver under kbdclass and mouclass; typed and clicked through in QEMU), the
+  audio, the volume; Device Manager shows no unknown device and no warning. Left as they are: the
+  network adapters (their class installer, netcfgx.dll, is not built; the Ethernet adapter is listed by
+  its hive entries) and the display (not a Plug and Play driver yet: `device-inf-wip`'s conversion
+  stops text setup). Not yet tried on a Pi: a board reports devices QEMU does not (the wireless chip).
+  The computer is named MACHINENAME (the setup step's fallback when it cannot read the name; not looked
+  into).
