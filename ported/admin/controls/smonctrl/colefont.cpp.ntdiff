@@ -1,0 +1,14 @@
+#ntdiff nt/admin/controls/smonctrl/colefont.cpp
+#crlf
+=1 1 192
++    BOOL fBool;
+=1 194 23
++        m_pIFont->get_Italic(&fBool);
++        m_pIFontBold->put_Italic(fBool);
+=1 219 3
++        m_pIFont->get_Underline(&fBool);
++        m_pIFontBold->put_Underline(fBool);
+=1 224 3
++        m_pIFont->get_Strikethrough(&fBool);
++        m_pIFontBold->put_Strikethrough(fBool);
+=1 229 366

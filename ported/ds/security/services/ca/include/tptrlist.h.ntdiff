@@ -1,0 +1,5 @@
+#ntdiff nt/ds/security/services/ca/include/tptrlist.h
+#crlf
+=1 1 49
++    typename TPtrList<C>::TNODEPTR m_pCrt;
+=1 51 118

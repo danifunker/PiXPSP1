@@ -283,7 +283,9 @@
 =1 9553 1 -6 @@:@i:
 =1 9554 5
 =1 9559 4 -6 @@:@i:
-=1 9563 826
+=1 9563 105
++@@:xpsp1res.dll = 1,,,,,,,2,0,0     ; the resources SP1 added (mergedcomponents\xpsp1res of the port)
+=1 9668 721
 +@@:@r:[SourceDisksFiles.arm]
 +@@:@r:bcmemmc.sys  = 1,,,,,,5_,4,0,0,,1,4
 +@@:@r:bcmusb.sys   = 1,,,,,,4_,4,1,,,1,4
