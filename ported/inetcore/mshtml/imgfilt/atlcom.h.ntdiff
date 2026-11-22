@@ -1,0 +1,27 @@
+#ntdiff nt/inetcore/mshtml/imgfilt/atlcom.h
+#crlf
+=1 1 542
++		// PiXP: typename for the type of the template argument, as C++ requires
++		typename T::_OwnerClass* pOwner = (typename T::_OwnerClass*)pv;
+=1 544 518
++	// PiXP: typename for the types of the template argument, as C++ requires
++	CComCachedTearOffObject(void* pv, typename contained::_OwnerClass* pOwner) : m_contained(pv)
+=1 1063 2
++		m_contained.m_pOwner = reinterpret_cast<CComObject<typename contained::_OwnerClass>*>(pOwner);
+=1 1066 213
++// PiXP: typename for a member type of the template, as C++ requires
++typename CComDualImpl<T, piid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 1280 46
++// PiXP: typename for a member type of the template, as C++ requires
++typename CComProvideClassInfo2Impl<pcoclsid, psrcid, plibid, wMajor, wMinor, tihclass>::_tihclass
+=1 1327 32
++#if _MSC_VER >= 1100 // PiXP: template <> whatever bool: the compiler of today predefines no __BOOL_DEFINED and requires it
+=1 1360 10
++#if _MSC_VER >= 1100 // PiXP: template <> whatever bool: the compiler of today predefines no __BOOL_DEFINED and requires it
+=1 1371 14
++#if _MSC_VER >= 1100 // PiXP: template <> whatever bool: the compiler of today predefines no __BOOL_DEFINED and requires it
+=1 1386 17
++#if _MSC_VER >= 1100 // PiXP: template <> whatever bool: the compiler of today predefines no __BOOL_DEFINED and requires it
+=1 1404 264
++#if _MSC_VER >= 1100 // PiXP: template <> whatever bool: the compiler of today predefines no __BOOL_DEFINED and requires it
+=1 1669 333

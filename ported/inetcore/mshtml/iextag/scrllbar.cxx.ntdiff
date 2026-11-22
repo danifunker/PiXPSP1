@@ -1,0 +1,9 @@
+#ntdiff nt/inetcore/mshtml/iextag/scrllbar.cxx
+#crlf
+=1 1 1662
++    CheckResult( _pIncrementer->SetPressedCallback((PFN_PRESSED) &CScrollBar::IncrementCallback)); // PiXP: & and the class for a pointer to member, as C++ requires
+=1 1664 47
++    CheckResult( _pDecrementer->SetPressedCallback((PFN_PRESSED) &CScrollBar::DecrementCallback)); // PiXP: & and the class for a pointer to member, as C++ requires
+=1 1712 47
++    CheckResult( _pSliderThumb->SetMovedCallback((PFN_MOVED) &CScrollBar::MouseMoveCallback)); // PiXP: & and the class for a pointer to member, as C++ requires
+=1 1760 921

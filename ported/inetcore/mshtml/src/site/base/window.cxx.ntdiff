@@ -1,0 +1,18 @@
+#ntdiff nt/inetcore/mshtml/src/site/base/window.cxx
+#crlf
+=1 1 3035
++                                         // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                         &super::GetMemberName,
+=1 3037 4563
++                                                  // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                                  &super::InvokeEx,
+=1 7601 38
++                                                 // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                                 &super::GetDispID,
+=1 7640 26
++                                         // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
+=1 3013 1
+=1 7667 21
++                                         // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                         &super::GetMemberName,
+=1 7689 5614

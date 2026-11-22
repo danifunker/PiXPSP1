@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/setup/ieproj/msinfo/msiedata.cpp
+#crlf
+=1 1 86
++LONG (WINAPI *pfnFindFirstControl)(HANDLE& hFindHandle, HANDLE& hControlHandle, LPCTSTR lpszCachePath); // PiXP: no default argument on a pointer to function (C++ has none; the one call passes NULL)
+=1 88 1708
+#noeol

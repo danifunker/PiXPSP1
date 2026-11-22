@@ -1,0 +1,11 @@
+#ntdiff nt/inetcore/mshtml/src/site/text/dxfrobj.cxx
+#crlf
+=1 1 666
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        &CTextXBag::SetText,
++        &CTextXBag::SetUnicodeText,
++        &CTextXBag::SetCFHTMLText,
++#ifndef NO_RTF
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        &CTextXBag::SetLazyRTFText
+=1 672 465

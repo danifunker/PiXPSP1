@@ -1,0 +1,24 @@
+#ntdiff nt/inetcore/mshtml/src/site/download/htmpost.cxx
+#crlf
+=1 1 451
++                // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                hr = THR(Broadcast(&CHtmParse::Prepare));
+=1 453 22
++                    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                    hr = THR(Broadcast(&CHtmParse::Commit));
+=1 476 21
++                    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                    hr = THR(Broadcast(&CHtmParse::Finish));
+=1 498 521
++                    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                    hr = THR(Broadcast(&CHtmParse::Commit));
+=1 1020 8
++                    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                    hr = THR(Broadcast(&CHtmParse::Prepare));
+=1 1029 121
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        hr = THR(Broadcast(&CHtmParse::Commit));
+=1 438 3
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        hr = THR(Broadcast(&CHtmParse::Prepare));
+=1 1155 1109

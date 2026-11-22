@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/mshtml/src/site/miscelem/eform.cxx
+#crlf
+=1 1 1359
++                                         // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                         (GetGetMemberNamePROC)&super::GetMemberName,
+=1 1361 829

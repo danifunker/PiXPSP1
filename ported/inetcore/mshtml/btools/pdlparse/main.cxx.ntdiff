@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/mshtml/btools/pdlparse/main.cxx
+#crlf
+=1 1 202
++        if ( !fgets ( szLineBuffer, nMaxLen, stdin )  ) // (PiXP: gets is gone from the C run-time; the newline is stripped below)
+=1 204 2326

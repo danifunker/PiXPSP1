@@ -1,0 +1,13 @@
+#ntdiff nt/inetcore/mshtml/btools/pdlparse/parser.cxx
+#crlf
+=1 1 4734
++        // PiXP: the & of a pointer to member in the tables written (C++ requires it); strchr of a const string made a char * again
++        sprintf ( (LPSTR) szPropertyDesc, "%s    &PROPERTYDESC::Handle%sProperty, _T(\"%s\"), %s, (ULONG_PTR)%s,(ULONG_PTR)%s,\n#endif\n    {", szTempBuf,
+=1 4736 1638
++    // PiXP: the & of a pointer to member in the tables written (C++ requires it); strchr of a const string made a char * again
++    while ((szWork = (char *)strchr(szSignature, '*')) != NULL)
+=1 6375 3
++    while ((szWork = (char *)strchr(szSignature, '(')) != NULL)
+=1 6379 3
++    while ((szWork = (char *)strchr(szSignature, ')')) != NULL)
+=1 6383 2808

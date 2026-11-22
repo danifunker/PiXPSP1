@@ -1,0 +1,12 @@
+#ntdiff nt/inetcore/mshtml/src/site/base/attr.cxx
+#crlf
+=1 1 506
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        if (pPropDesc->pfnHandleProperty == &PROPERTYDESC::HandleEnumProperty )
+=1 508 8
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        else if (pPropDesc->pfnHandleProperty == &PROPERTYDESC::HandleUnitValueProperty)
+=1 517 9
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        else if(pPropDesc->pfnHandleProperty == &PROPERTYDESC::HandleColorProperty)
+=1 527 1500

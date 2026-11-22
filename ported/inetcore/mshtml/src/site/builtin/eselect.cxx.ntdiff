@@ -1,0 +1,9 @@
+#ntdiff nt/inetcore/mshtml/src/site/builtin/eselect.cxx
+#crlf
+=1 1 4898
++                                     // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                     (GetDispIDPROC) &super::GetDispID,
+=1 4900 55
++                                         // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                                         (GetGetMemberNamePROC)&super::GetMemberName,
+=1 4956 545
