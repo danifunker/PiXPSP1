@@ -114,8 +114,9 @@ ADEFS="$(macro ASM_DEFINES)"
 # the options of makefile.def (armmk.inc STDFLAGS: /Zp8, /Gy, /W3, string pooling) on the compiler
 # of today: no default libraries, wchar_t as NT unsigned short, no security checks, the C++ of VC7
 # (implicit int too, as VC7 takes it: extern "C" gbJpn98FixPitch of gre, and the names of templates looked up
-# as VC7 looks them up, without typename: the STL of public\sdk\inc\crt)
-CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 -wd4839 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
+# as VC7 looks them up, without typename: the STL of public\sdk\inc\crt; and a pointer to a member named
+# without its &, as VC7 takes it: the tearoff tables of inetcore\mshtml, some 500 of them, and those its pdlparse writes)
+CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 -wd4839 -wd4867 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
 
 # (run-time type information where the sources ask for it, USE_RTTI of makefile.def: /GR. Without it
 # a dynamic_cast reads type data that is not there: mmc.exe)
@@ -158,9 +159,12 @@ $(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]arm[\\\\/][^;]*$" | grep
   MACROS="$MACROS
 C_PREPROCESSOR=cl -nologo $INCS $CDEFS -EP -Tc
 C_PREPROCESSOR_NAME=cl
-C_PREPROCESSOR_FLAGS=-nologo $INCS $CDEFS -EP -Tc"
+C_PREPROCESSOR_FLAGS=-nologo $INCS $CDEFS -EP -Tc
+CPPXX=-nologo $INCS $CDEFS -EP"
   # (with the include paths of the component, as makefile.def has them in the flags of the
   # preprocessor: the .uix of shellstyle include directuipp.h of INCLUDES)
+  # (and those flags without -Tc, CPPXX of makefile.def, which a rule writes to a response file of the
+  # preprocessor: .pdl.hdl of inetcore\\mshtml\\types)
   # (and those of the machine its rules name: $(O)\sysstubs.$(ASM_SUFFIX), ..\$(TARGET_DIRECTORY)\table.stb)
   MACROS="$MACROS
 $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTORY|TARGET_BRACES)=")"
@@ -182,8 +186,13 @@ MIDL_CPP=/work/RASPI/obj/host/MIDLCPP.EXE"
 # and dlldata.c of an OLE one (PASS0_SOURCEDIR, MIDL_UUIDDIR), which SOURCES then name
 pdir() { local v=$(macro $1 | tr -d " "); v=${v:-$2}; inview $(echo $v | tr "\\\\" /); }
 # (and an interface of NTTARGETFILE0 that SOURCES does not name: $(O)\notify.idl of syncmgr\lib, copied there and
-# compiled by the same rule for its header and client stub)
-for s in $(echo $(macro SOURCES) $(macro NTTARGETFILE0 | tr " " "\n" | grep -i "[.]idl$") | tr " " "\n" | awk "!seen[tolower(\$0)]++"); do
+# compiled by the same rule for its header and client stub; as makefile.def compiles it, for its header that
+# NTTARGETFILE0 names, or a stub that SOURCES names: an interface that is only a target of the makefile.inc of
+# the component, which compiles it itself or not at all, is not compiled here: mshtml.idl, mshtmtmp.idl and
+# interned.idl of inetcore\\mshtml\\types, which its rules make of the interfaces pdlparse writes)
+NT0IDL=$(for i in $(macro NTTARGETFILE0 | tr " " "\n" | grep -i "[.]idl$"); do b=$(basename "$(echo $i | tr "\\\\" /)"); b=${b%.*}
+  if macro NTTARGETFILE0 | tr " \\\\" "\n/" | grep -qixE "(.*/)?$b[.]h" || macro SOURCES | tr " \\\\" "\n/" | grep -qixE "(.*/)?${b}_[a-z][.]c"; then echo $i; fi; done)
+for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)]++"); do
   case $s in *.[Ii][Dd][Ll]) ;; *) continue ;; esac
   f=$(inview $s); b=$(basename $f); b=${b%.*}
   # (an interface the makefile.inc of the component copies beside it first: audiosrv.idl of winmm\daytona)
@@ -277,6 +286,15 @@ if [ -n "$MK" ]; then
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; fi ;;
     esac
+  done
+  # (and the files of $(O) of NTTARGETFILES that are no library, which its makefile.inc makes in pass 1 by its
+  # rules: funcsig.cxx and funcsig.hxx of inetcore\\mshtml\\types, by pdlparse of the signatures pass 0
+  # gathered, which the sources of mshtml include; one that is not made is said, the build goes on)
+  for t in $(macro NTTARGETFILES); do
+    t=$(echo $t | tr "\\\\" /)
+    case $t in *.[Ll][Ii][Bb]) continue ;; obj/arm/*) ;; *) continue ;; esac
+    NMK_RULE=1 nmk ${COMP} $MK $O/${t#obj/arm/} $O > /dev/null 2>&1 || continue
+    run ${COMP} $MK $O/${t#obj/arm/} $O 2> $W/nt1.err && echo "   pass 1: $t" || echo "   pass 1: $t not made ($(grep -m1 -v "^ " $W/nt1.err | tr -s " " | cut -c1-120))"
   done
 fi
 # the message files of SOURCES in the directory of the component, as makefile.def compiles them
@@ -383,6 +401,16 @@ pwait
 echo "   $PAROK compiled, $PARFAIL failed$([ -e $DIR/missing ] && echo ", sources missing")"
 [ $PARFAIL -eq 0 ] && [ ! -e $DIR/missing ] || exit 1
 # (a component of no target whose sources are all interfaces and messages: pass 0 was all of it)
+# (and resource scripts, which makefile.def compiles there for the image that links the .res by its path:
+# forms3r.res of inetcore\\mshtml\\src\\f3\\rsrc, in the TARGETLIBS of mshtml.dll; beside the libraries of
+# the component, as those of a library directory below)
+if [ $TT = NOTARGET ] && [ $PAROK -eq 0 ]; then
+  for s in $(macro SOURCES); do
+    case $s in *.[Rr][Cc]) ;; *) continue ;; esac
+    f=$(inview $s); [ -f "$f" ] || continue; b=$(basename $f); b=${b%.*}
+    (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+  done
+fi
 [ $TT = NOTARGET ] && [ $PAROK -eq 0 ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
 [ -z "$ONLY" ] || exit 0
 # (a library with the objects of the libraries of OBJLIBFILES, as makefile.def merges them: the
@@ -600,6 +628,9 @@ KLIB=; case $TT in LIBRARY) ;; DYNLINK) KLIB=$(SRCMACROS="MAKEDLL=1" bash srcmac
 # run-time, then TARGETLIBS, so that the DllMain of a library of LINKLIBS, that of ole32 in class.lib, is
 # there before the run-time offers its own; a program the run-time and TARGETLIBS first)
 LORDER="$KLIB $(macro TARGETLIBS) $(macro LINKLIBS)"; [ $TT = DYNLINK ] && LORDER="$(macro LINKLIBS) $KLIB $(macro TARGETLIBS)"
+# (and BO_LIB, which makefile.def links right after the objects, before every other library, with
+# BO_LIB2, ntdll.lib, after them all: MPC_Common.lib of pchealth, which helpsvc.exe and pchsvc.dll name so)
+[ -z "$(macro BO_LIB | tr -d " ")" ] || LORDER="$(macro BO_LIB) $LORDER ntdll.lib"
 # (and the libraries a sources file names as CRTLIBS, which makefile.def links after the others: a
 # component puts a library of its own there to have it searched last, the proxy of els.dll)
 LORDER="$LORDER $(macro CRTLIBS | tr " " "\n" | grep -i "\.lib" | grep -v "^\$(" | tr "\n" " ")"
