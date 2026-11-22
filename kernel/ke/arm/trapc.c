@@ -294,8 +294,16 @@ Routine Description:
 
     case THUMB_DEBUG_SERVICE:
         ExceptionRecord->ExceptionCode = STATUS_BREAKPOINT;
-        ExceptionRecord->NumberParameters = 1;
+
+        //
+        // The service in r12, and the return address of its caller: a stop for a
+        // breakpoint no debugger takes (0x1E: KMODE_EXCEPTION_NOT_HANDLED) then names
+        // in its fourth parameter who called DbgBreakPoint.
+        //
+
+        ExceptionRecord->NumberParameters = 2;
         ExceptionRecord->ExceptionInformation[0] = TrapFrame->R12;
+        ExceptionRecord->ExceptionInformation[1] = TrapFrame->Lr;
         break;
 
     case THUMB_DIVIDE_BY_0:
