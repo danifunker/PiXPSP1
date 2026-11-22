@@ -1,26 +1,18 @@
 #ntdiff nt/public/sdk/inc/crt/valarray
 #crlf
-=1 1 865
-+	valarray<_Ty>& typename valarray<_Ty>::operator=(
-=1 867 5
+=1 1 871
 +	valarray<_Ty> typename valarray<_Ty>::operator[](slice _Sl) const
 =1 873 2
 +	slice_array<_Ty> typename valarray<_Ty>::operator[](slice _Sl)
-=1 876 3
-+	valarray<_Ty>& typename valarray<_Ty>::operator=(
-=1 880 5
+=1 876 9
 +	valarray<_Ty> typename valarray<_Ty>::operator[](
 =1 886 3
 +	gslice_array<_Ty> typename valarray<_Ty>::operator[](
-=1 890 4
-+	valarray<_Ty>& typename valarray<_Ty>::operator=(
-=1 895 8
+=1 890 13
 +	valarray<_Ty> typename valarray<_Ty>::operator[](
 =1 904 3
 +	mask_array<_Ty> typename valarray<_Ty>::operator[](
-=1 908 4
-+	valarray<_Ty>& typename valarray<_Ty>::operator=(
-=1 913 4
+=1 908 9
 +	valarray<_Ty> typename valarray<_Ty>::operator[](
 =1 918 3
 +	indirect_array<_Ty> typename valarray<_Ty>::operator[](
