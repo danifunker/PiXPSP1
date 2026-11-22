@@ -47,7 +47,18 @@ setup would copy that are not built yet.)
   system.
 - **ole32** is built without the hooks of Wx86, the x86 emulator of XP's RISC ports (`WX86OLE`), which
   ARM does not have: `CoGetIIDFromMarshaledInterface` and `Wx86LoadNotification` are not exported.
-- **C run-time**: `msvcrt.dll` is still PINT's NT 4.0 run-time; XP's `base\crts` is not built.
+- **RSA in rsa32** (`ported/ds/security/rsa32/rsapub.c`): the port's own BSafeDecPrivate (termsrv.dll),
+  BSafeComputeKeySizes and BSafeMakeKeyPair (mstlsapi.dll), beside BSafeEncPublic, in the key layout
+  rsaenh reads. Key pairs always take the public exponent 65537 (XP's default is not known); moduli of 64
+  to 4096 bits in steps of 16, primes by a small-prime sieve and 24 rounds of Miller-Rabin over randlib's
+  NewGenRandom. The private operation does not use the Chinese remainder theorem, so it is slow for long
+  keys. Checked against openssl, not against Microsoft's rsa32.lib.
+- **C run-time**: `msvcrt.dll` is still PINT's NT 4.0 run-time; XP's `base\crts` is not built. Its
+  `__C_specific_handler` does not read the scope tables of the compiler of the port, and the DLL entry
+  of msvcrt.lib takes it for every image that links the run-time DLL (255 of them): an exception unwound
+  through a `__try` of such an image hung or killed its thread (crypt32.dll in winlogon, and the logon
+  never came). The card's msvcrt.dll has that export forwarded to ntdll's (`tools/xpforward.pl`, in
+  `build/make-xpcddata.sh`); the rest of the DLL is PINT's.
 
 ## Setup and logon
 
@@ -705,7 +716,27 @@ setup would copy that are not built yet.)
     the DirectInput maps. No source in any tree, and left out: VML (vgx.dll), Search Assistant
     (srchui.dll), the Office text converter (msconv97.dll). Left
     out: Outlook Express and the Address Book, the Internet Connection Wizard, Flash (discontinued),
-    BITS (mostly for Windows Update); MDAC and Windows Media Player deferred.
+    BITS (mostly for Windows Update); MDAC and Windows Media Player deferred. The optional components of
+    `sysoc.inf` (made for ARM from sysoc.inx, `build/make-xptxtsetup.sh`) left x86-only (`@i`): Windows
+    Update's (AutoUpdate, RootAutoUpdate); those with no source in any tree (Tablet PC, the FrontPage
+    server extensions, DTC, Pinball, Media Center and Freestyle); Outlook Express' (OEAccess) and Windows
+    Media Player's (WMPOCM); Message Queuing (msmq, whose setup needs much of MSMQ's own build, and which
+    nothing requires); IIS's SMTP service (ims, imsinsnt.dll: nothing else needs it, and CDO sends mail
+    through another server; the user, 2026-11-22); and COM+ (com, comsetup.dll) until its catalog is
+    rebuilt. Indexing (IndexSrv_System) stays, as long as it builds.
+- **Root certificates and SHA-2**: XP's own third-party roots (initpki's `certs\authroots.sst`, of
+  2002) have mostly expired, and with Windows Update left out nothing would replace them (XP's root
+  update, the RootAutoUpdate component, fetches them from Windows Update). Setup instead installs those
+  of Mozilla's root program today (curl's cacert.pem of 2026-11-05, `third_party/mozilla-roots`,
+  `tools/xpsst.pl` in initpki's makefile.inc) into the local machine's AuthRoot store, each trusted for
+  server authentication. Microsoft's own roots (`certs\roots.sst`) are XP's, unchanged. crypt32 knows
+  SHA-256, SHA-384 and SHA-512 and RSA signatures with them (`oidinfo.cpp`, as Server 2003 SP1 and XP
+  SP3 have them), verified in rsaenh's provider of type PROV_RSA_AES. Not done: **elliptic curves**
+  (ECDSA, the 39 roots of an EC key in the bundle are left out: XP has no ECC provider, and Wine's
+  is written over bcrypt.dll), **TLS 1.1 and 1.2** (schannel.dll, XP's own code linked by the build file of Server 2003, whose `lsa\domestic` XP's tree lacks, speaks SSL 3.0 and TLS 1.0, so
+  most sites of today still refuse Internet Explorer's connection whatever the roots), SHA-2 in
+  Authenticode (wintrust) and in the legacy CryptVerifyCertificateSignature (the Ex form, which chains
+  use, has it). The disallowed store is XP's.
 - **Left out on purpose**: Windows Update and Automatic Updates (wuaucpl.cpl, wuauserv/wuauclt,
   wupdmgr.exe), which the port will not use (the user, 2026-11-22). Not control panels of SP1, so not
   missing: netsetup.cpl (the Network Setup Wizard's, SP2; SP1 starts the wizard as hnetwiz.dll),

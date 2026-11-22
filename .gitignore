@@ -666,3 +666,7 @@ ported/ds/security/protocols/schannel/spbase/domsrv/sources
 ported/ds/security/protocols/schannel/spbase/domsrv/makefile
 ported/ds/security/protocols/schannel/spbase/domsrv/spbase.h
 ported/ds/security/protocols/schannel/lsa/domestic/sslp.h
+# generated at the build from the CD's clbcatq.dll (tools/xpcomplusdata.pl)
+ported/com/complus/clbcatq/stdispenser/stwiring.cpp
+ported/com/complus/clbcatq/sdtfxd/sdtfxd_data.cpp
+ported/com/complus/clbcatq/schema/schemablobs.cpp
