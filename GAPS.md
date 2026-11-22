@@ -731,6 +731,11 @@ setup would copy that are not built yet.)
   now calls the interrupt shared on a BCM2711 and the HAL keeps it so; bcmemmc and bcmwlan take a
   shared line. Found with `sd_trace=1` of config.txt: the firmware adds the load options SOS and
   SDTRACE, and bcmemmc writes its steps to the PL011 (the serial port) directly.
+  With this firmware and HAL the user's Pi 4B, Pi 3, Pi 3A+ and Pi Zero 2 W boot (2026-11-22). One boot of
+  the Pi 3A+ with them stopped once at STOP 0x1E (a breakpoint, DbgBreakPoint, of a caller the stop did
+  not name) after the splash screen and did not again; the kernel now records the caller of such a
+  breakpoint in the fourth parameter (trapc.c), should it come back. The Pi Zero W and the Pi 1 cannot
+  run the port: ARMv6 (ARM1176), and the port is ARMv7.
 - **Windows Time** sets no limit to the correction of the clock for a computer not in a domain
   (`MaxPosPhaseCorrection`, `MaxNegPhaseCorrection` 0xFFFFFFFF, w32time register.cpp; XP: 54000 s,
   15 hours, which domain members and controllers have unlimited already): a Pi keeps no time while
