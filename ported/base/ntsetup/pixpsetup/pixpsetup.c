@@ -16,6 +16,8 @@ Abstract:
       - waits for SAM (WaitForSamService of syssetup.c);
       - installs the side by side assemblies of the installation source
         (SideBySidePopulateCopyQueue and SideBySideFinish of copy.c);
+      - makes the activation context of its manifest the default of the process
+        (SideBySideCreateSyssetupContext of copy.c), for the DLLs it registers;
       - names the account domain after the computer (SetAccountsDomainSid of
         syssetup\security.c);
       - puts the computer in the workgroup WORKGROUP (the network setup's
@@ -508,6 +510,56 @@ Routine Description:
 
     FreeLibrary(Sxs);
     return;
+}
+
+static
+VOID
+CreateSetupContext (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function gives the process the activation context of its manifest
+    as its default, once the assemblies are installed, as GUI setup does
+    (SideBySideCreateSyssetupContext of syssetup\copy.c, from
+    syssetup.manifest): the DLLs registered here in the process need GDI+
+    (shimgvw.dll imports gdiplus.dll, which webvw.dll uses to make Bliss.bmp
+    of the default wallpaper) and the common controls of version 6, and the
+    context of the System Compatible assembly that gives every process GDI+
+    is made for the processes that start after the assemblies are there.
+
+--*/
+
+{
+    ACTCTXW Params;
+    WCHAR Module[MAX_PATH];
+    HANDLE Context;
+
+    if (GetModuleFileNameW(NULL, Module, MAX_PATH) == 0) {
+        Log("the context of setup: its file name, error %lu", GetLastError());
+        return;
+    }
+
+    RtlZeroMemory(&Params, sizeof(Params));
+    Params.cbSize = sizeof(Params);
+    Params.dwFlags = ACTCTX_FLAG_RESOURCE_NAME_VALID | ACTCTX_FLAG_SET_PROCESS_DEFAULT;
+    Params.lpResourceName = SXS_MANIFEST_RESOURCE_ID;
+    Params.lpSource = Module;
+
+    //
+    // A context set as the process default is not returned: the handle is
+    // NULL on success, INVALID_HANDLE_VALUE on failure.
+    //
+
+    Context = CreateActCtxW(&Params);
+    if (Context == INVALID_HANDLE_VALUE) {
+        Log("the context of setup (common controls 6.0, GDI+): error %lu", GetLastError());
+    } else {
+        Log("the context of setup: common controls 6.0 and GDI+");
+    }
 }
 
 static ULONG ControlsRegistered;
@@ -2699,6 +2751,7 @@ WinMain (
     Result = WaitForSam();
     Log("the SAM service has started");
     InstallAssemblies();
+    CreateSetupContext();
 
     //
     // "/asms" alone: the assemblies of the installation source installed again

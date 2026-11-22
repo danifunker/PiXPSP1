@@ -23,6 +23,16 @@ INCLUDES=$(BASEDIR)\public\internal\base\inc;$(BASEDIR)\public\internal\ds\inc
 
 C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
 
+# (its manifest in its resources, as syssetup.dll has its own: the DLLs it registers need GDI+ and the
+# common controls of version 6, which it installs once it runs; CreateSetupContext)
+SXS_ASSEMBLY_LANGUAGE_INDEPENDENT=1
+SXS_MANIFEST=pixpsetup.manifest
+SXS_ASSEMBLY_NAME=Microsoft.Windows.Setup
+SXS_NO_BINPLACE=1
+SXS_MANIFEST_IN_RESOURCES=1
+SXS_MANIFEST_RESOURCE_ID=1234
+C_DEFINES=$(C_DEFINES) -DSXS_MANIFEST_RESOURCE_ID=MAKEINTRESOURCEW($(SXS_MANIFEST_RESOURCE_ID))
+
 SOURCES=pixpsetup.c
 
 TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
