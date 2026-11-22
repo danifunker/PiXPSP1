@@ -107,6 +107,12 @@ my @def;
 while ($d =~ /-D(\w+)=(L?)"\\"([^"\\]*)\\""/g) { push @def, [$1, "$2\"$3\""] }
 open(my $h, '<:raw', $src) or die "xpsxsman: $src: $!\n";
 my $t = do { local $/; <$h> }; close $h;
+# (first its comments out, as the preprocessor strips them, StripComments of manifestprocessor.cpp: a
+# comment /* */ wholly, // to the end of its line with the line ends after it, which become one; the
+# comment that heads syssetup.manifest, and pixpsetup's, made a manifest the parser refused)
+$t =~ s{/\*.*?\*/|//[^\r\n]*[\r\n]*}{ substr($&, 0, 2) eq '//' ? "\n" : '' }gse;
+# (and nothing before its first line: the manifest of syssetup.dll on the CD begins with <?xml)
+$t =~ s/\A\s+//;
 for my $p (@def) { my ($n, $v) = @$p; $t =~ s/\Q$n\E/$v/g }
 if (defined $dir) {
     $t =~ s{(<file\s+name\s*=\s*"([^"]+)")(?![^>]*\bhash\s*=)}{
