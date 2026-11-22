@@ -1,0 +1,8 @@
+#ntdiff nt/ds/security/cryptoapi/pkitrust/initpki/initpki.rc
+#crlf
+=1 1 78
++// PiXP: the roots of today, of Mozilla's root program (curl's cacert.pem, third_party/mozilla-roots),
++// not those of 2002, most of which have expired: the authroots.sst the makefile.inc writes in $(O),
++// which rc finds by its include path
++IDR_AUTHROOTS       AUTHROOTS       DISCARDABLE     "authroots.sst"
+=1 80 48

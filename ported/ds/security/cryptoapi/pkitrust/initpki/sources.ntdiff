@@ -1,0 +1,8 @@
+#ntdiff nt/ds/security/cryptoapi/pkitrust/initpki/sources
+#crlf
+=1 1 59
++# PiXP: the root store of today, of curl's cacert.pem (Mozilla's roots), written in pass 0 by the
++# makefile.inc (tools/xpsst.pl) for initpki.rc
++NTTARGETFILE0=$(O)\authroots.sst
+=1 59 2
+#noeol
