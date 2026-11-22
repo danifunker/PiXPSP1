@@ -429,6 +429,15 @@ if [ $TT = LIBRARY ]; then
     # crypt32 names unicode.lib; not the library of that name of another project)
     /work/nt/*/obj) td=/${TP#/work/nt/}; td=${td%/obj}; mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;;
   esac
+  # (or the copy of it its makefile.inc makes in the $(O) of another directory, a target of NTTARGETFILES of
+  # its own name: $(DSUI_DIR)\lib\$(PLATFORM)\$(O)\common.lib of shell\ext\dsui\common, which dsuiext links)
+  for t in $(macro NTTARGETFILES); do
+    p=$(echo $t | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|")
+    [ "$(basename $p | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] || continue
+    case $p in /work/nt/*/obj/arm/*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; *) continue ;; esac
+    c2=${p#/work/nt/}; c2=${c2%%/obj/arm/*}; [ "$c2" != "$COMP" ] || continue
+    mkdir -p /work/RASPI/obj/xp/lib/$c2 && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib/$c2/ && echo "   wrote obj/xp/lib/$c2/$NAME.lib"
+  done
   # (and under the name PASS1_PUBLISH publishes it by, {$(O)\crypt.lib=$(PROJECT_LIB_PATH)\sys003.lib}:
   # what the images that link it name)
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
