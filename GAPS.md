@@ -722,3 +722,12 @@ setup would copy that are not built yet.)
 - **Task Scheduler** builds (mstask.dll, schedsvc.dll, mstask.exe, mstinit.exe; admin\services\sched);
   not yet run.
 - **logoff.exe** builds (termsrv\admtools\logoff with utilsub.lib); not yet run.
+- **Raspberry Pi 4: STOP 0x0000007B** (0xF4B0B678, 0xC0000034, 0, 0; the user, 2026-11-22):
+  INACCESSIBLE_BOOT_DEVICE, the boot device's object not found (STATUS_OBJECT_NAME_NOT_FOUND): the
+  kernel finds no disk for the ARC name of the boot partition. The Pi 4's SD card is on the EMMC2
+  controller (an SDHCI at a different address from the Pi 2/3's, behind its own interrupt), which
+  bcmemmc does not drive yet. Not looked into. The Pi 3A+ and the Pi Zero 2 W boot.
+- **Windows Time** sets no limit to the correction of the clock for a computer not in a domain
+  (`MaxPosPhaseCorrection`, `MaxNegPhaseCorrection` 0xFFFFFFFF, w32time register.cpp; XP: 54000 s,
+  15 hours, which domain members and controllers have unlimited already): a Pi keeps no time while
+  it is off and boots far from the time of its server, which XP's limit made w32time refuse.
