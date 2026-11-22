@@ -1,0 +1,26 @@
+# Resource-only DLLs of the XP SP1 CD with no source in any tree, rebuilt for ARM by build/make-xpcdresdlls.sh
+# (its resources, no code). Microsoft Agent's languages, which intl.inf installs with each language group:
+agt0401.dll
+agt0404.dll
+agt0405.dll
+agt0406.dll
+agt0407.dll
+agt0408.dll
+agt0409.dll
+agt040b.dll
+agt040c.dll
+agt040d.dll
+agt040e.dll
+agt0410.dll
+agt0411.dll
+agt0412.dll
+agt0413.dll
+agt0414.dll
+agt0415.dll
+agt0416.dll
+agt0419.dll
+agt041d.dll
+agt041f.dll
+agt0804.dll
+agt0816.dll
+agt0c0a.dll

@@ -713,4 +713,12 @@ setup would copy that are not built yet.)
   Controllers), nusrmgr.cpl (User Accounts: an HTML application, needs mshtml.dll, whose source,
   inetcore\mshtml, is in the tree but not built), sapi.cpl (Speech); irprops.cpl (infrared: the Pi
   has none); keymgr.cpl is the server's.
+- **Resource-only DLLs of the CD with no source in any tree** (`build/make-xpcdresdlls.sh`, the list
+  `build/cdresdlls.txt`): rebuilt for ARM with the CD's resources and no code, as xpsp1res.dll is; so
+  far Microsoft Agent's 24 language DLLs (agt*.dll), which intl.inf installs. Of the files the card
+  lacks, 239 are resource-only on the CD: 128 have their source in the tree (to be built from it),
+  111 do not (Agent's, the languages of xpsp1res, spra*.dll, stdole2.tlb and stdole32.tlb, and those of
+  MDAC, Windows Media Player, msxml and the Connection Wizard).
+- **Task Scheduler** builds (mstask.dll, schedsvc.dll, mstask.exe, mstinit.exe; admin\services\sched);
+  not yet run.
 - **logoff.exe** builds (termsrv\admtools\logoff with utilsub.lib); not yet run.
