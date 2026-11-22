@@ -531,3 +531,12 @@ ported/drivers/storage/volsnap/vss/modules/vswriter/vswrtimp.cpp
 ported/drivers/storage/volsnap/vss/modules/tracing/vs_trace.cxx
 ported/windows/advcore/gdiplus/engine/runtime/mem.h
 ported/windows/advcore/gdiplus/engine/runtime/mem.cpp
+ported/windows/advcore/gdiplus/engine/imaging/wmf/wmfdecoder.cpp
+ported/windows/advcore/gdiplus/engine/render/scan.cpp
+ported/windows/advcore/gdiplus/engine/render/scandci.cpp
+ported/windows/advcore/gdiplus/engine/render/scandib.cpp
+ported/windows/advcore/gdiplus/engine/imaging/api/resample.cpp
+ported/windows/advcore/gdiplus/engine/render/aarasterizer.cpp
+ported/windows/advcore/gdiplus/engine/render/line.cpp
+ported/windows/advcore/gdiplus/engine/render/aaline.cpp
+ported/windows/advcore/gdiplus/engine/imaging/api/codecmgr.cpp

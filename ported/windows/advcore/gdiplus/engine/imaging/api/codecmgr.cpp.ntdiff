@@ -1,0 +1,13 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/imaging/api/codecmgr.cpp
+#crlf
+=1 1 489
++// (PiXP: the TIFF codec is left out. It reads and writes through Office's MSFF layer over
++// libtiff, off_tiff\libtiff, which neither the XP nor the 2003 tree has; GAPS.md)
++#ifdef PIXP_TIFF_CODEC
+=1 490 48
++#endif
+=1 537 270
++#ifdef PIXP_TIFF_CODEC
+=1 807 28
++#endif
+=1 834 1402

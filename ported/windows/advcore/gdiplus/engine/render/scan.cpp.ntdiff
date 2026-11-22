@@ -1,0 +1,11 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/render/scan.cpp
+#crlf
+=1 1 111
++    *nextBuffer = (NEXTBUFFERFUNCTION) &EpScanEngine::NextBuffer;
+=1 113 282
++        *nextBuffer = (NEXTBUFFERFUNCTION) &EpScanBitmap::NextBufferNative;
++        EndFunc = (SCANENDFUNCTION) &EpScanBitmap::EndNative;
+=1 397 28
++        *nextBuffer = (NEXTBUFFERFUNCTION) &EpScanBitmap::NextBuffer32ARGB;
++        EndFunc = (SCANENDFUNCTION) &EpScanBitmap::End32ARGB;
+=1 427 382

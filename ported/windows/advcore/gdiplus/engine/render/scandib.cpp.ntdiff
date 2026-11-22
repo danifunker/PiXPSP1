@@ -1,0 +1,19 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/render/scandib.cpp
+#crlf
+=1 1 1124
++                NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFuncAlpha;
+=1 327 3
++                NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFuncOpaque;
+=1 1130 8
++            NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFuncZeroOut;
+=1 1139 12
++            NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFunc32bpp;
+=1 1152 5
++            NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFunc32bppOver;
+=1 1158 9
++                NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFunc24bppOver;
+=1 1168 5
++                    NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFunc24bppBleed;
+=1 169 3
++                    NextBuffer = (NEXTBUFFERFUNCTION) &EpScanDIB::NextBufferFunc24bpp;
+=1 1178 534
