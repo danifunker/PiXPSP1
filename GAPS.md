@@ -627,7 +627,7 @@ setup would copy that are not built yet.)
   Policies) once gpedit.dll is registered; at setup it does not load (error 126: framedyn.dll is in
   System32\Wbem; pixpsetup now logs its PATH to tell why), by hand it registers. Its other extensions
   (Public Key, Software Restriction, IP Security policies) are not built. logoff.exe is not built.
-  Images: `xp-pi-installed-luna.img.xz` and `xp-setup-sd.img.xz` are in34 now (in30's kept as
+  Images: in34 kept as `*.in34.img.xz`; in30 as
   `*.in30.img.xz`).
 - **Devices (clean install in35, 2026-11-22, QEMU)**: the branch `device-inf` is in the main line. Setup
   installs the devices of the Pi from their INFs (`drivers/inf`): the computer (Raspberry Pi, ARM
@@ -639,3 +639,5 @@ setup would copy that are not built yet.)
   stops text setup). Not yet tried on a Pi: a board reports devices QEMU does not (the wireless chip).
   The computer is named MACHINENAME (the setup step's fallback when it cannot read the name; not looked
   into).
+  Images: `xp-pi-installed-luna.img.xz` and `xp-setup-sd.img.xz` are in35 (in34 and in30 kept as
+  `*.in34.img.xz`, `*.in30.img.xz`).
