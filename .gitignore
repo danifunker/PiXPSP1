@@ -540,3 +540,5 @@ ported/windows/advcore/gdiplus/engine/render/aarasterizer.cpp
 ported/windows/advcore/gdiplus/engine/render/line.cpp
 ported/windows/advcore/gdiplus/engine/render/aaline.cpp
 ported/windows/advcore/gdiplus/engine/imaging/api/codecmgr.cpp
+ported/ds/ese98/src/ese/_osu/fileu.cxx
+ported/shell/ext/webvw/dxmplay.h

@@ -1,0 +1,10 @@
+#ntdiff nt/ds/ese98/src/ese/_osu/fileu.cxx
+#crlf
+=1 1 217
++	//  (PiXP: page aligned, as the buffers of the other reads: the file is opened without
++	//  buffering, and on ARM the I/O manager refuses a buffer not aligned to a cache line,
++	//  where a heap block is only aligned to 8 bytes: error 87, events 481 and 472)
++	pbT = (BYTE*)PvOSMemoryPageAlloc( cbHeader, NULL );
+=1 219 114
++	OSMemoryPageFree( pbT );
+=1 334 760
