@@ -1,0 +1,10 @@
+#ntdiff nt/ds/security/protocols/schannel/spbase/expsrv/sources
+#crlf
+=1 1 39
++          $(DS_INC_PATH)\crypto; \
++          $(SECURITY_INC); \
++          $(ENDUSER_INC_PATH);
+=1 41 6
++# PiXP: spbase\domsrv, which spbase\dirs names and the XP SP1 tree lacks: the server parts of expsrv (cred.c, specmap.c,
++# context.c) without SCHANNEL_EXPORT and ENABLE_SELECTIVE_CRYPTO, of full strength, as Server 2003 builds them (spbase\sources), with its include path
++# (dsysdbg.h of SECURITY_INC, which context.c includes)

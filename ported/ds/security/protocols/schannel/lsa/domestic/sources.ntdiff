@@ -1,0 +1,26 @@
+#ntdiff ws03/ds/security/protocols/schannel/lsa/sources
+#crlf
+=1 1 25
++# PiXP: lsa\domestic, which lsa\dirs names and the XP SP1 tree lacks: the link of schannel.dll, of Server 2003's lsa\sources, over
++# the code of XP: sspi.lib of lsa\common (the lsa sources but stubs.c; not mapsam.cxx, which nothing calls and which names a GlobalDomainSid no part of XP's schannel defines),
++# spbase.lib of spbase\common and server.lib of spbase\domsrv (the full-strength one); the defines of XP's lsa\common;
++# and dnsapi.lib, of DnsNameCompare_W, which mapper.c of XP calls (that of 2003 does not)
+=1 26 14
++C_DEFINES= -D_WINDOWS -DDO_PCT_COMPAT -DUNICODE -D_UNICODE
+=1 41 5
++INCLUDES=..;..\..\inc;..\..\perfmon;   \
+=1 47 5
++
++SOURCES=\
++    ..\stubs.c  \
++    ..\res.rc
+=1 74 4
++    ..\common\$(O)\sspi.lib       \
++    ..\..\spbase\common\$(O)\spbase.lib \
++    ..\..\spbase\domsrv\$(O)\server.lib
+=1 79 3
++    ..\..\utillib\$(O)\utillib.lib \
++    ..\..\pkiutil\$(O)\pkiutil.lib \
+=1 84 14
++    $(SDK_LIB_PATH)\dnsapi.lib \
+=1 98 6
