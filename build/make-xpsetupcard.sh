@@ -117,6 +117,44 @@ if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then for f in "$WLANFW"/*; do cp "$f" $
 cp $R/drivers/inf/*.inf $S/
 # what setup would copy and the card lacks: out of the card's TXTSETUP.SIF, into SETUP-GAPS.txt
 perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-components2.txt $S/txtsetup.sif $R/SETUP-GAPS.txt
+# the product catalogs, signed under the port's test root, as a test-signed build of the lab has them:
+# GUI setup installs testroot.cer as a root (syssetup, SetupAddOrRemoveTestCertificate, for the usages
+# of drivers and system components), verifies syssetup.inf against nt5inf.cat and installs nt5.cat,
+# ntprint.cat and nt5iis.cat ([ProductCatalogsToInstall]); setupapi checks what it copies and installs
+# against them. They replace the CD's, which are of its x86 files (tools/xpmakecat.pl; GAPS.md). The
+# key and the certificates are made once, in obj/xp/sign, never in the repository: the root (CA, no
+# usage of its own) and the signer (the usages of the driver policy, softpub drvprov.cpp: Windows
+# System Component Verification, WHQL; and code signing), RSA 2048 and SHA-1 (XP SP1 has no SHA-2),
+# valid from 2000 to 2049 (a Pi has no clock that keeps the time while it is off)
+K=$O/xp/sign
+if [ ! -s $K/signer.key ] || [ ! -s $K/signer.cer ] || [ ! -s $K/testroot.cer ]; then
+    mkdir -p $K; rm -f $K/*
+    printf "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n" > $K/root.ext
+    printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=1.3.6.1.4.1.311.10.3.6,1.3.6.1.4.1.311.10.3.5,codeSigning\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n" > $K/signer.ext
+    openssl req -new -newkey rsa:2048 -nodes -keyout $K/testroot.key -subj "/CN=PiXP Test Root" -out $K/testroot.csr 2> /dev/null
+    openssl x509 -req -in $K/testroot.csr -key $K/testroot.key -sha1 -not_before 20000101000000Z -not_after 20491231235959Z \
+        -extfile $K/root.ext -set_serial 1 -outform DER -out $K/testroot.cer 2> /dev/null
+    openssl req -new -newkey rsa:2048 -nodes -keyout $K/signer.key -subj "/CN=PiXP Test Signer" -out $K/signer.csr 2> /dev/null
+    openssl x509 -req -in $K/signer.csr -CA $K/testroot.cer -CAform DER -CAkey $K/testroot.key -sha1 -not_before 20000101000000Z \
+        -not_after 20491231235959Z -extfile $K/signer.ext -set_serial 2 -outform DER -out $K/signer.cer 2> /dev/null
+    [ -s $K/signer.cer ] || { echo "make-xpsetupcard: openssl made no test certificates"; exit 1; }
+    echo "   made the test root and its signer (obj/xp/sign)"
+fi
+cp $K/testroot.cer $S/
+CAT="perl $R/tools/xpmakecat.pl -osattr 2:5.1 -sign $K/signer.key $K/signer.cer $K/testroot.cer"
+# (nt5inf.cat: the INFs of the source; nt5.cat: every file of it, with system32 and what driver.cab holds,
+# but the catalogs themselves and the assemblies, which have catalogs of their own)
+find $S -maxdepth 1 -type f -iname "*.inf" | sort > $T.infs
+{ find $S -maxdepth 1 -type f ! -iname "*.cat"; find $S/system32 -type f
+  sed -n '/^\[driver\]/,/^\r\?$/p' $S/drvindex.inf | tr -d '\r' | tail -n +2 | while read -r f; do [ -n "$f" ] && [ -f $I/$f ] && echo $I/$f; done
+} | sort -u > $T.files
+$CAT $S/nt5inf.cat $(cat $T.infs) || exit 1
+$CAT $S/nt5.cat $(cat $T.files) || exit 1
+# (ntprint.cat, which ntprint.inf names as its catalog, and nt5iis.cat: the same members as nt5.cat; the
+# CD's list only the files of printing and of IIS)
+cp $S/nt5.cat $S/ntprint.cat; cp $S/nt5.cat $S/nt5iis.cat
+echo "   signed catalogs: nt5inf.cat ($(wc -l < $T.infs) INFs), nt5.cat, ntprint.cat, nt5iis.cat ($(wc -l < $T.files) files)"
+rm -f $T.infs $T.files
 
 # programs to try on the installed system, outside the system itself: a directory copied to the root of
 # the card as it is (EXTRA, by default pixp-build/nt4apps/disk when it is there: programs built for

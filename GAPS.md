@@ -641,3 +641,38 @@ setup would copy that are not built yet.)
   into).
   Images: `xp-pi-installed-luna.img.xz` and `xp-setup-sd.img.xz` are in35 (in34 and in30 kept as
   `*.in34.img.xz`, `*.in30.img.xz`).
+- **XP's own GUI setup, tried again** (2026-11-22, QEMU, on copies of the disk as text setup leaves
+  it, `setup -newsetup` without pixpsetup, each fix put on the disk and the setup run again). In the
+  order setup met them:
+  - *The assemblies*: setup asked for "the file asms" at `C:\`: syssetup names no platform for ARM
+    (`cmdline.c`, `PlatformName` ""), so it looked for `asms` at the root of the source instead of
+    `\arm\asms`, and every other file of the source in `C:\` too. The port's cmdline.c has ARM
+    (`arm`, printer platform `w32arm`). Then: "SXS Installation Succeed for C:\arm\asms".
+  - *The cryptographic providers*: of `[RegistrationCrypto]`, rsaenh.dll returned 80004002: every
+    module of Wine registers through `AtlCreateRegistrar` of atl100.dll, which XP does not have;
+    winecrt0 now takes the same registrar from XP's atl.dll (`third_party/wine/patches/winecrt0-xp-registrar.patch`).
+    initpki.dll (which registers the trust providers of wintrust and installs the root certificates)
+    and mssign32.dll were not built: they are now, from the XP tree. **dssenh.dll** (the DSS and
+    Diffie-Hellman provider) has no source in any Microsoft tree (the XP tree has `ds\win32\ntcrypto\dssinc`,
+    headers only), and Wine's is written over bcrypt.dll, which XP does not have: not built, its
+    registration fails (an error setup logs and goes on).
+  - *The product catalogs*: setup stopped at "Setup failed to install the product catalogs" (the
+    signature of the setup INF invalid, 800b0001, no trust provider). With the providers registered it
+    would still fail: syssetup verifies syssetup.inf against nt5inf.cat, and the CD's catalogs are of its
+    own x86 files. The card now has catalogs of its own files signed under a test root of the port,
+    as a test-signed build of the lab had them: `testroot.cer` in the layout, which syssetup installs as a
+    root (`SetupAddOrRemoveTestCertificate`), and nt5inf.cat (the INFs), nt5.cat (every file of the
+    source, with what driver.cab holds), ntprint.cat and nt5iis.cat (the same members as nt5.cat: the CD's
+    list printing's and IIS's files only), each with the OSAttr 2:5.1 (`tools/xpmakecat.pl`; key and
+    certificates in obj/xp/sign, made by `build/make-xpsetupcard.sh`, RSA 2048 and SHA-1, valid 2000 to
+    2049). The hash of a PE image is catadmin's (the Authenticode digest); checked against the CD's
+    nt5.cat, whose hashes of the x86 images it reproduces. A system with these catalogs trusts whatever
+    the port's key signs: the key stays on the build machine.
+- **Left out on purpose**: Windows Update and Automatic Updates (wuaucpl.cpl, wuauserv/wuauclt,
+  wupdmgr.exe), which the port will not use (the user, 2026-11-22). Not control panels of SP1, so not
+  missing: netsetup.cpl (the Network Setup Wizard's, SP2; SP1 starts the wizard as hnetwiz.dll),
+  firewall.cpl, wscui.cpl and bthprops.cpl (SP2). Control panels of SP1 not built yet: joy.cpl (Game
+  Controllers), nusrmgr.cpl (User Accounts: an HTML application, needs mshtml.dll, whose source,
+  inetcore\mshtml, is in the tree but not built), sapi.cpl (Speech); irprops.cpl (infrared: the Pi
+  has none); keymgr.cpl is the server's.
+- **logoff.exe** builds (termsrv\admtools\logoff with utilsub.lib); not yet run.

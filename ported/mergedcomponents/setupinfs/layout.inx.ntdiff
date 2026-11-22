@@ -186,7 +186,9 @@
 +@@!p:@i:netware.drv  = 1,,,,,,,2,0,0
 =1 6303 32
 =1 6335 1 -6 @@:@i:
-=1 6336 96
+=1 6336 71
++@@:testroot.cer = 1,,,,,,,,3,3     ; PiXP: the test root the catalogs of the port are signed under, installed by syssetup (SetupAddOrRemoveTestCertificate)
+=1 6407 25
 =1 6432 5 -6 @@:@i:
 =1 6437 31
 =1 6468 5 -6 @@:@i:
@@ -294,13 +296,6 @@
 +@@:@r:bcmwlan.sys  = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmsound.sys = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmsnd32.dll = 1,,,,,,,2,0,0,,1,2
-+@@:@r:; (the INFs of the devices of the Pi, drivers\inf: build/make-xpsetupcard.sh)
-+@@:@r:raspihal.inf = 1,,,,,,,20,0,0
-+@@:@r:raspicpu.inf = 1,,,,,,,20,0,0
-+@@:@r:raspisd.inf = 1,,,,,,,20,0,0
-+@@:@r:raspikbd.inf = 1,,,,,,,20,0,0
-+@@:@r:raspimou.inf = 1,,,,,,,20,0,0
-+@@:@r:raspisnd.inf = 1,,,,,,,20,0,0
 +@@:@r:; (the firmware, NVRAM and regulatory files of the wireless chips, which bcmwlan.sys reads: of the builder, build/make-xpsetupcard.sh WLANFW)
 +@@:@r:43430.bin = 1,,,,,,,181,0,0
 +@@:@r:43430.clm = 1,,,,,,,181,0,0

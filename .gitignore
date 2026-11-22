@@ -552,3 +552,5 @@ ported/drivers/storage/volsnap/vss/inc/ichannel.hxx
 ported/drivers/storage/volsnap/vss/modules/coord/src/delete.cxx
 ported/drivers/storage/volsnap/vss/modules/coord/src/snap_set.cxx
 ported/drivers/storage/volsnap/vss/modules/coord/src/coord.cxx
+ported/base/ntsetup/syssetup/cmdline.c
+ported/inetsrv/iis/config/src/inc/map_t.h
