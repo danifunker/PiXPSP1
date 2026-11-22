@@ -1,0 +1,9 @@
+#ntdiff nt/shell/ext/webvw/dxmplay.h
+#crlf
+=1 1 1942
++            /* [in] */ VARIANT_BOOL fBool) = 0;
+=1 1944 738
++            /* [in] */ VARIANT_BOOL fBool);
+=1 2683 2529
++    /* [in] */ VARIANT_BOOL fBool);
+=1 5213 299
