@@ -204,6 +204,107 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","ObjectName",0x00000000,"NT AUTHORITY\NetworkService"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\dnsrslvr.dll"
 =1 3100 276
++@@:@r:; (NetBT, the Server and the Workstation with the drivers they use, Srv, Rdbss and MRxSmb, and the Computer Browser:
++@@:@r:; what the INFs of TCP/IP, of the Server and of the Client for Microsoft Networks have the network configuration
++@@:@r:; engine set up (nettcpip.inx, netserv.inx, netmscli.inx), bound to the two adapters: the engine, netcfgx.dll, is
++@@:@r:; not built. All are started on demand until a boot proves them (XP starts the drivers with the system and the
++@@:@r:; services automatically); each service starts its driver as a dependency so. Not there: the network provider
++@@:@r:; of the Workstation for Explorer and mapped drives, ntlanman.dll, of which no tree has the source, GAPS.md)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","DisplayName",0x00000000,"NetBios over Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","ImagePath",0x00020000,"system32\DRIVERS\netbt.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","Group",0x00000000,"PNP_TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","DependOnService",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Bind",0x00010000,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Export",0x00010000,"\Device\NetBT_Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\NetBT_Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Route",0x00010000,"""Tcpip"" ""{5049584E-4554-4830-8001-000000000001}""","""Tcpip"" ""{5049584E-574C-4E30-8001-000000000002}"""
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","OtherDependencies",0x00010000,"Tcpip"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","NbProvider",0x00000000,"_tcp"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","NameServerPort",0x00010001,137
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","CacheTimeout",0x00010001,600000
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","BcastNameQueryCount",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","BcastQueryTimeout",0x00010001,750
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","NameSrvQueryCount",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","NameSrvQueryTimeout",0x00010001,1500
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","Size/Small/Medium/Large",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","SessionKeepAlive",0x00010001,3600000
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters","TransportBindName",0x00000000,"\Device\"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NameServerList",0x00010000,
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-4554-4830-8001-000000000001}","NetbiosOptions",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NameServerList",0x00010000,
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_{5049584E-574C-4E30-8001-000000000002}","NetbiosOptions",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","DisplayName",0x00000000,"Srv"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","Type",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","ImagePath",0x00020000,"System32\DRIVERS\srv.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Srv","Group",0x00000000,"Network"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","DisplayName",0x00000000,"Server"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","Description",0x00000000,"Supports file, print, and named-pipe sharing over the network for this computer. If this service is stopped, these functions will be unavailable."
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","Type",0x00010001,0x20
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","ImagePath",0x00020000,"%SystemRoot%\system32\svchost.exe -k netsvcs"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","ObjectName",0x00000000,"LocalSystem"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer","DependOnService",0x00010000,"Srv","NetBT"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer\Linkage","Bind",0x00010000,"\Device\NetbiosSmb","\Device\NetBT_Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\NetBT_Tcpip_{5049584E-574C-4E30-8001-000000000002}"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\srvsvc.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters","NullSessionPipes",0x00010000,"COMNAP","COMNODE","SQL\QUERY","SPOOLSS","LLSRPC","EPMAPPER","LOCATOR","TrkWks","TrkSvr"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters","NullSessionShares",0x00010000,"COMCFG","DFS$"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer\AutotunedParameters",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanServer\Shares",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Rdbss","DisplayName",0x00000000,"Rdbss"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Rdbss","Type",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Rdbss","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Rdbss","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Rdbss","ImagePath",0x00020000,"System32\DRIVERS\rdbss.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Rdbss","Group",0x00000000,"Network"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","DisplayName",0x00000000,"MRXSMB"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","Type",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","ImagePath",0x00020000,"System32\DRIVERS\mrxsmb.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","Group",0x00000000,"Network"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb","DependOnService",0x00010000,"Rdbss","NetBT"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\MRxSmb\Parameters",,0x00000010
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","DisplayName",0x00000000,"Workstation"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","Description",0x00000000,"Creates and maintains client network connections to remote servers. If this service is stopped, these connections will be unavailable."
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","Type",0x00010001,0x20
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","ImagePath",0x00020000,"%SystemRoot%\system32\svchost.exe -k netsvcs"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","Group",0x00000000,"NetworkProvider"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","ObjectName",0x00000000,"LocalSystem"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation","DependOnService",0x00010000,"MRxSmb"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Linkage","Bind",0x00010000,"\Device\NetbiosSmb","\Device\NetBT_Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\NetBT_Tcpip_{5049584E-574C-4E30-8001-000000000002}"
+=1 3885 1 0 @@:@r:
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","DisplayName",0x00000000,"Computer Browser"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","Description",0x00000000,"Maintains an updated list of computers on the network and supplies this list to computers designated as browsers. If this service is stopped, this list will not be updated or maintained."
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","Type",0x00010001,0x20
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","Start",0x00010001,3
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","ErrorControl",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","ImagePath",0x00020000,"%SystemRoot%\system32\svchost.exe -k netsvcs"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","ObjectName",0x00000000,"LocalSystem"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser","DependOnService",0x00010000,"LanmanWorkstation","LanmanServer"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\browser.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser\Parameters","IsDomainMaster",0x00000000,"FALSE"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Browser\Parameters","MaintainServerList",0x00000000,"Auto"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Server","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Server","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Srv","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Srv","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Workstation","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Workstation","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\MRxSmb","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\MRxSmb","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Rdbss","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Rdbss","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Browser","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\Browser","TypesSupported",0x00010001,7
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\NetBT","EventMessageFile",0x00020000,"%SystemRoot%\System32\netevent.dll"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\EventLog\System\NetBT","TypesSupported",0x00010001,7
 +@@:@r:; (the FTP Publishing Service of Internet Information Services 5.1 and the IIS Admin service it depends on, both
 +@@:@r:; in inetinfo.exe: what iis.inf has setup make of Create_Service_IISADMIN, Create_Service_MSFTPSVC,
 +@@:@r:; register_iis_core_values and register_iis_ftp_values, written here because the setup of IIS, iis.dll, is not
