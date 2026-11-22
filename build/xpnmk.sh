@@ -100,7 +100,8 @@ COPYRIGHT_STRING=Copyright (c) Microsoft Corporation. All rights reserved." NMK_
 # directory, ..\..\inc\$(O)\scf.lst of ntuser\kernel, the obj\arm of that directory, as nmake makes
 # it of the relative $(O) of the build (here $(O) is the full path of the obj\arm of the
 # component); after a full path too, $(WUMODE_PATH)\$(ALT_PROJECT)\$(O) of umode, which the full
-# $(O) follows as //work/...; and the paths of the view in the case of its names, as NT finds them
+# $(O) follows as //work/...; or after a backslash, $(MAKEDIR)\$O\$(@B) of an inline file, whose
+# text keeps its backslashes (inetcore\mshtml\types); and the paths of the view in the case of its names, as NT finds them
 # whatever their case (Windows\core\umode\DAYTONA of WINCORE_PATH and ALT_PROJECT; a name the
 # view lacks is kept)
 nmk_paths() {
@@ -108,7 +109,7 @@ nmk_paths() {
             for my $i (0 .. $#c) { next if $c[$i] eq ""; if (!-e "$r/$c[$i]" && opendir(my $d, $r)) {
             my ($n) = grep { lc $_ eq lc $c[$i] } readdir $d; $c[$i] = $n if defined $n } $r .= "/$c[$i]" } $r }
         s{((?:\.\.?/)+[^\s/]+(?:/[^\s/]+)*)/+\Q$ENV{O_ABS}\E/}{$1/obj/arm/}g;
-        s{(\S)/+\Q$ENV{O_ABS}\E(?=[/\s;]|$)}{$1/obj/arm}g;
+        s{(\S)[/\\]+\Q$ENV{O_ABS}\E(?=[/\\\s;]|$)}{$1/obj/arm}g;
         s{(\Q$ENV{VIEW}\E/[^\s"><|]+)}{fix($1)}ge'
 }
 # run DIR MAKEFILE TARGET O: TARGET as nmake makes it: first the dependents of $(O) the makefile
@@ -155,7 +156,22 @@ nmk_cpp() {
     local a=() o=
     while [ $# -gt 0 ]; do case $1 in '>') o=$2; shift 2 ;; *) a+=("$1"); shift ;; esac; done
     cl "${a[@]}" > "$W/cpp.out" 2> $W/cpp.err || { cat $W/cpp.err >&2; return 1; }
-    tr -d '\r' < $W/cpp.out > "$(nmk_o $o)"
+    # (or on the output, in a pipe: the preprocessed .pdl to pdlparse of inetcore\mshtml\types)
+    if [ -n "$o" ]; then tr -d '\r' < $W/cpp.out > "$(nmk_o $o)"; else tr -d '\r' < $W/cpp.out; fi
+}
+# pdlparse, ascparse, nfparse ARG...: the build tools of Trident (inetcore\mshtml\btools), the host tools of
+# build/make-xptridenttools.sh; pdlparse reads the preprocessed .pdl on its input
+nmk_btool() { local t=$1; shift; $HOST $t "$@" > $W/$t.log 2>&1 || { cat $W/$t.log >&2; return 1; }; }
+# comphtml GENERATED PUBLISHED...: as comphtml.bat of inetcore\mshtml\types does where the files are not
+# to be published (MSHTML_PUBLISH_GENERATED_FILES unset): a file made here that is not the one
+# published in the tree is said, and the build goes on
+nmk_comphtml() {
+    while [ $# -ge 2 ]; do
+        cmp -s <(tr -d '\r' < "$1") <(tr -d '\r' < "$(case_path "$2" 2>/dev/null || echo "$2")") ||
+            echo "comphtml: warning: $1 is not the one published, $2" >&2
+        shift 2
+    done
+    return 0
 }
 # gensrv -d O -e EXT -g SERVICES_DIR -B -s STUBS_DIR: the system service stubs and table of
 # services.tab by the templates of the machine (ke\arm\services.stb, table.stb), XP's GENSRV;
@@ -220,8 +236,17 @@ nmk_midl() {
     done
     # (a recipe that names no preprocessor has cl, which build.exe finds on its path)
     [ -n "$c" ] || a=(-cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE "${a[@]}")
-    $HOST xpmidl "${a[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log ||
-        { cat $W/midl.log >&2; return 1; }
+    $HOST xpmidl "${a[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log && return 0
+    # (a type library the OLE of the host cannot write, MIDL2020: the interface once more without it, as
+    # make-xplib.sh compiles those of SOURCES; the image takes that of the CD image, tools/xptlb.pl:
+    # mshtml.tlb of inetcore\mshtml\types, of which the same run makes mshtml.h and its stubs)
+    if grep -q "MIDL2020" $W/midl.log; then
+        local b=() i
+        for ((i = 0; i < ${#a[@]}; i++)); do case ${a[i]} in -tlb) i=$((i + 1)) ;; *) b+=("${a[i]}") ;; esac; done
+        $HOST xpmidl -notlb "${b[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log &&
+            { echo "   midl: no type library (the OLE of the host cannot write it)" >&2; return 0; }
+    fi
+    cat $W/midl.log >&2; return 1
 }
 # hsplit (the public and the private part of a header, shell\published\inc): -o names its two outputs
 nmk_hsplit() {

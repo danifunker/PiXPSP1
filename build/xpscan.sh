@@ -12,7 +12,7 @@ W="$(cd ../.. && pwd)"
 NAME=${1:?usage: xpscan.sh NAME COMPONENT...}; shift
 REPORT=${REPORT:-$(cd "$W/.." && pwd)/xpcd/report}
 docker run --rm -v "$W":/work -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro \
-    -v "$W/../w2k":/work/w2k:ro -v "$REPORT":/work/report:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+    -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro -v "$REPORT":/work/report:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 # (the sources the port changes, made from their edit scripts, in the view)
 perl /work/RASPI/tools/ntdiff.pl apply /work /work/RASPI || exit 1
 bash xptree.sh > /dev/null || exit 1

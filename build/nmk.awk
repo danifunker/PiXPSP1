@@ -131,6 +131,23 @@ function endinl(l) {
     return toupper(l) ~ /^<<[ \t]*((NO)?KEEP)?[ \t]*$/
 }
 
+# The inline files a command line opens: each of its <<, the blocks after it in turn (<<NAME too:
+# the name nmake would give the file is not kept, each is a file of the scratch directory of the
+# caller, nmk.inl1, nmk.inl2..., as nmake writes them to temporary files). The command, with the
+# names of its files in place of the <<, runs once they are written: "cl @<< /Tc $< | pdlparse <<"
+# of .pdl.hdl of inetcore\mshtml\types, a response file for each tool.
+function ninl(l,    c) { c = l; return gsub(/<</, "", c) }
+function inlfile(i) { return "${W:-/tmp}/nmk.inl" i }
+function inlnames(l,    i, out) {
+    out = ""; i = 0
+    while (match(l, /<<[^ \t|<>&]*/)) { out = out substr(l, 1, RSTART - 1) inlfile(++i); l = substr(l, RSTART + RLENGTH) }
+    return out l
+}
+# A line of an inline file that ends inside a substitution of a macro, $(CPPXX: =, whose text goes on
+# in the next line: one macro reference, the line end in it ($(CPPXX: =<line end>) puts each of the
+# flags of the preprocessor on a line of its own).
+function openmac(l) { return l ~ /\$\([A-Za-z0-9_]+:[^)]*$/ }
+
 # The commands out of recipe line l, which end the recipe when they fail, as nmake stops at a command
 # that fails (set -e would not where the recipe runs in a test: the target of nttarget.sh), but
 # with the - prefix, whose exit status nmake ignores (-del x, @-x); fails(l) for a command of an
@@ -248,6 +265,28 @@ function command(cmd,    a, n, f, i) {
         return "touch " substr(cmd, 7)
     if (tolower(a[1]) == "munge")
         return "nmk_munge " substr(cmd, 7)
+    # (type with its redirection written against the file, "type a >>b": as "type a >> b")
+    if (a[1] == "type" && n == 3 && a[3] ~ /^>/) {
+        if (a[3] ~ /^>>./) return "nmk_cat " a[2] " " substr(a[3], 3)
+        if (a[3] ~ /^>[^>]/) return "nmk_type " a[2] " " substr(a[3], 2)
+    }
+    # (type of a file alone: on the output, a message, or the input of a pipe)
+    if (a[1] == "type" && n == 2)
+        return "cat " a[2]
+    # (call of a batch file of the component: comphtml of inetcore\mshtml\types, which compares the files
+    # it made with those published in the tree, and says when they differ)
+    if (tolower(a[1]) == "call" && n > 1) {
+        sub(/^[^ \t]+[ \t]+/, "", cmd)
+        return command(cmd)
+    }
+    if (tolower(a[1]) ~ /^comphtml(\.bat)?$/)
+        return "nmk_comphtml " substr(cmd, length(a[1]) + 2)
+    # (the build tools of Trident, inetcore\mshtml\btools, by the path of their x86 programs: the host
+    # tools, build/make-xptridenttools.sh)
+    if (tolower(a[1]) ~ /(^|\/)(pdlparse|ascparse|nfparse)\.exe$/) {
+        f = tolower(a[1]); sub(/^.*\//, "", f); sub(/\.exe$/, "", f)
+        return "nmk_btool " f " " substr(cmd, length(a[1]) + 2)
+    }
     if (a[1] == "type" && a[3] == ">>")
         return "nmk_cat " a[2] " " a[4]
     if (a[1] == "type" && a[3] == ">")
@@ -299,11 +338,14 @@ function ruledir(d) {
 
 # The commands of an inference rule .FROM.TO or {FROMDIR}.FROM{TODIR}.TO for the target, $< (and
 # $** and $?) its source, $* its base: the source of the base of a target in TODIR in FROMDIR (either
-# directory the current one if not named), of a rule of no directories that of the target.
-function infer(    r, s, fe, te, fd, td, paths, ext, dir, base, src, i, l) {
+# directory the current one if not named), of a rule of no directories that of the target. Of several
+# rules for the target, one whose source is there, as nmake looks for it (the three {DIR}.pdl{$O}.pdl
+# of inetcore\mshtml\types, a copy of each of three directories).
+function infer(    r, s, fe, te, fd, td, paths, ext, dir, base, src, i, l, k, j, jn, x, n, part, pass, junk) {
     ext = tgt; sub(/^.*\./, "", ext)
     dir = tgt; if (!sub(/\/[^\/]*$/, "", dir)) dir = "."
-    for (r in infn) {
+    for (pass = 1; pass <= 2; pass++) for (r in infn) {
+        if (pass == 2 && ENVIRON["NMK_RULE"]) return 0
         s = r; fd = td = ""; paths = r ~ /[{]/
         if (substr(s, 1, 1) == "{") { fd = substr(s, 2, index(s, "}") - 2); s = substr(s, index(s, "}") + 1) }
         fe = te = substr(s, 2)
@@ -317,30 +359,61 @@ function infer(    r, s, fe, te, fd, td, paths, ext, dir, base, src, i, l) {
         b = base; sub(/^.*\//, "", b)
         src = paths ? ruledir(fd) "/" b "." fe : base "." fe
         sub(/^\.\//, "", src)
+        if (pass == 1) { if ((x = there(src)) == "") continue; src = x }
+        # (NMK_RULE: the target has a rule, one of inference whose source is there: types.pdl of
+        # inetcore\mshtml\types, a copy of that of src\core\types)
+        if (ENVIRON["NMK_RULE"]) { print tgt; return 1 }
         if (ENVIRON["NMK_DEPS"]) { print src; return }
         s = substr(src, 1, length(src) - length(fe) - 1)
         for (i = 1; i <= infn[r]; i++) {
             l = infc[r, i]
             if (substr(l, 1, 1) == "\001") {
                 l = substr(l, 2)
-                print (endinl(l) ? "NMK_EOF" : text(l))
+                print (endinl(l) ? "NMK_EOF" : text(infnames(l, base, b, src, s)))
                 continue
             }
-            gsub(/\$\(\*R\)/, base, l); gsub(/\$\(\*B\)/, b, l)
-            gsub(/\$\(<B\)/, b, l); gsub(/\$\(<F\)/, src, l); gsub(/\$\(@B\)/, b, l); gsub(/\$\(@F\)/, tgt, l)
-            gsub(/\$\(<R\)/, s, l); gsub(/\$\(@R\)/, base, l)
-            gsub(/\$\(\*\*\)/, src, l); gsub(/\$\*\*/, src, l)
-            gsub(/\$</, src, l); gsub(/\$\?/, src, l); gsub(/\$\*/, base, l); gsub(/\$@/, tgt, l)
-            l = expand(l); sub(/^[ \t]+/, "", l)
+            l = expand(infnames(l, base, b, src, s)); sub(/^[ \t]+/, "", l)
             split(l, a, /[ \t]+/)
             if (a[1] == "type" && a[2] == "<<") {
                 print (a[3] == ">" ? "nmk_new " : "nmk_add ") a[4] " <<'NMK_EOF'" fails(l)
+                continue
+            }
+            # (a command with inline files: each written to its file, then the command, ninl)
+            if ((k = ninl(l)) > 0) {
+                for (j = 1; j <= k; j++) {
+                    print "cat > " inlfile(j) " <<'NMK_EOF'"
+                    jn = ""
+                    while (++i <= infn[r]) {
+                        x = substr(infc[r, i], 2)
+                        if (jn != "") { x = jn "\n" x; jn = "" }
+                        if (endinl(x)) break
+                        if (openmac(x)) { jn = x; continue }
+                        print text(infnames(x, base, b, src, s))
+                    }
+                    print "NMK_EOF"
+                }
+                n = split(inlnames(l), part, /[ \t]*&[ \t]*/)
+                x = command(part[1])
+                for (j = 2; j <= n; j++) x = x "; " command(part[j])
+                print ign(l, x)
                 continue
             }
             print ign(l, command(l))
         }
         return
     }
+}
+
+# A line of an inference rule with the names of its source and target in place ($< $* $@ and the
+# parts of their names), base the target without its extension, b its base name, src the source,
+# s it without its extension.
+function infnames(l, base, b, src, s) {
+    gsub(/\$\(\*R\)/, base, l); gsub(/\$\(\*B\)/, b, l)
+    gsub(/\$\(<B\)/, b, l); gsub(/\$\(<F\)/, src, l); gsub(/\$\(@B\)/, b, l); gsub(/\$\(@F\)/, tgt, l)
+    gsub(/\$\(<R\)/, s, l); gsub(/\$\(@R\)/, base, l)
+    gsub(/\$\(\*\*\)/, src, l); gsub(/\$\*\*/, src, l)
+    gsub(/\$</, src, l); gsub(/\$\?/, src, l); gsub(/\$\*/, base, l); gsub(/\$@/, tgt, l)
+    return l
 }
 
 # The value of an !IF expression: terms joined by || and &&, each "a" == "b", "a" != "b",
@@ -385,7 +458,16 @@ BEGIN {
 { sub(/\r$/, "") }
 
 inline {
-    if (endinl($0)) { print "NMK_EOF"; inline = 0; next }
+    if (inljoin != "") { $0 = inljoin "\n" $0; inljoin = "" }
+    if (endinl($0)) {
+        print "NMK_EOF"
+        # (the next inline file of the command, or the command, once its files are written)
+        if (inlleft > 1) { inlleft--; print "cat > " inlfile(++inlnum) " <<'NMK_EOF'"; next }
+        if (inlcmd != "") print inlcmd
+        inline = 0; inlleft = 0; inlcmd = ""
+        next
+    }
+    if (openmac($0)) { inljoin = $0; next }
     print text(tnames($0, target, ""))
     next
 }
@@ -410,8 +492,10 @@ inline {
 }
 !active { next }
 
-# The lines of an inline file (<<) of an inference rule, as they are.
-infinline { infc[inf, ++infn[inf]] = "\001" $0; if (endinl($0)) infinline = 0; next }
+# The lines of an inline file (<<) of an inference rule, as they are (those of each of the inline
+# files of its command: two of .pdl.hdl of inetcore\mshtml\types, the response file of the
+# preprocessor and that of pdlparse).
+infinline { infc[inf, ++infn[inf]] = "\001" $0; if (endinl($0)) infinline--; next }
 
 # Comment lines, in and out of recipes.
 /^#/ { next }
@@ -419,10 +503,13 @@ infinline { infc[inf, ++infn[inf]] = "\001" $0; if (endinl($0)) infinline = 0; n
 # The rule of the target is over at the next line that is no command. If it had none, the target
 # takes an inference rule, which may come later in the file (shell\published\inc: the dependency
 # lines of the .w files first, the rules that make headers of them at the end): the reading goes on.
-inrecipe && !headcont && !ncmds && cmdcont == "" && /^[^ \t]/ { inrecipe = 0; finished = 1 }
+# Or the commands of another rule of the same target, whose dependents add to those of this one, as
+# nmake joins the dependency lines of a target: "$O\OptsHold.tlb : OptsHold.idl" of inetcore\mshtml\src\edit,
+# then "$O\optshold.tlb : $O\optshold.idl" and its midl (prevdeps, the dependents so far).
+inrecipe && !headcont && !ncmds && cmdcont == "" && /^[^ \t]/ { inrecipe = 0; prevdeps = deps }
 
 # Inference rules (.FROM.TO:) and their commands, for a target without a rule of its own.
-ininf && /^[ \t]+[^ \t]/ { infc[inf, ++infn[inf]] = $0; if ($0 ~ /<<[ \t]*(>|$)/) infinline = 1; next }
+ininf && /^[ \t]+[^ \t]/ { infc[inf, ++infn[inf]] = $0; infinline = ninl($0); next }
 ininf { ininf = 0 }
 !inrecipe && /^([{][^}]*[}])?\.[A-Za-z0-9]+([{][^}]*[}])?\.[A-Za-z0-9]+[ \t]*:/ {
     inf = $0; sub(/[ \t]*:.*/, "", inf); infn[inf] = 0; ininf = 1
@@ -455,17 +542,16 @@ ininf { ininf = 0 }
         tgt = target; gsub(/\\/, "/", tgt)
         deps = substr($0, c + 1); sub(/^:?[ \t]*/, "", deps)
         headcont = sub(/\\[ \t]*$/, "", deps)
+        if (prevdeps != "") deps = prevdeps " " deps
         inrecipe = 1
         matched = 1
         if (ENVIRON["NMK_RULE"]) { print expand(head); exit }
-        if (!headcont && ENVIRON["NMK_DEPS"]) { print expand(tnames(deps, tgt, "$")); exit }
         next
     }
 }
 
 inrecipe && headcont {
     l = $0; headcont = sub(/\\[ \t]*$/, "", l); deps = deps " " l
-    if (!headcont && ENVIRON["NMK_DEPS"]) { print expand(tnames(deps, tgt, "$")); exit }
     next
 }
 
@@ -473,48 +559,75 @@ inrecipe && /^[^ \t]/ { exit }
 
 # A command line, continued over lines ending in a backslash.
 inrecipe && /^[ \t]+[^ \t]/ {
+    # (NMK_DEPS: the dependents alone, of every rule of the target, said at the end)
+    if (ENVIRON["NMK_DEPS"]) next
     line = $0
     if (sub(/\\[ \t]*$/, "", line)) { cmdcont = cmdcont line " "; next }
     l = cmdcont line; cmdcont = ""
     gsub(/\\/, "/", deps)
+    # (! before the command: the command once for each dependent, $** and $? each in turn, as nmake
+    # runs it: "!type $** >>$O\mshtmdid.h" of inetcore\mshtml\types)
+    if (l ~ /^[ \t]*[@-]*!/) {
+        sub(/!/, "", l)
+        nd = split(expand(tnames(deps, tgt, "$")), dl, /[ \t]+/)
+        for (di = 1; di <= nd; di++) if (dl[di] != "") { x = l; gsub(/\$\(\*\*\)|\$\*\*|\$\?/, dl[di], x); cmdline(x) }
+        next
+    }
     gsub(/\$\(\*\*\)/, deps, l)
     gsub(/\$\*\*/, deps, l)
     gsub(/\$\?/, deps, l)
+    cmdline(l)
+}
+
+# One command line of the recipe of the target, its dependents in place.
+function cmdline(l,    line, n, a, efile, etext, eop, out, part, i) {
     line = expand(tnames(l, tgt, ""))
     gsub(/[ \t]*[12]?>[ \t]*[Nn][Uu][Ll]([ \t]*2>&1)?/, "", line)
     sub(/^[ \t]+/, "", line)
     # (a command of macros that are not defined is none: $(BINPLACE_CMD))
     if (line == "")
-        next
+        return
     n = split(line, a, /[ \t]+/)
     if (a[1] == "type" && a[2] == "<<") {
         print (a[3] == ">" ? "nmk_new " : "nmk_add ") a[4] " <<'NMK_EOF'" fails(line)
         ncmds++
         inline = 1
-        next
+        return
     }
     # echo: a message, but "echo text > file" and "echo text >> file" write the text, with the
-    # blanks before the >, as a line of the file
-    if (a[1] ~ /^@?ech(o)?$/) {
+    # blanks before the >, as a line of the file ("echo. > file" an empty one)
+    if (a[1] ~ /^@?ech(o)?\.?$/) {
         if (match(line, />>?[ \t]*[^ \t>]+[ \t]*$/) && substr(line, RSTART - 1, 1) != "^") {
             efile = substr(line, RSTART); etext = substr(line, 1, RSTART - 1)
             eop = efile ~ /^>>/ ? "nmk_echo -a " : "nmk_echo -n "
             sub(/^>>?[ \t]*/, "", efile); sub(/[ \t]+$/, "", efile)
-            sub(/^@?ech(o)?[ \t]?/, "", etext); gsub(/\x27/, "\x27\\\x27\x27", etext)
+            if (!sub(/^@?ech(o)?\./, "", etext)) sub(/^@?ech(o)?[ \t]?/, "", etext)
+            gsub(/\x27/, "\x27\\\x27\x27", etext)
             print eop efile " \x27" etext "\x27" fails(line)
             ncmds++
         }
-        next
+        return
     }
     # a command with an inline file (link @<<, its response file): the file is its input, whose
     # arguments lib takes (nmk_lib @-)
-    if (line ~ /@<<[ \t]*$/) {
+    if (line ~ /@<<[ \t]*$/ && ninl(line) == 1) {
         sub(/[ \t]*@<<[ \t]*$/, "", line)
         out = command(line)
         print out (out ~ /^nmk_lib / ? " @-" : "") " <<'NMK_EOF'" fails(line)
         ncmds++
         inline = 1
-        next
+        return
+    }
+    # any other with inline files: each written to its file, then the command (ninl)
+    if (ninl(line) > 0) {
+        n = split(inlnames(line), part, /[ \t]*&[ \t]*/)
+        out = command(part[1])
+        for (i = 2; i <= n; i++) out = out "; " command(part[i])
+        inlcmd = ign(line, out); inlleft = ninl(line); inlnum = 1
+        print "cat > " inlfile(1) " <<'NMK_EOF'"
+        ncmds++
+        inline = 1
+        return
     }
     n = split(line, part, /[ \t]*&[ \t]*/)
     out = command(part[1])
@@ -530,6 +643,20 @@ inrecipe && /^[ \t]+[^ \t]/ {
 
 # A target without a rule, or whose rule has no commands, takes an inference rule.
 END {
-    if (ENVIRON["NMK_RULE"]) exit !matched
+    if (ENVIRON["NMK_DEPS"] && matched) print expand(tnames(deps, tgt, "$"))
+    if (ENVIRON["NMK_RULE"]) exit !(matched || infer())
     if (!matched || !ncmds) infer()
+}
+
+# The file p as the file system has it, its name in any case as NT finds it (baseDOM.pdl of the rules of
+# inetcore\mshtml\types, basedom.pdl in the tree); "" when there is none.
+function there(p,    d, f, n, c, x) {
+    if ((getline c < p) >= 0) { close(p); return p }
+    d = p; f = p
+    if (!sub(/\/[^\/]*$/, "", d)) d = "."
+    sub(/^.*\//, "", f)
+    c = "ls -a \"" d "\" 2>/dev/null"; n = ""
+    while ((c | getline x) > 0) if (tolower(x) == tolower(f)) n = (d == "." ? "" : d "/") x
+    close(c)
+    return n
 }

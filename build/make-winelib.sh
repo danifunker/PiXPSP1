@@ -73,7 +73,7 @@ if [ -z "$VENDORED" ]; then
 fi
 
 docker run --rm -e CJ="${CJ:-4}" -e MOD="$MOD" -e XLIBS="$*" -e ONLY="${ONLY:-}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work \
-    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro \
+    -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro \
     -v "$WINE":/work/wine:ro "${PMOUNTS[@]}" -v "$WINEGEN":/work/winegen:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh
