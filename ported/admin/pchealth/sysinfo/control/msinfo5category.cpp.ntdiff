@@ -1,0 +1,25 @@
+#ntdiff nt/admin/pchealth/sysinfo/control/msinfo5category.cpp
+#crlf
+=1 1 559
++    catch (CFileException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 561 4
++    catch (CFileFormatException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 566 50
++    catch (CFileException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 561 4
++    catch (CFileFormatException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 622 173
++    catch (CFileException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 796 5
++    catch (CFileFormatException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 802 270
++	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 1073 38
++	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 1112 123
++	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 1236 31
++    catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 1268 159
++	catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */
+=1 1428 391

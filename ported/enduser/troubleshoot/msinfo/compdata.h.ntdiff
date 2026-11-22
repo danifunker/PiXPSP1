@@ -1,0 +1,5 @@
+#ntdiff nt/enduser/troubleshoot/msinfo/compdata.h
+#crlf
+=1 1 63
++friend class CSystemInfo;	// PiXP: in place of the seven members of CSystemInfo XP named here (OnDoubleClick, OnRefresh, GetDisplayInfo, Notify, SetInitialVerbState, OnPropertyChange, SetRefreshing): they are private to it, and naming them needs access to them
+=1 71 234

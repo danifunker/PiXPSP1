@@ -1,0 +1,7 @@
+#ntdiff nt/enduser/troubleshoot/bn/cliqset.h
+#crlf
+=1 1 151
++												  bool bDownwards );
+=1 153 1
++												  bool bDownwards );
+=1 155 49

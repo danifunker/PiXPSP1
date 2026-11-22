@@ -1,0 +1,19 @@
+#ntdiff nt/enduser/troubleshoot/bn/clique.cpp
+#crlf
+=1 1 1482
++	WalkTree( true, &GOBJMBN_CLIQSET::BCollectEvidenceAtRoot,
++				    &GOBJMBN_CLIQSET::BCollectEvidenceAtSepset );
+=1 1485 6
++	WalkTree( true, &GOBJMBN_CLIQSET::BDistributeEvidenceAtRoot,
++				    &GOBJMBN_CLIQSET::BDistributeEvidenceAtSepset );
+=1 1493 4
++	WalkTree( true, &GOBJMBN_CLIQSET::BCollectInitEvidenceAtRoot,
++				    &GOBJMBN_CLIQSET::BCollectInitEvidenceAtSepset );
+=1 1499 4
++	WalkTree( true, &GOBJMBN_CLIQSET::BDistributeInitEvidenceAtRoot,
++				    &GOBJMBN_CLIQSET::BDistributeInitEvidenceAtSepset );
+=1 1505 4
++	WalkTree( true, NULL, &GOBJMBN_CLIQSET::BConsistentSepset );
+=1 1510 178
++	WalkTree( true, &GOBJMBN_CLIQSET::BDumpClique, &GOBJMBN_CLIQSET::BDumpSepset );
+=1 1689 22

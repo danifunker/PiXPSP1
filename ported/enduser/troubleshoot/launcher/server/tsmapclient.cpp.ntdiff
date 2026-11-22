@@ -1,0 +1,6 @@
+#ntdiff nt/enduser/troubleshoot/launcher/server/tsmapclient.cpp
+#crlf
+=1 1 97
++	// PiXP: the base class is constructed already (its constructor clears m_dwStatus); this statement, which
++	// the compiler of XP took as a call of that constructor on this object, is a temporary of an abstract class now
+=1 99 1167

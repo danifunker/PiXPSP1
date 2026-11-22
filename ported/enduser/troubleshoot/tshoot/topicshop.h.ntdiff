@@ -1,0 +1,5 @@
+#ntdiff nt/enduser/troubleshoot/tshoot/topicshop.h
+#crlf
+=1 1 147
++	public:	// PiXP: CTopicShop names these (topicshop.cpp); a nested class's protected members are not its enclosing class's
+=1 149 85
