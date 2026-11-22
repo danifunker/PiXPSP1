@@ -18,6 +18,12 @@ R=/work/RASPI V=$R/obj/xp/tree
 # (one run at a time: builds run side by side, and a run that reads the list of another as it is
 # written would put the tree's files back in place of the port's)
 mkdir -p $R/obj/xp; exec 9> $R/obj/xp/tree.lock; flock 9
+# (and nothing to do when the port has the same files as at the last run: the view links to them by name,
+# so it shows what they hold now. Builds of one component each, side by side, otherwise wait here a
+# minute apiece for a pass over every file of the port)
+SIG=$( (cd $R && find kernel boot hal drivers ported obj/xp/gen obj/xp/ks -type f ! -name "*.ntdiff" ! -name ".*" 2>/dev/null | sort) | md5sum | cut -c1-32)
+if [ -e $V/.made ] && [ -e $V/.port ] && [ "$(cat $V/.port.sig 2>/dev/null)" = "$SIG" ]; then echo $V; exit 0; fi
+rm -f $V/.port.sig
 if [ ! -e $V/.made ]; then
     rm -rf $V; mkdir -p $(dirname $V)
     cp -as /work/nt $V.$$ && mv $V.$$ $V && : > $V/.made || { echo "xptree: cannot make $V" >&2; exit 1; }
@@ -64,4 +70,5 @@ sort $V/.port $V/.port.new $V/.port.new | uniq -u | while read -r v; do
     if [ -e "$t" ]; then ln -sfn "$t" "$v"; else rm -f "$v"; fi
 done
 mv $V/.port.new $V/.port
+echo $SIG > $V/.port.sig
 echo $V
