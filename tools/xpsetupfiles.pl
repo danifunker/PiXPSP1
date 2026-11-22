@@ -10,7 +10,7 @@
 #   code    - code (by its extension) the port has not built yet;
 #   nodata  - a data file the CD lacks too.
 # gui and guicode are the built and unbuilt images among the files text setup leaves to GUI setup
-# (copy option 3), which the components of sysoc.inf copy.
+# (copy option 3 or none), which the INFs and components GUI setup installs copy.
 # Writes OUTDIR/{built,cddata,code,nodata,gui,guicode}.txt ("name<TAB>targetdir<TAB>targetname<TAB>source")
 # and prints the counts.
 use strict; use warnings;
@@ -60,10 +60,10 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
     for (@{$sec{$s} || []}) {
         my ($name, @f) = fields($_) or next;
         my $opt = $f[9] // "";
-        # (a file text setup never copies: GUI setup copies it from the source if it installs the
-        # component it belongs to, sysoc.inf; the images among them that the port builds, and those it
-        # does not yet)
-        if ($opt ne "" && $opt == 3 && !$seen{"gui " . lc $name}++) {
+        # (a file text setup never copies, copy option 3 or none: GUI setup copies it from the source if
+        # an INF it installs names it, the fonts of font.inf, or the component it belongs to, sysoc.inf;
+        # the images among them that the port builds, and those it does not yet)
+        if (($opt eq "" || $opt == 3) && !$seen{"gui " . lc $name}++) {
             if (exists $img{lc $name}) { push @{$list{gui}}, join("\t", $name, "-", $name, $img{lc $name}) }
             elsif ($name =~ $code) { push @{$list{guicode}}, join("\t", $name, "-", $name, "-") }
             else {

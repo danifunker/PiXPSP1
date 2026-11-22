@@ -668,6 +668,34 @@ setup would copy that are not built yet.)
     2049). The hash of a PE image is catadmin's (the Authenticode digest); checked against the CD's
     nt5.cat, whose hashes of the x86 images it reproduces. A system with these catalogs trusts whatever
     the port's key signs: the key stays on the build machine.
+  - *x86 catalogs*: with the port's catalogs installed, setup asked for MAPIMIG.CAT: syssetup.inf was
+    the CD's, the x86 one, whose [ProductCatalogsToInstall] names the catalogs of x86 components
+    (Java, MSN Messenger, MAPI migration ...). syssetup.inf is now made for ARM from syssetup.inx
+    (`build/make-xptxtsetup.sh`, the platform r), as layout.inf is; made for i the same way it is the
+    CD's, line for line. What ARM's leaves out besides the catalogs is x86 code the port does not
+    build: OOBE and activation (msoobe), the Files and Settings Transfer Wizard, Java, the DVD and MP3
+    codecs, DirectPlay, the Jet drivers of MDAC, Search Assistant (srchui), Compressed Folders
+    (zipfldr), the fax component, osuninst, and the INFs of PC devices (battery, APM, IrDA, SCSI).
+    When one of them is built its lines go into ARM's through a syssetup.inx.ntdiff. The other INFs of
+    the CD on the card are still the x86 ones.
+  - *16-bit files*: then AUTOEXEC.NT: syssetup.inx copies the DOS configuration and the 16-bit DLLs
+    for every 32-bit platform (@3), and the port leaves the 16-bit subsystem out: for x86 only in the
+    port's syssetup.inx (its ntdiff).
+  - *Files of components not built*: the INFs setup installs ([Infs.Always]) name 188 files the card
+    does not have: MDAC (49), the DirectInput maps of dimaps.inf (41: data files the layout
+    has for x86 only, @i), Help and Support (20), the Internet Connection Wizard (17),
+    Outlook Express and the Address Book (19), System Restore (6), Internet Explorer's iexplore.exe
+    and editors (6), troubleshooters (5), Windows Media Player, its tour and Movie Maker (17), Task
+    Scheduler (3), BITS (2), VML, Flash, msinfo32. Each would hold setup at "Files Needed". XP's SkipMissingFiles ([SetupParams] of
+    $winnt$.inf) is set only on the disks of the QEMU traces, which then log each file skipped; the
+    card has none of it. What becomes of each component (the user, 2026-11-22): built so setup installs
+    it: Help and Support, iexplore.exe and the editors, Task Scheduler, msinfo32, the
+    troubleshooters, System Restore; and back for ARM from the x86-only lines: OOBE (without
+    activation), Compressed Folders (no source in any tree: to be reconstructed from the CD's binary),
+    the DirectInput maps. No source in any tree, and left out: VML (vgx.dll), Search Assistant
+    (srchui.dll), the Office text converter (msconv97.dll). Left
+    out: Outlook Express and the Address Book, the Internet Connection Wizard, Flash (discontinued),
+    BITS (mostly for Windows Update); MDAC and Windows Media Player deferred.
 - **Left out on purpose**: Windows Update and Automatic Updates (wuaucpl.cpl, wuauserv/wuauclt,
   wupdmgr.exe), which the port will not use (the user, 2026-11-22). Not control panels of SP1, so not
   missing: netsetup.cpl (the Network Setup Wizard's, SP2; SP1 starts the wizard as hnetwiz.dll),
