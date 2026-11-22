@@ -1,0 +1,32 @@
+!IF 0
+
+sdtfst: the fast cache of the Simple Tables v1 of COM+ (comcat\sdtfst of the COM+ tree, which no
+tree has), the table cache the data tables and logic tables of clbcatq.dll and catsrvut.dll are built
+on. Written after the x86 clbcatq.dll of the XP SP1 CD; see sdtfst.cpp. The interfaces and constants
+of the Simple Tables v1 are ..\..\catinc\sdtread.idl (with catsrv.idl, which it imports, and the
+interface files catsrv.idl imports), whose headers MIDL writes here into $(O).
+
+!ENDIF
+
+TARGETNAME=sdtfst
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+USE_MSVCRT=1
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+PASS0_HEADERDIR=$(O)
+PASS0_SOURCEDIR=$(O)
+MIDL_UUIDDIR=$(O)
+
+INCLUDES=$(O);..\..\inc;..\..\catinc
+
+SOURCES=\
+        ..\..\catinc\comexp.idl \
+        ..\..\catinc\export.idl \
+        ..\..\catinc\import.idl \
+        ..\..\catinc\register.idl \
+        ..\..\catinc\catsrv.idl \
+        ..\..\catinc\sdtread.idl \
+        sdtfst.cpp

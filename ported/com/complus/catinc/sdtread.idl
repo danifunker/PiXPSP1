@@ -1,13 +1,128 @@
-// sdtread.idl: the Simple Tables v1 table interfaces of COM+ 1.5 (clbcatq.dll and its users), which
-// no source tree has (the XP tree's inetsrv\iis\config\src\inc\catalog.idl is v2). Written for the port
-// from the type library of the x86 XP SP1 catsrvut.dll (TYPELIB 4, SDTMACHLib: names, argument names
-// and types, vtable slots), checked against the slot argument sizes of clbcatq.dll's tables (vtable
-// 76fe1fc0 and the data-table objects; see scratch/complus-re/CATALOG-NOTES.md).
-// ISimpleTableDispenser (4915a36f-...) and SimpleColumnMeta are declared in catsrv.idl.
-// Not here yet (no type library has them; to be recovered from clbcatq's sdtfst): ISimpleTableControl
-// (15 slots), ISimpleDataTableDispenser (one 8-argument method), the v1 wiring methods.
+// sdtread.idl: the Simple Tables v1 of COM+ 1.5 (clbcatq.dll and its users: catsrv.dll, catsrvut.dll,
+// clbcatex.dll, comadmin.dll, comsetup.dll): the table and dispenser interfaces, their structures and
+// constants. No source tree has them (the XP tree's inetsrv\iis\config\src\inc\catalog.idl is v2, and
+// its info\simpletablesv2.doc, appendix C, lists what v2 changed). Written for the port:
+// - ISimpleTableRead, ISimpleTableWrite, ISimpleLogicTableDispenser, IDatabaseWiringDetector from the
+//   type library of the x86 XP SP1 catsrvut.dll (TYPELIB 4, SDTMACHLib: names, argument names and
+//   types, vtable slots);
+// - ISimpleTableControl, ISimpleTableMarshall, ISimpleDataTableDispenser, ISimpleTableDispenserWiring
+//   and the constants from clbcatq.dll: the vtables of its tables and of the dispenser (the argument
+//   sizes of each slot), the code of its fast cache (sdtfst.cpp: what each slot does, the asserts that
+//   name the arguments) and the E_ST_ names comadmin.dll's asserts give their values. A method or
+//   constant whose name no binary keeps has one of this file's, said where it is declared.
+// ISimpleTableDispenser (4915a36f-...) and SimpleColumnMeta are catsrv.idl's, imported here (the
+// interface ids: a DLL compiles the _i.c of each interface file once).
 
 import "unknwn.idl";
+import "catsrv.idl";
+
+// ---------------------------------------------------------------------------------------------------
+// Constants (cpp_quote: MIDL has no place for them)
+// ---------------------------------------------------------------------------------------------------
+
+// The errors (FACILITY_COMPLUS; comadmin.dll's asserts name 0x80110801 and 0x80110803..07; the
+// E_ST_DETAILEDERRS name is in catsrvut.dll's strings)
+cpp_quote("#define E_ST_NOMORE                 ((HRESULT)0x80110801L)")
+cpp_quote("#define E_ST_DETAILEDERRS           ((HRESULT)0x80110802L)")
+cpp_quote("#define E_ST_INVALIDQUERY           ((HRESULT)0x80110803L)")
+cpp_quote("#define E_ST_NOTNULLABLE            ((HRESULT)0x80110804L)")
+cpp_quote("#define E_ST_INVALIDCACHESTATE      ((HRESULT)0x80110805L)")
+cpp_quote("#define E_ST_INVALIDMETA            ((HRESULT)0x80110806L)")
+cpp_quote("#define E_ST_LENGTHTOOBIG           ((HRESULT)0x80110807L)")
+
+// The level of service of a table (i_fTable of GetServerTable/GetClientTable). The names are those of
+// simpletablesv2.doc's list of the v1 flags, matched to the values by the code that tests them: the
+// fast cache refuses writes to a READONLY table, the marshalling of a NONMARSHALLABLE one and a second
+// cursor (CloneCursor) on a SINGLECURSOR one; GetClientTable adds CLIENTSIDE. (The other flags the code
+// tests, 0x8, 0x10000 and 0x20000, are named where their use is known.)
+cpp_quote("#define fST_TABLE_READONLY          0x00000001L")
+cpp_quote("#define fST_TABLE_NONMARSHALLABLE   0x00000002L")
+cpp_quote("#define fST_TABLE_SINGLECURSOR      0x00000004L")
+cpp_quote("#define fST_TABLE_CLIENTSIDE        0x00040000L")
+
+// The column meta flags (SimpleColumnMeta.fMeta; the fast cache accepts only the six low bits from
+// its caller, and sets FIXEDLENGTH itself for the types of a fixed size: GetColumnMeta does not give it
+// for them)
+cpp_quote("#define fST_COLUMN_PRIMARYKEY       0x00000001L")
+cpp_quote("#define fST_COLUMN_NOTNULLABLE      0x00000002L")
+cpp_quote("#define fST_COLUMN_FIXEDLENGTH      0x00000004L")
+cpp_quote("#define fST_COLUMN_MASK             0x0000003FL")
+
+// The status of a column value of a row (GetWriteColumn's o_pfStatus, ChangeWriteColumnStatus; v1
+// had DONTWRITE, simpletablesv2.doc says, and NONNULL and CHANGED have swapped values in v2)
+cpp_quote("#define fST_COLUMNSTATUS_NONNULL    0x00000001L")
+cpp_quote("#define fST_COLUMNSTATUS_CHANGED    0x00000002L")
+cpp_quote("#define fST_COLUMNSTATUS_DONTWRITE  0x00000004L")
+
+// The action of a row of the write cache (MoveToNextWriteRow, SetWriteRowAction)
+cpp_quote("#define eST_ROW_IGNORE              0L")
+cpp_quote("#define eST_ROW_INSERT              1L")
+cpp_quote("#define eST_ROW_UPDATE              2L")
+cpp_quote("#define eST_ROW_DELETE              3L")
+
+// The population control flags (PrePopulateCache: keep the read cache, and with it the errors; the
+// names are v2's fST_POPCONTROL_ ones, with the v1 prefix)
+cpp_quote("#define fST_CONTROL_RETAINREAD      0x00000001L")
+cpp_quote("#define fST_CONTROL_RETAINERRS      0x00000002L")
+
+// The caches of the marshalling (SupplyMarshallable / ConsumeMarshallable i_fCaches)
+cpp_quote("#define fST_MCACHE_READ             0x00010000L")
+cpp_quote("#define fST_MCACHE_WRITE            0x00020000L")
+cpp_quote("#define fST_MCACHE_ERRS             0x00040000L")
+cpp_quote("#define fST_MCACHE_READVARDATA      0x00100000L")
+cpp_quote("#define fST_MCACHE_WRITEVARDATA     0x00200000L")
+
+// The query format (the only one: an array of STQueryCell, and their count)
+cpp_quote("#define eST_QUERYFORMAT_1           1L")
+
+// The operators of a query cell (sdtclb maps them to DBCOMPAREOPS_EQ and _NE)
+cpp_quote("#define eST_OPERATOR_EQUAL          0L")
+cpp_quote("#define eST_OPERATOR_NOTEQUAL       1L")
+
+// The reserved cells of a query (iColumn from 0xF0000000, before the others; simpletablesv2.doc names
+// iST_COLUMN_CMPNAME, _DSNAME and _TID of v1, the others have the names of v2's iST_CELL_ of the same
+// value with the v1 prefix): the file of a .clb store (sdtclb's 'a' locators), the computer whose catalog
+// is asked (the dispenser sends the query to its catalog server), the index a .clb table is read by
+// (its column, or 0xF0000007: the primary key)
+cpp_quote("#define iST_COLUMN_RESERVED         0xF0000000L")
+cpp_quote("#define iST_COLUMN_FILE             0xF0000001L")
+cpp_quote("#define iST_COLUMN_CMPNAME          0xF0000002L")
+cpp_quote("#define iST_COLUMN_DSNAME           0xF0000003L")
+cpp_quote("#define iST_COLUMN_INDEXHINT        0xF0000004L")
+// the table whose meta a fixed meta table gives (sdtfxd: a cell of the query, DBTYPE_GUID)
+cpp_quote("#define iST_COLUMN_TID              0xF0000006L")
+
+// ---------------------------------------------------------------------------------------------------
+// Structures
+// ---------------------------------------------------------------------------------------------------
+
+// A cell of a query of eST_QUERYFORMAT_1 (i_QueryData: an array of them, i_QueryMeta: their count)
+cpp_quote("#ifndef __STQueryCell_DEFINED__")
+cpp_quote("#define __STQueryCell_DEFINED__")
+typedef struct
+{
+	LPVOID      pData;
+	DWORD       eOperator;
+	ULONG       iColumn;
+	DWORD       dbType;
+	ULONG       cbSize;
+} STQueryCell;
+cpp_quote("#endif // __STQueryCell_DEFINED__")
+
+// A detailed error (the fast cache's asserts name iRow and iColumn; hr is this file's name)
+cpp_quote("#ifndef __STErr_DEFINED__")
+cpp_quote("#define __STErr_DEFINED__")
+typedef struct
+{
+	ULONG       iRow;
+	HRESULT     hr;
+	ULONG       iColumn;
+} STErr;
+cpp_quote("#endif // __STErr_DEFINED__")
+
+// ---------------------------------------------------------------------------------------------------
+// Interfaces
+// ---------------------------------------------------------------------------------------------------
 
 [
 	local,
@@ -50,6 +165,71 @@ interface ISimpleTableWrite : ISimpleTableRead
 	HRESULT SetWriteColumn([in] ULONG i_iColumn, [in] ULONG i_cb, [in] LPVOID i_pv);
 };
 
+// The control of a table by its implementation and by the logic tables over it (15 slots). The names
+// are those of the v2 ISimpleTableController/ISimpleTableAdvanced methods each slot matches (by what
+// the fast cache does in it); ChangeQuery (simpletablesv2.doc: "ChangeQuery eliminated") is E_NOTIMPL
+// in every table of clbcatq.dll. ResumeAddingWriteRow is this file's name: it puts the cursor back in
+// the "adding" state on its current write row (SetRow ends that state), so that the row can be set
+// again.
+[
+	local,
+	object,
+	uuid(e3432b0c-c31f-11d1-8dec-00c04fc2e0c7),
+	helpstring("ISimpleTableControl"),
+	pointer_default(unique)
+]
+interface ISimpleTableControl : IUnknown
+{
+	HRESULT ShapeCache([in] DWORD i_fTable, [in] ULONG i_cColumns, [in] SimpleColumnMeta* i_acolmetas);
+	HRESULT PrePopulateCache([in] DWORD i_fControl);
+	HRESULT PostPopulateCache();
+	HRESULT ChangeQuery([in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta, [in] ULONG i_eQueryFormat, [in] DWORD i_fTable);
+	HRESULT DiscardPendingWrites();
+	HRESULT SetWriteRowAction([in] DWORD i_eAction);
+	HRESULT ChangeWriteColumnStatus([in] ULONG i_iColumn, [in] DWORD i_fStatus);
+	HRESULT ResumeAddingWriteRow();
+	HRESULT GetDetailedErrorCount([out] ULONG* o_pcErrs);
+	HRESULT GetDetailedError([in] ULONG i_iErr, [out] STErr* o_pSTErr);
+	HRESULT AddDetailedError([in] STErr* i_pSTErr);
+	HRESULT GetMarshallingInterface([out] IID* o_piid, [out] LPVOID* o_ppItf);
+};
+
+[
+	local,
+	object,
+	uuid(e7073790-bbc6-11d1-9d31-006008b0e5ca),
+	helpstring("ISimpleTableMarshall"),
+	pointer_default(unique)
+]
+interface ISimpleTableMarshall : IUnknown
+{
+	HRESULT SupplyMarshallable([in] DWORD i_fCaches,
+		[out] char** o_ppv1, [out] ULONG* o_pcb1, [out] char** o_ppv2, [out] ULONG* o_pcb2,
+		[out] char** o_ppv3, [out] ULONG* o_pcb3, [out] char** o_ppv4, [out] ULONG* o_pcb4,
+		[out] char** o_ppv5, [out] ULONG* o_pcb5);
+	HRESULT ConsumeMarshallable([in] DWORD i_fCaches,
+		[in] char* i_pv1, [in] ULONG i_cb1, [in] char* i_pv2, [in] ULONG i_cb2,
+		[in] char* i_pv3, [in] ULONG i_cb3, [in] char* i_pv4, [in] ULONG i_cb4,
+		[in] char* i_pv5, [in] ULONG i_cb5);
+};
+
+// The dispenser of a data table (the store: .clb, registry, fixed meta, memory). i_wszLocator is
+// the file or key of the store the wiring gives (the dispenser checks its size against i_cbLocator
+// before; the data table dispensers get the string).
+[
+	local,
+	object,
+	uuid(4915a36c-0138-11d1-8d56-00c04fc2e0c7),
+	helpstring("ISimpleDataTableDispenser"),
+	pointer_default(unique)
+]
+interface ISimpleDataTableDispenser : IUnknown
+{
+	HRESULT GetTable([in] GUID* i_did, [in] GUID* i_tid, [in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta,
+					 [in] ULONG i_eQueryFormat, [in] ULONG i_fTable, [in] LPWSTR i_wszLocator, [out] LPVOID* o_ppv);
+};
+
+// The dispenser of a logic table (over the table i_pv)
 [
 	local,
 	object,
@@ -61,6 +241,52 @@ interface ISimpleLogicTableDispenser : IUnknown
 {
 	HRESULT GetTable([in] GUID* i_did, [in] GUID* i_tid, [in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta,
 					 [in] ULONG i_eQueryFormat, [in] ULONG i_fTable, [in] LPVOID i_pv, [out] LPVOID* o_ppv);
+};
+
+// The wiring of the dispenser (clbcatq.dll's STDispenser): which catalog server a query goes to (the
+// computer of its iST_COLUMN_CMPNAME cell), and which store and which logic implement a table. The
+// method names are this file's; o_pWiring is a TableWiring (stdispenser.h): tid, data table class,
+// locator, logic class, flags.
+[
+	local,
+	object,
+	uuid(A8927A44-D3CE-11d1-8472-006008B0E5CA),
+	helpstring("ISimpleTableDispenserWiring"),
+	pointer_default(unique)
+]
+interface ISimpleTableDispenserWiring : IUnknown
+{
+	HRESULT GetCatalogServer([in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta, [in] ULONG i_eQueryFormat, [in] REFIID i_riid, [out] LPVOID* o_ppv);
+	HRESULT GetWiring([in] BOOL i_fClient, [in] REFGUID i_did, [in] REFGUID i_tid, [in] DWORD i_fTable, [out] LPVOID o_pWiring);
+};
+
+// The client table of a catalog server's table (catsrvut.dll's sdtclb4ui) is told where it populates
+// itself from (2002 catalog.idl has it, unchanged)
+[
+	local,
+	object,
+	uuid(0D911F10-DAEE-11d1-8476-006008B0E5CA),
+	helpstring("ISimpleClientTableOptimizer"),
+	pointer_default(unique)
+]
+interface ISimpleClientTableOptimizer : IUnknown
+{
+	HRESULT SetMarshallingConnection([in] LPVOID i_pUnk);
+};
+
+// The version of the catalog server's session (3.0: COM+ 1.0, 4.0: COM+ 1.5) a client table speaks (the
+// name of the IID is in clbcatq.dll's assert; the method names are this file's)
+[
+	local,
+	object,
+	uuid(666abe7d-4ae9-4f82-b443-2d56be8c44dd),
+	helpstring("ISessionInformation"),
+	pointer_default(unique)
+]
+interface ISessionInformation : IUnknown
+{
+	HRESULT GetSessionVersion([out] float* o_pflVersion);
+	HRESULT SetSessionVersion([in] float i_flVersion);
 };
 
 [
