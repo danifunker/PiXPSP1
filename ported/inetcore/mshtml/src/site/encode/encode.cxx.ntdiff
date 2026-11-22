@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/mshtml/src/site/encode/encode.cxx
+#crlf
+=1 1 638
++                // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++                _pfnMultiByteFromWideChar = &CEncodeWriter::MultiByteFromWideCharGeneric;
+=1 640 426

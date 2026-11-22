@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/mshtml/src/site/base/hlink.cxx
+#crlf
+=1 1 2495
++                                         // PiXP: the CStr made an LPTSTR: both arms of ?: of one type, as today's compiler requires
++                                         pcstrLocation ? (LPTSTR)*pcstrLocation : NULL,
+=1 2497 1545

@@ -1,0 +1,12 @@
+#ntdiff nt/inetcore/mshtml/src/site/base/markup.hxx
+#crlf
+=1 1 1772
++    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++    void                BubbleDownCodePage(CODEPAGE codepage) {BubbleDownAction(&CMarkup::BubbleCP, ULongToPtr(codepage));};
+=1 1774 1
++    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++    void                BubbleDownClearDefaultCharFormat() {BubbleDownAction(&CMarkup::BubbleCDCF, (void*)0);}
+=1 1776 2
++    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++    void                BubbleDownClearThemeDeterminedFlag() {BubbleDownAction(&CMarkup::BubbleCTDF, (void*)0);}
+=1 1779 1063

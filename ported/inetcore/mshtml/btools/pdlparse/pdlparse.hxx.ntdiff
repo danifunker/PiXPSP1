@@ -1,0 +1,13 @@
+#ntdiff nt/inetcore/mshtml/btools/pdlparse/pdlparse.hxx
+#crlf
+=1 1 64
++#if 0 // (PiXP: the member operators alone, as UNIX builds it: static operators are not C++)
++    friend BOOL operator== ( const CString& szStr1, LPCSTR szStr2 )
+=1 67 3
++    friend BOOL operator== ( LPCSTR szStr1, const CString &szStr2 )
+=1 71 8
++#if 0 // (PiXP: the member operators alone, as UNIX builds it: static operators are not C++)
++    friend BOOL operator!= ( const CString& szStr1, LPCSTR szStr2 )
+=1 81 3
++    friend BOOL operator!= ( LPCSTR szStr1, const CString &szStr2 )
+=1 85 646

@@ -1,0 +1,9 @@
+#ntdiff nt/inetcore/mshtml/src/site/text/fontcache.cxx
+#crlf
+=1 1 585
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        CompareFunc = &CBaseCcs::CompareForFontLink;
+=1 587 4
++        // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)
++        CompareFunc = &CBaseCcs::Compare;
+=1 592 187
