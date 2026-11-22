@@ -1,0 +1,47 @@
+!IF 0
+
+shaping.lib: GDI+'s private copy of Uniscribe (text\uniscribe), which neither the XP nor the 2003
+tree has. flat\dll links ..\..\Text\lib\$(O)\shaping.lib; the text imager includes its headers
+(INCLUDES ..\uniscribe;..\uniscribe\shaping). Reconstructed from the x86 gdiplus.dll of XP SP1
+(1.0.10.0) and from the imager's uses; the OpenType layout is the OTLS library of text\otls.
+
+!ENDIF
+
+!include ..\sources.inc
+
+MAJORCOMP=windows
+MINORCOMP=shaping
+
+UMTYPE=windows
+
+TARGETNAME=shaping
+TARGETTYPE=LIBRARY
+TARGETPATH=..\lib\$(_OBJ_DIR)
+TARGETPATHLIB=..\lib\$(_OBJ_DIR)
+
+!IFNDEF MSC_WARNING_LEVEL
+MSC_WARNING_LEVEL=/W3
+!ENDIF
+MSC_WARNING_LEVEL=$(MSC_WARNING_LEVEL) /WX
+
+INCLUDES=$(GDIPROOT)\Engine;         \
+         $(GDIPROOT)\Engine\common;  \
+         $(GDIPROOT)\Engine\entry;   \
+         ..\imager;                  \
+         ..\inc;                     \
+         .;                          \
+         shaping;                    \
+         $(GDIPROOT)\sdkinc;         \
+         $(SDK_INC_PATH);
+
+C_DEFINES=$(C_DEFINES) $(USER_C_DEFINES) -DUSE_MIRRORING -DSURROGATE -DGDIPLUS
+
+SOURCES=shaping\shaping.cpp        \
+        shaping\analysis.cpp       \
+        shaping\simple.cpp         \
+        shaping\otlshape.cpp       \
+        gsub.cxx                   \
+        familyfallback.cpp         \
+        break.cpp                  \
+        thaibrk.cpp                \
+        dwchar.cxx                 \
