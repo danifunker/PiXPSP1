@@ -368,6 +368,17 @@ BcmEmmcResetBus(
 
 static BOOLEAN BcmEmmcDma = FALSE;
 
+//
+// The trace of the steps (crashdmp.c: load option SDTRACE).
+//
+
+extern BOOLEAN BcmEmmcTracing;
+VOID BcmEmmcTraceStart(VOID);
+VOID BcmEmmcTraceUart(ULONG PeripheralBase);
+VOID BcmEmmcTrace(PCHAR Format, ...);
+#define TRACE(x) do { if (BcmEmmcTracing) { BcmEmmcTrace x; } } while (0)
+static ULONG BcmEmmcTraceCount = 0;
+
 static ULONG
 HostRead(
     IN PHW_DEVICE_EXTENSION DeviceExtension,
@@ -642,6 +653,8 @@ EmmcCommand(
     EmmcWrite(DeviceExtension, CMDTM, Cmdtm);
     if (!HostWait(DeviceExtension, INTERRUPT, INT_CMD_DONE | INT_ERR, INT_CMD_DONE) ||
         (HostRead(DeviceExtension, INTERRUPT) & INT_ERR) != 0) {
+        TRACE(("CMD%lu (%08lx) failed: interrupt %08lx status %08lx", Command & SD_INDEX_MASK, Argument,
+               HostRead(DeviceExtension, INTERRUPT), HostRead(DeviceExtension, STATUS)));
         EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
         EmmcResetLines(DeviceExtension, C1_SRST_CMD | C1_SRST_DATA);
         return FALSE;
@@ -1364,6 +1377,17 @@ HostComplete(
     IN UCHAR Status
     )
 {
+    if (BcmEmmcTracing && BcmEmmcTraceCount < 60) {
+        BcmEmmcTraceCount += 1;
+        TRACE(("SRB %02x LBA %02x%02x%02x%02x x%u: status %02x%s", Srb->Cdb[0], Srb->Cdb[2], Srb->Cdb[3], Srb->Cdb[4],
+               Srb->Cdb[5], (Srb->Cdb[7] << 8) | Srb->Cdb[8], Status,
+               Srb->Cdb[0] == SCSIOP_READ && Srb->Cdb[2] == 0 && Srb->Cdb[3] == 0 && Srb->Cdb[4] == 0 && Srb->Cdb[5] == 0 &&
+               ((PUCHAR)Srb->DataBuffer)[510] == 0x55 && ((PUCHAR)Srb->DataBuffer)[511] == 0xAA ? " (MBR 55AA)" : ""));
+        if (Srb->Cdb[0] == SCSIOP_READ && Srb->Cdb[5] == 0 && Srb->Cdb[2] == 0 && Srb->Cdb[3] == 0 && Srb->Cdb[4] == 0) {
+            TRACE(("MBR signature %08lx", *(UNALIGNED ULONG *)((PUCHAR)Srb->DataBuffer + 0x1B8)));
+        }
+    }
+
     Srb->SrbStatus = Status;
     ScsiPortNotification(RequestComplete, DeviceExtension, Srb);
     ScsiPortNotification(NextRequest, DeviceExtension, NULL);
@@ -1620,6 +1644,12 @@ EmmcInterrupt(
 
     Status = HostRead(DeviceExtension, INTERRUPT) &
              (INT_DATA_DONE | INT_WRITE_RDY | INT_READ_RDY | INT_ERR | INT_ERRORS);
+    if (BcmEmmcTracing && BcmEmmcTraceCount < 60) {
+        BcmEmmcTraceCount += 1;
+        TRACE(("interrupt %08lx (ours %08lx), a request %s", HostRead(DeviceExtension, INTERRUPT), Status,
+               Srb != NULL ? "outstanding" : "not outstanding"));
+    }
+
     if (Status == 0) {
         return FALSE;
     }
@@ -1892,6 +1922,8 @@ Return Value:
 {
     PHW_DEVICE_EXTENSION DeviceExtension = HwDeviceExtension;
 
+    TRACE(("bus reset: interrupt %08lx status %08lx, a request %s", HostRead(DeviceExtension, INTERRUPT),
+           HostRead(DeviceExtension, STATUS), DeviceExtension->CurrentSrb != NULL ? "outstanding" : "not outstanding"));
     if (DeviceExtension->Sdhost) {
         SdhostStopTransfer(DeviceExtension);
     } else {
@@ -2083,6 +2115,11 @@ Return Value:
         }
     }
 
+    BcmEmmcTraceUart(ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart) & 0xFF000000);
+    TRACE(("controller %08lx (%lu bytes), mailbox %08lx, interrupt %lu/%lu, clock %lu: %lu Hz",
+           ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart), Range[0].RangeLength,
+           ScsiPortConvertPhysicalAddressToUlong(Range[1].RangeStart), ConfigInfo->BusInterruptLevel,
+           ConfigInfo->BusInterruptVector, DeviceExtension->ClockId, DeviceExtension->BaseClock));
     if (DeviceExtension->BaseClock == 0) {
         return SP_RETURN_ERROR;
     }
@@ -2140,6 +2177,10 @@ Return Value:
     }
 
     DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
+    TRACE(("card %s: %s, %lu sectors, RCA %lx, control0 %08lx control1 %08lx",
+           DeviceExtension->CardPresent ? "ready" : "NOT READY", DeviceExtension->HighCapacity ? "SDHC" : "SD",
+           DeviceExtension->Sectors, DeviceExtension->Rca, HostRead(DeviceExtension, CONTROL0),
+           HostRead(DeviceExtension, CONTROL1)));
     return SP_RETURN_FOUND;
 }
 
@@ -2193,6 +2234,7 @@ Return Value:
 
     if (DriverObject != NULL) {
         BcmEmmcSetCrashDump();
+        BcmEmmcTraceStart();
 
         //
         // And how the blocks of a read move on the SDHOST: by DMA with the

@@ -161,6 +161,14 @@
 +            if (FwStatusLightsRequested() != 0 &&
 +                strlen(OsloadOptions) + sizeof(" LIGHTS=STOP") <= sizeof(OsloadOptions)) {
 +                strcat(OsloadOptions, FwStatusLightsRequested() == 2 ? " LIGHTS=STOP" : " LIGHTS");
+=1 401 3
++            // sd_trace=1 of config.txt: the SOS and SDTRACE options, the trace of the SD
++            // card driver on the boot screen and the serial port.
++            //
++
++            if (FwSdTraceRequested() &&
++                strlen(OsloadOptions) + sizeof(" SOS SDTRACE") <= sizeof(OsloadOptions)) {
++                strcat(OsloadOptions, " SOS SDTRACE");
 +            }
 =1 454 3
 =1 458 4

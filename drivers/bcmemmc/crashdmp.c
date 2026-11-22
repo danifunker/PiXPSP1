@@ -29,6 +29,7 @@ Environment:
 
 #include <ntddk.h>
 #include <stdio.h>
+#include <stdarg.h>
 
 #define CONTROL_PATH        L"\\Registry\\Machine\\System\\CurrentControlSet\\Control"
 #define CRASH_CONTROL_PATH  CONTROL_PATH L"\\CrashControl"
@@ -314,3 +315,87 @@ Return Value:
     }
 }
 
+
+//
+// The trace of the driver's steps, for a board on which it finds no disk: with the load option SDTRACE
+// (config.txt sd_trace=1), each step and what the controller answered, a line at a time on the serial
+// port, written to the PL011 UART (the firmware's console, 115200 8N1 as it set it up) directly, so
+// that it comes out however far the boot got. Off without the option: nothing is written.
+//
+
+#define UART_OFFSET     0x201000            // the PL011, from the base of the peripherals
+#define UART_DR         0x00
+#define UART_FR         0x18
+#define UART_FR_TXFF    0x20                // the transmit FIFO is full
+
+BOOLEAN BcmEmmcTracing = FALSE;
+static volatile ULONG *BcmEmmcUart = NULL;
+
+VOID
+BcmEmmcTraceStart(
+    VOID
+    )
+{
+    BcmEmmcTracing = BcmEmmcLoadOption(L"SDTRACE");
+}
+
+VOID
+BcmEmmcTraceUart(
+    IN ULONG PeripheralBase
+    )
+
+//
+// Map the UART of the peripherals the controller is among (0x3F000000 on a Pi 2 or 3, 0xFE000000 on
+// a Pi 4).
+//
+
+{
+    PHYSICAL_ADDRESS Address;
+
+    if (BcmEmmcTracing && BcmEmmcUart == NULL) {
+        Address.QuadPart = PeripheralBase + UART_OFFSET;
+        BcmEmmcUart = (volatile ULONG *)MmMapIoSpace(Address, PAGE_SIZE, MmNonCached);
+    }
+}
+
+static VOID
+BcmEmmcTraceText(
+    IN PCHAR Text
+    )
+{
+    ULONG Wait;
+
+    for (; *Text != 0; Text += 1) {
+        for (Wait = 0; Wait < 100000 && (BcmEmmcUart[UART_FR / 4] & UART_FR_TXFF) != 0; Wait += 1) {
+        }
+
+        BcmEmmcUart[UART_DR / 4] = (UCHAR)*Text;
+    }
+}
+
+VOID
+BcmEmmcTrace(
+    IN PCHAR Format,
+    ...
+    )
+{
+    CHAR Line[160];
+    va_list Arguments;
+    LONG Length;
+
+    if (!BcmEmmcTracing || BcmEmmcUart == NULL) {
+        return;
+    }
+
+    va_start(Arguments, Format);
+    Length = _vsnprintf(Line, sizeof(Line) - 8, Format, Arguments);
+    va_end(Arguments);
+    if (Length < 0) {
+        Length = sizeof(Line) - 8;
+    }
+
+    Line[Length] = 0;
+    BcmEmmcTraceText("\r\nbcmemmc: ");
+    BcmEmmcTraceText(Line);
+    BcmEmmcTraceText("\r\n");
+}
