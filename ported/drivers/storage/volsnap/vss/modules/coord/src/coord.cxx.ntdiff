@@ -1,0 +1,7 @@
+#ntdiff nt/drivers/storage/volsnap/vss/modules/coord/src/coord.cxx
+#crlf
+=1 1 630
++				    L"GetSnapshot(" WSTR_GUID_FMT L",%p)",
+=1 632 59
++	IN	VSS_ID		    SnapshotSetId
+=1 692 668

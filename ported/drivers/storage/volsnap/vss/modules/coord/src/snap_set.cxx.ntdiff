@@ -1,0 +1,13 @@
+#ntdiff nt/drivers/storage/volsnap/vss/modules/coord/src/snap_set.cxx
+#crlf
+=1 1 406
++                L"BeginPrepareSnapshot(" WSTR_GUID_FMT L"," WSTR_GUID_FMT L",%s)",
+=1 408 493
++			    L"EndPrepareSnapshots(" WSTR_GUID_FMT L")",
+=1 902 47
++			    L"PreCommitSnapshots(" WSTR_GUID_FMT L")",
+=1 950 47
++			    L"CommitSnapshots(" WSTR_GUID_FMT L")",
+=1 998 45
++			    L"PostCommitSnapshots(" WSTR_GUID_FMT L", %ld)",
+=1 1044 423

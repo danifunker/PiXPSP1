@@ -1,0 +1,11 @@
+#ntdiff nt/drivers/storage/volsnap/vss/inc/vs_str.hxx
+#crlf
+=1 1 109
++// (PiXP: for a string that is not const, which the compiler of XP bound to the reference above and
++// the compiler of today does not)
+=1 102 1
++	IN OUT	LPWSTR& pwszString
++	)
++{
++	::CoTaskMemFree(pwszString);
+=1 107 59

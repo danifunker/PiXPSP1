@@ -1,0 +1,11 @@
+#ntdiff nt/drivers/storage/volsnap/vss/inc/ichannel.hxx
+#crlf
+=1 1 691
++	// (PiXP: for a string that is not const, as the compiler of XP bound it to the reference below)
+=1 692 2
++		IN OUT LPWSTR& pwszText
++		) throw(HRESULT)
++	{
++		return UnpackZeroString(ft, *(LPCWSTR *)&pwszText);
++	}
+=1 691 208

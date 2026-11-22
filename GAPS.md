@@ -558,3 +558,36 @@ setup would copy that are not built yet.)
   - *reg.exe works* (add, query, delete seen). The earlier report was a test script named reg.cmd
     in the root of the test disk, which the prompt ran in its place.
   - First logon still takes minutes in QEMU on a loaded host (the per-user set-up of the theme).
+- **2026-11-21, night: GDI+, Bliss, ESENT, the Wi-Fi interrupt** (built; GDI+ not yet run):
+  - *GDI+ builds*: gdiplus.dll 1.0.10.0 links with nothing unresolved, in the asms tree as
+    Microsoft.Windows.GdiPlus 1.0.10.0 and (the same DLL) 1.0.0.0, with its SP1 policy and the System
+    Compatible assembly that gives every process GDI+ (`build/make-xpasms.sh`). shimgvw.dll and webvw.dll
+    build; webvw's registration converts default.jpg to Bliss.bmp through them. Two parts of GDI+ are in
+    neither the XP nor the 2003 tree and were written from the x86 gdiplus.dll of the SP1 CD:
+    `engine\pdrivers` (the screen, metafile and printer drivers and the ConvertToGdi classes; DriverPrint
+    from the older `gdiplus\archive\widen\driverprint.cpp`) and `engine\text\uniscribe` (GDI+'s own
+    Uniscribe: shaping cache, simple-script engines, the OpenType pass over OTLS, font fallback, line and
+    Thai word breaking). Where the binary reads uninitialized memory or overruns a buffer the code does
+    not; those places are said in the files. Line Services is RichEdit's (`text\lssrc` of the port).
+  - *GDI+, not there*: the TIFF codec (its MSFF layer over libtiff is in neither tree; TIFF files do not
+    open, no TIFF encoder); the complex-script engines of GDI+'s Uniscribe (Arabic and Syriac joining,
+    Hebrew and Thaana marks, Indic reordering, Thai clusters, Hangul jamo: those scripts are drawn with
+    nominal glyphs and the required OpenType features only); the legacy Arabic/Hebrew fonts of Windows
+    3.1 (charsets 0xB1-0xB4). The printer drivers and the Direct3D driver have never run (no printer, no
+    Direct3D device).
+  - *xpsp1res.dll*: the resources SP1 added (no source in any tree): made of the CD image's resources
+    (`tools/xpres.pl`, `mergedcomponents\xpsp1res` of the port). Add or Remove Programs loads it first and
+    returned with no window without it.
+  - *ESENT*: read the shadow header of a database into a heap block; unbuffered I/O on ARM needs the
+    alignment of a cache line (the HAL's DMA alignment), so the read failed with error 87: events 481 and
+    472 on secedit.sdb. The block is a page now; esentutl /mh reads both headers in QEMU.
+  - *Wi-Fi*: the card interrupt was re-signalled at once each time the thread enabled it (32000 a second,
+    WLAN.LOG of the Pi): the controller latches it until its status enable is cleared, which the driver
+    now does with the signal enable. **Not yet tried on a Pi.**
+  - *Cryptographic Services*: certcli.dll builds (with certlib, certif, certprxy, certclib, the CA IDL);
+    certadm.dll does not (its type library certadm.tlb: no MIDL type libraries on the host, and the CD has
+    no certadm.dll to take it from). Not yet seen running.
+  - *Server, Workstation, NetBT*: netbt.sys, srvsvc.dll and browser.dll build (the trace headers of srv
+    and netbt by `build/make-xpwpp.sh`); srv.sys, wkssvc.dll and mrxsmb.sys (Client Side Caching and the
+    kernel security calls) not yet; none is in the hive yet (the network configuration engine that would
+    install them is not built).
