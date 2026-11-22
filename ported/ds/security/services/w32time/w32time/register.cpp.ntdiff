@@ -1,0 +1,6 @@
+#ntdiff nt/ds/security/services/w32time/w32time/register.cpp
+#crlf
+=1 1 124
++    {wszW32TimeRegKeyConfig,    wszW32TimeRegValueMaxNegPhaseCorrection,  PhaseCorrect_ANY, NULL},  // PiXP: any (XP: 54000s); a Pi keeps no time while it is off
++    {wszW32TimeRegKeyConfig,    wszW32TimeRegValueMaxPosPhaseCorrection,  PhaseCorrect_ANY, NULL},  // PiXP: as above
+=1 127 1235

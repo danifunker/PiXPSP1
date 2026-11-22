@@ -589,3 +589,13 @@ ported/enduser/troubleshoot/bn/clique.cpp
 ported/inetcore/mshtml/src/site/base/markup.hxx
 ported/inetcore/mshtml/src/core/cdbase/baseprop.cxx
 ported/admin/pchealth/core/include/xstring_noref
+ported/admin/pchealth/sysinfo/control/msinfo.cpp
+ported/admin/pchealth/sysinfo/control/msinfo4category.cpp
+ported/admin/pchealth/sysinfo/control/xmlobject.cpp
+ported/inetcore/mshtml/src/core/cdbase/base.cxx
+ported/inetcore/mshtml/src/site/download/htmpost.cxx
+ported/inetcore/mshtml/src/site/base/hlink.cxx
+ported/inetcore/mshtml/src/site/base/attr.cxx
+ported/admin/pchealth/core/mpc_common/utils_com.cpp
+ported/admin/pchealth/core/mpc_common/utils.cpp
+ported/ds/security/services/w32time/w32time/register.cpp
