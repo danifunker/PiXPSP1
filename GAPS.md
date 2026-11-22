@@ -602,3 +602,19 @@ setup would copy that are not built yet.)
     `net view` (netapi32 to the Workstation service) do not need it. Not in the hive.
   - *Performance*: pdh.dll, sysmon.ocx, smlogcfg.dll and smlogsvc.exe build (in31 lacked pdh.dll:
     sysmon.ocx and smlogcfg.dll did not load).
+  - *Seen in QEMU (in32, 2026-11-22)*: on an installed disk, `regsvr32 shimgvw.dll` then `regsvr32
+    webvw.dll` make WINDOWS\Web\Wallpaper\Bliss.bmp (800x600, 24 bits) out of default.jpg through GDI+;
+    Explorer's Filmstrip view shows the JPEG thumbnails and Bliss as the desktop background draws.
+    At setup the same registration had failed (shimgvw.dll: error 126) because pixpsetup's process
+    predates the assemblies; the setup context (pixpsetup.manifest) fixes that, its first try failed
+    (error 14001: the comment heading the manifest, which xpsxsman.pl now strips as XP's manifest
+    preprocessor does). A clean install with both fixes is the next check.
+  - *Add or Remove Programs* opens (its four panes; the list is empty on a fresh disk).
+  - *Administrative Tools* list Local Security Policy and Performance. Local Security Policy stops at
+    "Snap-in failed to initialize" for the Group Policy snap-in, gpedit.dll, which links only once WMI's
+    provider framework (framedyn.dll, CHString of stdlibrary) is built; wsecedit.dll registers by hand.
+    Not there: Component Services (COM+), Data Sources (ODBC).
+  - *Server*: `net start server` starts it (srv.sys, NetBT, srvsvc.dll); `net share` lists ADMIN$, C$
+    and IPC$. Not yet seen from another computer. *Workstation*: does not start: rdbss.sys fails in its
+    DriverEntry with error 2 (not looked into: needs the kernel debugger), so MRxSmb and the
+    Workstation service do not start (1068).
