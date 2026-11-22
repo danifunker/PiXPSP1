@@ -615,10 +615,21 @@ Routine Description:
     return FILEOP_DOIT;
 }
 
+//
+// The sections of syssetup.inf registered, in GUI setup's order (syssetup.c):
+// the first two early, RegistrationPhase2 once the INFs of [Infs.Always] are
+// installed (webvw.dll there makes Bliss.bmp of the default.jpg that
+// shl_img.inf, one of them, copies).
+//
+
+static CONST PCWSTR EarlyRegistration[] = { L"RegistrationPhase1", L"RegistrationCrypto" };
+static CONST PCWSTR LateRegistration[] = { L"RegistrationPhase2" };
+
 static
 VOID
 RegisterOleControls (
-    VOID
+    IN CONST PCWSTR *Sections,
+    IN ULONG Count
     )
 
 /*++
@@ -627,7 +638,7 @@ Routine Description:
 
     This function registers the DLLs of the system as GUI setup does
     (RegisterOleControls of syssetup\ctls.c): the files the RegisterDlls
-    lines of three sections of syssetup.inf name, each loaded and its
+    lines of the given sections of syssetup.inf name, each loaded and its
     DllRegisterServer or DllInstall called by the setup API. A file the
     disk lacks or that does not register is no failure of setup, there as
     here; it is logged.
@@ -635,7 +646,6 @@ Routine Description:
 --*/
 
 {
-    static CONST PCWSTR Sections[] = { L"RegistrationPhase1", L"RegistrationCrypto", L"RegistrationPhase2" };
     HINF Inf;
     ULONG Index;
 
@@ -645,7 +655,7 @@ Routine Description:
         return;
     }
 
-    for (Index = 0; Index < sizeof(Sections) / sizeof(Sections[0]); Index += 1) {
+    for (Index = 0; Index < Count; Index += 1) {
         if (!SetupInstallFromInfSectionW(NULL,
                                          Inf,
                                          Sections[Index],
@@ -2272,6 +2282,7 @@ Routine Description:
     }
 
     SetupCloseInfFile(Inf);
+    RegisterOleControls(LateRegistration, 1);
     Inf = SetupOpenInfFileW(L"sysoc.inf", NULL, INF_STYLE_WIN4, NULL);
     if (Inf == INVALID_HANDLE_VALUE) {
         Log("sysoc.inf: error %lu", GetLastError());
@@ -2511,7 +2522,7 @@ Routine Description:
     // may ask for the folders of the shell).
     //
 
-    RegisterOleControls();
+    RegisterOleControls(EarlyRegistration, 2);
     SetTimeCorrectionLimits();
 
     //
