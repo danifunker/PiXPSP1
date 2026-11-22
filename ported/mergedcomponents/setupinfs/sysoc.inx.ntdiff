@@ -4,13 +4,14 @@
 +;PiXP: for x86 only (@i) on ARM: Windows Update (AutoUpdate, RootAutoUpdate; the user, 2026-11-22),
 +;PiXP: what has no source in any tree (TabletPC, fp_extensions, dtc, Pinball; Freestyle, Media Center, in usa\sysoc.txt), what the port leaves out
 +;PiXP: (OEAccess: Outlook Express; WMPOCM: Windows Media Player, deferred; msmq: Message Queuing, whose
-+;PiXP: setup needs much of MSMQ's own build) and COM+ (com: comsetup.dll,
++;PiXP: setup needs much of MSMQ's own build; ims: IIS's SMTP service, which nothing else needs, the user) and COM+ (com: comsetup.dll,
 +;PiXP: until it is rebuilt). GAPS.md
 =1 5 8
 =1 13 2 -6 @@:@i:
 =1 15 8
 +@@!p:@i:msmq=msmqocm.dll,MsmqOcm,msmqocm.inf,,6
-=1 24 5
+=1 24 4
+=1 28 1 0 @i:
 =1 29 1 -6 @@:@i:
 =1 30 4
 +@@!d:@i:AutoUpdate=ocgen.dll,OcEntry,au.inf,hide,7
