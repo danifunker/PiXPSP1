@@ -1,0 +1,416 @@
+#ntdiff nt/inetsrv/iis/config/src/stores/regdb/regdbapi/regdbapi.cpp
+#crlf
+=1 1 10
++//
++// PiXPSP1: the RegDB API of COM+ 1.5 as the x86 clbcatq.dll of XP SP1 has it (its asserts name
++// d:\nt\com\com1x\src\comcat\regdb\regdbapi\regdbapi.cpp), on this 2002 source. Where they differ the code
++// follows the binary; the functions and the differences:
++// - CoRegInitialize (76fd34dd, called by DllMain): the path of emptyregdb.dat and the registration
++//   directory come from ExpandEnvironmentStrings of %systemroot%\system32\emptyregdb.dat and
++//   %systemroot%\Registration (2002: GetSystemDirectory at each use, _GetRegistrationDirectory of
++//   regdbbak.cpp); a missing directory is created, with a protected DACL: Everyone GENERIC_READ |
++//   READ_CONTROL, LocalSystem and Administrators GENERIC_ALL | STANDARD_RIGHTS_ALL, inherited by files
++//   (CSecDesc); the lock is made with a spin count of 4000; the security of the shared views is a DACL of
++//   one ACE, Everyone with all rights but WRITE_DAC and WRITE_OWNER (2002: a NULL DACL); failures are
++//   written to the event log (LOG_ERROR, the messages of COM+ 1.5's comres.dll).
++// - CoRegGetICR (76fd171e), CoRegReleaseICR (76ff1446), CoRegUnInitialize (76fe2060), CoRegCleanup
++//   (76ff1498, an export), _RegReleaseReference (76fd31fd): as in 2002.
++// - _RegGetICR (76fd175e): the cached ICR is kept while the shared table says it is the latest version and
++//   the server is alive (_RegIsCurrent, 76fd15f1: in 2002 a commented out GetTickCount check); with
++//   bForceCheckDisk and no file, emptyregdb.dat is copied from the path found at initialization; no
++//   dwLastChecked; a corrupt file is renamed to .corrupt and the event logged.
++// - _RegGetLatestVersion (76fd1875): the registry's REGDBVersion is read only when bForceCheckDisk is
++//   FALSE (and then set again only when it was not there); the search path and the find data are on the
++//   stack (_alloca); the version is parsed from the name by _RegParseVersion (76fd6f44, 2002: _stscanf);
++//   the directory is not created here (CoRegInitialize does); the name of the file is made by GetDBName
++//   (76fd1640, 2002: an inline _sntprintf).
++// - not in clbcatq.dll: CoRegReleaseCache (kept from 2002, unreferenced), _RegGetProcessAPIState.
++//
++// From outside this library (the code of clbcatq.dll): COMRegSchemaBlob, the COMReg schema of COM+ 1.5;
++// CSecDesc (csecutil.h: Initialize, Allow(PSID, DWORD, DWORD), SetControl); CError (catmacros.h,
++// LOG_ERROR(HR, ...): its constructor and WriteToLog).
+=1 9 4
++#include <malloc.h>						// _alloca.
+=1 13 3
++#include "csecutil.h"					// CSecDesc.
+=1 18 3
++#define COMREGSRVR_EXE	"regservice.exe"	// (unused)
++
++// The errors of the RegDB API (regdbmsg.h, not in the tree): those of winerror.h, the values of the binary.
++#define E_REGDB_NOTINITIALIZED	COMADMIN_E_REGDB_NOTINITIALIZED	// 0x80110472
++#define E_REGDB_SYSTEMERR		COMADMIN_E_REGDB_SYSTEMERR		// 0x80110474
++
++// The event log category and messages of COM+ 1.5 (the message table of its comres.dll), as the binary
++// passes them; the svcmsg.mc of this 2002 tree numbers them otherwise (ID_CAT_CAT 2,
++// ID_COMCAT_REGDBAPI_INITFAILED 0xC0001085, ID_COMCAT_REGDB_INITSECURITYDESC 0xC0001083,
++// ID_COMCAT_REGDB_FOUNDCORRUPT 0xC0001068).
++#define COMPLUS15_ID_CAT_CAT						0x63
++#define COMPLUS15_ID_COMCAT_REGDBAPI_INITFAILED		0xC00012D5
++#define COMPLUS15_ID_COMCAT_REGDB_INITSECURITYDESC	0xC00012D3
++#define COMPLUS15_ID_COMCAT_REGDB_FOUNDCORRUPT		0xC00012B8
++
++// Where the registration data and the empty database are (76fda684, 76fda638).
++#define SZREGDIR_ENV			L"%systemroot%\\Registration"
++#define SZEMPTYREGDB_ENV		L"%systemroot%\\system32\\emptyregdb.dat"
++
++// The COMReg schema of COM+ 1.5, which the code of clbcatq.dll has (76fd883c).
++extern const COMPLIBSCHEMABLOB COMRegSchemaBlob;
+=1 22 5
++static WCHAR	g_rcEmptyRegDB[_MAX_PATH];	// %systemroot%\system32\emptyregdb.dat, expanded (7703d370).
++static WCHAR	g_rcRegDir[_MAX_PATH];	// %systemroot%\Registration, expanded (7703d580).
++
++// The principals of the registration directory (76fe66d0, 76fe66dc, 76fe66e8): Everyone, LocalSystem,
++// Administrators.
++static SID		g_sidEveryone = { SID_REVISION, 1, SECURITY_WORLD_SID_AUTHORITY, { SECURITY_WORLD_RID } };
++static SID		g_sidSystem = { SID_REVISION, 1, SECURITY_NT_AUTHORITY, { SECURITY_LOCAL_SYSTEM_RID } };
++static struct { SID sid; DWORD rid; } g_sidAdmins =
++	{ { SID_REVISION, 2, SECURITY_NT_AUTHORITY, { SECURITY_BUILTIN_DOMAIN_RID } }, DOMAIN_ALIAS_RID_ADMINS };
+=1 27 13
++{
+=1 41 6
++// The registration directory, %systemroot%\Registration expanded once into a
++// static buffer (76fd3496).  This is not the _GetRegistrationDirectory of
++// regdbbak.cpp, which copies %windir%\Registration into the caller's buffer.
+=1 2 1
++static BOOL _RegGetRegistrationDirectory(LPWSTR *pszRegDir)
++{
++	DWORD		cch;
++
++	if (!pszRegDir)
++		return (FALSE);
++
++	if (g_rcRegDir[0] == 0)
++	{
++		cch = ExpandEnvironmentStringsW(SZREGDIR_ENV, g_rcRegDir, _MAX_PATH);
++		if (cch == 0 || cch >= _MAX_PATH)
++			return (FALSE);
++	}
++	*pszRegDir = g_rcRegDir;
++	return (TRUE);
+=1 43 10
++	LPWSTR		szRegDir = 0;			// The registration directory.
++	DWORD		cch;
++	HRESULT hr = S_OK;
++
++	// Find the empty database, copied when all of them are corrupt.
++	cch = ExpandEnvironmentStringsW(SZEMPTYREGDB_ENV, g_rcEmptyRegDB, _MAX_PATH);
++	if (cch == 0 || cch > _MAX_PATH)
++	{
++		hr = HRESULT_FROM_WIN32(GetLastError());
++		if (SUCCEEDED(hr))
++			hr = E_FAIL;
+=1 606 3
+=1 89 1 -1
++	if (!_RegGetRegistrationDirectory(&szRegDir))
++	{
++		hr = HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND);
+=1 606 3
++	// Create the directory if it is not there: readable by everyone, LocalSystem and the
++	// administrators have full control, the files in it inherit that.
++	if (GetFileAttributesW(szRegDir) == 0xffffffff)
++	{
++		CSecDesc	sd;
++		SECURITY_ATTRIBUTES sa;
++		SECURITY_ATTRIBUTES *psa = 0;
++
+=1 96 2
++			if (FAILED(hr = sd.Initialize()) ||
++				FAILED(hr = sd.Allow(&g_sidEveryone, GENERIC_READ | READ_CONTROL, OBJECT_INHERIT_ACE)) ||
++				FAILED(hr = sd.Allow(&g_sidSystem, GENERIC_ALL | STANDARD_RIGHTS_ALL, OBJECT_INHERIT_ACE)) ||
++				FAILED(hr = sd.Allow(&g_sidAdmins.sid, GENERIC_ALL | STANDARD_RIGHTS_ALL, OBJECT_INHERIT_ACE)) ||
++				FAILED(hr = sd.SetControl(SE_DACL_PROTECTED, SE_DACL_PROTECTED)))
++			{
++				goto ErrExit;
++			}
++			sa.nLength = sizeof(sa);
++			sa.lpSecurityDescriptor = sd.m_pSD;
++			sa.bInheritHandle = FALSE;
++			psa = &sa;
++		}
++
++		if (!CreateDirectoryW(szRegDir, psa))
++		{
++			// (as the binary: a system error of 0 leaves S_OK, and the rest is not initialized)
++			hr = HRESULT_FROM_WIN32(GetLastError());
++			goto ErrExit;
+=1 523 3
+=1 55 7
++		InitializeCriticalSectionAndSpinCount(&g_RegState.g_csRegAPI, 4000);
++
++		g_RegState.hProcessMem = OpenFileMappingA(FILE_MAP_READ, true,
+=1 65 17
++				LOG_ERROR(HR,(hr, COMPLUS15_ID_CAT_CAT, COMPLUS15_ID_COMCAT_REGDBAPI_INITFAILED));
+=1 83 3
++
++		}
++
++		// Save the registration path.
++		lstrcpyW(g_RegState.rcRegDir, szRegDir);
++
+=1 96 2
++			PSID		pSid = 0;		// Everyone.
++			PACL		pAcl = 0;		// The DACL of the views.
++			SID_IDENTIFIER_AUTHORITY sidWorld = SECURITY_WORLD_SID_AUTHORITY;
++			DWORD		cbAcl;
++
+=1 98 3
++				LOG_ERROR(HR,(hr, COMPLUS15_ID_CAT_CAT, COMPLUS15_ID_COMCAT_REGDB_INITSECURITYDESC));
+=1 83 3
++			// Everyone may do anything to the views but change their security.  (The ACL stays
++			// allocated: it belongs to the security descriptor of this process.)
++			AllocateAndInitializeSid(&sidWorld, 1, SECURITY_WORLD_RID, 0, 0, 0, 0, 0, 0, 0, &pSid);
++			if (pSid)
++			{
++				cbAcl = GetLengthSid(pSid) + sizeof(ACL) + sizeof(ACCESS_ALLOWED_ACE) - sizeof(DWORD);
++				if ((pAcl = (PACL) CoTaskMemAlloc(cbAcl)) != 0)
++				{
++					InitializeAcl(pAcl, cbAcl, ACL_REVISION);
++					AddAccessAllowedAce(pAcl, ACL_REVISION, ~(WRITE_DAC | WRITE_OWNER), pSid);
++				}
++				FreeSid(pSid);
++			}
++
+=1 105 1
++			if (!SetSecurityDescriptorDacl(&g_RegState.sdRead, TRUE, pAcl, FALSE))
+=1 80 2
++				LOG_ERROR(HR,(hr, COMPLUS15_ID_CAT_CAT, COMPLUS15_ID_COMCAT_REGDB_INITSECURITYDESC));
+=1 110 9
++
+=1 120 4
++	// (as the binary and the 2002 source, also for a failure before the count was taken)
+=1 124 56
++
+=1 181 14
++			ASSERT(*ppICR);
++			if ( *ppICR == NULL ) return E_UNEXPECTED;
+=1 196 11
++
+=1 208 23
++// True when the cached ICR is still the latest version: the shared table of
++// the registration server names a version no newer, and the server has marked
++// it alive in the last two minutes (76fd15f1; no 2002 source).  Called with
++// the lock held.
+=1 2 1
++static BOOL _RegIsCurrent()
++{
++	if (g_RegState.pICR && g_RegState.pRegProcess)
++	{
++		__int64		iLatest = g_RegState.pRegProcess->LatestVersion;
++
++		if (iLatest != 0 && g_RegState.VersionNum >= iLatest &&
++				GetTickCount() - g_RegState.pRegProcess->dwLastLive < SHAREDMEMORY_STALE_CHECK)
++			return (TRUE);
++	}
++	return (FALSE);
+=1 227 9
++	BOOL bForceCheckDisk)
+=1 237 7
++	memset(&dbInfo, 0, sizeof(dbInfo));
+=1 243 10
++	__try{
++
++	// If there is an existing pointer and it is still the latest, use it.
++	if (_RegIsCurrent())
+=1 590 5 -1
+=1 261 3
+=1 265 13
++				//If all the REGDB files are corrupt, revert to emptyregdb.dat if it exists
++				CopyFileW(g_rcEmptyRegDB, dbInfo.rcDBName, TRUE);
++				continue;
++			}
++
+=1 308 2
++
+=1 311 1
++			if (SUCCEEDED(hr = CreateComponentLibraryTS(dbInfo.rcDBName,
+=1 313 21
+=1 336 5
++
+=1 120 3
+=1 345 3
++
+=1 349 3
++
+=1 353 8
++		hr = OpenComponentLibrarySharedTS(dbInfo.rcDBName, dbInfo.rcMapName,
++				0, g_RegState.psa,
++				DBPROP_TMODEF_READ | DBPROP_TMODEF_SMEMOPEN | DBPROP_TMODEF_SMEMCREATE,
+=1 364 3
++	//Get the lock again since we are about to access g_RegState
+=1 250 3
+=1 371 3
++		if ( !g_RegState.pICR || g_RegState.VersionNum < dbInfo.VersionNum )
+=1 375 3
++
+=1 379 1
++
+=1 381 1
++
+=1 383 4
++
+=1 388 3
++		// (the name of the version in use, as the binary and the 2002 source have it)
++		LPWSTR	rcdb2 = (LPWSTR) _alloca((wcslen(g_RegState.rcDBName) + NumItems(L".corrupt")) * sizeof(WCHAR));
++		wcscpy(rcdb2, g_RegState.rcDBName);
++		wcscat(rcdb2, L".corrupt");
+=1 394 1
++		MoveFileExW(g_RegState.rcDBName, rcdb2, MOVEFILE_REPLACE_EXISTING);
++		LOG_ERROR(HR,
++			(CLDB_E_FILE_CORRUPT, COMPLUS15_ID_CAT_CAT, COMPLUS15_ID_COMCAT_REGDB_FOUNDCORRUPT));
+=1 120 3
+=1 401 21
+=1 225 6
+=1 429 33
++// Copy a string to a buffer of cchLeft characters, the terminator too if it
++// fits; return how many characters before the terminator were copied, and
++// count them off *pcchLeft (76fd16e5).
+=1 2 1
++static int _RegCopyString(LPWSTR szDst, LPCWSTR szSrc, int *pcchLeft)
++{
++	LPCWSTR		p = szSrc;
++	LPCWSTR		pEnd = szSrc + *pcchLeft;
++	int			iCopied;
++
++	while (p < pEnd)
++	{
++		WCHAR c = *p;
++		*szDst++ = c;
++		if (c == 0)
++			break;
++		p++;
++	}
++	iCopied = (int) (p - szSrc);
++	*pcchLeft -= iCopied;
++	return (iCopied);
+=1 43 4
++// The name of the database of a version: szDir\R<12 hex digits>.clb (76fd1640).
++// Returns its length.
+=1 2 1
++int GetDBName(LPTSTR szName, int iMax, LPCTSTR szDir, __int64 iVersion)
++{
++	WCHAR		szHexVal[18];			// The version in hex.
++	LPWSTR		p = szName;
++
++	p += _RegCopyString(p, szDir, &iMax);
++	p += _RegCopyString(p, L"\\R", &iMax);
++	_i64tow(iVersion, szHexVal, 16);
++	ASSERT(_tcslen(szHexVal) <= 16);
++	// (padded to 12 digits; the binary has no guard for longer ones)
++	p += _RegCopyString(p, L"000000000000" + wcslen(szHexVal), &iMax);
++	p += _RegCopyString(p, szHexVal, &iMax);
++	p += _RegCopyString(p, L".clb", &iMax);
++	return ((int) (p - szName));
+=1 43 4
++// The version of a database from its name, R<12 hex digits>.clb (76fd6f44).
+=1 2 1
++static __int64 _RegParseVersion(LPCWSTR szFileName)
++{
++	WCHAR		rcHex[14];				// The digits.
++	__int64		iVersion = 0;
++	ULONG		i;
++
++	wcsncpy(rcHex, szFileName + 1, 12);
++	rcHex[12] = 0;
++	for (i=0;  i<12;  i++)
++	{
++		iVersion *= 16;
++		if (rcHex[i] >= L'0' && rcHex[i] <= L'9')
++			iVersion += (int) rcHex[i] - L'0';
++		else if (rcHex[i] >= L'A' && rcHex[i] <= L'F')
++			iVersion += (int) rcHex[i] - L'A' + 10;
++		else
++			iVersion += (int) rcHex[i] - L'a' + 10;
++	}
++	return (iVersion);
+=1 43 4
++// Look for the latest version number of the database in the
+=1 463 4
++// this function returns.  The caller clears *pdbInfo.
+=1 468 5
++	BOOL	bFromSysApp	)				// If calling from system app, we always trust the version number in shared mem
+=1 474 2
++	LPWSTR		rcRegDir;				// Search path of registration databases.
++	WIN32_FIND_DATAW *pFileData;		// For each found file.
+=1 478 1
+=1 480 2
+=1 483 4
++	int			cchRegDir;
++
++	ASSERT(pdbInfo);
+=1 499 1
+=1 502 4
++		g_RegState.hProcessMem = OpenFileMappingA(FILE_MAP_READ, true,
+=1 507 15
++
+=1 523 6
+=1 531 1
++
++		if ( !bFromSysApp && GetTickCount() - (g_RegState.pRegProcess)->dwLastLive >= SHAREDMEMORY_STALE_CHECK )
++		{
+=1 537 3
++			// Unmap the shared table if we obtained one.
+=1 541 3
++			// Free the file mapping handle if we got one.
+=1 159 2
++
++		}
++		else
++		{
++			if ( bForceCheckDisk )
++				goto Retry;
++
++			if ( pdbInfo->VersionNum > 1 )
++				goto ErrExit;
+=1 555 6
++	//from the Registry, unless the disk is to be checked.
++	if ( !bForceCheckDisk && !bFromSysApp )
++	{
++		dwError = RegOpenKeyExW(HKEY_LOCAL_MACHINE, COM3_KEY, 0, KEY_READ, &hCOM3Key);
+=1 565 2
++			dwError = RegQueryValueExW(hCOM3Key, REGDBVER, 0, NULL, (BYTE*)&(pdbInfo->VersionNum), &dwcbBuf);
+=1 568 2
++			if ( dwError != ERROR_SUCCESS )
+=1 571 1
++			else
+=1 573 9
++	cchRegDir = (int) wcslen(szRegDir);
++	rcRegDir = (LPWSTR) _alloca((cchRegDir * sizeof(WCHAR) + sizeof(L"\\R????????????.clb") + 3) & ~3);
++	memcpy(rcRegDir, szRegDir, cchRegDir * sizeof(WCHAR));
++	memcpy(rcRegDir + cchRegDir, L"\\R????????????.clb", sizeof(L"\\R????????????.clb"));
++	pFileData = (WIN32_FIND_DATAW *) _alloca(sizeof(WIN32_FIND_DATAW));
++
++	hFind = FindFirstFileW(rcRegDir, pFileData);
+=1 583 12
+=1 604 1
++		return (E_REGDB_SYSTEMERR);
+=1 607 6
++		iVersion = _RegParseVersion(pFileData->cFileName);
++
+=1 619 4
+=1 628 2
++			pdbInfo->FileVersion = *(FILEVERSION *) &pFileData->ftLastWriteTime;
++			pdbInfo->cbFileSize = pFileData->nFileSizeLow;
++			ASSERT(pFileData->nFileSizeHigh == 0);
+=1 633 3
++	} while (FindNextFileW(hFind, pFileData));
++
++	FindClose(hFind);
++
++ErrExit:
+=1 646 8 -1
++	GetDBName(pdbInfo->rcDBName, _MAX_PATH, szRegDir, pdbInfo->VersionNum);
++	GetSharedName(pdbInfo->rcMapName, sizeof(pdbInfo->rcMapName),
++				pdbInfo->VersionNum, pdbInfo->FileVersion);
++
+=1 658 3 -1
++		dwError = RegOpenKeyExW(HKEY_LOCAL_MACHINE, COM3_KEY, 0, KEY_WRITE, &hCOM3Key);
+=1 565 2
++			dwError = RegSetValueExW(hCOM3Key, REGDBVER, 0, REG_BINARY, (BYTE*)&(pdbInfo->VersionNum), sizeof(pdbInfo->VersionNum) );
+=1 568 1
+=1 523 3
+=1 670 20
++// Free up all the memory I allocated. This method will be called by CoUninitilize()
+=1 689 1
++// (C linkage: clbcatq.dll exports it by this undecorated name)
++STDAPI_(void) CoRegCleanup()
+=1 693 26

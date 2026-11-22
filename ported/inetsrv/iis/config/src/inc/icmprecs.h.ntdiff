@@ -1,0 +1,13 @@
+#ntdiff nt/inetsrv/iis/config/src/inc/icmprecs.h
+#crlf
+=1 1 128
++#define ICRSCHEMA_COL_MASK			0x0000100D	// PiXPSP1: COM+ 1.5 (_CopyColumnData, 76ff7a70); 2002: 0x101D, with CASEINSEN
+=1 130 792
++// PiXPSP1: CreateTableEx, CreateIndexEx and GetSchemaBlob are additions of this 2002 source; the
++// IComponentRecordsSchema of COM+ 1.5 (x86 clbcatq.dll of XP SP1, vtable 76fda4f4 of StgDatabase, 76fda510
++// of its thread-safe wrappers, the interface 76fe1948) has IUnknown and the four methods above only.
+=1 945 63
++	IComponentRecords **ppIComponentRecords);	// PiXPSP1: three arguments in COM+ 1.5 (no pAttributes)
+=1 1010 5
++	IComponentRecords **ppIComponentRecords);	// PiXPSP1: three arguments in COM+ 1.5 (no pAttributes)
+=1 1017 46

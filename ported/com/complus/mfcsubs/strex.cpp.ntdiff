@@ -1,0 +1,68 @@
+#ntdiff vc6/VC98/MFC/SRC/STREX.CPP
++//
++// strex.cpp: the rarer CString operations of MfcSubs.dll (COM+), VC98\MFC\SRC\STREX.CPP of
++// Visual C++ 6.0 (MFC 4.2) as the x86 MfcSubs.dll of XP SP1 has them (the CString of MFC before
++// Visual C++ 6): no Delete, Insert, Replace, Remove, no CString(LPCSTR, int), no Find with a start,
++// no TrimLeft/TrimRight of other characters; Mid, Left and Right always copy; FormatV knows no I64
++// and sizes %f as %e and %g; FormatMessage leaves the string as it was when FormatMessage gives
++// nothing (nothing throws in MfcSubs); the collection helpers are plain functions.
++// One deviation from the image: FormatV limits a string item to its precision before widening it to
++// its width (as Visual C++ 6), where the image widens first, which sizes the buffer too small for a
++// width over the precision ("%10.3s").
++//
++
+=1 1 11
+=1 13 41
+=1 82 27
+=1 311 23
+=1 338 9
++	if (nCount > GetData()->nDataLength)
++		nCount = GetData()->nDataLength;
+=1 349 10
++	if (nCount > GetData()->nDataLength)
++		nCount = GetData()->nDataLength;
+=1 361 35
+=1 401 2
+=1 407 1
++	LPTSTR lpsz = _tcsstr(m_pchData, lpszSub);
+=1 409 21
+=1 431 68
+=1 509 127
+=1 639 1 -1
+=1 640 5
++			case 'f':
+=1 645 7
+=1 660 55
++	LPTSTR lpszTemp = NULL;
++
++	::FormatMessage(FORMAT_MESSAGE_FROM_STRING|FORMAT_MESSAGE_ALLOCATE_BUFFER,
++		lpszFormat, 0, 0, (LPTSTR)&lpszTemp, 0, &argList);
+=1 723 2
++	if (lpszTemp != NULL)
++	{
++		*this = lpszTemp;
++		LocalFree(lpszTemp);
++	}
+=1 727 12
++	LPTSTR lpszTemp = NULL;
++	::FormatMessage(FORMAT_MESSAGE_FROM_STRING|FORMAT_MESSAGE_ALLOCATE_BUFFER,
++		strFormat, 0, 0, (LPTSTR)&lpszTemp, 0, &argList);
+=1 746 2
++	if (lpszTemp != NULL)
++	{
++		*this = lpszTemp;
++		LocalFree(lpszTemp);
++	}
+=1 695 3
+=1 811 28
+=1 883 22
++#if 0 // (plain functions, as MfcSubs exports them)
+=1 906 12
++#if 0 // (plain functions, as MfcSubs exports them)
+=1 919 12
++#if 0 // (plain functions, as MfcSubs exports them)
+=1 932 15
++#if 0 // (plain functions, as MfcSubs exports them)
+=1 948 12
++#if 0 // (plain functions, as MfcSubs exports them)
+=1 961 12

@@ -1,0 +1,76 @@
+// sdtread.idl: the Simple Tables v1 table interfaces of COM+ 1.5 (clbcatq.dll and its users), which
+// no source tree has (the XP tree's inetsrv\iis\config\src\inc\catalog.idl is v2). Written for the port
+// from the type library of the x86 XP SP1 catsrvut.dll (TYPELIB 4, SDTMACHLib: names, argument names
+// and types, vtable slots), checked against the slot argument sizes of clbcatq.dll's tables (vtable
+// 76fe1fc0 and the data-table objects; see scratch/complus-re/CATALOG-NOTES.md).
+// ISimpleTableDispenser (4915a36f-...) and SimpleColumnMeta are declared in catsrv.idl.
+// Not here yet (no type library has them; to be recovered from clbcatq's sdtfst): ISimpleTableControl
+// (15 slots), ISimpleDataTableDispenser (one 8-argument method), the v1 wiring methods.
+
+import "unknwn.idl";
+
+[
+	local,
+	object,
+	uuid(958b6db6-ae2f-11d1-8de1-00c04fc2e0c7),
+	helpstring("ISimpleTableRead"),
+	pointer_default(unique)
+]
+interface ISimpleTableRead : IUnknown
+{
+	HRESULT PopulateCache();
+	HRESULT RestartRow();
+	HRESULT MoveToNextRow();
+	HRESULT MoveToRowByIndex([in] ULONG i_iRow);
+	HRESULT MoveToRowByIdentity([in] ULONG* i_acb, [in] LPVOID* i_apv);
+	HRESULT GetColumn([in] ULONG i_iColumn, [out] ULONG* o_pdbType, [out] ULONG* o_pcbSize, [out] LPVOID* o_ppv);
+	HRESULT GetTableMeta([out] GUID* o_pdid, [out] GUID* o_ptid, [out] LPVOID* o_pQueryData, [out] LPVOID* o_pQueryMeta,
+						 [out] ULONG* o_pfQueryFormat, [out] ULONG* o_pfTable, [out] ULONG* o_pcRows, [out] ULONG* o_pcColumns);
+	HRESULT GetColumnMeta([in] ULONG i_iColumn, [out] ULONG* o_pdbType, [out] ULONG* o_pcbSize, [out] ULONG* o_pfMeta);
+	HRESULT CloneCursor([out] ISimpleTableRead** o_ppISTRead);
+};
+
+[
+	local,
+	object,
+	uuid(0032d55a-c320-11d1-8dec-00c04fc2e0c7),
+	helpstring("ISimpleTableWrite"),
+	pointer_default(unique)
+]
+interface ISimpleTableWrite : ISimpleTableRead
+{
+	HRESULT UpdateStore();
+	HRESULT RestartWriteRow();
+	HRESULT MoveToNextWriteRow([out] ULONG* o_peAction);
+	HRESULT AddRowForInsert();
+	HRESULT AddRowForUpdate();
+	HRESULT AddRowForDelete();
+	HRESULT SetRow();
+	HRESULT GetWriteColumn([in] ULONG i_iColumn, [out] ULONG* o_pfStatus, [out] ULONG* o_pdbType, [out] ULONG* o_pcb, [out] LPVOID* o_ppv);
+	HRESULT SetWriteColumn([in] ULONG i_iColumn, [in] ULONG i_cb, [in] LPVOID i_pv);
+};
+
+[
+	local,
+	object,
+	uuid(4915a36d-0138-11d1-8d56-00c04fc2e0c7),
+	helpstring("ISimpleLogicTableDispenser"),
+	pointer_default(unique)
+]
+interface ISimpleLogicTableDispenser : IUnknown
+{
+	HRESULT GetTable([in] GUID* i_did, [in] GUID* i_tid, [in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta,
+					 [in] ULONG i_eQueryFormat, [in] ULONG i_fTable, [in] LPVOID i_pv, [out] LPVOID* o_ppv);
+};
+
+[
+	local,
+	object,
+	uuid(246889b0-aa85-11d1-9d27-006008b0e5ca),
+	helpstring("IDatabaseWiringDetector"),
+	pointer_default(unique)
+]
+interface IDatabaseWiringDetector : IUnknown
+{
+	HRESULT DetectFileDatabase([in] GUID* i_did, [in] LPWSTR i_wszFile, [out] GUID* o_pdwid);
+};

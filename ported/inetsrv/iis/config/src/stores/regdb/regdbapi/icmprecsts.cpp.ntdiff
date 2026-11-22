@@ -1,0 +1,11 @@
+#ntdiff nt/inetsrv/iis/config/src/stores/regdb/regdbapi/icmprecsts.cpp
+#crlf
+=1 1 8
++// PiXPSP1: CreateComponentLibraryEx and OpenComponentLibraryEx have three arguments in COM+ 1.5 (x86
++// clbcatq.dll of XP SP1: CreateComponentLibraryTS 76ff1505, OpenComponentLibraryTS 76ff1549); the rest is
++// the binary as it is (OpenComponentLibrarySharedTS 76fd5575).
+=1 9 11
++	hr = CreateComponentLibraryEx(szName, fFlags, &pICR);	// PiXPSP1: three arguments in COM+ 1.5
+=1 21 16
++	hr = OpenComponentLibraryEx(szName, fFlags, &pICR);	// PiXPSP1: three arguments in COM+ 1.5
+=1 38 29

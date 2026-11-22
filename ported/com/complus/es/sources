@@ -1,0 +1,96 @@
+!IF 0
+
+es.dll: COM+ Events of Windows XP SP1, the EventSystem service (svchost netsvcs: ServiceMain, the
+event system's store in the registry, its change notifications, the per-user subscriptions of
+NotifyLogonUser / NotifyLogoffUser) and its in-process objects (CEventSystem, CEventClass,
+CEventSubscription, CEventPublisher, the collections, the firing agent that an event class object
+is, the filter query engine), with the proxies of its interfaces.
+
+No tree has its source (d:\nt\com\com1x\src\events of the build of XP): it is reconstructed from the
+x86 es.dll of the SP1 CD (2001.12.4414.46). The files are named after those of the original tree
+(their __FILE__ strings in the binary): tier1 (in process), tier2 (the service), tier3 (the registry
+tables), queryengine, shared; security2.cpp is tier2\security.cpp. The type library resource
+(ESTlb, the public eventsys.idl) is that of the CD image (the MIDL of the port writes none).
+es.dll links COM+ util (complusutil.lib of ..\util: svcerr's FailFastStr, stackwalk) as XP's linked util.lib;
+machaddr.cpp is util's machaddr and workerqueue.cpp txf's worker queues, which es.dll carries too.
+
+!ENDIF
+
+TARGETNAME=es
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLENTRY=_DllMainCRTStartup
+DLLDEF=es.def
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE -DENTRY_PREFIX=Prx -DREGISTER_PROXY_DLL -DPROXY_CLSID_IS={0x64b8f404,0xa4ae,0x11d1,{0xb7,0xb6,0x00,0xc0,0x4f,0xb9,0x26,0xaf}}
+
+PASS0_HEADERDIR=$(O)
+PASS0_SOURCEDIR=$(O)
+MIDL_UUIDDIR=$(O)
+
+INCLUDES=.;$(O);..\inc;$(COM_INC_PATH)
+
+PRECOMPILED_INCLUDE=es.h
+PRECOMPILED_CXX=1
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\advapi32.lib \
+    $(SDK_LIB_PATH)\user32.lib \
+    $(SDK_LIB_PATH)\ole32.lib \
+    $(SDK_LIB_PATH)\oleaut32.lib \
+    $(SDK_LIB_PATH)\rpcrt4.lib \
+    $(SDK_LIB_PATH)\ntdll.lib \
+    $(SDK_LIB_PATH)\ws2_32.lib \
+    $(SDK_LIB_PATH)\version.lib \
+    $(SDK_LIB_PATH)\uuid.lib \
+    $(COM_LIB_PATH)\prvidl.lib \
+    $(SDK_LIB_PATH)\comres.lib \
+    $(PROJECT_ROOT)\complus\util\$(O)\complusutil.lib
+
+SOURCES=\
+    $(O)\eventsys.idl \
+    eventsys2.idl \
+    estier2.idl \
+    es.rc \
+    esmem.cpp \
+    errlog.cpp \
+    agent.cpp \
+    dllmain.cpp \
+    enum.cpp \
+    eventclass.cpp \
+    eventsystemobj.cpp \
+    publisher.cpp \
+    security.cpp \
+    subscription.cpp \
+    utilities.cpp \
+    workpool.cpp \
+    parser.cpp \
+    pool.cpp \
+    utsem.cpp \
+    typeinfo.cpp \
+    espartitionutil.cpp \
+    plex.cpp \
+    sectools.cpp \
+    comreg.cpp \
+    properties.cpp \
+    cstring.cpp \
+    service.cpp \
+    subscription2.cpp \
+    eventclass2.cpp \
+    eventsystem2.cpp \
+    security2.cpp \
+    notify.cpp \
+    enum2.cpp \
+    workerqueue.cpp \
+    machaddr.cpp \
+    table.cpp \
+    row.cpp \
+    esdlldata.c \
+    $(O)\estier2_p.c \
+    $(O)\eventsys_p.c \
+    $(O)\eventsys2_p.c \
+    $(O)\estier2_i.c
+

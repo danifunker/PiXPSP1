@@ -1,0 +1,56 @@
+!IF 0
+
+colbact.dll: the COM+ activators of XP SP1 that the catalog names for the stages of an activation:
+component load balancing (an Application Center router, when one is configured), the pooling of the
+processes of a server application, the partitions of COM+ 1.5 (with their lookup in the directory and
+the cache of the machine), and the exports comsvcs.dll and comadmin.dll call for the current user's
+partition. No tree has its source (comsvcs\colbact of the COM+ tree): written after the x86 image of the
+XP SP1 CD; its version resource comes from that image (tools/xpres.pl, at the build, into $(O)).
+
+!ENDIF
+
+TARGETNAME=colbact
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLDEF=colbact.def
+DLLENTRY=_DllMainCRTStartup
+DLLBASE=0x75130000
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+INCLUDES=..\inc;$(COM_INC_PATH)
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+NTTARGETFILE0=$(O)\colbact.res
+
+TARGETLIBS=\
+        $(O)\colbact.res \
+        $(PROJECT_ROOT)\complus\util\$(O)\complusutil.lib \
+        $(SDK_LIB_PATH)\kernel32.lib \
+        $(SDK_LIB_PATH)\user32.lib \
+        $(SDK_LIB_PATH)\advapi32.lib \
+        $(SDK_LIB_PATH)\ole32.lib \
+        $(SDK_LIB_PATH)\rpcrt4.lib \
+        $(SDK_LIB_PATH)\version.lib \
+        $(SDK_LIB_PATH)\secur32.lib \
+        $(SDK_LIB_PATH)\wldap32.lib \
+        $(SDK_LIB_PATH)\ntdsapi.lib \
+        $(SDK_LIB_PATH)\ntdll.lib \
+        $(SDK_LIB_PATH)\uuid.lib \
+        $(COM_LIB_PATH)\prvidl.lib \
+        $(PROJECT_ROOT)\complus\comres\$(O)\comres.lib
+
+DELAYLOAD=wldap32.dll;ntdsapi.dll
+DLOAD_ERROR_HANDLER=kernel32
+
+SOURCES=\
+        colbact.cpp \
+        lbact.cpp \
+        poolact.cpp \
+        partitionact.cpp \
+        partds.cpp \
+        partcache.cpp \
+        svcnew.cpp

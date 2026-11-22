@@ -1,0 +1,13 @@
+#ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgdatabase.cpp
+#crlf
+=1 1 402
++ULONG RotateHash(ULONG iHash, DBTYPE dbType, const BYTE *pbData, ULONG cbData)
+=1 404 18
++// PiXPSP1: the persisted hash functions of COM+ 1.5 (x86 clbcatq.dll of XP SP1: g_rgHashPersistFuncs
++// 76fd9ad0 = RotateHash 76ff1e29, TableHash 76fd29a8) take four arguments, and TableHash hashes a DBTYPE_WSTR
++// key as any other, by its bytes; this 2002 source added bCaseInsensitive and a HashString/HashiString of
++// strings, which places string keys in other buckets of a hashed index than the files of COM+ 1.5 have.
++ULONG TableHash(ULONG iHash, DBTYPE dbType, const BYTE *pbData, ULONG cbData)
+=1 423 5
++	if (dbType == DBTYPE_GUID)
+=1 436 160

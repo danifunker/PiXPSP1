@@ -1,0 +1,33 @@
+!IF 0
+
+complusutil: the library of code shared by the COM+ DLLs (comsvcs, colbact, the catalog, the Event
+System, txflog, comsetup ...): the error reporting into the event log and the fail fast (svcerr),
+the locks (utsem), the call stack (stackwalk, stackdlg), the debugging switches (debug), the
+allocation (svcmem). XP links it from com1x\src\shared\util of the COM+ tree, which no tree has;
+written after the x86 XP SP1 binaries that carry its code and the symbols and types of the util.lib
+the XP tree publishes for x86 (public\internal\com\lib\i386), whose objects keep their CodeView
+information.
+
+!ENDIF
+
+TARGETNAME=complusutil
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+INCLUDES=..\inc;$(COM_INC_PATH)
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+SOURCES=\
+        svcerr.cpp \
+        utsem.cpp \
+        stackwalk.cpp \
+        stackdlg.cpp \
+        debug.cpp \
+        svcmem.cpp \
+        iskdpresent.cpp \
+        catqcs_i.c \
+        safegmap.cpp

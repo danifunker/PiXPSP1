@@ -1,0 +1,10 @@
+#ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgdatabase.h
+#crlf
+=1 1 974
++    // PiXPSP1: not virtual: these three are not in the IComponentRecordsSchema of COM+ 1.5 (see icmprecs.h)
++    HRESULT  CreateTableEx(			// Return code.
+=1 976 8
++	HRESULT CreateIndexEx(			// Return code.
+=1 985 4
++	HRESULT GetSchemaBlob(			//Return code.
+=1 990 584

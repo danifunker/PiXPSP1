@@ -1,0 +1,77 @@
+// register.idl: IRegister and IRegister2, the registration of the components of a COM+
+// application (catsrv.dll's type library lists them in CatalogServer). The fifth of the proxy
+// files of catsrvps.dll.
+// No tree has its source: written after the x86 XP SP1 binaries (the names and types from
+// catsrv.dll's type library, the attributes from the MIDL 6.00.347 format strings of
+// catsrvps.dll, which MIDL -Os makes byte for byte from this file). The file name is inferred:
+// see comexp.idl.
+
+#ifndef _REGISTER_IDL_
+#define _REGISTER_IDL_
+
+import "oaidl.idl";
+import "ocidl.idl";
+
+typedef [helpstring("CatSrv Component Type")]
+enum {
+	COMPONENT_UNKNOWN = 0,
+	COMPONENT_32BIT = 1,
+	COMPONENT_64BIT = 2,
+	COMPONENT_ANY = 3,
+	COMPONENT_NATIVE = 0x1000
+} ComponentType;
+
+[
+	object,
+	uuid(8DB2180E-BD29-11D1-8B7E-00C04FD7A924),
+	helpstring("IRegister Interface"),
+	pointer_default(unique)
+]
+interface IRegister : IUnknown
+{
+	[id(1), helpstring("method RegisterModule")] HRESULT RegisterModule(
+			[in] GUID guidApplId,
+			[in, size_is(NumFiles)] LPWSTR* pwszarrFileNames,
+			[in] ULONG NumFiles,
+			[in] DWORD dwFlags,
+			[in, unique, size_is(NumComponents)] GUID* parrInstallList,
+			[in] ULONG NumComponents,
+			[out, size_is(, NumFiles)] DWORD** parrFileFlags,
+			[out] ULONG* nNumClasses,
+			[out, size_is(, *nNumClasses)] GUID** parrRegisteredClasses,
+			[out, size_is(, *nNumClasses)] LPWSTR** pwszarrRegisteredClassNames,
+			[out, size_is(, *nNumClasses)] DWORD** parrComponentFlags,
+			[out, size_is(, *nNumClasses)] long** parrComponentInstallHRs);
+	[id(2), helpstring("method UnregisterModule")] HRESULT UnregisterModule([in] LPWSTR szModulePath, [in] DWORD dwFlags);
+};
+
+[
+	object,
+	uuid(971668DC-C3FE-4EA1-9643-0C7230F494A1),
+	helpstring("IRegister2 Interface"),
+	pointer_default(unique)
+]
+interface IRegister2 : IUnknown
+{
+	[id(1), helpstring("method ImportComponent")] HRESULT ImportComponent([in] LPWSTR pwszAppIdOrName, [in] LPWSTR pwszClass, [in] ComponentType ctComponentType);
+	[id(2), helpstring("method ImportComponentAsLegacy")] HRESULT ImportComponentAsLegacy([in] LPWSTR pwszAppIdOrName, [in] LPWSTR pwszClass, [in] ComponentType ctComponentType);
+	[id(3), helpstring("method PromoteLegacyComponent")] HRESULT PromoteLegacyComponent([in] LPWSTR pwszAppIdOrName, [in] LPWSTR pwszClass, [in] ComponentType ctComponentType);
+	[id(4), helpstring("method RegisterDll")] HRESULT RegisterDll([in] LPWSTR wszDllPath);
+	[id(5), helpstring("method RegisterExe")] HRESULT RegisterExe([in] LPWSTR wszExePath);
+	[id(6), helpstring("method RegisterModule2")] HRESULT RegisterModule2(
+			[in] GUID guidApplId,
+			[in] GUID guidAppPartitionID,
+			[in, size_is(NumFiles)] LPWSTR* pwszarrFileNames,
+			[in] ULONG NumFiles,
+			[in] DWORD dwFlags,
+			[in, unique, size_is(NumComponents)] GUID* parrInstallList,
+			[in] ULONG NumComponents,
+			[out, size_is(, NumFiles)] DWORD** parrFileFlags,
+			[out] ULONG* nNumClasses,
+			[out, size_is(, *nNumClasses)] GUID** parrRegisteredClasses,
+			[out, size_is(, *nNumClasses)] LPWSTR** pwszarrRegisteredClassNames,
+			[out, size_is(, *nNumClasses)] DWORD** parrComponentFlags,
+			[out, size_is(, *nNumClasses)] long** parrComponentInstallHRs);
+};
+
+#endif

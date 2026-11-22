@@ -597,6 +597,16 @@ setup would copy that are not built yet.)
     Copy (eventcls.dll, swprv.dll) do not register (DllInstall: E_UNEXPECTED): vssvc.exe registers and
     runs as a service, but no shadow copy can be made, and writers (IIS's metabase writer) can still log
     VSS errors.
+    *Being reconstructed from the CD's x86 binaries* (2026-11-22, `ported/com/complus`; method and
+    notes in pixp-build/scratch/complus-re, PLAN in its README). Link for ARM, nothing unresolved, not
+    yet run: comres.dll (whole), colbact.dll (whole), es.dll (whole: the Event System, its store in
+    HKLM\SOFTWARE\Microsoft\EventSystem; it does not use the catalog), catsrvps.dll (whole), MfcSubs.dll
+    (whole), comsvcs.dll (its module and four exports only: none of its 54 classes, its proxies or ten
+    exports), complusutil.lib; clbcatq's storage engine (complib.lib, regdbapi.lib, from the
+    IIS configuration code of the XP tree, its descendant). Not started: the rest of clbcatq (the
+    Simple Tables v1 layer, which no tree has), catsrv, catsrvut, clbcatex, comadmin, txflog and
+    comsetup.dll, whose catalog writes setup needs. EsEnU.dll, the message file the hive names for
+    the Event System, is not on the CD.
   - *The network provider of the Workstation, ntlanman.dll*, has no source in any tree (its NP*
     functions): Explorer's Entire Network and mapped drives through MPR do not work; `net use` and
     `net view` (netapi32 to the Workstation service) do not need it. Not in the hive.

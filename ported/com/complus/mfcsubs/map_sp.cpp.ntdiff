@@ -1,0 +1,15 @@
+#ntdiff vc6/VC98/MFC/SRC/MAP_SP.CPP
++//
++// map_sp.cpp: CMapStringToPtr of MfcSubs.dll (COM+), VC98\MFC\SRC\MAP_SP.CPP of Visual C++ 6.0
++// (MFC 4.2) as the x86 MfcSubs.dll of XP SP1 has it (over MfcSubs's CObject: no run-time class):
++// HashKey is exported (out of line), and InitHashTable leaves the table out when new returns NULL
++// (nothing throws in MfcSubs).
++//
++
+=1 1 46
++UINT CMapStringToPtr::HashKey(LPCTSTR key) const
+=1 48 27
++		if (m_pHashTable != NULL)
++			memset(m_pHashTable, 0, sizeof(CAssoc*) * nHashSize);
+=1 76 273
+=1 11 2

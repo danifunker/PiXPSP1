@@ -1,0 +1,34 @@
+//
+// mfcsubs.rc: the version of MfcSubs.dll, that of the XP SP1 image (COM Services 3.0, the COM+
+// build 2001.12.4414.42): COM+ has its own version, not the NT one of common.ver.
+//
+
+#include <windows.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 2001,12,4414,42
+ PRODUCTVERSION 3,0,0,4414
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS VS_FF_SPECIALBUILD
+ FILEOS VOS__WINDOWS32
+ FILETYPE VFT_DLL
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName", "Microsoft Corporation\0"
+            VALUE "FileVersion", "2001.12.4414.42\0"
+            VALUE "InternalName", "MFCSUBS.DLL\0"
+            VALUE "LegalCopyright", "Copyright (C) Microsoft Corp. 1995-1999\0"
+            VALUE "LegalTrademarks", "Microsoft(R) is a registered trademark of Microsoft Corporation. Windows(TM) is a trademark of Microsoft Corporation\0"
+            VALUE "ProductName", "COM Services\0"
+            VALUE "ProductVersion", "03.00.00.4414\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END

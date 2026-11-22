@@ -1,0 +1,16 @@
+LIBRARY comsvcs
+
+;
+; The exports of the XP SP1 comsvcs.dll that are reconstructed (the others are listed in
+; comsvcs.cpp and in GAPS.md).
+;
+
+EXPORTS
+    ComSvcsLogError
+    DllCanUnloadNow             PRIVATE
+    DllGetClassObject           PRIVATE
+    DllRegisterServer           PRIVATE
+    DllUnregisterServer         PRIVATE
+    GetObjectContext
+    MiniDumpW
+    SafeRef = SafeRefImpl

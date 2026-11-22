@@ -1,0 +1,47 @@
+!IF 0
+
+comsvcs.dll: the COM+ Services of XP SP1 (com1x\src\comsvcs of the COM+ tree, which no tree has),
+written after the x86 image of the XP SP1 CD. Its resources (the COM+ Services type libraries, the
+registry scripts of its classes, the MOF of its events, the version) come from that image
+(tools/xpres.pl, at the build, into $(O)).
+
+Reconstructed so far: the DLL (its entry, its thread local storage, the event log source "COM+" and
+the type library it registers), the error log of COM+ (ComSvcsLogError, which ole32's TXF calls), the
+dump of a failing process (MiniDumpW, run by rundll32 from every COM+ fail fast), GetObjectContext and
+SafeRef. Not yet: the classes and the other exports (see comsvcs.cpp).
+
+!ENDIF
+
+TARGETNAME=comsvcs
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLDEF=comsvcs.def
+DLLENTRY=_DllMainCRTStartup
+DLLBASE=0x75730000
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+INCLUDES=..\inc;$(COM_INC_PATH)
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+NTTARGETFILE0=$(O)\comsvcs.res
+
+TARGETLIBS=\
+        $(O)\comsvcs.res \
+        $(PROJECT_ROOT)\complus\util\$(O)\complusutil.lib \
+        $(SDK_LIB_PATH)\kernel32.lib \
+        $(SDK_LIB_PATH)\user32.lib \
+        $(SDK_LIB_PATH)\advapi32.lib \
+        $(SDK_LIB_PATH)\ole32.lib \
+        $(SDK_LIB_PATH)\oleaut32.lib \
+        $(SDK_LIB_PATH)\version.lib \
+        $(SDK_LIB_PATH)\uuid.lib \
+        $(COM_LIB_PATH)\prvidl.lib \
+        $(PROJECT_ROOT)\complus\comres\$(O)\comres.lib
+
+SOURCES=\
+        comsvcs.cpp \
+        svcnew.cpp

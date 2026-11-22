@@ -1,0 +1,9 @@
+#ntdiff nt/inetsrv/iis/config/src/stores/regdb/regdbapi/regdbapi.h
+#crlf
+=1 1 26
++	// PiXPSP1: no dwLastChecked in COM+ 1.5 (x86 clbcatq.dll of XP SP1: rcMapName at 0x10, cbFileSize at
++	// 0x50, rcDBName at 0x54, the struct 0x260 bytes)
+=1 28 28
++// PiXPSP1: COM+ 1.5 builds the name piece by piece (76fd1640), in regdbapi.cpp.
++int GetDBName(LPTSTR szName, int iMax, LPCTSTR szDir, __int64 iVersion);
+=1 61 9

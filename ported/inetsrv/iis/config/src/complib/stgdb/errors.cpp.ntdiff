@@ -1,0 +1,11 @@
+#ntdiff nt/inetsrv/iis/config/src/complib/stgdb/errors.cpp
+#crlf
+=1 1 19
+=1 22 25
++// PiXPSP1: in COM+ 1.5 PostError posts nothing. The x86 clbcatq.dll of XP SP1 has it (76fd7162, the export
++// ?PostError@@YAJJZZ) as "mov eax,[esp+4]; ret": it returns the error it is given. This 2002 source loaded
++// the message from MSCORRC.DLL (comprc.cpp, which clbcatq.dll does not have) and set an IErrorInfo
++// (FillErrorInfo).
+=1 47 4
++    return (hrRpt);
++}

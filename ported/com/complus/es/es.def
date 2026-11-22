@@ -1,0 +1,15 @@
+; es.dll: COM+ Events (the EventSystem service and its in-process objects). The ordinals are those of
+; the XP SP1 es.dll.
+LIBRARY ES
+
+EXPORTS
+    NotifyLogoffUser                    @6
+    NotifyLogonUser                     @7
+    ServiceMain                         @8
+    LCEControlServer                    @9
+    RegisterTheEventServiceDuringSetup  @10
+    RegisterTheEventServiceAfterSetup   @11
+    DllRegisterServer                   @12 PRIVATE
+    DllUnregisterServer                 @13 PRIVATE
+    DllCanUnloadNow                     @14 PRIVATE
+    DllGetClassObject                   @15 PRIVATE

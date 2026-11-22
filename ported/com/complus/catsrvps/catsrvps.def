@@ -1,0 +1,11 @@
+; catsrvps.def: the exports of catsrvps.dll, the proxies and stubs of the COM+ catalog server's
+; interfaces (the routines rpcproxy.h makes of dlldata.c), as the XP SP1 catsrvps.dll has them (its
+; ordinals, 1 to 5, are those of the names in order, which the linker gives them).
+LIBRARY CATSRVPS
+
+EXPORTS
+    DllCanUnloadNow         PRIVATE
+    DllGetClassObject       PRIVATE
+    DllRegisterServer       PRIVATE
+    DllUnregisterServer     PRIVATE
+    GetProxyDllInfo         PRIVATE

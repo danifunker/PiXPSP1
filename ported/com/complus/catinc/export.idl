@@ -1,0 +1,107 @@
+// export.idl: IAppExport and IAppExport2, the export of a COM+ application or partition to the
+// catalog file of a package, and IAssemblyLocator, the modules of a .NET assembly (implemented in
+// catsrvut.dll; EXPORTLib, its TYPELIB 2). The third of the proxy files of catsrvps.dll.
+// No tree has its source: written after the x86 XP SP1 binaries (the names and types from
+// catsrvut.dll's type library, the attributes from the MIDL 6.00.347 format strings of
+// catsrvps.dll, which MIDL -Os makes byte for byte from this file). The structure names are the
+// type library's, the typedef names this file's. The file name is inferred: see comexp.idl.
+
+#ifndef _EXPORT_IDL_
+#define _EXPORT_IDL_
+
+import "oaidl.idl";
+import "ocidl.idl";
+import "comexp.idl";
+
+// A DLL of an application, with its classes
+typedef struct _tagDLLINFO
+{
+	[string] LPWSTR	pszDllPath;
+	ULONG	nNumClsids;
+	CLASSINFO* pClassInfo;			// (no size_is: as the binary marshals it, the first class alone)
+	DWORD	eFileType;
+} DLLINFO;
+
+// A proxy/stub DLL of an application, with its classes
+typedef struct _tagPSDLLINFO
+{
+	[string] LPWSTR	pszPSDllPath;
+	ULONG	nNumPSClsids;
+	PSCLASSINFO* pPSClassInfo;		// (no size_is: as the binary marshals it, the first class alone)
+} PSDLLINFO;
+
+[
+	object,
+	uuid(0D3DEBAF-DEBE-11D1-8B87-00C04FD7A924),
+	helpstring("IAppExport Interface"),
+	pointer_default(unique)
+]
+interface IAppExport : IUnknown
+{
+	[id(1), helpstring("method ExportApplication")] HRESULT ExportApplication(
+			[in] REFGUID guidApplicationID,
+			[in] LPWSTR pwszClbFile,
+			[in] DWORD dwFlags,
+			[out] ULONG* pnTypeLibs,
+			[out, size_is(, *pnTypeLibs)] LPWSTR** pwszarrTypeLibs,
+			[out] ULONG* pnNumDlls,
+			[out, size_is(, *pnNumDlls)] DLLINFO** parrDllInfo,
+			[out] ULONG* pnNumPSDlls,
+			[out, size_is(, *pnNumPSDlls)] PSDLLINFO** parrPSDllInfo,
+			[out] ULONG* pnNumManifestFiles,
+			[out, size_is(, *pnNumManifestFiles)] LPWSTR** parrManifestFilePaths);
+};
+
+[
+	object,
+	uuid(6617F356-B6E9-479D-A9B4-093135B3DDF4),
+	pointer_default(unique)
+]
+interface IAppExport2 : IAppExport
+{
+	HRESULT ExportPartition([in] REFGUID guidPartition, [in] LPWSTR pwszClbFile, [in] DWORD dwFlags);
+};
+
+[
+	object,
+	uuid(391FFBB9-A8EE-432A-ABC8-BAA238DAB90F),
+	dual,
+	helpstring("IAssemblyLocator Interface"),
+	pointer_default(unique)
+]
+interface IAssemblyLocator : IDispatch
+{
+	HRESULT GetModules([in] BSTR applicationDir, [in] BSTR applicationName, [in] BSTR assemblyName, [out, retval] SAFEARRAY(BSTR)* pModules);
+};
+
+[
+	uuid(0D3DEBA1-DEBE-11D1-8B87-00C04FD7A924),
+	version(1.0),
+	helpstring("Export 1.0 Type Library")
+]
+library EXPORTLib
+{
+	importlib("stdole32.tlb");
+	importlib("stdole2.tlb");
+
+	[
+		uuid(0D3DEBB0-DEBE-11D1-8B87-00C04FD7A924),
+		helpstring("AppExport Class")
+	]
+	coclass AppExport
+	{
+		[default] interface IAppExport2;
+		interface IAppExport;
+	};
+
+	[
+		uuid(458AA3B5-265A-4B75-BC05-9BEA4630CF18),
+		helpstring("ClrAssemblyLocator Class")
+	]
+	coclass ClrAssemblyLocator
+	{
+		[default] interface IAssemblyLocator;
+	};
+};
+
+#endif

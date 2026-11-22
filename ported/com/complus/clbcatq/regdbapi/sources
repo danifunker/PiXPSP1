@@ -1,0 +1,42 @@
+!IF 0
+
+regdbapi: the RegDB API of the COM+ catalog (clbcatq.dll): the current R<version>.clb of
+%windir%\Registration opened shared (CoRegInitialize, CoRegGetICR, CoRegCleanup ...) and the
+thread-safe ICR openers (OpenComponentLibraryTS ...). The x86 clbcatq.dll of the SP1 CD
+was built of com\com1x\src\comcat\regdb\regdbapi, which XP has only in its later (2002) descendant,
+inetsrv\iis\config\src\stores\regdb\regdbapi, compiled here in place. The tree's sources file leaves out
+regdbapi.cpp, which clbcatq.dll has (CoRegCleanup is its export; the asserts of the binary name
+d:\nt\com\com1x\src\comcat\regdb\regdbapi\regdbapi.cpp). The defines are those of that sources file and
+of the sources.vip it includes in a free build (inetsrv\iis\config\common). Where the binary differs from
+the 2002 source the port's version of the file (port.sh, under ported\inetsrv\iis\config\src\stores\regdb)
+follows the binary; each change is said there.
+
+Only the files of the tree that clbcatq.dll has are compiled: regdbhelper.cpp (RunningOnWinNT, 76fd3681),
+icmprecsts.cpp and regdbapi.cpp. The CLB read/write and snapshot code of the tree (clbread.cpp,
+clbwrite.cpp, icrmap.cpp, snmap.cpp: URT/IIS, 2001-2002) is not in clbcatq.dll: none of its strings
+(_CLBMUTEX, %s.%012I64x, .????????????) is in the image.
+
+!ENDIF
+
+TARGETNAME=regdbapi
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+CFGSRC=..\..\..\..\inetsrv\iis\config\src
+
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+# (the include path of sources.vip from stores\regdb\regdbapi: .;..\inc;..\..\inc;..\..\..\inc, with
+# the tree's INCLUDES, atl30 and ..; and the catmeta.h that catmacros.h includes, which the tree
+# generates with catutil.exe of its XML meta: iisrearc\import\inc has it generated, 05/16/2001)
+INCLUDES=$(CFGSRC)\stores\regdb\regdbapi;$(CFGSRC)\stores\regdb;$(CFGSRC)\inc;$(CFGSRC)\complib\inc;$(SDK_INC_PATH)\atl30;..\..\..\..\inetsrv\iis\iisrearc\import\inc
+
+COMPILER_WARNINGS=/FI$(CFGSRC)\inc\warningcontrol.h
+
+SOURCES= \
+        $(CFGSRC)\stores\regdb\regdbapi\regdbhelper.cpp \
+        $(CFGSRC)\stores\regdb\regdbapi\icmprecsts.cpp \
+        $(CFGSRC)\stores\regdb\regdbapi\regdbapi.cpp

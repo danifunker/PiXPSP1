@@ -1,0 +1,76 @@
+!IF 0
+
+complib: the storage engine of the COM+ catalog (clbcatq.dll), StgDatabase / IComponentRecords and the
+.clb file format of %windir%\Registration, with its utility code. XP has the source of COM+'s own copy
+(com\com1x\src\complib, which the x86 clbcatq.dll of the SP1 CD was built of) only in its later (2002)
+descendant, inetsrv\iis\config\src\complib: stgdb and utilcode, compiled here in place as one library
+(the two libraries of the tree, stgdb.lib and utilcode.lib, which clbcatq.dll links together). The
+defines are those of the tree's sources files (stgdb, utilcode) and of the sources.vip they include in a
+free build (inetsrv\iis\config\common: USE_MSVCRT, the forced include of WarningControl.h, the include
+path of the inc directories above the component). Where the binary differs from the 2002 source the
+port's version of the file (port.sh, under ported\inetsrv\iis\config\src\complib) follows the binary;
+each change is said there.
+
+(comprc.cpp of stgdb, the loader of MSCORRC.DLL for the messages of PostError, is left out: clbcatq.dll
+has neither, its PostError returns the error it is given; see errors.cpp.)
+
+!ENDIF
+
+TARGETNAME=complib
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+CFGSRC=..\..\..\..\inetsrv\iis\config\src
+
+USE_MSVCRT=1
+
+C_DEFINES=$(C_DEFINES) -D_UNICODE -DUNICODE -DNO_CRT -DCOMPLUS98
+
+# (the include path of sources.vip from complib\stgdb: .\inc;.;..\inc;..\..\inc, and utilcode's)
+# (and the catmeta.h that catmacros.h includes, which the tree generates with catutil.exe of its XML
+# meta; iisrearc\import\inc has it generated, 05/16/2001)
+INCLUDES=$(CFGSRC)\complib\stgdb;$(CFGSRC)\complib\utilcode;$(CFGSRC)\complib\inc;$(CFGSRC)\inc;..\..\..\..\inetsrv\iis\iisrearc\import\inc
+
+COMPILER_WARNINGS=/FI$(CFGSRC)\inc\warningcontrol.h
+
+SOURCES= \
+        $(CFGSRC)\complib\stgdb\globals.c \
+        $(CFGSRC)\complib\stgdb\errors.cpp \
+        $(CFGSRC)\complib\stgdb\oledbutil.cpp \
+        $(CFGSRC)\complib\stgdb\recordheap.cpp \
+        $(CFGSRC)\complib\stgdb\stgdatabase.cpp \
+        $(CFGSRC)\complib\stgdb\stgsave.cpp \
+        $(CFGSRC)\complib\stgdb\stgicr.cpp \
+        $(CFGSRC)\complib\stgdb\stgtsicr.cpp \
+        $(CFGSRC)\complib\stgdb\stgicrschema.cpp \
+        $(CFGSRC)\complib\stgdb\stgdbdatadef.cpp \
+        $(CFGSRC)\complib\stgdb\stgdbinit.cpp \
+        $(CFGSRC)\complib\stgdb\stgdbrecords.cpp \
+        $(CFGSRC)\complib\stgdb\stgio.cpp \
+        $(CFGSRC)\complib\stgdb\stgindexmanager.cpp \
+        $(CFGSRC)\complib\stgdb\stgopentable.cpp \
+        $(CFGSRC)\complib\stgdb\stgpoolreadonly.cpp \
+        $(CFGSRC)\complib\stgdb\stgpool.cpp \
+        $(CFGSRC)\complib\stgdb\stgpooli.cpp \
+        $(CFGSRC)\complib\stgdb\stgrecordmanager.cpp \
+        $(CFGSRC)\complib\stgdb\stgrecordmanagerdata.cpp \
+        $(CFGSRC)\complib\stgdb\stgrecordmanagerqry.cpp \
+        $(CFGSRC)\complib\stgdb\stgrecordmanagerwrite.cpp \
+        $(CFGSRC)\complib\stgdb\stgschema.cpp \
+        $(CFGSRC)\complib\stgdb\stgtiggerstorage.cpp \
+        $(CFGSRC)\complib\stgdb\stgtiggerstream.cpp \
+        $(CFGSRC)\complib\stgdb\vmstructarray.cpp \
+        $(CFGSRC)\complib\stgdb\peparse.c \
+        $(CFGSRC)\complib\stgdb\stgusersection.cpp \
+        $(CFGSRC)\complib\stgdb\stgsortedindex.cpp \
+        $(CFGSRC)\complib\stgdb\stgsortedindexhelper.cpp \
+        $(CFGSRC)\complib\stgdb\openclb.cpp \
+        $(CFGSRC)\complib\utilcode\winfix.cpp \
+        $(CFGSRC)\complib\utilcode\internaldebug.cpp \
+        $(CFGSRC)\complib\utilcode\debug.cpp \
+        $(CFGSRC)\complib\utilcode\util.cpp \
+        $(CFGSRC)\complib\utilcode\splitpat.cpp \
+        $(CFGSRC)\complib\utilcode\regutil.cpp \
+        $(CFGSRC)\complib\utilcode\utf.cpp \
+        $(CFGSRC)\complib\utilcode\makepath.cpp \
+        $(CFGSRC)\complib\utilcode\utsem.cpp

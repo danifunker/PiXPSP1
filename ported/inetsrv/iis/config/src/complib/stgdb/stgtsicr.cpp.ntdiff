@@ -1,0 +1,9 @@
+#ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgtsicr.cpp
+#crlf
+=1 1 803
++	// PiXPSP1: no CreateTableEx, CreateIndexEx, GetSchemaBlob: not in the IComponentRecordsSchema of COM+ 1.5
++	// (see icmprecs.h; the wrappers of the x86 clbcatq.dll, vtable 76fda510, have the four methods above).
+=1 835 710
++	// PiXPSP1: no CreateTableEx, CreateIndexEx, GetSchemaBlob: not in the IComponentRecordsSchema of COM+ 1.5
++	// (see icmprecs.h; the wrappers of the x86 clbcatq.dll, vtable 76fda510, have the four methods above).
+=1 1576 69
