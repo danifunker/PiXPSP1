@@ -722,3 +722,8 @@ ported/windows/oleacc/msaatext/msaastore.h
 ported/windows/oleacc/msaatext/dict.cpp
 ported/windows/oleacc/msaatext/docwrap.cpp
 ported/base/fs/utils/dfrg/dfrgui/vollist.cpp
+ported/inetcore/outlookexpress/autodiscovery/client/guids.cpp
+ported/inetcore/winhttp/v5.1/wininet.inc
+ported/inetcore/winhttp/v5.1/dll/sources
+ported/inetcore/winhttp/v5.1/common/tracer.cxx
+ported/inetcore/winhttp/v5.1/http/cookie.cxx
