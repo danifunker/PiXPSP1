@@ -702,3 +702,5 @@ productkey.txt
 ported/net/config/shell/netsetup/edc.cpp
 ported/shell/osshell/dskquota/ui/details.h
 ported/shell/osshell/dskquota/common/autoptr.h
+ported/printscan/ui/photowiz/cfdefs.h
+ported/printscan/ui/photowiz/xmltools2.h

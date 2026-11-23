@@ -1,0 +1,10 @@
+#ntdiff nt/printscan/ui/photowiz/cfdefs.h
+#crlf
+=1 1 113
++const IClassFactoryVtbl c_CFVtbl = {  // PiXP: &Class::member, as a newer compiler wants a pointer to member
++    &CClassFactory::QueryInterface,
++    &CClassFactory::AddRef,
++    &CClassFactory::Release,
++    &CClassFactory::CreateInstance,
++    &CClassFactory::LockServer
+=1 120 51

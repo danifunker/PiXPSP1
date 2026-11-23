@@ -1,0 +1,7 @@
+#ntdiff nt/printscan/ui/photowiz/xmltools2.h
+#crlf
+=1 1 230
++    // PiXP: the array of psutil (Count, Append), not that of ATL its using namespace brings in: a newer compiler finds both
++    ::CSimpleArray<RECT>  _arrLayout;
+=1 232 62
+#noeol
