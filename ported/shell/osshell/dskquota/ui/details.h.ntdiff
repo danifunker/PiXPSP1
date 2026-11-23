@@ -1,0 +1,7 @@
+#ntdiff nt/shell/osshell/dskquota/ui/details.h
+#crlf
+=1 1 215
++                // PiXP: public, for the friend declaration of DetailsView below (a newer compiler checks the access of a befriended member)
+=1 224 1
+=1 216 8
+=1 225 965
