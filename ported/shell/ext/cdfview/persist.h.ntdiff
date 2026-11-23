@@ -1,0 +1,6 @@
+#ntdiff nt/shell/ext/cdfview/persist.h
+#crlf
+=1 1 59
++// PiXP: the two strings side by side, not pasted into one token (a newer compiler takes a suffix of the second)
++#define TSTR_INI_FILE        TEXT(FILENAME_SEPARATOR_STR) TEXT("desktop.ini")   // Must include leading \.
+=1 61 141

@@ -704,3 +704,6 @@ ported/shell/osshell/dskquota/ui/details.h
 ported/shell/osshell/dskquota/common/autoptr.h
 ported/printscan/ui/photowiz/cfdefs.h
 ported/printscan/ui/photowiz/xmltools2.h
+ported/shell/ext/media/otherpss.cpp
+ported/shell/ext/media/mediaprop.h
+ported/shell/ext/cdfview/persist.h
