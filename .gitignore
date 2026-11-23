@@ -786,3 +786,4 @@ ported/enduser/stuff/itircl/property/rsimp.h
 ported/enduser/stuff/itss/pathmgr.h
 ported/enduser/stuff/hhctrl/fm.cpp
 ported/enduser/stuff/itss/itifaces.h
+ported/inetsrv/iis/setup/osrc/dllmain.cpp
