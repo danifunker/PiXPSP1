@@ -795,3 +795,22 @@ setup would copy that are not built yet.)
   .reg for an installed XP, and for NT 4.0 and 3.5 (PiNT) their timezone.ini (regini) or a .reg of NT
   4.0's 51 keys, mapped the same way (GMT, Lisbon Warsaw, Czech, GFT, Sydney, Bangkok, Saudi Arabia
   Standard Time to today's).
+- **Components of GUI setup's registration not built or not complete** (2026-11-22, the shell, IE,
+  printing and imaging part of what setup could not register):
+  - *dxtrans.dll and dxtmsft.dll* (Trident's DirectX Transforms, `inetcore\mshtml\src\dxt`): the core
+    library of dxtrans, `dxt\core\src` (`dxtsrc.lib`), is in neither the XP nor the Server 2003 tree;
+    dxtmsft.dll imports dxtrans.dll. Neither is built; filters and transitions of web pages
+    (`filter:` styles, HTML+TIME transitions) are not there. Only the import library of dxtrans is
+    made (`IMPLIB=1`, of its .def).
+  - *compatui.dll* (the Program Compatibility Wizard's page control, `windows\appcompat\compatui`) links
+    the static C and C++ run-time (USE_STL without USE_MSVCRT: `libcp.lib`, `libc.lib`); the port has
+    only NT 4.0's static libc, which lacks what XP's C++ library takes of it (`_Getctype`, `_Tolower`,
+    `btowc`, `wctob`, `std::_Locinfo`), and no ARM `libcp.lib`. It needs XP's static C++ library
+    (`base\crts\crtw32\stdcpp\stp` with `libw32\lib\stp`) built for ARM against that state, as
+    msvcp60.dll was. Not built.
+  - *rsfsaps.dll* (Remote Storage's file-system proxy, `base\fs\hsm\idl\fsaps`): MIDL of the Remote
+    Storage interfaces (`base\fs\hsm\types`) stops at the `USN` of `winioctl.h`, which `rmsint.idl`
+    imports as a C header. Not built; Remote Storage is not part of XP Professional's use.
+  - *mstime.dll* (HTML+TIME) is built, but imports `DirectDrawCreate` of ddraw.dll, which is not built
+    (only an empty image of a failed link). *appmgr.dll* (Group Policy's Software Installation snap-in)
+    is built and imports msi.dll: Windows Installer (`admin\darwin`) is not built.
