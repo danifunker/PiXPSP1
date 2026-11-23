@@ -2315,7 +2315,12 @@ UsbClosePipe(
 
 Routine Description:
 
-    This routine halts the channel of a pipe and frees it.
+    This routine halts the channel of a pipe and frees it. The halted channel
+    is left no transfer: the core of QEMU (hcd-dwc2, through 11.1) goes on
+    polling the endpoint of a channel it was told to disable, and moved the
+    next frame of the device to the buffer of the transfer, which the
+    function driver had freed by then (build/qemu/hcd-dwc2-chdis.patch is the
+    correction of the core). With a transfer of no length it moves nothing.
 
 Arguments:
 
@@ -2341,6 +2346,7 @@ Return Value:
         }
     }
 
+    WRITE_REG(Host, CHANNEL(HCTSIZ, Channel), 0);
     WRITE_REG(Host, CHANNEL(HCINTMSK, Channel), 0);
     WRITE_REG(Host, CHANNEL(HCINT, Channel), HCINT_ALL);
     Host->Channels &= ~(1 << Channel);

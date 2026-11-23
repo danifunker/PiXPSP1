@@ -6,8 +6,8 @@ wave.inf (multimedia\media\setup\wave.inx) installs it as the service of the roo
 of the MEDIA class that have no driver of their own: Media Control Devices (MS_MMMCI), Legacy Video
 Capture Devices (MS_MMVID), Audio Codecs (MS_MMACM), Video Codecs (MS_MMVCD) and Legacy Audio
 Drivers (MS_MMDRV). It is a function driver that does nothing but let those devices start: it
-attaches to the device stack, succeeds the Plug and Play and power requests, keeps the devices out of
-the user interface, and passes everything down.
+attaches to the device stack, succeeds the Plug and Play and power requests, says the devices cannot
+be disabled, and passes everything down.
 
 Neither the XP tree nor that of Server 2003 has its source. This is the port's, written after the
 x86 audstub.sys of the XP SP1 CD (driver.cab, 3072 bytes, of 2001-08-17), function by function; the
@@ -86,7 +86,7 @@ AudStubAddDevice(
 
 //
 // 10454: IRP_MJ_PNP. Start, the queries of removal and stopping and their cancels, stop and surprise
-// removal succeed; the device's state says not to show it in the user interface; removal detaches and
+// removal succeed; the device's state says it cannot be disabled; removal detaches and
 // deletes the device object. Every request goes on to the lower driver.
 //
 NTSTATUS
@@ -121,7 +121,7 @@ AudStubDispatchPnp(
         break;
 
     case IRP_MN_QUERY_PNP_DEVICE_STATE:
-        Irp->IoStatus.Information |= PNP_DEVICE_DONT_DISPLAY_IN_UI;
+        Irp->IoStatus.Information |= PNP_DEVICE_NOT_DISABLEABLE;
         Irp->IoStatus.Status = STATUS_SUCCESS;
         break;
 
