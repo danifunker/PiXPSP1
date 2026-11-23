@@ -1,0 +1,14 @@
+!IF 0
+
+audstub.sys: the audio stub driver, which wave.inf installs for the root-enumerated MEDIA devices
+that have no driver of their own (Media Control Devices, Legacy Video Capture Devices, Audio Codecs,
+Video Codecs, Legacy Audio Drivers). Neither the XP nor the Server 2003 tree has its source: this is
+the port's, written after the x86 audstub.sys of the XP SP1 CD (audstub.c).
+
+!ENDIF
+
+TARGETNAME=audstub
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+
+SOURCES=audstub.c
