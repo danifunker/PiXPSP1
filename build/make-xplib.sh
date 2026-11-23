@@ -413,17 +413,27 @@ for d in $(dirname $VD)/*/obj/arm; do
   [ -z "$n" ] || { printf "%s\n" $n >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign; }
 done
 echo ">> compiling $COMP ($NAME.lib)"
+# (/Yu of PRECOMPILED_OPTION with no header named, PRECOMPILED_CXX: each C++ source starts from the state of the
+# header compiled, PRECOMPILED_INCLUDE, whether it includes it or not: the header included first, by force, in the
+# C++ sources alone. sautil.cpp of net\\homenet\\config\\dll includes nothing of Windows itself)
+YUFI=; if [ -n "$(macro PRECOMPILED_CXX | tr -d " ")" ] && macro PRECOMPILED_OPTION | tr " " "\n" | grep -qixE "[-/]Yu"; then
+  ph=$(macro PRECOMPILED_INCLUDE | tr -d " " | tr "\\\\" /); [ -z "$ph" ] || { ph=$(inview $ph); [ ! -f "$ph" ] || YUFI="-FI$ph"; }
+fi
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)
   case $f in
   *.asm) ntas $DIR/${b}_asm.obj $f $CDEFS $ADEFS $INCS ;;
+  *.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]) ntcc $DIR/$b.obj $f $YUFI $CDEFS $INCS ;;
   *) ntcc $DIR/$b.obj $f $CDEFS $INCS ;;
   esac
 }
 # what pass 0 publishes, PASS0_PUBLISH: {FILE=PLACE;PLACE...}, a header MIDL made or one of the
 # component to where the others of the project include it ({$(O)\pnp.h=..\inc\pnp.h} of pnp\idl)
-for p in $(macro PASS0_PUBLISH | tr -d " \t" | tr "}" "\n" | tr -d "{"); do
+# (and the files that are no library of PASS1_PUBLISH, which pass 0 made: the header and the stubs MIDL makes in
+# net\\homenet\\config\\idl, {$(O)\\saupdate_p.c=..\\dll\\saupdate_p.c}, for the DLL beside it)
+for p in $( (macro PASS0_PUBLISH; macro PASS1_PUBLISH) | tr -d " \t" | tr "}" "\n" | tr -d "{"); do
   case $p in *=*) ;; *) continue ;; esac
+  case ${p%%=*} in *.[Ll][Ii][Bb]|*.[Oo][Bb][Jj]) continue ;; esac
   f=$(inview "${p%%=*}"); [ -f "$f" ] || { case $(echo "${p%%=*}" | tr "\\\\" /) in obj/arm/*) f=$O/$(basename "$f") ;; esac; }
   [ -f "$f" ] || continue
   for t in $(echo "${p#*=}" | tr ";" " "); do

@@ -14,6 +14,7 @@ msvcrt.dll is built:
     The float versions of the math functions (fltmath.c), which the compiler calls by name on ARM
     (msvcp60).
     operator new that does not throw (nothrow.cpp), for the console of MMC.
+    operator new[] and operator delete[] (vecnew.cpp), for msvcirt.dll.
 
 !ENDIF
 
@@ -26,4 +27,5 @@ C_DEFINES=$(C_DEFINES) -D_osplatform=VER_PLATFORM_WIN32_NT
 SOURCES=resetstk.c \
         tlsguard.c \
         fltmath.c \
-        nothrow.cpp
+        nothrow.cpp \
+        vecnew.cpp

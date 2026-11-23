@@ -1,0 +1,11 @@
+#ntdiff nt/base/crts/crtw32/iostream/ostream.cpp
+#crlf
+=1 1 137
++        // PiXP: the protected ios() reached through a class derived from ios (C++ of today does not let istream
++
++        // and ostream make an ios of their own)
++
++        struct ios_default : public ios { };
++
++        this->ios::operator=(ios_default());    // initialize ios members
+=1 139 62

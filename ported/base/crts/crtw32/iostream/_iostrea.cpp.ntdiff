@@ -1,0 +1,8 @@
+#ntdiff nt/base/crts/crtw32/iostream/_iostrea.cpp
+#crlf
+=1 1 78
++// PiXP: ios is a virtual base of istream and ostream (istream.h, ostream.h), so istream::bp and
++// ostream::bp are one member and the test of the original, (istream::bp==ostream::bp) &&
++// (&istream::bp!=&ostream::bp), never holds; today's compiler refuses its qualified names
++// (C2249), so it is left out: ostream::ios::~ios() deletes the buffer, as the original did
++}
