@@ -252,7 +252,8 @@ function command(cmd,    a, n, f, i) {
         return "nmk_cleaninf " substr(cmd, length(a[1]) + 2)
     # (a Perl script of the tree, its files read as on Windows: splthdr.pl of inetcore\published\inc,
     # dlg.pl of shdocvw)
-    if (tolower(a[1]) == "perl" || tolower(a[1]) == "perl.exe")
+    # (also by the path of the copy a component keeps: $(UTILDIR)\perl of multimedia\danim\makefil0)
+    if (tolower(a[1]) ~ /(^|\/)perl(\.exe)?$/)
         return "PERLIO=:crlf perl " substr(cmd, length(a[1]) + 2)
     if (a[1] == "shfusion2")
         return "nmk_shfusion2 " substr(cmd, 11)

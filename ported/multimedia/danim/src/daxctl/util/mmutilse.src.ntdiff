@@ -1,0 +1,21 @@
+#ntdiff nt/multimedia/danim/src/daxctl/util/mmutilse.src
+#crlf
+=1 1 2
++#elif defined(_ARM_)
++// PiXP: ARM, as Alpha, takes the run-time of the DAX controls from MSVCRT through these forwarders,
++// without the Alpha compiler helpers (_Ots*); the ARM ones are the compiler's own
++EXPORTS
++   _wtoi = MSVCRT._wtoi
++   _wcsicmp = MSVCRT._wcsicmp
++   swprintf = MSVCRT.swprintf
++   fmod = MSVCRT.fmod
++   memcmp = MSVCRT.memcmp
++   setlocale = MSVCRT.setlocale
++   strcpy = MSVCRT.strcpy
++   strlen = MSVCRT.strlen
++   memset = MSVCRT.memset
++   rand = MSVCRT.rand
++   srand = MSVCRT.srand
++   wcslen = MSVCRT.wcslen
++   wcsncpy = MSVCRT.wcsncpy
+=1 3 3

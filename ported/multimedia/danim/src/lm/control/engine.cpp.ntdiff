@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/danim/src/lm/control/engine.cpp
+#crlf
+=1 1 1990
++				if( frame[0] != L'\0' )  // PiXP: L'' (empty) was L'\0' to the old compiler
+=1 1992 1212

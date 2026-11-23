@@ -1,0 +1,11 @@
+#ntdiff nt/multimedia/danim/src/time/src/tokens.h
+#crlf
+=1 1 35
++#define WZ_DA                           L"da"  // PiXP: the prefixes below join their literals by juxtaposition, not ## (a pasted "..."L is no token)
+=1 37 5
++#define WZ_TIMEDA_STYLE_PREFIX          L"#time#" WZ_DA
++#define WZ_TIMEMEDIA_STYLE_PREFIX       L"#time#" WZ_MEDIA
+=1 44 2
++#define WZ_DEFAULT_TIMEDA_STYLE_PREFIX      L"#default#time#" WZ_DA
++#define WZ_DEFAULT_TIMEMEDIA_STYLE_PREFIX   L"#default#time#" WZ_MEDIA
+=1 48 41

@@ -217,7 +217,9 @@ pdir() { local v=$(macro $1 | tr -d " "); v=${v:-$2}; inview $(echo $v | tr "\\\
 NT0IDL=$(for i in $(macro NTTARGETFILE0 | tr " " "\n" | grep -i "[.]idl$"); do b=$(basename "$(echo $i | tr "\\\\" /)"); b=${b%.*}
   if macro NTTARGETFILE0 | tr " \\\\" "\n/" | grep -qixE "(.*/)?$b[.]h" || macro SOURCES | tr " \\\\" "\n/" | grep -qixE "(.*/)?${b}_[a-z][.]c"; then echo $i; fi; done)
 for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)]++"); do
-  case $s in *.[Ii][Dd][Ll]) ;; *) continue ;; esac
+  # (and a type library source, .odl, with USE_MIDL_FOR_MKTYPLIB: MIDL in its mktyplib mode, as makefile.def
+  # compiles it, its header and interface ids where MKTYPLIB_FLAGS puts them, effects.odl of danim\\daxctl\\srcodl)
+  MKT=; case $s in *.[Ii][Dd][Ll]) ;; *.[Oo][Dd][Ll]) [ -n "$(macro USE_MIDL_FOR_MKTYPLIB | tr -d " ")" ] || continue; MKT="-mktyplib203 -D__MKTYPLIB__" ;; *) continue ;; esac
   f=$(inview $s); b=$(basename $f); b=${b%.*}
   # (an interface the makefile.inc of the component copies beside it first: audiosrv.idl of winmm\daytona)
   if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { fail0 "$s"; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); [ -f "$f" ] || { [ -f "$O/$(basename $f)" ] && f=$O/$(basename $f); }; fi
@@ -241,6 +243,7 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     # (the proxy data of each interface under its own name, USE_IDLBASED_DLLDATA: callframeinternal_dlldata.c)
     DD=dlldata.c; [ -z "$(macro USE_IDLBASED_DLLDATA | tr -d " ")" ] || DD=${b}_dlldata.c
     OUTS="-proxy $SD/${b}_p.c -dlldata $SD/$DD -iid $UD/${b}_i.c"; mkdir -p $SD $UD
+    [ -z "$MKT" ] || OUTS="-iid $SD/${b}_i.c $MKT"
     # (stubs for the $(O) of another component, PASS0_SOURCEDIR=..\..\proxy\daytona\$(O): kept there when
     # that component is built)
     for d in $SD $UD; do case $d in $O|$O/*) ;; */obj/arm) printf "%s\n" ${b}_p.c dlldata.c ${b}_i.c >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign ;; esac; done
@@ -351,7 +354,9 @@ if [ -n "$MK" ]; then
     t=$(echo $t | tr "\\\\" /)
     case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t" ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
-      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/} ;; esac; case $t in */obj/arm/*) t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
+      # (one of the tree by its full path keeps the obj\\arm of its own directory: $(SDKDIR)\\danim.tlb of danim, $(ROOT)\\lib\\$(O))
+      # (its directory made, as build.exe makes that of a TARGETPATH: danim\\lib\\obj\\arm)
+      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$t")" ;; */obj/arm/*) t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; fi ;;
     esac
@@ -787,7 +792,9 @@ for l in $LORDER; do
   # msacm32.lib of msacm32.dll)
   # (nor one named by the path of another component: ..\\lib\\$(O)\\cscui.lib of the LINKLIBS of cscui.dll,
   # the static library of shell\\ext\\cscui\\lib with all the code of the DLL)
-  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && { [ ! -f "${OWN:-}" ] || [ "$(cat $OWN)" = "$COMP" ]; } && case $l in *..*) false ;; *) true ;; esac && continue
+  # (nor one in the objects of another component by its full path: $(ROOT)\\src\\time\\src\\$(O)\\datime.lib of datime.dll, the
+  # library of the code of the DLL)
+  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && { [ ! -f "${OWN:-}" ] || [ "$(cat $OWN)" = "$COMP" ]; } && case $(echo $l | tr "\\\\" /) in *..*) false ;; /work/nt/$COMP/*) true ;; /work/nt/*/obj/*|/work/nt/*/obj[A-Za-z0-9_]*/*) false ;; *) true ;; esac && continue
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)

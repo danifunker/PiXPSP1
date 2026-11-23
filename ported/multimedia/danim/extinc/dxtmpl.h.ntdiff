@@ -1,0 +1,9 @@
+#ntdiff nt/multimedia/danim/extinc/dxtmpl.h
+#crlf
+=1 1 696
++typename CDXList<TYPE, ARG_TYPE>::CNode*  // PiXP: typename
+=1 698 443
++typename CDXMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*  // PiXP: typename
+=1 1142 39
++typename CDXMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*  // PiXP: typename
+=1 1182 133
