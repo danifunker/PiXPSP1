@@ -362,6 +362,9 @@ BEGIN {
     mac["_NTUSER"] = "pixp"
     # (the root of the enlistment, as razzle sets it: $(SDXROOT)\public\internal\ds\inc in net\config\netman\conman)
     if (xp) mac["SDXROOT"] = "/work/nt"
+    # (and the product and the kind of the build, as tools\ntenv.cmd and razzle set them: BUILD_PRODUCT=NT, of which
+    # enduser\speech\common\common.inc builds SAPI with the static ATL 3.0, and a free build)
+    if (xp) { mac["BUILD_PRODUCT"] = "NT"; mac["BUILD_PRODUCT_VER"] = "500"; mac["_BUILDTYPE"] = "fre" }
     n = split(ENVIRON["SRCMACROS"], pre, " ")
     for (i = 1; i <= n; i++) if ((j = index(pre[i], "=")) > 1) mac[substr(pre[i], 1, j - 1)] = substr(pre[i], j + 1)
     if (mk != "") include(mk, dirof(src))

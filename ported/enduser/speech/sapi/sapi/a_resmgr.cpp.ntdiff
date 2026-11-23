@@ -1,0 +1,6 @@
+#ntdiff nt/enduser/speech/sapi/sapi/a_resmgr.cpp
+#crlf
+=1 1 68
++    return SetId( (const WCHAR *)bstrCategoryId, (BOOL)(!fCreateIfNotExist ? false : true) ); /* PiXP: const, the internal SetId: the compiler of today finds the automation one (const BSTR, VARIANT_BOOL) as near to (WCHAR *, BOOL) */
+=1 70 68
+#noeol

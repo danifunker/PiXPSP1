@@ -670,3 +670,6 @@ ported/ds/security/protocols/schannel/lsa/domestic/sslp.h
 ported/com/complus/clbcatq/stdispenser/stwiring.cpp
 ported/com/complus/clbcatq/sdtfxd/sdtfxd_data.cpp
 ported/com/complus/clbcatq/schema/schemablobs.cpp
+ported/enduser/speech/sapi/include/spcollec.h
+ported/enduser/speech/sapi/sapi/a_resmgr.cpp
+ported/enduser/speech/tts/msttsdrv/engine/miscdata.cpp
