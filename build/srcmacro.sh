@@ -363,6 +363,8 @@ BEGIN {
     if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" }
     # (the name of who builds, which razzle sets and ndis.sys keeps as text: -DBUILT_BY=$(_NTUSER))
     mac["_NTUSER"] = "pixp"
+    # (and OS, of the environment of NT: the makefiles of DirectPlay include makefile.def only !if "$(OS)" == "Windows_NT")
+    mac["OS"] = "Windows_NT"
     # (the root of the enlistment, as razzle sets it: $(SDXROOT)\public\internal\ds\inc in net\config\netman\conman)
     if (xp) mac["SDXROOT"] = "/work/nt"
     # (and the product and the kind of the build, as tools\ntenv.cmd and razzle set them: BUILD_PRODUCT=NT, of which

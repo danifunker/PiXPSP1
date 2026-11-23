@@ -1,0 +1,84 @@
+#ntdiff nt/multimedia/directx/dplay/dnet/core/coreclassfac.cpp
+#crlf
++// PiXP: member pointers passed to the pools written with &, as C++ of today needs them
+=1 1 438
++	pdnObject->m_pFPOOLAsyncOp->Initialize(	&CAsyncOp::FPMAlloc,
++											&CAsyncOp::FPMInitialize,
++											&CAsyncOp::FPMRelease,
++											&CAsyncOp::FPMDealloc );
+=1 443 9
++	pdnObject->m_pFPOOLRefCountBuffer->Initialize(	&CRefCountBuffer::FPMAlloc,
++													&CRefCountBuffer::FPMInitialize,
++													&CRefCountBuffer::FPMRelease,
++													&CRefCountBuffer::FPMDealloc );
+=1 456 9
++	pdnObject->m_pFPOOLSyncEvent->Initialize(	&CSyncEvent::FPMAlloc,
++												&CSyncEvent::FPMInitialize,
++												&CSyncEvent::FPMRelease,
++												&CSyncEvent::FPMDealloc );
+=1 469 9
++	pdnObject->m_pFPOOLConnection->Initialize(	&CConnection::FPMAlloc,
++												&CConnection::FPMInitialize,
++												&CConnection::FPMRelease,
++												&CConnection::FPMDealloc );
+=1 482 9
++	pdnObject->m_pFPOOLGroupConnection->Initialize(	&CGroupConnection::FPMAlloc,
++													&CGroupConnection::FPMInitialize,
++													&CGroupConnection::FPMRelease,
++													&CGroupConnection::FPMDealloc );
+=1 495 9
++	pdnObject->m_pFPOOLGroupMember->Initialize(	&CGroupMember::FPMAlloc,
++												&CGroupMember::FPMInitialize,
++												&CGroupMember::FPMRelease,
++												&CGroupMember::FPMDealloc );
+=1 508 9
++	pdnObject->m_pFPOOLNameTableEntry->Initialize(	&CNameTableEntry::FPMAlloc,
++													&CNameTableEntry::FPMInitialize,
++													&CNameTableEntry::FPMRelease,
++													&CNameTableEntry::FPMDealloc );
+=1 521 9
++	pdnObject->m_pFPOOLNameTableOp->Initialize(	&CNameTableOp::FPMAlloc,
++												&CNameTableOp::FPMInitialize,
++												&CNameTableOp::FPMRelease,
++												&CNameTableOp::FPMDealloc );
+=1 534 9
++	pdnObject->m_pFPOOLPendingDeletion->Initialize(	&CPendingDeletion::FPMAlloc,
++													&CPendingDeletion::FPMInitialize,
++													&CPendingDeletion::FPMRelease,
++													&CPendingDeletion::FPMDealloc );
+=1 547 9
++	pdnObject->m_pFPOOLQueuedMsg->Initialize(	&CQueuedMsg::FPMAlloc,
++												&CQueuedMsg::FPMInitialize,
++												&CQueuedMsg::FPMRelease,
++												&CQueuedMsg::FPMDealloc );
+=1 560 9
++	pdnObject->m_pFPOOLWorkerJob->Initialize(	&CWorkerJob::FPMAlloc,
++												&CWorkerJob::FPMInitialize,
++												&CWorkerJob::FPMRelease,
++												&CWorkerJob::FPMDealloc );
+=1 573 9
++	pdnObject->m_pFPOOLMemoryBlockTiny->Initialize(	&CMemoryBlockTiny::FPMAlloc,
++													&CMemoryBlockTiny::FPMInitialize,
++													&CMemoryBlockTiny::FPMRelease,
++													&CMemoryBlockTiny::FPMDealloc );
+=1 586 8
++	pdnObject->m_pFPOOLMemoryBlockSmall->Initialize(&CMemoryBlockSmall::FPMAlloc,
++													&CMemoryBlockSmall::FPMInitialize,
++													&CMemoryBlockSmall::FPMRelease,
++													&CMemoryBlockSmall::FPMDealloc );
+=1 598 8
++	pdnObject->m_pFPOOLMemoryBlockMedium->Initialize(&CMemoryBlockMedium::FPMAlloc,
++													&CMemoryBlockMedium::FPMInitialize,
++													&CMemoryBlockMedium::FPMRelease,
++													&CMemoryBlockMedium::FPMDealloc );
+=1 610 8
++	pdnObject->m_pFPOOLMemoryBlockLarge->Initialize(&CMemoryBlockLarge::FPMAlloc,
++													&CMemoryBlockLarge::FPMInitialize,
++													&CMemoryBlockLarge::FPMRelease,
++													&CMemoryBlockLarge::FPMDealloc );
+=1 622 8
++	pdnObject->m_pFPOOLMemoryBlockHuge->Initialize(	&CMemoryBlockHuge::FPMAlloc,
++													&CMemoryBlockHuge::FPMInitialize,
++													&CMemoryBlockHuge::FPMRelease,
++													&CMemoryBlockHuge::FPMDealloc );
+=1 634 806

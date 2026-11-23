@@ -797,6 +797,8 @@ for l in $LORDER; do
   # (or a directory of libraries by its TARGETPATH, the star for the machine: $(PROJECT_ROOT)\\ui\\shellext\\lib\\.\\*\\common.lib
   # of wiashext.dll, and the path made plain)
   f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|; s|/[*]/|/obj/arm/|"); case $p in /*) p=$(realpath -ms "$p") ;; */obj/arm/*|obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  # (a library of the SDK by its directory, $(BASEDIR)\\public\\sdk\\lib\\*\\msvcrt.lib of DirectPlay: no component, a library by its name)
+  case ${c:-} in public/*/lib) c= ;; esac
   # (an object of a library of that component named by itself, wxcli.obj of wxlpc\client for samsrv: out of
   # the library, where the objects of a component are kept)
   # (or every object of that component, ????????.obj, a name of eight characters or fewer as the command

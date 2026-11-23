@@ -1,0 +1,9 @@
+#ntdiff nt/multimedia/directx/dinput/diconfig/collections.h
+#crlf
+=1 1 638
++typename CList<TYPE, ARG_TYPE>::CNode*  // PiXP: typename
+=1 640 426
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*  // PiXP: typename
+=1 1067 43
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*  // PiXP: typename
+=1 1111 130

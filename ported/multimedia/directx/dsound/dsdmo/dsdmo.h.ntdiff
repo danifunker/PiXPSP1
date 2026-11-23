@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/directx/dsound/dsdmo/dsdmo.h
+#crlf
+=1 1 147
++// PiXP: Msec an int parameter (a float one is C++20), used as a float as before (all the arguments are integral)
++template <class type, int Msec, int AdditionalPositions> class DelayBuffer2
+=1 149 16
++        BufferSize = DefineMsecSize((float)Msec, SamplesPerSec) + AdditionalPositions;
+=1 166 311
