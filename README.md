@@ -383,7 +383,15 @@ Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left ou
   by function, in `ported/base/ntsetup/pidgen/lib/shortsig` (signing and key generation are not needed and not
   there). `tools/shortsigtest/run.sh` runs it on the host against the x86 objects of the tree, on the public keys of
   pidgen.dll and random data, and they agree; a real product key was not at hand to try. GUI setup's key page
-  (`syssetup/pid.c`) so checks a key as XP's does; no change to setup's code.
+  (`syssetup/pid.c`) so checks a key as XP's does; no change to setup's code. The card takes XP Professional
+  retail keys (pidgen's Professional key set, and `setupp.ini`'s `Pid=55274000`, retail media).
+  To build a card that does not ask for the key, put yours, alone on one line, in `pixp-build/productkey.txt`
+  (outside the repository; `PRODUCTKEY_FILE=` names another file): `build/make-xpsetupcard.sh` then writes
+  `\arm\winnt.sif` with `[GuiUnattended]` and `[UserData] ProductKey`, which the setup loader loads and text setup
+  hands to GUI setup. Text setup stays attended (it is unattended only with `[Unattended]`); GUI setup runs in its
+  default unattended mode, DefaultHide, which hides only the pages the file answers: the Product Key page, the key
+  still checked by pidgen. The scripts check only its form and never print it; the card image holds it, so keep
+  images built with it to yourself.
 - **DirectX 8.1** (XP SP1's) is part of the system, below.
 
 ## DirectX 8.1

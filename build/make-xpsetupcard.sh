@@ -115,6 +115,23 @@ if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then for f in "$WLANFW"/*; do cp "$f" $
 # the INFs of the devices of the Pi (drivers\inf: the computer, the processors, the SD host, the keyboard,
 # the mouse and the sound), which setup copies to the inf directory and installs the devices with
 cp $R/drivers/inf/*.inf $S/
+# the product key of whoever builds the card, if they put one in pixp-build/productkey.txt (PRODUCTKEY_FILE=;
+# a file of their own, never in the repository, and never printed here): \arm\winnt.sif, which the setup
+# loader loads from where it was started, with [GuiUnattended], so that text setup stays attended (it is
+# unattended only with [Unattended]) and GUI setup runs in its default unattended mode, DefaultHide: a page
+# all of whose answers the file gives is not shown, every other page is. The file gives only the key, so only
+# the Product Key page is skipped, and pidgen checks the key as it would one typed there. No file: no
+# winnt.sif, and setup asks for the key.
+KEYFILE=${PRODUCTKEY_FILE:-$R/../../productkey.txt}
+if [ -f "$KEYFILE" ]; then
+    PK=$(tr -d ' \t\r\n' < "$KEYFILE" | tr a-z A-Z)
+    [[ $PK =~ ^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$ ]] || { echo "make-xpsetupcard: $KEYFILE does not hold a key of the form XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"; exit 1; }
+    printf '[GuiUnattended]\r\nOemSkipWelcome = 0\r\n\r\n[UserData]\r\nProductKey = "%s"\r\n' "$PK" > $S/winnt.sif
+    unset PK
+    echo "   with the product key of $KEYFILE (in \\arm\\winnt.sif: GUI setup skips the Product Key page)"
+else
+    echo "   no product key (no $KEYFILE): setup asks for it"
+fi
 # what setup would copy and the card lacks: out of the card's TXTSETUP.SIF, into SETUP-GAPS.txt
 perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-components2.txt $S/txtsetup.sif $R/SETUP-GAPS.txt
 # the product catalogs, signed under the port's test root, as a test-signed build of the lab has them:
