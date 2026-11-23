@@ -15,6 +15,7 @@ msvcrt.dll is built:
     (msvcp60).
     operator new that does not throw (nothrow.cpp), for the console of MMC.
     operator new[] and operator delete[] (vecnew.cpp), for msvcirt.dll.
+    _callnewh (callnewh.cpp), which the operator new of the C++ library calls (IAS).
 
 !ENDIF
 
@@ -28,4 +29,5 @@ SOURCES=resetstk.c \
         tlsguard.c \
         fltmath.c \
         nothrow.cpp \
-        vecnew.cpp
+        vecnew.cpp \
+        callnewh.cpp

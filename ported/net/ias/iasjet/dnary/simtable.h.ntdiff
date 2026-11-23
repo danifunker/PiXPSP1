@@ -1,0 +1,7 @@
+#ntdiff nt/net/ias/iasjet/dnary/simtable.h
+#crlf
+=1 1 103
++   // PiXP: an overload, which the old compiler took with a template<> before it; not a specialization
+=1 105 5
++   // PiXP: an overload, which the old compiler took with a template<> before it; not a specialization
+=1 111 51

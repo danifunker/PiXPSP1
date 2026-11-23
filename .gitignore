@@ -771,3 +771,11 @@ ported/base/crts/crtw32/iostream/_iostrea.cpp
 ported/net/homenet/config/dll/hncutil.cpp
 ported/net/tapi/skywalker/sdpblb/blbcoen.h
 ported/net/tapi/skywalker/termmgr/meterf.h
+ported/admin/burnslib/core/stacktr.cpp
+ported/net/ias/services/inc/hashtbl.h
+ported/net/ias/iasjet/dnary/simtable.h
+ported/public/sdk/inc/atl30/atldb.h
+ported/net/ias/sdo/sdoias/sdoserviceias.h
+ported/net/ias/sdo/sdoias/sdoserviceias.cpp
+ported/net/ias/services/inc/hashmap.h
+ported/net/ias/providers/accounting/account.cpp
