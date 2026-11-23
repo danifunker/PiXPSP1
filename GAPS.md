@@ -822,6 +822,9 @@ setup would copy that are not built yet.)
     `junction.h`, `InitializeJunctions`, the `g_rgjunc` tables), is in neither the XP, the Server 2003 nor
     the Windows 2000 tree; the rest of `dd\ddraw\main` compiles. Not built. amstream.dll (DirectShow's
     multimedia streams) is built but imports `DirectDrawCreate` of it, as mstime.dll does.
+    ddrawex.dll (`multimedia\directx\ddrawex\daytona`) compiles, but its link stops at
+    `AcquireDDThreadLock` and `ReleaseDDThreadLock` of ddraw.dll's `ddrawp.lib`: not built until
+    ddraw.dll is.
   - *dsdmo.dll* (DirectSound's effects) links but for the I3DL2 reverb, Creative's `eaxreverb.lib`
     (`multimedia\oem\binary_release\creative\I3DL2`), a binary library in no tree. Not built.
   - *diactfrm.dll* (DirectInput's action mapper UI) and *dx8vb.dll* (DirectX 8 for Visual Basic) link
