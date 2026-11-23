@@ -1,0 +1,14 @@
+#ntdiff nt/multimedia/directx/dmusic/dmscript/autperformance.cpp
+#crlf
+=1 1 93
++		{ DMPDISP_SetMasterTempo, &CAutDirectMusicPerformance::SetMasterTempo },  // PiXP: member pointers with &
++		{ DMPDISP_GetMasterTempo, &CAutDirectMusicPerformance::GetMasterTempo },
++		{ DMPDISP_SetMasterVolume, &CAutDirectMusicPerformance::SetMasterVolume },
++		{ DMPDISP_GetMasterVolume, &CAutDirectMusicPerformance::GetMasterVolume },
++		{ DMPDISP_SetMasterGrooveLevel, &CAutDirectMusicPerformance::SetMasterGrooveLevel },
++		{ DMPDISP_GetMasterGrooveLevel, &CAutDirectMusicPerformance::GetMasterGrooveLevel },
++		{ DMPDISP_SetMasterTranspose, &CAutDirectMusicPerformance::SetMasterTranspose },
++		{ DMPDISP_GetMasterTranspose, &CAutDirectMusicPerformance::GetMasterTranspose },
++		{ DMPDISP_Trace, &CAutDirectMusicPerformance::_Trace },
++		{ DMPDISP_Rand, &CAutDirectMusicPerformance::Rand },
+=1 104 219

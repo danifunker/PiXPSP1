@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/directx/dsound/dsound/synch.cpp
+#crlf
+=1 1 2101
++const BOOL CSharedMemoryBlock::m_fLock = TRUE;  // PiXP: no implicit int
+=1 2103 867

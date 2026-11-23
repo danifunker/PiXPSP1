@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/directx/dmusic/dmsynth/dslink.cpp
+#crlf
+=1 1 1349
++        &CDSLink::HandleLatency  // PiXP: member pointer with &
+=1 1351 219

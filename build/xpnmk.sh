@@ -44,6 +44,21 @@ nmk_listmung() {
     $HOST xplistmung "$l" "$t" > $W/listmung.out 2> $W/listmung.log || { cat $W/listmung.log >&2; return 1; }
     tr -d "\r" < $W/listmung.out > "$(nmk_o $4)"
 }
+# m4 [OPTION]... FILE... > OUT: the macro processor of sdktools (obj/host/M4.EXE), its output in
+# Unix lines; include() of the input reads beside it, as from the directory of the component
+nmk_m4() {
+    local o= args=()
+    while [ $# -gt 0 ]; do
+        case $1 in
+        ">") o=$(nmk_o "$2"); shift 2 ;;
+        -*) args+=("$1"); shift ;;
+        *) args+=("$(case_path "$1")"); shift ;;
+        esac
+    done
+    [ -n "$o" ] || { echo "nmk: m4 without an output" >&2; return 1; }
+    $HOST m4 "${args[@]}" > $W/m4.out 2> $W/m4.log < /dev/null || { cat $W/m4.log >&2; return 1; }
+    tr -d "\r" < $W/m4.out > "$o"
+}
 # mc OPTION... FILE.mc: the header, the binary of the messages and the resource script of a message
 # file (strid.mc of ntuser\kernel), by the mc of the build
 # (the message tables in Unicode, as the mc of XP writes them unless told -A: that of the host is of NT 4.0)

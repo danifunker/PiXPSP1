@@ -1,0 +1,11 @@
+#ntdiff nt/multimedia/directx/dmusic/dmscript/autsong.cpp
+#crlf
+=1 1 58
++		{ DMPDISP_Load, &CAutDirectMusicSong::Load },  // PiXP: member pointers with &
++		{ DMPDISP_Recompose, &CAutDirectMusicSong::Recompose },
++		{ DMPDISP_Play, &CAutDirectMusicSong::Play },
++		{ DMPDISP_GetSegment, &CAutDirectMusicSong::GetSegment },
++		{ DMPDISP_Stop, &CAutDirectMusicSong::Stop },
++		{ DMPDISP_DownloadSoundData, &CAutDirectMusicSong::DownloadSoundData },
++		{ DMPDISP_UnloadSoundData, &CAutDirectMusicSong::UnloadSoundData },
+=1 66 119

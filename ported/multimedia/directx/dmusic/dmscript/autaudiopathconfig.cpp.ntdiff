@@ -1,0 +1,6 @@
+#ntdiff nt/multimedia/directx/dmusic/dmscript/autaudiopathconfig.cpp
+#crlf
+=1 1 36
++		{ DMPDISP_Load, &CAutDirectMusicAudioPathConfig::Load },  // PiXP: member pointers with &
++		{ DMPDISP_Create, &CAutDirectMusicAudioPathConfig::Create },
+=1 39 59
