@@ -1,0 +1,8 @@
+#ntdiff nt/inetsrv/iis/setup/osrc/dllmain.cpp
+#crlf
+=1 1 34
++// (ARM: 20 TCHARs are too few for "iis_www_vdir_printers", 22 with its NUL, which OcEntry copies here;
++// the overflow fell on gHelperRoutines.OcManagerContext, which the ARM link puts next, and
++// OC_WIZARD_CREATED's QuerySelectionState then faulted on it)
++TCHAR g_szCurrentSubComponent[MAX_PATH];
+=1 36 4527
