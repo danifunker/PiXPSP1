@@ -1,0 +1,5 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/acmapi.cpp
+#crlf
+=1 1 113
++        CPC_EnumerateCapabilities(TS_CAPSETTYPE_POINTER, NULL, &ShareClass::CMEnumCMCaps);
+=1 115 645

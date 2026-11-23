@@ -1,0 +1,5 @@
+#ntdiff nt/public/internal/termsrv/inc/icadd.h
+#crlf
+=1 1 1052
++    ULONG bUseSmartcardLogon : 1;    // PiXP: of Server 2003, whose rdpwd.sys sets it (a bit of the same word: the layout of XP; its termsrv does not read it)
+=1 1053 461

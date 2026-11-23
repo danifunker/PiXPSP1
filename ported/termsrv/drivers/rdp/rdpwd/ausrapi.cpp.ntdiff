@@ -1,0 +1,5 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/ausrapi.cpp
+#crlf
+=1 1 288
++            &ShareClass::USREnumBitmapCaps);
+=1 290 53

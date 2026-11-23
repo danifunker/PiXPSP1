@@ -1,0 +1,13 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/mofcompiler/mofutils.cpp
+#crlf
+=1 1 285
++        LPWSTR FileName,
++        LPWSTR ServerAndNamespace,
++        LPWSTR User,
++        LPWSTR Authority,
++        LPWSTR Password,
++        LONG lOptionFlags,             // autocomp, check, etc
++        LONG lClassFlags,
++        LONG lInstanceFlags,
++        WBEM_COMPILE_STATUS_INFO * pInfo,
+=1 295 79

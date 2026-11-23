@@ -1,0 +1,8 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/hashtable.cpp
+#crlf
+=1 1 164
++		typename WmiBasicTree <WmiKey,WmiElement> :: Iterator t_Iterator ;
+=1 166 68
++		typename WmiBasicTree <WmiKey,WmiElement> :: Iterator a_Iterator ;		
+=1 235 12
+#noeol

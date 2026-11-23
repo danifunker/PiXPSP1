@@ -1,0 +1,17 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/asbcapi.cpp
+#crlf
+=1 1 978
++            &ShareClass::SBCEnumBitmapCacheCaps);
+=1 980 3
++            &ShareClass::SBCEnumBitmapCacheCaps);
+=1 984 223
++    CPC_EnumerateCapabilities(TS_CAPSETTYPE_BRUSH, NULL, &ShareClass::SBCEnumBrushCaps);
+=1 1208 150
++            &ShareClass::SBCEnumOffscreenCaps);
+=1 1359 102
++            &ShareClass::SBCEnumDrawNineGridCaps);
+=1 1462 123
++            &ShareClass::SBCEnumDrawGdiplusCaps);
+=1 1586 50
++            &ShareClass::SBCEnumGlyphCacheCaps);
+=1 1637 95

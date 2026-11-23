@@ -1,0 +1,5 @@
+#ntdiff nt/termsrv/remdsk/server/rdhost/tsrdpremotedesktopsession.cpp
+#crlf
+=1 1 25
++// PiXP: before the precompiled header, which the compiler skipped (/Yu stdafx.h): #include <RemoteDesktop.h>
+=1 27 513

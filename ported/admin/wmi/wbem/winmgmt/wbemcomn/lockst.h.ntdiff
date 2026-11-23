@@ -1,0 +1,6 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/wbemcomn/lockst.h
+#crlf
+=1 1 178
++LockGuard<LOCK,EXCEPTION_STRATEGY>::~LockGuard (void)
+=1 180 31
+#noeol

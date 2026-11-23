@@ -1,0 +1,16 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/esscomp/stdcons/killtimer.h
+#crlf
+=1 1 37
++    bool operator< (const WAYCOOL_FILETIME& other) const
+=1 39 1
++    bool operator<= (const WAYCOOL_FILETIME& other) const
+=1 41 2
++    bool operator> (const WAYCOOL_FILETIME& other) const
+=1 44 1
++    bool operator>= (const WAYCOOL_FILETIME& other) const
+=1 46 2
++    bool operator== (const WAYCOOL_FILETIME& other) const
+=1 49 1
++    bool operator!= (const WAYCOOL_FILETIME& other) const
+=1 51 187
+#noeol

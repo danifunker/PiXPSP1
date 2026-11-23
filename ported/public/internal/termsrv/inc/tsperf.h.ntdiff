@@ -1,0 +1,7 @@
+#ntdiff nt/public/internal/termsrv/inc/tsperf.h
+#crlf
+=1 1 42
++
++// PiXP: of Server 2003, for its rdpwd.sys: set internally for clients that do not know the experience settings (Windows 2000, ICA); reserved
++#define TS_PERF_DEFAULT_NONPERFCLIENT_SETTING                0x40000000
+=1 43 12

@@ -1,0 +1,16 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/coredll/assocqe.cpp
+#crlf
+=1 1 1912
++    pSink = CreateSink(&CAssocQuery::FilterForwarder_NormalRefs, L"<objdb refs request>");
+=1 1914 87
++            pSink = CreateSink(&CAssocQuery::FilterForwarder_NormalRefs, strQuery);
+=1 2002 65
++            pSink = CreateSink(&CAssocQuery::FilterForwarder_NormalRefs, L"<rulebased>");
+=1 2068 41
++    pSink = CreateSink(&CAssocQuery::FilterForwarder_NormalAssocs, L"<objdb assocs request>");
+=1 2110 71
++            CObjectSink *pInSink = CreateSink(&CAssocQuery::FilterForwarder_NormalAssocs, strQuery);
+=1 2182 74
++            pSink = CreateSink(&CAssocQuery::FilterForwarder_NormalRefs, L"<rulebased>");
+=1 2257 3454
++

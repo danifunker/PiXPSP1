@@ -1,0 +1,15 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/thread.cpp
+#crlf
+=1 1 36
++typename WmiThread <WmiKey> :: ThreadContainer *WmiThread <WmiKey> :: s_ThreadContainer = NULL ;
+=1 35 2
++typename WmiThread <WmiKey> :: TaskContainer *WmiThread <WmiKey> :: s_TaskContainer = NULL ;
+=1 41 522
++#if 0 // PiXP: friends of QueueKey now (its header)
+=1 563 1
++LONG operator == ( const typename WmiThread <WmiKey> :: QueueKey &a_Arg1 , const typename WmiThread <WmiKey> :: QueueKey &a_Arg2 ) 
+=1 565 11
++bool operator < ( const typename WmiThread <WmiKey> :: QueueKey &a_Arg1 , const typename WmiThread <WmiKey> :: QueueKey &a_Arg2 ) 
+=1 577 9
++#endif
+=1 586 2549

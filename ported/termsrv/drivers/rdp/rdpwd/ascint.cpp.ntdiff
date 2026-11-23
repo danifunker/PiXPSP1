@@ -1,0 +1,5 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/ascint.cpp
+#crlf
+=1 1 110
++            &ShareClass::SCEnumGeneralCaps);
+=1 112 978

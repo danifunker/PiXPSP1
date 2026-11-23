@@ -1,0 +1,6 @@
+#ntdiff nt/termsrv/inc/rdpsndp.h
+#crlf
+=1 1 30
++// PiXP: of Server 2003, whose rdpsnd.dll and rdpclip.exe the port builds (the XP SP1 tree has neither)
++#define TSSNDCAPS_INITIALIZED 0x40000000
+=1 30 165

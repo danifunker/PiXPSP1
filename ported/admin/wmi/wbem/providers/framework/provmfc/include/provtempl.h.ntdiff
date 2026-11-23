@@ -1,0 +1,17 @@
+#ntdiff nt/admin/wmi/wbem/providers/framework/provmfc/include/provtempl.h
+#crlf
+=1 1 611
++typename CList<TYPE, ARG_TYPE>::CNode*
+=1 613 374
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 988 41
++typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 1030 221
++	BOOL Lookup(typename BASE_CLASS::BASE_ARG_KEY key, VALUE& rValue) const
++		{ return BASE_CLASS::Lookup(key, (typename BASE_CLASS::BASE_VALUE&)rValue); }
+=1 1253 2
++	VALUE& operator[](typename BASE_CLASS::BASE_ARG_KEY key)
+=1 1256 12
++		{ BASE_CLASS::GetNextAssoc(rPosition, (typename BASE_CLASS::BASE_KEY&)rKey,
++			(typename BASE_CLASS::BASE_VALUE&)rValue); }
+=1 1270 7

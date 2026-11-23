@@ -19,7 +19,7 @@ while (<$m>) {
     push @{$deco{$1}}, $s if $s =~ /^\?([A-Za-z_]\w*)\@\@Y/;
 }
 open(my $d, '<', $def) or die "$def: $!\n"; my @l = <$d>; close $d;
-my ($in, $n, @thunk) = (0, 0);
+my ($in, $n, @thunk, %thunked) = (0, 0);
 for (@l) {
     $in = 1 if /^\s*EXPORTS\b/i;
     next unless $in;
@@ -29,7 +29,8 @@ for (@l) {
         $_ = "$sp$deco{$name}[0]$rest"; $n++;
     } elsif (/^\s*([A-Za-z_]\w*)\s*(?:\@\s*\d+\s*)?(?:;.*)?$/) {
         my $name = $1;
-        next if $pub{$name} || !$deco{$name} || @{$deco{$name}} != 1;
+        # (once: a .src may name it in each branch of its machine conditions, CompileFileViaDLL of mofd.src)
+        next if $pub{$name} || !$deco{$name} || @{$deco{$name}} != 1 || $thunked{$name}++;
         push @thunk, [ $deco{$name}[0], $name ];
     }
 }

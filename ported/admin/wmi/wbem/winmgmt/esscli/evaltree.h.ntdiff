@@ -1,0 +1,9 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/esscli/evaltree.h
+#crlf
+=1 1 870
++    typedef typename TTestPointArray::TIterator TTestPointIterator;
++    typedef typename TTestPointArray::TConstIterator TConstTestPointIterator;
+=1 873 57
++    typename CFullCompareNode<TPropType>::TTestPointIterator m_it;
++    typename CFullCompareNode<TPropType>::TTestPointIterator m_itEnd;
+=1 932 390

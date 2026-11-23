@@ -1,0 +1,8 @@
+#ntdiff nt/termsrv/remdsk/server/sessmgr/helpsess.cpp
+#crlf
+=1 1 2814
++        bStatus = (/* (CComBSTR) */m_pHelpSession->m_UserSID.operator==( m_bstrClientSid ));   // PiXP: the member (as in helptab.cpp)
++        if( FALSE == bStatus )
++        {
++            bStatus = (m_pHelpSession->m_UserSID.operator==( g_LocalSystemSID ));   // PiXP: the member (as in helptab.cpp)
+=1 2819 9
