@@ -1,0 +1,8 @@
+#ntdiff nt/shell/osshell/dskquota/common/autoptr.h
+#crlf
+=1 1 106
++        // PiXP: as the assignment of a null pointer did, without the temporary of an abstract class (a newer compiler refuses one)
++        if (_Owns)
++            nukeit();
++        _Ptr = NULL;
+=1 108 138

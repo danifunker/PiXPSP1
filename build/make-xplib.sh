@@ -768,7 +768,9 @@ for l in $LORDER; do
   # mmc.exe and mmc.lib, the library of the snap-ins)
   # (unless another component publishes the library of that name: msacm32.drv, the mapper, links the
   # msacm32.lib of msacm32.dll)
-  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && { [ ! -f "${OWN:-}" ] || [ "$(cat $OWN)" = "$COMP" ]; } && continue
+  # (nor one named by the path of another component: ..\\lib\\$(O)\\cscui.lib of the LINKLIBS of cscui.dll,
+  # the static library of shell\\ext\\cscui\\lib with all the code of the DLL)
+  [ $TT != PROGRAM ] && [ "$(echo $b | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && { [ ! -f "${OWN:-}" ] || [ "$(cat $OWN)" = "$COMP" ]; } && case $l in *..*) false ;; *) true ;; esac && continue
   # (a library of a component of the tree by its path, $(PROJECT_ROOT)\ntos\rtl\user\$(O)\rtl.lib:
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)

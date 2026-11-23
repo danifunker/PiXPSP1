@@ -699,3 +699,6 @@ ported/windows/advcore/ctf/lib/regsvr.cpp
 ported/windows/advcore/ctf/inc/cstring.h
 ported/admin/netui/common/src/dll3/makefile.inc
 productkey.txt
+ported/net/config/shell/netsetup/edc.cpp
+ported/shell/osshell/dskquota/ui/details.h
+ported/shell/osshell/dskquota/common/autoptr.h
