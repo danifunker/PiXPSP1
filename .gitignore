@@ -757,3 +757,7 @@ ported/multimedia/directx/dplay/dnet/sp/wsock/pools.cpp
 ported/multimedia/directx/dplay/dnet/sp/wsock/threadpool.cpp
 ported/multimedia/directx/dplay/dnet/sp/wsock/socketport.cpp
 ported/multimedia/directx/dxvb/dx7vb/d3drmanimation2obj.cpp
+ported/multimedia/danim/src/time/src/tokens.h
+ported/multimedia/danim/src/daxctl/util/mmutilse.src
+ported/multimedia/danim/src/lm/chrome/include/action.h
+ported/multimedia/danim/src/lm/control/engine.cpp
