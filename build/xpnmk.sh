@@ -296,6 +296,30 @@ nmk_ws2hdr() { nmk_filter ws2hdr "$@"; }
 }
 # cleaninf [-w] IN OUT: the INF, its comments left in
 nmk_cleaninf() { local a=("$@"); cp "${a[-2]}" "$(nmk_o "${a[-1]}")"; }
+# link -dump -symbols LIB...: the symbol tables of libraries on the output, by the linker of the
+# compiler (the export list of a NET UI DLL, admin\netui\common\src\dll3: its source libraries,
+# ..\..\collect\collect\$(O)\uicollct.lib, each a library of a component as make-xplib.sh writes it
+# in obj/xp/lib); no other link runs in a recipe (-dump first, as the linker takes it)
+nmk_link() {
+    case "$1 $2" in [-/][Dd][Uu][Mm][Pp]\ [-/][Ss][Yy][Mm][Bb][Oo][Ll][Ss]) shift 2 ;; *) echo "nmk: link $* is not supported" >&2; return 1 ;; esac
+    local a p c f l=()
+    for a; do
+        p=$(realpath -m "$a"); c=${p#$V/}; c=${c%%/obj/arm/*}
+        f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$(basename "$p")" 2>/dev/null | head -1)
+        [ -n "$f" ] || { echo "nmk: library $a not built yet ($c)" >&2; return 1; }
+        l+=("$f")
+    done
+    link -dump -nologo -symbols "${l[@]}" | tr -d "\r"
+}
+# qgrep [-v] PATTERN: the lines of the input with (without) the text
+nmk_qgrep() { local v=; [ "$1" = -v ] && { v=-v; shift; }; grep $v -F -e "$1"; return 0; }
+# uixport [-s|-ia64] -h:HEADER -o:DEF: the export list of a NET UI DLL from the symbols on its input
+# and the head of the .def (sdktools\uixport, the host tool obj/host/UIXPORT.EXE)
+nmk_uixport() {
+    local a args=()
+    for a; do case $a in -o:*) args+=("-o:$(nmk_o "${a#-o:}")") ;; *) args+=("$a") ;; esac; done
+    $HOST uixport "${args[@]}" > $W/uixport.log 2>&1 || { cat $W/uixport.log >&2; return 1; }
+}
 # gidl ARGS: the stub and super classes of DirectUser gadgets (stub.cpp, super.cpp, stub.h, super.h); the
 # template (-t$(NTMAKEENV)\DirectMT.gml) by the view of the tree, where the port has its version of it
 nmk_gidl() { local a=() x; for x; do case $x in -t/work/nt/*) x=-t/work/RASPI/obj/xp/tree/${x#-t/work/nt/} ;; esac; a+=("$x"); done; perl /work/RASPI/tools/xpgidl.pl "${a[@]}"; }
