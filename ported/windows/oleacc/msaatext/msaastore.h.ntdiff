@@ -1,0 +1,7 @@
+#ntdiff nt/windows/oleacc/msaatext/msaastore.h
+#crlf
+=1 1 42
++		predCanonicalUnk (const IUnknown * punk) : m_punk(punk) { }
+=1 44 4
++		const IUnknown * m_punk;  // PiXP: the pointer itself, not a reference to a const pointer, which an IUnknown * does not bind to (a newer compiler)
+=1 49 143

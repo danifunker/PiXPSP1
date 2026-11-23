@@ -1,0 +1,25 @@
+#ntdiff nt/windows/oleacc/msaatext/docwrapexcept.h
+#crlf
+=1 1 102
++// PiXP: typename for the dependent types of DocTraits, in the base class and the forwarded parameters (a newer compiler wants it)
++struct SEHWrap_TextStoreBase : public SEHWrap_IUnknown < typename DocTraits::IDoc >
+=1 104 9
++    EXCEPT_FORWARD( QueryInsert,              	5,  ( typename DocTraits::PosType,       InsertStart,
++    												  typename DocTraits::PosType,       InsertEnd,
++    												  ULONG,					cch,
++                                                      typename DocTraits::PosType *,     ppaInsertStart,
++                                                      typename DocTraits::PosType *,     ppaInsertEnd ) )
+=1 118 12
++    EXCEPT_FORWARD( GetFormattedText,           3,  ( typename DocTraits::PosType,       Start,
++                                                      typename DocTraits::PosType,       End,
+=1 132 3
++													  typename DocTraits::PosType,       Start,
++                                                      typename DocTraits::PosType,       End,
+=1 137 7
++    EXCEPT_FORWARD( RequestAttrsAtPosition,         4,  ( typename DocTraits::PosType,       Pos,
+=1 145 5
++                                                4,  ( typename DocTraits::PosType,       Pos,
+=1 151 12
++    EXCEPT_FORWARDEXT( ScrollToRect,            4,  ( typename DocTraits::PosType,       Start,
++                                                      typename DocTraits::PosType,       End,
+=1 165 46

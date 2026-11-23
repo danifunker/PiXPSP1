@@ -717,3 +717,7 @@ ported/shell/ext/mlang/jisobj.cpp
 ported/shell/ext/mlang/mlflink.cpp
 ported/shell/ext/hnw/wizard/dll/sources
 ported/shell/ext/hnw/nconnnt/nconnnt.cpp
+ported/windows/oleacc/msaatext/docwrapexcept.h
+ported/windows/oleacc/msaatext/msaastore.h
+ported/windows/oleacc/msaatext/dict.cpp
+ported/windows/oleacc/msaatext/docwrap.cpp
