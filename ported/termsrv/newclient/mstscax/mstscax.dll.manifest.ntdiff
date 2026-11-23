@@ -1,3 +1,7 @@
 #ntdiff ws03/termsrv/newclient/mstscax/mstscax.dll.manifest
 #crlf
-=1 1 24
+=1 1 10
++<!-- PiXP: GDI+ of XP, 1.0 (Microsoft.Windows.GdiPlus 1.0.10.0 by the policy of the assembly), where Server 2003 names a 1.1 no XP system has: smart sizing loads gdiplus.dll in this context -->
+=1 11 5
++            version="1.0.0.0"
+=1 17 8
