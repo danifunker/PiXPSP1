@@ -769,3 +769,5 @@ ported/base/crts/crtw32/iostream/istream.cpp
 ported/base/crts/crtw32/iostream/ostream.cpp
 ported/base/crts/crtw32/iostream/_iostrea.cpp
 ported/net/homenet/config/dll/hncutil.cpp
+ported/net/tapi/skywalker/sdpblb/blbcoen.h
+ported/net/tapi/skywalker/termmgr/meterf.h

@@ -1,0 +1,21 @@
+#ntdiff nt/net/tapi/skywalker/sdpblb/blbcoen.h
+#crlf
+=1 1 131
++        typedef typename T::SDP_LIST                 SDP_LIST;  // PiXP: typename
++        typedef typename T::ELEM_IF                  ELEM_IF;  // PiXP: typename
+=1 134 89
++        typename T::ELEM_IF    *ElemIf;
+=1 224 57
++inline typename IF_ARRAY<T>::ELEM_IF  * 
+=1 282 110
++inline typename IF_ARRAY<T>::ELEM_IF  **
+=1 393 35
++inline typename IF_ARRAY<T>::SDP_LIST *
+=1 429 37
++    typedef typename T::SDP_LIST                   SDP_LIST;  // PiXP: typename
++    typedef typename T::ELEM_IF                    ELEM_IF;  // PiXP: typename
+=1 468 3
++    typedef typename T::ENUM_IF                    ENUM_IF;  // PiXP: typename
++    typedef _CopyInterface<typename T::ELEM_IF>    COPY_ELEM_IF;
+=1 473 271
+#noeol
