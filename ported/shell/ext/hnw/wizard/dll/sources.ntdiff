@@ -1,0 +1,11 @@
+#ntdiff nt/shell/ext/hnw/wizard/dll/sources
+#crlf
+=1 1 32
++# PiXP: the import library of IE4 shlwapi is an x86 binary of the tree; other processors (no Windows 98) take the shlwapi of the system
++!if $(386)
+=1 33 1
++!else
++                  $(SDK_LIB_PATH)\shlwapi.lib \
++                  $(SHELL_LIB_PATH)\shlwapip.lib \
++!endif
+=1 34 67

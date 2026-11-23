@@ -1,0 +1,7 @@
+#ntdiff nt/shell/ext/hnw/nconnnt/nconnnt.cpp
+#crlf
+=1 1 135
++        pszComponentId = (LPWSTR)NETCFG_TRANS_CID_MS_TCPIP;  // PiXP: the string itself, not the address of its array (a newer compiler converts no such pointer)
+=1 137 2
++        pszComponentId = (LPWSTR)NETCFG_CLIENT_CID_MS_MSClient;  // PiXP: the string itself, not the address of its array (a newer compiler converts no such pointer)
+=1 140 676
