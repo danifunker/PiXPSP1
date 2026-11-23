@@ -122,6 +122,9 @@ run() {
     local t c=
     mkdir -p $4
     [ -e "$(echo "$3" | nmk_paths $4)" ] && return 0
+    # (nor one the tree has made already, a link of the view into it, which nmake finds up to date:
+    # stismsg.h and stismsg.rc of printscan\wia\core\server\makefil0, read only)
+    ( cd $V/$1 2>/dev/null && [ -L "$(echo "$3" | nmk_paths $4)" ] ) && return 0
     case $made in *" $1/$2:$3 "*) return 0 ;; esac
     made="$made$1/$2:$3 "
     NMK_RULE=1 nmk "$@" > /dev/null || return 0

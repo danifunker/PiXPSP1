@@ -568,6 +568,9 @@ if [ $TT = LIBRARY ]; then
     # (or of a directory of libraries of its project, $(SECURITY_LIB_DEST)\obj: ds\security\lib, where
     # crypt32 names unicode.lib; not the library of that name of another project)
     /work/nt/*/obj) td=/${TP#/work/nt/}; td=${td%/obj}; mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;;
+    # (or of another directory of its project, $(PROJECT_ROOT)\\ui\\shellext\\lib\\$(PLATFORM_SUFFIX): the
+    # common.lib of printscan\\ui\\shellext\\common that wiashext.dll links, not that of another project)
+    /work/nt/*) td=$(realpath -ms "/${TP#/work/nt/}"); mkdir -p /work/RASPI/obj/xp/lib$td && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$td/ && echo "   wrote obj/xp/lib$td/$NAME.lib" ;;
   esac
   # (or the copy of it its makefile.inc makes in the $(O) of another directory, a target of NTTARGETFILES of
   # its own name: $(DSUI_DIR)\lib\$(PLATFORM)\$(O)\common.lib of shell\ext\dsui\common, which dsuiext links)
@@ -777,7 +780,9 @@ for l in $LORDER; do
   # (the directory of the objects written obj\\*\\, the star for the machine: the libraries of rpcss)
   # (or $(O)\\ alone, the objects directory of the component itself: $(O)\\util.lib of the LINKLIBS of
   # ntlanman, which TARGETPATH=..\\bin of admin\\netui\\shell\\util puts there, no util.lib of another component)
-  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|"); case $p in /*) ;; */obj/arm/*|obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  # (or a directory of libraries by its TARGETPATH, the star for the machine: $(PROJECT_ROOT)\\ui\\shellext\\lib\\.\\*\\common.lib
+  # of wiashext.dll, and the path made plain)
+  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|; s|/[*]/|/obj/arm/|"); case $p in /*) p=$(realpath -ms "$p") ;; */obj/arm/*|obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
   # (an object of a library of that component named by itself, wxcli.obj of wxlpc\client for samsrv: out of
   # the library, where the objects of a component are kept)
   # (or every object of that component, ????????.obj, a name of eight characters or fewer as the command
