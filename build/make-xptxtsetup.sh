@@ -60,6 +60,12 @@ cpp $L/sysoc.txt $T/sysoc.txt
 cat $T/sysoc.inx $T/sysoc.txt > $T/sysoc.tmp1
 filt $T/sysoc.tmp1 $T/sysoc.tmp2 w
 filt $T/sysoc.tmp2 $O/sysoc.inf r
+# sti.inf, the Still Image class (the INFs GUI setup installs, [Infs.Always]), as makefile.inc makes it: its strings
+# through the preprocessor, then by platform only; for ARM without WIA (the user, 2026-11-22), whose service,
+# drivers and AutoPlay handler sti.inx.ntdiff leaves to x86: that of the CD is the x86 one
+cpp $L/sti.txt $T/sti.txt
+cat $S/sti.inx $T/sti.txt > $T/sti.tmp1
+filt $T/sti.tmp1 $O/sti.inf r
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
 # of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
@@ -78,5 +84,5 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
-echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf"
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf"
 '

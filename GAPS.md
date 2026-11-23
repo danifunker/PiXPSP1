@@ -814,3 +814,13 @@ setup would copy that are not built yet.)
   - *mstime.dll* (HTML+TIME) is built, but imports `DirectDrawCreate` of ddraw.dll, which is not built
     (only an empty image of a failed link). *appmgr.dll* (Group Policy's Software Installation snap-in)
     is built and imports msi.dll: Windows Installer (`admin\darwin`) is not built.
+- **WIA and imaging left out** (the user, 2026-11-22: nobody will use this XP as a daily driver). GUI
+  setup neither copies nor registers Windows Image Acquisition on ARM: its files (wiaservc, wiascr,
+  wiadefui, wiashext, camocx, wiavusd, wiasf.ax, wiavideo, photowiz, wiaacmgr, wiadss, wiafbdrv,
+  wiamsmud, wiatwain.ds, fsusd, ptpusb, ptpusd) and registrations are x86-only (`@i`) in the port's
+  layout.inx and syssetup.inx, and sti.inf is made for ARM (`build/make-xptxtsetup.sh`, sti.inx.ntdiff)
+  without the WIA service (stisvc and its RunOnce installation by sti_ci.dll), its event source, the
+  AutoPlay handler for pictures, the WIA video and file-system drivers and the wizard's events. The Still
+  Image class itself stays (sti.dll, sti_ci.dll, the Image device class). Some WIA DLLs were built
+  before the decision (obj/xp/image) and are simply not on the card. The made sti.inf has no DriverVer
+  stamp, like the port's other generated INFs.
