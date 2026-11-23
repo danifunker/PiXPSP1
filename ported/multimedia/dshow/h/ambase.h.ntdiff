@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/dshow/h/ambase.h
+#crlf
+=1 1 67
++    friend _A;  // PiXP: a template parameter befriended without class (C++11)
+=1 69 159
++    friend _A;  // PiXP: a template parameter befriended without class (C++11)
+=1 229 214

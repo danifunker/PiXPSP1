@@ -45,7 +45,8 @@ nmk_listmung() {
     tr -d "\r" < $W/listmung.out > "$(nmk_o $4)"
 }
 # m4 [OPTION]... FILE... > OUT: the macro processor of sdktools (obj/host/M4.EXE), its output in
-# Unix lines; include() of the input reads beside it, as from the directory of the component
+# the lines of NT, as hsplit reads them after it (the .w headers of DirectX, multimedia\published\dxg);
+# include() of the input reads beside it, as from the directory of the component
 nmk_m4() {
     local o= args=()
     while [ $# -gt 0 ]; do
@@ -56,8 +57,7 @@ nmk_m4() {
         esac
     done
     [ -n "$o" ] || { echo "nmk: m4 without an output" >&2; return 1; }
-    $HOST m4 "${args[@]}" > $W/m4.out 2> $W/m4.log < /dev/null || { cat $W/m4.log >&2; return 1; }
-    tr -d "\r" < $W/m4.out > "$o"
+    $HOST m4 "${args[@]}" > "$o" 2> $W/m4.log < /dev/null || { cat $W/m4.log >&2; return 1; }
 }
 # mc OPTION... FILE.mc: the header, the binary of the messages and the resource script of a message
 # file (strid.mc of ntuser\kernel), by the mc of the build
