@@ -1,0 +1,6 @@
+#ntdiff nt/enduser/stuff/itss/pathmgr.h
+#crlf
+=1 1 372
++            // PiXP: the class around it names CImpIEnumSTATSTG, private here, as its friend: the old compiler let it
++            friend class CImpIPathManager;
+=1 373 212

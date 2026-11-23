@@ -128,7 +128,9 @@ COMPILER_WARNINGS="$CW $PCHFI"
 # (with the quotes the command line of cmd takes off a define: -DX="\"string\"" is -DX="string",
 # DEFINE_SYSTEM_COMPATIBLE_ASSEMBLY_NAME of makefile.def)
 # (and one written without the outer quotes, -DSZVERSIONNAME=\"ESENT\" of ESE: the same string)
-CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g; s/=\\\\\"([^\" ]*)\\\\\"/=\"\\1\"/g")
+CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g; s/=\\\\\"([^\" ]*)\\\\\"/=\"\\1\"/g; s/([-/]D)\"([A-Za-z_][A-Za-z0-9_]*=[^\" ]*)\"/\\1\\2/g")
+# (the last: a define quoted whole, -D\"_WIN32_MSI=200\" of admin\\darwin\\src\\msimake.inc, as the command interpreter
+# hands it to the compiler, without its quotes)
 ADEFS="$(macro ASM_DEFINES)"
 # the options of makefile.def (armmk.inc STDFLAGS: /Zp8, /Gy, /W3, string pooling) on the compiler
 # of today: no default libraries, wchar_t as NT unsigned short, no security checks, the C++ of VC7
@@ -526,6 +528,23 @@ if [ $TT = NOTARGET ] && [ $PAROK -eq 0 ]; then
     case $s in *.[Rr][Cc]) ;; *) continue ;; esac
     f=$(inview $s); [ -f "$f" ] || continue; b=$(basename $f); b=${b%.*}
     (cd $(dirname $f) && rc -nologo $CDEFS $(rcincs) -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+  done
+fi
+# (and the objects of NTTARGETFILE1 of a C source pass 0 made, published as objects by PASS1_PUBLISH: the proxy of
+# com\\published\\idlole\\comcat, {$(O)\\comcat_p.obj=$(PROJECT_LIB_PATH)\\comcatprxy.obj}, which actxprxy.dll links)
+if [ $TT = NOTARGET ] && [ $PAROK -eq 0 ]; then
+  for t in $(macro NTTARGETFILE1); do
+    b=$(basename "$(echo $t | tr "\\\\" /)"); case $b in *.[Oo][Bb][Jj]) ;; *) continue ;; esac
+    c=$O/${b%.*}.c; [ -f "$c" ] || continue
+    # (without the defines of the component, which serve its header of identifiers alone, and with
+    # REGISTER_PROXY_DLL, as the rule of comcat makefile.inc compiles it: comcat_warning.h undoes them)
+    PD=" $CDEFS "; for d in $(macro C_DEFINES); do PD=${PD// $d / }; done
+    ntcc $DIR/$b $c $PD -DREGISTER_PROXY_DLL $INCS || exit 1
+    for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
+      o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
+      [ "$(echo $o | tr A-Z a-z)" = "$(echo $b | tr A-Z a-z)" ] || continue
+      case $l in *.[Oo][Bb][Jj]) cp $DIR/$b /work/RASPI/obj/xp/lib/$l && echo "   wrote obj/xp/lib/$l" ;; esac
+    done
   done
 fi
 [ $TT = NOTARGET ] && [ $PAROK -eq 0 ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }

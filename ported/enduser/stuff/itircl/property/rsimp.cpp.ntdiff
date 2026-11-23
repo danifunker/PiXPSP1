@@ -1,0 +1,8 @@
+#ntdiff nt/enduser/stuff/itircl/property/rsimp.cpp
+#crlf
+=1 1 746
++// PiXP: on ARM DWORD_PTR is DWORD (no __w64), and this is the one of DWORD_PTR below, line for line
++#ifndef _ARM_
+=1 747 40
++#endif
+=1 787 695

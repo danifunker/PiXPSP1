@@ -1,0 +1,30 @@
+!IF 0
+
+PiXP: the proxy of the hyperlinking interfaces, hlinkprxy.obj, which actxprxy.dll links
+($(ENDUSER_LIB_PATH)\hlinkprxy.obj). XP made it in enduser\hlink as hlink_p.obj of hlink.idl
+(the name the x86 object of the tree keeps), a directory the tree does not have; it has the
+interface, public\sdk\inc\hlink.idl, and the object only for x86, IA-64 and AMD64. Built here of
+that interface as com\published\idlole\comcat builds its proxy, comcatprxy.obj.
+
+!ENDIF
+
+TARGETNAME=hlink
+TARGETPATH=obj
+TARGETTYPE=NOTARGET
+
+INCLUDES=$(O)
+
+PASS0_HEADERDIR=$(O)
+PASS0_SOURCEDIR=$(O)
+MIDL_UUIDDIR=$(O)
+
+MIDL_NO_ROBUST=1
+
+SOURCES = \
+    $(SDK_INC_PATH)\hlink.idl
+
+NTTARGETFILE1=\
+    $(O)\hlink_p.obj
+
+PASS1_PUBLISH=\
+    {$(O)\hlink_p.obj=$(PROJECT_LIB_PATH)\hlinkprxy.obj}

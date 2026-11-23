@@ -779,3 +779,10 @@ ported/net/ias/sdo/sdoias/sdoserviceias.h
 ported/net/ias/sdo/sdoias/sdoserviceias.cpp
 ported/net/ias/services/inc/hashmap.h
 ported/net/ias/providers/accounting/account.cpp
+ported/net/mmc/ipsecmon/stats.cpp
+ported/admin/burnslib/inc/utility.hpp
+ported/enduser/stuff/itircl/property/rsimp.cpp
+ported/enduser/stuff/itircl/property/rsimp.h
+ported/enduser/stuff/itss/pathmgr.h
+ported/enduser/stuff/hhctrl/fm.cpp
+ported/enduser/stuff/itss/itifaces.h

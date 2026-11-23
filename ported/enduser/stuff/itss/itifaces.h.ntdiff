@@ -1,0 +1,11 @@
+#ntdiff nt/enduser/stuff/itss/itifaces.h
+#crlf
+=1 1 180
++    // PiXP: the union above holds CULINT, a class with constructors, which makes the special members of
++    // this struct deleted for today's compiler; they are what XP's compiler made of it: CULINT() does
++    // nothing and its copy copies the 64-bit value, so an empty constructor and a copy of the bytes
++    _PathInfo() { }
++    _PathInfo(const _PathInfo &pi) { CopyMemory(this, &pi, sizeof(*this)); }
++    _PathInfo &operator=(const _PathInfo &pi) { CopyMemory(this, &pi, sizeof(*this)); return *this; }
+=1 180 977
+#noeol
