@@ -66,6 +66,11 @@ filt $T/sysoc.tmp2 $O/sysoc.inf r
 cpp $L/sti.txt $T/sti.txt
 cat $S/sti.inx $T/sti.txt > $T/sti.tmp1
 filt $T/sti.tmp1 $O/sti.inf r
+# mchgr.inf, the medium changer class, the same way: for ARM without its class co-installer mchgrcoi.dll, which no
+# tree has the source of (the user left it out, 2026-11-23)
+cpp $L/mchgr.txt $T/mchgr.txt
+cat $S/mchgr.inx $T/mchgr.txt > $T/mchgr.tmp1
+filt $T/mchgr.tmp1 $O/mchgr.inf r
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
 # of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
@@ -84,5 +89,5 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
-echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf"
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf"
 '
