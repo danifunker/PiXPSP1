@@ -1,0 +1,8 @@
+#ntdiff ws03/termsrv/newclient/rdpdr/drobjmgr.h
+#crlf
+=1 1 23
++// PiXP: typename as C++ requires (warning.h of Server 2003 defines __TYPENAME, that of XP does not)
++#ifndef __TYPENAME
++#define __TYPENAME typename
++#endif
+=1 23 750
