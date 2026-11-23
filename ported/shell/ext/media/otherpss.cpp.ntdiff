@@ -1,0 +1,12 @@
+#ntdiff nt/shell/ext/media/otherpss.cpp
+#crlf
+=1 1 921
++    // PiXP: declared, as a newer compiler wants of a constructor defined below
++    CWavPropSetStg();
+=1 922 13
++    // PiXP: declared, as a newer compiler wants of a constructor defined below
++    CMidiPropSetStg();
+=1 935 11
++    // PiXP: declared, as a newer compiler wants of a constructor defined below
++    CAviPropSetStg();
+=1 946 288

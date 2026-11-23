@@ -1,0 +1,9 @@
+#ntdiff nt/shell/ext/media/mediaprop.h
+#crlf
+=1 1 131
++// PiXP: public bases, which QueryInterface casts to (a newer compiler checks the access)
++class CMediaPropStorage : public IPropertyStorage, public IQueryPropertyFlags
+=1 133 68
++// PiXP: public bases, which QueryInterface casts to (a newer compiler checks the access)
++class CMediaPropSetStg : public IPersistFile, public IPropertySetStorage, public IWMReaderCallback
+=1 202 91
