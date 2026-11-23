@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/winhttp/v5.1/common/tracer.cxx
+#crlf
+=1 1 341
++                ">>>> WinHttp Version %d.%d Build %s.%d " __DATE__ " " __TIME__ ">>>>"  // PiXP: spaces between the strings and the macros (a newer compiler reads a macro glued to a string as its suffix)
+=1 343 693

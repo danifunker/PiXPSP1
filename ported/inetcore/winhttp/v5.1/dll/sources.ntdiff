@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/winhttp/v5.1/dll/sources
+#crlf
+=1 1 85
++# PiXP: the RockAll heap only where the dirs file of winhttp builds it, rockall{x86}; ARM as the 64-bit machines, the heap of the process
++!IF "$(WIN64)" == "0" && "$(FULL_DEBUG)"=="" && $(386)
+=1 87 16

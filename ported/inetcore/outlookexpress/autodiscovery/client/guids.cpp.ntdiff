@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/outlookexpress/autodiscovery/client/guids.cpp
+#crlf
+=1 1 13
++// PiXP: the precompiled header first, as the build of XP had it from priv.pch, made without INITGUID (cguid.h, which atliface.h needs, is left out under it); then the GUIDs of guids.h defined
++#include "priv.h"
+=1 14 4
