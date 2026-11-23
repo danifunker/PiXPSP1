@@ -1,0 +1,39 @@
+#ntdiff nt/multimedia/directx/dplay/dnet/sp/wsock/threadpool.cpp
+#crlf
++// PiXP: member pointers passed to the pools written with &, as C++ of today needs them
+=1 1 331
++	m_IPReadIODataPool.Initialize( &CReadIOData::ReadIOData_Alloc,
++								   &CReadIOData::ReadIOData_Get,
++								   &CReadIOData::ReadIOData_Release,
++								   &CReadIOData::ReadIOData_Dealloc
+=1 336 3
++	m_IPXReadIODataPool.Initialize( &CReadIOData::ReadIOData_Alloc,
++									&CReadIOData::ReadIOData_Get,
++									&CReadIOData::ReadIOData_Release,
++									&CReadIOData::ReadIOData_Dealloc
+=1 343 3
++	m_WriteIODataPool.Initialize( &CWriteIOData::WriteIOData_Alloc,
++								  &CWriteIOData::WriteIOData_Get,
++								  &CWriteIOData::WriteIOData_Release,
++								  &CWriteIOData::WriteIOData_Dealloc
+=1 350 1072
++										&CReadIOData::ReadIOData_Alloc,
++										&CReadIOData::ReadIOData_Get,
++										&CReadIOData::ReadIOData_Release,
++										&CReadIOData::ReadIOData_Dealloc
+=1 1426 5
++										&CReadIOData::ReadIOData_Alloc,
++										&CReadIOData::ReadIOData_Get,
++										&CReadIOData::ReadIOData_Release,
++										&CReadIOData::ReadIOData_Dealloc
+=1 1435 251
++										&CReadIOData::ReadIOData_Alloc,
++										&CReadIOData::ReadIOData_Get,
++										&CReadIOData::ReadIOData_Release,
++										&CReadIOData::ReadIOData_Dealloc
+=1 1426 5
++										&CReadIOData::ReadIOData_Alloc,
++										&CReadIOData::ReadIOData_Get,
++										&CReadIOData::ReadIOData_Release,
++										&CReadIOData::ReadIOData_Dealloc
+=1 1699 4566

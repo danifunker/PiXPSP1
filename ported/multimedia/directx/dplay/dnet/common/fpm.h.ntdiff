@@ -1,0 +1,12 @@
+#ntdiff nt/multimedia/directx/dplay/dnet/common/fpm.h
+#crlf
+=1 1 53
++// PiXP: a pointer to a function takes no default argument (C++ of today): the pointer in a
++// callable member that gives fAssertOnLeak its default, TRUE, as pPool->Fini(pPool) has it
++typedef void   (*FPM_FINI_FN)(LPFPOOL pPool, BOOL fAssertOnLeak);						// close pool (this frees the pPool parameter!)
++struct FPM_FINI {
++	FPM_FINI_FN pfn;
++	FPM_FINI &operator=(FPM_FINI_FN f) { pfn = f; return *this; }
++	void operator()(LPFPOOL pPool, BOOL fAssertOnLeak = TRUE) const { (*pfn)(pPool, fAssertOnLeak); }
++};
+=1 55 26

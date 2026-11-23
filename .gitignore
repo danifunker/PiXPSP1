@@ -748,3 +748,12 @@ ported/multimedia/directx/dmusic/dmscript/autsegment.cpp
 ported/multimedia/directx/dmusic/dmscript/autsegmentstate.cpp
 ported/multimedia/directx/dmusic/dmscript/autsong.cpp
 ported/multimedia/directx/dmusic/dmscript/smartref.cpp
+ported/multimedia/directx/dsound/dsdmo/dsdmo.h
+ported/multimedia/directx/dinput/diconfig/collections.h
+ported/multimedia/danim/extinc/dxtmpl.h
+ported/multimedia/directx/dplay/dnet/common/fpm.h
+ported/multimedia/directx/dplay/dnet/core/coreclassfac.cpp
+ported/multimedia/directx/dplay/dnet/sp/wsock/pools.cpp
+ported/multimedia/directx/dplay/dnet/sp/wsock/threadpool.cpp
+ported/multimedia/directx/dplay/dnet/sp/wsock/socketport.cpp
+ported/multimedia/directx/dxvb/dx7vb/d3drmanimation2obj.cpp

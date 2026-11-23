@@ -1,0 +1,11 @@
+#ntdiff nt/multimedia/directx/dplay/dnet/sp/wsock/socketport.cpp
+#crlf
+=1 1 258
++	m_pSendFunction = &CSocketPort::Winsock2Send;  // PiXP: member pointer with &
+=1 260 3
++		m_pSendFunction = &CSocketPort::Winsock2Send;  // PiXP: member pointer with &
+=1 264 3
++		m_pSendFunction = &CSocketPort::Winsock1Send;  // PiXP: member pointer with &
+=1 268 1756
++	if ( m_pSendFunction == &CSocketPort::Winsock2Send )
+=1 2025 2739

@@ -172,8 +172,9 @@ function command(cmd,    a, n, f, i) {
         return f
     }
     # the filters wcshdr and ws2hdr: their input and output ("-" in a pipe)
-    if (cmd ~ /^(wcshdr|ws2hdr)([ \t<>]|$)/) {
-        a[1] = substr(cmd, 1, 6); a[2] = a[3] = "-"
+    # (also named with .exe: wcshdr.exe < tmp.x > dinput.rc of DirectInput)
+    if (cmd ~ /^(wcshdr|ws2hdr)(\.exe)?([ \t<>]|$)/) {
+        a[1] = substr(cmd, 1, 6); a[2] = a[3] = "-"; sub(/^......(\.exe)?/, "", cmd)
         if (match(cmd, /<[ \t]*[^ \t<>|]+/)) { a[2] = substr(cmd, RSTART + 1, RLENGTH - 1); sub(/^[ \t]+/, "", a[2]) }
         if (match(cmd, />[ \t]*[^ \t<>|]+/)) { a[3] = substr(cmd, RSTART + 1, RLENGTH - 1); sub(/^[ \t]+/, "", a[3]) }
         return "nmk_" a[1] " " a[2] " " a[3]

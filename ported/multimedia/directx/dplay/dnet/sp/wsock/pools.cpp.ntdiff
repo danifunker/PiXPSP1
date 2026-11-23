@@ -1,0 +1,19 @@
+#ntdiff nt/multimedia/directx/dplay/dnet/sp/wsock/pools.cpp
+#crlf
++// PiXP: member pointers passed to the pools written with &, as C++ of today needs them
+=1 1 331
++													&CReadIOData::ReadIOData_Alloc,
++													&CReadIOData::ReadIOData_Get,
++													&CReadIOData::ReadIOData_Release,
++													&CReadIOData::ReadIOData_Dealloc
+=1 336 21
++													&CReadIOData::ReadIOData_Alloc,
++													&CReadIOData::ReadIOData_Get,
++													&CReadIOData::ReadIOData_Release,
++													&CReadIOData::ReadIOData_Dealloc
+=1 361 41
++													&CWriteIOData::WriteIOData_Alloc,
++													&CWriteIOData::WriteIOData_Get,
++													&CWriteIOData::WriteIOData_Release,
++													&CWriteIOData::WriteIOData_Dealloc
+=1 406 1030
