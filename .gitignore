@@ -729,3 +729,5 @@ ported/inetcore/winhttp/v5.1/common/tracer.cxx
 ported/inetcore/winhttp/v5.1/http/cookie.cxx
 ported/inetcore/setup/ieak5/ieakutil/ieakutil.h
 ported/inetcore/setup/ieak5/brandll/globalsr.h
+ported/inetcore/mshtml/src/time/include/comutil.h
+ported/inetcore/mshtml/src/time/proxy/wmp/comutil.h

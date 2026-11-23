@@ -77,6 +77,14 @@ inview() {
   case $p in /work/nt/*) p=$V/${p#/work/nt/} ;; /work/nt) p=$V ;; /*) ;; *) p=$VD/$p ;; esac
   case_path "$p"
 }
+# the include path of rc: that of the sources, and for a library directory of the public tree it names,
+# lib\\$(TARGET_DIRECTORY), which the tree has for its own machines only, that of i386 after it: the type
+# libraries the tree keeps there, the same for every 32-bit machine (mstime.tlb of datime.rc, time\\rsrc)
+rcincs() {
+  local i o="$INCS"
+  for i in $INCS; do case $i in -I*/lib/arm) i=${i#-I}; [ ! -d "${i%/arm}/i386" ] || o="$o -I${i%/arm}/i386" ;; esac; done
+  echo "$o"
+}
 # the -I of GLOBAL_C_FLAGS of the machine (i386mk.inc, ia64mk.inc: -Ii386\ -I. before INCPATH1: the
 # directory of the machine and that of the component, where <partmgr.h> is), and those of makefile.def, in the
 # view; the forced include of COMPILER_WARNINGS too
@@ -502,7 +510,7 @@ if [ $TT = NOTARGET ] && [ $PAROK -eq 0 ]; then
   for s in $(macro SOURCES); do
     case $s in *.[Rr][Cc]) ;; *) continue ;; esac
     f=$(inview $s); [ -f "$f" ] || continue; b=$(basename $f); b=${b%.*}
-    (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
+    (cd $(dirname $f) && rc -nologo $CDEFS $(rcincs) -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
   done
 fi
 [ $TT = NOTARGET ] && [ $PAROK -eq 0 ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
@@ -547,7 +555,7 @@ if [ $TT = LIBRARY ]; then
   for s in $(macro SOURCES); do
     case $s in *.[Rr][Cc]) ;; *) continue ;; esac
     f=$(inview $s); [ -f "$f" ] || continue; b=$(basename $f); b=${b%.*}
-    (cd $(dirname $f) && rc -nologo $CDEFS $INCS -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"
+    (cd $(dirname $f) && rc -nologo $CDEFS $(rcincs) -I. -fo $OUT/$b.res $(basename $f)) > $DIR/$b.rc.err 2>&1 && echo "   wrote ${OUT#/work/RASPI/}/$b.res" || echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"
   done
   # (and the libraries its makefile.inc makes beside it in pass 1, NTTARGETFILES: cmole32.lib of
   # ole32\common, of rwlock.cxx compiled once more and common.lib; tools/xpmklibs.pl reads the rules)
@@ -556,10 +564,13 @@ if [ $TT = LIBRARY ]; then
     while read -r k n s d; do
       case $k in
       L) [ -z "$XL" ] || { ntlib $OUT/$XL $XO && echo "   wrote ${OUT#/work/RASPI/}/$XL"; }; XL=$n; XO= ;;
-      O) ntcc $DIR/x_$n $(inview $s) $CDEFS $d $INCS && XO="$XO $DIR/x_$n" || exit 1 ;;
+      # (a source of $(O), as the rule names it: $(O)\TimeEng_i.c, which MIDL made, of time\idl)
+      O) s=${s//\$(O)/$VD/obj/arm}; ntcc $DIR/x_$n $(inview $s) $CDEFS $d $INCS && XO="$XO $DIR/x_$n" || exit 1 ;;
       A) XO="$XO $OUT/$n" ;;
       esac
-    done < <(nmk_flat $VD/$MK | perl /work/RASPI/tools/xpmklibs.pl $(macro NTTARGETFILES) $(macro NTTARGETFILE1); echo L)
+    # (and the library of the component itself where a rule of the makefile.inc makes it of objects that
+    # SOURCES does not name, when SOURCES gave none: prxyguid.lib of time\\idlproxy, "LIB $(O)\\mstimep_i.obj /out:$(O)\\prxyguid.lib")
+    done < <(nmk_flat $VD/$MK | perl /work/RASPI/tools/xpmklibs.pl $(macro NTTARGETFILES) $(macro NTTARGETFILE1) $(ls $DIR/*.obj > /dev/null 2>&1 || echo $NAME.lib); echo L)
   fi
   # (a library its TARGETPATH puts in the $(O) of a directory above, ..\..\$(_OBJ_DIR) of hwdb\utils\main:
   # there too, where what links it names it, ..\hwdb\$(O)\utils.lib)
@@ -851,7 +862,7 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # that of the image of the XP SP1 CD, tools/xptlb.pl, in $(O); it describes interfaces, the same on
   # every processor. The resource of the number the script gives it, of the image of this name.)
   for try in 1 2 3 4 5; do
-      (cd $(dirname $f) && rc -nologo $RCN $CDEFS "${SXA[@]}" $INCS -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
+      (cd $(dirname $f) && rc -nologo $RCN $CDEFS "${SXA[@]}" $(rcincs) -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
     t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.\([Tt][Ll][Bb]\|[Bb][Mm][Ff]\|[Bb][Ii][Nn]\)\) *$/\1/p" | head -1)
     cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1); cdf=${cd:+/work/xpcdfiles/$cd}
     # (or the image of a side by side assembly, in the asms tree of the CD: gdiplus.dll)
