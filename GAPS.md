@@ -178,6 +178,19 @@ setup would copy that are not built yet.)
 
 ## Wine modules and the C++ run-time
 
+- **msxml3.dll and msxml2.dll are Wine's** (2026-11-23): no Microsoft tree has MSXML 3.0 or 2.6 (XP has the
+  interface library of `enduser\stuff\msxml2` alone). msxml3 is Wine's with its libxml2 and libxslt compiled in;
+  msxml2 is Wine's forward to it. Differences known: the URL objects of IE 7 (IUri), which msxml3 resolves every
+  URL through and XP's urlmon lacks, are the port's (`tools/wine/winecompat-uri.c`, over CoInternetCombineUrl and
+  shlwapi): an IUri is its string and its absolute form, the display URI is not canonicalized as IE 7's is, the
+  less common parts of a URI (port, query, fragment, user) are not answered, and an XMLHTTP request's user name
+  and password are not put into its URL (no IUriBuilder). Private ordinals 6-12 of the CD's msxml3.dll are not
+  exported (nothing of the port imports msxml3). Its resource DLLs (msxml3r.dll, msxml2r.dll) are not built:
+  Wine's has its texts in itself. msxml.dll (MSXML 2.5, `private\inet\xml` of Windows 2000, the one Microsoft
+  tree that has an MSXML) is not built yet. Not yet tried at run time.
+- **The script engines did not register at GUI setup** (0x80004002, through run 23): jscript.dll, vbscript.dll and
+  oleaut32.dll were built before Wine's registration was made to go through XP's own atl.dll
+  (`patches/winecrt0-xp-registrar.patch`, 2026-11-22). Rebuilt with it (2026-11-23); not yet seen at setup.
 - **usp10.dll is Wine's Uniscribe** (2026-11-19), built as a DLL of its own from the sources Wine has inside
   gdi32. Six exports are stubs there as in Wine (`LpkPresent`, `ScriptPositionSingleGlyph`,
   `ScriptSubstituteSingleGlyph`, `UspAllocCache`, `UspAllocTemp`, `UspFreeMem`). Its shaping is Wine's, not
@@ -732,6 +745,67 @@ setup would copy that are not built yet.)
     nothing requires); IIS's SMTP service (ims, imsinsnt.dll: nothing else needs it, and CDO sends mail
     through another server; the user, 2026-11-22); and COM+ (com, comsetup.dll) until its catalog is
     rebuilt. Indexing (IndexSrv_System) stays, as long as it builds.
+- **Install from the card, run 25** (2026-11-23, QEMU, nothing dismissed automatically): text setup, the setup
+  pass and the Welcome screen without an error box (run 24 had stopped at text setup's "msvcrt.dll was not
+  copied correctly ... not a valid Windows XP system image": `tools/xpforward.pl` left the checksum of the
+  stand-in msvcrt.dll as it was; it now writes it again). Open:
+  - *The theme's per-user setup crashed at the first logon of User* (found and corrected 2026-11-23): Active
+    Setup runs `regsvr32 /s /n /i:/UserInstall themeui.dll`, and regsvr32 stopped in RtlAllocateHeap, then again
+    as it ended: two "regsvr32.exe - Application Error" boxes, and the desktop of User in the classic style.
+    Two causes, one on top of the other:
+    - *wininet.dll freed with the wrong heap.* wininet defines operator new and delete itself (`common\util.cxx`:
+      LocalAlloc and LocalFree) and frees strings `NewString` made with LocalAlloc by `delete`. The port's
+      wininet.dll had the operators of msvcrt.dll instead ("LNK4006 ... already defined in msvcrt.lib; second
+      definition ignored": the link is `-force:multiple`), so the string went to the heap of the run-time,
+      which put a block of the process heap on its own free lists; the process heap then took one of its list
+      heads for a free block (gdb: watchpoints on the free list bitmap, then on the header of the block). The
+      image was of 2026-11-19, linked before the order of the libraries was set right (LINKLIBS first for a
+      DLL); linked today it has its own operators. `build/make-xplib.sh` now also looks after each link
+      (`tools/xpownfirst.pl`): an object of a library of the component whose definition lost to the run-time
+      DLL is linked as an object, and operator new or delete of a library linked before the run-time is named
+      to the linker. Rebuilt: wininet.dll, mobsync.exe and mobsync.dll (`mobutil.lib`, alloc.obj), wintrust.dll
+      (`pkiutil.lib`, new.obj: never loaded, no warning). Looked for in every image by the link logs and by
+      the imports of the CD's images (an image that imports operator new or delete of msvcrt.dll where the
+      CD's imports none): those four and atl.dll, which has no operators of its own. *Not done*: 241 images
+      are older than that change of the link order and were not all linked again; a symbol other than those
+      operators that a library and the run-time both define would show only in the link log (none does).
+    - *No cache configuration for the machine.* The failure path that freed those strings was taken because
+      `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\5.0\Cache` was not there: wininet
+      makes it at its first use by an administrator or the system, which GUI setup brings about (run 23 had
+      it) and the setup pass of the card, pixpsetup, did not; User, no administrator, cannot make it, and
+      wininet fell back to a cache under the directory of temporary files. (Administrator's first logon
+      made the key, which is why it had no error.) pixpsetup now has wininet set up its cache once
+      (`InitializeInternetCache`).
+    With the four images on the disk of run 25 and the profile of User removed, the first logon of User has no
+    error and Luna (QEMU).
+  - *The setup pass showed a blue screen and nothing else* for 9 to 15 minutes (registering components) before
+    the restart to the Welcome screen, and looked as if it had stopped (the user, during run 26). pixpsetup
+    now shows a window for the pass (2026-11-23): "Please wait while Setup finishes installing Windows XP",
+    the step, what the step is at (the file it registers or copies, the device it installs) and a bar, drawn
+    by pixpsetup itself (the common controls are among the things the pass installs). The parts of the bar
+    are estimates by step; `pixpsetup.log` now has the seconds of each line, to set them by. Still not there:
+    pages for the computer name and the password of Administrator (the card names the user "User").
+- **Install from the card, run 26** (2026-11-23, QEMU, nothing dismissed automatically; the card with the
+  images above): text setup, the setup pass (9 minutes), the Welcome screen and the first logon of User, on the
+  new installation, with no error box: Luna and Bliss. `pixpsetup.log`: "the cache of wininet.dll is set up
+  for the machine", and the key is in the hive as GUI setup leaves it; no cache under the temporary files of
+  User. The log still names 93 files that do not register, none of it on the screen: 81 that are not
+  there (DirectShow, the script hosts and VB run-times, Jet, Agent, Removable Storage), six that are there and
+  do not load, a DLL they import missing (amstream, appmgr, dgnet, gpedit, mstime, shmedia), and six whose
+  registration fails (eventcls and swprv 0x8000FFFF, presumably for want of the COM+ catalog; userenv, activeds and
+  qedit 0x80040154; hlink has no DllRegisterServer). *Open.*
+- **Install from the card, run 27** (2026-11-23, QEMU, nothing dismissed automatically; the card of run 26 with
+  the window of the setup pass): the same, the pass with its window from the first step to the restart (8
+  minutes: the security 30 s, the devices 68 s, the registrations of phase 2 nearly four minutes, the optional
+  components over a minute), then the first logon of User and, after logging off, of Administrator: no
+  error box, Luna and Bliss for both. `obj/xp/xp-setup-sd.img` is that card. Changed after the run, in the
+  tree and not on that card: the parts of the bar set by those times, and the seconds of the first log line.
+- **The Print Spooler** (2026-11-23): spoolsv.exe was not built, so GUI setup could not start the Spooler
+  (StartService error 2, setuperr.log) and nothing could print. Built now with its router and providers
+  (`printscan\print\spooler`: spoolss.dll, localspl.dll, win32spl.dll, winspool.drv, the port monitors
+  localui, pjlmon, TCPMON/TCPMonUI/TCPMIB and UsbMon, ntprint.dll, inetpp/inetppui, oleprn, bidispl,
+  wpnpinst.exe); spoolsv.exe is a PROGLIB, a program with an import library of its exports, which
+  `build/make-xplib.sh` now builds. No printer or printer driver has been tried; not yet seen running.
 - **Copy Error prompts at Installing Components** (2026-11-23): run 22 stopped at 99 "Copy Error" prompts and
   one "Files Needed" although SkipMissingFiles was set (it covers missing media, not a file a queue fails to
   copy, error 2). Every one was a file not built: the core of WMI (winmgmt, wbemcore, fastprox, repdrvfs, the

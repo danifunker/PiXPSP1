@@ -56,6 +56,9 @@ if [ -n "${UMAPP:-}" ]; then
 fi
 NAME=$(macro TARGETNAME | tr -d " ")
 TT=$(macro TARGETTYPE | tr -d " ")
+# (PROGLIB: a program that exports routines, with the import library of its .def, $(TARGETNAME).def by default as
+# makefile.def has it: spoolsv.exe, whose exports localspl and win32spl call; built as a PROGRAM that keeps its .def)
+PROGLIB=; [ "$TT" = PROGLIB ] && { PROGLIB=1; TT=PROGRAM; }
 case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|GDI_DRIVER|DYNLINK|PROGRAM|NOTARGET) ;; *) echo ">> $COMP: TARGETTYPE $TT is not built yet"; exit 1 ;; esac
 
 # a path of the component (relative to its directory) or of the tree, in the view, each of its
@@ -706,7 +709,8 @@ DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
 # (a program is linked with no .def unless its sources file names one: the default of makefile.def,
 # $(@B).def, is for DLLs. notepad.def and fontview.def, kept from the 16-bit programs, name window
 # procedures that are not exported)
-case $TT in PROGRAM|PROGLIB|UMAPPL_NOLIB) grep -qi "DLLDEF" $D/sources 2> /dev/null || DEF= ;; esac
+case $TT in PROGRAM|PROGLIB|UMAPPL_NOLIB) [ -n "$PROGLIB" ] || grep -qi "DLLDEF" $D/sources 2> /dev/null || DEF= ;; esac
+[ -n "$PROGLIB" ] && [ -z "$DEF" ] && DEF=$NAME.def
 # (nor a DLL of resources alone, RESOURCE_ONLY_DLL, which makefile.def links with no exports: the
 # dfrgres.def beside DfrgRes.rc names a DllMain no source of it has)
 [ $TT = DYNLINK ] && [ -n "$(macro RESOURCE_ONLY_DLL | tr -d " ")" ] && DEF=
@@ -1036,14 +1040,34 @@ INCM=; case $TT:$ENTRY in DYNLINK:-entry:_DllMainCRTStartup*) INCM=-include:DllM
 # (under another name: the linker takes a library named twice once)
 # (basename --: an entry of LIBS may be an option, -wholearchive: of the objects ????????.obj of a component)
 CRTL=$(for l in $LIBS; do b=$(basename -- $l | tr A-Z a-z); case $b in msvcrt.lib|msvcrtxp.lib) cp $l $DIR/again_$b && echo $DIR/again_$b ;; esac; done | tr "\n" " ")
+# (what the image defines itself and the link takes of the C run-time DLL instead, tools/xpownfirst.pl:
+# found after the first link, and the image linked once more with its own first)
+OWNF=; OWNX=
 for try in 1 2 3 4; do
   link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$SB.pdb -map:$IMG/$SB.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
-       $WA $OL $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
+       $WA $OL $OWNX $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
   st=$?
   # (_fltused, the mark of floating point use, of gre.lib and of the stubs of the helper library both: the
   # same word either way, the first one taken)
   if [ $st -ne 0 ] && [ $try = 1 ] && grep -q "LNK2005: _fltused already defined" $DIR/link.err && ! grep "LNK2005" $DIR/link.err | grep -qv "_fltused"; then FORCE="$FORCE -force:multiple"; continue; fi
+  # (operator new and delete of wininet, of its common.lib: LocalAlloc and LocalFree. The link took those of
+  # msvcrt.dll, met first by way of the operator new[] of msvcrtxp.lib, and the string NewString made with
+  # LocalAlloc was freed to the heap of the run-time: regsvr32 died in RtlAllocateHeap, on a free list of the
+  # process heap, at the first logon of a user, when wininet made the cache of the new profile. An object
+  # whose definition lost so is linked as an object, before every library; operator new and delete of a
+  # library linked before the run-time, whose object was never loaded, are named to the linker, -include)
+  if [ -z "$OWNF" ]; then
+    OWNF=1; on=0
+    while read -r k a m; do
+      case $k in
+        X) mm=$(lib -nologo -list $a 2> /dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])$m\$" | head -1)
+           if [ -n "$mm" ] && lib -nologo -extract:$mm -out:$DIR/own_$on.obj $a > /dev/null 2>&1; then OWNX="$OWNX $DIR/own_$on.obj"; on=$((on + 1)); echo "   its own before the C run-time: $m of $(basename $a)"; fi ;;
+        I) INCM="$INCM -include:$a"; on=$((on + 1)); echo "   its own before the C run-time: $a" ;;
+      esac
+    done < <(perl /work/RASPI/tools/xpownfirst.pl $DIR/link.err $IMG/$SB.map $LIBS)
+    [ $on = 0 ] || continue
+  fi
   # (ALLOW_UNRESOLVED: an export of the .def that no object defines yet stops the link, whatever
   # -force says: the image once more without those exports, which are listed with the unresolved)
   [ $st -ne 0 ] && [ "$ALLOW_UNRESOLVED" = 1 ] && [ $try -lt 4 ] && [ -n "$DEFA" ] || break

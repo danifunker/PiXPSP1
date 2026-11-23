@@ -163,7 +163,9 @@ CAT="perl $R/tools/xpmakecat.pl -osattr 2:5.1 -sign $K/signer.key $K/signer.cer 
 # but the catalogs themselves and the assemblies, which have catalogs of their own)
 find $S -maxdepth 1 -type f -iname "*.inf" | sort > $T.infs
 { find $S -maxdepth 1 -type f ! -iname "*.cat"; find $S/system32 -type f
-  sed -n '/^\[driver\]/,/^\r\?$/p' $S/drvindex.inf | tr -d '\r' | tail -n +2 | while read -r f; do [ -n "$f" ] && [ -f $I/$f ] && echo $I/$f; done
+  sed -n '/^\[driver\]/,/^\r\?$/p' $S/drvindex.inf | tr -d '\r' | tail -n +2 | while read -r f; do [ -n "$f" ] && [ -f $I/$f ] && echo $I/$f; done || true
+  # (|| true: the loop ends with the status of the test of its last line, false for the empty line that ends
+  # the section or a driver not built, which under set -e and pipefail ended the script here with no message)
 } | sort -u > $T.files
 $CAT $S/nt5inf.cat $(cat $T.infs) || exit 1
 $CAT $S/nt5.cat $(cat $T.files) || exit 1

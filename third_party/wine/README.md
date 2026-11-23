@@ -18,6 +18,12 @@ is built as a library of its own, with the same exports as the original, by `bui
 | `oleaut32.dll` | `dlls/oleaut32` | OLE Automation (no Microsoft tree has a source XP's images can use) |
 | `usp10.dll` | `dlls/usp10` with `dlls/gdi32/uniscribe` | Uniscribe (no Microsoft tree has its source: 2003 has headers and a failure stub, Windows 2000 and NT 4.0 nothing). Wine has it inside gdi32; here it is a DLL of its own, as on XP (`patches/usp10-standalone.patch`) |
 | `rsaenh.dll` | `dlls/rsaenh`, `libs/tomcrypt` | the RSA cryptographic provider (CryptAcquireContext of PROV_RSA_FULL; uxtheme checks the signature of a visual style through it). No Microsoft tree has one that builds: XP has `ds\win32\ntcrypto\rsaaes`, an orphan its `dirs` does not name, out of step with its own headers and without its delay-load stubs, and like NT 4.0's `ntcrypto\scp` it needs the engine library rsa32.lib, an x86 binary; Server 2003 and Windows 2000 have the headers only. advapi32 of the tree, built outside the build lab, takes a provider without the signature of Microsoft (`PROMISCUOUS_ADVAPI`, mergedcomponents\advapi32\sources). `InitializeCriticalSectionEx` is in `tools/wine/winecompat.c` |
+| `msxml3.dll` | `dlls/msxml3`, `libs/xml2`, `libs/xslt` | MSXML 3.0, the XML parser, DOM, XSLT and XMLHTTP of the system (Help and Support, WMIC's formats, OOBE). No Microsoft tree has it: XP has the interface library of `enduser\stuff\msxml2` alone, Windows 2000 the source of the older msxml.dll (2.5). IE 7's URL objects (IUri), which it resolves every URL through and XP's urlmon lacks, are `tools/wine/winecompat-uri.c` |
+| `msxml2.dll` | `dlls/msxml2` | MSXML 2.6: Wine's module, a forward of its classes to msxml3, which registers them |
+
+libxml2 (`libs/xml2`) and libxslt (`libs/xslt`), which Wine carries and msxml3 is built of, are not Wine's
+own: they are under the MIT licence of their authors, `libs/xml2/COPYING` and `libs/xslt/COPYING`, which
+apply to them in place of Wine's.
 
 ## What is here
 

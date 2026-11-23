@@ -75,4 +75,13 @@ for my $i (0 .. $nfunc - 1) {
 substr($d, $ddir + 4, 4) = pack "V", $nsize;
 my $nvs = $end - $s->{va};
 substr($d, $s->{off} + 8, 4) = pack "V", $nvs if $nvs > $s->{vs};
+# (and the checksum of the optional header computed again, as the linker writes it: text setup takes a system image
+# whose checksum does not match for one not copied correctly, "not a valid Windows XP system image": msvcrt.dll)
+my $ck = $opt + 64;
+substr($d, $ck, 4) = "\0\0\0\0";
+my $sum = 0;
+my @w = unpack "v*", (length($d) % 2 ? $d . "\0" : $d);
+for (@w) { $sum += $_; $sum = ($sum & 0xffff) + ($sum >> 16); }
+$sum = ($sum & 0xffff) + ($sum >> 16);
+substr($d, $ck, 4) = pack "V", ($sum + length $d) & 0xffffffff;
 open my $w, ">:raw", "$out.tmp" or die "xpforward: $out: $!\n"; print $w $d; close $w; rename "$out.tmp", $out or die "xpforward: $out: $!\n";
