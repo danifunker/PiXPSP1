@@ -1,0 +1,6 @@
+#ntdiff nt/admin/wmi/wbem/adapters/wmireverseperformancemonitor/include/__common_convert.h
+#crlf
+=1 1 56
++	static void SetStringCopy ( LPWSTR& wszDest, LPCWSTR wsz )
+=1 58 267
+#noeol

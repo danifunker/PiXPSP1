@@ -1,0 +1,20 @@
+# PiXP: the interfaces of Remote Desktop and Remote Assistance, termsrv\common\remdskidl, which the XP SP1 tree
+# lacks (Server 2003 has it, with other interface ids): RDUuid.lib, the interface and class ids XP published of
+# them in public\internal\termsrv\inc (their *_i.c, beside the headers and IDLs the tree has), which rdchost.dll
+# and rdshost.exe link. Their type libraries are those of the images of the CD (build/make-xplib.sh).
+
+MAJORCOMP=RemoteDesktop
+MINORCOMP=RDUuid
+
+TARGETNAME=$(MINORCOMP)
+TARGETPATH=$(PROJECT_ROOT)\lib\obj
+TARGETTYPE=LIBRARY
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+SOURCES= \
+    ..\..\..\public\internal\termsrv\inc\rdschan_i.c \
+    ..\..\..\public\internal\termsrv\inc\rdchost_i.c \
+    ..\..\..\public\internal\termsrv\inc\rdshost_i.c \
+    ..\..\..\public\internal\termsrv\inc\sessmgr_i.c \
+    ..\..\..\public\internal\termsrv\inc\rassistance_i.c

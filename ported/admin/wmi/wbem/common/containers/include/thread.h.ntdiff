@@ -1,0 +1,31 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/include/thread.h
+#crlf
+=1 1 179
++		// PiXP: the comparisons as friends of the class (thread.cpp had them as templates of namespace scope, whose
++		// WmiKey a compiler of today does not deduce from WmiThread <WmiKey> :: QueueKey)
++		friend LONG operator == ( const QueueKey &a_Arg1 , const QueueKey &a_Arg2 )
++		{
++			LONG t_Compare ;
++			if ( ( t_Compare = CompareElement ( a_Arg1.m_Key , a_Arg2.m_Key ) ) == 0 )
++			{
++				t_Compare = CompareElement ( a_Arg1.m_Tick , a_Arg2.m_Tick ) ;
++			}
++			return t_Compare == 0 ? true : false ;
++		}
++
++		friend bool operator < ( const QueueKey &a_Arg1 , const QueueKey &a_Arg2 )
++		{
++			LONG t_Compare ;
++			if ( ( t_Compare = CompareElement ( a_Arg1.m_Key , a_Arg2.m_Key ) ) == 0 )
++			{
++				t_Compare = CompareElement ( a_Arg1.m_Tick , a_Arg2.m_Tick ) ;
++			}
++			return t_Compare < 0 ? true : false ;
++		}
+=1 179 17
++typedef typename TaskContainer :: Iterator TaskContainerIterator ;
+=1 197 1
++typedef typename ThreadContainer :: Iterator ThreadContainerIterator ;
+=1 199 1
++typedef typename WmiTreePriorityQueue <QueueKey,WmiTask <WmiKey> *> :: Iterator QueueContainerIterator ;
+=1 201 220

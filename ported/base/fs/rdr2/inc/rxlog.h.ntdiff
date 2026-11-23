@@ -1,0 +1,12 @@
+#ntdiff nt/base/fs/rdr2/inc/rxlog.h
+#crlf
+=1 1 138
++// PiXP: one definition of each for C++ as well, as the compiler of XP made of them (common data, which C
++// still has): rdpdr.sys of Server 2003, whose sources are C++, includes this in each of them
++#ifdef __cplusplus
++__declspec(selectany) LIST_ENTRY RxIrpsList = { 0 };
++__declspec(selectany) KSPIN_LOCK RxIrpsListSpinLock = 0;
++#else
+=1 139 2
++#endif
+=1 141 8

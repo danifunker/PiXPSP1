@@ -1,0 +1,15 @@
+#ntdiff nt/termsrv/remdsk/server/sessmgr/helptab.cpp
+#crlf
+=1 1 65
++        if( m_EntryStatus.operator==( REGVALUE_HELPSESSION_ENTRY_DELETED ) )   // PiXP: the member, which the free operators of helptab.h make ambiguous to a compiler of today (the same comparison)
+=1 67 148
++    if( m_EntryStatus.operator==( REGVALUE_HELPSESSION_ENTRY_DELETED ) )   // PiXP: as above
+=1 216 10
++    if( REGVALUE_HELPSESSION_ENTRY_NEW != (long)m_EntryStatus )
+=1 227 482
++            helpEntry.m_EntryStatus.operator==( REGVALUE_HELPSESSION_ENTRY_DELETEONSTARTUP ) )
+=1 710 6
++            if( REGVALUE_HELPSESSION_ENTRY_DELETED != (long)helpEntry.m_EntryStatus )
+=1 717 3
++                    if( helpEntry.m_EntryStatus.operator==( REGVALUE_HELPSESSION_ENTRY_DIRTY ) )
+=1 721 798

@@ -1,0 +1,5 @@
+#ntdiff nt/termsrv/remdsk/server/sessmgr/map.h
+#crlf
+=1 1 181
++    typename A::reference operator[]( 
+=1 183 117

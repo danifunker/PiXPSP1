@@ -1,0 +1,9 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/wbemcomn/sortarr.h
+#crlf
+=1 1 32
++    typedef typename std::vector<TEl, wbem_allocator<TEl> >::iterator TIterator;
++    typedef typename std::vector<TEl, wbem_allocator<TEl> >::const_iterator TConstIterator;
+=1 35 58
++    typedef typename TTree::iterator TIterator;
++    typedef typename TTree::const_iterator TConstIterator;
+=1 95 53

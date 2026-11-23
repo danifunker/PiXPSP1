@@ -1,0 +1,5 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/assiapi.cpp
+#crlf
+=1 1 241
++            &ShareClass::SSIEnumBitmapCacheCaps);
+=1 243 40

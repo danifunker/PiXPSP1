@@ -1,0 +1,6 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/nwdwint.c
+#crlf
+=1 1 1206
++    // PiXP: WINSTATIONCLIENT of XP has no ActiveInputLocale (Server 2003 added it); the layout termsrv.dll of XP reads is kept
++    // pClientData->ActiveInputLocale = pTSWd->activeInputLocale;
+=1 1208 658

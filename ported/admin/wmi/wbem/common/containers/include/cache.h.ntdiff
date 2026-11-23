@@ -1,0 +1,33 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/include/cache.h
+#crlf
+=1 1 49
++
++		// PiXP: the comparisons as friends of the class (cache.cpp had them as templates of namespace scope, whose
++		// WmiKey a compiler of today does not deduce from WmiCacheController <WmiKey> :: WmiUniqueTimeout)
++		friend LONG operator == ( const WmiUniqueTimeout &a_Arg1 , const WmiUniqueTimeout &a_Arg2 )
++		{
++			LONG t_Compare ;
++			if ( ( t_Compare = a_Arg1.GetTicks () - a_Arg2.GetTicks () ) == 0 )
++			{
++				t_Compare = a_Arg1.GetCounter () - a_Arg2.GetCounter () ;
++			}
++			return t_Compare == 0 ? true : false ;
++		}
++
++		friend bool operator < ( const WmiUniqueTimeout &a_Arg1 , const WmiUniqueTimeout &a_Arg2 )
++		{
++			LONG t_Compare ;
++			if ( ( t_Compare = a_Arg1.GetTicks () - a_Arg2.GetTicks () ) == 0 )
++			{
++				t_Compare = a_Arg1.GetCounter () - a_Arg2.GetCounter () ;
++			}
++			return t_Compare < 0 ? true : false ;
++		}
+=1 50 391
++typedef typename Cache :: Iterator Cache_Iterator ;
+=1 442 4
++typedef typename CacheDecay :: Iterator CacheDecay_Iterator ;
+=1 447 364
++typedef typename Container :: Iterator Container_Iterator ;
+=1 812 59
+#noeol

@@ -1,0 +1,8 @@
+#ntdiff nt/mergedcomponents/setupinfs/games.inx
+#crlf
+=1 1 23
++;PiXP: Spider for x86 only (@i) on ARM: no tree has its source (games\spider is named by the dirs of
++;PiXP: shell\osshell\games, not there). GAPS.md
+=1 24 6
+=1 30 1 0 @i:
+=1 31 262

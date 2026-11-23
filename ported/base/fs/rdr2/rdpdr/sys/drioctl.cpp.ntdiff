@@ -1,0 +1,11 @@
+#ntdiff ws03/base/fs/rdr2/rdpdr/sys/drioctl.cpp
+#crlf
+=1 1 742
++    OutputBuffer = (PCHAR)RxNewMapUserBuffer( RxContext );
+=1 744 186
++    OutputBuffer = (PCHAR)RxNewMapUserBuffer( RxContext );
+=1 931 249
++    OutputBuffer = (PCHAR)RxNewMapUserBuffer( RxContext );
+=1 1181 257
++    OutputBuffer = (PCHAR)RxNewMapUserBuffer( RxContext );
+=1 1439 66

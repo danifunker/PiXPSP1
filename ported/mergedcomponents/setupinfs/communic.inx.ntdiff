@@ -1,0 +1,7 @@
+#ntdiff nt/mergedcomponents/setupinfs/communic.inx
+#crlf
+=1 1 23
++;PiXP: Chat, Phone Dialer and HyperTerminal for x86 only (@i) on ARM: left out (the user, 2026-11-23). GAPS.md
+=1 24 2
+=1 26 3 0 @i:
+=1 29 217

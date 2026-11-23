@@ -1,0 +1,16 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/pqueue.cpp
+#crlf
+=1 1 6
++	const typename WmiPriorityQueue <WmiKey,WmiElement,ElementSize> :: WmiKeyElementPair &a_Arg1 , 
++	const typename WmiPriorityQueue <WmiKey,WmiElement,ElementSize> :: WmiKeyElementPair &a_Arg2
+=1 9 13
++	const typename WmiPriorityQueue <WmiKey,WmiElement,ElementSize> :: WmiKeyElementPair &a_Arg1 , 
++	const typename WmiPriorityQueue <WmiKey,WmiElement,ElementSize> :: WmiKeyElementPair &a_Arg2
+=1 24 335
++		typename WmiArray <WmiKeyElementPair> :: Iterator t_Iterator ;
+=1 360 50
+=1 133 2
+=1 412 3
+=1 133 2
+=1 417 39
+#noeol

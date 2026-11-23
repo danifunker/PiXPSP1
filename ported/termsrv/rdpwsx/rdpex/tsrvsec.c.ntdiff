@@ -1,0 +1,6 @@
+#ntdiff ws03/termsrv/rdpwsx/rdpex/tsrvsec.c
+#crlf
+=1 1 96
++        TSRNG_GenerateRandomBits(    // PiXP: that of the tssec of XP (TSCAPI_ in Server 2003), the same random bits
++
+=1 98 591

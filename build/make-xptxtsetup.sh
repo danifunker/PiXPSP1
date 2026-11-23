@@ -71,6 +71,18 @@ filt $T/sti.tmp1 $O/sti.inf r
 cpp $L/mchgr.txt $T/mchgr.txt
 cat $S/mchgr.inx $T/mchgr.txt > $T/mchgr.tmp1
 filt $T/mchgr.tmp1 $O/mchgr.inf r
+# games.inf and communic.inf, optional components of the accessories (Parent = AccessUtil of accessor.inf), as
+# makefile.inc makes them, by platform then product: for ARM without Spider, which no tree has the source of, and
+# without Chat, Phone Dialer and HyperTerminal, which the user left out (2026-11-23): their *.inx.ntdiff tag them
+# @i in [Optional Components], so the OC manager never sees them; those of the CD are the x86 ones
+# (and wbemoc.inf, the optional component of WMI, which the port builds: for ARM without licwmi.dll, which XP itself
+# installs on x86 only (@i of wbemoc.inx) and no tree has the source of; that of the CD asked for it as GUI setup began)
+for c in games communic wbemoc; do
+    cpp $L/$c.txt $T/$c.txt
+    cat $S/$c.inx $T/$c.txt > $T/$c.tmp1
+    filt $T/$c.tmp1 $T/$c.tmp2 r
+    filt $T/$c.tmp2 $O/$c.inf w
+done
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
 # of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
@@ -89,5 +101,5 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
-echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf"
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf, games.inf, communic.inf, wbemoc.inf"
 '

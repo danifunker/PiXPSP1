@@ -1,0 +1,11 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/wbemcomn/sortarr.inl
+#crlf
+=1 1 112
++typename CSmartSortedArray<TKey, TEl, TManager, TComparer>::TIterator 
+=1 114 16
++typename CSmartSortedArray<TKey, TEl, TManager, TComparer>::TIterator 
+=1 131 156
++typename CSmartSortedTree<TKey, TEl, TManager, TComparer>::TIterator 
+=1 288 23
++typename CSmartSortedTree<TKey, TEl, TManager, TComparer>::TIterator 
+=1 312 57

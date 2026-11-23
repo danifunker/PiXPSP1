@@ -1,0 +1,7 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/include/tpqueue.h
+#crlf
+=1 1 26
++		typename WmiBasicTree <WmiKey,WmiElement> :: Iterator m_Iterator ;
+=1 28 4
++		Iterator ( typename WmiBasicTree <WmiKey,WmiElement> :: Iterator &a_Iterator ) { m_Iterator = a_Iterator ; }
+=1 33 93

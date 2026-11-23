@@ -1,0 +1,5 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/xfiles/a51rep.cpp
+#crlf
+=1 1 2487
++    wcscat(wszReferenceFile, L"\\" A51_REF_FILE_PREFIX);
+=1 2489 3748

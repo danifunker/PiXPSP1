@@ -1,0 +1,9 @@
+#ntdiff nt/admin/wmi/wbem/providers/win32provider/providers/computersystem.cpp
+#crlf
+=1 1 37
++#if defined(_IA64_) || defined(_ARM_)	// PiXP: the ARC path of the non-x86 machines, nvram.cpp
+=1 39 1441
++    // PiXP: the ARC path of Alpha, for ARM: the boot options are ARC firmware variables (its CNVRam
++    // declarations were those of the IA-64 block alone)
+=1 1286 3
+=1 1480 2962

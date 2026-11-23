@@ -203,12 +203,20 @@ run() {
 
 # copy a + b c: a and b, one after the other, in c, as cmd copies the files it joins, as text (each
 # up to its end of file mark, ^Z), the .def of ntdll of its parts; del: files removed
+# (a file of Unicode text, UTF-16 with its mark FF FE, joined after one: its mark left out, as cmd does, and not
+# cut at a byte 1A, which is half of a character there: the .mof and .mfl of WMI, copyright.mof + the
+# halves mofcomp -amendment writes, each with its mark; the CD's wmitimep.mof has the first one only)
 nmk_copycat() {
     local b= d f t=$W/copycat.out
     [ "$1" = -b ] && { b=1; shift; }
     d=$1; shift
     : > $t
-    for f; do [ -f "$f" ] || { echo "nmk: no $f" >&2; return 1; }; if [ -n "$b" ]; then cat "$f" >> $t; else perl -0777 -pe 's/\x1a.*//s' "$f" >> $t; fi; done
+    for f; do [ -f "$f" ] || { echo "nmk: no $f" >&2; return 1; }
+      if [ -n "$b" ]; then cat "$f" >> $t
+      elif [ "$(head -c2 "$f" | od -An -tx1 | tr -d ' ')" = fffe ]; then
+        if [ -s $t ] && [ "$(head -c2 $t | od -An -tx1 | tr -d ' ')" = fffe ]; then tail -c +3 "$f" >> $t; else cat "$f" >> $t; fi
+      else perl -0777 -pe 's/\x1a.*//s' "$f" >> $t; fi
+    done
     mv $t "$(nmk_o $d)"
 }
 nmk_del() { local f; for f; do rm -f "$f"; done; }

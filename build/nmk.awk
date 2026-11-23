@@ -295,6 +295,10 @@ function command(cmd,    a, n, f, i) {
         f = tolower(a[1]); sub(/^.*\//, "", f); sub(/\.exe$/, "", f)
         return "nmk_btool " f " " substr(cmd, length(a[1]) + 2)
     }
+    # (mofcomp of WMI, the .mof files of its components split into their neutral part and the localized
+    # .mfl (-amendment): XP's own, a host tool of make-xplib.sh (HOSTIMG) with mofd.dll beside it)
+    if (tolower(a[1]) ~ /^mofcomp(\.exe)?$/)
+        return "nmk_btool mofcomp " substr(cmd, length(a[1]) + 2)
     if (a[1] == "type" && a[3] == ">>")
         return "nmk_cat " a[2] " " a[4]
     if (a[1] == "type" && a[3] == ">")

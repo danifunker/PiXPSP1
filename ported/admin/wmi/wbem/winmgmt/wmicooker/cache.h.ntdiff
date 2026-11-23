@@ -1,0 +1,11 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/wmicooker/cache.h
+#crlf
+=1 1 693
++	typename std::map<DWORD, T>::iterator m_it;
+=1 695 38
++			typename std::map<DWORD, T>::iterator it = m_map.find(m_NextId);    
+=1 734 29
++        typename std::map<DWORD, T>::iterator it = m_map.find(Id);    
+=1 764 20
++            typename std::map<DWORD, T>::iterator it = m_map.find(Id);
+=1 785 70

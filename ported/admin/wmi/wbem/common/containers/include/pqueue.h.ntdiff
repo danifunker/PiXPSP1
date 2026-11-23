@@ -1,0 +1,7 @@
+#ntdiff nt/admin/wmi/wbem/common/containers/include/pqueue.h
+#crlf
+=1 1 128
++			typename WmiArray <WmiKeyElementPair> :: Iterator t_Iterator ;
+=1 130 8
++			typename WmiArray <WmiKeyElementPair> :: Iterator t_Iterator ;
+=1 139 51

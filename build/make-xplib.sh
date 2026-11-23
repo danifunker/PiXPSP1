@@ -383,7 +383,10 @@ for s in $(macro SOURCES); do
   [ -f "$(inview $s)" ] || [ -z "$MK" ] || run ${COMP} $MK "$(echo $s | tr "\\\\" /)" $O || { fail0 "$s"; }
   HD=$(macro PASS0_HEADERDIR | tr -d " "); HD=$(inview ${HD:-.}); SD=$(macro PASS0_SOURCEDIR | tr -d " "); SD=$(inview ${SD:-.})
   mkdir -p $HD $SD
-  bash /work/RASPI/tools/host.sh mc -U -h $HD -r $SD $(inview $s) > $DIR/mc.log 2>&1 || { cat $DIR/mc.log; echo "   mc $s failed"; exit 1; }
+  # (or one named here that is in the directory above, as the inference rules of makefile.def look for it,
+  # {..\}.mc: sessmgrmc.mc of termsrv\remdsk\server\sessmgr, named by its sources.inc for the winnt directory)
+  mcf=$(inview $s); [ -f "$mcf" ] || { m=$(ls $VD/.. 2>/dev/null | grep -ixF "$(basename "$(echo $s | tr "\\\\" /)")" | head -1); [ -z "$m" ] || mcf=$VD/../$m; }
+  bash /work/RASPI/tools/host.sh mc -U -h $HD -r $SD $mcf > $DIR/mc.log 2>&1 || { cat $DIR/mc.log; echo "   mc $s failed"; exit 1; }
   echo "   mc $s"
   INCS="-I$HD $INCS"
 done
@@ -393,7 +396,9 @@ done
 # packages of pchealth\Binary_release, hscxpsp1.cab and hscmui.cab, which pchealth.inf copies; never
 # code, which a drop point of the tree holds for x86: an image, or a cabinet that holds one by the
 # names of its files, tools/xpdatafile.pl)
-if [ $TT = NOTARGET ] && [ "$IMPLIB" != 1 ] && [ -z "$ONLY" ]; then
+# (of a component of any type, as binplace places them: tslabels.ini and tslabels.h of termsrv\perfts, a DLL,
+# which the lodctr of tsoc.inf reads)
+if [ "$IMPLIB" != 1 ] && [ -z "$ONLY" ] && [ -z "${UMAPP:-}" ]; then
   for m in $(macro MISCFILES); do
     f=$(inview $m); [ -f "$f" ] || { n=$(ls "$(dirname $f)" 2>/dev/null | grep -ixF "$(basename $f)" | head -1) && [ -n "$n" ] && f=$(dirname $f)/$n; }
     [ -f "$f" ] || { echo "   MISCFILES: no $m"; continue; }
@@ -898,6 +903,8 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # (or one named here that is in the directory above, as the inference rules of makefile.def search
   # it, {..\}.rc: tcpip.rc of tcpip\driver\sys for its nt directory)
   [ -f "$f" ] || { [ -f "$VD/../$(basename $f)" ] && f=$VD/../$(basename $f); true; }
+  # (whatever its case there too: IcmpEcho.rc of the ping provider of WMI, icmpecho.rc in providers\ping\dll)
+  [ -f "$f" ] || { m=$(ls $VD/.. 2>/dev/null | grep -ixF "$(basename $f)" | head -1); [ -z "$m" ] || f=$VD/../$m; true; }
   [ -f "$f" ] || { echo "   no $s"; exit 1; }
   # (once: a script named in SOURCES and in the machine sources as well, spres.rc of setupdd)
   case " $RES " in *" $DIR/$b.res "*) continue ;; esac
@@ -1008,7 +1015,10 @@ FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 case $TT:$SUB in DYNLINK:native|PROGRAM:native) ;; DYNLINK:*|PROGRAM:*) FORCE="$FORCE -force:multiple" ;; esac
 # (the objects of a DLL or a program as objects, all of them, as makefile.def links them: its own
 # DllMain before that of the C run-time library, which the linker would take first of a library)
-WA=; case $TT in DYNLINK|PROGRAM) [ -n "$OL" ] && WA=-wholearchive:$OL ;; esac
+# (and of a driver: its own routines before those of the same name in a library it links, which the
+# linker would take for a reference of a library linked after its objects: tdpipe.sys, whose DeviceOpen and the
+# rest ttd.lib calls, which tdicom.lib has for the drivers of TDI transports, tdtdi.obj)
+WA=; case $TT in DYNLINK|PROGRAM|DRIVER|EXPORT_DRIVER|GDI_DRIVER|MINIPORT) [ -n "$OL" ] && WA=-wholearchive:$OL ;; esac
 # (and ntdll last for a DLL or a program, for the Rtl routines its libraries call without naming it:
 # unicode.lib of cryptoapi in crypt32, wininet)
 NTD=; case $TT:$NAME in DYNLINK:ntdll|PROGRAM:ntdll) ;; DYNLINK:*|PROGRAM:*) [ -f $IL/ntdll.lib ] && NTD=$IL/ntdll.lib ;; esac
@@ -1073,11 +1083,31 @@ fi
 # (subsystem version 5.01, the version of XP: the linker writes its own)
 [ $st -eq 0 ] && ntver $IMG/$NAME.$EXT 5.01 > /dev/null
 [ -s $IMG/$NAME.$EXT ] && echo "   wrote obj/xp/image/$NAME.$EXT" || echo ">> LINK FAILED: no image (obj/xp/image/$SB.link.err)"
+# (HOSTIMG: an image that is also a host tool, run on the ARM Wine of the build image by tools/host.sh: mofcomp.exe
+# of WMI, which the recipes of the .mof files run (-amendment, the MOF split into its neutral part and the
+# localized .mfl), with mofd.dll and wbemcomn.dll beside it in obj/host. Linked once more, there, with
+# tools/hostilk.c ahead of the libraries: the interlocked routines the headers of XP import from kernel32 for ARM,
+# which the ARM kernel32 of Wine does not export)
+case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_dll|admin/wmi/wbem/winmgmt/wbemcomn/comndll)
+  if [ $st -eq 0 ] && [ -s $IMG/$NAME.$EXT ]; then
+    HOSTD=/work/RASPI/obj/host; HN=$NAME.$EXT; [ "$EXT" = exe ] && HN=$(echo $NAME | tr a-z A-Z).EXE
+    (cd $DIR && cl -nologo -c -O2 -Fohostilk.obj /work/RASPI/tools/hostilk.c > hostilk.err 2>&1) &&
+    link -nologo -machine:arm -release -opt:ref,noicf -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
+         $DEFA -implib:$DIR/host.implib.lib -out:$HOSTD/$HN $FORCE $DLF $INCM $DIR/hostilk.obj \
+         $WA $OL $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/hostlink.err 2>&1 &&
+      echo "   wrote obj/host/$HN (host tool)" || { tr -d "\r" < $DIR/hostilk.err; grep -m5 -E "error|LNK" $DIR/hostlink.err; echo "   obj/host/$HN not made"; }
+  fi ;;
+esac
 '
 st=$?
 # the programs of its UMAPPL, each as a run of its own (UMAPP, above)
+# (but the program of TARGETTYPE PROGRAM itself, which a UMAPPL of its name would make again without its
+# TARGETLIBS: nmake finds it made, msg.exe of termsrv\admtools\msg)
 if [ -z "${UMAPP:-}" ] && [ "${IMPLIB:-0}" != 1 ] && [ -z "${ONLY:-}" ] && [ -f "$W/../XPSP1/$COMP/sources" ]; then
+    TN=$(tr -d "\r" < "$W/../XPSP1/$COMP/sources" | sed -n "s/^TARGETNAME[ \t]*=[ \t]*//p" | head -1 | tr -d " \t" | tr A-Z a-z)
+    TY=$(tr -d "\r" < "$W/../XPSP1/$COMP/sources" | sed -n "s/^TARGETTYPE[ \t]*=[ \t]*//p" | head -1 | tr -d " \t")
     for a in $(tr -d '\r' < "$W/../XPSP1/$COMP/sources" | sed -n 's/^UMAPPL[ \t]*=[ \t]*//p' | head -1 | tr '*' ' '); do
+        [ "$TY" = PROGRAM ] && [ "$(echo $a | tr A-Z a-z)" = "$TN" ] && continue
         UMAPP=$a bash "$PWD/make-xplib.sh" "$COMP" || st=$?
     done
 fi

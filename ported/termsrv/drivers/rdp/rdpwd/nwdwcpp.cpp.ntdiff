@@ -1,0 +1,5 @@
+#ntdiff ws03/termsrv/drivers/rdp/rdpwd/nwdwcpp.cpp
+#crlf
+=1 1 2413
++        // PiXP: IOCTL_ICA_STACK_QUERY_LOCALADDRESS is of Server 2003; the termdd.sys of XP does not send it
+=1 2415 1333
