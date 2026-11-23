@@ -738,7 +738,9 @@ setup would copy that are not built yet.)
   Authenticode (wintrust) and in the legacy CryptVerifyCertificateSignature (the Ex form, which chains
   use, has it). The disallowed store is XP's.
 - **Left out on purpose**: Windows Update and Automatic Updates (wuaucpl.cpl, wuauserv/wuauclt,
-  wupdmgr.exe), which the port will not use (the user, 2026-11-22). Not control panels of SP1, so not
+  wupdmgr.exe), which the port will not use (the user, 2026-11-22). Wireless Zero Configuration (WZCSVC) and its
+  NDISUIO protocol, which network setup installs on XP as mandatory defaults (`netsetup\edc.cpp`): the Pi's
+  wireless is set up by its firmware (config.txt) and shown to XP as an Ethernet adapter (the user, 2026-11-22). Not control panels of SP1, so not
   missing: netsetup.cpl (the Network Setup Wizard's, SP2; SP1 starts the wizard as hnetwiz.dll),
   firewall.cpl, wscui.cpl and bthprops.cpl (SP2). Control panels of SP1 not built yet: joy.cpl (Game
   Controllers), nusrmgr.cpl (User Accounts: an HTML application, needs mshtml.dll, whose source,
