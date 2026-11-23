@@ -360,7 +360,7 @@ if [ -n "$MK" ]; then
       # (its directory made, as build.exe makes that of a TARGETPATH: danim\\lib\\obj\\arm)
       */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$t")" ;; */obj/arm/*) t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
-      *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; fi ;;
+      *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; echo "      last: $(grep -v "^+\| || exit 1$" $W/pseudo.err | tail -3 | tr "\n" "|" | tr -s " " | cut -c1-200)"; fi ;;
     esac
   done
   # (and the files of $(O) of NTTARGETFILES that are no library, which its makefile.inc makes in pass 1 by its
@@ -405,6 +405,11 @@ if [ $TT = NOTARGET ] && [ "$IMPLIB" != 1 ] && [ -z "$ONLY" ]; then
       mkdir -p /work/RASPI/obj/xp/image; cp "$f" /work/RASPI/obj/xp/image/${e:-$(basename $f)} && echo "   placed obj/xp/image/${e:-$(basename $f)} (MISCFILES)"
     else echo "   MISCFILES: $m not placed (code, of the machine of the tree)"; fi
   done
+fi
+# (and the compiled resources its makefile made in pass 0, beside the libraries of the component, where
+# another that links one by its path finds it: msiall.res of admin\darwin\src\res, of msi.dll)
+if [ $TT = NOTARGET ] && [ -z "$ONLY" ]; then
+  for r in $VD/obj/arm/*.[Rr][Ee][Ss]; do [ -f "$r" ] && cp "$r" $OUT/ && echo "   wrote ${OUT#/work/RASPI/}/$(basename "$r")"; done
 fi
 [ $TT = NOTARGET ] && [ -z "$(macro SOURCES | tr -d " ")" ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
 # (what pass 0 made in the $(O) of a directory beside this one, the server stubs rtifs makes in
@@ -648,6 +653,10 @@ fi
 # (NOTARGET: an object of $(O) that PASS1_PUBLISH publishes as a library, {$(O)\x.obj=...\y.lib}, in
 # obj/xp/lib: kernel32dloadhandler.lib of base\dloadhandler, the delay-load helper of DELAYLOAD)
 if [ $TT = NOTARGET ]; then
+  # (its objects kept where the libraries of the component are, as those of an image below, for another
+  # that links one of them by its path: $(IDL_OBJDIR)\icust_p.obj and the other proxies of
+  # admin\darwin\src\idl, which msi.dll names in its TARGETLIBS)
+  if ls $DIR/*.obj > /dev/null 2>&1; then ntlib $OUT/objs.lib $DIR/*.obj && echo "   wrote ${OUT#/work/RASPI/}/objs.lib"; fi
   # (and the libraries its makefile makes of its objects in pass 1, NTTARGETFILE1: shguid.lib of
   # $(O)\shguid.obj, "lib -out:$@ $**" of shell\lib\shguid; each of the object of its name)
   for t in $(macro NTTARGETFILE1); do
