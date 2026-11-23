@@ -721,3 +721,4 @@ ported/windows/oleacc/msaatext/docwrapexcept.h
 ported/windows/oleacc/msaatext/msaastore.h
 ported/windows/oleacc/msaatext/dict.cpp
 ported/windows/oleacc/msaatext/docwrap.cpp
+ported/base/fs/utils/dfrg/dfrgui/vollist.cpp

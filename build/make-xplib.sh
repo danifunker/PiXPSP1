@@ -648,6 +648,9 @@ DEF=$(macro DLLDEF | tr -d " "); DEF=${DEF/\$(@B)/$NAME}
 # $(@B).def, is for DLLs. notepad.def and fontview.def, kept from the 16-bit programs, name window
 # procedures that are not exported)
 case $TT in PROGRAM|PROGLIB|UMAPPL_NOLIB) grep -qi "DLLDEF" $D/sources 2> /dev/null || DEF= ;; esac
+# (nor a DLL of resources alone, RESOURCE_ONLY_DLL, which makefile.def links with no exports: the
+# dfrgres.def beside DfrgRes.rc names a DllMain no source of it has)
+[ $TT = DYNLINK ] && [ -n "$(macro RESOURCE_ONLY_DLL | tr -d " ")" ] && DEF=
 # (the default of makefile.def, $(@B).def, names no file for a driver that exports nothing; a .def
 # of $(O) is made by the rules of makefile.def from the .src of its name, there or in the directory
 # above, {..\}.src{$(O)}.def: class.src, wmilib.src, ..\kernel32.src of kernel32\daytona)
@@ -832,6 +835,8 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # (a script SOURCES names in the directory above that a rule of the makefile makes in this one, which
   # the inference rules of makefile.def find by its name alone: ..\rtmsg.rc of ulib\src\usa)
   [ -f "$f" ] || { [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); true; }
+  # (whatever its case there: ..\DfrgNtfs.rc of base\fs\utils\dfrg\dfrgntfs, which is dfrgntfs.rc in it)
+  [ -f "$f" ] || { m=$(ls $VD 2>/dev/null | grep -ixF "$(basename $f)" | head -1); [ -z "$m" ] || f=$VD/$m; true; }
   # (or one named here that is in the directory above, as the inference rules of makefile.def search
   # it, {..\}.rc: tcpip.rc of tcpip\driver\sys for its nt directory)
   [ -f "$f" ] || { [ -f "$VD/../$(basename $f)" ] && f=$VD/../$(basename $f); true; }
@@ -909,6 +914,8 @@ case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
 [ $TT = GDI_DRIVER ] && ENTRY=-entry:DrvEnableDriver
 [ $TT = HAL ] && link -dump -symbols $DIR/objs.lib 2> /dev/null | grep -q "External *| HalInitSystem$" && ENTRY=-entry:HalInitSystem
 DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE in "") ;; -entry:-*) ENTRY=${DE#-entry:} ;; -*) ENTRY=$DE ;; *) ENTRY=-entry:$DE ;; esac
+# (none for a DLL of resources alone, RESOURCE_ONLY_DLL, as makefile.def links it: DfrgRes.dll)
+[ $TT = DYNLINK ] && [ -n "$(macro RESOURCE_ONLY_DLL | tr -d " ")" ] && ENTRY=-noentry
 # (DLLENTRY=-noentry in a sources file of the port, which the makefile.def read above turns into
 # -entry:-noentry: a DLL of forwarded exports alone, msafd.dll and rnr20.dll of XP, that is no
 # RESOURCE_ONLY_DLL, since that takes no libraries and the linker wants the one it forwards to)
