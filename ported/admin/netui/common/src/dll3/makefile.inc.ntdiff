@@ -1,0 +1,8 @@
+#ntdiff nt/admin/netui/common/src/dll3/makefile.inc
+#crlf
+=1 1 14
++# PiXP: ARM, whose symbols have no leading underscore, as those of AMD64
++!ELSEIF $(ARM)
++DLL_SRCLIBS=$(DLL_SOURCELIBS:*=arm)
++UISWITCH=
+=1 15 8

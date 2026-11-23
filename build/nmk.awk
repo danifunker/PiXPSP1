@@ -164,8 +164,9 @@ function command(cmd,    a, n, f, i) {
     sub(/^[ \t@-]+/, "", cmd)
     sub(/[ \t]+$/, "", cmd)
     gsub(/[ \t]*[12]?>[ \t]*[Nn][Uu][Ll]( 2>&1)?/, "", cmd)
-    if (cmd ~ /[ \t]\|[ \t]/) {
-        n = split(cmd, a, /[ \t]+\|[ \t]+/)
+    # (a blank on one side of the | is enough: "qgrep -v ??_E |uixport" of admin\netui\common\src\dll3)
+    if (cmd ~ /[ \t]\|[^|]|[^|]\|[ \t]/) {
+        n = split(cmd, a, /[ \t]+\|[ \t]*|[ \t]*\|[ \t]+/)
         f = command(a[1])
         for (i = 2; i <= n; i++) f = f " | " command(a[i])
         return f
@@ -325,6 +326,14 @@ function command(cmd,    a, n, f, i) {
         return "nmk_nmake " substr(cmd, 7)
     if (tolower(a[1]) == "link")
         return "nmk_link " substr(cmd, 6)
+    # (qgrep, the grep of the tree, in a pipe: "link -dump -symbols $(**) | qgrep -v ??_G | uixport"
+    # of admin\netui\common\src\dll3, the export list of a NET UI DLL)
+    if (tolower(a[1]) ~ /^qgrep(\.exe)?$/) {
+        # (each argument quoted: ??_G is a pattern of qgrep, no name of files for the shell)
+        f = "nmk_qgrep"
+        for (i = 2; i <= n; i++) f = f " \x27" a[i] "\x27"
+        return f
+    }
     if (tolower(a[1]) ~ /^obj\/[^\/]+\/[^\/]+\.exe$/)
         return "nmk_run " cmd
     return "echo \x27nmk: unsupported command: " cmd "\x27 >&2; exit 1"

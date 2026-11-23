@@ -189,6 +189,10 @@ CLEANSE_PUBLISHED_HDR=copy
 BASEDIR=$V
 _OBJ_DIR=obj
 MIDL_CPP=/work/RASPI/obj/host/MIDLCPP.EXE"
+  # (and the machine, as makefile.def defines it for the makefile.inc of a component: ARM=1 for the
+  # rules that test it, the ARM case the port gives the export list rule of admin\\netui\\common\\src\\dll3)
+  MACROS="$MACROS
+ARM=1"
   nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
   . ./xpnmk.sh
 # the interfaces of SOURCES, as makefile.def compiles them in pass 0 (.idl{$(PASS0_HEADERDIR)}.h),
@@ -525,6 +529,17 @@ for l in $(macro OBJLIBFILES); do
     fi ;; esac; fi
   [ -n "$f" ] && OLIBS="$OLIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
+# (and the libraries of other directories its makefile.inc merges into it, NTTARGETFILES=comblib of
+# admin\\netui: COMBINE_SOURCELIBS into COMBINE_TARGETLIB, the library of its own name, by the rules
+# $(UI)\\common\\src\\makefile.inc has for the machines it knows; uimisc.lib of netui\\common\\src\\misc\\bin,
+# of buffer.lib, misc.lib, trace.lib and the others, which netui0.dll links)
+if [ -n "$MK" ] && printf "%s\n" $(macro NTTARGETFILES) | grep -qix comblib; then
+  for l in $(tr -d "\r" < $VD/$MK | awk "/^COMBINE_SOURCELIBS[ \t]*=/ { on = 1; sub(/^[^=]*=/, \"\") } on { c = sub(/\\\\[ \t]*\$/, \"\"); print; if (!c) on = 0 }"); do
+    p=$(realpath -m "/$COMP/$(echo $l | tr "\\\\" / | sed "s|\$(O)|obj/arm|")"); c=${p#/}; c=${c%%/obj/arm/*}
+    f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$(basename $p)" 2>/dev/null | head -1)
+    [ -n "$f" ] && OLIBS="$OLIBS $f" || echo "   not built yet: $(basename $p) ($c)"
+  done
+fi
 if [ $TT = LIBRARY ]; then
   ntlib $OUT/$NAME.lib $DIR/*.obj $OLIBS && echo "   wrote ${OUT#/work/RASPI/}/$NAME.lib" || exit 1
   # (and the resources a library directory compiles for the image that links them by their name,
@@ -758,7 +773,9 @@ for l in $LORDER; do
   # the build of that component; one of the SDK or of the system by its name)
   # (the path in any case: ..\DAYTONA\obj\arm of ALT_PROJECT, the daytona directory of the tree)
   # (the directory of the objects written obj\\*\\, the star for the machine: the libraries of rpcss)
-  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|"); case $p in /*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  # (or $(O)\\ alone, the objects directory of the component itself: $(O)\\util.lib of the LINKLIBS of
+  # ntlanman, which TARGETPATH=..\\bin of admin\\netui\\shell\\util puts there, no util.lib of another component)
+  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|"); case $p in /*) ;; */obj/arm/*|obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
   # (an object of a library of that component named by itself, wxcli.obj of wxlpc\client for samsrv: out of
   # the library, where the objects of a component are kept)
   # (or every object of that component, ????????.obj, a name of eight characters or fewer as the command
