@@ -1,0 +1,5 @@
+#ntdiff nt/admin/darwin/src/engine/kjalloc.cpp
+#crlf
+=1 1 1042
++#if !defined(_ALPHA_) && !defined(_ARM_)
+=1 1044 4693

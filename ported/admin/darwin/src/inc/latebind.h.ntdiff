@@ -1,0 +1,5 @@
+#ntdiff nt/admin/darwin/src/inc/latebind.h
+#crlf
+=1 1 448
++IMPBIND(OLEAUT32,VarI4FromR8,(double dblIn, LONG* plOut),(dblIn, plOut),HRESULT,TYPE_E_DLLFUNCTIONNOTFOUND)
+=1 450 366

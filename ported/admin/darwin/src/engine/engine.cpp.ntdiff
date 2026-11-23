@@ -1,0 +1,7 @@
+#ntdiff nt/admin/darwin/src/engine/engine.cpp
+#crlf
+=1 1 3095
++		const ICHAR* pchCmdLine = szCommandLine;
+=1 3097 1006
++#if defined(_ALPHA_) || defined(_ARM_)  // ARM: as on Alpha
+=1 4104 14657

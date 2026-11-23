@@ -1,0 +1,11 @@
+#ntdiff nt/admin/darwin/src/engine/except.cpp
+#crlf
+=1 1 281
++#elif defined(_ARM_)
++    sf.AddrStack.Offset    = pContext->Sp;
+=1 279 1
++    sf.AddrFrame.Offset    = pContext->R11;
+=1 281 14
++#elif defined(_ARM_)
++                                                IMAGE_FILE_MACHINE_ARM,
+=1 295 54

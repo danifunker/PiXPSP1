@@ -1,0 +1,17 @@
+#ntdiff nt/admin/darwin/src/auto/autocom.cpp
+#crlf
+=1 1 907
++	1, aafMethod, &CAutoInstall::CreateServices,   TEXT("CreateServices,dll"),
++	2, aafMethod, &CAutoInstall::CreateEngine,     TEXT("CreateEngine,dll"),
++	3, aafMethod, &CAutoInstall::CreateHandler,    TEXT("CreateHandler,dll"),
++	4, aafMethod, &CAutoInstall::CreateMessageHandler,  TEXT("CreateMessageHandler,dll"),
++	5, aafMethod, &CAutoInstall::CreateConfigurationManager,  TEXT("CreateConfigurationManager,dll"),
++	6, aafPropRO, &CAutoInstall::OpcodeName,       TEXT("OpcodeName,opcode"),
++	7, aafMethod, &CAutoInstall::ShowAsserts,      TEXT("ShowAsserts,fShowAsserts"),
++	8, aafMethod, &CAutoInstall::SetDBCSSimulation,TEXT("SetDBCSSimulation,leadByte"),
++	9, aafMethod, &CAutoInstall::AssertNoObjects,  TEXT("AssertNoObjects"),
++	10,aafMethod, &CAutoInstall::SetRefTracking,   TEXT("SetRefTracking,iid,fTrack"),
++	11,aafMethod, &CAutoInstall::CreateExecutor,   TEXT("CreateExecutor,dll"),
++#ifdef CONFIGDB
++	12,aafMethod, &CAutoInstall::CreateConfigurationDatabase, TEXT("CreateConfigurationDatabase,dll"),
+=1 921 292

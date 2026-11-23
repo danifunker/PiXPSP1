@@ -1,0 +1,6 @@
+#ntdiff nt/admin/darwin/src/inc/script.h
+#crlf
+=1 1 90
++#elif defined(_ARM_)
++	DWORD dwPlatform = MAKELONG(/*low*/PROCESSOR_ARCHITECTURE_ARM,/*high*/wTargetProcessorArchitecture);
+=1 91 40

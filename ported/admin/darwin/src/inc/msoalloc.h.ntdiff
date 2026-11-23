@@ -1,0 +1,7 @@
+#ntdiff nt/admin/darwin/src/inc/msoalloc.h
+#crlf
+=1 1 313
++#if !defined(_ALPHA_) && !defined(_ARM_)
+=1 315 154
++#if defined(_ALPHA_) || defined(_WIN64) || defined(_ARM_)
+=1 470 673

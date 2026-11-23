@@ -1,0 +1,13 @@
+#ntdiff nt/admin/darwin/src/engine/dbview.cpp
+#crlf
+=1 1 2678
++						&CMsiCursor::Seek,           // index = irmSeek + 1
++						&CMsiCursor::Refresh,        // index = irmRefresh + 1
++						&CMsiCursor::Insert,         // index = irmInsert + 1 
++						&CMsiCursor::Update,         // index = irmUpdate + 1
++						&CMsiCursor::Assign,         // index = irmAssign + 1
++						&CMsiCursor::Replace,        // index = irmReplace + 1
++						&CMsiCursor::Merge,          // index = irmMerge + 1
++						&CMsiCursor::Delete,         // index = irmDelete + 1
++						&CMsiCursor::InsertTemporary // index = irmInsertTemporary + 1
+=1 2688 634

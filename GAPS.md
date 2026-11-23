@@ -813,7 +813,17 @@ setup would copy that are not built yet.)
     imports as a C header. Not built; Remote Storage is not part of XP Professional's use.
   - *mstime.dll* (HTML+TIME) is built, but imports `DirectDrawCreate` of ddraw.dll, which is not built
     (only an empty image of a failed link). *appmgr.dll* (Group Policy's Software Installation snap-in)
-    is built and imports msi.dll: Windows Installer (`admin\darwin`) is not built.
+    imports msi.dll, which is built now (below).
+  - *Windows Installer* (`admin\darwin\src`, 2026-11-23): msi.dll, msihnd.dll (with its JPEG library),
+    msiexec.exe and msisip.dll are built, Unicode only, with every import there. Not built:
+    *msimsg.dll*, the message strings of every language (`msitools\msimsg`, resources alone): its
+    recipe writes into a `$(MSG_OBJDIR)` that nmk resolves without the `unicode` of `MSI_SUBDIR`, so
+    genmsgrc.prl finds no directory to write in. The CD's x86 copy is not taken. Also not built:
+    *msiauto.dll*, the internal automation DLL, which XP does not ship (its `auto.res` needs makeodl, a
+    host tool of `buildtools`); and the ANSI, legacy and Windows 9x builds, which XP does not use.
+    On ARM, Windows Installer accepts a package of any platform, as on Alpha (`engine.cpp`), and writes
+    its scripts as ARM ones (`PROCESSOR_ARCHITECTURE_ARM`); its allocator aligns to 8 bytes, as on
+    Alpha. Not run yet.
 - **Components of GUI setup's registration not built: DirectX, DirectShow, TAPI** (2026-11-23, the
   multimedia and networking part of what setup could not register; the other 59 of that list are built,
   DirectSound, DirectMusic, DirectPlay 8, DirectInput, DirectAnimation, TAPI 3, IAS, the MMC snap-ins
