@@ -59,6 +59,26 @@ nmk_m4() {
     [ -n "$o" ] || { echo "nmk: m4 without an output" >&2; return 1; }
     $HOST m4 "${args[@]}" > "$o" 2> $W/m4.log < /dev/null || { cat $W/m4.log >&2; return 1; }
 }
+# tok [-q] [-v] -f TOKFILE SRC > OUT: the token merge utility of admin\darwin\tools, which the tree has as an x86
+# program alone (tok.exe 4.04): each [[Name]] of SRC replaced by the value of the line [[Name]]=value of TOKFILE
+# (# begins a comment line there), what is not a token kept as it is; msi.rcv of the version resources of MSI
+nmk_tok() {
+    local o= t= s=
+    while [ $# -gt 0 ]; do
+        case $1 in
+        ">") o=$(nmk_o "$2"); shift 2 ;;
+        -f) t=$(case_path "$2"); shift 2 ;;
+        -q|-v) shift ;;
+        -*) echo "nmk: tok: option $1 not supported" >&2; return 1 ;;
+        *) s=$(case_path "$1"); shift ;;
+        esac
+    done
+    [ -f "$t" ] && [ -f "$s" ] && [ -n "$o" ] || { echo "nmk: tok: no token file, source or output" >&2; return 1; }
+    perl -e 'my ($t, $s) = @ARGV; my %v; open(my $f, "<", $t) or die "$t: $!\n";
+        while (<$f>) { s/\r?\n$//; next if /^\s*#/ || !/^\[\[([^\]]+)\]\]=(.*)$/; $v{$1} = $2 }
+        open($f, "<", $s) or die "$s: $!\n"; binmode $f; binmode STDOUT;
+        while (<$f>) { s/\[\[([^\]]+)\]\]/exists $v{$1} ? $v{$1} : "[[$1]]"/ge; print }' "$t" "$s" > "$o"
+}
 # mc OPTION... FILE.mc: the header, the binary of the messages and the resource script of a message
 # file (strid.mc of ntuser\kernel), by the mc of the build
 # (the message tables in Unicode, as the mc of XP writes them unless told -A: that of the host is of NT 4.0)

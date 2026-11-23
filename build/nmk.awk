@@ -304,6 +304,11 @@ function command(cmd,    a, n, f, i) {
         sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
         return "nmk_listmung " substr(cmd, 10)
     }
+    # (tok, the token merge utility of admin\darwin\tools, an x86 program alone: $(TOOLS_DIR)\tok -q -f rcv.tok rcv.src > msi.rcv)
+    if (tolower(a[1]) ~ /(^|\/)tok(\.exe)?$/) {
+        sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
+        return "nmk_tok " substr(cmd, length(a[1]) + 2)
+    }
     # (m4 [-DNAME]... FILE > OUT, the macro processor of sdktools: mix.cpp of DirectSound)
     if (tolower(a[1]) ~ /^m4(\.exe)?$/) {
         sub(/[ \t]*>[ \t]*/, " \\> ", cmd)

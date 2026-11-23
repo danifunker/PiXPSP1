@@ -1,0 +1,5 @@
+#ntdiff nt/net/mmc/ipsecmon/stats.cpp
+#crlf
+=1 1 13
++// PiXP: <afx.h> and "dbgutil.h" were before "stdafx.h", where /Yu of XP skipped them
+=1 16 391
