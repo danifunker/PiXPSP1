@@ -1,0 +1,7 @@
+#ntdiff nt/windows/advcore/ctf/inc/template.h
+#crlf
+=1 1 277
++/* PiXP: typename, the return type a dependent name */ typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 279 51
++/* PiXP: typename, the return type a dependent name */ typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*
+=1 331 911

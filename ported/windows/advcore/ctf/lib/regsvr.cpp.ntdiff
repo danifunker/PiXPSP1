@@ -1,0 +1,5 @@
+#ntdiff nt/windows/advcore/ctf/lib/regsvr.cpp
+#crlf
+=1 1 84
++    const char *lpsz; /* PiXP: const, as HexStringToDword takes an LPCSTR by reference */
+=1 86 205

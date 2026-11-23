@@ -18,3 +18,11 @@ Abstract:
 #undef _resetstkoflw
 
 #include "..\crts\crtw32\heap\resetstk.c"
+
+//
+// And the pointer through which an image compiled for the run-time DLL (_DLL: malloc.h declares it
+// dllimport) calls it, __imp__resetstkoflw, the import msvcrt.dll of XP gives it and that of NT 4.0
+// cannot: mscandui.dll of windows\advcore\ctf, after a stack overflow in its candidate list.
+//
+
+int (__cdecl *__imp__resetstkoflw)(void) = _resetstkoflw;
