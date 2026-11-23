@@ -83,6 +83,27 @@ nmk_tok() {
 # file (strid.mc of ntuser\kernel), by the mc of the build
 # (the message tables in Unicode, as the mc of XP writes them unless told -A: that of the host is of NT 4.0)
 nmk_mc() { local u=-U; case " $* " in *" -A "*) u= ;; esac; $HOST mc $u "$@" > $W/mc.log 2>&1 || { cat $W/mc.log >&2; return 1; }; }
+# rc OPTION... FILE.rc: a resource script compiled by the rc of the build, as make-xplib.sh compiles
+# those of SOURCES (msi.res and msiENU.res of admin\darwin\src\res: -Fo, -i and -d of nmake's rc)
+nmk_rc() {
+    local a=() o= s=
+    while [ $# -gt 0 ]; do
+        case $1 in
+        -Fo|-fo|/Fo|/fo) o=$(nmk_o "$2"); shift 2 ;;
+        -Fo*|-fo*|/Fo*|/fo*) o=$(nmk_o "${1:3}"); shift ;;
+        -i|-I|/i|/I) a+=("-I$2"); shift 2 ;;
+        -i*|-I*) a+=("-I${1:2}"); shift ;;
+        -d|/d) a+=("-D$2"); shift 2 ;;
+        -d*) a+=("-D${1:2}"); shift ;;
+        -*) a+=("$1"); shift ;;
+        *) s=$(case_path "$1"); shift ;;
+        esac
+    done
+    # (without -Fo, beside the script by its name, as rc writes it: msimsg.res of admin\darwin\src\msitools\msimsg)
+    [ -n "$o" ] || o=${s%.*}.res
+    [ -f "$s" ] || { echo "nmk: rc: no script $s" >&2; return 1; }
+    rc -nologo "${a[@]}" -fo "$o" "$s" < /dev/null > $W/rc.log 2>&1 || { cat $W/rc.log >&2; return 1; }
+}
 # mapmsg [-a FILE] SYSTEM BASE HEADER [> FILE]: the message definitions of a header as a message
 # file, written to FILE or added to that of -a (netmsg.mc of ds\netapi\messages, of ten headers)
 nmk_mapmsg() {
@@ -183,9 +204,11 @@ run() {
 # copy a + b c: a and b, one after the other, in c, as cmd copies the files it joins, as text (each
 # up to its end of file mark, ^Z), the .def of ntdll of its parts; del: files removed
 nmk_copycat() {
-    local d=$1 f t=$W/copycat.out; shift
+    local b= d f t=$W/copycat.out
+    [ "$1" = -b ] && { b=1; shift; }
+    d=$1; shift
     : > $t
-    for f; do [ -f "$f" ] || { echo "nmk: no $f" >&2; return 1; }; perl -0777 -pe 's/\x1a.*//s' "$f" >> $t; done
+    for f; do [ -f "$f" ] || { echo "nmk: no $f" >&2; return 1; }; if [ -n "$b" ]; then cat "$f" >> $t; else perl -0777 -pe 's/\x1a.*//s' "$f" >> $t; fi; done
     mv $t "$(nmk_o $d)"
 }
 nmk_del() { local f; for f; do rm -f "$f"; done; }

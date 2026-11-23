@@ -181,6 +181,9 @@ function command(cmd,    a, n, f, i) {
     }
     # copy: its /a, /b and /v (verify) switches dropped, and "a+b" spaced as "a + b"
     if (tolower(cmd) ~ /^copy[ \t]/) {
+        # (a binary copy, /b: the files whole; without it, as text, each up to its first Ctrl-Z. msiall.res of
+        # admin\darwin\src\res, of msi.res and the others, has 0x1a in its bitmaps)
+        copybin = (cmd ~ /[ \t]\/[Bb]([ \t]|$)/)
         gsub(/[ \t]+\/[AaBbVv]([ \t]|$)/, " ", cmd)
         gsub(/[ \t]*\+[ \t]*/, " + ", cmd)
         sub(/[ \t]+$/, "", cmd)
@@ -199,7 +202,7 @@ function command(cmd,    a, n, f, i) {
     if (tolower(a[1]) == "copy" && a[3] == "+") {
         f = ""
         for (i = 2; i < n; i++) if (a[i] != "+") f = f " " a[i]
-        return "nmk_copycat " a[n] f
+        return "nmk_copycat " (copybin ? "-b " : "") a[n] f
     }
     # (a publish, "$(PUBLISH_CMD) {file=place;place}": the file to each place; the command itself is
     # empty outside the build lab, which leaves the braces alone: setup_browser.c of browser\common)
@@ -239,6 +242,8 @@ function command(cmd,    a, n, f, i) {
     }
     if (tolower(a[1]) == "mc")
         return "nmk_mc " substr(cmd, 4)
+    if (tolower(a[1]) == "rc" || tolower(a[1]) == "rc.exe")
+        return "nmk_rc " substr(cmd, length(a[1]) + 2)
     # (an include list -I.;..\inc is one argument: ; is no command separator for nmake)
     if (a[1] == "midl" || tolower(a[1]) == "midl.exe") {
         cmd = substr(cmd, length(a[1]) + 2); gsub(/;/, "\\;", cmd)
