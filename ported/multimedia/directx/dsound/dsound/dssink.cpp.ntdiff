@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dsound/dsound/dssink.cpp
+#crlf
+=1 1 2417
++    m_aProperty[0].pfnHandler = &CImpSinkKsControl::HandleLatency;  // PiXP: member pointer with &
+=1 2419 7
++    m_aProperty[1].pfnHandler = &CImpSinkKsControl::HandlePeriod;  // PiXP: member pointer with &
+=1 2427 187

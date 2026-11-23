@@ -302,6 +302,11 @@ function command(cmd,    a, n, f, i) {
         sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
         return "nmk_listmung " substr(cmd, 10)
     }
+    # (m4 [-DNAME]... FILE > OUT, the macro processor of sdktools: mix.cpp of DirectSound)
+    if (tolower(a[1]) ~ /^m4(\.exe)?$/) {
+        sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
+        return "nmk_m4 " substr(cmd, length(a[1]) + 2)
+    }
     if (tolower(a[1]) == "cl") {
         sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
         return "nmk_cpp " substr(cmd, 4)

@@ -1,0 +1,6 @@
+#ntdiff nt/multimedia/directx/dmusic/dmscript/autsegmentstate.cpp
+#crlf
+=1 1 39
++		{ DMPDISP_IsPlaying, &CAutDirectMusicSegmentState::IsPlaying },  // PiXP: member pointers with &
++		{ DMPDISP_Stop, &CAutDirectMusicSegmentState::Stop },
+=1 42 74

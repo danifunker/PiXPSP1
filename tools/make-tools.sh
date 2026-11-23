@@ -98,6 +98,9 @@ if [ -d /work/RASPI/obj/xp/gen ]; then
 fi
 # (XP: GENLVL of the header pass, the debug print filter of base\published\componentid.tab)
 tool genlvl /work/nt/sdktools/genlvl
+# (XP: M4, the macro processor of sdktools, which the recipes of components run: mix.cpp and modeflag.h
+# of DirectSound, the headers of DirectInput, multimedia\published\directx\dinput)
+tool m4 /work/nt/sdktools/m4
 # (XP: GENERR, error.h of rtl from the table of generr.c, make-xplib.sh pass 0)
 tool generr /work/nt/sdktools/generr
 # (XP: GENSRV, the system service stubs of ke, make-xplib.sh pass 0; that of NT 4.0, below, no more)

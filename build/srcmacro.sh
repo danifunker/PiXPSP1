@@ -294,6 +294,9 @@ function take(line,    d, w, rest, c, more, n, v, f, old, out, i) {
     # a comment line, also one inside a definition continued over lines (nmake drops it
     # and the definition goes on)
     if (line ~ /^[ \t]*#/) return
+    # (and a comment at the end of a line, which nmake drops too: C_DEFINES=... -DNot_VxD # -DPROFILEREMIXING
+    # of DirectSound; ^# is a # kept)
+    if (index(line, "#")) { gsub(/\^#/, "\001", line); sub(/[ \t]*#.*/, "", line); gsub(/\001/, "#", line) }
     more = sub(/\\[ \t]*$/, "", line)
     if (cont != "") line = cont " " line
     if (more) { cont = line; return }

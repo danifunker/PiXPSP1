@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dmusic/dmscript/smartref.cpp
+#crlf
+=1 1 398
++    RiffIter ri = this->Descend();  // PiXP: ri is used after the loop (old for scope)
++
++    for (; ri; ++ri)
+=1 400 163

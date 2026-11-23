@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dsound/dsound/rfcircvec.inl
+#crlf
+=1 1 160
++	WriteLoop(rhs, &CRfCircVec::LIFORead);  // PiXP: member pointer with &
+=1 162 7
++	WriteLoop(rhs, &CRfCircVec::FIFORead);  // PiXP: member pointer with &
+=1 170 5
