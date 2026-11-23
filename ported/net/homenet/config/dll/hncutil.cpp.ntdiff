@@ -1,0 +1,5 @@
+#ntdiff nt/net/homenet/config/dll/hncutil.cpp
+#crlf
+=1 1 1485
++    *wsz = L'\0';  // PiXP: L'' (empty) was L'\0' to the old compiler
+=1 1487 3160

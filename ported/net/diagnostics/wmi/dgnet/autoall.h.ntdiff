@@ -1,0 +1,5 @@
+#ntdiff nt/net/diagnostics/wmi/dgnet/autoall.h
+#crlf
+=1 1 958
++    auto_handle<T>& m_ah;  // PiXP: a reference is never mutable
+=1 960 1662

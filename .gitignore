@@ -763,3 +763,9 @@ ported/multimedia/danim/src/lm/chrome/include/action.h
 ported/multimedia/danim/src/lm/control/engine.cpp
 ported/multimedia/dshow/h/ambase.h
 ported/public/sdk/inc/dxtmpl.h
+ported/net/diagnostics/wmi/dglogs/dglogscom.h
+ported/net/diagnostics/wmi/dgnet/autoall.h
+ported/base/crts/crtw32/iostream/istream.cpp
+ported/base/crts/crtw32/iostream/ostream.cpp
+ported/base/crts/crtw32/iostream/_iostrea.cpp
+ported/net/homenet/config/dll/hncutil.cpp
