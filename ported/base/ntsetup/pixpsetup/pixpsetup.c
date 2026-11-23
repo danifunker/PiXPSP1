@@ -70,12 +70,26 @@ Log (
     ...
     )
 {
+    static DWORD Start;
+    static BOOL Started;
     CHAR Line[512];
     DWORD Written;
+    ULONG Length;
     va_list Arguments;
 
+    //
+    // Each line with the seconds since the first one: where the time of the
+    // pass goes.
+    //
+
+    if (!Started) {
+        Start = GetTickCount();
+        Started = TRUE;
+    }
+
+    Length = sprintf(Line, "[%4lu] ", (GetTickCount() - Start) / 1000);
     va_start(Arguments, Format);
-    _vsnprintf(Line, sizeof(Line) - 3, Format, Arguments);
+    _vsnprintf(Line + Length, sizeof(Line) - 3 - Length, Format, Arguments);
     va_end(Arguments);
     Line[sizeof(Line) - 3] = 0;
     strcat(Line, "\r\n");
@@ -85,6 +99,269 @@ Log (
     }
 
     DbgPrint("PIXPSETUP: %s", Line);
+}
+
+//
+// The window of the setup pass. The pass takes a quarter of an hour and
+// more, and with nothing on the screen but the background of the desktop it
+// looked as if it had stopped: a window says that setup is at work, names
+// the step and what the step is busy with (the file it registers or copies,
+// the device it installs) and has a bar for how far the pass has come. The
+// bar is drawn here, not a control of the common controls: their assembly
+// is one of the things the pass installs.
+//
+
+#define STATUS_WIDTH    470
+#define STATUS_HEIGHT   132
+#define STATUS_MARGIN   14
+
+static HWND StatusWindow;
+static CRITICAL_SECTION StatusLock;
+static BOOL StatusStarted;
+static WCHAR StatusStep[128];
+static WCHAR StatusItem[MAX_PATH];
+static ULONG StatusPercent;
+static ULONG StatusBase;
+static ULONG StatusSpan;
+static ULONG StatusItems;
+static ULONG StatusDone;
+
+static
+LRESULT
+CALLBACK
+StatusWindowProc (
+    HWND Window,
+    UINT Message,
+    WPARAM WParam,
+    LPARAM LParam
+    )
+{
+    static const WCHAR Head[] = L"Please wait while Setup finishes installing Windows XP. "
+                                L"This can take 15 minutes or more; the computer restarts when it is done.";
+    PAINTSTRUCT Paint;
+    WCHAR Step[128];
+    WCHAR Item[MAX_PATH];
+    ULONG Percent;
+    RECT Rect;
+    RECT Fill;
+    HDC Dc;
+
+    switch (Message) {
+    case WM_PAINT:
+        EnterCriticalSection(&StatusLock);
+        wcscpy(Step, StatusStep);
+        wcscpy(Item, StatusItem);
+        Percent = StatusPercent;
+        LeaveCriticalSection(&StatusLock);
+        Dc = BeginPaint(Window, &Paint);
+        SelectObject(Dc, GetStockObject(DEFAULT_GUI_FONT));
+        SetBkMode(Dc, TRANSPARENT);
+        SetTextColor(Dc, GetSysColor(COLOR_BTNTEXT));
+        SetRect(&Rect, STATUS_MARGIN, 12, STATUS_WIDTH - STATUS_MARGIN, 44);
+        DrawTextW(Dc, Head, -1, &Rect, DT_WORDBREAK | DT_NOPREFIX);
+        SetRect(&Rect, STATUS_MARGIN, 54, STATUS_WIDTH - STATUS_MARGIN, 70);
+        DrawTextW(Dc, Step, -1, &Rect, DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+        SetRect(&Rect, STATUS_MARGIN, 72, STATUS_WIDTH - STATUS_MARGIN, 88);
+        DrawTextW(Dc, Item, -1, &Rect, DT_SINGLELINE | DT_PATH_ELLIPSIS | DT_NOPREFIX);
+        SetRect(&Rect, STATUS_MARGIN, 98, STATUS_WIDTH - STATUS_MARGIN, 118);
+        DrawEdge(Dc, &Rect, EDGE_SUNKEN, BF_RECT | BF_ADJUST);
+        FillRect(Dc, &Rect, (HBRUSH)(COLOR_WINDOW + 1));
+        Fill = Rect;
+        Fill.right = Rect.left + (Rect.right - Rect.left) * (Percent > 100 ? 100 : Percent) / 100;
+        FillRect(Dc, &Fill, (HBRUSH)(COLOR_HIGHLIGHT + 1));
+        EndPaint(Window, &Paint);
+        return 0;
+
+    case WM_CLOSE:
+
+        //
+        // It closes with the pass, not before.
+        //
+
+        return 0;
+    }
+
+    return DefWindowProcW(Window, Message, WParam, LParam);
+}
+
+static
+DWORD
+WINAPI
+StatusThread (
+    PVOID Parameter
+    )
+{
+    WNDCLASSW Class;
+    MSG Message;
+    RECT Rect;
+
+    RtlZeroMemory(&Class, sizeof(Class));
+    Class.lpfnWndProc = StatusWindowProc;
+    Class.hInstance = GetModuleHandleW(NULL);
+    Class.hCursor = LoadCursorW(NULL, (PCWSTR)IDC_APPSTARTING);
+    Class.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    Class.lpszClassName = L"PixpSetupStatus";
+    if (RegisterClassW(&Class) != 0) {
+        SetRect(&Rect, 0, 0, STATUS_WIDTH, STATUS_HEIGHT);
+        AdjustWindowRectEx(&Rect, WS_POPUP | WS_CAPTION, FALSE, WS_EX_DLGMODALFRAME);
+        StatusWindow = CreateWindowExW(WS_EX_DLGMODALFRAME,
+                                       Class.lpszClassName,
+                                       L"Windows XP Professional Setup",
+                                       WS_POPUP | WS_CAPTION,
+                                       (GetSystemMetrics(SM_CXSCREEN) - (Rect.right - Rect.left)) / 2,
+                                       (GetSystemMetrics(SM_CYSCREEN) - (Rect.bottom - Rect.top)) / 2,
+                                       Rect.right - Rect.left,
+                                       Rect.bottom - Rect.top,
+                                       NULL,
+                                       NULL,
+                                       Class.hInstance,
+                                       NULL);
+    }
+
+    if (StatusWindow != NULL) {
+        ShowWindow(StatusWindow, SW_SHOW);
+        UpdateWindow(StatusWindow);
+    }
+
+    SetEvent((HANDLE)Parameter);
+    if (StatusWindow == NULL) {
+        return GetLastError();
+    }
+
+    while (GetMessageW(&Message, NULL, 0, 0) > 0) {
+        TranslateMessage(&Message);
+        DispatchMessageW(&Message);
+    }
+
+    return 0;
+}
+
+static
+VOID
+StatusStart (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function shows the window of the setup pass, on a thread of its
+    own that answers its messages while the pass is at work.
+
+--*/
+
+{
+    HANDLE Ready;
+    HANDLE Thread;
+    DWORD ThreadId;
+
+    InitializeCriticalSection(&StatusLock);
+    StatusStarted = TRUE;
+    Ready = CreateEventW(NULL, TRUE, FALSE, NULL);
+    Thread = CreateThread(NULL, 0, StatusThread, Ready, 0, &ThreadId);
+    if (Thread == NULL) {
+        Log("the window of setup: no thread, error %lu", GetLastError());
+
+    } else {
+        WaitForSingleObject(Ready, 15000);
+        CloseHandle(Thread);
+        if (StatusWindow == NULL) {
+            Log("the window of setup is not there");
+        }
+    }
+
+    if (Ready != NULL) {
+        CloseHandle(Ready);
+    }
+}
+
+static
+VOID
+StatusRedraw (
+    VOID
+    )
+{
+    RECT Rect;
+
+    if (StatusWindow != NULL) {
+        SetRect(&Rect, 0, 50, STATUS_WIDTH, STATUS_HEIGHT);
+        InvalidateRect(StatusWindow, &Rect, TRUE);
+    }
+}
+
+static
+VOID
+StatusBegin (
+    IN PCWSTR Step,
+    IN ULONG Base,
+    IN ULONG Span,
+    IN ULONG Items
+    )
+
+/*++
+
+Routine Description:
+
+    This function begins a step of the pass: its name in the window, the
+    bar at Base percent, and Span percent of the bar for the Items the step
+    expects to do (StatusAdvance for each; none: the bar stays at Base).
+
+--*/
+
+{
+    if (!StatusStarted) {
+        return;
+    }
+
+    EnterCriticalSection(&StatusLock);
+    wcsncpy(StatusStep, Step, 127);
+    StatusStep[127] = 0;
+    StatusItem[0] = 0;
+    StatusBase = Base;
+    StatusSpan = Span;
+    StatusItems = Items;
+    StatusDone = 0;
+    StatusPercent = Base;
+    LeaveCriticalSection(&StatusLock);
+    StatusRedraw();
+}
+
+static
+VOID
+StatusName (
+    IN PCWSTR Item
+    )
+{
+    if (!StatusStarted) {
+        return;
+    }
+
+    EnterCriticalSection(&StatusLock);
+    wcsncpy(StatusItem, Item != NULL ? Item : L"", MAX_PATH - 1);
+    StatusItem[MAX_PATH - 1] = 0;
+    LeaveCriticalSection(&StatusLock);
+    StatusRedraw();
+}
+
+static
+VOID
+StatusAdvance (
+    VOID
+    )
+{
+    if (!StatusStarted) {
+        return;
+    }
+
+    EnterCriticalSection(&StatusLock);
+    StatusDone += 1;
+    if (StatusItems != 0) {
+        StatusPercent = StatusBase + StatusSpan * (StatusDone > StatusItems ? StatusItems : StatusDone) / StatusItems;
+    }
+
+    LeaveCriticalSection(&StatusLock);
+    StatusRedraw();
 }
 
 static
@@ -603,7 +880,12 @@ Routine Description:
     UNREFERENCED_PARAMETER(Context);
     UNREFERENCED_PARAMETER(Param2);
 
+    if (Notification == SPFILENOTIFY_STARTREGISTRATION) {
+        StatusName(Status->FileName);
+    }
+
     if (Notification == SPFILENOTIFY_ENDREGISTRATION) {
+        StatusAdvance();
         if (Status->FailureCode == SPREG_SUCCESS) {
             ControlsRegistered += 1;
 
@@ -1061,6 +1343,10 @@ Routine Description:
     WCHAR SourceFile[MAX_PATH * 2];
     UINT Result;
     DWORD Error;
+
+    if (Notification == SPFILENOTIFY_STARTCOPY) {
+        StatusName(((PFILEPATHS_W)Param1)->Target);
+    }
 
     switch (Notification) {
     case SPFILENOTIFY_NEEDMEDIA:
@@ -1871,6 +2157,8 @@ Routine Description:
             // return is left behind, with what it holds)
             //
 
+            StatusName(DeviceId);
+            StatusAdvance();
             Thread = CreateThread(NULL, 0, InstallDeviceThread, Context, 0, &ThreadId);
             if (Thread == NULL) {
                 InstallDeviceThread(Context);
@@ -2484,7 +2772,9 @@ Routine Description:
         return;
     }
 
+    StatusBegin(L"Making the Start menu", 28, 1, 0);
     CreateStartMenuItems(Inf);
+    StatusBegin(L"Installing components", 29, 9, SetupGetLineCountW(Inf, L"Infs.Always"));
     if (SetupFindFirstLineW(Inf, L"Infs.Always", NULL, &Context)) {
         do {
             if (InfField(&Context, 1, InfName, MAX_PATH) != NULL &&
@@ -2494,11 +2784,15 @@ Routine Description:
                 CopyComponentFiles(InfName, Section);
                 InstallProfileItems(InfName, Section);
             }
+
+            StatusAdvance();
         } while (SetupFindNextLine(&Context, &Context));
     }
 
     SetupCloseInfFile(Inf);
+    StatusBegin(L"Registering components", 38, 46, 280);
     RegisterOleControls(LateRegistration, 1);
+    StatusBegin(L"Installing the accessories and the other optional components", 84, 14, 60);
     Inf = SetupOpenInfFileW(L"sysoc.inf", NULL, INF_STYLE_WIN4, NULL);
     if (Inf == INVALID_HANDLE_VALUE) {
         Log("sysoc.inf: error %lu", GetLastError());
@@ -2542,6 +2836,7 @@ Routine Description:
                         //
 
                         if (Typical) {
+                            StatusAdvance();
                             CopyComponentFiles(InfName, Section);
                             if (InstallProfileItems(InfName, Section) != 0 &&
                                 !SetupInstallFromInfSectionW(NULL, Component, Section, SPINST_REGISTRY | SPINST_INIFILES,
@@ -2721,6 +3016,7 @@ Routine Description:
 
     SetProgramFilesDir();
 
+    StatusBegin(L"Making the user profiles", 2, 1, 0);
     if (!InitializeProfiles(TRUE)) {
         Log("InitializeProfiles: error %lu", GetLastError());
         Result = FALSE;
@@ -2731,6 +3027,7 @@ Routine Description:
     // (some set the security of files they copy).
     //
 
+    StatusBegin(L"Applying the default security", 3, 5, 0);
     InstallSecurity();
 
     //
@@ -2738,6 +3035,7 @@ Routine Description:
     // may ask for the folders of the shell).
     //
 
+    StatusBegin(L"Registering components", 8, 6, 12);
     RegisterOleControls(EarlyRegistration, 2);
     SetTimeCorrectionLimits();
 
@@ -2758,6 +3056,7 @@ Routine Description:
     // The device setup classes, their installers registered.
     //
 
+    StatusBegin(L"Installing the device classes", 14, 1, 0);
     InstallDeviceClasses();
 
     //
@@ -2766,6 +3065,7 @@ Routine Description:
     // of the root by those of the system.
     //
 
+    StatusBegin(L"Installing devices", 15, 13, 30);
     InstallPnpDevices();
 
     LeaveDevicesAsStarted();
@@ -2774,6 +3074,7 @@ Routine Description:
     // The Winsock catalog of TCP/IP.
     //
 
+    StatusBegin(L"Setting up the network", 28, 1, 0);
     InstallWinsockCatalog();
 
     //
@@ -2794,6 +3095,7 @@ Routine Description:
     // default user is saved.
     //
 
+    StatusBegin(L"Running the commands of the installation source", 98, 1, 0);
     ExecutePreinstallCommands();
 
     //
@@ -2804,6 +3106,7 @@ Routine Description:
     // at the first logon of an account.
     //
 
+    StatusBegin(L"Saving the settings of new users", 99, 0, 0);
     GetDefaultDirectory = (PGET_DEFAULT_DIRECTORY)GetProcAddress(UserEnv, "GetDefaultUserProfileDirectoryW");
     Length = MAX_PATH;
     if (GetDefaultDirectory == NULL || !GetDefaultDirectory(HiveFile, &Length)) {
@@ -2840,6 +3143,63 @@ Routine Description:
     }
 
     return Result;
+}
+
+static
+VOID
+InitializeInternetCache (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function has wininet.dll set up its cache as the system. The first
+    call of its cache interface makes the configuration of the machine,
+    HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\5.0\Cache
+    with a key each for the content, the cookies and the history. With GUI
+    setup the programs setup runs bring that about; here nothing calls the
+    cache. An account that is no administrator cannot make the key: at the
+    first logon of such a user wininet (in regsvr32, for the theme of the
+    user, where shdocvw asks the history for an address) found no
+    configuration it could open and fell back to a cache in the directory of
+    temporary files.
+
+--*/
+
+{
+    typedef BOOL (WINAPI *PGET_ENTRY_INFO)(PCSTR Url, PVOID Info, PDWORD Size);
+    static const WCHAR CacheKey[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\5.0\\Cache";
+    HMODULE Wininet;
+    PGET_ENTRY_INFO GetEntryInfo;
+    BYTE Info[1024];
+    DWORD Size = sizeof(Info);
+    HKEY Key;
+    LONG Error;
+
+    Wininet = LoadLibraryW(L"wininet.dll");
+    GetEntryInfo = Wininet == NULL ? NULL : (PGET_ENTRY_INFO)GetProcAddress(Wininet, "GetUrlCacheEntryInfoA");
+    if (GetEntryInfo == NULL) {
+        Log("the cache of wininet.dll: GetUrlCacheEntryInfoA is not there, error %lu", GetLastError());
+        return;
+    }
+
+    //
+    // An address that is in no cache: the answer is that it is not found,
+    // and the cache is set up by then.
+    //
+
+    GetEntryInfo("pixpsetup:", Info, &Size);
+    FreeLibrary(Wininet);
+    Error = RegOpenKeyExW(HKEY_LOCAL_MACHINE, CacheKey, 0, KEY_READ, &Key);
+    if (Error == ERROR_SUCCESS) {
+        RegCloseKey(Key);
+        Log("the cache of wininet.dll is set up for the machine");
+
+    } else {
+        Log("the cache of wininet.dll: %ws: error %ld", CacheKey, Error);
+    }
 }
 
 static
@@ -2981,6 +3341,8 @@ WinMain (
         return 0;
     }
 
+    StatusStart();
+    StatusBegin(L"Starting the security accounts", 0, 1, 0);
     if (!GetComputerNameW(ComputerName, &Length)) {
         Log("the name of the computer: error %lu", GetLastError());
         wcscpy(ComputerName, L"MACHINENAME");
@@ -2988,6 +3350,7 @@ WinMain (
 
     Result = WaitForSam();
     Log("the SAM service has started");
+    StatusBegin(L"Installing the shared assemblies", 1, 1, 0);
     InstallAssemblies();
     CreateSetupContext();
 
@@ -3008,6 +3371,14 @@ WinMain (
     }
 
     Result = InitializeUserProfiles() && Result;
+
+    //
+    // The cache of wininet.dll for the machine, with the profiles there.
+    //
+
+    StatusBegin(L"Setting up the Internet cache", 99, 0, 0);
+    InitializeInternetCache();
+    StatusBegin(L"Creating the user accounts", 99, 0, 0);
     Result = Result && SetDomains(ComputerName);
     if (Result && *CommandLine != 0) {
         Result = CreateUser(CommandLine);
@@ -3020,6 +3391,7 @@ WinMain (
 
     EndSetup();
     Log(Result ? "done" : "done, with errors");
+    StatusBegin(L"Setup is done. Windows restarts now.", 100, 0, 0);
     if (LogFile != INVALID_HANDLE_VALUE) {
         CloseHandle(LogFile);
     }

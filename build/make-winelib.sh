@@ -9,7 +9,7 @@
 #
 # Usage:  build/make-winelib.sh dlls/cabinet [LIBS-OF-WINE...]     # LIBS: libs/zlib, compiled in
 #         -> obj/xp/image/NAME.dll (or .exe), obj/xp/lib/NAME.lib
-#         ONLY="fdi.c" ...  those sources alone, their messages shown
+#         ONLY="fdi.c" ...  those sources alone, their messages shown (of a library: ONLY="libs/xml2/xmlIO.c")
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
@@ -47,6 +47,8 @@ for s in $SRCS; do
             widl -o "$GENM/$b$o" "$WINE/$MOD/$s" 2> "$GENM/widl.err" || echo "   no $b$o: $(head -1 "$GENM/widl.err")"
         done ;;
     *.y) bison -o "$GENM/$b.tab.c" --defines="$GENM/$b.tab.h" "$WINE/$MOD/$s" 2> "$GENM/bison.err" || echo "   no parser of $s: $(grep -m1 error "$GENM/bison.err")" ;;
+    # (of a .l its scanner, by flex, as tools/makedep.c names it: xslpattern.yy.c of msxml3)
+    *.l) flex -o "$GENM/$b.yy.c" "$WINE/$MOD/$s" 2> "$GENM/flex.err" || echo "   no scanner of $s: $(head -1 "$GENM/flex.err")" ;;
     esac
 done
 # (and dlldata.c, the class factory and registration of the proxies, of all the .idl that have them:
@@ -95,7 +97,10 @@ DEFS="-D__WINESRC__ -D_ARM_ -D__arm__ -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS
 for l in $XLIBS; do case $l in libs/zlib) DEFS="$DEFS -DFAR= -DZ_SOLO" ;; esac; done
 # (TOMCRYPT_PE_CFLAGS, and the EXTRADEFS of the library itself: its sources and those of rsaenh; the
 # byte order said, which its header knows of the compilers of GNU for ARM only)
-for l in $XLIBS; do case $l in libs/tomcrypt) INC="$INC -I$WS/libs/tomcrypt/src/headers"; DEFS="$DEFS -DLTC_NO_PROTOTYPES -DLTC_SOURCE -DLTC_NO_TEST -DMP_32BIT= -DENDIAN_LITTLE -DENDIAN_32BITWORD" ;; esac; done
+# (XML2_PE_CFLAGS and XSLT_PE_CFLAGS, of libxml2 and libxslt, which msxml3 is built of; XSLT_PE_CFLAGS includes
+# those of libxml2, as the configure of Wine has XSLT require XML2)
+for l in $XLIBS; do case $l in libs/xml2) INC="$INC -I$WS/libs/xml2/include"; DEFS="$DEFS -DLIBXML_STATIC" ;; libs/xslt) INC="$INC -I$WS/libs/xslt/libxslt -I$WS/libs/xslt"; DEFS="$DEFS -DLIBXSLT_STATIC" ;; esac; done
+for l in $XLIBS; do case $l in libs/tomcrypt)INC="$INC -I$WS/libs/tomcrypt/src/headers"; DEFS="$DEFS -DLTC_NO_PROTOTYPES -DLTC_SOURCE -DLTC_NO_TEST -DMP_32BIT= -DENDIAN_LITTLE -DENDIAN_32BITWORD" ;; esac; done
 # (no intrinsic functions: the C run-time headers of Wine define some of those the compiler has built in)
 OPT="-nologo -c -O2 -Oi- -Zl -Gy -GS- -W0 -Zc:wchar_t- -FI/work/RASPI/tools/wine/winecompat.h"
 fail=0
@@ -119,9 +124,13 @@ for s in $(ls $GM/*.c 2>/dev/null); do [ -z "$ONLY" ] || continue; DEFS=$DEFS0; 
 DEFS=$DEFS0
 # (the libraries of Wine the module compiles in: libs/zlib)
 # (all its sources, those of its subdirectories too: libs/tomcrypt)
-for l in $XLIBS; do for s in $(cd $WS/$l && find . -name "*.c" | sed "s|^\./||" | sort); do [ -z "$ONLY" ] || continue; mkdir -p $T/xl; cc $WS/$l/$s $T/xl/$(basename $l)_$(echo ${s%.c} | tr / _).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
+# (an external library of Wine, libs/..., without __WINESRC__, as its makefiles compile them: under it the headers
+# of Wine forbid what such a library uses, strncpy in xmlIO.c of libxml2; a part of a module of Wine compiled in,
+# dlls/gdi32/uniscribe, with it)
+for l in $XLIBS; do case $l in libs/*) DEFS=$(echo " $DEFS0 " | sed "s/ -D__WINESRC__ / /") ;; *) DEFS=$DEFS0 ;; esac; for s in $(cd $WS/$l && find . -name "*.c" | sed "s|^\./||" | sort); do [ -z "$ONLY" ] || case " $ONLY " in *" $l/$s "*) ;; *) continue ;; esac; mkdir -p $T/xl; cc $WS/$l/$s $T/xl/$(basename $l)_$(echo ${s%.c} | tr / _).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
 # (as a library, of which the linker takes what the module refers to, as the makefiles of Wine link it:
 # tomcrypt has algorithms rsaenh does not use, whose tests are not in the tree of Wine)
+DEFS=$DEFS0
 XL=; if ls $T/xl/*.obj > /dev/null 2>&1; then lib -nologo -out:$T/xlibs.lib $T/xl/*.obj > /dev/null 2>&1; XL=$T/xlibs.lib; fi
 # (and winecrt0, the start-up library of the modules of Wine, as a library: the entry of a DLL or a
 # program, the default DllMain and DllGetVersion, the debug channels; with the compatibility source of
@@ -131,11 +140,11 @@ if [ -z "$ONLY" ]; then
     mkdir -p $T/crt0
     for s in $WS/dlls/winecrt0/*.c /work/RASPI/tools/wine/winecompat*.c; do
         case $(basename $s) in arm64ec.c|dll_soinit.c|exception.c|setjmp.c|unix_lib.c|exe16_entry.c|crt_dllmain.c|crt_fltused.c) continue ;; esac
-        cl $OPT -showIncludes $DEFS $INC -Fo$T/crt0/$(basename ${s%.c}).obj $s > $T/crt0/$(basename ${s%.c}).err 2>&1 || echo "   (winecrt0: $(basename $s) not compiled: $(grep -m1 -E "error|fatal" $T/crt0/$(basename ${s%.c}).err | sed "s/.*[\\\\\\/]//" | cut -c1-100))"
+        cl $OPT -showIncludes $DEFS $INC -Fo$T/crt0/$(basename ${s%.c}).obj $s > $T/crt0/$(basename ${s%.c}).err 2>&1 || echo "   (winecrt0: $(basename $s) not compiled: $(grep -v "^Note: including" $T/crt0/$(basename ${s%.c}).err | grep -m1 -E "error|fatal" | sed "s/.*[\\\\\\/]//" | cut -c1-100))"
     done
     lib -nologo -out:$T/winecrt0.lib $T/crt0/*.obj > /dev/null 2>&1
 fi
-[ -z "$ONLY" ] || { for e in $T/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error" $e | head -${ERRS:-20} | sed "s/^Z:[^ ]*[\\\\\\/]//"; }; done; }
+[ -z "$ONLY" ] || { for e in $T/*.err $T/xl/*.err; do [ -s $e ] && { echo "--- $(basename $e .obj.err)"; grep -E "error" $e | head -${ERRS:-20} | sed "s/^Z:[^ ]*[\\\\\\/]//"; }; done; }
 cat $T/*.err $T/xl/*.err $T/crt0/*.err 2>/dev/null | tr -d "\r" | tr "\\\\" / | sed -n "s|^Note: including file: *[A-Za-z]:/work/\\(wine[a-z]*/.*\\)|\\1|p" | sort -u > $IMG/$NAME.wine-files
 echo "   $n compiled, $fail failed"
 [ $fail -eq 0 ] && [ -z "$ONLY" ] || exit 1
@@ -155,6 +164,14 @@ if [ -f $D/$NAME.spec ]; then
     echo "   wrote obj/xp/lib/$NAME.lib (import library)"
     DEFA=-def:$T/$NAME.def
 fi
+# (the forwards of the .spec, NAME=DLL.ROUTINE: the linker writes one only when ROUTINE resolves, from an import
+# library of DLL; one is made of the routines forwarded to it, which the DLL may export PRIVATE, outside its
+# own: DllGetClassObject of msxml2, a forward to msxml3)
+FWDL=
+for d in $(sed -n "s/^ *[A-Za-z_0-9@?]*=\([A-Za-z_0-9]*\)\.[A-Za-z_0-9@?]*.*/\1/p" $T/$NAME.def 2>/dev/null | sort -u); do
+    { echo "LIBRARY $d"; echo "EXPORTS"; sed -n "s/^ *[A-Za-z_0-9@?]*=$d\.\([A-Za-z_0-9@?]*\).*/    \1/p" $T/$NAME.def | sort -u; } > $T/fwd_$d.def
+    lib -nologo -machine:arm -def:$T/fwd_$d.def -name:$d.dll -out:$T/fwd_$d.lib > $T/fwd_$d.err 2>&1 && FWDL="$FWDL $T/fwd_$d.lib"
+done
 # the import libraries of the port for what it imports, and the C run-time
 LIBS=
 for i in $IMPORTS kernel32 ntdll lz32; do
@@ -176,7 +193,7 @@ for i in $(mkvar DELAYIMPORTS); do f=$(find $IL -maxdepth 1 -iname "$i.lib" | he
 [ -z "$DLF" ] || DLH=$(find $IL -maxdepth 1 -iname delayload.lib | head -1)
 case $EXT in exe) KIND="-entry:__wine_spec_exe_entry -subsystem:console" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
 link -nologo -machine:arm -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
-     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $XL $T/winecrt0.lib $RES $LIBS \
+     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $XL $T/winecrt0.lib $RES $LIBS $FWDL \
      /work/RASPI/obj/um/msvcrt.lib /work/RASPI/obj/libcntpr.lib > $T/link.err 2>&1
 cp $T/link.err $IMG/$NAME.link.err
 tr -d "\r" < $T/link.err | grep -E "LNK2001|LNK2019" | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved

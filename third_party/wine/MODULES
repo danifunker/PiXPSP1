@@ -6,3 +6,6 @@ dlls/vbscript
 dlls/oleaut32
 dlls/usp10 dlls/gdi32/uniscribe
 dlls/rsaenh libs/tomcrypt
+# (msxml3: MSXML 3.0, which no Microsoft tree has, with the libxml2 and libxslt of Wine compiled in; msxml2: Wine's forwarder to it)
+dlls/msxml3 libs/xml2 libs/xslt
+dlls/msxml2
