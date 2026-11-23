@@ -1,0 +1,25 @@
+#ntdiff nt/shell/ext/mlang/hzgbobj.cpp
+#crlf
++// PiXP: &Class::member for the conversion and font-name methods assigned to pointers to members, as a newer compiler wants
+=1 1 25
++	m_pfnConv = &CInccHzGbIn::ConvMain;
++	m_pfnCleanUp = &CInccHzGbIn::CleanUpMain;
+=1 28 38
++			m_pfnConv = &CInccHzGbIn::ConvTilde;
++			m_pfnCleanUp = &CInccHzGbIn::CleanUpTilde;
+=1 68 6
++			m_pfnConv = &CInccHzGbIn::ConvDoubleByte;
++			m_pfnCleanUp = &CInccHzGbIn::CleanUpDoubleByte;
+=1 76 23
++	m_pfnConv = &CInccHzGbIn::ConvMain;
++	m_pfnCleanUp = &CInccHzGbIn::CleanUpMain;
+=1 101 29
++	m_pfnConv = &CInccHzGbIn::ConvMain;
++	m_pfnCleanUp = &CInccHzGbIn::CleanUpMain;
+=1 132 11
++	m_pfnConv = &CInccHzGbIn::ConvMain;
++	m_pfnCleanUp = &CInccHzGbIn::CleanUpMain;
+=1 145 32
++	m_pfnConv = &CInccHzGbIn::ConvMain;
++	m_pfnCleanUp = &CInccHzGbIn::CleanUpMain;
+=1 179 211

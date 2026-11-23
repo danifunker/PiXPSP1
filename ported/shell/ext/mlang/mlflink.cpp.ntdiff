@@ -1,0 +1,10 @@
+#ntdiff nt/shell/ext/mlang/mlflink.cpp
+#crlf
++// PiXP: &Class::member for the conversion and font-name methods assigned to pointers to members, as a newer compiler wants
+=1 1 1466
++        hr = MapFontCodePages(fm, &CMLFLink::GetFaceNameRegistry);
+=1 1468 2
++            hr = MapFontCodePages(fm, &CMLFLink::GetFaceNameGDI);
+=1 1471 3
++            hr = MapFontCodePages(fm, &CMLFLink::GetFaceNameMIME);
+=1 1475 2400

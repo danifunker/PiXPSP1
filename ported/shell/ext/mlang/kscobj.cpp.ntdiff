@@ -1,0 +1,34 @@
+#ntdiff nt/shell/ext/mlang/kscobj.cpp
+#crlf
++// PiXP: &Class::member for the conversion and font-name methods assigned to pointers to members, as a newer compiler wants
+=1 1 25
++	m_pfnConv = &CInccKscIn::ConvMain;
++	m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 28 42
++		m_pfnConv = &CInccKscIn::ConvEsc;
++		m_pfnCleanUp = &CInccKscIn::CleanUpEsc;
+=1 72 55
++		m_pfnConv = &CInccKscIn::ConvIsoIn;
++		m_pfnCleanUp = &CInccKscIn::CleanUpIsoIn;
+=1 129 3
++		m_pfnConv = &CInccKscIn::ConvMain;
++		m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 134 15
++	m_pfnConv = &CInccKscIn::ConvMain;
++	m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 151 11
++		m_pfnConv = &CInccKscIn::ConvIsoInKr;
++		m_pfnCleanUp = &CInccKscIn::CleanUpIsoInKr;
+=1 129 3
++		m_pfnConv = &CInccKscIn::ConvMain;
++		m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 169 16
++	m_pfnConv = &CInccKscIn::ConvMain;
++	m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 187 13
++	m_pfnConv = &CInccKscIn::ConvMain;
++	m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 202 22
++	m_pfnConv = &CInccKscIn::ConvMain;
++	m_pfnCleanUp = &CInccKscIn::CleanUpMain;
+=1 226 235
