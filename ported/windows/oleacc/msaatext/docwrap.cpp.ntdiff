@@ -1,0 +1,138 @@
+#ntdiff nt/windows/oleacc/msaatext/docwrap.cpp
+#crlf
++// PiXP: typename for the types of the template parameter DocTraits (a newer compiler wants it)
+=1 1 185
++//    typename DocTraits::IDoc *               m_pDoc;
++    typename DocTraits::IDocSEHWrap            m_pDoc;
+=1 188 2
++    typename DocTraits::CDocWrap *           m_pLockRequestedBy;
+=1 191 7
++    typename DocTraits::CSinkWrap *          m_pSinkWrap;
+=1 199 9
++    List_dl< typename DocTraits::CDocWrap >  m_DocWraps;
+=1 209 44
++        _SetDoc( static_cast< typename DocTraits::IDoc * >( pDoc ) );
+=1 254 5
++        return _CreateWrappedDoc( reinterpret_cast< typename DocTraits::IDoc ** >( ppDoc ) );
+=1 260 4
++        for( Iter_dl < typename DocTraits::CDocWrap > i ( m_DocWraps ) ; ! i.AtEnd() ; )
++        {
++			Iter_dl < typename DocTraits::CDocWrap > dead = i;
+=1 267 13
++    void DocWrap_NotifyDisconnect( typename DocTraits::CDocWrap * pFrom )
+=1 281 9
++    HRESULT DocWrap_HandleRequestLock( typename DocTraits::CDocWrap * pFrom, DWORD dwLockFlags, HRESULT * phrSession )
+=1 291 131
++        for( Iter_dl< typename DocTraits::CDocWrap > i ( m_DocWraps ) ; ! i.AtEnd() ; i++ )
+=1 423 49
++                HRESULT hr = m_pDoc->UnadviseSink( static_cast< typename DocTraits::ICicSink * >( m_pSinkWrap ) );
+=1 473 44
++            HRESULT hr = m_pDoc->AdviseSink( __uuidof( DocTraits::ICicSink ), static_cast< typename DocTraits::ICicSink * >( m_pSinkWrap ), NewMask );
++            if( hr != S_OK )
++            {
++                hr = m_pDoc->AdviseSink( __uuidof( DocTraits::ISink ), static_cast< typename DocTraits::ISink * >( m_pSinkWrap ), NewMask );
+=1 521 28
++        for( Iter_dl< typename DocTraits::CDocWrap > i ( m_DocWraps ) ; ! i.AtEnd() ; i++ )
+=1 550 4
++                typename DocTraits::ISinkEx * pSink = static_cast< typename DocTraits::ISinkEx * >( i->m_Sink.m_pSink );
+=1 555 6
++        for( Iter_dl < typename DocTraits::CDocWrap > j ( m_DocWraps ) ; ! j.AtEnd() ; )
++        {
++			Iter_dl < typename DocTraits::CDocWrap > DocToDelete = j;
+=1 564 21
++        for( Iter_dl< typename DocTraits::CDocWrap > i ( m_DocWraps ) ; ! i.AtEnd() ; i++ )
+=1 586 23
++            typename DocTraits::ISink * pSink = static_cast< typename DocTraits::ISink * > ( m_pLockRequestedBy->m_Sink.m_pSink );
+=1 610 29
++                for( Iter_dl< typename DocTraits::CDocWrap > i ( m_DocWraps ) ; ! i.AtEnd() ; i++ )
+=1 640 13
++                            typename DocTraits::ISink * pSink = static_cast< typename DocTraits::ISink * > ( i->m_Sink.m_pSink );
+=1 654 48
++    void _SetDoc( typename DocTraits::IDoc * pDoc )
+=1 703 8
++    HRESULT _CreateWrappedDoc( typename DocTraits::IDoc ** ppDoc )
+=1 712 4
++        typename DocTraits::CDocWrap * pCDocWrap;
+=1 717 127
++//  This class derives from the full Cicero doc interface (typename DocTraits::ICicDoc -
+=1 845 7
++//  (typename DocTraits::CDocWrap - which is a typedef for CDocWrapACP/Anchor), instead
+=1 853 10
++    public Link_dl< typename _DocTraits::CDocWrap >,
+=1 864 20
++    COM_INTERFACE_ENTRY( typename DocTraits::IDoc )
++	COM_INTERFACE_ENTRY( typename DocTraits::ICicDoc )
++    COM_INTERFACE_ENTRY( typename DocTraits::IDocEx )
+=1 887 23
++    friend typename DocTraits::CSinkWrap;
+=1 911 13
++//    typename DocTraits::IDoc *       m_pDoc;
++    typename DocTraits::IDocSEHWrap  m_pDoc;
+=1 926 2
++    typename DocTraits::IDocEx *     m_pDocEx;
+=1 929 71
++        for( Iter_dl < typename DocTraits::CDocWrap > i ( m_pMgr->m_DocWraps ) ; ! i.AtEnd() ; i++ )\
++        {\
++            typename DocTraits::ISink * pSink = static_cast< typename DocTraits::ISink * >( i->m_Sink.m_pSink );\
+=1 1003 1
++            typename DocTraits::CDocWrap * pTheDoc = i;\
+=1 1005 39
++        m_pMgr->DocWrap_NotifyDisconnect( static_cast< typename DocTraits::CDocWrap * >( this ) );
+=1 1045 6
++    void Init( CWrapMgr< DocTraits > *  pMgr, typename DocTraits::IDoc * pDoc )
+=1 1052 149
++        typename DocTraits::CDocWrap * pThisAsDerived = static_cast< typename DocTraits::CDocWrap * >( this );
+=1 1202 11
++    DocWrap_FORWARD_READLOCK( QueryInsert,   	5,  ( typename DocTraits::PosType,       InsertStart,
++    												  typename DocTraits::PosType,       InsertEnd,
++    												  ULONG,					cch,
++                                                      typename DocTraits::PosType *,     ppaInsertStart,
++                                                      typename DocTraits::PosType *,     ppaInsertEnd ) )
+=1 1218 11
++    DocWrap_FORWARD_READLOCK( GetFormattedText, 3,  ( typename DocTraits::PosType,       Start,
++                                                      typename DocTraits::PosType,       End,
+=1 1231 3
++													  typename DocTraits::PosType,       Start,
++                                                      typename DocTraits::PosType,       End,
+=1 1236 3
++    DocWrap_FORWARDEXT( ScrollToRect,           4,  ( typename DocTraits::PosType,       Start,
++                                                      typename DocTraits::PosType,       End,
+=1 1241 138
++    DocWrap_FORWARD_READLOCK( RequestAttrsAtPosition, 4,  ( typename DocTraits::PosType,       Pos,
+=1 1380 4
++                                                4,  ( typename DocTraits::PosType,       Pos,
+=1 1385 35
++    void ProcessInsertEmbeddedOnTextChange( typename DocTraits::ISink * pSink, DWORD dwFlags, IAnchor * paPos )
+=1 1421 67
++//	DocWrap_FORWARD_READLOCK( RequestAttrsAtPosition,    4,  ( typename DocTraits::PosType,       Pos,
+=1 1489 4
++//												4,  ( typename DocTraits::PosType,       Pos,
+=1 1494 30
++    HRESULT STDMETHODCALLTYPE RequestAttrsAtPosition ( typename DocTraits::PosType	Pos,
+=1 1525 362
++//  sink (typename DocTraits::ICicSink - which is a typedef for ITfTextStoreSink[Anchor]),
+=1 1888 20
++    COM_INTERFACE_ENTRY( typename DocTraits::ISink )
++	COM_INTERFACE_ENTRY( typename DocTraits::ICicSink )
+=1 1910 17
++            for( Iter_dl< typename DocTraits::CDocWrap > i ( pTHIS->m_pMgr->m_DocWraps ) ; ! i.AtEnd(); i++ )
+=1 1928 23
++    List_dl< typename DocTraits::CDocWrap > *  m_pDocs;
+=1 1952 12
++        for( Iter_dl < typename DocTraits::CDocWrap > i ( *m_pDocs ) ; ! i.AtEnd() ; i++ )\
++        {\
++            typename DocTraits::ISink * pSink = static_cast< typename DocTraits::ISink * >( i->m_Sink.m_pSink );\
+=1 1967 22
++        for( Iter_dl < typename DocTraits::CDocWrap > i ( *m_pDocs ) ; ! i.AtEnd() ; i++ )\
+=1 1990 3
++				CComPtr< typename DocTraits::ICicSink > pTheSink;\
++        		HRESULT hr = i->m_Sink.m_pSink->QueryInterface( __uuidof(typename DocTraits::ICicSink), (void **)&pTheSink );\
+=1 1995 30
++    void Init( CWrapMgr< DocTraits > * pMgr, List_dl< typename DocTraits::CDocWrap > * pDocs )
+=1 2026 18
++        typename DocTraits::ICicSink * pTheSink = NULL;
+=1 2045 3
++		for( Iter_dl< typename DocTraits::CDocWrap > i ( m_pMgr->m_DocWraps ) ; ! i.AtEnd(); i++ )
+=1 2049 3
++                if( i->m_Sink.m_pSink->QueryInterface( __uuidof(typename DocTraits::ICicSink), (void **)&pTheSink ) == S_OK )
+=1 2053 256
