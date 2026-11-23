@@ -8,7 +8,7 @@
 use strict;
 my ($lib, $re) = @ARGV; $re = qr/$re/ if defined $re;
 open(my $f, '<:raw', $lib) or die "$lib: $!\n"; my $a = do { local $/; <$f> };
-my (%guid, $long);
+my (%guid, %dbid, $long);
 # (or a single object: hlinkuuid.obj)
 if (substr($a, 0, 8) ne "!<arch>\n") { obj($a); $a = "" }
 for (my $p = 8; $p + 60 <= length $a;) {
@@ -36,8 +36,11 @@ sub obj {
         my ($rawsize, $raw, $nrel, $flags) = @$c[3, 4, 7, 9];
         next if $nrel || !$raw || ($flags & 0x20) || !($flags & 0x40) || ($flags & 0x80000000);
         my $end = $rawsize; for (@{$at{$s}}) { $end = $_ if $_ > $val && $_ < $end }
-        next unless $end - $val == 16;
         (my $c_name = $n) =~ s/^_//; next unless $c_name =~ /^[A-Za-z_]\w*$/;
+        # (and the OLE DB column identifiers, DBID: a GUID, its kind and a property id, 24 bytes with no
+        # pointer in them, DB_NULLID and DBCOLUMN_* of oledbdat.obj in mdacuuid.lib, which iasrecst.dll links through uuid.lib)
+        if ($end - $val == 24 && $c_name =~ /^DB/) { $dbid{$c_name} //= substr($m, $raw + $val, 24); next }
+        next unless $end - $val == 16;
         next if defined $re && $c_name !~ $re;
         $guid{$c_name} //= substr($m, $raw + $val, 16);
     }
@@ -47,4 +50,8 @@ print "typedef struct { unsigned long a; unsigned short b, c; unsigned char d[8]
 for my $n (sort keys %guid) {
     my ($x, $b, $c, @d) = unpack('VvvC8', $guid{$n});
     printf "__declspec(selectany) extern const XPGUID %s = { 0x%08x, 0x%04x, 0x%04x, { %s } };\n", $n, $x, $b, $c, join(', ', map { sprintf '0x%02x', $_ } @d);
+}
+print "typedef struct { unsigned char b[24]; } XPDBID;\n" if %dbid;
+for my $n (sort keys %dbid) {
+    printf "__declspec(selectany) extern const XPDBID %s = { { %s } };\n", $n, join(', ', map { sprintf '0x%02x', $_ } unpack('C24', $dbid{$n}));
 }

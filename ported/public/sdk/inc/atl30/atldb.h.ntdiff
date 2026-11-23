@@ -1,0 +1,9 @@
+#ntdiff nt/public/sdk/inc/atl30/atldb.h
+#crlf
+=1 1 762
++BOOL InRange(const T& val, const T& valMin, const T& valMax)  // PiXP: const references: the callers pass temporaries
+=1 764 5245
++	public CComObjectRootEx<typename CreatorClass::_ThreadModel>,  // PiXP: typename
+=1 6010 3
++	public IRowsetInfoImpl<T, typename CreatorClass::_PropClass>,  // PiXP: typename
+=1 6014 418

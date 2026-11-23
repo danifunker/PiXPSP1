@@ -1,0 +1,14 @@
+#ntdiff nt/net/ias/services/inc/hashtbl.h
+#crlf
+=1 1 79
++class ExtractFirst : public std::unary_function<T, const typename T::first_type&>  // PiXP: typename
++{
++public:
++   const typename T::first_type& operator()(const T& X) const
+=1 84 90
++// Overloadings of the above to hash strings. (PiXP: explicit specializations, with template<>)
++//////////
++template <> inline ULONG hash<char>(const char* key)
+=1 177 5
++template <> inline ULONG hash<wchar_t>(const wchar_t* key)
+=1 183 502

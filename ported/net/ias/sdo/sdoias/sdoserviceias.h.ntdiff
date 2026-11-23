@@ -1,0 +1,5 @@
+#ntdiff nt/net/ias/sdo/sdoias/sdoserviceias.h
+#crlf
+=1 1 137
++	~CSdoServiceIAS() throw();  // PiXP: as the destructor of CSdo it overrides: its _variant_t member would make it throw(_com_error)
+=1 139 61

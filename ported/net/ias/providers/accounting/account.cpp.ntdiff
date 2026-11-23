@@ -1,0 +1,9 @@
+#ntdiff nt/net/ias/providers/accounting/account.cpp
+#crlf
+=1 1 232
++               format = &Accountant::formatODBCRecord;  // PiXP: member pointer with &
+=1 234 3
++               format = &Accountant::formatW3CRecord;  // PiXP: member pointer with &
+=1 238 33
++      FormattedBuffer buffer(format == &Accountant::formatODBCRecord ? '\"' : '\0');
+=1 272 368

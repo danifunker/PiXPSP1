@@ -1,0 +1,5 @@
+#ntdiff nt/net/ias/services/inc/hashmap.h
+#crlf
+=1 1 51
++   typedef typename table_type::const_iterator const_iterator;  // PiXP: typename
+=1 53 76
