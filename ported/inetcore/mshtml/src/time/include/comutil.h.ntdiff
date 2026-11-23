@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/mshtml/src/time/include/comutil.h
+#crlf
+=1 1 154
++// PiXP: typename for the dependent type (a newer compiler wants it)
++typename ITIMEDispatchImpl<T, piid, ptszIndex, tihclass>::_tihclass
+=1 156 4

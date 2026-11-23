@@ -4,7 +4,7 @@
 # compiled once more with other defines and common.lib, "lib /out:$@ $**"). For build/make-xplib.sh:
 #   L name.lib                     a library to make, then what goes in it:
 #   O name.obj source -Dx -Dy      an object: the source compiled with the defines of its recipe
-#   A name.lib                     a library of the component
+#   A name.lib                     a library of the component (or name.obj, an object of NTTARGETFILES)
 # A target that names no file (all_common) stands for its dependents.
 use strict;
 my (%deps, %rec, $cur);
@@ -20,7 +20,9 @@ my (%seen, @libs);
 sub want {
     my $t = base(shift);
     return if $seen{$t}++;
-    if ($t =~ /\.lib$/) { push @libs, $t if exists $deps{$t} && $rec{$t} =~ /^\s*-?lib\s/mi }
+    # (or one its recipe copies of an object, "copy $? $@": mmpguid.lib of inetcore\mshtml\src\time\idl, the
+    # object under the name of a library, which the linker takes as the object: a library of that object)
+    if ($t =~ /\.lib$/) { push @libs, $t if exists $deps{$t} && $rec{$t} =~ /^\s*(?:-?lib|copy)\s/mi }
     elsif ($t !~ /\./) { want($_) for @{$deps{$t} || []} }
 }
 want($_) for @ARGV;
@@ -34,7 +36,10 @@ for my $l (@libs) {
             my $src = $deps{$b}[0]; $src =~ tr{\\}{/};
             my @d = $rec{$b} =~ /(?<=\s)[-\/]D([A-Za-z_][A-Za-z0-9_]*(?:=[^\s"]+)?)/g;
             push @out, "O $b $src " . join(' ', map { "-D$_" } @d);
-        } else { $ok = 0 }
+        # (an object of no rule here: one of the objects of NTTARGETFILES the build compiles beside the
+        # libraries, mstimep_i.obj of prxyguid.lib in time\idlproxy, of the source MIDL made)
+        } elsif ($b =~ /\.obj$/) { push @out, "A $b" }
+        else { $ok = 0 }
     }
     print "$_\n" for $ok ? @out : ();
 }
