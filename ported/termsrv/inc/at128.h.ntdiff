@@ -1,0 +1,7 @@
+#ntdiff nt/termsrv/inc/at128.h
+#crlf
+=1 1 988
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks (XP s default kept beside them)
++#define TS_OFFSCREEN_CACHE_SIZE_CLIENT_DEFAULT    (2560)    
++#define TS_OFFSCREEN_CACHE_SIZE_SERVER_DEFAULT    (2560 * 3)
+=1 989 2109

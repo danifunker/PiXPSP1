@@ -1,0 +1,28 @@
+#ntdiff nt/termsrv/inc/at120ex.h
+#crlf
+=1 1 130
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: licensing packets encrypted from the server to the client
++#define RDP_SEC_LICENSE_ENCRYPT_SC  0x0200
+=1 131 68
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: the security header of FIPS encryption
++typedef struct tagRNS_SECURITY_HEADER2
++{
++    TSUINT16 flags;
++    TSUINT16 flagsHi;   
++    TSUINT16 length;    // length of the this header
++    TSUINT8  version;
++#define TSFIPS_VERSION1 1
++    TSUINT8  padlen;    // length of the padding in the encrypted data, has to be next to last
++    TSINT8   dataSignature[MAX_SIGN_SIZE];
++} RNS_SECURITY_HEADER2, FAR *PRNS_SECURITY_HEADER2;
++typedef RNS_SECURITY_HEADER2 UNALIGNED FAR *PRNS_SECURITY_HEADER2_UA;
+=1 198 81
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: flags of the V3 redirection packet
++#define LB_DONTSTOREUSERNAME    0x20
++#define LB_SMARTCARD_LOGON      0x40
++#define LB_NOREDIRECT           0x80
+=1 279 333
++#define TS_CLUSTER_REDIRECTION_VERSION4             0x3 // PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks
+=1 612 4
++#define TS_CLUSTER_REDIRECTED_SMARTCARD             0x40 // PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks
+=1 616 84

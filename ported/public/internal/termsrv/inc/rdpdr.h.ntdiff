@@ -1,0 +1,9 @@
+#ntdiff nt/public/internal/termsrv/inc/rdpdr.h
+#crlf
+=1 1 962
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient\rdpdr), which the XP SP1 tree lacks
++typedef struct _RDP_FILE_ALLOCATION_INFORMATION {
+=1 909 1
++} RDP_FILE_ALLOCATION_INFORMATION;
++typedef UNALIGNED RDP_FILE_ALLOCATION_INFORMATION * PRDP_FILE_ALLOCATION_INFORMATION;
+=1 962 573

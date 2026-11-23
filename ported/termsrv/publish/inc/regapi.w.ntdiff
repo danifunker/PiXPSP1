@@ -1,0 +1,11 @@
+#ntdiff nt/termsrv/publish/inc/regapi.w
+#crlf
+=1 1 676
++//
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: the FIPS encryption level and the LSA policy of FIPS algorithms
++//
++#define REG_FIPS_ENCRYPTION_LEVEL       0x00000004
++
++#define  TS_FIPS_POLICY                 L"System\\CurrentControlSet\\Control\\LSA"
++#define  FIPS_ALGORITH_POLICY           L"FipsAlgorithmPolicy"      
+=1 676 3

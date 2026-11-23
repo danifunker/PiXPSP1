@@ -1,0 +1,6 @@
+#ntdiff nt/termsrv/publish/inc/tserrs.w
+#crlf
+=1 1 43
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: the client has FIPS set but the server does not know FIPS
++#define TS_ERRINFO_SERVER_DENIED_CONNECTION_FIPS             0x00000008
+=1 43 35

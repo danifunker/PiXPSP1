@@ -1,0 +1,21 @@
+#ntdiff nt/termsrv/inc/tssec.h
+#crlf
+=1 1 56
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: FIPS encryption
++#define MAX_SIGNKEY_SIZE            20  // maximum size of a signing key
++#define MAX_FIPS_SESSION_KEY_SIZE   24  // maximum size of a session key
++#define	MAX_SIGN_SIZE               8  // maximum size of signed data
++#define DES3_KEYLEN                 21  // size of 3des key
++#define FIPS_BLOCK_LEN              8   // block size for FIPS 
++
++#define CLIENT_RANDOM_MAX_SIZE      512
+=1 56 7
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks
++#define SM_FIPS_ENCRYPTION_FLAG         0x10
++
++typedef enum _CryptMethod {
++    Encrypt,
++    Decrypt
++} CryptMethod;
+=1 63 169
+=1 231 46

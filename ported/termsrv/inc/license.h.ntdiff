@@ -1,0 +1,8 @@
+#ntdiff nt/termsrv/inc/license.h
+#crlf
+=1 1 378
++// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks
++#define MICROSOFT_WINDOWS_TERMINAL_SERVER_5_2       0x00050002
+=1 379 751
++#define SUPPORT_WHISTLER_52_CAL         0x16 // PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks
+=1 1130 9
