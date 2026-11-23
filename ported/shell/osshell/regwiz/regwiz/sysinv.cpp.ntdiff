@@ -1,0 +1,6 @@
+#ntdiff nt/shell/osshell/regwiz/regwiz/sysinv.cpp
+#crlf
+=1 1 19
++#pragma optimize( "", off )  // PiXP: the narrow string the pragma takes, not _T() of it (a newer compiler refuses a wide one)
+=1 21 216
++#pragma optimize( "", on )  // PiXP: the narrow string the pragma takes, not _T() of it (a newer compiler refuses a wide one)
