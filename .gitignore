@@ -694,3 +694,6 @@ ported/public/internal/termsrv/inc/regapi.h
 ported/termsrv/common/inc/wraputl.h
 ported/termsrv/inc/rdperr.h
 ported/public/internal/termsrv/inc/rdpdr.h
+ported/windows/advcore/ctf/inc/template.h
+ported/windows/advcore/ctf/lib/regsvr.cpp
+ported/windows/advcore/ctf/inc/cstring.h

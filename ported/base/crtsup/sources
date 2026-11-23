@@ -5,7 +5,8 @@ uses, PINT's of NT 4.0, does not have, compiled from XP's own run-time sources (
 linked into each image beside the import library of msvcrt.dll (build/make-xplib.sh), until XP's
 msvcrt.dll is built:
 
-    _resetstkoflw (crtw32\heap\resetstk.c), which the LSA calls after a stack overflow. Its test
+    _resetstkoflw (crtw32\heap\resetstk.c), which the LSA calls after a stack overflow. Also through its
+    import pointer, __imp__resetstkoflw, for an image compiled for the run-time DLL (mscandui of ctf). Its test
     for Windows 9x, _osplatform, is a variable of the newer run-time: always Windows NT here.
 
     __tls_guard and __dyn_tls_on_demand_init (tlsguard.c), which the compiler of today calls where

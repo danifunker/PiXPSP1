@@ -1,0 +1,9 @@
+#ntdiff nt/windows/advcore/ctf/inc/cstring.h
+#crlf
+=1 1 344
++typename CMapStringToOb<VALUE, ARG_VALUE>::CAssoc* /* PiXP: typename, which the compiler of today needs for a dependent type */
+=1 346 51
++typename CMapStringToOb<VALUE, ARG_VALUE>::CAssoc* /* PiXP: typename, which the compiler of today needs for a dependent type */
+=1 398 78
++        if (pAssoc->key == key) { /* PiXP: one parenthesis less: the compiler of XP never read this member of the template, which nothing calls; that of today parses it */
+=1 477 63
