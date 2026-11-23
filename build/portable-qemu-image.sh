@@ -4,8 +4,11 @@
 # run.cmd (build/portable: the HDMI window with a USB keyboard and mouse) and qemu-system-arm for
 # macOS arm64 (Homebrew's, its libraries bundled with dylibbundler), Linux x86_64 and aarch64
 # (AlmaLinux 9, GTK 3 of the host) and Windows x86_64 (Fedora MinGW, GTK 3 bundled), the last
-# three built in Docker from the QEMU release. GTK, not SDL: SDL shows the raspi frame buffer
-# black. The QEMU binaries stay in obj/portable/bin; FORCE=1 rebuilds them. PLATFORMS names the
+# three built in Docker from the QEMU release with the corrections of build/qemu (hcd-dwc2-chdis.patch:
+# the USB host went on with the transfer of a channel it was told to disable, into a buffer the
+# guest had freed; bcmusb.sys leaves such a channel no transfer, for the QEMUs without it). GTK, not
+# SDL: SDL shows the raspi frame buffer black. The QEMU binaries stay in obj/portable/bin; FORCE=1
+# rebuilds them. PLATFORMS names the
 # QEMU builds to pack (all four by default); macos-arm64 bundles Homebrew's QEMU, so it needs a Mac
 # with Homebrew qemu and dylibbundler, and is left out elsewhere with a warning.
 #
@@ -17,6 +20,7 @@ SV=4.9.1
 configure_qemu() {
     mkdir -p /work
     tar -C /work -xJf /dl/qemu-$V.tar.xz
+    for p in /b/qemu/*.patch; do patch -d /work/qemu-$V -p1 < $p; done
     mkdir /work/qemu-$V/b && cd /work/qemu-$V/b
     ../configure --target-list=arm-softmmu --without-default-features --enable-system \
         --enable-tcg --enable-slirp --enable-gtk --enable-pixman --enable-vnc --enable-fdt=internal \
@@ -27,7 +31,7 @@ linux() {
     dnf -y -q install dnf-plugins-core
     dnf config-manager --set-enabled crb
     dnf -y -q install gcc-toolset-13-gcc gcc-toolset-13-binutils make ninja-build python3.12 \
-        glib2-devel pixman-devel gtk3-devel libslirp-devel zlib-devel diffutils findutils bzip2 tar xz git
+        glib2-devel pixman-devel gtk3-devel libslirp-devel zlib-devel diffutils findutils bzip2 tar xz git patch
     set +u; . /opt/rh/gcc-toolset-13/enable; set -u
     configure_qemu --python=/usr/bin/python3.12 --enable-malloc-trim --enable-membarrier
     ninja qemu-system-arm
@@ -43,7 +47,7 @@ linux() {
 windows() {
     dnf -y -q install gcc mingw64-gcc mingw64-glib2 mingw64-pixman mingw64-gtk3 meson \
         mingw64-adwaita-icon-theme mingw64-hicolor-icon-theme mingw64-pkg-config make ninja-build \
-        python3 bzip2 diffutils findutils tar xz git
+        python3 bzip2 diffutils findutils tar xz git patch
     tar -C /tmp -xzf /dl/libslirp-v$SV.tar.gz
     (cd /tmp/libslirp-v$SV && meson setup b --cross-file /usr/share/mingw/toolchain-mingw64.meson \
         --prefix=/usr/x86_64-w64-mingw32/sys-root/mingw && ninja -C b install)

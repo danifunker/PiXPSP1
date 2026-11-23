@@ -724,6 +724,17 @@ setup would copy that are not built yet.)
     nothing requires); IIS's SMTP service (ims, imsinsnt.dll: nothing else needs it, and CDO sends mail
     through another server; the user, 2026-11-22); and COM+ (com, comsetup.dll) until its catalog is
     rebuilt. Indexing (IndexSrv_System) stays, as long as it builds.
+- **QEMU's USB host and the freed receive buffer** (2026-11-23): GUI setup stopped with 0xC5/0xA in the pool
+  code (a free list link of 0x02000004 or 0x0060DD86) some minutes after "Installing Devices", seen whenever
+  audstub.sys was installed. The bytes were an Ethernet frame: setup restarts the network adapter, bcmeth
+  closes its pipes and frees its receive buffer, and QEMU's DWC2 (`hw/usb/hcd-dwc2.c`, through 11.1.1) went on
+  polling the bulk IN endpoint of the channel it was told to disable, then wrote slirp's next frame (an IPv6
+  router advertisement) to the freed page. Corrected in QEMU (`build/qemu/hcd-dwc2-chdis.patch`, which
+  `build/portable-qemu-image.sh` applies to the QEMUs it builds) and guarded in bcmusb.sys (`UsbClosePipe` leaves
+  the halted channel a transfer of no length), for the QEMUs without the correction: Homebrew's, which the
+  macOS package bundles, and a distribution's. Not sent to the QEMU project. A Pi's core stops a disabled
+  channel, so the fault was the emulator's alone. Why it showed only with audstub.sys installed was not established (the
+  frame comes minutes apart and harms only a page the pool has reused).
 - **Root certificates and SHA-2**: XP's own third-party roots (initpki's `certs\authroots.sst`, of
   2002) have mostly expired, and with Windows Update left out nothing would replace them (XP's root
   update, the RootAutoUpdate component, fetches them from Windows Update). Setup instead installs those

@@ -1,0 +1,24 @@
+--- a/hw/usb/hcd-dwc2.c	2026-11-23 07:41:50.709466647 -0500
++++ b/hw/usb/hcd-dwc2.c	2026-11-23 07:41:50.712466726 -0500
+@@ -1042,6 +1042,21 @@
+     *mmio = val;
+ 
+     if (disflg) {
++        DWC2Packet *p = &s->packet[index >> 3];
++
++        /*
++         * A disabled channel moves nothing more: drop the transfer in
++         * flight and the retry of a NAKed one. Left to be serviced, the
++         * transfer went on at the next frame and wrote what the device
++         * sent then to the buffer the guest had released.
++         */
++        if (p->async == DWC2_ASYNC_INFLIGHT) {
++            usb_cancel_packet(&p->packet);
++            usb_packet_cleanup(&p->packet);
++            p->async = DWC2_ASYNC_NONE;
++        }
++        p->needs_service = false;
++
+         /* set ChHltd in HCINT */
+         s->hreg1[(index & ~7) + 2] |= HCINTMSK_CHHLTD;
+         iflg = 1;
