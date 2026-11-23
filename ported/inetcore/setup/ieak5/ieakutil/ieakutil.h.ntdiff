@@ -1,0 +1,7 @@
+#ntdiff nt/inetcore/setup/ieak5/ieakutil/ieakutil.h
+#crlf
+=1 1 255
++// PiXP: no default argument on the type of a pointer (a newer compiler allows none; PathEnumeratePath passes all four)
+=1 256 1
++    PDWORD *prgdwControl);
+=1 258 191

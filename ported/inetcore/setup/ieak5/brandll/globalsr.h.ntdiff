@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/setup/ieak5/brandll/globalsr.h
+#crlf
+=1 1 109
++// PiXP: no default argument on the type of a pointer (a newer compiler allows none; its one call passes the flags)
++typedef void    (* PFNCLEARFEATURE)(DWORD dwFlags);
+=1 111 30
