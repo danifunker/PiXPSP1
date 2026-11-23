@@ -1,0 +1,7 @@
+#ntdiff nt/shell/ext/mlang/utf7obj.cpp
+#crlf
++// PiXP: &Class::member for the conversion and font-name methods assigned to pointers to members, as a newer compiler wants
+=1 1 80
++    m_pfnConv = &CInccUTF7In::ConvMain;
++    m_pfnCleanUp = &CInccUTF7In::CleanUpMain;
+=1 83 330

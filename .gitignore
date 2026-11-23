@@ -707,3 +707,11 @@ ported/printscan/ui/photowiz/xmltools2.h
 ported/shell/ext/media/otherpss.cpp
 ported/shell/ext/media/mediaprop.h
 ported/shell/ext/cdfview/persist.h
+ported/shell/ext/ratings/msrating/chngdlg.h
+ported/shell/ext/mlang/utf8obj.cpp
+ported/shell/ext/mlang/utf7obj.cpp
+ported/shell/ext/mlang/kscobj.cpp
+ported/shell/ext/mlang/eucjobj.cpp
+ported/shell/ext/mlang/hzgbobj.cpp
+ported/shell/ext/mlang/jisobj.cpp
+ported/shell/ext/mlang/mlflink.cpp

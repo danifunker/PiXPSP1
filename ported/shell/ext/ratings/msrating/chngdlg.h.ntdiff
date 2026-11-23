@@ -1,0 +1,6 @@
+#ntdiff nt/shell/ext/ratings/msrating/chngdlg.h
+#crlf
+=1 1 37
++// PiXP: the template with its argument, as a newer compiler wants for one outside its own scope
++class CChangePasswordDialog: public CBaseDialog<CChangePasswordDialog<t_wDlgTemplateID> >
+=1 39 165
