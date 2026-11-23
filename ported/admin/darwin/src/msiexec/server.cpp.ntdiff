@@ -1,0 +1,7 @@
+#ntdiff nt/admin/darwin/src/msiexec/server.cpp
+#crlf
+=1 1 2451
++	const ICHAR* szCmdLine = GetCommandLine(); //!! need to skip program name -- watch out for "
+=1 2453 403
++			const ICHAR *pchNext = szCmdLine;
+=1 2857 1009

@@ -1,0 +1,9 @@
+#ntdiff nt/admin/darwin/src/inc/autocom.h
+#crlf
+=1 1 966
++	100, aafPropRO, &CAutoBase::HasInterface,  TEXT("HasInterface,iid"),
++	101, aafMethod, &CAutoBase::GetInterface,  TEXT("GetInterface,iid"),
++	102, aafPropRO, &CAutoBase::RefCount,      TEXT("RefCount"),
+=1 970 275
++	DISPID_NEWENUM, aafMethod, &CAutoEnum<IEnumMsiString>::_NewEnum, TEXT("_NewEnum"),
+=1 1246 48

@@ -1,0 +1,5 @@
+#ntdiff nt/admin/darwin/src/inc/module.h
+#crlf
+=1 1 215
++#elif defined(_WIN64) || defined(_ARM_)  // ARM: as WIN64
+=1 217 2076

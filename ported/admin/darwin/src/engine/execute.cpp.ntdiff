@@ -1,0 +1,6 @@
+#ntdiff nt/admin/darwin/src/engine/execute.cpp
+#crlf
+=1 1 402
++#define MSIXO(op,type,args) &CMsiOpExecute::ixf##op,
+=1 404 18830
+#noeol
