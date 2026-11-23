@@ -1,0 +1,29 @@
+#ntdiff nt/enduser/speech/tts/msttsdrv/engine/miscdata.cpp
+#crlf
+=1 1 656
++    &CStdSentEnum::IsAbbreviationEOS, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::IfEOSNotAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::IfEOSAndLowercaseNotAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 660 4
++    &CStdSentEnum::SingleOrPluralAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::DoctorDriveAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::AbbreviationFollowedByDigit, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::DegreeAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::AbbreviationModifier, /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 669 4
++    &CStdSentEnum::SingleOrPluralAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::DoctorDriveAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::AbbreviationFollowedByDigit, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::AllCapsAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::CapitalizedAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::SECAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::DegreeAbbreviation, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++	&CStdSentEnum::AbbreviationModifier, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::ADisambig, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::PolishDisambig, /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 683 4
++    &CStdSentEnum::MeasurementDisambig, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::TheDisambig, /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    &CStdSentEnum::ReadDisambig, /* PiXP: the pointer to member written out, as the compiler of today wants it */
+=1 690 172
+#noeol

@@ -1,0 +1,9 @@
+#ntdiff nt/enduser/speech/sapi/include/spcollec.h
+#crlf
+=1 1 758
++typename CSPList<TYPE, ARG_TYPE>::CNode* /* PiXP: typename, which the compiler of today needs for a dependent type */
+=1 760 467
++typename CSPMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc* /* PiXP: typename, which the compiler of today needs for a dependent type */
+=1 1228 57
++typename CSPMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc* /* PiXP: typename, which the compiler of today needs for a dependent type */
+=1 1286 147

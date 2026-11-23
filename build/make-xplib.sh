@@ -235,7 +235,8 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
   fi
   mkdir -p $HD
   # (a type library the OLE of the host cannot write, MIDL2020: the interface once more without it,
-  # -notlb; a component that carries the library as a resource then lacks it)
+  # -notlb; a component that carries the library as a resource then lacks it; or one in the writing of which
+  # the OLE of the host dies, the processor of the emulator stopped: sapi.idl of enduser\speech\sapi\include)
   ok=0
   for tlb in "" -notlb; do
     # (in the directory of the component, as the build of XP runs it, when the interface is beside it: what
@@ -254,9 +255,9 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
        -header $HD/$b.h -cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE $CDEFS $(macro MIDL_FLAGS | tr -d "\"") $(macro MIDL_OPTIMIZATION) \
        -no_stamp -nologo $MI $MF) < /dev/null > $DIR/$b.midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $DIR/$b.midl.log &&
       { ok=1; break; }
-    grep -q "MIDL2020" $DIR/$b.midl.log || break
+    grep -q "MIDL2020\|thumb_tr_translate_insn" $DIR/$b.midl.log || break
   done
-  [ $ok = 1 ] || { grep -m5 -E "error" $DIR/$b.midl.log; echo "   midl $s failed"; exit 1; }
+  [ $ok = 1 ] || { grep -m5 -E "error" $DIR/$b.midl.log || tail -5 $DIR/$b.midl.log; echo "   midl $s failed"; exit 1; }
   # (a cpp_quote that spans lines, the #define lists of filemgmt.idl: MIDL writes the line end of the
   # interface and its own, CR CR LF, after the backslash, which the compiler of XP took as a
   # continued line and this one does not)
@@ -270,16 +271,19 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
   if [ -n "$tlb" ] && [ -n "$(macro MIDL_TLBDIR | tr -d " ")" ]; then
     TD=$(pdir MIDL_TLBDIR .)
     if [ -z "$(ls $TD 2>/dev/null | grep -ixF "$b.tlb")" ]; then
-      trc=$(grep -RilE "^[[:space:]]*[0-9A-Za-z_]+[[:space:]]+TYPELIB[[:space:]]+\"?([^\" ]*[\\\\/])?$b\.tlb\"?" --include="*.[Rr][Cc]" $V/$(echo $COMP | cut -d/ -f1-2) 2>/dev/null | head -1)
-      ts=; [ -z "$trc" ] || ts=$(ls $(dirname $trc) | grep -ix sources | head -1)
-      if [ -n "$ts" ]; then
+      # (each script that embeds it, and each image of the CD of its name: sapi.cpl and sapi.dll of enduser\speech,
+      # the type library sapi.tlb in sapi.dll alone)
+      made=; tn=
+      for trc in $(grep -RilE "^[[:space:]]*[0-9A-Za-z_]+[[:space:]]+TYPELIB[[:space:]]+\"?([^\" ]*[\\\\/])?$b\.tlb\"?" --include="*.[Rr][Cc]" $V/$(echo $COMP | cut -d/ -f1-2) 2>/dev/null); do
+        ts=$(ls $(dirname $trc) | grep -ix sources | head -1); [ -n "$ts" ] || continue
         tn=$(bash srcmacro.sh /work/nt/$(dirname ${trc#$V/})/$ts TARGETNAME 2>/dev/null | tr -d " ")
-        tcd=$(ls /work/xpcdfiles 2>/dev/null | grep -iE "^$tn\.(dll|exe|ocx|cpl|sys)$" | head -1)
         tid=$(grep -ihE "^[[:space:]]*[0-9A-Za-z_]+[[:space:]]+TYPELIB[[:space:]].*$b\.tlb" $trc | head -1 | awk "{ print \$1 }")
         mkdir -p $TD
-        if [ -n "$tcd" ] && perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$tcd ${tid:-1} $TD/$b.tlb 2> $DIR/tlb.err; then echo "   $b.tlb: the TYPELIB ${tid:-1} of $tcd of the CD"
-        else echo "   $b.tlb not made (no image of the CD for ${tn:-${trc#$V/}})"; fi
-      fi
+        for tcd in $(ls /work/xpcdfiles 2>/dev/null | grep -iE "^$tn\.(dll|exe|ocx|cpl|sys)$"); do
+          if perl /work/RASPI/tools/xptlb.pl /work/xpcdfiles/$tcd ${tid:-1} $TD/$b.tlb 2> $DIR/tlb.err; then echo "   $b.tlb: the TYPELIB ${tid:-1} of $tcd of the CD"; made=1; break 2; fi
+        done
+      done
+      [ -n "$made" ] || [ -z "$tn" ] || echo "   $b.tlb not made (no image of the CD for $tn)"
     fi
   fi
 done
@@ -498,6 +502,13 @@ if [ $TT = NOTARGET ] && [ $PAROK -eq 0 ]; then
   done
 fi
 [ $TT = NOTARGET ] && [ $PAROK -eq 0 ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
+# (and an image of no source of its own, its SOURCES all interfaces: sapi\include of enduser\speech, a
+# DYNLINK of the name sapi for the headers MIDL makes, whose image would be the run-time alone, which
+# the build of XP put in place of nothing (sapi\sapi makes sapi.dll after it); not linked, over the real one)
+if [ $PAROK -eq 0 ] && [ -z "$ONLY" ] && [ "$IMPLIB" != 1 ] && case $TT in DYNLINK|PROGRAM) true ;; *) false ;; esac &&
+   [ -z "$(printf "%s\n" $(macro SOURCES) $(macro ARM_SOURCES) $(macro OBJLIBFILES) | grep -viE "\.(idl|mc)$")" ]; then
+  echo "   made the targets of pass 0 of $COMP (no source of its own to link)"; exit 0
+fi
 [ -z "$ONLY" ] || exit 0
 # (a library with the objects of the libraries of OBJLIBFILES, as makefile.def merges them: the
 # dload.lib of mergedcomponents, of the dload libraries of each project, found by name)
@@ -564,6 +575,10 @@ if [ $TT = LIBRARY ]; then
     # (under its own name too when it is published to the libraries of the SDK: uuid.lib of mergedcomponents)
     [ "$(echo $l | tr A-Z a-z)" != "$(echo $o | tr A-Z a-z)" ] || case $(echo ${p#*=} | tr "\\\\" / | tr A-Z a-z) in */public/sdk/lib/*) ;; *) continue ;; esac
     cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib/$l && echo "   wrote obj/xp/lib/$l (published)"
+    # (said as the DLLs that publish theirs are, below: a DLL of that name then keeps its import libraries
+    # with those of its component, and links this one: sapi.lib of enduser\speech\sapi\lib, the identifiers
+    # of SAPI, which sapi.cpl links; sapi.dll and sapi.cpl are of the name sapi too)
+    [ "$(echo $l | tr A-Z a-z)" != "$(echo $o | tr A-Z a-z)" ] || { mkdir -p /work/RASPI/obj/xp/lib/.published; echo $COMP > /work/RASPI/obj/xp/lib/.published/$(echo $NAME | tr A-Z a-z); }
   done
   exit 0
 fi
@@ -846,7 +861,10 @@ done
 # (RC_FORCE_INCLUDE_STRING); here it is a resource file of its own, linked with the others. The
 # manifest is preprocessed as that of an assembly (tools/xpsxsman.pl), found in the directory of
 # the component or of those above it, as the rules of makefile.def look for it.
-if [ -n "$(macro SXS_MANIFEST_IN_RESOURCES | tr -d " ")" ] && [ -n "$(macro SXS_MANIFEST | tr -d " ")" ]; then
+# (SXS_MANIFEST_IN_RESOURCES defined, empty as well: makefile.def asks defined(), so a sources file that
+# writes it with no value has the manifest too, SXS_MANIFEST_IN_RESOURCES= of termsrv\\newclient\\clshell,
+# the common controls of version 6 of mstsc.exe on the CD)
+if printf "%s\n" "$MAC" | grep -q "^SXS_MANIFEST_IN_RESOURCES=" && [ -n "$(macro SXS_MANIFEST | tr -d " ")" ]; then
   sm=$(macro SXS_MANIFEST | tr -d " " | tr "\\\\" /); mf=
   for up in . .. ../..; do
     md=$(cd $VD/$(dirname $sm)/$up 2> /dev/null && pwd) || continue
