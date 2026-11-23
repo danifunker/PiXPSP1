@@ -806,3 +806,4 @@ ported/admin/darwin/src/handler/dialog.cpp
 ported/admin/darwin/src/handler/control.cpp
 ported/admin/darwin/src/msiexec/server.cpp
 ported/mergedcomponents/setupinfs/mchgr.inx
+ported/net/unimodem/src/mdminst/ui.c
