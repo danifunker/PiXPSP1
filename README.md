@@ -376,12 +376,14 @@ Missing everywhere (XP, 2003, Windows 2000, NT 4.0); written, stubbed or left ou
     whether to put back the "Activate Windows" shortcut; without licdll it says "required", so the shortcut is dropped
     from `syssetup.inx` (data, not code) and OOBE is skipped (unattended setup, as PINT's);
   - the kernel's expiry (`ExpNtExpirationData`) is set only by evaluation media's hives; the build's hives don't.
-- **No product key.** XP's key check (`pidgen.dll`, `base/ntsetup/pidgen`) links `shortsig.lib`, `bignum.lib` and
-  `rsa32.lib`, which exist only as x86 libraries, so it cannot be built for ARM at all. Its place takes our own
-  `pidgen.dll` with the same seven exports (`PIDGenA/W`, `PIDGenSimpA/W`, `SetupPIDGenA/W`, `VerifyPIDSequenceW`) that
-  takes any key and returns a well-formed product ID, the way the other missing DLLs get replacements; and the
-  unattended answer file gives a fixed placeholder key, so setup never shows the key page (`syssetup/pid.c`: a key in
-  the answer file skips the dialog). No change to setup's code.
+- **The product key.** XP's key check, `pidgen.dll` (`base/ntsetup/pidgen/pidgen/wks`; syssetup delay-loads it), is built
+  from the tree. Of its libraries only `shortsig.lib` (the signature of a key: an elliptic curve over a prime field,
+  `lib/<arch>/shortsig.lib`) exists as x86, IA64 and AMD64 binaries alone, and Server 2003 has no source of it either:
+  its verifying half (`CryptVerifySig`, `CryptGetKeyLens` and what they call) is written from the x86 objects, function
+  by function, in `ported/base/ntsetup/pidgen/lib/shortsig` (signing and key generation are not needed and not
+  there). `tools/shortsigtest/run.sh` runs it on the host against the x86 objects of the tree, on the public keys of
+  pidgen.dll and random data, and they agree; a real product key was not at hand to try. GUI setup's key page
+  (`syssetup/pid.c`) so checks a key as XP's does; no change to setup's code.
 - **DirectX 8.1** (XP SP1's) is part of the system, below.
 
 ## DirectX 8.1
