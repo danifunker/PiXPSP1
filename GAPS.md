@@ -814,6 +814,33 @@ setup would copy that are not built yet.)
   - *mstime.dll* (HTML+TIME) is built, but imports `DirectDrawCreate` of ddraw.dll, which is not built
     (only an empty image of a failed link). *appmgr.dll* (Group Policy's Software Installation snap-in)
     is built and imports msi.dll: Windows Installer (`admin\darwin`) is not built.
+- **Components of GUI setup's registration not built: DirectX, DirectShow, TAPI** (2026-11-23, the
+  multimedia and networking part of what setup could not register; the other 59 of that list are built,
+  DirectSound, DirectMusic, DirectPlay 8, DirectInput, DirectAnimation, TAPI 3, IAS, the MMC snap-ins
+  among them). Each lacks a source no tree has; none has a stand-in:
+  - *ddraw.dll* (DirectDraw): its software blitter, the HEL (`dd\ddraw\ddhel`, which the dirs file names:
+    `junction.h`, `InitializeJunctions`, the `g_rgjunc` tables), is in neither the XP, the Server 2003 nor
+    the Windows 2000 tree; the rest of `dd\ddraw\main` compiles. Not built. amstream.dll (DirectShow's
+    multimedia streams) is built but imports `DirectDrawCreate` of it, as mstime.dll does.
+  - *dsdmo.dll* (DirectSound's effects) links but for the I3DL2 reverb, Creative's `eaxreverb.lib`
+    (`multimedia\oem\binary_release\creative\I3DL2`), a binary library in no tree. Not built.
+  - *diactfrm.dll* (DirectInput's action mapper UI) and *dx8vb.dll* (DirectX 8 for Visual Basic) link
+    D3DX 8 (`d3dx8.lib`, which the trees have only for x86 and IA-64); dx8vb also imports d3dxof.dll,
+    whose source is in no tree. Not built. dx7vb.dll is.
+  - *dxmrtp.dll* (the RTP filters of TAPI 3, `net\tapi\skywalker\filters\dxmrtp`): its audio filters
+    and codecs (G.723.1, Siren, `tpaudcap`, `tpauddec`, `tpaudenc`, `tpaudren`, `tpaudmix`, `enchdler`,
+    of a `skywalker\filters\audio` the dirs file names) are in no tree. Not built; TAPI 3's conferencing
+    has no media streams.
+  - *h323msp.dll*: XP builds it of `net\tapi\skywalker\h323\msp`, which neither the XP nor the Server
+    2003 tree has. `skywalker\h323msp` in the tree is an older one, over the RTP filters of
+    `net\tapi\litesabr` (`amrtpss.h`), not XP's; not built either.
+  - *qasf.dll* (DirectShow's ASF reader and writer) works over the Windows Media Format run-time,
+    wmvcore.dll, deferred with Windows Media Player: not built. *iuctl.dll* is Windows Update's control:
+    left out with it.
+  - Built, but not as XP's in a detail: msvcirt.dll (the old iostream library, for sdpblb.dll) does not
+    export the deleting destructors (`??_E`, `??_G`) that XP's compiler exported from its classes; the
+    ARM images that link it do not import them. snmpsnap.dll and IpsmSnap.dll export the classes of their
+    `tfscore` library besides XP's four entries.
 - **WIA and imaging left out** (the user, 2026-11-22: nobody will use this XP as a daily driver). GUI
   setup neither copies nor registers Windows Image Acquisition on ARM: its files (wiaservc, wiascr,
   wiadefui, wiashext, camocx, wiavusd, wiasf.ax, wiavideo, photowiz, wiaacmgr, wiadss, wiafbdrv,
