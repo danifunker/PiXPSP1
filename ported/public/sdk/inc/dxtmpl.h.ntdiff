@@ -1,0 +1,9 @@
+#ntdiff nt/public/sdk/inc/dxtmpl.h
+#crlf
+=1 1 707
++typename CDXList<TYPE, ARG_TYPE>::CNode*  // PiXP: typename
+=1 709 448
++typename CDXMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*  // PiXP: typename
+=1 1158 39
++typename CDXMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*  // PiXP: typename
+=1 1198 133

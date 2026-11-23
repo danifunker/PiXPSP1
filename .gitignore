@@ -762,3 +762,4 @@ ported/multimedia/danim/src/daxctl/util/mmutilse.src
 ported/multimedia/danim/src/lm/chrome/include/action.h
 ported/multimedia/danim/src/lm/control/engine.cpp
 ported/multimedia/dshow/h/ambase.h
+ported/public/sdk/inc/dxtmpl.h
