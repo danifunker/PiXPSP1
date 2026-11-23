@@ -732,3 +732,4 @@ ported/inetcore/setup/ieak5/brandll/globalsr.h
 ported/inetcore/mshtml/src/time/include/comutil.h
 ported/inetcore/mshtml/src/time/proxy/wmp/comutil.h
 ported/shell/osshell/regwiz/regwiz/sysinv.cpp
+ported/mergedcomponents/setupinfs/sti.inx

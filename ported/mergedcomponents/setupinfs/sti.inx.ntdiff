@@ -1,0 +1,81 @@
+#ntdiff nt/mergedcomponents/setupinfs/sti.inx
+#crlf
+=1 1 18
++; PiXP: WIA is left out on ARM (the user, 2026-11-22: no scanners or cameras on a Pi that is not a daily driver): its service, event source, AutoPlay handler, drivers and wizard events for x86 only; the Still Image class (sti.dll, sti_ci.dll) stays
+=1 19 1 0 @i:
++@r:Addreg=StillImageClassReg
+=1 20 2
+=1 22 1 0 @i:
+=1 23 18
+=1 41 2 0 @i:
+=1 43 24
+=1 67 1 0 @i:
++
+=1 69 5 -3 @i:
+=1 74 4
+=1 78 3 0 @i:
+=1 81 2
+=1 83 3 0 @i:
+=1 86 24
+=1 110 6 0 @i:
+=1 116 5
+=1 121 1 0 @i:
+=1 122 164
+=1 286 2 0 @i:
++
+=1 289 2 0 @i:
++
+=1 292 2 0 @i:
++
+=1 295 2 0 @i:
++
+=1 298 2 0 @i:
++
+=1 301 2 0 @i:
++
+=1 304 2 0 @i:
++
+=1 307 2 0 @i:
++
+=1 310 2 0 @i:
++
+=1 313 2 0 @i:
++
+=1 316 2 0 @i:
++
+=1 319 2 0 @i:
++
+=1 322 2 0 @i:
++
+=1 325 1 0 @i:
+=1 326 4
+=1 330 2 0 @i:
++
+=1 333 2 0 @i:
++
+=1 336 1 0 @i:
++
+=1 338 2 0 @i:
++
+=1 341 2 0 @i:
++
+=1 344 1 0 @i:
+=1 345 4
+=1 349 2 0 @i:
++
+=1 352 2 0 @i:
++
+=1 355 2 0 @i:
+=1 357 3
+=1 360 2 0 @i:
++
+=1 363 2 0 @i:
++
+=1 366 2 0 @i:
++
+=1 369 2 0 @i:
++
+=1 372 2 0 @i:
++
+=1 375 2 0 @i:
+=1 377 25
