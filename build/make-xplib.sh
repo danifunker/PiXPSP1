@@ -1086,6 +1086,11 @@ done
 # import library of the .def with the objects, LIBRARY_OBJS, which is what the linker made; it is larger
 # than the one of the .def alone exactly when the objects mark exports: iisrtl.dll, its classes)
 MORE=; [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && [ $(stat -c %s $DIR/$NAME.implib.lib) -gt $(stat -c %s $ILN/$NAME.lib) ] && MORE=1
+# (or told by the names: the library of the .def may have had objects added and be the larger of the two
+# all the same, adsldpc.lib; then the imports it lacks are added to it, the members of the other after its own)
+if [ -z "$MORE" ] && [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && perl /work/RASPI/tools/xpimplibmore.pl $ILN/$NAME.lib $DIR/$NAME.implib.lib > $DIR/implib.more; then
+  lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/$NAME.implib.lib > $DIR/implibm.err 2>&1 && echo "   $(wc -l < $DIR/implib.more) exports the objects mark, added to obj/xp/lib/$NAME.lib"
+fi
 if [ -s $DIR/$NAME.implib.lib ] && { { [ -z "$DEFA" ] && [ "$TT" = DYNLINK ]; } || { [ -n "$DEFA" ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; } || [ -n "$MORE" ]; }; then
   cp $DIR/$NAME.implib.lib $ILN/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
@@ -1111,8 +1116,10 @@ fi
 # of WMI, which the recipes of the .mof files run (-amendment, the MOF split into its neutral part and the
 # localized .mfl), with mofd.dll and wbemcomn.dll beside it in obj/host. Linked once more, there, with
 # tools/hostilk.c ahead of the libraries: the interlocked routines the headers of XP import from kernel32 for ARM,
-# which the ARM kernel32 of Wine does not export)
-case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_dll|admin/wmi/wbem/winmgmt/wbemcomn/comndll)
+# which the ARM kernel32 of Wine does not export. And the two tools that sign and check the modules of the Terminal
+# Services stack, tscrtadd.exe and tscrtvfy.exe: the post build step of XP, tscert.cmd, here build/make-xptscert.sh, with the imagehlp.dll of XP (and the msdbi60l.dll it imports) beside them: the digest of an
+# image is then computed by the code that checks it in Terminal Services; that of Wine gives another)
+case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_dll|admin/wmi/wbem/winmgmt/wbemcomn/comndll|termsrv/tscert/tscrtadd|termsrv/tscert/tscrtvfy|sdktools/debuggers/imagehlp/imagehlp|enduser/stuff/msdbi60l)
   if [ $st -eq 0 ] && [ -s $IMG/$NAME.$EXT ]; then
     HOSTD=/work/RASPI/obj/host; HN=$NAME.$EXT; [ "$EXT" = exe ] && HN=$(echo $NAME | tr a-z A-Z).EXE
     (cd $DIR && cl -nologo -c -O2 -Fohostilk.obj /work/RASPI/tools/hostilk.c > hostilk.err 2>&1) &&

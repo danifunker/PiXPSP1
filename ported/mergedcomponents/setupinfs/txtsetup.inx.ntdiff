@@ -2,10 +2,10 @@
 #crlf
 =1 1 19
 =1 3491 1 -3
-+; (the port) The command of the second stage of setup is "<this> setup -newsetup": while XP's GUI
-+; setup does not complete on ARM, pixpsetup.exe (ported\base\ntsetup\pixpsetup) does its part and
-+; ends setup; it reads the name of the account to create and leaves the rest of its command line.
-+; With GUI setup working this line goes.
++; (the port) The command of the second stage of setup is "<this> setup -newsetup": pixpsetup.exe
++; (ported\base\ntsetup\pixpsetup) does a part of GUI setup without its pages and ends setup; it
++; reads the name of the account to create and leaves the rest of its command line. The build leaves
++; this line out (GUI setup runs) unless it is asked for pixpsetup: build\make-xptxtsetup.sh, PIXPSETUP=1.
 =1 3491 1 -3
 +@r:SetupCmdlinePrepend = "pixpsetup User"
 =1 20 3

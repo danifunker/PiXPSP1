@@ -2,7 +2,98 @@
 #crlf
 =1 1 359
 +    if (SfcInitProt( SFC_REGISTRY_DEFAULT, SFC_DISABLE_NORMAL, SFC_SCAN_NORMAL, SFC_QUOTA_DEFAULT, NULL, NULL, NULL )) {
-=1 361 528
+=1 361 344
++//
++// Terminal Services is a manual start service on XP (hivesys.inf) and it is
++// winlogon that starts it: the code below is what winlogon.exe of the XP CD
++// does (the W2K source this port's winlogon comes from has none of it, there
++// the service starts by itself where it is installed). The winlogon of the
++// console creates a thread which, on a workstation, lets the logon go first
++// (an event nothing sets, so: a minute), then starts TermService and waits
++// for it to run. Without it nothing listens for Remote Desktop.
++//
++
++BOOL
++StartTermService(
++    DWORD Timeout
++    )
++{
++    SC_HANDLE hScm, hService;
++    SERVICE_STATUS ServiceStatus;
++    DWORD Start;
++    BOOL Running = FALSE;
++
++    hScm = OpenSCManager( NULL, NULL, SC_MANAGER_CONNECT );
++    if (hScm == NULL) {
+=1 458 3
++    hService = OpenService( hScm, TEXT("TermService"),
++                            SERVICE_START | SERVICE_QUERY_STATUS );
++    if (hService != NULL) {
++
++        if (QueryServiceStatus( hService, &ServiceStatus ) &&
++            ServiceStatus.dwCurrentState == SERVICE_RUNNING) {
++
++            Running = TRUE;
++
++        } else if (StartService( hService, 0, NULL )) {
++
++            Start = GetTickCount();
++
++            while (GetTickCount() - Start <= Timeout) {
++
++                if (!QueryServiceStatus( hService, &ServiceStatus )) {
++                    break;
++                }
++
++                if (ServiceStatus.dwCurrentState == SERVICE_RUNNING) {
++                    Running = TRUE;
++                    break;
++                }
++
++                Sleep( ServiceStatus.dwWaitHint ? ServiceStatus.dwWaitHint : 500 );
+=1 691 3
++        CloseServiceHandle( hService );
++    }
++
++    CloseServiceHandle( hScm );
++
++    return Running;
++}
+=1 76 3
++StartTermServiceThread(
++    PVOID Parameter
++    )
++{
++    OSVERSIONINFOEXA Version;
++    HANDLE hEvent;
++
++    ZeroMemory( &Version, sizeof(Version) );
++    Version.dwOSVersionInfoSize = sizeof(Version);
++
++    if (GetVersionExA( (LPOSVERSIONINFOA) &Version ) &&
++        Version.wProductType == VER_NT_WORKSTATION &&
++        !(Version.wSuiteMask & VER_SUITE_EMBEDDEDNT)) {
++
++        hEvent = CreateEvent( NULL, TRUE, FALSE, TEXT("winlogon: user logon event") );
++        if (hEvent != NULL) {
++            WaitForSingleObject( hEvent, 60000 );
++            CloseHandle( hEvent );
++        } else {
++            Sleep( 60000 );
+=1 448 3
++    StartTermService( 60000 );
+=1 367 4
++VOID
++StartTermServiceLater(
+=1 117 3
++    HANDLE hThread;
++    DWORD ThreadId;
++
++    hThread = CreateThread( NULL, 0, StartTermServiceThread, NULL, 0, &ThreadId );
++    if (hThread != NULL) {
++        CloseHandle( hThread );
+=1 649 3
+=1 705 184
 +    //
 +    // The server of user profiles (IUserProfile of userenv.dll, by which
 +    // LoadUserProfile of any process loads a profile in this one), as XP's
@@ -11,4 +102,12 @@
 +    //
 +
 +    InitializeUserProfile();
-=1 888 488
+=1 888 125
++    //
++    // XP: the winlogon of the console starts Terminal Services
++    //
++
++    if (g_IsTerminalServer && g_Console) {
++        StartTermServiceLater();
+=1 449 4
+=1 1015 361

@@ -1,0 +1,11 @@
+#ntdiff nt/base/ntsetup/ntoc/datetime.cpp
+#crlf
+=1 1 203
++        //
++        // (the port) By the offset first, west to east, then by the index. XP has its zones by the
++        // index alone, which is their order by offset; the zones the port adds for today (hivesft.inx,
++        // tools\xptimezones.pl) have indices above all of XP's and came as a second list after them.
++        //
++        if (ThisZone->Bias < zone->Bias ||
++            (ThisZone->Bias == zone->Bias && ThisZone->ReferenceIndex > zone->ReferenceIndex)) {
+=1 205 747

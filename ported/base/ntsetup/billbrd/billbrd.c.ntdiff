@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntsetup/billbrd/billbrd.c
+#crlf
+=1 1 292
++#ifndef _WIN64                                          // (the port) the texts of the 32-bit editions for ARM too
+=1 294 2304

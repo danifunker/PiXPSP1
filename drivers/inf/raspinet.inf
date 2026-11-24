@@ -1,0 +1,98 @@
+; The network adapters: the Ethernet of the board (the LAN9514 or LAN7515 on the
+; USB host of a Pi 2 or 3, the GENET of a Pi 4, a CDC Ethernet function in QEMU),
+; drivers\bcmeth, and the wireless chip, drivers\bcmwlan, which joins the network
+; CONFIG.TXT names and shows the system an Ethernet adapter. The HAL enumerates
+; the network controllers of the hardware description, each with the identifier
+; the firmware gave it. GUI setup installs a device by its INF and removes one
+; that has none: without this file the adapters the hive names were taken out
+; of the system at "Installing Devices".
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Net
+ClassGuid={4D36E972-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=11/23/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Raspi%=Raspi
+
+[Raspi]
+%eth.DeviceDesc%  = bcmeth.ndi,  ARC\LAN9500
+%eth.DeviceDesc%  = bcmeth.ndi,  ARC\LAN7800
+%eth.DeviceDesc%  = bcmeth.ndi,  ARC\GENET
+%eth.DeviceDesc%  = bcmeth.ndi,  ARC\CDC-ETHERNET
+%wlan.DeviceDesc% = bcmwlan.ndi, ARC\BCM43XX-WLAN
+
+; The Ethernet adapter: network controller 0 of the hardware description.
+
+[bcmeth.ndi]
+Characteristics = 0x84
+BusType         = 0
+AddReg          = bcmeth.reg
+
+[bcmeth.ndi.Services]
+AddService = bcmeth, 2, bcmeth.Service, bcmeth.EventLog
+
+[bcmeth.reg]
+HKR, ,                MultifunctionAdapter, 0, "0"
+HKR, ,                NetworkController,    0, "0"
+HKR, Ndi,             Service,              0, "bcmeth"
+HKR, Ndi\Interfaces,  UpperRange,           0, "ndis5"
+HKR, Ndi\Interfaces,  LowerRange,           0, "ethernet"
+
+[bcmeth.Service]
+DisplayName    = %eth.DeviceDesc%
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\bcmeth.sys
+LoadOrderGroup = NDIS
+
+[bcmeth.EventLog]
+AddReg = bcmeth.EventLog.reg
+
+[bcmeth.EventLog.reg]
+HKR, , EventMessageFile, 0x00020000, "%%SystemRoot%%\System32\netevent.dll"
+HKR, , TypesSupported,   0x00010001, 7
+
+; The wireless adapter: network controller 1.
+
+[bcmwlan.ndi]
+Characteristics = 0x84
+BusType         = 0
+AddReg          = bcmwlan.reg
+
+[bcmwlan.ndi.Services]
+AddService = bcmwlan, 2, bcmwlan.Service, bcmwlan.EventLog
+
+[bcmwlan.reg]
+HKR, ,                MultifunctionAdapter, 0, "0"
+HKR, ,                NetworkController,    0, "1"
+HKR, Ndi,             Service,              0, "bcmwlan"
+HKR, Ndi\Interfaces,  UpperRange,           0, "ndis5"
+HKR, Ndi\Interfaces,  LowerRange,           0, "ethernet"
+
+[bcmwlan.Service]
+DisplayName    = %wlan.DeviceDesc%
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\bcmwlan.sys
+LoadOrderGroup = NDIS
+
+[bcmwlan.EventLog]
+AddReg = bcmwlan.EventLog.reg
+
+[bcmwlan.EventLog.reg]
+HKR, , EventMessageFile, 0x00020000, "%%SystemRoot%%\System32\netevent.dll"
+HKR, , TypesSupported,   0x00010001, 7
+
+[Strings]
+Provider = "PiXPSP1"
+Raspi = "Raspberry Pi"
+eth.DeviceDesc = "Raspberry Pi Ethernet"
+wlan.DeviceDesc = "Raspberry Pi Wireless LAN"
