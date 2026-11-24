@@ -1,0 +1,25 @@
+LoadRegTypeLib: a registered path that does not load is looked for by its file name alone, as
+Microsoft's does (NT 4.0, oleauto\src\typelib\clutil.cxx, LoadRegTypeLibOfSzGuid: "strip off the path
+and try the load again to search for the typelib by name"). The hives of XP register type libraries by
+a path that is never expanded, "%SystemRoot%\system32\activeds.tlb" (hivecls.inx); without this the
+WinNT provider of ADSI found no type library, and Local Users and Groups said "Error loading type
+library/DLL".
+
+--- a/dlls/oleaut32/typelib.c	2026-11-23 18:28:23.685585214 -0500
++++ b/dlls/oleaut32/typelib.c	2026-11-23 18:28:23.686967628 -0500
+@@ -521,6 +521,15 @@
+     if(SUCCEEDED(res))
+     {
+         res= LoadTypeLib(bstr, ppTLib);
++
++        /* a registered path that does not load is looked for by its file name alone, as the
++         * LoadRegTypeLib of Windows does: the hives of XP name type libraries so,
++         * "%SystemRoot%\\system32\\activeds.tlb" (REG_SZ, never expanded) */
++        if (FAILED(res))
++        {
++            const WCHAR *file = wcsrchr(bstr, '\\');
++            if (file && file[1]) res = LoadTypeLib(file + 1, ppTLib);
++        }
+         SysFreeString(bstr);
+ 
+         if ((wVerMajor!=0xffff || wVerMinor!=0xffff) && *ppTLib)

@@ -10,11 +10,12 @@
 # and the drivers not built for ARM yet left out.
 #
 # Usage:  build/make-xptxtsetup.sh          # -> obj/xp/setup/layout.inf, obj/xp/setup/txtsetup.sif
+#         PIXPSETUP=1 build/make-xptxtsetup.sh   # the setup pass of the port, pixpsetup, in place of GUI setup
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 
-docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+docker run --rm -e PIXPSETUP="${PIXPSETUP:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -44,6 +45,10 @@ cat $T/txtsetup.inx $T/txtsetup.txt $T/dskspace.txt > $T/txtsetup.tmp1
 filt $T/txtsetup.tmp1 $T/txtsetup.tmp2 r
 filt $T/txtsetup.tmp2 $T/txtsetup.tmp1 w
 cat $O/layout.inf $T/txtsetup.tmp1 > $O/txtsetup.sif
+# (the command of the second stage of setup is that of XP, "setup -newsetup": GUI setup, with its wizard.
+# PIXPSETUP=1 leaves the line of txtsetup.inx.ntdiff that puts the setup step of the port in front of it,
+# pixpsetup.exe, which does a part of GUI setup without its pages: the card as it was until 2026-11-23)
+[ "$PIXPSETUP" = 1 ] || sed -i "/^SetupCmdlinePrepend *=/d" $O/txtsetup.sif
 
 # syssetup.inf, the INF of GUI setup (its registrations, its INFs to install, its product catalogs), by
 # product then platform: that of the CD is the x86 one (the same lines as this one made for i), with the x86
@@ -100,6 +105,21 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
     sed -e "s/TOK_BLDNUMSTR/${X:0:2},${X:2:2}/g" -e "s/TOK_BUILDNUM/$B/g" -e "s/TOK_FULLQFE/.$Q/g" -e "s/TOK_QFE/$Q/g" \
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
+# ie.inf, the INF of Internet Explorer that GUI setup installs ([Infs.Always]), as makefile.inc makes it: the INX
+# through the C preprocessor (NT5), the strings of the language, by product then platform, then the version
+# tokens. That of the CD is the x86 one, with the lines XP has for the 32-bit x86 machine alone (@3): the text
+# converters of WordPad and the two MSN security packages, which exist for no other processor (ie.inx.ntdiff
+# tags them @i). With it GUI setup stopped at a Copy Error for msconv97.dll and at two RUNDLL boxes.
+cl -nologo -EP -DLANGUAGE_ID=0x0409 -DNT5 -Tc $S/ie.inx 2> $T/cpp.err > $T/ie.inx || { cat $T/cpp.err; exit 1; }
+cpp $L/ie.txt $T/ie.txt
+cat $T/ie.inx $T/ie.txt > $T/ie.tmp1
+filt $T/ie.tmp1 $T/ie.tmp2 w
+filt $T/ie.tmp2 $T/ie.tmp3 r
+# (its tokens are the version numbers of Internet Explorer: ntverp.h with NASHVILLE defined, 6.0.2800)
+cl -nologo -EP -DNASHVILLE -I$V/public/sdk/inc -Tc $T/ver.c 2> $T/cpp.err > $T/iever.txt || { cat $T/cpp.err; exit 1; }
+ietok() { grep "^$1 " $T/iever.txt | tr -d "\r" | cut -d" " -f2; }
+IB=$(ietok B) IQ=$(ietok Q) IJ=$(ietok J) IN=$(ietok N)
+sed -e "s/TOK_BUILDNUM/$IB/g" -e "s/TOK_FULLQFE/.$IQ/g" -e "s/TOK_QFE/$IQ/g" -e "s/TOK_MAJOR_NUM/$IJ/g" -e "s/TOK_MINOR_NUM/$IN/g" $T/ie.tmp3 > $O/ie.inf
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
-echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf, games.inf, communic.inf, wbemoc.inf"
+echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf, games.inf, communic.inf, wbemoc.inf, ie.inf"
 '

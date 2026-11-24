@@ -218,6 +218,15 @@ setup would copy that are not built yet.)
 
 ## Programs
 
+- **WordPad's text converters** (2026-11-23, to build: the user). `ie.inf` ([TextConverter.CopyFile]) puts five
+  files in `Common Files\Microsoft Shared\TextConv`: `mswrd632.wpc` (Word 6), `mswrd832.cnv` (Word 97) with its
+  support library `msconv97.dll`, `write32.wpc` (Windows Write), `html32.cnv` (HTML). They are DLLs of Office,
+  no tree has their source. The card carried four of them as the CD's own files: x86 images (machine 014c), which
+  WordPad for ARM cannot load, so a .doc or .wri does not open; the fifth, `msconv97.dll`, is not on the card and
+  is the Copy Error of GUI setup in run 32 (the first run in which the [Infs.Always] list of syssetup.inf was
+  processed). To do: the five converters for ARM, written out against the converter interface WordPad calls
+  (`InitConverter32`, `IsFormatCorrect32`, `ForeignToRtf32`, `RtfToForeign32`), compared with the CD's binaries;
+  until then the x86 files should not be on the card under those names.
 - **MFC** (2026-11-20). No Windows tree has the source of the MFC library (XP's has its headers,
   `public\sdk\inc\mfc42`, and x86 `.lib` files). It is that of Visual C++ 6.0 (`VC98\MFC\SRC` of its CD,
   `build/get-mfc.sh`; never in the repository: `ported/enduser/mfc42/src` are edit scripts over it), built
@@ -800,6 +809,188 @@ setup would copy that are not built yet.)
   components over a minute), then the first logon of User and, after logging off, of Administrator: no
   error box, Luna and Bliss for both. `obj/xp/xp-setup-sd.img` is that card. Changed after the run, in the
   tree and not on that card: the parts of the bar set by those times, and the seconds of the first log line.
+- **The card runs XP's own GUI setup again** (2026-11-23, evening; the user: errors of the real setup are to
+  be corrected, not avoided by another setup). The cards of runs 24 to 27 had gone back to pixpsetup, and
+  "no error box" there said nothing of GUI setup. `build/make-xptxtsetup.sh` now leaves
+  `SetupCmdlinePrepend = "pixpsetup User"` out of txtsetup.sif (`PIXPSETUP=1` keeps it, for a look at the
+  system without setup). What the real setup has shown since, in order:
+  - *No billboard*: winntbbu.dll (`base\ntsetup\billbrd`) was never built, and syssetup then shows its
+    wizard on a plain background, as runs 22 and 23 had it. Built; the texts of the 32-bit editions for
+    ARM (`billbrd.c` chose the 64-bit ones for every machine but x86).
+  - *"Internal Setup data structures are corrupted (phase 0)"* (run 28), at once: the winnt.sif of the card
+    (the product key, [GuiUnattended]) had no `[Data] MsDosInitiated = "0"`, which GUI setup reads first of
+    all; text setup adds it only where there is no winnt.sif. The disks of runs 22 and 23 had their
+    `$winnt$.inf` written by a script, with it. `build/make-xpsetupcard.sh` writes it now.
+  - *Input dead after "Installing Devices"* (run 29): the INFs of the devices of the Pi (`drivers/inf`) were
+    on the source and in no list of files, so not in `%windir%\inf`; setup found no driver for the keyboard and
+    pointer controllers, installed them with none, and neither answered again. pixpsetup had read them from
+    the source itself. In layout.inx now (the inf directory), and text setup copies them.
+  - *A second licence page, no Regional Settings page* (run 29): the winnt.sif had a [GuiUnattended] section
+    for the sake of the product key, and GUI setup, unattended (DefaultHide), hides the pages it has no
+    question on and asks for the licence itself. syssetup takes the key of the answer file in an attended
+    setup too (pid.c, KeyPresent): the file is now [Data] MsDosInitiated and [UserData] ProductKey alone,
+    and the wizard is the attended one, without the Product Key page.
+  - *No Date and Time Settings page* (run 30): ntoc.dll shows it in every mode, which it tests as
+    `OperationFlags & -1`, and the flags of an attended new installation are the "files available" bits
+    alone, which `syssetup\ocm.c` sets for x86, IA-64 and AMD64. ARM now has the bit a RISC machine of NT
+    had (SETUPOP_OBSOLETE1_FILES_AVAIL), in ocm.c and in sysocmgr's setupdat.c. *Run 31 checks it.*
+  - Run 30 (the three above corrected): Regional and Language Options, Personalize Your Software, Computer
+    Name and Administrator Password, then Installing Network, Copying files, Completing installation,
+    Registering components, Saving settings, the restart and the desktop of Administrator, with no prompt
+    for a file and no error box. *Open, in the order of the screen*: no Networking Settings and Workgroup
+    pages (not looked into: the adapter is not installed by Plug and Play); no OOBE after the restart
+    (`PrepareForOOBE` is x86 code in syssetup.c, the OOBE files are x86 lines of layout.inx, and of OOBE
+    itself msobmain.dll is not built and msobcomm, msobshel and msobweb do not link), so no account but
+    Administrator, who is logged on at once; no wallpaper; the visual style is gone after the next restart
+    (ThemeActive is 1; the logon comes while the services are still starting, which takes over a minute,
+    and six of them fail: WebClient for want of its redirector, IPSEC, Protected Storage, Error Reporting,
+    Messenger and Distributed Link Tracking for want of their DLLs, error 126); `setuperr.log` has 98 entries,
+    79 of them a file to register that is not there.
+  - Run 31 (2026-11-23, QEMU; the card `xp-setup-sd.run31.img.xz`, which the user took for the Pi): as run 30,
+    with the Date and Time Settings page (the zone Pacific by default) after Computer Name, and the restart at
+    its end. System has its Computer Name and Remote tabs. The visual style is there after a restart from the
+    Start menu and after a power-off without one; the loss seen on the disk of run 30 (the machine powered
+    off in the first session after setup) did not come again and is not explained.
+  - **[Infs.Always] is not installed at all** (found 2026-11-23 through the missing wallpaper: no
+    `Web\Wallpaper` directory). syssetup opens every INF of the list before it copies anything, and gives the
+    whole list up at the first it cannot open (`external.c`, "failed to open inf file ... goto e5";
+    setuperr.log: "unable to process some components because the information file msnetmtg.inf ... is
+    missing"). msnetmtg.inf, NetMeeting's, is not on the card (nor in the extracted CD data). So none of
+    shell.inf, shl_img.inf (wallpapers, account pictures), ie.inf, pchealth.inf and the rest was installed in
+    runs 28 to 31, nor in runs 22 and 23 on their disks, and that is also why those runs had no prompt for a
+    file: the INFs of components not built never reached the copy queue (runs 22 and 23 had
+    SkipMissingFiles besides). In the ARM syssetup.inf the INFs of the components already left out or
+    deferred are now x86 lines: mdac.inf, icwnt5.inf, msoe50.inf, wab50.inf, qmgr.inf, mplayer2.inf,
+    moviemk.inf, skins.inf, wmp.inf, wmtour.inf, mymusic.inf, swflash.inf, vgx.inf. NetMeeting is left out for now (the user, 2026-11-23): msnetmtg.inf an x86 line too. *Open*: whatever
+    file the INFs that stay ask for (wsh.inf, ie.inf, mstask.inf, tshoot.inf, dfrg.inf, msinfo32.inf, axant5.inf, sr.inf, icminst.inf,
+    apcompat.inf, shell.inf, shl_img.inf, devxprop.inf, pchealth.inf, sapi5.inf, dimaps.inf).
+  - *No network after GUI setup* (the user, a Pi 3A+: no Wi-Fi, and no way to install it; the same in QEMU
+    for the Ethernet adapter, setupapi.log of run 30): "Installing Devices" finds no INF for the network
+    controllers the HAL enumerates, removes the device the hive had made an adapter of (DIF_REMOVE) and
+    installs it again with no driver. pixpsetup had left them as the hive (hivesys.inx) has them. Now
+    `drivers/inf/raspinet.inf`, class Net: ARC\LAN9500, ARC\LAN7800, ARC\GENET and ARC\CDC-ETHERNET for
+    bcmeth, ARC\BCM43XX-WLAN for bcmwlan, each with the controller number its miniport reads; in layout.inx,
+    so text setup copies it to the inf directory (what `$OEM$` and OemPnPDriversPath would do, without
+    making setup a preinstallation). *Run 32 checks it* in QEMU (Ethernet); the wireless adapter only a
+    Pi can. The entries of the hive for the two adapters are still there, for pixpsetup.
+  - *On the Pi* (the user, 2026-11-23, the card of run 31): setup seemed to hang on the blue screen at its
+    end, at the restart; QEMU restarts there. After the power-off the card had cross-linked `.PNF` files.
+    The SD driver, the FAT driver, scsiport and the firmware of the setup source are the build's, byte for
+    byte, and the same as the installed ones; the driver ends each write on the card before it completes
+    the request. *Open*, with what the user can tell of the hang (the pointer, the state after the
+    power-off, the serial port). Also from the Pi: the time zone list of the page looked short (the registry
+    has the 142 zones, each with what the page reads; the list of the page is five rows high in XP's own
+    dialog: to be looked at in the next run).
+  - *OOBE*: beyond what is said above, `msobmain.cpp`, the source of CObMain (the object the pages of OOBE
+    call, some 60 methods and its dispatch table), is in no tree, XP's or Server 2003's: to be written
+    from msobmain.h, the other sources of msobmain (12,000 lines, all there) and the pages.
+  - *Files setup registers and does not find* (setuperr.log of run 30, 93 files): built since and on the next
+    card: psbase.dll and pstorsvc.dll (Protected Storage), msgsvc.dll (Messenger), trkwks.dll (Distributed
+    Link Tracking), davclnt.dll, g711codc.ax, scredir.dll, vbisurf.ax. Tried and not yet building: compatui
+    (the C++ library of XP's msvcrt), devenum, dxtrans and dxtmsft, dxmrtp, gpkcsp, h323msp, qasf,
+    scardssp, slbcsp and slbiop, tdc, tlntsvr, asctrls, ddrawex, diactfrm, dpvacm, dpvoice, dsdmo, dx8vb,
+    rsnotify, webclnt (the reflector library), ipsecsvc (oakley.dll, IKE, is in no tree). 49 more have no
+    component in the trees by their name (Agent, the Media Player's codecs and DRM, DirectShow's
+    quartz, Jet, the VB run-times, Removable Storage, the script hosts).
+  - Run 32 (2026-11-23, QEMU): the first run in which GUI setup installs the network itself and processes
+    [Infs.Always]. With `raspinet.inf` the adapter is installed at "Installing Devices", so the Networking
+    Settings page (Typical) and the Workgroup page appear, the network configuration engine installs the client,
+    the server, the packet scheduler and TCP/IP, and the installed system has an address by DHCP, the Server,
+    Workstation and Browser services, the administrative shares, and answers an SMB negotiate on 445 and 139
+    from the host. (On the installation of run 31 the adapter had been added by hand afterwards, with the
+    protocols of the hive bound to nothing: NetBT could not create its device, no SMB.) The desktop has its
+    wallpaper. What it showed, each to be gone from the next card:
+    - *Copy Error, msconv97.dll*: the text converters of WordPad (Programs, above); the lines of ie.inx and
+      layout.inx that name the five are x86-only now, as XP has them for the 64-bit machines (`@3`: they exist
+      for no other processor), until they are built.
+    - *RUNDLL, "Error loading msnsspc.dll"* and the same for *msapsspc.dll*: the MSN and DPA security packages
+      ie.inf registers by RunOnce, binaries of MSN with no source in any tree, for sign-in services that are
+      gone; `@3` lines too. x86-only on ARM (ie.inx), not built.
+      (The ie.inf of the card had been the x86 file of the CD: `build/make-xptxtsetup.sh` now makes it of ie.inx as
+      makefile.inc does, with the version tokens of Internet Explorer; it differs from the CD's by these lines
+      and the DriverVer stamp alone.)
+    - *MAPI Repair Tool, "GetProcAddress: GetLastError = 127"*: fixmapi.exe did not find FixMAPI in
+      mapistub.dll, an image of 2026-11-17 linked without its export list (before make-xplib.sh made a .def of a
+      .src with macros). Built again: 239 exports. The same of netui2.dll, which had no export either: its
+      three libraries (blt, bltcc, applib) built, 391 KB now. The other 42 DLLs with no export table are
+      resource DLLs and display drivers.
+    - *One NetBT event 4311* ("the driver device could not be created", c0000034 opening \Device\Tcp) in the
+      system log, of the start in which GUI setup runs, five seconds in: the hive starts NetBT before TCP/IP
+      there. None in the starts after it. *Open* (the order of the two in the hive setup starts from).
+    - `nbtstat.exe` is not built. Services that do not start: WebClient (no mrxdav.sys), IPSEC Services
+      (ipsecsvc.dll: oakley is in no tree), Error Reporting (ersvc.dll). MsiInstaller logs error 1711 for Web
+      Folders at the first logon (no box). WMI logs that it could not load perfts.dll for its counters.
+      setuperr.log: 95 entries (98 in run 30).
+  - *Remote Desktop* (the user, 2026-11-23: no connection, nothing in the logs). Two causes.
+    Nothing started Terminal Services: on XP the service is a manual start one and winlogon starts it, a minute
+    after the start of a workstation (a thread that waits for an event named "winlogon: user logon event",
+    then `StartService` and a wait for SERVICE_RUNNING), and tells it of the logon at the console once the
+    service has set `Global\TermSrvReadyEvent` (and of the logoff); the W2K source the port has winlogon from
+    does neither. Both written into winlogon.c and wlx.c from the code of the CD's winlogon.exe.
+    And pressing OK in System Properties ended in "rundll32.exe - Application Error" (RtlpCoalesceFreeBlocks,
+    a write to 0): the page of System Restore, srrstr.dll, freed a string twice.
+    `return (m_strMount.Length() > 0) ? m_strMount : s_cszEmpty;` (drvtable.cpp, three of them) has a class
+    with a constructor from a string and a conversion to one on one side and a string on the other: the
+    compiler of 2001 converted the object to the pointer, today's makes a temporary object of it, a copy
+    that shares the buffer (CSRStr has no copy constructor) and frees it at the end of the statement. Cast
+    to LPCWSTR as it was compiled then. *Not searched for in the rest of the tree*: any `c ? object : pointer`
+    of such a class is the same fault.
+    Four more causes followed, each found on the installation of run 32 with an RDP client (FreeRDP) on the
+    host: (1) *the suite mask*: the kernel of the CD sets VER_SUITE_TERMINAL with VER_SUITE_SINGLEUSERTS where
+    TSEnabled is set; the port's ExpSetSuiteMask set the second alone, so winlogon (which tests the first, as
+    XP's does) took the system for one without Terminal Services, and winsta.dll answered every caller
+    ERROR_APP_WRONG_OS. (2) *The stack modules were not signed*: Terminal Services loads rdpwsx.dll,
+    rdpwd.sys, tdtcp.sys and the display drivers of a connection only with the signature the post build step
+    of XP gives them (tscert.cmd, tscrtadd.exe; event 1014, "Cannot load illegal module", and the listener
+    "Down"). `build/make-xptscert.sh` does that step, with XP's two tools built as host tools and XP's
+    imagehlp.dll beside them (Wine's computes another digest of an image), and the card build runs it.
+    (3) *Session space in the hardware tables*: the ARM translation buffer (ke\arm\tbarm.c) cached the
+    translations of everything above the per-process system region in tables every process shares, session
+    space among it. The first Remote Desktop connection creates the second session the port ever had: it was
+    given the win32k pages of the first, read its own variables as the other session had them, and the
+    system stopped (0xC in RawInputThread: the wait block array NULL; 0xA in KeSetTimer). Session space is now
+    cached per process, as user space, and a flush of a session address purges it from every process's
+    tables. (4) `qwinsta` and the other session tools needed utildll.dll, which had two names unresolved from a
+    library built later (utilsub); built.
+    *Where it stands*: Terminal Services starts a minute after the start, `qwinsta` shows the console session
+    with its user and "rdp-tcp ... Listen", 3389 answers, a client gets through the connection sequence, the
+    security exchange, the channels and the licence, and the session (csrss and winlogon of session 1) is
+    created with no stop. Then the connection ends before the server's Demand Active: the winlogon of the
+    session exits with EXIT_PRIMARY_TERMINAL_ERROR (0x407: its wait for the connection, the window station or
+    the desktop failed), or, with a user name in the connection, runs its main loop and leaves 45 seconds later
+    (0x405). *Open*: what fails in the connect of the session (win32k's remote connect with rdpdd.dll, which is
+    loaded; winlogon's W2K code against XP's Terminal Services). After such attempts the shutdown of the
+    console did not complete (the shell gone, the system still up after three minutes). Fast User Switching
+    needs the same.
+  - Run 33 (2026-11-23, QEMU; the card `xp-setup-sd.run33.img.xz`): the pages of the wizard as XP has them (Regional,
+    Personalize, Computer Name, Date and Time with the 142 zones in one list by offset, Networking Settings,
+    Workgroup), no prompt for an unsigned driver (DriverSigningPolicy = Ignore in the answer file), and from there
+    to the desktop of the first start not one dialog: no Copy Error, no RUNDLL or MAPI box. setuperr.log: 94
+    entries. The system log as in run 32 (the one NetBT event of the setup start; WebClient, IPSEC Services and
+    Error Reporting do not start). The console shuts down normally.
+- **Reported by the user, 2026-11-23** (on the installation of the pixpsetup card), and what each was:
+  - *No Remote tab in System*: remotepg.dll shows its page only where the product suite has the single user
+    Terminal Server, VER_SUITE_SINGLEUSERTS, which XP Professional always has; the kernel sets the suite
+    mask in exinit.c, which no tree has, and the port's never did. `kernel/ex/exinit.c` (ExpSetSuiteMask)
+    now sets it from ProductSuite, TSEnabled and TSAppCompat. The Computer Name tab was missing too:
+    netid.dll was not built (its .def exports a C++ function by its plain name, which the librarian of XP
+    found among two overloads; named in the port's netid.def).
+  - *Add/Remove Windows Components does not open*: sysocmgr.exe was not built (`ocmanage\sysocmgr`: no ARM
+    in its "which files are available"). Built; the wizard opens and lists IIS (run 30). *Not tried*:
+    installing a component through it.
+  - *Local Users and Groups: "Unable to access the computer . The error was: Invalid Syntax"*: the WinNT
+    provider of ADSI, adsnt.dll, was not built, nor the LDAP one, adsldp.dll (their pass 0 makes a type
+    library with `$(TLB_SWITCHES)`, which the nmake of the port did not define, and imports activeds.tlb,
+    which MIDL did not find; adsldp links the C++ classes adsldpc.dll exports by `__declspec`, which the
+    import library made of ldapc.def lacked: `tools/xpimplibmore.pl`). Then "Error loading type library/DLL":
+    the hive registers `%SystemRoot%\system32\activeds.tlb`, never expanded, and Microsoft's LoadRegTypeLib
+    looks for the file name alone when the path fails (NT 4.0 `clutil.cxx`); Wine's did not
+    (`third_party/wine/patches/oleaut32-regtypelib-filename.patch`). Works on the disk of run 30: Users and
+    Groups listed. activeds.dll still does not register (0x80040154): its DllRegisterServer registers the
+    OLE DB binder with the root binder of MDAC, which is deferred.
+  - *User Accounts: an icon without a name, and it does not start*: *open*. On the installation of run 30
+    nusrmgr.cpl starts `mshta res://nusrmgr.cpl/nusrmgr.hta` and no window comes, with no exception in
+    mshta (`mshta about:blank` shows a window): to be traced in the script of the page.
 - **The Print Spooler** (2026-11-23): spoolsv.exe was not built, so GUI setup could not start the Spooler
   (StartService error 2, setuperr.log) and nothing could print. Built now with its router and providers
   (`printscan\print\spooler`: spoolss.dll, localspl.dll, win32spl.dll, winspool.drv, the port monitors

@@ -879,3 +879,12 @@ ported/termsrv/remdsk/server/sessmgr/helpsess.cpp
 ported/termsrv/common/compress/win32k/**
 !ported/termsrv/common/compress/win32k/**/
 !ported/termsrv/common/compress/win32k/**/*.ntdiff
+ported/base/ntsetup/billbrd/billbrd.c
+ported/base/ntsetup/ocmanage/sysocmgr/setupdat.c
+ported/admin/netid/netid.def
+ported/base/ntsetup/syssetup/ocm.c
+ported/base/ntsetup/ntoc/datetime.cpp
+ported/mergedcomponents/setupinfs/ie.inx
+ported/admin/pchealth/sr/rstrcore/drvtable.cpp
+ported/termsrv/tscert/tscrtadd/sources
+ported/termsrv/tscert/tscrtvfy/sources

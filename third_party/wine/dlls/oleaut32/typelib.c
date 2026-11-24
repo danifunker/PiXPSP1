@@ -521,6 +521,15 @@ HRESULT WINAPI LoadRegTypeLib(
     if(SUCCEEDED(res))
     {
         res= LoadTypeLib(bstr, ppTLib);
+
+        /* a registered path that does not load is looked for by its file name alone, as the
+         * LoadRegTypeLib of Windows does: the hives of XP name type libraries so,
+         * "%SystemRoot%\\system32\\activeds.tlb" (REG_SZ, never expanded) */
+        if (FAILED(res))
+        {
+            const WCHAR *file = wcsrchr(bstr, '\\');
+            if (file && file[1]) res = LoadTypeLib(file + 1, ppTLib);
+        }
         SysFreeString(bstr);
 
         if ((wVerMajor!=0xffff || wVerMinor!=0xffff) && *ppTLib)

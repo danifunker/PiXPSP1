@@ -149,6 +149,7 @@ nmk() {
     nmk_flat $d/$2 > $W/flat.mk
     ( cd $d && NMK_KEEP=" " NMK_MACROS="$MACROS
 O=$o
+TLB_SWITCHES=/tlb
 MAKEDIR=$d
 COPYRIGHT_STRING=Copyright (c) Microsoft Corporation. All rights reserved." NMK_TARGET="$3" awk -f $B/nmk.awk $W/flat.mk )
 }
@@ -305,6 +306,9 @@ nmk_midl() {
     done
     # (a recipe that names no preprocessor has cl, which build.exe finds on its path)
     [ -n "$c" ] || a=(-cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE "${a[@]}")
+    # (a type library a recipe imports, importlib("activeds.tlb") of the providers of ADSI: among those the
+    # build has made, obj/xp/image, looked for after the directories the recipe names)
+    a+=(-I/work/RASPI/obj/xp/image)
     $HOST xpmidl "${a[@]}" < /dev/null > $W/midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $W/midl.log && return 0
     # (a type library the OLE of the host cannot write, MIDL2020: the interface once more without it, as
     # make-xplib.sh compiles those of SOURCES; the image takes that of the CD image, tools/xptlb.pl:

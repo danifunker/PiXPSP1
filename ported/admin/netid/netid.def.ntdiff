@@ -1,0 +1,6 @@
+#ntdiff nt/admin/netid/netid.def
+#crlf
+=1 1 7
++; (the port) the function of dllmain.cpp is a C++ one, of two of the name: XP's librarian found it in the objects
++	ShowDcNotFoundErrorDialog=?ShowDcNotFoundErrorDialog@@YAXPAUHWND__@@PBG1@Z @2
+#noeol

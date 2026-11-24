@@ -28,11 +28,15 @@ KERNEL=$O/xp/kernel/up/ntoskrnl.exe
 NEED="ntdll.dll setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll bcmemmc.sys scsiport.sys classpnp.sys
       disk.sys partmgr.sys ftdisk.sys mountmgr.sys fastfat.sys wmilib.sys bcmvideo.sys videoprt.sys kbdus.dll"
 WANT="kbdclass.sys mouclass.sys bcmusb.sys"
-for f in $O/arcfw.bin $I/SETUPLDR $I/usetup.exe $KERNEL $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $O/xp/setup/sysoc.inf $O/xp/setup/sti.inf $O/xp/setup/mchgr.inf $O/xp/setup/games.inf $O/xp/setup/communic.inf $O/xp/setup/wbemoc.inf \
+for f in $O/arcfw.bin $I/SETUPLDR $I/usetup.exe $KERNEL $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $O/xp/setup/sysoc.inf $O/xp/setup/sti.inf $O/xp/setup/mchgr.inf $O/xp/setup/games.inf $O/xp/setup/communic.inf $O/xp/setup/wbemoc.inf $O/xp/setup/ie.inf \
          $O/xp/hives/SETUPREG.HIV; do
     [ -f $f ] || { echo "make-xpsetupcard: no $f"; exit 1; }
 done
 for f in $NEED; do [ -f $I/$f ] || { echo "make-xpsetupcard: no obj/xp/image/$f"; exit 1; }; done
+
+# the modules of the Terminal Services stack signed, as the post build of XP leaves them (tscert.cmd): a
+# module linked again since the last card has lost its signature, and Remote Desktop does not listen without
+"$R/build/make-xptscert.sh"
 
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -50,7 +54,7 @@ mkdir -p $S/system32
 cp $I/SETUPLDR $S/setupldr
 # (the loader of the installed system, which setup copies to the system partition: [SystemPartitionFiles])
 [ -f $I/OSLOADER.EXE ] && cp $I/OSLOADER.EXE $S/osloader.exe || echo "   not on the card yet: osloader.exe"
-cp $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $O/xp/setup/sysoc.inf $O/xp/setup/sti.inf $O/xp/setup/mchgr.inf $O/xp/setup/games.inf $O/xp/setup/communic.inf $O/xp/setup/wbemoc.inf $S/
+cp $O/xp/setup/txtsetup.sif $O/xp/setup/layout.inf $O/xp/setup/syssetup.inf $O/xp/setup/sysoc.inf $O/xp/setup/sti.inf $O/xp/setup/mchgr.inf $O/xp/setup/games.inf $O/xp/setup/communic.inf $O/xp/setup/wbemoc.inf $O/xp/setup/ie.inf $S/
 cp $O/xp/hives/SETUPREG.HIV $S/setupreg.hiv
 cp $C/EULA.TXT $S/eula.txt
 cp $C/SETUPP.INI $S/setupp.ini
@@ -117,18 +121,28 @@ if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then for f in "$WLANFW"/*; do cp "$f" $
 cp $R/drivers/inf/*.inf $S/
 # the product key of whoever builds the card, if they put one in pixp-build/productkey.txt (PRODUCTKEY_FILE=;
 # a file of their own, never in the repository, and never printed here): \arm\winnt.sif, which the setup
-# loader loads from where it was started, with [GuiUnattended], so that text setup stays attended (it is
-# unattended only with [Unattended]) and GUI setup runs in its default unattended mode, DefaultHide: a page
-# all of whose answers the file gives is not shown, every other page is. The file gives only the key, so only
-# the Product Key page is skipped, and pidgen checks the key as it would one typed there. No file: no
-# winnt.sif, and setup asks for the key.
+# loader loads from where it was started, with [UserData] ProductKey and nothing that makes setup unattended.
+# Text setup and GUI setup both stay attended, every page of the wizard shown, but the Product Key page:
+# syssetup takes a key the answer file has (pid.c, KeyPresent, as it takes the one winnt32 asked for) and
+# pidgen checks it as it would one typed there; a key it refuses brings the page back. A [GuiUnattended]
+# section, which the file had until run 29, made GUI setup unattended (DefaultHide): no Regional Settings
+# page, and the licence agreement once more after that of text setup. [Data] MsDosInitiated = "0" is what a
+# winnt.sif of a setup started from its own medium has to say (text setup adds it itself only where it finds
+# no winnt.sif): GUI setup reads it first of all, and without it stops at once, "Internal Setup data
+# structures are corrupted (phase 0)" (run 28). No key file: the winnt.sif has no [UserData], and setup asks for the key.
+# The same file sets the policy for drivers that are not signed to Ignore, [SetupParams]
+# DriverSigningPolicy, which syssetup reads in an attended setup as well (cmdline.c, WINNT_S_DRVSIGNPOL) and
+# which stays the policy of the installed system (XP: Warn). The files of the card are in its own catalogs;
+# a driver of the port added later, an INF by itself, is not, and each asked "has not passed Windows Logo
+# testing" (the user, on a Pi, with raspinet.inf: 2026-11-23, who asked for this default).
+printf '[Data]\r\nMsDosInitiated = "0"\r\n\r\n[SetupParams]\r\nDriverSigningPolicy = Ignore\r\n' > $S/winnt.sif
 KEYFILE=${PRODUCTKEY_FILE:-$R/../../productkey.txt}
 if [ -f "$KEYFILE" ]; then
     PK=$(tr -d ' \t\r\n' < "$KEYFILE" | tr a-z A-Z)
     [[ $PK =~ ^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$ ]] || { echo "make-xpsetupcard: $KEYFILE does not hold a key of the form XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"; exit 1; }
-    printf '[GuiUnattended]\r\nOemSkipWelcome = 0\r\n\r\n[UserData]\r\nProductKey = "%s"\r\n' "$PK" > $S/winnt.sif
+    printf '\r\n[UserData]\r\nProductKey = "%s"\r\n' "$PK" >> $S/winnt.sif
     unset PK
-    echo "   with the product key of $KEYFILE (in \\arm\\winnt.sif: GUI setup skips the Product Key page)"
+    echo "   with the product key of $KEYFILE (in \\arm\\winnt.sif: the wizard does not ask for it)"
 else
     echo "   no product key (no $KEYFILE): setup asks for it"
 fi

@@ -6,7 +6,24 @@
 =1 633 23 -6 @@:@i:
 =1 656 5
 =1 661 2 -6 @@:@i:
-=1 663 499
+=1 663 25
+=1 688 2 0 @@:@i:
+=1 690 2
+=1 692 2 0 @@:@i:
+=1 694 6
+=1 700 1 -6 @@:@i:
++@@!d:@i:mplayer2.inf,InstallWMP64
+=1 702 12
+=1 714 1 -6 @w:@i:
+=1 715 1 0 @@:@i:
++@@!d:@i:skins.inf,InstallSkins
++@@!d:@i:wmp.inf,Installwmp7
+=1 718 1 -6 @w:@i:
++@@!d:@i:mymusic.inf,InstallWMPlaylist
+=1 720 1 -6 @w:@i:
+=1 721 3
+=1 724 2 -6 @@:@i:
+=1 726 436
 +@*:;PiXP: WIA is left out on ARM (the user, 2026-11-22: skip WIA and imaging), its registrations and the Photo Printing Wizard for x86 only; sti.dll, of the Still Image class, stays
 =1 1162 1 -6 @@:@i:
 +@@:@@:11,,sti.dll,1

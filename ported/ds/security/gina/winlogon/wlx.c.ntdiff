@@ -8,7 +8,11 @@
 +
 +VOID
 +ShellNotifyThemeUserChange(PTERMINAL pTerm, UINT eUserLogType, HANDLE hToken);
-=1 14 1314
+=1 14 105
++NotifyLogoffToTermSrv(
++    VOID
++    );
+=1 117 1211
 +    ShellNotifyThemeUserChange( pTerm, SHELL_ULT_STARTSHELL, NULL );
 =1 1327 1034
 =1 177 2
@@ -154,4 +158,204 @@
 +
 +        ShellStatusHostBegin(pTerm,
 +                             IsShutdown(WlxResult) ? HOST_START_SHUTDOWN : HOST_START_NORMAL);
-=1 2876 502
+=1 2876 21
++        // XP: and Terminal Services
++        //
++
++        if (g_IsTerminalServer) {
++            NotifyLogoffToTermSrv();
+=1 2894 235
++//
++// The logon at the console and Terminal Services, as winlogon.exe of the XP CD
++// has it (the W2K source this file comes from tells the service at once, and
++// on XP the service starts after the logon, see StartTermServiceThread in
++// winlogon.c: the service then never learnt who is at the console, and a
++// Remote Desktop logon of the same user could not be given the console
++// session). The name, the domain and a handle of the token are kept, a thread
++// waits for the event the service sets when it is ready and tells it then;
++// a logoff before that cancels the thread, one after it tells the service of
++// the logoff.
++//
++
++CRITICAL_SECTION g_ConsoleNotifyLock;
++BOOL      g_ConsoleNotifyLockReady;
++PWSTR     g_ConsoleNotifyUser;
++PWSTR     g_ConsoleNotifyDomain;
++HANDLE    g_ConsoleNotifyToken;
++HANDLE    g_ConsoleNotifyCancel;
++HANDLE    g_ConsoleNotifyThread;
++BOOL      g_ConsoleNotified;
++PTERMINAL g_ConsoleNotifyTerm;
++
++typedef BOOLEAN (*PWINSTATION_NOTIFY_LOGOFF)(VOID);
++
++VOID
++ConsoleNotifyFree(
++    VOID
++    )
++{
++    if (g_ConsoleNotifyUser != NULL) {
++        LocalFree( g_ConsoleNotifyUser );
++        g_ConsoleNotifyUser = NULL;
++    }
++
++    if (g_ConsoleNotifyDomain != NULL) {
++        LocalFree( g_ConsoleNotifyDomain );
++        g_ConsoleNotifyDomain = NULL;
++    }
++
++    if (g_ConsoleNotifyToken != NULL) {
++        CloseHandle( g_ConsoleNotifyToken );
++        g_ConsoleNotifyToken = NULL;
+=1 211 3
++VOID
++NotifyLogoffToTermSrv(
++    VOID
++    )
++{
++    PWINSTATION_NOTIFY_LOGOFF pfnNotifyLogoff;
++    HMODULE hWinsta;
++
++    hWinsta = GetModuleHandleW( L"winsta.dll" );
++    pfnNotifyLogoff = (hWinsta == NULL) ? NULL :
++        (PWINSTATION_NOTIFY_LOGOFF) GetProcAddress( hWinsta, "_WinStationNotifyLogoff" );
++
++    if (!g_Console) {
++        if (pfnNotifyLogoff != NULL) {
++            pfnNotifyLogoff();
++        }
+=1 131 3
++    if (!g_ConsoleNotifyLockReady) {
+=1 131 3
++    EnterCriticalSection( &g_ConsoleNotifyLock );
++
++    if (g_ConsoleNotified) {
++        if (pfnNotifyLogoff != NULL) {
++            pfnNotifyLogoff();
++        }
++        g_ConsoleNotified = FALSE;
++    }
++
++    if (g_ConsoleNotifyCancel != NULL) {
++        SetEvent( g_ConsoleNotifyCancel );
++    }
++
++    ConsoleNotifyFree();
++
++    LeaveCriticalSection( &g_ConsoleNotifyLock );
++
++    if (g_ConsoleNotifyThread != NULL) {
++        WaitForSingleObject( g_ConsoleNotifyThread, INFINITE );
++        CloseHandle( g_ConsoleNotifyThread );
++        g_ConsoleNotifyThread = NULL;
+=1 211 3
++DWORD
++WINAPI
++ConsoleNotifyLogonThread(
+=1 1066 3
++    HANDLE hReady;
++    HANDLE Handles[2];
++    DWORD Wait = (DWORD) -1;
++    DWORD Error = ERROR_SUCCESS;
++
++    hReady = CreateEvent( NULL, TRUE, FALSE, TEXT("Global\\TermSrvReadyEvent") );
++    if (hReady != NULL) {
++        Handles[0] = g_ConsoleNotifyCancel;
++        Handles[1] = hReady;
++        Wait = WaitForMultipleObjects( 2, Handles, FALSE, INFINITE );
++        CloseHandle( hReady );
++    }
++
++    EnterCriticalSection( &g_ConsoleNotifyLock );
++
++    if (Wait != WAIT_OBJECT_0) {
++        Wait = WaitForSingleObject( g_ConsoleNotifyCancel, 0 );
++    }
++
++    CloseHandle( g_ConsoleNotifyCancel );
++    g_ConsoleNotifyCancel = NULL;
++
++    if (Wait != WAIT_OBJECT_0) {
++
++        if (!gpfnWinStationNotifyLogon(
++                    (BOOLEAN) TestTokenForAdmin( g_ConsoleNotifyToken ),
++                    g_ConsoleNotifyToken,
++                    g_ConsoleNotifyDomain,
++                    g_ConsoleNotifyUser,
++                    L"",
++                    0,
++                    &g_ConsoleNotifyTerm->MuGlobals.UserConfig )) {
++
++            Error = GetLastError();
++            KdPrint(( "ConsoleNotifyLogonThread: _WinStationNotifyLogon, Error=%lx\n", Error ));
++
++        } else {
++            g_ConsoleNotified = TRUE;
+=1 235 3
++    LeaveCriticalSection( &g_ConsoleNotifyLock );
++
++    return Error;
++}
++
++VOID
++ConsoleNotifyLogon(
++    PTERMINAL pTerm,
++    PWSTR UserName,
++    PWSTR Domain,
++    HANDLE hToken
++    )
++{
++    DWORD ThreadId;
++    BOOL Saved = FALSE;
++
++    if (UserName == NULL || Domain == NULL) {
+=1 131 3
++    if (!g_ConsoleNotifyLockReady) {
++        InitializeCriticalSection( &g_ConsoleNotifyLock );
++        g_ConsoleNotifyLockReady = TRUE;
+=1 606 3
++    // (a logon that failed after this point leaves no logoff behind it)
++    //
++
++    NotifyLogoffToTermSrv();
++
++    EnterCriticalSection( &g_ConsoleNotifyLock );
++
++    g_ConsoleNotifyUser = LocalAlloc( LPTR, (wcslen( UserName ) + 1) * sizeof(WCHAR) );
++    g_ConsoleNotifyDomain = LocalAlloc( LPTR, (wcslen( Domain ) + 1) * sizeof(WCHAR) );
++
++    if (g_ConsoleNotifyUser != NULL &&
++        g_ConsoleNotifyDomain != NULL &&
++        DuplicateHandle( GetCurrentProcess(), hToken, GetCurrentProcess(),
++                         &g_ConsoleNotifyToken, 0, FALSE, DUPLICATE_SAME_ACCESS ) &&
++        (g_ConsoleNotifyCancel = CreateEvent( NULL, TRUE, FALSE, NULL )) != NULL) {
++
++        wcscpy( g_ConsoleNotifyUser, UserName );
++        wcscpy( g_ConsoleNotifyDomain, Domain );
++        g_ConsoleNotifyTerm = pTerm;
++        Saved = TRUE;
++
++    } else {
++        ConsoleNotifyFree();
++    }
++
++    LeaveCriticalSection( &g_ConsoleNotifyLock );
++
++    if (Saved) {
++        g_ConsoleNotifyThread = CreateThread( NULL, 0, ConsoleNotifyLogonThread,
++                                              NULL, 0, &ThreadId );
++        if (g_ConsoleNotifyThread == NULL) {
++            EnterCriticalSection( &g_ConsoleNotifyLock );
++            CloseHandle( g_ConsoleNotifyCancel );
++            g_ConsoleNotifyCancel = NULL;
++            ConsoleNotifyFree();
++            LeaveCriticalSection( &g_ConsoleNotifyLock );
+=1 761 4 -4
+=1 3129 49
++    // XP: a thread tells Terminal Services of the logon at the console, when
++    // the service is ready
++    //
++    if (g_Console) {
++        ConsoleNotifyLogon(pTerm, pMprInfo->pszUserName, pMprInfo->pszDomain, hToken);
++        return WLX_SAS_ACTION_LOGON;
+=1 3175 203

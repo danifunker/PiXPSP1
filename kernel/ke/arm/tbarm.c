@@ -28,9 +28,9 @@ Abstract:
 
     Each process id (the MIPS PID, the ARMv7 ASID) owns one hardware
     first-level table, whose user and per-process system regions (the page
-    table window and hyperspace) hold that process's translations; the rest
-    of system space shares second-level tables. Process ids are assigned and
-    recycled exactly as MIPS assigns PIDs.
+    table window and hyperspace) and session space hold that process's
+    translations; the rest of system space shares second-level tables. Process
+    ids are assigned and recycled exactly as MIPS assigns PIDs.
 
     On a multiprocessor the processors share the tables: a processor running
     a process walks the table of its id, which the others running it walk too.
@@ -118,6 +118,24 @@ Environment:
 #define KSEG2_MEGABYTE          (KSEG2_BASE >> 20)
 #define SHARED_SYSTEM_MEGABYTE  ((ULONG)MM_LOWEST_SYSTEM_ADDRESS >> 20)
 #define SHARED_SYSTEM_MEGABYTES (L1_ENTRIES - SHARED_SYSTEM_MEGABYTE)
+
+//
+// Session space (MM_SESSION_SPACE_DEFAULT up to MM_PAGED_POOL_START, mm\arm\miarm.h):
+// where win32k, its display drivers and the pool and views of a session are, in
+// the page tables of the session, which the processes of the session share and
+// those of another session do not. A translation of it is therefore cached in the
+// tables of the process that missed, as one of user space is, and not in the
+// tables every process shares: with those, the second session (a Remote Desktop
+// connection) was given the pages of the first, read its own win32k variables as
+// another session had them and the system stopped (0xC, 0xA). Several processes
+// then hold copies of the same translation: a flush of a session address purges it
+// from the tables of every process, and a flush of the entire TB purges session
+// space from them all (every session flush of the memory manager is one,
+// MI_FLUSH_SINGLE_SESSION_TB, as it was on Alpha).
+//
+
+#define SESSION_MEGABYTE        (0xDE000000 >> 20)
+#define SESSION_END_MEGABYTE    (0xE1000000 >> 20)
 
 //
 // The peripherals of the system on a chip: the BCM2835 set and the per-core
@@ -246,7 +264,8 @@ KiPrivateMegabyte (
     )
 {
     return (Megabyte < KSEG0_MEGABYTE) ||
-           ((Megabyte >= KSEG2_MEGABYTE) && (Megabyte < SHARED_SYSTEM_MEGABYTE));
+           ((Megabyte >= KSEG2_MEGABYTE) && (Megabyte < SHARED_SYSTEM_MEGABYTE)) ||
+           ((Megabyte >= SESSION_MEGABYTE) && (Megabyte < SESSION_END_MEGABYTE));
 }
 
 //
@@ -353,7 +372,7 @@ Routine Description:
 {
     ULONG Megabyte;
 
-    for (Megabyte = 0; Megabyte < SHARED_SYSTEM_MEGABYTE; Megabyte += 1) {
+    for (Megabyte = 0; Megabyte < SESSION_END_MEGABYTE; Megabyte += 1) {
         if (!KiPrivateMegabyte(Megabyte)) {
             continue;
         }
@@ -363,6 +382,45 @@ Routine Description:
                 (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
             KiRemovedL2Count += 1;
             Tb[Megabyte] = 0;
+        }
+    }
+}
+
+static VOID
+KiPurgeSessionSpace (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This function removes the second-level tables of session space from the
+    hardware first-level table of every process id, discarding the session
+    translations every process cached. The caller invalidates the TB
+    (KiInvalidateRemovedTables).
+
+--*/
+
+{
+    ULONG Index;
+    ULONG Megabyte;
+    PULONG Tb;
+
+    for (Index = 0; Index < TB_PROCESS_IDS; Index += 1) {
+        Tb = KiProcessTable[Index];
+        if (Tb == NULL) {
+            continue;
+        }
+
+        for (Megabyte = SESSION_MEGABYTE; Megabyte < SESSION_END_MEGABYTE; Megabyte += 1) {
+            if ((Tb[Megabyte] & 3) == L1_COARSE) {
+                KiRemovedL2[KiRemovedL2Count] =
+                    (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
+
+                KiRemovedL2Count += 1;
+                Tb[Megabyte] = 0;
+            }
         }
     }
 }
@@ -424,7 +482,7 @@ Routine Description:
         return (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
     }
 
-    if (Megabyte >= SHARED_SYSTEM_MEGABYTE) {
+    if ((Megabyte >= SHARED_SYSTEM_MEGABYTE) && !KiPrivateMegabyte(Megabyte)) {
         Table = KiSystemTable[Megabyte - SHARED_SYSTEM_MEGABYTE];
         if (Table == NULL) {
             if (Allocate == FALSE) {
@@ -521,8 +579,27 @@ Routine Description:
 {
     ULONG Megabyte = VirtualAddress >> 20;
     PULONG Table;
+    PULONG Tb;
+    ULONG Index;
 
     if ((Megabyte >= KSEG0_MEGABYTE) && (Megabyte < KSEG2_MEGABYTE)) {
+        return;
+    }
+
+    //
+    // A session address: every process of the session may have cached it.
+    //
+
+    if ((Megabyte >= SESSION_MEGABYTE) && (Megabyte < SESSION_END_MEGABYTE)) {
+        for (Index = 0; Index < TB_PROCESS_IDS; Index += 1) {
+            Tb = KiProcessTable[Index];
+            if ((Tb != NULL) && ((Tb[Megabyte] & 3) == L1_COARSE)) {
+                Table = (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
+                Table[L2_INDEX(VirtualAddress)] = 0;
+            }
+        }
+
+        KiInvalidateTbEntry(VirtualAddress);
         return;
     }
 
@@ -665,8 +742,9 @@ KeFlushCurrentTb (
 Routine Description:
 
     This function flushes the translation buffer: every translation cached
-    for the current process and for shared system space (the random part of
-    the MIPS TB), and the TB of every processor.
+    for the current process, for session space in whatever process, and for
+    shared system space (the random part of the MIPS TB), and the TB of every
+    processor.
 
 --*/
 
@@ -678,6 +756,7 @@ Routine Description:
 
     KiAcquireTbLock();
     KiPurgeTable((PULONG)PCR->CurrentTb);
+    KiPurgeSessionSpace();
     for (Index = 0; Index < SHARED_SYSTEM_MEGABYTES; Index += 1) {
         Table = KiSystemTable[Index];
         if (Table != NULL) {

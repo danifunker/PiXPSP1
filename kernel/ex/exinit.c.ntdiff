@@ -39,8 +39,19 @@
 +                                        256,
 +                                        &ExPoolLookasideListHead);
 =1 1141 4
-=1 370 702
-=1 1073 9
+=1 370 678
++VOID
++ExpSetSuiteMask (
++    VOID
++    );
++
+=1 1048 24
+=1 1073 3
++    // The product suites, of the values the registry gave in phase 0.
++    //
++
++    ExpSetSuiteMask();
+=1 1074 8
 +    // Initialize the worker threads.
 +    //
 +
@@ -94,6 +105,61 @@
 +ULONG ExpHydraEnabled;
 +
 +ERESOURCE ExpKeyManipLock;
++
++VOID
++ExpSetSuiteMask (
+=1 215 7
++    This function sets the product suites of the shared user data, which
++    GetVersionEx and RtlGetNtProductType hand to user mode and ExVerifySuite
++    checks: one bit for each name of the ProductSuite value of the registry
++    (ProductOptions), in the order of SUITE_TYPE; where Terminal Services are
++    enabled (TSEnabled) the bit of Terminal Server, and with it, unless they
++    are in application server mode (TSAppCompat), that of the single user
++    Terminal Server. Windows XP Professional has those two: winlogon starts
++    Terminal Services only with the first, the Remote page of System,
++    remotepg.dll, is there only with the second. (XP sets them in the
++    exinit.c that no tree has; this is what the kernel of the CD does.)
+=1 233 4
++    static const PCWSTR SuiteNames[MaxSuiteType] = {
++        L"Small Business",
++        L"Enterprise",
++        L"BackOffice",
++        L"CommunicationServer",
++        L"Terminal Server",
++        L"Small Business(Restricted)",
++        L"EmbeddedNT",
++        L"DataCenter",
++        NULL,
++        L"Personal",
++        L"Blade"
++    };
++    extern WCHAR CmSuiteBuffer[];
++    extern ULONG CmSuiteBufferLength;
++    extern ULONG CmSuiteBufferType;
++    ULONG Mask = 0;
++    ULONG Length;
++    ULONG Index;
++    PWSTR Name;
++    PWSTR End;
++
++    if (CmSuiteBufferType == REG_MULTI_SZ) {
++        Length = CmSuiteBufferLength < 128 * sizeof(WCHAR) ? CmSuiteBufferLength : 127 * sizeof(WCHAR);
++        Name = CmSuiteBuffer;
++        End = (PWSTR)((PUCHAR)CmSuiteBuffer + Length);
++        while (Name < End && *Name != 0) {
++            for (Index = 0; Index < MaxSuiteType; Index += 1) {
++                if (SuiteNames[Index] != NULL && _wcsicmp(Name, SuiteNames[Index]) == 0) {
++                    Mask |= 1 << Index;
+=1 693 3
++            Name += wcslen(Name) + 1;
+=1 1283 3
++    if (ExpHydraEnabled != 0) {
++        Mask |= 1 << TerminalServer;
++        if (ExpMultiUserTS == 0) {
++            Mask |= 1 << SingleUserTS;
+=1 1283 3
++    SharedUserData->SuiteMask = Mask;
++}
 +
 +VOID
 +ExInitPoolLookasidePointers (

@@ -1,0 +1,5 @@
+#ntdiff nt/termsrv/tscert/tscrtvfy/sources
+#crlf
+=1 1 15
++C_DEFINES=$(C_DEFINES) -DHYDRA_CERT=1 -DSIGN_DEBUG=1
+=1 17 6

@@ -1,0 +1,9 @@
+#ntdiff nt/admin/pchealth/sr/rstrcore/drvtable.cpp
+#crlf
+=1 1 462
++    return( ( m_strID.Length() > 0 ) ? (LPCWSTR) m_strID : s_cszEmpty );
+=1 464 7
++    return( ( m_strMount.Length() > 0 ) ? (LPCWSTR) m_strMount : s_cszEmpty );
+=1 472 7
++     return( ( m_strLabel.Length() > 0 ) ? (LPCWSTR) m_strLabel : s_cszEmpty );
+=1 480 729
