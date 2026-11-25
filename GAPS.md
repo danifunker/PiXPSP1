@@ -962,6 +962,27 @@ setup would copy that are not built yet.)
     loaded; winlogon's W2K code against XP's Terminal Services). After such attempts the shutdown of the
     console did not complete (the shell gone, the system still up after three minutes). Fast User Switching
     needs the same.
+  - *Remote Desktop works* (2026-11-24, the installation of run 33 in QEMU, FreeRDP on the host): the logon
+    dialog of XP in the session, the logon with the name and password the client sent, the desktop with its
+    theme, a second connection back to the session after the client dropped, `qwinsta` with the console, the
+    listener and the session. What the "session ends before the first screen" above had been: nothing of the
+    server. The client had been started without a user name and cancelled the connection itself, or with a
+    blank password, which XP refuses over Remote Desktop ("Unable to log you on because of an account
+    restriction"), the dialog then leaving after its time. The one fault left was the logon with the password
+    of the client ("The system could not log you on"): XP's winlogon asks Terminal Services for the logon
+    information of the client by WinStationQueryLogonCredentialsW, the W2K code read it from the configuration
+    of the WinStation, which no longer has the password; `WlxQueryTsLogonCredentials` now calls XP's.
+    *Differs from XP Professional*: a user at the console who connects as himself gets a session of his own
+    beside the console's (XP hands the console session to the client and locks the console; the reverse at the
+    console): winlogon takes no part in connecting a session to the console. The Welcome screen does not show
+    a user as logged on remotely. *Seen once, not reproduced*: a restart of the system at a console logon after
+    two remote connections. Tested again 2026-11-25 on a fresh start, with the
+    bugcheck trap set: `logoff 1` from the console ends the remote session, three connections given up before a
+    logon leave the console and the listener as they were (the listener does not answer while a session given up
+    is being ended, some tens of seconds), and a logon after them reaches the desktop; the shutdown asks "Other
+    people are logged on to this computer" as XP does and completes. The hang of the listener and of the
+    shutdown seen on 2026-11-23 followed connections made seconds apart and did not come again. The card with
+    this: `xp-setup-sd.run34.img.xz` (run 33 and the winlogon change; not installed from again).
   - Run 33 (2026-11-23, QEMU; the card `xp-setup-sd.run33.img.xz`): the pages of the wizard as XP has them (Regional,
     Personalize, Computer Name, Date and Time with the 142 zones in one list by offset, Networking Settings,
     Workgroup), no prompt for an unsigned driver (DriverSigningPolicy = Ignore in the answer file), and from there
