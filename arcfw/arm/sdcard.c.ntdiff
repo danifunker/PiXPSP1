@@ -1069,6 +1069,141 @@
 +        p += SECTOR_SIZE;
 =1 748 4
 +
++//
++// The card image is smaller than the card it is written to. Its one FAT32
++// volume is made with file allocation tables long enough for a card of 256 GB
++// (build/make-xpsetupcard.sh), so that the volume can be made as large as the
++// card without moving a file: the tables already have the entries of the
++// clusters to come, all free. At the first start from a larger card the
++// partition and the volume are given the size of the card (or the size the
++// tables allow): the length of the partition in the master boot record, the
++// sector count of the volume in its boot sector and in the copy of it, and
++// the count of free clusters of the FSInfo sectors set to unknown. Done only
++// where there is nothing to guess: one FAT32 partition, alone in the table,
++// which the volume fills. Written partition first: a volume shorter than its
++// partition, should the power fail between the writes, is a valid one.
++//
++
++#define SD_GROW_MINIMUM_SECTORS (64 * 2048)
++
++static ULONG SdGrowBuffer[SECTOR_SIZE / sizeof(ULONG)];
++
++static ULONG
++SdGrowGet(
++    IN ULONG Offset,
++    IN ULONG Bytes
++    )
++{
++    PUCHAR p = (PUCHAR)SdGrowBuffer + Offset;
++    ULONG value = 0;
++
++    while (Bytes--) {
++        value = (value << 8) | p[Bytes];
++    }
++
++    return value;
++}
++
++static VOID
++SdGrowPut32(
++    IN ULONG Offset,
++    IN ULONG Value
++    )
++{
++    PUCHAR p = (PUCHAR)SdGrowBuffer + Offset;
++
++    p[0] = (UCHAR)Value;
++    p[1] = (UCHAR)(Value >> 8);
++    p[2] = (UCHAR)(Value >> 16);
++    p[3] = (UCHAR)(Value >> 24);
++}
++
++static VOID
++SdGrowVolume(
+=2 1078 3
++    ULONG start, length, type, i;
++    ULONG sectorsPerCluster, reserved, fats, fatSectors, total, info, backup;
++    ULONG first, clusters, limit, target;
++
++    if (!SdBlocks(0, 1, SdGrowBuffer, TRUE) || SdGrowGet(510, 2) != 0xAA55) {
+=1 1296 3
++    type = SdGrowGet(0x1BE + 4, 1);
++    start = SdGrowGet(0x1BE + 8, 4);
++    length = SdGrowGet(0x1BE + 12, 4);
++    if ((type != 0x0B && type != 0x0C) || start == 0 || length == 0 ||
++        start >= SdSectors || length > SdSectors - start) {
+=1 1296 3
++    for (i = 1; i < 4; i += 1) {
++        if (SdGrowGet(0x1BE + 16 * i + 4, 1) != 0 || SdGrowGet(0x1BE + 16 * i + 12, 4) != 0) {
+=2 1560 4 4
++    if (!SdBlocks(start, 1, SdGrowBuffer, TRUE) || SdGrowGet(510, 2) != 0xAA55) {
+=1 1296 3
++    sectorsPerCluster = SdGrowGet(0x0D, 1);
++    reserved = SdGrowGet(0x0E, 2);
++    fats = SdGrowGet(0x10, 1);
++    total = SdGrowGet(0x20, 4);
++    fatSectors = SdGrowGet(0x24, 4);
++    info = SdGrowGet(0x30, 2);
++    backup = SdGrowGet(0x32, 2);
++    if (SdGrowGet(0x0B, 2) != SECTOR_SIZE || sectorsPerCluster == 0 || fats == 0 || fatSectors == 0 ||
++        SdGrowGet(0x11, 2) != 0 || SdGrowGet(0x13, 2) != 0 || SdGrowGet(0x16, 2) != 0 ||
++        total != length || fatSectors > 0x00200000) {
+=1 1296 4
++    // The sectors the tables have entries for, and of those the ones the card
++    // has: whole clusters.
++    //
++
++    first = reserved + fats * fatSectors;
++    if (first >= total) {
+=1 1296 3
++    clusters = fatSectors * (SECTOR_SIZE / 4) - 2;
++    limit = SdSectors - start;
++    if ((limit - first) / sectorsPerCluster < clusters) {
++        clusters = (limit - first) / sectorsPerCluster;
++    }
++
++    target = first + clusters * sectorsPerCluster;
++    if (target < total || target - total < SD_GROW_MINIMUM_SECTORS) {
+=1 1296 4
++    // The partition, then the volume and the copy of its boot sector, then
++    // the free cluster counts.
++    //
++
++    if (!SdBlocks(0, 1, SdGrowBuffer, TRUE)) {
+=1 1296 3
++    SdGrowPut32(0x1BE + 12, target);
++    if (!SdBlocks(0, 1, SdGrowBuffer, FALSE)) {
+=1 1296 3
++    for (i = 0; i < 2; i += 1) {
++        ULONG sector = start + (i == 0 ? 0 : backup);
++
++        if (i == 1 && (backup == 0 || backup >= reserved)) {
+=1 593 3
++        if (!SdBlocks(sector, 1, SdGrowBuffer, TRUE) || SdGrowGet(510, 2) != 0xAA55 ||
++            SdGrowGet(0x20, 4) != total) {
++            continue;
++        }
++
++        SdGrowPut32(0x20, target);
++        if (!SdBlocks(sector, 1, SdGrowBuffer, FALSE)) {
+=2 1560 4 4
++    for (i = 0; i < 2; i += 1) {
++        ULONG sector = start + info + (i == 0 ? 0 : backup);
++
++        if (info == 0 || info >= reserved || (i == 1 && (backup == 0 || backup + info >= reserved))) {
+=1 593 3
++        if (!SdBlocks(sector, 1, SdGrowBuffer, TRUE) ||
++            SdGrowGet(0, 4) != 0x41615252 || SdGrowGet(484, 4) != 0x61417272) {
++            continue;
++        }
++
++        SdGrowPut32(488, 0xFFFFFFFF);
++        SdBlocks(sector, 1, SdGrowBuffer, FALSE);
++    }
++
++    FwPrint("SD: the volume of the card grown from %d MB to %d MB\r\n", total / 2048, target / 2048);
++}
++
 +static ARC_STATUS
 +SdDiskBootPartitionOpen(
 +    IN ULONG   FileId,
@@ -1255,6 +1390,7 @@
 +    if (!SdDiskBootInitialize(&controller)) {
 =1 1296 3
 +    FwSetScsiAdapter(SdBase, controller);
++    SdGrowVolume();
 +
 +    //
 +    // The wireless chip on the EMMC, when the board has one and the card is

@@ -148,6 +148,25 @@ else
 fi
 # what setup would copy and the card lacks: out of the card's TXTSETUP.SIF, into SETUP-GAPS.txt
 perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-components2.txt $S/txtsetup.sif $R/SETUP-GAPS.txt
+# (before the catalogs are made: the INFs changed here are among what they vouch for)
+# programs to try on the installed system, outside the system itself: a directory copied to the root of
+# the card as it is (EXTRA, by default pixp-build/nt4apps/disk when it is there: programs built for
+# NT 4.0 on ARM, \NT4APPS; none of it is in this repository)
+EXTRA=${EXTRA-$R/../../nt4apps/disk}
+if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then cp -r "$EXTRA"/. $T/; echo "   with $(ls "$EXTRA" | tr "\n" " ")of $EXTRA"; perl $R/tools/xpstartmenu.pl "$EXTRA" "$S/\$OEM\$"; fi
+# (the Start menu groups of those programs, pintapps.inf. Setup runs $OEM$\CMDLINES.TXT only in an OEM
+# preinstallation, which this card is not: the wizard is the attended one. So GUI setup installs the INF
+# with those of the components, [Infs.Always] of syssetup.inf, which processes its ProfileItems; text setup
+# copies it to the inf directory by a line of layout.inf and txtsetup.sif, as it does raspinet.inf.
+# CMDLINES.TXT stays for the setup pass of the port, PIXPSETUP=1.)
+if [ -f "$S/\$OEM\$/pintapps.inf" ] && [ "${PIXPSETUP:-0}" != 1 ]; then
+    cp "$S/\$OEM\$/pintapps.inf" $S/pintapps.inf
+    grep -qi "^raspinet.inf *=" $S/layout.inf && grep -qi "^raspinet.inf *=" $S/txtsetup.sif && grep -q "^\[Infs.Always\]" $S/syssetup.inf ||
+        { echo "make-xpsetupcard: no place for pintapps.inf in layout.inf, txtsetup.sif or syssetup.inf"; exit 1; }
+    sed -i "0,/^raspinet.inf *=.*/s//&\npintapps.inf = 1,,,,,,,20,0,0\r/" $S/layout.inf $S/txtsetup.sif
+    sed -i "0,/^\[Infs.Always\]\r\?$/s//&\npintapps.inf,SetupInstall\r/" $S/syssetup.inf
+    echo "   pintapps.inf: installed by GUI setup ([Infs.Always])"
+fi
 # the product catalogs, signed under the port's test root, as a test-signed build of the lab has them:
 # GUI setup installs testroot.cer as a root (syssetup, SetupAddOrRemoveTestCertificate, for the usages
 # of drivers and system components), verifies syssetup.inf against nt5inf.cat and installs nt5.cat,
@@ -189,33 +208,20 @@ cp $S/nt5.cat $S/ntprint.cat; cp $S/nt5.cat $S/nt5iis.cat
 echo "   signed catalogs: nt5inf.cat ($(wc -l < $T.infs) INFs), nt5.cat, ntprint.cat, nt5iis.cat ($(wc -l < $T.files) files)"
 rm -f $T.infs $T.files
 
-# programs to try on the installed system, outside the system itself: a directory copied to the root of
-# the card as it is (EXTRA, by default pixp-build/nt4apps/disk when it is there: programs built for
-# NT 4.0 on ARM, \NT4APPS; none of it is in this repository)
-EXTRA=${EXTRA-$R/../../nt4apps/disk}
-if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then cp -r "$EXTRA"/. $T/; echo "   with $(ls "$EXTRA" | tr "\n" " ")of $EXTRA"; perl $R/tools/xpstartmenu.pl "$EXTRA" "$S/\$OEM\$"; fi
-# (the Start menu groups of those programs, pintapps.inf. Setup runs $OEM$\CMDLINES.TXT only in an OEM
-# preinstallation, which this card is not: the wizard is the attended one. So GUI setup installs the INF
-# with those of the components, [Infs.Always] of syssetup.inf, which processes its ProfileItems; text setup
-# copies it to the inf directory by a line of layout.inf and txtsetup.sif, as it does raspinet.inf.
-# CMDLINES.TXT stays for the setup pass of the port, PIXPSETUP=1.)
-if [ -f "$S/\$OEM\$/pintapps.inf" ] && [ "${PIXPSETUP:-0}" != 1 ]; then
-    cp "$S/\$OEM\$/pintapps.inf" $S/pintapps.inf
-    grep -qi "^raspinet.inf *=" $S/layout.inf && grep -qi "^raspinet.inf *=" $S/txtsetup.sif && grep -q "^\[Infs.Always\]" $S/syssetup.inf ||
-        { echo "make-xpsetupcard: no place for pintapps.inf in layout.inf, txtsetup.sif or syssetup.inf"; exit 1; }
-    sed -i "0,/^raspinet.inf *=.*/s//&\npintapps.inf = 1,,,,,,,20,0,0\r/" $S/layout.inf $S/txtsetup.sif
-    sed -i "0,/^\[Infs.Always\]\r\?$/s//&\npintapps.inf,DefaultInstall\r/" $S/syssetup.inf
-    echo "   pintapps.inf: installed by GUI setup ([Infs.Always])"
-fi
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)
 truncate -s 0 "$IMG"; truncate -s ${SIZE_MB}M "$IMG"
 printf "label: dos\nstart=2048, type=0c, bootable\n" | sfdisk "$IMG" > /dev/null
-truncate -s $(( (SIZE_MB * 2048 - 2048) * 512 )) $T.part
-mkfs.vfat -F 32 -n XPSETUP $T.part > /dev/null
+# (the volume: made as one of GROW_GB, the largest card it is to fill, so that its file allocation tables have
+# the entries of such a card, with the clusters Windows gives a volume of 16 to 32 GB (16 KB); then cut to
+# the partition of the image. The firmware gives it the size of the card it finds itself on, at the first
+# start: arcfw/arm/sdcard.c, SdGrowVolume. The tables of 256 GB are 128 MB of the card.)
+truncate -s ${GROW_GB:-256}G $T.part
+mkfs.vfat -F 32 -s 32 -n XPSETUP $T.part > /dev/null
 (cd $T && mcopy -s -i $T.part ./* ::)
-dd if=$T.part of="$IMG" bs=1M seek=1 conv=notrunc,sparse status=none
+perl $R/tools/xpfatfit.pl $T.part $(( SIZE_MB * 2048 - 2048 )) || exit 1
+dd if=$T.part of="$IMG" bs=1M seek=1 count=$(( SIZE_MB - 1 )) conv=notrunc,sparse status=none
 rm -f $T.part
 P="scsi(0)disk(0)rdisk(0)partition(1)"
 perl $R/sdcard/arcenv.pl "$IMG" "SYSTEMPARTITION=$P" "OSLOADER=$P\\arm\\setupldr" "OSLOADPARTITION=$P" \

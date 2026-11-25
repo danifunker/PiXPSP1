@@ -33,6 +33,13 @@ open(my $i, '>:raw', "$out/pintapps.inf") or die "xpstartmenu: $out/pintapps.inf
 my $n = 0; my @sec = map { 'Item' . ++$n } @item;
 print $i "; The Start menu groups of the programs put on the setup card to try (tools/xpstartmenu.pl).\r\n";
 print $i "[Version]\r\nSignature=\"\$Windows NT\$\"\r\n\r\n[DefaultInstall]\r\nProfileItems=", join(',', @sec), "\r\n";
+# ([SetupInstall] is what GUI setup installs with the INFs of the components, [Infs.Always] of syssetup.inf
+# (build/make-xpsetupcard.sh): a RunOnce command that installs [DefaultInstall] from the inf directory, which
+# setup runs with the other RunOnce commands at its end, in a process of its own. Not the ProfileItems
+# themselves: in the step of the component INFs the shortcut of a ProfileItems section is not made, for
+# ie.inf, dfrg.inf, sr.inf and the others as for this one, GAPS.md.)
+print $i "\r\n[SetupInstall]\r\nAddReg=SetupInstall.RunOnce\r\n\r\n[SetupInstall.RunOnce]\r\n",
+    "HKLM,\"Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\",\"PiNT Start menu\",,\"rundll32.exe setupapi,InstallHinfSection DefaultInstall 128 %17%\\pintapps.inf\"\r\n";
 for my $k (0 .. $#item) {
     my ($name, $group, $sub, $file) = @{$item[$k]};
     print $i "\r\n[$sec[$k]]\r\nName=\"$name\"\r\nSubDir=\"$group\"\r\nCmdLine=24,\"$sub\",\"$file\"\r\nWorkingDir=24,\"$sub\"\r\n";
