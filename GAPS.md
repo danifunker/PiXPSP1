@@ -989,6 +989,41 @@ setup would copy that are not built yet.)
     to the desktop of the first start not one dialog: no Copy Error, no RUNDLL or MAPI box. setuperr.log: 94
     entries. The system log as in run 32 (the one NetBT event of the setup start; WebClient, IPSEC Services and
     Error Reporting do not start). The console shuts down normally.
+  - *ProfileItems of the component INFs are not made* (2026-11-25, setupapi.log and userenv.log of runs 35
+    and 36). In the step of the component INFs ([Infs.Always], the FinishThread of syssetup) every INF with
+    a ProfileItems section fails at its first item: "CreateLinkFileEx: Could not create instance of
+    IShellLink" (userenv), logged by setupapi as error 14000 (a stale last error) and by setup in
+    setuperr.log: ie.inf, dfrg.inf, msinfo32.inf, shell.inf, shl_img.inf, sr.inf. No dialog. So the Start
+    menu after setup has 21 shortcuts (those setup's own Start menu step makes: Accessories, Games,
+    Administrative Tools) and lacks those of these INFs: Notepad, Command Prompt and Windows Explorer
+    (shell.inf), Disk Defragmenter, System Restore, System Information, Internet Explorer's. The same call
+    in setup.exe succeeds minutes before (the Start menu step, another thread) and minutes after (seen with a
+    breakpoint on CoCreateInstance), and the INFs install with their shortcuts on the finished system.
+    *Open*: the result of CoCreateInstance in that step was not caught (the probe of run 36 had spent its
+    count before the step); to be read at the next full installation, which are now few (the user: one
+    or two a day).
+  - *The PiNT groups of the Start menu* (the user, 2026-11-25: never made by the real setup). They were a
+    command of `$OEM$\CMDLINES.TXT`, which setup runs only in an OEM preinstallation; the attended wizard is
+    not one. pintapps.inf is now installed with the component INFs, and because of the fault above not by
+    its ProfileItems there: its [SetupInstall] writes a RunOnce command that installs them
+    (`InstallHinfSection DefaultInstall`), which runs in a process of its own. Tested on the installation of
+    run 36 by installing [SetupInstall] by hand: 21 shortcuts in PiNT Apps and 13 in PiNT Games. Not yet
+    seen in a full installation (that the RunOnce commands of the end of setup include it). A change of an
+    INF of the card must come before the catalogs are made: after them, setup stopped with "Setup failed to
+    install the product catalogs" (run 35, first attempt).
+  - *The volume of the card grows to the card* (the user, 2026-11-25). The image is 4 GB; its FAT32 volume
+    is made with 16 KB clusters and with file allocation tables for a card of 256 GB (128 MB of the card;
+    `build/make-xpsetupcard.sh`, `tools/xpfatfit.pl`), and the firmware gives the partition and the volume
+    the size of the card at the first start (`arcfw/arm/sdcard.c`, SdGrowVolume): no file moves. In QEMU:
+    an 8 GB and a 64 GB card grown (fsck.fat finds nothing), nothing done at the second start, text setup
+    starts on the grown card. *Not yet seen*: a full installation on a grown card, XP with a FAT32 volume
+    of more than 32 GB, a real card. A card of more than 256 GB is grown to 256 GB.
+  - *On a Pi 3A+* (the user, 2026-11-25, the card of run 34): GUI setup stops about a minute in, at "Setup
+    will complete in approximately 39 minutes", after it copied the catalogs and before the device classes
+    (setupact.log and setupapi.log of the card, in pixp-build/pi-logs). Setup is alive: Shift+F10 is logged
+    seven times ("Setup invoked the external program ... cmd.exe"), no window appears. QEMU passes that
+    point. *Open*: test cards `xp-setup-sd.run37-oldtb.img.xz` (the session space change of tbarm.c taken
+    back) with the user; next suspect winlogon's Terminal Services start.
 - **Reported by the user, 2026-11-23** (on the installation of the pixpsetup card), and what each was:
   - *No Remote tab in System*: remotepg.dll shows its page only where the product suite has the single user
     Terminal Server, VER_SUITE_SINGLEUSERTS, which XP Professional always has; the kernel sets the suite
