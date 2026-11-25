@@ -250,7 +250,9 @@
 +HalpInitializeClock (
 =4 196 4
 +HalpInitializeEnvironment (
-=3 114 4
+=4 196 4
++HalpRestoreClock (
+=3 83 4
 =3 113 15
 +HalpInitializePCIExpress (
 =2 181 3

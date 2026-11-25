@@ -4,6 +4,146 @@ Features left out, behaviour that differs from the XP binary, and things not ver
 says where it is and what would close it. (`SETUP-GAPS.txt` is something else: the generated list of files text
 setup would copy that are not built yet.)
 
+## State of 2026-11-25 (read this first)
+
+The entries below this section are the record, oldest first within each part, and some describe states
+that later entries changed. This section is the list of what is open now, checked that day; where it and an
+older entry disagree, it is right. What is and is not built is not kept here by hand any more:
+`BUILD-STATUS.txt` (`build/build-xp.sh status`) lists each component of `build/xp-components.lst` with
+what it made, and the files setup copies that nothing makes yet.
+
+**The build.** One list (`build/xp-components.lst`, 2090 components) and one command
+(`build/build-xp.sh`: `status`, `stale`, `list`, `gaps`, `unresolved`, `all`, `card`). Not yet done with it: a build of
+everything from nothing (`all`, many hours: images linked before a fix of the build scripts can still be
+stale, as mapistub.dll, netui2.dll and main.cpl were); `gaps` to its end (running since 2026-11-25 12:04) over the 305 components that would make as many of the
+660 files setup copies and the port lacks (316 more have no component in any tree); `unresolved` over the
+images linked with names missing. (The count of 1190 missing files given before was of a SETUP-GAPS.txt a week
+old: the copy of the repository to the build tree put it back over the one each card build makes. It is
+now copied the other way.)
+
+*The first run of `gaps` did harm, undone the same day* (2026-11-25). The list of components had been made
+from the directories of libraries, so it lacked the 440 components that make an image and no library (cmd,
+setupapi, rpcrt4, services ...): `gaps` took them for missing and built them again, and of several
+directories that make a file of one name it took the first: rpcrt4.dll from `chicago` (Windows 95),
+msi.dll from `legacy`, and a failed build of `com/ole32/dll/chicago` removed ole32.dll. A card built from
+that tree lacked ole32.dll, msi.dll, adsldpc.dll, regsvc.dll and vssapi.dll; it was not used. The image
+directory was put back from the files of the card of 10:16 (64 files), the 76 files that run had newly
+made set aside (`obj/xp/image-held`), the list made again from the component of every whole image, and the
+choice of a component for a missing file given to `tools/xpgapcomps.pl`: never for a file whose image is
+whole, never a directory of another system (chicago, win95, win9x, ansi, nt4, wow6432, win2k, memphis,
+legacy), and where two are left a person chooses (11 files, named in `obj/xp/build-xp-gaps.skipped`).
+The sums of all images before the second run are in `pixp-build/image-sums.before-gaps2.txt`. What a
+`gaps` run newly makes goes on the next card and is new there: to be looked at in that installation. The parts
+that are not components of the XP tree (the firmware, the HAL, the drivers of the Pi, Wine's modules, the
+host tools) are still built by their own scripts, in no list.
+
+**Setup, open.**
+- *A Pi 3A+ does not finish GUI setup with the cards of 2026-11-24/25.* Run 34: stop one minute in, the
+  first form of the session space change of the kernel; taken back, setup ran to "Saving settings" and
+  ended in a stop 0xD1 in the kernel's wait code, not explained. The change is reworked (tables of each
+  session, the same as before with one session); *not yet on a Pi*.
+- *The DLL cache*: filled in run 40 (below); 34 files not copied, 33 of them answered in the tool.
+- *ProfileItems of the component INFs*: cause found in run 40 (below: C++ exceptions and destructors).
+- *The PiNT groups, the volume grown to the card*: seen in run 40. *NetBT 4311 at the start of GUI setup*: still
+  there in run 40.
+- *The stop of setup at its last restart on a Pi* (run 31 card) and the cross-linked files after it: never
+  seen again, not explained.
+- setuperr.log of a clean run in QEMU: 94 entries, nearly all DLLs setup registers and nothing builds.
+
+**Run 40** (2026-11-25, 12:00–13:26, QEMU, the card grown to 8 GB at its first start; card
+`xp-setup-sd.run40.img.xz`, the installed disk `xp-inst.run40.img`). XP's own setup from text mode to the
+first desktop with no box, on the kernel with the session tables of each session, the new loaders, HAL and
+time service. Seen in it:
+- the volume grown by the firmware (4095 MB to 8191 MB), text setup and XP content with it;
+- the PiNT groups made by setup's RunOnce command: 21 shortcuts in PiNT Apps, 13 in PiNT Games;
+- the DLL cache filled for the first time in QEMU, in two to three minutes: 973 files, 34 "could not be
+  copied" (a Pi had about a thousand with XP's list). 33 of the 34 were entries kept by the name of the
+  target where the name of the source decides (the xpsp1res.dll of 32 languages, scripto.dll of inetsrv):
+  `tools/xpsfclist.pl` now takes the source name where an entry has one. Left: `system\mmtask.tsk`;
+- the clock right at the first desktop (the time service asked at its start);
+- setuperr.log: 95 entries, as before (DLLs setup registers and nothing builds, and the six INFs below);
+- *still there*: NetBT 4311 with status C0000034 as the first entry of the system log (the start of GUI
+  setup, before the network is installed): the place of NetBT in the driver order was not the cause.
+  Not looked at further yet.
+
+*The shortcuts of six component INFs, and what is behind them: C++ exceptions do not run destructors.*
+In run 40 the call that fails was caught: CoCreateInstance of the shell's shortcut object returns
+E_NOINTERFACE (0x80004002) on the thread of setup that installs the component INFs: the thread is in the
+multithreaded apartment, the object is of an apartment, and its interface is marshaled by actxprxy.dll,
+which is not registered at that point of setup (on the finished system the same creation from a
+multithreaded thread works). The thread is left multithreaded by setupqry.dll (Indexing Service): its
+OC_CLEANUP runs on that thread, initializes COM with an object whose destructor uninitializes it (`XCom`),
+then throws because IIS is not there. The catch runs, the destructor does not. `ported/sdktools/ehtest`
+(a test of the port) shows it for any program: a C++ exception is caught, in the same function, two calls
+up, or thrown again from catch (...), and in none of the three are the destructors of the objects of the
+frames left run. The cause is in the build, not in the run-time: `build/make-xplib.sh` gave the compiler no C++ exception
+option at all, whatever the sources asked (USE_NATIVE_EH, /GX of i386mk.inc). The compiler then still makes
+the tables of try and catch, and no unwind action: every destructor an exception should have run was
+skipped, in every C++ component of the XP tree built so far that asks for native exceptions. Fixed the
+same day (-EHa where USE_NATIVE_EH is defined; the test then passes on the installation of run 40: all
+destructors run, and a __finally of C as before). *What is left*: every component whose sources define
+USE_NATIVE_EH is to be compiled again and what links their libraries linked again (the list is being made
+from the sources; `build-xp.sh list`), then seen in an installation: the six INFs should then make their
+shortcuts with no change to setup, and other faults that came from skipped destructors (memory, locks,
+COM left initialized) go with it.
+
+**After setup, open.**
+- *Remote Desktop* works in QEMU (logon with the client's name and password, the desktop, reconnecting,
+  logoff, shutdown). Not as XP Professional: a user at the console who connects as himself has two
+  sessions (no hand-over of the console session), and the Welcome screen does not show a remote user.
+  Nothing of it on a Pi yet.
+- *SMB* works in QEMU (2026-11-25, the installation of run 36, from the host with curl): with the simple file
+  sharing of a new XP (ForceGuest 1, Guest off) a logon over the network is refused, as on XP; with
+  ForceGuest 0 an administrator reads C$ (8 MB read back identical to the image built) and writes to it
+  (3 MB written and read back identical). Nothing on a Pi yet; no connection from this system to another
+  server tried (`net use`).
+- *OOBE* is not run: `msobmain.cpp` is in no tree and is to be written; no account but Administrator is
+  made by setup.
+- Reported from a Pi on 2026-11-21 and not there in QEMU on 2026-11-25 (the installation of run 36):
+  *unknown devices in Device Manager* (none): of the hardware, to be asked again on a Pi (Internet time: the
+  next entry). *The network icon of the tray*: XP shows
+  none unless the connection is set to show it; not a fault unless it is set and absent. *The fourth
+  processor of a Pi 3B*: not looked at.
+- *Errors in the system log of the installation of run 36* (read 2026-11-25, none shows a box): Srv 2019
+  twice in one session ("unable to allocate from the system nonpaged pool": an allocation of the server
+  above 8 KB failed, with 126 of 128 MB of the pool free) and Browser 8007 with error 1130 before them, cause
+  not found, not seen in the sessions after; Ftdisk 49 at one start (the paging file could not be set up
+  for a crash dump). To look for after the next installation, the first with a connection to a share.
+- *The clock of a Pi* (reported 2026-11-21 as "Internet time"): the time service asked its server once and
+  then not for a week, counted on a clock that begins at 08:00 at every start (no clock chip), so from the
+  second start on the time was never set. Seen in QEMU with the log of the service; w32time now asks at
+  every start on ARM (`ntpprov.cpp`), seen to set the clock on the installation of run 36. Still open: the
+  time between the start and the answer is the day the firmware was built, at 08:00 by the zone (nothing keeps the time of
+  the last shutdown), and without a network it stays so.
+- *Services that do not start*: WebClient (no mrxdav.sys), IPSEC Services (oakley is in no tree), Error
+  Reporting (ersvc.dll not built). `nbtstat.exe` and `netsh.exe` are not built.
+- *WordPad's five text converters* are not built (no source in any tree): a .doc or .wri does not open.
+- *TLS 1.1/1.2 and elliptic curve certificates* are not there (schannel speaks SSL 3.0 and TLS 1.0), so most
+  sites refuse a connection whatever the roots; the roots themselves are current (Mozilla's, below).
+- *MFC's own strings* (mfc42.dll, mfc42u.dll: "Failed to create empty document" and the rest) are missing
+  from the port's build of MFC: an MFC program that reports such an error shows an empty box.
+- *Not Microsoft's code*: msvcrt.dll (the C run-time of the NT 4.0 port), oleaut32, msxml3/msxml2, usp10
+  (Wine's), winlogon (Windows 2000's source with XP's behaviour written in). No source in any tree and
+  absent: COM+ (comsvcs, clbcatq, es), Compressed Folders, ntlanman.dll, the DSS provider, VML, Search
+  Assistant.
+- *Built and never run*: GDI+, Task Scheduler, ftp, finger, tftp, a printer on the spooler.
+
+**Closed since the older entries were written** (they may still say otherwise): NetBT is built and runs;
+msftedit.dll is built and WordPad starts with it; User Accounts opens and its icon has its name; Add or
+Remove Programs and Phone and Modem Options open; the Hardware tab of Sounds lists its devices; the Remote
+and Computer Name tabs of System, Add/Remove Windows Components, Local Users and Groups work; the time
+zone list of setup is in one order; Mouse opens (main.cpl was an image of 2026-11-19, built again); the root certificates are current.
+
+**Left out by the user's decision**: Windows Update, Windows Media Player, MDAC, NetMeeting, WIA and
+imaging, HyperTerminal, Phone Dialer, Chat, Spider, Flash, the Internet Connection Wizard, Outlook
+Express, 16-bit programs; x86 programs only later, by a separate emulator.
+
+**To try once the full installation of 2026-11-25 (12:00) is done** (on its disk, no further installation):
+the first entry of the system log (no NetBT 4311); the DLL cache filled, how long it took, setupact.log
+without "could not be copied"; the PiNT groups; the volume the size of the card and chkdsk clean; WordPad,
+Mouse, User Accounts; the clock set after a second start; Remote Desktop logon and a second connection; Srv 2019 in the system log after a connection to a share; the
+probe's result for the shortcut object in the step of the component INFs.
+
 ## Build
 
 - **DirectUI's markup parser** (`build/make-xpduiparser.sh`, `tools/xpduiparser.pl`). XP generates `parse.cpp`
@@ -357,8 +497,8 @@ setup would copy that are not built yet.)
   - *bcmwlan* (the wireless adapter) is installed the same way and has never run: QEMU has no
     such device. It is an 802.3 miniport with the supplicant in the chip (the network name and key
     in `CONFIG.TXT`, as on PINT): no Wireless Zero Configuration.
-  - *NetBT* (netbt.sys) is not built (its sources include trace headers the WPP preprocessor
-    makes: not in the build), so no NetBIOS names, no file sharing.
+  - *NetBT* (netbt.sys) was not built when this was written (its sources include trace headers the WPP
+    preprocessor makes); it is since (the state of 2026-11-25, above).
   - *Winsock's providers*: mswsock.dll is built from the Winsock sources of Windows 2000
     (`wsp\msafd`, `wsock32\mswsock`, `wsock32\rnrprov`: neither the XP nor the 2003 tree has them),
     as one DLL the way XP has it, with msafd.dll and rnr20.dll forwarding to it; sockutil and
@@ -511,7 +651,8 @@ setup would copy that are not built yet.)
   riched32.dll, the wrapper of XP, links against it. Seen in QEMU: the properties of an event of the
   System log, with its description and data. bcmeth and bcmwlan are sources of the System log with
   the texts of netevent.dll. Events left at every logon: Userenv 1090 (no WMI for the RSoP log).
-  msftedit.dll (`re41`) is not built.
+  msftedit.dll (`re41`) builds since 2026-11-25 (the same three changes as re30, and the delay load
+  descriptors of ARM in reinit.cpp): WordPad, which creates the RICHEDIT50W control, did not start without it.
 - **Reported from the Pi and open** (2026-11-21): Add or Remove Programs shows no window; Phone and
   Modem Options ends with "a problem starting the telephony service" after minutes; Internet time
   says the computer is not connected; the Hardware tabs of Mouse and of Sounds list nothing; the
@@ -1024,6 +1165,21 @@ setup would copy that are not built yet.)
     seven times ("Setup invoked the external program ... cmd.exe"), no window appears. QEMU passes that
     point. *Open*: test cards `xp-setup-sd.run37-oldtb.img.xz` (the session space change of tbarm.c taken
     back) with the user; next suspect winlogon's Terminal Services start.
+  - *On the Pi 3A+, second card* (2026-11-25, `xp-setup-sd.run37-oldtb.img.xz`: the session space change of
+    tbarm.c taken back): setup passes the point where the card of run 34 stopped and runs to "Saving
+    settings", so the change is what the hardware does not take (QEMU does): *to be reworked* before
+    Remote Desktop can be on a card for a Pi. Then, with about 6 minutes left, a stop 0xD1 (0x16, 2, 0,
+    0x80408B20): a read 0x16 into a NULL wait block in the kernel's wait code (KiWaitTest by the layout of
+    that kernel, whose map was not kept): an event or timer signalled after it was cleared or freed. Not
+    explained. Logs in pixp-build/pi-logs/oldtb.
+  - *The DLL cache at "Saving settings"* (the same logs). System File Protection fills dllcache from the
+    setup source when the volume has more free space than the paging file and 600 MB (sfc\dll\validate.c).
+    The Pi, with 512 MB of memory and a small paging file, has; QEMU's machine with 1 GB did not, so no run
+    here ever did it. It took the Pi more than nine minutes and was not done at the stop: of the protected
+    files of the list (sfcfiles.dll, XP's own list) 981 were logged "could not be copied into the DLL cache",
+    586 of them after a NEEDMEDIA for a file the card does not have. *To do*: the list of protected files
+    for ARM, of what the card has; a full installation on a larger (grown) card, where QEMU fills the cache
+    too.
 - **Reported by the user, 2026-11-23** (on the installation of the pixpsetup card), and what each was:
   - *No Remote tab in System*: remotepg.dll shows its page only where the product suite has the single user
     Terminal Server, VER_SUITE_SINGLEUSERTS, which XP Professional always has; the kernel sets the suite

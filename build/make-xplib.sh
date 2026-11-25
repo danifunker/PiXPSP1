@@ -145,6 +145,12 @@ CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3
 # (run-time type information where the sources ask for it, USE_RTTI of makefile.def: /GR. Without it
 # a dynamic_cast reads type data that is not there: mmc.exe)
 [ -z "$(macro USE_RTTI | tr -d " ")" ] || CLOPTS=${CLOPTS/-GR-/-GR}
+# (C++ exceptions where the sources ask for them, USE_NATIVE_EH of i386mk.inc: /GX. Until 2026-11-25 no
+# such option was given at all: a catch still caught, but no destructor of the frames an exception left was
+# run (the compiler makes the try and catch tables without it, and no unwind actions), so setupqry.dll left
+# COM initialized on the thread of setup, and the shortcuts of six INFs failed after it. /GX of the compiler of
+# XP also caught system exceptions in catch (...), and XP code counts on it: -EHa on the compiler of today.)
+[ -z "$(macro USE_NATIVE_EH | tr -d " ")" ] || CLOPTS="$CLOPTS -EHa"
 DIR=/tmp/xplib; rm -rf $DIR; mkdir -p $DIR
 : > $DIR/start
 OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT

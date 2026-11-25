@@ -888,3 +888,7 @@ ported/mergedcomponents/setupinfs/ie.inx
 ported/admin/pchealth/sr/rstrcore/drvtable.cpp
 ported/termsrv/tscert/tscrtadd/sources
 ported/termsrv/tscert/tscrtvfy/sources
+ported/windows/richedit/re41/reinit.cpp
+ported/windows/richedit/re41/tomsel.cpp
+ported/windows/richedit/re41/_dispml.h
+ported/ds/security/services/w32time/w32time/ntpprov.cpp

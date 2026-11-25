@@ -1,0 +1,6 @@
+#ntdiff nt/windows/richedit/re41/_dispml.h
+#crlf
+=1 1 29
++	// (the member is private in CTxtEdit, which the compiler of today will not have named here: the class)
++	friend class CTxtEdit;
+=1 31 172

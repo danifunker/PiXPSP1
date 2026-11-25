@@ -1,5 +1,13 @@
 #ntdiff nt/base/subsys/sm/sfc/files/sfcfiles.c
 #crlf
 =1 1 38
-+#elif defined(_X86_) || defined(_ARM_)    // (the files of the 32-bit system on ARM: those of x86)
-=1 40 328
++#elif defined(_ARM_)    // (the port: of the list of x86, the files the setup source has: tools/xpsfclist.pl)
++
++#include "arm_per.h"
+=1 42 3
++#include "arm_wks.h"
+=1 46 2
++#include "arm_wks.h"
+=1 49 3
++#include "arm_wks.h"
+=1 38 330

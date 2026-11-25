@@ -1,0 +1,5 @@
+#ntdiff nt/windows/richedit/re41/reinit.cpp
+#crlf
+=1 1 79
++#if defined(_WIN64) || defined(_ARM_)   // (the port: the delay load descriptors of ARM are the second version, with RVAs)
+=1 81 482

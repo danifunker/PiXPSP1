@@ -16,6 +16,8 @@ while read -r c; do
     [ -n "$c" ] || continue
     n=$((n + 1))
     out=$(ALLOW_UNRESOLVED=1 bash make-xplib.sh "$c" 2>&1)
+    # (the libraries it wanted that are not built, with the component of each: build-xp.sh unresolved)
+    echo "$out" | sed -n "s/^   not built yet: .*(\(.*\))$/\1/p" | sort -u | while read -r d; do printf "%s\t%s\n" "$c" "$d"; done >> "$LOG.deps"
     if echo "$out" | grep -q "^   wrote obj/xp/\(image\|lib\)/.*\.\(sys\|dll\|exe\|drv\|cpl\|ocx\|scr\|com\|ime\|ax\|tsp\|acm\|lib\)$"; then
         u=$(echo "$out" | grep -m1 "^   unresolved:" | wc -w); u=$(( u > 0 ? u - 1 : 0 ))
         echo "$c	OK	$u unresolved" >> "$LOG"; ok=$((ok + 1))

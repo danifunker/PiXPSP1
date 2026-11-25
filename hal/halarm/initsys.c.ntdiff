@@ -59,6 +59,7 @@
 +            }
 +            HalpInitializeClock(LoaderBlock);
 +            HalpInitializeEnvironment(LoaderBlock);
++            HalpRestoreClock();
 +
 +            //
 +            // The HAL's Plug and Play driver (armpnp.c), which IoInitSystem

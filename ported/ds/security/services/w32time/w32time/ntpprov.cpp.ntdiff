@@ -1,0 +1,14 @@
+#ntdiff nt/ds/security/services/w32time/w32time/ntpprov.cpp
+#crlf
+=1 1 5038
++#if defined(_ARM_) || defined(_M_ARM)
++                    //
++                    // A Raspberry Pi has no clock that runs while it is off: each start begins at
++                    // the same time of day (the HAL), so the time since the last synchronization
++                    // cannot be told from the clock, and the week to the next one would begin
++                    // again at every start. The peer is polled at each start.
++                    //
++
+=1 5036 1 -4
++#endif
+=1 5038 1175
