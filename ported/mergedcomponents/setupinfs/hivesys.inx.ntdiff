@@ -4,7 +4,14 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#scsiadapter",Service,0x00000000,bcmemmc
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#scsiadapter",ClassGUID,0x00000000,{4D36E97B-E325-11CE-BFC1-08002BE10318}
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc\Parameters\PnpInterface","0",0x00010001,1
-=1 248 2852
+=1 248 85
+=1 333 2 0 @@:@i:
++@@:@r:; (the port: NetBT, tag 3, is in the order too. With IPSec and TCP/IP alone in it the hive of ARM, where the three are
++@@:@r:; system start drivers from the first start, had NetBT started before TCP/IP: event 4311, "the driver device could not
++@@:@r:; be created", in the system log of the start GUI setup runs in)
+=1 333 1 0 @@:@r:
+=1 325 1 0 @@:@r:
+=1 335 2765
 +@@:@r:; (the display of the Pi: the VideoCore frame buffer miniport, drivers\raspi\bcmvideo, with the frame buffer
 +@@:@r:; display driver of GDI)
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmvideo","ErrorControl",0x00010003,1

@@ -8,6 +8,7 @@
 +    from midnight of the date of the ARC firmware, plus the system timer.
 =1 17 5
 =1 24 3
++#include "arccodes.h"
 +
 +//
 +// Define the DS1307 registers: BCD time, the clock halt bit in the seconds
@@ -61,6 +62,119 @@
 +//
 +
 +static KSPIN_LOCK HalpRtcLock;
++
++//
++// Without a clock that runs while the system is off, each start would begin
++// at the date of the firmware. The time set is therefore kept in the
++// environment the firmware keeps on the SD card (LASTTIME, the local time in
++// hexadecimal), and the next start begins there. HalSetRealTimeClock is
++// called at high level with the dispatcher database locked, so the write goes
++// by a DPC to a work item; it is made when the time set is a day or more from
++// the one kept (the time of day comes from the network; this is for the date
++// until it does, and the environment is not written more than it need be).
++//
++
++#define CLOCK_SAVE_VARIABLE "LASTTIME"
++#define CLOCK_SAVE_INTERVAL ((LONGLONG)24 * 60 * 60 * 10000000)
++
++static KDPC HalpClockSaveDpc;
++static WORK_QUEUE_ITEM HalpClockSaveItem;
++static LONG HalpClockSaveQueued;
++static BOOLEAN HalpClockSaveReady;
++static LARGE_INTEGER HalpClockSet;
++static LARGE_INTEGER HalpClockSaved;
++
++static VOID
++HalpClockSaveWorker (
++    IN PVOID Context
++    )
++{
++    CHAR Text[17];
++    KIRQL OldIrql;
++    LARGE_INTEGER Time;
++    ULONG Index;
++
++    UNREFERENCED_PARAMETER(Context);
++
++    InterlockedExchange(&HalpClockSaveQueued, 0);
+=1 84 1
++    KiAcquireSpinLock(&HalpRtcLock);
++    Time = HalpClockSet;
++    HalpClockSaved = Time;
++    KiReleaseSpinLock(&HalpRtcLock);
+=1 108 1 -4
++    for (Index = 0; Index < 16; Index += 1) {
++        Text[Index] = "0123456789ABCDEF"[(ULONG)(Time.QuadPart >> (60 - 4 * Index)) & 15];
++    }
++
++    Text[16] = 0;
++    HalSetEnvironmentVariable(CLOCK_SAVE_VARIABLE, Text);
++}
++
++static VOID
++HalpClockSaveDpcRoutine (
++    IN PKDPC Dpc,
++    IN PVOID DeferredContext,
++    IN PVOID SystemArgument1,
++    IN PVOID SystemArgument2
++    )
++{
++    UNREFERENCED_PARAMETER(Dpc);
++    UNREFERENCED_PARAMETER(DeferredContext);
++    UNREFERENCED_PARAMETER(SystemArgument1);
++    UNREFERENCED_PARAMETER(SystemArgument2);
++
++    ExInitializeWorkItem(&HalpClockSaveItem, HalpClockSaveWorker, NULL);
++    ExQueueWorkItem(&HalpClockSaveItem, DelayedWorkQueue);
++}
++
++VOID
++HalpRestoreClock (
++    VOID
+=1 49 6
++    This routine starts the memory clock at the time kept in the environment,
++    if that is later than the date of the firmware, and lets the times set
++    from now on be kept there. Called once the environment is in.
+=1 70 4
++    CHAR Text[20];
++    KIRQL OldIrql;
++    LARGE_INTEGER Saved;
++    LARGE_INTEGER Now;
++    ULONG Index;
++    CHAR Digit;
++
++    KeInitializeDpc(&HalpClockSaveDpc, HalpClockSaveDpcRoutine, NULL);
++    Saved.QuadPart = 0;
++    if (HalGetEnvironmentVariable(CLOCK_SAVE_VARIABLE, sizeof(Text), Text) == ESUCCESS) {
++        for (Index = 0; Index < 16 && Text[Index] != 0; Index += 1) {
++            Digit = Text[Index];
++            if (Digit >= '0' && Digit <= '9') {
++                Digit = (CHAR)(Digit - '0');
++            } else if (Digit >= 'A' && Digit <= 'F') {
++                Digit = (CHAR)(Digit - 'A' + 10);
++            } else {
++                Saved.QuadPart = 0;
++                break;
++            }
++
++            Saved.QuadPart = (Saved.QuadPart << 4) | Digit;
++        }
++    }
+=1 83 2
++    KiAcquireSpinLock(&HalpRtcLock);
++    Now = HalpSystemTimerTime();
++    HalpClockSaved = Saved;
++    if (Saved.QuadPart > 0 &&
++        (!HalpClockBaseValid || Saved.QuadPart > HalpClockBase.QuadPart + Now.QuadPart)) {
++
++        HalpClockBase.QuadPart = Saved.QuadPart - Now.QuadPart;
++        HalpClockBaseValid = TRUE;
++    }
++
++    HalpClockSaveReady = TRUE;
++    KiReleaseSpinLock(&HalpRtcLock);
+=1 108 1 -4
++}
 +
 =1 46 21
 +    If the realtime clock is present and running, then the time values are
@@ -120,6 +234,7 @@
 +    UCHAR Registers[RTC_REGISTERS];
 +    KIRQL OldIrql;
 +    LARGE_INTEGER Time;
++    ULONG Index;
 +
 +    if (!RtlTimeFieldsToTime(TimeFields, &Time)) {
 +        return FALSE;
@@ -128,8 +243,17 @@
 +    KiAcquireSpinLock(&HalpRtcLock);
 +    HalpClockBase.QuadPart = Time.QuadPart - HalpSystemTimerTime().QuadPart;
 +    HalpClockBaseValid = TRUE;
++    HalpClockSet = Time;
++    Index = HalpClockSaveReady &&
++            (Time.QuadPart - HalpClockSaved.QuadPart >= CLOCK_SAVE_INTERVAL ||
++             HalpClockSaved.QuadPart - Time.QuadPart >= CLOCK_SAVE_INTERVAL);
++
 +    KiReleaseSpinLock(&HalpRtcLock);
 =1 108 1 -4
++    if (Index != 0 && InterlockedExchange(&HalpClockSaveQueued, 1) == 0) {
++        KeInsertQueueDpc(&HalpClockSaveDpc, NULL, NULL);
++    }
++
 +    if (TimeFields->Year < 2000 || TimeFields->Year > 2099) {
 +        return TRUE;
 +    }

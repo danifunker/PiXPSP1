@@ -28,9 +28,10 @@ Abstract:
 
     Each process id (the MIPS PID, the ARMv7 ASID) owns one hardware
     first-level table, whose user and per-process system regions (the page
-    table window and hyperspace) and session space hold that process's
-    translations; the rest of system space shares second-level tables. Process
-    ids are assigned and recycled exactly as MIPS assigns PIDs.
+    table window and hyperspace) hold that process's translations; session
+    space has second-level tables of each session, and the rest of system
+    space shares second-level tables. Process ids are assigned and
+    recycled exactly as MIPS assigns PIDs.
 
     On a multiprocessor the processors share the tables: a processor running
     a process walks the table of its id, which the others running it walk too.
@@ -120,24 +121,6 @@ Environment:
 #define SHARED_SYSTEM_MEGABYTES (L1_ENTRIES - SHARED_SYSTEM_MEGABYTE)
 
 //
-// Session space (MM_SESSION_SPACE_DEFAULT up to MM_PAGED_POOL_START, mm\arm\miarm.h):
-// where win32k, its display drivers and the pool and views of a session are, in
-// the page tables of the session, which the processes of the session share and
-// those of another session do not. A translation of it is therefore cached in the
-// tables of the process that missed, as one of user space is, and not in the
-// tables every process shares: with those, the second session (a Remote Desktop
-// connection) was given the pages of the first, read its own win32k variables as
-// another session had them and the system stopped (0xC, 0xA). Several processes
-// then hold copies of the same translation: a flush of a session address purges it
-// from the tables of every process, and a flush of the entire TB purges session
-// space from them all (every session flush of the memory manager is one,
-// MI_FLUSH_SINGLE_SESSION_TB, as it was on Alpha).
-//
-
-#define SESSION_MEGABYTE        (0xDE000000 >> 20)
-#define SESSION_END_MEGABYTE    (0xE1000000 >> 20)
-
-//
 // The peripherals of the system on a chip: the BCM2835 set and the per-core
 // block (which holds the GIC-400 of the BCM2711), at their physical addresses
 // on the Cortex-A7 and Cortex-A53 boards (BCM2836, BCM2837) and on the
@@ -216,6 +199,44 @@ static PULONG KiRemovedL2[TB_L2_TABLES];
 static ULONG KiRemovedL2Count;
 
 //
+// Session space (MM_SESSION_SPACE_DEFAULT up to MM_PAGED_POOL_START, mm\arm\miarm.h):
+// win32k, its display drivers and the pool and views of a session, in page
+// tables of the session, which the processes of a session share and those of
+// another session do not. Its translations are cached in second-level tables
+// of the session: one set for each page table page of the memory manager that
+// maps session space (the page frame of the process's page directory entry
+// tells them apart), linked into the first-level table of each process of
+// that session as it misses. With one session this is what the port did when
+// it kept session space in the tables every process shares; the second
+// session, the first Remote Desktop connection, was then given the win32k
+// pages of the first (stops 0xC and 0xA). A first attempt cached session
+// space in the tables of each process; a Pi 3A+ stopped in GUI setup with it,
+// QEMU did not (2026-11-25), and it is not known why.
+//
+
+#define SESSION_MEGABYTE        (0xDE000000 >> 20)
+#define SESSION_END_MEGABYTE    (0xE1000000 >> 20)
+#define SESSION_PDE_MEGABYTES   (1 << (PDI_SHIFT - 20))
+#define SESSION_SLOTS           96
+
+typedef struct _KI_SESSION_SLOT {
+    ULONG PageFrame;
+    ULONG PdeIndex;
+    PULONG Table[SESSION_PDE_MEGABYTES];
+} KI_SESSION_SLOT;
+
+static KI_SESSION_SLOT KiSessionSlot[SESSION_SLOTS];
+static ULONG KiSessionVictim;
+
+static __inline BOOLEAN
+KiSessionMegabyte (
+    ULONG Megabyte
+    )
+{
+    return (Megabyte >= SESSION_MEGABYTE) && (Megabyte < SESSION_END_MEGABYTE);
+}
+
+//
 // The TB lock: held, with interrupts disabled, while the hardware tables and
 // the table pool change. Its owner is the thread that holds it.
 //
@@ -264,8 +285,7 @@ KiPrivateMegabyte (
     )
 {
     return (Megabyte < KSEG0_MEGABYTE) ||
-           ((Megabyte >= KSEG2_MEGABYTE) && (Megabyte < SHARED_SYSTEM_MEGABYTE)) ||
-           ((Megabyte >= SESSION_MEGABYTE) && (Megabyte < SESSION_END_MEGABYTE));
+           ((Megabyte >= KSEG2_MEGABYTE) && (Megabyte < SHARED_SYSTEM_MEGABYTE));
 }
 
 //
@@ -372,7 +392,7 @@ Routine Description:
 {
     ULONG Megabyte;
 
-    for (Megabyte = 0; Megabyte < SESSION_END_MEGABYTE; Megabyte += 1) {
+    for (Megabyte = 0; Megabyte < SHARED_SYSTEM_MEGABYTE; Megabyte += 1) {
         if (!KiPrivateMegabyte(Megabyte)) {
             continue;
         }
@@ -384,44 +404,13 @@ Routine Description:
             Tb[Megabyte] = 0;
         }
     }
-}
 
-static VOID
-KiPurgeSessionSpace (
-    VOID
-    )
+    //
+    // The tables of session space are the session's: unlinked, not removed.
+    //
 
-/*++
-
-Routine Description:
-
-    This function removes the second-level tables of session space from the
-    hardware first-level table of every process id, discarding the session
-    translations every process cached. The caller invalidates the TB
-    (KiInvalidateRemovedTables).
-
---*/
-
-{
-    ULONG Index;
-    ULONG Megabyte;
-    PULONG Tb;
-
-    for (Index = 0; Index < TB_PROCESS_IDS; Index += 1) {
-        Tb = KiProcessTable[Index];
-        if (Tb == NULL) {
-            continue;
-        }
-
-        for (Megabyte = SESSION_MEGABYTE; Megabyte < SESSION_END_MEGABYTE; Megabyte += 1) {
-            if ((Tb[Megabyte] & 3) == L1_COARSE) {
-                KiRemovedL2[KiRemovedL2Count] =
-                    (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
-
-                KiRemovedL2Count += 1;
-                Tb[Megabyte] = 0;
-            }
-        }
+    for (Megabyte = SESSION_MEGABYTE; Megabyte < SESSION_END_MEGABYTE; Megabyte += 1) {
+        Tb[Megabyte] = 0;
     }
 }
 
@@ -459,6 +448,116 @@ KiAllocateL2Table (
     return Table;
 }
 
+static VOID
+KiDropSessionSlot (
+    KI_SESSION_SLOT *Slot
+    )
+
+/*++
+
+Routine Description:
+
+    This function takes the second-level tables of a session slot out of
+    every hardware first-level table and sets them aside. The caller
+    invalidates the TB (KiInvalidateRemovedTables).
+
+--*/
+
+{
+    ULONG Index;
+    ULONG Megabyte;
+    ULONG Part;
+    PULONG Tb;
+
+    for (Part = 0; Part < SESSION_PDE_MEGABYTES; Part += 1) {
+        if (Slot->Table[Part] == NULL) {
+            continue;
+        }
+
+        Megabyte = (Slot->PdeIndex << (PDI_SHIFT - 20)) + Part;
+        for (Index = 0; Index < TB_PROCESS_IDS; Index += 1) {
+            Tb = KiProcessTable[Index];
+            if ((Tb != NULL) && ((Tb[Megabyte] & 3) == L1_COARSE) &&
+                ((Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)) == KiPhysical(Slot->Table[Part]))) {
+                Tb[Megabyte] = 0;
+            }
+        }
+
+        KiRemovedL2[KiRemovedL2Count] = Slot->Table[Part];
+        KiRemovedL2Count += 1;
+        Slot->Table[Part] = NULL;
+    }
+
+    Slot->PageFrame = 0;
+    Slot->PdeIndex = 0;
+}
+
+static PULONG
+KiSessionL2Table (
+    ULONG Megabyte,
+    BOOLEAN Allocate
+    )
+
+/*++
+
+Routine Description:
+
+    This function returns the second-level table of a megabyte of session
+    space for the session of the current process: that of the page table
+    page its page directory names there. NULL if the process has no session
+    space there, or if there is no table and none is to be made.
+
+--*/
+
+{
+    PHARDWARE_PTE PageDirectory = (PHARDWARE_PTE)(KSEG0_BASE + PCR->CurrentPdr);
+    ULONG PdeIndex = Megabyte >> (PDI_SHIFT - 20);
+    ULONG Part = Megabyte & (SESSION_PDE_MEGABYTES - 1);
+    HARDWARE_PTE Pde = PageDirectory[PdeIndex];
+    KI_SESSION_SLOT *Slot = NULL;
+    KI_SESSION_SLOT *Free = NULL;
+    ULONG Index;
+
+    if (Pde.Valid == 0) {
+        return NULL;
+    }
+
+    for (Index = 0; Index < SESSION_SLOTS; Index += 1) {
+        if (KiSessionSlot[Index].PageFrame == Pde.PageFrameNumber &&
+            KiSessionSlot[Index].PdeIndex == PdeIndex) {
+            Slot = &KiSessionSlot[Index];
+            break;
+        }
+
+        if (Free == NULL && KiSessionSlot[Index].PageFrame == 0) {
+            Free = &KiSessionSlot[Index];
+        }
+    }
+
+    if (Slot == NULL) {
+        if (Allocate == FALSE) {
+            return NULL;
+        }
+
+        if (Free == NULL) {
+            Free = &KiSessionSlot[KiSessionVictim];
+            KiSessionVictim = (KiSessionVictim + 1) % SESSION_SLOTS;
+            KiDropSessionSlot(Free);
+            KiInvalidateRemovedTables();
+        }
+
+        Slot = Free;
+        Slot->PageFrame = Pde.PageFrameNumber;
+        Slot->PdeIndex = PdeIndex;
+    }
+
+    if (Slot->Table[Part] == NULL && Allocate != FALSE) {
+        Slot->Table[Part] = KiAllocateL2Table();
+    }
+
+    return Slot->Table[Part];
+}
+
 static PULONG
 KiGetL2Table (
     ULONG Megabyte,
@@ -482,7 +581,19 @@ Routine Description:
         return (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
     }
 
-    if ((Megabyte >= SHARED_SYSTEM_MEGABYTE) && !KiPrivateMegabyte(Megabyte)) {
+    if (KiSessionMegabyte(Megabyte)) {
+        Table = KiSessionL2Table(Megabyte, Allocate);
+        if (Table == NULL) {
+            return NULL;
+        }
+
+        __dsb(_ARM_BARRIER_SY);
+        Tb[Megabyte] = KiPhysical(Table) | L1_COARSE;
+        __dsb(_ARM_BARRIER_SY);
+        return Table;
+    }
+
+    if (Megabyte >= SHARED_SYSTEM_MEGABYTE) {
         Table = KiSystemTable[Megabyte - SHARED_SYSTEM_MEGABYTE];
         if (Table == NULL) {
             if (Allocate == FALSE) {
@@ -554,7 +665,7 @@ Routine Description:
         }
     }
 
-    if (KiPrivateMegabyte(Megabyte) || (Pte.Global == 0)) {
+    if (KiPrivateMegabyte(Megabyte) || KiSessionMegabyte(Megabyte) || (Pte.Global == 0)) {
         Descriptor |= L2_NG;
     }
 
@@ -579,23 +690,26 @@ Routine Description:
 {
     ULONG Megabyte = VirtualAddress >> 20;
     PULONG Table;
-    PULONG Tb;
-    ULONG Index;
 
     if ((Megabyte >= KSEG0_MEGABYTE) && (Megabyte < KSEG2_MEGABYTE)) {
         return;
     }
 
     //
-    // A session address: every process of the session may have cached it.
+    // A session address: in the tables of every session that has that part of
+    // session space (the caller need not be a process of the session meant).
     //
 
-    if ((Megabyte >= SESSION_MEGABYTE) && (Megabyte < SESSION_END_MEGABYTE)) {
-        for (Index = 0; Index < TB_PROCESS_IDS; Index += 1) {
-            Tb = KiProcessTable[Index];
-            if ((Tb != NULL) && ((Tb[Megabyte] & 3) == L1_COARSE)) {
-                Table = (PULONG)(KSEG0_BASE + (Tb[Megabyte] & ~(L2_TABLE_SIZE - 1)));
-                Table[L2_INDEX(VirtualAddress)] = 0;
+    if (KiSessionMegabyte(Megabyte)) {
+        ULONG Index;
+
+        for (Index = 0; Index < SESSION_SLOTS; Index += 1) {
+            if (KiSessionSlot[Index].PageFrame != 0 &&
+                KiSessionSlot[Index].PdeIndex == (Megabyte >> (PDI_SHIFT - 20))) {
+                Table = KiSessionSlot[Index].Table[Megabyte & (SESSION_PDE_MEGABYTES - 1)];
+                if (Table != NULL) {
+                    Table[L2_INDEX(VirtualAddress)] = 0;
+                }
             }
         }
 
@@ -742,9 +856,8 @@ KeFlushCurrentTb (
 Routine Description:
 
     This function flushes the translation buffer: every translation cached
-    for the current process, for session space in whatever process, and for
-    shared system space (the random part of the MIPS TB), and the TB of every
-    processor.
+    for the current process and for shared system space (the random part of
+    the MIPS TB), and the TB of every processor.
 
 --*/
 
@@ -756,12 +869,24 @@ Routine Description:
 
     KiAcquireTbLock();
     KiPurgeTable((PULONG)PCR->CurrentTb);
-    KiPurgeSessionSpace();
     for (Index = 0; Index < SHARED_SYSTEM_MEGABYTES; Index += 1) {
         Table = KiSystemTable[Index];
         if (Table != NULL) {
             for (Entry = 0; Entry < L2_ENTRIES; Entry += 1) {
                 Table[Entry] = 0;
+            }
+        }
+    }
+
+    for (Index = 0; Index < SESSION_SLOTS; Index += 1) {
+        ULONG Part;
+
+        for (Part = 0; Part < SESSION_PDE_MEGABYTES; Part += 1) {
+            Table = KiSessionSlot[Index].Table[Part];
+            if (Table != NULL) {
+                for (Entry = 0; Entry < L2_ENTRIES; Entry += 1) {
+                    Table[Entry] = 0;
+                }
             }
         }
     }

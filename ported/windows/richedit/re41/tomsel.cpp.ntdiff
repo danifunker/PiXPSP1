@@ -1,0 +1,7 @@
+#ntdiff nt/windows/richedit/re41/tomsel.cpp
+#crlf
+=1 1 60
++	return Homer(Unit, Extend, pDelta, &CTxtSelection::End);
+=1 62 86
++	return Homer(Unit, Extend, pDelta, &CTxtSelection::Home);
+=1 149 391

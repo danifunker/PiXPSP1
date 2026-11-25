@@ -167,6 +167,8 @@ if [ -f "$S/\$OEM\$/pintapps.inf" ] && [ "${PIXPSETUP:-0}" != 1 ]; then
     sed -i "0,/^\[Infs.Always\]\r\?$/s//&\npintapps.inf,SetupInstall\r/" $S/syssetup.inf
     echo "   pintapps.inf: installed by GUI setup ([Infs.Always])"
 fi
+# (the names of the files of the source, for the list of protected files: tools/xpsfclist.pl, build/build-xp.sh card)
+(ls $S; sed -n "/^\[driver\]/,/^\[/p" $S/drvindex.inf 2>/dev/null | tr -d "\r" | grep -v "^\[") | grep . | tr A-Z a-z | sort -u > $O/xp/card-files.txt
 # the product catalogs, signed under the port's test root, as a test-signed build of the lab has them:
 # GUI setup installs testroot.cer as a root (syssetup, SetupAddOrRemoveTestCertificate, for the usages
 # of drivers and system components), verifies syssetup.inf against nt5inf.cat and installs nt5.cat,

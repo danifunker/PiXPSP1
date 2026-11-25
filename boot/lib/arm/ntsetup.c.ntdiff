@@ -55,7 +55,8 @@
 +    return Status;
 =1 141 3 -4
 +// The variables of the firmware's environment the HAL takes over: those of the
-+// ARC specification and LastKnownGood of the configuration manager.
++// ARC specification and LastKnownGood of the configuration manager, and the time the
++// HAL keeps for the next start (LASTTIME, hal\jxtime.c).
 +//
 +
 +static PCHAR BlpEnvironmentVariables[] = {
@@ -71,7 +72,8 @@
 +    "AUTOLOAD",
 +    "COUNTDOWN",
 +    "TIMEZONE",
-+    "LASTKNOWNGOOD"
++    "LASTKNOWNGOOD",
++    "LASTTIME"
 +};
 +
 +static PCHAR

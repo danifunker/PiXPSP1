@@ -1,0 +1,9 @@
+# A test of the port, not of XP: does a C++ exception run the destructors of the frames it leaves
+# (2026-11-25: setupqry.dll left COM initialized on the thread of setup after a throw).
+TARGETNAME=ehtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+USE_MSVCRT=1
+USE_NATIVE_EH=1
+SOURCES=ehtest.cpp
