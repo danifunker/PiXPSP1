@@ -194,6 +194,19 @@ rm -f $T.infs $T.files
 # NT 4.0 on ARM, \NT4APPS; none of it is in this repository)
 EXTRA=${EXTRA-$R/../../nt4apps/disk}
 if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then cp -r "$EXTRA"/. $T/; echo "   with $(ls "$EXTRA" | tr "\n" " ")of $EXTRA"; perl $R/tools/xpstartmenu.pl "$EXTRA" "$S/\$OEM\$"; fi
+# (the Start menu groups of those programs, pintapps.inf. Setup runs $OEM$\CMDLINES.TXT only in an OEM
+# preinstallation, which this card is not: the wizard is the attended one. So GUI setup installs the INF
+# with those of the components, [Infs.Always] of syssetup.inf, which processes its ProfileItems; text setup
+# copies it to the inf directory by a line of layout.inf and txtsetup.sif, as it does raspinet.inf.
+# CMDLINES.TXT stays for the setup pass of the port, PIXPSETUP=1.)
+if [ -f "$S/\$OEM\$/pintapps.inf" ] && [ "${PIXPSETUP:-0}" != 1 ]; then
+    cp "$S/\$OEM\$/pintapps.inf" $S/pintapps.inf
+    grep -qi "^raspinet.inf *=" $S/layout.inf && grep -qi "^raspinet.inf *=" $S/txtsetup.sif && grep -q "^\[Infs.Always\]" $S/syssetup.inf ||
+        { echo "make-xpsetupcard: no place for pintapps.inf in layout.inf, txtsetup.sif or syssetup.inf"; exit 1; }
+    sed -i "0,/^raspinet.inf *=.*/s//&\npintapps.inf = 1,,,,,,,20,0,0\r/" $S/layout.inf $S/txtsetup.sif
+    sed -i "0,/^\[Infs.Always\]\r\?$/s//&\npintapps.inf,DefaultInstall\r/" $S/syssetup.inf
+    echo "   pintapps.inf: installed by GUI setup ([Infs.Always])"
+fi
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)

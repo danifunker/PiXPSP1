@@ -27,6 +27,25 @@
 =1 1692 4
 +    if( pInfo->dwType != WLX_CREDENTIAL_TYPE_V2_0 ) {
 =1 1693 4
++    // XP: Terminal Services hands the logon information of the client over by a
++    // call of its own, WinStationQueryLogonCredentialsW (winsta.dll), which the
++    // winlogon of the CD calls here. The configuration of the WinStation, where
++    // the W2K code below reads it, no longer has the password: the logon with
++    // the name and password the client sent was refused ("The system could not
++    // log you on").
++    //
++
++    if( !g_Console ) {
++        typedef BOOLEAN (WINAPI *PWINSTATION_QUERY_LOGON_CREDENTIALS)(PWLX_CLIENT_CREDENTIALS_INFO_V2_0);
++        PWINSTATION_QUERY_LOGON_CREDENTIALS pfnQueryLogonCredentials;
++        HMODULE hWinsta = GetModuleHandleW( L"winsta.dll" );
++
++        pfnQueryLogonCredentials = (hWinsta == NULL) ? NULL :
++            (PWINSTATION_QUERY_LOGON_CREDENTIALS) GetProcAddress( hWinsta, "WinStationQueryLogonCredentialsW" );
++
++        if( pfnQueryLogonCredentials != NULL ) {
++            return( pfnQueryLogonCredentials( pInfo ) ? TRUE : FALSE );
+=1 2413 4 -4
 +    // The first version of the structure begins the second.
 +    //
 +
