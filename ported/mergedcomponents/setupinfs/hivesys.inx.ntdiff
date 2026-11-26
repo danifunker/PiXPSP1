@@ -128,6 +128,10 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","ErrorControl",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","ImagePath",0x00020000,"system32\DRIVERS\ipsec.sys"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","Group",0x00000000,"PNP_TDI"
++@@:@r:; (the tags the order of the group goes by, as nettcpip.inf gives them later: without them the three load in the
++@@:@r:; order of their names, NetBT before TCP/IP, and NetBT cannot open \Device\Tcp: event 4311 at the first start
++@@:@r:; of GUI setup, seen until run 40)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\IPSec","Tag",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","DependOnService",0x00010000,"IPSec"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","DisplayName",0x00000000,"TCP/IP Protocol Driver"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Type",0x00010001,1
@@ -135,6 +139,7 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","ErrorControl",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","ImagePath",0x00020000,"system32\DRIVERS\tcpip.sys"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Group",0x00000000,"PNP_TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip","Tag",0x00010001,2
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage",,0x00000010
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Adapters",,0x00000010
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces",,0x00000010
@@ -223,6 +228,7 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","ErrorControl",0x00010001,1
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","ImagePath",0x00020000,"system32\DRIVERS\netbt.sys"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","Group",0x00000000,"PNP_TDI"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","Tag",0x00010001,3
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT","DependOnService",0x00010000,"Tcpip"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Bind",0x00010000,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\NetBT\Linkage","Export",0x00010000,"\Device\NetBT_Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\NetBT_Tcpip_{5049584E-574C-4E30-8001-000000000002}"

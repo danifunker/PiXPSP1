@@ -20,7 +20,10 @@ X="$R/../../XPSP1"
 O=$R/obj
 I=$O/xp/image
 IMG=$O/xp/xp-setup-sd.img
-SIZE_MB=${SIZE_MB:-4096}
+# (2 GB since 2026-11-25: the volume is grown to the card at the first start by the firmware, so the image
+# need only hold the setup source; a card or a QEMU image of 2 GB itself leaves setup too little room, so a
+# test in QEMU makes the image larger first, truncate -s 8G)
+SIZE_MB=${SIZE_MB:-2048}
 KERNEL=$O/xp/kernel/up/ntoskrnl.exe
 
 # the images of the setup source: those text setup needs (missing: an error), then those it can

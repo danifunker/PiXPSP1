@@ -196,6 +196,7 @@
 
         movs    r0, #1
         strb    r0, [r5, #ThIdleSwapBlock]      ; block swap from idle
+        dmb                                     ; seen by an idle processor before the thread is (review A3)
 
 #endif
 
@@ -314,6 +315,9 @@
         ldr     r1, [r7, #PcInterruptRequest]
         bic     r1, r1, #1 << DISPATCH_LEVEL
         str     r1, [r7, #PcInterruptRequest]   ; clear dispatch interrupt pending
+        movs    r0, #0
+        str     r0, [r4, #PbDpcInterruptRequested] ; and requested: left set with an empty list, no DPC queued
+                                        ; later asked for the interrupt (review A4; AMD64 clears it here)
         add     r1, r4, #PbDpcListHead
         ldr     r0, [r1, #LsFlink]
         cmp     r0, r1
@@ -372,6 +376,7 @@
 
         movs    r0, #1
         strb    r0, [r5, #ThIdleSwapBlock]      ; block swap from idle
+        dmb                                     ; seen by an idle processor before the thread is (review A3)
 
 #endif
 

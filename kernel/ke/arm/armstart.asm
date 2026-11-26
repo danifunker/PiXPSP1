@@ -253,11 +253,25 @@ KiIdleTop
 
         movs    r0, #SYNCH_LEVEL
         strb    r0, [r7, #PcCurrentIrql]        ; raise IRQL to SYNCH_LEVEL
-        movs    r0, #0
-        str     r0, [r4, #PbNextThread]
+;
+; The current thread is set before the next thread is cleared, as KiIdleLoop of
+; x86 does it: other processors look at these two fields of this processor
+; under the dispatcher database lock, which is not held here; they look at
+; the next thread first and take the context swap lock if there is one. With
+; the next thread cleared first they saw a processor with no next thread and
+; the idle thread still current, and gave it another thread while this one
+; was being started: the ready queues then held a thread that was running
+; (stop 0xD1 in KiFindReadyThread and KiWaitTest on a Pi 3A+, 2026-11-25; not
+; seen in QEMU). A store is not seen by another processor in program order
+; without a barrier: the barrier between the two.
+;
+
         str     r8, [r4, #PbCurrentThread]
         movs    r0, #Running
         strb    r0, [r8, #ThState]
+        dmb
+        movs    r0, #0
+        str     r0, [r4, #PbNextThread]
         mov     r5, r9
         mov     r6, r8
         b       SwapFromIdle
