@@ -1,0 +1,6 @@
+#ntdiff nt/inetsrv/query/h/ciexcpt.hxx
+#crlf
+=1 1 152
++// (not static: the compiler of the port takes no static operator delete, C2323)
++__forceinline void __cdecl operator delete ( void * p )
+=1 154 1340

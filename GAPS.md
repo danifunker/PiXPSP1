@@ -66,6 +66,86 @@ time service. Seen in it:
   setup, before the network is installed): the place of NetBT in the driver order was not the cause.
   Not looked at further yet.
 
+*setuperr.log of run 40, by cause* (95 entries; none shows a box):
+- 85 are "Setup could not register the OLE Control":
+  - 49 files that are not there and have no source in any tree (LoadLibrary 126): Microsoft Agent (agentctl,
+    agentdp2, agentdpv, agentmpx, agentpsh, agentsr, agtintl, mslwvtts), DirectShow and Windows Media
+    (quartz, qcap, qdv, qdvd, acelpdec.ax, mpg2splt.ax, mpg4ds32.ax, msadds32.ax, asfsipc, dxmasf, drmclien,
+    drmstor, encdec), DirectPlay Voice (dpvacm, dpvoice, dpvvox), MDAC and Jet (msjet40, msjtes40, msorcl32,
+    msrd3x40, odbcconf: left out by the user), the Visual Basic run-times (msvbvm50, msvbvm60: to be written),
+    Windows Script (scrobj, scrrun, wshcon, wshext, wshom.ocx, dispex, msscript.ocx), Removable Storage
+    (ntmsevt, ntmsmgr, rsmps, rsmsink, rsmui), smart card and DSS providers (sccbase, dssenh), COM+ (txflog),
+    imapi.exe, csseqchk, plugin.ocx;
+  - 17 that are not there and have a component to build (`build-xp.sh gaps` tries them): asctrls.ocx,
+    compatui, devenum, diactfrm, dxmrtp, dxtmsft, dxtrans, gpkcsp, h323msp, qasf, rsfsaps, rsnotify.exe,
+    scardssp, slbcsp, slbiop, tdc.ocx, tlntsvr.exe;
+  - 5 built since that card (the gaps run of the same day): capesnpn, ddrawex, dsdmo, dx8vb, iuctl;
+  - 4 that text setup does not copy (they come from a cabinet or another INF): cmdevtgprov, inetcfg,
+    msjetoledb40, wmmfilt (Movie Maker);
+  - 10 that are there and fail: amstream, mstime, shmedia, vbisurf.ax (126: a DLL each imports is missing);
+    activeds, qedit, g711codc.ax (0x80040154: a class each needs is not registered, quartz for two of them);
+    eventcls, swprv (DllInstall 0x8000FFFF: COM+ events, not there); hlink (no DllRegisterServer: 127).
+- 4 of setupqry.dll (Indexing Service: error 126 registering its DLLs, then "caught an exception"): the
+  throw that left COM initialized, above.
+- 5 "unable to process ... DefaultInstall" of dfrg.inf, msinfo32.inf, sr.inf, shell.inf, shl_img.inf (and
+  ie.inf in setupapi.log): the shortcuts, above.
+- 1 of System File Protection: w32time.dll "not signed properly" (no file of the port is signed; it was the
+  one file changed on the card after the list was made).
+
+*After run 40, toward fewer entries* (2026-11-25): `build-xp.sh unresolved`, run for the first time, took the
+images linked with names missing from 100 to 84 (it builds the libraries each wanted). ddraw.dll stays
+without its exports: its emulation layer, `ddhel`, is in no tree (XP and Server 2003 name
+`dxg\dd\ddraw\ddhel` and do not have it), so amstream, mstime and vbisurf.ax keep failing to load until it
+is written or taken from Wine. The eight components of Indexing Service that stopped at one line
+(`static operator delete` of ciexcpt.hxx) have it changed. Two libraries of the network configuration
+no longer compiled because the build put the wrong precompiled header first (the one the makefile names
+by path; XP compiles it by name along the include path): corrected in make-xplib.sh.
+
+*The stops 0xD1 of a Pi 3A+* (two: 0x16 read in KiWaitTest on the run37-oldtb card; 0x4 written in
+KiFindReadyThread+0xEC on the run 40 card, "after the network settings"; none in QEMU). Both are lists of the
+dispatcher holding a null link: a thread in a ready or wait list that should not be there. One cause found
+by reading (2026-11-25): the idle loop of ARM (`kernel/ke/arm/armstart.asm`) cleared the next thread of
+its processor before it set the current thread, the reverse of KiIdleLoop of x86, whose comment says why
+the order matters: other processors read the two fields under the dispatcher lock, which the idle loop
+does not hold. Now in the order of x86, with a barrier between the stores. *Not yet on a Pi*, and not
+proven to be the cause of both stops: only the hardware can say.
+
+*A Pi 3A+ stopped dead in GUI setup with that kernel* ("Installing devices", 35 minutes left; the run 34 card
+had stopped at 39). A second fault of the same kind, found by reading: an idle processor waits for an
+event (HalProcessorIdle, WFE) and counts on every release of a spin lock to signal one; the queued spin
+locks (`kernel/ke/arm/queuelock.c`, of AMD64) did not, and XP's dispatcher database lock is one (in the
+NT 4.0 port it was a plain lock). A thread readied for a sleeping processor was not woken for. QEMU
+returns from WFE at once, so it cannot stop there. The release now signals. *Not yet on a Pi.*
+
+*Repairing an installation from the card does not work* (a Pi, 2026-11-25: text setup found the
+installation an interrupted GUI setup had left and offered to repair it): "the following value in the
+.SIF file used by Setup is corrupted or missing: ... winhelp.exe". The card's TXTSETUP.SIF has the files
+the port lacks taken out of [SourceDisksFiles] only; the sections an upgrade or repair reads still name
+them. A new installation does not read those. Open. Also seen there: an interrupted GUI setup did not
+start again by itself (a black screen).
+
+*The review of the kernel and the HAL* (2026-11-25, another session, by reading against XP's x86, AMD64
+and IA64 code: `REVIEW-KERNEL-HAL.md`). It judged the two fixes above correct and neither likely to be
+the cause of what the Pi showed (AMD64 clears the next thread first too; a sleeping processor is woken by
+its clock tick), and found five faults, all checked in the source and fixed the same evening: A1, a packet
+to more than one processor was never waited for (the packet barrier of xipi.c was never set); A2, the
+interprocessor interrupt was acknowledged with no barrier before the requests were read; A3, no barrier
+between blocking a thread from idle swap and readying it; A4, the DPC interrupt request was left set with
+an empty list; A5, `callout.asm` read the current thread through the PCR with interrupts enabled (a thread
+could be given another thread's kernel stack on every callback of win32k: the best fit for both stops).
+The kernel and HAL with them start the first boot of run 42 in QEMU. *Not yet on a Pi.* Not done from
+the review: B1 (process ids handed out again early), B2 (interrupt paths do not save the VFP registers),
+B3 to B9, and the files it lists as unread.
+
+*NetBT 4311, the cause* (found after run 40): the hive of ARM still seeds IPSec, TCP/IP and NetBT as
+system start drivers (from before the network was installed by setup), in the group PNP_TDI, and gave none
+of them a Tag: untagged drivers of a group load in the order of their names, NetBT before Tcpip, and NetBT
+cannot open \Device\Tcp (status C0000034). XP's own hive has no such services at that start (only its
+remote boot section, which gives them the tags 1, 2, 3). The three now have those tags. *To see in the
+next installation.* The seeded stack as a whole (352 lines of the hive: TCP/IP, Winsock, DHCP, the Server
+and Workstation) is older than the installation of the network by setup and probably no longer needed;
+not taken out without an installation to try it in.
+
 *The shortcuts of six component INFs, and what is behind them: C++ exceptions do not run destructors.*
 In run 40 the call that fails was caught: CoCreateInstance of the shell's shortcut object returns
 E_NOINTERFACE (0x80004002) on the thread of setup that installs the component INFs: the thread is in the

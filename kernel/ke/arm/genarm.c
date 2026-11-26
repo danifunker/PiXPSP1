@@ -181,6 +181,7 @@ GEN_ASSERT((sizeof(KCALLOUT_FRAME) & 7) == 0 && (sizeof(UCALLOUT_FRAME) & 7) == 
     OFF(PbDpcQueueDepth, KPRCB, DpcQueueDepth);
     OFF(PbDpcRoutineActive, KPRCB, DpcRoutineActive);
     OFF(PbDpcInterruptRequested, KPRCB, DpcInterruptRequested);
+    OFF(PbPacketBarrier, KPRCB, PacketBarrier);
     OFF(PbLockQueue, KPRCB, LockQueue);
     OFF(PbPowerState, KPRCB, PowerState);
     OFF(PpIdleFunction, PROCESSOR_POWER_STATE, IdleFunction);

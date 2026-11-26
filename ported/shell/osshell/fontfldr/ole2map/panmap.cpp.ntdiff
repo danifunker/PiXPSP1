@@ -1,0 +1,7 @@
+#ntdiff nt/shell/osshell/fontfldr/ole2map/panmap.cpp
+#crlf
+=1 1 36
++__forceinline void * __cdecl operator new(
+=1 38 5
++__forceinline void __cdecl operator delete(
+=1 44 557

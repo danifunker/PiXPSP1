@@ -16,7 +16,22 @@
 +    KeMemoryBarrier();
 =1 120 40
 +    KeMemoryBarrier();
-=1 160 12
+=1 160 5
++
++            //
++            // An idle processor waits for an event (HalProcessorIdle), and what
++            // gives it work, a thread readied for it or a DPC queued, is done
++            // under a lock whose release signals one. The release of a plain
++            // spin lock does (kxspin.h); this one did not, and the dispatcher
++            // database lock is a queued lock: a thread readied for a sleeping
++            // processor stayed there until something else woke it, or for
++            // good when the other processors went idle too (a Pi 3A+ stopped
++            // dead in GUI setup, 2026-11-25; in QEMU the wait returns at once).
++            //
++
++            __dsb(_ARM_BARRIER_SY);
++            __sev();
+=1 165 7
 +    ASSERT(((ULONG_PTR)NextQueue->Lock & LOCK_QUEUE_WAIT) != 0);
 +
 +    NextQueue->Lock = (PKSPIN_LOCK)((ULONG_PTR)NextQueue->Lock ^ LOCK_QUEUE_WAIT);
@@ -28,4 +43,6 @@
 +    //
 +
 +    LockQueue->Next = NULL;
++    __dsb(_ARM_BARRIER_SY);
++    __sev();
 =1 175 492

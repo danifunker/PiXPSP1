@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 660 files
+# 528 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -8,10 +8,8 @@ aclayers.dll             windows/appcompat/shims/layer windows/appcompat/shims/l
 acledit.dll              admin/netui/acledit/bin
 aclua.dll                windows/appcompat/shims/lua windows/appcompat/shims/lua/whistler windows/appcompat/shims/lua/win2k
 acspecfc.dll             windows/appcompat/shims/specific windows/appcompat/shims/specific/whistler windows/appcompat/shims/specific/win2k
-actmovie.exe             multimedia/dshow/setup/src/setup20/runtime/actmovie
 acverfyr.dll             windows/appcompat/shims/verifier windows/appcompat/shims/verifier/whistler windows/appcompat/shims/verifier/win2k
 acxtrnal.dll             windows/appcompat/shims/external windows/appcompat/shims/external/whistler windows/appcompat/shims/external/win2k
-adptif.dll               net/rras/ipx/adptif
 adsmsext.dll             ds/adsi/msext/common
 adsnds.dll               ds/adsi/nds/common
 adsnw.dll                ds/adsi/nw312/common
@@ -25,27 +23,15 @@ agentsr.dll
 agentsvr.exe             
 agtctl15.tlb             
 agtintl.dll              
-apcups.dll               ds/netapi/svcdlls/upssvc/apcsmart
-arp1394.sys              net/1394/arp/sys/nt
 asctrls.ocx              inetcore/setup/active/asctrls/asctrls
 asferror.dll             
 asfsipc.dll              
-asr_fmt.exe              base/fs/utils/asr_fmt
 asr_ldm.exe              
-asr_pfu.exe              base/fs/utils/asrtools/asr_pfu
-asyncmac.sys             net/rras/ndis/asyncmac
 atmadm.exe               
-atmarpc.sys              net/atm/arp/atmarpc
 atmepvc.sys              net/atm/epvc/sys
 atmfd.dll                
-atmlane.sys              net/atm/lane/sys
 atmlib.dll               
-atmpvcno.dll             net/atm/epvc/notify
 atmuni.sys               
-autoconv.exe             base/fs/utils/autoconv base/fs/utils/autoconv/daytona
-autofmt.exe              base/fs/utils/autofmt base/fs/utils/autofmt/usa
-avicap32.dll             multimedia/media/avi/avicap multimedia/media/avi/avicap.io
-avifil32.dll             multimedia/media/avi/avifile
 blackbox.dll             
 bootcfg.exe              admin/cmdline/bootini
 capesnpn.dll             ds/security/services/ca/capesnpn
@@ -54,12 +40,10 @@ cdm.dll                  enduser/windows.com/cdm enduser/windows.com/cdm/ansites
 cdrom.sys                drivers/storage/cdrom
 cewmdm.dll               
 chcp.com                 base/fs/utils/chcp base/fs/utils/chcp/usa
-chkntfs.exe              base/fs/utils/chkntfs base/fs/utils/chkntfs/usa
 ciadmin.dll              inetsrv/query/admin
 cidaemon.exe             inetsrv/query/daemon
 cinemst2.sys             
 ciodm.dll                inetsrv/query/ciodm
-cipher.exe               base/fs/utils/cipher
 cisvc.exe                inetsrv/query/cisvc
 ckcnv.exe                inetcore/wininet/ckcnv inetcore/wininet/urlcache/ckcnv
 cliconfg.dll             
@@ -68,17 +52,12 @@ cliconfg.rll
 clipsrv.exe              
 cmcfg32.dll              net/rras/cm/cmcfg
 cmdial32.dll             net/rras/cm/cmdial
-cmdl32.exe               net/rras/cm/cmdl
 cmmon32.exe              net/rras/cm/cmmon
-cmpbk32.dll              net/rras/cm/cmpbk
 cmstp.exe                net/rras/cm/cmstp
 cmutil.dll               net/rras/cm/cmutil
 cnbjmon.dll              
-cnvfat.dll               base/fs/utils/cufat/src base/fs/utils/cufat/src/usa
 compatui.dll             windows/appcompat/compatui
-compstui.dll             printscan/ui/compstui
 comsetup.dll             
-console.dll              shell/osshell/control/console
 convert.exe              base/fs/utils/convert base/mvdm/softpc.new/convert base/fs/utils/convert/usa
 cpqdap01.sys             
 crtdll.dll               
@@ -88,7 +67,6 @@ csseqchk.dll
 cyycoins.chm             
 cyzcoins.chm             
 d3d8.dll                 
-d3dim.dll                multimedia/directx/dxg/d3d/dx6/d3d multimedia/directx/dxg/d3d/dx6/d3d/daytona multimedia/directx/dxg/d3d/dx6/d3d/bcnt multimedia/directx/dxg/d3d/dx6/d3d/bc9x multimedia/directx/dxg/d3d/dx6/d3d/win9x
 d3dim700.dll             multimedia/directx/dxg/d3d/dx7/link multimedia/directx/dxg/d3d/dx7/link/win9x multimedia/directx/dxg/d3d/dx7/link/daytona
 d3dpmesh.dll             
 d3drm.dll                
@@ -102,7 +80,6 @@ dbnmpntw.dll
 ddeshare.exe             
 ddraw.dll                multimedia/directx/dxg/dd/ddraw/ddraw multimedia/directx/dxg/dd/ddraw/ddraw/win9x multimedia/directx/dxg/dd/ddraw/ddraw/daytona
 ddrawex.dll              multimedia/directx/ddrawex multimedia/directx/ddrawex/win9x multimedia/directx/ddrawex/daytona
-defrag.exe               base/fs/utils/dfrg/defrag
 devenum.dll              multimedia/dshow/filterus/pnp/devenum
 dhcpmon.dll              net/dhcp/netsh/dhcp
 dhcpsapi.dll             net/dhcp/server/client
@@ -158,62 +135,44 @@ dxmasf.dll
 dxmrtp.dll               net/tapi/litesabr/filters/dxmrtp net/tapi/skywalker/filters/dxmrtp
 dxtmsft.dll              inetcore/mshtml/src/dxt/msft/dll
 dxtrans.dll              inetcore/mshtml/src/dxt/core/dll
-efsadu.dll               shell/osshell/encrypt
 encdec.dll               
 ersvc.dll                admin/pchealth/client/ersvc
-esentprf.dll             ds/ese98/src/eseperf
-eudcedit.exe             shell/osshell/accesory/eudcedit shell/osshell/accesory/eudcedit/winnt shell/osshell/accesory/eudcedit/win95
 evcreate.exe             admin/cmdline/eventcreate
-evntrprv.dll             sdktools/trace/evntrprv
 evtgprov.dll             admin/cmdline/cmdevtgprov
 evtrig.exe               admin/cmdline/eventtriggers
 extrac32.exe             
 exts.dll                 sdktools/debuggers/exts/extsdll
 faultrep.dll             admin/pchealth/client/faultrep
-feclient.dll             ds/win32/advapi/feclient
 fips.sys                 ds/win32/ntcrypto/fips/driver
-fmifs.dll                base/fs/utils/fmifs/src base/fs/utils/fmifs/src/usa
 fontsub.dll              
 format.com               base/fs/utils/format base/fs/utils/format/usa
 fp40ext.dll              
 ftsrch.dll               
 gcdef.dll                multimedia/directx/gamectrl/gcdef multimedia/directx/gamectrl/default multimedia/directx/gamectrl/gcdef/win9x multimedia/directx/gamectrl/default/win9x multimedia/directx/gamectrl/default/daytona
 getmac.exe               admin/cmdline/getmac
-glmf32.dll               multimedia/opengl/gls/lib
 glu32.dll                multimedia/opengl/glu/glu32
 gpkcsp.dll               ds/security/csps/gemsafe/gpkcsp
-gpkrsrc.dll              ds/security/csps/gemsafe/gpkrsrc
 gprslt.exe               admin/cmdline/gpresult
-gpupdate.exe             ds/security/gina/refgp
 h323.tsp                 net/tapi/skywalker/h323tsp net/tapi/skywalker/h323/tsp
 h323msp.dll              net/tapi/skywalker/h323msp
 hidphone.tsp             net/tapi/skywalker/hidtsp
 iccvid.dll               
 icm32.dll                windows/core/ntgdi/icm/mscmm/mscmm windows/core/ntgdi/icm/mscmm/mscmm/winnt windows/core/ntgdi/icm/mscmm/mscmm/win95 windows/core/ntgdi/icm/mscmm.w98/mscmm windows/core/ntgdi/icm/mscmm.w98/mscmm/win95
-icmui.dll                windows/core/ntgdi/icm/icmui windows/core/ntgdi/icm/icmui/winnt windows/core/ntgdi/icm/icmui/win95
 idq.dll                  inetsrv/query/web/dll
-ie4uinit.exe             inetcore/setup/active/ie4uinit
-iernonce.dll             inetcore/setup/active/iernonce
-iexpress.exe             inetcore/setup/iexpress/cabpack
 ifmon.dll                net/rras/netsh/if
-igmpagnt.dll             net/rras/ip/igmpagnt
-iissuba.dll              inetsrv/iis/svcs/iissuba
 imapi.exe                
 imapi.sys                
 imeshare.dll             
 imsinsnt.dll             inetsrv/iis/svcs/staxcore/setup
 infosoft.dll             
 ipconf.tsp               net/tapi/skywalker/conftsp net/tapi/skywalker/ipconf/tsp
-ipfltdrv.sys             net/rras/ip/fltrdrvr/mp
 ipmontr.dll              net/rras/netsh/ip/ipmon
 ipnat.sys                net/rras/ip/nat
 ipnathlp.dll             net/rras/ip/nathlp/dll
 ippromon.dll             net/qos/psched/netshell/diffserv/qos-netsh
 iprtrmgr.dll             net/rras/ip/rtrmgr
-ipsec6.exe               net/tcpip/tpipv6/ipsec
 ipsecsnp.dll             
 ipsecsvc.dll             net/ipsec/spd/server
-ipv6.exe                 net/tcpip/tpipv6/ipv6
 ipv6mon.dll              net/tcpip/tpipv6/ipv6mon
 ipxmontr.dll             net/rras/netsh/ipx/ipxmon
 ipxpromn.dll             net/rras/netsh/ipx/protocols
@@ -221,7 +180,6 @@ ir32_32.dll
 iuctl.dll                enduser/windows.com/iuctl enduser/windows.com/iuctl/ansitest enduser/windows.com/iuctl/unicode enduser/windows.com/iuctl/ansi enduser/windows.com/iuctl/unicodetest
 iuengine.dll             enduser/windows.com/iuengine enduser/windows.com/iuengine/ansitest enduser/windows.com/iuengine/unicode enduser/windows.com/iuengine/ansi enduser/windows.com/iuengine/unicodetest
 ixsso.dll                inetsrv/query/web/ixsso/ci
-jet500.dll               net/jet500/xjet/src/jet500
 jgaw400.dll              
 jgdw400.dll              
 jgmd400.dll              
@@ -230,7 +188,6 @@ jgsd400.dll
 jgsh400.dll              
 jobexec.dll              
 joy.cpl                  shell/osshell/control/joy multimedia/directx/gamectrl/client multimedia/directx/gamectrl/clientnt multimedia/directx/gamectrl/client/win9x multimedia/directx/gamectrl/client/daytona multimedia/directx/gamectrl/clientnt/daytona
-jsproxy.dll              inetcore/wininet/autoconf
 kbdnec.dll               
 kbdusl.dll               windows/core/ntuser/kbd/all_kbds/kbdusl/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusl/daytona
 kbdusr.dll               windows/core/ntuser/kbd/all_kbds/kbdusr/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusr/daytona
@@ -243,7 +200,6 @@ langwrbk.dll             inetsrv/intlwb/enu/wordbreaker
 laprxy.dll               
 locator.exe              com/rpc/locator/nsserver/src
 logagent.exe             
-loghours.dll             admin/display/loghours
 logman.exe               sdktools/trace/logman sdktools/trace/logman/win2000
 logon.scr                
 lpk.dll                  windows/core/cslpk/lpk windows/core/cslpk/lpk/wow6432 windows/core/cslpk/lpk/daytona
@@ -251,12 +207,8 @@ lpq.exe
 lpr.exe                  
 lprhelp.dll              
 lprmonui.dll             
-mag_hook.dll             shell/osshell/accessib/magnify/mag_hook shell/osshell/accessib/magnify/mag_hook/winnt
-magnify.exe              shell/osshell/accessib/magnify/magnify shell/osshell/accessib/magnify/magnify/winnt
 makecab.exe              
-mcastmib.dll             net/rras/ip/mcastmib
 mcdsrv32.dll             
-mciavi32.dll             multimedia/media/avi/mciavi32
 mciole32.dll             multimedia/media/mciole
 mciqtz32.dll             
 mdwmdmsp.dll             
@@ -273,14 +225,10 @@ mode.com                 base/fs/utils/mode base/fs/utils/mode/usa
 modem.sys                net/unimodem/src/sys/modem
 modex.dll                multimedia/dshow/filters/image/modex drivers/video/ms/modex/disp
 more.com                 base/fs/utils/more base/fs/utils/more/usa
-moricons.dll             base/ntsetup/moricons
 mpg2splt.ax              
 mpg4dmod.dll             
 mpg4ds32.ax              
-mprddm.dll               net/rras/ras/ddm
-mprdim.dll               net/rras/dim/server
 mprmsg.dll               net/rras/mprmsg
-mprui.dll                admin/netui/mprui/mpr
 mqac.sys                 inetsrv/msmq/src/ac/driver
 mqad.dll                 inetsrv/msmq/src/ds/mqad
 mqbkup.exe               inetsrv/msmq/src/apps/bkuprstr
@@ -293,7 +241,6 @@ mqoa.tlb                 inetsrv/msmq/src/activex/mqoatlb
 mqoa10.tlb               inetsrv/msmq/src/activex/mqoa10
 mqoa20.tlb               inetsrv/msmq/src/activex/mqoa20
 mqperf.dll               inetsrv/msmq/src/mqperf
-mqprfsym.h               
 mqqm.dll                 inetsrv/msmq/src/qm
 mqrt.dll                 inetsrv/msmq/src/rt
 mqrtdep.dll              inetsrv/msmq/src/rtdep
@@ -305,11 +252,9 @@ mqtrig.dll               inetsrv/msmq/src/trigger/trigobjs
 mqupgrd.dll              inetsrv/msmq/src/setup/mqupgrd
 mqutil.dll               inetsrv/msmq/src/mqutil
 mrinfo.exe               
-mrxdav.sys               base/fs/rdr2/rdbss/dav.mrx/webdav/kernel
 msadds32.ax              
 msapsspc.dll             
 msaud32.acm              
-mscat32.dll              ds/security/cryptoapi/forwardr/mscat32
 mscpx32r.dll             
 mscpxl32.dll             
 msdart.dll               
@@ -331,7 +276,6 @@ msnetobj.dll
 msnsspc.dll              
 msorc32r.dll             
 msorcl32.dll             
-mspatcha.dll             base/mspatch/api/mspatcha
 mspmsp.dll               
 mspmspsv.dll             
 msrd3x40.dll             
@@ -339,7 +283,6 @@ mssap.dll
 msscds32.ax              
 msscp.dll                
 msscript.ocx             
-mssip32.dll              ds/security/cryptoapi/forwardr/mssip32
 msuni11.dll              
 msvbvm50.dll             
 msvbvm60.dll             
@@ -355,19 +298,12 @@ msxml3r.dll
 msxmlr.dll               
 mtstocom.exe             
 mtxclu.dll               
-muisetup.exe             sdktools/restools/mui/muisetup
-narrator.exe             shell/osshell/accessib/narrator/narrator shell/osshell/accessib/narrator/narrator/winnt
-nbtstat.exe              net/netbt/nbtstat
 nddeapir.exe             
 nddenb32.dll             windows/netdde/src/nddenb32
 ndisnpp.dll              
 ndisuio.sys              net/ndis/uio/sys
-ndiswan.sys              net/rras/ndis/ndiswan/export
-ndproxy.sys              net/rras/ndis/ndproxy
 ndptsp.tsp               net/tapi/sp/ndptsp/tsp
 netdde.exe               windows/netdde/src/netdde
-neth.dll                 ds/netapi/netcmd/help
-netlogon.dll             ds/netapi/svcdlls/logonsrv/server
 netsetup.exe             
 netsh.exe                
 networks                 
@@ -378,22 +314,17 @@ nmnt.sys
 nppagent.exe             
 npptools.dll             
 ntbackup.exe             
-ntdsbcli.dll             ds/ds/src/jetback/jetbcli
 ntfs.sys                 
 ntlanui.dll              admin/netui/shellui/bin
-ntlanui2.dll             shell/osshell/lmui/netobjs
 ntmsapi.dll              
 ntmsdba.dll              
 ntmsevt.dll              
 ntmsmgr.dll              
 ntsd.exe                 sdktools/debuggers/condbg/ntsd
-ntshrui.dll              shell/osshell/lmui/ntshrui
 nwapi16.dll              ds/nw/nw16/dll
 nwapi32.dll              ds/nw/nwapi32/common ds/nw/nwapi32/winnt
 nwc.cpl                  admin/netui/nwc/nwc
 nwcfg.dll                ds/nw/install/setupdll
-nwevent.dll              ds/nw/event
-nwlnkfwd.sys             net/nwlink/fwd
 oakley.dll               
 odbc32gt.dll             
 odbcad32.exe             
@@ -409,37 +340,24 @@ odbcp32r.dll
 odbctrac.dll             
 offfilt.dll              inetsrv/query/filters/office/src/wrapper
 olecli32.dll             com/winole/client
-oledlg.dll               com/ole2ui32/chicago com/ole2ui32/daytona
 olepro32.dll             enduser/stuff/olepro32
 olesvr32.dll             com/winole/server
 opengl32.dll             multimedia/opengl/client
 opnfiles.exe             base/fs/utils/openfiles
 osuninst.dll             base/ntsetup/win95upg/undo/dll base/ntsetup/undostub
 packager.exe             shell/ext/pack/packexe/base
-panmap.dll               shell/osshell/fontfldr/ole2map
-pathping.exe             net/tcpip/commands/pathping
 pciidex.sys              drivers/storage/ide/pciidex
 perfci.h                 
-perfctrs.dll             base/screg/winreg/perfdlls/perfctrs
-perfdisk.dll             base/screg/winreg/perfdlls/disk
 perffilt.h               
-perfnet.dll              base/screg/winreg/perfdlls/netsvcs
-perfos.dll               base/screg/winreg/perfdlls/os
-perfproc.dll             base/screg/winreg/perfdlls/process
 perfwci.h                
-pifmgr.dll               shell/osshell/pifmgr
-ping6.exe                net/tcpip/tpipv6/ping6
 plugin.ocx               
 plustab.dll              shell/cpls/plus shell/cpls/plus/old_src
-prflbmsg.dll             base/screg/winreg/prflbmsg
 processr.sys             base/hals/processor/generic
 protocol                 
 proxycfg.exe             inetsrv/msmq/src/tools/proxycfg inetcore/winhttp/proxycfg
 pschdcnt.h               
 pschdprf.dll             net/qos/psched/pschdprf
-psched.sys               net/qos/psched/sys/mp
 psnppagn.dll             
-pstorec.dll              ds/security/cryptoapi/secstor/csecstor
 ptilink.sys              
 qasf.dll                 multimedia/dshow/filters/asf/qasf
 qcap.dll                 
@@ -448,23 +366,11 @@ qdvd.dll
 qosname.dll              
 quartz.dll               
 query.dll                inetsrv/query/query/ci
-rasauto.dll              net/rras/ras/autodial/rasauto
-raschap.dll              net/rras/ras/ppp/raschap
 rasctrnm.h               
-rasdlg.dll               net/rras/ras/ui/rasdlg
-rasl2tp.sys              net/rras/ndis/rasl2tp
 rasmans.dll              net/rras/ras/rasman/rasman
 rasmontr.dll             net/rras/netsh/ras
-rasmxs.dll               net/rras/ras/rasman/mxs32
-rasphone.exe             net/rras/ras/ui/rasphone
 rasppp.dll               net/rras/ras/ppp/engine
-raspppoe.sys             net/rras/ndis/raspppoe
-raspptp.sys              net/rras/ndis/raspptp/common
 raspti.sys               net/rras/ndis/raspti
-rasrad.dll               net/rras/ras/ppp/auth/radius
-rasser.dll               net/rras/ras/rasman/serial32
-rastapi.dll              net/rras/ras/rasman/tapi32
-rawwan.sys               net/atm/rawwan/sys
 rcp.exe                  
 relog.exe                sdktools/trace/relog sdktools/trace/relog/win2000
 remotesp.tsp             net/tapi/sp/remotesp
@@ -473,24 +379,19 @@ rio8drv.sys
 riodrv.sys               
 rmcast.sys               net/mcast/pgm/sys
 rndismp.sys              net/rndis/rndismp/win9x net/rndis/rndismp/win2k net/rndis/rndismp/sys
-routetab.dll             net/tcpip/apis/routetab/nt
 rpcns4.dll               com/rpc/locator/client
 rsfsaps.dll              base/fs/hsm/idl/fsaps
 rsh.exe                  
-rshx32.dll               shell/osshell/security/rshx32 shell/osshell/security/rshx32/winnt
 rsm.exe                  
 rsmps.dll                
 rsmsink.exe              
 rsmui.exe                
 rsnotify.exe             base/fs/hsm/gui/rsntfy/exe
-rsopprov.exe             ds/security/gina/gpdas
 rsvp.exe                 
 rsvpcnts.h               
 rsvpmsg.dll              
 rsvpperf.dll             
 rsvpsp.dll               
-rtipxmib.dll             net/rras/ipx/snmp
-rtm.dll                  net/rras/rtmv2
 savedump.exe             sdktools/debuggers/savedump
 scarddlg.dll             ds/security/services/smartcrd/controls/scarddlg
 scardssp.dll             ds/security/services/smartcrd/newssp/scardssp
@@ -503,26 +404,14 @@ scrrun.dll
 sctasks.exe              admin/cmdline/scheduledtasks
 sdbinst.exe              
 secdrv.sys               
-secedit.exe              ds/security/services/scerpc/exe
-sens.dll                 com/mobile/sens/conn/senssvc
-serialui.dll             net/unimodem/serialui
 services                 
-serwvdrv.dll             net/unimodem/src/serwvdrv
-sfc.exe                  base/subsys/sm/sfc/exe
 sfmapi.dll               net/sfm/afp/service/client
 shdoclc.dll              
-shimeng.dll              windows/appcompat/shimengines/engiat/whistler
-shrpubw.exe              admin/wizards/shrwiz
-shscrap.dll              shell/ext/shscrap shell/osshell/shole shell/ext/shscrap/winnt shell/ext/shscrap/win95
-sigtab.dll               base/fs/utils/sigverif/sigtab
 simpdata.tlb             
 sl_anet.acm              
 slayerxp.dll             windows/appcompat/slayerui/whistler
 slbcsp.dll               ds/security/csps/cryptoflex/slbcsp
 slbiop.dll               ds/security/csps/cryptoflex/slbiop
-slbrccsp.dll             ds/security/csps/cryptoflex/slbrccsp
-softpub.dll              ds/security/cryptoapi/forwardr/softpub
-sonydcam.sys             drivers/wdm/capture/mini/1394dcam
 sp1.cab                  
 spnike.dll               
 spra0401.dll             
@@ -576,60 +465,39 @@ ssstars.scr
 sstext3d.scr             shell/osshell/control/scrnsave/text3d
 stdole2.tlb              
 stdole32.tlb             
-stimon.exe               printscan/wia/core/stimon printscan/wia/core/stimon/chicago printscan/wia/core/stimon/winnt
-stream.sys               drivers/wdm/dvd/class drivers/wdm/dvd/class/nt drivers/wdm/dvd/class/millen
 strmdll.dll              
 syncapp.exe              
 sysinfo.exe              sdktools/cmdline/systeminfo
 sysinv.dll               shell/osshell/regwiz/sysinv
-syskey.exe               ds/security/tools/syskey
 t2embed.dll              
-tapiperf.dll             net/tapi/perfdll
 taskkill.exe             sdktools/cmdline/kill
 tasklist.exe             sdktools/cmdline/tasklist
 tcpip6.sys               net/tcpip/tpipv6/tcpip6/sys
-tcpsvcs.exe              net/tcpip/services/exe
 tdc.ocx                  inetcore/datacab/tdc
 termcap                  
 tlntadmn.exe             net/tcpip/services/telnet/admin
 tlntsess.exe             net/tcpip/services/telnet/server/tlntsess
 tlntsvr.exe              net/tcpip/services/telnet/server/tlntsvr
 tosdvd.sys               drivers/wdm/dvd/mini/toshiba
-tracerpt.exe             sdktools/trace/tracerpt
-tracert6.exe             net/tcpip/tpipv6/tracert6
 tree.com                 base/fs/utils/tree base/fs/utils/tree/usa
-tsappcmp.dll             termsrv/tsappcmp
-tsbvcap.sys              drivers/wdm/capture/mini/tecra750
 tsd32.dll                
 tssoft32.acm             
 tunmp.sys                net/ndis/tunmp/sys
 twain_32.dll             
 twunk_32.exe             
 txflog.dll               
-typeperf.exe             sdktools/trace/typeperf
-ufat.dll                 base/fs/utils/ufat/src base/fs/utils/ufat/src/usa
-umandlg.dll              shell/osshell/accessib/utilman/umandlg
-unimdm.tsp               net/unimodem/src/tsp
-unimdmat.dll             net/unimodem/src/atmini
 unregmp2.exe             
-untfs.dll                base/fs/utils/untfs/src base/fs/utils/untfs/src/usa
-ureg.dll                 base/fs/utils/ureg/src base/fs/utils/ureg/src/usa
 url.dll                  shell/ext/url/dll
 usb8023.sys              net/rndis/usb8023/win9x net/rndis/usb8023/sys
 usbcamd.sys              drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd1
 usbcamd2.sys             drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd2
 vdmindvd.sys             
-verifier.exe             sdktools/verifier sdktools/verifier/win2k
 vfpodbc.dll              
 vga.dll                  drivers/video/ms/vgarisc/disp drivers/video/ms/vga/disp/4bpp
 vga.sys                  drivers/video/ms/vga/mini
-wanarp.sys               net/rras/ip/wanarp2
-webclnt.dll              base/fs/rdr2/rdbss/dav.mrx/webdav/server
 webhits.dll              inetsrv/query/apps/webhits
-wextract.exe             inetcore/setup/iexpress/wextract
 winhlp32.exe             
 winhstb.exe              
-winstrm.dll              net/streams/winstrm
 wlnotify.dll             mergedcomponents/wlnotify
 wmadmod.dll              
 wmadmoe.dll              

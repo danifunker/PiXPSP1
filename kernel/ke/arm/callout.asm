@@ -92,8 +92,15 @@
 ; below the callout frame.
 ;
 
-        CP_READ r0, 15, 0, 13, 0, 4             ; PCR
-        ldr     r5, [r0, #PcCurrentThread]
+;
+; The current thread is read from the thread id register, which is the
+; thread's own: read through the PCR in two instructions with interrupts
+; enabled, a preemption between them that moved the thread to another
+; processor gave the thread that processor was then running (review of
+; 2026-11-25, A5: two threads on one kernel stack).
+;
+
+        CP_READ r5, 15, 0, 13, 0, 3             ; current thread
         ldr     r0, [r5, #ThStackLimit]
         sub     r1, sp, #KERNEL_LARGE_STACK_COMMIT
         cmp     r1, r0
@@ -216,8 +223,7 @@
         PROLOG_PUSH {r4-r8, lr}
         mov     r4, r0                          ; new stack base
         mov     r5, r1                          ; new stack limit
-        CP_READ r6, 15, 0, 13, 0, 4             ; PCR
-        ldr     r6, [r6, #PcCurrentThread]
+        CP_READ r6, 15, 0, 13, 0, 3             ; current thread (not through the PCR)
         ldr     r7, [r6, #ThStackBase]          ; old stack base
         sub     r8, r4, r7                      ; the displacement of the stack
         ldr     r0, [r6, #ThTrapFrame]
@@ -283,8 +289,7 @@
 ;--
 
         LEAF_ENTRY NtCallbackReturn
-        CP_READ r3, 15, 0, 13, 0, 4             ; PCR
-        ldr     r3, [r3, #PcCurrentThread]
+        CP_READ r3, 15, 0, 13, 0, 3             ; current thread (not through the PCR)
         ldr     r12, [r3, #ThCallbackStack]
         cmp     r12, #0
         beq     %F10                            ; no callback is active

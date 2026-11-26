@@ -190,6 +190,22 @@
         str     r2, [r4, #PbCurrentPacket]
         str     r3, [r4, #PbCurrentPacket + 4]
         str     r12, [r4, #PbCurrentPacket + 8]
+
+;
+; A packet to more than one processor is waited for on the packet barrier
+; (KiIpiStallOnPacketTargets of xipi.c), set here and cleared by the last
+; target, as mpipia.asm of x86 does. It was never set: the sender of a packet
+; to all other processors did not wait for them at all (review of 2026-11-25,
+; A1).
+;
+
+        subs    r5, r0, #1
+        tst     r0, r5
+        beq     %F5                             ; one target: the target set is waited on
+        movw    r5, #PbPacketBarrier
+        movs    r6, #1
+        str     r6, [r4, r5]
+5
         dmb                                     ; the packet before the requests
         ldr     r5, =KiProcessorBlock
         mov     r6, r0                          ; target set
@@ -237,6 +253,7 @@
 ;--
 
         LEAF_ENTRY KiIpiSignalPacketDone
+        mov     r12, r0                         ; sending PRCB
         CP_READ r1, 15, 0, 13, 0, 4             ; PCR
         ldr     r1, [r1, #PcNotMember]          ; all but the current processor
         add     r0, r0, #PbTargetSet
@@ -246,6 +263,11 @@
         strex   r3, r2, [r0]
         cmp     r3, #0
         bne     %B10
+        cbnz    r2, %F20                        ; other targets have not signalled
+        dmb
+        movw    r3, #PbPacketBarrier
+        str     r2, [r12, r3]                   ; the last target: clear the packet barrier
+20
         bx      lr
         LEAF_END KiIpiSignalPacketDone
 

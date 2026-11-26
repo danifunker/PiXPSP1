@@ -437,8 +437,11 @@ echo ">> compiling $COMP ($NAME.lib)"
 # (/Yu of PRECOMPILED_OPTION with no header named, PRECOMPILED_CXX: each C++ source starts from the state of the
 # header compiled, PRECOMPILED_INCLUDE, whether it includes it or not: the header included first, by force, in the
 # C++ sources alone. sautil.cpp of net\\homenet\\config\\dll includes nothing of Windows itself)
+# (the header is compiled by its name alone, found on the include path: the first of that name there is the one, pch.h of
+# net\\config\\common\\ncbase itself, or of net\\config\\shell\\inc for shell\\folder, and not that of net\\config\\inc,
+# which leaves out the help and menu declarations they use)
 YUFI=; if [ -n "$(macro PRECOMPILED_CXX | tr -d " ")" ] && macro PRECOMPILED_OPTION | tr " " "\n" | grep -qixE "[-/]Yu"; then
-  ph=$(macro PRECOMPILED_INCLUDE | tr -d " " | tr "\\\\" /); [ -z "$ph" ] || { ph=$(inview $ph); [ ! -f "$ph" ] || YUFI="-FI$ph"; }
+  ph=$(macro PRECOMPILED_INCLUDE | tr -d " " | tr "\\\\" /); [ -z "$ph" ] || { ph=$(inview $ph); for i in $INCS; do i=${i#-I}; [ ! -f "$i/$(basename $ph)" ] || { ph=$i/$(basename $ph); break; }; done; [ ! -f "$ph" ] || YUFI="-FI$ph"; }
 fi
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)

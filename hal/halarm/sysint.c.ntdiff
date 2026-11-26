@@ -712,6 +712,15 @@
 =1 46 8
 +    if (!HalpBcm2711) {
 +        HAL_REG(HAL_CORE_MBOX_CLR(PCR->Number, 0)) = 0xFFFFFFFF;
++
++        //
++        // The write to the mailbox is to device memory and is not ordered against
++        // the read of the request summary that follows: the summary could be read
++        // before the clear took effect, and a request stored and signalled in
++        // between was wiped by the clear and not seen (review of 2026-11-25, A2).
++        //
++
++        __dsb(_ARM_BARRIER_SY);
 +    }
 +
 +    KeIpiInterrupt(TrapFrame);

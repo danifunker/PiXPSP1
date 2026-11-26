@@ -892,3 +892,5 @@ ported/windows/richedit/re41/reinit.cpp
 ported/windows/richedit/re41/tomsel.cpp
 ported/windows/richedit/re41/_dispml.h
 ported/ds/security/services/w32time/w32time/ntpprov.cpp
+ported/inetsrv/query/h/ciexcpt.hxx
+ported/shell/osshell/fontfldr/ole2map/panmap.cpp
