@@ -12,7 +12,8 @@ set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 R="$(cd .. && pwd)"
 P="$(cd ../../.. && pwd)"
-ISO=${XPISO:-"/run/user/1000/gvfs/smb-share:server=daninas.local,share=software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso"}
+# (the CD: XPISO, else the link of the build directory, build/set-trees.sh)
+ISO=${XPISO:-$P/xp-cd.iso}
 C=$P/xpcd
 [ -f "$ISO" ] || { echo "make-xpcddata: no $ISO (XPISO=)"; exit 1; }
 mkdir -p $C/list $C/report $C/raw $C/files
@@ -20,7 +21,7 @@ mkdir -p $C/list $C/report $C/raw $C/files
 # (the C run-time DLL of the NT 4.0 port, PINT, stands in for that of XP, base\crts, which is not built
 # yet: what the port links the components of XP against, obj/um/msvcrt.lib. NT4IMAGES: its system32;
 # pixp-build/xpcd/standin, which the setup card takes after the images built here)
-N4=${NT4IMAGES:-$P/../pint-build/work/RASPI/sdcard/root/WINNT/System32}
+N4=${NT4IMAGES:-$P/pint-system32}; [ -d "$N4" ] || N4=$P/../pint-build/work/RASPI/sdcard/root/WINNT/System32
 # Its __C_specific_handler is made a forwarder to ntdll's (tools/xpforward.pl): the one of the NT 4.0
 # build does not read the scope tables of the compiler of the port, and the DLL entry of msvcrt.lib takes
 # it for every image that links the run-time DLL, so an exception unwound through a __try of such an

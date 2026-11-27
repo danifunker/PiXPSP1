@@ -11,7 +11,8 @@
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
-ISO=${XPISO:-"/run/user/1000/gvfs/smb-share:server=daninas.local,share=software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso"}
+# (the CD: XPISO, else the link of the build directory, build/set-trees.sh)
+ISO=${XPISO:-$W/../xp-cd.iso}
 CDRES=$W/../xpcd/cdres; mkdir -p $CDRES
 # (each image of the list not taken yet: I386\NAME, or I386\NAM_ expanded)
 while read -r name rest; do

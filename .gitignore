@@ -1076,3 +1076,4 @@ ported/sdktools/debuggers/imagehlp/userdump.c
 ported/sdktools/debuggers/imagehlp/walk.c
 ported/sdktools/debuggers/imagehlp/dbghelp/sources
 ported/com/rpc/ndr20/srvcall.cxx
+build/local.conf

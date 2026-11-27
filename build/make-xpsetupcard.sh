@@ -134,7 +134,7 @@ if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the ca
 # system32\drivers\BCMWLAN (layout.inx of the port names them): files of the chip maker, not in this
 # repository (WLANFW, by default those of the NT 4.0 port, pint-build; without them setup is told not to
 # copy them, and the wireless adapter does not start)
-WLANFW=${WLANFW-$R/../../../pint-build/work/RASPI/sdcard/root/WINNT/System32/Drivers/BCMWLAN}
+WLANFW=${WLANFW-$R/../../pint-system32/Drivers/BCMWLAN}; [ -z "$WLANFW" ] || [ -d "$WLANFW" ] || WLANFW=$R/../../../pint-build/work/RASPI/sdcard/root/WINNT/System32/Drivers/BCMWLAN
 if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then for f in "$WLANFW"/*; do cp "$f" $S/$(basename "$f" | tr A-Z a-z); done; echo "   with the wireless firmware of $WLANFW"; else echo "   not on the card: the wireless firmware (WLANFW=)"; fi
 # the INFs of the devices of the Pi (drivers\inf: the computer, the processors, the SD host, the keyboard,
 # the mouse and the sound), which setup copies to the inf directory and installs the devices with
