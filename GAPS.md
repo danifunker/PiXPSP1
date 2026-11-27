@@ -1685,3 +1685,18 @@ probe's result for the shortcut object in the step of the component INFs.
     error: element stylesheet / xsltParseStylesheetProcess: document is not a stylesheet": the query answers
     (no error code) and its XSL formatting, through msxml3 of Wine, prints nothing. Neither looked into.
   - Not tried in run 43: the limited account User, the network, the other programs.
+- **After run 43, on its installation** (2026-11-27): driverquery, gpresult (90 s), tasklist, getmac and, it seems,
+  taskkill work. **`tasklist /m` hangs**: the modules of smss, csrss and winlogon are listed, then nothing for
+  services.exe, the processors idle. dbghelp's EnumerateLoadedModules asks ntdll (RtlQueryProcessDebugInformation,
+  sympriv.c), which starts a thread in the process asked about and waits for it: that thread does not come back
+  from services.exe. Not traced: whether it is services.exe alone, and where its new thread stands.
+- **wmic prints again** for its usual formats: XP's stylesheets for TABLE, LIST and VALUE are in the XSL of
+  Internet Explorer 5 with VBScript (xmlns:xsl="http://www.w3.org/TR/WD-xsl"), which Wine's msxml3 does not
+  transform. `ported\admin\wmi\wbem\tools\wmic\wmiclitableformat.xsl`, `wmiclitableformatnosys.xsl`,
+  `wmiclivalueformat.xsl`, `texttablewsys.xsl`, `textvaluelist.xsl` are XSLT 1.0 that write what the scripts wrote
+  (tried with xsltproc on the host). *Still XP's and still failing*: `mof.xsl`, `wmiclimofformat.xsl`
+  (/format:mof), `xml.xsl`, `texttable.xsl` (which also sets numbers right and writes them with separators).
+- **sfmapi.dll** (the client of File Services for Macintosh, which openfiles loads for the files opened from a
+  Macintosh) is built, with the interface and the server it takes an object of (`net\sfm\afp\service`).
+- A component may place a data file of MISCFILES over the one it placed before (`obj/xp/cache/owner`); until
+  2026-11-27 a changed stylesheet or INF of a component never reached obj/xp/image again. TAKE=1 for the first time.
