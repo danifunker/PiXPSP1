@@ -165,7 +165,7 @@ if [ "${PRIME:-0}" = 1 ]; then
     echo ">> $COMP: primed (${pout#$T/})"; exit 0
 fi
 
-[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro -v "$W/../xpcd/asmsx":/work/xpcdasms:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -573,8 +573,12 @@ if [ "$IMPLIB" != 1 ] && [ -z "$ONLY" ] && [ -z "${UMAPP:-}" ]; then
       # (never over another file of that name the port made there, whatever its case: the version of the port of a
       # file of the tree, an INF its tools write)
       e=$(ls /work/RASPI/obj/xp/image 2>/dev/null | grep -ixF "$(basename $f)" | head -1)
-      if [ -n "$e" ] && ! cmp -s "$f" /work/RASPI/obj/xp/image/$e; then echo "   MISCFILES: $m not placed (obj/xp/image has another $e)"; continue; fi
-      mkdir -p /work/RASPI/obj/xp/image; cp "$f" /work/RASPI/obj/xp/image/${e:-$(basename $f)} && echo "   placed obj/xp/image/${e:-$(basename $f)} (MISCFILES)"
+      # (but over the one this component placed there before, obj/xp/cache/owner: a file of the port that changed.
+      # Until 2026-11-27 no changed file was ever placed again: the stylesheets of wmic. TAKE=1 places it over
+      # whatever is there, and the file is then of this component)
+      mo=/work/RASPI/obj/xp/cache/owner/$(echo "${e:-$(basename $f)}" | tr A-Z a-z)
+      if [ -n "$e" ] && ! cmp -s "$f" /work/RASPI/obj/xp/image/$e && [ "$(cat $mo 2>/dev/null)" != "$COMP" ] && [ "${TAKE:-0}" != 1 ]; then echo "   MISCFILES: $m not placed (obj/xp/image has another $e, not of this component: TAKE=1 places it)"; continue; fi
+      mkdir -p /work/RASPI/obj/xp/image /work/RASPI/obj/xp/cache/owner; cp "$f" /work/RASPI/obj/xp/image/${e:-$(basename $f)} && echo "$COMP" > $mo && echo "   placed obj/xp/image/${e:-$(basename $f)} (MISCFILES)"
     else echo "   MISCFILES: $m not placed (code, of the machine of the tree)"; fi
   done
 fi

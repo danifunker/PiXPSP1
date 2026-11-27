@@ -1683,6 +1683,9 @@ ds/netapi/svcdlls/alrsvc
 enduser/stuff/asycfilt
 drivers/storage/ide/atapi
 net/sfm/atalk/perfctrs
+net/sfm/afp/service/idl
+net/sfm/afp/service/server
+net/sfm/afp/service/client
 base/fs/utils/attrib/usa
 base/fs/utils/autochk/daytona
 base/ntsetup/opktools/lfn
