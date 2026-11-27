@@ -1661,3 +1661,27 @@ probe's result for the shortcut object in the step of the component INFs.
   scripts, which made every stamp stale at each correction of a script; a build with NOCACHE=1 is recorded;
   `all`, `prime` and `srcorder` take the IIS and language queues with the list. 2157 of 2440 components are in
   the cache after the prime of 2026-11-27.
+- **On a real Pi the first start after GUI setup hung twice and was reset by force** (reported by the user,
+  2026-11-27): once at "Applying computer settings" and once at the plain blue screen that follows it, before
+  the first logon. In QEMU both pass by themselves (the blue screen about two minutes, runs 42 and 43). *Not
+  yet known*: which card it was, how long it stood before the reset, whether the same start hung at both or
+  two different starts did, and what the serial console said. Both screens are winlogon before a user is
+  logged on: services starting and the machine policy, then the profile of the first user and the RunOnce
+  commands of setup (the Start menu groups among them). Nothing here separates a start that is very slow on
+  an SD card from one that never ends; the open stop in KiFindReadyThread (the diagnostic kernel) and the
+  faults only real processors show are the other candidates. To do: a serial log of such a start on the Pi
+  (tools/serialterm.pl), with the time each screen stands.
+- **Run 43** (2026-11-27, QEMU, the card after the relink for the order of SOURCES, with ScummVM and without
+  Windows Update; `xp-setup-sd.run43.img.xz`): XP's GUI setup from the card to the desktop with no dialog and
+  no key pressed by hand (the six pages of the wizard answered by `pixp-build/scratch/wiz2.sh`, which knows
+  each by its title band and stops at any other window). setuperr.log 85 entries (87 in run 42: iuctl.dll and
+  CmdEvTgProv.dll no longer fail). On the installation: tasklist works with nothing registered by hand (setup
+  registers cimwin32.dll now); the PiNT Games group has scummvm; no file of Windows Update in system32 or inf.
+  - *The blue screen before the first logon stood six minutes* (a little over one in run 42), with regsvr32,
+    msiexec, Explorer and a svchost at work: the RunOnce commands of setup at the first logon. Longer on an
+    SD card: see the hang reported on a real Pi above.
+  - *wmic's first run took seventeen minutes* ("Please wait while WMIC is being installed"; three the day
+    before on the disk of run 42), the WMI service busy throughout, and it then printed only "compilation
+    error: element stylesheet / xsltParseStylesheetProcess: document is not a stylesheet": the query answers
+    (no error code) and its XSL formatting, through msxml3 of Wine, prints nothing. Neither looked into.
+  - Not tried in run 43: the limited account User, the network, the other programs.
