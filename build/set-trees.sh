@@ -31,7 +31,8 @@ one() {
     local now; now=$(readlink "$link" 2>/dev/null || true)
     if [ "$now" = "$path" ]; then printf "%-14s %s\n" "$name" "$path"; return; fi
     if [ -e "$link" ] && [ ! -L "$link" ]; then printf "%-14s %s: %s is there and is no link: left as it is\n" "$name" "$path" "$link"; bad=$((bad + 1)); return; fi
-    printf "%-14s %s   (%s)\n" "$name" "$path" "${now:+was $now}${now:-new link}"
+    local was="new link"; [ -z "$now" ] || was="was $now"
+    printf "%-14s %s   (%s)\n" "$name" "$path" "$was"
     [ -n "$DRY" ] || { mkdir -p "$(dirname "$link")" && ln -sfn "$path" "$link"; }
 }
 one XPSP1         XPSP1          base/ntos/ke
