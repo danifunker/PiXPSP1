@@ -1,0 +1,4 @@
+#ntdiff nt/windows/feime/kor/ime2k/cicerolib/src/regsvr.cpp
+=1 1 84
++    LPCSTR lpsz = ++pchA;   // (as HexStringToDword takes it: a reference to a pointer to const)
+=1 86 126

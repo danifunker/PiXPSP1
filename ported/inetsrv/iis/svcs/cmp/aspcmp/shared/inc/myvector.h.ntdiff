@@ -1,0 +1,8 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/aspcmp/shared/inc/myvector.h
+=1 1 157
++typename TVector<T>::iterator
+=1 159 60
++typename TVector<T>::iterator
+=1 220 12
++typename TVector<T>::iterator
+=1 233 48

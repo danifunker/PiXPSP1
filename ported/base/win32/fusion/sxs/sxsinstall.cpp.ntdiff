@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/sxs/sxsinstall.cpp
+=1 1 2382
++// (SMARTTYPE(CAssemblyInstallReferenceInformation) is in sxsinstall.h: the compiler of today leaves a constant
++// that this file alone defines and does not use out of the object, and sxsuninstall.cpp of the other library takes it)
+=1 2384 43

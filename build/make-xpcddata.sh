@@ -61,3 +61,32 @@ while IFS=$'\t' read -r name dir tgt src; do
 done < <(cat $C/report/cddata.txt $C/report/guidata.txt)
 rm -rf $C/x
 echo "   $n files expanded, $(ls $C/files | wc -l) in pixp-build/xpcd/files"
+
+# The data of the languages, I386\LANG of the CD (the user, 2026-11-26: languages first of what the INFs of
+# the card copy and the card has not, INF-AUDIT.txt): the fonts, code page and IME tables, dictionaries and
+# help that intl.inf copies when a language group is installed (Regional and Language Options: "Install
+# files for East Asian languages", complex scripts). layout.inf has them on disks 7 to 10, which the port's
+# [SourceDisksNames.arm] puts in \arm with the rest, so they go to xpcd/files under their own names. Data
+# only: the IMEs and their programs of that directory are x86 code (those with source are built, the Korean
+# IME, the word breakers, the keyboard layouts; the others, the Japanese and Chinese IMEs, have none).
+grep -i "^I386/LANG/" $C/list/cdfiles.txt | cut -f1 | grep -viE "\.(dl_|ex_|sy_|ax_|dll|exe|ime|sys)$" > $C/report/langdata.lst || true
+mkdir -p $C/rawlang
+while read -r p; do [ -f "$C/rawlang/$(basename "$p")" ] || echo "$p"; done < $C/report/langdata.lst > $C/report/langextract.lst
+if [ -s $C/report/langextract.lst ]; then
+    echo ">> extracting $(wc -l < $C/report/langextract.lst) language data files of the CD"
+    7z e -y -o$C/rawlang "$ISO" @$C/report/langextract.lst > $C/report/langextract.log
+fi
+n=0; : > $C/report/langdata.txt
+while read -r p; do
+    b=$(basename "$p")
+    case $b in
+    *_) rm -rf $C/x; mkdir -p $C/x; 7z e -y -o$C/x "$C/rawlang/$b" > /dev/null || continue; name=$(ls $C/x | head -1); [ -n "$name" ] || continue
+        # (NAME.IM_ is an IME, code, or the dictionary of one, .imd: by the name inside)
+        case $(echo "$name" | tr A-Z a-z) in *.ime|*.dll|*.exe|*.sys) continue ;; esac
+        o=$C/files/$(echo "$name" | tr A-Z a-z); [ -f "$o" ] || { mv "$C/x/$name" "$o"; n=$((n + 1)); } ;;
+    *)  name=$b; o=$C/files/$(echo "$name" | tr A-Z a-z); [ -f "$o" ] || { cp "$C/rawlang/$b" "$o"; n=$((n + 1)); } ;;
+    esac
+    echo "$(echo "$name" | tr A-Z a-z)	$p" >> $C/report/langdata.txt
+done < $C/report/langdata.lst
+rm -rf $C/x
+echo "   languages: $(wc -l < $C/report/langdata.txt) data files of I386\\LANG, $n new in pixp-build/xpcd/files"

@@ -1,0 +1,4 @@
+#ntdiff nt/inetsrv/iis/ui/admin/logui/uimsft.cpp
+=1 1 157
++    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
+=1 159 46

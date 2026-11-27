@@ -8,7 +8,28 @@
 +
 =1 98 3
 +
-=1 105 16
-=2 66 2046
-=1 377 129
+=1 105 11
++uchar *
++NdrpArmClientArgs(
++    PMIDL_STUB_DESC pStubDesc,
++    PFORMAT_STRING  pFormat,
++    uchar *         ArmArgs,
++    uchar *         Buffer,
++    ulong           BufferSize
+=2 59 2053
+=1 377 15
++    uchar                       ArmArgBuffer[512];
+=1 392 58
++    // PiXP: the arguments as the format places them, where ARM places one elsewhere (a 64-bit argument or
++    // a structure with one, by value: arm\armargs.cxx). For the procedures of the -Oicf interpreter.
++    if ( ProcFormat[1] & Oi_OBJ_USE_V2_INTERPRETER )
++        {
++        ParamAddress = NdrpArmClientArgs( ProxyInfo->pStubDesc,
++                                          ProcFormat,
++                                          (uchar *)ParamAddress,
++                                          ArmArgBuffer,
++                                          sizeof(ArmArgBuffer) );
++        }
++
+=1 450 56
 =1 515 2

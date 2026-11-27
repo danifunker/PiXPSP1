@@ -1,0 +1,10 @@
+#ntdiff nt/inetsrv/iis/svcs/w3/server/httpreq.cxx
+=1 1 4007
++        _pmfnVerb = &HTTP_REQUEST::DoGet;
+=1 4009 4
++        _pmfnVerb = &HTTP_REQUEST::DoGet;
+=1 4014 4
++        _pmfnVerb = &HTTP_REQUEST::DoTrace;
+=1 4019 4
++        _pmfnVerb = &HTTP_REQUEST::DoTraceCk;
+=1 4024 2532

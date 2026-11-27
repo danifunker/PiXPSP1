@@ -1,0 +1,4 @@
+#ntdiff nt/inetsrv/iis/ui/admin/certmap/authctl.cpp
+=1 1 751
++    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
+=1 753 944

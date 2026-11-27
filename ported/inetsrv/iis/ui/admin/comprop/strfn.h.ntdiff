@@ -1,0 +1,6 @@
+#ntdiff nt/inetsrv/iis/ui/admin/comprop/strfn.h
+=1 1 381
++    // (and of a list of its own class, by the same: the assignment the compiler would make itself is deleted,
++    // CObject has none, and a compiler of today chooses that one for m_strlMimeTypes = ...->m_strlMimeTypes)
++    CStringListEx & operator =(const CStringListEx & strl) { return operator =((const CStringList &)strl); }
+=1 382 344

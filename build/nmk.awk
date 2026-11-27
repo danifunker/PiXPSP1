@@ -610,8 +610,17 @@ inrecipe && /^[ \t]+[^ \t]/ {
 }
 
 # One command line of the recipe of the target, its dependents in place.
-function cmdline(l,    line, n, a, efile, etext, eop, out, part, i) {
+function cmdline(l,    line, n, a, efile, etext, eop, out, part, i, pscr, pre) {
+    # (the script of perl -e "..." is no path: its backslashes stay, and the shell gets it in single quotes, so
+    # $_ is Perl's too. "s/\: public IDispatch/\: public CDispatch/g;print $_;" of iis\svcs\cmp\aspidl, which
+    # came out as s//: public IDispatch//: ... and no asptlb.h, 2026-11-26)
+    pscr = ""
+    if (l ~ /^[ \t]*@?perl(\.exe)?[ \t]/ && match(l, /[ \t]-e[ \t]+"[^"]*"/)) {
+        pscr = substr(l, RSTART, RLENGTH); pre = substr(l, 1, RSTART - 1); l = pre " -e NMK_PERL_SCRIPT" substr(l, RSTART + RLENGTH)
+        sub(/^[ \t]-e[ \t]+"/, "", pscr); sub(/"$/, "", pscr); gsub(/\$\$/, "$", pscr); gsub(/\x27/, "\x27\\\x27\x27", pscr)
+    }
     line = expand(tnames(l, tgt, ""))
+    if (pscr != "") { i = index(line, "NMK_PERL_SCRIPT"); line = substr(line, 1, i - 1) "\x27" pscr "\x27" substr(line, i + 15) }
     gsub(/[ \t]*[12]?>[ \t]*[Nn][Uu][Ll]([ \t]*2>&1)?/, "", line)
     sub(/^[ \t]+/, "", line)
     # (a command of macros that are not defined is none: $(BINPLACE_CMD))

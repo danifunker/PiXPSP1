@@ -1,0 +1,24 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/aspcmp/shared/inc/strmap.h
+=1 1 42
++typename TVector<T>::iterator
+=1 44 5
++	typename TVector<T>::iterator iter = vec.begin();
+=1 50 46
++	typedef typename vector_type::reference				reference;
++	typedef typename vector_type::iterator				iterator;
++	typedef typename vector_type::const_iterator			const_iterator;
+=1 99 26
++typename TStringMap<T>::iterator
+=1 126 7
++typename TStringMap<T>::const_iterator
+=1 134 8
++typename TStringMap<T>::iterator
+=1 143 7
++typename TStringMap<T>::const_iterator
+=1 151 10
++typename TStringMap<T>::iterator
+=1 162 18
++pair< typename TStringMap<T>::iterator, bool >
+=1 181 14
++	return pair< typename TStringMap<T>::iterator, bool >( iter, inserted );
+=1 196 23

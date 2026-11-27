@@ -1,0 +1,31 @@
+#ntdiff nt/base/ntos/ke/thredsup.c
+#crlf
+=1 1 119
++
++//
++// PiXP, diagnostic (2026-11-26): a Pi 3A+ stops in KiFindReadyThread at the end of GUI setup, walking a ready
++// queue in which a thread has no forward link (stop 0xD1, address 0xC4 read, or 4 written when it is
++// unlinked). The emulators do not show it. Until it is found the walk checks the link and stops with the
++// thread itself: stop 0xC0DE0001 (found while searching) or 0xC0DE0002 (when unlinking), parameters
++//   1  the thread
++//   2  State | KernelStackResident << 8 | Priority << 16 | NextProcessor << 24
++//   3  its backward link (WaitListEntry.Blink)
++//   4  WaitReason | EnableStackSwap << 8 | state of its process << 16 | Preempted << 24
++//
++
++#if !defined(NT_UP)
++#define PIXP_READY_LINK(Code, T, Link) \
++    if ((Link) == NULL) { \
++        KeBugCheckEx((Code), (ULONG_PTR)(T), \
++                     (ULONG)(T)->State | ((ULONG)(T)->KernelStackResident << 8) | ((ULONG)(UCHAR)(T)->Priority << 16) | ((ULONG)(UCHAR)(T)->NextProcessor << 24), \
++                     (ULONG_PTR)(T)->WaitListEntry.Blink, \
++                     (ULONG)(T)->WaitReason | ((ULONG)(T)->EnableStackSwap << 8) | ((ULONG)(UCHAR)(T)->ApcState.Process->State << 16) | ((ULONG)(T)->Preempted << 24)); \
++    }
++#endif
+=1 119 94
++                PIXP_READY_LINK(0xC0DE0001, Thread, NextEntry);
+=1 213 39
++                            PIXP_READY_LINK(0xC0DE0001, Thread1, NextEntry);
+=1 252 68
++                    PIXP_READY_LINK(0xC0DE0002, Thread, Thread->WaitListEntry.Flink);
+=1 320 1162

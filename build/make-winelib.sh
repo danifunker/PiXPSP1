@@ -160,8 +160,12 @@ for s in $(ls $GM/*.res 2>/dev/null); do RES="$RES $s"; done
 DEFA=
 if [ -f $D/$NAME.spec ]; then
     perl /work/RASPI/tools/winespec.pl $D/$NAME.spec $NAME > $T/$NAME.def
-    lib -nologo -machine:arm -def:$T/$NAME.def -name:$MODULE -out:$IL/$NAME.lib > $T/implib.err 2>&1 || { cat $T/implib.err; exit 1; }
-    echo "   wrote obj/xp/lib/$NAME.lib (import library)"
+    # (no import library of msxml2 among the libraries: msxml2.lib of the SDK is the library of the GUIDs of
+    # MSXML, enduser\stuff\msxml2, and nothing imports the DLL by name. The import library stood in its place
+    # on 2026-11-26 and wmic.exe was left without CLSID_DOMDocument2)
+    ILO=$IL; case $NAME in msxml2) ILO=$T ;; esac
+    lib -nologo -machine:arm -def:$T/$NAME.def -name:$MODULE -out:$ILO/$NAME.lib > $T/implib.err 2>&1 || { cat $T/implib.err; exit 1; }
+    [ $ILO != $IL ] || echo "   wrote obj/xp/lib/$NAME.lib (import library)"
     DEFA=-def:$T/$NAME.def
 fi
 # (the forwards of the .spec, NAME=DLL.ROUTINE: the linker writes one only when ROUTINE resolves, from an import

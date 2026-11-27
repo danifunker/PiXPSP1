@@ -1,0 +1,6 @@
+#ntdiff nt/sdktools/debuggers/imagehlp/symbols.c
+=1 1 2683
++#elif defined(_M_ARM)
++                // PiXP: the machine of the images of this port, Thumb-2
++                MachineType = IMAGE_FILE_MACHINE_ARMNT;
+=1 2684 1506

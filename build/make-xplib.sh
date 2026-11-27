@@ -29,8 +29,143 @@ set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
+# The component by the names of the tree, whatever case the caller wrote: a sources file names its
+# libraries as it likes ("DS\nw\svcdlls", "MultiMedia\DirectX"), and "build-xp.sh unresolved" passed such a
+# name on 2026-11-25. Nothing was built of it, but the view (obj/xp/tree) got a directory DS beside ds, and
+# xptree.sh, which finds a name of the view without regard to case, from then on put every file of the port
+# for ds, multimedia and windows into the new directories, where no build looks: those parts were compiled
+# from the sources of the tree without the port, or not at all (winlogon: "no shutinit.idl").
+canon() {
+    local p o= c n; local -a parts; IFS=/ read -ra parts <<< "$1"
+    for c in "${parts[@]}"; do
+        [ -n "$c" ] || continue
+        n=$(ls -a "$W/../XPSP1/$o" 2>/dev/null | grep -ixF -- "$c" | head -1)
+        [ -n "$n" ] || n=$(ls -a "$W/ported/$o" 2>/dev/null | grep -ixF -- "$c" | head -1)
+        o=$o${o:+/}${n:-$c}
+    done
+    echo "$o"
+}
+COMP=$(canon "$COMP")
 
-docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+# (T: the build tree, the parent of this directory; W, above, is the directory that holds it)
+T="$(cd .. && pwd)"
+# ---- whose image it is (2026-11-26): obj/xp/cache/owner/<image> names the component that makes an image of
+# obj/xp/image. Two directories of the tree can make a file of one name, and the list had both: sunlogon (a
+# 7 KB test program built as winlogon.exe) over winlogon, fusion's oleaut32.dll of forwarders over the real
+# one. A component whose image another owns is not built (TAKE=1 gives it the image); the first to make an
+# image owns it.
+OWNERS=$T/obj/xp/cache/owner; mkdir -p "$OWNERS" 2>/dev/null
+if [ "${TAKE:-0}" != 1 ] && [ -z "${UMAPP:-}" ] && [ "${IMPLIB:-0}" != 1 ] && [ -z "${ONLY:-}" ]; then
+    osrc=; for f in "$T/ported/$COMP/sources" "$W/../XPSP1/$COMP/sources"; do [ -f "$f" ] && { osrc=$f; break; }; done
+    if [ -n "$osrc" ]; then
+        # (its sources file, then the sources.inc of its parents, where a "daytona" or an "mp" has its names)
+        otxt=$( (od=$(dirname "$osrc"); cat "$osrc" 2>/dev/null
+                 for oi in $(tr -d "\r" < "$osrc" | sed -n "s/^![Ii][Nn][Cc][Ll][Uu][Dd][Ee][ \t]*//p" | grep -v "[$%(]" | tr "\\\\" /); do cat "$od/$oi" "$W/../XPSP1/$COMP/$oi" 2>/dev/null; done
+                 cat "$od/../sources.inc" "$od/../../sources.inc" "$W/../XPSP1/$COMP/../sources.inc" 2>/dev/null) | tr -d "\r")
+        oty=$(echo "$otxt" | sed -n "s/^TARGETTYPE[ \t]*=[ \t]*//p" | head -1 | tr -d " \t")
+        oex=$(echo "$otxt" | sed -n "s/^TARGETEXT[ \t]*=[ \t]*//p" | head -1 | tr -d " \t")
+        case $oty in DYNLINK) oex=${oex:-dll} ;; PROGRAM|PROGLIB) oex=${oex:-exe} ;; DRIVER|EXPORT_DRIVER|MINIPORT|GDI_DRIVER) oex=${oex:-sys} ;; *) oex= ;; esac
+        # (the name its own sources file gives, with what that includes; the sources.inc of a parent only where
+        # it gives none: browseui\resdll makes browseLC.dll, and the sources.inc above it names browseui for
+        # browseui\dll. Taking both made resdll the owner of browseui.dll when the cache was primed, 2026-11-26,
+        # and browseui\dll was then refused)
+        otns=$( (od=$(dirname "$osrc"); cat "$osrc" 2>/dev/null
+                 for oi in $(tr -d "\r" < "$osrc" | sed -n "s/^![Ii][Nn][Cc][Ll][Uu][Dd][Ee][ \t]*//p" | grep -v "[$%(]" | tr "\\\\" /); do case $oi in ../sources.inc|../../sources.inc) ;; *) cat "$od/$oi" "$W/../XPSP1/$COMP/$oi" 2>/dev/null ;; esac; done) |
+                tr -d "\r" | sed -n "s/^TARGETNAME[ \t]*=[ \t]*//p" | tr -d " \t" | grep -v "[$%(]")
+        [ -n "$otns" ] || otns=$(echo "$otxt" | sed -n "s/^TARGETNAME[ \t]*=[ \t]*//p" | tr -d " \t" | grep -v "[$%(]")
+        for otn in $otns; do
+            [ -n "$oex" ] || continue
+            oimg=$(echo "$otn.$oex" | tr A-Z a-z); oo=$(cat "$OWNERS/$oimg" 2>/dev/null)
+            if [ -n "$oo" ] && [ "$oo" != "$COMP" ]; then echo ">> $COMP: not built: it makes $oimg, the image of $oo (obj/xp/cache/owner; TAKE=1 gives it the image)"; exit 1; fi
+        done
+        # (and the first of them is the name of what it makes, for PRIME below)
+        otn=$(echo "$otns" | head -1)
+    fi
+fi
+
+# ---- the cache (2026-11-26, the user: "make sure the build script is able to skip already built items with
+# some kind of cache"): a component whose inputs are those of its last good build is not built again; the
+# lines its build printed (what it wrote, the names unresolved) are printed again with "(cached)".
+# obj/xp/cache/<component>.stamp holds the key of that build:
+#   - the recipe of the build, XPLIB_RECIPE below: a date, set anew by hand when a change of the build
+#     scripts changes what they make of a component that built before, so that all are built again. (Until
+#     2026-11-27 the key held the text of the scripts themselves: every correction of one, also for a
+#     component that had failed, made every stamp stale, and the tree was primed again or built again.)
+#     After such a change that concerns some components only, they are built with NOCACHE=1 (as
+#     build/build-xp.sh srcorder does) and the recipe stays;
+#   - the port's files of the component (ported/<component>, kernel|boot|hal|drivers for the parts of the
+#     tree they stand for), with the files of its two parent directories (the sources of a "daytona");
+#   - the headers of the port a component of its project can see (kernel, boot, hal, drivers, ported/public,
+#     ported/<project>, obj/xp/gen, obj/xp/ks) and the headers builds published (the real files of the
+#     view's public directory), by content: a change of one builds the whole project again;
+#   - each library its sources files name: the key of the component that made it (obj/xp/cache/libkey), so a
+#     component is built again when a library it links was, and only then; a library no component made by
+#     its size and date; one that is not there as absent (it is tried again when the library appears).
+# Not in the key: the XP tree itself (it does not change), the default libraries a sources file does not
+# name, and a private header of another project. NOCACHE=1 builds whatever the cache says; ONLY, KEEP and
+# ARMSTUB builds are never cached, and a build that fails is not either.
+CACHED=; CSTAMP=; CKEY=; CLOG=/dev/null
+# (NOCACHE=1 builds whatever the stamp says, and its build is recorded like any other: until 2026-11-27 it left
+# no stamp, and what it had built was built once more by the next run of the list)
+if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkdir -p "$T/obj/xp/cache/libkey" "$T/obj/xp/cache/log" "$T/obj/xp/cache/srcorder" 2>/dev/null; then
+    cid=$(echo "$COMP${UMAPP:+@$UMAPP}$([ "${IMPLIB:-0}" = 1 ] && echo @implib)" | tr 'A-Z/' 'a-z_')
+    CSTAMP=$T/obj/xp/cache/$cid.stamp; CLOG=$T/obj/xp/cache/log/$cid.out
+    proj=${COMP%%/*}
+    case $COMP in base/ntos/*) pd=kernel/${COMP#base/ntos/} ;; base/boot/*) pd=boot/${COMP#base/boot/} ;; base/hals/*) pd=hal/${COMP#base/hals/} ;; drivers/raspi/*) pd=drivers/${COMP#drivers/raspi/} ;; *) pd= ;; esac
+    csum() { sort -z | xargs -0 -r md5sum 2>/dev/null | md5sum | cut -c1-32; }
+    XPLIB_RECIPE=2026-11-27
+    k_scr=$XPLIB_RECIPE
+    k_own=$( (cd "$T" && for d in "ported/$COMP" ${pd:+"$pd"}; do
+                 [ -d "$d" ] && find "$d" -type f ! -path "*/obj/*" -print0
+                 for u in "$(dirname "$d")" "$(dirname "$(dirname "$d")")"; do [ -d "$u" ] && find "$u" -maxdepth 1 -type f -print0; done
+             done | csum) )
+    k_hdr=$( (cd "$T" && { find kernel boot hal drivers ported/public "ported/$proj" obj/xp/gen obj/xp/ks -type f \( -name "*.h" -o -name "*.hxx" -o -name "*.hpp" -o -name "*.inc" -o -name "*.idl" -o -name "*.w" -o -name "*.x" -o -name "*.mc" -o -name "*.def" -o -name "*.src" -o -name "sources*" -o -name "makefil*" \) ! -path "*/obj/arm/*" -print0 2>/dev/null
+                           find obj/xp/tree/public -type f -print0 2>/dev/null; } | csum) )
+    CKEY=$(echo "$COMP|${UMAPP:-}|${IMPLIB:-0}|${ALLOW_UNRESOLVED:-0}|${PIXP_CD_RESOURCES:-}|$k_scr|$k_own|$k_hdr" | md5sum | cut -c1-32)
+    # the libraries the sources files name, each with what it is now
+    # (a name can be the library of several components, srccpp.lib of shell32, shlwapi and comctl32: all of
+    # that name count, each by its path; a sources file names them through macros this script does not expand)
+    LIBIDX=$(cd "$T/obj/xp/lib" 2>/dev/null && find . -name "*.[Ll][Ii][Bb]" -printf "%f %P %s:%T@\n" | tr A-Z a-z)
+    libid() {
+        local n=$1 p s k o=
+        while read -r p s; do
+            [ -n "$p" ] || continue
+            k=$T/obj/xp/cache/libkey/$(echo "$p" | tr / _).key
+            if [ -s "$k" ]; then o="$o $p=key:$(cat "$k")"; else o="$o $p=file:$s"; fi
+        done < <(echo "$LIBIDX" | awk -v n="$n" "\$1 == n { print \$2, \$3 }" | sort)
+        echo "${o:- absent}"
+    }
+    CDEPS=$( (for d in "$W/../XPSP1/$COMP" "$T/ported/$COMP" ${pd:+"$T/$pd"}; do
+                  for u in "$d" "$(dirname "$d")" "$(dirname "$(dirname "$d")")"; do cat "$u"/sources "$u"/sources.inc 2>/dev/null; done
+              done) | tr -d "\r" | grep -v "^[ \t]*#" | grep -oiE "[a-z0-9_.+-]+\.lib" | tr A-Z a-z | sort -u | while read -r n; do echo "$n $(libid "$n")"; done)
+    if [ "${NOCACHE:-0}" != 1 ] && [ -f "$CSTAMP" ] && [ "$(sed -n 1p "$CSTAMP")" = "$CKEY" ] && [ "$(sed -n "s/^D //p" "$CSTAMP")" = "$CDEPS" ]; then
+        CACHED=1
+        while read -r o; do [ -s "$T/$o" ] || { CACHED=; break; }; done < <(sed -n "s/^O //p" "$CSTAMP")
+    fi
+    if [ -n "$CACHED" ]; then echo ">> $COMP${UMAPP:+ ($UMAPP)} (cached: its inputs are those of the build of $(date -r "$CSTAMP" "+%Y-%m-%d %H:%M"))"; sed -n "s/^L //p" "$CSTAMP"; fi
+fi
+
+# PRIME=1 (build/build-xp.sh prime): no build. A component that has no stamp yet, whose image or library is
+# there and newer than every file of the port it is made of, gets the stamp of the state as it is: for the
+# tree a full build made before the cache existed, so that it need not be built once more to be known.
+if [ "${PRIME:-0}" = 1 ]; then
+    [ -n "$CACHED" ] && exit 0
+    [ -n "$CKEY" ] && [ -n "${otn:-}" ] || { echo ">> $COMP: not primed (no cache key, or no target name in its sources)"; exit 3; }
+    pout=
+    case ${oty:-} in
+        LIBRARY) pout=$(find "$T/obj/xp/lib/$COMP" "$T/obj/xp/lib/$(dirname "$COMP")" -maxdepth 2 -iname "$otn.lib" 2>/dev/null | head -1) ;;
+        *) [ -n "${oex:-}" ] && pout=$(find "$T/obj/xp/image" -maxdepth 1 -iname "$otn.$oex" 2>/dev/null | head -1) ;;
+    esac
+    [ -n "$pout" ] && [ -s "$pout" ] || { echo ">> $COMP: not primed (nothing built of it found)"; exit 3; }
+    pnew=$( (cd "$T" && for d in "ported/$COMP" ${pd:+"$pd"}; do [ -d "$d" ] && find "$d" -type f ! -path "*/obj/*" -newer "$pout"; done) | head -1)
+    [ -z "$pnew" ] || { echo ">> $COMP: not primed ($pnew is newer than ${pout#$T/})"; exit 3; }
+    pun=; case $pout in */image/*) u=${pout%.*}.unresolved; [ -s "$u" ] && { echo ">> $COMP: not primed (its image has unresolved names: it is linked again at the next build)"; exit 3; } ;; esac
+    { echo "$CKEY"; [ -z "$CDEPS" ] || echo "$CDEPS" | sed "s/^/D /"; echo "O ${pout#$T/}"; echo "L    wrote ${pout#$T/}"; [ -z "$pun" ] || echo "L $pun"; } > "$CSTAMP"
+    case $pout in */lib/*) pl=${pout#$T/obj/xp/lib/}; echo "$CKEY" > "$T/obj/xp/cache/libkey/$(echo "$pl" | tr A-Z/ a-z_).key" ;; */image/*) o=$OWNERS/$(basename "$pout" | tr A-Z a-z); [ -e "$o" ] || echo "$COMP" > "$o" ;; esac
+    echo ">> $COMP: primed (${pout#$T/})"; exit 0
+fi
+
+[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro -v "$W/../xpcd/asmsx":/work/xpcdasms:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -48,7 +183,8 @@ macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
 # shell\applets\control, whose library is ctrllib.lib. The script runs again for each, below; the
 # program is then the target, as a PROGRAM of that one source is)
 if [ -n "${UMAPP:-}" ]; then
-  usrc=$(for e in c cpp cxx; do [ -f $D/$UMAPP.$e ] && echo $UMAPP.$e; done | head -1)
+  # (the source by its name in any case: UMAPPL=CLIPSRV of clipbook\datasrv, whose source is clipsrv.c)
+  usrc=$(ls $D | grep -ixE "$UMAPP\.(c|cpp|cxx)" | head -1)
   [ -n "$usrc" ] || { echo ">> $COMP: no source of the program $UMAPP"; exit 1; }
   ures=$(macro UMRES | tr "\\\\" / | sed "s/.*\///; s/\.res.*//" | tr -d " ")
   [ -z "$ures" ] || [ ! -f $D/$ures.rc ] || usrc="$usrc $ures.rc"
@@ -63,12 +199,18 @@ case $TT in LIBRARY|HAL|DRIVER|EXPORT_DRIVER|MINIPORT|GDI_DRIVER|DYNLINK|PROGRAM
 
 # a path of the component (relative to its directory) or of the tree, in the view, each of its
 # names found whatever its case, as NT finds it (the makefiles of XP write public\internal\DS)
+# (in the view a name is first the one the tree itself has, in the case of the tree: a makefile of a component
+# can make a directory of the view under the name it wrote, Windows\core\umode\DAYTONA of windows\core\umode on
+# 2026-11-25, and from then on the name as written existed, beside the real one and without its files:
+# every path written "Windows\..." led there, the keyboard layouts found no kbd\txt, and what else was read
+# from the wrong place nobody saw)
 case_path() {
   local p=$1 r= c n
-  [ -e "$p" ] && { echo "$p"; return; }
   case $p in /*) r=/ ;; esac
   for c in $(echo "$p" | tr / " "); do
-    if [ -e "$r$c" ]; then r="$r$c/"
+    n=; case $r in $V/*) n=$(ls "/work/nt/${r#$V/}" 2>/dev/null | grep -ixF "$c" | head -1) ;; esac
+    if [ -n "$n" ]; then r="$r$n/"
+    elif [ -e "$r$c" ]; then r="$r$c/"
     else n=$(ls "${r:-.}" 2>/dev/null | grep -ixF "$c" | head -1); r="$r${n:-$c}/"; fi
   done
   echo "${r%/}"
@@ -97,7 +239,7 @@ INCS="-I$VD/arm -I$VD"; for i in $(macro INCPATH1 | sed "s|\*|arm|g"); do INCS="
 # found by that directory on the include path)
 for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | sed "s|\*|arm|g"); do INCS="$INCS -I$(inview $i)"; done
 # (and that directory, with the include path of its own sources file: the header was compiled there)
-PCHI=; PCHFI=
+PCHI=; PCHFI=; PCHR=
 for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/obj/[^/]*/[^/]*$|\1|p"); do
   pd=$(inview $i); ps=$(ls $pd 2>/dev/null | grep -ix sources | head -1); [ -n "$ps" ] || continue
   PCHI="$PCHI -I$pd"
@@ -107,7 +249,7 @@ for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/
   ph=$(macro PRECOMPILED_OPTION | tr " " "\n" | sed -n "s|^[-/]Yu||p" | head -1)
   if [ -n "$ph" ] && [ "$pd" != "$VD" ] && [ -f "$pd/$ph" ] && [ -f "$VD/$ph" ]; then PCHFI="-FI$pd/$ph"; fi
   for j in $(bash srcmacro.sh /work/nt/${pd#$V/}/$ps INCLUDES 2>/dev/null | tr "\\\\" / | tr ";" " "); do
-    case $j in /work/nt/*|/nt/*) PCHI="$PCHI -I$(inview $j)" ;; /*) ;; *) PCHI="$PCHI -I$(cd $pd && realpath -m $j)" ;; esac
+    case $j in /work/nt/*|/nt/*) PCHI="$PCHI -I$(inview $j)" ;; /*) ;; *) PCHR="$PCHR -I$(cd $pd && realpath -m $j)" ;; esac
   done
 done
 # (before the directories of the system, as they stood when the header was compiled: passport.h of inetcore\\passport;
@@ -116,6 +258,12 @@ done
 # XP has it, <atlbase.h> of atl21 in stdafx.h of inetcore\\mshtml\\src\\edutil, not from the path of the header,
 # whose $(ROOT)\\imgfilt has an ATL 1.1 of the same names. The system ones are the last NTINCLUDES and UMINCL of
 # INCPATH1, before the directories of PRECOMPILED_OPTION added above; where they cannot be counted, first as before)
+# (but the directories the sources file of the header names beside itself, by a relative path, come before
+# those of the component: they are of the project of the header, and what the header reads there, passport.h
+# of inetcore\passport for wininetp.h, is not to be taken from a directory the component adds for its own
+# sources, $(DS_INC_PATH) of wininet\auth, which has the passport.h of the Passport Manager. Until
+# 2026-11-26 they went after with the rest, and wininet\auth, last built before that order, no longer compiled)
+[ -z "$PCHR" ] || INCS=$(echo "$INCS" | sed "s|^-I$VD/arm -I$VD|-I$VD/arm -I$VD $PCHR|")
 if [ -n "$PCHI" ]; then
   nsys=$(echo "$(macro NTINCLUDES);$(macro UMINCL)" | tr ";" "\n" | tr -d " \t" | grep -c .)
   nfp=$(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | grep -c .)
@@ -288,6 +436,9 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
   # interface and its own, CR CR LF, after the backslash, which the compiler of XP took as a
   # continued line and this one does not)
   [ ! -f $HD/$b.h ] || perl -0pi -e "s/\r\r\n/\r\n/g" $HD/$b.h
+  # (the type library also beside the header, in $(O): written with no /tlb it is in the directory MIDL ran in,
+  # and a resource script of another directory takes it by ..\idl\$(O), script.tlb of iis\svcs\infocomm\log)
+  [ -f $HD/$b.tlb ] || [ ! -f $MD/$b.tlb ] || cp $MD/$b.tlb $HD/$b.tlb
   echo "   midl $s${tlb:+ (no type library: the OLE of the host cannot write it)}"
   case " $INCS " in *" -I$HD "*) ;; *) INCS="-I$HD $INCS" ;; esac
   # (the type library it did not write, where MIDL_TLBDIR puts it for the importlib of other interfaces of
@@ -363,7 +514,14 @@ if [ -n "$MK" ]; then
   # and the targets of NTTARGETFILE0 (the .def of ntdll, which its makefile.inc makes)
   for t in $(macro NTTARGETFILE0); do
     t=$(echo $t | tr "\\\\" /)
-    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t" ;;
+    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t"
+      # (a header or resource script of $(O) that no rule of the makefile.inc makes, of a message file of that
+      # name beside the sources: the inference rule of makefile.def, .mc to $(O), with MC_FLAGS. w3msg.h of
+      # iisrearc\core\w3ctrs, whose own rule makes it in the source directory)
+      mb=${t#obj/arm/}; case $mb in *.h|*.rc) mb=${mb%.*}
+        if [ ! -e $O/${t#obj/arm/} ]; then mcf=$(ls $VD 2>/dev/null | grep -ixF "$mb.mc" | head -1)
+          if [ -n "$mcf" ]; then (cd $VD && bash /work/RASPI/tools/host.sh mc -U $(macro MC_FLAGS) -h $O -r $O $mcf) > $W/mc.log 2>&1 || { cat $W/mc.log; echo "   pass 0 failed: mc $mcf"; exit 1; }; echo "   pass 0: mc $mcf"; fi
+        fi ;; esac ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
       # (one of the tree by its full path keeps the obj\\arm of its own directory: $(SDKDIR)\\danim.tlb of danim, $(ROOT)\\lib\\$(O))
       # (its directory made, as build.exe makes that of a TARGETPATH: danim\\lib\\obj\\arm)
@@ -582,7 +740,13 @@ fi
 # dload.lib of mergedcomponents, of the dload libraries of each project, found by name)
 OLIBS=
 for l in $(macro OBJLIBFILES); do
-  c=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*} ;; esac; b=$(basename "$p"); f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | head -1)
+  c=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*} ;; esac; b=$(basename "$p")
+  # (the library of the directory the name gives, before one of that name anywhere: ..\common\client\$(O)\common.lib
+  # of appmgmt\client; of the many common.lib the first found was another on 2026-11-26, and advapi32, which
+  # links appmgmt.lib, was left without CEventsBase)
+  f=; case $p in /work/nt/*) ;; */obj/arm/*|*/obj/*) rc=$(realpath -m "/$COMP/${p//\$(O)/obj/arm}"); rc=${rc#/}; rc=${rc%%/obj/*}; f=$(find /work/RASPI/obj/xp/lib/$rc -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] && c=${c:-$rc} ;; esac
+  [ -n "$c" ] && [ -z "$f" ] && f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] || f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | head -1)
   # (an object its makefile.inc takes out of the C run-time library, MAIN_CRT_LIB: the XML parser, which
   # links its own selection of libcmt.lib and no run-time DLL: out of that library of the NT 4.0 build)
   if [ -z "$f" ]; then case $b in *.[Oo][Bb][Jj])
@@ -690,7 +854,19 @@ fi
 # An image (makefile.def): its import library from its DLLDEF, then the image, linked native with
 # the libraries it names that are built here
 # (an image of libraries alone has none: winsrv, of usersrvl.lib and consrvl.lib)
-OL=; if [ "$IMPLIB" != 1 ] && ls $DIR/*.obj > /dev/null 2>&1; then ntlib $DIR/objs.lib $DIR/*.obj || exit 1; OL=$DIR/objs.lib; fi
+# (its objects in the order of SOURCES, as build.exe gives them to the linker of XP: the order in which the
+# constructors of the C++ objects of an image run. They were in the order of their names, reversed, and
+# cimwin32.dll, whose first source MainDLL.cpp has the object the others use as they are constructed, faulted
+# as it was loaded and was never registered: no Win32 class of WMI, 2026-11-26. The constructors run in the
+# order ntlib is given the objects (seen in the map of cimwin32); an object no source of SOURCES names comes last)
+OL=; if [ "$IMPLIB" != 1 ] && ls $DIR/*.obj > /dev/null 2>&1; then
+  OBJS=; for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+    ob=$(basename "$(echo $s | tr "\\" /)"); ob=$(ls $DIR | grep -ixF -- "${ob%.*}.obj" | head -1); [ -n "$ob" ] || continue
+    case " $OBJS " in *" $DIR/$ob "*) ;; *) OBJS="$OBJS $DIR/$ob" ;; esac
+  done
+  for ob in $DIR/*.obj; do case " $OBJS " in *" $ob "*) ;; *) OBJS="$OBJS $ob" ;; esac; done
+  ntlib $DIR/objs.lib $OBJS || exit 1; OL=$DIR/objs.lib
+fi
 # (kept where the libraries of the component are, for another that links an object of this one by its
 # path: ..\smlogsvc\$(O)\utils.obj of smlogcfg, of the program smlogsvc)
 case $TT in PROGRAM|DYNLINK) [ -z "$OL" ] || cp $OL $OUT/objs.lib ;; esac
@@ -984,6 +1160,14 @@ if printf "%s\n" "$MAC" | grep -q "^SXS_MANIFEST_IN_RESOURCES=" && [ -n "$(macro
   (cd $DIR && rc -nologo $INCS -fo $DIR/sxsman.res sxsman.rc) > $DIR/sxsman.rc.err 2>&1 || { echo "   RC FAIL the manifest $sm: $(grep -m1 -iE "error|fatal" $DIR/sxsman.rc.err)"; exit 1; }
   RES="$RES $DIR/sxsman.res"; echo "   manifest $(basename $mf) in the resources (${id:-1})"
 fi
+# (PIXP_CD_RESOURCES of the sources: a module the port writes anew because no tree has its source, zipfldr.dll,
+# with the resources of the image of that name of the CD, whole: tools/xpres.pl. Data, the same for every
+# processor: the registration script, the icons and the strings its registration names by number)
+if [ -n "$(macro PIXP_CD_RESOURCES | tr -d " ")" ]; then
+  cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1)
+  [ -n "$cd" ] && perl /work/RASPI/tools/xpres.pl /work/xpcdfiles/$cd $DIR/cdres.res || { echo "   no image $NAME.$EXT of the CD for the resources (xpcd/code/files)"; exit 1; }
+  RES="$RES $DIR/cdres.res"; echo "   resources: those of $cd of the CD"
+fi
 # the entry: a driver s DriverEntry, a HAL s HalInitSystem when it has one (kdcom has none), DLLENTRY
 ENTRY=-noentry
 case $TT in DRIVER|EXPORT_DRIVER|MINIPORT) ENTRY=-entry:DriverEntry ;; esac
@@ -1053,6 +1237,9 @@ CRTL=$(for l in $LIBS; do b=$(basename -- $l | tr A-Z a-z); case $b in msvcrt.li
 # found after the first link, and the image linked once more with its own first)
 OWNF=; OWNX=
 for try in 1 2 3 4; do
+  # (the debug file made anew: one a build that was stopped left half written is "corrupt" to every link
+  # after it, LNK1285, and three keyboard layouts had no image on 2026-11-26)
+  rm -f $IMG/$SB.pdb
   link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$SB.pdb -map:$IMG/$SB.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
        $WA $OL $OWNX $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
@@ -1120,7 +1307,10 @@ fi
 [ $st -eq 0 ] || [ "$ALLOW_UNRESOLVED" = 1 ] || { echo ">> LINK FAILED (obj/xp/image/$SB.link.err)"; exit 1; }
 # (subsystem version 5.01, the version of XP: the linker writes its own)
 [ $st -eq 0 ] && ntver $IMG/$NAME.$EXT 5.01 > /dev/null
-[ -s $IMG/$NAME.$EXT ] && echo "   wrote obj/xp/image/$NAME.$EXT" || echo ">> LINK FAILED: no image (obj/xp/image/$SB.link.err)"
+# (the image under the name it has there, in any case: the linker on Wine writes over charmap.exe of an earlier
+# build for CharMap.exe, and Character Map, linked, was reported as failed until 2026-11-26)
+WI=$(find $IMG -maxdepth 1 -iname "$NAME.$EXT" -size +0 2>/dev/null | head -1)
+[ -n "$WI" ] && echo "   wrote obj/xp/image/$(basename "$WI")" || echo ">> LINK FAILED: no image (obj/xp/image/$SB.link.err)"
 # (HOSTIMG: an image that is also a host tool, run on the ARM Wine of the build image by tools/host.sh: mofcomp.exe
 # of WMI, which the recipes of the .mof files run (-amendment, the MOF split into its neutral part and the
 # localized .mfl), with mofd.dll and wbemcomn.dll beside it in obj/host. Linked once more, there, with
@@ -1138,8 +1328,28 @@ case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_
       echo "   wrote obj/host/$HN (host tool)" || { tr -d "\r" < $DIR/hostilk.err; grep -m5 -E "error|LNK" $DIR/hostlink.err; echo "   obj/host/$HN not made"; }
   fi ;;
 esac
-'
+' > >(tee "$CLOG") 2>&1
 st=$?
+wait 2>/dev/null
+# whose image it is: what this build wrote to obj/xp/image is its own from now on
+if [ -z "$CACHED" ] && [ $st -eq 0 ] && [ -f "$CLOG" ] && [ -d "$OWNERS" ]; then
+    sed -n "s/^   wrote obj\/xp\/image\/\([^ ]*\).*/\1/p" "$CLOG" | tr A-Z a-z | while read -r i; do
+        oo=$(cat "$OWNERS/$i" 2>/dev/null)
+        [ -z "$oo" ] || [ "$oo" = "$COMP" ] || [ "${TAKE:-0}" = 1 ] || echo "   CLOBBERED: $i was the image of $oo; build that again (or TAKE=1 this one)"
+        [ -n "$oo" ] && [ "${TAKE:-0}" != 1 ] || echo "$COMP" > "$OWNERS/$i"
+    done
+fi
+# the cache: the stamp of a good build (above); the libraries it wrote carry its key
+if [ -z "$CACHED" ] && [ -n "$CKEY" ] && [ $st -eq 0 ] && grep -q "^   wrote obj/xp/\|^   made the targets of pass 0" "$CLOG" 2>/dev/null && ! grep -q "CC FAIL\|AS FAIL\|RC FAIL\|LINK FAILED\|LIB FAIL\|pass 0 failed" "$CLOG"; then
+    { echo "$CKEY"; [ -z "$CDEPS" ] || echo "$CDEPS" | sed "s/^/D /"
+      sed -n "s/^   wrote \(obj\/xp\/[^ ]*\).*/O \1/p" "$CLOG"
+      grep "^   wrote obj/xp/\|^   unresolved:\|^   not built yet:\|^   made the targets of pass 0\|^   [0-9]* compiled" "$CLOG" | sed "s/^/L /"; } > "$CSTAMP.new" && mv "$CSTAMP.new" "$CSTAMP"
+    sed -n "s/^   wrote obj\/xp\/lib\/\([^ ]*\.lib\).*/\1/p" "$CLOG" | while read -r l; do echo "$CKEY" > "$T/obj/xp/cache/libkey/$(echo "$l" | tr A-Z/ a-z_).key"; done
+    # (and that it was linked with its objects in the order of SOURCES, which every build is since 2026-11-26:
+    # build/build-xp.sh srcorder builds the images that need it and have no such mark; PRIME=1 leaves none)
+    : > "$T/obj/xp/cache/srcorder/$(echo "$COMP" | tr A-Z/ a-z_)"
+elif [ -z "$CACHED" ] && [ -n "$CSTAMP" ]; then rm -f "$CSTAMP"
+fi
 # the programs of its UMAPPL, each as a run of its own (UMAPP, above)
 # (but the program of TARGETTYPE PROGRAM itself, which a UMAPPL of its name would make again without its
 # TARGETLIBS: nmake finds it made, msg.exe of termsrv\admtools\msg)

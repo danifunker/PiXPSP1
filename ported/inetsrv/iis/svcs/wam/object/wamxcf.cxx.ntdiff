@@ -1,0 +1,12 @@
+#ntdiff nt/inetsrv/iis/svcs/wam/object/wamxcf.cxx
+=1 1 330
++#elif defined(_M_ARM)
++    // (ARM: the walk of dbghelp takes the frame from the context record)
++    dwMachineType          = IMAGE_FILE_MACHINE_ARM;
++    frame.AddrPC.Offset    = context->Pc;
++    frame.AddrStack.Offset = context->Sp;
++    frame.AddrStack.Mode   = AddrModeFlat;
++    frame.AddrFrame.Offset = context->R11;
++    frame.AddrFrame.Mode   = AddrModeFlat;
++#else
+=1 332 154

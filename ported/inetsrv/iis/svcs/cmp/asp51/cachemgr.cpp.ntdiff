@@ -1,0 +1,12 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/asp51/cachemgr.cpp
+=1 1 243
++        pmAction = &CTemplate::Deliver;
+=1 245 30
++                pmAction = &CTemplate::Deliver;
+=1 276 26
++                pmAction = &CTemplate::Compile;
+=1 303 14
++    if (pmAction == &CTemplate::Compile && (*ppTemplate)->m_fDontCache)
+=1 318 62
++        if (FIsWinNT() && pmAction == &CTemplate::Compile && SUCCEEDED(hr)) {
+=1 381 1280

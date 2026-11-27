@@ -1,0 +1,9 @@
+#ntdiff nt/inetsrv/iis/iisrearc/core/inc/lkrhash.h
+=1 1 2609
++         , class _BaseIterator=typename _BaseHashTable::CIterator
+=1 2611 309
++        typename _BaseHashTable::Iterator            m_iter;
++
++        iterator(
++            typename _BaseHashTable::Iterator& rhs)
+=1 2924 215

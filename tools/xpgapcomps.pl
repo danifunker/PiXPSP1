@@ -18,6 +18,12 @@ use strict; use warnings;
 my ($w, $list, $v) = @ARGV;
 die "usage: xpgapcomps.pl TREE LIST [-v]\n" unless defined $list;
 my $bad = qr{(^|/)(chicago|win95|win9x|w9x|ansi|nt4|wow6432|win2k|memphis|legacy|old|dos|win16|i386|ia64|alpha|axp64|amd64)(/|$)}i;
+# (base/win32/fusion/oleaut32: a 13 KB oleaut32.dll of forwarders for an older system; in the list until
+# 2026-11-26 it replaced the real oleaut32.dll and its import library in the full rebuild, and 32 images that
+# take oleaut32 (shell32, shlwapi, userenv, advapi32) were linked with names unresolved and left off the card)
+# (ds/security/gina/sunlogon: a test program whose TARGETNAME is winlogon; it replaced winlogon.exe the same day)
+# (and Windows Update, all of enduser\windows.com: left out by the user, 2026-11-22 and again 2026-11-26)
+my $never = qr{^(base/win32/fusion/oleaut32|ds/security/gina/sunlogon|enduser/windows\.com)(/|$)}i;
 my $good = qr{(^|/)(daytona|winnt|nt|unicode|whistler|new|uni|nt5|xp)(/|$)}i;
 my %ext = (DYNLINK => "dll", PROGRAM => "exe", PROGLIB => "exe", DRIVER => "sys", EXPORT_DRIVER => "sys", MINIPORT => "sys", GDI_DRIVER => "dll", HAL => "dll");
 my (%out, %type);
@@ -38,7 +44,7 @@ open(my $g, "<", "$w/SETUP-GAPS.txt") or die "xpgapcomps: no SETUP-GAPS.txt\n";
 while (<$g>) {
     next if /^#/; my ($f, @cs) = split; next unless defined $f && @cs;
     next if whole($f);
-    @cs = grep { $type{lc $_} && $_ !~ $bad } @cs;
+    @cs = grep { $type{lc $_} && $_ !~ $bad && $_ !~ $never } @cs;
     next unless @cs;
     if (@cs > 1) { my @p = grep { $_ =~ $good } @cs; @cs = @p if @p }
     if (@cs > 1) { print STDERR "to choose: $f\t@cs\n"; next }

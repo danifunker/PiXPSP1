@@ -133,7 +133,7 @@ com/rpc/ndrmem
 com/rpcutil
 ds/security/base/lsa/client/user
 ds/security/cryptoapi/common/debug
-DS/security/lib
+ds/security/lib
 ds/security/cryptoapi/common/errlog
 ds/security/cryptoapi/common/dpapi/client
 public/internal/ds/lib
@@ -212,7 +212,7 @@ ds/security/cryptoapi/pkitrust/trustui
 ds/security/cryptoapi/ui/wizards
 shell/lib/stockthk
 ds/security/common/wxlpc/server
-DS/lib
+ds/lib
 multimedia/published/dload
 public/internal/multimedia/lib
 base/ntsetup/hwdb/hwdblib
@@ -432,7 +432,7 @@ ds/adsi/utils/winnt
 ds/adsi/noole/winnt
 ds/adsi/oledsiid/winnt
 ds/adsi/router/sql/winnt
-DS/adsi/lib
+ds/adsi/lib
 enduser/mfc42/mfcs42u
 enduser/mfc42/mfcs42
 admin/activec/lib
@@ -571,7 +571,7 @@ base/ntos/po/mp
 net/config/netcfg/nwlnkcfg
 base/ntos/ps/mp
 printscan/wia/common/stirt/winnt
-PrintScan/wia/lib
+printscan/wia/lib
 net/config/netcfg/sapcfg
 base/ntos/raw/mp
 net/config/netcfg/srvrcfg
@@ -1148,7 +1148,7 @@ printscan/ui/scanlib/winnt
 printscan/ui/wiadefui/winnt
 printscan/ui/webview/camocx/winnt
 printscan/ui/shellext/common/winnt
-PrintScan/ui/shellext/lib
+printscan/ui/shellext/lib
 printscan/ui/photowiz/winnt
 printscan/ui/shellext/src/winnt
 printscan/wia/drivers/video/filter/winnt
@@ -1403,6 +1403,7 @@ admin/display/proppage/winnt
 admin/burnslib/core/normal
 Admin/burnslib/lib
 admin/select/src
+admin/cmdline/lib
 admin/cmdline/scriptpw
 admin/snapin/sendcmsg
 enduser/stuff/itircl/common/btree
@@ -1567,7 +1568,7 @@ termsrv/common/compress/win32k
 termsrv/remdsk/server/sessmgr/winnt
 termsrv/perfts
 printscan/print/spooler/idl
-PrintScan/lib
+printscan/lib
 printscan/print/spooler/spllib/base
 printscan/print/spooler/spllib/basealt
 printscan/print/spooler/perflib
@@ -1640,6 +1641,8 @@ base/ntos/ex/mp
 base/ntos/ex/up
 termsrv/tscert/tscrtadd
 termsrv/tscert/tscrtvfy
+sdktools/debuggers/minidump/dbghelp
+sdktools/debuggers/imagehlp/dbghelp
 sdktools/debuggers/imagehlp/imagehlp
 enduser/stuff/msdbi60l
 ds/security/gina/winlogon
@@ -1899,7 +1902,6 @@ enduser/stuff/odbcbcp
 com/ole32/dll/daytona
 windows/oleacc/oleacc
 windows/oleacc/oleaccrc
-base/win32/fusion/oleaut32/whistler
 com/ole32/olecnv32/daytona
 shell/osshell/accessib/osk/src/winnt
 drivers/parallel/parport2
@@ -2050,7 +2052,6 @@ ds/security/protocols/digest
 shell/ext/webcheck/resdll
 windows/core/kmode/daytona
 base/ntsetup/winbrand
-ds/security/gina/sunlogon
 shell/osshell/ep/winmine
 multimedia/media/winmm/daytona
 ds/nameres/rnr
@@ -2079,7 +2080,9 @@ ds/netapi/xactsrv
 ds/security/cryptoapi/pki/activex/xaddroot
 base/fs/utils/xcopy/usa
 shell/osshell/accesory/uce/uce
+shell/osshell/accesory/clipbook/common
 shell/osshell/accesory/clipbook/clipview
+shell/osshell/accesory/clipbook/datasrv
 inetsrv/iis/svcs/svcloc
 ds/security/base/keymgr
 multimedia/media/midimap
@@ -2109,9 +2112,7 @@ base/fs/utils/autoconv/daytona
 base/fs/utils/autofmt/usa
 multimedia/media/avi/avicap.io
 multimedia/media/avi/avifile
-admin/cmdline/bootini
 ds/security/services/ca/capesnpn
-enduser/windows.com/cdm/unicode
 base/fs/utils/chcp/usa
 base/fs/utils/chkntfs/usa
 base/fs/utils/cipher
@@ -2172,8 +2173,6 @@ net/rras/ip/rtrmgr
 net/tcpip/tpipv6/ipsec
 net/tcpip/tpipv6/ipv6
 net/tcpip/tpipv6/ipv6mon
-enduser/windows.com/iuctl/unicode
-enduser/windows.com/iuengine/unicode
 net/jet500/xjet/src/jet500
 inetcore/wininet/autoconf
 ds/security/protocols/kerberos/client2/winnt5
@@ -2293,11 +2292,10 @@ net/rras/ip/wanarp2
 inetcore/setup/iexpress/wextract
 net/streams/winstrm
 mergedcomponents/wlnotify
-enduser/windows.com/winupd/wupdmgr
 admin/netui/acledit/xlate
 admin/netui/shellui/xlate
 base/fs/rdr2/rdbss/dav.mrx/reflector/user
-base/fs/utils/ureg/src/USA
+base/fs/utils/ureg/src/usa
 base/mspatch/lzx/decoder
 base/mspatch/lzx/encoder
 base/ntsetup/migdlls/src/utils/pch
@@ -2305,14 +2303,6 @@ base/screg/winreg/perfdlls/common
 com/mobile/sens/conn/sensapip/daytona
 ds/nw/nwlib/winnt
 ds/security/csps/pincache
-enduser/windows.com/lib/detect/unicode
-enduser/windows.com/lib/install/unicode
-enduser/windows.com/lib/logging/unicode
-enduser/windows.com/lib/schemamisc/unicode
-enduser/windows.com/lib/trust/unicode
-enduser/windows.com/lib/urlagent/unicode
-enduser/windows.com/lib/urllogging/unicode
-enduser/windows.com/lib/wusafefn/unicode
 inetcore/mshtml/src/dxt/msft/rsrc
 multimedia/opengl/glu/libtess
 multimedia/opengl/glu/libutil
@@ -2333,3 +2323,15 @@ sdktools/trace/tracectr
 inetsrv/query/daemon
 inetsrv/query/web/dll
 shell/osshell/fontfldr/ole2map
+DS/nw/svcdlls/nwwks/lib
+inetsrv/query/apps/pch
+inetsrv/query/filters/office/src/FindFast
+inetsrv/query/pch
+MultiMedia/DirectX/dxg/d3d/dx7/fe/daytona
+MultiMedia/DirectX/dxg/d3d/dx7/rast/mlspan/daytona
+MultiMedia/DirectX/dxg/d3d/dx7/rast/mmxemul/daytona
+MultiMedia/DirectX/dxg/d3d/dx7/util/daytona
+multimedia/opengl/dlist
+multimedia/opengl/server/pixel
+multimedia/opengl/server/soft
+multimedia/opengl/server/wgl

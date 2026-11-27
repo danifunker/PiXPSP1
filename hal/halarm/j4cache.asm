@@ -134,8 +134,8 @@
         LEAF_ENTRY HalPurgeIcachePage
         movs    r0, #0
         dsb
-        CP_WRITE r0, 15, 0, 7, 5, 0             ; ICIALLU
-        CP_WRITE r0, 15, 0, 7, 5, 6             ; BPIALL
+        CP_WRITE r0, 15, 0, 7, 1, 0             ; ICIALLUIS: on every processor (review of 2026-11-25, B3:
+        CP_WRITE r0, 15, 0, 7, 1, 6             ; BPIALLIS   the others were reached by a packet only)
         dsb
         isb
         bx      lr
@@ -200,8 +200,8 @@
 50      mov     r10, #0
         CP_WRITE r10, 15, 2, 0, 0, 0
         dsb
-        CP_WRITE r10, 15, 0, 7, 5, 0            ; ICIALLU
-        CP_WRITE r10, 15, 0, 7, 5, 6            ; BPIALL
+        CP_WRITE r10, 15, 0, 7, 1, 0            ; ICIALLUIS
+        CP_WRITE r10, 15, 0, 7, 1, 6            ; BPIALLIS
         dsb
         isb
         EPILOG_POP {r4-r11, pc}

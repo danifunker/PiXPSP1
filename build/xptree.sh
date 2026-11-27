@@ -21,6 +21,28 @@ mkdir -p $R/obj/xp; exec 9> $R/obj/xp/tree.lock; flock 9
 # (and nothing to do when the port has the same files as at the last run: the view links to them by name,
 # so it shows what they hold now. Builds of one component each, side by side, otherwise wait here a
 # minute apiece for a pass over every file of the port)
+# strays: a directory at the top of the view that the tree does not have, beside one of the same name in
+# another case that it has (DS beside ds, Windows beside windows: made on 2026-11-25 by a component named
+# in the case a sources file wrote, and by a makefile that made its own output directory). The port's files
+# were then linked into the stray, where no build reads, and paths written in that case led there. What a
+# stray holds goes to the real directory (nothing there is replaced), and the stray goes.
+if [ -e $V/.made ]; then
+    # (and under public/internal, where a makefile that writes PrintScan for printscan published its
+    # headers until 2026-11-26)
+    for sub in "" public/internal/; do
+    for s in $(ls $V/$sub); do
+        [ -d "$V/$sub$s" ] && [ ! -e "/work/nt/$sub$s" ] || continue
+        r=$(ls /work/nt/$sub | grep -ixF -- "$s" | head -1); [ -n "$r" ] && [ "$r" != "$s" ] || continue
+        s=$sub$s; r=$sub$r
+        echo "xptree: stray $s beside $r: merged and removed" >&2
+        (cd "$V/$s" && find . -type f) | while read -r f; do
+            d=$(dirname "$f"); dd=$V/$r; for c in $(echo "$d" | tr / ' '); do [ "$c" = . ] && continue; n=$(ls -a "$dd" 2>/dev/null | grep -ixF -- "$c" | head -1); dd=$dd/${n:-$c}; done
+            mkdir -p "$dd"; [ -e "$dd/$(basename "$f")" ] || mv "$V/$s/$f" "$dd/"
+        done
+        rm -rf "$V/$s"; rm -f $V/.port.sig
+    done
+    done
+fi
 SIG=$( (cd $R && find kernel boot hal drivers ported obj/xp/gen obj/xp/ks -type f ! -name "*.ntdiff" ! -name ".*" 2>/dev/null | sort) | md5sum | cut -c1-32)
 if [ -e $V/.made ] && [ -e $V/.port ] && [ "$(cat $V/.port.sig 2>/dev/null)" = "$SIG" ]; then echo $V; exit 0; fi
 rm -f $V/.port.sig
@@ -31,10 +53,12 @@ fi
 # the path in the view of a path of the tree, of its names in their case in the view (a
 # name the view lacks, lower case: a directory or file the port alone has)
 inview() {
-    local p=$V c n
+    local p=$V t=/work/nt c n
     for c in $(echo "$1" | tr / ' '); do
-        n=$(ls -a "$p" 2>/dev/null | grep -ixF -- "$c" | head -1)
-        p=$p/${n:-$c}
+        # (the name the tree has, before one of the view: see "strays" above)
+        n=$(ls -a "$t" 2>/dev/null | grep -ixF -- "$c" | head -1)
+        [ -n "$n" ] || n=$(ls -a "$p" 2>/dev/null | grep -ixF -- "$c" | head -1)
+        p=$p/${n:-$c}; t=$t/${n:-$c}
     done
     echo "$p"
 }
