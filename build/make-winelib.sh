@@ -19,6 +19,9 @@ MOD=${1:?usage: make-winelib.sh dlls/NAME [libs/NAME...]}; shift
 # generated), or WINE, a whole tree, src/wine beside the NT trees (build/get-wine.sh))
 VENDORED=
 if [ -z "${WINE:-}" ] && [ -d ../third_party/wine/$MOD ]; then WINE=$(cd ../third_party/wine && pwd); WINEGEN=$WINE/gen; VENDORED=1; fi
+# (the link of the build directory, build/set-trees.sh, by the place it leads to: wine-gen and wine-build are beside
+# the tree; else src/wine beside the build directory, as before 2026-11-27)
+[ -n "${WINE:-}" ] || { [ -e "$W/../wine" ] && WINE=$(readlink -f "$W/../wine"); }
 WINE=${WINE:-$(cd "$W/../.." && pwd)/src/wine}
 # (the headers widl makes of the .idl of its include/, for ARM: made once with the widl of a native build of
 # Wine, src/wine-gen/include)

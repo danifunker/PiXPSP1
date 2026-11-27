@@ -12,7 +12,7 @@
 #   build/check-pintapps.sh [VERSIONS.txt]
 set -u
 V=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/nt4apps/VERSIONS.txt}
-[ -f "$V" ] || V=/run/media/dani/BigDisk/pixp-build/nt4apps/VERSIONS.txt
+[ -f "$V" ] || { [ -f "$(dirname "$0")/local.conf" ] && . "$(dirname "$0")/local.conf"; V=${PIXP_BUILD:-/run/media/dani/BigDisk/pixp-build}/nt4apps/VERSIONS.txt; }
 [ -f "$V" ] || { echo "   PiNT apps: no $V"; exit 0; }
 latest() {  # REPOSITORY: "tag<TAB>date<TAB>assets"
     if command -v gh > /dev/null 2>&1; then gh api "repos/$1/releases/latest" --jq '"\(.tag_name)\t\(.published_at[0:10])\t\([.assets[].name] | join(" "))"' 2> /dev/null && return 0; fi

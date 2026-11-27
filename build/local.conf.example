@@ -1,0 +1,29 @@
+# Where this machine keeps what the build reads and where it builds. Copy to build/local.conf (not in the
+# repository) and set the paths; then run build/set-trees.sh, which checks each one and makes the links of the
+# build directory that every build script goes by. Run it again whenever a path here changes.
+#
+# A plain shell file: NAME=value, no spaces around "=", quotes around a path with spaces.
+
+# The build directory: the build tree (work/RASPI, a copy of this repository with what it builds, obj/), the
+# data taken from the CD (xpcd/), the programs for the card (nt4apps/), the test disk and the setup cards.
+# About 25 GB; on a fast disk if there is one.
+PIXP_BUILD=/home/dani/pixp-build
+
+# The source trees, each as its own "NT" root (the directory that holds base, public, tools ...). Read only.
+XPSP1=/run/media/dani/BigDisk/src/nt5src/Source/XPSP1/NT            # Windows XP SP1: the tree the port is of
+WS03=/run/media/dani/BigDisk/src/nt5src/Source/Win2K3/NT            # Windows Server 2003: what XP's tree lacks
+W2K=/run/media/dani/BigDisk/src/windows_2000_source_code/win2k      # Windows 2000: winlogon
+
+# The NT 4.0 port (PINT) this one grew from: its NT 3.5 tools and compiler directory, the two halves of its
+# NT 4.0 tree, and the system32 of its built system (the C run-time DLL that stands in for XP's, the wireless
+# firmware under Drivers/BCMWLAN).
+NT35=/run/media/dani/BigDisk/pint-build/nt35
+NT40_PRIVATE=/run/media/dani/BigDisk/pint-build/work/private
+NT40_PUBLIC=/run/media/dani/BigDisk/pint-build/work/public
+PINT_SYSTEM32=/run/media/dani/BigDisk/pint-build/work/RASPI/sdcard/root/WINNT/System32
+
+# Wine, for the modules taken from it (build/get-wine.sh puts wine-gen and wine-build beside it).
+WINE=/run/media/dani/BigDisk/src/wine
+
+# The CD of Windows XP SP1 (x86), an ISO image: its data files and resources.
+XPISO="/run/user/1000/gvfs/smb-share:server=daninas.local,share=software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso"

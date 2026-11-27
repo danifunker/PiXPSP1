@@ -40,7 +40,10 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
-W=${PIXP_TREE:-/run/media/dani/BigDisk/pixp-build/work/RASPI}
+# (where this machine builds: PIXP_BUILD of build/local.conf, see build/local.conf.example and build/set-trees.sh;
+# PIXP_TREE names the build tree itself, for a second one)
+[ -f "$HERE/local.conf" ] && . "$HERE/local.conf"
+W=${PIXP_TREE:-${PIXP_BUILD:-/run/media/dani/BigDisk/pixp-build}/work/RASPI}
 LIST=$REPO/build/xp-components.lst
 LOG=$W/obj/xp/build-xp.log
 export CJ=${CJ:-2}
