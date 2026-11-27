@@ -1,0 +1,36 @@
+# Compressed (zipped) Folders, written for the port (no tree has the source of XP's zipfldr.dll): zipfldr.cpp.
+# Its resources are the CD's zipfldr.dll's, whole (PIXP_CD_RESOURCES: build/make-xplib.sh, tools/xpres.pl):
+# the registration script (REGINST), the icons, the strings its registration names.
+
+TARGETNAME=zipfldr
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLENTRY=DllMain
+DLLDEF=zipfldr.def
+USE_MSVCRT=1
+PIXP_CD_RESOURCES=1
+
+# (Z_SOLO: zlib without its file layer and its own allocator; zip.cpp gives it one)
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE -DZ_SOLO
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\user32.lib \
+    $(SDK_LIB_PATH)\advapi32.lib \
+    $(SDK_LIB_PATH)\ole32.lib \
+    $(SDK_LIB_PATH)\shell32.lib \
+    $(SDK_LIB_PATH)\shlwapi.lib \
+    $(SDK_LIB_PATH)\comctl32.lib \
+    $(SDK_LIB_PATH)\uuid.lib
+
+SOURCES=\
+    zipfldr.cpp \
+    zip.cpp \
+    z_adler32.c \
+    z_crc32.c \
+    z_inflate.c \
+    z_inffast.c \
+    z_inftrees.c \
+    z_deflate.c \
+    z_trees.c \
+    z_zutil.c

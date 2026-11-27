@@ -1,0 +1,4 @@
+#ntdiff nt/sdktools/debuggers/imagehlp/walk.c
+=1 1 26
++#if defined(_X86_) || defined(_AMD64_) || defined(_ARM_)   // PiXP: ARM, 4 KB pages
+=1 28 487

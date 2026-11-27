@@ -1,0 +1,4 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/webdav/inc/gencache.h
+=1 1 51
++	typedef typename CBaseCache::IOp IOp;
+=1 53 214

@@ -1,3 +1,39 @@
 #ntdiff w2k/private/windows/gina/winlogon/connect.c
 #crlf
-=1 1 728
+=1 1 61
++/*
++ * PiXP: XP Professional and Home (VER_SUITE_SINGLEUSERTS) have one session a user: a logon over Remote
++ * Desktop by the user of another session, the console session too and connected or not, takes that
++ * session over (the console goes to the logon screen), and no list is shown. This source (Windows 2000)
++ * offered a list of the user's disconnected remote sessions and left the console alone.
++ */
++#define SingleSessionPerUser() ((USER_SHARED_DATA->SuiteMask & (1 << SingleUserTS)) != 0)
++// (what a session answers about its client, protocol and configuration, or nothing: the console session has no
++// protocol driver to ask, and is not left out for that)
++#define QuerySessionOrNone(s, id, cls, buf, len, plen) \
++    (gpfnWinStationQueryInformation(s, id, cls, buf, len, plen) || (SingleSessionPerUser() && (RtlZeroMemory(buf, len), TRUE)))
+=1 61 30
++    if ( !g_Console || SingleSessionPerUser() ) {
+=1 92 137
++                             LB_GETCOUNT, 0, 0) == 1 || SingleSessionPerUser() ) {
+=1 230 366
++             (Id.State == State_Disconnected ||
++              (SingleSessionPerUser() && Id.State == State_Active)) ) {
+=1 597 16
++                     (pWSInfo->ConnectState == State_Disconnected ||
++                      (SingleSessionPerUser() && pWSInfo->ConnectState == State_Active)) &&
++                    QuerySessionOrNone( SERVERNAME_CURRENT,
+=1 615 5
++                    QuerySessionOrNone( SERVERNAME_CURRENT,
+=1 621 5
++                    QuerySessionOrNone( SERVERNAME_CURRENT,
+=1 627 5
++                    QuerySessionOrNone( SERVERNAME_CURRENT,
+=1 633 14
++                    if (pClientData->ProtocolType != CurrentClientData.ProtocolType &&
++                        !(SingleSessionPerUser() &&
++                          (pClientData->ProtocolType == PROTOCOL_CONSOLE || CurrentClientData.ProtocolType == PROTOCOL_CONSOLE))) {
+=1 648 26
++                    if ( !SingleSessionPerUser() &&
++                         lstrcmpi( pClientData->InitialProgram,
+=1 675 54

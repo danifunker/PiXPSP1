@@ -2,7 +2,18 @@
 #crlf
 =1 1 359
 +    if (SfcInitProt( SFC_REGISTRY_DEFAULT, SFC_DISABLE_NORMAL, SFC_SCAN_NORMAL, SFC_QUOTA_DEFAULT, NULL, NULL, NULL )) {
-=1 361 344
+=1 361 44
++    //
++    // PiXP: the event by which XP's winlogon tells Terminal Services that the session may be handed to
++    // another connection (termsrv, WinStationConnectWorker: it opens Local\WinlogonTSSynchronizeEvent of
++    // session 0 and refuses to connect the console session to a client when the event is not there, or not
++    // set). This source (Windows 2000) had none, so a Remote Desktop logon by the user of the console got
++    // a second session. Set from the start and never reset: XP resets it while a logon or logoff is going on.
++    //
+=1 406 1
++        CreateEventW(NULL, TRUE, TRUE, L"Local\\WinlogonTSSynchronizeEvent");
+=1 441 5
+=1 408 297
 +//
 +// Terminal Services is a manual start service on XP (hivesys.inf) and it is
 +// winlogon that starts it: the code below is what winlogon.exe of the XP CD

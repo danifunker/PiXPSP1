@@ -1270,13 +1270,17 @@ Return Value:
 #if !defined(NT_UP)
 
     //
-    // A rollover is due: take the process id wrap lock first, then the TB
-    // lock again; the process may meanwhile have an id of the master sequence
-    // another processor's rollover assigned.
+    // A new process id is due: take the process id wrap lock first, then the
+    // TB lock again; the process may meanwhile have an id of the master
+    // sequence another processor's rollover assigned. The lock is taken for
+    // every new id, not only for the one that rolls over: the processor that
+    // rolls over holds it until the other processors have left the ids of
+    // the old sequence (KiSynchronizeProcessIds), and an id handed out before
+    // that could be one a processor still ran another process on, the two
+    // then sharing a first level table (review of 2026-11-25, B1).
     //
 
-    if ((NewProcess->ProcessSequence != KiMasterSequence) &&
-        (KiMasterPid + 1 >= KeNumberProcessIds)) {
+    if (NewProcess->ProcessSequence != KiMasterSequence) {
 
         KiReleaseTbLock();
         while (KiTryToAcquireSpinLock(&KiProcessIdWrapLock) == FALSE) {

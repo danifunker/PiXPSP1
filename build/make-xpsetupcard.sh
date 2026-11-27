@@ -80,6 +80,9 @@ cp $I/ntdll.dll $S/system32/
 D=$R/../../xpcd
 if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
     cp --update=none $D/files/* $S/
+    # (nothing of Windows Update, which the user left out, 2026-11-22 and 2026-11-26: layout.inf has setup copy
+    # none of it, and the data files of the CD that belong to it do not go on the card either)
+    rm -f $S/au.inf $S/wuau.adm $S/wuauhelp.chm $S/wuaucpl.cpl.manifest
     k=0; while IFS=$'\t' read -r name dir tgt src; do
         b=$(basename "$src"); u=$I/${b%.*}.unresolved
         [ -s "$u" ] && { echo "   not on the card (unresolved names): $name"; continue; }
@@ -95,6 +98,20 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
             [ -f $S/$(echo $name | tr A-Z a-z) ] || cp "$src" $S/$(echo $name | tr A-Z a-z); g=$((g + 1))
         done < $D/report/gui.txt
         echo "   $g built images of optional components"
+    fi
+    # (and the images of the languages, I386\LANG of the CD, which intl.inf copies when a language group is
+    # installed: no INF of text setup names them, so by the names of the code files of that directory, those
+    # the port builds: the IMEs of Korean and Chinese, the word breakers. A compressed name, IMEKR61.IM_,
+    # is the name of the image less its last letter)
+    if [ -s $D/list/cdfiles.txt ]; then
+        l=0; for c in $(grep -i "^I386/LANG/" $D/list/cdfiles.txt | cut -f1 | sed "s|.*/||" | grep -iE "\.(dl_|ex_|sy_|ax_|im_|dll|exe|ime|sys)$" | tr A-Z a-z); do
+            case $c in *_) pat="${c%_}?" ;; *) pat=$c ;; esac
+            src=$(find $I -maxdepth 1 -iname "$pat" \( -iname "*.dll" -o -iname "*.exe" -o -iname "*.ime" -o -iname "*.sys" -o -iname "*.ax" \) | head -1)
+            [ -n "$src" ] || continue
+            b=$(basename "$src"); [ -s "$I/${b%.*}.unresolved" ] && { echo "   not on the card (unresolved names): $b"; continue; }
+            n=$(echo "$b" | tr A-Z a-z); [ -f $S/$n ] || cp "$src" $S/$n; l=$((l + 1))
+        done
+        echo "   $l built images of the languages (I386\LANG)"
     fi
 else
     echo "   no pixp-build/xpcd/files: only what setup loads (build/make-xpcddata.sh)"
@@ -156,6 +173,8 @@ perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-componen
 # the card as it is (EXTRA, by default pixp-build/nt4apps/disk when it is there: programs built for
 # NT 4.0 on ARM, \NT4APPS; none of it is in this repository)
 EXTRA=${EXTRA-$R/../../nt4apps/disk}
+# (and what GitHub has of each of them now, against what is there: a report, build/check-pintapps.sh)
+[ -z "$EXTRA" ] || [ ! -f "$EXTRA/../VERSIONS.txt" ] || bash "$(dirname "${BASH_SOURCE[0]}")/check-pintapps.sh" "$EXTRA/../VERSIONS.txt" || true
 if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then cp -r "$EXTRA"/. $T/; echo "   with $(ls "$EXTRA" | tr "\n" " ")of $EXTRA"; perl $R/tools/xpstartmenu.pl "$EXTRA" "$S/\$OEM\$"; fi
 # (the Start menu groups of those programs, pintapps.inf. Setup runs $OEM$\CMDLINES.TXT only in an OEM
 # preinstallation, which this card is not: the wizard is the attended one. So GUI setup installs the INF
@@ -199,6 +218,13 @@ cp $K/testroot.cer $S/
 CAT="perl $R/tools/xpmakecat.pl -osattr 2:5.1 -sign $K/signer.key $K/signer.cer $K/testroot.cer"
 # (nt5inf.cat: the INFs of the source; nt5.cat: every file of it, with system32 and what driver.cab holds,
 # but the catalogs themselves and the assemblies, which have catalogs of their own)
+# (the INFs of the CD that name their source disks for x86, ia64 and amd64 only get them for ARM, before the
+# catalog of the INFs is made: tools/xpinfarm.pl; and the INFs are then checked, tools/xpinfaudit.pl, its
+# report in INF-AUDIT.txt beside SETUP-GAPS.txt: what an INF of the card copies that the card has not)
+perl $R/tools/xpinfarm.pl $S/*.inf $S/*.INF 2>/dev/null
+(ls $S; 7z l $S/driver.cab 2>/dev/null | awk "NR>15 && \$NF ~ /\\./ {print \$NF}") > $T.names 2>/dev/null
+perl $R/tools/xpinfaudit.pl $S $T.names -v > $R/INF-AUDIT.txt 2>/dev/null && grep -E "^[0-9]+ (INFs|files that)" $R/INF-AUDIT.txt | sed "s/^/   INF audit: /"
+rm -f $T.names
 find $S -maxdepth 1 -type f -iname "*.inf" | sort > $T.infs
 { find $S -maxdepth 1 -type f ! -iname "*.cat"; find $S/system32 -type f
   sed -n '/^\[driver\]/,/^\r\?$/p' $S/drvindex.inf | tr -d '\r' | tail -n +2 | while read -r f; do [ -n "$f" ] && [ -f $I/$f ] && echo $I/$f; done || true

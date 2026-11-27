@@ -20,6 +20,20 @@
 #                                     library of the first), then "card"
 #   build/build-xp.sh card            what follows the components: both kernels, the signatures of the
 #                                     Terminal Services stack, the setup INFs, the data of the CD, the card
+#                                     then the card against the last good one (compare); regressions stop it
+#   build/build-xp.sh prime           the cache told what is built already, for a tree built before it existed
+#   build/build-xp.sh srcorder        build again the components whose image has C++ constructors of more than
+#                                     one of its own objects and was linked before the build kept the order of
+#                                     SOURCES (2026-11-26). Does nothing once all are done
+#   build/build-xp.sh compare [OLD [NEW]]   a card against the last good one, pixp-build/xp-setup-sd.good.img.xz:
+#                                     files gone, images shrunk or without exports they had (tools/xpcardcmp.pl)
+#
+# "all", "prime" and "srcorder" take the list and the queues that follow it, build/xp-iis-queue.lst (IIS) and
+# build/xp-lang-queue.lst (the languages): obj/xp/all-components.lst.
+#
+# Components whose inputs have not changed since their last good build are not built again (the cache of
+# make-xplib.sh, obj/xp/cache; NOCACHE=1 builds them all), and a component that would write an image another
+# component owns is refused (obj/xp/cache/owner).
 #
 # Run in the build tree (pixp-build/work/RASPI, a copy of this repository: "sync" below copies the tracked
 # and new files there, as scratch/bsum.sh did). One at a time: CJ compilers each (default 2).
@@ -37,6 +51,22 @@ sync_tree() {
     # until 2026-11-25 this copy put the list of a week before back over the one the card build had made)
     (cd "$REPO" && git ls-files -co --exclude-standard | grep -vx "SETUP-GAPS.txt\|BUILD-STATUS.txt" | rsync -a --files-from=- . "$W/")
 }
+
+# The card just built against the last good one, pixp-build/xp-setup-sd.good.img.xz (a link to the card of the
+# last installation that was seen through; moved by hand when a new card has been installed and checked):
+# files that went, images that shrank or lost exports (tools/xpcardcmp.pl). Status 1: regressions.
+compare_card() {
+    local old=${1:-$W/../../xp-setup-sd.good.img.xz} new=${2:-$W/obj/xp/xp-setup-sd.img} v=${3:-}
+    [ -e "$old" ] || { echo ">> no card to compare with ($old)"; return 0; }
+    echo ">> the card against $(basename "$(readlink -f "$old")")"
+    TMPDIR=$W/obj/xp perl "$REPO/tools/xpcardcmp.pl" "$old" "$new" $v > "$W/obj/xp/card-compare.txt" 2>&1; local st=$?
+    if [ -n "$v" ]; then cat "$W/obj/xp/card-compare.txt"; else grep -v "^    " "$W/obj/xp/card-compare.txt"; grep -A12 "^GONE\|^SHRUNK\|^EXPORTS\|^IMPORTS\|^MACHINE" "$W/obj/xp/card-compare.txt" | grep "^    " | head -40; echo "   (all of it: obj/xp/card-compare.txt)"; fi
+    return $st
+}
+
+# the list and the queues after it, as one list
+ALL=$W/obj/xp/all-components.lst
+all_list() { mkdir -p "$W/obj/xp"; cat "$LIST" "$REPO/build/xp-iis-queue.lst" "$REPO/build/xp-lang-queue.lst" 2>/dev/null | grep . | awk '!seen[tolower($0)]++' > "$ALL"; }
 
 # the components of FILE through build-xplist.sh, with a count
 build_list() {
@@ -117,7 +147,7 @@ unresolved)
     awk '$1 == "unresolved" { print $4 }' "$REPO/BUILD-STATUS.txt" > "$T"
     [ -s "$T" ] || { echo "   no image of the list has unresolved names"; rm -f "$T" "$D"; exit 0; }
     for round in 1 2 3; do
-        : > "$LOG.deps"; build_list "$T"
+        : > "$LOG.deps"; NOCACHE=1 build_list "$T"   # (linked again whatever the cache says: a library a sources file does not name may have come)
         cut -f2 "$LOG.deps" | sort -u | grep -vxiFf "$LIST" > "$D"
         [ -s "$D" ] || break
         echo ">> round $round: $(grep -c . "$D") components of libraries they want"
@@ -126,7 +156,7 @@ unresolved)
         tail -n "$(($(grep -c . "$D") + 1))" "$LOG" | grep -q "	OK	" || break
     done
     rm -f "$T" "$D"; status ;;
-all) sync_tree; build_list "$LIST"; build_list "$LIST"; "$0" card; status ;;
+all) sync_tree; all_list; build_list "$ALL"; build_list "$ALL"; "$0" card; status ;;
 card)
     sync_tree; cd "$W" || exit 1
     # (the list of protected files, of what the last card had: built again when it changes)
@@ -143,6 +173,32 @@ card)
         echo ">> build/$s"; bash build/$s > obj/xp/build-xp-step.log 2>&1 || { tail -5 obj/xp/build-xp-step.log; echo ">> build/$s FAILED"; exit 1; }
         tail -1 obj/xp/build-xp-step.log
     done
-    cp SETUP-GAPS.txt "$REPO/SETUP-GAPS.txt" ;;
-*) sed -n '2,26p' "$0"; exit 1 ;;
+    # (what the card build left off for unresolved names: until 2026-11-26 only the last line of its log was shown,
+    # and a card without shell32.dll and advapi32.dll was "written" like any other)
+    n=$(grep -c "not on the card (unresolved names)" obj/xp/build-xp-step.log)
+    [ "$n" = 0 ] || { echo ">> $n files left off the card, their images have unresolved names:"; sed -n "s/^   not on the card (unresolved names): //p" obj/xp/build-xp-step.log | tr "\n" " " | fold -s -w 150; echo; }
+    cp SETUP-GAPS.txt "$REPO/SETUP-GAPS.txt"
+    compare_card || { echo ">> the card has regressions against the last good one: not for an installation (CARD_REGRESSIONS_OK=1 passes this)"; [ "${CARD_REGRESSIONS_OK:-0}" = 1 ] || exit 1; } ;;
+prime)
+    # build/build-xp.sh prime: the cache told what the tree holds already (make-xplib.sh, PRIME=1): nothing is built
+    sync_tree; all_list; p=0; n=0
+    # (twice: the stamp of a component names the libraries it links by the keys their components get in the first pass)
+    for pass in 1 2; do p=0; n=0
+    while read -r c; do [ -n "$c" ] || continue; n=$((n + 1)); (cd "$W/build" && PRIME=1 bash make-xplib.sh "$c") > /tmp/prime.$$ 2>&1 && p=$((p + 1)) || { [ $pass = 1 ] || cat /tmp/prime.$$; }; done < "$ALL"
+    done
+    rm -f /tmp/prime.$$; echo ">> $p of $n components are in the cache; the others are built at the next build" ;;
+srcorder)
+    # build/build-xp.sh srcorder: the images whose C++ constructors come from more than one of their own objects
+    # (the map of each: its "$initializer$" symbols of objs:), by the component that makes each (obj/xp/cache/owner),
+    # where that component has not been built since make-xplib.sh links in the order of SOURCES (no mark in
+    # obj/xp/cache/srcorder). Built whatever the cache says (each build is recorded in it).
+    sync_tree; all_list; T=$W/obj/xp/srcorder.lst
+    perl "$REPO/tools/xpsrcorder.pl" "$W/obj/xp/image" "$W/obj/xp/cache/owner" "$W/BUILD-STATUS.txt" "$W/obj/xp/cache/srcorder" > "$T"
+    # (in the order of the list)
+    grep -ixFf "$T" "$ALL" > "$T.new"; grep -vixFf "$ALL" "$T" >> "$T.new"; mv "$T.new" "$T"
+    if [ -s "$T" ]; then NOCACHE=1 build_list "$T"; else echo ">> every such image is linked in the order of SOURCES already"; fi ;;
+compare)
+    # build/build-xp.sh compare [OLD [NEW]]: a card against the last good one (tools/xpcardcmp.pl)
+    compare_card "${2:-}" "${3:-}" -v ;;
+*) sed -n '2,42p' "$0"; exit 1 ;;
 esac

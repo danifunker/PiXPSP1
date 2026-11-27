@@ -133,9 +133,14 @@ interprocessor interrupt was acknowledged with no barrier before the requests we
 between blocking a thread from idle swap and readying it; A4, the DPC interrupt request was left set with
 an empty list; A5, `callout.asm` read the current thread through the PCR with interrupts enabled (a thread
 could be given another thread's kernel stack on every callback of win32k: the best fit for both stops).
-The kernel and HAL with them start the first boot of run 42 in QEMU. *Not yet on a Pi.* Not done from
-the review: B1 (process ids handed out again early), B2 (interrupt paths do not save the VFP registers),
-B3 to B9, and the files it lists as unread.
+The kernel and HAL with them start the first boot of run 42 in QEMU. *Not yet on a Pi.* Then B1 (the wrap lock is
+taken for every new process id, so none is handed out while a rollover is being synchronized) and B3 (the
+instruction cache is purged with the broadcast forms, ICIALLUIS and BPIALLIS). B2 (interrupt and TB miss
+paths do not save d0-d7 and d16-d31) was checked against the images of that evening by disassembly: no
+function of the kernel on those paths, of the HAL or of the drivers of the Pi uses them (eight functions
+of the kernel do, none at interrupt level), and the exit of an interrupt saves them before it lets
+another thread run: latent, to be checked again whenever those images are built. Not done: B4 to B9, and
+the files the review lists as unread.
 
 *NetBT 4311, the cause* (found after run 40): the hive of ARM still seeds IPSec, TCP/IP and NetBT as
 system start drivers (from before the network was installed by setup), in the group PNP_TDI, and gave none
@@ -203,13 +208,112 @@ COM left initialized) go with it.
 - *MFC's own strings* (mfc42.dll, mfc42u.dll: "Failed to create empty document" and the rest) are missing
   from the port's build of MFC: an MFC program that reports such an error shows an empty box.
 - *Not Microsoft's code*: msvcrt.dll (the C run-time of the NT 4.0 port), oleaut32, msxml3/msxml2, usp10
-  (Wine's), winlogon (Windows 2000's source with XP's behaviour written in). No source in any tree and
-  absent: COM+ (comsvcs, clbcatq, es), Compressed Folders, ntlanman.dll, the DSS provider, VML, Search
-  Assistant.
+  (Wine's), winlogon (Windows 2000's source with XP's behaviour written in). COM+ is built in part (comsvcs.dll,
+  es.dll, colbact.dll; clbcatq.dll is not). Compressed Folders is written anew (above). No source in any tree and absent: ntlanman.dll, the DSS
+  provider, VML, Search Assistant.
 - *Built and never run*: GDI+, Task Scheduler, ftp, finger, tftp, a printer on the spooler.
 
+**From the first complete installation on a Pi 3A+ (run 41 card, 2026-11-25 evening), and what QEMU showed.**
+- *Remote Desktop gave the user of the console a second session; the console was not locked*: **fixed, in
+  QEMU** (`ported/ds/security/gina/winlogon`, connect.c and winlogon.c). Two things of XP's winlogon were
+  missing from the Windows 2000 source: it creates `Local\WinlogonTSSynchronizeEvent`, without which
+  Terminal Services refuses to hand the console session to a client (WinStationConnectWorker answers
+  STATUS_OBJECT_NAME_NOT_FOUND, error 2), and on a system with one session a user (VER_SUITE_SINGLEUSERTS)
+  it connects a logon to the session the user already has, the console's too and connected or not, with no
+  list. Seen: an RDP logon by the console's user gets session 0 (`qwinsta`: rdp-tcp#1, session 0) and the
+  console shows the Welcome screen in a new session; a logon at the console takes the session back and the
+  client is disconnected. *Open*: the event is set from the start and never reset (XP resets it during a
+  logon or logoff); a different user at the console is not asked or told (XP's prompt); not yet on a Pi.
+- *The Start menu and the taskbar drawn without their backgrounds over RDP*: a fault of the client
+  (vintrdp 1.0.16), not of the port; rdesktop and FreeRDP draw the same session correctly. vintrdp asks
+  for DrawNineGrid orders (rdesktop does not), XP then sends the theme's parts as nine-grid bitmaps, and
+  vintrdp decodes the 32-bit stream bitmap with the RDP 6 planar codec where the server compresses it with
+  the interleaved run-length code of 4-byte pixels (`BC_CompressBitmap`, CompressV2Int32): "failed to decode a
+  stream bitmap / short nine-grid bitmap". With `NINE_GRID` false in vintrdp's `rdp/conn.rs` the picture is
+  right (`pixp-build/rdptest/vintrdp-ninegrid-off.patch`; vintrdp's repository is not changed).
+- *RDP draws slowly on the Pi*: not looked at. To be measured again once the client no longer asks for
+  nine-grid orders (each failed order leaves the area to later repaints).
+- *The clock is missing from the taskbar of a remote session* (the tray is only as wide as its icons), with
+  every client: open, not looked at.
+- *`net use` to the Pi with the administrator's name: error 1326*: XP's own default, forced guest logon
+  ("simple file sharing", `Lsa\forceguest` = 1 on a workstation in a workgroup) with the Guest account not
+  yet allowed from the network; the Network Setup Wizard changes it (the user's result), and with
+  `forceguest` 0 the administrator's logon lists C$ at once (QEMU, smbclient). *Open*: the wizard has no
+  icon in Control Panel (XP: netsetup.cpl, "Network Setup Wizard").
+- *User Accounts in the classic Control Panel has an icon without a name* (seen again in QEMU; the older
+  entry that calls it closed is wrong). nusrmgr.cpl has the same string table and manifest as the CD's
+  (name 101 in block 7), so the shell's LoadString of it fails for another reason: open.
+- *IIS from Add/Remove Windows Components fails and stays at "Installing Internet Information Services"*:
+  of the 116 programs iis.inf names the card has 31; 85 are not built (w3svc.dll, the World Wide Web
+  service itself, inetmgr.dll and inetmgr.exe, the management console, asp51.dll, wam51.dll, iisreset.exe
+  and the rest), and none of the 2563 files of content (IIS6.CAB of the CD is not on the card; its pages
+  and scripts are the same for every processor). Every one of the 85 has a component in the tree:
+  `build/xp-iis-queue.lst` (64 components), built after the night's build of the whole list. The files a
+  component INF names itself (iis.inf, not layout.inf) are not in SETUP-GAPS.txt, which is why this was not
+  seen: the list of gaps is to read those sections too.
+  The message itself, "Setup was unable to build the list of files to copy for ... The specific error code is
+  0x7b" (the snap-in, the FTP service; the Pi, 2026-11-26): iis.inf on the card is the CD's, as it is, with
+  `[SourceDisksNames.x86]`, `.ia64` and `.amd64` and none for ARM, so no file of it has a source. It is to be
+  made for ARM as ie.inf is (`build/make-xptxtsetup.sh`): a `[SourceDisksNames.arm]` with the files loose in
+  `\arm`, and the content of IIS6.CAB beside them.
+- *Volume Shadow Copy Service errors in the event log, CoCreateInstance 0x80040154*: a class that is not
+  registered; most likely the COM+ event system (es.dll), which VSS uses for its writers and no tree has
+  (listed below under "No source in any tree"). Which class, and who calls VSS, not yet read from the log.
+- *The Server service was not running after one start in QEMU* while the host was building (it started by
+  hand at once): to be seen again on an idle host before it is taken for a fault.
+
+**The build, found the same evening.** `build-xp.sh unresolved` passed component names in the case a
+sources file wrote them (`DS\security\lib`, `MultiMedia\DirectX\...`); nothing was built of them, but the
+view got directories `DS`, `MultiMedia` (16:36) and `Windows` (19:40) beside the real ones, and
+`xptree.sh` from then on linked the port's files of ds, multimedia and windows into those, where no build
+reads: components of these parts built after that time were compiled from the tree's sources without the
+port's (twelve images of the 16:41 to 17:00 run, on the run 41 card: dpwsockx, gcdef, dsdmo, gpkcsp, nwapi32,
+devenum, dimap, scarddlg, fips.sys, ddrawex, diactfrm, glu32; and the libraries of the first 108 components
+rebuilt at 19:30). `make-xplib.sh` now takes a component by the names of the tree whatever case is given,
+the stray directories are gone, and the whole list was started again at 23:00. At 23:38 `Windows` was back: the build of windows/core/umode/daytona makes an (empty) `Windows/core/umode/DAYTONA/obj/arm` in the view each time it runs (what makes it is not found), and the path lookup of `make-xplib.sh` took a name as written when it existed, so from then on "Windows\..." led into the stray (the keyboard layouts failed for want of kbd\txt; what else read from the wrong place is not known). Both lookups (`case_path` of make-xplib.sh, `inview` of xptree.sh) now take the name the tree itself has before any other, xptree.sh merges a stray directory at the top of the view into the real one at every build, and the list was started again from that component (04:00, 2026-11-26; 2274 components, then the IIS queue). Two more faults of the build scripts showed in that run and are corrected: the directories a shared precompiled header's own sources file names by a relative path now come before the include path of the component (wininet\auth and wininet\inetui took passport.h of the Passport Manager from $(DS_INC_PATH) in place of inetcore\passport's); and a source that the compiler refuses under -EHa for a `__try` beside objects with destructors (C2712: five sources of the COM+ event system, lbact.cpp of colbact) is compiled as it was before 2026-11-25, without unwinding, and the build says so. *Open from the run*: the Windows 2000 XML parser (inetcore\xml: `SkipWhiteSpace` and other names not declared; last built 2026-11-20), `ScriptingFramework.idl` of the Help Center (IXMLDOMNode), and the DirectUI parser (parse.cpp and scan.cpp, made of parse.y and scan.l, are not made: the library of 2026-11-18 stays).
+
+**Compressed (zipped) Folders, written for the port (2026-11-26).** No tree has the source of zipfldr.dll and
+Wine has none, so `ported/shell/ext/zipfldr` is new code to the registration the CD's zipfldr.dll carries (its
+resources are linked whole, `PIXP_CD_RESOURCES` in the sources file, `tools/xpres.pl`: the registration script,
+icons and strings): the folder a .zip is in Explorer (listing, opening a file by taking it out to a "Temporary
+Directory N for name.zip", copying and dragging out, dropping files in), "Extract All...", the drop handler of a
+.zip file, Send To > Compressed (zipped) Folder, RouteTheCall and RegisterSendto. Compression is zlib's
+(`third_party/wine/libs/zlib`). *Not XP's*: Extract All asks for a directory with the shell's folder dialog
+where XP has a wizard; no progress dialog; nothing is deleted or renamed inside an archive; no passwords
+(an encrypted file is refused), no Zip64, no right-drag handler; the texts are English and in the code.
+*State*: builds with all imports resolved; registration and use not yet seen (first try in QEMU under way);
+not in the list of components or in setup's file lists yet.
+
+**The programs for NT 4.0 on the card, and their versions (2026-11-26).** `build/check-pintapps.sh` compares
+what `pixp-build/nt4apps/VERSIONS.txt` says is under `\NT4APPS` with the latest release of each program's
+repository on GitHub, and `build/make-xpsetupcard.sh` runs it at every card build (a report only). That day:
+vintrdp was 1.0.16 against 1.0.19 (now 1.0.19), FileZilla 2.2.32 was added (nt4ports 1.1, its ARM build), the
+rest was current, and four copies taken from the tree of tenox7/PINT have no known release (TenoxVNC, NTFetch,
+WinTown, the small games: to be compared with tenoxvnc 1.3, ntfetch 3, wintown 0.7, ntgames 1.0). With a build
+for PINT and not on the card: Prince of Persia (popNT), OpenTTD, SABRE, Lemmings, the RDP server ntrdps.
+
+**The INFs of the card, checked for ARM (2026-11-26, after iis.inf).** `tools/xpinfaudit.pl` reads every INF of
+the card (456) and `build/make-xpsetupcard.sh` runs it at each card build into `INF-AUDIT.txt`. Found that day:
+- *No source disks for ARM* (the fault of iis.inf): iis.inf, fp40ext.inf, ntprint.inf. `tools/xpinfarm.pl`, run
+  by the card build before the catalogs, gives such an INF `[SourceDisksNames.arm]` (files loose in `\arm`) and
+  `[SourceDisksFiles.arm]`: not yet seen in an installation.
+- *Sections only for another processor* (49, in 15 INFs): the drivers of PC sound cards and cameras
+  (wdma_*.inf, camvid20.inf), which is as it should be; agtinst.inf, reminst.inf and multiprt.inf to be looked at.
+- *Files an INF copies that the card has not*: 4831, in 175 INFs. Of the 30 INFs setup itself installs or
+  offers as components only four have any: iis.inf (above), communic.inf (9: HyperTerminal and the others the
+  user left out), tsoc.inf (1), games.inf (1). The rest is in INFs nothing installs unless asked: printers
+  (ntprint.inf, 3704: the printer drivers and their data of the CD's driver.cab, of which 3307 are data, the
+  same for every processor, 125 are code with source, 272 code without), languages (intl.inf, 223), FrontPage
+  extensions, MDAC, and the drivers of PC hardware (SCSI, display, modems, scanners, tape), which no Pi has.
+- *Languages, first (the user)*: the 146 data files of the CD's I386\LANG (fonts, tables, dictionaries, help;
+  131 MB) are taken by `build/make-xpcddata.sh` and go to `\arm` with the rest, where layout.inf's ARM disks
+  7 to 10 point; the 30 programs with source (the Chinese IMEs of windows\feime, the Korean IME 2000, the word
+  breakers, three code page DLLs, three keyboard layouts) are `build/xp-lang-queue.lst`, built after the IIS
+  queue; 47 have no source in any tree (the Japanese IME, Microsoft Pinyin and New Phonetic, handwriting, the
+  IME pad, voice input). Nothing of it installed or seen yet. Printers follow.
+
 **Closed since the older entries were written** (they may still say otherwise): NetBT is built and runs;
-msftedit.dll is built and WordPad starts with it; User Accounts opens and its icon has its name; Add or
+msftedit.dll is built and WordPad starts with it; Add or
 Remove Programs and Phone and Modem Options open; the Hardware tab of Sounds lists its devices; the Remote
 and Computer Name tabs of System, Add/Remove Windows Components, Local Users and Groups work; the time
 zone list of setup is in one order; Mouse opens (main.cpl was an image of 2026-11-19, built again); the root certificates are current.
@@ -1466,3 +1570,94 @@ probe's result for the shortcut object in the step of the component INFs.
   Image class itself stays (sti.dll, sti_ci.dll, the Image device class). Some WIA DLLs were built
   before the decision (obj/xp/image) and are simply not on the card. The made sti.inf has no DriverVer
   stamp, like the port's other generated INFs.
+
+## State of 2026-11-26 (after the full rebuild; run 42)
+
+- **A full rebuild lost 32 files of the card** (advapi32, shell32, logonui, sxs among them) and put stubs in
+  place of oleaut32.dll and winlogon.exe; found by comparing the card with run 41 (`tools/xpcardcmp.pl`,
+  `build/build-xp.sh compare`), which the card step now does itself, and stops. The causes, each corrected:
+  two components that write an image of another (the fusion `oleaut32` forwarder, `sunlogon` whose target
+  is winlogon: off the list, and `make-xplib.sh` now refuses a component that would write the image of
+  another); `ntlib` fed a library to itself where a rule copies it (five libraries of shell\lib never
+  written, counted as built); a library of OBJLIBFILES taken by its name alone, the first `common.lib`
+  found (appmgmt.lib without its own, advapi32 unresolved); the import library of Wine's msxml2 in place of
+  XP's msxml2.lib of GUIDs (wmic); a type name sxsinstall.cpp alone defined, which the compiler of today
+  drops from its object (now in sxsinstall.h). Run 42 (QEMU, the card `xp-setup-sd.run42.img.xz`): XP's
+  GUI setup to the desktop with no dialog; setuperr.log 87 entries (94 in run 33).
+- **Windows Update is out entirely** (the user, again): all of `enduser\windows.com` off the list and barred
+  in `tools/xpgapcomps.pl`; layout.inx has setup copy none of cdm.dll, iuctl.dll, iuengine.dll, wupdmgr.exe,
+  au.inf, wuau.adm, wuauhelp.chm; no Start menu shortcut, no registration of iuctl.dll (syssetup.inx).
+  *Not verified by an installation yet.* `newdev.dll` loads cdm.dll by name when it looks for a driver (LoadLibrary,
+  miscutil.c); what the Found New Hardware wizard does without it has not been tried.
+- **cmdline.lib is the source of Windows Server 2003** (`ported/admin/cmdline/lib`): XP has the library only
+  built for x86. Its structures are XP's and of the 211 functions of XP's library it lacks six, written in
+  `xpcompat.c` from XP's header and the x86 objects (GetAsUnicodeString, GetAsMultiByteStringEx,
+  LoadResString, GetResStringEx, StringCompare, WNetShowLastError). The programs of XP that link it
+  (tasklist, taskkill, systeminfo, schtasks, getmac, gpresult, openfiles, driverquery, bootcfg,
+  eventcreate, eventtriggers) take the string resources of 2003 (`public\internal\admin\inc\cmdline.rc`:
+  XP's and nine more). XP's programs did not work with it: its parser (VerifyParserOptions) refuses option tables
+  XP's library took, three options with CP_USAGE in getmac ("The parameter is incorrect"). **The programs are
+  those of Windows Server 2003 as well** (the user, 2026-11-26): tasklist, taskkill, systeminfo, schtasks,
+  getmac, gpresult, openfiles, driverquery, eventcreate, eventtriggers and the event trigger provider,
+  `ported\admin\cmdline\*`, `base\fs\utils\openfiles`, `driverquery`, `sdktools\cmdline\*` (taskkill in XP's
+  directory `kill`), with 2003's cmdline.h in `public\internal\admin\inc`. On the installation of run 42
+  (QEMU): tasklist, systeminfo, getmac (slow: most of a minute), schtasks and eventcreate work; openfiles after its test for "x86" in the
+  processor name also takes ARM lists local files and ends "The specified module could not be found" for
+  the remote ones (not traced); driverquery, gpresult,
+  eventtriggers, taskkill and `tasklist /m` not tried since WMI works. **bootcfg is left out**: 2003's uses
+  the driver entry services of its kernel (EFI), and it edits boot.ini, which a system started by the ARC
+  firmware does not have.
+- **Korean IME 2000, the Chinese IMEs, the Japanese and Korean keyboard layouts** build and are on the card
+  (the images of I386\LANG the port builds, `build/make-xpsetupcard.sh`). *Not installed or tried*: intl.inf
+  is the CD's, and it also names the Japanese IME, MS Pinyin and New Phonetic, which no tree has the source
+  of (deferred by the user), so "Install files for East Asian languages" will ask for files.
+- **IIS**: asp51, the W3 server, comprop, the WAM registration and its proxy, w3ctrs, the log scripting
+  object and the ASP components compile and link; asp51 (CreateActivityInMTA, MTSCreateActivity), w3svc
+  (CLSID_MSAdminBase_W and C++ names), certwiz, httpext and a few more still have unresolved names and are
+  not on the card. The IIS 6 variant of wamreg is built only for the files its MIDL pass makes.
+- **The emulator of the build's ARM tools stops now and then** on an assertion of its own
+  (`thumb_tr_translate_insn`, about one build in fourteen): `ntver` and MIDL are run again when it does.
+- **Still with unresolved names, as before the rebuild** (65 images left off the card): the DirectX 7
+  rasterizer and ddraw, opengl32, kerberos (smart card helpers), IPsec's oakley, rasppp, the NetWare client,
+  netsh's helpers (ifmon, ipmontr, rasmontr, dhcpmon), tcpip6, cmdial32, ntfs.sys of this tree and others:
+  `obj/xp/image/*.unresolved`, `build/build-xp.sh unresolved`.
+- **WMI answers queries** (wmic, tasklist, systeminfo), after three faults found on 2026-11-26:
+  - *Arguments of an interpreted RPC call on ARM.* MIDL writes stack offsets for x86; ARM aligns a 64-bit
+    argument, or a structure by value that holds one, to eight bytes, so it and every argument after it were
+    read four bytes off: `_IWmiProviderFactory::GetProvider` (a structure with a 64-bit handle first) wrote
+    through a wrong [out] pointer, 0xC0000005 in NdrClientZeroOut, for every query. `com\rpc\ndr20\arm\armargs.cxx`
+    places the arguments between the two layouts, for the stubless client (stblsclt.cxx) and before Invoke
+    in NdrStubCall2 (srvcall.cxx). *Not done*: float and double arguments by value (ARM passes them in the
+    floating point registers): a procedure with one is left as before; the old interpreter (NdrClientCall,
+    NdrServerCall), the asynchronous calls and the call frames of COM+ (ole32 txf\callframe) are not
+    covered; a union by value is taken as aligned to four.
+  - *The order of the C++ constructors of an image.* XP's linker gets the objects of a component in the order
+    of SOURCES, and that is the order its global objects are constructed in; the build here packed them by
+    name. cimwin32.dll (MainDLL.cpp first: the resource manager the 200 providers use as they are
+    constructed) faulted in LoadLibrary and was never registered, without a line in setuperr.log: "Provider
+    load failure". `make-xplib.sh` now gives the objects in the order of SOURCES. **Every C++ image linked
+    before 2026-11-26 23:00 still has the old order** until it is linked again: a full relink is due, and may
+    change the behaviour of others.
+  - cimwin32.dll was registered by hand on the test disk (regsvr32); *whether GUI setup registers it now is
+    for the next installation to show*.
+  - wmic prints "compilation error: element stylesheet / xsltParseStylesheetProcess: document is not a
+    stylesheet" after its output: its XSL formatting, through msxml3 of Wine. Not looked into.
+- **dbghelp.dll** is built (XP's source, `sdktools\debuggers\imagehlp\dbghelp`, with the minidump library):
+  tasklist and taskkill import EnumerateLoadedModules from it. **No program database is read** (nodia.c:
+  the DIA libraries exist for x86, ia64 and amd64 alone; also our .pdb files are written by a linker twenty
+  years newer than that reader): symbols come from export tables and the older formats. CompareRE, the name
+  mask comparison of msdia20, is written anew from the documented syntax (not compared with the original).
+  **No stack walker for this port's code**: StackWalk has none for machine 0x1c4; the walkarm.c of Windows
+  Server 2003 is for Windows CE's ARM code and unwind data and was not taken. Dr. Watson, ntsd and savedump
+  still need dbgeng.dll. Minidumps for ARM: compiled (the ARM of XP's source is Windows CE's), never written
+  or read; dynamic function tables are not put in one.
+- **The relink for the order of the constructors is a command** (2026-11-27): `build/build-xp.sh srcorder` finds
+  the images whose C++ initializers come from more than one of their own objects (`tools/xpsrcorder.pl`, from the
+  maps) and builds the component of each that has no mark in `obj/xp/cache/srcorder` (left by every build since
+  the order of SOURCES is kept): 112 components, built; a second run finds none. mfc42.dll, mfc42u.dll and
+  msvcp60.dll are such images too and are made by scripts of their own, which were not changed: *their order
+  is still that of those scripts*.
+- **The cache key** holds a recipe date (`XPLIB_RECIPE` of make-xplib.sh) in place of the text of the build
+  scripts, which made every stamp stale at each correction of a script; a build with NOCACHE=1 is recorded;
+  `all`, `prime` and `srcorder` take the IIS and language queues with the list. 2157 of 2440 components are in
+  the cache after the prime of 2026-11-27.

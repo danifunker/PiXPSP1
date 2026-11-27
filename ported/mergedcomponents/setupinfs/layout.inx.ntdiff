@@ -65,7 +65,9 @@
 =1 887 2 -6 @@:@i:
 =1 889 440
 +@@:@i:camocx.dll   = 1,,,,,,,2,0,0     ; PrintScan ; PiXP: WIA is left out on ARM (the user, 2026-11-22)
-=1 1330 227
+=1 1330 23
++@@:cdm.dll      = 1,,,,,,,,3,3   ;PiXP: Windows Update is left out (the user, 2026-11-22, 2026-11-26): not copied
+=1 1354 203
 =1 1557 1 -6 @@:@i:
 =1 1558 325
 +@@!p:@@!r:coadmin.dll  = 1,,,,,,,,3,3      ; IIS
@@ -146,7 +148,10 @@
 +@@:@r:isatq.dll = 1,,,,,,,112,0,0     ; IIS: the FTP service, installed with the system on ARM
 +@@!p:@@!r:iscomlog.dll = 1,,,,,,,,3,3      ; IIS
 +@@:@r:iscomlog.dll = 1,,,,,,,112,0,0     ; IIS: the FTP service, installed with the system on ARM
-=1 4653 55
+=1 4653 13
++@@:iuctl.dll    = 1,,,,,,,,3,3   ;PiXP: not copied     ; Windows Update Industry Update (sys dir)
++@@:iuengine.dll = 1,,,,,,,,3,3   ;PiXP: not copied     ; Windows Update Industry Update (sys dir)
+=1 4668 40
 =1 4708 1 -6 @@:@i:
 =1 4709 101
 =1 4810 1 -6 @@:@i:
@@ -320,7 +325,13 @@
 =1 9559 4 -6 @@:@i:
 =1 9563 26
 =1 9589 1 -6 @@:@i:
-=1 9590 78
+=1 9590 40
++@@:wupdmgr.exe  = 1,,,,,,,,3,3   ;PiXP: not copied         ; Windows Update
+=1 9631 3
++@@!d:au.inf     = 1,,,,,,,,3,3   ;PiXP: not copied              ; Windows Update AU
++@@!d:wuau.adm  = 1,,,,,,,,3,3   ;PiXP: not copied         ; Windows Update AU
++@@!d:wuauhelp.chm  = 1,,,,,,,,3,3   ;PiXP: not copied         ; Windows Update AU
+=1 9637 31
 +@@:xpsp1res.dll = 1,,,,,,,2,0,0     ; the resources SP1 added (mergedcomponents\xpsp1res of the port)
 =1 9668 520
 =1 10188 172 -6 @@:@3:

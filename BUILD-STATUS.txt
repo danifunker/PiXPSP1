@@ -1,41 +1,47 @@
 # Made by build/build-xp.sh status: the components of build/xp-components.lst and what each has made in the
 # build tree, then what setup copies and nothing makes yet. Not kept by hand.
 #
-# 2335 components: 1 NO IMAGE, 5 NO LIBRARY, 2243 ok, 86 unresolved
-# 660 files setup copies are not made (SETUP-GAPS.txt): 95 components not in the list would make 95 of them,
-#   318 files have no component in any tree
+# 2335 components: 1 NO IMAGE, 16 NO LIBRARY, 2241 ok, 77 unresolved
+# 518 files setup copies are not made (SETUP-GAPS.txt): 95 components not in the list would make 95 of them,
+#   315 files have no component in any tree
 
 NO IMAGE     dhcpsapi.dll           net/dhcp/server/client
 NO LIBRARY   ?.lib                  base/hals/halarm
+NO LIBRARY   ?.lib                  ds/adsi/lib
+NO LIBRARY   ?.lib                  ds/lib
+NO LIBRARY   ?.lib                  ds/security/lib
+NO LIBRARY   ?.lib                  printscan/lib
+NO LIBRARY   ?.lib                  printscan/ui/shellext/lib
+NO LIBRARY   ?.lib                  printscan/wia/lib
+NO LIBRARY   DMFilt.lib             inetsrv/query/filters/office/src/FindFast
 NO LIBRARY   aclxlate.lib           admin/netui/acledit/xlate
-NO LIBRARY   common.lib             shell/ext/dsui/common/winnt
+NO LIBRARY   d3dfe.lib              MultiMedia/DirectX/dxg/d3d/dx7/fe/daytona
+NO LIBRARY   d3dutil.lib            MultiMedia/DirectX/dxg/d3d/dx7/util/daytona
+NO LIBRARY   mmxemul.lib            MultiMedia/DirectX/dxg/d3d/dx7/rast/mmxemul/daytona
 NO LIBRARY   msftrsrc.lib           inetcore/mshtml/src/dxt/msft/rsrc
+NO LIBRARY   nwwlib.lib             DS/nw/svcdlls/nwwks/lib
+NO LIBRARY   rmlspan.lib            MultiMedia/DirectX/dxg/d3d/dx7/rast/mlspan/daytona
 NO LIBRARY   winnet.lib             admin/netui/shellui/xlate
 unresolved 1 GCDEF.dll              multimedia/directx/gamectrl/default/daytona
-unresolved 1 OffFilt.dll            inetsrv/query/filters/office/src/wrapper
 unresolved 1 adsmsext.dll           ds/adsi/msext/common
 unresolved 1 dpwsockx.dll           multimedia/media/dplayx/dplay/wsock/daytona
 unresolved 1 drwtsn32.exe           sdktools/debuggers/drwatson
 unresolved 1 dsdmo.dll              multimedia/directx/dsound/dsdmo/daytona
 unresolved 1 exts.dll               sdktools/debuggers/exts/extsdll
 unresolved 1 mimefilt.dll           inetsrv/iis/svcs/staxcore/ifilter/mimefilt
-unresolved 1 mode.com               base/fs/utils/mode/usa
-unresolved 1 nwcfg.dll              ds/nw/install/setupdll
 unresolved 1 packager.exe           shell/ext/pack/packexe/base
 unresolved 1 savedump.exe           sdktools/debuggers/savedump
 unresolved 10 KERBEROS.dll           ds/security/protocols/kerberos/client2/winnt5
 unresolved 10 aaaamon.dll            net/rras/netsh/aaaa
-unresolved 11 iprtrmgr.dll           net/rras/ip/rtrmgr
 unresolved 12 ipv6mon.dll            net/tcpip/tpipv6/ipv6mon
 unresolved 12 rasmontr.dll           net/rras/netsh/ras
+unresolved 13 d3dim700.dll           multimedia/directx/dxg/d3d/dx7/link/daytona
 unresolved 14 wlnotify.dll           mergedcomponents/wlnotify
 unresolved 15 ipsecsvc.dll           net/ipsec/spd/server
 unresolved 17 cryptnet.dll           ds/security/cryptoapi/pki/cryptnet
-unresolved 18 d3dim700.dll           multimedia/directx/dxg/d3d/dx7/link/daytona
+unresolved 17 setupdd.sys            base/ntsetup/textmode/kernel/daytona
 unresolved 18 nwc.dll                admin/netui/nwc/nwc
 unresolved 19 EvCreate.exe           admin/cmdline/eventcreate
-unresolved 2 WUpdMgr.exe            enduser/windows.com/winupd/wupdmgr
-unresolved 2 capesnpn.dll           ds/security/services/ca/capesnpn
 unresolved 2 cidaemon.exe           inetsrv/query/daemon
 unresolved 2 cmcfg32.dll            net/rras/cm/cmcfg
 unresolved 2 devenum.dll            multimedia/dshow/filterus/pnp/devenum
@@ -49,7 +55,6 @@ unresolved 26 BootCfg.exe            admin/cmdline/bootini
 unresolved 28 icm32.dll              windows/core/ntgdi/icm/mscmm/mscmm/winnt
 unresolved 29 DrvQry.exe             base/fs/utils/driverquery
 unresolved 29 ifmon.dll              net/rras/netsh/if
-unresolved 3 CDM.dll                enduser/windows.com/cdm/unicode
 unresolved 3 EvTgProv.dll           admin/cmdline/cmdevtgprov
 unresolved 3 SCardDlg.dll           ds/security/services/smartcrd/controls/scarddlg
 unresolved 3 ersvc.dll              admin/pchealth/client/ersvc
@@ -73,13 +78,10 @@ unresolved 4 lpk.dll                windows/core/cslpk/lpk/daytona
 unresolved 4 msobcomm.dll           base/ntsetup/oobe/msobcomm
 unresolved 4 olepro32.dll           enduser/stuff/olepro32
 unresolved 42 adsnds.dll             ds/adsi/nds/common
+unresolved 44 nwapi16.dll            ds/nw/nw16/dll
 unresolved 45 url.dll                shell/ext/url/dll
-unresolved 46 nwapi16.dll            ds/nw/nw16/dll
-unresolved 486 opengl32.dll           multimedia/opengl/client
-unresolved 5 WMIC.exe               admin/wmi/wbem/tools/wmic
+unresolved 452 opengl32.dll           multimedia/opengl/client
 unresolved 5 faultrep.dll           admin/pchealth/client/faultrep
-unresolved 5 iuctl.dll              enduser/windows.com/iuctl/unicode
-unresolved 5 iuengine.dll           enduser/windows.com/iuengine/unicode
 unresolved 5 msobshel.dll           base/ntsetup/oobe/msobshel
 unresolved 5 raspti.sys             net/rras/ndis/raspti
 unresolved 5 usb8023.sys            net/rndis/usb8023/sys
@@ -108,14 +110,8 @@ ok           ?.lib                  Admin/pchealth/client/target
 ok           ?.lib                  Admin/pchealth/core/target
 ok           ?.lib                  Admin/pchealth/sr/target
 ok           ?.lib                  COM/lib
-ok           ?.lib                  DS/adsi/lib
-ok           ?.lib                  DS/lib
-ok           ?.lib                  DS/security/lib
 ok           ?.lib                  InetSrv/iis/lib
 ok           ?.lib                  Net/lib
-ok           ?.lib                  PrintScan/lib
-ok           ?.lib                  PrintScan/ui/shellext/lib
-ok           ?.lib                  PrintScan/wia/lib
 ok           ?.lib                  Shell/ext/dsui/lib/WINNT
 ok           ?.lib                  admin/wmi/wbem/adapters/wmireverseperformancemonitor/System
 ok           ?.lib                  base/crtsup
@@ -341,7 +337,6 @@ ok           IpsmSnap.dll           net/mmc/ipsecmon
 ok           JPGLib.lib             inetcore/mshtml/src/site/download/jpglib6a
 ok           JSPROXY.dll            inetcore/wininet/autoconf
 ok           KrnlProv.dll           admin/wmi/wbem/winmgmt/esscomp/krnlprov
-ok           Logging.lib            enduser/windows.com/lib/logging/unicode
 ok           MMFUtil.dll            admin/wmi/wbem/shell/atlui/mmfutil
 ok           MPC_Common.lib         admin/pchealth/core/mpc_common
 ok           MPlay32.exe            multimedia/media/mplayer2
@@ -360,6 +355,7 @@ ok           NarrHook.dll           shell/osshell/accessib/narrator/narrhook/win
 ok           Narrator.exe           shell/osshell/accessib/narrator/narrator/winnt
 ok           NetRap.dll             ds/netapi/rap
 ok           NewThrow.lib           admin/wmi/wbem/common/newthrow
+ok           OffFilt.dll            inetsrv/query/filters/office/src/wrapper
 ok           PCHUnattend.lib        admin/pchealth/helpctr/rc/unattend
 ok           PNGFilt.dll            inetcore/mshtml/imgfilt/pngfilt/daytona
 ok           PUBFILTER.lib          drivers/storage/volsnap/vss/modules/filter
@@ -427,20 +423,18 @@ ok           TextImager.lib         windows/advcore/gdiplus/engine/text/imager
 ok           ThemeLdr.lib           shell/themes/themeldr
 ok           ThemeUI.dll            shell/themes/themeui
 ok           TlntSvrp.dll           net/tcpip/services/telnet/server/proxystub
-ok           Trust.lib              enduser/windows.com/lib/trust/unicode
 ok           TsCfgWmi.dll           termsrv/wmi/tscfgwmi
 ok           TxfAuxStaticLib.lib    com/ole32/com/txf/txfaux/static
 ok           UManDlg.dll            shell/osshell/accessib/utilman/umandlg
-ok           URLLogging.lib         enduser/windows.com/lib/urllogging/unicode
 ok           UniLib.lib             windows/advcore/gdiplus/engine/text/unilib
 ok           UploadLibraryCommon.lib admin/pchealth/upload/common
 ok           UploadM.exe            admin/pchealth/upload/client/uploadmanager
-ok           UrlAgent.lib           enduser/windows.com/lib/urlagent/unicode
 ok           UsbMon.dll             printscan/print/spooler/monitors/dynamon
 ok           UtilMan.exe            shell/osshell/accessib/utilman/utilman
 ok           UxTheme.dll            shell/themes/uxtheme
 ok           VSSVC.exe              drivers/storage/volsnap/vss/modules/coord/src
 ok           WMIADAP.exe            admin/wmi/wbem/winmgmt/adap
+ok           WMIC.exe               admin/wmi/wbem/tools/wmic
 ok           WMICOOKR.dll           admin/wmi/wbem/winmgmt/wmicooker
 ok           WMIPICMP.dll           admin/wmi/wbem/providers/ping/dll/unicode
 ok           WMIPIPRT.dll           admin/wmi/wbem/providers/iproute/dll
@@ -608,6 +602,7 @@ ok           cacls.exe              sdktools/cacls
 ok           calc.exe               shell/osshell/accesory/calc/nt
 ok           camdlg.lib             printscan/ui/camdlg/winnt
 ok           camocx.dll             printscan/ui/webview/camocx/winnt
+ok           capesnpn.dll           ds/security/services/ca/capesnpn
 ok           cards.dll              shell/osshell/ep/carddll
 ok           catalog.lib            com/ole32/com/catalog/daytona
 ok           catdbsvc.lib           ds/security/cryptoapi/common/catdbsvc
@@ -681,6 +676,8 @@ ok           common.lib             inetcore/wininet/common
 ok           common.lib             multimedia/directx/dplay/dpnathlp/common/daytona
 ok           common.lib             net/tcpip/driver/common/nt
 ok           common.lib             printscan/ui/shellext/common/winnt
+ok           common.lib             shell/ext/dsui/common/winnt
+ok           common.lib             shell/osshell/accesory/clipbook/common
 ok           common.lib             shell/osshell/dskquota/common
 ok           common.lib             shell/osshell/security/common/winnt
 ok           common.lib             windows/advcore/gdiplus/engine/common
@@ -769,7 +766,6 @@ ok           delayimp.lib           base/stublibs/delay
 ok           deskadp.dll            shell/cpls/deskadp/winnt
 ok           deskmon.dll            shell/cpls/deskmon/winnt
 ok           deskperf.dll           shell/cpls/deskperf/winnt
-ok           detect.lib             enduser/windows.com/lib/detect/unicode
 ok           devmgr.dll             shell/osshell/snapins/devmgr/snapin
 ok           dglogs.lib             net/diagnostics/wmi/dglogs
 ok           dgnet.dll              net/diagnostics/wmi/dll
@@ -868,6 +864,7 @@ ok           dummy.lib              com/oleutest/stgbvt/comtools/h/daytona
 ok           dummy.lib              inetcore/winhttp/v5.1/inc
 ok           dummy.lib              inetcore/wininet/inc
 ok           dummy.lib              net/rras/ras/ui/extapi/xlate
+ok           dummy.lib              shell/osshell/accesory/clipbook/datasrv
 ok           dumprep.exe            admin/pchealth/client/dumprep
 ok           dun.lib                net/config/shell/dun
 ok           dv2host.lib            shell/explorer/desktop2
@@ -973,7 +970,11 @@ ok           geom.lib               multimedia/danim/src/appel/values/geom
 ok           gif.lib                windows/advcore/gdiplus/engine/imaging/gif/lib
 ok           gina.lib               shell/ext/gina
 ok           ginacomn.lib           ds/security/gina/common
+ok           gldlist.lib            multimedia/opengl/dlist
 ok           glmf32.dll             multimedia/opengl/gls/lib
+ok           glpixel.lib            multimedia/opengl/server/pixel
+ok           glsoft.lib             multimedia/opengl/server/soft
+ok           glwgl.lib              multimedia/opengl/server/wgl
 ok           gopher.lib             inetcore/wininet/gopher
 ok           gpcprx.lib             net/qos/pclass/proxy
 ok           gpedit.dll             ds/security/gina/snapins/gpedit
@@ -1093,7 +1094,6 @@ ok           initpki.dll            ds/security/cryptoapi/pkitrust/initpki
 ok           inplace.lib            com/ole32/ole232/inplace/daytona
 ok           input.dll              windows/advcore/ctf/inputdll
 ok           inseng.dll             inetcore/setup/active/inseng
-ok           install.lib            enduser/windows.com/lib/install/unicode
 ok           intlcore.lib           inetcore/mshtml/src/intl/intlcore
 ok           io.lib                 base/ntos/io/mp
 ok           io.lib                 base/ntos/io/up
@@ -1107,6 +1107,7 @@ ok           ipfltdrv.sys           net/rras/ip/fltrdrvr/mp
 ok           iphlpapi.dll           net/tcpip/apis/iphlpapi/dll
 ok           ipinip.sys             net/rras/ip/ipinip
 ok           iprtprio.dll           net/rras/ip/priority
+ok           iprtrmgr.dll           net/rras/ip/rtrmgr
 ok           ipsec.sys              net/tcpip/driver/ipsec/sys
 ok           ipsec6.exe             net/tcpip/tpipv6/ipsec
 ok           ipsecshr.lib           net/ipsec/ipsecshr
@@ -1377,6 +1378,7 @@ ok           mobsync.exe            com/mobile/syncmgr/exe
 ok           mobsyncguid.lib        com/mobile/syncmgr/types/uuid
 ok           mobsyncprxy.lib        com/mobile/syncmgr/types/proxy
 ok           mobutil.lib            com/mobile/syncmgr/lib
+ok           mode.com               base/fs/utils/mode/usa
 ok           modemui.dll            net/unimodem/src/modemui
 ok           mofcomp.exe            admin/wmi/wbem/winmgmt/mofcompiler
 ok           mofd.dll               admin/wmi/wbem/winmgmt/mofcomp_dll
@@ -1559,6 +1561,7 @@ ok           ntshrui.dll            shell/osshell/lmui/ntshrui
 ok           ntslist.lib            base/ntos/rtl/userlib
 ok           null.sys               drivers/filters/null
 ok           nusrmgr.dll            shell/cpls/nusrmgr
+ok           nwcfg.dll              ds/nw/install/setupdll
 ok           nwclicfg.lib           net/config/netcfg/nwclicfg
 ok           nwevent.dll            ds/nw/event
 ok           nwlib.lib              ds/nw/nwlib/winnt
@@ -1584,7 +1587,6 @@ ok           ole1.lib               com/ole32/ole232/ole1/daytona
 ok           ole32.dll              com/ole32/dll/daytona
 ok           oleacc.dll             windows/oleacc/oleacc
 ok           oleaccrc.dll           windows/oleacc/oleaccrc
-ok           oleaut32.dll           base/win32/fusion/oleaut32/whistler
 ok           olecnv32.dll           com/ole32/olecnv32/daytona
 ok           oledlg.dll             com/ole2ui32/daytona
 ok           oleprn.dll             printscan/print/spooler/oleprn/winnt
@@ -1613,6 +1615,8 @@ ok           pautoenr.dll           ds/win32/ntcrypto/autoenrl/pautoenr
 ok           pbk.lib                net/rras/ras/ui/common/pbk
 ok           pch.lib                base/ntsetup/migdlls/src/utils/pch
 ok           pch.lib                com/svcdlls/trksvcs/pch
+ok           pch.lib                inetsrv/query/apps/pch
+ok           pch.lib                inetsrv/query/pch
 ok           pchapplb.lib           admin/netui/common/src/applib/pch
 ok           pchmn32.lib            admin/netui/common/src/mnet32/pch
 ok           pchshell.dll           admin/pchealth/pchmars/marscore/dll
@@ -1829,7 +1833,6 @@ ok           scesrv.dll             ds/security/services/scerpc/server
 ok           sch_srvc.lib           admin/services/sched/svc_core/daytona
 ok           schedsvc.dll           admin/services/sched/service/daytona/dll
 ok           schedule.lib           admin/services/sched/schedule/daytona
-ok           schemamisc.lib         enduser/windows.com/lib/schemamisc/unicode
 ok           sclgntfy.dll           ds/netapi/svcdlls/seclogon/notify
 ok           sclib.lib              base/screg/sc/lib
 ok           sclogon.lib            ds/security/services/smartcrd/sclogon
@@ -1869,7 +1872,6 @@ ok           serwvdrv.dll           net/unimodem/src/serwvdrv
 ok           sethc.exe              ds/security/gina/sethc
 ok           setup.lib              net/ias/iasjet/setup
 ok           setupapi.dll           base/pnp/setupapi/unicode
-ok           setupdd.sys            base/ntsetup/textmode/kernel/daytona
 ok           setupdll.dll           base/ntsetup/legacy/dll
 ok           setupldr.lib           base/boot/setup/daytona
 ok           setuplgu.lib           base/ntsetup/setuplog/unicode
@@ -2136,7 +2138,7 @@ ok           untfs.dll              base/fs/utils/untfs/src/usa
 ok           updprov.dll            admin/wmi/wbem/winmgmt/esscomp/correlation/updprov
 ok           ups.exe                ds/netapi/svcdlls/upssvc/upsexe
 ok           ups.lib                shell/osshell/cpls/powercfg/ups/lib
-ok           ureg.dll               base/fs/utils/ureg/src/USA
+ok           ureg.dll               base/fs/utils/ureg/src/usa
 ok           urlcache.lib           inetcore/wininet/urlcache
 ok           urlhlink.lib           inetcore/urlmon/urlhlink/daytona
 ok           urlmon.dll             inetcore/urlmon/dll/daytona
@@ -2252,7 +2254,6 @@ ok           winhttp.dll            inetcore/winhttp/v5.1/dll
 ok           winid.lib              base/win32/fusion/id/whistler
 ok           wininet.dll            inetcore/wininet/dll
 ok           winipsec.dll           net/ipsec/spd/client
-ok           winlogon.exe           ds/security/gina/sunlogon
 ok           winlza.lib             base/win32/lz32/winlza
 ok           winmine.exe            shell/osshell/ep/winmine
 ok           winmm.dll              multimedia/media/winmm/daytona
@@ -2323,7 +2324,6 @@ ok           wshtcpip.dll           net/tcpip/winsock
 ok           wsnmp32.dll            net/snmp/manager/winsnmp/dll
 ok           wsock32.dll            net/sockets/winsock2/wsock32
 ok           wtsapi32.dll           termsrv/wtsapi
-ok           wusafefn.lib           enduser/windows.com/lib/wusafefn/unicode
 ok           wx86grpa.lib           com/ole32/com/wx86grpa/daytona
 ok           wzccrypt.lib           net/layer2svc/crypt/src
 ok           wzcdlg.dll             net/layer2svc/dialog

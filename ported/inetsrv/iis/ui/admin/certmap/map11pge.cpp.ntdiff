@@ -1,0 +1,4 @@
+#ntdiff nt/inetsrv/iis/ui/admin/certmap/map11pge.cpp
+=1 1 509
++    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
+=1 511 586

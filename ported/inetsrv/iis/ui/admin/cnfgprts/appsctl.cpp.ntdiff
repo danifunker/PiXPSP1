@@ -1,0 +1,4 @@
+#ntdiff nt/inetsrv/iis/ui/admin/cnfgprts/appsctl.cpp
+=1 1 322
++    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
+=1 324 219

@@ -1,0 +1,6 @@
+#ntdiff nt/inetsrv/iis/ui/admin/comprop/inetprop.cpp
+=1 1 2248
++      m_iaIpAddress((DWORD)0),  // ((LONG)0: ambiguous for a compiler that takes it as a null pointer too)
+=1 2250 45
++      m_iaIpAddress((DWORD)0),
+=1 2296 2544

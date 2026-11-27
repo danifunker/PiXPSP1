@@ -1,0 +1,7 @@
+#ntdiff nt/sdktools/debuggers/imagehlp/userdump.c
+=1 1 481
++#elif defined(_M_ARM)
++    // PiXP: the machine of the images of this port, Thumb-2; a 32-bit dump
++    DumpHeader.MachineImageType = IMAGE_FILE_MACHINE_ARMNT;
+=1 469 1
+=1 482 29

@@ -1,0 +1,9 @@
+# What a card may lack of the last good one (tools/xpcardcmp.pl): a file name, or FILE:NAME for an exported name.
+# (two programs of the tree that exported one name of their own by accident of the link of run 41; nothing
+# imports from a program)
+lights.exe:atol
+msswchx.exe:WndProc
+# (Windows Update, left out by the user, 2026-11-22 and 2026-11-26: its data files of the CD)
+au.inf
+wuau.adm
+wuauhelp.chm

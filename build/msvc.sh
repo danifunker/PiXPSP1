@@ -132,7 +132,22 @@ ntcc() {
     local o=$1 s=$2 st=-FI$K/inc/stcrt.h a=() x; shift 2
     case " $* " in *" -D_MT "*|*" -D_MT="*) st= ;; esac
     for x in "$@"; do case $x in -GX|/GX) a+=(-EHa) ;; *) a+=("$x") ;; esac; done
-    cl $CLOPTS $st $COMPILER_WARNINGS "${a[@]}" -Fo$o "$s" > $o.err 2>&1 || { echo "   CC FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; }
+    local b=(); for x in "${a[@]}"; do [ "$x" = -EHa ] || b+=("$x"); done
+    if ! cl $CLOPTS $st $COMPILER_WARNINGS "${a[@]}" -Fo$o "$s" > $o.err 2>&1; then
+        # (a function with __try beside objects that have destructors: allowed by XP's /GX where nothing
+        # between them can throw a C++ exception, refused with -EHa, under which anything can (C2712: lbact.cpp
+        # of com\complus\colbact, agent.cpp of the COM+ event system). Such a source is compiled as XP
+        # compiled it, -EHsc: its catch (...) then does not see a system exception)
+        if grep -q "error C2712" $o.err && case " $CLOPTS ${a[*]} " in *" -EHa "*) true ;; *) false ;; esac &&
+           cl ${CLOPTS//-EHa/-EHsc} $st $COMPILER_WARNINGS "${a[@]/#-EHa/-EHsc}" -Fo$o "$s" > $o.err 2>&1; then
+            echo "   $(basename $s): -EHsc (__try beside objects with destructors)"
+        # (and where the compiler of today refuses that as well, which the compilers of XP did not: without
+        # unwinding, as every such source was compiled until 2026-11-25; its destructors do not run when
+        # an exception passes)
+        elif grep -q "error C2712" $o.err && cl ${CLOPTS//-EHa/} $st $COMPILER_WARNINGS "${b[@]}" -Fo$o "$s" > $o.err 2>&1; then
+            echo "   $(basename $s): no unwinding (__try beside objects with destructors, C2712)"
+        else echo "   CC FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; fi
+    fi
     grep -h C4715 $o.err >> /work/RASPI/obj/c4715.log || true
 }
 # ntcxx DIR: -TP for a component whose SOURCES compile its C sources as C++ (USECXX_FLAG=/Tp,
@@ -171,7 +186,11 @@ pwait() {
 # the objects in reverse order.
 ntlib() {
     local l=$1 o= f; shift
-    for f in "$@"; do o="$f $o"; done
+    # (never the library itself among what it is made of: a rule of NTTARGETFILES that copies xml.lib of shell\lib names it as its own input,
+    # and the library removed just below was then an input that is not there, LNK1104, on 2026-11-26)
+    for f in "$@"; do [ "${f,,}" = "${l,,}" ] || o="$f $o"; done
+    # (and a library made of itself alone is there already: a rule that copies it elsewhere)
+    [ -n "$o" ] || { [ $# -gt 0 ] && [ -f $l ]; return; }
     rm -f $l; lib -nologo -out:$l $o > $l.err 2>&1 || { echo "   LIB FAIL $(basename $l): $(grep -m1 -E "error|fatal" $l.err)"; return 1; }
 }
 
@@ -192,7 +211,12 @@ ntimplib() {
 # record binplace left in every image of NT, the name IMAGEHLP gives its module.
 LINKVER="-version:4.00 -osversion:4.00"
 ntver() {
-    bash /work/RASPI/tools/host.sh pe2img -version ${2:-4.00} -misc $1
+    # (again when the tool did not end well: the emulator it runs on stops now and then on an assertion of its
+    # own, "thumb_tr_translate_insn", 12 of 169 builds on 2026-11-26, and the image was then left as the linker
+    # wrote it, without what the tool sets. Said aloud when no try ends well)
+    local i
+    for i in 1 2 3 4 5; do bash /work/RASPI/tools/host.sh pe2img -version ${2:-4.00} -misc $1 && return 0; done
+    echo "   VERSION STAMP FAILED: $1 (pe2img)" >&2; return 1
 }
 
 # ntlinkflags D: the options of the LINKER_FLAGS of the SOURCES of component D that make its

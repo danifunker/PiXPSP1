@@ -1,0 +1,6 @@
+#ntdiff ws03/base/fs/utils/openfiles/openfiles.cpp
+=1 1 2211
++    // PiXP: and a processor that names itself ARM (the Identifier of CentralProcessor\0 on this port,
++    // "ARM Family ..."): a 32 bit system as well; 2003 knows x86 and takes every other for 64 bit
++    if( !FindString(szReturnValue,szVal,0) && !FindString(szReturnValue,_T("ARM"),0))
+=1 2213 66

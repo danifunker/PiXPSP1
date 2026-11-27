@@ -1,0 +1,7 @@
+#ntdiff nt/base/win32/fusion/sxs/sxsinstall.h
+=1 1 98
++// (the type name SMARTPTR of sxsuninstall.cpp takes, here as the other classes with SMARTTYPEDEF define theirs: XP
++// defines it in sxsinstall.cpp, of the other library, whose object no longer keeps it (see there); the port
++// takes the address of the variable, smartptr.h)
++SMARTTYPE(CAssemblyInstallReferenceInformation);
+=1 98 123
