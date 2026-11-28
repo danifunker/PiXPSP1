@@ -636,6 +636,7 @@ Routine Description:
 
 {
     ULONG Descriptor;
+    ULONG Previous;
     ULONG Megabyte = VirtualAddress >> 20;
     PULONG Table = KiGetL2Table(Megabyte, TRUE);
 
@@ -669,8 +670,26 @@ Routine Description:
         Descriptor |= L2_NG;
     }
 
+    //
+    // The TB is invalidated for the address only where the descriptor
+    // replaces another. A descriptor that is zero is in no TB: a translation
+    // fault is never cached, and whoever zeroes a descriptor or removes a
+    // table invalidates on every processor. So the filling of a miss, which
+    // is nearly every call, needs no invalidation. Until 2026-11-27 each fill
+    // invalidated on every processor (TLBIMVAAIS) under the TB lock: in the
+    // emulator, which stops all its processors for that, most of the time of
+    // a busy system went there and into waiting for the lock.
+    //
+
+    Previous = Table[L2_INDEX(VirtualAddress)];
     Table[L2_INDEX(VirtualAddress)] = Descriptor;
-    KiInvalidateTbEntry(VirtualAddress);
+    if (Previous != 0) {
+        KiInvalidateTbEntry(VirtualAddress);
+
+    } else {
+        __dsb(_ARM_BARRIER_SY);
+        __isb(_ARM_BARRIER_SY);
+    }
 }
 
 static VOID

@@ -1714,6 +1714,14 @@ probe's result for the shortcut object in the step of the component INFs.
   (DisplayLargeString takes the length of the first line as zero): that was the empty output of 2026-11-27, and
   why the HTML of mof.xsl and xml.xsl has a line end after each DIV. On the installation: TABLE, VALUE, the
   default of `get`, and texttable print as on XP.
+- **`tasklist /m` took twelve minutes because the machine was "Unknown"** (found 2026-11-27 after the user asked
+  why it should take so long at all). cimwin32 had no name for the ARM processor in Win32_ComputerSystem.SystemType
+  ("Unknown"); tasklist and taskkill of Server 2003 take every machine that is not "X86" for another platform and
+  ask WMI for the modules of each process (ASSOCIATORS OF {process} WHERE ResultClass = CIM_DataFile) where they
+  would call dbghelp. The provider says "ARM-based PC" now (`providers\computersystem.cpp`), the two tools take
+  that for their own 32-bit platform (`wmi.cpp` of each). On run 45's installation with the three files put
+  there: two minutes where it was twelve; SystemType reads ARM-based PC. *What follows was written before that
+  and blamed the kernel alone.*
 - **Slow, not hung: `tasklist /m`, the first run of wmic, gpresult** (2026-11-27, run 44 and the installation of
   run 43). `tasklist /m` ends after some ten minutes; "at services.exe it stops" was impatience. Sampled through
   gdb, two thirds of what the four processors do at such a time is the acquiring of kernel spin locks: KiTbLock
@@ -1723,8 +1731,11 @@ probe's result for the shortcut object in the step of the component INFs.
   often not running at all while the others spin (the loops do `yield`). *Not measured on a quiet host or on a
   real Pi; whether KiTbLock needs to be finer is open.* The times of that day (28 minutes from the restart after
   setup to the desktop, wmic's first run over 7 minutes) are of that load.
-  - `tasklist /m /fi "imagename eq services.exe"` answers "No tasks are running which match", though the list
-    without the filter has services.exe with its modules. Not looked into.
+  - `tasklist /fi "imagename eq services.exe"` (with /m or without) answered "No tasks are running which match"
+    twice: on run 43's installation while another tasklist ran, and as the first query four minutes after a boot
+    of run 45. Six in a row a little later all list it. The WMI query ends without a row now and then (tasklist
+    asks Next with a second of patience and takes WBEM_S_FALSE for the end); where the early end comes from is
+    not traced.
   - The tools for such a state: `scratch/vm/threads.sh NAME...` (the threads of a process from the kernel's
     lists, what each waits for; a kernel stack that is swapped out cannot be read), `scratch/kpc.py` (where each
     processor is). Breakpoints of gdb with conditions slow the machine so much that nothing is seen.
@@ -1742,3 +1753,21 @@ probe's result for the shortcut object in the step of the component INFs.
   /query`, wmic in its first run (within ten minutes) as a table, `/value`, `/format:mof`, and `tasklist /m` of
   one process. *Seen once and not explained*: an Internet Properties sheet on the desktop at the first command
   typed after the first logon (the keys of the test, or the system).
+- **Internet Explorer on run 45** starts from the Run dialog and loads the home page over the network of the
+  emulator (the Administrator, second logon); no Internet Connection Wizard, no dialog: browseui asks
+  inetcfg.dll, which is not there, and goes on. The Internet Properties sheet of the first logon did not come
+  back at the second logon, with or without Internet Explorer: the first logon of run 46 is to be watched
+  before any key is sent.
+- **Explorer gone after a logon, once** (2026-11-27, run 45's installation, its third boot): the wallpaper and
+  no taskbar, no icons, Win+R without effect; the kernel's list has Explorer.EXE without a thread (it ended),
+  the processors idle. The boot after it was right. *Not explained; nothing was captured of how it ended* (a
+  breakpoint on the unhandled exception of Explorer is the next thing to set, memory `debug-facts-logon`).
+- **No invalidation where a miss fills an empty descriptor** (`kernel\ke\arm\tbarm.c`, KiInstallTbEntry,
+  2026-11-27). Every fill invalidated the address on all processors (TLBIMVAAIS) under KiTbLock; a descriptor
+  that is zero is in no TB, so only a fill that replaces a descriptor invalidates now. Under one load (a loop of
+  `dir /s` and wmic queries, the processors sampled forty times, host at a load of 9): before, 42 of 100
+  samples in KiInstallTbEntry, the spin locks and the vectors, none in user mode; after, 8, and 6 in user mode.
+  Three boots of run 45's installation on that kernel, the desktop after 124 to 158 seconds, Explorer there
+  each time. *Not timed against the clock on a quiet host, not run on a real Pi, no installation made with it
+  yet.* (The kernel is linked of ke.lib: `make-xpkernel.sh` alone does not compile ke again; build
+  `base/ntos/ke/mp` and `up` first. A first comparison was of two identical kernels for that reason.)
