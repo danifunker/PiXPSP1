@@ -8,16 +8,24 @@
 +
 =1 98 3
 +
-=1 105 11
+=1 105 8
++    long    Method,
++    void *  FpRegs
++    );
++
 +uchar *
 +NdrpArmClientArgs(
 +    PMIDL_STUB_DESC pStubDesc,
 +    PFORMAT_STRING  pFormat,
 +    uchar *         ArmArgs,
++    uchar *         FpRegs,
 +    uchar *         Buffer,
 +    ulong           BufferSize
 =2 59 2053
-=1 377 15
+=1 377 5
++    long    Method,
++    void *  FpRegs      // PiXP: d0 - d7 of the caller, arm\stubless.asm
+=1 383 9
 +    uchar                       ArmArgBuffer[512];
 =1 392 58
 +    // PiXP: the arguments as the format places them, where ARM places one elsewhere (a 64-bit argument or
@@ -27,6 +35,7 @@
 +        ParamAddress = NdrpArmClientArgs( ProxyInfo->pStubDesc,
 +                                          ProcFormat,
 +                                          (uchar *)ParamAddress,
++                                          (uchar *)FpRegs,
 +                                          ArmArgBuffer,
 +                                          sizeof(ArmArgBuffer) );
 +        }
