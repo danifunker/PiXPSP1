@@ -8,8 +8,12 @@
 +    PFORMAT_STRING  pFormat,
 +    uchar *         FormatArgs,
 +    uchar *         Buffer,
-+    ulong           BufferSize
++    ulong           BufferSize,
++    uchar *         FpRegs,
++    BOOL *          pHasFp
 +    );
++
++extern "C" REGISTER_TYPE InvokeFp( MANAGER_FUNCTION pFunction, REGISTER_TYPE * pArgumentList, ulong cArguments, void * pFloatRegisters );
 +#endif
 =1 39 1131
 +#if defined(_ARM_)
@@ -19,7 +23,7 @@
 =1 1170 73
 +#if defined(_ARM_)
 +    // PiXP: room for the arguments in the layout of the calling convention: at most four bytes more for each
-+    ArmArgBufferSize = 2 * ProcContext.StackSize + 8;
++    ArmArgBufferSize = 2 * ProcContext.StackSize + 32;
 +    pArmArgBuffer = (uchar*)alloca(ArmArgBufferSize);
 +#endif
 =1 1242 132
@@ -27,12 +31,19 @@
 +            {
 +            // PiXP: the arguments as ARM passes them, where that is not where the format has them (a
 +            // 64-bit argument or a structure with one, by value: arm\armargs.cxx)
++            // (and its float and double arguments in d0 - d7)
++            double ArmFpRegs[8];
++            BOOL   ArmHasFp = FALSE;
 +            ulong ArmArgNum = NdrpArmServerArgs( pStubDesc,
 +                                                 &((pServerInfo->ProcString)[FormatOffset]),
 +                                                 pArgBuffer,
 +                                                 pArmArgBuffer,
-+                                                 ArmArgBufferSize );
-+            if ( ArmArgNum )
++                                                 ArmArgBufferSize,
++                                                 (uchar *)ArmFpRegs,
++                                                 &ArmHasFp );
++            if ( ArmArgNum && ArmHasFp )
++                returnValue = InvokeFp( pFunc, (REGISTER_TYPE *)pArmArgBuffer, ArmArgNum, ArmFpRegs );
++            else if ( ArmArgNum )
 +                returnValue = Invoke( pFunc, (REGISTER_TYPE *)pArmArgBuffer, ArmArgNum );
 +            else
 +                returnValue = Invoke( pFunc, (REGISTER_TYPE *)pArgBuffer, ArgNum );

@@ -1,4 +1,5 @@
 base/ntos/arb/up
+base/ntos/arb/lib
 base/ntos/cache/up
 base/ntos/config/up
 base/ntos/dbgk/up
@@ -285,6 +286,8 @@ base/screg/winreg/server
 ds/security/cryptoapi/crypstub
 ds/security/common/lsaitf
 ds/security/services/smartcrd/sclogon
+ds/security/common/sclgnrpc
+ds/security/services/smartcrd/sclogon2
 shell/lib/generic
 com/mobile/sens/conn/senslogn/daytona
 ds/security/gina/wlballoon

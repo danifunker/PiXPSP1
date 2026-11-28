@@ -91,6 +91,49 @@
 
 ;++
 ;
+; REGISTER_TYPE
+; InvokeFp (
+;     IN MANAGER_FUNCTION pFunction,
+;     IN REGISTER_TYPE *pArgumentList,
+;     IN ULONG cArguments,
+;     IN double *pFloatRegisters
+;     )
+;
+;    Invoke, with d0 - d7 loaded from pFloatRegisters (r3) before the call: the
+;    float and double arguments of the function (arm\armargs.cxx).
+;
+;--
+
+        NESTED_ENTRY InvokeFp
+        PROLOG_PUSH {r4-r7, r11, lr}
+        PROLOG_STACK_SAVE r7
+        mov     r4, r0                  ; the function
+        mov     r5, r1                  ; the argument list
+        mov     r6, r2                  ; its number of words
+        vldmia  r3, {d0-d7}             ; the floating point arguments
+        subs    r3, r2, #4              ; the number of stack words
+        ble     %F40                    ; if none
+        lsl     r12, r3, #2             ; their space, 8-byte aligned
+        add     r12, r12, #7
+        bic     r12, r12, #7
+        sub     sp, sp, r12
+        add     r0, r5, #16             ; copy them
+        mov     r1, sp
+30      ldr     r12, [r0], #4
+        str     r12, [r1], #4
+        subs    r3, r3, #1
+        bne     %B30
+40      ldr     r3, [r5, #12]           ; the register words (the list has four at least)
+        ldr     r2, [r5, #8]
+        ldr     r1, [r5, #4]
+        ldr     r0, [r5]
+        blx     r4                      ; call the function
+        EPILOG_STACK_RESTORE r7
+        EPILOG_POP {r4-r7, r11, pc}
+        NESTED_END InvokeFp
+
+;++
+;
 ; ObjectStubless: the method of a stubless proxy, its number in r12
 ; (ObjectStublessClient<n> below): the register arguments above the stack
 ; ones, one array, and ObjectStublessClient(ParamAddress, Method), whose
@@ -101,9 +144,14 @@
         NESTED_ENTRY ObjectStubless
         PROLOG_PUSH {r0-r3}
         PROLOG_PUSH {r11, lr}
-        add     r0, sp, #8              ; the arguments
+        PROLOG_STACK_ALLOC 64           ; d0 - d7 as the caller had them: the float and double arguments
+        vstmia  sp, {d0-d7}
+        add     r0, sp, #72             ; the arguments
         mov     r1, r12                 ; the method number
+        mov     r2, sp                  ; the floating point registers
         bl      ObjectStublessClient
+        vmov    d0, r0, r1              ; a float or double value is returned in s0, d0
+        EPILOG_STACK_FREE 64
         EPILOG_POP {r11, lr}
         EPILOG_STACK_FREE 16
         EPILOG_RETURN

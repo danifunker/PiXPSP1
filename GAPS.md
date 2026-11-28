@@ -1771,3 +1771,57 @@ probe's result for the shortcut object in the step of the component INFs.
   each time. *Not timed against the clock on a quiet host, not run on a real Pi, no installation made with it
   yet.* (The kernel is linked of ke.lib: `make-xpkernel.sh` alone does not compile ke again; build
   `base/ntos/ke/mp` and `up` first. A first comparison was of two identical kernels for that reason.)
+- **tasklist in seconds** (2026-11-27, the installation of run 43 with the kernel of that day, the tasklist that
+  knows the machine and cimwin32 that names it; a build running on the host): `tasklist` 13 s the first time and
+  4 s the second, `tasklist /m` 11.6 s, `wmic process get name` 12 s (`echo !time!` around each). They were a
+  minute and twelve minutes.
+- **Starts that look stuck, the night of 2026-11-27/28** (the installation of run 43, a boot loop that logs the
+  exceptions and the ends of the processes of the logon, `scratch/vm/bootloop.sh`, `exlog.py`): two starts in two
+  had no desktop after fifteen minutes, one at "Applying computer settings", one in autochk after its report.
+  The second, left running, went on by itself: the host was at a load of 15 to 28 (a build pass, two emulators,
+  other work). Neither is a finding yet; the loop is to run again on a quiet host.
+  - Seen while it stood: autochk's processor in `SdhostInterrupt` -> `SdhostMoveWords` -> ScsiPortStallExecution
+    of `drivers\bcmemmc`, a write of many blocks (CMD25) and CMD12 after it, again and again. To look at with
+    the model of QEMU in hand (`hw/sd/bcm2835_sdhost.c`): its FIFO is emptied by a write only while its count of
+    data is not zero, and nothing but a reset or reads of SDDATA takes words out of it; a transfer the driver
+    gives up (BLOCK_TIMEOUT_US, counted in stalls of a microsecond that the emulator makes far longer) may leave
+    words there for the next one. Not shown to happen.
+- **The 65 images with unresolved names, gone through again** (2026-11-28, `build-xp.sh unresolved`): the pass
+  builds each again and then the 26 components of libraries they name; all 26 fail (the rasterizers of Direct3D 7
+  among them, x86 assembly) and nothing changed. By hand since:
+  - `mf.sys` links: `base/ntos/arb/lib` (arbiter.lib of the DDK) was not in the list.
+  - `kerberos.dll` from ten names to one: `ds/security/common/sclgnrpc` and
+    `ds/security/services/smartcrd/sclogon2` were not in the list. *Left*: NtCurrentTeb, which sclogon2.cpp
+    (GetTSSessionID, NtCurrentPeb) has as a function though ntarm.w defines the macro; not found why.
+  - `lpk.dll` cannot be made of these trees: the functions it wants (UspAllocCache, UspAllocTemp, UspFreeMem,
+    LpkPresent) are of usp10.dll, Uniscribe, whose source is in neither XP's tree nor Server 2003's (only the
+    copy inside GDI+ is). Complex scripts (Arabic, Hebrew, Thai) are without their shaping until then.
+  - Not for this machine: `vga.sys` (bank switching in x86 assembly), `raspti.sys` (the parallel port link).
+  - Wait for dbgeng: `ntsd.exe`, `savedump.exe` (DebugCreate).
+  - The largest still: opengl32 (452 names), dx8vb (76), tcpip6 (68), cmdial32 (58), miglibnt (55), url (45).
+- **Float and double arguments of an interpreted RPC or COM call** (`com\rpc\ndr20\arm\armargs.cxx`,
+  `stubless.asm`, 2026-11-28): taken from d0 - d7 on the client and loaded into them on the server, by the rules
+  of the calling convention. rpcrt4 built and the system boots on it. *No call with such an argument has been
+  made yet; a float or double a server routine returns is not kept.*
+- **Run 46** (2026-11-28, 00:02 to 01:35, slot 2, the card with the kernel of 2026-11-27, the tasklist that
+  knows the machine and cimwin32 that names it; the host at a load of 15 and more throughout): no dialog, the
+  desktop 93 minutes after the start. On it:
+  - *The Start menu is open at the first logon*, with no key sent (shots/n46-first4.png): XP shows it to a new
+    user. That is where the keys of run 45's first test went, and what opened Internet Properties there: not a
+    fault of the system. A test must close it (Esc) before its first Win+R.
+  - `tasklist /m` within the minute (152 lines of modules), taskkill ends a Notepad, eventtriggers, systeminfo,
+    gpresult, the filter for services.exe. The first command of the test lost a "/" on its way to the Run dialog
+    ("time t"), so wmic's first run was not timed; it was still "being installed" two minutes into the next one.
+  - Four more starts: the desktop after 101 to 112 seconds, Explorer there each time.
+  - **A language group does not install**: `rundll32 shell32,Control_RunDLL intl.cpl,,/f:` with LanguageGroup=8
+    (Korean) and the layouts 0407 and 0412 stops at "Files Needed: cplexe.exe on Windows XP Professional Service
+    Pack 1 CD". Of the 369 files intl.inf names, 51 are not on the card: the Japanese IME (left for later),
+    the Chinese IMEs (pintlgnt.ime, cintlgnt.ime, tintlgnt.ime and their tools), the IME pad and handwriting
+    (imepadsm.dll, imepadsv.exe, multibox.dll, hwx*.dll, padrs*.dll), softkey.dll, voicepad.dll, imlang.dll,
+    cplexe.exe, imkrinst.inf, mscreate.dir, thawbrkr.dll, ftlx041e.dll, msir3jp.dll. After the stop the layouts
+    were not added (Preload has 00000409 alone) and imekr61.ime was not in system32. To build, by
+    `build/xp-lang-queue.lst`; not to be hidden by leaving the files out of the INF (the user, 2026-11-22).
+- **Twelve starts in a row, logged** (`bootloop.sh bl3`, the installation of run 43 with the kernel, tools and
+  rpcrt4 of the night, the host loaded): all good, the desktop after 145 to 235 seconds, no exception in
+  Explorer, logonui and userinit ending with status 0. The Explorer that was gone once (2026-11-27, the older
+  kernel) has not come back in 12 + 4 + 3 starts on the new one. *That is not proof it is gone.*
