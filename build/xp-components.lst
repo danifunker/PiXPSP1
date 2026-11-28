@@ -319,6 +319,7 @@ ds/security/cryptoapi/common/keysvc/server
 ds/security/base/lsa/netclient
 ds/security/cryptoapi/common/dpapi/server
 windows/appcompat/sdbapi/lib
+windows/appcompat/sdbapi/win32u
 ds/netapi/svcdlls/at/client
 ds/netapi/svcdlls/browser/client
 ds/netapi/rpcxlate/rxcommon
@@ -1619,6 +1620,7 @@ windows/appcompat/compatui
 multimedia/dshow/filterus/pnp/devenum
 inetcore/mshtml/src/dxt/msft/dll
 net/tapi/litesabr/filters/codecs/g711
+ds/security/csps/gemsafe/gemcomp
 ds/security/csps/gemsafe/gpkcsp
 ds/security/services/smartcrd/server/scredir
 multimedia/dshow/filters.ks/vbisurf
@@ -2131,6 +2133,7 @@ net/rras/cm/cmutil
 base/fs/utils/cufat/src/usa
 printscan/ui/compstui
 shell/osshell/control/console
+ds/security/cryptoapi/pki/rpor
 ds/security/cryptoapi/pki/cryptnet
 multimedia/directx/dxg/d3d/dx6/d3d/daytona
 multimedia/directx/dxg/d3d/dx7/link/daytona
@@ -2153,6 +2156,9 @@ sdktools/trace/evntrprv
 admin/cmdline/cmdevtgprov
 admin/cmdline/eventtriggers
 sdktools/debuggers/exts/extsdll
+admin/pchealth/client/common/fhclicfg/lite
+admin/pchealth/client/common/pfcommon
+admin/pchealth/client/common/pftn
 admin/pchealth/client/faultrep
 ds/win32/advapi/feclient
 ds/win32/ntcrypto/fips/driver
@@ -2165,6 +2171,8 @@ multimedia/opengl/glu/glu32
 ds/security/csps/gemsafe/gpkrsrc
 admin/cmdline/gpresult
 ds/security/gina/refgp
+windows/core/ntgdi/icm/mscmm/lh_core/winnt
+windows/core/ntgdi/icm/mscmm/lh_open/winnt
 windows/core/ntgdi/icm/mscmm/mscmm/winnt
 windows/core/ntgdi/icm/icmui/winnt
 inetcore/setup/active/ie4uinit
@@ -2290,6 +2298,7 @@ shell/osshell/accessib/utilman/umandlg
 net/unimodem/src/tsp
 net/unimodem/src/atmini
 base/fs/utils/untfs/src/usa
+shell/ext/url/srcc
 shell/ext/url/dll
 net/rndis/usb8023/sys
 sdktools/verifier
@@ -2297,6 +2306,8 @@ drivers/video/ms/vga/mini
 net/rras/ip/wanarp2
 inetcore/setup/iexpress/wextract
 net/streams/winstrm
+ds/security/services/smartcrd/controls/certprop
+termsrv/notify
 mergedcomponents/wlnotify
 admin/netui/acledit/xlate
 admin/netui/shellui/xlate
@@ -2326,6 +2337,7 @@ net/rras/ras/ui/common/uiutil
 net/rras/ras/ui/rassrvui
 net/rras/rtm
 sdktools/trace/tracectr
+inetsrv/query/cifrmwrk/indexing
 inetsrv/query/daemon
 inetsrv/query/web/dll
 shell/osshell/fontfldr/ole2map
@@ -2341,3 +2353,4 @@ multimedia/opengl/dlist
 multimedia/opengl/server/pixel
 multimedia/opengl/server/soft
 multimedia/opengl/server/wgl
+windows/appcompat/tools/sdbinst

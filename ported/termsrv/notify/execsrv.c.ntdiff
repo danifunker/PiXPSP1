@@ -1,0 +1,15 @@
+#ntdiff ws03/termsrv/notify/execsrv.c
+=1 1 326
++    // PiXP: with the Terminal Server of XP, whose clients (winsta.dll, WinStationCreateProcess) open the pipe by
++    // its fixed name: Server 2003 gives it a random name and tells the server (WinStationExecSrvSystemPipe),
++    // an information class XP's winsta.h and termsrv do not have.
++#if defined(PIXP_FIXED_EXECSRV_PIPE)
++    _snwprintf(&szPipeName[0], EXECSRVPIPENAMELEN, EXECSRV_SYSTEM_PIPE_NAME, NtCurrentPeb()->SessionId);
++#else
+=1 327 1
++#endif
+=1 328 8
++#if !defined(PIXP_FIXED_EXECSRV_PIPE)
+=1 336 1
++#endif
+=1 337 893
