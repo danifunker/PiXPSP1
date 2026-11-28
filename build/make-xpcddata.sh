@@ -18,9 +18,10 @@ C=$P/xpcd
 [ -f "$ISO" ] || { echo "make-xpcddata: no $ISO (XPISO=)"; exit 1; }
 mkdir -p $C/list $C/report $C/raw $C/files
 [ -s $C/list/cdfiles.txt ] || 7z l -slt "$ISO" | awk -F' = ' '/^Path = /{p=$2} /^Size = /{print p"\t"$2}' > $C/list/cdfiles.txt
-# (the C run-time DLL of the NT 4.0 port, PINT, stands in for that of XP, base\crts, which is not built
-# yet: what the port links the components of XP against, obj/um/msvcrt.lib. NT4IMAGES: its system32;
-# pixp-build/xpcd/standin, which the setup card takes after the images built here)
+# (the C run-time DLL of the NT 4.0 port, PINT, stood in for that of XP until 2026-11-28; XP's is built now,
+# base\crts, and the card takes it as it takes every image built here. The stand-in is still made, in
+# pixp-build/xpcd/standin, which the setup card looks in only for an image the build has not got. NT4IMAGES:
+# the system32 of that port)
 N4=${NT4IMAGES:-$P/pint-system32}; [ -d "$N4" ] || N4=$P/../pint-build/work/RASPI/sdcard/root/WINNT/System32
 # Its __C_specific_handler is made a forwarder to ntdll's (tools/xpforward.pl): the one of the NT 4.0
 # build does not read the scope tables of the compiler of the port, and the DLL entry of msvcrt.lib takes

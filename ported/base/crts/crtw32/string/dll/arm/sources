@@ -1,0 +1,28 @@
+#
+# The string routines other machines have in assembler: the portable C of the run-time.
+#
+
+ARM_SOURCES=..\memccpy.c \
+            ..\memchr.c \
+            ..\memcmp.c \
+            ..\memcpy.c \
+            ..\memicmp.c \
+            ..\memmove.c \
+            ..\memset.c \
+            ..\strcat.c \
+            ..\strchr.c \
+            ..\strcmp.c \
+            ..\strcspn.c \
+            ..\stricmp.c \
+            ..\strlen.c \
+            ..\strncat.c \
+            ..\strncmp.c \
+            ..\strncpy.c \
+            ..\strnicmp.c \
+            ..\strnset.c \
+            ..\strpbrk.c \
+            ..\strrchr.c \
+            ..\strrev.c \
+            ..\strset.c \
+            ..\strspn.c \
+            ..\strstr.c

@@ -290,6 +290,10 @@ ADEFS="$(macro ASM_DEFINES)"
 # without its &, as VC7 takes it: the tearoff tables of inetcore\mshtml, some 500 of them, and those its pdlparse writes)
 CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 -wd4839 -wd4867 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
 
+# (the C run-time defines the functions the compiler has as intrinsics, memmove, wcslen, sqrt: none taken as
+# intrinsic there, as its own makefiles of NT 4.0 compile it for a RISC machine)
+case $COMP in base/crts/*) CLOPTS="$CLOPTS -Oi-" ;; esac
+
 # (run-time type information where the sources ask for it, USE_RTTI of makefile.def: /GR. Without it
 # a dynamic_cast reads type data that is not there: mmc.exe)
 [ -z "$(macro USE_RTTI | tr -d " ")" ] || CLOPTS=${CLOPTS/-GR-/-GR}

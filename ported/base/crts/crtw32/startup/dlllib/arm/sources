@@ -1,0 +1,5 @@
+#
+# The stack probe of ARM (PINT).
+#
+
+ARM_SOURCES=..\arm\chkstk.asm

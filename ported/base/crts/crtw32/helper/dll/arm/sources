@@ -1,0 +1,13 @@
+#
+# The helpers the compiler calls on ARM: division, 64-bit shifts, conversions (PINT).
+#
+
+ARM_SOURCES=..\arm\sdiv.asm \
+            ..\arm\udiv.asm \
+            ..\arm\sdiv64.asm \
+            ..\arm\udiv64.asm \
+            ..\arm\srsh.asm \
+            ..\arm\ursh.asm \
+            ..\arm\divby0.asm \
+            ..\arm\rthelpc.c \
+            ..\arm\llcvt.c

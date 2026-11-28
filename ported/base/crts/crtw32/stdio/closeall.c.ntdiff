@@ -1,0 +1,4 @@
+#ntdiff nt/base/crts/crtw32/stdio/closeall.c
+=1 1 67
++        REG1 int i;     /* PiXP: no implicit int for the compiler of today */
+=1 69 39

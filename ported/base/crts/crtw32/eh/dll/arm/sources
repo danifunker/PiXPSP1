@@ -1,0 +1,9 @@
+#
+# C++ exception handling on ARM: the frame handler of the port of NT 4.0 (PINT), which reads the tables
+# of the compiler of the port and unwinds with the RtlUnwind of this system.
+#
+
+ARM_SOURCES=..\frame.cpp \
+            ..\arm\ehstate.cpp \
+            ..\arm\handlers.asm \
+            ..\arm\trnsctrl.cpp
