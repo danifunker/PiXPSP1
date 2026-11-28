@@ -1,2 +1,8 @@
 #ntdiff ws03/sdktools/cmdline/tasklist/wmi.cpp
-=1 1 2435
+=1 1 2397
++        // (PiXP: the 32-bit machine this is built for answers "ARM-based PC" and is the
++        // platform the tool itself runs on: the one whose modules it lists with the
++        // Win32 calls. Taken for unknown, tasklist /m asked WMI for the CIM_DataFile
++        // associators of every process: twelve minutes, 2026-11-27)
++        if ( -1 != strType.Find( TEXT_X86 ) || -1 != strType.Find( L"ARM" ) )
+=1 2399 37
