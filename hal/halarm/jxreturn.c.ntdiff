@@ -3,8 +3,13 @@
 +    This module implements the HAL return to firmware function for the
 +    Raspberry Pi 2 (the Jazz HAL's jxreturn.c). The ARC firmware is not
 +    resident once the system runs, so a reboot or restart resets the system
-+    through the power manager's watchdog, and a halt or power down stops the
-+    processor.
++    through the power manager's watchdog. A halt or power down is the same reset
++    with the halt mark in the reset status: the firmware of the board then does
++    not start again and leaves the machine stopped, all its processors with it,
++    until its power is cycled (or its RUN pins are bridged). Before 2026-11-28
++    this processor alone waited for an interrupt that could not come, and the
++    others went on running their idle loops: the board stayed warm, and an
++    emulator went on using the host.
 +
 +Environment:
 +
@@ -14,14 +19,76 @@
 +
 =1 47 10
 =1 61 12
++    ULONG Status;
++
 +    _disable();
 +
-+    if (Routine == HalRestartRoutine || Routine == HalRebootRoutine) {
-+        HAL_REG(HAL_PM_WDOG) = HAL_PM_PASSWORD | 10;
-+        HAL_REG(HAL_PM_RSTC) = HAL_PM_PASSWORD | HAL_PM_RSTC_FULL_RESET;
++    //
++    // The partition to start from: none (halt), or the first, whatever the
++    // last reset left there.
++    //
++
++    Status = HAL_REG(HAL_PM_RSTS) & ~HAL_PM_RSTS_PARTITION;
++    if (Routine != HalRestartRoutine && Routine != HalRebootRoutine) {
++        Status |= HAL_PM_RSTS_HALT;
 +    }
++
++    HAL_REG(HAL_PM_RSTS) = HAL_PM_PASSWORD | Status;
++    HAL_REG(HAL_PM_WDOG) = HAL_PM_PASSWORD | 10;
++    HAL_REG(HAL_PM_RSTC) = HAL_PM_PASSWORD | HAL_PM_RSTC_FULL_RESET;
 +
 +    for (;;) {
 +        __wfi();
 +    }
++}
++
++NTSTATUS
++HalpShutdownOffHandler(
++    IN PVOID Context,
++    IN PENTER_STATE_SYSTEM_HANDLER SystemHandler OPTIONAL,
++    IN PVOID SystemContext,
++    IN LONG NumberProcessors,
++    IN volatile PLONG Number
+=1 50 6
++    The handler of the power state "shutdown, off", which the power manager
++    calls on every processor at the end of a shutdown that is not a restart.
++    The one of the kernel (PopShutdownHandler) is for a machine that cannot
++    turn itself off: it shows "It is now safe to turn off your computer" and
++    lets every processor spin. This machine can be stopped: processor 0
++    resets it with the halt mark (HalReturnToFirmware), the others wait for
++    that with their interrupts off.
+=1 65 8
++    UNREFERENCED_PARAMETER(Context);
++    UNREFERENCED_PARAMETER(SystemHandler);
++    UNREFERENCED_PARAMETER(SystemContext);
++    UNREFERENCED_PARAMETER(NumberProcessors);
++    UNREFERENCED_PARAMETER(Number);
++
++    _disable();
++    if (KeGetCurrentPrcb()->Number != 0) {
++        for (;;) {
++            __wfi();
++        }
++    }
++
++    HalReturnToFirmware(HalPowerDownRoutine);
++    return STATUS_SUCCESS;
++}
++
++VOID
++HalpRegisterShutdownOff(
++    VOID
+=1 50 6
++    Gives the power manager the handler above in place of its own, as it
++    lets a HAL do (NtPowerInformation, SystemPowerStateHandler). Called once
++    the executive is up (HalReportResourceUsage).
+=1 69 4
++    POWER_STATE_HANDLER Handler;
++
++    RtlZeroMemory(&Handler, sizeof(Handler));
++    Handler.Type = PowerStateShutdownOff;
++    Handler.RtcWake = FALSE;
++    Handler.Handler = HalpShutdownOffHandler;
++    Handler.Context = NULL;
++    ZwPowerInformation(SystemPowerStateHandler, &Handler, sizeof(Handler), NULL, 0);
 +}

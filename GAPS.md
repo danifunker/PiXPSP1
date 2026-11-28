@@ -2004,3 +2004,14 @@ probe's result for the shortcut object in the step of the component INFs.
   The card's comparison names one regression, by design: msvcrt.dll has 13 names fewer than the stand-in had
   (move constructors of the exception classes and a logic_error, which the compiler of today gave the
   run-time of NT 4.0 and XP's export list does not have); no image imports one.
+  **Fixed the same day** (`hal/halarm/jxreturn.c`, `jxusage.c`): a shutdown that is not a restart never came
+  to HalReturnToFirmware. The power manager calls the handler of the state "shutdown, off" on every
+  processor, and its own (PopShutdownHandler) shows "It is now safe to turn off your computer" (here: the
+  blue rectangle without its two pictures) and lets them spin. The HAL now gives it its own handler, as the
+  power manager lets a HAL do (SystemPowerStateHandler): processor 0 resets the machine through the watchdog
+  with the halt mark in the reset status (partition 63, as Linux turns a Raspberry Pi off; the firmware of
+  the board then does not start again), the others wait with interrupts off. A restart is the same reset
+  without the mark. **Seen in QEMU**: the emulator ends by itself some 15 seconds after `shutdown -s`, the
+  next start needs no disk check, `shutdown -r` starts the system again. *Not seen*: on a board.
+  *Still*: the idle loop of the multiprocessor kernel waits for an event (WFE), which the emulator does not
+  sleep on: an idle desktop uses three and a half host processors.
