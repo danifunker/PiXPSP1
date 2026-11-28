@@ -177,11 +177,17 @@
 +#define HAL_UART_BASE           (PERIPHERAL_VIRTUAL + 0x201000u)
 +
 +//
-+// Power management (the watchdog resets the system).
++// Power management (the watchdog resets the system). The reset status holds the
++// partition the firmware of the board is to start from, in its bits 0, 2, 4, 6, 8
++// and 10: partition 63, all six set, is its word for "do not start, stay halted"
++// (how Linux turns a Raspberry Pi off, which has no power switch of its own).
 +//
 +
 +#define HAL_PM_BASE             (PERIPHERAL_VIRTUAL + 0x100000u)
 +#define HAL_PM_RSTC             (HAL_PM_BASE + 0x1Cu)
++#define HAL_PM_RSTS             (HAL_PM_BASE + 0x20u)
++#define HAL_PM_RSTS_PARTITION   0x00000555u
++#define HAL_PM_RSTS_HALT        0x00000555u
 +#define HAL_PM_WDOG             (HAL_PM_BASE + 0x24u)
 +#define HAL_PM_PASSWORD         0x5A000000u
 +#define HAL_PM_RSTC_FULL_RESET  0x00000020u

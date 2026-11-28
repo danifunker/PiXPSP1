@@ -141,6 +141,14 @@ Return Value:
     UNICODE_STRING HalName;
     HALP_RESOURCE_LIST *Raw;
     HALP_RESOURCE_LIST *Translated;
+    extern VOID HalpRegisterShutdownOff(VOID);
+
+    //
+    // The executive is up: the power manager can be given the way this
+    // machine is turned off (jxreturn.c).
+    //
+
+    HalpRegisterShutdownOff();
 
     Raw = ExAllocatePool(PagedPool, 2 * sizeof(HALP_RESOURCE_LIST));
     if (Raw == NULL) {
