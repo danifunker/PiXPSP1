@@ -463,6 +463,38 @@ release of Wine: `build/get-wine.sh` (fetches the whole release beside the NT tr
 `MODULES` list are built of). Running x86 programs is not part of this: it is planned as a separate,
 optional component.
 
+## East Asian languages (optional)
+
+Nothing of them is installed by setup. They come as XP installs them: Regional and Language Options,
+Languages, "Install files for East Asian languages" (or its unattended form, `rundll32
+shell32,Control_RunDLL intl.cpl,,/f:FILE` with `LanguageGroup=7`, 8, 9 or 10), from the setup files
+the card keeps in `\arm`. The fonts, code pages and keyboard layouts are XP's. The input methods are
+those the port can build:
+
+- **Japanese**: [MZ-IME Japanese Input](https://github.com/katahiromz/mzimeja) (mzimeja, by Katayama
+  Hirofumi MZ, GNU GPL version 3), built unchanged by `build/make-mzimeja.sh` from a clone of its
+  repository beside the NT trees (`build/local.conf`, `MZIMEJA`). No Microsoft tree has the source of
+  a Japanese IME: XP's is the IME of Office. It is the layout "Japanese Input System (MZ-IME)";
+  Alt+` turns it on and off on a keyboard without the Japanese keys. Its licence is on the card and
+  in `%ProgramFiles%\mzimeja\mzimeja.txt`.
+- **Chinese and Korean**: the IMEs XP's tree has the source of (QuanPin, ShuangPin, ZhengMa, NeiMa,
+  Phonetic, ChangJie, Quick, DaYi, Array, Unicode; Korean IME 2000).
+- **Not there**, because no tree has their source: the IMEs of Office (Microsoft Pinyin, New
+  Phonetic, New ChangJie), the IME pad of Office, handwriting, the soft keyboard and voice input.
+  `tools/xpintl.pl` takes their names out of the `intl.inf` of the card (`build/intl-nosource.lst`),
+  so that a language group installs with no question for a file.
+
+Quirks:
+
+- **Log off once after installing a language group.** The programs running in the session that
+  installed it do not get the IME.
+- **A program shows the text as empty boxes where its font has no East Asian characters** and is not
+  one Windows links to an East Asian font: Notepad's Lucida Console is such a font. Choose another in
+  the program (Format, Font: Lucida Sans Unicode, Tahoma, Microsoft Sans Serif, MS Gothic, MS UI
+  Gothic). XP finds a font by itself for any text, through its language pack (`lpk.dll`), which the
+  port does not have yet (GAPS.md); what is typed and converted is right either way.
+- MZ-IME converts a sentence less well than the IME of Office; its own readme says so.
+
 ## Windows Server 2003 source (reference)
 
 The Server 2003 tree (build 3790, `src/nt5src/Source/Win2K3/NT` next to XP SP1's in the same archive) is a second
