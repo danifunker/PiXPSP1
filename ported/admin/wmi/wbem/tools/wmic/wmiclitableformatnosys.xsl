@@ -12,7 +12,13 @@
   of each result where there is more than one.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-<xsl:output method="text"/>
+<!-- (the output as csv.xsl of XP has it, which is XSLT 1.0 and prints: with method="text" the processor of
+     Wine's msxml3 gave WMIC an empty result, 2026-11-27. Lines end with a line feed, which the serializer
+     writes as it is; a carriage return it would write as a character reference) -->
+<xsl:output encoding="utf-8" omit-xml-declaration="yes"/>
+<!-- (the end of a line, from an attribute: MSXML loads a stylesheet without the text nodes that are white space
+     alone, so an xsl:text that holds only a line end is empty when the processor sees it) -->
+<xsl:variable name="nl" select="'&#10;'"/>
 <xsl:variable name="blanks" select="'                                                                                                                                                                                                        '"/>
 <xsl:variable name="first" select="(//INSTANCE)[1]"/>
 <xsl:variable name="server" select="count(//RESULTS) &gt; 1"/>
@@ -69,7 +75,7 @@
     <xsl:for-each select="$cols">
       <xsl:call-template name="cell"><xsl:with-param name="text" select="string(@NAME)"/><xsl:with-param name="width" select="number(substring($widths, (position() - 1) * 5 + 1, 5))"/></xsl:call-template>
     </xsl:for-each>
-    <xsl:text>&#13;&#10;</xsl:text>
+    <xsl:value-of select="$nl"/>
     <xsl:for-each select="//INSTANCE">
       <xsl:variable name="row" select="."/>
       <xsl:if test="$server"><xsl:call-template name="cell"><xsl:with-param name="text" select="string(ancestor::RESULTS[1]/@NODE)"/><xsl:with-param name="width" select="$serverwidth"/></xsl:call-template></xsl:if>
@@ -77,7 +83,7 @@
         <xsl:variable name="name" select="@NAME"/>
         <xsl:call-template name="cell"><xsl:with-param name="text" select="string($row/PROPERTY[@NAME = $name])"/><xsl:with-param name="width" select="number(substring($widths, (position() - 1) * 5 + 1, 5))"/></xsl:call-template>
       </xsl:for-each>
-      <xsl:text>&#13;&#10;</xsl:text>
+      <xsl:value-of select="$nl"/>
     </xsl:for-each>
   </xsl:if>
 </xsl:template>

@@ -892,6 +892,7 @@ PROTECT_FILE_ENTRY PerFiles[] =
     {NULL, L"%systemroot%\\system32\\Setup\\setupqry.dll", NULL},
     {NULL, L"%systemroot%\\system32\\sfc_os.dll", NULL},
     {NULL, L"%systemroot%\\system32\\drivers\\sfloppy.sys", NULL},
+    {NULL, L"%systemroot%\\system32\\sfmapi.dll", NULL},
     {NULL, L"%systemroot%\\system32\\shadow.exe", NULL},
     {NULL, L"%systemroot%\\system32\\shdocvw.dll", NULL},
     {NULL, L"%systemroot%\\system32\\shell32.dll", NULL},

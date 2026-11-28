@@ -83,6 +83,16 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
     # (nothing of Windows Update, which the user left out, 2026-11-22 and 2026-11-26: layout.inf has setup copy
     # none of it, and the data files of the CD that belong to it do not go on the card either)
     rm -f $S/au.inf $S/wuau.adm $S/wuauhelp.chm $S/wuaucpl.cpl.manifest
+    # (a data file the port builds itself goes before the one of the CD: the MISCFILES a component placed in
+    # obj/xp/image, by the record of who placed each, obj/xp/cache/owner. Until 2026-11-27 the card had XP's
+    # file always: the stylesheets of wmic in the XSL of IE 5, the MOF of the event trigger provider without the
+    # methods its tool calls. Images are not taken here: they go by the lists below)
+    m=0; for f in $D/files/*; do b=$(basename $f | tr A-Z a-z); [ -s $O/xp/cache/owner/$b ] || continue
+        e=$(ls $I | grep -ixF "$b" | head -1); [ -n "$e" ] || continue
+        case $b in *.dll|*.exe|*.sys|*.ocx|*.cpl|*.ax|*.drv|*.ime|*.scr|*.tsp|*.acm) continue ;; esac
+        cmp -s $f $I/$e || { cp $I/$e $S/$b; m=$((m + 1)); }
+    done
+    echo "   $m data files of the port in place of those of the CD"
     k=0; while IFS=$'\t' read -r name dir tgt src; do
         b=$(basename "$src"); u=$I/${b%.*}.unresolved
         [ -s "$u" ] && { echo "   not on the card (unresolved names): $name"; continue; }
