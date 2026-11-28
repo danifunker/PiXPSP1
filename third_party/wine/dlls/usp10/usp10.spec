@@ -1,4 +1,4 @@
-@ stub LpkPresent
+@ stdcall LpkPresent()
 @ stdcall ScriptApplyDigitSubstitution(ptr ptr ptr)
 @ stdcall ScriptApplyLogicalWidth(ptr long long ptr ptr ptr ptr ptr ptr)
 @ stdcall ScriptBreak(ptr long ptr ptr)
@@ -39,6 +39,6 @@
 @ stub ScriptSubstituteSingleGlyph
 @ stdcall ScriptTextOut(ptr ptr long long long ptr ptr ptr long ptr long ptr ptr ptr)
 @ stdcall ScriptXtoCP(long long long ptr ptr ptr ptr ptr ptr)
-@ stub UspAllocCache
-@ stub UspAllocTemp
-@ stub UspFreeMem
+@ stdcall UspAllocCache(long ptr)
+@ stdcall UspAllocTemp(long ptr)
+@ stdcall UspFreeMem(ptr)
