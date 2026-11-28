@@ -231,6 +231,20 @@ CAT="perl $R/tools/xpmakecat.pl -osattr 2:5.1 -sign $K/signer.key $K/signer.cer 
 # (the INFs of the CD that name their source disks for x86, ia64 and amd64 only get them for ARM, before the
 # catalog of the INFs is made: tools/xpinfarm.pl; and the INFs are then checked, tools/xpinfaudit.pl, its
 # report in INF-AUDIT.txt beside SETUP-GAPS.txt: what an INF of the card copies that the card has not)
+# The Japanese IME of the port, MZ-IME (GPL version 3; build/make-mzimeja.sh, its tree pixp-build/mzimeja): the
+# IME and its pad of obj/xp/image, the dictionaries and tables of its tree as its author compiled them, its
+# licence; and the intl.inf of the card names them where XP's names the IME of Office, and names no file that
+# no tree has the source of (tools/xpintl.pl, build/intl-nosource.lst): a language group then installs with
+# what the card has. Before the catalogs are made, which sign the INF and the files.
+MZ=$(readlink -f $R/../../mzimeja 2>/dev/null)
+if [ -f $I/mzimeja.ime ] && [ -f $I/imepad.exe ] && [ -n "$MZ" ] && [ -f "$MZ/res/basic.dic" ]; then
+    cp $I/mzimeja.ime $I/imepad.exe $S/
+    for f in basic.dic name.dic postal.dat kanji.dat radical.dat; do cp "$MZ/res/$f" $S/; done
+    { printf 'MZ-IME Japanese Input (mzimeja), by Katayama Hirofumi MZ: https://github.com/katahiromz/mzimeja\r\nBuilt for this system from its source at commit %s, unchanged, by build/make-mzimeja.sh of the port.\r\n\r\n' "$(git -C "$MZ" rev-parse HEAD 2>/dev/null)"; cat "$MZ/LICENSE.txt"; } > $S/mzimeja.txt
+    perl $R/tools/xpintl.pl $S/intl.inf $R/build/intl-nosource.lst $S
+else
+    echo "   not on the card: the Japanese IME (build/make-mzimeja.sh; pixp-build/mzimeja), intl.inf as XP's"
+fi
 perl $R/tools/xpinfarm.pl $S/*.inf $S/*.INF 2>/dev/null
 (ls $S; 7z l $S/driver.cab 2>/dev/null | awk "NR>15 && \$NF ~ /\\./ {print \$NF}") > $T.names 2>/dev/null
 perl $R/tools/xpinfaudit.pl $S $T.names -v > $R/INF-AUDIT.txt 2>/dev/null && grep -E "^[0-9]+ (INFs|files that)" $R/INF-AUDIT.txt | sed "s/^/   INF audit: /"

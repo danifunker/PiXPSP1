@@ -43,6 +43,7 @@ one NT40_PRIVATE  nt40/private   ntos
 one NT40_PUBLIC   nt40/public    sdk/inc
 one PINT_SYSTEM32 pint-system32  MSVCRT.DLL
 one WINE          wine           dlls/oleaut32
+one MZIMEJA       mzimeja        ime/mzimeja.def
 one XPISO         xp-cd.iso      ""
 [ $bad = 0 ] || { echo "set-trees: $bad of the paths above are not as they should be"; exit 1; }
 [ -n "$DRY" ] && echo "set-trees: checked (nothing changed: -n)" || echo "set-trees: the links of $PIXP_BUILD are as build/local.conf has them"

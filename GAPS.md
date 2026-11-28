@@ -50,7 +50,7 @@ host tools) are still built by their own scripts, in no list.
   seen again, not explained.
 - setuperr.log of a clean run in QEMU: 94 entries, nearly all DLLs setup registers and nothing builds.
 
-**Run 40** (2026-11-25, 12:00–13:26, QEMU, the card grown to 8 GB at its first start; card
+**Run 40** (2026-11-25, 12:00â13:26, QEMU, the card grown to 8 GB at its first start; card
 `xp-setup-sd.run40.img.xz`, the installed disk `xp-inst.run40.img`). XP's own setup from text mode to the
 first desktop with no box, on the kernel with the session tables of each session, the new loaders, HAL and
 time service. Seen in it:
@@ -1856,3 +1856,40 @@ probe's result for the shortcut object in the step of the component INFs.
     junction.h and calls InitializeJunctions for g_rgjunc8, the blit tables of the software layer of DirectDraw
     (ddhel), and that layer is in no tree: XP's, Server 2003's, Windows 2000's. Without ddraw.dll: DirectDraw
     programs, and what of DirectShow and the screen savers draws through it.
+- **A Japanese IME from outside: MZ-IME** (2026-11-28; the user: "import another IME so we are able to build
+  them", then "Yes, import it"). No Microsoft tree has the source of a Japanese IME (XP's is the IME of
+  Office, binaries); Chinese and Korean have theirs in XP's tree and the port builds them. MZ-IME Japanese
+  Input (mzimeja, Katayama Hirofumi MZ, https://github.com/katahiromz/mzimeja, **GPL version 3**; its README
+  names Windows 2000, XP and Server 2003) is an IMM32 IME with dictionaries, an IME pad and a dictionary
+  compiler. Its tree is beside the NT trees (`build/local.conf` MZIMEJA, a clone; commit f6d1633 of
+  2026-11-27), never in this repository; the card carries its licence as mzimeja.txt.
+  - `build/make-mzimeja.sh`: mzimeja.ime, imepad.exe, ime_setup32.exe, dict_compile.exe for ARM, from its
+    sources unchanged, with the compiler's own headers and static run-time as its own build has them, and
+    the import libraries of the port. `build/xpcompat.c` gives that run-time what it takes from Windows and XP
+    lacks (FlsAlloc and its kin on thread local storage, EncodePointer, InitializeCriticalSectionEx, the slim
+    reader/writer lock and the condition variable, RtlUnwindEx). *Its C++ exception handling is that of
+    Windows on ARM and is not served by this system: MZ-IME has no try or catch of its own, a throw of the
+    library would end the program it is loaded in.* Thread safe initialization of statics is off (an IME is
+    loaded while the program runs; XP gives such a DLL no thread local storage of its own).
+  - `tools/xpintl.pl`, `build/intl-nosource.lst`: the intl.inf of the card. The layout E0010411 names
+    mzimeja.ime (system32), its dictionaries, tables, pad and licence go to %ProgramFiles%\mzimeja, where it
+    looks for them. Eighty names of files no tree has the source of are named nowhere any more (the IMEs of
+    Office for Japanese and Chinese, the IME pad, handwriting, the soft keyboard and voice of Office, their
+    help, the Thai line breaker), with 35 registry lines and the three layouts of the Chinese IMEs of Office
+    (E0080404, E0090404, E00E0804), also taken out of the input lists of the Chinese locales. What a language
+    group still copies is on the card.
+  - **Seen to work** on the installation of run 43 (the files and the intl.inf put into its setup source by
+    hand): `rundll32 shell32,Control_RunDLL intl.cpl,,/f:` with LanguageGroup=7 and InputLocale=0411:E0010411
+    installs the Japanese group with no question (some twelve minutes), the files where they belong, Preload
+    e0010411 first. In that session no program had the IME loaded; after a restart Notepad has it: Alt+` opens
+    it, "nihongo" is にほんご, the space bar converts to 日本語 with the list of candidates, the status
+    window shows IME ON. *Not yet*: from a card (run 48), the pad, the limited account, Korean and Chinese
+    with the same intl.inf.
+  - **Committed text shows as boxes in Notepad.** The composition and the candidates are drawn by the IME in
+    its own font and are right; the characters Notepad then holds are drawn in Notepad's font (Lucida Console),
+    which has none of them, as empty boxes. XP draws them through the language pack, lpk.dll and Uniscribe
+    (usp10.dll), which looks for a font that has the glyph; the port has neither (above: no source of usp10
+    in XP's tree or Server 2003's). A font with the glyphs chosen in the program (MS Gothic, MS UI Gothic) is
+    expected to show them; *not tried*. This is the next piece for East Asian text, not the IME.
+  - A sentence converts, not always well ("kyouhaiitenkidesu": the first two clauses right, the particle
+    taken for a word): MZ-IME's own readme says as much.
