@@ -1,0 +1,34 @@
+#ntdiff nt/base/crts/libw32/msvcrt.src
+=1 1 12
++#if defined(_M_ARM) || defined(_ARM_)
++; PiXP: as for x86, the member functions by the calling convention of ARM
+=1 90 8
+=1 22 29
+=1 863 1
+=1 14 199
++#if !defined(_M_IA64) && !defined(_M_AMD64) && !defined(_M_ARM) && !defined(_ARM_)
+=1 214 455
++#if defined(_M_ARM) || defined(_ARM_)
++; PiXP: a C++ name for the compiler of the port (eh.h declares it so), and the plain one
++    ?__uncaught_exception@@YA_NXZ
++    __uncaught_exception = ?__uncaught_exception@@YA_NXZ
++#else
+=1 669 1
++#endif
+=1 670 165
++#if defined(_M_ARM) || defined(_ARM_)
++
++; PiXP: what the port of NT 4.0 to ARM exports for the machine. The handler of __try in C is that of
++; ntdll, which reads the scope tables of the compiler of the port (the one of NT 4.0 does not).
++    __C_specific_handler = ntdll.__C_specific_handler
++    __CxxFrameHandler3
++    _dtoul
++    __jump_unwind
++    setjmp
++    _setjmpex
++    _control87
++; (the float forms, exported as on ia64: math.h of ARM declares them as functions)
+=1 842 5
+=1 848 15
+=1 51 1
+=1 836 186

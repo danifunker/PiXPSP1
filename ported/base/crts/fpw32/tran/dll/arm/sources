@@ -1,0 +1,29 @@
+#
+# The transcendentals in the portable C of the run-time (as AMD64 takes them), the floating point control of ARM (PINT).
+#
+
+ARM_SOURCES=..\asincos.c \
+            ..\atan.c \
+            ..\ceil.c \
+            ..\exp.c \
+            ..\fabs.c \
+            ..\floor.c \
+            ..\fmod.c \
+            ..\hypot.c \
+            ..\ldexp.c \
+            ..\log.c \
+            ..\modf.c \
+            ..\pow.c \
+            ..\powhlp.c \
+            ..\sincos.c \
+            ..\sincosh.c \
+            ..\sqrt.c \
+            ..\tan.c \
+            ..\tanh.c \
+            ..\arm\dtoul.asm \
+            ..\arm\filter.c \
+            ..\arm\fpctrl.asm \
+            ..\arm\frnd.asm \
+            ..\arm\huge.asm \
+            ..\arm\ieee.c \
+            ..\arm\fltmath.c

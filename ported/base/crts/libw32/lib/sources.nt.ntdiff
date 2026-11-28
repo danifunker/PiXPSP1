@@ -1,0 +1,6 @@
+#ntdiff nt/base/crts/libw32/lib/sources.nt
+=1 1 36
++# PiXP: no DLLNAME (a quoted define inside quotes, which the build of the port cannot hand to RC whole;
++# neither ntcrt.rc nor ntcrt.src reads it)
++C_DEFINES = -DNT_BUILD
+=1 38 179

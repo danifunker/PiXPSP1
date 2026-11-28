@@ -1,0 +1,10 @@
+#
+# The C run-time on ARM (from the port of NT 4.0, PINT): setjmp and longjmp. The handler of __try in C
+# (arm\chandler.c there) is not taken: msvcrt.dll uses and forwards that of ntdll, which reads the scope
+# tables of the compiler of the port.
+#
+
+ARM_SOURCES=..\arm\jmpuwind.asm \
+            ..\arm\longjmp.asm \
+            ..\arm\setjmp.asm \
+            ..\arm\setjmpex.asm

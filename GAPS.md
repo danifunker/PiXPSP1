@@ -1802,7 +1802,11 @@ probe's result for the shortcut object in the step of the component INFs.
 - **Float and double arguments of an interpreted RPC or COM call** (`com\rpc\ndr20\arm\armargs.cxx`,
   `stubless.asm`, 2026-11-28): taken from d0 - d7 on the client and loaded into them on the server, by the rules
   of the calling convention. rpcrt4 built and the system boots on it. *No call with such an argument has been
-  made yet; a float or double a server routine returns is not kept.*
+  made yet.* A float or double that a routine returns needs nothing here (looked at 2026-11-28): MIDL does
+  not let the interpreter return one. For a procedure that returns floating point or a structure it writes
+  a thunk that stores the value through a pointer (`OutputComplexReturnThunks`, midl\codegen\misccls.cxx;
+  HasComplexReturn in the procedure header, which NdrStubCall2 honours), and on the client the stub takes
+  it out of the union NdrClientCall2 fills. No stub of the build returns one.
 - **Run 46** (2026-11-28, 00:02 to 01:35, slot 2, the card with the kernel of 2026-11-27, the tasklist that
   knows the machine and cimwin32 that names it; the host at a load of 15 and more throughout): no dialog, the
   desktop 93 minutes after the start. On it:
@@ -1916,8 +1920,87 @@ probe's result for the shortcut object in the step of the component INFs.
     Korean was boxes at first: Wine's table of fallback fonts has none for Hangul (its GDI links fonts).
     Now Gulim for Hangul, MS Gothic for kana, MingLiU for Bopomofo, and for Han characters the font of the
     system's code page (932 MS Gothic, 949 Gulim, 950 MingLiU), else SimSun; seen: the Korean line shows.
-    *Not done*: SSA_FIT and justified widths (GetCharacterPlacement with GCP_JUSTIFY gets none), SSA_METAFILE
-    (text into a metafile is written as glyphs), SSA_GCP and SSA_DZWG conventions, clipping at a cluster
-    rather than a character, a string in a double-byte code page (the places are those of the Unicode
-    string). *Not tried*: typing Hebrew or Arabic into an edit control (caret, selection, the mouse), dialogs
-    with RTL reading order, a card built with it and an installation from that card.
+    **Later the same day**: ScriptJustify is written (Wine copied the widths): the difference goes to the
+    kashida places of the best class in whole kashidas, then to the blanks, else between the characters;
+    out of the blanks, then the characters, when the line is to shrink. SSA_FIT gives the language pack the
+    justified widths of the line (it puts the kashidas in itself), the width of the kashida of a font is
+    measured (was 0), and SSA_METAFILE writes the characters of each run as text. *Built, not exercised*: no
+    program here calls GetCharacterPlacement with GCP_JUSTIFY or draws such text into a metafile.
+    **Seen**: Arabic typed into Notepad with the Arabic layout, the reading order switched with Ctrl and
+    the right Shift: the lines stand at the right, joined, digits in their place; a part of a line selected
+    with Shift and the arrows (Right goes back in such a line) is highlighted in its place; a click of the
+    mouse between two words puts the caret there and the next letter goes in at that place.
+    *Not done*: SSA_GCP and SSA_DZWG conventions, clipping at a cluster rather than a character, a string
+    in a double-byte code page (the places are those of the Unicode string). *Not tried*: a mirrored dialog
+    (WS_EX_LAYOUTRTL), an installation from a card with it.
+- **The C run-time of XP, 2026-11-28: msvcrt.dll built of `base\crts` for ARM.** Until now the msvcrt.dll of
+  the card was the one of the port of NT 4.0 (PINT). XP's is now built the way XP builds it: the seventeen
+  component libraries (`crtw32\*\dll`, `fpw32\conv\dll`, `fpw32\tran\dll`), `libw32\lib\dll` (msvcrt.dll,
+  the exports of `libw32\msvcrt.src`), the eight of the client (`*\dlllib`) and `libw32\lib\dlllib`
+  (msvcrt.lib: the import library with the startup code and the helpers a program links into itself, which
+  is published and from then on is the run-time every link of the build takes). All are in
+  `build/xp-components.lst`.
+  - What ARM needs beside XP's sources comes from the port of NT 4.0 (`~/repos/PINT/crt`), as edit scripts
+    over the NT 4.0 tree where it is Microsoft's code: setjmp and longjmp (`misc\arm`), the helpers the
+    compiler calls for division, shifts and conversions (`helper\arm`), the stack probe (`startup\arm`),
+    `_fltused` (`dllstuff\arm`), the floating point control and exception filter (`fpw32\tran\arm`), with the
+    transcendentals and the string routines in the portable C of the run-time (as AMD64 has them).
+  - **C++ exception handling is the frame handler of that port** (`eh\frame.cpp`, `throw.cpp`, the vector
+    constructors, `eh\arm`, `h\ehstate.h`, `h\trnsctrl.h`, `langapi\include\ehdata.h`: those of NT 4.0 with
+    its ARM part, in place of XP's): it is the one that reads the tables of the compiler of the port and
+    unwinds with the RtlUnwind of this system, and is proven. XP's own frame.cpp has ARM in none of its
+    forms. Added to it: `__DestructExceptionObject` and `__uncaught_exception` (counted around the unwind of
+    a frame, as XP counts). *Not there*: `__CxxExceptionFilter`, `__CxxRegisterExceptionObject` and the four
+    with them, which XP exports on x86 alone (not on ia64 or amd64 either).
+  - `__C_specific_handler` is forwarded to ntdll's in the export list (it reads the scope tables of the
+    compiler of the port; the one of NT 4.0 did not, see above): no patched export on the card any more.
+  - The NT 4.0 sources taken are filtered as that port's build filters every source (riscgate, msvcgate,
+    armport, msc2: the tests of the RISC machines take ARM) before the edit script is made.
+  - make-xplib.sh compiles `base/crts` with `-Oi-` (the run-time defines what the compiler has as
+    intrinsics). `closeall.c`: an implicit int. `cv.h`, `trans.h`: the ARM branches. `libw32\lib\sources.nt`:
+    without `-DDLLNAME="..."` (a quoted define the build cannot hand to RC).
+  - **Seen**: every image of the build finds its imports in the new DLL (tools/xpimports.pl over
+    obj/xp/image: none lacks a name of msvcrt.dll).
+  - *Still of NT 4.0*: the static libraries (libc.lib, libcmt.lib, libcntpr.lib of the kernel and ntdll),
+    oldnames.lib, msvcrt40.dll's forwarders. msvcp60.dll is still built with its own copy of the locale state
+    (`crtstate.cpp`), which it no longer needs.
+  - **Seen on the installation of run 47** with the new msvcrt.dll in place of the old (every image still as
+    it was linked, against the client library of NT 4.0): six starts to the desktop; `tasklist /m msvcrt.dll`
+    through WMI lists it in every process; the exception test (`sdktools\ehtest`) passes on every line, as it
+    was and linked again against the new msvcrt.lib; Paint and WordPad (mfc42u.dll) start.
+  - msvcp60.dll links against it with nothing unresolved; the float forms of the math functions (sinf, sqrtf
+    and the rest, which math.h of ARM declares as functions) are exported by the DLL, as XP's of ia64 does
+    (`fpw32\tran\arm\fltmath.c`), no longer linked into each image from `base\crtsup`.
+  - *Not done*: a link of every image against the new msvcrt.lib (they are linked again as they are built
+    again); `write.exe` typed alone in the Run dialog once showed no window (WordPad started by its own name
+    does): not looked into.
+- **mfc42.dll, mfc42u.dll and msvcp60.dll were not in the component list** and so were never built again:
+  their images were of 2026-11-19 and 20, from before the order of SOURCES was kept (2026-11-26) and before
+  C++ exceptions were compiled with unwinding (2026-11-25). In `build/xp-components.lst` now and built: each a
+  quarter larger, the unwind code.
+- **A start that looks hung for a quarter of an hour with a black screen is the disk check** (seen three
+  times on 2026-11-28 after the emulator was stopped without a shutdown): autochk runs, shows nothing on
+  this display, the SD driver moves blocks the whole time (SdhostMoveWords under the timer of SCSIPORT), and
+  the start goes on to the desktop by itself. *The check should show its progress*; and a card pulled or a
+  Pi switched off without a shutdown will do the same on the next start, which may be what "hung" there.
+- **Explorer gone once more** (2026-11-28, the second start with the new msvcrt.dll, of some ten that day):
+  the wallpaper, no taskbar, the process left with no thread. The exit status was not caught (no logger on
+  that start). Seen before on the old kernel and the old run-time; still not explained.
+- **After a shutdown the machine goes on running at full speed** (seen 2026-11-28): the installation of slot 1
+  was shut down from Windows by the user, the screen went black, and its emulator then used more than two
+  host processors for hours. The system neither powers the machine off nor stops its processors (no wait for
+  interrupt in the final halt). A real Pi would stay hot until the plug is pulled. *To do*: the halt of the HAL
+  (and whether the idle loop of a running system waits for an interrupt as it should).
+- **Run 48** (2026-11-28, 14:47 to 16:48, slot 2, the card of that afternoon: XP's own msvcrt.dll, lpk.dll on
+  the Uniscribe of the port, mfc42, mfc42u and msvcp60 built again, MZ-IME and the intl.inf made for it):
+  text setup, the six pages of the wizard, the rest of GUI setup and the first start to the desktop with no
+  dialog. Two hours, most of it the text mode copy (33 minutes to 77 %: the host was loaded, a look-around
+  machine of this project left running after its shutdown among the load). The wizard driver stopped once
+  without a key: the mouse pointer stood in the title band of the Regional page (moved in a VNC viewer), by
+  which it knows a page; moved away, the driver went on. setuperr.log ends with the three DLLs of DirectPlay
+  Voice that are not built (dpvoice, dpvvox, dpvacm: "module could not be found"), as before; *the rest of it
+  was not read*. `tasklist /m msvcrt.dll` lists every process. *Not done on it yet*: a language group from this
+  card, the limited account, the checks of the earlier runs (run47-checks).
+  The card's comparison names one regression, by design: msvcrt.dll has 13 names fewer than the stand-in had
+  (move constructors of the exception classes and a logic_error, which the compiler of today gave the
+  run-time of NT 4.0 and XP's export list does not have); no image imports one.
