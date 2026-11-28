@@ -1,0 +1,23 @@
+# The files intl.inf of XP names for the language groups that no tree has the source of (XP, Server 2003,
+# Windows 2000, NT 4.0): they came into XP as x86 binaries of other groups of Microsoft. tools/xpintl.pl takes
+# their names out of the intl.inf of the card, so that a language group installs with what the port builds.
+# The Japanese IME (imjp*, of Office) is replaced by MZ-IME (build/make-mzimeja.sh); the IMEs of Chinese and
+# Korean that the port builds from XP's tree stay (winpy, winsp, winzm, wingb, phon, chajei, quick, dayi,
+# unicdime, winar30, romanime, imekr61).
+# the Japanese IME of Office and its parts
+imjp81.ime imjp81k.dll imjpcic.dll imjpcus.dll imjpdct.dll imjpdct.exe imjprw.exe imjpuex.exe imjputy.exe
+imjputyc.dll imjpinst.exe imjpinst.ini imjpmig.exe imjpdsvr.exe imjpdadm.exe cplexe.exe
+imjpch.dic imjpcd.dic imjpln.dic imjpnm.dic imjpsb.dic imjpst.dic imjptk.dic imjpzp.dic imjpgn.grm
+jpnpaden.chm imjpcl.chm imjpcl.hlp imjpcle.chm imjpcle.hlp imjpdt.chm imjpdte.chm imjppd.chm imjpsm.chm
+imjpsm.hlp imjpsme.chm imjpsme.hlp imjptu.chm voiceeng.chm voicejp.chm msir3jp.dll
+# the IME pad, handwriting, the soft keyboard and voice input of Office
+imlang.dll imepadsv.exe imepadsm.dll imepaden.hlp padrs411.dll padrs404.dll padrs804.dll
+hwxjpn.dll hwxkor.dll hwxcht.dll imskdic.dll imskf.dll multibox.dll softkey.dll voicepad.dll voicesub.dll
+chtmbx.dll chtskdic.dll chtskf.dll
+# the Chinese IMEs of Office (Microsoft Pinyin, New Phonetic, New ChangJie) and their tools
+pintlgnt.ime pintlphr.exe pmigrate.dll imscinst.exe pintlcsa.dll pintlcsd.dll
+tintlgnt.ime tintlphr.exe tintsetp.exe tmigrate.dll cintime.dll cintlgnt.ime cintsetp.exe
+# the Thai line breaker
+ftlx041e.dll
+# and the help of those IMEs (on the CD as data; of no use without them)
+cintlgnt.chm cintlgnt.cnt cintlgnt.hlp pintlgnt.chm pintlgne.chm tintlgnt.chm tintlgnt.cnt tintlgnt.hlp

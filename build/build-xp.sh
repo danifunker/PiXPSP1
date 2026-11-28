@@ -174,7 +174,7 @@ card)
         done
         [ $ch = 0 ] || { echo ">> the list of protected files changed: sfcfiles.dll"; (cd build && bash make-xplib.sh base/subsys/sm/sfc/files/usa | tail -1); }
     fi
-    for s in "make-xpkernel.sh mp" "make-xpkernel.sh up" make-xptscert.sh make-xptxtsetup.sh make-xpcddata.sh make-xpsetupcard.sh; do
+    for s in "make-xpkernel.sh mp" "make-xpkernel.sh up" "make-mzimeja.sh ime imepad" make-xptscert.sh make-xptxtsetup.sh make-xpcddata.sh make-xpsetupcard.sh; do
         echo ">> build/$s"; bash build/$s > obj/xp/build-xp-step.log 2>&1 || { tail -5 obj/xp/build-xp-step.log; echo ">> build/$s FAILED"; exit 1; }
         tail -1 obj/xp/build-xp-step.log
     done

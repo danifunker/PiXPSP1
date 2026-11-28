@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 503 files
+# 493 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -58,7 +58,6 @@ comsetup.dll
 convert.exe              base/fs/utils/convert base/mvdm/softpc.new/convert base/fs/utils/convert/usa
 cpqdap01.sys             
 crtdll.dll               
-cryptnet.dll             ds/security/cryptoapi/pki/cryptnet
 cscript.exe              
 csseqchk.dll             
 cyycoins.chm             
@@ -131,10 +130,8 @@ dxmrtp.dll               net/tapi/litesabr/filters/dxmrtp net/tapi/skywalker/fil
 dxtmsft.dll              inetcore/mshtml/src/dxt/msft/dll
 dxtrans.dll              inetcore/mshtml/src/dxt/core/dll
 encdec.dll               
-ersvc.dll                admin/pchealth/client/ersvc
 extrac32.exe             
 exts.dll                 sdktools/debuggers/exts/extsdll
-faultrep.dll             admin/pchealth/client/faultrep
 fips.sys                 ds/win32/ntcrypto/fips/driver
 fontsub.dll              
 format.com               base/fs/utils/format base/fs/utils/format/usa
@@ -142,12 +139,10 @@ fp40ext.dll
 ftsrch.dll               
 gcdef.dll                multimedia/directx/gamectrl/gcdef multimedia/directx/gamectrl/default multimedia/directx/gamectrl/gcdef/win9x multimedia/directx/gamectrl/default/win9x multimedia/directx/gamectrl/default/daytona
 glu32.dll                multimedia/opengl/glu/glu32
-gpkcsp.dll               ds/security/csps/gemsafe/gpkcsp
 h323.tsp                 net/tapi/skywalker/h323tsp net/tapi/skywalker/h323/tsp
 h323msp.dll              net/tapi/skywalker/h323msp
 hidphone.tsp             net/tapi/skywalker/hidtsp
 iccvid.dll               
-icm32.dll                windows/core/ntgdi/icm/mscmm/mscmm windows/core/ntgdi/icm/mscmm/mscmm/winnt windows/core/ntgdi/icm/mscmm/mscmm/win95 windows/core/ntgdi/icm/mscmm.w98/mscmm windows/core/ntgdi/icm/mscmm.w98/mscmm/win95
 idq.dll                  inetsrv/query/web/dll
 ifmon.dll                net/rras/netsh/if
 imapi.exe                
@@ -178,7 +173,6 @@ joy.cpl                  shell/osshell/control/joy multimedia/directx/gamectrl/c
 kbdusl.dll               windows/core/ntuser/kbd/all_kbds/kbdusl/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusl/daytona
 kbdusr.dll               windows/core/ntuser/kbd/all_kbds/kbdusr/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusr/daytona
 kd1394.dll               
-kerberos.dll             ds/security/protocols/kerberos/client2/chicago ds/security/protocols/kerberos/client2/winnt5
 kmddsp.tsp               net/tapi/sp/kmddsp
 kodak_dc.icm             
 l3codeca.acm             
@@ -198,7 +192,6 @@ mcdsrv32.dll
 mciole32.dll             multimedia/media/mciole
 mciqtz32.dll             
 mdwmdmsp.dll             
-mf.sys                   base/busdrv/mf
 mfc40.dll                
 mfc40u.dll               
 miglibnt.dll             base/ntsetup/migdlls/src/miglib/dll
@@ -383,7 +376,6 @@ sccsccp.dll
 scrnsave.scr             
 scrobj.dll               
 scrrun.dll               
-sdbinst.exe              
 secdrv.sys               
 services                 
 shdoclc.dll              
@@ -463,7 +455,6 @@ twain_32.dll
 twunk_32.exe             
 txflog.dll               
 unregmp2.exe             
-url.dll                  shell/ext/url/dll
 usb8023.sys              net/rndis/usb8023/win9x net/rndis/usb8023/sys
 usbcamd.sys              drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd1
 usbcamd2.sys             drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd2
@@ -474,7 +465,6 @@ vga.sys                  drivers/video/ms/vga/mini
 webhits.dll              inetsrv/query/apps/webhits
 winhlp32.exe             
 winhstb.exe              
-wlnotify.dll             mergedcomponents/wlnotify
 wmadmod.dll              
 wmadmoe.dll              
 wmasf.dll                
