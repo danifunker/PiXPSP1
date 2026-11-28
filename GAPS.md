@@ -1893,3 +1893,31 @@ probe's result for the shortcut object in the step of the component INFs.
     expected to show them; *not tried*. This is the next piece for East Asian text, not the IME.
   - A sentence converts, not always well ("kyouhaiitenkidesu": the first two clauses right, the particle
     taken for a word): MZ-IME's own readme says as much.
+  - **The language pack, 2026-11-28: lpk.dll of XP on the Uniscribe of Wine.** XP's lpk.dll (its source is in
+    the tree, `windows/core/cslpk/lpk`) is loaded by GDI into every program with a window once a language
+    group is installed, and draws their text through usp10.dll. It does not keep to the documented calls: it
+    reads the string analysis that ScriptStringAnalyse returns as a structure of its own (usp10p.h), and asks
+    for things Wine's ScriptStringAnalyse leaves out. Linked against Wine's usp10 as it was, the Welcome
+    screen and Explorer ended with an access violation as soon as a group was there. Now in
+    `third_party/wine/dlls/gdi32/uniscribe/usp10.c` (recorded in `patches/usp10-standalone.patch`):
+    the analysis starts with the members lpk.dll reads, at its offsets (the string, items, order of the
+    items, break attributes, the glyphs, widths and attributes of the whole line left to right, counts, the
+    size); strings in a code page (iCharset); SSA_HOTKEY, SSA_HIDEHOTKEY and SSA_HOTKEYONLY (the mark taken
+    out, the underline drawn by ScriptStringOut); SSA_RTL; the widths of the caller (piDx); SSA_CLIP by
+    analysing the characters that fit, and the internal SSA_FULLMEASURE and SSA_LPKANSIFALLBACK.
+    `pixp_lpk.c` has the four private exports (LpkPresent, UspAllocCache, UspAllocTemp, UspFreeMem).
+    **Seen** on the installation of run 47 with the groups 7, 12 and 13: the Welcome screen, the logon and
+    Explorer as before; Notepad in Lucida Console shows Japanese and Chinese (a font that has the glyphs is
+    found), Hebrew from right to left, Arabic joined, with the digits after it where the bidirectional rules
+    put them; the menus with their underlines. The "boxes" of the entry above are gone with it.
+    Hebrew typed into Notepad (layout switched with Alt+Shift) goes in from right to left and a part of it
+    selected is highlighted in its own width (Wine's ScriptStringOut painted the highlight to the right end
+    of the line, and each item its background from its left edge on; the background is now painted once).
+    Korean was boxes at first: Wine's table of fallback fonts has none for Hangul (its GDI links fonts).
+    Now Gulim for Hangul, MS Gothic for kana, MingLiU for Bopomofo, and for Han characters the font of the
+    system's code page (932 MS Gothic, 949 Gulim, 950 MingLiU), else SimSun; seen: the Korean line shows.
+    *Not done*: SSA_FIT and justified widths (GetCharacterPlacement with GCP_JUSTIFY gets none), SSA_METAFILE
+    (text into a metafile is written as glyphs), SSA_GCP and SSA_DZWG conventions, clipping at a cluster
+    rather than a character, a string in a double-byte code page (the places are those of the Unicode
+    string). *Not tried*: typing Hebrew or Arabic into an edit control (caret, selection, the mouse), dialogs
+    with RTL reading order, a card built with it and an installation from that card.

@@ -467,16 +467,16 @@ const scriptData scriptInformation[] = {
      MS_MAKE_TAG('h','a','n','i'), L"SimSun"},
     {{Script_Ideograph, 0, 0, 0, 0, 0, 0, { 0,0,0,0,0,0,0,0,0,0,0}},
      {LANG_ENGLISH, 0, 0, 0, 0, ANSI_CHARSET, 0, 0, 0, 0, 0, 0, 1, 0, 0},
-     MS_MAKE_TAG('h','a','n','i'), L""},
+     MS_MAKE_TAG('h','a','n','i'), L"SimSun"},   /* PiXP: was none */
     {{Script_Bopomofo, 0, 0, 0, 0, 0, 0, { 0,0,0,0,0,0,0,0,0,0,0}},
      {LANG_ENGLISH, 0, 0, 0, 0, ANSI_CHARSET, 0, 0, 0, 0, 0, 0, 1, 0, 0},
-     MS_MAKE_TAG('b','o','p','o'), L""},
+     MS_MAKE_TAG('b','o','p','o'), L"MingLiU"},   /* PiXP: was none */
     {{Script_Kana, 0, 0, 0, 0, 0, 0, { 0,0,0,0,0,0,0,0,0,0,0}},
      {LANG_ENGLISH, 0, 0, 0, 0, ANSI_CHARSET, 0, 0, 0, 0, 0, 0, 1, 0, 0},
-     MS_MAKE_TAG('k','a','n','a'), L"SimSun"},
+     MS_MAKE_TAG('k','a','n','a'), L"MS Gothic"},   /* PiXP: was SimSun */
     {{Script_Hangul, 0, 0, 0, 0, 0, 0, { 0,0,0,0,0,0,0,0,0,0,0}},
      {LANG_KOREAN, 0, 1, 0, 1, DEFAULT_CHARSET, 0, 0, 0, 0, 0, 0, 1, 0, 0},
-     MS_MAKE_TAG('h','a','n','g'), L""},
+     MS_MAKE_TAG('h','a','n','g'), L"Gulim"},   /* PiXP: was none (Wine links fonts in its GDI) */
     {{Script_Yi, 0, 0, 0, 0, 0, 0, { 0,0,0,0,0,0,0,0,0,0,0}},
      {LANG_ENGLISH, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, 0, 0, 1, 0, 0},
      MS_MAKE_TAG('y','i',' ',' '), L"Microsoft Yi Baiti"},
@@ -622,7 +622,65 @@ enum stringanalysis_flags
     SCRIPT_STRING_ANALYSIS_FLAGS_INVALID = 0x2,
 };
 
+/* PiXP: what the language pack of Windows XP (lpk.dll) reads of a string analysis. That DLL does not
+   only use the ScriptString calls: it looks into the analysis itself, so the analysis of this Uniscribe
+   starts with the members it looks at, at the places where it expects them (32-bit: the offsets are
+   checked below). The members between them are of no interest to it and are left as room. Written for
+   this port from what lpk.dll does with each member. */
+struct xp_string_analysis
+{
+    HDC             hdc;             /*   0 */
+    DWORD           flags;           /*   4  the SSA_ flags of the call */
+    BYTE            room1[32];
+    WCHAR          *in_chars;        /*  40  the string analysed, in Unicode, without the hotkey mark */
+    int             in_count;        /*  44 */
+    int             hotkey_pos;      /*  48  -1: none */
+    int             max_extent;      /*  52 */
+    const int      *dx;              /*  56 */
+    BYTE            room2[12];
+    int             max_items;       /*  72 */
+    SCRIPT_ITEM    *items;           /*  76 */
+    BYTE           *levels;          /*  80 */
+    int            *vis_to_log;      /*  84  the item at each place, left to right */
+    BYTE            room3[8];
+    SCRIPT_LOGATTR *log_attr;        /*  96  with SSA_BREAK, else none */
+    int             max_glyphs;      /* 100 */
+    WORD           *glyphs;          /* 104  all glyphs of the line, left to right */
+    WORD           *log_clust;       /* 108 */
+    SCRIPT_VISATTR *vis_attr;        /* 112 */
+    int            *advance;         /* 116 */
+    int            *justify;         /* 120  none: this Uniscribe does not justify a line */
+    GOFFSET        *goffset;         /* 124 */
+    BYTE            room4[128];
+    int             item_count;      /* 256 */
+    int             out_glyphs;      /* 260 */
+    int             out_chars;       /* 264  the characters that fit, with SSA_CLIP */
+    ABC             abc;             /* 268 */
+    SIZE            size;            /* 280  of the whole line */
+    void           *client;          /* 288 */
+    SCRIPT_CACHE    cache[29];       /* 292  [0]: of the font of the caller */
+    HFONT           font[29];        /* 408 */
+};
+#ifndef _WIN64
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, in_chars) == 40);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, items) == 76);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, log_attr) == 96);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, item_count) == 256);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, size) == 280);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, cache) == 292);
+C_ASSERT(sizeof(struct xp_string_analysis) == 524);
+#endif
+
+/* PiXP: flags of ScriptStringAnalyse that only the language pack passes */
+#define XP_SSA_FULLMEASURE     0x04000000  /* the whole width, and how many characters fit */
+#define XP_SSA_LPKANSIFALLBACK 0x08000000  /* font fallback, for a call that came in as ANSI */
+#define XP_SSA_HOTKEYMASK      (SSA_HOTKEY | SSA_HIDEHOTKEY)
+
 typedef struct {
+    struct xp_string_analysis xp;   /* PiXP: first, see above */
+    WCHAR *text;                    /* PiXP: the string analysed (xp.in_chars) */
+    int hotkey;                     /* PiXP: the character to underline, or -1 */
+    BOOL nothing_fits;              /* PiXP: clipped to no character at all */
     HDC hdc;
     DWORD ssa_flags;
     DWORD flags;
@@ -1886,12 +1944,180 @@ static void find_fallback_font(enum usp10_script scriptid, WCHAR *FaceName)
     }
     else
         lstrcpyW(FaceName,scriptInformation[scriptid].fallbackFont);
+
+    /* PiXP: Han characters in the font of the East Asian language of the system, if it has one
+       (the same character is drawn differently in each); else that of Simplified Chinese, as in Wine */
+    if (scriptid == Script_CJK_Han || scriptid == Script_Ideograph)
+    {
+        switch (GetACP())
+        {
+        case 932: lstrcpyW(FaceName, L"MS Gothic"); break;
+        case 949: lstrcpyW(FaceName, L"Gulim"); break;
+        case 950: lstrcpyW(FaceName, L"MingLiU"); break;
+        }
+    }
 }
 
 /***********************************************************************
  *      ScriptStringAnalyse (USP10.@)
  *
  */
+/* PiXP: the string to analyse, as Unicode and of this analysis: an ANSI string in the code page of its
+   character set, and with SSA_HOTKEY the first mark of a hotkey taken out ("&&" is one "&"). Gives the
+   place of the character after the mark. */
+static WCHAR *xp_working_string(const void *string, int *count, int charset, DWORD flags, int *hotkey)
+{
+    WCHAR *text;
+    int len = *count, i, j;
+
+    *hotkey = -1;
+    if (charset != -1)
+    {
+        CHARSETINFO csi;
+        UINT cp = CP_ACP;
+
+        if (charset != DEFAULT_CHARSET && TranslateCharsetInfo((DWORD *)(INT_PTR)charset, &csi, TCI_SRCCHARSET))
+            cp = csi.ciACP;
+        if (!(text = calloc(len + 1, sizeof(*text)))) return NULL;
+        len = MultiByteToWideChar(cp, 0, string, len, text, len);
+        if (len < 1)
+        {
+            free(text);
+            return NULL;
+        }
+    }
+    else
+    {
+        if (!(text = calloc(len + 1, sizeof(*text)))) return NULL;
+        memcpy(text, string, len * sizeof(*text));
+    }
+
+    if ((flags & XP_SSA_HOTKEYMASK) && !(flags & SSA_PASSWORD))
+    {
+        for (i = 0, j = 0; i < len; i++)
+        {
+            if (text[i] == '&' && i + 1 < len)
+            {
+                if (text[i + 1] != '&' && *hotkey < 0) *hotkey = j;
+                i++;
+            }
+            text[j++] = text[i];
+        }
+        if (j) len = j;
+    }
+    text[len] = 0;
+    *count = len;
+    return text;
+}
+
+/* PiXP: the advance widths the caller gives for the characters of an item (the lpDx of ExtTextOut), put
+   on its glyphs: a cluster gets the sum of its characters, on the glyph that ends it. */
+static void xp_apply_widths(const int *dx, int chars, const WORD *log_clust, int *advance, int glyphs, BOOL rtl)
+{
+    int i, first, k, width, have;
+
+    for (i = 0; i < chars; )
+    {
+        int next = i, g0, g1;
+
+        width = 0;
+        while (next < chars && log_clust[next] == log_clust[i]) width += dx[next++];
+        /* the glyphs of this cluster: from its own to the one before that of the next cluster */
+        if (rtl)
+        {
+            g1 = log_clust[i];
+            g0 = next < chars ? log_clust[next] + 1 : 0;
+        }
+        else
+        {
+            g0 = log_clust[i];
+            g1 = next < chars ? log_clust[next] - 1 : glyphs - 1;
+        }
+        if (g0 < 0) g0 = 0;
+        if (g1 >= glyphs) g1 = glyphs - 1;
+        if (g0 <= g1)
+        {
+            first = rtl ? g0 : g1;      /* the glyph the difference goes to: the last of the cluster in reading order */
+            for (k = g0, have = 0; k <= g1; k++) have += advance[k];
+            advance[first] += width - have;
+        }
+        i = next;
+    }
+}
+
+static void xp_free_header(struct xp_string_analysis *xp)
+{
+    free(xp->vis_to_log);
+    free(xp->levels);
+    free(xp->glyphs);
+    free(xp->vis_attr);
+    free(xp->advance);
+    free(xp->goffset);
+    xp->vis_to_log = NULL;
+    xp->levels = NULL;
+    xp->glyphs = NULL;
+    xp->vis_attr = NULL;
+    xp->advance = NULL;
+    xp->goffset = NULL;
+}
+
+/* PiXP: fill in what the language pack reads, when the analysis is complete. */
+static HRESULT xp_fill_header(StringAnalysis *analysis, DWORD flags, int max_extent, const int *dx)
+{
+    struct xp_string_analysis *xp = &analysis->xp;
+    int i, total = 0, pos = 0;
+
+    xp->hdc = analysis->hdc;
+    xp->flags = flags;
+    xp->in_chars = analysis->text;
+    xp->in_count = analysis->clip_len;
+    xp->hotkey_pos = analysis->hotkey;
+    xp->max_extent = max_extent;
+    xp->dx = dx;
+    xp->max_items = analysis->numItems + 1;
+    xp->items = analysis->pItem;
+    xp->item_count = analysis->numItems;
+    xp->log_attr = analysis->logattrs;
+    xp->out_chars = analysis->clip_len;
+
+    if (!(xp->vis_to_log = calloc(analysis->numItems + 1, sizeof(*xp->vis_to_log)))) return E_OUTOFMEMORY;
+    if (!(xp->levels = calloc(analysis->numItems + 1, sizeof(*xp->levels)))) return E_OUTOFMEMORY;
+    for (i = 0; i < analysis->numItems; i++)
+    {
+        xp->vis_to_log[analysis->logical2visual[i]] = i;
+        xp->levels[i] = analysis->pItem[i].a.s.uBidiLevel;
+    }
+
+    if (!analysis->glyphs) return S_OK;
+
+    for (i = 0; i < analysis->numItems; i++) total += analysis->glyphs[i].numGlyphs;
+    xp->glyphs = calloc(total + 1, sizeof(*xp->glyphs));
+    xp->vis_attr = calloc(total + 1, sizeof(*xp->vis_attr));
+    xp->advance = calloc(total + 1, sizeof(*xp->advance));
+    xp->goffset = calloc(total + 1, sizeof(*xp->goffset));
+    if (!xp->glyphs || !xp->vis_attr || !xp->advance || !xp->goffset) return E_OUTOFMEMORY;
+
+    xp->size.cx = xp->size.cy = 0;
+    for (i = 0; i < analysis->numItems; i++)
+    {
+        const StringGlyphs *item = &analysis->glyphs[xp->vis_to_log[i]];
+        int j;
+
+        memcpy(xp->glyphs + pos, item->glyphs, item->numGlyphs * sizeof(*xp->glyphs));
+        memcpy(xp->vis_attr + pos, item->psva, item->numGlyphs * sizeof(*xp->vis_attr));
+        memcpy(xp->advance + pos, item->piAdvance, item->numGlyphs * sizeof(*xp->advance));
+        memcpy(xp->goffset + pos, item->pGoffset, item->numGlyphs * sizeof(*xp->goffset));
+        pos += item->numGlyphs;
+        for (j = 0; j < item->numGlyphs; j++) xp->size.cx += item->piAdvance[j];
+        if (item->sc && item->sc->tm.tmHeight > xp->size.cy) xp->size.cy = item->sc->tm.tmHeight;
+    }
+    xp->out_glyphs = xp->max_glyphs = total;
+    xp->abc.abcB = xp->size.cx;
+    xp->cache[0] = analysis->numItems ? (SCRIPT_CACHE)analysis->glyphs[0].sc : NULL;
+    xp->font[0] = GetCurrentObject(analysis->hdc, OBJ_FONT);
+    return S_OK;
+}
+
 HRESULT WINAPI ScriptStringAnalyse(HDC hdc, const void *pString, int cString,
                                    int cGlyphs, int iCharset, DWORD dwFlags,
                                    int iReqWidth, SCRIPT_CONTROL *psControl,
@@ -1912,11 +2138,6 @@ HRESULT WINAPI ScriptStringAnalyse(HDC hdc, const void *pString, int cString,
           hdc, pString, cString, cGlyphs, iCharset, dwFlags, iReqWidth,
           psControl, psState, piDx, pTabdef, pbInClass, pssa);
 
-    if (iCharset != -1)
-    {
-        FIXME("Only Unicode strings are supported\n");
-        return E_INVALIDARG;
-    }
     if (cString < 1 || !pString) return E_INVALIDARG;
     if ((dwFlags & SSA_GLYPHS) && !hdc) return E_PENDING;
 
@@ -1924,6 +2145,11 @@ HRESULT WINAPI ScriptStringAnalyse(HDC hdc, const void *pString, int cString,
         return E_OUTOFMEMORY;
     if (!(analysis->pItem = calloc(num_items, sizeof(*analysis->pItem))))
         goto error;
+    /* PiXP: ANSI strings and the hotkey mark; the analysis keeps the string */
+    if (dwFlags & XP_SSA_LPKANSIFALLBACK) dwFlags |= SSA_FALLBACK;
+    if (!(analysis->text = xp_working_string(pString, &cString, iCharset, dwFlags, &analysis->hotkey)))
+        goto error;
+    pString = analysis->text;
 
     /* FIXME: handle clipping */
     analysis->clip_len = cString;
@@ -1934,6 +2160,8 @@ HRESULT WINAPI ScriptStringAnalyse(HDC hdc, const void *pString, int cString,
         sState = *psState;
     else
         memset(&sState, 0, sizeof(SCRIPT_STATE));
+    /* PiXP: the reading order of the line is that of the flag, whatever the state says */
+    sState.uBidiLevel = (dwFlags & SSA_RTL) ? 1 : 0;
 
     if (psControl)
         sControl = *psControl;
@@ -2051,6 +2279,11 @@ HRESULT WINAPI ScriptStringAnalyse(HDC hdc, const void *pString, int cString,
             if (originalFont)
                 SelectObject(hdc,originalFont);
 
+            /* PiXP: the widths of the caller */
+            if (piDx && SUCCEEDED(hr) && analysis->hotkey < 0)
+                xp_apply_widths(piDx + analysis->pItem[i].iCharPos, cChar, pwLogClust, piAdvance, numGlyphsReturned,
+                                analysis->pItem[i].a.fRTL && !analysis->pItem[i].a.fLogicalOrder);
+
             if (dwFlags & SSA_TAB)
             {
                 int tabi = 0;
@@ -2082,12 +2315,84 @@ HRESULT WINAPI ScriptStringAnalyse(HDC hdc, const void *pString, int cString,
     ScriptLayout(analysis->numItems, BidiLevel, NULL, analysis->logical2visual);
     free(BidiLevel);
 
+    /* PiXP: the members the language pack reads; then SSA_CLIP, which Wine leaves out */
+    if (iString) memcpy(analysis->text, iString, cString * sizeof(WCHAR));
+    if (FAILED(hr = xp_fill_header(analysis, dwFlags, iReqWidth, piDx)))
+        goto error;
+
+    if ((dwFlags & SSA_GLYPHS) && (dwFlags & (SSA_CLIP | XP_SSA_FULLMEASURE)) && iReqWidth >= 0
+        && analysis->xp.size.cx > iReqWidth)
+    {
+        int *widths = calloc(cString, sizeof(*widths));
+        int fit = 0, width = 0;
+
+        if (!widths)
+        {
+            hr = E_OUTOFMEMORY;
+            goto error;
+        }
+        ScriptStringGetLogicalWidths(analysis, widths);
+        while (fit < cString && width + widths[fit] <= iReqWidth) width += widths[fit++];
+        free(widths);
+
+        if (dwFlags & XP_SSA_FULLMEASURE)
+            analysis->xp.out_chars = fit;       /* the line stays whole */
+        else if (!fit)
+        {
+            analysis->xp.out_chars = analysis->clip_len = 0;
+            analysis->xp.size.cx = 0;
+            analysis->nothing_fits = TRUE;
+        }
+        else
+        {
+            /* the line is the characters that fit: analyse those */
+            SCRIPT_STRING_ANALYSIS clipped = NULL;
+            StringAnalysis *short_analysis;
+            SCRIPT_STRING_ANALYSIS whole = analysis;
+
+            hr = ScriptStringAnalyse(hdc, analysis->text, fit, cGlyphs, -1,
+                                     dwFlags & ~(SSA_CLIP | XP_SSA_HOTKEYMASK | SSA_PASSWORD),
+                                     -1, psControl, psState, piDx, pTabdef, pbInClass, &clipped);
+            if (FAILED(hr)) goto error;
+            short_analysis = clipped;
+            short_analysis->ssa_flags = dwFlags;
+            short_analysis->xp.flags = dwFlags;
+            short_analysis->xp.max_extent = iReqWidth;
+            short_analysis->hotkey = short_analysis->xp.hotkey_pos = analysis->hotkey < fit ? analysis->hotkey : -1;
+            free(iString);
+            ScriptStringFree(&whole);
+            *pssa = clipped;
+            return S_OK;
+        }
+    }
+    if (dwFlags & SSA_GLYPHS)
+    {
+        analysis->sz = analysis->xp.size;
+        analysis->flags |= SCRIPT_STRING_ANALYSIS_FLAGS_SIZE;
+    }
+
     *pssa = analysis;
     free(iString);
     return S_OK;
 
 error:
     free(iString);
+    if (analysis->glyphs)
+    {
+        for (i = 0; i < analysis->numItems; i++)
+        {
+            free(analysis->glyphs[i].glyphs);
+            free(analysis->glyphs[i].pwLogClust);
+            free(analysis->glyphs[i].piAdvance);
+            free(analysis->glyphs[i].psva);
+            free(analysis->glyphs[i].pGoffset);
+            if (analysis->glyphs[i].fallbackFont)
+                DeleteObject(analysis->glyphs[i].fallbackFont);
+            ScriptFreeCache((SCRIPT_CACHE *)&analysis->glyphs[i].sc);
+        }
+    }
+    xp_free_header(&analysis->xp);
+    free(analysis->text);
     free(analysis->glyphs);
     free(analysis->logattrs);
     free(analysis->pItem);
@@ -2230,6 +2535,29 @@ static HRESULT SS_ItemOut( SCRIPT_STRING_ANALYSIS ssa,
         }
     }
 
+    /* PiXP: the selected part is painted in its own width only. Wine left the rectangle open to the right
+       end of the line: with ETO_OPAQUE (the edit control of XP passes it) the highlight covered whatever
+       stands to the right of the selection. */
+    if (fSelected)
+    {
+        int width = 0;
+
+        for (i = 0; i < cGlyphs; i++) width += analysis->glyphs[iItem].piAdvance[iGlyph + i];
+        if (!prc)
+        {
+            crc.top = iY;
+            crc.bottom = iY + analysis->glyphs[iItem].sc->tm.tmHeight;
+        }
+        crc.left = iX + off_x;
+        crc.right = crc.left + width;
+        if (prc)
+        {
+            if (crc.left < prc->left) crc.left = prc->left;
+            if (crc.right > prc->right) crc.right = prc->right;
+        }
+        uOptions |= ETO_OPAQUE | ETO_CLIPPED;
+    }
+
     hr = ScriptTextOut(analysis->hdc,
                        (SCRIPT_CACHE *)&analysis->glyphs[iItem].sc, iX + off_x,
                        iY, uOptions, &crc, &analysis->pItem[iItem].a, NULL, 0,
@@ -2250,6 +2578,38 @@ static HRESULT SS_ItemOut( SCRIPT_STRING_ANALYSIS ssa,
         SelectObject(analysis->hdc, oldFont);
 
     return hr;
+}
+
+/* PiXP: the underline of the hotkey of a line analysed with SSA_HOTKEY (the language pack draws the text
+   of menus and dialogs through ScriptStringOut and expects it there): one pixel under the base line, as
+   wide as the character, in the colour of the text. */
+static void xp_hotkey_underline(SCRIPT_STRING_ANALYSIS ssa, int x, int y)
+{
+    StringAnalysis *analysis = ssa;
+    HDC hdc = analysis->hdc;
+    TEXTMETRICW tm;
+    COLORREF old;
+    UINT align;
+    RECT rc;
+    int x0, x1;
+
+    if (analysis->hotkey < 0 || analysis->hotkey >= analysis->clip_len) return;
+    if (ScriptStringCPtoX(ssa, analysis->hotkey, FALSE, &x0) != S_OK) return;
+    if (ScriptStringCPtoX(ssa, analysis->hotkey, TRUE, &x1) != S_OK) return;
+    if (!GetTextMetricsW(hdc, &tm)) return;
+
+    align = GetTextAlign(hdc);
+    if ((align & TA_BASELINE) == TA_BASELINE) y += 1;
+    else if (align & TA_BOTTOM) y += 1 - tm.tmDescent;
+    else y += tm.tmAscent + 1;
+
+    rc.left = x + min(x0, x1);
+    rc.right = x + max(x0, x1);
+    rc.top = y;
+    rc.bottom = y + 1;
+    old = SetBkColor(hdc, GetTextColor(hdc));
+    ExtTextOutW(hdc, 0, 0, ETO_OPAQUE | ETO_IGNORELANGUAGE, &rc, NULL, 0, NULL);
+    SetBkColor(hdc, old);
 }
 
 /***********************************************************************
@@ -2292,12 +2652,29 @@ HRESULT WINAPI ScriptStringOut(SCRIPT_STRING_ANALYSIS ssa,
     if (!(analysis = ssa)) return E_INVALIDARG;
     if (!(analysis->ssa_flags & SSA_GLYPHS)) return E_INVALIDARG;
 
+    /* PiXP: a line clipped to nothing; with SSA_HOTKEYONLY the underline alone */
+    if (analysis->nothing_fits) return S_OK;
+    /* PiXP: the background of the whole rectangle once, not by each item from its left edge to the right end
+       (an item drawn later would wipe out one that stands to its right) */
+    if ((uOptions & ETO_OPAQUE) && prc)
+    {
+        ExtTextOutW(analysis->hdc, 0, 0, ETO_OPAQUE | ETO_IGNORELANGUAGE | (uOptions & ETO_CLIPPED), prc, NULL, 0, NULL);
+        uOptions &= ~ETO_OPAQUE;
+    }
+    if ((analysis->ssa_flags & XP_SSA_HOTKEYMASK) == XP_SSA_HOTKEYMASK)
+    {
+        xp_hotkey_underline(ssa, iX, iY);
+        return S_OK;
+    }
+
     for (item = 0; item < analysis->numItems; item++)
     {
         hr = SS_ItemOut( ssa, iX, iY, analysis->logical2visual[item], -1, -1, uOptions, prc, FALSE, fDisabled);
         if (FAILED(hr))
             return hr;
     }
+    if ((analysis->ssa_flags & XP_SSA_HOTKEYMASK) == SSA_HOTKEY)
+        xp_hotkey_underline(ssa, iX, iY);
 
     if (iMinSel < iMaxSel && (iMinSel > 0 || iMaxSel > 0))
     {
@@ -2491,6 +2868,8 @@ HRESULT WINAPI ScriptStringFree(SCRIPT_STRING_ANALYSIS *pssa)
         free(analysis->glyphs);
     }
 
+    xp_free_header(&analysis->xp);
+    free(analysis->text);
     free(analysis->pItem);
     free(analysis->logattrs);
     free(analysis->logical2visual);
