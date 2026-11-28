@@ -1825,3 +1825,34 @@ probe's result for the shortcut object in the step of the component INFs.
   rpcrt4 of the night, the host loaded): all good, the desktop after 145 to 235 seconds, no exception in
   Explorer, logonui and userinit ending with status 0. The Explorer that was gone once (2026-11-27, the older
   kernel) has not come back in 12 + 4 + 3 starts on the new one. *That is not proof it is gone.*
+- **Unresolved images filled, 2026-11-28 (morning)**: `kerberos.dll` (the last name: three sources of the smart
+  card code define `_X86_` where the machine is none they know, sclogon2.cpp, sclogon.cpp, waitsam.cpp; ARM
+  added), `cryptnet.dll` (`ds/security/cryptoapi/pki/rpor` was not in the list), `wlnotify.dll` (certprop of
+  the smart card controls, and `termsrv\notify`, which XP's tree does not have: Server 2003's, with the fixed
+  name of the pipe of XP's exec server, `ported/termsrv/notify`), `gpkcsp.dll` (gemcomp), `sdbinst.exe`
+  (sdbapi/win32u), `thawbrkr.dll` (`inetsrv/intlwb/thai2/sth` was not in the queue), `mf.sys`. None of the
+  first three was on a card before: On the installation of run 46 with the three put there: two logged starts good (the desktop after 145 and
+  170 seconds); winlogon now raises a C++ exception and catches it (the certificate propagation of wlnotify,
+  no smart card service asked).
+  - Cannot be finished from these trees: `ipsecsvc.dll` (the IKE functions are of oakley.dll, in no tree),
+    `fips.sys` (desparityonkey and two more of the RSA library that came as a binary), `setupdd.sys` (the
+    MSZIP and Quantum compressors; the port's text setup is its own).
+  - **The C run-time is still NT 4.0's** (PiNT's MSVCRT.DLL): CompatUI wants btowc, wctob, _Getctype, _Tolower,
+    _Toupper; msvcrt40 wants __pioinfo and __badioinfo; wowfaxui wcstok; tsvmap printf by import. XP's
+    `base\crts` built for ARM, with the machine-dependent files of the NT 4.0 port, is the piece that ends
+    these and is not begun.
+- **The language groups, by what the card lacks** (intl.inf, the copy sections of each LG_INSTALL): groups 1 to 6
+  (Western Europe, Central Europe, Baltic, Greek, Cyrillic, Turkic) lack nothing. Groups 11 to 17 (Thai, Hebrew,
+  Arabic, Vietnamese, Indic, Georgian, Armenian) lack ftlx041e.dll, in no tree (thawbrkr.dll is built now). Groups
+  7 to 10 (Japanese, Korean, the two Chinese) share one list and lack 47 files, of which the trees have source
+  for none but what the queue builds already: the IMEs of Office (imjp81, pintlgnt, cintlgnt, tintlgnt), the
+  IME pad, handwriting, the soft keyboard, voice, cplexe.exe. *The user is to say* whether intl.inf of the card
+  may leave out what cannot be built, so that Korean with the IME that is built (imekr61.ime) installs.
+- **More images that link, 2026-11-28**: `url.dll` (its library `shell/ext/url/srcc` was in no list; cfmacros.h
+  took the address of member functions without `&`), `icm32.dll` (lh_core and lh_open of mscmm), `faultrep.dll`
+  and `ersvc.dll` (fhclicfg/lite, pfcommon, pftn of PC Health's client). In the lists now, with
+  `inetsrv/query/cifrmwrk/indexing` (cidaemon still wants two names).
+  - `ddraw.dll` cannot be finished: `ddraw/main` (not in the list; 34 of its 35 sources compile) includes
+    junction.h and calls InitializeJunctions for g_rgjunc8, the blit tables of the software layer of DirectDraw
+    (ddhel), and that layer is in no tree: XP's, Server 2003's, Windows 2000's. Without ddraw.dll: DirectDraw
+    programs, and what of DirectShow and the screen savers draws through it.

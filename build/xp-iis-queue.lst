@@ -20,6 +20,7 @@ inetsrv/iis/svcs/staxcore/trace
 inetsrv/iis/svcs/ftp/perfmon
 inetsrv/iis/svcs/ftp/mib
 inetsrv/iis/svcs/w3/filters/compress/gzip
+inetsrv/iis/svcs/cmp/webdav/_crc
 inetsrv/iis/svcs/cmp/webdav/httpext
 inetsrv/iis/svcs/w3/mib
 inetsrv/iis/svcs/w3/gateways/odbc

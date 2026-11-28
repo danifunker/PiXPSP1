@@ -1,0 +1,8 @@
+#ntdiff nt/shell/ext/url/cfmacros.h
+=1 1 85
++    &CClassFactory::QueryInterface, 
++    &CClassFactory::AddRef,
++    &CClassFactory::Release,
++    &CClassFactory::CreateInstance,
++    &CClassFactory::LockServer
+=1 91 39
