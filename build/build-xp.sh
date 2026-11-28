@@ -25,6 +25,8 @@
 #   build/build-xp.sh srcorder        build again the components whose image has C++ constructors of more than
 #                                     one of its own objects and was linked before the build kept the order of
 #                                     SOURCES (2026-11-26). Does nothing once all are done
+#   build/build-xp.sh misc            build again the components whose MISCFILES in obj/xp/image are not their own
+#                                     (tools/xpmiscaudit.pl): a data file of XP left beside an image of the port
 #   build/build-xp.sh compare [OLD [NEW]]   a card against the last good one, pixp-build/xp-setup-sd.good.img.xz:
 #                                     files gone, images shrunk or without exports they had (tools/xpcardcmp.pl)
 #
@@ -200,6 +202,12 @@ srcorder)
     # (in the order of the list)
     grep -ixFf "$T" "$ALL" > "$T.new"; grep -vixFf "$ALL" "$T" >> "$T.new"; mv "$T.new" "$T"
     if [ -s "$T" ]; then NOCACHE=1 build_list "$T"; else echo ">> every such image is linked in the order of SOURCES already"; fi ;;
+misc)
+    # build/build-xp.sh misc: the components one of whose MISCFILES is in obj/xp/image as another file than theirs
+    # (tools/xpmiscaudit.pl), built again with TAKE=1, which places the file and makes it theirs.
+    sync_tree; all_list; T=$W/obj/xp/misc.lst
+    perl "$REPO/tools/xpmiscaudit.pl" "$ALL" "$W/obj/xp/image" "$W/ported" "$W/../XPSP1" | cut -d" " -f1 | sort -u > "$T"
+    if [ -s "$T" ]; then TAKE=1 NOCACHE=1 build_list "$T"; else echo ">> every MISCFILES file in obj/xp/image is the one of its component"; fi ;;
 compare)
     # build/build-xp.sh compare [OLD [NEW]]: a card against the last good one (tools/xpcardcmp.pl)
     compare_card "${2:-}" "${3:-}" -v ;;

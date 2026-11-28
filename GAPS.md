@@ -1700,3 +1700,45 @@ probe's result for the shortcut object in the step of the component INFs.
   Macintosh) is built, with the interface and the server it takes an object of (`net\sfm\afp\service`).
 - A component may place a data file of MISCFILES over the one it placed before (`obj/xp/cache/owner`); until
   2026-11-27 a changed stylesheet or INF of a component never reached obj/xp/image again. TAKE=1 for the first time.
+- **eventtriggers** said `"CmdTriggerConsumer" class is not registered with WMI` (run 43): obj/xp/image held
+  XP's `evtgprov.mof` beside the provider and the tool of Server 2003, whose class has the methods
+  CreateETriggerEx, DeleteETriggerEx and QueryETriggerEx the tool asks for (WBEM_E_NOT_FOUND, which the tool
+  words that way). The same MISCFILES fault as the stylesheets. `build/build-xp.sh misc`
+  (`tools/xpmiscaudit.pl`) names every component with such a file and builds it again; it found this one alone.
+  On the installation of run 43 with the MOF compiled again: /create, /query (the trigger listed) and /delete work.
+- **wmic, the other stylesheets**: `mof.xsl`, `wmiclimofformat.xsl` and `xml.xsl` are XP's with their tests in
+  XSLT 1.0; `texttable.xsl` is written anew (numbers with separators, set to the right). Tried under Wine on the
+  host. In all of them a line end comes from a variable (`select="'&#10;'"`): MSXML and Wine's msxml3 load a
+  stylesheet without the text nodes that are white space alone, so `<xsl:text>&#10;</xsl:text>` wrote nothing
+  and a table came out as one line. And WMIC prints nothing at all of a result without a line end in it
+  (DisplayLargeString takes the length of the first line as zero): that was the empty output of 2026-11-27, and
+  why the HTML of mof.xsl and xml.xsl has a line end after each DIV. On the installation: TABLE, VALUE, the
+  default of `get`, and texttable print as on XP.
+- **Slow, not hung: `tasklist /m`, the first run of wmic, gpresult** (2026-11-27, run 44 and the installation of
+  run 43). `tasklist /m` ends after some ten minutes; "at services.exe it stops" was impatience. Sampled through
+  gdb, two thirds of what the four processors do at such a time is the acquiring of kernel spin locks: KiTbLock
+  from KiFillTb, KiInstallTbEntry, KiSwapAddressSpace (`kernel\ke\arm\tbarm.c`: one lock for every miss of the
+  software-filled tables, on every processor), and the queued locks of the dispatcher. The host ran at a load of
+  11 on 6 cores that afternoon (two of these emulators and other work), so a processor that holds the lock is
+  often not running at all while the others spin (the loops do `yield`). *Not measured on a quiet host or on a
+  real Pi; whether KiTbLock needs to be finer is open.* The times of that day (28 minutes from the restart after
+  setup to the desktop, wmic's first run over 7 minutes) are of that load.
+  - `tasklist /m /fi "imagename eq services.exe"` answers "No tasks are running which match", though the list
+    without the filter has services.exe with its modules. Not looked into.
+  - The tools for such a state: `scratch/vm/threads.sh NAME...` (the threads of a process from the kernel's
+    lists, what each waits for; a kernel stack that is swapped out cannot be read), `scratch/kpc.py` (where each
+    processor is). Breakpoints of gdb with conditions slow the machine so much that nothing is seen.
+- The billboard of GUI setup still says "Stay up to date / Windows Update" (XP's text; Windows Update is left out).
+- **Run 44** (2026-11-27, slot 2, unattended through the six pages of the wizard): no dialog, the desktop 28
+  minutes after the restart that ends setup (host loaded, see above; "Applying computer settings" ten minutes
+  with svchost, winlogon and WMI at work, the first logon eleven with ie4uinit, regsvr32, msiexec, Explorer).
+  On it: systeminfo, ipconfig /all, openfiles (sfmapi.dll), schtasks, gpresult work.
+- **The card had XP's data files where the port builds its own**: make-xpsetupcard.sh copied every data file of
+  the CD and nothing over it, so the stylesheets of wmic and the MOF of the event trigger provider on the card
+  of run 44 were XP's (the corrections above were tried on the disk of run 43, copied there by hand). It now
+  takes from obj/xp/image the data files a component placed there (obj/xp/cache/owner) and says how many.
+  **Run 45** (2026-11-27, slot 2, from that card, a quieter host): no dialog, the desktop one hour after the
+  start and nine minutes after the restart that ends setup. On it, nothing copied by hand: `eventtriggers
+  /query`, wmic in its first run (within ten minutes) as a table, `/value`, `/format:mof`, and `tasklist /m` of
+  one process. *Seen once and not explained*: an Internet Properties sheet on the desktop at the first command
+  typed after the first logon (the keys of the test, or the system).

@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 504 files
+# 503 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -386,7 +386,6 @@ scrrun.dll
 sdbinst.exe              
 secdrv.sys               
 services                 
-sfmapi.dll               net/sfm/afp/service/client
 shdoclc.dll              
 simpdata.tlb             
 sl_anet.acm              
