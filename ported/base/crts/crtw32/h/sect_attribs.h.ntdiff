@@ -1,0 +1,12 @@
+#ntdiff nt/base/crts/crtw32/h/sect_attribs.h
+#crlf
+=1 1 12
++/*
++ * The port: ARM with the others. Its compiler puts the initializers of C++ objects in
++ * .CRT$XCU read-only, and the tables of this run-time, declared with data_seg alone,
++ * were writable: the linker kept the two apart (LNK4078), __xc_a and __xc_z stood side by
++ * side in a section of their own, and no global object of an image linked with msvcrt.lib
++ * was ever constructed (the snap-in of IIS: CWinApp never made, 2026-11-29; msvcp60).
++ */
++#if     defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM) || defined(_ARM_)
+=1 14 31

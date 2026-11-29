@@ -1118,8 +1118,8 @@
 +    p[3] = (UCHAR)(Value >> 24);
 +}
 +
-+static VOID
-+SdGrowVolume(
++VOID
++FwSdGrowVolume(
 =2 1078 3
 +    ULONG start, length, type, i;
 +    ULONG sectorsPerCluster, reserved, fats, fatSectors, total, info, backup;
@@ -1390,9 +1390,13 @@
 +    if (!SdDiskBootInitialize(&controller)) {
 =1 1296 3
 +    FwSetScsiAdapter(SdBase, controller);
-+    SdGrowVolume();
 +
 +    //
++    // (The volume is no longer grown here at every start: only with
++    // grow_volume=1 of config.txt, when a system is started, jxboot.c. The
++    // user, 2026-11-29: a first partition of a fixed size, the rest of the
++    // card for a second one.)
+=2 767 3
 +    // The wireless chip on the EMMC, when the board has one and the card is
 +    // elsewhere.
 +    //

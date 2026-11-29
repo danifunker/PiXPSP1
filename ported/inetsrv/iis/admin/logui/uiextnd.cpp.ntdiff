@@ -1,0 +1,5 @@
+#ntdiff nt/inetsrv/iis/admin/logui/uiextnd.cpp
+#crlf
+=1 1 219
++    catch ( CException & e )    // (the port: by reference; its compiler does not catch a CException by value, C2316)
+=1 221 46

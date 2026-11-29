@@ -1,0 +1,10 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/webdav/inc/vrenum.h
+#crlf
+=1 1 185
++	//	The port: the operators too, which auto_ptr<CChildVRCache> (instobj.h) uses to
++	//	delete the instance; the compiler of the port takes them by the access of this
++	//	class, which inherits Singleton privately (C2247).
++	//
++	using Singleton<CChildVRCache>::operator new;
++	using Singleton<CChildVRCache>::operator delete;
+=1 185 27

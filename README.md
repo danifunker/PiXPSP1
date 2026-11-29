@@ -3,8 +3,69 @@
 Windows XP SP1 (NT 5.1, build 2600) ported to 32-bit ARM (ARMv7-A) on the Raspberry Pi 2, 3 and 4, on PINT's ARC
 firmware. It is PINT's sibling: PINT is NT 3.5 and NT 4.0, this is NT 5.1.
 
-Not started; this file is the plan. `arcfw`, `drivers`, `build`, `tools` and `sdcard` are PINT's as of `1381-danifunker`
-a9dab85, still aimed at the NT 4.0 tree.
+`arcfw`, `drivers`, `build`, `tools` and `sdcard` began as PINT's (`1381-danifunker` a9dab85).
+
+## Status (2026-11-29)
+
+XP's own setup installs from the card to the desktop, in QEMU and on a Raspberry Pi 3A+: text setup, the GUI
+setup wizard, the Welcome screen, Explorer, the network (Ethernet in QEMU, the wireless adapter on the board),
+Remote Desktop into the machine, four processors. `GAPS.md` is the running log of what was found and done;
+the three lists here are the summary. The sections further down were written as the plan and some of them
+are older than this one: where they differ, this one is right.
+
+### Taken from other projects
+
+Everything is compiled for ARM from source; no x86 code of the XP CD is on the card.
+
+| From | What |
+|---|---|
+| The Windows XP SP1 source tree | The system: kernel, executive, win32k, the shell, setup, the services, the networking stack, IIS, and the C run-time DLL (`msvcrt.dll`, `base\crts`). |
+| The Windows Server 2003 tree | The Remote Desktop stack (`termsrv`: the server's drivers, the clipboard, the client), which XP's tree lacks. |
+| The Windows 2000 tree | `winlogon.exe` (brought in line with XP's binary: the Welcome screen, sessions), Winsock's provider (`mswsock`, `msafd`), `msxml.dll`. |
+| The NT 4.0 tree | `winhlp32`, `ntbackup`, `crtdll`, `ftsrch`; the base of two files of the executive that no NT 5 tree has (`ex\exinit.c`, `ex\systime.c`); the static C run-time libraries. |
+| PINT (https://github.com/tenox7/PINT), NT 4.0 on the Pi | The ARC firmware, the HAL it grew from, the drivers of the board (SD card, Ethernet, wireless, USB with keyboard, mouse and Ethernet, video, sound), the ARM parts of the C run-time, `tools/ntdiff.pl` and the shape of the build. |
+| Wine (LGPL; `third_party/wine`, each module named there with its reason) | `oleaut32`, `cabinet`, Uniscribe (`usp10`, under XP's own `lpk.dll`), `jscript`, `vbscript`, `msxml2`/`msxml3`, the RSA provider `rsaenh` (with libtomcrypt). Used only where no Microsoft tree has source. |
+| Visual C++ 6.0 | The source of MFC 4.2 (`mfc42.dll`, `mfc42u.dll`). |
+| The XP SP1 CD | Data only: INFs, fonts, code page tables, help, sounds, bitmaps, the type libraries inside its programs, the content of IIS (`IIS6.CAB`, written again without the two cabinets of code it holds). |
+| MZ-IME (https://github.com/katahiromz/mzimeja) | The Japanese input method, built for ARM. |
+| The repositories of `extras/` | The programs for NT 4.0 on ARM in `\NT4APPS` (see "Apps and games"). |
+| Written for the port | `rsa32` (MD4, MD5, SHA-1, RC4, DES, 3DES, RC2, AES, RSA: the tree has it as x86 libraries only), route, arp, nslookup, ftp and the other TCP/IP tools the tree lacks, the ARM kernel and HAL code, the replacement of the activation DLL, the build and card tools. |
+
+### Missing (work that is open)
+
+- **mshtml** (the HTML engine): User Accounts in Control Panel does not open, nor other pages built on it;
+  the out-of-box experience (OOBE) also lacks a source file no tree has.
+- **Sound** through XP's WDM audio stack (the board's driver is PINT's, of the NT 4.0 kind). Next on the list.
+- **DirectX and video playback** (DirectShow), to be done together: `ddraw.dll`, `opengl32.dll` and others
+  are built with unresolved names and are not on the card.
+- **USB devices** beyond keyboard, mouse and Ethernet: no storage (a USB stick does nothing) and no other class;
+  the plan is for `bcmusb` to hand devices to XP's own class drivers.
+- **IIS**: the FTP server, the common part and the management console are there since 2026-11-29; the Web
+  service itself (`w3svc.dll`, ASP) and SMTP still have unresolved names.
+- **NTFS**: built, never run on a volume. **exFAT**: not in XP. The card is FAT32.
+- **Crash dumps**: the driver side is PINT's; not tried under XP, and `savedump.exe` does not link yet.
+- **Programs built with unresolved names** and so not on the card (some 50: Dr. Watson, the NetWare
+  client, the Connection Manager, IPsec's IKE, others): `SETUP-GAPS.txt` and
+  `GAPS.md` list them.
+- **Not confirmed on a board**: the idle processors' halt, the time of a shutdown (about a minute on a black
+  screen on a Pi 3A+), Pi 3B and Pi 4 since the changes of November.
+
+### Deferred or left out (decisions)
+
+| | |
+|---|---|
+| Product activation | Out: its servers are gone and its engine is not in any tree. A replacement DLL answers "activated". |
+| Windows Update, Automatic Updates, BITS | Out. |
+| 16-bit and DOS programs (NTVDM, WOW), 6to4 | Out: x86 only. |
+| Optical drives, IEEE 1394 | Out: the boards have neither. |
+| Windows Media Player and its codecs; MDAC, Jet, ODBC | Deferred: no source in any tree. |
+| The Visual Basic run-times | Deferred: to be written again from their exports and behaviour. |
+| Bluetooth | Deferred. |
+| HyperTerminal, Phone Dialer, Chat, NetMeeting, Internet Connection Wizard, Flash | Left out. Spider Solitaire (no source anywhere): later. |
+| Wireless setup in Windows (Wireless Zero Configuration) | Left out: the network is named in `config.txt`, as on PINT, and XP sees an Ethernet adapter. |
+| x86 programs | Optional and later: a separate emulator host, never a part the system needs. |
+| East Asian languages | Optional at setup; Japanese input by MZ-IME. |
+| PINT's RDP server for the console (ntrdps) | Not bundled: XP has Terminal Services. |
 
 ## Layout
 

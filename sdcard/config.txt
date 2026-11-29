@@ -95,6 +95,14 @@ sound_output=AUTO
 debug_wifi=0
 debug_sound=0
 
+# The first partition of the card (C:, with the setup files) has the size it was written with, about
+# 1 GB, and the rest of the card is free: in setup, choose the unpartitioned space, press C to make a
+# partition of it and install Windows there (NTFS or FAT), or install on C: itself.
+# With grow_volume=1 the first partition is instead made as large as the card, up to 32 GB, at the
+# next start, for an installation on C: with room to spare; nothing is lost, and it cannot be undone
+# here.
+#grow_volume=1
+
 # For a system that hangs: 1 draws status lights in the top right corner of the screen, one cell
 # for each processor (blue idle, green a program, yellow the kernel, red a driver at raised IRQL;
 # a cell that stops changing is a processor that stopped) and one for device interrupts. A

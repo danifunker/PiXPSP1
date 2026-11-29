@@ -893,6 +893,9 @@ case $TT in HAL|DYNLINK|GDI_DRIVER) EXT=dll ;; PROGRAM) EXT=exe ;; *) EXT=sys ;;
 # (the extension by the type: TARGETEXT is lib outside the DLL pass of XP, in which it is that of
 # the sources: drv of winspool.drv)
 if [ $TT = DYNLINK ]; then X=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources TARGETEXT | tr -d " "); case $X in ""|lib|dll) ;; *) EXT=$X ;; esac; fi
+# (a program too: com of format.com, more.com, mode.com, tree.com, chcp.com, diskcomp.com and diskcopy.com,
+# which layout.inf names so; they were built as .exe and never reached the card, 2026-11-29)
+if [ $TT = PROGRAM ]; then X=$(bash srcmacro.sh $D/sources TARGETEXT | tr -d " "); case $X in ""|exe|lib) ;; *) EXT=$X ;; esac; fi
 # (the files beside the image, its map, debug information and link messages, by its name; by its name and
 # extension for a type library, whose name is that of the DLL whose interfaces it describes: mshtml.tlb of
 # inetcore\\mshtml\\src\\f3\\tlb beside mshtml.dll, whose map the next link of the DLL reads)
@@ -1223,6 +1226,20 @@ case $TT:$SUB in DYNLINK:native|PROGRAM:native) ;; DYNLINK:*|PROGRAM:*) FORCE="$
 # (and of a driver: its own routines before those of the same name in a library it links, which the
 # linker would take for a reference of a library linked after its objects: tdpipe.sys, whose DeviceOpen and the
 # rest ttd.lib calls, which tdicom.lib has for the drivers of TDI transports, tdtdi.obj)
+# (an export its component defines in a C++ file without extern "C" has its C++ name there: CPlApplet of
+# shell\cpls\nusrmgr\cpl.cpp. On x86 no library has the bare name (keymgr.lib has _CPlApplet@16), and the linker
+# takes the one C++ function of that name for the export. ARM names are not decorated: keymgr.lib, which
+# nusrmgr.cpl links for another function, has "CPlApplet", and the export became a delay-load thunk into
+# KEYMGR.DLL, so User Accounts answered the shell with the Stored User Names applet (an icon without a
+# name in the classic Control Panel, until 2026-11-29). The export is given its own function by name.)
+if [ -n "${DEFA:-}" ] && [ -n "$OL" ] && [ -f $DIR/$NAME.def ]; then
+  link -dump -symbols $OL 2> /dev/null | tr -d "\r" | grep -v " UNDEF " | sed -n "s/.*External *| \([^ ]*\).*/\1/p" | sort -u > $DIR/own.syms
+  for en in $(sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | awk "{print \$1}" | grep -E "^[A-Za-z_][A-Za-z0-9_]*\$"); do
+    grep -qx "$en" $DIR/own.syms && continue
+    dn=$(grep -E "^\?$en@@Y" $DIR/own.syms); [ -n "$dn" ] && [ $(printf "%s\n" "$dn" | wc -l) = 1 ] || continue
+    sed -i -E "s/^([[:space:]]*)$en([[:space:]]|\$)/\1$en=$dn\2/" $DIR/$NAME.def; echo "   export $en is the C++ function $dn"
+  done
+fi
 WA=; case $TT in DYNLINK|PROGRAM|DRIVER|EXPORT_DRIVER|GDI_DRIVER|MINIPORT) [ -n "$OL" ] && WA=-wholearchive:$OL ;; esac
 # (and ntdll last for a DLL or a program, for the Rtl routines its libraries call without naming it:
 # unicode.lib of cryptoapi in crypt32, wininet)

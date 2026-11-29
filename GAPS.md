@@ -2192,3 +2192,145 @@ probe's result for the shortcut object in the step of the component INFs.
     from releases), in PINT's directories (`APPS\NAME`, `GAMES\NAME`); 48 Start menu items. The directories
     of before and VERSIONS.txt are in `pixp-build/nt4apps/old-layout-2026-11-29`; check-pintapps.sh is gone.
     *Not run*: none of the newly added programs has been started under XP yet.
+  - **Idle processors halt** (the user, 2026-11-29: "ready to continue on the idle thing"). An idle system kept
+    every processor busy: QEMU at 400% of the host for four processors. XP takes a processor of a
+    multiprocessor out of its polling idle function (po\pidle.c, PopIdle0, which never halts on MP) only when
+    idle handlers are registered with the power manager, as the processor driver does on an ACPI PC; none
+    were, so the promotion limit stayed at its maximum. `hal\halarm\initsys.c`: HalpIdleHandler (start time,
+    `wfi` with interrupts disabled, enable, end time) registered by HalpRegisterIdleHandler
+    (ProcessorStateHandler2, one handler), called from HalReportResourceUsage. A processor idle for a while is
+    then put in PoSleepingSummary and halts, and the kernel sends it IPI_DPC with a thread (KiReadyThread) or
+    a DPC. HalProcessorIdle halts the same way on MP now (it waited for an event with interrupts enabled:
+    an interrupt between the two was slept through until some lock was released). *Seen in QEMU*: the
+    desktop of run 51 idle at 17% of the host; boots, applets, shutdown as before. *Not seen on a board yet*:
+    there the wake-up by interrupt is what has to hold (each processor also has its own clock tick, 15 ms,
+    behind it). The `sev` of the lock releases is still there and wakes nothing now.
+  - **User Accounts in the classic Control Panel has its name** (the entry of the icon without a name, above,
+    is closed). `sdktools\cpltest` (a test of the port) asked the applet what the shell asks: nusrmgr.cpl
+    answered icon 100, name 1704: the answers of keymgr.dll. Its export CPlApplet was a delay-load thunk
+    into KEYMGR.DLL: cpl.cpp defines the function in C++ without extern "C", the .def exports the bare
+    name, and on ARM, where names carry no decoration, keymgr.lib (linked for another function) has that
+    name exactly; on x86 it is `_CPlApplet@16` there and the linker takes the C++ function. make-xplib.sh
+    now gives an export that only a C++ function of the component can be its decorated name
+    (`CPlApplet=?CPlApplet@@YAJPAUHWND__@@IJJ@Z`). No other of the 980 linked images had an export that
+    resolved into another DLL. (User Accounts still does not open: it waits for mshtml.)
+  - **"Setup cannot copy the file infoctrs.h2"** (the user, adding IIS for FTP): eleven counter header files
+    of the CD were never taken (axctrnm.h2, ftpctrs.h2, infoctrs.h2, w3ctrs51.h2, msdtcprf.h, pcnfgmin.h,
+    perfci.h, perffilt.h, perfwci.h, pschdcnt.h, rsvpcnts.h). tools/xpsetupfiles.pl made the compressed name
+    of a file by replacing its last character with "_"; that is the rule for an extension of three
+    characters only: a shorter one gets the "_" added (PERFCI.H_, INFOCTRS.H2_). All eleven are on the card.
+    *Then*: the unattended install of iis_common, iis_inetmgr and iis_ftp (sysocmgr /u) copies the counter
+    headers and stops at **davcdata.exe**: built, but with unresolved names, and the card takes no image that
+    has any. Its five libraries of inetsrv\iis\svcs\cmp\webdav were never built (_dbg, _except, _shlkcache,
+    _shmem, _synchro; only _crc was): built now, with `inc\singlton.h` as an edit script (the new and delete
+    of Singleton<_X> written out: the compiler of the port takes the operators by the access of _X, C2247),
+    and davcdata.exe links whole. *Still missing of what those three components copy* (the file sections of
+    iis.inf against the card): iisclex4.dll (six cluster interface IDs unresolved), iisext51.dll
+    (CSiteCreator), httpext.dll (more of the WebDAV libraries), certmap.ocx, certwiz.ocx and inetmgr.exe
+    (not built), iis_inetmgr.hlp and iis_keyring.hlp (data of the CD). Until they are there the FTP server
+    cannot be added from Windows Components.
+  - **The files of the FTP server, the common part and the management console of IIS** (the user,
+    2026-11-29: "Finish up the iis files"): all nine of the entry above are on the card.
+    - *httpext.dll*: the other thirteen libraries of `svcs\cmp\webdav` (_davprs, _evntlog, _exo, _idlethd,
+      _langid, _locks, _pclib, _pipeline, _rgiter, _thrdpl, _vroot, _xml, _xmllib). _davprs wanted three edit
+      scripts for the compiler of the port: `inc\vrenum.h` (the operators of Singleton named in
+      CChildVRCache, C2247), `_davprs\request.cpp` and `response.cpp` (a member function assigned by its bare
+      name, `m_pfnState = STransmit`: C3867; written `&CTransmitter::STransmit`).
+    - *certmap.ocx*: `ui\admin\wrapmb` (ansi, unicode). *certwiz.ocx*: the CA functions it calls are PRIVATE
+      exports of certcli.dll, in certclip.lib; its sources name certcli.lib only (an edit script adds the
+      private library). *iisext51.dll*: `admin\sitecreator`. *iisclex4.dll*: the interface IDs of
+      `base\cluster\admin\types` (idl, then uuid). *inetmgr.exe*: `setup\inetmgr`, never on a list.
+    - *iis_inetmgr.hlp, iis_keyring.hlp* are in IIS6.CAB of the CD with the other 2,562 files of IIS's content.
+      The card never had the cabinet: it also holds IIS_i386.cab and IIS_alpha.cab, x86 and Alpha code (the
+      HTML Help control a browser downloads). `tools/xpcabdata.pl` writes a cabinet again with its data alone
+      (one folder, stored: 15 MB); build/make-xpcddata.sh makes `iis6.cab` so. *Open*: the documentation
+      component (iis_doc) names the two cabinets and will ask for them; its lines are to be made x86-only.
+    The components are on `build/xp-iis-queue.lst`. Run 52 installs the card and adds the FTP server.
+  - **IIS on the user's Pi 3A+, the card of that morning (card55), over Remote Desktop** (so the wireless adapter
+    has TCP/IP there: the fix of the instance IDs holds on the board). Three things it showed:
+    - *"Setup cannot copy the file IIS_adsutil.vbs"*: a member of iis6.cab, which was on the card. The
+      [SourceDisksNames.arm] that tools/xpinfarm.pl adds to an INF of the CD had every disk loose in \arm; the
+      x86 line of disk 1 names the cabinet. The tool now keeps a cabinet the card has beside the INF.
+    - *"Error writing encrypted data to the Web Server's configuration database (Metabase). 0x80090015"*:
+      IIS imports its session key with no key handle (iiscrypt\lib\key.c), which CryptImportKey defines as the
+      key exchange key pair of the container; rsaenh of Wine refused it (NTE_BAD_PUBLIC_KEY).
+      `third_party/wine/dlls/rsaenh/rsaenh.c`, `patches/rsaenh-import-simpleblob-container-key.patch`.
+    - *"No ISM service configuration modules have been installed"* from Internet Information Services: the
+      snap-in was the one of IIS 5.0. **The queue had built `inetsrv\iis\ui\admin`, a tree XP's build does not
+      enter** (`ui\dirs` names itools only, `ui\admin\dirs` wrapmb only); XP's is `inetsrv\iis\admin`
+      (`admin\dirs`), and the CD's inetmgr.dll has its classes (CAppPoolNode, CIISMachine) and iisui.dll its
+      InitCommonDll. Built from there now, in the order of its dirs: common2, appconfig, w3ext, certobj,
+      common (iisui.dll), ssltools, certmap, certwiz, cnfgprts, logui, dummy\fscfg, dummy\w3scfg, snapin
+      (inetmgr.dll); the queue names them. Edit scripts for the compiler of the port: `common\strfn.h` (the
+      copy assignment of CStringListEx written out, C2280), `snapin\inetprop.cpp` ((LONG)0 for a CIPAddress,
+      C2668), `snapin\pwiz.cpp` (the file begins "fs/*++": text before the precompiled header, which the
+      compiler of 2001 skipped), nine files of certmap, certwiz, cnfgprts and logui (a CException caught by
+      value, C2316; an empty character constant, C2137). The certclip edit script of `ui\admin\certwiz` is
+      gone with that tree.
+  - **Every cabinet of the CD that layout.inf names is written again with its data** (the user: "all cab files
+    might need to be recreated, and this should be part of the build script"): build/make-xpcddata.sh, a loop
+    over them (report/cabs.txt): fp40ext, hscmui, hscxpsp1, iis6, ims, manager, modem, pchdt_w3, tshoot;
+    win.cab, winsys.cab and winsys32.cab are code alone and stay out; not driver.cab and sp1.cab.
+  - **The card image sizes itself, 1 GB at the least** (the user: "the minimum size should be 1GB and it should
+    auto size"; a 2 GB card holds less than the 2 GiB the image was). build/make-xpsetupcard.sh: the sectors
+    the volume takes up to its last cluster (`tools/xpfatfit.pl VOLUME need`), the megabyte of the partition
+    table, 16 MB, to the next 32 MB, no less than MIN_MB=1024; SIZE_MB still gives a size by hand. Today the
+    files take 795 MB. scratch/vm/install.sh makes the emulator's disk 2 GB (QEMU wants a power of two, and
+    an installed system with its source left 175 MB free of 2 GB). **Run 53** (13:13 to 13:48): the 1 GB
+    card installs to the desktop in the emulator.
+  - README: a section "Status" at its head: what is taken from which project, what is missing, what is
+    deferred or left out (the user asked for the three lists).
+  - *Open from the board that day*: a shutdown stays about a minute on the black screen; Explorer started
+    again by itself after the IIS setup.
+  - **No C++ global object of an image linked with XP's msvcrt.lib was ever constructed** (found behind
+    "DllRegisterServer in inetmgr.dll failed, 0xc0000005": CWinApp never made, so the ATL module had no
+    object map; and behind an IIS setup that ended without a word in the middle of
+    `register_iis_ftp_writemeta_dlls`, registering logui.ocx: no FTP root, the service not started).
+    The run-time declares its tables of initializers (`__xc_a` ... `__xc_z`) with data_seg alone, writable;
+    the compiler of the port puts the initializers themselves in `.CRT$XCU` read-only; the linker kept the
+    two kinds apart (LNK4078), and the table was empty. `crtw32\h\sect_attribs.h` has ARM with IA64 and
+    AMD64 now (read-only sections, `__declspec(allocate)`); the whole run-time built again, and the fourteen
+    images that had the warning linked again (the eleven of IIS's admin tree, msvcp60, msvcirt, taskmgr).
+    Images linked with the older import library of obj/um were never affected. **Run 54** (15:00 to 15:35,
+    the card with it): to the desktop; then the unattended IIS setup runs to its end, the FTP service is
+    running, `C:\Inetpub\ftproot` is there, an anonymous login is taken ("230"), and Internet Information
+    Services opens with XP's snap-in. The user's Pi: IIS works.
+  - **A Pi 3B and a Zero 2 W did not start from the card at all** (the user: no green light, no rainbow
+    screen; a 3A+ started). Two things, both in the card's volume:
+    - the 1 GB image of that afternoon had 57,281 clusters, and a FAT volume under 65,525 clusters is FAT16
+      to a reader that goes by the rule: tools/xpfatfit.pl refuses such a size now, and "need" is never less
+      than 66,000 clusters;
+    - but the 2 GB image before it did not start those boards either (the user), with clusters of 16 KB and
+      tables for 256 GB. With **clusters of 4 KB** both cards the user tried started them: one with tables
+      of its own size, one with tables for 32 GB. Why the old boot ROM (BCM2837A1; the Zero 2 W has the same
+      die) refuses the other is not known; the tables alone are not it. The card is now 4 KB and 32 GB
+      (CLUSTER_KB, GROW_GB of make-xpsetupcard.sh): an image of 1 GB, the volume grown to the card up to
+      32 GB, the rest of a larger card left for a second partition.
+  - **Text setup could not format a partition NTFS** ("Setup was unable to format the partition"; the user,
+    a second partition on the card; only NTFS was offered there because XP offers FAT up to 32 GB only).
+    autofmt.exe formatted it and failed at the end, where the new volume is mounted: text setup did not
+    load ntfs.sys (`[FileSystems.Load]` of txtsetup.inx had ntfs and ksecdd for every processor but ARM,
+    from before they were built). Both are loaded now; the format goes through in the emulator (a 32 GB
+    partition on a 64 GB disk, slot 3). FAT formatted all along, and an installation onto a second FAT
+    partition copies and starts GUI setup (slot 2). *Open*: the installation onto the NTFS partition to its
+    end; the loader reading NTFS; NTFS in the installed system.
+  - **format.com, more.com, mode.com, tree.com, chcp.com, diskcomp.com, diskcopy.com** were built as .exe and
+    never on the card: make-xplib.sh takes TARGETEXT for a program too.
+  - **Windows on a second partition, FAT or NTFS** (emulator, 2026-11-29): the card's first partition holds
+    what the Pi starts from (its firmware, the ARC firmware, the loader) and the setup source; text setup
+    makes a partition of the rest of the card (C on the unpartitioned space), formats it and installs
+    there. On a second FAT partition (slot 2, a 2 GB partition of a 4 GB disk) and on a second **NTFS**
+    partition (slot 3, 32 GB of a 64 GB disk): text setup, the loader starting GUI setup from that
+    partition, the wizard, the restart, the desktop (17:21 for NTFS). So the loader reads NTFS and
+    ntfs.sys mounts the system volume, the first time either ran on ARM. Not looked at yet: chkdsk and
+    format.com on NTFS in the installed system, compression, EFS, a real card.
+  - **The first partition has a fixed size; `grow_volume=1` of config.txt grows it** (the user, 2026-11-29:
+    "1. fixed-sized first partition; 2. no second partition made by the firmware (instructions, or
+    unattended setup if it can); 3. an optional flag in config.txt to size the partition automatically, 32 GB
+    at most"). arcfw: `FwGrowVolumeRequested` (config.c), `FwSdGrowVolume` (sdcard.c, as SdGrowVolume was,
+    no longer called at every start), called in jxboot.c when a system is started. The card keeps its
+    tables for 32 GB (64 MB of it), so the flag needs nothing else. In the emulator: without the flag a
+    4 GB disk keeps a volume of 1023 MB and 3 GB unpartitioned. *Unattended*: XP's AutoPartition takes
+    an existing partition with room and makes none; Repartition deletes every partition of the disk, the
+    first one with the firmware among them. So a second partition is made by hand in text setup (four
+    keys), and config.txt says how.

@@ -24,10 +24,12 @@
 =1 107 2653
 +@@!r:dmboot     = dmboot.sys
 +
++; (the port loads NTFS in text setup too since 2026-11-29, with the security driver it imports: without
++; it a partition formatted NTFS could not be mounted, and setup said it was unable to format it)
 +[FileSystems.Load]
-+@@!r:ksecdd   = ksecdd.sys
++@@:ksecdd   = ksecdd.sys
 +@@:fat      = fastfat.sys
-+@@!r:ntfs     = ntfs.sys
++@@:ntfs     = ntfs.sys
 =1 2766 9
 +@r:ARC\ScsiAdapter = "bcmemmc",{4D36E97B-E325-11CE-BFC1-08002BE10318}
 +@r:ARC\KeyboardController = "bcmusb",{4D36E96B-E325-11CE-BFC1-08002BE10318}

@@ -1,0 +1,25 @@
+--- a/dlls/rsaenh/rsaenh.c
++++ b/dlls/rsaenh/rsaenh.c
+@@ -3316,6 +3316,22 @@
+         SetLastError(NTE_BAD_FLAGS);
+         return FALSE;
+     }
++    /* PiXP: no key given means the key exchange key pair of the container, as CryptImportKey has it
++     * for a SIMPLEBLOB ("if the key BLOB is encrypted with the key exchange key pair, this parameter
++     * is zero"). Wine refused it; IIS imports its session keys so (iiscrypt\lib\key.c), and its setup
++     * stopped with "Error writing encrypted data to the Web Server's configuration database",
++     * 0x80090015, on a Pi 3A+, 2026-11-29. */
++    if (!hPubKey)
++    {
++        KEYCONTAINER *pKeyContainer;
++
++        if (!lookup_handle(&handle_table, hProv, RSAENH_MAGIC_CONTAINER, (OBJECTHDR**)&pKeyContainer))
++        {
++            SetLastError(NTE_BAD_UID);
++            return FALSE;
++        }
++        hPubKey = pKeyContainer->hKeyExchangeKeyPair;
++    }
+     if (!lookup_handle(&handle_table, hPubKey, RSAENH_MAGIC_KEY, (OBJECTHDR**)&pPubKey) ||
+         pPubKey->aiAlgid != CALG_RSA_KEYX)
+     {

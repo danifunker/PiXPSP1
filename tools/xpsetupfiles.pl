@@ -18,6 +18,9 @@
 # Writes OUTDIR/{built,cddata,code,nodata,gui,guicode}.txt ("name<TAB>targetdir<TAB>targetname<TAB>source")
 # and cabcheck.txt, and prints the counts.
 use strict; use warnings;
+# the name of a file compressed on the CD: the last character of an extension of three is "_"; a shorter
+# extension gets it added (perfci.h is PERFCI.H_, infoctrs.h2 is INFOCTRS.H2_), and no extension is "._"
+sub zname { my $n = lc shift; return $n =~ /\.[^.]{3,}$/ ? $n =~ s/.$/_/r : $n =~ /\.[^.]*$/ ? $n . "_" : $n . "._" }
 my ($sif, $imgdir, $cdlist, $out, $cdraw) = @ARGV;
 die "usage: xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR [CDRAW]]\n" unless defined $cdlist;
 use FindBin;
@@ -70,7 +73,7 @@ sub iscode {
     my ($name) = @_;
     return 0 unless $name =~ $code;
     return 1 unless $name =~ /\.cab$/i;
-    (my $z = lc $name) =~ s/.$/_/;
+    my $z = zname($name);
     my $p = $cd{"i386/" . lc $name} // $cd{"i386/$z"};
     return 1 unless defined $p;
     (my $b = lc $p) =~ s{.*/}{};
@@ -90,7 +93,7 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
             if (exists $img{lc $name}) { push @{$list{gui}}, join("\t", $name, "-", $name, $img{lc $name}) }
             elsif (iscode($name)) { push @{$list{guicode}}, join("\t", $name, "-", $name, "-") }
             else {
-                (my $z = lc $name) =~ s/.$/_/;
+                my $z = zname($name);
                 my $p = $cd{"i386/" . lc $name} // $cd{"i386/$z"};
                 push @{$list{guidata}}, join("\t", $name, "-", $name, $p) if defined $p;
             }
@@ -103,7 +106,7 @@ for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
         if (exists $img{lc $name}) { ($kind, $src) = ("built", $img{lc $name}) }
         elsif (iscode($name)) { ($kind, $src) = ("code", "") }
         else {
-            (my $z = lc $name) =~ s/.$/_/;
+            my $z = zname($name);
             if (exists $cd{"i386/" . lc $name}) { ($kind, $src) = ("cddata", $cd{"i386/" . lc $name}) }
             elsif (exists $cd{"i386/$z"}) { ($kind, $src) = ("cddata", $cd{"i386/$z"}) }
             else { ($kind, $src) = ("nodata", "") }

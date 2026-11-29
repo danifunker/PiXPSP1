@@ -1,0 +1,41 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/webdav/_davprs/response.cpp
+#crlf
+=1 1 2053
++	m_pfnTransmitMethod(&CTransmitter::TransmitNothing)
+=1 2055 14
++		m_pfnTransmitMethod = &CTransmitter::SyncTransmitHeaders;
+=1 2070 100
++		m_pfnState = &CTransmitter::SAccept;
+=1 2171 54
++			m_pfnState = &CTransmitter::STransmit;
+=1 2226 84
++		m_pfnState = &CTransmitter::STransmit;
+=1 2311 80
++	m_pfnTransmitMethod = &CTransmitter::TransmitNothing;
+=1 2392 23
++		m_pfnState = &CTransmitter::SAccept;
+=1 2416 63
++	m_pfnState = &CTransmitter::SCleanup;
+=1 2480 20
++	m_pfnState = &CTransmitter::SCleanup;
+=1 2501 59
++	m_pfnState = &CTransmitter::SCleanup;
+=1 2561 369
++		m_pfnState = &CTransmitter::STransmit;
+=1 2931 18
++	if ( cbAccepted > 0 && m_pfnTransmitMethod == &CTransmitter::TransmitNothing )
++		m_pfnTransmitMethod = &CTransmitter::AsyncTransmitText;
+=1 2951 6
++		m_pfnState = &CTransmitter::STransmit;
+=1 2958 26
++		m_pfnState = &CTransmitter::STransmit;
+=1 2985 40
++	m_pfnTransmitMethod = &CTransmitter::AsyncTransmitFile;
+=1 3026 26
++		m_pfnState = &CTransmitter::STransmit;
+=1 3053 68
++	if ( cbWritten > 0 && m_pfnTransmitMethod == &CTransmitter::TransmitNothing )
++		m_pfnTransmitMethod = &CTransmitter::AsyncTransmitText;
+=1 3123 2
++		m_pfnState = &CTransmitter::STransmit;
+=1 3126 26

@@ -1,0 +1,7 @@
+#ntdiff nt/inetsrv/iis/admin/certmap/certctl.cpp
+#crlf
+=1 1 354
++    catch ( CException & e )    // (the port: by reference; its compiler does not catch a CException by value, C2316)
+=1 356 25
++    catch ( CException & e )    // (the port: by reference; its compiler does not catch a CException by value, C2316)
+=1 382 138

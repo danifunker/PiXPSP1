@@ -92,3 +92,27 @@ while read -r p; do
 done < $C/report/langdata.lst
 rm -rf $C/x
 echo "   languages: $(wc -l < $C/report/langdata.txt) data files of I386\\LANG, $n new in pixp-build/xpcd/files"
+
+# The cabinets of the CD that layout.inf names and that hold data beside x86 code: the list above takes the
+# whole of such a cabinet for code, and the card went without its data. Each is written again with its data
+# alone (tools/xpcabdata.pl: an image, or a cabinet inside that holds one, is left out; the user, 2026-11-29:
+# "all cab files might need to be recreated, and this should be part of the build script"). First of them
+# IIS6.CAB, the content of Internet Information Services (the pages of its documentation and of the default
+# site, the administration scripts, the help files of its management programs: 2,564 files, the same for every
+# processor), which iis.inf copies from when a component of IIS is added; it also holds IIS_i386.cab and
+# IIS_alpha.cab, the HTML Help control a browser downloads to read the documentation. Not driver.cab and
+# sp1.cab, which are drivers and are made of the port's own (tools/xpdrivercab.pl). A cabinet with no data at
+# all is left out (report/cabs.txt says which).
+: > $C/report/cabs.txt
+for cab in $(tr -d "\r" < $R/obj/xp/setup/layout.inf | sed -n "s/^\([A-Za-z0-9_]*\.cab\) *=.*/\1/p" | tr A-Z a-z | sort -u); do
+    case $cab in driver.cab|sp1.cab) continue ;; esac
+    [ -s $C/files/$cab ] && { echo "$cab	there" >> $C/report/cabs.txt; continue; }
+    src=$(grep -i "^I386/$cab	" $C/list/cdfiles.txt | cut -f1 | head -1 || true)
+    [ -n "$src" ] || { echo "$cab	not on the CD" >> $C/report/cabs.txt; continue; }
+    [ -f "$C/raw/$(basename "$src")" ] || 7z e -y -o$C/raw "$ISO" "$src" > /dev/null || { echo "$cab	not extracted" >> $C/report/cabs.txt; continue; }
+    if perl $R/tools/xpcabdata.pl "$C/raw/$(basename "$src")" $C/files/$cab > $C/report/cab.log 2>&1; then
+        cat $C/report/cab.log; echo "$cab	$(sed "s/^ *wrote [^ ]* //" $C/report/cab.log)" >> $C/report/cabs.txt
+    else
+        rm -f $C/files/$cab; echo "$cab	$(tail -1 $C/report/cab.log)" >> $C/report/cabs.txt
+    fi
+done

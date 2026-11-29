@@ -1,0 +1,5 @@
+#ntdiff nt/inetsrv/iis/admin/certwiz/choosefilename.cpp
+#crlf
+=1 1 221
++    TCHAR c = _T('\0')   /* (the port: the file has an empty character constant, C2137) */;
+=1 223 814
