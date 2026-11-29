@@ -25,7 +25,12 @@ for my $f (@ARGV) {
         for my $l (@{ $sec{"sourcedisksnames.x86"} }) {
             next unless $l =~ /^\s*([^=\s]+)\s*=\s*([^,]*)/;
             my ($id, $desc) = ($1, $2); $desc =~ s/\s+$//;
-            $add .= "$id = $desc,,,\\arm\r\n";
+            # (a disk that is a cabinet the card has beside the INF stays that cabinet: IIS6.CAB of iis.inf,
+            # which the card carries with its data alone, tools/xpcabdata.pl; "Setup cannot copy the file
+            # IIS_adsutil.vbs" on a Pi, 2026-11-29, when its 2,564 files were looked for loose)
+            my $cab = $l =~ /^[^=]+=\s*[^,]*,\s*"?([^",\s]+\.cab)"?\s*,/i ? $1 : "";
+            if ($cab ne "") { (my $dir = $f) =~ s{[^/]*$}{}; $dir = "." if $dir eq ""; opendir(my $dh, $dir); my ($have) = grep { lc $_ eq lc $cab } readdir $dh; closedir $dh; $cab = "" unless $have }
+            $add .= $cab ne "" ? "$id = $desc,\"$cab\",,\\arm\r\n" : "$id = $desc,,,\\arm\r\n";
         }
     }
     if ($sec{"sourcedisksfiles.x86"} && !$sec{"sourcedisksfiles"} && !$sec{"sourcedisksfiles.arm"}) {

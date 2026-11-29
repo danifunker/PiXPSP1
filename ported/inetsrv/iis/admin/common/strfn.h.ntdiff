@@ -1,0 +1,11 @@
+#ntdiff nt/inetsrv/iis/admin/common/strfn.h
+#crlf
+=1 1 385
++    //
++    // The port: the assignment of one of these to another, written out. Its compiler
++    // declares the copy assignment of the class itself and calls it deleted (CObject
++    // has none to give), and takes it before the operator above (C2280); the compiler
++    // of 2001 took the operator above.
++    //
++    CStringListEx & operator =(const CStringListEx & strl) { return operator =((const CStringList &)strl); }
+=1 386 209

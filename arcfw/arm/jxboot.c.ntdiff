@@ -143,7 +143,17 @@
 +        for (Index = 0; Index < (LONG)NumberOfMenuChoices ; Index++ ) {
 =1 435 8
 +        if (DefaultChoice < (LONG)NumberOfBootChoices) {
-=1 444 11
+=1 444 5
++            //
++            // grow_volume=1 of config.txt: the volume of the card is given the
++            // size of the card (up to 32 GB) before the system is loaded from it.
++            // It does nothing once the volume has that size.
++            //
++
++            if (FwGrowVolumeRequested()) {
++                FwSdGrowVolume();
++            }
+=1 448 7
 +            //
 +            // crash_dump=1 of config.txt: the CRASHDUMP option, which the SD card
 +            // driver (bcmemmc) finds in SystemStartOptions and sets crash dumps up

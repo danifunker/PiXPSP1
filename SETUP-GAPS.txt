@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 491 files
+# 475 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -37,7 +37,6 @@ bootcfg.exe              admin/cmdline/bootini
 ccfgnt.dll               net/rras/cm/ccfgnt
 cdrom.sys                drivers/storage/cdrom
 cewmdm.dll               
-chcp.com                 base/fs/utils/chcp base/fs/utils/chcp/usa
 ciadmin.dll              inetsrv/query/admin
 cidaemon.exe             inetsrv/query/daemon
 cinemst2.sys             
@@ -82,8 +81,6 @@ diactfrm.dll             multimedia/directx/dinput/diconfig multimedia/directx/d
 diantz.exe               
 digiras.chm              
 dimap.dll                multimedia/directx/dinput/dx8/dimap multimedia/directx/dinput/dx8/dimap/daytona multimedia/directx/dinput/dx8/dimap/bcnt multimedia/directx/dinput/dx8/dimap/bc9x multimedia/directx/dinput/dx8/dimap/win9x
-diskcomp.com             base/fs/utils/diskcomp base/fs/utils/diskcomp/usa
-diskcopy.com             base/fs/utils/diskcopy base/fs/utils/diskcopy/usa
 diskcopy.dll             shell/ext/diskcopy
 diskpart.exe             
 dispex.dll               
@@ -134,7 +131,6 @@ extrac32.exe
 exts.dll                 sdktools/debuggers/exts/extsdll
 fips.sys                 ds/win32/ntcrypto/fips/driver
 fontsub.dll              
-format.com               base/fs/utils/format base/fs/utils/format/usa
 fp40ext.dll              
 ftsrch.dll               
 gcdef.dll                multimedia/directx/gamectrl/gcdef multimedia/directx/gamectrl/default multimedia/directx/gamectrl/gcdef/win9x multimedia/directx/gamectrl/default/win9x multimedia/directx/gamectrl/default/daytona
@@ -199,10 +195,8 @@ mindex.dll
 mll_hp.dll               
 mll_mtf.dll              
 mll_qic.dll              
-mode.com                 base/fs/utils/mode base/fs/utils/mode/usa
 modem.sys                net/unimodem/src/sys/modem
 modex.dll                multimedia/dshow/filters/image/modex drivers/video/ms/modex/disp
-more.com                 base/fs/utils/more base/fs/utils/more/usa
 mpg2splt.ax              
 mpg4dmod.dll             
 mpg4ds32.ax              
@@ -284,7 +278,6 @@ ndptsp.tsp               net/tapi/sp/ndptsp/tsp
 netdde.exe               windows/netdde/src/netdde
 netsetup.exe             
 netsh.exe                
-networks                 
 nic1394.sys              net/1394/nic/sys
 nikedrv.sys              
 nlhtml.dll               inetsrv/query/filters/html/source
@@ -321,15 +314,10 @@ opengl32.dll             multimedia/opengl/client
 osuninst.dll             base/ntsetup/win95upg/undo/dll base/ntsetup/undostub
 packager.exe             shell/ext/pack/packexe/base
 pciidex.sys              drivers/storage/ide/pciidex
-perfci.h                 
-perffilt.h               
-perfwci.h                
 plugin.ocx               
 plustab.dll              shell/cpls/plus shell/cpls/plus/old_src
 processr.sys             base/hals/processor/generic
-protocol                 
 proxycfg.exe             inetsrv/msmq/src/tools/proxycfg inetcore/winhttp/proxycfg
-pschdcnt.h               
 pschdprf.dll             net/qos/psched/pschdprf
 psnppagn.dll             
 ptilink.sys              
@@ -361,7 +349,6 @@ rsmsink.exe
 rsmui.exe                
 rsnotify.exe             base/fs/hsm/gui/rsntfy/exe
 rsvp.exe                 
-rsvpcnts.h               
 rsvpmsg.dll              
 rsvpperf.dll             
 rsvpsp.dll               
@@ -375,7 +362,6 @@ scrnsave.scr
 scrobj.dll               
 scrrun.dll               
 secdrv.sys               
-services                 
 shdoclc.dll              
 simpdata.tlb             
 sl_anet.acm              
@@ -440,12 +426,10 @@ sysinv.dll               shell/osshell/regwiz/sysinv
 t2embed.dll              
 tcpip6.sys               net/tcpip/tpipv6/tcpip6/sys
 tdc.ocx                  inetcore/datacab/tdc
-termcap                  
 tlntadmn.exe             net/tcpip/services/telnet/admin
 tlntsess.exe             net/tcpip/services/telnet/server/tlntsess
 tlntsvr.exe              net/tcpip/services/telnet/server/tlntsvr
 tosdvd.sys               drivers/wdm/dvd/mini/toshiba
-tree.com                 base/fs/utils/tree base/fs/utils/tree/usa
 tsd32.dll                
 tssoft32.acm             
 tunmp.sys                net/ndis/tunmp/sys

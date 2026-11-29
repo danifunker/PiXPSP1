@@ -20,10 +20,13 @@ X="$R/../../XPSP1"
 O=$R/obj
 I=$O/xp/image
 IMG=$O/xp/xp-setup-sd.img
-# (2 GB since 2026-11-25: the volume is grown to the card at the first start by the firmware, so the image
-# need only hold the setup source; a card or a QEMU image of 2 GB itself leaves setup too little room, so a
-# test in QEMU makes the image larger first, truncate -s 8G)
-SIZE_MB=${SIZE_MB:-2048}
+# (the size of the image is what its files take, and 1 GB at the least (MIN_MB): the user, 2026-11-29, "the
+# minimum size should be 1GB and it should auto size". A FAT32 volume has 65,525 clusters or more, which
+# xpfatfit.pl counts in: with clusters of 16 KB and tables of 128 MB that made 1,184 MB the least. The volume is grown to the card at the first start by
+# the firmware, so the image need only hold the setup source; it was a fixed 2 GB from 2026-11-25. SIZE_MB
+# gives a size by hand, and the build stops when the files do not fit it. A test in QEMU makes the disk 2 GB
+# first, scratch/vm/install.sh: the installed system and the source need about 1.8 GB together.)
+SIZE_MB=${SIZE_MB:-}; MIN_MB=${MIN_MB:-1024}
 KERNEL=$O/xp/kernel/up/ntoskrnl.exe
 
 # the images of the setup source: those text setup needs (missing: an error), then those it can
@@ -267,15 +270,27 @@ rm -f $T.infs $T.files
 
 echo ">> assembling ${IMG#$R/} (MBR + FAT32)"
 mkdir -p $(dirname $IMG)
+# (the volume: made as one of GROW_GB, the largest size it is to grow to, so that its file allocation tables
+# have the entries of such a volume; then cut to the partition of the image. The firmware gives it the size of
+# the card it finds itself on, at the first start, up to that: arcfw/arm/sdcard.c, SdGrowVolume.
+# Clusters of 4 KB and 32 GB since 2026-11-29 (CLUSTER_KB, GROW_GB): tables of 64 MB. With clusters of 16 KB
+# and tables for 256 GB (128 MB), as it was from 2026-11-25, a Pi 3B and a Zero 2 W did not start from the
+# card at all (no green light: their boot ROM found no bootcode.bin), a 3A+ did; with 4 KB both of the user's
+# cards started them, the one with tables of its own size and the one with tables for 32 GB. On a card
+# larger than 32 GB the volume stops at 32 GB; the rest of the card is for a second partition, once text
+# setup can format one.)
+truncate -s ${GROW_GB:-32}G $T.part
+mkfs.vfat -F 32 -s $(( ${CLUSTER_KB:-4} * 2 )) -n XPSETUP $T.part > /dev/null
+(cd $T && mcopy -s -i $T.part ./* ::)
+# (the size: the megabyte of the partition table, the volume up to its last cluster in use (xpfatfit.pl need:
+# sectors), 16 MB of room, to the next 32 MB; no less than MIN_MB)
+if [ -z "$SIZE_MB" ]; then
+    need=$(perl $R/tools/xpfatfit.pl $T.part need) || exit 1
+    SIZE_MB=$(( ((need + 2047) / 2048 + 1 + 16 + 31) / 32 * 32 )); [ $SIZE_MB -ge $MIN_MB ] || SIZE_MB=$MIN_MB
+    echo "   the files take $(( (need + 2047) / 2048 )) MB with the tables: an image of $SIZE_MB MB"
+fi
 truncate -s 0 "$IMG"; truncate -s ${SIZE_MB}M "$IMG"
 printf "label: dos\nstart=2048, type=0c, bootable\n" | sfdisk "$IMG" > /dev/null
-# (the volume: made as one of GROW_GB, the largest card it is to fill, so that its file allocation tables have
-# the entries of such a card, with the clusters Windows gives a volume of 16 to 32 GB (16 KB); then cut to
-# the partition of the image. The firmware gives it the size of the card it finds itself on, at the first
-# start: arcfw/arm/sdcard.c, SdGrowVolume. The tables of 256 GB are 128 MB of the card.)
-truncate -s ${GROW_GB:-256}G $T.part
-mkfs.vfat -F 32 -s 32 -n XPSETUP $T.part > /dev/null
-(cd $T && mcopy -s -i $T.part ./* ::)
 perl $R/tools/xpfatfit.pl $T.part $(( SIZE_MB * 2048 - 2048 )) || exit 1
 dd if=$T.part of="$IMG" bs=1M seek=1 count=$(( SIZE_MB - 1 )) conv=notrunc,sparse status=none
 rm -f $T.part

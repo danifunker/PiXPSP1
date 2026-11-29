@@ -1,0 +1,7 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/webdav/_davprs/request.cpp
+#crlf
+=1 1 655
++	m_pfnWakeup = &CEcbStream::WakeupAsyncRead;
+=1 657 110
++	m_pfnWakeup = &CEcbStream::WakeupAsyncCopyTo;
+=1 768 1251

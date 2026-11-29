@@ -1,0 +1,23 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/webdav/inc/singlton.h
+#crlf
+=1 1 78
++#include <new.h>
++
+=1 79 27
++		//
++		//	The port: "new _X()" written out (the operator new of this class,
++		//	then the constructor in the space it gives), as DestroyInstance() below.
++		//
++		void * pv = Singleton<_X>::operator new(sizeof(_X));
++		return *(::new (pv) _X());
+=1 107 13
++		{
++			//
++			//	The port: what "delete sm_pInstance" does, written out. The compiler of
++			//	the port takes the operator delete of _X by the access of _X, which
++			//	inherits this class privately (C2247); the one of 2001 did not.
++			//
++			sm_pInstance->~_X();
++			Singleton<_X>::operator delete(sm_pInstance, sizeof(_X));
+=1 532 4 -1
+=1 124 591

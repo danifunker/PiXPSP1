@@ -1,0 +1,8 @@
+#ntdiff nt/inetsrv/iis/admin/snapin/pwiz.cpp
+#crlf
++/*++
++
++   (The port: this file began "fs/*++". With the precompiled header of the build of 2001 the
++   compiler skipped everything before the include of stdafx.h; the port compiles the file
++   whole, and the two letters stopped it in the first header, C2144 in ctype.h.)
+=1 2 2886

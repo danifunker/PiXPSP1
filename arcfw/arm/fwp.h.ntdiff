@@ -226,6 +226,10 @@
 +FwCrashDumpRequested (
 =1 476 4
 +FwSdTraceRequested (
+=1 476 4
++FwGrowVolumeRequested (
+=1 471 4
++FwSdGrowVolume (
 =1 116 3
 +UCHAR
 +FwStatusLightsRequested (

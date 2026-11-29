@@ -1238,6 +1238,7 @@ FwConfigValue (
 
 static UCHAR FwStatusLights = 0;
 static BOOLEAN FwSdTrace = FALSE;
+static BOOLEAN FwGrowVolume = FALSE;
 
 BOOLEAN
 FwCrashDumpRequested (
@@ -1287,6 +1288,8 @@ FwCrashDumpRequested (
             FwStatusLights = (UCHAR)(*Value == '2' ? 2 : *Value == '1' ? 1 : 0);
         } else if ((Value = FwConfigValue(Line, "sd_trace")) != NULL) {
             FwSdTrace = (BOOLEAN)(*Value == '1');
+        } else if ((Value = FwConfigValue(Line, "grow_volume")) != NULL) {
+            FwGrowVolume = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "total_mem")) != NULL) {
             for (TotalMemory = 0; *Value >= '0' && *Value <= '9'; Value += 1) {
                 TotalMemory = TotalMemory * 10 + (*Value - '0');
@@ -1296,6 +1299,28 @@ FwCrashDumpRequested (
 
     Requested = (BOOLEAN)(CrashDump && TotalMemory != 0);
     return Requested;
+}
+
+BOOLEAN
+FwGrowVolumeRequested (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine tells whether config.txt has grow_volume=1: the volume of the
+    card is then given the size of the card, up to what its file allocation
+    tables have entries for (32 GB as the card is made), before a system is
+    started from it (FwSdGrowVolume, sdcard.c). Without it the volume stays as
+    it was written, and the rest of the card is free for a second partition.
+
+--*/
+
+{
+    FwCrashDumpRequested();
+    return FwGrowVolume;
 }
 
 BOOLEAN

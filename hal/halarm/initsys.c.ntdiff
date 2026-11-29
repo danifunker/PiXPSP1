@@ -183,20 +183,69 @@
 =1 524 7
 +    This function is called when the current processor is idle with
 +    interrupts disabled. It waits for an interrupt and returns with
-+    interrupts enabled.
++    interrupts enabled. An interrupt that is pending ends the wait though
++    interrupts are disabled, so one that came after the idle loop looked
++    for work is not slept through.
 +
-+    On a multiprocessor it waits for an event with interrupts enabled: a
-+    thread readied for this processor, or a DPC it may run, is made so under
-+    a spin lock, whose release signals one. The kernel sends no
-+    interprocessor interrupt for them, so the x86 and MIPS MP HALs do not
-+    halt here.
++    On a multiprocessor it is called only for a processor the power manager
++    has put in PoSleepingSummary (po\pidle.c: PopPromoteFromIdle0, after the
++    processor has been idle for a while; until then PopIdle0 polls and does
++    not come here). Work for such a processor comes with an interrupt: a
++    thread readied for it (KiReadyThread sends IPI_DPC to a sleeping
++    processor), a DPC queued to it, its own clock. So it halts as the
++    uniprocessor does, and as the x86 MP HALs do (sti, hlt). Until
++    2026-11-29 it waited for an event with interrupts enabled instead: an
++    interprocessor interrupt taken between the two was slept through until
++    a lock was released somewhere, every release of a lock woke every idle
++    processor, and QEMU, where that wait does not block, kept each idle
++    processor of the host busy.
 =1 110 4
-+#if defined(NT_UP)
 +    __dsb(_ARM_BARRIER_SY);
 +    __wfi();
 +    _enable();
-+#else
++}
++
++BOOLEAN
++FASTCALL
++HalpIdleHandler (
++    IN OUT PPROCESSOR_IDLE_TIMES IdleTimes
+=1 91 6
++    The idle handler of the processors, the one state they have: the
++    processor halts until an interrupt, as the C1 handler of the processor
++    driver does on a PC (hals\processor\lib\i386\cstate.asm). Called by the
++    power manager (PopProcessorIdle) with interrupts disabled, for a
++    processor in PoSleepingSummary; returns with interrupts enabled.
+=1 99 3
++    IdleTimes - Receives the times the processor went idle and came back.
+=1 105 3
++    FALSE: no demotion asked for.
+=1 110 4
++    IdleTimes->StartTime = (ULONGLONG)KeQueryPerformanceCounter(NULL).QuadPart;
++    __dsb(_ARM_BARRIER_SY);
++    __wfi();
 +    _enable();
-+    __wfe();
-+#endif
++    IdleTimes->EndTime = (ULONGLONG)KeQueryPerformanceCounter(NULL).QuadPart;
+=1 489 3 -4
++VOID
++HalpRegisterIdleHandler (
+=1 524 7
++    Gives the power manager the idle handler above (NtPowerInformation,
++    ProcessorStateHandler2), as the processor driver does on an ACPI PC.
++    Without a handler the power manager never takes a processor of a
++    multiprocessor out of its polling idle function (po\pidle.c, PopIdle0:
++    the promotion limit stays at its maximum), and every idle processor ran
++    its idle loop at full speed: four processors busy on an idle system,
++    until 2026-11-29. With one, a processor that has been idle for a while
++    is put in PoSleepingSummary and halts; the kernel then sends it an
++    interrupt with its work. On a uniprocessor one handler changes nothing
++    (PopIdle0 calls HalProcessorIdle there). Called once the executive is up
++    and the processors are started (HalReportResourceUsage).
+=1 110 4
++    PROCESSOR_STATE_HANDLER2 Handler;
++
++    RtlZeroMemory(&Handler, sizeof(Handler));
++    Handler.NumIdleHandlers = 1;
++    Handler.IdleHandler[0].HardwareLatency = 0;
++    Handler.IdleHandler[0].Handler = HalpIdleHandler;
++    ZwPowerInformation(ProcessorStateHandler2, &Handler, sizeof(Handler), NULL, 0);
 +}

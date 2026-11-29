@@ -3,7 +3,8 @@
 # tables long enough for the largest card, build/make-xpsetupcard.sh) is given the sector count of the
 # partition of the image: in its boot sector and the copy of it, with the free cluster count of its FSInfo
 # sectors set to unknown. The firmware gives it the size of the card at the first start (arcfw/arm/sdcard.c,
-# SdGrowVolume). Fails if a file has a cluster beyond the new end.
+# SdGrowVolume). Fails if a file has a cluster beyond the new end. "need" for SECTORS prints the sectors the
+# volume takes up to its last cluster in use and changes nothing.
 use strict; use warnings;
 my ($vol, $sectors) = @ARGV;
 die "usage: xpfatfit.pl VOLUME SECTORS\n" unless defined $sectors;
@@ -16,8 +17,6 @@ my ($spc, $rsvd, $nfat) = unpack("C v C", substr($bs, 0x0D, 4));
 my ($total, $fatsz) = unpack("V V", substr($bs, 0x20, 8));
 my ($info, $backup) = unpack("v v", substr($bs, 0x30, 4));
 my $first = $rsvd + $nfat * $fatsz;
-die "xpfatfit: $sectors sectors do not hold the tables ($first sectors)\n" if $sectors <= $first || $sectors > $total;
-my $clusters = int(($sectors - $first) / $spc);
 # (no entry of the first table in use at or beyond the new end)
 my ($pos, $end, $last) = ($rsvd * 512, $rsvd * 512 + $fatsz * 512, 1);
 for (my $o = $pos; $o < $end; $o += 1 << 20) {
@@ -27,6 +26,17 @@ for (my $o = $pos; $o < $end; $o += 1 << 20) {
     my @e = unpack("V*", $b);
     for my $i (reverse 0 .. $#e) { if ($e[$i] & 0x0FFFFFFF) { $last = ($o - $pos) / 4 + $i; last } }
 }
+# ("need": the sectors the volume takes up to its last cluster in use, for the size of the image)
+# A FAT volume is FAT32 by its count of clusters and by nothing else: under 65,525 it is FAT16 to whoever
+# reads it by the rule, whatever its boot sector says. The boot ROM of a Pi 3B and of a Zero 2 W reads it so
+# and found no bootcode.bin on the 1 GB image of 2026-11-29 (57,281 clusters of 16 KB: no green light, no
+# rainbow screen; the newer ROM of a 3A+ started it). "need" is never less than 66,000 clusters, and a size
+# that leaves fewer is refused.
+my $min32 = $first + 66000 * $spc;
+if ($sectors eq "need") { my $n = $first + ($last - 1) * $spc; $n = $min32 if $n < $min32; print "$n\n"; exit 0 }
+die "xpfatfit: $sectors sectors leave fewer than 65,525 clusters: not a FAT32 volume (the least is $min32)\n" if $sectors < $min32 && $sectors > $first;
+die "xpfatfit: $sectors sectors do not hold the tables ($first sectors)\n" if $sectors <= $first || $sectors > $total;
+my $clusters = int(($sectors - $first) / $spc);
 die "xpfatfit: cluster $last is in use, beyond the $clusters clusters of the image\n" if $last >= $clusters + 2;
 for my $s (0, $backup) {
     next if $s == 0 && $s != 0; my $b = rd($s * 512, 512);

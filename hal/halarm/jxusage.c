@@ -142,6 +142,7 @@ Return Value:
     HALP_RESOURCE_LIST *Raw;
     HALP_RESOURCE_LIST *Translated;
     extern VOID HalpRegisterShutdownOff(VOID);
+    extern VOID HalpRegisterIdleHandler(VOID);
 
     //
     // The executive is up: the power manager can be given the way this
@@ -149,6 +150,7 @@ Return Value:
     //
 
     HalpRegisterShutdownOff();
+    HalpRegisterIdleHandler();
 
     Raw = ExAllocatePool(PagedPool, 2 * sizeof(HALP_RESOURCE_LIST));
     if (Raw == NULL) {

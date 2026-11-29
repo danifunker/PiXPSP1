@@ -1,0 +1,9 @@
+#ntdiff nt/inetsrv/iis/admin/snapin/inetprop.cpp
+#crlf
+=1 1 1567
++      // (the port: (DWORD)0, where the file has (LONG)0: as near to LPBYTE as to DWORD for
++      // its compiler, C2668)
++      m_iaIpAddress((DWORD)0),
+=1 1569 47
++      m_iaIpAddress((DWORD)0),
+=1 1617 1535
