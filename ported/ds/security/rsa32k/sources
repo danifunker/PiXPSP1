@@ -29,4 +29,5 @@ SOURCES=..\rsa32\md4.c \
         ..\rsa32\rc2.c \
         ..\rsa32\modes.c \
         ..\rsa32\sha.c \
-        ..\rsa32\rsapub.c
+        ..\rsa32\rsapub.c \
+        ..\rsa32\aes.c

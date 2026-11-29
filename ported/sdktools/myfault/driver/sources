@@ -1,0 +1,8 @@
+#
+# myfault.sys: the driver of myfault.exe: the bug check is the kernel's, so a driver makes it.
+#
+
+TARGETNAME=myfault
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+SOURCES=myfault.c

@@ -22,10 +22,119 @@
 +                     (ULONG)(T)->WaitReason | ((ULONG)(T)->EnableStackSwap << 8) | ((ULONG)(UCHAR)(T)->ApcState.Process->State << 16) | ((ULONG)(T)->Preempted << 24)); \
 +    }
 +#endif
-=1 119 94
++
++//
++// PiXP, diagnostic (2026-11-28): the same board hangs in KiFindReadyThread walking a ready queue that never
++// comes back to its head (STOP 0xEA with debug_lights=2, the first GUI setup, each time). Both forms say a
++// thread ran while it was linked in a ready queue. Three rules of the dispatcher are checked where they can
++// first be broken, each with a stop of its own:
++//   0xC0DE0003  a thread is readied that is the current thread of a processor
++//               (the thread, that processor | State << 8 | this processor << 16, the caller, its next thread)
++//   0xC0DE0004  an idle processor takes a next thread that is not in the standby state
++//               (the thread, State | this processor << 8, its forward link, its backward link)
++//   0xC0DE0005  a thread found in a ready queue is not in the ready state
++//               (the thread, State | this processor << 8 | priority << 16, its forward link, its backward link)
++//
+=1 170 3
++void *_ReturnAddress(void);
++#pragma intrinsic(_ReturnAddress)
++
++extern PKPRCB KiProcessorBlock[];
++
++VOID
++KiPixpCheckReadied (
++    IN PKTHREAD Thread,
++    IN PVOID Caller
++    )
++{
++    ULONG Number;
++    PKPRCB Prcb;
++
++    for (Number = 0; Number < (ULONG)KeNumberProcessors; Number += 1) {
++        Prcb = KiProcessorBlock[Number];
++        if (Prcb != NULL && Prcb->CurrentThread == Thread && Thread != Prcb->IdleThread) {
++            KeBugCheckEx(0xC0DE0003,
++                         (ULONG_PTR)Thread,
++                         Number | ((ULONG)Thread->State << 8) | ((ULONG)KeGetCurrentPrcb()->Number << 16),
++                         (ULONG_PTR)Caller,
++                         (ULONG_PTR)Prcb->NextThread);
+=1 700 5 -4
++// The idle loop tells the state it read for its next thread (armstart.asm)
++// and takes the thread when this returns TRUE: not yet standby, it goes round
++// again. The rounds in a row are counted for
++// each processor, and a thread that never gets there stops the system. (The
++// count of 2026-11-28 ran on from one time to the next and stopped a board
++// that was working: 0xC0DE0004 in text setup.)
++//
++
++ULONG KiPixpIdleRounds[MAXIMUM_PROCESSORS];
++ULONG KiPixpIdleEarly;
++ULONG KiPixpIdleLongest;
++
++ULONG
++KiPixpCheckIdleNext (
++    IN PKTHREAD Thread,
++    IN ULONG StateRead
++    )
++{
++    ULONG Number = KeGetCurrentPrcb()->Number;
++    ULONG Rounds;
++
++#if defined(PIXP_IDLE_INJECT)
++
++    //
++    // A test build: every third time is taken for early, as the emulator
++    // never shows a state that is.
++    //
++
++    {
++        static ULONG Calls[MAXIMUM_PROCESSORS];
++        if ((++Calls[Number] % 3) != 0) {
++            KiPixpIdleEarly += 1;
++            return FALSE;
+=1 701 3
++#endif
++
++    if (StateRead == Standby) {
++        KiPixpIdleRounds[Number] = 0;
++        return TRUE;
++    }
++
++    KiPixpIdleEarly += 1;
++    Rounds = ++KiPixpIdleRounds[Number];
++    if (Rounds > KiPixpIdleLongest) {
++        KiPixpIdleLongest = Rounds;
++    }
++
++    if (Rounds > 0x4000000) {
++        KeBugCheckEx(0xC0DE0004,
++                     (ULONG_PTR)Thread,
++                     StateRead | ((ULONG)Thread->State << 8) | (Number << 16),
++                     KiPixpIdleEarly,
++                     (ULONG_PTR)Thread->WaitListEntry.Flink);
++    }
++
++    return FALSE;
++}
++
++#define PIXP_READY_STATE(T) \
++    if ((T)->State != Ready) { \
++        KeBugCheckEx(0xC0DE0005, (ULONG_PTR)(T), \
++                     (ULONG)(T)->State | ((ULONG)KeGetCurrentPrcb()->Number << 8) | ((ULONG)(UCHAR)(T)->Priority << 16), \
++                     (ULONG_PTR)(T)->WaitListEntry.Flink, \
++                     (ULONG_PTR)(T)->WaitListEntry.Blink); \
++    }
+=1 44 3
+=1 120 93
 +                PIXP_READY_LINK(0xC0DE0001, Thread, NextEntry);
 =1 213 39
 +                            PIXP_READY_LINK(0xC0DE0001, Thread1, NextEntry);
 =1 252 68
 +                    PIXP_READY_LINK(0xC0DE0002, Thread, Thread->WaitListEntry.Flink);
-=1 320 1162
++                    PIXP_READY_STATE(Thread);
+=1 320 73
++#if !defined(NT_UP)
++
++    KiPixpCheckReadied(Thread, _ReturnAddress());
+=1 44 3
+=1 393 1089

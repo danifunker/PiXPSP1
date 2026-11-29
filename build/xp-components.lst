@@ -96,8 +96,6 @@ termsrv/winsta/idl/sessdir
 windows/published
 com/oleutest/stgbvt/comtools/h/daytona
 com/ole32/com/txf/callframe/idl
-base/stublibs/rsa32
-public/internal/ds/lib/amd64
 inetcore/wininet/http
 inetcore/wininet/lib
 base/cluster/mgmt/cluscfg/inc
@@ -1810,6 +1808,9 @@ base/mvdm/vdmutils/forcedos/daytona
 drivers/video/ms/framebuf/disp
 shell/osshell/ep/freecell
 base/fsrec
+base/fs/lfs/mp
+base/fs/efs
+base/fs/ntfs/mp
 base/fs/ntfs/fu
 drivers/storage/newft
 base/ntsetup/win95upg/tools/ftp

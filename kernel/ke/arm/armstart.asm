@@ -39,6 +39,9 @@
         IMPORT  KeLowerIrql
         IMPORT  KiRetireDpcList
         IMPORT  SwapFromIdle
+#if !defined(NT_UP)
+        IMPORT  KiPixpCheckIdleNext
+#endif
 
 #if !defined(NT_UP)
 
@@ -51,6 +54,14 @@
         IMPORT  HalAllProcessorsStarted
         IMPORT  KeBugCheck
 
+#endif
+
+;
+; The standby thread state (KTHREAD_STATE), until the generated header has it.
+;
+
+#if !defined(Standby)
+#define Standby 3
 #endif
 
 #define SCTLR_C     (1 << 2)
@@ -243,6 +254,28 @@ KiIdleTop
         cbnz    r0, %F40                        ; swap from idle is blocked
         cmp     r8, r9
         beq     %F60                            ; idle to idle
+
+;
+; The thread is taken only once it is seen in the standby state. The processor
+; that selected it stored that state and then the next thread, under the
+; dispatcher database lock, which is not held here; without a barrier between
+; them the two stores can reach this processor in the other order. The thread
+; was then set running here and the late store put it back in the standby
+; state while it ran: a change of its priority took it for a thread not yet
+; started, gave the processor another and put the running thread in a ready
+; queue (the queue then held a cycle: stop 0xEA in KiFindReadyThread during
+; the first GUI setup on a Pi 3A+, 2026-11-28; stop 0xC0DE0004 of the check
+; that stood here showed the state arriving late). Until it is seen the loop
+; goes on, as for a blocked swap; KiPixpCheckIdleNext (thredsup.c) counts the
+; rounds in a row and stops the system if the state never arrives.
+;
+
+        ldrb    r6, [r8, #ThState]              ; (r6: r5 is the DPC listhead)
+        mov     r0, r8
+        mov     r1, r6
+        bl      KiPixpCheckIdleNext             ; TRUE: standby; counts the rounds in a row
+        cmp     r0, #0
+        beq     %F40
 
 #else
 

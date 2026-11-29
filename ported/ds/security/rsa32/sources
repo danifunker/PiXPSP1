@@ -26,4 +26,5 @@ SOURCES=md4.c \
         rc2.c \
         modes.c \
         sha.c \
-        rsapub.c
+        rsapub.c \
+        aes.c

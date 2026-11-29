@@ -2015,3 +2015,180 @@ probe's result for the shortcut object in the step of the component INFs.
   next start needs no disk check, `shutdown -r` starts the system again. *Not seen*: on a board.
   *Still*: the idle loop of the multiprocessor kernel waits for an event (WFE), which the emulator does not
   sleep on: an idle desktop uses three and a half host processors.
+- **There is no USB stack, 2026-11-28** (asked by the user: what happens to a USB key? Nothing). USB is one
+  driver of the port's own, `bcmusb.sys` (`drivers\bcmusb`: the DesignWare host of the BCM2835 in `usbhost.c`,
+  the xHCI of the Pi 4 in `xhci.c`), which finds hubs, keyboards and pointers of the HID class and hands their
+  keys and motion to kbdclass and mouclass as i8042prt would, from a thread that polls; `bcmeth.sys` uses the
+  same host for the Ethernet function of the board (LAN9514, LAN7515, or a CDC Ethernet function). **None of
+  XP's own USB drivers is built**: usbport, usbd, usbhub, usbccgp, usbstor, hidusb, hidclass, usbprint, usbaudio.
+  So no USB storage, printer, audio, camera, serial adapter or game controller, and no Plug and Play of a USB
+  device: one that is plugged in and is not a hub, keyboard or pointer is not seen at all.
+  *What it takes*: XP has host controller miniports for UHCI, OHCI and EHCI alone. A miniport of usbport for
+  the DesignWare core (and the xHCI) from the hardware code of `usbhost.c` and `xhci.c`, then XP's usbhub,
+  usbstor (with disk.sys, which is built), hidusb and hidclass above it; the keyboard, pointer and Ethernet
+  then go to XP's drivers or stay as they are beside it, which two drivers on one controller cannot. Not
+  scoped in detail; larger than the C run-time was.
+- **exFAT** (asked the same day): XP SP1 has none. Microsoft added it to XP later as a binary update
+  (exfat.sys, uexfat.dll); no tree here has its source. To have it: a file system driver written from XP's
+  `fastfat` (which exFAT's own driver descends from) with the on-disk format of the specification Microsoft
+  published in 2019 (allocation bitmap, up-case table, directory entry sets, 64-bit sizes), its recognizer
+  entry in fs_rec, and the format and check library for `format` and `chkdsk` (the place of ufat.dll). Without
+  USB storage it would only serve a second partition of the SD card. Not started.
+- **Also not built, of the drivers** (the same survey): the WDM audio stack (portcls, kmixer, sysaudio,
+  wdmaud.sys; sound is the legacy bcmsound), cdrom.sys, redbook, imapi (no optical drive on the machine),
+  1394 and Bluetooth (no such hardware), ntfs.sys (three names unresolved, off the card: the disk is FAT).
+- **ntfs.sys links, 2026-11-28** (nothing unresolved; it lacked three names and was off the card). The log
+  file service (`base\fs\lfs\mp`) and the encrypting file system library (`base\fs\efs`) were not in the
+  component list, nor `base\fs\ntfs\mp` itself; they are now. EFS takes `aeskey`, `aes256` and
+  `desexpand128to192` of rsa32k.lib, which the port's did not have: `ds\security\rsa32\aes.c` is AES written
+  from FIPS 197 (checked against its appendix C for 128, 192 and 256 bits, on the host), and the key
+  expansion in `desx.c` is the derivation of the rsa32k.lib of x86, read from its code (two MD5 digests of
+  the key, each with a constant after it). *Not run*: no NTFS volume has been mounted, formatted or checked
+  on the port yet; EFS itself needs more than the driver (lsasrv's part, fips.sys).
+- **Decided by the user, 2026-11-28**: optical drives and 1394 are out for good; Bluetooth is deferred; video
+  playback (DirectShow) goes with DirectX as one piece of work; NTFS for completeness since it was close;
+  USB for other devices by keeping the port's driver and letting it serve XP's client drivers (below); sound
+  (the WDM audio stack) is next after the power work (the idle loop).
+- **USB for other devices without replacing what works** (the plan the user asked about): `bcmusb.sys` stays
+  the owner of the host controller and of the hubs, keyboards, pointers and the Ethernet function. For any
+  other device it finds it makes a device object of its own with XP's hardware and compatible identifiers
+  (`USB\Vid_xxxx&Pid_xxxx`, `USB\Class_08&SubClass_06&Prot_50`), and answers the requests XP's client drivers
+  send down (IOCTL_INTERNAL_USB_SUBMIT_URB: descriptors, select configuration, control, bulk and interrupt
+  transfers, reset and abort of a pipe) with its own transfer code. XP's usbstor.sys (with disk.sys), usbprint
+  and the like then load above it unchanged, with usbd.sys for their helper calls. No usbport, no miniport,
+  no usbhub. Isochronous transfers (audio, cameras) would be a later step. Not started.
+- **Run 49** (2026-11-28, 19:07 to 19:49, slot 2): a full installation on the card image made 64 GB, as the
+  user's card is. The firmware grew the volume at the first start ("grown from 2047 MB to 65535 MB"), text
+  setup, the wizard and GUI setup ran to the desktop with no dialog (42 minutes: the host was free of the
+  other emulator), the machine turned itself off at the shutdown, and `fsck.fat -n` of the volume finds
+  nothing: 10359 files, 171123 of 4186049 clusters. So a grown FAT32 volume of 64 GB carries an installation
+  in the emulator; what "not yet seen" is left of the entry on the growing is the real card.
+- **On the user's Pi 3A+, the card of this day (run48hal), 64 GB, Wi-Fi set in config.txt** (2026-11-28):
+  - The first GUI setup stood on a blue screen with nothing on it, about 24 minutes before its end (after
+    the network pages), for minutes, and did not restart; the power was cycled. The same had been seen at
+    about the same place before, and each time the second attempt ran through. A STOP of this system
+    restarts the machine at once (seen with `myfault now` in the emulator), so this was a hang behind the
+    background of setup, not a STOP: as on 2026-11-23.
+  - After it the disk check found cross-linked `.PNF` files, as on 2026-11-23 (that was before the volume
+    was grown at all: the cut of the power in the middle of writes, not the growing).
+  - The second attempt finished. On that installation the wireless adapter had no TCP/IP bound (the routing
+    service and PPPoE only; TCP/IP is not in the list to add), the shutdown stood two to five minutes at a
+    black screen with the pointer, and then **the board turned itself off**: the HAL's halt works on a board.
+    The adapter's INF binds as the Ethernet one's does (ndis5, ethernet); TCP/IP not installed is taken for a
+    consequence of the first attempt (networking half installed, the compiled INFs cross-linked), not looked
+    into on that card.
+  - *Open*: what hangs in the first GUI setup on the board. Next: `debug_lights=1` (a processor that stands
+    still becomes a STOP 0xEA) with a crash dump that outlives the restart (`crash_dump=1`, `total_mem=`,
+    which the firmware and bcmemmc carry from the port of NT 4.0; *not tried under XP*).
+- **myfault** (`ported/sdktools/myfault`, its driver in `driver`): the user's tool of the port of NT 3.5 and
+  4.0 (PINT), built for XP: `myfault now` stops the system with STOP 0xDEADDEAD. Seen in the emulator: the
+  system restarts by itself within the minute (the STOP screen was not caught). Not on the card yet.
+  - **The hang of the first GUI setup on the Pi 3A+ is in the scheduler** (the user's photograph, 2026-11-28,
+    the card run48hal with `debug_lights=2`): STOP 0x000000EA (0x8040638E, 0x00006A63, 0, 0x00000002):
+    processor 0 at DISPATCH_LEVEL for ten seconds at KiFindReadyThread + 0xDE (ke\thredsup.c, the kernel of
+    17:20 that day; the second number is the link register, a scratch value there). With `debug_lights=1`
+    the run before showed two processors red and two idle, no device interrupts. The address is in the
+    second scan of a ready list (a thread fit for the processor is found, and the list is searched on for one
+    that prefers it): `Entry = Entry->Flink` until the list head, which never comes. So a ready list has a
+    cycle that does not pass its head (a thread linked twice, or an entry that points at itself), the
+    processor loops there holding the dispatcher lock, and the second red processor waits for that lock.
+    The setup logs of the card end each time at the same place (setuplog.txt "Completing installation...",
+    the WMI repository being written: `INDEX.MAP.NEW`, `ROLL_FORWARD` the last files, 37 seconds in), a time
+    of many threads made ready on four processors at once.
+    *The same kind*: the STOP 0xD1 in the wait code of 2026-11-25 on the same board (a wait block that was
+    NULL). Both say the dispatcher's lists are changed by two processors at once, or by a path of the port
+    that does not hold the lock; the emulator has not shown either. Not the SD driver, not the wireless
+    driver, not the grown volume (run 49). *To do*: the dispatcher lock and what the port wrote around it
+    (`ke\arm\queuelock.c`, `spinlock.asm`, `ctxsw.asm`, the idle loop, `interlock.asm`, `mpipi`) read for a
+    path without the lock and for the order of memory accesses a real Cortex-A53 allows and the emulator
+    does not show; a load option to run on one processor, to tell the two apart on the board.
+  - **The same evening**: the lock code of the port read against XP's (plain and queued spin locks, IRQL,
+    the context switch, the idle loop, the dispatch interrupt, the lock-free lists): no error found by
+    reading; it is XP's x86 design with barriers where x86 counts on its store order. Three rules of the
+    dispatcher are now checked in the multiprocessor kernel where they can first be broken
+    (`ke\thredsup.c`, `ke\arm\armstart.asm`): STOP 0xC0DE0003 (a thread readied that is a processor's
+    current thread, with the caller), 0xC0DE0004 (an idle processor takes a next thread not in the standby
+    state), 0xC0DE0005 (a thread found in a ready queue not in the ready state).
+  - **Run 50** (21:28 to 22:03, slot 2): that kernel on QEMU's Raspberry Pi 3A+ (`-M raspi3ap -m 512M`:
+    `MACHINE=` and `MEM=` of vm/boot.sh), to see whether the 512 MB of the board are what it takes (kernel
+    stacks swapped out and in use the same list links; every run before had 1 GB). It is not: a full
+    installation ran to the desktop, "Completing installation" in eleven minutes, no check fired, the
+    machine turned itself off. The emulator ran two processors there (three on its 3B); the board runs four.
+    So the fault needs the board: four processors at once, its memory ordering, its timing.
+    The card with the checks: `pixp-build/xp-setup-sd.diag1.img.xz`, for the board with `debug_lights=2`.
+  - **The board, the same night**: STOP 0xC0DE0004 (thread 0x9BAA4248, 0x103, 0x804E0E90, 0x804E0E90) before
+    text setup began. The second number is the state read for the stop, and it is 3, standby, on processor
+    1: the check had just read it as something else. So the state arrived after the next thread was seen.
+    KiReadyThread stores the standby state and then, some sixty instructions on, the idle processor's next
+    thread, under the dispatcher lock; the idle loop takes the next thread under the context swap lock only
+    and sets it running. Two stores to two cache lines of another processor have no order on ARM without a
+    barrier, so the standby state can land after the idle loop's "running": the thread then runs marked
+    standby until it next waits. A change of its priority meanwhile (the quantum end of a busy thread) goes
+    the standby way of KiSetPriorityThread: it gives the processor another next thread and readies the
+    running one, which is then in a ready queue while it runs, the cycle of the STOP 0xEA above. x86 keeps
+    the order of stores, so XP needs nothing there; QEMU on an x86 host keeps it too.
+    *The change* (`ke\arm\armstart.asm`): the idle loop takes the thread only once it reads the standby
+    state under the context swap lock, and goes round again (as for a blocked swap) until then;
+    KiPixpCheckIdleNext counts the rounds (`KiPixpIdleEarly`) and stops with 0xC0DE0004 only when a thread
+    never gets there (four million rounds). The dispatch interrupt takes the next thread under the
+    dispatcher lock and needs nothing. The checks 0xC0DE0003 and 0xC0DE0005 stay.
+  - **Two faults of that change, both mine, both found by the board only** (the emulator never reads the
+    state early, so the new path did not run there). (1) The first count ran on from one time to the next
+    and stopped a working board after the disk check of text setup (0xC0DE0004 again, state 3): it now
+    counts rounds in a row, and stops after 64 million. (2) The second version kept the state in r5, the
+    idle loop's DPC list head: STOP 0xD1 (5, 2, 0, 0x800FA114) while text setup loaded, KiIdleLoop + 0xE
+    reading the list at "5". (Text setup's loader puts the kernel at 0x800F9000, not 0x80400000: an address
+    of a stop there is the map's plus 0x800F9000 - 0x80400000.) That 5 is the state the idle loop had read:
+    *waiting*. So the next thread was seen while the thread still showed the state it had before it was
+    readied, at the first hand-over of the boot: the late state is the common case on the board, not a
+    rare one.
+    *Tested this time*: a build with `PIXP_IDLE_INJECT` (thredsup.c) takes two times in three for early;
+    it went to the desktop and shut down with 42,000 forced rounds. The real kernel (`pixp-build/
+    ntkrnlmp.fix3.exe`, .map) boots there too, and is on the user's card (arm\ntkrnlmp.exe, 2026-11-29
+    00:05) and in `xp-setup-sd.fix3.img.xz`. *Open*: the board has to confirm it through a whole GUI setup.
+    *Read again for the same kind* (stores in an order another processor reads without the lock): the
+    queued and plain spin locks (barrier before the release and after the grant), the hand-over the other
+    way (current thread, running, barrier, next thread cleared), the swap block, the IPI request: nothing
+    more found.
+  - **The first whole installation on the Pi 3A+ with the changed idle loop** (the user, 2026-11-29 morning):
+    GUI setup ran to the desktop, the first time on that board since the hang appeared. The kernel on that
+    card was by mistake the test build (`PIXP_IDLE_INJECT`: the plain thredsup.c of the build tree is
+    ignored by git, so the sync does not carry it, and the copy made for the test stayed there newer than
+    its script). The kernel without it is built since (`pixp-build/ntkrnlmp.fix4.exe`); the board has not
+    run that one yet. *To do*: the sync to carry the generated plain files, or ntdiff apply to compare
+    contents and not times.
+  - **No TCP/IP on the adapter after that installation, and after the one of 2026-11-28** (the user: the
+    wireless connection lists "Steelhead" twice and PPPoE, the protocols to add do not offer TCP/IP, the
+    packet scheduler and WAN miniports have warning marks). The system hive of the card
+    (`pixp-build/pi-logs/3a-2026-11-29/SYSTEM`): under `Control\Network` every class has **one** instance,
+    `{00000000-0000-4000-8000-000000000000}`: the client, then the server, the packet scheduler and
+    Steelhead written over one another, TCP/IP, NetBT and PPPoE over one another. The instance ID of a
+    network component is a UuidCreate, which is sixteen bytes of RC4 over what the caller passed
+    (rpc\runtime\mtrt\dceuuid.cxx, rc4_safe of randlib), and the RC4 did nothing: rpcrt4.dll had `rc4` and
+    `rc4_key` from `RSA32:rsa32.obj`, which is `base\stublibs\rsa32` of the XP tree, the empty functions
+    Microsoft linked where it had no rsa32.lib (AMD64). The list of all components (commit 036fd19,
+    2026-11-26) took that directory in, it published `public\internal\ds\lib\amd64\RSA32.lib`, and
+    make-xplib.sh finds a library it has no path for by its name anywhere in the library tree, first match.
+    Linked with the stub since: rpcrt4.dll (2026-11-28 00:18), winlogon.exe (MD5), cryptnet.dll. The
+    emulator's installations since then have the same hive (run 48: seen 2026-11-29); nobody looked at the
+    network there after run 47. Not the adapters the hive carries ready-made, which I took for the cause
+    first (the user: "it shouldn't collide, it doesn't usually"): that change is taken back.
+    *Done*: `base/stublibs/rsa32` and `public/internal/ds/lib/amd64` off xp-components.lst, their libraries
+    out of the library tree (`obj/xp/.stub-rsa32-removed`), the three images linked again (the maps name
+    `rsa32:rc4.obj`, `rsa32:md5.obj`). *Run 51* (2026-11-29, 08:06 to 08:39, slot 2, raspi3ap 512 MB, the
+    kernel without the test build: its count of early rounds stays 0 there): twenty-one distinct instance
+    IDs under `Control\Network`, the adapter with TCP/IP and an address by DHCP, the workstation bound to
+    NetBT, Device Manager without a warning mark, shut down and off in under a minute. Card:
+    `pixp-build/xp-setup-sd.run51.img.xz`. The board has not run it yet. *Also to do*: the search by name in make-xplib.sh
+    to refuse a library under a directory of another processor, and a check of the card for instance IDs.
+    The slow shutdown of the same installations (minutes on a black screen) is to be looked at again on an
+    installation with a working RPC run-time before anything else is thought about it.
+  - **The programs of \NT4APPS by recipes, as PINT has them now** (the user, 2026-11-29: "the upstream project is
+    now using a PR system to take application requests, I want to adopt that and copy their list"):
+    `extras/NAME.sh` (PINT's 19 recipes without ntrdps: Terminal Services has that port),
+    `build/release.pl` (PINT's), `build/get-extras.sh` (the download half of PINT's build-extras.sh, with a
+    report-only mode the card build runs); README, "Apps and games". All 18 fetched at their newest release
+    (vintrdp v1.0.27; new here: Archaic, OpenTTD, Prince of Persia, Sabre; Neko Project II and ScummVM now
+    from releases), in PINT's directories (`APPS\NAME`, `GAMES\NAME`); 48 Start menu items. The directories
+    of before and VERSIONS.txt are in `pixp-build/nt4apps/old-layout-2026-11-29`; check-pintapps.sh is gone.
+    *Not run*: none of the newly added programs has been started under XP yet.

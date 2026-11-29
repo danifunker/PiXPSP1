@@ -183,8 +183,9 @@ perl $R/tools/xpsetupgaps.pl $O/xp/setup/txtsetup.sif $S $D/report/code-componen
 # the card as it is (EXTRA, by default pixp-build/nt4apps/disk when it is there: programs built for
 # NT 4.0 on ARM, \NT4APPS; none of it is in this repository)
 EXTRA=${EXTRA-$R/../../nt4apps/disk}
-# (and what GitHub has of each of them now, against what is there: a report, build/check-pintapps.sh)
-[ -z "$EXTRA" ] || [ ! -f "$EXTRA/../VERSIONS.txt" ] || bash "$(dirname "${BASH_SOURCE[0]}")/check-pintapps.sh" "$EXTRA/../VERSIONS.txt" || true
+# (and what GitHub has of each of them now, against what is there: a report, CHECK=1 build/get-extras.sh; the
+# programs come by their recipes, extras/NAME.sh, as PINT takes them)
+[ -z "$EXTRA" ] || [ ! -d "$EXTRA/../release" ] || NT4APPS="$EXTRA/.." CHECK=1 bash "$(dirname "${BASH_SOURCE[0]}")/get-extras.sh" || true
 if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then cp -r "$EXTRA"/. $T/; echo "   with $(ls "$EXTRA" | tr "\n" " ")of $EXTRA"; perl $R/tools/xpstartmenu.pl "$EXTRA" "$S/\$OEM\$"; fi
 # (the Start menu groups of those programs, pintapps.inf. Setup runs $OEM$\CMDLINES.TXT only in an OEM
 # preinstallation, which this card is not: the wizard is the attended one. So GUI setup installs the INF
