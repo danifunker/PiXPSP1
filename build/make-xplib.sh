@@ -754,7 +754,7 @@ for l in $(macro OBJLIBFILES); do
   # links appmgmt.lib, was left without CEventsBase)
   f=; case $p in /work/nt/*) ;; */obj/arm/*|*/obj/*) rc=$(realpath -m "/$COMP/${p//\$(O)/obj/arm}"); rc=${rc#/}; rc=${rc%%/obj/*}; f=$(find /work/RASPI/obj/xp/lib/$rc -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] && c=${c:-$rc} ;; esac
   [ -n "$c" ] && [ -z "$f" ] && f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
-  [ -n "$f" ] || f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] || f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | grep -vi "/amd64/\|/ia64/" | head -1)
   # (an object its makefile.inc takes out of the C run-time library, MAIN_CRT_LIB: the XML parser, which
   # links its own selection of libcmt.lib and no run-time DLL: out of that library of the NT 4.0 build)
   if [ -z "$f" ]; then case $b in *.[Oo][Bb][Jj])
@@ -961,7 +961,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     ob=$(basename "$(echo $o | tr "\\\\" /)" | tr A-Z a-z)
     # (a library of another component among them, the identifiers of the shell in shell32.lib:
     # shguid.lib of shell\\lib, which mplay32 takes CLSID_ShellLink from: by its name, built)
-    ol=; case $ob in *.lib) ol=$(find $IL -iname "$ob" 2>/dev/null | head -1) ;; esac
+    ol=; case $ob in *.lib) ol=$(find $IL -iname "$ob" 2>/dev/null | grep -vi "/amd64/\|/ia64/" | head -1) ;; esac
     if [ -n "$ol" ]; then lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $ol > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
     elif [ -f $DIR/$ob ]; then lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/$ob > $DIR/implibo.err 2>&1 && echo "   $ob in obj/xp/lib/$NAME.lib" || { cat $DIR/implibo.err; exit 1; }
     else echo "   the import library lacks $ob (its sources are not compiled for an import library alone)"; fi
@@ -1061,7 +1061,7 @@ for l in $LORDER; do
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
   # NT 4.0 build, the C run-time, uuid.lib: those of XP before those of NT 4.0 of the same name, gre.lib)
-  [ -n "$f" ] || f=$(find $IL -iname "$b" 2>/dev/null | head -1)
+  [ -n "$f" ] || f=$(find $IL -iname "$b" 2>/dev/null | grep -vi "/amd64/\|/ia64/" | head -1)
   # (a library of the NT 4.0 build of the same name only for one named without its component, of the SDK or
   # the C run-time, and said: one the tree builds in a component of its own is that of the component, or
   # not built yet, never the gre.lib of NT 4.0 for that of XP)

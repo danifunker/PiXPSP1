@@ -1,0 +1,13 @@
+#
+# myfault.exe: stops the system with a STOP screen (0xDEADDEAD) on demand, through its driver
+# (driver\myfault.sys), to try the STOP screen and crash dumps. From PINT (the port of NT 3.5 and 4.0),
+# the user's tool there; the code is that project's own.
+#
+
+TARGETNAME=myfault
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+USE_MSVCRT=1
+SOURCES=myfault.c
+TARGETLIBS=$(SDK_LIB_PATH)\advapi32.lib

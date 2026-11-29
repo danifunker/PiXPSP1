@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 493 files
+# 491 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -182,7 +182,6 @@ locator.exe              com/rpc/locator/nsserver/src
 logagent.exe             
 logman.exe               sdktools/trace/logman sdktools/trace/logman/win2000
 logon.scr                
-lpk.dll                  windows/core/cslpk/lpk windows/core/cslpk/lpk/wow6432 windows/core/cslpk/lpk/daytona
 lpq.exe                  
 lpr.exe                  
 lprhelp.dll              
@@ -293,7 +292,6 @@ nmnt.sys
 nppagent.exe             
 npptools.dll             
 ntbackup.exe             
-ntfs.sys                 
 ntlanui.dll              admin/netui/shellui/bin
 ntmsapi.dll              
 ntmsdba.dll              

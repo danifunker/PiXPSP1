@@ -495,6 +495,36 @@ Quirks:
   port does not have yet (GAPS.md); what is typed and converted is right either way.
 - MZ-IME converts a sentence less well than the IME of Office; its own readme says so.
 
+## Apps and games (programs for NT 4.0 on ARM)
+
+The setup card carries programs built for Windows NT 4.0 on ARM, of PINT (https://github.com/tenox7/PINT) and of
+ports made for it, in `\NT4APPS`; XP runs them as they are. They are taken the way PINT takes them, and from the
+same recipes: each program has `extras/NAME.sh`, which names its GitHub repository (`REPO`), what to take of the
+newest release that has it (`GET`), and where it goes under `\NT4APPS` (`DEST`, `FILES`). `build/get-extras.sh`
+downloads them into `pixp-build/nt4apps/disk`, each file checked against the SHA-256 GitHub has of it, and
+fetches a program again only when its release changes. The card build copies that directory to the card and only
+reports a newer release (`CHECK=1`); the download is started by hand:
+
+    build/get-extras.sh            # every recipe
+    build/get-extras.sh vintrdp    # one
+
+Each `.exe` gets an item in the Start menu when the system is installed (Programs > PiNT Apps; PiNT Games for what
+is under `GAMES`), made from the directories by `tools/xpstartmenu.pl`: a recipe is all a program needs.
+
+- `\NT4APPS\APPS`: 7-Zip, Archaic (a web browser through WRP), CoolPlayer, FileZilla, Notepad++, Neko Project II,
+  ntfetch, ntrdpc, PuTTY, TenoxVNC, vintrdp; and, built locally from source with no recipe, ntldd, vncsclnt,
+  PicView, 16Edit, GreenPad and Internet Explorer 1.5.
+- `\NT4APPS\GAMES`: the games of ntgames, OpenTTD, Pinball, Prince of Persia, Sabre, ScummVM, WiNTown.
+- `\NT4APPS\UBENCH`: UnixBench (no recipe upstream).
+- Not taken: ntrdps, PINT's RDP server for the console. XP has Terminal Services listening on the same port.
+
+### Adding a program
+
+As in PINT: the program's own GitHub repository builds it for NT 4.0 on ARM and puts it in a release; a pull
+request here adds `extras/NAME.sh` and a line in the list above. The recipe format is PINT's (the comments of
+`build/get-extras.sh`; PINT's README, "Adding a program to PINT"), so a recipe written for one works for the
+other; PINT's two setup INF lines are not needed here. When PINT's list gains a program, its recipe is copied.
+
 ## Windows Server 2003 source (reference)
 
 The Server 2003 tree (build 3790, `src/nt5src/Source/Win2K3/NT` next to XP SP1's in the same archive) is a second
