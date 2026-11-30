@@ -145,11 +145,21 @@
 +            }
 +
 +            FwSetPosition(NumberOfMenuChoices + 9, 0);
-+            if (V3dStatus == 0) {
++            if (V3dStatus == 0 && FwBcm2711) {
++
++                //
++                // (the BCM2711: the hub's two identification registers and the
++                // first of core 0; the version is in the second, 4.2 expected)
++                //
++
++                FwPrint(" V3D hub: ident %08lx %08lx, core 0 %08lx: version %lu.%lu (%s)",
++                        V3dIdent[0], V3dIdent[1], V3dIdent[2], V3dIdent[1] & 0xF, (V3dIdent[1] >> 4) & 0xF,
++                        (V3dIdent[1] & 0xFF) == 0x24 ? "the 3D core answers" : "not the expected 4.2");
++            } else if (V3dStatus == 0) {
 +                FwPrint(" V3D: ident %08lx %08lx %08lx (%s)", V3dIdent[0], V3dIdent[1], V3dIdent[2],
 +                        V3dIdent[0] == 0x02443356 ? "the 3D core answers" : "not the expected 02443356");
 +            } else {
-+                FwPrint(" V3D: not probed (%lu: 1 the firmware refused, 2 a BCM2711, 3 the domain is not on)", V3dStatus);
++                FwPrint(" V3D: not probed (%lu: 1 the firmware refused, 3 the domain is not on)", V3dStatus);
 =1 254 3
 +        FwSetPosition(NumberOfMenuChoices + 13, 0);
 +        UsbPrintDevices();

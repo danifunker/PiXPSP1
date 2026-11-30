@@ -50,6 +50,19 @@ Abstract:
 #define V3D_IDENT0              0x000
 #define V3D_IDENT1              0x004
 #define V3D_IDENT2              0x008
+
+//
+// The 3D core of the BCM2711 (VideoCore VI, V3D 4.2): the same place in the
+// peripherals, but a "hub" with its own identification, and the first core
+// 0x4000 after it. Its clock is the firmware's clock 5.
+//
+
+#define V3D_HUB_IDENT0          0x008
+#define V3D_HUB_IDENT1          0x00C
+#define V3D_CORE0               0x4000
+#define V3D_CTL_IDENT0          0x000
+#define TAG_SET_CLOCK_RATE      0x00038002
+#define CLOCK_V3D               5
 #define TAG_GET_CLOCK_RATE      0x00030002
 #define TAG_GET_MAX_CLOCK_RATE  0x00030004
 #define TAG_NOTIFY_XHCI_RESET   0x00030058
@@ -409,17 +422,15 @@ Arguments:
 Return Value:
 
     0 when the registers were read; 1 when the firmware did not take the
-    request; 2 on a BCM2711, whose core (V3D 4.2) is another and elsewhere;
-    3 when the firmware does not report the domain as on afterwards.
+    request; 3 when the firmware does not report the domain as on afterwards.
+    On a BCM2711 the three values are the two identification registers of the
+    hub and the first of core 0, read after the clock of the core is set to
+    its highest rate.
 
 --*/
 
 {
     ULONG Answer[2];
-
-    if (FwBcm2711) {
-        return 2;
-    }
 
     if (MailboxTag(TAG_SET_DOMAIN_STATE, 8, POWER_DOMAIN_V3D, 1, Answer) != 0) {
         return 1;
@@ -431,6 +442,30 @@ Return Value:
 
     if ((Answer[1] & 1) == 0) {
         return 3;
+    }
+
+    if (FwBcm2711) {
+        static __declspec(align(16)) volatile ULONG Clock[9];
+        ULONG Rate;
+
+        Rate = MailboxGetMaxClockRate(CLOCK_V3D);
+        Clock[0] = sizeof(Clock);
+        Clock[1] = 0;
+        Clock[2] = TAG_SET_CLOCK_RATE;
+        Clock[3] = 12;
+        Clock[4] = 12;
+        Clock[5] = CLOCK_V3D;
+        Clock[6] = Rate;
+        Clock[7] = 0;
+        Clock[8] = 0;
+        if (Rate == 0 || MailboxPropertyCall(Clock) != 0) {
+            return 1;
+        }
+
+        Ident[0] = *(volatile ULONG *)(V3D_BASE + V3D_HUB_IDENT0);
+        Ident[1] = *(volatile ULONG *)(V3D_BASE + V3D_HUB_IDENT1);
+        Ident[2] = *(volatile ULONG *)(V3D_BASE + V3D_CORE0 + V3D_CTL_IDENT0);
+        return 0;
     }
 
     Ident[0] = *(volatile ULONG *)(V3D_BASE + V3D_IDENT0);
