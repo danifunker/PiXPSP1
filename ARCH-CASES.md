@@ -56,8 +56,6 @@ Rules for new entries: a row for every case added for a processor's sake, at the
 | `base/ntdll/query.c`, `base/ntos/ob` (`#if i386`), rpcrt4 memory.cxx | Stack back traces and object reference tracing record nothing. | Needs RtlWalkFrameChain for the processor. |
 | A hardware random number generator | The seed has timing sources only. | The Pi has one (BCM2835 RNG; RNG200 on the Pi 4): a HAL or driver feed into ksecdd would be the real source. |
 | `multimedia/directx/dxg/d3d/dx6` d3dcreat.cpp, d3ddev.cpp | Direct3D 6 refuses the Ramp device on anything not x86. | For when old games are tried. |
-| D3D `sources`/`bldlink.inc` with `!if !($(AMD64) || $(IA64))` | "Not 64-bit" is taken for x86: Intel/AMD geometry libraries and rmmxspan.lib are asked for. | Make it `!if $(386)` when Direct3D is built in earnest. |
 | IIS SMTP: `staxcore/fcache2/dll/fcache.cpp`, `staxinc/align.h` (`#error`), `staxinc/sync.hxx` | Do not compile for an unknown processor. | Not built; work items for SMTP. |
 | `inetsrv/iis/setup/osrc/initapp.cpp` | IIS setup calls every unknown processor "x86": x86-only INF entries run. Right for the port by accident. | Make it explicit. |
-| dxdiag `sysinfo.cpp` | No processor name or speed. | Cosmetic; not built. |
 | Memory ordering in lock-free code (dplay pools, dsound/dmusic threads, atq, double-checked initialisation everywhere) | x86 orders stores; ARM does not. | Not swept: the most likely remaining class of ARM-only faults in threaded services. Full lists: `ARM-SWEEP-DX-IIS.md`. |
