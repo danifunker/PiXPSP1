@@ -109,4 +109,14 @@ TexPack(
     INT Pitch
     );
 
+VOID
+TexUnpack(
+    CONST BYTE *pSrc,
+    INT Pitch,
+    UINT Width,
+    UINT Height,
+    D3DFORMAT Format,
+    DWORD *pArgb
+    );
+
 #endif // _TEXIMAGE_

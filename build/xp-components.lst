@@ -2254,6 +2254,7 @@ multimedia/directx/dxg/ref8/hop/daytona
 multimedia/directx/dxg/ref8/tnl/daytona
 multimedia/directx/dxg/ref8/rast/daytona
 multimedia/directx/dxg/ref8/link/daytona
+multimedia/directx/dxguid
 multimedia/directx/dxg/d3dx8
 multimedia/directx/dxdiag/daytona
 base/fs/utils/dfrg/defrag
