@@ -37,13 +37,19 @@ works. The boards to start on are the Pi 2/3 class, which the port is tested on.
 - Mesa generates part of its sources with Python (Mako templates) under Meson. The host has neither Meson
   nor Mako.
 
-## Decisions needed from the user
+## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
-1. **Python on the host for Mesa's generators.** The project's rule is no Python in the build tooling. The
-   proposal: run Mesa's own generators once on the host (Meson and Mako in a virtual environment under
-   pixp-build), vendor what they write under `third_party/mesa`, and keep the build itself free of Python,
-   as `tools/ffmpeg-config.sh` does for FFmpeg's configuration.
-2. **Licences.** Mesa is MIT. The Linux kernel driver is GPL 2 (parts of vc4 carry an MIT notice); a driver
+`tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79
+generated sources in pixp-build/mesa-gen/build, and `compile_commands.json`, the 893 sources that
+configuration (vc4 and the software drivers, no window system) compiles, with their options. **To port to
+Perl**: the 69 scripts of `third_party/mesa/GENERATORS.lst`, 29,500 lines of Python without the modules they
+import and their Mako templates. A port is right when it writes the same bytes as the script wrote. It is
+large, and it does not hold up the driver: until it is done the generated files are vendored as they were
+written, with this record of how.
+
+## Decision needed from the user
+
+1. **Licences.** Mesa is MIT. The Linux kernel driver is GPL 2 (parts of vc4 carry an MIT notice); a driver
    written from it is a derived work unless written from the register documentation alone. To be decided
    before piece 2 is written.
 
