@@ -1,0 +1,16 @@
+#ntdiff nt/base/ntos/rtl/message.c
+#crlf
+=1 1 237
++#if defined(_ARM_)
++                                //
++                                // PiXP: an argument of 64 bits is at the next multiple of 8 in the list
++                                // on ARM (stdarg.h); taken as two words it was read from the padding
++                                // whenever an odd number of words came before it.
++                                //
++                                ULONGLONG WideInsert = va_arg( *Arguments, ULONGLONG );
++                                rgInserts[ MaxInsert++ ] = (ULONG_PTR)WideInsert;
++                                rgInserts[ MaxInsert++ ] = (ULONG_PTR)(WideInsert >> 32);
++#else
+=1 238 2
++#endif
+=1 240 229

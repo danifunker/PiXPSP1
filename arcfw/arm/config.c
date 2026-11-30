@@ -553,6 +553,7 @@ static struct {
     CM_PARTIAL_RESOURCE_LIST List;
     CM_PARTIAL_RESOURCE_DESCRIPTOR More[2];
     CM_BCMWLAN_DEVICE_DATA WlanData;
+    CHAR WlanSettings[BCMWLAN_SETTINGS_SIZE];
 } ArcWlanData;
 
 VOID
@@ -590,7 +591,7 @@ FwAddWlan (
     Partial[1].u.Memory.Length = EMMC_REGISTERS_SIZE;
 
     SetDescriptor(&Partial[2], CmResourceTypeDeviceSpecific, 0);
-    Partial[2].u.DeviceSpecificData.DataSize = sizeof(CM_BCMWLAN_DEVICE_DATA);
+    Partial[2].u.DeviceSpecificData.DataSize = sizeof(CM_BCMWLAN_DEVICE_DATA) + BCMWLAN_SETTINGS_SIZE;
     ArcWlanData.WlanData.Version = ARC_VERSION;
     ArcWlanData.WlanData.Revision = ARC_REVISION;
     ArcWlanData.WlanData.BoardRevision = MailboxGetBoardRevision();
@@ -603,7 +604,7 @@ FwAddWlan (
     ArcWlanNode.ConfigurationData = &ArcWlanData;
     ArcWlanNode.ComponentEntry.ConfigurationDataLength =
         sizeof(CM_PARTIAL_RESOURCE_LIST) + 2 * sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR) +
-        sizeof(CM_BCMWLAN_DEVICE_DATA);
+        sizeof(CM_BCMWLAN_DEVICE_DATA) + BCMWLAN_SETTINGS_SIZE;
     Link(&ArcBusNode, &ArcWlanNode);
 }
 
@@ -1267,6 +1268,7 @@ FwCrashDumpRequested (
 
     FwClose(FileId);
     FwConfigText[Length] = 0;
+    ArcWlanData.WlanSettings[0] = 0;
 
     //
     // The last line of a key counts, as the Pi firmware takes its keys.
@@ -1277,6 +1279,28 @@ FwCrashDumpRequested (
         }
         if (*End == '\n') {
             *End++ = 0;
+        }
+
+        //
+        // The lines of the wireless adapter go to its driver with the
+        // description of the controller (bcmwlanhw.h): it cannot always read
+        // config.txt itself when it starts.
+        //
+
+        {
+            PCHAR Key = Line;
+            ULONG Used = strlen(ArcWlanData.WlanSettings), Size = strlen(Line);
+
+            while (*Key == ' ' || *Key == '\t') {
+                Key += 1;
+            }
+
+            if ((_strnicmp(Key, "wifi_", 5) == 0 || _strnicmp(Key, "debug_wifi", 10) == 0) &&
+                Used + Size + 2 <= BCMWLAN_SETTINGS_SIZE) {
+                memcpy(ArcWlanData.WlanSettings + Used, Line, Size);
+                ArcWlanData.WlanSettings[Used + Size] = '\n';
+                ArcWlanData.WlanSettings[Used + Size + 1] = 0;
+            }
         }
 
         if ((Value = FwConfigValue(Line, "crash_dump")) != NULL) {

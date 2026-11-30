@@ -1,0 +1,5 @@
+#ntdiff nt/shell/services/bamsrv/warningdialog.cpp
+#crlf
+=1 1 12
++#if defined(_X86_) || defined(_ARM_)   // PiXP: the service is built for ARM too
+=1 14 580

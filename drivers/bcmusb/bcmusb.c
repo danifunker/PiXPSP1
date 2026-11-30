@@ -699,6 +699,20 @@ UsbPollThread(
 
             Length = UsbHidRead(Host, Hid, Report);
             if (Length <= 0) {
+
+                //
+                // A read of a keyboard that failed may have lost a report, and a
+                // keyboard reports changes only: if it was the release of the held
+                // key, the key would be repeated until another report came (a
+                // run of 40 to 100 Enter in a command prompt while a Pi 3B
+                // started, its Ethernet busy on the same bus; the user,
+                // 2026-11-29). The key is no longer repeated after such a read.
+                //
+
+                if (Length == XFER_ERROR && (Hid->Kinds & HID_KEYBOARD)) {
+                    Extension->RepeatUsage = 0;
+                }
+
                 continue;
             }
 

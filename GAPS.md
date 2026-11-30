@@ -2334,3 +2334,116 @@ probe's result for the shortcut object in the step of the component INFs.
     an existing partition with room and makes none; Repartition deletes every partition of the disk, the
     first one with the firmware among them. So a second partition is made by hand in text setup (four
     keys), and config.txt says how.
+  - **The wireless adapter did not start with Windows on a second partition** (the user's Pi 3B, 2026-11-29:
+    Code 10 on "Raspberry Pi Wireless LAN", the network set in config.txt from the start, and no
+    C:\WLAN.LOG even with debug_wifi=1). bcmwlan read its settings from `\DosDevices\C:\CONFIG.TXT` when it
+    started and from nowhere else; with Windows on D: the card's first partition cannot be opened at that
+    moment, so it took itself for unconfigured (NDIS_STATUS_ADAPTER_NOT_FOUND) and could not log either.
+    Now the firmware hands the `wifi_` and `debug_wifi` lines of config.txt to the driver with the
+    description of the controller (bcmwlanhw.h: BCMWLAN_SETTINGS_SIZE bytes of text after
+    CM_BCMWLAN_DEVICE_DATA; arcfw config.c fills them as it reads config.txt), and the driver parses those
+    first, then the file when it can read it. *Confirmed on the board*: the adapter starts and the network
+    works. (My first firmware for it left the length of the configuration data as it was, and the text was
+    cut off before Windows saw it: the same Code 10 once more.) Put on the installed card without a new
+    installation: arcfw.bin by the Mac, bcmwlan.sys onto the NTFS partition with rb-cli (the user's tool;
+    its release of that day overwrites a file on NTFS, on /dev/diskN, not /dev/rdiskN; XP's second
+    partition is a logical drive, its index 3).
+    *The log*: still none there. The driver now opens it later when it cannot at its start (WlanLog tries
+    once a second, by C: and by the ARC name of the first partition) and holds the lines of before in
+    memory (16 KB). Built; not on a board yet.
+  - **From the Pi 3B that evening** (Windows on a second partition, NTFS):
+    - *SOUND.LOG and the sound settings*: bcmsound named the root of the Windows drive, which has no
+      CONFIG.TXT there; it now names the card's first partition by its ARC name (init.c). Built, not run.
+    - *A run of 40 to 100 Enter in a command prompt while the system starts*: taken for a lost report of
+      the keyboard (it reports changes only; the release lost, the held key is repeated until another
+      report). bcmusb.c no longer repeats a key after a read of the keyboard that failed. A guess, not
+      reproduced.
+    - *The clock*: w32time polls at each start, and when the server's name does not resolve (the
+      network not up yet) it tries again after ResolvePeerBackoffMinutes, 15, doubling: "only on a
+      schedule" (the user). 1 minute now (register.cpp, and in hivesys). Built, not run.
+    - *A shutdown still takes about a minute.* Not found. See the next entry: it may be the same thing.
+  - **OPEN, serious: the nonpaged pool fills up in a few hours.** The NTFS installation of slot 3, left at
+    its desktop for 3.5 hours (512 MB): "cmd is not a valid Win32 application", "D:\WINDOWS\system32 is not
+    accessible. Insufficient system resources". MmAllocatedNonPagedPool 44,718 pages of 44,720 (175 MB).
+    The files are whole (cmd.exe read off the volume is the build's). The pool is 96% blocks of 40 bytes
+    billed to **svchost.exe, pid 616**: I/O completion packets of the quota kind (PacketType 2) whose key is
+    ntdll's RtlpExecuteWorkerRequest: work items queued to the thread pool of ntdll (RtlQueueWorkItem) and
+    never taken off, some four million of them (about 300 a second). So in that svchost something queues
+    work without end, or its worker threads do not run. Not known yet: which service, whether it is there
+    on a FAT installation too (nothing says it is NTFS's), and since when (the emulator's installations
+    are seldom left running for hours). To do first: the services of that svchost (tasklist /svc), the
+    count of its worker threads, the function and context of the queued items (the packets' ApcContext
+    and Information: 0x113bdxxx stepping by 0x18, 0x153a68).
+  - **FOUND and fixed: the nonpaged pool fills up (the entry above).** It is pchsvc.dll, the Help and
+    Support service of netsvcs, and any change in \WINDOWS\PCHealth\HelpCtr\Batch sets it off; FAT or
+    NTFS alike (three files copied there: 521,000 work items queued in two minutes on the FAT
+    installation of run 48, the pool at 27,000 pages and rising).
+    - *What happens* (read off the stopped machine: `pixp-build/scratch/vm/vread.pl`, counters by `poolwatch.sh`, a process's memory by the
+      memory manager's page tables through QEMU's `xp`): the service waits for the directory's change
+      notification with RegisterWaitForSingleObject **without WT_EXECUTEONLYONCE**. The handle stays
+      signaled until the callback (BatchCallback) reaches FindNextChangeNotification, and for all that
+      time ntdll's wait thread queues the callback again, as fast as it runs. The callback first sets
+      a timer of 5 s (m_batch_Timer.Set), which waits for a running timer callback: BatchCallback2,
+      which starts HelpSvc.exe and waits up to 30 s for it (CComRedirectorFactory::StartServer). So
+      one start of HelpSvc.exe is 30 s of queueing. On a PC that is a second and a few thousand items;
+      here it is hundreds of thousands, each an I/O completion packet of 40 bytes of nonpaged pool,
+      and each one, when it runs at last, a FindNextChangeNotification of its own: another pending
+      IRP on the directory.
+    - *The machine of 3.5 hours was worse, a deadlock*: the pool of ntdll had its 30 threads (after
+      30 the next comes after 30 << 13 ms), one in RtlDeleteTimer waiting for a timer that had fired
+      (State fedcb21d: fired, deleted, RefCount 1) and whose callback sat in the queue behind the
+      others; 29 in MPC::Pooling::Base::AddRef waiting for the first. 168 items run, 4.5 million
+      queued, HelpSvc.exe never started.
+    - *Fix* (helpsvc.cpp of core\pchsvc): the wait is WT_EXECUTEONLYONCE and BatchCallback makes it
+      again after FindNextChangeNotification, as the same file does with its pair of idle events. A
+      deviation from XP's source, where the same race is, only short. Same test after: 60 items run,
+      none queued, the pool at 450 pages, HelpSvc.exe started. On the card as card66 (pchsvc.dll put
+      into the image of card65; no installation run).
+    - *Not on the Pi so far* (the user): it needs a change in that directory, which setup's own two
+      cabinets (hscxpsp1.cab, hscmui.cab, still there on run 48) are before the service watches.
+      Whether HelpSvc.exe ever takes those cabinets in is not looked at.
+  - **autochk hung on the NTFS volume of slot 3 (fixed, below)** ("CHKDSK is verifying indexes (stage 2 of 3)...
+    88 percent completed", for good, twice): its one thread sleeps in MESSAGE::DisplayMsg's
+    `while (InterlockedCompareExchange(&_inuse, 1, 0)) NtDelayExecution`, called from
+    NTFS_SA::VerifyAndFix: the message object was left in use by a message before (a Set without its
+    Display, or a Display that returned early: a message text autochk's table does not have?). The
+    volume was dirty from a reset with the pool full and from rb-cli's writes; what chkdsk found at
+    88% is not known. Keys do not skip the check (no keyboard in autochk with a USB keyboard?).
+    The disk is kept: /run/media/dani/BigDisk/pixp-vm/xp-inst3.img.
+    - **FOUND and fixed, and it is not autochk's: `va_arg` on ARM.** chkdsk did find something in an
+      index at 88% and logged it (MESSAGE::LogMsg, which locks the message object);
+      BASE_SYSTEM::QueryResourceStringV faulted formatting the line (a read at 0xC: WSTRING::QueryWSTR
+      of a null `%W` argument); VOL_LIODPDRV::ChkDsk's `__except` caught it and called DisplayMsg, which
+      waits for the lock the log call still held. The null was a word of padding: XP's stdarg.h
+      (public\sdk\inc\crt and base\crts\crtw32\h) has no ARM and ends in "a guess at the proper
+      definitions for other platforms", `ap += _INTSIZEOF(t)`. The compiler puts an argument of 8 byte
+      alignment (__int64, double, LARGE_INTEGER) at the next multiple of 8, so after an odd number of
+      words the guess reads it one word early (`ldrd r2, r3, [r8], #8` in the image, no rounding) and
+      every argument after it too. Both headers now have an ARM branch (`_APALIGN`, as the compiler's
+      own header), ported\...\stdarg.h.ntdiff.
+      Who reads such arguments (46 files of the tree, `scratchpad/va64.txt`'s search): **msvcrt.dll's
+      printf family** (output.c: `%f`, `%I64d` first or after an even count of words were wrong),
+      user32's and shlwapi's wsprintf (`%I64`), ulib/autochk's messages, ole32's and urlmon's debug
+      output, lsasrv's audit marshalling, ADSI's and comsupp's IDispatch helpers, hhctrl. The static
+      run-time of the port (sdk\crt, in ntdll and the kernel) has its own stdarg.h with ARM and was right.
+      Rebuilt: ulib.dll, autochk.exe (ntlib), msvcrt.dll, user32.dll, shlwapi.dll; then ole32, lsasrv,
+      urlmon, ADSI, comsupp, hhctrl. Run on the kept disk: the check goes through, the desktop comes,
+      `chkntfs d:` says "D: is not dirty". Not rebuilt: components that only *call* such functions need
+      nothing; any other reader the search's list of type names missed is not found yet (the sweep of
+      2026-11-29 for architecture conditionals without ARM looks for them).
+  - **The other places without an ARM case (2026-11-29, after the stdarg finding).** Two read-only sweeps
+    (ARM-SWEEP.md: headers and the core components; ARM-SWEEP-DX-IIS.md: DirectX and IIS) and what was
+    done about them are in **ARCH-CASES.md**, the list to go through again for ARM64. Patched and built:
+    RtlFormatMessage's 64-bit inserts from a va_list; smss's PROCESSOR_ARCHITECTURE ("ARM", was
+    "Unknown"); shell32's IsX86 (Control Panel's Network Setup Wizard and System Restore tasks, the
+    User Accounts of Home Edition); syssetup's ARCH_DIR; setupapi's alternate platform switches; the
+    SYSTEM hive limit (a quarter of memory, 200 MB at most; was 32 MB); the run-time's UNALIGNED; x86's
+    alignment rule for the probes of the I/O manager and win32k; the Fast User Switching Compatibility
+    service (registered on ARM all along, its ServiceMain compiled for x86 only); PMCCNTR and CNTVCT in
+    the random number generator's seed (kernel mode); DirectMusic's interleaved mixers (they dropped
+    every sample); the read barrier of IIS's date cache. Left as it is: IMAPI (no CD burning on a Pi).
+    Run on the FAT installation of slot 2 with the kernel, win32k, ntdll, smss, shell32, setupapi,
+    syssetup, ksecdd, msvcrt, shsvcs put in: desktop; `set processor` shows ARM;
+    `net start FastUserSwitchingCompatibility` leaves it RUNNING. Not exercised: FormatMessage with a
+    64-bit insert, a hive over 32 MB, a misaligned probe, the mixers (no sound device in QEMU), the
+    Control Panel tasks. On the card as card68.

@@ -56,6 +56,7 @@ NDIS_PHYSICAL_ADDRESS HighestAcceptableMax = NDIS_PHYSICAL_ADDRESS_CONST(-1, -1)
 #define JOIN_WAIT_MS                0
 #define NOTICE_LINES                8
 #define LOG_LINES                   4000
+#define LOG_HELD_SIZE               16384
 
 static const NDIS_OID WlanSupportedOids[] = {
     OID_GEN_SUPPORTED_LIST,
@@ -115,13 +116,30 @@ WlanOpenLog(
     OBJECT_ATTRIBUTES Attributes;
     IO_STATUS_BLOCK Iosb;
 
-    RtlInitUnicodeString(&Name, L"\\DosDevices\\C:\\WLAN.LOG");
-    InitializeObjectAttributes(&Attributes, &Name, OBJ_CASE_INSENSITIVE, NULL, NULL);
-    if (!NT_SUCCESS(ZwCreateFile(&Adapter->LogFile, FILE_APPEND_DATA | SYNCHRONIZE, &Attributes, &Iosb,
-                                 NULL, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, New ? FILE_OVERWRITE_IF : FILE_OPEN_IF,
-                                 FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE, NULL, 0))) {
-        Adapter->LogFile = NULL;
+    static const PWCHAR Paths[2] = {
+        L"\\DosDevices\\C:\\WLAN.LOG",
+        L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)\\WLAN.LOG"
+    };
+    ULONG Index;
+
+    //
+    // The card's first partition is not always there to write to when the
+    // adapter starts (Windows on a second partition: no C:\WLAN.LOG at all on
+    // a Pi 3B, 2026-11-29). The log is then opened later, by WlanLog, which
+    // holds the lines of before in memory.
+    //
+
+    for (Index = 0; Index < 2; Index += 1) {
+        RtlInitUnicodeString(&Name, Paths[Index]);
+        InitializeObjectAttributes(&Attributes, &Name, OBJ_CASE_INSENSITIVE, NULL, NULL);
+        if (NT_SUCCESS(ZwCreateFile(&Adapter->LogFile, FILE_APPEND_DATA | SYNCHRONIZE, &Attributes, &Iosb,
+                                    NULL, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, New ? FILE_OVERWRITE_IF : FILE_OPEN_IF,
+                                    FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE, NULL, 0))) {
+            return;
+        }
     }
+
+    Adapter->LogFile = NULL;
 }
 
 VOID
@@ -176,9 +194,50 @@ Return Value:
     Line[Length++] = '\r';
     Line[Length++] = '\n';
     Line[Length] = 0;
-    if (Adapter == NULL || Adapter->LogFile == NULL || KeGetCurrentIrql() != PASSIVE_LEVEL ||
-        Adapter->LogLines >= LOG_LINES) {
+    if (Adapter == NULL || KeGetCurrentIrql() != PASSIVE_LEVEL || Adapter->LogLines >= LOG_LINES) {
         return;
+    }
+
+    //
+    // The log asked for and not open yet: tried again, once a second at most;
+    // until it opens the lines are held, LOG_HELD_SIZE of them at most, and
+    // written first when it does.
+    //
+
+    if (Adapter->LogFile == NULL) {
+        if (!Adapter->Debug) {
+            return;
+        }
+
+        if (Time.QuadPart - Adapter->LogTried.QuadPart >= 10000000) {
+            Adapter->LogTried = Time;
+            WlanOpenLog(Adapter, TRUE);
+        }
+
+        if (Adapter->LogFile == NULL) {
+            if (Adapter->LogHeld == NULL) {
+                Adapter->LogHeld = ExAllocatePoolWithTag(PagedPool, LOG_HELD_SIZE, 'nlwB');
+                Adapter->LogHeldLength = 0;
+            }
+
+            if (Adapter->LogHeld != NULL && Adapter->LogHeldLength + Length <= LOG_HELD_SIZE) {
+                RtlCopyMemory(Adapter->LogHeld + Adapter->LogHeldLength, Line, Length);
+                Adapter->LogHeldLength += Length;
+                Adapter->LogLines += 1;
+            }
+
+            return;
+        }
+    }
+
+    if (Adapter->LogHeld != NULL) {
+        if (Adapter->LogHeldLength != 0) {
+            ZwWriteFile(Adapter->LogFile, NULL, NULL, NULL, &Iosb, Adapter->LogHeld, Adapter->LogHeldLength, NULL, NULL);
+        }
+
+        ExFreePool(Adapter->LogHeld);
+        Adapter->LogHeld = NULL;
+        Adapter->LogHeldLength = 0;
     }
 
     Adapter->LogLines += 1;
@@ -362,6 +421,7 @@ typedef struct _WLAN_HARDWARE {
     ULONG MemoryLength;
     ULONG BoardRevision;
     ULONG BaseClock;
+    CHAR Settings[BCMWLAN_SETTINGS_SIZE];
 } WLAN_HARDWARE, *PWLAN_HARDWARE;
 
 static NTSTATUS
@@ -423,6 +483,10 @@ WlanSaveHardware(
             Data = (PCM_BCMWLAN_DEVICE_DATA)(Partial + 1);
             Hardware->BoardRevision = Data->BoardRevision;
             Hardware->BaseClock = Data->BaseClock;
+            if (Partial->u.DeviceSpecificData.DataSize >= sizeof(CM_BCMWLAN_DEVICE_DATA) + BCMWLAN_SETTINGS_SIZE) {
+                NdisMoveMemory(Hardware->Settings, (PUCHAR)(Data + 1), BCMWLAN_SETTINGS_SIZE - 1);
+                Hardware->Settings[BCMWLAN_SETTINGS_SIZE - 1] = 0;
+            }
         }
     }
 
@@ -539,12 +603,12 @@ WlanParseBoolean(
 }
 
 static VOID
-WlanReadSettingsFile(
-    IN PWLAN_ADAPTER Adapter
+WlanParseSettings(
+    IN PWLAN_ADAPTER Adapter,
+    IN PUCHAR Text,
+    IN ULONG Length
     )
 {
-    PUCHAR Text;
-    ULONG Length;
     PCHAR Line;
     PCHAR End;
     PCHAR Equal;
@@ -552,11 +616,6 @@ WlanReadSettingsFile(
     PCHAR Value;
     PCHAR Last;
     CHAR Name[16];
-
-    Text = WlanReadFile(Adapter, L"\\DosDevices\\C:\\CONFIG.TXT", &Length);
-    if (Text == NULL) {
-        return;
-    }
 
     Line = (PCHAR)Text;
     if (Length >= 3 && Text[0] == 0xEF && Text[1] == 0xBB && Text[2] == 0xBF) {
@@ -613,7 +672,36 @@ WlanReadSettingsFile(
             WlanSetSetting(Adapter, Name + 5, Value, Last - Value);
         }
     }
+}
 
+//
+// The settings come from two places. The firmware hands over the wifi_ and
+// debug_wifi lines of config.txt with the description of the controller
+// (CM_BCMWLAN_DEVICE_DATA, Settings), which is there whatever is mounted.
+// C:\CONFIG.TXT is read after it and has the last word, as before, when it
+// can be read at this moment: with Windows on a second partition of the card
+// it could not, the adapter took itself for unconfigured and did not start
+// (Code 10 on a Pi 3B, 2026-11-29; on C: it always could).
+//
+
+static VOID
+WlanReadSettingsFile(
+    IN PWLAN_ADAPTER Adapter
+    )
+{
+    PUCHAR Text;
+    ULONG Length;
+
+    Text = WlanReadFile(Adapter, L"\\DosDevices\\C:\\CONFIG.TXT", &Length);
+    if (Text == NULL) {
+        Text = WlanReadFile(Adapter, L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)\\CONFIG.TXT", &Length);
+    }
+
+    if (Text == NULL) {
+        return;
+    }
+
+    WlanParseSettings(Adapter, Text, Length);
     ExFreePool(Text);
 }
 
@@ -658,6 +746,14 @@ WlanReadSettings(
     Adapter->Country[0] = 'X';
     Adapter->Country[1] = 'X';
     Adapter->TransferClock = 25000000;
+    {
+        WLAN_HARDWARE Hardware;
+
+        if (WlanReadHardware(&Hardware) && Hardware.Settings[0] != 0) {
+            WlanParseSettings(Adapter, (PUCHAR)Hardware.Settings, strlen(Hardware.Settings));
+        }
+    }
+
     WlanReadSettingsFile(Adapter);
     NdisOpenConfiguration(&Status, &ConfigurationHandle, WrapperConfigurationContext);
     if (Status == NDIS_STATUS_SUCCESS) {
@@ -1015,6 +1111,11 @@ WlanFreeAdapter(
 {
     if (Adapter->Registers != NULL) {
         NdisMUnmapIoSpace(Adapter->MiniportAdapterHandle, Adapter->Registers, Adapter->RegistersLength);
+    }
+
+    if (Adapter->LogHeld != NULL) {
+        ExFreePool(Adapter->LogHeld);
+        Adapter->LogHeld = NULL;
     }
 
     if (Adapter->TransmitSlots != NULL) {

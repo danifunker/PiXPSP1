@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntsetup/syssetup/registry.c
+#crlf
+=1 1 1957
++#elif defined(_ARM_)     // PiXP: the platform directory of the port's source
++    #define ARCH_DIR L"arm"
+=1 1958 1708

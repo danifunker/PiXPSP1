@@ -1,0 +1,9 @@
+#ntdiff nt/shell/shell32/cpnamespc.cpp
+#crlf
+=1 1 4115
++//
++// PiXP: "x86" here stands for "the platform that has the Network Setup Wizard, System Restore and
++// the User Accounts of Home Edition" (IA64 had none of them); the port builds all three for ARM.
++//
++#if defined(_X86_) || defined(_ARM_)
+=1 4117 389

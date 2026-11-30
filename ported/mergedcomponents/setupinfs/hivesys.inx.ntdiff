@@ -367,4 +367,5 @@
 =1 3433 290
 +HKLM,"SYSTEM\CurrentControlSet\Services\W32Time\Config","MaxPosPhaseCorrection",0x00010001,0xFFFFFFFF
 +HKLM,"SYSTEM\CurrentControlSet\Services\W32Time\Config","MaxNegPhaseCorrection",0x00010001,0xFFFFFFFF
++HKLM,"SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpClient","ResolvePeerBackoffMinutes",0x00010001,1
 =1 3723 376

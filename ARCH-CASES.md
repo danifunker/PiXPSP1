@@ -1,0 +1,60 @@
+# Per-architecture cases: what the XP tree needs for every processor it does not know
+
+XP's source knows x86, IA64 and AMD64 (and, in older files, MIPS, Alpha and PowerPC). A processor it does
+not know falls silently into the last `#else` of each chain, or into nothing where a block is `#ifdef _X86_`
+only. This file is the list of those places, kept so that the next processor (**ARM64 is planned**) does not
+have to find them again: each row says what the tree does without a case, what the 32-bit ARM port did, and
+what ARM64 will need.
+
+How to use it for a new processor:
+
+1. Go through the tables below and give each row its case (the ARM column names the file under `ported/`
+   that has the pattern).
+2. Every other file the ARM port touched for the processor's sake is found with
+   `grep -rlE '^\+.*(_ARM_|_M_ARM|PROCESSOR_ARCHITECTURE_ARM|IMAGE_FILE_MACHINE_ARM)' ported --include='*.ntdiff'`
+   (179 edit scripts on 2026-11-29): each `+` line with `_ARM_` is a place that wanted a case.
+3. The sweeps that produced this list, with what they checked and found already handled and what they did
+   not cover, are `ARM-SWEEP.md` (headers and the core components) and `ARM-SWEEP-DX-IIS.md` (DirectX and IIS).
+
+Rules for new entries: a row for every case added for a processor's sake, at the time it is added; the
+"without a case" column says what went wrong (or would), so that the row can be judged again for 64 bits.
+
+## Calling convention and data layout (the dangerous ones: wrong values, no error)
+
+| Where (XP tree) | Without a case | 32-bit ARM (2026-11-29 unless dated) | ARM64 |
+|---|---|---|---|
+| `public/sdk/inc/crt/stdarg.h`, `base/crts/crtw32/h/stdarg.h` | "A guess at the proper definitions for other platforms": `va_arg` steps by words, no alignment. An `__int64`, `double` or `LARGE_INTEGER` after an odd number of words was read one word early, and everything after it. Found through autochk hanging in chkdsk. | ARM branch with `_APALIGN` (alignment of the type), both headers. | Needs its own branch: `va_list` is a plain pointer on Windows ARM64, slots of 8 bytes, types over 16 bytes by reference; take the compiler's own header (`__va_start`). The x86 guess is wrong there too. |
+| `base/ntos/rtl/message.c` (RtlFormatMessage) | A 64-bit insert (`%1!I64d!`) taken from a `va_list` as two `va_arg(ULONG_PTR)`: skips no padding. | Under `_ARM_` one `va_arg(ULONGLONG)`, split in two. | Not needed (one slot of 64 bits; check the `_WIN64` path of the same code). |
+| `base/crts/crtw32/h/cruntime.h` (`UNALIGNED`) | Empty for an unknown processor, inside the run-time's own sources: scanf stores a `double` or `__int64` to wherever the caller points with an aligned store. | `_M_ARM` added to the list that gets `__unaligned`. | Add `_M_ARM64`. |
+| `base/ntos/io/iomgr` qsinfo.c, qsfs.c, dir.c, read.c, write.c, qsquota.c; `windows/core/ntuser/kernel` ntstubs.c, userk.h | Only x86 probes the caller's buffer for 4 byte (I/O) or 1 byte (win32k strings and arrays) alignment; every other processor gets the "RISC" rule (the natural alignment of the structure, 8 for a class with a LARGE_INTEGER, 2 for a Unicode string) and STATUS_DATATYPE_MISALIGNMENT otherwise. Code that passes a byte buffer works on x86 and fails elsewhere. | x86's rule for `_ARM_` (the user's decision; the processor reads unaligned). | 64-bit: the tree's `_WIN64` branches apply (natural alignment, x86's rule for WOW64); decide the same question again, ARM64 reads unaligned too. |
+| `multimedia/directx/dmusic/dmsynth/mix.cpp` (Mix8, Mix16, Mix8Filter, Mix16Filter and the mono ones) | The C mixers add into the output buffer in their x86 and Alpha branches only ("TODO -- overflow detection on ia64"): every other processor computes each sample and drops it. DirectMusic through the interleaved path (DX6/DX7 style ports) is silent; the DX8 path (mixmulti.cpp) is right. | `MixAddSaturate` at each of the six places (not yet heard: no sound device in the emulator). | The same file, the same fix: it is not keyed on ARM, so ARM64 has it once this file is used. |
+| `inetsrv/iis/inc/readmost.hxx` (CDataCache, the cached date strings of iisrtl) | The read barrier is IA64's `__mf` only; on another weakly ordered processor a reader can take a half written value. | `__dmb(_ARM_BARRIER_ISH)` for `_M_ARM`. | `__dmb` too (`_M_ARM64`). **The class of problem is wider**: lock-free code written for x86's ordering (double-checked initialisation, spin flags) is not swept. |
+
+## Platform names and switches (wrong or missing behaviour)
+
+| Where | Without a case | 32-bit ARM | ARM64 |
+|---|---|---|---|
+| `base/subsys/sm/server/sminit.c` | `PROCESSOR_ARCHITECTURE=Unknown` in every process's environment. | `ARM`. | `ARM64` (and `PROCESSOR_ARCHITEW6432` handling if WOW64 comes). |
+| `base/ntsetup/syssetup/registry.c` (`ARCH_DIR`) | Anything not x86 is `ia64`: MiniSetup judges a source on disk missing. | `arm`. | The platform directory of that build. |
+| `base/pnp/setupapi` infsdisk.c, infflist.c, infopenv.c, diutil.c, fileq1.c | A caller that names the platform (SP_ALTPLATFORM_INFO) is refused: no `.NTARM` decoration, no `arm` source disk suffix. The native path was ported earlier (inf.h, infload.c). | Cases for `PROCESSOR_ARCHITECTURE_ARM` in each switch and both checks. | New suffix strings (`.NTarm64`) and cases in the same places, and in inf.h/infload.c. |
+| `shell/shell32/cpnamespc.cpp` (`IsX86`) | False: Control Panel hides the Network Setup Wizard and System Restore tasks and does not use the User Accounts of Home Edition. | True for `_ARM_` too (the port builds all three). | The same, if those are built. |
+| `shell/services/bamsrv/*.cpp`, `shell/services/dll/shsvcs.def`, `dll/sources`, `shell/ext/gina/systemsettings.cpp` | The Fast User Switching Compatibility service is compiled for x86 only, yet registered on every 32-bit build: a service that cannot start. | Built and exported for `_ARM_`. | XP removes the service on `_WIN64` (bamservice.cpp); decide then. |
+| `base/ntos/config/cmgquota.c` | SYSTEM hive limit 32 MB (x86: a quarter of memory, 200 MB at most). | x86's formula. | The same question for 64 bits. |
+| `ds/win32/ntcrypto/randlib/cpu.c` | No CPU counters in the random number generator's seed ("no non-x86 counter handling code at this time"). | PMCCNTR (enabled there) and CNTVCT, kernel mode. | PMCCNTR_EL0 and CNTVCT_EL0, readable in user mode too if enabled. See also "Open". |
+| `base/ntsetup/syssetup/storinst.c` (`DISABLE_IMAPI`) | CD burning service disabled on anything not x86. | Left disabled on purpose (the user, 2026-11-29: no CD burning on a Pi). | Decide per machine. |
+
+## Open (known, not done)
+
+| Where | Without a case | Note |
+|---|---|---|
+| `printscan/ui/printui/compinfo.cxx`, `printscan/print/spooler/splsetup/install.c` | Printer "additional drivers" does not know the platform (splsetup/util.c is ported). | Not traced end to end. |
+| urlmon cdlapi.cxx, shdocvw iedisp.cxx (`navigator.cpuClass`), mshtml history.cxx, `base/wmi/ntdll/trcapi.c`, devmgr sysinfo.cpp, newdev miscutil.c | The processor is "Other"/unknown/blank. | Cosmetic. |
+| `windows/core/ntgdi/gre` GDITrace `(va_list)&firstParam` in functions that are not variadic | Garbage after the fourth traced value. | Debug tracing only. |
+| `base/ntdll/query.c`, `base/ntos/ob` (`#if i386`), rpcrt4 memory.cxx | Stack back traces and object reference tracing record nothing. | Needs RtlWalkFrameChain for the processor. |
+| A hardware random number generator | The seed has timing sources only. | The Pi has one (BCM2835 RNG; RNG200 on the Pi 4): a HAL or driver feed into ksecdd would be the real source. |
+| `multimedia/directx/dxg/d3d/dx6` d3dcreat.cpp, d3ddev.cpp | Direct3D 6 refuses the Ramp device on anything not x86. | For when old games are tried. |
+| D3D `sources`/`bldlink.inc` with `!if !($(AMD64) || $(IA64))` | "Not 64-bit" is taken for x86: Intel/AMD geometry libraries and rmmxspan.lib are asked for. | Make it `!if $(386)` when Direct3D is built in earnest. |
+| IIS SMTP: `staxcore/fcache2/dll/fcache.cpp`, `staxinc/align.h` (`#error`), `staxinc/sync.hxx` | Do not compile for an unknown processor. | Not built; work items for SMTP. |
+| `inetsrv/iis/setup/osrc/initapp.cpp` | IIS setup calls every unknown processor "x86": x86-only INF entries run. Right for the port by accident. | Make it explicit. |
+| dxdiag `sysinfo.cpp` | No processor name or speed. | Cosmetic; not built. |
+| Memory ordering in lock-free code (dplay pools, dsound/dmusic threads, atq, double-checked initialisation everywhere) | x86 orders stores; ARM does not. | Not swept: the most likely remaining class of ARM-only faults in threaded services. Full lists: `ARM-SWEEP-DX-IIS.md`. |

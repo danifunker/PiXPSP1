@@ -235,6 +235,9 @@ typedef struct _WLAN_ADAPTER {
     //
 
     HANDLE LogFile;
+    PCHAR LogHeld;                      // lines of before the log could be opened
+    ULONG LogHeldLength;
+    LARGE_INTEGER LogTried;             // when opening it was last tried
     ULONG LogLines;
     ULONG Notices;
 

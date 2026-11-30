@@ -1,0 +1,17 @@
+#ntdiff nt/public/sdk/inc/crt/stdarg.h
+#crlf
+=1 1 196
++#elif defined(_M_ARM)
++
++/* PiXP: ARM. The "guess" below takes every argument at the next word; the compiler puts an argument
++ * of 8 byte alignment (__int64, double, LARGE_INTEGER) at the next address that is a multiple of 8
++ * (the procedure call standard of ARM), in the registers and on the stack alike, so the guess read
++ * such an argument one word early whenever an odd number of words came before it, and every argument
++ * after it with it. Seen 2026-11-29: autochk, logging "%x%I64x%W" style lines of what chkdsk found,
++ * took a word of padding for the WSTRING and faulted with the message object locked.
++ * As the compiler's own header has it: the size in words, and the padding up to the alignment. */
+=1 88 2
++#define _APALIGN(t,ap)  ( ((va_list)0 - (ap)) & (__alignof(t) - 1) )
+=1 90 2
++#define va_arg(ap,t)    ( *(t *)((ap += _INTSIZEOF(t) + _APALIGN(t,ap)) - _INTSIZEOF(t)) )
+=1 195 23

@@ -1,0 +1,6 @@
+#ntdiff nt/base/crts/crtw32/h/cruntime.h
+#crlf
+=1 1 78
++/* PiXP: ARM too (a double stored by VSTR, an __int64 by STRD, to where scanf's caller points) */
++#if     defined(_AMD64_) || defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_ARM)
+=1 80 68
