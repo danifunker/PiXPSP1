@@ -2121,6 +2121,8 @@ inetcore/urlmon/dll/daytona
 windows/core/ntuser/client/daytona
 ds/security/gina/userenv/main
 ds/security/gina/userinit
+ds/ds/src/sam/lib/recovery
+base/ntsetup/textmode/cmdcons
 base/ntsetup/textmode/user
 enduser/stuff/vbajet32
 base/mvdm/vdmdbg
@@ -2467,4 +2469,5 @@ multimedia/opengl/server/soft
 multimedia/opengl/server/wgl
 windows/appcompat/tools/sdbinst
 sdktools/ddtest
+sdktools/cptest
 sdktools/dsplay

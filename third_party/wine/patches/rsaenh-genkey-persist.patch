@@ -1,0 +1,22 @@
+diff --git a/third_party/wine/dlls/rsaenh/rsaenh.c b/third_party/wine/dlls/rsaenh/rsaenh.c
+index 2ef09ff..9249745 100644
+--- a/third_party/wine/dlls/rsaenh/rsaenh.c
++++ b/third_party/wine/dlls/rsaenh/rsaenh.c
+@@ -3612,7 +3612,7 @@ BOOL WINAPI RSAENH_CPGenKey(HCRYPTPROV hProv, ALG_ID Algid, DWORD dwFlags, HCRYP
+                 setup_key(pCryptKey);
+                 release_and_install_key(hProv, *phKey,
+                                         &pKeyContainer->hSignatureKeyPair,
+-                                        FALSE);
++                                        !(pKeyContainer->dwFlags & CRYPT_VERIFYCONTEXT));
+             }
+             break;
+ 
+@@ -3624,7 +3624,7 @@ BOOL WINAPI RSAENH_CPGenKey(HCRYPTPROV hProv, ALG_ID Algid, DWORD dwFlags, HCRYP
+                 setup_key(pCryptKey);
+                 release_and_install_key(hProv, *phKey,
+                                         &pKeyContainer->hKeyExchangeKeyPair,
+-                                        FALSE);
++                                        !(pKeyContainer->dwFlags & CRYPT_VERIFYCONTEXT));
+             }
+             break;
+             

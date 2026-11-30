@@ -12,6 +12,7 @@
 =1 59 4
 =1 42 2
 +PCHAR FW_RUN_ARCDOS_MSG = "Run the ARC DOS shell";
++PCHAR FW_RUN_CMDCONS_MSG = "Windows XP Recovery Console (Text-only)";
 =1 45 4
 =1 53 5
 =1 64 2

@@ -29,4 +29,14 @@
 +    if (LoaderRedirectionInformation.PortAddress == NULL) {
 +        BlRetrieveBIOSRedirectionInformation();
 =1 536 3
-=1 670 6040
+=1 670 304
++#if !defined(_ARM_)
++
++            //
++            // (the console of the card runs from the setup files it was started
++            // from, \arm: there is no \cmdcons a winnt32 made)
++            //
++
+=1 974 2
++#endif
+=1 976 5734

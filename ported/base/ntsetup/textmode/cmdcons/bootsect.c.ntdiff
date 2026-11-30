@@ -1,0 +1,61 @@
+#ntdiff nt/base/ntsetup/textmode/cmdcons/bootsect.c
+#crlf
+=1 1 81
++#if defined(_ARM_)
++
++//
++// FIXBOOT on the boards. Nothing of theirs runs a boot sector: the firmware of
++// the board reads the FAT volume of the card, and the ARC firmware it loads
++// starts the system loader, \OS\WINNT50\osloader.exe on the first partition
++// (the boot selection Setup made, and the one built into the firmware). What
++// FIXBOOT can put right there is the loader: it is copied again from the
++// setup files of the card, the directory the console was started from.
++//
++
++VOID
++RcArmRestoreLoader(
++    VOID
++    )
++{
++    static WCHAR Source[512];
++    static WCHAR Target[512];
++    static WCHAR Text[1200];
++    NTSTATUS Status;
++
++    wcscpy(Source, _CmdConsBlock->BootDevicePath);
++    SpConcatenatePaths(Source, _CmdConsBlock->DirectoryOnBootDevice);
++    SpConcatenatePaths(Source, L"osloader.exe");
++    wcscpy(Target, L"\\Device\\Harddisk0\\Partition1\\OS\\WINNT50\\osloader.exe");
++
++    Status = SpCopyFileUsingNames(
++                Source,
++                Target,
++                FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM,
++                COPY_ALWAYS | COPY_NOVERSIONCHECK
++                );
++
++    if (NT_SUCCESS(Status)) {
++        swprintf(Text,
++                 L"The system loader was copied again:\r\n    %ws\r\n -> %ws\r\n"
++                 L"This machine starts from the files of the card and uses no boot sector.\r\n",
++                 Source,
++                 Target);
++    } else {
++        swprintf(Text,
++                 L"The system loader could not be copied (status %08lx):\r\n    %ws\r\n -> %ws\r\n",
++                 Status,
++                 Source,
++                 Target);
++    }
++
++    RcTextOut(Text);
++}
++
++#endif
+=1 81 84
++#if defined(_ARM_)
++    RcArmRestoreLoader();
++#else
+=1 165 1
++#endif
+=1 166 591
