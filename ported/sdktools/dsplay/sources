@@ -1,0 +1,19 @@
+#
+# dsplay.exe: plays a file through DirectShow (quartz.dll): the filter graph renders the file, the
+# filters it chose are listed, the graph runs to its end. A test of DirectShow where the port has no
+# player that uses it. The port's own.
+#
+
+TARGETNAME=dsplay
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=wmain
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+INCLUDES=$(BASEDIR)\public\sdk\amovie\inc
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\ole32.lib \
+           $(SDK_LIB_PATH)\oleaut32.lib \
+           $(SDK_LIB_PATH)\strmiids.lib
+SOURCES=dsplay.c

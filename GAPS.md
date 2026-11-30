@@ -2491,3 +2491,43 @@ probe's result for the shortcut object in the step of the component INFs.
       surfaces, a mode change under a running program, more than one window over the clip list.
     - d3dim700.dll (Direct3D 7) still lacks its software rasterizers and geometry front end: d3dtnl,
       rcspan, rspanini, rsetup, rd3dif, x3d and the libraries of x86 (rmmxspan, ikpsgp700, iwpsgp700).
+  - **Direct3D in software (2026-11-30).** d3dim700.dll (Direct3D 7), d3dim.dll (the interfaces before
+    it), d3d8.dll and the reference rasterizer d3dref8.dll link whole. The rasterizers had not failed for
+    x86 assembly, as written above: their sources are made by m4 in pass 0, which never ran (GENTGT as
+    obj\arm in rastrule.mk, a ";" in m4's include path). The C spans and the C triangle setup are what
+    ARM has; the MMX spans and the geometry libraries of Intel and AMD are x86's. `ddtest d3d` (emulator):
+    Direct3D 7 enumerates "RGB Emulation", creates the device on a system memory surface, clears and
+    draws a Gouraud shaded triangle, on the screen as it should be. `ddtest full`: exclusive full
+    screen, sixty frames with Flip, the back buffer holds the frame before each time.
+    - *Not run*: d3dim.dll, d3d8.dll (its devices: HAL needs a driver, REF loads d3dref8.dll, which is
+      not on XP's CD; SW needs a registered rasterizer), textures, the z-buffer.
+    - *dxdiag.exe* links but for five functions of D3DX 8 (its Direct3D 8 test), which the trees have as
+      binaries of x86 only: not on the card.
+    - *One display mode*: the display driver offers 1024 x 768 at 32 bits and nothing else, so
+      SetDisplayMode(640, 480, 16) is refused (E_NOTIMPL) and full screen programs keep the desktop's.
+    - *The build*, found on the way and not changed: nmk.awk does not map rule targets written as
+      obj\arm onto $(O) and does not quote ";" in a command; srcmacro.sh does not read
+      `$(TARGET_DIRECTORY)_SOURCES`; make-xplib.sh finds a library by its bare name even where the
+      sources name it by a path (d3dim.dll would have taken Direct3D 7's rcspan.lib) and does not model
+      /Yu for C sources; in the list Direct3D's lines come before ddraw's, whose ddrawp.lib they link.
+  - **DirectShow (2026-11-30): quartz.dll links and plays.** The tree has DirectShow's filter libraries
+    but not the directory that links them into quartz.dll (`dshow\compdlls\quartz`, named by dshow\dirs).
+    `ported\multimedia\dshow\compdlls\quartz` is the port's: the class table as XP's quartz.dll has it
+    (51 of its 57 entries, read off the CD's image), its nine exports, its registration (file type check
+    bytes, protocols, proxy, type library), and the identifiers no library defines (qzguids.c, values
+    from the tree's headers). 45 filter libraries in the list; devenum.dll whole. `ported\sdktools\dsplay`
+    (emulator): RenderFile of an uncompressed AVI builds file source, AVI Splitter, Video Renderer and
+    runs to EC_COMPLETE, the picture in its window.
+    - *In no tree*: the MPEG-1 audio and video decoders and their property pages, the QuickTime parser,
+      quartz's icons; mciqtz32.dll (the MCI driver over DirectShow: **Wine's**, `dlls/mciqtz32`,
+      vendored, since nothing else has it; built, not tried); Media Player 6.4 (mplayer2.exe is a stub
+      over msdxm.ocx) and Media Player 8, x86 binaries. mplay32.exe (Media Player 5.1) is the player the
+      port has: it plays the same AVI through mciavi32 already.
+    - quartz.dll must be registered after devenum.dll (the first registration in the test failed for
+      that and left no file types: "cannot render"). Whether setup's order (syssetup.inf) does so is to
+      be seen in an installation.
+    - *Not tried*: sound (no device in the emulator), compressed AVI (MS RLE, Video 1, MJPEG), WAV, MIDI,
+      the Video Mixing Renderer over the port's DirectDraw, the MCI path.
+    - tools/wine-vendor.sh, run for mciqtz32, also changed files of other modules (usp10's pixp_lpk.c
+      deleted, generated parsers different): those were put back; the tool no longer reproduces the
+      vendored tree as it is.
