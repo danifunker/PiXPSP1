@@ -20,6 +20,7 @@
 =1 36 4
 =1 19 2
 +extern PCHAR FW_RUN_ARCDOS_MSG;
++extern PCHAR FW_RUN_CMDCONS_MSG;
 =1 22 4
 =1 30 5
 =1 41 1

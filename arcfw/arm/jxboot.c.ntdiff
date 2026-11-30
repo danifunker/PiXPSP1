@@ -82,7 +82,8 @@
 +    PCHAR LoadArgv[MAX_NUMBER_OF_ENVIRONMENT_VARIABLES];
 =1 164 19
 +    ULONG PreviousTime = 0;
-=1 184 6
++    PCHAR Choices[8];
+=1 185 5
 =2 1279 1
 =1 199 5
 +    FwInitialize();
@@ -98,8 +99,16 @@
 +
 =1 260 5
 +
-=1 265 2
++        NumberOfMenuChoices = NumberOfBootChoices + 3;
+=1 266 1
 +        Choices[NumberOfBootChoices + 1] = FW_RUN_ARCDOS_MSG;
++
++        //
++        // The Recovery Console: the setup loader of the card in its console
++        // mode (ImageType=cmdcons), from the setup files in \arm.
++        //
++
++        Choices[NumberOfBootChoices + 2] = FW_RUN_CMDCONS_MSG;
 +
 +        if (DefaultChoice >= (LONG)NumberOfMenuChoices) {
 =1 270 10
@@ -182,12 +191,19 @@
 +            }
 =1 454 3
 =1 458 4
-+        } else if (DefaultChoice == (LONG)NumberOfBootChoices) {
-=1 463 8
++        } else if (DefaultChoice == (LONG)NumberOfBootChoices ||
++                   DefaultChoice == (LONG)NumberOfBootChoices + 2) {
+=1 463 5
++            if (DefaultChoice != (LONG)NumberOfBootChoices) {
++                strcpy(TempName, "arm\\setupldr ImageType=cmdcons");
++            } else {
+=1 468 3
 +                Action = FwGetString( TempName,
 =2 546 3 1
 +                                      5 + strlen(FW_PROGRAM_TO_RUN_MSG));
-=1 472 41
+=1 472 1
+=1 401 3
+=1 475 38
 +
 +                    if (EnvironmentValue == NULL) {
 =1 530 6

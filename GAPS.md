@@ -2607,6 +2607,42 @@ probe's result for the shortcut object in the step of the component INFs.
       renderer connects with no sound device there and its clock runs away; to be looked at where there
       is sound. Nothing audible verified; stereo, layers I and III and MP3 not tried; MPEG-2 video has
       no splitter to deliver it (the tree's is MPEG-1 only); seeking not tried.
+  - **Run 59 (2026-11-30, emulator, card74: the Recovery Console, the firmware entry for it, rsaenh writing a
+    generated key at once): the desktop in 36 minutes.** On it, with only `cptest` copied on: `cptest make`,
+    a restart, the console from the firmware menu (finds C:\WINDOWS, logon, FIXBOOT), EXIT, Windows starts,
+    `cptest check` passes.
+  - **XP Recovery Console on the card (2026-11-30; the user: "let's try to also get the command console onto that").**
+    `spcmdcon.sys` (`base\ntsetup\textmode\cmdcons`, with `ds\ds\src\sam\lib\recovery`) builds for ARM as it is; three things
+    of the port around it:
+    - its sources end with `link -edit -section:.rsrc,!d` (the messages are read from the resources all the
+      time it runs); without that the first message was STOP 0x50. `tools/pekeepsection.pl`, run by
+      make-xplib.sh after the link (a cached build does not run it: NOCACHE=1 once).
+    - started three ways: R on the Welcome screen of text setup; F10 while the setup loader starts; and the
+      entry "Windows XP Recovery Console (Text-only)" (the user's name for it) of the firmware menu, which runs
+      `arm\setupldr ImageType=cmdcons`. SETUPLDR on ARM takes the console from the directory it was started
+      from, not `\cmdcons`: nothing is copied by an installation, every card has it.
+    - FIXBOOT on the boards copies the system loader again (`\arm\osloader.exe` to `\OS\WINNT50`); FIXMBR is
+      off, as XP has it on ARC machines. The boot selection is not rewritten (a damaged environment falls
+      back to the one built into the firmware, which is that of a normal installation).
+    - *Run* (emulator): from the setup card with R: prompt, MAP, DIR, HELP. On an installation (run 58's
+      disk), from the firmware menu: finds C:\WINDOWS, logon with the blank Administrator password, COPY,
+      DISABLE and ENABLE of a service, DISKPART's list; osloader.exe deleted from the host, FIXBOOT, EXIT,
+      and Windows starts again.
+    - *Open*: not tried on a board (USB keyboard in the console, a card with a second partition); FORMAT,
+      CHKDSK, EXPAND and deleting a partition in DISKPART not run; the console lives on the card it repairs,
+      so it is no help when the firmware files or the FAT volume themselves are damaged.
+  - **IIS Admin did not start after a restart: NTE_BAD_SIGNATURE (a board, the user, 2026-11-30).** Wine's rsaenh
+    wrote a generated key pair to the registry only when the container was released; inetinfo holds its
+    machine container until it is killed at shutdown, so the keys the metabase's session key was signed
+    with were never saved. `CryptGenKey` now writes the container at once
+    (`third_party\wine\patches\rsaenh-genkey-persist.patch`). `sdktools\cptest` (make, restart, check):
+    before, CryptGetUserKey fails with NTE_NO_KEY after the restart; after, both key pairs are there and the
+    signature verifies. An IIS installed before the fix stays broken (its metabase is signed with a lost
+    key): IIS has to be installed again. Not tried with IIS itself in the emulator (its installation there
+    has no IIS set up).
+  - **Hardware MPEG-2/VC-1 decode through the firmware: shelved (the user, 2026-11-30).** The firmware of the
+    boards up to the Pi 3 decodes them only with a per-board licence key (`decode_MPG2=`, `decode_WVC1=` in
+    config.txt); the Pi 4 and 5 have no such decoder at all. MPEG stays in software (mpgcodec.ax).
   - **The slow shutdown of the boards (about a minute at a black screen), looked at in the emulator**
     (scratch/vm/sdtime.sh: a shutdown timed, the screen's colour and what each processor runs every three
     seconds): 18 seconds there from the command to the machine off; the screen is black from second 12, and

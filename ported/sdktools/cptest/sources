@@ -1,0 +1,16 @@
+#
+# cptest.exe: a machine key container kept over a restart, as IIS keeps the keys of its metabase:
+# "cptest make" makes the container and its two key pairs, signs a text and writes the signature
+# to a file, and ends without releasing the container (a service killed at shutdown does not);
+# "cptest check" opens the container again and verifies the signature. "cptest delete" removes it.
+# The port's own.
+#
+
+TARGETNAME=cptest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+TARGETLIBS=$(SDK_LIB_PATH)\advapi32.lib
+SOURCES=cptest.c

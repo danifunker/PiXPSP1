@@ -3612,7 +3612,7 @@ BOOL WINAPI RSAENH_CPGenKey(HCRYPTPROV hProv, ALG_ID Algid, DWORD dwFlags, HCRYP
                 setup_key(pCryptKey);
                 release_and_install_key(hProv, *phKey,
                                         &pKeyContainer->hSignatureKeyPair,
-                                        FALSE);
+                                        !(pKeyContainer->dwFlags & CRYPT_VERIFYCONTEXT));
             }
             break;
 
@@ -3624,7 +3624,7 @@ BOOL WINAPI RSAENH_CPGenKey(HCRYPTPROV hProv, ALG_ID Algid, DWORD dwFlags, HCRYP
                 setup_key(pCryptKey);
                 release_and_install_key(hProv, *phKey,
                                         &pKeyContainer->hKeyExchangeKeyPair,
-                                        FALSE);
+                                        !(pKeyContainer->dwFlags & CRYPT_VERIFYCONTEXT));
             }
             break;
             

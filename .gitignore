@@ -1206,3 +1206,5 @@ ported/multimedia/directx/dxg/d3d/dx6/d3d/sources.inc
 ported/multimedia/dshow/filters/image2/ap/thunkproc.h
 ported/multimedia/dshow/filterus/pnp/devenum/sources
 ported/multimedia/dshow/filters/core/filgraph/filgraph/mapper.cpp
+ported/base/ntsetup/textmode/cmdcons/bootsect.c
+ported/base/ntsetup/textmode/cmdcons/main.c

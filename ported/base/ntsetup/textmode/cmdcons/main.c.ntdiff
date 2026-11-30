@@ -1,0 +1,14 @@
+#ntdiff nt/base/ntsetup/textmode/cmdcons/main.c
+#crlf
+=1 1 253
++#if !defined(_ARM_)
++
++        //
++        // (FIXBOOT stays on the boards: there it puts the system loader back,
++        // bootsect.c. FIXMBR goes as on every ARC machine: no code of the
++        // first sector of the card is run.)
++        //
++
+=1 254 1
++#endif
+=1 255 136
