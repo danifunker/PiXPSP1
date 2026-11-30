@@ -2540,9 +2540,9 @@ probe's result for the shortcut object in the step of the component INFs.
     monitor holds them, each at 16 and 32 bits; a mode is set by having the VideoCore allocate another
     frame buffer through the mailbox (bcmvideo.c: BcmSetMode; mailbox.c, a file with the kernel's
     services, which a miniport's own includes do not have). The VideoCore scales to the monitor.
-    - *The default*: setup leaves 640x480 in the hardware profile's key and the window manager reads
-      that first; with one mode it did not matter. The miniport writes the monitor's own mode as the
-      default once (value BcmDefaultMode2), to its own key and to the profile's (BcmWriteDefaultMode).
+    - *The default*: the hardware profile's key, which the window manager reads first, has setup's
+      size without a depth; with one mode it did not matter. The miniport writes the monitor's own
+      mode there and in its own key wherever the settings are not whole (run 56, below).
       Seen: an installed disk (run 48) came up in 640x480 with the first version, in 1024x768 with this.
     - *Run* (emulator, slot 4): DirectDraw enumerates six modes; `ddtest full` sets 640x480 at 16 bits,
       flips sixty frames, restores the desktop's mode; all calls succeed.
@@ -2570,6 +2570,15 @@ probe's result for the shortcut object in the step of the component INFs.
     layout.inx has it now, to be seen in the next installation. The first start of this run stopped at
     the list of partitions (the card's fixed first partition: scratch/vm/install.sh now sets
     grow_volume=1 on its copy), the second at "usp10.dll was not found" (the entry above).
+  - **Run 56 (2026-11-30, emulator, with the miniport of modes): the desktop in 35 minutes at 1024x768**;
+    d3dref8.dll installed. After the next start the desktop was 640x480: the first logon had written
+    800x600 without a depth into the hardware profile's key (which was not there when the miniport
+    wrote its default once), the window manager could not match that and took 640x480. The rule now:
+    at every start, where the profile's settings have no DefaultSettings.BitsPerPel they are not a
+    choice of Display Properties (which writes all of them) and the monitor's own mode is written; no
+    marker value. With that miniport put on run 56's disk: 1024x768 again, `ddtest d3d8` draws its
+    triangle through the installed d3dref8.dll, `ddtest full` as before. The card as card72 has it;
+    a whole installation with this last version of the miniport has not been run.
   - **The slow shutdown of the boards (about a minute at a black screen), looked at in the emulator**
     (scratch/vm/sdtime.sh: a shutdown timed, the screen's colour and what each processor runs every three
     seconds): 18 seconds there from the command to the machine off; the screen is black from second 12, and

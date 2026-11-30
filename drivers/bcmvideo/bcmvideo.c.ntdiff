@@ -169,23 +169,22 @@
 +        VideoDebugPrint((2, "BcmVideo: VideoPort get monitor info failed\n"));
 =1 366 10
 +    //
-+    // The mode the system starts in. The registry of an installation names 640 by 480
-+    // (setup's default), and where it names none the window manager takes "any mode of
-+    // 640 by 480"; with one mode in the list neither mattered, now the list has such
-+    // modes. So the mode of the firmware, the monitor's own size, is written as the
-+    // default, once: the value BcmDefaultMode2 says it was done, and a choice made in
-+    // Display Properties afterwards is kept.
-+    // It is written in BcmInitialize, to the miniport's key and to that of the hardware
-+    // profile (mailbox.c), which the window manager reads first.
++    // The mode the system starts in. The registry of an installation names a size without
++    // a depth (setup's, in the key of the hardware profile), or none, and the window
++    // manager then takes "any mode of 640 by 480"; with one mode in the list that did not
++    // matter, now the list has such modes. So where the settings are not whole, the mode
++    // of the firmware, the monitor's own size, is written as the default: to the
++    // miniport's key here (noted now, written in BcmInitialize) and to the hardware
++    // profile's (mailbox.c, at every start: it looks itself). A choice made in Display
++    // Properties is whole and is kept.
 +    //
 +
-+    if (VideoPortGetRegistryParameters(HwDeviceExtension,
-+                                       L"BcmDefaultMode2",
-+                                       FALSE,
-+                                       BcmRegistryCallback,
-+                                       NULL) != NO_ERROR) {
-+        ((PHW_DEVICE_EXTENSION)HwDeviceExtension)->SetDefaultMode = TRUE;
-+    }
++    ((PHW_DEVICE_EXTENSION)HwDeviceExtension)->SetDefaultMode =
++        (BOOLEAN)(VideoPortGetRegistryParameters(HwDeviceExtension,
++                                                 L"DefaultSettings.BitsPerPel",
++                                                 FALSE,
++                                                 BcmRegistryCallback,
++                                                 NULL) != NO_ERROR);
 =1 375 11
 +    *Again = 0;
 =1 409 3
@@ -300,12 +299,11 @@
 +        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.VRefresh", &Value, sizeof(ULONG));
 +        Value = 0;
 +        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.Flags", &Value, sizeof(ULONG));
-+        BcmWriteDefaultMode(hwDeviceExtension->HorizontalResolution,
-+                            hwDeviceExtension->VerticalResolution,
-+                            hwDeviceExtension->BitsPerPixel);
-+        Value = 1;
-+        VideoPortSetRegistryParameters(HwDeviceExtension, L"BcmDefaultMode2", &Value, sizeof(ULONG));
 +    }
++
++    BcmWriteDefaultMode(hwDeviceExtension->HorizontalResolution,
++                        hwDeviceExtension->VerticalResolution,
++                        hwDeviceExtension->BitsPerPixel);
 +
 +    if (hwDeviceExtension->Mailbox == NULL && hwDeviceExtension->ControlBase != 0) {
 +        hwDeviceExtension->Mailbox = BcmMailboxOpen(hwDeviceExtension->ControlBase,

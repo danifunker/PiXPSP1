@@ -180,8 +180,11 @@ Routine Description:
 
     Writes a mode as the default of the display into the key of the current hardware
     profile, which is where the window manager looks first (the miniport's own key, which
-    VideoPortSetRegistryParameters writes, is read only when the profile has no settings;
-    setup puts 640 by 480 into the profile). The key is that of \Device\Video0, as the
+    VideoPortSetRegistryParameters writes, is read only when the profile has no settings),
+    unless the settings there are whole. Setup and the first logon leave a size alone there
+    (800 by 600, no depth: run 56), which the window manager cannot match and answers
+    with 640 by 480; Display Properties writes the depth with the size, and such a
+    choice is kept. The key is that of \Device\Video0, as the
     port driver recorded it under HARDWARE\DEVICEMAP\VIDEO, below the profile; if it is
     not there, nothing is written. PASSIVE_LEVEL.
 
@@ -225,6 +228,15 @@ Routine Description:
                   Tail);
     ProfileBuffer[(sizeof(Profile) - sizeof(WCHAR) + Tail) / sizeof(WCHAR)] = 0;
     if (!NT_SUCCESS(RtlCheckRegistryKey(RTL_REGISTRY_ABSOLUTE, ProfileBuffer))) {
+        return;
+    }
+
+    RtlZeroMemory(Table, sizeof(Table));
+    Table[0].Flags = RTL_QUERY_REGISTRY_DIRECT | RTL_QUERY_REGISTRY_REQUIRED;
+    Table[0].Name = L"DefaultSettings.BitsPerPel";
+    Table[0].EntryContext = &Value;
+    Value = 0;
+    if (NT_SUCCESS(RtlQueryRegistryValues(RTL_REGISTRY_ABSOLUTE, ProfileBuffer, Table, NULL, NULL)) && Value != 0) {
         return;
     }
 
