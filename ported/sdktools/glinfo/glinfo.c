@@ -1,0 +1,185 @@
+/*++
+
+Module Name:
+
+    glinfo.c
+
+Abstract:
+
+    What OpenGL a window gets, step by step: the installable client driver the
+    display driver names, the pixel formats and whose they are, and a context
+    on one of them with its vendor, renderer and version and a triangle.
+    "glinfo generic" takes a format of the generic implementation; "glinfo N"
+    shows the triangle for N seconds (default 5). The port's own.
+
+--*/
+
+#include <windows.h>
+#include <gl/gl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define OPENGL_GETINFO_ESCAPE 4353
+
+int __cdecl main(int argc, char **argv)
+{
+    struct { ULONG Version; ULONG DriverVersion; WCHAR Name[MAX_PATH + 1]; } DriverName;
+    PIXELFORMATDESCRIPTOR Pfd;
+    WNDCLASSA Class;
+    HWND Window;
+    HDC Dc;
+    HGLRC Context;
+    ULONG SubEscape = 0;
+    BOOL WantGeneric = FALSE;
+    int Seconds = 5;
+    int Count, Format, Chosen = 0, Generic = 0, Icd = 0, i;
+    DWORD Start;
+
+    for (i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "generic")) {
+            WantGeneric = TRUE;
+        } else if (!strcmp(argv[i], "icd")) {
+            i += 1;
+        } else {
+            Seconds = atoi(argv[i]);
+        }
+    }
+
+    memset(&Class, 0, sizeof(Class));
+    Class.style = CS_OWNDC;
+    Class.lpfnWndProc = DefWindowProcA;
+    Class.hInstance = GetModuleHandleA(NULL);
+    Class.lpszClassName = "glinfo";
+    RegisterClassA(&Class);
+    Window = CreateWindowA("glinfo", "glinfo", WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
+                           40, 40, 340, 280, NULL, NULL, Class.hInstance, NULL);
+    if (Window == NULL) {
+        printf("CreateWindow failed: %lu\n", GetLastError());
+        return 1;
+    }
+
+    Dc = GetDC(Window);
+
+    memset(&DriverName, 0, sizeof(DriverName));
+    i = ExtEscape(Dc, OPENGL_GETINFO_ESCAPE, sizeof(SubEscape), (LPCSTR)&SubEscape, sizeof(DriverName), (LPSTR)&DriverName);
+    if (i > 0) {
+        printf("display driver names the client driver \"%ls\", version %lu, driver version %lu\n",
+               DriverName.Name, DriverName.Version, DriverName.DriverVersion);
+    } else {
+        printf("display driver names no client driver (escape returned %d)\n", i);
+    }
+
+    //
+    // "glinfo icd NAME.dll": the client driver asked directly, past opengl32.dll.
+    //
+
+    for (i = 1; i + 1 < argc; i++) {
+        if (!strcmp(argv[i], "icd")) {
+            typedef LONG (APIENTRY *DESCRIBE)(HDC, INT, ULONG, PIXELFORMATDESCRIPTOR *);
+            typedef BOOL (APIENTRY *VALIDATE)(ULONG);
+            HMODULE Module = LoadLibraryA(argv[i + 1]);
+            DESCRIBE Describe;
+            VALIDATE Validate;
+            LONG Formats;
+
+            if (Module == NULL) {
+                printf("LoadLibrary(%s) failed: %lu\n", argv[i + 1], GetLastError());
+                return 1;
+            }
+
+            Describe = (DESCRIBE)GetProcAddress(Module, "DrvDescribePixelFormat");
+            Validate = (VALIDATE)GetProcAddress(Module, "DrvValidateVersion");
+            printf("%s loaded at %p: DrvDescribePixelFormat %p, DrvValidateVersion %p\n", argv[i + 1], Module, Describe, Validate);
+            if (Validate != NULL) {
+                printf("DrvValidateVersion(%lu) = %d\n", DriverName.DriverVersion, Validate(DriverName.DriverVersion));
+            }
+
+            if (Describe != NULL) {
+                SetLastError(0);
+                Formats = Describe(Dc, 1, sizeof(Pfd), &Pfd);
+                printf("DrvDescribePixelFormat = %ld formats (last error %lu)\n", Formats, GetLastError());
+            }
+
+            fflush(stdout);
+            return 0;
+        }
+    }
+
+    Count = DescribePixelFormat(Dc, 1, sizeof(Pfd), &Pfd);
+    printf("%d pixel formats\n", Count);
+    for (Format = 1; Format <= Count; Format++) {
+        BOOL IsGeneric;
+
+        if (!DescribePixelFormat(Dc, Format, sizeof(Pfd), &Pfd)) {
+            continue;
+        }
+
+        IsGeneric = (Pfd.dwFlags & PFD_GENERIC_FORMAT) != 0;
+        if (IsGeneric) Generic += 1; else Icd += 1;
+        if (Chosen == 0 && IsGeneric == WantGeneric && (Pfd.dwFlags & PFD_DRAW_TO_WINDOW) &&
+            (Pfd.dwFlags & PFD_SUPPORT_OPENGL) && (Pfd.dwFlags & PFD_DOUBLEBUFFER) &&
+            Pfd.iPixelType == PFD_TYPE_RGBA && Pfd.cDepthBits >= 16) {
+            Chosen = Format;
+        }
+    }
+
+    printf("%d of a client driver, %d generic\n", Icd, Generic);
+    if (Chosen == 0) {
+        printf("no %s double-buffered RGBA format with depth for a window\n", WantGeneric ? "generic" : "client driver");
+        return 1;
+    }
+
+    DescribePixelFormat(Dc, Chosen, sizeof(Pfd), &Pfd);
+    printf("format %d: %d colour bits, %d depth, %d stencil, flags %08lx\n", Chosen, Pfd.cColorBits, Pfd.cDepthBits,
+           Pfd.cStencilBits, Pfd.dwFlags);
+    if (!SetPixelFormat(Dc, Chosen, &Pfd)) {
+        printf("SetPixelFormat failed: %lu\n", GetLastError());
+        return 1;
+    }
+
+    Context = wglCreateContext(Dc);
+    if (Context == NULL) {
+        printf("wglCreateContext failed: %lu\n", GetLastError());
+        return 1;
+    }
+
+    if (!wglMakeCurrent(Dc, Context)) {
+        printf("wglMakeCurrent failed: %lu\n", GetLastError());
+        return 1;
+    }
+
+    printf("vendor:   %s\nrenderer: %s\nversion:  %s\n", (const char *)glGetString(GL_VENDOR),
+           (const char *)glGetString(GL_RENDERER), (const char *)glGetString(GL_VERSION));
+    fflush(stdout);
+
+    Start = GetTickCount();
+    i = 0;
+    while (GetTickCount() - Start < (DWORD)Seconds * 1000) {
+        MSG Message;
+
+        while (PeekMessageA(&Message, NULL, 0, 0, PM_REMOVE)) {
+            DispatchMessageA(&Message);
+        }
+
+        glViewport(0, 0, 332, 246);
+        glClearColor(0.1f, 0.2f, 0.4f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glRotatef((float)(GetTickCount() - Start) * 0.05f, 0.0f, 0.0f, 1.0f);
+        glBegin(GL_TRIANGLES);
+        glColor3f(1.0f, 0.0f, 0.0f); glVertex2f(0.0f, 0.8f);
+        glColor3f(0.0f, 1.0f, 0.0f); glVertex2f(-0.7f, -0.6f);
+        glColor3f(0.0f, 0.0f, 1.0f); glVertex2f(0.7f, -0.6f);
+        glEnd();
+        SwapBuffers(Dc);
+        i += 1;
+    }
+
+    printf("%d frames in %d seconds, glGetError %04x\n", i, Seconds, glGetError());
+    wglMakeCurrent(NULL, NULL);
+    wglDeleteContext(Context);
+    ReleaseDC(Window, Dc);
+    return 0;
+}

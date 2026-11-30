@@ -72,7 +72,7 @@ head -400 $O/all.rsp > $O/a.rsp; tail -n +401 $O/all.rsp > $O/b.rsp
 lib -nologo -machine:arm -out:$O/mesa_a.lib @$O/a.rsp > $O/lib_a.err 2>&1 || { tail -3 $O/lib_a.err; exit 1; }
 lib -nologo -machine:arm -out:$O/mesa_b.lib @$O/b.rsp > $O/lib_b.err 2>&1 || { tail -3 $O/lib_b.err; exit 1; }
 link -nologo -dll -machine:arm -release -nodefaultlib -force -opt:ref -subsystem:windows -version:5.01 -osversion:5.01 \
-    -def:$L/pixpgl.def -entry:DllMain -out:$IMG/pixpgl.dll -map:$IMG/pixpgl.map \
+    -def:$L/pixpgl.def -entry:_DllMainCRTStartup -out:$IMG/pixpgl.dll -map:$IMG/pixpgl.map \
     -wholearchive:$O/mesa_a.lib -wholearchive:$O/mesa_b.lib compat_*.obj \
     $IL/msvcrt.lib $IL/kernel32.lib $IL/user32.lib $IL/gdi32.lib $IL/advapi32.lib $IL/ntdll.lib $IL/version.lib > $IMG/pixpgl.link.err 2>&1
 grep -o "unresolved external symbol [^ ]*" $IMG/pixpgl.link.err | sed "s/unresolved external symbol //" | sort -u > $IMG/pixpgl.unresolved

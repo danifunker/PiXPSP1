@@ -2474,4 +2474,5 @@ multimedia/opengl/server/wgl
 windows/appcompat/tools/sdbinst
 sdktools/ddtest
 sdktools/cptest
+sdktools/glinfo
 sdktools/dsplay

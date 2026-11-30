@@ -1,0 +1,18 @@
+#ntdiff nt/base/ntdll/ldrapi.c
+#crlf
+=1 1 24
++
++NTSTATUS
++LdrpAddDynamicTlsModules (
++    VOID
++    );
+=1 25 415
++                // (PiXP: thread local storage for the DLL and those loaded with it,
++                // ldrinit.c)
++                //
++
++                st = LdrpAddDynamicTlsModules();
+=1 451 1 -4
++                    DbgPrint("LDR: thread local storage of %wZ failed (%x)\n", &LdrDataTableEntry->BaseDllName, st);
+=1 294 3 8
+=1 439 2425
