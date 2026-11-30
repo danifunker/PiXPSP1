@@ -1,4 +1,5 @@
 #ntdiff private/ntos/fw/mips/jxboot.c private/ntos/fw/alpha/jxboot.c private/ntos/fw/alpha/jnsetcom.c private/ntos/fw/mips/jzcommon.c
+#crlf
 =1 1 10
 +    This module implements the ARC firmware boot manager for the Raspberry
 +    Pi 2 (the ARM FW\MIPS\JXBOOT.C FwBootSystem): it offers the boot
@@ -130,7 +131,26 @@
 +
 =1 280 3
 +        for (Index = 0; Index < (LONG)NumberOfMenuChoices ; Index++ ) {
-=1 284 14
+=1 284 16
++        // probe_v3d=1 of config.txt: the 3D core of the board given power, and its
++        // identification (the first step of a driver for it, MESA-PORT.md).
++        //
++
++        if (FwProbeV3dRequested()) {
++            static ULONG V3dIdent[3];
++            static ULONG V3dStatus = 0xFFFFFFFF;
++
++            if (V3dStatus == 0xFFFFFFFF) {
++                V3dStatus = MailboxProbeV3d(V3dIdent);
++            }
++
++            FwSetPosition(NumberOfMenuChoices + 9, 0);
++            if (V3dStatus == 0) {
++                FwPrint(" V3D: ident %08lx %08lx %08lx (%s)", V3dIdent[0], V3dIdent[1], V3dIdent[2],
++                        V3dIdent[0] == 0x02443356 ? "the 3D core answers" : "not the expected 02443356");
++            } else {
++                FwPrint(" V3D: not probed (%lu: 1 the firmware refused, 2 a BCM2711, 3 the domain is not on)", V3dStatus);
+=1 254 3
 +        FwSetPosition(NumberOfMenuChoices + 13, 0);
 +        UsbPrintDevices();
 =1 306 18

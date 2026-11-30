@@ -1240,6 +1240,7 @@ FwConfigValue (
 static UCHAR FwStatusLights = 0;
 static BOOLEAN FwSdTrace = FALSE;
 static BOOLEAN FwGrowVolume = FALSE;
+static BOOLEAN FwProbeV3d = FALSE;
 
 BOOLEAN
 FwCrashDumpRequested (
@@ -1314,6 +1315,8 @@ FwCrashDumpRequested (
             FwSdTrace = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "grow_volume")) != NULL) {
             FwGrowVolume = (BOOLEAN)(*Value == '1');
+        } else if ((Value = FwConfigValue(Line, "probe_v3d")) != NULL) {
+            FwProbeV3d = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "total_mem")) != NULL) {
             for (TotalMemory = 0; *Value >= '0' && *Value <= '9'; Value += 1) {
                 TotalMemory = TotalMemory * 10 + (*Value - '0');
@@ -1385,4 +1388,24 @@ Routine Description:
 {
     FwCrashDumpRequested();
     return FwStatusLights;
+}
+
+BOOLEAN
+FwProbeV3dRequested (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine tells whether config.txt has probe_v3d=1: the 3D core of the
+    board is given power and its identification shown under the boot menu
+    (MailboxProbeV3d).
+
+--*/
+
+{
+    FwCrashDumpRequested();
+    return FwProbeV3d;
 }

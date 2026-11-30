@@ -36,6 +36,20 @@ Abstract:
 #define TAG_GET_BOARD_SERIAL    0x00010004
 #define TAG_GET_ARM_MEMORY      0x00010005
 #define TAG_SET_POWER_STATE     0x00028001
+#define TAG_GET_DOMAIN_STATE    0x00030030
+#define TAG_SET_DOMAIN_STATE    0x00038030
+
+//
+// The 3D core of the VideoCore IV (BCM2835 to BCM2837): its power domain as the
+// firmware numbers it (RPI_POWER_DOMAIN_V3D of Linux), its registers 0xC00000 into
+// the peripherals, and the identification it must read as: "V3D" and a 2.
+//
+
+#define POWER_DOMAIN_V3D        10
+#define V3D_BASE                (PERIPHERAL_BASE + 0xC00000)
+#define V3D_IDENT0              0x000
+#define V3D_IDENT1              0x004
+#define V3D_IDENT2              0x008
 #define TAG_GET_CLOCK_RATE      0x00030002
 #define TAG_GET_MAX_CLOCK_RATE  0x00030004
 #define TAG_NOTIFY_XHCI_RESET   0x00030058
@@ -372,4 +386,55 @@ Return Value:
     }
 
     return (Address[0] | Address[1] | Address[2] | Address[3] | Address[4] | Address[5]) != 0;
+}
+
+ULONG
+MailboxProbeV3d (
+    OUT PULONG Ident
+    )
+
+/*++
+
+Routine Description:
+
+    This routine turns the power domain of the 3D core on and reads its three
+    identification registers: the first step of a driver for it (MESA-PORT.md).
+    It runs only when config.txt asks for it (probe_v3d=1): the registers of a
+    core without power are not to be read.
+
+Arguments:
+
+    Ident - Receives V3D_IDENT0, V3D_IDENT1 and V3D_IDENT2.
+
+Return Value:
+
+    0 when the registers were read; 1 when the firmware did not take the
+    request; 2 on a BCM2711, whose core (V3D 4.2) is another and elsewhere;
+    3 when the firmware does not report the domain as on afterwards.
+
+--*/
+
+{
+    ULONG Answer[2];
+
+    if (FwBcm2711) {
+        return 2;
+    }
+
+    if (MailboxTag(TAG_SET_DOMAIN_STATE, 8, POWER_DOMAIN_V3D, 1, Answer) != 0) {
+        return 1;
+    }
+
+    if (MailboxTag(TAG_GET_DOMAIN_STATE, 8, POWER_DOMAIN_V3D, 0, Answer) != 0) {
+        return 1;
+    }
+
+    if ((Answer[1] & 1) == 0) {
+        return 3;
+    }
+
+    Ident[0] = *(volatile ULONG *)(V3D_BASE + V3D_IDENT0);
+    Ident[1] = *(volatile ULONG *)(V3D_BASE + V3D_IDENT1);
+    Ident[2] = *(volatile ULONG *)(V3D_BASE + V3D_IDENT2);
+    return 0;
 }
