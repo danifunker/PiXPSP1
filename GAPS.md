@@ -2499,8 +2499,10 @@ probe's result for the shortcut object in the step of the component INFs.
     Direct3D 7 enumerates "RGB Emulation", creates the device on a system memory surface, clears and
     draws a Gouraud shaded triangle, on the screen as it should be. `ddtest full`: exclusive full
     screen, sixty frames with Flip, the back buffer holds the frame before each time.
-    - *Not run*: d3dim.dll, d3d8.dll (its devices: HAL needs a driver, REF loads d3dref8.dll, which is
-      not on XP's CD; SW needs a registered rasterizer), textures, the z-buffer.
+    - *Direct3D 8* (`ddtest d3d8`, emulator): Direct3DCreate8, a windowed device of D3DDEVTYPE_REF
+      (d3dref8.dll, which is not on XP's CD: the port puts it there), a clear and a shaded triangle
+      read back from the back buffer and presented: every call succeeds. HAL needs a driver, SW a
+      registered rasterizer. *Not run*: d3dim.dll, textures, the z-buffer.
     - *dxdiag.exe* links but for five functions of D3DX 8 (its Direct3D 8 test), which the trees have as
       binaries of x86 only: not on the card.
     - *One display mode*: the display driver offers 1024 x 768 at 32 bits and nothing else, so
@@ -2526,7 +2528,9 @@ probe's result for the shortcut object in the step of the component INFs.
     - quartz.dll must be registered after devenum.dll (the first registration in the test failed for
       that and left no file types: "cannot render"). Whether setup's order (syssetup.inf) does so is to
       be seen in an installation.
-    - *Not tried*: sound (no device in the emulator), compressed AVI (MS RLE, Video 1, MJPEG), WAV, MIDI,
+    - An AVI compressed with Microsoft RLE (scratch/vm/mkavirle.pl) plays too, through the AVI
+      Decompressor and msrle32.dll.
+    - *Not tried*: sound (no device in the emulator), Video 1 and MJPEG, WAV, MIDI,
       the Video Mixing Renderer over the port's DirectDraw, the MCI path.
     - tools/wine-vendor.sh, run for mciqtz32, also changed files of other modules (usp10's pixp_lpk.c
       deleted, generated parsers different): those were put back; the tool no longer reproduces the
