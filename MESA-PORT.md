@@ -48,6 +48,28 @@ in two files, arithmetic on `void *` in two). Nothing was linked: what the objec
 run-time, and which of it XP has, is the next question. The experiment is not a build script yet
 (the lists are pixp-build/mesa-gen/try.lst and try/).
 
+## First link: what Mesa needs of the run-time on XP (2026-11-30)
+
+The core, the compilers, softpipe and the `wgl` front end (770 sources; all but two compile, one of them for
+a Vista structure, `DrvPresentBuffers`, which wants a guard) linked as a DLL against the libraries of the
+XP build (msvcrt, kernel32, user32, gdi32, advapi32, ntdll). Unresolved, apart from parts of Mesa the
+experiment had left out:
+
+- **kernel32 of Vista and later**: SRW locks, condition variables, `InitOnceExecuteOnce`, `GetThreadId`,
+  `GetCurrentProcessorNumber`; `WaitOnAddress`/`WakeByAddress*` (Windows 8), which Mesa leaves out itself
+  with `WINDOWS_NO_FUTEX`.
+- **C99 mathematics msvcrt.dll of XP lacks**: copysign, exp2f, fma, fmax, fmin, lrint, llrint, lround, log2,
+  rint, round, trunc and their float forms, and the classification helpers of the new headers (`_dclass`,
+  `_fdclass`, `_dtest`, `_fdtest`).
+- **C library**: snprintf, vsnprintf, strtof, strtoll, strtoull, strnlen, strtok_s, llabs, `__acrt_iob_func`,
+  `_fstat64i32`, `_invoke_watson`, `_set_abort_behavior`; the names without underscore (access, fileno,
+  getpid, isatty, strdup, stricmp, unlink); `_Mtx_lock`/`_Mtx_unlock` of the C++ library (std::mutex).
+
+Some sixty routines: a compatibility library beside Mesa, as FFmpeg has here (`lavc/mpgcompat.c`), not a
+change of run-time. **Nothing seen that stops Mesa in user mode on XP.** Next: the experiment made a build
+script (`build/make-mesalib.sh`) with that library, the ICD linked whole, and loaded by opengl32.dll in
+the emulator.
+
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
 `tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79
@@ -58,11 +80,16 @@ import and their Mako templates. A port is right when it writes the same bytes a
 large, and it does not hold up the driver: until it is done the generated files are vendored as they were
 written, with this record of how.
 
-## Decision needed from the user
+## Licence of the kernel driver (decided 2026-11-30: "Let's take gpl")
 
-1. **Licences.** Mesa is MIT. The Linux kernel driver is GPL 2 (parts of vc4 carry an MIT notice); a driver
-   written from it is a derived work unless written from the register documentation alone. To be decided
-   before piece 2 is written.
+`bcmv3d.sys` is written from the Linux vc4 driver and is GPL 2, a binary of its own beside the system; Mesa
+is MIT.
+
+## Order of work (the user cannot run anything on a board until the evening of 2026-11-30)
+
+What the emulator can prove comes first: **Mesa as an ICD with its software driver (softpipe)** on XP. That
+exercises everything of pieces 3 and 5 but the vc4 back end: the run-time question, the state tracker, the
+`wgl` front end, opengl32.dll finding and loading the ICD. The kernel driver and vc4 follow, on boards.
 
 ## Test on a board (piece 1)
 
