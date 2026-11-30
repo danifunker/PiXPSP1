@@ -1209,3 +1209,4 @@ ported/multimedia/dshow/filters/core/filgraph/filgraph/mapper.cpp
 ported/base/ntsetup/textmode/cmdcons/bootsect.c
 ported/base/ntsetup/textmode/cmdcons/main.c
 ported/multimedia/opengl/server/generic/makefile.inc
+ported/drivers/video/ms/framebuf/disp/enable.c

@@ -1,0 +1,61 @@
+#ntdiff nt/drivers/video/ms/framebuf/disp/enable.c
+#crlf
+=1 1 18
++ULONG DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut);
+=1 18 15
++    {   INDEX_DrvGetModes,              (PFN) DrvGetModes           },
++    {   INDEX_DrvEscape,                (PFN) DrvEscape             }
+=1 34 490
++
++//
++// The OpenGL client driver of the port (PiXP; MESA-PORT.md). opengl32.dll asks the
++// display driver, by the escape OPENGL_GETINFO, for the name its installable client
++// driver is registered under (HKLM\Software\Microsoft\Windows NT\CurrentVersion\
++// OpenGLDrivers\<name>: Dll, Version, DriverVersion, Flags); with no such key in
++// the registry it uses its own generic implementation, as before. The numbers
++// are those the driver's registration must repeat.
++//
++
++#define PIXP_OPENGL_GETINFO         4353    // OPENGL_GETINFO of wingdi.h
++#define PIXP_OPENGL_GETINFO_DRVNAME 0
++#define PIXP_QUERYESCSUPPORT        8
++#define PIXP_ICD_NAME               L"pixpgl"
++#define PIXP_ICD_VERSION            2
++#define PIXP_ICD_DRIVER_VERSION     1
++
++typedef struct _PIXP_GLDRVNAMERET {
++    ULONG ulVersion;
++    ULONG ulDriverVersion;
++    WCHAR awch[MAX_PATH + 1];
++} PIXP_GLDRVNAMERET;
++
++ULONG DrvEscape(
++SURFOBJ *pso,
++ULONG    iEsc,
++ULONG    cjIn,
++PVOID    pvIn,
++ULONG    cjOut,
++PVOID    pvOut)
++{
++    static const WCHAR Name[] = PIXP_ICD_NAME;
++    PIXP_GLDRVNAMERET *pRet;
++
++    UNREFERENCED_PARAMETER(pso);
++
++    if (iEsc == PIXP_QUERYESCSUPPORT)
++    {
++        return (cjIn >= sizeof(ULONG) && pvIn != NULL &&
++                *(ULONG *)pvIn == PIXP_OPENGL_GETINFO) ? 1 : 0;
++    }
++
++    if (iEsc != PIXP_OPENGL_GETINFO || cjIn < sizeof(ULONG) || pvIn == NULL ||
++        *(ULONG *)pvIn != PIXP_OPENGL_GETINFO_DRVNAME ||
++        cjOut < sizeof(PIXP_GLDRVNAMERET) || pvOut == NULL)
++    {
+=1 436 3
++    pRet = (PIXP_GLDRVNAMERET *)pvOut;
++    pRet->ulVersion = PIXP_ICD_VERSION;
++    pRet->ulDriverVersion = PIXP_ICD_DRIVER_VERSION;
++    RtlCopyMemory(pRet->awch, Name, sizeof(Name));
++    return 1;
++}

@@ -1,0 +1,22 @@
+; pixpgl.dll: the entry points of an OpenGL installable client driver, as opengl32.dll of Windows XP calls
+; them (Mesa: src/gallium/targets/wgl/gallium_wgl.def.in, without DrvPresentBuffers, a call of Windows Vista).
+LIBRARY pixpgl
+EXPORTS
+    DrvCopyContext
+    DrvCreateContext
+    DrvCreateLayerContext
+    DrvDeleteContext
+    DrvDescribeLayerPlane
+    DrvDescribePixelFormat
+    DrvGetLayerPaletteEntries
+    DrvGetProcAddress
+    DrvRealizeLayerPalette
+    DrvReleaseContext
+    DrvSetCallbackProcs
+    DrvSetContext
+    DrvSetLayerPaletteEntries
+    DrvSetPixelFormat
+    DrvShareLists
+    DrvSwapBuffers
+    DrvSwapLayerBuffers
+    DrvValidateVersion
