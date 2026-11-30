@@ -2579,6 +2579,11 @@ probe's result for the shortcut object in the step of the component INFs.
     marker value. With that miniport put on run 56's disk: 1024x768 again, `ddtest d3d8` draws its
     triangle through the installed d3dref8.dll, `ddtest full` as before. The card as card72 has it;
     a whole installation with this last version of the miniport has not been run.
+  - **Run 57 (2026-11-30, emulator, card72, the card as it is given out): the desktop in 36 minutes; after
+    a restart 1024x768 still**; `ddtest full` (six modes, 640x480 at 16 bits, sixty flips), `ddtest d3d8`
+    and `dsplay` of the RLE AVI all as they should be, with nothing registered or copied by hand but the
+    two test programs. The watcher of scratch/vm/cmds.sh no longer sees the end of a shutdown (the
+    watch.sh written again that night prints differently): the machine does turn itself off.
   - **The slow shutdown of the boards (about a minute at a black screen), looked at in the emulator**
     (scratch/vm/sdtime.sh: a shutdown timed, the screen's colour and what each processor runs every three
     seconds): 18 seconds there from the command to the machine off; the screen is black from second 12, and
