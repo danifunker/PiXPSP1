@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/directx/dxg/ref8/rast/pixproc.cpp
+#crlf
+=1 1 73
++            RDColor TempColor( (UINT32)0x0 ); // PiXP: UINT32, the constructor's type: a constant 0 of DWORD is also a null FLOAT* (C2668)
+=1 75 533

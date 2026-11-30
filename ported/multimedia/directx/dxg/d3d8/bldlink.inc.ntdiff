@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/bldlink.inc
+#crlf
+=1 1 34
++# PiXP: x86 alone (the test meant "not a 64-bit machine", which ARM is not either): the Intel and AMD geometry
++# PiXP: libraries (PSGP) and x3d are prebuilt for i386 only; the code that uses them is _X86_
++!if $(386)
+=1 36 26

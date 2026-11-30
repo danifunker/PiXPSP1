@@ -1,0 +1,26 @@
+#ntdiff nt/multimedia/directx/dxdiag/sysinfo.cpp
+#crlf
+=1 1 1044
++        if (SystemInfo.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM)
++        {
++            // PiXP: an ARM case (the chain knew IA64, MIPS, Alpha and PPC, and said "Unknown"): the name the
++            // PiXP: system gives the first processor (ProcessorNameString, else Identifier), else "ARM"
++            HKEY hKeyCpu;
++            DWORD dwType, cb;
++            lstrcpy(pszProcessor, TEXT("ARM"));
++            if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, TEXT("HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0"),
++                             0, KEY_READ, &hKeyCpu) == ERROR_SUCCESS)
++            {
++                cb = 50 * sizeof(TCHAR);
++                if (RegQueryValueEx(hKeyCpu, TEXT("ProcessorNameString"), NULL, &dwType, (LPBYTE)szDesc, &cb) == ERROR_SUCCESS &&
++                    dwType == REG_SZ && szDesc[0])
++                    lstrcpyn(pszProcessor, szDesc, 50);
++                else
++                {
++                    cb = 50 * sizeof(TCHAR);
++                    if (RegQueryValueEx(hKeyCpu, TEXT("Identifier"), NULL, &dwType, (LPBYTE)szDesc, &cb) == ERROR_SUCCESS &&
++                        dwType == REG_SZ && szDesc[0])
++                        lstrcpyn(pszProcessor, szDesc, 50);
++                }
++                RegCloseKey(hKeyCpu);
+=1 1042 1287

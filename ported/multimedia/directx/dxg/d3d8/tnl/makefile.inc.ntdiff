@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/tnl/makefile.inc
+#crlf
+=1 1 6
++# PiXP: $(O) is $(_OBJ_DIR)\$(TARGET_DIRECTORY) in makefile.def; the port's pass 0 (make-xplib.sh) asks
++# PiXP: for the targets of NTTARGETFILE0 by the full $(O) and finds a rule only where the makefile names them by $(O)
++GENTGT = $(O)
+=1 8 16

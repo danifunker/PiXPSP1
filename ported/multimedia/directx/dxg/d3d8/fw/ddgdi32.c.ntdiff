@@ -1,0 +1,9 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fw/ddgdi32.c
+#crlf
+=1 1 12
++// PiXP: XP compiled this file with the precompiled header ddrawpr.h (PRECOMPILED_INCLUDE of a C library:
++// PiXP: /Yu), which skips everything up to its #include, these two defines with it; the port compiles without the
++// PiXP: header, where they kept out d3dtypesp.h and d3dcapsp.h then failed for want of D3DCOLORMODEL and D3DVALUE
++//#define _D3DTYPES_H_
++//#define _D3DCAPS_H_
+=1 15 6121
