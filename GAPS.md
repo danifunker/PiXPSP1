@@ -2609,9 +2609,9 @@ probe's result for the shortcut object in the step of the component INFs.
       no splitter to deliver it (the tree's is MPEG-1 only); seeking not tried.
   - **card75 (2026-11-30): card74 with opengl32.dll and glu32.dll, and \PIXPPORTS\GAMES on it** (Chocolate Doom with
     Freedoom Phase 1, SDL Quake with LibreQuake lite; 78 MB, 272 MB left free on the 1 GB volume; staged in
-    pixp-build/nt4apps/disk beside NT4APPS, their Start menu entries by tools/xpstartmenu.pl). **No
-    installation run with it** (both of the day were used): it starts to the Welcome screen of text setup in
-    the emulator, and what differs from card74, which installed (run 59), is those files. The games are
+    pixp-build/nt4apps/disk beside NT4APPS, their Start menu entries by tools/xpstartmenu.pl). **Run 60 (emulator, the
+    evening of 2026-11-30): installs in 34 minutes**; chocolate-doom.lnk and sdlquake.lnk are in the Start menu
+    (PiNT Games), `glinfo generic` draws on "GDI Generic" 1.1.0, and Doom and Quake start from C:\PIXPPORTS. The games are
     GPL: the card may be passed on once the pixpports repository is public.
   - **Ports (2026-11-30): a second repository, pixpports** (the user: "start a new repo called pixpports"), built with this
     tree's make-xplib.sh from `ported\pixpports` of the build tree: Irrlicht 1.8.5, SDL 1.2.15 with SDL_mixer and
