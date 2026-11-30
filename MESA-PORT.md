@@ -21,8 +21,11 @@ Mesa's Windows front end (`src/gallium/frontends/wgl`) exports exactly those ent
 | 5 | The ICD: Mesa's `wgl` front end as a DLL, named to opengl32.dll by the display driver (an escape of framebuf.dll / bcmvideo) | Mesa `frontends/wgl`, `targets/wgl` | not started |
 | 6 | Getting a finished frame onto the screen: first a copy from the GPU's buffer into the window (correct with every window arrangement); later, full screen, the buffer shown by the display pipeline itself | to be written | not started |
 
-Pi 4 and 5 (VideoCore VI/VII) are a second driver pair, Linux `drm/v3d` and Mesa `v3d`, after the first
-works. The boards to start on are the Pi 2/3 class, which the port is tested on.
+**The first hardware target is the Pi 4** (the user, 2026-11-30: "Switch the target to pi4 for now"; it is the board
+at hand until 2026-12-05): VideoCore VI, V3D 4.2, the driver pair Linux `drm/v3d` and Mesa `v3d` (OpenGL 3.1;
+the core has its own MMU, so the kernel driver needs none of vc4's validation of shaders and control
+lists). The Pi 2/3 class (VideoCore IV: Linux `drm/vc4`, Mesa `vc4`) follows; the table above names its
+files, and pieces 3 to 6 are shared but for the Gallium driver.
 
 ## Facts established (2026-11-30)
 
@@ -32,6 +35,10 @@ works. The boards to start on are the Pi 2/3 class, which the port is tested on.
 - Power: mailbox property tag SET_DOMAIN_STATE 0x00038030 (GET 0x00030030), domain 10 (V3D).
 - Registers: 0xC00000 into the peripherals (0x3FC00000 on BCM2836/7), interrupt 10 of the GPU's. `V3D_IDENT0`
   (offset 0) must read 0x02443356 ("V3D", 2).
+- Pi 4: the hub of the core at 0xC00000 into the peripherals (0xFEC00000), core 0 at 0xC04000, interrupt GIC SPI
+  74; `V3D_HUB_IDENT1` (hub + 0xC) holds the version (4.2: its low byte 0x24); the clock is the firmware's
+  clock 5. Linux powers it through the PM block (GRAFX_V3D, with a reset and the ASB bridge); the probe asks
+  the firmware for the domain as on the older boards, which is **an assumption until a board has answered**.
 - Mesa 24.0.9 has the `wgl` front end with the ICD entry points and a `libgl-gdi` target; its `vc4` driver
   has only a Linux DRM winsys.
 - Mesa generates part of its sources with Python (Mako templates) under Meson. The host has neither Meson
@@ -93,9 +100,14 @@ exercises everything of pieces 3 and 5 but the vc4 back end: the run-time questi
 
 ## Test on a board (piece 1)
 
-Add `probe_v3d=1` to config.txt of a card with this firmware. Under the boot menu a line appears:
-`V3D: ident 02443356 ........ ........ (the 3D core answers)` is the result hoped for; anything else is
-reported as it is. Without the line in config.txt nothing is probed.
+Add `probe_v3d=1` to config.txt of a card with this firmware. Under the boot menu a line appears. On a Pi 4:
+`V3D hub: ident ........ ........, core 0 ........: version 4.2 (the 3D core answers)` is the result hoped
+for; on a Pi 2 or 3, `V3D: ident 02443356 ........ ........ (the 3D core answers)`. Anything else is
+reported as it is: `not probed (1 ...)` the firmware refused the power or clock request, `(3 ...)` it does
+not report the domain as on. If the menu never appears with the line in config.txt, the read of the
+registers did not return (the core had no power or clock after all): take the line out again. Without the
+line nothing is probed. Not run in the emulator for the Pi 4 (the rig there is set up for the Pi 3 models;
+on those it reports 3 and reads nothing).
 
 ## Reference sources (not in the repository)
 
