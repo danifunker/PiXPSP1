@@ -2169,6 +2169,8 @@ ds/security/cryptoapi/pki/rpor
 ds/security/cryptoapi/pki/cryptnet
 multimedia/directx/dxg/d3d/dx6/d3d/daytona
 multimedia/directx/dxg/d3d/dx7/link/daytona
+multimedia/directx/dxg/dd/ddraw/ddhel
+multimedia/directx/dxg/dd/ddraw/main/daytona
 multimedia/directx/dxg/dd/ddraw/ddraw/daytona
 base/fs/utils/dfrg/defrag
 net/dhcp/netsh/dhcp
@@ -2386,3 +2388,4 @@ multimedia/opengl/server/pixel
 multimedia/opengl/server/soft
 multimedia/opengl/server/wgl
 windows/appcompat/tools/sdbinst
+sdktools/ddtest

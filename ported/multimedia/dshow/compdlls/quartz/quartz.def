@@ -1,0 +1,17 @@
+; quartz.def: the exports of quartz.dll, as XP SP1's (the CD image: nine, in this order, with these
+; ordinals; public\sdk\lib\i386\quartz.lib, its import library, has only the first four, so the
+; others are PRIVATE). The COM entries are quartz.cpp's, which add the proxy of strmif.idl
+; (streamps.lib, GetProxyDllInfo too) to those of the base classes.
+
+LIBRARY         QUARTZ
+
+EXPORTS
+    AMGetErrorTextA                                   @1
+    AMGetErrorTextW                                   @2
+    AmpFactorToDB                                     @3
+    DBToAmpFactor                                     @4
+    DllCanUnloadNow     = QUARTZ_DllCanUnloadNow      @5  PRIVATE
+    DllGetClassObject   = QUARTZ_DllGetClassObject    @6  PRIVATE
+    DllRegisterServer   = QUARTZ_DllRegisterServer    @7  PRIVATE
+    DllUnregisterServer = QUARTZ_DllUnregisterServer  @8  PRIVATE
+    GetProxyDllInfo                                   @9  PRIVATE
