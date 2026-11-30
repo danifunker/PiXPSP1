@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    ddtest [seconds | full | d3d]: exercises DirectDraw in a window (or full screen: see FullScreenTest) and prints the result of each call.
+    ddtest [seconds | full | d3d | d3d8]: exercises DirectDraw in a window (or full screen: see FullScreenTest) and prints the result of each call.
     What should be seen in the window: a colour gradient stretched over the client area
     (drawn into a system memory surface through Lock, then a stretching Blt to the primary
     surface through a clipper), over it at the top left a green square with a hole where its
@@ -24,6 +24,12 @@ Abstract:
 #include <d3d.h>
 
 static int Failures;
+
+int
+Direct3D8Test (
+    HWND Window,
+    DWORD Seconds
+    );
 
 static void
 Check (
@@ -431,6 +437,10 @@ main (
 
     if (argc > 1 && lstrcmpiA(argv[1], "d3d") == 0) {
         return Direct3DTest(Window, 25);
+    }
+
+    if (argc > 1 && lstrcmpiA(argv[1], "d3d8") == 0) {
+        return Direct3D8Test(Window, 25);
     }
 
     Result = DirectDrawCreateEx(NULL, (VOID **)&DirectDraw, &IID_IDirectDraw7, NULL);

@@ -13,5 +13,7 @@ UMENTRY=main
 USE_MSVCRT=1
 TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
            $(SDK_LIB_PATH)\gdi32.lib \
-           $(SDK_LIB_PATH)\ddraw.lib
-SOURCES=ddtest.c
+           $(SDK_LIB_PATH)\ddraw.lib \
+           $(SDK_LIB_PATH)\d3d8.lib
+SOURCES=ddtest.c \
+        d3d8test.c

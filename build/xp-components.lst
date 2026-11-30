@@ -1699,7 +1699,6 @@ ds/security/csps/gemsafe/gemcomp
 ds/security/csps/gemsafe/gpkcsp
 ds/security/services/smartcrd/server/scredir
 multimedia/dshow/filters.ks/vbisurf
-multimedia/directx/ddrawex/daytona
 multimedia/directx/dinput/diconfig/daytona
 multimedia/directx/dplay/dvoice/codecs/dpvacm/daytona
 multimedia/directx/dsound/dsdmo/daytona
@@ -2213,6 +2212,10 @@ printscan/ui/compstui
 shell/osshell/control/console
 ds/security/cryptoapi/pki/rpor
 ds/security/cryptoapi/pki/cryptnet
+multimedia/directx/dxg/dd/ddraw/ddhel
+multimedia/directx/dxg/dd/ddraw/main/daytona
+multimedia/directx/dxg/dd/ddraw/ddraw/daytona
+multimedia/directx/ddrawex/daytona
 multimedia/directx/dxg/d3d/dx6/d3dutil/daytona
 multimedia/directx/dxg/d3d/dx6/d3dim/daytona
 multimedia/directx/dxg/d3d/dx6/pipeln/daytona
@@ -2248,9 +2251,6 @@ multimedia/directx/dxg/ref8/hop/daytona
 multimedia/directx/dxg/ref8/tnl/daytona
 multimedia/directx/dxg/ref8/rast/daytona
 multimedia/directx/dxg/ref8/link/daytona
-multimedia/directx/dxg/dd/ddraw/ddhel
-multimedia/directx/dxg/dd/ddraw/main/daytona
-multimedia/directx/dxg/dd/ddraw/ddraw/daytona
 multimedia/directx/dxg/d3dx8
 multimedia/directx/dxdiag/daytona
 base/fs/utils/dfrg/defrag
