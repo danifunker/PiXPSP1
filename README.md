@@ -5,7 +5,7 @@ firmware. It is PINT's sibling: PINT is NT 3.5 and NT 4.0, this is NT 5.1.
 
 `arcfw`, `drivers`, `build`, `tools` and `sdcard` began as PINT's (`1381-danifunker` a9dab85).
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
 XP's own setup installs from the card to the desktop, in QEMU and on a Raspberry Pi 3A+: text setup, the GUI
 setup wizard, the Welcome screen, Explorer, the network (Ethernet in QEMU, the wireless adapter on the board),
@@ -36,17 +36,27 @@ Everything is compiled for ARM from source; no x86 code of the XP CD is on the c
 - **mshtml** (the HTML engine): User Accounts in Control Panel does not open, nor other pages built on it;
   the out-of-box experience (OOBE) also lacks a source file no tree has.
 - **Sound** through XP's WDM audio stack (the board's driver is PINT's, of the NT 4.0 kind). Next on the list.
-- **DirectX and video playback** (DirectShow), to be done together: `ddraw.dll`, `opengl32.dll` and others
-  are built with unresolved names and are not on the card.
+- **DirectX**, in software since 2026-11-30 (emulator; no board has run it): DirectDraw over the port's own
+  software layer (the HEL, which no tree has), Direct3D 6/7 on the RGB rasterizer, Direct3D 8 on the reference
+  rasterizer, display modes at 16 and 32 bits, `dxdiag`. *Missing*: any use of the VideoCore (no Direct3D
+  HAL, no overlays; DirectDraw draws through GDI), `opengl32.dll`, DirectPlay 4, D3DX beyond the five
+  functions dxdiag calls.
+- **Video playback**: DirectShow (`quartz.dll`, whose link project no tree has: the port's) plays AVI
+  (uncompressed, Microsoft RLE; Video 1 and MJPEG untried), and Media Player 5.1 (`mplay32`) plays AVI
+  through MCI. *Missing, in no tree*: the MPEG-1 decoders, the QuickTime parser, Media Player 6.4 and 8
+  (x86 binaries). Sound is untried (none in the emulator).
 - **USB devices** beyond keyboard, mouse and Ethernet: no storage (a USB stick does nothing) and no other class;
   the plan is for `bcmusb` to hand devices to XP's own class drivers.
 - **IIS**: the FTP server, the common part and the management console are there since 2026-11-29; the Web
   service itself (`w3svc.dll`, ASP) and SMTP still have unresolved names.
-- **NTFS**: built, never run on a volume. **exFAT**: not in XP. The card is FAT32.
+- **NTFS**: text setup formats a second partition with it and Windows installs and runs there (the card's
+  first partition stays FAT32, which the Pi starts from). **exFAT**: not in XP.
 - **Crash dumps**: the driver side is PINT's; not tried under XP, and `savedump.exe` does not link yet.
 - **Programs built with unresolved names** and so not on the card (some 50: Dr. Watson, the NetWare
-  client, the Connection Manager, IPsec's IKE, others): `SETUP-GAPS.txt` and
+  client, the Connection Manager, others): `SETUP-GAPS.txt` and
   `GAPS.md` list them.
+- **IPsec's IKE**: IPSEC Services runs (policy and filters) on the port's own module in place of
+  Microsoft's `oakley`, which is in no tree; it does not negotiate keys.
 - **Not confirmed on a board**: the idle processors' halt, the time of a shutdown (about a minute on a black
   screen on a Pi 3A+), Pi 3B and Pi 4 since the changes of November.
 
