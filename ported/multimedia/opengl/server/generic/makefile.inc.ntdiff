@@ -1,0 +1,16 @@
+#ntdiff nt/multimedia/opengl/server/generic/makefile.inc
+#crlf
+=1 1 23
++!if $(ARM)
++
++#
++# ARM has no assembler in the server (its spans, transforms and primitives are the C of
++# the tree), so the header of structure offsets holds no constants. The port's.
++#
++
++$(GLTGT):
++    echo /* no assembler in the OpenGL server of ARM: no constants */ > $@
++
++!elseif $(AMD64) || $(IA64)
++
+=1 25 44
