@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/io/iomgr/qsquota.c
+#crlf
+=1 1 139
++#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md)
+=1 141 510

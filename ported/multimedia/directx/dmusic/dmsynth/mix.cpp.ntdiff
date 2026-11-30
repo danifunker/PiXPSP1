@@ -1,0 +1,35 @@
+#ntdiff nt/multimedia/directx/dmusic/dmsynth/mix.cpp
+#crlf
+=1 1 27
++
++// PiXP: the mixers below added to the output buffer on x86 and Alpha only; every other processor
++// computed each sample and dropped it (DirectMusic through the interleaved path was silent).
++// The add with saturation of mixmulti.cpp, for them.
++
++static __inline void MixAddSaturate(short *pSample, long lAdd)
++{
++    long x = (long)*pSample + (long)(short)lAdd;
++    if (x > 32767) x = 32767;
++    else if (x < -32768) x = -32768;
++    *pSample = (short)x;
++}
+=1 28 84
++		MixAddSaturate(&pBuffer[dwI], lLM);   // PiXP
++		MixAddSaturate(&pBuffer[dwI+1], lM);   // PiXP
+=1 112 492
++		MixAddSaturate(&pBuffer[dwI], lM);   // PiXP
+=1 604 470
++#else   // PiXP
++		MixAddSaturate(&pBuffer[dwI], lA);
++		MixAddSaturate(&pBuffer[dwI+1], lM);
+=1 1074 118
++#else   // PiXP
++		MixAddSaturate(&pBuffer[dwI], lA);
++		MixAddSaturate(&pBuffer[dwI+1], lM);
+=1 1192 97
++		MixAddSaturate(&pBuffer[dwI], lA);   // PiXP
++		MixAddSaturate(&pBuffer[dwI+1], lM);   // PiXP
+=1 1289 491
++		MixAddSaturate(&pBuffer[dwI], lM);   // PiXP
+=1 1780 356
+#noeol

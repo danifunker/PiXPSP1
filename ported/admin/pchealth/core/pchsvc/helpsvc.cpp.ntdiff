@@ -2,10 +2,24 @@
 #crlf
 =1 1 69
 +    m_svc_Timer    	 ( this, &ServiceHandler_HelpSvc::ServiceShutdownCallback                    ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
-+    m_batch_Event  	 ( this, &ServiceHandler_HelpSvc::BatchCallback                              ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
++    m_batch_Event  	 ( this, &ServiceHandler_HelpSvc::BatchCallback, WT_EXECUTEONLYONCE         ), /* PiXP: the pointer to member written out, as the compiler of today wants it; once, and BatchCallback waits again (see there) */
 +    m_batch_Timer  	 ( this, &ServiceHandler_HelpSvc::BatchCallback2                             ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
 +    m_dc_Timer     	 ( this, &ServiceHandler_HelpSvc::DataCollectionCallback                     ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
 +    m_dc_TimerRestart( this, &ServiceHandler_HelpSvc::DataCollectionRestartCallback              ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
 +    m_dc_EventStart	 ( this, &ServiceHandler_HelpSvc::IdleStartCallback     , WT_EXECUTEONLYONCE ), /* PiXP: the pointer to member written out, as the compiler of today wants it */
 +    m_dc_EventStop 	 ( this, &ServiceHandler_HelpSvc::IdleStopCallback      , WT_EXECUTEONLYONCE ) /* PiXP: the pointer to member written out, as the compiler of today wants it */
-=1 77 348
+=1 77 287
++    //
++    // PiXP: the wait is of one execution (the constructor) and is made again here, as the pair of
++    // m_dc_EventStart and m_dc_EventStop is. XP waits without WT_EXECUTEONLYONCE: the handle of the
++    // notification stays signaled until FindNextChangeNotification above, so the wait thread of ntdll
++    // queues this callback again and again for as long as one execution of it has not come that far.
++    // When that is long (m_cs is held over calls to helpsvc.exe, which is the one changing the
++    // directory), the thread pool grows to its 30 threads, each with one of those callbacks and
++    // waiting in AddRef for the first; the timer of m_batch_Timer.Set fires meanwhile and its callback
++    // is queued behind them; the next execution deletes that timer and waits for a callback no thread
++    // is left to run. From then on every change of the directory queues callbacks without end:
++    // the nonpaged pool was full of their completion packets after three hours (2026-11-29).
++    //
++    m_batch_Event.Set( INFINITE );
+=1 363 62

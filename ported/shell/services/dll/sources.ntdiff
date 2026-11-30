@@ -1,0 +1,8 @@
+#ntdiff nt/shell/services/dll/sources
+#crlf
+=1 1 55
++# this is here because bamsrv is only needed on i386 (PiXP: and ARM)
++!if $(386) || $(ARM)
+=1 58 8
++!if $(386) || $(ARM)
+=1 67 4

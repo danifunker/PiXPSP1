@@ -3,4 +3,6 @@
 =1 1 124
 +    {wszW32TimeRegKeyConfig,    wszW32TimeRegValueMaxNegPhaseCorrection,  PhaseCorrect_ANY, NULL},  // PiXP: any (XP: 54000s); a Pi keeps no time while it is off
 +    {wszW32TimeRegKeyConfig,    wszW32TimeRegValueMaxPosPhaseCorrection,  PhaseCorrect_ANY, NULL},  // PiXP: as above
-=1 127 1235
+=1 127 55
++    {wszNtpClientRegKeyConfig, wszNtpClientRegValueResolvePeerBackoffMinutes,        1, NULL},  // PiXP: 1 (XP: 15); the network of a Pi may come up after the service (wireless), and the clock is wrong until the server is found
+=1 183 1179

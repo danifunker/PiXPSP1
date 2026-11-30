@@ -1,0 +1,56 @@
+#ntdiff nt/ds/win32/ntcrypto/randlib/cpu.c
+#crlf
+=1 1 34
++#if defined(_ARM_)
++// PiXP: the compiler's access to the system registers (see GatherCPUSpecificCountersPrivileged)
++unsigned int _MoveFromCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
++void _MoveToCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
++__int64 _MoveFromCoprocessor64(unsigned int, unsigned int, unsigned int);
++#pragma intrinsic(_MoveFromCoprocessor, _MoveToCoprocessor, _MoveFromCoprocessor64)
+=1 492 3
+=1 36 198
++#elif defined(_ARM_)
++
++    //
++    // PiXP: the counters of ARM, where x86 has RDTSC and the performance counters. Kernel mode only
++    // (the user mode library comes here through ksecdd, as on x86).
++    //   - PMCCNTR, the cycle counter of the performance monitors (ARMv7): counts processor cycles once
++    //     it is enabled (PMCR.E, PMCNTENSET.C), which is done here, for the processor this runs on;
++    //     what it holds depends on everything that processor did since.
++    //   - CNTVCT, the counter of the generic timer (Cortex-A7 and later; 19.2 MHz and more), far finer
++    //     than the 1 MHz performance counter of the HAL the callers gather already.
++    // Each in a try of its own: a processor (or an emulator) without one of them raises an illegal
++    // instruction, and then that counter is left out.
++    //
++
++    {
++        LARGE_INTEGER Counter;
++        unsigned long cbGathered = 0;
++
++        if( *pcbCounterState < 2 * sizeof( LARGE_INTEGER ) ) {
++            *pcbCounterState = 2 * sizeof( LARGE_INTEGER );
+=1 162 3 4
++#ifdef KMODE_RNG
++        __try {
++            unsigned int Control = _MoveFromCoprocessor( 15, 0, 9, 12, 0 );     // PMCR
++            if( (Control & 1) == 0 ) {
++                _MoveToCoprocessor( Control | 1, 15, 0, 9, 12, 0 );             // PMCR.E
++            }
++            _MoveToCoprocessor( 0x80000000, 15, 0, 9, 12, 1 );                  // PMCNTENSET.C
++            Counter.LowPart = _MoveFromCoprocessor( 15, 0, 9, 13, 0 );          // PMCCNTR
++            Counter.HighPart = (LONG)_MoveFromCoprocessor( 15, 0, 9, 12, 3 );   // PMOVSR
++            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
++            cbGathered += sizeof( Counter );
+=1 207 3
++
++        __try {
++            Counter.QuadPart = _MoveFromCoprocessor64( 15, 1, 14 );             // CNTVCT
++            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
++            cbGathered += sizeof( Counter );
+=1 207 3
++#endif  // KMODE_RNG
++
++        *pcbCounterState = cbGathered;
++        return (cbGathered != 0);
++    }
+=1 233 264

@@ -1,0 +1,13 @@
+#ntdiff nt/inetsrv/iis/inc/readmost.hxx
+#crlf
+=1 1 49
++ #elif defined(_M_ARM)   // PiXP: ARM orders memory weakly too: the barrier of ARMv7
++  extern "C" void __dmb(unsigned int);
++  #pragma intrinsic(__dmb)
+=1 50 56
++#elif defined(_M_ARM)
++        __dmb(0xB);     // PiXP: _ARM_BARRIER_ISH
+=1 106 21
++#elif defined(_M_ARM)
++        __dmb(0xB);     // PiXP: _ARM_BARRIER_ISH
+=1 127 96

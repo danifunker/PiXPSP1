@@ -31,4 +31,14 @@ typedef struct _CM_BCMWLAN_DEVICE_DATA {
     ULONG BaseClock;
 } CM_BCMWLAN_DEVICE_DATA, *PCM_BCMWLAN_DEVICE_DATA;
 
+//
+// After it, BCMWLAN_SETTINGS_SIZE bytes of text: the wifi_ and debug_wifi lines
+// of config.txt as the firmware read them, each ended by a line feed, then
+// zeros (the data is that much longer; a firmware of before 2026-11-29 has
+// none). The driver takes its network from them, and from C:\CONFIG.TXT when
+// it can read that at its start.
+//
+
+#define BCMWLAN_SETTINGS_SIZE   512
+
 #endif // _BCMWLANHW_

@@ -1,0 +1,6 @@
+#ntdiff nt/base/pnp/setupapi/infsdisk.c
+#crlf
+=1 1 303
++            case PROCESSOR_ARCHITECTURE_ARM :   // PiXP: the port's own platform, named as an alternate one
++                PlatformName = pszArmSrcDiskSuffix;
+=1 302 160

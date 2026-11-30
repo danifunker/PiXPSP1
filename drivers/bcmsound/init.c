@@ -142,6 +142,28 @@ Return Value:
     NTSTATUS Status;
     USHORT Length;
 
+    //
+    // The card's first partition by its ARC name, which is there from the
+    // start of the system on and is that partition wherever Windows is. With
+    // Windows on a second partition of the card the way below names the root
+    // of that one, which has no CONFIG.TXT: sound_output and debug_sound were
+    // not read, and SOUND.LOG went to the Windows drive (2026-11-29, with the
+    // same of the wireless driver on a Pi 3B).
+    //
+
+    RtlInitUnicodeString(&LinkName, L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)");
+    InitializeObjectAttributes(&Attributes, &LinkName, OBJ_CASE_INSENSITIVE, NULL, NULL);
+    if (NT_SUCCESS(ZwOpenSymbolicLinkObject(&Link, SYMBOLIC_LINK_QUERY, &Attributes))) {
+        ZwClose(Link);
+        Name->Buffer = Buffer;
+        Name->Length = 0;
+        Name->MaximumLength = (USHORT)BufferLength;
+        if (NT_SUCCESS(RtlAppendUnicodeToString(Name, L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)\\")) &&
+            NT_SUCCESS(RtlAppendUnicodeToString(Name, File))) {
+            return TRUE;
+        }
+    }
+
     RtlInitUnicodeString(&LinkName, L"\\SystemRoot");
     InitializeObjectAttributes(&Attributes, &LinkName, OBJ_CASE_INSENSITIVE, NULL, NULL);
     if (!NT_SUCCESS(ZwOpenSymbolicLinkObject(&Link, SYMBOLIC_LINK_QUERY, &Attributes))) {

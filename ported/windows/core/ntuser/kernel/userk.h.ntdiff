@@ -1,0 +1,9 @@
+#ntdiff nt/windows/core/ntuser/kernel/userk.h
+#crlf
+=1 1 204
++#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md)
+=1 206 458
++#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md)
+=1 665 21
++#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md)
+=1 687 7997

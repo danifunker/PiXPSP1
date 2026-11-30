@@ -1,0 +1,11 @@
+#ntdiff nt/base/ntos/config/cmgquota.c
+#crlf
+=1 1 95
++#elif defined(_ARM_)
++//
++// PiXP: as x86 without /3GB: a quarter of the memory, 200 MB at most (the user, 2026-11-29: the 32 MB
++// of the other platforms has been too little before). Whether the loader of the port
++// takes a hive of that size is not tried.
++//
++#define CM_SYSTEM_HIVE_LIMIT_SIZE       (min(MmNumberOfPhysicalPages / 4, _200MB >> PAGE_SHIFT) * PAGE_SIZE)
+=1 96 764

@@ -1,0 +1,9 @@
+#ntdiff nt/base/pnp/setupapi/infopenv.c
+#crlf
+=1 1 872
++               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_AMD64) &&
++               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_ARM)) {
+=1 874 2049
++            case PROCESSOR_ARCHITECTURE_ARM:   // PiXP: the port's own platform, named as an alternate one
++                NtPlatformSuffixToUse = pszNtArmSuffix;
+=1 2921 84
