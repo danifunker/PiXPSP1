@@ -37,6 +37,17 @@ works. The boards to start on are the Pi 2/3 class, which the port is tested on.
 - Mesa generates part of its sources with Python (Mako templates) under Meson. The host has neither Meson
   nor Mako.
 
+## First compile of Mesa with the compiler of the port (2026-11-30)
+
+The sources of `compile_commands.json` that belong to the core, the compilers, the Gallium helpers and the
+vc4 driver (803, tests and Linux-only parts left out), compiled with Microsoft C 19.44 for ARM against the
+compiler's own headers, Windows defines, `_WIN32_WINNT` 0x0501: **738 compile as they are, 65 do not.**
+Of the 65: 43 are the vc4 driver (its Linux DRM header `xf86drm.h`, and one syntax the compiler does not
+take), the rest small (the glapi wrapper built without its option, getopt and expat in tools, `__uint128_t`
+in two files, arithmetic on `void *` in two). Nothing was linked: what the objects import from the
+run-time, and which of it XP has, is the next question. The experiment is not a build script yet
+(the lists are pixp-build/mesa-gen/try.lst and try/).
+
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
 `tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79
