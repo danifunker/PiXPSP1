@@ -2531,3 +2531,29 @@ probe's result for the shortcut object in the step of the component INFs.
     - tools/wine-vendor.sh, run for mciqtz32, also changed files of other modules (usp10's pixp_lpk.c
       deleted, generated parsers different): those were put back; the tool no longer reproduces the
       vendored tree as it is.
+  - **Display modes (2026-11-30).** The miniport offered the firmware's one mode. Now: that mode (0) and
+    640x480, 800x600, 1024x768, 1152x864, 1280x720, 1280x960, 1280x1024, 1600x1200, 1920x1080 where the
+    monitor holds them, each at 16 and 32 bits; a mode is set by having the VideoCore allocate another
+    frame buffer through the mailbox (bcmvideo.c: BcmSetMode; mailbox.c, a file with the kernel's
+    services, which a miniport's own includes do not have). The VideoCore scales to the monitor.
+    - *The default*: setup leaves 640x480 in the hardware profile's key and the window manager reads
+      that first; with one mode it did not matter. The miniport writes the monitor's own mode as the
+      default once (value BcmDefaultMode2), to its own key and to the profile's (BcmWriteDefaultMode).
+      Seen: an installed disk (run 48) came up in 640x480 with the first version, in 1024x768 with this.
+    - *Run* (emulator, slot 4): DirectDraw enumerates six modes; `ddtest full` sets 640x480 at 16 bits,
+      flips sixty frames, restores the desktop's mode; all calls succeed.
+    - *Not known*: the board (the scan line the real VideoCore gives for these widths is taken to be
+      width times bytes: a mode that comes out otherwise is refused and the one before set again);
+      a bug check while another mode is set (BcmResetHw asks for mode 0 again; if the VideoCore gives
+      its buffer at another address than the HAL has mapped, the text is not seen); a fresh
+      installation with this miniport (run 55 has the one of before on its card, on purpose).
+  - **dxdiag.exe runs** (2026-11-30): the five functions of D3DX 8 it calls are the port's own
+    (`ported\multimedia\directx\dxg\d3dx8`: three matrices, and a texture loader for uncompressed DIB
+    resources; checked on the host against values measured on Microsoft's D3DX). It shows DirectX 8.1,
+    "ARM-CortexA53 (4 CPUs)". Its Direct3D test needs a HAL and stays unavailable; dplayx.dll
+    (DirectPlay 4, three components) is not built and its page will say so.
+  - **A mistake of the night, and what it showed**: tools/wine-vendor.sh, run to add mciqtz32, builds every
+    Wine module from the whole tree of Wine, without the port's own files in third_party\wine (usp10's
+    pixp_lpk.c): usp10.dll came out empty, the card had none, and GUI setup of run 55 stopped with
+    "usp10.dll was not found". All modules of MODULES built again from third_party\wine; the card made
+    again. The tool should build into a place of its own, or not at all.

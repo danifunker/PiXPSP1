@@ -9,11 +9,62 @@
 +    property channel and describes it as the display controller of the
 +    system: its identifier and configuration data (bcmvdeo.h) give the frame
 +    buffer and its pixel format, the monitor peripheral below it the screen.
-+    The driver offers that one mode, a direct color frame buffer; there is
-+    no palette and no hardware pointer.
++    That is mode 0. The driver also offers standard sizes at 16 and 32 bits
++    (BcmStandardSizes), for which it has the VideoCore allocate another frame
++    buffer through the same mailbox (mailbox.c). Direct color frame buffers;
++    there is no palette and no hardware pointer.
 =1 13 5
 =1 20 8
 +#include "bcmvdeo.h"
++
++//
++// The mailbox of the VideoCore (mailbox.c), by which the mode is changed.
++//
++
++PVOID
++BcmMailboxOpen (
++    ULONG RegistersBase,
++    ULONG RegistersLength
+=1 129 3
++BcmMailboxProperty (
++    PVOID Context,
++    PULONG Message,
++    ULONG Words
+=1 187 3
++BcmWriteDefaultMode (
++    ULONG Width,
++    ULONG Height,
++    ULONG BitsPerPixel
++    );
++
++#define TAG_SET_PHYSICAL_SIZE   0x00048003
++#define TAG_SET_VIRTUAL_SIZE    0x00048004
++#define TAG_SET_DEPTH           0x00048005
++#define TAG_SET_PIXEL_ORDER     0x00048006
++#define TAG_ALLOCATE_BUFFER     0x00040001
++#define TAG_GET_PITCH           0x00040008
++
++//
++// The modes. Mode 0 is the one the firmware set and the system starts in (the monitor's own
++// size, 32 bits). The others are the sizes below, each at 16 and at 32 bits, where they are not
++// larger than the monitor's: the VideoCore allocates a frame buffer of that size and depth and
++// scales it to the monitor. Their widths are multiples of 32, so that a scan line is as long as
++// its pixels (the VideoCore pads other widths; a mode whose line comes out longer is refused
++// when it is set, since the display driver took the length from the list of modes).
++//
++
++#define BCM_MAXIMUM_MODES   24
++
++typedef struct _BCM_MODE {
++    USHORT Width;
++    USHORT Height;
++    USHORT BitsPerPixel;
++} BCM_MODE, *PBCM_MODE;
++
++static const BCM_MODE BcmStandardSizes[] = {
++    { 640, 480, 0 }, { 800, 600, 0 }, { 1024, 768, 0 }, { 1152, 864, 0 },
++    { 1280, 720, 0 }, { 1280, 960, 0 }, { 1280, 1024, 0 }, { 1600, 1200, 0 }, { 1920, 1080, 0 }
++};
 +
 +//
 +// The identifier of the display controller component.
@@ -39,6 +90,14 @@
 =1 103 1
 =1 102 1
 =1 107 1
++    ULONG ControlBase;
++    ULONG ControlSize;
++    PVOID Mailbox;
++    ULONG CurrentMode;
++    ULONG ModeCount;
++    ULONG BootStride;
++    BOOLEAN SetDefaultMode;
++    BCM_MODE Modes[BCM_MAXIMUM_MODES];
 =1 113 2
 =1 116 3
 +// Functions that start with 'Bcm' are entry points for the OS port driver.
@@ -49,6 +108,21 @@
 =1 133 4
 +BcmStartIO(
 =1 143 4
++BOOLEAN
++BcmResetHw(
+=1 124 1
++    ULONG Columns,
++    ULONG Rows
++    );
++
++VP_STATUS
++BcmRegistryCallback(
+=1 153 2
++    PWSTR ValueName,
++    PVOID ValueData,
++    ULONG ValueLength
++    );
++
 +VP_STATUS
 +BcmGetDeviceDataCallback(
 =1 153 11
@@ -59,6 +133,7 @@
 +    hwInitData.HwFindAdapter = BcmFindAdapter;
 +    hwInitData.HwInitialize = BcmInitialize;
 +    hwInitData.HwStartIO = BcmStartIO;
++    hwInitData.HwResetHw = BcmResetHw;
 =1 255 4
 +    // The VideoCore is on the internal bus of the BCM2835.
 =1 267 10
@@ -92,7 +167,26 @@
 +                               NULL)) {
 +
 +        VideoDebugPrint((2, "BcmVideo: VideoPort get monitor info failed\n"));
-=1 366 20
+=1 366 10
++    //
++    // The mode the system starts in. The registry of an installation names 640 by 480
++    // (setup's default), and where it names none the window manager takes "any mode of
++    // 640 by 480"; with one mode in the list neither mattered, now the list has such
++    // modes. So the mode of the firmware, the monitor's own size, is written as the
++    // default, once: the value BcmDefaultMode2 says it was done, and a choice made in
++    // Display Properties afterwards is kept.
++    // It is written in BcmInitialize, to the miniport's key and to that of the hardware
++    // profile (mailbox.c), which the window manager reads first.
++    //
++
++    if (VideoPortGetRegistryParameters(HwDeviceExtension,
++                                       L"BcmDefaultMode2",
++                                       FALSE,
++                                       BcmRegistryCallback,
++                                       NULL) != NO_ERROR) {
++        ((PHW_DEVICE_EXTENSION)HwDeviceExtension)->SetDefaultMode = TRUE;
++    }
+=1 375 11
 +    *Again = 0;
 =1 409 3
 +} // end BcmFindAdapter()
@@ -141,6 +235,8 @@
 +        hwDeviceExtension->ScreenStride = videoData->BytesPerScanLine;
 +        hwDeviceExtension->BitsPerPixel = videoData->BitsPerPixel;
 +        hwDeviceExtension->PixelOrder = videoData->PixelOrder;
++        hwDeviceExtension->ControlBase = videoData->ControlBase;
++        hwDeviceExtension->ControlSize = videoData->ControlSize;
 +
 +        //
 +        // Map the frame buffer into the system virtual address space so we
@@ -174,11 +270,273 @@
 +BcmInitialize(
 =1 691 7
 +    This routine does one time initialization of the device. The firmware
-+    left the VideoCore displaying the frame buffer, so there is none to do.
-=3 670 13
++    left the VideoCore displaying the frame buffer, so there is nothing to set.
++    The list of modes is made here: the mode of the firmware and, if the mailbox
++    is there to change the mode by, the standard sizes the monitor's size holds.
+=3 670 12
+=1 336 1
++    ULONG Size;
++    ULONG Depth;
++    PBCM_MODE Mode;
++
++    hwDeviceExtension->Modes[0].Width = hwDeviceExtension->HorizontalResolution;
++    hwDeviceExtension->Modes[0].Height = hwDeviceExtension->VerticalResolution;
++    hwDeviceExtension->Modes[0].BitsPerPixel = hwDeviceExtension->BitsPerPixel;
++    hwDeviceExtension->ModeCount = 1;
++    hwDeviceExtension->CurrentMode = 0;
++    hwDeviceExtension->BootStride = hwDeviceExtension->ScreenStride;
++
++    if (hwDeviceExtension->SetDefaultMode) {
++        ULONG Value;
++
++        hwDeviceExtension->SetDefaultMode = FALSE;
++        Value = hwDeviceExtension->HorizontalResolution;
++        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.XResolution", &Value, sizeof(ULONG));
++        Value = hwDeviceExtension->VerticalResolution;
++        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.YResolution", &Value, sizeof(ULONG));
++        Value = hwDeviceExtension->BitsPerPixel;
++        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.BitsPerPel", &Value, sizeof(ULONG));
++        Value = 1;
++        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.VRefresh", &Value, sizeof(ULONG));
++        Value = 0;
++        VideoPortSetRegistryParameters(HwDeviceExtension, L"DefaultSettings.Flags", &Value, sizeof(ULONG));
++        BcmWriteDefaultMode(hwDeviceExtension->HorizontalResolution,
++                            hwDeviceExtension->VerticalResolution,
++                            hwDeviceExtension->BitsPerPixel);
++        Value = 1;
++        VideoPortSetRegistryParameters(HwDeviceExtension, L"BcmDefaultMode2", &Value, sizeof(ULONG));
++    }
++
++    if (hwDeviceExtension->Mailbox == NULL && hwDeviceExtension->ControlBase != 0) {
++        hwDeviceExtension->Mailbox = BcmMailboxOpen(hwDeviceExtension->ControlBase,
++                                                    hwDeviceExtension->ControlSize);
++    }
++
++    if (hwDeviceExtension->Mailbox != NULL) {
++        for (Size = 0; Size < sizeof(BcmStandardSizes) / sizeof(BcmStandardSizes[0]); Size += 1) {
++            if (BcmStandardSizes[Size].Width > hwDeviceExtension->HorizontalResolution ||
++                BcmStandardSizes[Size].Height > hwDeviceExtension->VerticalResolution) {
++                continue;
++            }
++
++            for (Depth = 16; Depth <= 32; Depth += 16) {
++                if (BcmStandardSizes[Size].Width == hwDeviceExtension->Modes[0].Width &&
++                    BcmStandardSizes[Size].Height == hwDeviceExtension->Modes[0].Height &&
++                    Depth == hwDeviceExtension->Modes[0].BitsPerPixel) {
++                    continue;
++                }
++
++                if (hwDeviceExtension->ModeCount >= BCM_MAXIMUM_MODES) {
+=1 1299 3
++                Mode = &hwDeviceExtension->Modes[hwDeviceExtension->ModeCount];
++                Mode->Width = BcmStandardSizes[Size].Width;
++                Mode->Height = BcmStandardSizes[Size].Height;
++                Mode->BitsPerPixel = (USHORT)Depth;
++                hwDeviceExtension->ModeCount += 1;
+=1 517 4 -4
 +    return TRUE;
 +
 +} // end BcmInitialize()
++
++static
++VOID
++BcmModeInformation(
++    PHW_DEVICE_EXTENSION hwDeviceExtension,
++    ULONG Index,
++    PVIDEO_MODE_INFORMATION modeInformation
+=1 204 6
++    Describes a mode of the list to the display driver.
+=1 224 4
++    PBCM_MODE Mode = &hwDeviceExtension->Modes[Index];
++
+=1 932 1 -8
++    modeInformation->ModeIndex = Index;
++    modeInformation->VisScreenWidth = Mode->Width;
++    modeInformation->VisScreenHeight = Mode->Height;
++    modeInformation->ScreenStride = Index == 0 ? hwDeviceExtension->BootStride :
++                                                 (ULONG)Mode->Width * (Mode->BitsPerPixel / 8);
+=1 940 1 -8
++    modeInformation->BitsPerPlane = Mode->BitsPerPixel;
+=1 945 1 -8
++    modeInformation->XMillimeter = hwDeviceExtension->HorizontalScreenSize ?
++                                   hwDeviceExtension->HorizontalScreenSize : 320;
++    modeInformation->YMillimeter = hwDeviceExtension->VerticalScreenSize ?
++                                   hwDeviceExtension->VerticalScreenSize : 240;
++    if (Mode->BitsPerPixel == 16) {
++
++        //
++        // The VideoCore's 16 bits are 5-6-5 with red uppermost.
++        //
++
++        modeInformation->NumberRedBits = 5;
++        modeInformation->NumberGreenBits = 6;
++        modeInformation->NumberBlueBits = 5;
++        modeInformation->RedMask = 0x0000F800;
++        modeInformation->GreenMask = 0x000007E0;
++        modeInformation->BlueMask = 0x0000001F;
++
++    } else {
+=1 947 3 -4
++        if (hwDeviceExtension->PixelOrder == BCM_PIXEL_ORDER_RGB) {
++            modeInformation->RedMask = 0x000000FF;
++            modeInformation->GreenMask = 0x0000FF00;
++            modeInformation->BlueMask = 0x00FF0000;
++        } else {
++            modeInformation->RedMask = 0x00FF0000;
++            modeInformation->GreenMask = 0x0000FF00;
++            modeInformation->BlueMask = 0x000000FF;
+=1 2149 3
++    modeInformation->AttributeFlags = VIDEO_MODE_COLOR | VIDEO_MODE_GRAPHICS;
++}
++
++static
++BOOLEAN
++BcmRequestMode(
++    PHW_DEVICE_EXTENSION hwDeviceExtension,
++    ULONG Index,
++    PULONG Base,
++    PULONG Length,
++    PULONG Stride
+=1 204 6
++    Has the VideoCore allocate the frame buffer of a mode: one property message with the
++    size of the display and of the buffer, the depth, the order of the colours, the
++    allocation and the question for the length of a scan line. Any IRQL.
+=1 220 3
++    TRUE if the VideoCore gave a frame buffer of that size and depth; its address in
++    the memory of the processor, its length and its scan line are returned.
+=1 224 4
++    PBCM_MODE Mode = &hwDeviceExtension->Modes[Index];
++    ULONG Message[30];
++
++    Message[0] = sizeof(Message);
++    Message[1] = 0;
++    Message[2] = TAG_SET_PHYSICAL_SIZE; Message[3] = 8; Message[4] = 8;
++    Message[5] = Mode->Width; Message[6] = Mode->Height;
++    Message[7] = TAG_SET_VIRTUAL_SIZE; Message[8] = 8; Message[9] = 8;
++    Message[10] = Mode->Width; Message[11] = Mode->Height;
++    Message[12] = TAG_SET_DEPTH; Message[13] = 4; Message[14] = 4;
++    Message[15] = Mode->BitsPerPixel;
++    Message[16] = TAG_SET_PIXEL_ORDER; Message[17] = 4; Message[18] = 4;
++    Message[19] = hwDeviceExtension->PixelOrder;
++    Message[20] = TAG_ALLOCATE_BUFFER; Message[21] = 8; Message[22] = 4;
++    Message[23] = 16; Message[24] = 0;
++    Message[25] = TAG_GET_PITCH; Message[26] = 4; Message[27] = 0;
++    Message[28] = 0;
++    Message[29] = 0;
++
++    if (!BcmMailboxProperty(hwDeviceExtension->Mailbox, Message, 30)) {
++        return FALSE;
++    }
++
++    if (Message[5] != Mode->Width || Message[6] != Mode->Height ||
++        Message[15] != Mode->BitsPerPixel || Message[23] == 0 || Message[24] == 0) {
++        return FALSE;
+=1 369 3
++    // The address is the VideoCore's, an alias of the memory above 0xC0000000 or
++    // 0x40000000; the processor's is its low 30 bits.
++    //
++
++    *Base = Message[23] & 0x3FFFFFFF;
++    *Length = Message[24];
++    *Stride = Message[28];
++    return TRUE;
++}
++
++static
++VP_STATUS
++BcmSetMode(
++    PHW_DEVICE_EXTENSION hwDeviceExtension,
++    ULONG Index
+=1 204 6
++    Changes the mode: the new frame buffer from the VideoCore, claimed and mapped in
++    place of the one before. If the VideoCore does not give the mode, or gives it with
++    a scan line other than the list of modes said, the mode before is asked for again.
+=1 224 4
++    VIDEO_ACCESS_RANGE accessRange;
++    PVOID FrameAddress;
++    ULONG Previous = hwDeviceExtension->CurrentMode;
++    ULONG Base, Length, Stride, Expected;
++    BOOLEAN Given;
++    VP_STATUS status;
++
++    if (hwDeviceExtension->Mailbox == NULL) {
++        return ERROR_INVALID_FUNCTION;
++    }
++
++    Expected = Index == 0 ? hwDeviceExtension->BootStride :
++               (ULONG)hwDeviceExtension->Modes[Index].Width * (hwDeviceExtension->Modes[Index].BitsPerPixel / 8);
++    Given = BcmRequestMode(hwDeviceExtension, Index, &Base, &Length, &Stride);
++    if (!Given || Stride != Expected) {
++        VideoDebugPrint((1, "BcmVideo: mode %d not given (scan line %d for %d)\n", Index, Given ? Stride : 0, Expected));
++        if (Index == Previous ||
++            !BcmRequestMode(hwDeviceExtension, Previous, &Base, &Length, &Stride)) {
+=1 684 3 4
++        Index = Previous;
+=1 795 1 -4
++    } else {
+=1 989 3 -4
++    accessRange.RangeStart.HighPart = 0;
++    accessRange.RangeStart.LowPart = Base;
++    accessRange.RangeLength = Length;
++    accessRange.RangeInIoSpace = 0;
++    accessRange.RangeVisible = 0;
++    accessRange.RangeShareable = 0;
++    if (VideoPortVerifyAccessRanges(hwDeviceExtension, 1, &accessRange) != NO_ERROR) {
+=1 684 3
++    FrameAddress = VideoPortGetDeviceBase(hwDeviceExtension, accessRange.RangeStart, Length, FALSE);
++    if (FrameAddress == NULL) {
++        return ERROR_NOT_ENOUGH_MEMORY;
++    }
++
++    if (hwDeviceExtension->FrameAddress != NULL) {
++        VideoPortFreeDeviceBase(hwDeviceExtension, hwDeviceExtension->FrameAddress);
++    }
++
++    hwDeviceExtension->PhysicalFrameAddress = accessRange.RangeStart;
++    hwDeviceExtension->FrameLength = Length;
++    hwDeviceExtension->FrameAddress = FrameAddress;
++    hwDeviceExtension->ScreenStride = Stride;
++    hwDeviceExtension->BitsPerPixel = hwDeviceExtension->Modes[Index].BitsPerPixel;
++    hwDeviceExtension->CurrentMode = Index;
++    return status;
++}
++
++VP_STATUS
++BcmRegistryCallback(
+=1 153 2
++    PWSTR ValueName,
++    PVOID ValueData,
++    ULONG ValueLength
+=1 204 6
++    Called for a value of the driver's registry key that is there (BcmFindAdapter asks
++    for the default mode's): nothing to take from it.
+=1 224 4
++    return NO_ERROR;
++}
++
++BOOLEAN
++BcmResetHw(
+=1 124 1
++    ULONG Columns,
++    ULONG Rows
+=1 204 6
++    Called when the system is about to write to the screen by itself (a bug check, the
++    end of a shutdown): the HAL writes into the frame buffer of the mode the system was
++    started in, so that mode is asked for again. Nothing is mapped or claimed here (no
++    service of the port driver may be called); the VideoCore gives a buffer of a size at
++    the address it had, which is what the HAL still has mapped. If it gave another
++    address the HAL's text would not be seen: nothing here can tell it.
+=1 220 3
++    FALSE: there is no text mode to set.
+=1 462 5
++    ULONG Base, Length, Stride;
++
++    if (hwDeviceExtension->CurrentMode != 0 && hwDeviceExtension->Mailbox != NULL) {
++        BcmRequestMode(hwDeviceExtension, 0, &Base, &Length, &Stride);
++    }
++
++    return FALSE;
++}
 +
 +BOOLEAN
 +BcmStartIO(
@@ -189,6 +547,7 @@
 =1 335 2
 =1 751 2
 +    PVIDEO_POINTER_CAPABILITIES pointerCapabilities;
++    ULONG Index;
 +    ULONG inIoSpace;
 +    VP_STATUS status;
 =1 773 3
@@ -213,50 +572,54 @@
 =1 902 4
 =1 785 4
 =1 908 8
-=1 917 3
-+        VideoDebugPrint((2, "BcmStartIO - Query(Available/Current)Modes\n"));
+=3 954 2
++        VideoDebugPrint((2, "BcmStartIO - QueryAvailableModes\n"));
+=1 921 5
++                 hwDeviceExtension->ModeCount * sizeof(VIDEO_MODE_INFORMATION))) {
+=3 1311 4
++        for (Index = 0; Index < hwDeviceExtension->ModeCount; Index += 1) {
++            BcmModeInformation(hwDeviceExtension, Index, &modeInformation[Index]);
+=3 1176 3
++        break;
+=3 984 3
++        VideoDebugPrint((2, "BcmStartIO - QueryCurrentMode\n"));
 =1 921 5
 +                                    sizeof(VIDEO_MODE_INFORMATION))) {
-=1 783 6
-=1 932 2 -4
-+        modeInformation->VisScreenWidth = hwDeviceExtension->HorizontalResolution;
-=1 937 1 -4
-+        modeInformation->ScreenStride = hwDeviceExtension->ScreenStride;
-=1 940 1 -4
-+        modeInformation->BitsPerPlane = hwDeviceExtension->BitsPerPixel;
-=1 945 1 -4
-+        modeInformation->XMillimeter = hwDeviceExtension->HorizontalScreenSize ?
-+                                       hwDeviceExtension->HorizontalScreenSize : 320;
-+        modeInformation->YMillimeter = hwDeviceExtension->VerticalScreenSize ?
-+                                       hwDeviceExtension->VerticalScreenSize : 240;
-=1 947 4 -4
-+        if (hwDeviceExtension->PixelOrder == BCM_PIXEL_ORDER_RGB) {
+=3 1311 4
++        BcmModeInformation(hwDeviceExtension, hwDeviceExtension->CurrentMode, modeInformation);
 +
-+            modeInformation->RedMask = 0x000000FF;
-+            modeInformation->GreenMask = 0x0000FF00;
-+            modeInformation->BlueMask = 0x00FF0000;
-=1 494 3
-+            modeInformation->RedMask = 0x00FF0000;
-+            modeInformation->GreenMask = 0x0000FF00;
-+            modeInformation->BlueMask = 0x000000FF;
-=1 565 3
-+        modeInformation->AttributeFlags = VIDEO_MODE_COLOR | VIDEO_MODE_GRAPHICS;
-=1 998 5
-=1 966 2
++        //
++        // (the scan line the VideoCore gave, which BcmSetMode has found equal to the list's)
++        //
++
++        modeInformation->ScreenStride = hwDeviceExtension->ScreenStride;
++        status = NO_ERROR;
++        break;
+=1 965 3
 +        VideoDebugPrint((2, "BcmStartIO - QueryNumAvailableModes\n"));
 =1 923 2
 +            (RequestPacket->StatusBlock->Information = sizeof(VIDEO_NUM_MODES))) {
 =1 783 6
-=1 985 5 -4
++        ((PVIDEO_NUM_MODES)RequestPacket->OutputBuffer)->NumModes = hwDeviceExtension->ModeCount;
+=1 986 4 -4
 =1 622 3
 =1 995 2
 +        VideoDebugPrint((2, "BcmStartIO - SetCurrentMode\n"));
 +
 +        if (RequestPacket->InputBufferLength < sizeof(VIDEO_MODE)) {
 =1 783 6
-+        if ((((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
-+             ~VIDEO_MODE_NO_ZERO_MEMORY) != 0) {
-=1 794 6
++        Index = ((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
++                ~(VIDEO_MODE_NO_ZERO_MEMORY | VIDEO_MODE_MAP_MEM_LINEAR);
++        if (Index >= hwDeviceExtension->ModeCount) {
+=1 1265 5 -4
++        // Another mode than the one that is set: a new frame buffer from the VideoCore.
++        //
++
++        if (Index != hwDeviceExtension->CurrentMode) {
++            status = BcmSetMode(hwDeviceExtension, Index);
+=3 1528 3
++        }
++
 +        if (!(((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
 +              VIDEO_MODE_NO_ZERO_MEMORY)) {
 +
@@ -264,8 +627,14 @@
 +                                      hwDeviceExtension->FrameLength);
 =3 1204 7
 =1 1004 3
-+        // There is no other mode to return to; the frame buffer stays.
-=1 1012 6
++        // The display driver gives the screen back (a shutdown, a switch to the HAL's
++        // own text): the mode the system was started in, whose frame buffer the HAL
++        // writes into.
++        //
++
++        if (hwDeviceExtension->CurrentMode != 0) {
++            BcmSetMode(hwDeviceExtension, 0);
+=3 1176 6
 =1 1086 2
 +        VideoDebugPrint((2, "BcmStartIO - QueryPointerCapabilities\n"));
 =1 923 3

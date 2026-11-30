@@ -5,9 +5,12 @@ TARGETNAME=bcmvideo
 TARGETPATH=\nt\public\sdk\lib
 TARGETTYPE=MINIPORT
 
-TARGETLIBS=\nt\public\sdk\lib\*\videoprt.lib
+TARGETLIBS=\nt\public\sdk\lib\*\videoprt.lib \
+           \nt\public\sdk\lib\*\ntoskrnl.lib \
+           \nt\public\sdk\lib\*\hal.lib
 
 INCLUDES=..\..\inc
 
 SOURCES=bcmvideo.c \
+        mailbox.c \
         bcmvideo.rc
