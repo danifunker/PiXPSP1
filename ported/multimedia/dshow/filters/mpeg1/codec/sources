@@ -1,0 +1,45 @@
+#
+# mpgcodec.ax: the port's MPEG Video Codec and MPEG Audio Codec for DirectShow, in place of XP's, which
+# were in quartz.dll and whose directory, this one (filters\mpeg1\dirs names it), is in no tree. The
+# decoding is FFmpeg's libavcodec 4.4.5 (LGPL, third_party\ffmpeg), linked statically from the two
+# libraries build\make-ffmpeglib.sh makes: ffmpeg.lib (FFmpeg) and mpglavc.lib (lavc\mpglavc.c, the
+# port's C that calls it, compiled with FFmpeg's headers). The port's own; see mpgcodec.cpp.
+#
+
+ROOT=$(MAKEDIR:\filters\mpeg1\codec=)
+DISABLE_PCH=1
+!include $(ROOT)\common.inc
+
+TARGETNAME=mpgcodec
+TARGETEXT=ax
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLDEF=mpgcodec.def
+DLLENTRY=_DllMainCRTStartup
+
+INCLUDES= \
+    $(INCLUDES) \
+    $(BASEDIR)\public\sdk\inc
+
+SOURCES= \
+    mpgcodec.cpp \
+    mpgvideo.cpp \
+    mpgaudio.cpp \
+    yuvrgb.c \
+    mpgcodec.rc
+
+LINKLIBS= \
+    $(STRMBASE_LIB) \
+    $(SDK_LIB_PATH)\mpglavc.lib \
+    $(SDK_LIB_PATH)\ffmpeg.lib
+
+TARGETLIBS= \
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\gdi32.lib \
+    $(SDK_LIB_PATH)\user32.lib \
+    $(SDK_LIB_PATH)\advapi32.lib \
+    $(SDK_LIB_PATH)\ole32.lib \
+    $(SDK_LIB_PATH)\oleaut32.lib \
+    $(SDK_LIB_PATH)\winmm.lib \
+    $(SDK_LIB_PATH)\uuid.lib \
+    $(SDK_LIB_PATH)\strmiids.lib

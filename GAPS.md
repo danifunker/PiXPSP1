@@ -2584,6 +2584,24 @@ probe's result for the shortcut object in the step of the component INFs.
     and `dsplay` of the RLE AVI all as they should be, with nothing registered or copied by hand but the
     two test programs. The watcher of scratch/vm/cmds.sh no longer sees the end of a shutdown (the
     watch.sh written again that night prints differently): the machine does turn itself off.
+  - **MPEG through DirectShow (2026-11-30): FFmpeg's libavcodec behind two filters of the port.** The user:
+    "can we pull codecs from vlc??", then yes to FFmpeg itself (VLC's decoders are libavcodec), an LGPL
+    build. XP's two decoders (`filters\mpeg1\codec`: MPEG Video Codec, MPEG Audio Codec) are in no tree.
+    - `third_party\ffmpeg`: FFmpeg 4.4.5 (ffmpeg.org; sha256 of the archive in its README), the 85 sources
+      and the headers of mpeg1video, mpeg2video, mp1/mp2/mp3 (fixed point) and their parsers, configured
+      LGPL, plain C (no assembler), no threads; no file of it changed. `tools/ffmpeg-config.sh` makes the
+      configuration, `build/make-ffmpeglib.sh` the library, `tools/ffmpeg-vendor.sh` the vendored subset.
+    - `ported\multimedia\dshow\filters\mpeg1\codec`: **mpgcodec.ax**, the two filters with XP's CLSIDs,
+      pin types and merits (read off the CD's quartz.dll), their own YUV to RGB and sample conversion.
+      In setup's layout and its list of DLLs to register (no installation run with it yet).
+    - *Run* (emulator, slot 4, run 57's disk; written and tested by a sub-agent, the picture looked at
+      here): the 6 second MPEG-1 clip plays in 6.4 s with its pattern and frame counter right; the audio
+      (MP2) decodes to 264,960 samples of a 439 Hz tone (the clip's is 440). About 5 ms a picture of
+      352x240 to decode and 3 ms to convert, in QEMU, which says little about a board.
+    - *Open*: RenderFile of a file with sound ends early in the emulator (2.7 s of 6): the DirectSound
+      renderer connects with no sound device there and its clock runs away; to be looked at where there
+      is sound. Nothing audible verified; stereo, layers I and III and MP3 not tried; MPEG-2 video has
+      no splitter to deliver it (the tree's is MPEG-1 only); seeking not tried.
   - **The slow shutdown of the boards (about a minute at a black screen), looked at in the emulator**
     (scratch/vm/sdtime.sh: a shutdown timed, the screen's colour and what each processor runs every three
     seconds): 18 seconds there from the command to the machine off; the screen is black from second 12, and

@@ -26,7 +26,9 @@
 =1 720 1 -6 @w:@i:
 =1 721 3
 =1 724 2 -6 @@:@i:
-=1 726 305
+=1 726 186
++@@:@@:11,,mpgcodec.ax,1
+=1 912 119
 =1 1031 1 -6 @@:@i:
 =1 1032 130
 +@*:;PiXP: WIA is left out on ARM (the user, 2026-11-22: skip WIA and imaging), its registrations and the Photo Printing Wizard for x86 only; sti.dll, of the Still Image class, stays

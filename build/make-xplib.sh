@@ -46,6 +46,9 @@ canon() {
     echo "$o"
 }
 COMP=$(canon "$COMP")
+# (mpgcodec.ax, the port's MPEG decoders, links FFmpeg's libraries, which build/make-ffmpeglib.sh makes outside this
+# script's build of a component: made first, when their inputs have changed since their last build)
+[ "$COMP" != multimedia/dshow/filters/mpeg1/codec ] || [ -n "${ONLY:-}" ] || bash make-ffmpeglib.sh || exit 1
 
 # (T: the build tree, the parent of this directory; W, above, is the directory that holds it)
 T="$(cd .. && pwd)"

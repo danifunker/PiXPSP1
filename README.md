@@ -43,8 +43,9 @@ Everything is compiled for ARM from source; no x86 code of the XP CD is on the c
   functions dxdiag calls.
 - **Video playback**: DirectShow (`quartz.dll`, whose link project no tree has: the port's) plays AVI
   (uncompressed, Microsoft RLE; Video 1 and MJPEG untried), and Media Player 5.1 (`mplay32`) plays AVI
-  through MCI. *Missing, in no tree*: the MPEG-1 decoders, the QuickTime parser, Media Player 6.4 and 8
-  (x86 binaries). Sound is untried (none in the emulator).
+  through MCI. MPEG-1 video and MPEG audio decode through FFmpeg's libavcodec (LGPL, `third_party/ffmpeg`)
+  behind the port's `mpgcodec.ax`. *Missing, in no tree*: the QuickTime parser, an MPEG-2 splitter, Media
+  Player 6.4 and 8 (x86 binaries). Sound is untried (none in the emulator).
 - **USB devices** beyond keyboard, mouse and Ethernet: no storage (a USB stick does nothing) and no other class;
   the plan is for `bcmusb` to hand devices to XP's own class drivers.
 - **IIS**: the FTP server, the common part and the management console are there since 2026-11-29; the Web
