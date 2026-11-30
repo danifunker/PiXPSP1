@@ -2251,6 +2251,7 @@ multimedia/directx/dxg/ref8/link/daytona
 multimedia/directx/dxg/dd/ddraw/ddhel
 multimedia/directx/dxg/dd/ddraw/main/daytona
 multimedia/directx/dxg/dd/ddraw/ddraw/daytona
+multimedia/directx/dxg/d3dx8
 multimedia/directx/dxdiag/daytona
 base/fs/utils/dfrg/defrag
 net/dhcp/netsh/dhcp

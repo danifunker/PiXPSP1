@@ -1,0 +1,19 @@
+#
+# d3dx8.lib: the five functions of D3DX 8 that dxdiag.exe calls in its Direct3D 8 test
+# (testd3d8.cpp): D3DXMatrixMultiply, D3DXMatrixRotationX, D3DXMatrixRotationY,
+# D3DXMatrixPerspectiveFovLH and D3DXCreateTextureFromResourceExW. dxdiag links it as
+# $(SDK_LIB_PATH)\d3dx8.lib (dxdiag\sources.inc); Microsoft's D3DX 8 is in the trees only as
+# binaries of other processors (public\sdk\lib\i386, amd64, ia64), with no source: this library
+# is the port's own, written to the SDK's headers (d3dx8math.h, d3dx8tex.h). Nothing else of
+# D3DX is in it. See d3dx8tex.cpp for what the texture loader reads and what it refuses.
+#
+
+TARGETNAME=d3dx8
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+C_DEFINES=-DWIN32 -DUNICODE -D_UNICODE
+
+SOURCES=d3dx8math.cpp \
+        d3dx8tex.cpp \
+        teximage.cpp

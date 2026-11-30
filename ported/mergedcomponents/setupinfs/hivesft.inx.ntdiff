@@ -17,7 +17,9 @@
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux",0x00000002,"bcmsnd32.dll"
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer",0x00000002,"bcmsnd32.dll"
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\drivers.desc","bcmsnd32.dll",0x00000002,"Raspberry Pi Sound"
-=1 1234 882
+=1 1234 611
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\MCI32","MPEGVideo",0x00000002,"mciqtz32.dll"
+=1 1845 271
 +; The time zones of Windows today (Unicode CLDR windowsZones.xml), their rules of tz 2026f
 +; for the years 2028 to 2047 (tools/xptimezones.pl)
 +HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\Dateline Standard Time","Display",0x00000002,"(GMT-12:00) International Date Line West"

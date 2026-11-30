@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 475 files
+# 465 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -61,8 +61,6 @@ cscript.exe
 csseqchk.dll             
 cyycoins.chm             
 cyzcoins.chm             
-d3d8.dll                 
-d3dim700.dll             multimedia/directx/dxg/d3d/dx7/link multimedia/directx/dxg/d3d/dx7/link/win9x multimedia/directx/dxg/d3d/dx7/link/daytona
 d3dpmesh.dll             
 d3drm.dll                
 d3dxof.dll               
@@ -72,9 +70,6 @@ dbmsrpcn.dll
 dbnetlib.dll             
 dbnmpntw.dll             
 ddeshare.exe             
-ddraw.dll                multimedia/directx/dxg/dd/ddraw/ddraw multimedia/directx/dxg/dd/ddraw/ddraw/win9x multimedia/directx/dxg/dd/ddraw/ddraw/daytona
-ddrawex.dll              multimedia/directx/ddrawex multimedia/directx/ddrawex/win9x multimedia/directx/ddrawex/daytona
-devenum.dll              multimedia/dshow/filterus/pnp/devenum
 dhcpmon.dll              net/dhcp/netsh/dhcp
 dhcpsapi.dll             net/dhcp/server/client
 diactfrm.dll             multimedia/directx/dinput/diconfig multimedia/directx/dinput/diconfig/win9x multimedia/directx/dinput/diconfig/daytona multimedia/directx/dinput/diconfig/bcnt multimedia/directx/dinput/diconfig/bc9x
@@ -121,7 +116,6 @@ dvdplay.exe              multimedia/dshow/mfvideo/dvdplay multimedia/dshow/filte
 dwil1033.dll             
 dwwin.exe                
 dx8vb.dll                multimedia/directx/dxvb/dx8vb multimedia/directx/dxvb/dx8vb/win9x multimedia/directx/dxvb/dx8vb/daytona
-dxdiag.exe               multimedia/directx/dxdiag multimedia/directx/dxdiag/win9x multimedia/directx/dxdiag/daytona
 dxmasf.dll               
 dxmrtp.dll               net/tapi/litesabr/filters/dxmrtp net/tapi/skywalker/filters/dxmrtp
 dxtmsft.dll              inetcore/mshtml/src/dxt/msft/dll
@@ -129,7 +123,6 @@ dxtrans.dll              inetcore/mshtml/src/dxt/core/dll
 encdec.dll               
 extrac32.exe             
 exts.dll                 sdktools/debuggers/exts/extsdll
-fips.sys                 ds/win32/ntcrypto/fips/driver
 fontsub.dll              
 fp40ext.dll              
 ftsrch.dll               
@@ -152,7 +145,6 @@ ipnat.sys                net/rras/ip/nat
 ipnathlp.dll             net/rras/ip/nathlp/dll
 ippromon.dll             net/qos/psched/netshell/diffserv/qos-netsh
 ipsecsnp.dll             
-ipsecsvc.dll             net/ipsec/spd/server
 ipv6mon.dll              net/tcpip/tpipv6/ipv6mon
 ipxmontr.dll             net/rras/netsh/ipx/ipxmon
 ipxpromn.dll             net/rras/netsh/ipx/protocols
@@ -185,7 +177,6 @@ lprmonui.dll
 makecab.exe              
 mcdsrv32.dll             
 mciole32.dll             multimedia/media/mciole
-mciqtz32.dll             
 mdwmdmsp.dll             
 mfc40.dll                
 mfc40u.dll               
@@ -326,7 +317,6 @@ qcap.dll
 qdv.dll                  
 qdvd.dll                 
 qosname.dll              
-quartz.dll               
 query.dll                inetsrv/query/query/ci
 rasmans.dll              net/rras/ras/rasman/rasman
 rasmontr.dll             net/rras/netsh/ras
