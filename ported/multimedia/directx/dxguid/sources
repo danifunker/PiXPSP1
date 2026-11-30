@@ -1,0 +1,11 @@
+#
+# dxguid.lib: the identifiers of DirectX as data (the DXGUID.LIB of the DirectX SDK), for programs that
+# name them without INITGUID: SDL, Irrlicht's DirectInput joystick. The trees have it as a binary of x86
+# only (windows\appcompat\shims\lib); here the headers define them (INITGUID). The port's own.
+#
+
+TARGETNAME=dxguid
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+C_DEFINES=$(C_DEFINES) -DWIN32
+SOURCES=dxguid.c

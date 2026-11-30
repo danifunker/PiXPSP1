@@ -16,4 +16,5 @@ C_DEFINES=-DWIN32 -DUNICODE -D_UNICODE
 
 SOURCES=d3dx8math.cpp \
         d3dx8tex.cpp \
+        d3dx8filt.cpp \
         teximage.cpp

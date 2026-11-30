@@ -697,3 +697,82 @@ Routine Description:
         }
     }
 }
+
+VOID
+TexUnpack(
+    CONST BYTE *pSrc,
+    INT Pitch,
+    UINT Width,
+    UINT Height,
+    D3DFORMAT Format,
+    DWORD *pArgb
+    )
+
+/*++
+
+Routine Description:
+
+    The inverse of TexPack: a locked level of a texture of Format (one of
+    TexFormatWritable's), its rows Pitch bytes apart, into Width x Height A8R8G8B8 texels.
+    A format without alpha reads as opaque.
+
+--*/
+
+{
+    UINT x, y;
+
+    for (y = 0; y < Height; y++) {
+        CONST BYTE *pIn = pSrc + (INT_PTR)Pitch * (INT_PTR)y;
+        DWORD *pOut = pArgb + (SIZE_T)y * Width;
+
+        for (x = 0; x < Width; x++) {
+            DWORD t, a, r, g, b;
+
+            switch (Format) {
+            case D3DFMT_A8R8G8B8:
+            case D3DFMT_X8R8G8B8:
+                t = pIn[4 * x] | (pIn[4 * x + 1] << 8) | (pIn[4 * x + 2] << 16) | ((DWORD)pIn[4 * x + 3] << 24);
+                pOut[x] = (Format == D3DFMT_X8R8G8B8) ? (t | 0xff000000) : t;
+                continue;
+
+            case D3DFMT_R8G8B8:
+                pOut[x] = 0xff000000 | pIn[3 * x] | (pIn[3 * x + 1] << 8) | (pIn[3 * x + 2] << 16);
+                continue;
+
+            default:
+                break;
+            }
+
+            t = pIn[2 * x] | (pIn[2 * x + 1] << 8);
+            a = 0xff;
+            switch (Format) {
+            case D3DFMT_R5G6B5:
+                r = ((t >> 11) & 0x1f) * 255 / 31;
+                g = ((t >> 5) & 0x3f) * 255 / 63;
+                b = (t & 0x1f) * 255 / 31;
+                break;
+
+            case D3DFMT_X1R5G5B5:
+            case D3DFMT_A1R5G5B5:
+                r = ((t >> 10) & 0x1f) * 255 / 31;
+                g = ((t >> 5) & 0x1f) * 255 / 31;
+                b = (t & 0x1f) * 255 / 31;
+                if (Format == D3DFMT_A1R5G5B5 && !(t & 0x8000)) {
+                    a = 0;
+                }
+                break;
+
+            default:                    // D3DFMT_A4R4G4B4, D3DFMT_X4R4G4B4
+                r = ((t >> 8) & 0xf) * 17;
+                g = ((t >> 4) & 0xf) * 17;
+                b = (t & 0xf) * 17;
+                if (Format == D3DFMT_A4R4G4B4) {
+                    a = ((t >> 12) & 0xf) * 17;
+                }
+                break;
+            }
+
+            pOut[x] = (a << 24) | (r << 16) | (g << 8) | b;
+        }
+    }
+}

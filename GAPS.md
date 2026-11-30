@@ -2607,6 +2607,19 @@ probe's result for the shortcut object in the step of the component INFs.
       renderer connects with no sound device there and its clock runs away; to be looked at where there
       is sound. Nothing audible verified; stereo, layers I and III and MP3 not tried; MPEG-2 video has
       no splitter to deliver it (the tree's is MPEG-1 only); seeking not tried.
+  - **Ports (2026-11-30): a second repository, pixpports** (the user: "start a new repo called pixpports"), built with this
+    tree's make-xplib.sh from `ported\pixpports` of the build tree: Irrlicht 1.8.5, SDL 1.2.15 with SDL_mixer and
+    SDL_net, Chocolate Doom 2.3.0, SDL Quake 1.0.9. For them here:
+    - `multimedia\directx\dxguid` (dxguid.lib, the identifiers of DirectX as data: the trees have an x86 binary
+      only; the headers define them under INITGUID). The port's own.
+    - D3DX 8 (`dxg\d3dx8`): `D3DXFilterTexture` written (the mipmap levels of a 2D texture, from teximage.cpp);
+      `D3DXAssembleShader` returns E_NOTIMPL: **no shader assembler** (vertex and pixel shader materials fail).
+    - *Run* (emulator, run 59's disk): Irrlicht's software renderer draws a textured, lit cube and a sphere
+      through it; Chocolate Doom plays Freedoom's demo in a window (no sound asked for).
+    - *Open*: **opengl32.dll does not link whole** and is not on the card, so nothing that imports it starts
+      (Irrlicht is built without its OpenGL driver for that); Irrlicht on Direct3D 8 (the reference device)
+      ends without a word after naming the display driver: not looked at yet; dinput8.lib is found by its
+      bare name as the static dilib (make-xplib.sh), so DirectInput8Create did not resolve.
   - **Run 59 (2026-11-30, emulator, card74: the Recovery Console, the firmware entry for it, rsaenh writing a
     generated key at once): the desktop in 36 minutes.** On it, with only `cptest` copied on: `cptest make`,
     a restart, the console from the firmware menu (finds C:\WINDOWS, logon, FIXBOOT), EXIT, Windows starts,
