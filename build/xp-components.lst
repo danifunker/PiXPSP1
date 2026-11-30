@@ -2465,3 +2465,4 @@ multimedia/opengl/server/soft
 multimedia/opengl/server/wgl
 windows/appcompat/tools/sdbinst
 sdktools/ddtest
+sdktools/dsplay

@@ -27,6 +27,7 @@ INCLUDES= \
 
 SOURCES= \
     quartz.cpp \
+    qzguids.c \
     quartz.rc
 
 # the proxy of strmif.idl first: its GetProxyDllInfo is an export, and its object has the
