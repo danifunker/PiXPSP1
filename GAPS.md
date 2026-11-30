@@ -2570,3 +2570,13 @@ probe's result for the shortcut object in the step of the component INFs.
     layout.inx has it now, to be seen in the next installation. The first start of this run stopped at
     the list of partitions (the card's fixed first partition: scratch/vm/install.sh now sets
     grow_volume=1 on its copy), the second at "usp10.dll was not found" (the entry above).
+  - **The slow shutdown of the boards (about a minute at a black screen), looked at in the emulator**
+    (scratch/vm/sdtime.sh: a shutdown timed, the screen's colour and what each processor runs every three
+    seconds): 18 seconds there from the command to the machine off; the screen is black from second 12, and
+    at that moment services.exe, svchost, lsass and csrss are still running: **the black screen is the
+    time the services are stopped in**, not the kernel's own shutdown (3 seconds after it). So on the
+    boards a service, or several, is not stopping and is waited for (WaitToKillServiceTimeout is 20
+    seconds for each): something the emulator does not have, the wireless adapter and what depends on
+    the network over it first of all. Not reproduced, so not found: to be narrowed on a board (the same
+    shutdown with the wireless settings taken out of config.txt; `net stop` of dhcp, w32time,
+    lanmanworkstation, termservice one at a time, timed).
