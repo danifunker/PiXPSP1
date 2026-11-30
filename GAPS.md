@@ -2584,6 +2584,11 @@ probe's result for the shortcut object in the step of the component INFs.
     and `dsplay` of the RLE AVI all as they should be, with nothing registered or copied by hand but the
     two test programs. The watcher of scratch/vm/cmds.sh no longer sees the end of a shutdown (the
     watch.sh written again that night prints differently): the machine does turn itself off.
+  - **Run 58 (2026-11-30, emulator, card73: card72 plus mpgcodec.ax): the desktop in 35 minutes, and setup
+    registers the MPEG decoder itself.** After a restart, with only `dsplay` and the two clips copied on
+    and nothing registered by hand: `dsplay` of the MPEG-1 video shows its pattern and frame counter;
+    the graph of the clip with sound (Source, MPEG-I Stream Splitter, MPEG Video Decoder, MPEG Audio
+    Codec) runs to EC_COMPLETE in 6.4 s, 150 pictures and 264,960 samples of the 439 Hz tone.
   - **MPEG through DirectShow (2026-11-30): FFmpeg's libavcodec behind two filters of the port.** The user:
     "can we pull codecs from vlc??", then yes to FFmpeg itself (VLC's decoders are libavcodec), an LGPL
     build. XP's two decoders (`filters\mpeg1\codec`: MPEG Video Codec, MPEG Audio Codec) are in no tree.
@@ -2593,7 +2598,7 @@ probe's result for the shortcut object in the step of the component INFs.
       configuration, `build/make-ffmpeglib.sh` the library, `tools/ffmpeg-vendor.sh` the vendored subset.
     - `ported\multimedia\dshow\filters\mpeg1\codec`: **mpgcodec.ax**, the two filters with XP's CLSIDs,
       pin types and merits (read off the CD's quartz.dll), their own YUV to RGB and sample conversion.
-      In setup's layout and its list of DLLs to register (no installation run with it yet).
+      In setup's layout and its list of DLLs to register (run 58).
     - *Run* (emulator, slot 4, run 57's disk; written and tested by a sub-agent, the picture looked at
       here): the 6 second MPEG-1 clip plays in 6.4 s with its pattern and frame counter right; the audio
       (MP2) decodes to 264,960 samples of a 439 Hz tone (the clip's is 440). About 5 ms a picture of
