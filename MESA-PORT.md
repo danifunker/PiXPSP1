@@ -101,6 +101,17 @@ beyond the build:
 Not done: nothing but one triangle drawn (Irrlicht, textures, the games not tried on it); its speed against
 the generic implementation not measured; the hardware driver (v3d for the Pi 4) not started.
 
+## The Pi 4 driver of Mesa, first compile (2026-11-30)
+
+The user: "Let's go for the modern shaders with the hardware drivers": Mesa is the OpenGL of the port (setup
+installs pixpgl.dll and writes its OpenGLDrivers key: `layout.inx`, `hivesft.inx`), the hardware driver the
+goal. `tools/mesa-gen.sh` now configures v3d too. Of the 49 sources of `gallium/drivers/v3d` and
+`src/broadcom` (the shader compiler for the QPUs, the control list packing; nine of them are compiled once
+for each core version, 4.2 of the Pi 4 and 7.1 of the Pi 5), **26 compile as they are**; 16 want `xf86drm.h`
+(libdrm: the ioctls to the kernel driver, which here become requests to bcmv3d.sys), 2 `sys/ioccom.h`
+(the same), one expat (the decoder of control lists for debugging), and four have constructs the compiler
+does not take (a variable length array, arithmetic on `void *`, an initializer).
+
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
 `tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79
