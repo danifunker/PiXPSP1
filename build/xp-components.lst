@@ -1358,6 +1358,7 @@ multimedia/dshow/filterus/text/lyrread
 multimedia/dshow/filterus/text/sami
 multimedia/dshow/filterus/text/textrend
 multimedia/dshow/compdlls/quartz
+multimedia/dshow/filters/mpeg1/codec
 multimedia/dshow/filterus/dexter/audmix
 multimedia/dshow/filterus/dexter/audpack
 multimedia/dshow/filterus/dexter/black

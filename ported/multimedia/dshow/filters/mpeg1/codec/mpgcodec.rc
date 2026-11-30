@@ -1,0 +1,12 @@
+// mpgcodec.rc: the version resource of mpgcodec.ax, the port's MPEG Video and Audio Codecs (mpgcodec.cpp)
+
+#include <windows.h>
+#include <ntverp.h>
+
+#define VER_FILETYPE                VFT_DLL
+#define VER_FILESUBTYPE             VFT2_UNKNOWN
+#define VER_FILEDESCRIPTION_STR     "MPEG Video and Audio Decoders (FFmpeg libavcodec 4.4.5)"
+#define VER_INTERNALNAME_STR        "mpgcodec.ax"
+#define VER_ORIGINALFILENAME_STR    "mpgcodec.ax"
+
+#include "common.ver"

@@ -1,0 +1,10 @@
+; mpgcodec.def: the exports of mpgcodec.ax, the port's MPEG Video and Audio Codecs (mpgcodec.cpp): those of
+; a DirectShow filter DLL
+
+LIBRARY         MPGCODEC.AX
+
+EXPORTS
+    DllGetClassObject   PRIVATE
+    DllCanUnloadNow     PRIVATE
+    DllRegisterServer   PRIVATE
+    DllUnregisterServer PRIVATE
