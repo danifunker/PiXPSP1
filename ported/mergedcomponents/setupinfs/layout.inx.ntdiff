@@ -80,7 +80,9 @@
 =1 1962 1 -6 @@:@i:
 =1 1963 172
 =1 2135 1 -6 @@:@i:
-=1 2136 165
+=1 2136 63
++@@:d3dref8.dll  = 1,,,,,,,2,0,0     ; PiXP: the reference rasterizer of Direct3D 8 (of the SDK, not on XP's CD): the one device Direct3D 8 has without a driver
+=1 2199 102
 =1 2301 1 -6 @@:@i:
 =1 2302 6
 =1 2308 1 -6 @@:@i:

@@ -2561,3 +2561,12 @@ probe's result for the shortcut object in the step of the component INFs.
     pixp_lpk.c): usp10.dll came out empty, the card had none, and GUI setup of run 55 stopped with
     "usp10.dll was not found". All modules of MODULES built again from third_party\wine; the card made
     again. The tool should build into a place of its own, or not at all.
+  - **Run 55 (2026-11-30, emulator, the card of the night with the miniport of before): the desktop in
+    37 minutes**, no dialog. On it: IPSEC Services and fips RUNNING, no IPSEC line in the System log (the
+    errors left there: Setup 60055, DCOM 10005 for netman, VSS 8193, MsiInstaller 1711 for WebFldrs, all
+    known); the adapter with its DHCP address; PROCESSOR_ARCHITECTURE=ARM; dxdiag starts; setup's own
+    registration of quartz.dll is good (dsplay renders the RLE AVI without any regsvr32); `ddtest d3d`
+    draws. `ddtest d3d8` draws nothing there: d3dref8.dll is in no list of setup (it is not on XP's CD);
+    layout.inx has it now, to be seen in the next installation. The first start of this run stopped at
+    the list of partitions (the card's fixed first partition: scratch/vm/install.sh now sets
+    grow_volume=1 on its copy), the second at "usp10.dll was not found" (the entry above).
