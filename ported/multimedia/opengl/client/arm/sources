@@ -1,0 +1,10 @@
+!IF 0
+
+The ARM sources of opengl32.dll's client: the entry points of the API in C (glapi.c: each calls
+through the dispatch table of the thread, as the assembler of i386\gliapi.asm and ia64\gleapi.s
+does), and the no-operation table in C (noopapir.c, as IA64 has it). The port's.
+
+!ENDIF
+
+ARM_SOURCES=glapi.c \
+            noopapir.c

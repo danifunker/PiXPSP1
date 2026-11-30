@@ -2442,6 +2442,8 @@ ds/security/csps/pincache
 inetcore/mshtml/src/dxt/msft/rsrc
 multimedia/opengl/glu/libtess
 multimedia/opengl/glu/libutil
+multimedia/opengl/glu/nurbs/core
+multimedia/opengl/glu/nurbs/nt
 multimedia/opengl/glu/nurbs/clients
 net/atm/rawwan/tdi
 net/dhcp/server/mm
@@ -2465,6 +2467,7 @@ inetsrv/query/apps/pch
 inetsrv/query/filters/office/src/FindFast
 inetsrv/query/pch
 multimedia/opengl/dlist
+multimedia/opengl/server/generic
 multimedia/opengl/server/pixel
 multimedia/opengl/server/soft
 multimedia/opengl/server/wgl

@@ -2616,8 +2616,17 @@ probe's result for the shortcut object in the step of the component INFs.
       `D3DXAssembleShader` returns E_NOTIMPL: **no shader assembler** (vertex and pixel shader materials fail).
     - *Run* (emulator, run 59's disk): Irrlicht's software renderer draws a textured, lit cube and a sphere
       through it; Chocolate Doom plays Freedoom's demo in a window (no sound asked for).
-    - *Open*: **opengl32.dll does not link whole** and is not on the card, so nothing that imports it starts
-      (Irrlicht is built without its OpenGL driver for that); Irrlicht on Direct3D 8 (the reference device)
+    - **OpenGL (2026-11-30; the user: "Can we get opengl working next?"): opengl32.dll and glu32.dll link whole and
+      draw.** The entry points of the API from the C of the tree (`client\arm\sources`: glapi.c, noopapir.c;
+      x86 and IA64 have them in assembler), the generic server (`server\generic`, glgen.lib) built for the
+      first time (an ARM branch in its makefile.inc for the header of assembler constants: nmk has no
+      recursive nmake), and the NURBS libraries `glu\nurbs\core` and `nt` added to the list. *Run*
+      (emulator): Irrlicht's OpenGL driver on "GDI Generic, OpenGL 1.1.0": the textured, lit cube and the
+      sphere through it, 35 frames a second at 320x240. Software only; a hardware driver would be an ICD
+      for the VideoCore (Mesa's vc4 and v3d as the source), not started. Not yet on a card (the next
+      build of one takes them, the files being whole now); XP's own OpenGL programs (the 3D screen savers)
+      not tried.
+    - *Open*: Irrlicht on Direct3D 8 (the reference device)
       ends without a word after naming the display driver: not looked at yet; dinput8.lib is found by its
       bare name as the static dilib (make-xplib.sh), so DirectInput8Create did not resolve.
   - **Run 59 (2026-11-30, emulator, card74: the Recovery Console, the firmware entry for it, rsaenh writing a
