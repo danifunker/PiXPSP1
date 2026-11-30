@@ -112,6 +112,21 @@ for each core version, 4.2 of the Pi 4 and 7.1 of the Pi 5), **26 compile as the
 (the same), one expat (the decoder of control lists for debugging), and four have constructs the compiler
 does not take (a variable length array, arithmetic on `void *`, an initializer).
 
+**What Mesa's v3d asks of the kernel driver** (its calls of libdrm, all of them; the structures are those of
+`include/drm-uapi/v3d_drm.h`, which bcmv3d.sys takes as they are, as device control requests):
+
+| Request | What the driver does |
+|---|---|
+| GET_PARAM | the identification registers and what the driver supports |
+| CREATE_BO, GEM_CLOSE | a buffer object: pages, and their place in the address space of the core (its MMU) |
+| MMAP_BO | the buffer mapped into the process |
+| GET_BO_OFFSET | its address as the core sees it |
+| SUBMIT_CL | a frame: the binner and render control lists, queued, run, an interrupt at the end of each |
+| SUBMIT_TFU | a job of the texture formatting unit (mipmaps, copies) |
+| SUBMIT_CSD | a compute shader job (can wait) |
+| WAIT_BO, and the sync objects (create, destroy, wait) | waiting for the jobs that use a buffer, or for one job |
+| PERFMON_*, the PRIME and FLINK calls | performance counters; sharing buffers between processes: not needed at first |
+
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
 `tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79
