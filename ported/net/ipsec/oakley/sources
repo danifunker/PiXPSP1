@@ -1,0 +1,15 @@
+#
+# oakley.lib: the IKE module of the IPSEC Services (ipsecsvc.dll links it: spd\server\sources).
+# Its source is in no tree (XP SP1, Server 2003, Windows 2000): the port's own. See oakley.c for
+# what it does and does not do.
+#
+
+TARGETNAME=oakley
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+C_DEFINES=-DRPC_NO_WINDOWS_H -DUNICODE -D_UNICODE -DNO_STRICT
+
+INCLUDES=..\inc;..\spd\idl;..\spd\idl\$(O);$(DS_INC_PATH);$(BASE_INC_PATH)
+
+SOURCES=oakley.c

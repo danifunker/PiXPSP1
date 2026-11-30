@@ -1336,6 +1336,9 @@ fi
 # build for CharMap.exe, and Character Map, linked, was reported as failed until 2026-11-26)
 WI=$(find $IMG -maxdepth 1 -iname "$NAME.$EXT" -size +0 2>/dev/null | head -1)
 [ -n "$WI" ] && echo "   wrote obj/xp/image/$(basename "$WI")" || echo ">> LINK FAILED: no image (obj/xp/image/$SB.link.err)"
+# (fips.sys checks a MAC of its own file when it starts, which the XP build writes into it after the link with
+# macutil.exe: tools/xpfipsmac.pl. Without it the driver does not load and ipsec.sys answers nothing.)
+case $COMP in ds/win32/ntcrypto/fips/driver) if [ -n "$WI" ] && [ $st -eq 0 ]; then perl /work/RASPI/tools/xpfipsmac.pl "$WI" || echo ">> xpfipsmac FAILED"; fi ;; esac
 # (HOSTIMG: an image that is also a host tool, run on the ARM Wine of the build image by tools/host.sh: mofcomp.exe
 # of WMI, which the recipes of the .mof files run (-amendment, the MOF split into its neutral part and the
 # localized .mfl), with mofd.dll and wbemcomn.dll beside it in obj/host. Linked once more, there, with

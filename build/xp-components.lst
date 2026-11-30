@@ -1641,6 +1641,7 @@ base/ntsetup/syssetup
 base/ntsetup/ocmanage/sysocmgr/unicode
 ds/netapi/svcdlls/msgsvc/server
 com/svcdlls/trksvcs/trkwks
+net/ipsec/oakley
 net/ipsec/spd/server
 ds/security/cryptoapi/secstor/prov
 ds/security/cryptoapi/secstor/svr

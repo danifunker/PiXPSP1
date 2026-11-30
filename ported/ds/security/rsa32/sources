@@ -27,4 +27,5 @@ SOURCES=md4.c \
         modes.c \
         sha.c \
         rsapub.c \
-        aes.c
+        aes.c \
+        bignum.c
