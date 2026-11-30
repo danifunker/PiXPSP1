@@ -19,6 +19,11 @@
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\drivers.desc","bcmsnd32.dll",0x00000002,"Raspberry Pi Sound"
 =1 1234 611
 +HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\MCI32","MPEGVideo",0x00000002,"mciqtz32.dll"
++; PiXP: the OpenGL client driver of the port, Mesa (pixpgl.dll): the name framebuf.dll gives opengl32.dll
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\pixpgl","DLL",0x00000002,"pixpgl.dll"
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\pixpgl","Version",0x00010001,2
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\pixpgl","DriverVersion",0x00010001,1
++HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\pixpgl","Flags",0x00010001,1
 =1 1845 271
 +; The time zones of Windows today (Unicode CLDR windowsZones.xml), their rules of tz 2026f
 +; for the years 2028 to 2047 (tools/xptimezones.pl)

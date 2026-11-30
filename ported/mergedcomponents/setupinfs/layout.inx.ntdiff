@@ -191,6 +191,7 @@
 =1 5639 1 -6 @@:@i:
 =1 5640 20
 +@@:mpgcodec.ax  = 1,,,,,,,2,0,0     ; PiXP: the MPEG Video and Audio Codecs of DirectShow (in XP's quartz.dll; the port's, decoding by FFmpeg's libavcodec)
++@@:pixpgl.dll   = 1,,,,,,,2,0,0     ; PiXP: Mesa, the OpenGL client driver of the port (MESA-PORT.md)
 =1 5660 84
 =1 5744 1 -3 @@:@i:
 =1 5745 32

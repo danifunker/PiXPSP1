@@ -3,7 +3,7 @@
 # then port the script into perl"). Mesa writes part of its sources with Python scripts (Mako templates)
 # under Meson; the build of the port has no Python, so this runs Mesa's own configuration and generators
 # in a container that is thrown away (the python image of Docker, with Meson, Mako and the libraries the
-# Linux configuration asks for), for the configuration nearest the port's: the vc4 and software Gallium
+# Linux configuration asks for), for the configuration nearest the port's: the v3d, vc4 and software Gallium
 # drivers, no window system. What it leaves in OUT:
 #   build/                  the generated sources, where Mesa's build puts them (src/...), and
 #   build/compile_commands.json   every source that configuration compiles, with its options
@@ -21,7 +21,7 @@ apt-get update -qq > /dev/null 2>&1
 apt-get install -y -qq libdrm-dev libexpat1-dev zlib1g-dev bison flex ninja-build pkg-config > /dev/null 2>&1
 pip install -q "meson==1.3.2" mako pyyaml packaging 2>&1 | tail -1
 rm -rf /out/build
-meson setup /out/build /src -Dgallium-drivers=vc4,swrast -Dvulkan-drivers= -Dplatforms= -Dglx=disabled \
+meson setup /out/build /src -Dgallium-drivers=v3d,vc4,swrast -Dvulkan-drivers= -Dplatforms= -Dglx=disabled \
     -Degl=disabled -Dgbm=disabled -Dgles1=disabled -Dgles2=disabled -Dllvm=disabled -Dosmesa=true \
     -Dshared-glapi=enabled -Dvalgrind=disabled -Dlibunwind=disabled -Dzstd=disabled -Dbuildtype=release \
     > /out/setup.log 2>&1 || { tail -15 /out/setup.log; exit 1; }
