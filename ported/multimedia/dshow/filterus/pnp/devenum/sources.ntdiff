@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/dshow/filterus/pnp/devenum/sources
+#crlf
+=1 1 42
++# PiXP: the 32-bit ARM takes them as x86 does (devenum.cpp names their classes for every machine
++# that is not 64-bit: the ICM compressors and the VfW capture drivers)
++ARM_SOURCES = $(I386_SOURCES)
+=1 42 21

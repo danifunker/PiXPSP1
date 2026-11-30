@@ -1,0 +1,21 @@
+#ntdiff nt/multimedia/dshow/filters/image2/ap/thunkproc.h
+#crlf
+=1 1 51
++#elif defined(_M_ARM)
++// PiXP: ARM, as the port's ATL thunks (atl21\atlwin21.h): two instructions of ARM (not Thumb) code,
++// which a call through a pointer enters as it is (the address of the thunk has no Thumb bit), and the
++// two words they load: pThis in place of the first argument, the hwnd of the timer procedure
++#pragma pack(push,4)
+=1 17 2
++    DWORD   m_mov_r0;       // ldr r0, [pc]         (pThis)
++    DWORD   m_mov_pc;       // ldr pc, [pc]         (proc)
++    DWORD   m_pThis;
++    DWORD   m_pFunc;
++};
+=1 51 30
++#elif defined (_M_ARM)
++        thunk.m_mov_r0 = 0xE59F0000;
++        thunk.m_mov_pc = 0xE59FF000;
++        thunk.m_pThis = (DWORD)(DWORD_PTR)pThis;
++        thunk.m_pFunc = (DWORD)(DWORD_PTR)proc;
+=1 81 58

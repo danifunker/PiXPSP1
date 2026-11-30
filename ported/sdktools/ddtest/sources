@@ -1,0 +1,17 @@
+#
+# ddtest.exe: a test of DirectDraw as the port has it (ddraw.dll over its software layer, ddhel):
+# a window, the primary surface with a clipper, system memory surfaces filled through Lock and
+# through colour fills, a stretched blit and a colour keyed blit to the screen, a Lock of the
+# primary. It prints the result of every call. The port's own.
+#
+
+TARGETNAME=ddtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\ddraw.lib
+SOURCES=ddtest.c

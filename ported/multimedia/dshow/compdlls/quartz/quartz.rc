@@ -1,0 +1,49 @@
+// quartz.rc: the resources of quartz.dll. The tree lacks the directory that links quartz.dll
+// (dshow\compdlls\quartz) and so its resource script; this one takes what XP SP1's quartz.dll has
+// (the CD image) from the scripts of the libraries, which leave their resources to the DLL that
+// links them (image.rc: "we cannot build into the library the resource definitions"):
+//
+//   DIALOG 100, 150, 200, 500   the video renderers' pages     filters\image\vidprop\vidprop.rc
+//   DIALOG 600, 650             the audio renderer's pages     filters\wav\audio\waveout\audprop.rc
+//   DIALOG 3050                 the audio input mixer's page   filters\wav\audio\audpropi\audpropi.rc
+//   strings 1001-2511           the graph builder's log        filters\core\filgraph\filgraph\filgraph.rc
+//   string 2999                 the control objects'           filters\core\control\fgctl.rc
+//   string 5000                 the MPEG splitter's copyright  filters\mpeg1\mpgsplit\resource.rc
+//   MESSAGETABLE 1              AMGetErrorText's messages      vfwmsgs.mc (published\dxmdev\dshowdev\idl)
+//   TYPELIB 1                   control.odl's type library     the CD image (tools/xptlb.pl)
+//   VERSIONINFO 1               quartz.rcv
+//
+// Not here, their sources being in no tree: the dialogs 4000, 4010 and 4020 and their strings
+// (the MPEG audio and video decoders' pages, filters\mpeg1\codec), and the 20 icons.
+//
+
+// (mpgsplit's resource.rc takes its identifiers from the including script under QUARTZ_RC)
+#define QUARTZ_RC
+
+#include <windows.h>
+#include <commctrl.h>               // the TBS_ styles of audpropi.rc's trackbars
+
+#include "..\..\filters\image\vidprop\vidprop.rc"
+#include "..\..\filters\wav\audio\waveout\audprop.rc"
+#include "..\..\filters\wav\audio\audpropi\audpropi.rc"
+#include "..\..\filters\core\filgraph\filgraph\filgraph.rc"
+#include "..\..\filters\core\control\fgctl.rc"
+#include "..\..\filters\mpeg1\inc\resource.h"
+#include "..\..\filters\mpeg1\mpgsplit\resource.rc"
+
+// MESSAGETABLE 1 (MSG00001.bin), as MC wrote it for vfwmsgs.mc in the idl component's $(O)
+#include "vfwmsgs.rc"
+
+// The type library of control.odl, which the port's MIDL does not write (control.tlb, published
+// as public\sdk\lib\quartz.tlb by the idl component): the build takes TYPELIB 1 of quartz.dll of
+// the CD (make-xplib.sh, tools/xptlb.pl), as for the other type libraries the port does not make
+1 TYPELIB "control.tlb"
+
+#define AMOVIE_SELF_REGISTER
+
+#define VERSION_RES_NAME         "Quartz.dll\0"
+#define VERSION_RES_DESCRIPTION  "DirectShow Runtime.\0"
+#define VERSION_RES_ACTIVEX      "Core\0"
+
+#include <quartz.ver>
+#include <quartz.rcv>

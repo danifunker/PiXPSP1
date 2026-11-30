@@ -1,0 +1,25 @@
+!IF 0
+
+ddhel.lib: DirectDraw's hardware emulation layer (HEL), which ddraw.dll links (ddraw\sources.inc:
+..\..\ddhel\$(PLAT_DIR)\$(_OBJ_DIR)\*\ddhel.lib) and ddraw\main calls through the HEL entries of
+DDHAL_CALLBACKS. Its source is in no tree (XP SP1, Server 2003, Windows 2000): the port's own.
+See ddhel.c for what it does and does not do.
+
+It is built as main is (ddraw\daytona.inc, ddraw.inc), with main's private header ddrawpr.h and
+main's defines; junction.h, its blitter tables, is read by main\ddcsurf.c from this directory.
+
+!ENDIF
+
+!include ..\daytona.inc
+
+TARGETNAME=ddhel
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+INCLUDES=$(INCLUDES);..\main;..\ddhelp;$(DXROOT)\dxg\inc
+
+C_DEFINES=$(C_DEFINES) /DNEW_DPF /DDIRECT3D_VERSION=0x0800 /DWIN16_SEPARATE /DUSE_CRITSECTS
+
+SOURCES=ddhel.c \
+        helblt.c \
+        junction.c

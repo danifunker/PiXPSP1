@@ -1,0 +1,103 @@
+#
+# quartz.dll: DirectShow's run-time, the filter graph and the filters XP SP1 ships in it. The XP
+# tree builds every part of it as a library (-DFILTER_LIB) and names the directory that links them,
+# dshow\compdlls (dshow\dirs; makesdk\sources takes compdlls\quartz\$(O)\quartz.lib), but that
+# directory is in no tree: XP SP1, Server 2003, Windows 2000. This is the port's: quartz.cpp has the
+# class factory table of XP's quartz.dll (read from the CD image) over the libraries the tree has,
+# quartz.def its exports, quartz.rc its resources. See quartz.cpp for what is in it and what is not.
+#
+# One change from XP's link: ddraw.dll is delay-loaded, with kernel32's handler (its stubs of
+# mergedcomponents\dload, multimedia\published\dload\ddraw.c, answer DDERR_GENERIC), so that
+# quartz.dll loads where DirectDraw does not work; the renderers then draw with GDI.
+#
+
+ROOT=$(MAKEDIR:\compdlls\quartz=)
+DISABLE_PCH=1
+!include $(ROOT)\common.inc
+
+TARGETNAME=quartz
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLDEF=quartz.def
+DLLENTRY=_DllMainCRTStartup
+DLLBASE=0x73F70000
+
+DELAYLOAD=ddraw.dll
+DLOAD_ERROR_HANDLER=kernel32
+
+C_DEFINES=$(C_DEFINES) -DFILTER_LIB
+
+INCLUDES= \
+    $(INCLUDES) \
+    $(ROOT)\filters\h; \
+    $(PROJECT_ROOT)\published\dxmdev\dshowdev\idl\$(O)
+
+SOURCES= \
+    quartz.cpp \
+    quartz.rc
+
+# the proxy of strmif.idl first: its GetProxyDllInfo is an export, and its object has the
+# _purecall of rpcproxy.h, which must come before that of msvcrt.lib
+LINKLIBS= \
+    $(PROJECT_OBJ_ROOT)\published\dxmdev\dshowdev\proxy\$(O)\streamps.lib \
+    $(STRMBASE_LIB) \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\filgraph\filgraph\$(O)\filgraph.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\filgraph\squish\$(O)\squish.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\control\$(O)\fgctl.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\filchain\$(O)\filchain.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\util\code\$(O)\util.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\strmaloc\code\$(O)\strmaloc.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\decibels\$(O)\decibels.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\dynlink\$(O)\dynlink.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\asyncrdr\code\$(O)\asyncrdr.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\core\asyncrdr\url\$(O)\urlrdr.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\mpeg1\mpgsplit\$(O)\mpgsplit.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\mpeg1\statepse\$(O)\statepse.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\avi\avisrc\$(O)\avisrc.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\avi\dec\$(O)\dec.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\avi\draw\$(O)\draw.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\avi\mjpeg\decode\$(O)\MJPGdec.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\avi\mjpeg\encode\$(O)\MJPGEnc.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\avi\mjpeg\pmjpeg32\$(O)\pmjpeg32.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image\video\$(O)\image.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image\modex\$(O)\modex.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image\vidprop\$(O)\vidprop.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image\colour\$(O)\colour.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image\dither\$(O)\dither.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\video\$(O)\VMRenderer.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\ap\$(O)\VMRAllocPresenter.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\mixer\$(O)\VMRMixer.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\core\$(O)\VMRImageSync.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\vpm\$(O)\VPManager.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\wm\$(O)\WindowManager.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\image2\alloclib\$(O)\AllocLib.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\wav\audio\waveout\$(O)\waveout.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\wav\audio\qksaud\$(O)\qksaud.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\wav\audio\audpropi\$(O)\audpropi.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\lin21dec2\$(O)\Lin21Dec2.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filters\xmlgraph\$(O)\xmlgraph.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\avi\avimsr\$(O)\avimsr.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\core\msreader\$(O)\msreader.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\core\simpread\$(O)\simpread.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\core\filerend\$(O)\filerend.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\wav\acmwrap\$(O)\acmwrap.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\wav\wavemsr\$(O)\waverdr.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\midi\midirdr\$(O)\midirdr.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\text\lyrread\$(O)\lyrread.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\text\sami\$(O)\samiread.lib \
+    $(PROJECT_OBJ_ROOT)\DShow\filterus\text\textrend\$(O)\textrend.lib
+
+# (the DLLs XP's quartz.dll imports: msvcrt, kernel32, gdi32, user32, advapi32, ole32, oleaut32,
+# winmm, rpcrt4, ddraw; avifil32, msvfw32, msacm32 and urlmon it loads itself, dynlink.lib)
+TARGETLIBS= \
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\gdi32.lib \
+    $(SDK_LIB_PATH)\user32.lib \
+    $(SDK_LIB_PATH)\advapi32.lib \
+    $(SDK_LIB_PATH)\ole32.lib \
+    $(SDK_LIB_PATH)\oleaut32.lib \
+    $(SDK_LIB_PATH)\winmm.lib \
+    $(SDK_LIB_PATH)\rpcrt4.lib \
+    $(SDK_LIB_PATH)\ddraw.lib \
+    $(SDK_LIB_PATH)\uuid.lib \
+    $(SDK_LIB_PATH)\strmiids.lib

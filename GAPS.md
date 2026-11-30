@@ -2470,3 +2470,24 @@ probe's result for the shortcut object in the step of the component INFs.
     the DLL from the return address of RegisterServiceCtrlHandlerW, then each step's return value).
     Run 48's disk with the three files: `sc query policyagent` RUNNING. ipseccmd.exe is a Support
     Tool and not installed; the IP Security snap-ins are not tried.
+  - **DirectDraw (2026-11-30): ddraw.dll links and draws.** Its software layer, the HEL (`dd\ddraw\ddhel`),
+    is in no tree; `ported\multimedia\directx\dxg\dd\ddraw\ddhel` is the port's own (ddhel.c, helblt.c,
+    junction.c: some 2,900 lines, written by a sub-agent from what `ddraw\main` calls and expects, then
+    built and run here). With it `ddraw\main` compiles whole (35 of 35) and ddraw.dll has nothing
+    unresolved; ddrawex.dll links too (ddrawp.lib: make-xplib.sh now knows the rule "ddrawp.def:" written
+    without $(O)).
+    - *What it is*: DirectDraw in emulation only (no HAL in the display driver yet): surfaces in system
+      memory; the primary a shadow of the screen in the display's format, read back from the screen before
+      a Lock or a Blt that needs what is there, put on screen with SetDIBitsToDevice after an Unlock or a
+      Blt, through the clip list; colour and depth fills, SRCCOPY/BLACKNESS/WHITENESS, source and
+      destination colour keys, stretching and mirroring (nearest neighbour), conversion between RGB
+      formats and from 8-bit palettes; flipping chains; palettes.
+    - *What it is not*: overlays, alpha blits, other ROPs, colour key ranges, sprites, FOURCC surfaces
+      (each returns DirectDraw's own "no hardware"/unsupported error). `RegisterSpecialCase`, a private
+      export in no tree, returns E_NOTIMPL (nothing on the CD imports it).
+    - *Run* (`ported\sdktools\ddtest`, run 48's disk): every call succeeds; the stretched gradient, the
+      colour keyed sprite and the square written into the locked primary are on the screen as they
+      should be. **Not tried yet**: full screen with mode changes and Flip, 8 and 24 bits, GetDC on
+      surfaces, a mode change under a running program, more than one window over the clip list.
+    - d3dim700.dll (Direct3D 7) still lacks its software rasterizers and geometry front end: d3dtnl,
+      rcspan, rspanini, rsetup, rd3dif, x3d and the libraries of x86 (rmmxspan, ikpsgp700, iwpsgp700).

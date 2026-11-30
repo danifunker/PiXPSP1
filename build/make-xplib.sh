@@ -986,6 +986,9 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # images of the system link: user32p.lib (TARGETNAMEP), kernl32p.lib (the rule of its .def))
   PN=$(macro TARGETNAMEP | tr -d " ")
   [ -n "$PN" ] || [ -z "$MK" ] || PN=$(nmk_flat $VD/$MK | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+p)\\.def *:.*/\\1/p" | head -1)
+  # (or the rule written without $(O): "ddrawp.def: ddraw_nt.def" of ddraw, for ddrawp.lib, which ddrawex and
+  # Direct3D link for AcquireDDThreadLock; only the name of the image with a p, a bare rule can be of anything)
+  [ -n "$PN" ] || [ -z "$MK" ] || PN=$(nmk_flat $VD/$MK | sed -nE "s/^(${NAME}p)\\.def *:.*/\\1/Ip" | head -1)
   # (or of another name, a .def whose rule preprocesses that of the DLL with PRIVATE defined empty:
   # $(O)\authzi.def of ds\security\authz, for authzi.lib, which termsrv.dll links)
   [ -n "$PN" ] || [ -z "$MK" ] || PN=$(nmk_flat $VD/$MK | grep -B1 -e "-DPRIVATE=" | sed -nE "s/^\\\$\\(O\\)\\\\([A-Za-z0-9_]+)\\.def *:.*/\\1/p" | head -1); [ "$PN" != "$NAME" ] || PN=
