@@ -2607,6 +2607,12 @@ probe's result for the shortcut object in the step of the component INFs.
       renderer connects with no sound device there and its clock runs away; to be looked at where there
       is sound. Nothing audible verified; stereo, layers I and III and MP3 not tried; MPEG-2 video has
       no splitter to deliver it (the tree's is MPEG-1 only); seeking not tried.
+  - **card75 (2026-11-30): card74 with opengl32.dll and glu32.dll, and \PIXPPORTS\GAMES on it** (Chocolate Doom with
+    Freedoom Phase 1, SDL Quake with LibreQuake lite; 78 MB, 272 MB left free on the 1 GB volume; staged in
+    pixp-build/nt4apps/disk beside NT4APPS, their Start menu entries by tools/xpstartmenu.pl). **No
+    installation run with it** (both of the day were used): it starts to the Welcome screen of text setup in
+    the emulator, and what differs from card74, which installed (run 59), is those files. The games are
+    GPL: the card may be passed on once the pixpports repository is public.
   - **Ports (2026-11-30): a second repository, pixpports** (the user: "start a new repo called pixpports"), built with this
     tree's make-xplib.sh from `ported\pixpports` of the build tree: Irrlicht 1.8.5, SDL 1.2.15 with SDL_mixer and
     SDL_net, Chocolate Doom 2.3.0, SDL Quake 1.0.9. For them here:
