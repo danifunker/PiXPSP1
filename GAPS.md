@@ -200,7 +200,7 @@ COM left initialized) go with it.
   every start on ARM (`ntpprov.cpp`), seen to set the clock on the installation of run 36. Still open: the
   time between the start and the answer is the day the firmware was built, at 08:00 by the zone (nothing keeps the time of
   the last shutdown), and without a network it stays so.
-- *Services that do not start*: WebClient (no mrxdav.sys), IPSEC Services (oakley is in no tree), Error
+- *Services that do not start*: WebClient (no mrxdav.sys), IPSEC Services (starts since 2026-11-30, without IKE: see there), Error
   Reporting (ersvc.dll not built). `nbtstat.exe` and `netsh.exe` are not built.
 - *WordPad's five text converters* are not built (no source in any tree): a .doc or .wri does not open.
 - *TLS 1.1/1.2 and elliptic curve certificates* are not there (schannel speaks SSL 3.0 and TLS 1.0), so most
@@ -2447,3 +2447,26 @@ probe's result for the shortcut object in the step of the component INFs.
     `net start FastUserSwitchingCompatibility` leaves it RUNNING. Not exercised: FormatMessage with a
     64-bit insert, a hive over 32 MB, a misaligned probe, the mixers (no sound device in QEMU), the
     Control Panel tasks. On the card as card68.
+  - **IPSEC Services starts (2026-11-30).** It ended with error 126 at every start ("IPSEC Services |
+    %%126" in the System log, the user: "it keeps throwing errors in the eventlog"). Three things:
+    - *ipsecsvc.dll was not linked*: the policy agent links oakley.lib, Microsoft's IKE, which is in
+      no tree (XP SP1, Server 2003, Windows 2000; searched again). `ported\net\ipsec\oakley` is the
+      port's own module behind net\ipsec\inc\oakdll.h: it lets the agent run (policy database, its
+      RPC interface, the filters in ipsec.sys; permit and block filters need no negotiation) and
+      answers truthfully that there are no associations. **It does not negotiate**: a request for a
+      negotiation fails with ERROR_NOT_SUPPORTED, and traffic of a filter with a negotiate action
+      does not flow. A real IKE (RFC 2407 to 2409, Kerberos/certificate/preshared key) is still to
+      be written; this is a part of the component, not the component.
+    - *fips.sys was not linked* (ipsec.sys takes its ciphers from it and answers every request with
+      STATUS_CRYPTO_SYSTEM_INVALID, 0x80090337, without it): Add, Sub, Compare (the RSA library's
+      arithmetic of N DWORDs) and desparityonkey, in `ported\ds\security\rsa32\bignum.c`.
+    - *fips.sys did not load* ("A device attached to the system is not functioning"): the driver
+      checks a DES MAC of its own file when it starts, which XP's build writes into the image after
+      the link with macutil.exe. `tools/xpfipsmac.pl` is that step (make-xplib.sh runs it for the
+      component; its DES is checked against the standard's example, its MAC against OpenSSL's).
+      The driver's known answer tests (SHA-1, DES, 3DES with two and three keys) pass with the
+      port's rsa32 (run on the host with the driver's own vectors).
+    How it was found: the trace of the service's start in lsass (`scratchpad/ipstrace.py`: the base of
+    the DLL from the return address of RegisterServiceCtrlHandlerW, then each step's return value).
+    Run 48's disk with the three files: `sc query policyagent` RUNNING. ipseccmd.exe is a Support
+    Tool and not installed; the IP Security snap-ins are not tried.
