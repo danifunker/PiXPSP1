@@ -1,0 +1,18 @@
+#
+# glinfo.exe: what OpenGL a window gets, step by step: the client driver the display driver names
+# (the OPENGL_GETINFO escape), the pixel formats and whose they are (the generic implementation of
+# opengl32.dll or an installable client driver), then a context on the first format of a client driver
+# (or with "generic" on the command line the first generic one): its vendor, renderer and version, and
+# a triangle for some seconds. The port's own.
+#
+
+TARGETNAME=glinfo
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\opengl32.lib
+SOURCES=glinfo.c

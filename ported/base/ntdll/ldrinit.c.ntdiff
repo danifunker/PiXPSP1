@@ -1,0 +1,190 @@
+#ntdiff nt/base/ntdll/ldrinit.c
+#crlf
+=1 1 33
++extern ULONG LdrpTlsVectorSize;      // (PiXP: the size of a thread's vector, LdrpAddDynamicTls)
++#define LDRP_TLS_SPARE 16
+=1 34 2803
++    LdrpTlsVectorSize = LdrpNumberOfTlsEntries + LDRP_TLS_SPARE;
+=1 2837 3
++//
++// Thread local storage of a DLL loaded while the process runs (PiXP: the port's).
++//
++// Windows XP gives the thread local storage of an image (its IMAGE_TLS_DIRECTORY:
++// __declspec(thread), thread_local) to the images a process starts with only; a DLL
++// loaded later has its index left at zero and reads the storage of another image, or
++// none. Windows Vista ended that. Programs compiled today count on it (Mesa, loaded
++// by opengl32.dll as its client driver, is the first here), so the loader of the port
++// does what Vista's does, in its own way: every thread's vector of storage pointers
++// is allocated with LDRP_TLS_SPARE entries more than the process starts with, and a
++// DLL loaded later with such storage takes the next of them. Its block is allocated
++// for each thread of the process there and then, by the thread's TEB (the loader lock
++// is held: a thread that starts meanwhile waits for it and then allocates its own, the
++// new entry in the list by then), and for a thread started later as for any other
++// entry. The spare entries are not given back when the DLL is unloaded.
++//
++
++#define LDRP_TLS_SPARE 16
++
++ULONG LdrpTlsVectorSize = 0;
++
++static
++NTSTATUS
++LdrpAddDynamicTls (
++    IN PLDR_DATA_TABLE_ENTRY Entry
+=1 2951 3
+=1 2755 1
++    PSYSTEM_PROCESS_INFORMATION ProcessInfo;
++    PSYSTEM_THREAD_INFORMATION ThreadInfo;
++    THREAD_BASIC_INFORMATION BasicInfo;
+=1 2536 1
++    HANDLE Thread;
++    PTEB Teb;
++    PVOID *TlsVector;
++    PVOID Block;
++    PVOID Buffer;
++    ULONG BufferSize;
++    ULONG TlsSize;
++    ULONG Index;
++    ULONG BlockSize;
++    ULONG i;
++    NTSTATUS st;
+=1 2957 2
+=1 2774 6 -7
++    if ( !TlsImage || Entry->TlsIndex ) {
+=1 2163 1 4
++        }
++
++    if ( LdrpNumberOfTlsEntries >= LdrpTlsVectorSize ) {
++        DbgPrint("LDR: no thread local storage entry left for %wZ\n", &Entry->BaseDllName);
+=1 2802 3 -8
+=1 2800 6 -8
++    // The threads of the process.
++    //
++
++    BufferSize = 0x10000;
++    for (;;) {
++        Buffer = RtlAllocateHeap(RtlProcessHeap(),MAKE_TAG( TLS_TAG ),BufferSize);
++        if ( !Buffer ) {
++            RtlFreeHeap(RtlProcessHeap(),0,TlsEntry);
+=1 2859 3
++        st = NtQuerySystemInformation(SystemProcessInformation,Buffer,BufferSize,NULL);
++        if ( st != STATUS_INFO_LENGTH_MISMATCH ) {
++            break;
++            }
++
++        RtlFreeHeap(RtlProcessHeap(),0,Buffer);
++        BufferSize *= 2;
++        }
++
+=1 698 1
++        RtlFreeHeap(RtlProcessHeap(),0,Buffer);
++        RtlFreeHeap(RtlProcessHeap(),0,TlsEntry);
+=1 1269 3
++    ProcessInfo = (PSYSTEM_PROCESS_INFORMATION)Buffer;
++    while ( ProcessInfo->UniqueProcessId != NtCurrentTeb()->ClientId.UniqueProcess ) {
++        if ( ProcessInfo->NextEntryOffset == 0 ) {
++            RtlFreeHeap(RtlProcessHeap(),0,Buffer);
++            RtlFreeHeap(RtlProcessHeap(),0,TlsEntry);
++            return STATUS_UNSUCCESSFUL;
++            }
++
++        ProcessInfo = (PSYSTEM_PROCESS_INFORMATION)((PUCHAR)ProcessInfo + ProcessInfo->NextEntryOffset);
+=1 266 3
++    // The entry, as LdrpInitializeTls makes one, with the next index.
++    //
++
+=1 2817 1 -8
++    Index = LdrpNumberOfTlsEntries;
++    BlockSize = (ULONG)(TlsEntry->Tls.EndAddressOfRawData - TlsEntry->Tls.StartAddressOfRawData);
++
++    //
++    // The block of each thread, stored in its vector. A thread that has no
++    // vector has not been through the loader yet and allocates its own.
++    //
++
++    ThreadInfo = (PSYSTEM_THREAD_INFORMATION)(ProcessInfo + 1);
++    st = STATUS_SUCCESS;
++    for ( i = 0; i < ProcessInfo->NumberOfThreads && NT_SUCCESS(st); i++ ) {
++        if ( ThreadInfo[i].ClientId.UniqueThread == NtCurrentTeb()->ClientId.UniqueThread ) {
++            Teb = NtCurrentTeb();
++            }
++        else {
++            InitializeObjectAttributes(&ObjectAttributes,NULL,0,NULL,NULL);
++            if ( !NT_SUCCESS(NtOpenThread(&Thread,THREAD_QUERY_INFORMATION,&ObjectAttributes,&ThreadInfo[i].ClientId)) ) {
++                continue;       // (a thread that ended since the list was made)
++                }
++
++            Teb = NULL;
++            if ( NT_SUCCESS(NtQueryInformationThread(Thread,ThreadBasicInformation,&BasicInfo,sizeof(BasicInfo),NULL)) ) {
++                Teb = BasicInfo.TebBaseAddress;
++                }
++
++            NtClose(Thread);
++            if ( !Teb ) {
++                continue;
+=1 492 3
+=1 2915 1 4
++        if ( !TlsVector ) {
++            continue;
++            }
++
++        Block = RtlAllocateHeap(RtlProcessHeap(),MAKE_TAG( TLS_TAG ),BlockSize);
++        if ( !Block ) {
++            st = STATUS_NO_MEMORY;
++            break;
++            }
++
++        RtlCopyMemory(Block,(PVOID)TlsEntry->Tls.StartAddressOfRawData,BlockSize);
++        TlsVector[Index] = Block;
++        }
++
++    RtlFreeHeap(RtlProcessHeap(),0,Buffer);
+=1 698 1
++
++        //
++        // (the blocks stored stay in their vectors and are freed with their
++        // threads, the entry being in the list from here on; the DLL is not
++        // given the index and its load fails)
++        //
++
++        TlsEntry->Tls.Characteristics = Index;
+=1 2818 1 -4
++        LdrpNumberOfTlsEntries++;
+=1 1269 3
+=1 2815 1 -8
+=1 2788 1 -12
++    *(PLONG)TlsEntry->Tls.AddressOfIndex = Index;
++    TlsEntry->Tls.Characteristics = Index;
+=1 2818 1 -8
++    LdrpNumberOfTlsEntries++;
+=1 2163 3
++NTSTATUS
++LdrpAddDynamicTlsModules (
+=1 2168 7
++    This routine gives thread local storage to every loaded DLL that has a
++    storage directory and no index yet: the DLL being loaded and those it
++    brought with it. Called with the loader lock held, before their
++    initialization routines run.
+=1 359 4
+=1 2846 1
+=1 2752 1
++    NTSTATUS st;
++
++    if ( LdrpTlsVectorSize == 0 ) {
++        return STATUS_SUCCESS;      // (the process is still being set up: LdrpInitializeTls comes)
++        }
+=1 2765 3
+=1 2769 3
++        if ( Entry->DllBase && !Entry->TlsIndex ) {
++            st = LdrpAddDynamicTls(Entry);
+=1 1268 3 8
+=1 641 3
+=1 2163 3
+=1 2840 16
++    //
++    // (PiXP: always, and with the spare entries of LdrpAddDynamicTls, zeroed)
++    //
++
++    if ( LdrpTlsVectorSize ) {
++        TlsVector = RtlAllocateHeap(RtlProcessHeap(),MAKE_TAG( TLS_TAG ) | HEAP_ZERO_MEMORY,sizeof(PVOID)*LdrpTlsVectorSize);
+=1 2858 1483

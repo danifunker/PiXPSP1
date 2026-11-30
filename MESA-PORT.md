@@ -77,6 +77,30 @@ change of run-time. **Nothing seen that stops Mesa in user mode on XP.** Next: t
 script (`build/make-mesalib.sh`) with that library, the ICD linked whole, and loaded by opengl32.dll in
 the emulator.
 
+## Mesa runs as the ICD of XP, in software (2026-11-30)
+
+`build/make-mesalib.sh` builds **pixpgl.dll** (791 sources of Mesa 24.0.9 by the lists of `third_party/mesa`,
+`tools/mesa-lists.pl`; one file of Mesa changed, in `third_party/mesa/overlay`; the compatibility routines of
+`ported\multimedia\opengl\mesa\compat`), nothing unresolved against the libraries of the XP build. In the
+emulator `glinfo` (ported\sdktools\glinfo) shows the display driver naming "pixpgl", 120 pixel formats of the
+client driver, a context whose version string is Mesa 24.0.9, and its triangle on the screen. What it took
+beyond the build:
+
+- **Thread local storage for a DLL loaded while the process runs** (`base\ntdll` ldrinit.c, ldrapi.c): XP
+  gives it to the images a process starts with only, and Mesa keeps its current context in such storage;
+  the load ended with an access violation in DllMain. The loader of the port now allocates every thread's
+  vector with 16 spare entries and gives a DLL loaded later the next one, its block allocated for every
+  thread of the process (Vista's loader does the same by other means). A change for every process: the
+  system starts and runs with it in the emulator.
+- The DLL's entry is `_DllMainCRTStartup` of msvcrt.lib (the C++ initializers).
+- framebuf.dll answers the OPENGL_GETINFO escape with the name "pixpgl"; opengl32.dll then reads
+  `HKLM\Software\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\pixpgl` (DLL, Version 2, DriverVersion 1,
+  Flags 1: all four, or it stays with its generic implementation, as it does with no key). **Setup does
+  not write that key yet**: put there by hand for the test.
+
+Not done: nothing but one triangle drawn (Irrlicht, textures, the games not tried on it); its speed against
+the generic implementation not measured; the hardware driver (v3d for the Pi 4) not started.
+
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
 `tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79
