@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/dshow/filters/core/filgraph/filgraph/mapper.cpp
+#crlf
+=1 1 3994
++    const REGFILTER2 *prf2 = prf2_nc;    // PiXP: was a reference to the parameter (const REGFILTER2 *&), which the compiler of today refuses (C2440); the parameter is not used again
+=1 3996 35

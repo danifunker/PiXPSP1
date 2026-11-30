@@ -1,0 +1,25 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx7/rast/d3dif/drawprim.cpp
+#crlf
+=1 1 287
++            HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 289 16
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 306 5
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV2, pV1, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 312 7
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 320 15
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 336 81
++            HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 418 13
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 432 4
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV2, pV1, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 437 7
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 445 12
++                HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one
+=1 458 371
++
+#noeol

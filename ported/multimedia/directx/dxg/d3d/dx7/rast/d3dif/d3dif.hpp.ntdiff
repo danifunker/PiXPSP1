@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx7/rast/d3dif/d3dif.hpp
+#crlf
+=1 1 73
++// PiXP: no default argument (C2383: not allowed on a pointer to function); the callers that left wFlags out
++// PiXP: pass D3DTRIFLAG_EDGEENABLETRIANGLE (all three edges), the default it had
+=1 74 2
++                                WORD wFlags);
+=1 80 619

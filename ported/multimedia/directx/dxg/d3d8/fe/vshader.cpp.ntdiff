@@ -1,0 +1,9 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fe/vshader.cpp
+#crlf
+=1 1 380
++            m_pfnPrepareToDraw = &CD3DHal::PrepareToDrawLegacy; // PiXP: & of the member (C3867)
+=1 382 11
++                m_pfnPrepareToDraw = &CD3DHal::PrepareToDrawVVM; // PiXP: & of the member (C3867)
+=1 394 27
++                m_pfnPrepareToDraw = &CD3DHal::PrepareToDraw; // PiXP: & of the member (C3867)
+=1 422 2189

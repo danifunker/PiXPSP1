@@ -6,10 +6,6 @@
 # class factory table of XP's quartz.dll (read from the CD image) over the libraries the tree has,
 # quartz.def its exports, quartz.rc its resources. See quartz.cpp for what is in it and what is not.
 #
-# One change from XP's link: ddraw.dll is delay-loaded, with kernel32's handler (its stubs of
-# mergedcomponents\dload, multimedia\published\dload\ddraw.c, answer DDERR_GENERIC), so that
-# quartz.dll loads where DirectDraw does not work; the renderers then draw with GDI.
-#
 
 ROOT=$(MAKEDIR:\compdlls\quartz=)
 DISABLE_PCH=1
@@ -21,9 +17,6 @@ TARGETTYPE=DYNLINK
 DLLDEF=quartz.def
 DLLENTRY=_DllMainCRTStartup
 DLLBASE=0x73F70000
-
-DELAYLOAD=ddraw.dll
-DLOAD_ERROR_HANDLER=kernel32
 
 C_DEFINES=$(C_DEFINES) -DFILTER_LIB
 

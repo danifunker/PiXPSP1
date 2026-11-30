@@ -1,0 +1,17 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fe/ddidx8.cpp
+#crlf
+=1 1 1994
++        m_pfnProcessPrimitive = &CD3DDDIDX6::ProcessPointSprites; // PiXP: & of the member (C3867)
+=1 1996 5
++            static_cast<PFN_PROCESSPRIM>(&CD3DDDIDX8::ProcessPrimitiveT); // PiXP: & of the member (C3867)
+=1 2002 1
++            static_cast<PFN_PROCESSPRIM>(&CD3DDDIDX8::ProcessIndexedPrimitiveT); // PiXP: & of the member (C3867)
+=1 2004 5
++            static_cast<PFN_PROCESSPRIM>(&CD3DDDIDX8::ProcessPrimitive); // PiXP: & of the member (C3867)
+=1 2002 1
++            static_cast<PFN_PROCESSPRIM>(&CD3DDDIDX8::ProcessIndexedPrimitive); // PiXP: & of the member (C3867)
+=1 2012 4
++            static_cast<PFN_PROCESSPRIM>(&CD3DDDIDX8::ProcessPrimitiveC); // PiXP: & of the member (C3867)
+=1 2002 1
++            static_cast<PFN_PROCESSPRIM>(&CD3DDDIDX8::ProcessIndexedPrimitiveC); // PiXP: & of the member (C3867)
+=1 2019 723

@@ -1,0 +1,11 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx7/link/sources.inc
+#crlf
+=1 1 28
++# PiXP: x86 alone (the test meant "not a 64-bit machine", which ARM is not either): the Intel and AMD geometry
++# PiXP: libraries are prebuilt for i386 only, rmmxspan is MMX assembler; the code that uses them is _X86_
++!if $(386)
+=1 30 17
++# PiXP: x86 alone (the test meant "not a 64-bit machine", which ARM is not either): the Intel and AMD geometry
++# PiXP: libraries are prebuilt for i386 only, rmmxspan is MMX assembler; the code that uses them is _X86_
++!if $(386)
+=1 48 7

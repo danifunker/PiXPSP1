@@ -1,0 +1,17 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx6/rast/rastrule.mk
+#crlf
+=1 1 13
++# PiXP: $(O) is $(_OBJ_DIR)\$(TARGET_DIRECTORY) in makefile.def; the port's pass 0 (make-xplib.sh) asks
++# PiXP: for the targets of NTTARGETFILE0 by the full $(O) and finds a rule only where the makefile names them by $(O)
++GENTGT = $(O)
++
++# PiXP: the -I path of m4 quoted: nmk.awk writes the command into a shell script, where the ; ended it
+=1 16 5
++    m4 "-I..;$(RASTROOT)\inc" $< > $*.h
+=1 22 3
++    m4 "-I..;$(RASTROOT)\inc" $< > $(GENTGT)\$(<B).$(ASM_INCLUDE_SUFFIX)
+=1 26 3
++    m4 "-I..;$(RASTROOT)\inc" $< > $(GENTGT)\$(<B).cpp
+=1 30 3
++    m4 "-I..;$(RASTROOT)\inc" $< > $(GENTGT)\$(<B).$(ASM_SUFFIX)
+=1 34 36

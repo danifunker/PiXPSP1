@@ -1,0 +1,14 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fe/ddi.cpp
+#crlf
+=1 1 1711
++        m_pfnProcessPrimitive = &CD3DDDIDX6::ProcessPointSprites; // PiXP: & of the member (C3867)
+=1 1713 7
++        m_pfnProcessPrimitive = &CD3DDDIDX6::ProcessPrimitive; // PiXP: & of the member (C3867)
++        m_pfnProcessIndexedPrimitive = &CD3DDDIDX6::ProcessIndexedPrimitive; // PiXP: & of the member (C3867)
+=1 1722 5
++            m_pfnProcessPrimitive = &CD3DDDIDX6::ProcessPrimitiveTC; // PiXP: & of the member (C3867)
++            m_pfnProcessIndexedPrimitive = &CD3DDDIDX6::ProcessIndexedPrimitiveTC; // PiXP: & of the member (C3867)
+=1 554 3
++            m_pfnProcessPrimitive = &CD3DDDIDX6::ProcessPrimitiveC; // PiXP: & of the member (C3867)
++            m_pfnProcessIndexedPrimitive = &CD3DDDIDX6::ProcessIndexedPrimitiveC; // PiXP: & of the member (C3867)
+=1 1734 2699
