@@ -2479,3 +2479,11 @@ sdktools/v3dinfo
 sdktools/glinfo
 sdktools/dsplay
 drivers/raspi/bcmv3d
+shell/osshell/control/scrnsave/common/scrnsave
+shell/osshell/control/scrnsave/common/scrnsavw
+shell/osshell/control/scrnsave/default
+shell/osshell/control/scrnsave/logon
+shell/osshell/control/scrnsave/bezier
+shell/osshell/control/scrnsave/mystify
+shell/osshell/control/scrnsave/stars
+shell/osshell/control/scrnsave/marquee

@@ -188,9 +188,19 @@ macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
 if [ -n "${UMAPP:-}" ]; then
   # (the source by its name in any case: UMAPPL=CLIPSRV of clipbook\datasrv, whose source is clipsrv.c)
   usrc=$(ls $D | grep -ixE "$UMAPP\.(c|cpp|cxx)" | head -1)
+  # (or the one SOURCES names in another directory: ..\sspipes.cxx of multimedia\opengl\scrsave\pipes\km)
+  usrcs=$(macro SOURCES | tr -s " \t" "\n")
+  [ -n "$usrc" ] || usrc=$(printf "%s\n" "$usrcs" | grep -iE "(^|[\\\\/])$UMAPP\.(c|cpp|cxx)\$" | head -1)
   [ -n "$usrc" ] || { echo ">> $COMP: no source of the program $UMAPP"; exit 1; }
   ures=$(macro UMRES | tr "\\\\" / | sed "s/.*\///; s/\.res.*//" | tr -d " ")
   [ -z "$ures" ] || [ ! -f $D/$ures.rc ] || usrc="$usrc $ures.rc"
+  # (UMAPPL_NOLIB: the program has no library; what SOURCES names besides the source of the program itself are its
+  # other objects and its resources, which UMLIBS lists as $(O)\x.obj and $(O)\x.res: the screen savers of
+  # shell\osshell\control\scrnsave, which came out without their strings and pictures, and those of
+  # multimedia\opengl\scrsave. All of SOURCES is compiled into the program.)
+  if [ "$(macro TARGETTYPE | tr -d " ")" = UMAPPL_NOLIB ]; then
+    for r in $(printf "%s\n" "$usrcs" | grep -iE "\.(c|cpp|cxx|rc)\$"); do case " $usrc " in *" $r "*) ;; *) usrc="$usrc $r" ;; esac; done
+  fi
   MAC=$(printf "%s\n" "$MAC" | grep -vE "^(TARGETNAME|TARGETTYPE|SOURCES|ARM_SOURCES|TARGETLIBS|DLLDEF|DLLENTRY|PASS1_PUBLISH|UMAPPL)="; echo "TARGETNAME=$UMAPP"; echo "TARGETTYPE=PROGRAM"; echo "SOURCES=$usrc")
 fi
 NAME=$(macro TARGETNAME | tr -d " ")
@@ -899,6 +909,8 @@ if [ $TT = DYNLINK ]; then X=$(SRCMACROS="MAKEDLL=1" bash srcmacro.sh $D/sources
 # (a program too: com of format.com, more.com, mode.com, tree.com, chcp.com, diskcomp.com and diskcopy.com,
 # which layout.inf names so; they were built as .exe and never reached the card, 2026-11-29)
 if [ $TT = PROGRAM ]; then X=$(bash srcmacro.sh $D/sources TARGETEXT | tr -d " "); case $X in ""|exe|lib) ;; *) EXT=$X ;; esac; fi
+# (a program of UMAPPL takes the extension UMAPPLEXT gives it when that is .scr: a screen saver)
+if [ -n "${UMAPP:-}" ]; then X=$(bash srcmacro.sh $D/sources UMAPPLEXT | tr -d " ."); case $X in scr) EXT=$X ;; esac; fi
 # (the files beside the image, its map, debug information and link messages, by its name; by its name and
 # extension for a type library, whose name is that of the DLL whose interfaces it describes: mshtml.tlb of
 # inetcore\\mshtml\\src\\f3\\tlb beside mshtml.dll, whose map the next link of the DLL reads)
