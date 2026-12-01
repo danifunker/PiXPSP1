@@ -5,4 +5,12 @@
 +#ifdef LOGON_PLAYPOWERSOUND
 =1 671 4
 +#endif
-=1 675 591
+=1 675 192
++
++                    // PiXP: as the winlogon of XP, the notify packages told of both.
++                    WlWalkNotifyList( pTerm, WL_NOTIFY_RECONNECT );
++                    break;
++
++                case SESSION_DISCONNECTED:
++                    WlWalkNotifyList( pTerm, WL_NOTIFY_DISCONNECT );
+=1 867 399

@@ -856,6 +856,17 @@ STDAPI DllRegisterServer(void)
 {
     HRESULT hr = CallRegInstall("RegAlways");
     if (SUCCEEDED(hr)) hr = CallRegInstall("RegTakeDefault");
+    // The category of browsable shell extensions, which the script does not carry (the CD's DLL registers
+    // it in code): by it the file system folder takes a .zip file for a junction to this class
+    // (SHCF_IS_SHELLEXT, shell32 filefldr.cpp); without it the file is a document and Explorer offers to
+    // download it.
+    if (SUCCEEDED(hr)) {
+        HKEY key;
+        if (RegCreateKeyExW(HKEY_CLASSES_ROOT,
+                            L"CLSID\\{E88DCCE0-B7B3-11d1-A9F0-00AA0060FA31}\\Implemented Categories\\{00021490-0000-0000-C000-000000000046}",
+                            0, NULL, 0, KEY_WRITE, NULL, &key, NULL) == ERROR_SUCCESS) RegCloseKey(key);
+        else hr = E_FAIL;
+    }
     RegisterSendto();
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
     return hr;

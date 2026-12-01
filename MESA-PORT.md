@@ -149,6 +149,24 @@ stops at v3dinfo, the registers were read without power or clock: the firmware d
 Pi 4 what the probe assumes, and the driver must power the core as Linux does (the PM block, the reset,
 the ASB bridge).
 
+**The first run on a Pi 4 (the user, 2026-12-01; board revision 00a03115, peripherals at fe000000).** The
+firmware took the domain request, reported the domain on and set the clock to 500 MHz, and every register
+of the hub and of core 0 read 0xdeadbeef, which is what the bus gives for a block that is held: the
+firmware's domain alone does not bring the core out. (The driver called that "status 0": it now takes
+0xdeadbeef for no answer, status 10.) The second step, built and sent the same day, **works on the Pi 4** (below): as
+`bcm2835_asb_power_on` of Linux does on the BCM2711, the reset of the core is released (PM_V3DRSTN in
+PM_GRAFX, the PM block at +0x100000, password 0x5a000000) and the master and the slave side of its bridge
+opened (the block Linux calls rpivid_asb, at +0xc11000, identification "BRDG"). v3dinfo prints PM_GRAFX
+and both sides of the bridge before and after, and the hub's IDENT1 as the firmware left it. The driver
+can be stopped now (`net stop bcmv3d`), and asks again at each request until the core answers.
+
+The second run (the user, the same day): **the core answers.** PM_GRAFX 00001000 -> 00001040; the bridge
+identifies itself (62726467), both sides 00000007 -> 00000004 (stop request and acknowledge gone), and
+the hub's IDENT1, deadbeef before, reads 000e1124 after: hub ident 42554856 000e1124 00000100 00000e00,
+core ident 04443356 81001422 40078121, V3D 4.2. So on the Pi 4 the order is: the firmware's domain 10 and
+clock 5 (500 MHz), then the reset and the bridge by the driver. Next: the core's MMU and buffer objects,
+the interrupt (GIC SPI 74), the job queue.
+
 Next in the driver: buffer objects and the MMU of the core, the interrupt, the queue of jobs.
 
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")

@@ -29,6 +29,7 @@ for my $p (@exe) {
     push @item, [$name, $group, join('\\', @part), $file];
 }
 mkdir $out unless -d $out;
+my $mark = @item ? (length $item[0][2] ? "$item[0][2]\\" : '') . $item[0][3] : '';
 open(my $i, '>:raw', "$out/pintapps.inf") or die "xpstartmenu: $out/pintapps.inf: $!\n";
 my $n = 0; my @sec = map { 'Item' . ++$n } @item;
 print $i "; The Start menu groups of the programs put on the setup card to try (tools/xpstartmenu.pl).\r\n";
@@ -39,11 +40,16 @@ print $i "[Version]\r\nSignature=\"\$Windows NT\$\"\r\n\r\n[DefaultInstall]\r\nP
 # themselves: in the step of the component INFs the shortcut of a ProfileItems section is not made, for
 # ie.inf, dfrg.inf, sr.inf and the others as for this one, GAPS.md.)
 print $i "\r\n[SetupInstall]\r\nAddReg=SetupInstall.RunOnce\r\n\r\n[SetupInstall.RunOnce]\r\n",
-    "HKLM,\"Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\",\"PiNT Start menu\",,\"rundll32.exe setupapi,InstallHinfSection DefaultInstall 128 %17%\\pintapps.inf\"\r\n";
+    "HKLM,\"Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\",\"PiNT Start menu\",,\"cmd.exe /c for %%d in (C D E F G H I J) do if exist \"\"%%d:\\$mark\"\" if not exist %17%\\pintapps.drv (echo %%d:>%17%\\pintapps.drv & echo DRV=\"\"%%d:\"\">>%17%\\pintapps.inf & rundll32.exe setupapi,InstallHinfSection DefaultInstall 128 %17%\\pintapps.inf)\"\r\n";
+# (the programs are on the first partition of the card, which is the system drive only when Windows was
+# installed there: with Windows on a partition of its own they are on another letter. So the command looks
+# for the first program on each drive and gives the INF the drive it is on, the string DRV of the [Strings]
+# section the INF ends with, before it installs the section; the shortcuts are by absolute path, id -1.)
 for my $k (0 .. $#item) {
     my ($name, $group, $sub, $file) = @{$item[$k]};
-    print $i "\r\n[$sec[$k]]\r\nName=\"$name\"\r\nSubDir=\"$group\"\r\nCmdLine=24,\"$sub\",\"$file\"\r\nWorkingDir=24,\"$sub\"\r\n";
+    print $i "\r\n[$sec[$k]]\r\nName=\"$name\"\r\nSubDir=\"$group\"\r\nCmdLine=-1,\"%DRV%\\$sub\",\"$file\"\r\nWorkingDir=-1,\"%DRV%\\$sub\"\r\n";
 }
+print $i "\r\n[Strings]\r\n";
 close $i;
 open(my $c, '>:raw', "$out/CMDLINES.TXT") or die "xpstartmenu: $out/CMDLINES.TXT: $!\n";
 print $c "[Commands]\r\n\"rundll32 setupapi,InstallHinfSection DefaultInstall 128 .\\pintapps.inf\"\r\n";
