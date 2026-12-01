@@ -226,6 +226,30 @@ static int FrameTest(HANDLE Device)
     return Ran ? 0 : 7;
 }
 
+static void PrintStats(HANDLE Device)
+{
+    BCMV3D_STATS Stats;
+    DWORD Returned;
+
+    if (!DeviceIoControl(Device, IOCTL_BCMV3D_GET_STATS, NULL, 0, &Stats, sizeof(Stats), &Returned, NULL)) {
+        printf("no statistics: error %lu\n", GetLastError());
+        return;
+    }
+
+    printf("interrupt connected %lu; interrupts of the hub %lu, of the core %lu\n", Stats.InterruptConnected, Stats.Interrupts,
+           Stats.CoreInterrupts);
+    printf("buffers now %lu, ever made %lu\n", Stats.Buffers, Stats.BuffersMade);
+    printf("texture unit jobs %lu (%lu by interrupt, %lu by polling), last status %08lx\n", Stats.TfuJobs, Stats.TfuByInterrupt,
+           Stats.TfuByPolling, Stats.LastStatus);
+    printf("frames %lu: binning lists %lu, rendering lists %lu; last status %08lx, last stage %lu\n", Stats.ClJobs, Stats.BinJobs,
+           Stats.RenderJobs, Stats.LastCoreStatus, Stats.LastStage);
+    printf("binner given memory %lu times, resets %lu, errors of the memory unit %lu\n", Stats.Overflows, Stats.Resets,
+           Stats.MmuErrors);
+    printf("last hang: CT0CS %08lx CT1CS %08lx CT0CA %08lx CT1CA %08lx ERR_STAT %08lx\n", Stats.HungCs[0], Stats.HungCs[1],
+           Stats.HungCa[0], Stats.HungCa[1], Stats.HungErrStat);
+    printf("last error of the memory unit: MMU_CTL %08lx, violation address %08lx\n", Stats.MmuStatus, Stats.MmuVioAddr);
+}
+
 int __cdecl main(int argc, char **argv)
 {
     static const char *Reasons[] = {
@@ -249,6 +273,11 @@ int __cdecl main(int argc, char **argv)
     if (Device == INVALID_HANDLE_VALUE) {
         printf("bcmv3d.sys is not there (error %lu): net start bcmv3d\n", GetLastError());
         return 1;
+    }
+
+    if (argc > 1 && _stricmp(argv[1], "stats") == 0) {
+        PrintStats(Device);
+        return 0;
     }
 
     printf("asking the driver to power the core and read its registers...\n");

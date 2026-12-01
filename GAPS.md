@@ -2718,3 +2718,19 @@ probe's result for the shortcut object in the step of the component INFs.
 - *MsiInstaller 11711, "WebFldrs XP -- Error 1711", and VSS 8193, CoCreateInstance 0x80040154 (19 times
   during setup)*: both are in the application log of the run 61 installation in QEMU as well, so older
   than card78. Not looked into.
+
+## Mesa's v3d driver in pixpgl.dll (2026-12-01)
+
+- *The dump of control lists as text (V3D_DEBUG=cl, clif)*: Mesa's packet decoder reads its packet
+  descriptions with expat and zlib, neither built here; `clif_dump*` in
+  `third_party/mesa/overlay/src/gallium/winsys/v3d/pixp/pixp_v3d_drm.c` do nothing.
+- *Sharing buffers between processes (PRIME, FLINK), compute shaders (SUBMIT_CSD), performance
+  monitors, the shader cache on disk*: not in bcmv3d.sys or refused by the layer; Mesa is told so by
+  GET_PARAM and runs without them.
+- *Fences*: a job of bcmv3d.sys is over when its request returns, so every fence and synchronisation
+  object is a number that has always been signalled. Right while the driver runs one job at a time.
+- *Presentation*: the back buffer is read back through a transfer (out of the tiled order, from
+  memory that is not cached) and goes to the window by GDI. Slow; the way out is a raster target the
+  frame buffer driver shows, or the texture unit copying into it.
+- *bcmv3d.sys is not installed or started by setup*: started by hand (`net start bcmv3d`) for tests.
+  Without it Mesa uses softpipe as before.

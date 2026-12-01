@@ -15,6 +15,9 @@
 #ifndef GALLIUM_SOFTPIPE
 #define GALLIUM_SOFTPIPE 1
 #endif
+#ifndef GALLIUM_V3D
+#define GALLIUM_V3D 1
+#endif
 #ifndef GLAPI_EXPORT_PROTO_ENTRY_POINTS
 #define GLAPI_EXPORT_PROTO_ENTRY_POINTS 1
 #endif
@@ -38,6 +41,9 @@
 #endif
 #ifndef HAVE_TIMESPEC_GET
 #define HAVE_TIMESPEC_GET 1
+#endif
+#ifndef HAVE_V3D
+#define HAVE_V3D 1
 #endif
 #ifndef LLVM_AVAILABLE
 #define LLVM_AVAILABLE 0

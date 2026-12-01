@@ -153,6 +153,43 @@ int __cdecl main(int argc, char **argv)
            (const char *)glGetString(GL_RENDERER), (const char *)glGetString(GL_VERSION));
     fflush(stdout);
 
+    //
+    // Step by step, each announced before it is tried, each read back: a hardware driver that stops
+    // or draws wrong shows where.
+    //
+
+    {
+        unsigned char Pixel[4];
+
+        printf("clearing...\n"); fflush(stdout);
+        glViewport(0, 0, 332, 246);
+        glClearColor(0.1f, 0.2f, 0.4f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glFinish();
+        memset(Pixel, 0xEE, sizeof(Pixel));
+        glReadPixels(5, 5, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, Pixel);
+        printf("cleared: the pixel at 5,5 is %02x %02x %02x %02x (1a 33 66 ff is right), glGetError %04x\n", Pixel[0], Pixel[1],
+               Pixel[2], Pixel[3], glGetError());
+        fflush(stdout);
+        printf("a triangle...\n"); fflush(stdout);
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glBegin(GL_TRIANGLES);
+        glColor3f(1.0f, 0.0f, 0.0f); glVertex2f(0.0f, 0.8f);
+        glColor3f(0.0f, 1.0f, 0.0f); glVertex2f(-0.7f, -0.6f);
+        glColor3f(0.0f, 0.0f, 1.0f); glVertex2f(0.7f, -0.6f);
+        glEnd();
+        glFinish();
+        memset(Pixel, 0xEE, sizeof(Pixel));
+        glReadPixels(166, 123, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, Pixel);
+        printf("drawn: the pixel in the middle is %02x %02x %02x %02x (a mix of the three colours, not 1a 33 66), glGetError %04x\n",
+               Pixel[0], Pixel[1], Pixel[2], Pixel[3], glGetError());
+        fflush(stdout);
+        printf("the first SwapBuffers...\n"); fflush(stdout);
+        SwapBuffers(Dc);
+        printf("shown\n"); fflush(stdout);
+    }
+
     Start = GetTickCount();
     i = 0;
     while (GetTickCount() - Start < (DWORD)Seconds * 1000) {
