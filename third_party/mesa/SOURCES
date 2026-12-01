@@ -696,7 +696,6 @@ src/mesa/main/viewport.c
 src/mesa/math/m_eval.c
 src/mesa/math/m_matrix.c
 src/mesa/program/arbprogparse.c
-src/mesa/program/dummy_errors.c
 src/mesa/program/prog_cache.c
 src/mesa/program/prog_instruction.c
 src/mesa/program/prog_parameter.c

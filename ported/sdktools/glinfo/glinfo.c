@@ -22,6 +22,8 @@ Abstract:
 
 #define OPENGL_GETINFO_ESCAPE 4353
 
+void MoreTests(HDC Dc);     // glmore.c
+
 //
 // A fault in the client driver, written out before the program goes: the address, the registers and
 // what on the stack points into the driver, each also as an offset in pixpgl.dll for its map.
@@ -89,6 +91,7 @@ int __cdecl main(int argc, char **argv)
     HGLRC Context;
     ULONG SubEscape = 0;
     BOOL WantGeneric = FALSE;
+    BOOL More = FALSE;
     int Seconds = 5;
     int Count, Format, Chosen = 0, Generic = 0, Icd = 0, i;
     DWORD Start;
@@ -98,6 +101,8 @@ int __cdecl main(int argc, char **argv)
             WantGeneric = TRUE;
         } else if (!strcmp(argv[i], "icd")) {
             i += 1;
+        } else if (!strcmp(argv[i], "more")) {
+            More = TRUE;
         } else {
             Seconds = atoi(argv[i]);
         }
@@ -275,6 +280,11 @@ int __cdecl main(int argc, char **argv)
     }
 
     printf("%d frames in %d seconds, glGetError %04x\n", i, Seconds, glGetError());
+    fflush(stdout);
+    if (More) {
+        MoreTests(Dc);
+    }
+
     wglMakeCurrent(NULL, NULL);
     wglDeleteContext(Context);
     ReleaseDC(Window, Dc);

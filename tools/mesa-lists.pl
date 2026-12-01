@@ -22,7 +22,7 @@ my $drop = qr/^(HAVE_PTHREAD\w*|HAVE_DLADDR|HAVE_POSIX_MEMALIGN|HAVE_MKOSTEMP|HA
   HAVE_DLVSYM|WITH_XMLCONFIG|HAVE_ISSIGNALING|HAVE_BSD_STRING|HAVE_STRTOD_L|HAVE_GETAUXVAL|HAVE_ELF_AUX_INFO|HAVE_SYS_AUXV_H|
   HAVE_LIBELF|WITH_LIBEXPAT|HAVE_ZSTD|DRI_\w*|GLX_\w*|HAVE_X11\w*|MAPI_MODE_BRIDGE|HAVE_SCHED\w*|HAVE_LINUX\w*|HAVE_DL)$/x;
 my $keep = qr{^(\.\./\.\./src/src|src)/(util|c11|compiler|mesa|gallium/auxiliary|gallium/drivers/softpipe|gallium/drivers/v3d|broadcom/(?:cle|clif|common|compiler|qpu)|mapi)/};
-my $skip = qr{/tests?/|simulator|cle/v3d_decoder|/clif/|(?<!alpha|depth)_test\.|test_optpass|stw_gdishim|/drm/|/loader/|osmesa|/dri/|pipe-loader|/x86|_sse|sse_minmax|sse2|sse41|_avx|ssse3|blake3_neon|\.S$|/vl/|threads_posix|renderonly|
+my $skip = qr{/tests?/|simulator|program/dummy_errors|cle/v3d_decoder|/clif/|(?<!alpha|depth)_test\.|test_optpass|stw_gdishim|/drm/|/loader/|osmesa|/dri/|pipe-loader|/x86|_sse|sse_minmax|sse2|sse41|_avx|ssse3|blake3_neon|\.S$|/vl/|threads_posix|renderonly|
   compiler/glsl/main\.cpp|compiler/glsl/test\.cpp|standalone|glcpp/glcpp\.c|spirv2nir|vtn_bindgen|
   /es1api/|/es2api/|glapi_dispatch|glapi_entrypoint|glapi_getproc|glapi_nop|mapi/glapi/glapi\.c|u_execmem|bridge|fossilize|mesa_cache_db|
   u_debug_stack_android|/driconf|anon_file|os_memory_fd|u_sync_provider|u_printf\.cpp|build_id|rb_tree_test|

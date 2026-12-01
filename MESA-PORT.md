@@ -316,3 +316,18 @@ bcmv3d.sys: 936 frames, as many binning and rendering lists, no overflow, no res
 memory unit. The user: the first start took "a really long time" until the triangle came up, the
 second was almost instant; not looked into (the 11.5 MB DLL read from the card the first time, or
 the first compile of the shaders, are the candidates).
+
+**GLSL did not compile at all (found 2026-12-01 with `glinfo more` on softpipe).** Every shader with a
+`#version` line failed: "0:1(13): syntax error, unexpected '('". Mesa's preprocessor writes the line
+back with `"#version %" PRIiMAX "%s%s"`, PRIiMAX being "lli"; msvcrt.dll of XP knows no "ll" (nor
+"j", "z", "t", "hh"), took 32 of the 64 bits and printed the two strings from the wrong place:
+"#version 120(null)(null)". `compat/xpprintf.c` now stands in front of the printf family of
+msvcrt.dll (_vsnprintf, _vscprintf, vsprintf, vfprintf, vprintf and the variadic ones) and rewrites
+those modifiers ("I64", or dropped). After it, in the emulator on softpipe: the program links and
+draws 80 80 40. Also: `program/dummy_errors.c` out of the lists (its `_mesa_error_no_memory` was the
+one the link kept).
+
+`glinfo more` (glmore.c): depth test, blending, a texture, mipmaps made by the driver, a GLSL 1.20
+program, a framebuffer object, 3000 triangles a frame from a vertex buffer; each announced, each
+read back. Reference on softpipe in the emulator: ff 00 00 / 80 00 80 / 28 50 c8 / 80 80 40 /
+80 80 40 / ff ff 00, 24 frames in 5 s; irrtest opengl 3.8 frames a second.
