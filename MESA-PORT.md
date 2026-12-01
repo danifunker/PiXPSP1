@@ -222,3 +222,10 @@ All 256 pixels of the texture were written and 128 were not where the test looke
 was wrong, not the core. Linear tile order is only for pictures one micro tile wide or high
 (`v3d_get_lt_pixel_offset` of Mesa asserts it), and 16 by 16 is neither. The test is now 16 by 4
 (test5, sent, not run yet). (The first v3dinfo closed its handle before the request: error 6.)
+
+**Test5 on the Pi 4 (the user, 2026-12-01): PASSED.** 16 by 4, 0 of 64 pixels wrong, all 64 written;
+TFU_CS 00012000 -> 00022000, INT_STS 00000002, MMU_CTL 060d0c01, no violation. The power sequence, the
+page table and a job through the texture formatting unit are proven on the board. Next in bcmv3d.sys:
+buffer objects (CREATE_BO, MMAP_BO, GET_BO_OFFSET, GEM_CLOSE, GET_PARAM), the interrupt (GIC SPI 74)
+in place of polling, the job queue (SUBMIT_CL, SUBMIT_TFU, WAIT_BO); in pixpgl.dll Mesa's v3d driver
+with the shim for its kernel requests.
