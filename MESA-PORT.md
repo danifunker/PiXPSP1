@@ -98,8 +98,13 @@ beyond the build:
   Flags 1: all four, or it stays with its generic implementation, as it does with no key). **Setup does
   not write that key yet**: put there by hand for the test.
 
-Not done: nothing but one triangle drawn (Irrlicht, textures, the games not tried on it); its speed against
-the generic implementation not measured; the hardware driver (v3d for the Pi 4) not started.
+**Run 61 (emulator, 2026-11-30, the card of this branch, card76-mesa): installs in 35 minutes, the first
+installation on the loader with thread local storage for DLLs loaded later.** On it, nothing set by hand:
+`irrtest opengl` reports "softpipe: Mesa", OpenGL 3.3, GLSL 3.3 and draws its lit, textured cube and sphere
+right, at **3.7 frames a second** where the generic implementation of opengl32.dll made 37: softpipe is
+Mesa's reference rasterizer. That is the price of Mesa as the default until a hardware driver draws.
+
+Not done: the games on it; the hardware driver (v3d for the Pi 4), whose kernel half is not started.
 
 ## The Pi 4 driver of Mesa, first compile (2026-11-30)
 
