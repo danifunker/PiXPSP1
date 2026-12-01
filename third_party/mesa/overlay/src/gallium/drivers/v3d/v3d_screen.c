@@ -904,6 +904,10 @@ v3d_screen_create(int fd, const struct pipe_screen_config *config,
 
         list_inithead(&screen->bo_cache.time_list);
         (void)mtx_init(&screen->bo_handles_mutex, mtx_plain);
+        /* PiXP: Mesa never initializes this one; a zeroed mutex of pthreads is a usable one, a
+         * zeroed critical section is not (the first buffer returned to the cache faulted in it).
+         */
+        (void)mtx_init(&screen->bo_cache.lock, mtx_plain);
         screen->bo_handles = util_hash_table_create_ptr_keys();
 
 #if defined(USE_V3D_SIMULATOR)
