@@ -214,3 +214,11 @@ texture formatting unit asked to make a 16 by 16 RGBA8 texture in linear tile or
 and the end of the job is polled in V3D_HUB_INT_STS; the texture is compared with the picture pixel by
 pixel. v3dinfo prints MMU_CTL, the violation address, TFU_CS before and after, INT_STS, the wait and the
 count of wrong pixels. On the emulated Pi 3 the driver loads, answers status 7, stops and loads again.
+
+**The first job on the Pi 4 (the user, 2026-12-01): it ran.** TFU_CS 00002000 -> 00012000 (one
+conversion counted), V3D_HUB_INT_STS 00000002 (the unit's completion) at the first poll, MMU_CTL
+060d0c01 with no error bit and no violation address: the page table, the two entries and the unit work.
+All 256 pixels of the texture were written and 128 were not where the test looked: the test's picture
+was wrong, not the core. Linear tile order is only for pictures one micro tile wide or high
+(`v3d_get_lt_pixel_offset` of Mesa asserts it), and 16 by 16 is neither. The test is now 16 by 4
+(test5, sent, not run yet). (The first v3dinfo closed its handle before the request: error 6.)

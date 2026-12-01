@@ -448,11 +448,15 @@ Routine Description:
 #define V3D_CTL_L2TFLEND            0x0038
 
 //
-// The test job: a 16 by 16 picture of RGBA8 in raster order made a texture in linear tile
+// The test job: a 16 by 4 picture of RGBA8 in raster order made a texture in linear tile
 // order (the micro tiles of 4 by 4 pixels one after another), which is the same bytes moved.
+// One micro tile high: linear tile order is only for pictures one micro tile wide or high
+// (v3d_get_lt_pixel_offset of Mesa). The first test, 16 by 16, was not such a picture: on the
+// Pi 4 the job ran, every pixel was written and half were elsewhere than the test looked.
 //
 
-#define TEST_SIDE                   16
+#define TEST_WIDTH                  16
+#define TEST_HEIGHT                 4
 #define TEST_SOURCE_PAGE            1
 #define TEST_TARGET_PAGE            2
 #define TFU_ICFG_RASTER_RGBA8       (4 << 9)        // format raster (0 << 18), texture type RGBA8
@@ -595,21 +599,21 @@ Routine Description:
         goto Unmap;
     }
 
-    for (Y = 0; Y < TEST_SIDE; Y += 1) {
-        for (X = 0; X < TEST_SIDE; X += 1) {
-            ((PULONG)Source)[Y * TEST_SIDE + X] = 0xA5000000 | (Y << 16) | (X << 8) | (X ^ Y);
+    for (Y = 0; Y < TEST_HEIGHT; Y += 1) {
+        for (X = 0; X < TEST_WIDTH; X += 1) {
+            ((PULONG)Source)[Y * TEST_WIDTH + X] = 0xA5000000 | (Y << 16) | (X << 8) | (X ^ Y);
         }
     }
 
-    RtlFillMemory(Target, TEST_SIDE * TEST_SIDE * sizeof(ULONG), 0xEE);
+    RtlFillMemory(Target, TEST_WIDTH * TEST_HEIGHT * sizeof(ULONG), 0xEE);
     Test->TfuCs[0] = V3D_READ(Device->Hub, V3D_TFU_CS);
 
     V3D_WRITE(Device->Hub, V3D_TFU_IIA, TEST_SOURCE_PAGE << V3D_MMU_PAGE_SHIFT);
-    V3D_WRITE(Device->Hub, V3D_TFU_IIS, TEST_SIDE);
+    V3D_WRITE(Device->Hub, V3D_TFU_IIS, TEST_WIDTH);
     V3D_WRITE(Device->Hub, V3D_TFU_ICA, 0);
     V3D_WRITE(Device->Hub, V3D_TFU_IUA, 0);
     V3D_WRITE(Device->Hub, V3D_TFU_IOA, (TEST_TARGET_PAGE << V3D_MMU_PAGE_SHIFT) | TFU_IOA_LINEARTILE);
-    V3D_WRITE(Device->Hub, V3D_TFU_IOS, (TEST_SIDE << 16) | TEST_SIDE);
+    V3D_WRITE(Device->Hub, V3D_TFU_IOS, (TEST_HEIGHT << 16) | TEST_WIDTH);
     V3D_WRITE(Device->Hub, V3D_TFU_COEF0, 0);
     V3D_WRITE(Device->Hub, V3D_TFU_ICFG, TFU_ICFG_RASTER_RGBA8 | V3D_TFU_ICFG_IOC);
 
@@ -629,16 +633,16 @@ Routine Description:
     V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_ALL);
 
     //
-    // The texture against the picture: the pixel (X, Y) is in micro tile Y/4 * 4 + X/4, at
+    // The texture against the picture: the pixel (X, Y) is in micro tile X/4, at
     // (Y%4) * 4 + X%4 in it.
     //
 
-    for (Y = 0; Y < TEST_SIDE; Y += 1) {
-        for (X = 0; X < TEST_SIDE; X += 1) {
-            ULONG Tile = (Y / 4) * (TEST_SIDE / 4) + X / 4;
+    for (Y = 0; Y < TEST_HEIGHT; Y += 1) {
+        for (X = 0; X < TEST_WIDTH; X += 1) {
+            ULONG Tile = X / 4;
             ULONG Written = ((PULONG)Target)[Tile * 16 + (Y % 4) * 4 + X % 4];
 
-            if (Written != ((PULONG)Source)[Y * TEST_SIDE + X]) {
+            if (Written != ((PULONG)Source)[Y * TEST_WIDTH + X]) {
                 Test->Mismatches += 1;
             }
 
@@ -651,11 +655,11 @@ Routine Description:
     Test->Target[0] = ((PULONG)Target)[0];
     Test->Target[1] = ((PULONG)Target)[1];
     Test->Target[2] = ((PULONG)Target)[16];
-    Test->Target[3] = ((PULONG)Target)[255];
+    Test->Target[3] = ((PULONG)Target)[63];
     Test->Source[0] = ((PULONG)Source)[0];
     Test->Source[1] = ((PULONG)Source)[1];
     Test->Source[2] = ((PULONG)Source)[4];
-    Test->Source[3] = ((PULONG)Source)[255];
+    Test->Source[3] = ((PULONG)Source)[63];
     if ((Test->IntSts & V3D_HUB_INT_TFUC) == 0) {
         Test->Status = BCMV3D_TEST_NO_END;
     } else if (Test->Mismatches != 0) {

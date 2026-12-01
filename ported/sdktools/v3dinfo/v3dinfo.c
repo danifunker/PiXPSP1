@@ -73,7 +73,7 @@ int __cdecl main(int argc, char **argv)
         };
         BCMV3D_TEST Test;
 
-        printf("\nasking the core for its first job (page table, then a 16 by 16 texture)...\n");
+        printf("\nasking the core for its first job (page table, then a 16 by 4 texture)...\n");
         fflush(stdout);
         if (!DeviceIoControl(Device, IOCTL_BCMV3D_SELF_TEST, NULL, 0, &Test, sizeof(Test), &Returned, NULL)) {
             printf("the request failed: error %lu\n", GetLastError());
@@ -85,7 +85,7 @@ int __cdecl main(int argc, char **argv)
                Test.MmuVioAddr);
         printf("TFU_CS %08lx -> %08lx, INT_STS %08lx, waited %lu us\n", Test.TfuCs[0], Test.TfuCs[1], Test.IntSts,
                Test.Microseconds);
-        printf("pixels wrong %lu of 256, written %lu\n", Test.Mismatches, Test.Changed);
+        printf("pixels wrong %lu of 64, written %lu\n", Test.Mismatches, Test.Changed);
         printf("picture  %08lx %08lx %08lx %08lx\n", Test.Source[0], Test.Source[1], Test.Source[2], Test.Source[3]);
         printf("texture  %08lx %08lx %08lx %08lx\n", Test.Target[0], Test.Target[1], Test.Target[2], Test.Target[3]);
         return Test.Status == BCMV3D_TEST_PASSED ? 0 : 3;
