@@ -51,4 +51,32 @@ typedef struct _BCMV3D_INFO {
     ULONG BridgeOpened;         // bit 0 the master side opened, bit 1 the slave side
 } BCMV3D_INFO, *PBCMV3D_INFO;
 
+//
+// The first work asked of the core: the memory management unit set up and a small picture
+// made a texture by the texture formatting unit.
+//
+
+#define IOCTL_BCMV3D_SELF_TEST  CTL_CODE(FILE_DEVICE_UNKNOWN, 0x801, METHOD_BUFFERED, FILE_ANY_ACCESS)
+
+#define BCMV3D_TEST_PASSED      0   // the texture is the picture
+#define BCMV3D_TEST_NO_CORE     1   // the core does not answer (BCMV3D_INFO says why)
+#define BCMV3D_TEST_NO_MEMORY   2   // no contiguous memory for the page table or the pictures
+#define BCMV3D_TEST_MMU_STUCK   3   // the memory management unit did not finish its flush
+#define BCMV3D_TEST_NO_END      4   // the unit never reported the job done
+#define BCMV3D_TEST_WRONG       5   // done, and the texture is not the picture
+
+typedef struct _BCMV3D_TEST {
+    ULONG Status;
+    ULONG PageTablePhysical;
+    ULONG MmuCtl;               // V3D_MMU_CTL after the job (its error bits)
+    ULONG MmuVioAddr;           // V3D_MMU_VIO_ADDR
+    ULONG TfuCs[2];             // V3D_TFU_CS before and after
+    ULONG IntSts;               // V3D_HUB_INT_STS when the wait ended
+    ULONG Microseconds;         // how long the job was waited for
+    ULONG Mismatches;           // pixels of the 256 that differ
+    ULONG Changed;              // pixels of the texture that were written at all
+    ULONG Source[4];
+    ULONG Target[4];
+} BCMV3D_TEST, *PBCMV3D_TEST;
+
 #endif // _BCMV3D_
