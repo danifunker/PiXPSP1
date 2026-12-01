@@ -1,0 +1,11 @@
+#include <windows.h>
+
+#include <ntverp.h>
+
+#define VER_FILETYPE                VFT_DRV
+#define VER_FILESUBTYPE             VFT2_DRV_SYSTEM
+#define VER_FILEDESCRIPTION_STR     "BCM2711 V3D 3D Core Driver (GPL 2)"
+#define VER_INTERNALNAME_STR        "bcmv3d.sys"
+#define VER_ORIGINALFILENAME_STR    "bcmv3d.sys"
+
+#include "common.ver"

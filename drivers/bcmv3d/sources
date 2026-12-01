@@ -1,0 +1,18 @@
+#
+# bcmv3d.sys: the driver of the 3D core of the Raspberry Pi 4 (BCM2711: VideoCore VI, V3D 4.2), the kernel
+# half of hardware OpenGL (MESA-PORT.md). GPL 2: written from the v3d driver of Linux (drivers/gpu/drm/v3d).
+# The mailbox of the VideoCore is the display driver's (..\bcmvideo\mailbox.c).
+#
+
+MAJORCOMP=ntos
+MINORCOMP=dd
+
+TARGETNAME=bcmv3d
+TARGETPATH=\nt\public\sdk\lib
+TARGETTYPE=DRIVER
+
+INCLUDES=..\bcmsound
+
+SOURCES=bcmv3d.c \
+        ..\bcmvideo\mailbox.c \
+        bcmv3d.rc

@@ -2474,5 +2474,7 @@ multimedia/opengl/server/wgl
 windows/appcompat/tools/sdbinst
 sdktools/ddtest
 sdktools/cptest
+sdktools/v3dinfo
 sdktools/glinfo
 sdktools/dsplay
+drivers/raspi/bcmv3d
