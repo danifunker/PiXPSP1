@@ -305,3 +305,14 @@ with nothing unresolved (11.5 MB). What it took:
 
 `glinfo` now announces and reads back each step (clear, triangle, first SwapBuffers); `v3dinfo
 stats` prints what bcmv3d.sys counted.
+
+**OpenGL on the 3D core of a Pi 4 (the user, 2026-12-01).** gl-test1: vendor Broadcom, renderer
+"V3D 4.2.14", OpenGL 3.1; a fault in glFinish, in RtlpWaitForCriticalSection under
+v3d_bo_last_unreference: Mesa never initializes `screen->bo_cache.lock` (a zeroed pthread mutex is
+usable, a zeroed critical section is not). Initialized in v3d_screen_create (overlay). gl-test2: the
+clear reads back 1a 33 66 ff, the middle of the triangle 6e 48 49 ff (what softpipe gives in the
+emulator), SwapBuffers shows it, **229 frames in 5 seconds** in the 332 by 246 window, glGetError 0.
+bcmv3d.sys: 936 frames, as many binning and rendering lists, no overflow, no reset, no error of the
+memory unit. The user: the first start took "a really long time" until the triangle came up, the
+second was almost instant; not looked into (the 11.5 MB DLL read from the card the first time, or
+the first compile of the shaders, are the candidates).
