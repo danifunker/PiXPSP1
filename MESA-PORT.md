@@ -243,3 +243,27 @@ should it not come in half a second. `v3dinfo test` does the kernel's own test a
 user mode, and prints how each job ended. On the emulated Pi 3 the driver loads, answers, stops and
 loads again. Not there yet: SUBMIT_CL (binning and rendering), synchronisation objects, a queue (one
 job at a time under the lock of the device).
+
+**Test6 on the Pi 4 (the user, 2026-12-01): PASSED.** Buffers of the program at core addresses
+00020000 and 00040000, mapped at 00340000 and 00350000, the job by their handles: 0 of 64 pixels wrong.
+`interrupt connected 1, interrupts 1; jobs 1: 1 ended by interrupt, 0 by polling`: interrupt ID 106,
+level 3, level sensitive is right for the core on the BCM2711.
+
+**Binning and rendering (2026-12-01, test7; built, not run on a Pi 4 yet).** `IOCTL_BCMV3D_SUBMIT_CL`
+with Mesa's `drm_v3d_submit_cl`: the handles are read from the caller (probed) and must be its own;
+the overflow memory of an earlier job is cleared (V3D_PTB_BPOS), the caches invalidated (L2TCACTL
+flush, SLCACTL all four), CT0QMA/QMS and CT0QTS set when given, and the binning list started by
+CT0QBA/CT0QEA; after FLDONE the rendering list by CT1QBA/CT1QEA, until FRDONE. The interrupts of core 0
+(FRDONE, FLDONE, OUTOMEM, GMPV) are open while a frame runs; the wait wakes on them and looks at the
+status registers itself every 20 ms, so a frame ends without the interrupt too. OUTOMEM gives the
+binner another 256 KB buffer (v3d_overflow_mem_work), freed when the frame is over. An error of the
+memory management unit is counted, its MMU_CTL and violation address kept, and cleared. A list that
+has not moved (CTnCA, CTnRA) for half a second, or a frame of more than 30 s, is given up: where the
+lists stood is kept for GET_STATS and the core reset (the bridge shut, PM_V3DRSTN taken and released,
+the bridge opened, the memory unit set up again with the same page table; bcm2835_reset_reset). The
+reset path has not run anywhere. The frame is over when the request returns, so the synchronisation
+objects of the request need nothing of the driver: the shim in pixpgl.dll can hold them as always
+signalled. `v3dinfo test` now ends with two frames: 128 by 128, no primitive, cleared to a colour and
+stored as RGBA8 in raster order, the lists written by hand (`v3dframe.h`) in the order Mesa writes
+them for such a frame. `tools/v3dframe-check.c`, on the build machine, makes the same lists with
+Mesa's generated packers: 0 bytes differ.

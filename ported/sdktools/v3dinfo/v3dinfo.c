@@ -17,6 +17,7 @@ Abstract:
 #include <winioctl.h>
 #include <stdio.h>
 #include "bcmv3d.h"
+#include "v3dframe.h"
 
 //
 // The path Mesa takes: two buffers made and mapped by this program, a picture written into
@@ -117,6 +118,114 @@ static int BufferTest(HANDLE Device)
     return Ran && Wrong == 0 ? 0 : 5;
 }
 
+static int FrameTest(HANDLE Device)
+{
+    static const ULONG Colours[2] = { 0xFF336699, 0xFF10C040 };
+    static const ULONG Sizes[4] = { FRAME_LISTS_LENGTH, 0x84000, 4096, 128 * 128 * 4 };
+    BCMV3D_CREATE_BO Bo[4];         // the lists, the tile allocation memory, the tile state, the picture
+    BCMV3D_MMAP_BO Map;
+    BCMV3D_SUBMIT_CL Job;
+    BCMV3D_STATS Stats;
+    ULONG Handles[4];
+    FRAME Frame;
+    PUCHAR Lists = NULL;
+    PULONG Picture = NULL;
+    DWORD Returned;
+    DWORD Ticks;
+    ULONG Index;
+    ULONG Pass;
+    ULONG Wrong = 0;
+    ULONG Written = 0;
+    BOOL Ran = TRUE;
+
+    printf("\na frame: no primitive, 128 by 128 cleared to a colour, by the binner and the renderer...\n");
+    fflush(stdout);
+    for (Index = 0; Index < 4; Index += 1) {
+        memset(&Bo[Index], 0, sizeof(Bo[Index])); Bo[Index].size = Sizes[Index];
+        if (!DeviceIoControl(Device, IOCTL_BCMV3D_CREATE_BO, &Bo[Index], sizeof(Bo[Index]), &Bo[Index], sizeof(Bo[Index]),
+                             &Returned, NULL)) {
+            printf("no buffer of %lu bytes: error %lu\n", Sizes[Index], GetLastError());
+            return 6;
+        }
+
+        Handles[Index] = Bo[Index].handle;
+        if (Index == 0 || Index == 3) {
+            memset(&Map, 0, sizeof(Map)); Map.handle = Bo[Index].handle;
+            if (!DeviceIoControl(Device, IOCTL_BCMV3D_MMAP_BO, &Map, sizeof(Map), &Map, sizeof(Map), &Returned, NULL)) {
+                printf("the buffer could not be mapped: error %lu\n", GetLastError());
+                return 6;
+            }
+
+            if (Index == 0) {
+                Lists = (PUCHAR)(ULONG_PTR)Map.offset;
+
+            } else {
+                Picture = (PULONG)(ULONG_PTR)Map.offset;
+            }
+        }
+    }
+
+    printf("lists at %08lx, tile memory %08lx, tile state %08lx, picture %08lx\n", Bo[0].offset, Bo[1].offset, Bo[2].offset,
+           Bo[3].offset);
+    for (Pass = 0; Pass < 2 && Ran; Pass += 1) {
+        memset(Lists, 0, FRAME_LISTS_LENGTH);
+        for (Index = 0; Index < 128 * 128; Index += 1) {
+            Picture[Index] = 0xEEEEEEEE;
+        }
+
+        Frame.Lists = Bo[0].offset;
+        Frame.TileAlloc = Bo[1].offset;
+        Frame.Target = Bo[3].offset;
+        Frame.Width = 128;
+        Frame.Height = 128;
+        Frame.Colour = Colours[Pass];
+        FrameBuild(Lists, &Frame);
+        memset(&Job, 0, sizeof(Job));
+        Job.bcl_start = Bo[0].offset + FRAME_BCL_OFFSET;
+        Job.bcl_end = Frame.BclEnd;
+        Job.rcl_start = Bo[0].offset + FRAME_RCL_OFFSET;
+        Job.rcl_end = Frame.RclEnd;
+        Job.qma = Bo[1].offset;
+        Job.qms = Sizes[1];
+        Job.qts = Bo[2].offset;
+        Job.bo_handles = (ULONGLONG)(ULONG_PTR)Handles;
+        Job.bo_handle_count = 4;
+        Ticks = GetTickCount();
+        if (!DeviceIoControl(Device, IOCTL_BCMV3D_SUBMIT_CL, &Job, sizeof(Job), &Job, sizeof(Job), &Returned, NULL)) {
+            printf("frame %lu: the job failed: error %lu (121: a list hung and the core was reset)\n", Pass + 1, GetLastError());
+            Ran = FALSE;
+        }
+
+        Ticks = GetTickCount() - Ticks;
+        Wrong = 0;
+        Written = 0;
+        for (Index = 0; Index < 128 * 128; Index += 1) {
+            Wrong += Picture[Index] != Colours[Pass];
+            Written += Picture[Index] != 0xEEEEEEEE;
+        }
+
+        printf("frame %lu: colour %08lx, pixels wrong %lu of 16384, written %lu, %lu ms\n", Pass + 1, Colours[Pass], Wrong,
+               Written, Ticks);
+        printf("picture  %08lx %08lx %08lx %08lx\n", Picture[0], Picture[127], Picture[64 * 128 + 64], Picture[16383]);
+        Ran = Ran && Wrong == 0;
+    }
+
+    if (DeviceIoControl(Device, IOCTL_BCMV3D_GET_STATS, NULL, 0, &Stats, sizeof(Stats), &Returned, NULL)) {
+        printf("frames %lu: binning lists %lu, rendering lists %lu; interrupts of the core %lu, status %08lx\n", Stats.ClJobs,
+               Stats.BinJobs, Stats.RenderJobs, Stats.CoreInterrupts, Stats.LastCoreStatus);
+        printf("binner given memory %lu times, resets %lu, stage %lu, errors of the memory unit %lu\n", Stats.Overflows,
+               Stats.Resets, Stats.LastStage, Stats.MmuErrors);
+        if (Stats.Resets != 0 || Stats.MmuErrors != 0) {
+            printf("hung at: CT0CS %08lx CT1CS %08lx CT0CA %08lx CT1CA %08lx ERR_STAT %08lx\n", Stats.HungCs[0], Stats.HungCs[1],
+                   Stats.HungCa[0], Stats.HungCa[1], Stats.HungErrStat);
+            printf("memory unit: MMU_CTL %08lx, violation address %08lx\n", Stats.MmuStatus, Stats.MmuVioAddr);
+        }
+    }
+
+    printf("frame test: %s\n", Ran ? "PASSED" : "FAILED");
+    return Ran ? 0 : 7;
+}
+
 int __cdecl main(int argc, char **argv)
 {
     static const char *Reasons[] = {
@@ -191,7 +300,8 @@ int __cdecl main(int argc, char **argv)
             return 3;
         }
 
-        return BufferTest(Device);
+        Returned = (DWORD)BufferTest(Device);
+        return Returned != 0 ? (int)Returned : FrameTest(Device);
     }
 
     CloseHandle(Device);

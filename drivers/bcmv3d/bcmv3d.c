@@ -106,6 +106,7 @@ typedef struct _V3D_DEVICE {
     KDPC Dpc;
     KEVENT JobDone;
     ULONG InterruptStatus;
+    ULONG CoreStatus;
     LIST_ENTRY BoList;
     ULONG NextHandle;
     BCMV3D_STATS Stats;
@@ -740,8 +741,9 @@ Routine Description:
 
     The interrupt of the core (v3d_hub_irq and v3d_irq of Linux, as far as the
     driver goes): what the hub reports is taken and cleared, the end of a job
-    of the texture formatting unit is passed to the DPC. The interrupts of core
-    0 are masked; one seen all the same is cleared, so that the line falls.
+    of the texture formatting unit is passed to the DPC, and so is what core 0
+    reports of its control lists (the end of binning, the end of rendering,
+    the binner out of memory).
 
 --*/
 
@@ -764,14 +766,17 @@ Routine Description:
 
     if (Core != 0) {
         V3D_WRITE(Device->Core, V3D_CTL_INT_CLR, Core);
+        Device->CoreStatus |= Core;
+        Device->Stats.CoreInterrupts += 1;
     }
 
     if (Hub != 0) {
         V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, Hub);
         Device->InterruptStatus |= Hub;
         Device->Stats.Interrupts += 1;
-        KeInsertQueueDpc(&Device->Dpc, NULL, NULL);
     }
+
+    KeInsertQueueDpc(&Device->Dpc, NULL, NULL);
 
     return TRUE;
 }
@@ -1134,6 +1139,373 @@ Routine Description:
     return STATUS_IO_TIMEOUT;
 }
 
+//
+// The control lists of core 0: thread 0 is the binner, thread 1 the renderer.
+//
+
+#define V3D_CTL_SLCACTL             0x0024
+#define V3D_SLCACTL_ALL             0x0F0F0F0F      // the vertex, the texture data, the uniform and the instruction caches
+#define V3D_CTL_L2TCACTL            0x0030
+#define V3D_L2TCACTL_L2TFLS         0x00000001      // flush, mode 0: all of it
+#define V3D_CTL_INT_MSK_CLR         0x0064
+#define V3D_INT_FRDONE              0x00000001
+#define V3D_INT_FLDONE              0x00000002
+#define V3D_INT_OUTOMEM             0x00000004
+#define V3D_INT_GMPV                0x00000020
+#define V3D_CORE_INTERRUPTS         (V3D_INT_FRDONE | V3D_INT_FLDONE | V3D_INT_OUTOMEM | V3D_INT_GMPV)
+#define V3D_CLE_CT0CS               0x0100
+#define V3D_CLE_CT0CA               0x0110
+#define V3D_CLE_CT0RA               0x0118
+#define V3D_CLE_CT0QTS              0x015C
+#define V3D_CLE_CT0QTS_ENABLE       0x00000002
+#define V3D_CLE_CT0QBA              0x0160
+#define V3D_CLE_CT0QEA              0x0168
+#define V3D_CLE_CT0QMA              0x0170
+#define V3D_CLE_CT0QMS              0x0174
+#define V3D_PTB_BPOA                0x0308
+#define V3D_PTB_BPOS                0x030C
+#define V3D_ERR_STAT                0x0F20
+#define V3D_MMU_CTL_ERRORS          0x08101000      // cap exceeded, invalid entry, write violation
+#define V3D_OVERFLOW_LENGTH         (256 * 1024)    // what Linux gives the binner each time it runs out
+#define V3D_OVERFLOW_MAXIMUM        256
+#define V3D_HANDLES_MAXIMUM         4096
+#define V3D_SLICE_MILLISECONDS      20
+#define V3D_HANG_SLICES             25              // 500 ms without a step of the list: v3d_cl_job_timedout
+#define V3D_JOB_SLICES              1500            // and no job longer than 30 s, stepping or not
+
+static BOOLEAN
+V3dTakeStatus (
+    IN PVOID Context
+    )
+
+/*++
+
+Routine Description:
+
+    What the interrupt gathered, taken and cleared; what stands in the status
+    registers is taken with it, so that a job ends without the interrupt too.
+    Called by KeSynchronizeExecution, or as it is when no interrupt is
+    connected. The context: the device, then the core's bits, then the hub's.
+
+--*/
+
+{
+    PULONG_PTR Take = Context;
+    PV3D_DEVICE Device = (PV3D_DEVICE)Take[0];
+    ULONG Core;
+    ULONG Hub;
+
+    Core = V3D_READ(Device->Core, V3D_CTL_INT_STS);
+    if (Core != 0) {
+        V3D_WRITE(Device->Core, V3D_CTL_INT_CLR, Core);
+    }
+
+    Hub = V3D_READ(Device->Hub, V3D_HUB_INT_STS) & V3D_HUB_INT_MMU;
+    if (Hub != 0) {
+        V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, Hub);
+    }
+
+    Take[1] = Core | Device->CoreStatus;
+    Take[2] = Hub | (Device->InterruptStatus & V3D_HUB_INT_MMU);
+    Device->CoreStatus = 0;
+    Device->InterruptStatus &= ~V3D_HUB_INT_MMU;
+    return TRUE;
+}
+
+static BOOLEAN
+V3dCloseBridge (
+    IN PV3D_DEVICE Device,
+    IN ULONG Register
+    )
+{
+    ULONG Tries;
+
+    V3D_WRITE(Device->Asb, Register, PM_PASSWORD | V3D_READ(Device->Asb, Register) | ASB_REQ_STOP);
+    for (Tries = 0; Tries < 1000; Tries += 1) {
+        if ((V3D_READ(Device->Asb, Register) & ASB_ACK) != 0) {
+            return TRUE;
+        }
+
+        KeStallExecutionProcessor(1);
+    }
+
+    return FALSE;
+}
+
+static BOOLEAN V3dStart (IN PV3D_DEVICE Device);
+
+static VOID
+V3dReset (
+    IN PV3D_DEVICE Device
+    )
+
+/*++
+
+Routine Description:
+
+    The core put through its reset after a job that hung (v3d_gpu_reset, and
+    under it bcm2835_reset_reset: the power domain off and on): the bridge
+    shut, the reset taken and released, the bridge opened, then the memory
+    management unit and the rest set up again. The page table is kept, so the
+    buffers stay where they are.
+
+--*/
+
+{
+    V3D_WRITE(Device->Core, V3D_CTL_INT_MSK_SET, 0xFFFFFFFF);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_SET, 0xFFFFFFFF);
+    V3dCloseBridge(Device, ASB_V3D_S_CTRL);
+    V3dCloseBridge(Device, ASB_V3D_M_CTRL);
+    V3D_WRITE(Device->Pm, PM_GRAFX, PM_PASSWORD | (V3D_READ(Device->Pm, PM_GRAFX) & 0x00FFFFFF & ~PM_V3DRSTN));
+    KeStallExecutionProcessor(100);
+    V3D_WRITE(Device->Pm, PM_GRAFX, PM_PASSWORD | (V3D_READ(Device->Pm, PM_GRAFX) & 0x00FFFFFF) | PM_V3DRSTN);
+    V3dOpenBridge(Device, ASB_V3D_M_CTRL);
+    V3dOpenBridge(Device, ASB_V3D_S_CTRL);
+    Device->Stats.Resets += 1;
+    Device->Started = FALSE;
+    V3dStart(Device);
+}
+
+static ULONG
+V3dWaitList (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN ULONG Thread,
+    IN ULONG Wanted,
+    IN OUT PULONG Overflow,
+    IN OUT PULONG OverflowCount
+    )
+
+/*++
+
+Routine Description:
+
+    The end of a control list waited for. The interrupt wakes the wait; every
+    20 ms the status registers are looked at as well. A binner out of memory
+    is given another 256 KB (v3d_overflow_mem_work), which stay the job's
+    until its rendering is over. An error of the memory management unit is
+    noted and cleared, as v3d_hub_irq does. A list that has not moved for
+    half a second is given up.
+
+Return Value:
+
+    The bits of V3D_CTL_INT_STS seen, the wanted one among them; 0 for a list
+    that hung.
+
+--*/
+
+{
+    LARGE_INTEGER Timeout;
+    ULONG_PTR Take[3];
+    ULONG Address;
+    ULONG Current;
+    ULONG Handle;
+    ULONG Offset;
+    ULONG Return;
+    ULONG Seen = 0;
+    ULONG Slices = 0;
+    ULONG Still = 0;
+
+    Current = V3D_READ(Device->Core, V3D_CLE_CT0CA + 4 * Thread);
+    Return = V3D_READ(Device->Core, V3D_CLE_CT0RA + 4 * Thread);
+    for (;;) {
+        KeClearEvent(&Device->JobDone);
+        Take[0] = (ULONG_PTR)Device;
+        if (Device->Interrupt != NULL) {
+            KeSynchronizeExecution(Device->Interrupt, V3dTakeStatus, Take);
+
+        } else {
+            V3dTakeStatus(Take);
+        }
+
+        Seen |= (ULONG)Take[1];
+        if (Take[2] != 0) {
+            Device->Stats.MmuErrors += 1;
+            Device->Stats.MmuStatus = V3D_READ(Device->Hub, V3D_MMU_CTL);
+            Device->Stats.MmuVioAddr = V3D_READ(Device->Hub, V3D_MMU_VIO_ADDR);
+            V3D_WRITE(Device->Hub, V3D_MMU_CTL, Device->Stats.MmuStatus);
+        }
+
+        if ((Take[1] & V3D_INT_OUTOMEM) != 0 && Thread == 0 && (Seen & Wanted) == 0) {
+            if (*OverflowCount < V3D_OVERFLOW_MAXIMUM &&
+                NT_SUCCESS(V3dCreateBo(Device, Owner, V3D_OVERFLOW_LENGTH, &Handle, &Offset))) {
+
+                Overflow[*OverflowCount] = Handle;
+                *OverflowCount += 1;
+                Device->Stats.Overflows += 1;
+                V3D_WRITE(Device->Core, V3D_PTB_BPOA, Offset);
+                V3D_WRITE(Device->Core, V3D_PTB_BPOS, V3D_OVERFLOW_LENGTH);
+            }
+        }
+
+        if ((Seen & Wanted) != 0) {
+            return Seen;
+        }
+
+        Timeout.QuadPart = -10 * 1000 * V3D_SLICE_MILLISECONDS;
+        if (KeWaitForSingleObject(&Device->JobDone, Executive, KernelMode, FALSE, &Timeout) == STATUS_SUCCESS) {
+            continue;
+        }
+
+        Slices += 1;
+        Still += 1;
+        if (Still >= V3D_HANG_SLICES) {
+            Address = V3D_READ(Device->Core, V3D_CLE_CT0CA + 4 * Thread);
+            Offset = V3D_READ(Device->Core, V3D_CLE_CT0RA + 4 * Thread);
+            if ((Address == Current && Offset == Return) || Slices >= V3D_JOB_SLICES) {
+                return 0;
+            }
+
+            Current = Address;
+            Return = Offset;
+            Still = 0;
+        }
+    }
+}
+
+static NTSTATUS
+V3dSubmitCl (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN PBCMV3D_SUBMIT_CL Job
+    )
+
+/*++
+
+Routine Description:
+
+    A frame (v3d_submit_cl_ioctl, v3d_bin_job_run, v3d_render_job_run): the
+    binning list, if there is one, then the rendering list, each started by
+    the write of its end address and waited for. The buffers named must be
+    the caller's. The job is over when the request returns, so there is
+    nothing to wait for afterwards, and one job runs at a time: the lock of
+    the device is held. The synchronisation objects named in the request are
+    not the driver's business for the same reason.
+
+--*/
+
+{
+    NTSTATUS Status = STATUS_SUCCESS;
+    PULONG Handles = (PULONG)(ULONG_PTR)Job->bo_handles;
+    PULONG Overflow;
+    ULONG OverflowCount = 0;
+    ULONG Handle;
+    ULONG Index;
+    ULONG Seen;
+    PV3D_BO Bo;
+
+    if (Job->bo_handle_count > V3D_HANDLES_MAXIMUM || Job->rcl_start == Job->rcl_end) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    try {
+        if (Job->bo_handle_count != 0) {
+            ProbeForRead(Handles, Job->bo_handle_count * sizeof(ULONG), sizeof(ULONG));
+        }
+
+        for (Index = 0; Index < Job->bo_handle_count; Index += 1) {
+            Handle = Handles[Index];
+            if (V3dFindBo(Device, Owner, Handle) == NULL) {
+                Status = STATUS_INVALID_HANDLE;
+                break;
+            }
+        }
+
+    } except (EXCEPTION_EXECUTE_HANDLER) {
+        Status = GetExceptionCode();
+    }
+
+    if (!NT_SUCCESS(Status)) {
+        return Status;
+    }
+
+    Overflow = ExAllocatePoolWithTag(PagedPool, V3D_OVERFLOW_MAXIMUM * sizeof(ULONG), 'd3vB');
+    if (Overflow == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    Device->Stats.ClJobs += 1;
+    Device->Stats.LastStage = 0;
+    Device->Stats.LastCoreStatus = 0;
+    Device->CoreStatus = 0;
+    V3D_WRITE(Device->Core, V3D_CTL_INT_CLR, V3D_CORE_INTERRUPTS);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_MMU);
+    if (Device->Interrupt != NULL) {
+        V3D_WRITE(Device->Core, V3D_CTL_INT_MSK_CLR, V3D_CORE_INTERRUPTS);
+        V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_CLR, V3D_HUB_INT_MMU);
+    }
+
+    if (Job->bcl_start != Job->bcl_end) {
+
+        //
+        // No overflow memory of an earlier job, nothing in the caches, then the binner.
+        //
+
+        V3D_WRITE(Device->Core, V3D_PTB_BPOS, 0);
+        V3D_WRITE(Device->Core, V3D_CTL_L2TCACTL, V3D_L2TCACTL_L2TFLS);
+        V3D_WRITE(Device->Core, V3D_CTL_SLCACTL, V3D_SLCACTL_ALL);
+        if (Job->qma != 0) {
+            V3D_WRITE(Device->Core, V3D_CLE_CT0QMA, Job->qma);
+            V3D_WRITE(Device->Core, V3D_CLE_CT0QMS, Job->qms);
+        }
+
+        if (Job->qts != 0) {
+            V3D_WRITE(Device->Core, V3D_CLE_CT0QTS, V3D_CLE_CT0QTS_ENABLE | Job->qts);
+        }
+
+        Device->Stats.BinJobs += 1;
+        V3D_WRITE(Device->Core, V3D_CLE_CT0QBA, Job->bcl_start);
+        V3D_WRITE(Device->Core, V3D_CLE_CT0QEA, Job->bcl_end);
+        Seen = V3dWaitList(Device, Owner, 0, V3D_INT_FLDONE, Overflow, &OverflowCount);
+        Device->Stats.LastCoreStatus = Seen;
+        if (Seen == 0) {
+            Device->Stats.LastStage = 1;
+            Status = STATUS_IO_TIMEOUT;
+        }
+    }
+
+    if (NT_SUCCESS(Status)) {
+        V3D_WRITE(Device->Core, V3D_CTL_L2TCACTL, V3D_L2TCACTL_L2TFLS);
+        V3D_WRITE(Device->Core, V3D_CTL_SLCACTL, V3D_SLCACTL_ALL);
+        Device->Stats.RenderJobs += 1;
+        V3D_WRITE(Device->Core, V3D_CLE_CT0QBA + 4, Job->rcl_start);
+        V3D_WRITE(Device->Core, V3D_CLE_CT0QEA + 4, Job->rcl_end);
+        Seen = V3dWaitList(Device, Owner, 1, V3D_INT_FRDONE, Overflow, &OverflowCount);
+        Device->Stats.LastCoreStatus |= Seen << 16;
+        if (Seen == 0) {
+            Device->Stats.LastStage = 2;
+            Status = STATUS_IO_TIMEOUT;
+        }
+    }
+
+    if (!NT_SUCCESS(Status)) {
+
+        //
+        // Where the lists stood, for whoever asks, then the core is taken back.
+        //
+
+        Device->Stats.HungCs[0] = V3D_READ(Device->Core, V3D_CLE_CT0CS);
+        Device->Stats.HungCs[1] = V3D_READ(Device->Core, V3D_CLE_CT0CS + 4);
+        Device->Stats.HungCa[0] = V3D_READ(Device->Core, V3D_CLE_CT0CA);
+        Device->Stats.HungCa[1] = V3D_READ(Device->Core, V3D_CLE_CT0CA + 4);
+        Device->Stats.HungErrStat = V3D_READ(Device->Core, V3D_ERR_STAT);
+        V3dReset(Device);
+
+    } else {
+        V3D_WRITE(Device->Core, V3D_CTL_INT_MSK_SET, 0xFFFFFFFF);
+    }
+
+    for (Index = 0; Index < OverflowCount; Index += 1) {
+        Bo = V3dFindBo(Device, Owner, Overflow[Index]);
+        if (Bo != NULL) {
+            V3dFreeBo(Device, Bo);
+        }
+    }
+
+    ExFreePool(Overflow);
+    return Status;
+}
+
 static NTSTATUS
 V3dRequest (
     IN PV3D_DEVICE Device,
@@ -1172,6 +1544,7 @@ Routine Description:
     case IOCTL_BCMV3D_GET_BO_OFFSET: Length = sizeof(BCMV3D_GET_BO_OFFSET); break;
     case IOCTL_BCMV3D_GEM_CLOSE:     Length = sizeof(BCMV3D_GEM_CLOSE); break;
     case IOCTL_BCMV3D_SUBMIT_TFU:    Length = sizeof(BCMV3D_SUBMIT_TFU); break;
+    case IOCTL_BCMV3D_SUBMIT_CL:     Length = sizeof(BCMV3D_SUBMIT_CL); break;
     case IOCTL_BCMV3D_WAIT_BO:       Length = sizeof(BCMV3D_WAIT_BO); break;
     case IOCTL_BCMV3D_GET_STATS:     Length = sizeof(BCMV3D_STATS); break;
     default:                         return STATUS_INVALID_DEVICE_REQUEST;
@@ -1245,6 +1618,9 @@ Routine Description:
 
     case IOCTL_BCMV3D_SUBMIT_TFU:
         return V3dSubmitTfu(Device, Owner, Buffer);
+
+    case IOCTL_BCMV3D_SUBMIT_CL:
+        return V3dSubmitCl(Device, Owner, Buffer);
 
     case IOCTL_BCMV3D_WAIT_BO:
 
@@ -1397,6 +1773,7 @@ V3dUnload (
     IoDeleteSymbolicLink(&DosName);
     if (Device->Hub != NULL && Device->Started) {
         V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_SET, 0xFFFFFFFF);
+        V3D_WRITE(Device->Core, V3D_CTL_INT_MSK_SET, 0xFFFFFFFF);
     }
 
     if (Device->Interrupt != NULL) {

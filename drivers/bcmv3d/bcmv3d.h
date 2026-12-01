@@ -111,6 +111,18 @@ typedef struct _BCMV3D_SUBMIT_TFU {
     ULONG ioc; ULONG pad2;      // of the core of the Pi 5
 } BCMV3D_SUBMIT_TFU, *PBCMV3D_SUBMIT_TFU;
 
+typedef struct _BCMV3D_SUBMIT_CL {
+    ULONG bcl_start; ULONG bcl_end;     // the binning list, addresses of the core; equal for none
+    ULONG rcl_start; ULONG rcl_end;     // the rendering list
+    ULONG in_sync_bcl; ULONG in_sync_rcl; ULONG out_sync;
+    ULONG qma; ULONG qms;               // the tile allocation memory of the binner, address and size
+    ULONG qts;                          // the tile state data array
+    ULONGLONG bo_handles;               // the address, in the caller, of the handles of the buffers the job uses
+    ULONG bo_handle_count;
+    ULONG flags; ULONG perfmon_id; ULONG pad;
+    ULONGLONG extensions;
+} BCMV3D_SUBMIT_CL, *PBCMV3D_SUBMIT_CL;
+
 typedef struct _BCMV3D_STATS {
     ULONG InterruptConnected;   // 1 when the interrupt of the core was connected
     ULONG Interrupts;           // interrupts taken from the hub
@@ -120,6 +132,20 @@ typedef struct _BCMV3D_STATS {
     ULONG TfuByInterrupt;       // of them, ended by the interrupt
     ULONG TfuByPolling;         // of them, ended by a look at the unit
     ULONG LastStatus;           // the interrupt status of the hub at the end of the last job
+    ULONG CoreInterrupts;       // interrupts taken from core 0
+    ULONG ClJobs;               // frames submitted (SUBMIT_CL)
+    ULONG BinJobs;              // binning lists run
+    ULONG RenderJobs;           // rendering lists run
+    ULONG Overflows;            // times the binner was given more memory
+    ULONG Resets;               // times the core was reset after a list that hung
+    ULONG LastCoreStatus;       // V3D_CTL_INT_STS seen in the last frame: binning, and rendering << 16
+    ULONG LastStage;            // 0 the last frame ended; 1 its binning hung, 2 its rendering
+    ULONG HungCs[2];            // of the last frame that hung: V3D_CLE_CT0CS, CT1CS
+    ULONG HungCa[2];            // V3D_CLE_CT0CA, CT1CA
+    ULONG HungErrStat;          // V3D_ERR_STAT
+    ULONG MmuErrors;            // errors of the memory management unit during frames
+    ULONG MmuStatus;            // V3D_MMU_CTL at the last of them
+    ULONG MmuVioAddr;           // V3D_MMU_VIO_ADDR at the last of them
 } BCMV3D_STATS, *PBCMV3D_STATS;
 
 #endif // _BCMV3D_
