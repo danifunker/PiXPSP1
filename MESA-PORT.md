@@ -341,3 +341,12 @@ wgl front end holds SwapBuffers to the refresh rate (swap interval 1, `wait_swap
 so these are the limit, not the speed. One message at the end of both: "Failed to submit TFU job:
 -1": BCMV3D_SUBMIT_TFU had a pad before `extensions` that Mesa's structure has not (96 bytes
 against 88), so the driver refused the request and Mesa made the mipmaps itself. Taken out.
+
+**card80 (2026-12-01): the setup card with all of the above; delta against card76 1.6 MB.** One
+installation in the emulator (Pi 3, 40 minutes, to the desktop with no dialog): bcmv3d running
+(status 7 there), `glinfo more` on softpipe all right, the adapter at 10.0.2.15, the PiNT and PiXP
+groups in the Start menu. `glinfo more` has a second group, GLSL 1.40 (a vertex array object, a
+matrix, a loop and a texture in the shaders; integers and bit operations; a uniform block; four
+instances; the compiler's words on a wrong shader): on softpipe 28 50 c8 / 22 50 06 / 80 40 20 /
+ff 00 00 and "0:2(15): error: `undeclared' undeclared". Not run on a Pi 4 yet (test5), nor the
+texture unit jobs of Mesa after the structure was put right.
