@@ -331,3 +331,13 @@ one the link kept).
 program, a framebuffer object, 3000 triangles a frame from a vertex buffer; each announced, each
 read back. Reference on softpipe in the emulator: ff 00 00 / 80 00 80 / 28 50 c8 / 80 80 40 /
 80 80 40 / ff ff 00, 24 frames in 5 s; irrtest opengl 3.8 frames a second.
+
+**`glinfo more` and irrtest on the 3D core of a Pi 4 (the user, 2026-12-01): all right.** Depth
+ff 00 00, blending 7f 00 80, texture 28 50 c8, mipmaps 80 80 40, the GLSL program linked and drew
+80 80 40, the framebuffer object ff ff 00; 3000 triangles a frame: 240 frames in 5 s (softpipe in
+the emulator 24); irrtest opengl **47.7 frames a second** (softpipe 3.8; the generic implementation
+of opengl32.dll made 37 in the emulator). Every count is about 48 a second whatever is drawn: the
+wgl front end holds SwapBuffers to the refresh rate (swap interval 1, `wait_swap_interval` sleeps),
+so these are the limit, not the speed. One message at the end of both: "Failed to submit TFU job:
+-1": BCMV3D_SUBMIT_TFU had a pad before `extensions` that Mesa's structure has not (96 bytes
+against 88), so the driver refused the request and Mesa made the mipmaps itself. Taken out.

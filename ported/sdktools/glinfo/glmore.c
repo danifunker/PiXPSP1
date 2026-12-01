@@ -254,6 +254,19 @@ void MoreTests(HDC Dc)
         SwapBuffers(Dc);
     }
 
+    //
+    // Mesa holds SwapBuffers to the refresh rate unless told otherwise (WGL_EXT_swap_control): told here,
+    // so that the count is what the driver can do.
+    //
+
+    {
+        typedef BOOL (WINAPI *SWAP_INTERVAL)(int);
+        SWAP_INTERVAL SwapInterval = (SWAP_INTERVAL)wglGetProcAddress("wglSwapIntervalEXT");
+
+        printf("swap interval: %s\n", SwapInterval == NULL ? "the driver has no wglSwapIntervalEXT" :
+               SwapInterval(0) ? "set to 0, no waiting for the refresh" : "wglSwapIntervalEXT(0) failed");
+    }
+
     Announce("3000 triangles a frame from a vertex buffer, 5 seconds");
     for (i = 0; i < 3000; i += 1) {
         float cx = (float)(i % 60) / 30.0f - 0.98f;
