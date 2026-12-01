@@ -205,3 +205,12 @@ on those it reports 3 and reads nothing).
 
 `pixp-src/mesa/mesa-24.0.9` (archive.mesa3d.org, sha256 51aa686c...582ca4c), `pixp-src/linux-vc4` (files of
 raspberrypi/linux, branch rpi-6.6.y: drm/vc4, drm/v3d, raspberrypi-power.c, the uapi headers).
+
+**The first job (2026-12-01, built, not run on a Pi 4 yet).** `IOCTL_BCMV3D_SELF_TEST` (`v3dinfo test`):
+the page table of the core's memory management unit (4 MB, contiguous, not cached, below 1 GB; a scratch
+page for illegal addresses), the unit enabled as `v3d_mmu_set_page_table` does, two pages entered, and the
+texture formatting unit asked to make a 16 by 16 RGBA8 texture in linear tile order of a raster picture
+(`v3d_tfu_job_run`; ICFG raster and texture type 4, IOA format 3). The interrupts of the hub stay masked
+and the end of the job is polled in V3D_HUB_INT_STS; the texture is compared with the picture pixel by
+pixel. v3dinfo prints MMU_CTL, the violation address, TFU_CS before and after, INT_STS, the wait and the
+count of wrong pixels. On the emulated Pi 3 the driver loads, answers status 7, stops and loads again.

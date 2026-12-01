@@ -18,7 +18,7 @@ Abstract:
 #include <stdio.h>
 #include "bcmv3d.h"
 
-int __cdecl main(void)
+int __cdecl main(int argc, char **argv)
 {
     static const char *Reasons[] = {
         "the core answers",
@@ -64,5 +64,34 @@ int __cdecl main(void)
     }
 
     CloseHandle(Device);
+    if (Info.Status == BCMV3D_READY && argc > 1 && _stricmp(argv[1], "test") == 0) {
+        static const char *Results[] = {
+            "PASSED: the core made the texture, and it is the picture",
+            "the core does not answer",
+            "no contiguous memory for the page table or the pictures",
+            "the memory management unit did not finish its flush",
+            "the texture unit never reported the job done",
+            "the job ended and the texture is not the picture",
+        };
+        BCMV3D_TEST Test;
+
+        printf("\nasking the core for its first job (page table, then a 16 by 16 texture)...\n");
+        fflush(stdout);
+        if (!DeviceIoControl(Device, IOCTL_BCMV3D_SELF_TEST, NULL, 0, &Test, sizeof(Test), &Returned, NULL)) {
+            printf("the request failed: error %lu\n", GetLastError());
+            return 1;
+        }
+
+        printf("test %lu: %s\n", Test.Status, Test.Status < 6 ? Results[Test.Status] : "?");
+        printf("page table at %08lx, MMU_CTL %08lx, violation address %08lx\n", Test.PageTablePhysical, Test.MmuCtl,
+               Test.MmuVioAddr);
+        printf("TFU_CS %08lx -> %08lx, INT_STS %08lx, waited %lu us\n", Test.TfuCs[0], Test.TfuCs[1], Test.IntSts,
+               Test.Microseconds);
+        printf("pixels wrong %lu of 256, written %lu\n", Test.Mismatches, Test.Changed);
+        printf("picture  %08lx %08lx %08lx %08lx\n", Test.Source[0], Test.Source[1], Test.Source[2], Test.Source[3]);
+        printf("texture  %08lx %08lx %08lx %08lx\n", Test.Target[0], Test.Target[1], Test.Target[2], Test.Target[3]);
+        return Test.Status == BCMV3D_TEST_PASSED ? 0 : 3;
+    }
+
     return Info.Status == BCMV3D_READY ? 0 : 2;
 }

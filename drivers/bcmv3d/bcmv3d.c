@@ -97,6 +97,10 @@ typedef struct _V3D_DEVICE {
     PUCHAR Core;
     PUCHAR Pm;
     PUCHAR Asb;
+    PULONG PageTable;
+    ULONG PageTablePhysical;
+    PVOID Scratch;
+    ULONG ScratchPhysical;
     CM_BCMSOUND_DEVICE_DATA Board;
     BOOLEAN BoardFound;
     BCMV3D_INFO Info;
@@ -402,6 +406,284 @@ Routine Description:
     Info->Status = Info->HubIdent[1] == V3D_NO_ANSWER ? BCMV3D_NO_ANSWER : BCMV3D_READY;
 }
 
+//
+// The memory management unit of the core and the texture formatting unit (v3d_mmu.c,
+// v3d_sched.c and v3d_regs.h of Linux). All in the hub.
+//
+
+#define V3D_HUB_INT_STS             0x0050
+#define V3D_HUB_INT_CLR             0x0058
+#define V3D_HUB_INT_MSK_SET         0x0060
+#define V3D_HUB_INT_TFUC            0x00000002
+#define V3D_HUB_INT_ALL             0x0000003F
+#define V3D_TFU_CS                  0x0400
+#define V3D_TFU_CS_BUSY             0x00000001
+#define V3D_TFU_ICFG                0x0408
+#define V3D_TFU_ICFG_IOC            0x00000001
+#define V3D_TFU_IIA                 0x040C
+#define V3D_TFU_ICA                 0x0410
+#define V3D_TFU_IIS                 0x0414
+#define V3D_TFU_IUA                 0x0418
+#define V3D_TFU_IOA                 0x041C
+#define V3D_TFU_IOS                 0x0420
+#define V3D_TFU_COEF0               0x0424
+#define V3D_MMUC_CONTROL            0x1000
+#define V3D_MMUC_CONTROL_FLUSHING   0x00000004
+#define V3D_MMUC_CONTROL_FLUSH      0x00000002
+#define V3D_MMUC_CONTROL_ENABLE     0x00000001
+#define V3D_MMU_CTL                 0x1200
+#define V3D_MMU_CTL_SETUP           0x060D0C01  // enable; invalid entry, write violation and cap: abort and interrupt
+#define V3D_MMU_CTL_PT_INVALID_EN   0x00010000
+#define V3D_MMU_CTL_TLB_CLEARING    0x00000080
+#define V3D_MMU_CTL_TLB_CLEAR       0x00000004
+#define V3D_MMU_PT_PA_BASE          0x1204
+#define V3D_MMU_ILLEGAL_ADDR        0x1230
+#define V3D_MMU_ILLEGAL_ADDR_ENABLE 0x80000000
+#define V3D_MMU_VIO_ADDR            0x1234
+#define V3D_MMU_PAGE_SHIFT          12
+#define V3D_PT_LENGTH               (4096 * 1024)   // an entry for each 4 KB page of the 4 GB of the core
+#define V3D_PTE_WRITEABLE           0x20000000
+#define V3D_PTE_VALID               0x10000000
+#define V3D_CTL_L2TFLSTA            0x0034
+#define V3D_CTL_L2TFLEND            0x0038
+
+//
+// The test job: a 16 by 16 picture of RGBA8 in raster order made a texture in linear tile
+// order (the micro tiles of 4 by 4 pixels one after another), which is the same bytes moved.
+//
+
+#define TEST_SIDE                   16
+#define TEST_SOURCE_PAGE            1
+#define TEST_TARGET_PAGE            2
+#define TFU_ICFG_RASTER_RGBA8       (4 << 9)        // format raster (0 << 18), texture type RGBA8
+#define TFU_IOA_LINEARTILE          (3 << 3)
+
+static BOOLEAN
+V3dWaitClear (
+    IN PV3D_DEVICE Device,
+    IN ULONG Register,
+    IN ULONG Bits
+    )
+{
+    ULONG Tries;
+
+    for (Tries = 0; Tries < 100000; Tries += 1) {
+        if ((V3D_READ(Device->Hub, Register) & Bits) == 0) {
+            return TRUE;
+        }
+
+        KeStallExecutionProcessor(1);
+    }
+
+    return FALSE;
+}
+
+static BOOLEAN
+V3dMmuFlush (
+    IN PV3D_DEVICE Device
+    )
+{
+    V3D_WRITE(Device->Hub, V3D_MMUC_CONTROL, V3D_MMUC_CONTROL_FLUSH | V3D_MMUC_CONTROL_ENABLE);
+    if (!V3dWaitClear(Device, V3D_MMUC_CONTROL, V3D_MMUC_CONTROL_FLUSHING)) {
+        return FALSE;
+    }
+
+    V3D_WRITE(Device->Hub, V3D_MMU_CTL, V3D_READ(Device->Hub, V3D_MMU_CTL) | V3D_MMU_CTL_TLB_CLEAR);
+    return V3dWaitClear(Device, V3D_MMU_CTL, V3D_MMU_CTL_TLB_CLEARING);
+}
+
+static PVOID
+V3dAllocate (
+    IN ULONG Length,
+    OUT PULONG Physical
+    )
+
+/*++
+
+Routine Description:
+
+    Memory for the core: contiguous, in the first gigabyte (the addresses of
+    the bus of the core are the physical ones, bcm2711-rpi-ds.dtsi), not
+    cached, so that what the core writes is what is read.
+
+--*/
+
+{
+    PHYSICAL_ADDRESS Lowest;
+    PHYSICAL_ADDRESS Highest;
+    PHYSICAL_ADDRESS Boundary;
+    PVOID Memory;
+
+    Lowest.QuadPart = 0;
+    Highest.QuadPart = 0x3AFFFFFF;
+    Boundary.QuadPart = 0;
+    Memory = MmAllocateContiguousMemorySpecifyCache(Length, Lowest, Highest, Boundary, MmNonCached);
+    if (Memory != NULL) {
+        RtlZeroMemory(Memory, Length);
+        *Physical = MmGetPhysicalAddress(Memory).LowPart;
+    }
+
+    return Memory;
+}
+
+static VOID
+V3dSelfTest (
+    IN PV3D_DEVICE Device,
+    OUT PBCMV3D_TEST Test
+    )
+
+/*++
+
+Routine Description:
+
+    The first work asked of the core: its memory management unit given a page
+    table (v3d_mmu_set_page_table of Linux), two pages entered in it, and the
+    texture formatting unit told to make a texture in the second of the
+    picture in the first (v3d_tfu_job_run). The interrupts of the hub stay
+    masked: the end of the job is polled.
+
+--*/
+
+{
+    PUCHAR Source;
+    PUCHAR Target;
+    ULONG SourcePhysical;
+    ULONG TargetPhysical;
+    ULONG Tries;
+    ULONG X;
+    ULONG Y;
+
+    RtlZeroMemory(Test, sizeof(BCMV3D_TEST));
+    if (Device->Info.Status != BCMV3D_READY) {
+        Test->Status = BCMV3D_TEST_NO_CORE;
+        return;
+    }
+
+    if (Device->PageTable == NULL) {
+        Device->PageTable = V3dAllocate(V3D_PT_LENGTH, &Device->PageTablePhysical);
+        Device->Scratch = V3dAllocate(PAGE_SIZE, &Device->ScratchPhysical);
+    }
+
+    Source = V3dAllocate(PAGE_SIZE, &SourcePhysical);
+    Target = V3dAllocate(PAGE_SIZE, &TargetPhysical);
+    if (Device->PageTable == NULL || Device->Scratch == NULL || Source == NULL || Target == NULL) {
+        Test->Status = BCMV3D_TEST_NO_MEMORY;
+        goto Done;
+    }
+
+    Test->PageTablePhysical = Device->PageTablePhysical;
+
+    //
+    // v3d_init_core, v3d_irq_reset with nothing let through, v3d_mmu_set_page_table.
+    //
+
+    V3D_WRITE(Device->Core, V3D_CTL_L2TFLSTA, 0);
+    V3D_WRITE(Device->Core, V3D_CTL_L2TFLEND, 0xFFFFFFFF);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_SET, 0xFFFFFFFF);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_ALL);
+
+    Device->PageTable[TEST_SOURCE_PAGE] = V3D_PTE_VALID | V3D_PTE_WRITEABLE | (SourcePhysical >> V3D_MMU_PAGE_SHIFT);
+    Device->PageTable[TEST_TARGET_PAGE] = V3D_PTE_VALID | V3D_PTE_WRITEABLE | (TargetPhysical >> V3D_MMU_PAGE_SHIFT);
+    V3D_WRITE(Device->Hub, V3D_MMU_PT_PA_BASE, Device->PageTablePhysical >> V3D_MMU_PAGE_SHIFT);
+    V3D_WRITE(Device->Hub, V3D_MMU_CTL, V3D_MMU_CTL_SETUP | V3D_MMU_CTL_PT_INVALID_EN);
+    V3D_WRITE(Device->Hub, V3D_MMU_ILLEGAL_ADDR,
+              (Device->ScratchPhysical >> V3D_MMU_PAGE_SHIFT) | V3D_MMU_ILLEGAL_ADDR_ENABLE);
+    V3D_WRITE(Device->Hub, V3D_MMUC_CONTROL, V3D_MMUC_CONTROL_ENABLE);
+    if (!V3dMmuFlush(Device)) {
+        Test->MmuCtl = V3D_READ(Device->Hub, V3D_MMU_CTL);
+        Test->Status = BCMV3D_TEST_MMU_STUCK;
+        goto Unmap;
+    }
+
+    for (Y = 0; Y < TEST_SIDE; Y += 1) {
+        for (X = 0; X < TEST_SIDE; X += 1) {
+            ((PULONG)Source)[Y * TEST_SIDE + X] = 0xA5000000 | (Y << 16) | (X << 8) | (X ^ Y);
+        }
+    }
+
+    RtlFillMemory(Target, TEST_SIDE * TEST_SIDE * sizeof(ULONG), 0xEE);
+    Test->TfuCs[0] = V3D_READ(Device->Hub, V3D_TFU_CS);
+
+    V3D_WRITE(Device->Hub, V3D_TFU_IIA, TEST_SOURCE_PAGE << V3D_MMU_PAGE_SHIFT);
+    V3D_WRITE(Device->Hub, V3D_TFU_IIS, TEST_SIDE);
+    V3D_WRITE(Device->Hub, V3D_TFU_ICA, 0);
+    V3D_WRITE(Device->Hub, V3D_TFU_IUA, 0);
+    V3D_WRITE(Device->Hub, V3D_TFU_IOA, (TEST_TARGET_PAGE << V3D_MMU_PAGE_SHIFT) | TFU_IOA_LINEARTILE);
+    V3D_WRITE(Device->Hub, V3D_TFU_IOS, (TEST_SIDE << 16) | TEST_SIDE);
+    V3D_WRITE(Device->Hub, V3D_TFU_COEF0, 0);
+    V3D_WRITE(Device->Hub, V3D_TFU_ICFG, TFU_ICFG_RASTER_RGBA8 | V3D_TFU_ICFG_IOC);
+
+    for (Tries = 0; Tries < 200000; Tries += 1) {
+        Test->IntSts = V3D_READ(Device->Hub, V3D_HUB_INT_STS);
+        if ((Test->IntSts & V3D_HUB_INT_TFUC) != 0) {
+            break;
+        }
+
+        KeStallExecutionProcessor(1);
+    }
+
+    Test->Microseconds = Tries;
+    Test->TfuCs[1] = V3D_READ(Device->Hub, V3D_TFU_CS);
+    Test->MmuCtl = V3D_READ(Device->Hub, V3D_MMU_CTL);
+    Test->MmuVioAddr = V3D_READ(Device->Hub, V3D_MMU_VIO_ADDR);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_ALL);
+
+    //
+    // The texture against the picture: the pixel (X, Y) is in micro tile Y/4 * 4 + X/4, at
+    // (Y%4) * 4 + X%4 in it.
+    //
+
+    for (Y = 0; Y < TEST_SIDE; Y += 1) {
+        for (X = 0; X < TEST_SIDE; X += 1) {
+            ULONG Tile = (Y / 4) * (TEST_SIDE / 4) + X / 4;
+            ULONG Written = ((PULONG)Target)[Tile * 16 + (Y % 4) * 4 + X % 4];
+
+            if (Written != ((PULONG)Source)[Y * TEST_SIDE + X]) {
+                Test->Mismatches += 1;
+            }
+
+            if (Written != 0xEEEEEEEE) {
+                Test->Changed += 1;
+            }
+        }
+    }
+
+    Test->Target[0] = ((PULONG)Target)[0];
+    Test->Target[1] = ((PULONG)Target)[1];
+    Test->Target[2] = ((PULONG)Target)[16];
+    Test->Target[3] = ((PULONG)Target)[255];
+    Test->Source[0] = ((PULONG)Source)[0];
+    Test->Source[1] = ((PULONG)Source)[1];
+    Test->Source[2] = ((PULONG)Source)[4];
+    Test->Source[3] = ((PULONG)Source)[255];
+    if ((Test->IntSts & V3D_HUB_INT_TFUC) == 0) {
+        Test->Status = BCMV3D_TEST_NO_END;
+    } else if (Test->Mismatches != 0) {
+        Test->Status = BCMV3D_TEST_WRONG;
+    } else {
+        Test->Status = BCMV3D_TEST_PASSED;
+    }
+
+Unmap:
+
+    //
+    // The two pages out of the table again before they are freed.
+    //
+
+    Device->PageTable[TEST_SOURCE_PAGE] = 0;
+    Device->PageTable[TEST_TARGET_PAGE] = 0;
+    V3dMmuFlush(Device);
+
+Done:
+    if (Source != NULL) {
+        MmFreeContiguousMemorySpecifyCache(Source, PAGE_SIZE, MmNonCached);
+    }
+
+    if (Target != NULL) {
+        MmFreeContiguousMemorySpecifyCache(Target, PAGE_SIZE, MmNonCached);
+    }
+}
+
 static NTSTATUS
 V3dCreateClose (
     IN PDEVICE_OBJECT DeviceObject,
@@ -447,6 +729,25 @@ V3dDeviceControl (
         Status = STATUS_SUCCESS;
         break;
 
+    case IOCTL_BCMV3D_SELF_TEST:
+        if (Stack->Parameters.DeviceIoControl.OutputBufferLength < sizeof(BCMV3D_TEST)) {
+            Status = STATUS_BUFFER_TOO_SMALL;
+            break;
+        }
+
+        ExAcquireFastMutex(&Device->Lock);
+        if (Device->Info.Status != BCMV3D_READY || !Device->Probed) {
+            RtlZeroMemory(&Device->Info, sizeof(BCMV3D_INFO));
+            V3dProbe(Device);
+            Device->Probed = TRUE;
+        }
+
+        V3dSelfTest(Device, (PBCMV3D_TEST)Irp->AssociatedIrp.SystemBuffer);
+        ExReleaseFastMutex(&Device->Lock);
+        Information = sizeof(BCMV3D_TEST);
+        Status = STATUS_SUCCESS;
+        break;
+
     default:
         break;
     }
@@ -468,6 +769,18 @@ V3dUnload (
 
     RtlInitUnicodeString(&DosName, BCMV3D_DOS_NAME);
     IoDeleteSymbolicLink(&DosName);
+    if (Device->PageTable != NULL) {
+        if (Device->Hub != NULL) {
+            V3D_WRITE(Device->Hub, V3D_MMU_CTL, 0);
+        }
+
+        MmFreeContiguousMemorySpecifyCache(Device->PageTable, V3D_PT_LENGTH, MmNonCached);
+    }
+
+    if (Device->Scratch != NULL) {
+        MmFreeContiguousMemorySpecifyCache(Device->Scratch, PAGE_SIZE, MmNonCached);
+    }
+
     if (Device->Hub != NULL) {
         MmUnmapIoSpace(Device->Hub, V3D_HUB_LENGTH);
     }
