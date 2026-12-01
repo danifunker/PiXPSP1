@@ -106,8 +106,8 @@ typedef struct _BCMV3D_WAIT_BO { ULONG handle; ULONG pad; ULONGLONG timeout_ns; 
 typedef struct _BCMV3D_SUBMIT_TFU {
     ULONG icfg; ULONG iia; ULONG iis; ULONG ica; ULONG iua; ULONG ioa; ULONG ios; ULONG coef[4];
     ULONG bo_handles[4];        // the first is the one written, the others are read; 0 for none
-    ULONG in_sync; ULONG out_sync; ULONG flags; ULONG pad;
-    ULONGLONG extensions;
+    ULONG in_sync; ULONG out_sync; ULONG flags;
+    ULONGLONG extensions;       // (at offset 72: no padding before it, the structure is 88 bytes as Mesa's)
     ULONG ioc; ULONG pad2;      // of the core of the Pi 5
 } BCMV3D_SUBMIT_TFU, *PBCMV3D_SUBMIT_TFU;
 
