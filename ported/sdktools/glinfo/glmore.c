@@ -84,6 +84,229 @@ static void Begin(void)
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
+//
+// GLSL beyond the first program: version 1.40 with a vertex array object, a matrix, a loop and a
+// texture; integers and their bit operations; a uniform block; instances; and what the compiler says
+// of a wrong shader.
+//
+
+typedef void (WINAPI *BIND_ATTRIB_LOCATION)(unsigned int, unsigned int, const char *);
+typedef void (WINAPI *VERTEX_ATTRIB_POINTER)(unsigned int, int, unsigned int, unsigned char, int, const void *);
+typedef void (WINAPI *ENABLE_VERTEX_ATTRIB_ARRAY)(unsigned int);
+typedef void (WINAPI *BIND_VERTEX_ARRAY)(unsigned int);
+typedef void (WINAPI *UNIFORM_MATRIX_4FV)(int, int, unsigned char, const float *);
+typedef void (WINAPI *UNIFORM_1I)(int, int);
+typedef void (WINAPI *UNIFORM_1F)(int, float);
+typedef void (WINAPI *DRAW_ARRAYS_INSTANCED)(unsigned int, int, int, int);
+typedef unsigned int (WINAPI *GET_UNIFORM_BLOCK_INDEX)(unsigned int, const char *);
+typedef void (WINAPI *UNIFORM_BLOCK_BINDING)(unsigned int, unsigned int, unsigned int);
+typedef void (WINAPI *BIND_BUFFER_BASE)(unsigned int, unsigned int, unsigned int);
+
+#define GL_UNIFORM_BUFFER_  0x8A11
+
+static unsigned int BuildProgram(const char *Name, const char *VertexText, const char *FragmentText)
+{
+    CREATE_SHADER CreateShader = (CREATE_SHADER)wglGetProcAddress("glCreateShader");
+    SHADER_SOURCE ShaderSource = (SHADER_SOURCE)wglGetProcAddress("glShaderSource");
+    COMPILE_SHADER CompileShader = (COMPILE_SHADER)wglGetProcAddress("glCompileShader");
+    GET_SHADER_IV GetShaderiv = (GET_SHADER_IV)wglGetProcAddress("glGetShaderiv");
+    GET_SHADER_IV GetProgramiv = (GET_SHADER_IV)wglGetProcAddress("glGetProgramiv");
+    GET_INFO_LOG GetShaderInfoLog = (GET_INFO_LOG)wglGetProcAddress("glGetShaderInfoLog");
+    GET_INFO_LOG GetProgramInfoLog = (GET_INFO_LOG)wglGetProcAddress("glGetProgramInfoLog");
+    CREATE_PROGRAM CreateProgram = (CREATE_PROGRAM)wglGetProcAddress("glCreateProgram");
+    ATTACH_SHADER AttachShader = (ATTACH_SHADER)wglGetProcAddress("glAttachShader");
+    LINK_PROGRAM LinkProgram = (LINK_PROGRAM)wglGetProcAddress("glLinkProgram");
+    BIND_ATTRIB_LOCATION BindAttribLocation = (BIND_ATTRIB_LOCATION)wglGetProcAddress("glBindAttribLocation");
+    const char *Text[2];
+    unsigned int Program;
+    unsigned int Shader;
+    char Log[300];
+    int Status;
+    int i;
+
+    Text[0] = VertexText;
+    Text[1] = FragmentText;
+    Program = CreateProgram();
+    for (i = 0; i < 2; i += 1) {
+        Shader = CreateShader(i == 0 ? GL_VERTEX_SHADER_ : GL_FRAGMENT_SHADER_);
+        ShaderSource(Shader, 1, &Text[i], NULL);
+        CompileShader(Shader);
+        Status = 0;
+        GetShaderiv(Shader, GL_COMPILE_STATUS_, &Status);
+        if (!Status) {
+            Log[0] = 0;
+            GetShaderInfoLog(Shader, sizeof(Log), NULL, Log);
+            printf("%s: the %s shader did not compile: %s\n", Name, i == 0 ? "vertex" : "fragment", Log);
+        }
+
+        AttachShader(Program, Shader);
+    }
+
+    BindAttribLocation(Program, 0, "position");
+    LinkProgram(Program);
+    Status = 0;
+    GetProgramiv(Program, GL_LINK_STATUS_, &Status);
+    if (!Status) {
+        Log[0] = 0;
+        GetProgramInfoLog(Program, sizeof(Log), NULL, Log);
+        printf("%s: the program did NOT link: %s\n", Name, Log);
+    }
+
+    fflush(stdout);
+    return Program;
+}
+
+static void GlslTests(HDC Dc, unsigned int Checker)
+{
+    static const float Corners[8] = { -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f };
+    static const float Matrix[16] = { 0.9f, 0, 0, 0,  0, 0.9f, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1 };
+    static const float Block[8] = { 1.0f, 0.5f, 0.25f, 1.0f,  0.5f, 0, 0, 0 };
+    static const char *Vertex =
+        "#version 140\n"
+        "in vec2 position;\n"
+        "uniform mat4 transform;\n"
+        "out vec2 coordinate;\n"
+        "flat out int instance;\n"
+        "void main() {\n"
+        "    coordinate = position * 0.5 + 0.5;\n"
+        "    instance = gl_InstanceID;\n"
+        "    gl_Position = transform * vec4(position, 0.0, 1.0);\n"
+        "}\n";
+    static const char *Textured =
+        "#version 140\n"
+        "in vec2 coordinate;\n"
+        "uniform sampler2D picture;\n"
+        "uniform float gain;\n"
+        "out vec4 colour;\n"
+        "void main() {\n"
+        "    float sum = 0.0;\n"
+        "    for (int i = 0; i < 4; i++) sum += 0.125;\n"
+        "    colour = vec4(texture(picture, coordinate).rgb * (sum + gain), 1.0);\n"
+        "}\n";
+    static const char *Integers =
+        "#version 140\n"
+        "uniform int value;\n"
+        "out vec4 colour;\n"
+        "void main() {\n"
+        "    int b = (value >> 1) ^ 0x0F;\n"
+        "    colour = vec4(float(b) / 255.0, float(value & 0xF0) / 255.0, float(uint(value) % 7u) / 255.0, 1.0);\n"
+        "}\n";
+    static const char *Blocked =
+        "#version 140\n"
+        "uniform Tint { vec4 tint; float scale; };\n"
+        "out vec4 colour;\n"
+        "void main() { colour = vec4(tint.rgb * scale, 1.0); }\n";
+    static const char *Instanced =
+        "#version 140\n"
+        "flat in int instance;\n"
+        "out vec4 colour;\n"
+        "void main() { colour = vec4(float(instance) / 3.0, 0.0, 1.0 - float(instance) / 3.0, 1.0); }\n";
+    static const char *Wrong =
+        "#version 140\n"
+        "void main() { undeclared = 1.5; }\n";
+    USE_PROGRAM UseProgram = (USE_PROGRAM)wglGetProcAddress("glUseProgram");
+    GET_UNIFORM_LOCATION GetUniformLocation = (GET_UNIFORM_LOCATION)wglGetProcAddress("glGetUniformLocation");
+    GEN_OBJECTS GenBuffers = (GEN_OBJECTS)wglGetProcAddress("glGenBuffers");
+    BIND_OBJECT BindBuffer = (BIND_OBJECT)wglGetProcAddress("glBindBuffer");
+    BUFFER_DATA BufferData = (BUFFER_DATA)wglGetProcAddress("glBufferData");
+    GEN_OBJECTS GenVertexArrays = (GEN_OBJECTS)wglGetProcAddress("glGenVertexArrays");
+    BIND_VERTEX_ARRAY BindVertexArray = (BIND_VERTEX_ARRAY)wglGetProcAddress("glBindVertexArray");
+    VERTEX_ATTRIB_POINTER VertexAttribPointer = (VERTEX_ATTRIB_POINTER)wglGetProcAddress("glVertexAttribPointer");
+    ENABLE_VERTEX_ATTRIB_ARRAY EnableVertexAttribArray = (ENABLE_VERTEX_ATTRIB_ARRAY)wglGetProcAddress("glEnableVertexAttribArray");
+    UNIFORM_MATRIX_4FV UniformMatrix4fv = (UNIFORM_MATRIX_4FV)wglGetProcAddress("glUniformMatrix4fv");
+    UNIFORM_1I Uniform1i = (UNIFORM_1I)wglGetProcAddress("glUniform1i");
+    UNIFORM_1F Uniform1f = (UNIFORM_1F)wglGetProcAddress("glUniform1f");
+    DRAW_ARRAYS_INSTANCED DrawArraysInstanced = (DRAW_ARRAYS_INSTANCED)wglGetProcAddress("glDrawArraysInstanced");
+    GET_UNIFORM_BLOCK_INDEX GetUniformBlockIndex = (GET_UNIFORM_BLOCK_INDEX)wglGetProcAddress("glGetUniformBlockIndex");
+    UNIFORM_BLOCK_BINDING UniformBlockBinding = (UNIFORM_BLOCK_BINDING)wglGetProcAddress("glUniformBlockBinding");
+    BIND_BUFFER_BASE BindBufferBase = (BIND_BUFFER_BASE)wglGetProcAddress("glBindBufferBase");
+    CREATE_SHADER CreateShader = (CREATE_SHADER)wglGetProcAddress("glCreateShader");
+    SHADER_SOURCE ShaderSource = (SHADER_SOURCE)wglGetProcAddress("glShaderSource");
+    COMPILE_SHADER CompileShader = (COMPILE_SHADER)wglGetProcAddress("glCompileShader");
+    GET_INFO_LOG GetShaderInfoLog = (GET_INFO_LOG)wglGetProcAddress("glGetShaderInfoLog");
+    unsigned int Program;
+    unsigned int Buffers[2];
+    unsigned int Array;
+    unsigned int Shader;
+    char Log[200];
+
+    Announce("GLSL 1.40");
+    if (UseProgram == NULL || GenVertexArrays == NULL || BindVertexArray == NULL || VertexAttribPointer == NULL ||
+        EnableVertexAttribArray == NULL || UniformMatrix4fv == NULL || Uniform1i == NULL || Uniform1f == NULL ||
+        DrawArraysInstanced == NULL || GetUniformBlockIndex == NULL || UniformBlockBinding == NULL || BindBufferBase == NULL ||
+        GenBuffers == NULL || BindBuffer == NULL || BufferData == NULL || GetUniformLocation == NULL || CreateShader == NULL) {
+
+        printf("GLSL 1.40: the driver does not give the calls\n");
+        return;
+    }
+
+    GenVertexArrays(1, &Array);
+    BindVertexArray(Array);
+    GenBuffers(2, Buffers);
+    BindBuffer(GL_ARRAY_BUFFER_, Buffers[0]);
+    BufferData(GL_ARRAY_BUFFER_, sizeof(Corners), Corners, GL_STATIC_DRAW_);
+    VertexAttribPointer(0, 2, GL_FLOAT, 0, 0, NULL);
+    EnableVertexAttribArray(0);
+
+    Announce("a matrix, a loop and a texture in the shaders, the corners from a vertex array object");
+    Program = BuildProgram("matrix, loop, texture", Vertex, Textured);
+    Begin();
+    UseProgram(Program);
+    UniformMatrix4fv(GetUniformLocation(Program, "transform"), 1, 0, Matrix);
+    Uniform1i(GetUniformLocation(Program, "picture"), 0);
+    Uniform1f(GetUniformLocation(Program, "gain"), 0.5f);
+    glBindTexture(GL_TEXTURE_2D, Checker);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    Report("matrix, loop, texture", "28 50 c8 ff is right: the blue square of the texture");
+    SwapBuffers(Dc);
+
+    Announce("integers and bit operations");
+    Program = BuildProgram("integers", Vertex, Integers);
+    Begin();
+    UseProgram(Program);
+    UniformMatrix4fv(GetUniformLocation(Program, "transform"), 1, 0, Matrix);
+    Uniform1i(GetUniformLocation(Program, "value"), 0x5A);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    Report("integers", "22 50 06 ff is right");
+    SwapBuffers(Dc);
+
+    Announce("a uniform block");
+    Program = BuildProgram("uniform block", Vertex, Blocked);
+    Begin();
+    UseProgram(Program);
+    UniformMatrix4fv(GetUniformLocation(Program, "transform"), 1, 0, Matrix);
+    BindBuffer(GL_UNIFORM_BUFFER_, Buffers[1]);
+    BufferData(GL_UNIFORM_BUFFER_, sizeof(Block), Block, GL_STATIC_DRAW_);
+    UniformBlockBinding(Program, GetUniformBlockIndex(Program, "Tint"), 2);
+    BindBufferBase(GL_UNIFORM_BUFFER_, 2, Buffers[1]);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    Report("uniform block", "about 80 40 20");
+    SwapBuffers(Dc);
+
+    Announce("four instances, the last on top");
+    Program = BuildProgram("instances", Vertex, Instanced);
+    Begin();
+    UseProgram(Program);
+    UniformMatrix4fv(GetUniformLocation(Program, "transform"), 1, 0, Matrix);
+    DrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, 4);
+    Report("instances", "ff 00 00 ff is right");
+    SwapBuffers(Dc);
+
+    UseProgram(0);
+    BindVertexArray(0);
+    BindBuffer(GL_ARRAY_BUFFER_, 0);
+
+    Announce("a wrong shader (the compiler must say what is wrong, with the name and a place)");
+    Shader = CreateShader(GL_FRAGMENT_SHADER_);
+    ShaderSource(Shader, 1, &Wrong, NULL);
+    CompileShader(Shader);
+    Log[0] = 0;
+    GetShaderInfoLog(Shader, sizeof(Log), NULL, Log);
+    printf("wrong shader: the compiler says: %s", Log[0] ? Log : "nothing\n");
+    printf("(glGetError %04x)\n", glGetError());
+    fflush(stdout);
+}
+
 void MoreTests(HDC Dc)
 {
     static unsigned char Texels[256 * 256 * 4];
@@ -253,6 +476,8 @@ void MoreTests(HDC Dc)
         Report("framebuffer object", "ff ff 00 ff is right: the yellow square in the blue texture");
         SwapBuffers(Dc);
     }
+
+    GlslTests(Dc, Texture[0]);
 
     //
     // Mesa holds SwapBuffers to the refresh rate unless told otherwise (WGL_EXT_swap_control): told here,
