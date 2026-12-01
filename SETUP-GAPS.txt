@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 465 files
+# 463 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -127,7 +127,6 @@ fontsub.dll
 fp40ext.dll              
 ftsrch.dll               
 gcdef.dll                multimedia/directx/gamectrl/gcdef multimedia/directx/gamectrl/default multimedia/directx/gamectrl/gcdef/win9x multimedia/directx/gamectrl/default/win9x multimedia/directx/gamectrl/default/daytona
-glu32.dll                multimedia/opengl/glu/glu32
 h323.tsp                 net/tapi/skywalker/h323tsp net/tapi/skywalker/h323/tsp
 h323msp.dll              net/tapi/skywalker/h323msp
 hidphone.tsp             net/tapi/skywalker/hidtsp
@@ -301,7 +300,6 @@ odbctrac.dll
 olecli32.dll             com/winole/client
 olepro32.dll             enduser/stuff/olepro32
 olesvr32.dll             com/winole/server
-opengl32.dll             multimedia/opengl/client
 osuninst.dll             base/ntsetup/win95upg/undo/dll base/ntsetup/undostub
 packager.exe             shell/ext/pack/packexe/base
 pciidex.sys              drivers/storage/ide/pciidex

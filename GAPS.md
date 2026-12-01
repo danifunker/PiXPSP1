@@ -214,6 +214,16 @@ COM left initialized) go with it.
 - *Built and never run*: GDI+, Task Scheduler, ftp, finger, tftp, a printer on the spooler.
 
 **From the first complete installation on a Pi 3A+ (run 41 card, 2026-11-25 evening), and what QEMU showed.**
+- *Turn Off and Restart from the Start menu took two minutes at a black screen* (the user, on a Pi 4,
+  2026-12-01; `shutdown -s -t 0` was quick, which is why the emulator runs never showed it): **fixed, in
+  QEMU.** For a restart or a power off asked from the console, XP's termsrv
+  (WinStationShutdownSystemWorker) resets the console and waits 120 seconds for ConsoleLogoffEvent,
+  which `_WinStationNotifyLogoff` sets. The winlogon of the port told Terminal Services of the logoff
+  only in its main loop, after Logoff() had returned, and Logoff() makes that call itself when the
+  machine is shut down. logoff.c now calls NotifyLogoffToTermSrv() before
+  WinStationShutdownSystem. Found by winlogon's main thread standing in an LPC request with winsta's
+  IcaApi stub on its stack. On the run 61 disk: 131 to 137 seconds before, 13 after. *Not seen*: on a
+  Pi; Restart (the same call). The screen is still black where XP says "Windows is shutting down".
 - *No copy and paste over Remote Desktop* (the user, on a Pi, 2026-12-01): rdpclip.exe was not started
   in a console session taken over by a remote client. XP's termsrv notify package (wlnotify.dll,
   TSEventReconnect) starts the StartupPrograms of the connection (rdpclip) when winlogon tells it of a
