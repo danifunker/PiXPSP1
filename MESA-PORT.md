@@ -229,3 +229,17 @@ page table and a job through the texture formatting unit are proven on the board
 buffer objects (CREATE_BO, MMAP_BO, GET_BO_OFFSET, GEM_CLOSE, GET_PARAM), the interrupt (GIC SPI 74)
 in place of polling, the job queue (SUBMIT_CL, SUBMIT_TFU, WAIT_BO); in pixpgl.dll Mesa's v3d driver
 with the shim for its kernel requests.
+
+**Buffer objects, the interrupt, jobs by handle (2026-12-01; built, not run on a Pi 4 yet).** In
+bcmv3d.sys, with Mesa's structures as they are (function 0x810 + the DRM number of the request, 0x81F
+for the closing of a buffer): CREATE_BO (pages of the system by MmAllocatePagesForMdl, a run of the
+core's addresses on 128 KB, the page table entries), MMAP_BO (the buffer in the caller's address space,
+not cached; the address comes back in `offset`), GET_BO_OFFSET, GEM_CLOSE, GET_PARAM (the
+identification, the texture unit there; compute, cache flush, performance monitors and multisync not),
+SUBMIT_TFU by handles, WAIT_BO (a job is over when its request returns). The buffers of an open of the
+device go when it is closed (IRP_MJ_CLEANUP). The interrupt of the core (interrupt ID 106 of the GIC,
+level 3) is connected at the first request; the end of a job comes by it, and by a look at the unit
+should it not come in half a second. `v3dinfo test` does the kernel's own test and then this path from
+user mode, and prints how each job ended. On the emulated Pi 3 the driver loads, answers, stops and
+loads again. Not there yet: SUBMIT_CL (binning and rendering), synchronisation objects, a queue (one
+job at a time under the lock of the device).

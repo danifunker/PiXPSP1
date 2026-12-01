@@ -101,6 +101,14 @@ typedef struct _V3D_DEVICE {
     ULONG PageTablePhysical;
     PVOID Scratch;
     ULONG ScratchPhysical;
+    BOOLEAN Started;
+    PKINTERRUPT Interrupt;
+    KDPC Dpc;
+    KEVENT JobDone;
+    ULONG InterruptStatus;
+    LIST_ENTRY BoList;
+    ULONG NextHandle;
+    BCMV3D_STATS Stats;
     CM_BCMSOUND_DEVICE_DATA Board;
     BOOLEAN BoardFound;
     BCMV3D_INFO Info;
@@ -688,6 +696,605 @@ Done:
     }
 }
 
+//
+// Buffer objects (v3d_bo.c of Linux): memory of the system that the core sees through its
+// page table, each at an address of the core's own, and that a program sees through a
+// mapping of its own. A buffer belongs to the handle of the device it was made on and goes
+// with it. The requests are those of Mesa's v3d driver, their structures as they are
+// (include/drm-uapi/v3d_drm.h).
+//
+
+#define V3D_HUB_INT_MSK_CLR         0x0064
+#define V3D_HUB_INT_MMU             0x00000038      // write violation, invalid entry, cap exceeded
+#define V3D_CTL_INT_STS             0x0050
+#define V3D_CTL_INT_CLR             0x0058
+#define V3D_CTL_INT_MSK_SET         0x0060
+#define V3D_HUB_UIFCFG              0x0004
+#define V3D_INTERRUPT_LEVEL         3
+#define V3D_INTERRUPT_VECTOR        106             // interrupt 74 of the GIC's shared ones
+#define V3D_FIRST_PAGE              32              // the pages below are the self-test's
+#define V3D_LAST_PAGE               0x000FFFFF
+#define V3D_PAGE_ALIGN              32              // 128 KB, the granularity of the core's memory protection
+#define V3D_BO_MAXIMUM              (256 * 1024 * 1024)
+
+typedef struct _V3D_BO {
+    LIST_ENTRY Links;                               // in the order of StartPage
+    ULONG Handle;
+    PFILE_OBJECT Owner;
+    ULONG Pages;
+    ULONG StartPage;
+    PMDL Mdl;
+    PVOID UserAddress;
+    PEPROCESS UserProcess;
+} V3D_BO, *PV3D_BO;
+
+static BOOLEAN
+V3dInterrupt (
+    IN PKINTERRUPT Interrupt,
+    IN PVOID Context
+    )
+
+/*++
+
+Routine Description:
+
+    The interrupt of the core (v3d_hub_irq and v3d_irq of Linux, as far as the
+    driver goes): what the hub reports is taken and cleared, the end of a job
+    of the texture formatting unit is passed to the DPC. The interrupts of core
+    0 are masked; one seen all the same is cleared, so that the line falls.
+
+--*/
+
+{
+    PV3D_DEVICE Device = Context;
+    ULONG Hub;
+    ULONG Core;
+
+    UNREFERENCED_PARAMETER(Interrupt);
+
+    if (Device->Hub == NULL || Device->Core == NULL) {
+        return FALSE;
+    }
+
+    Hub = V3D_READ(Device->Hub, V3D_HUB_INT_STS);
+    Core = V3D_READ(Device->Core, V3D_CTL_INT_STS);
+    if (Hub == 0 && Core == 0) {
+        return FALSE;
+    }
+
+    if (Core != 0) {
+        V3D_WRITE(Device->Core, V3D_CTL_INT_CLR, Core);
+    }
+
+    if (Hub != 0) {
+        V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, Hub);
+        Device->InterruptStatus |= Hub;
+        Device->Stats.Interrupts += 1;
+        KeInsertQueueDpc(&Device->Dpc, NULL, NULL);
+    }
+
+    return TRUE;
+}
+
+static VOID
+V3dDpc (
+    IN PKDPC Dpc,
+    IN PVOID Context,
+    IN PVOID Argument1,
+    IN PVOID Argument2
+    )
+{
+    PV3D_DEVICE Device = Context;
+
+    UNREFERENCED_PARAMETER(Dpc);
+    UNREFERENCED_PARAMETER(Argument1);
+    UNREFERENCED_PARAMETER(Argument2);
+
+    KeSetEvent(&Device->JobDone, IO_NO_INCREMENT, FALSE);
+}
+
+static BOOLEAN
+V3dStart (
+    IN PV3D_DEVICE Device
+    )
+
+/*++
+
+Routine Description:
+
+    The core made ready for work, once: the page table and the memory
+    management unit (v3d_mmu_set_page_table), the invariant state of core 0
+    (v3d_init_core), the interrupt connected. Called with the lock of the
+    device held, the core answering.
+
+--*/
+
+{
+    KAFFINITY Affinity;
+    KIRQL Irql;
+    ULONG Vector;
+
+    if (Device->Started) {
+        return TRUE;
+    }
+
+    if (Device->Info.Status != BCMV3D_READY) {
+        return FALSE;
+    }
+
+    if (Device->PageTable == NULL) {
+        Device->PageTable = V3dAllocate(V3D_PT_LENGTH, &Device->PageTablePhysical);
+        Device->Scratch = V3dAllocate(PAGE_SIZE, &Device->ScratchPhysical);
+    }
+
+    if (Device->PageTable == NULL || Device->Scratch == NULL) {
+        return FALSE;
+    }
+
+    V3D_WRITE(Device->Core, V3D_CTL_L2TFLSTA, 0);
+    V3D_WRITE(Device->Core, V3D_CTL_L2TFLEND, 0xFFFFFFFF);
+    V3D_WRITE(Device->Core, V3D_CTL_INT_MSK_SET, 0xFFFFFFFF);
+    V3D_WRITE(Device->Core, V3D_CTL_INT_CLR, 0xFFFFFFFF);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_SET, 0xFFFFFFFF);
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_ALL);
+    V3D_WRITE(Device->Hub, V3D_MMU_PT_PA_BASE, Device->PageTablePhysical >> V3D_MMU_PAGE_SHIFT);
+    V3D_WRITE(Device->Hub, V3D_MMU_CTL, V3D_MMU_CTL_SETUP);
+    V3D_WRITE(Device->Hub, V3D_MMU_ILLEGAL_ADDR,
+              (Device->ScratchPhysical >> V3D_MMU_PAGE_SHIFT) | V3D_MMU_ILLEGAL_ADDR_ENABLE);
+    V3D_WRITE(Device->Hub, V3D_MMUC_CONTROL, V3D_MMUC_CONTROL_ENABLE);
+    if (!V3dMmuFlush(Device)) {
+        return FALSE;
+    }
+
+    if (Device->Interrupt == NULL) {
+        Vector = HalGetInterruptVector(Internal, 0, V3D_INTERRUPT_LEVEL, V3D_INTERRUPT_VECTOR, &Irql, &Affinity);
+        if (!NT_SUCCESS(IoConnectInterrupt(&Device->Interrupt, V3dInterrupt, Device, NULL, Vector, Irql, Irql,
+                                           LevelSensitive, FALSE, Affinity, FALSE))) {
+            Device->Interrupt = NULL;
+        }
+    }
+
+    Device->Stats.InterruptConnected = (ULONG)(Device->Interrupt != NULL);
+    Device->Started = TRUE;
+    return TRUE;
+}
+
+static PV3D_BO
+V3dFindBo (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN ULONG Handle
+    )
+{
+    PLIST_ENTRY Entry;
+    PV3D_BO Bo;
+
+    for (Entry = Device->BoList.Flink; Entry != &Device->BoList; Entry = Entry->Flink) {
+        Bo = CONTAINING_RECORD(Entry, V3D_BO, Links);
+        if (Bo->Handle == Handle && Bo->Owner == Owner) {
+            return Bo;
+        }
+    }
+
+    return NULL;
+}
+
+static VOID
+V3dFreeBo (
+    IN PV3D_DEVICE Device,
+    IN PV3D_BO Bo
+    )
+
+/*++
+
+Routine Description:
+
+    A buffer taken away: out of the program's address space if this is the
+    process it is mapped in, out of the page table of the core
+    (v3d_mmu_remove_ptes), its pages freed.
+
+--*/
+
+{
+    ULONG Page;
+
+    if (Bo->UserAddress != NULL && Bo->UserProcess == PsGetCurrentProcess()) {
+        MmUnmapLockedPages(Bo->UserAddress, Bo->Mdl);
+    }
+
+    for (Page = 0; Page < Bo->Pages; Page += 1) {
+        Device->PageTable[Bo->StartPage + Page] = 0;
+    }
+
+    V3dMmuFlush(Device);
+    RemoveEntryList(&Bo->Links);
+    MmFreePagesFromMdl(Bo->Mdl);
+    ExFreePool(Bo->Mdl);
+    ExFreePool(Bo);
+    Device->Stats.Buffers -= 1;
+}
+
+static NTSTATUS
+V3dCreateBo (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN ULONG Size,
+    OUT PULONG Handle,
+    OUT PULONG Offset
+    )
+
+/*++
+
+Routine Description:
+
+    A buffer made (v3d_create_bo_ioctl): pages of the system, a run of the
+    core's addresses for them (the first gap that takes them, on the
+    granularity of the core's memory protection), the entries of the page
+    table (v3d_mmu_insert_ptes).
+
+--*/
+
+{
+    PHYSICAL_ADDRESS Lowest;
+    PHYSICAL_ADDRESS Highest;
+    PHYSICAL_ADDRESS Skip;
+    PLIST_ENTRY Entry;
+    PPFN_NUMBER Frames;
+    PV3D_BO Bo;
+    PV3D_BO Other;
+    ULONG Pages;
+    ULONG Start;
+    ULONG Page;
+
+    if (Size == 0 || Size > V3D_BO_MAXIMUM) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    Pages = (Size + PAGE_SIZE - 1) >> PAGE_SHIFT;
+    Bo = ExAllocatePoolWithTag(NonPagedPool, sizeof(V3D_BO), 'oB3V');
+    if (Bo == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    RtlZeroMemory(Bo, sizeof(V3D_BO));
+    Lowest.QuadPart = 0;
+    Highest.QuadPart = 0xFFFFFFFF;
+    Skip.QuadPart = 0;
+    Bo->Mdl = MmAllocatePagesForMdl(Lowest, Highest, Skip, Pages << PAGE_SHIFT);
+    if (Bo->Mdl == NULL || MmGetMdlByteCount(Bo->Mdl) != (Pages << PAGE_SHIFT)) {
+        if (Bo->Mdl != NULL) {
+            MmFreePagesFromMdl(Bo->Mdl);
+            ExFreePool(Bo->Mdl);
+        }
+
+        ExFreePool(Bo);
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    Start = V3D_FIRST_PAGE;
+    for (Entry = Device->BoList.Flink; Entry != &Device->BoList; Entry = Entry->Flink) {
+        Other = CONTAINING_RECORD(Entry, V3D_BO, Links);
+        if (Other->StartPage >= Start + Pages) {
+            break;
+        }
+
+        Start = (Other->StartPage + Other->Pages + V3D_PAGE_ALIGN - 1) & ~(V3D_PAGE_ALIGN - 1);
+    }
+
+    if (Start + Pages > V3D_LAST_PAGE) {
+        MmFreePagesFromMdl(Bo->Mdl);
+        ExFreePool(Bo->Mdl);
+        ExFreePool(Bo);
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    Bo->Owner = Owner;
+    Bo->Pages = Pages;
+    Bo->StartPage = Start;
+    Device->NextHandle += 1;
+    Bo->Handle = Device->NextHandle;
+    InsertTailList(Entry, &Bo->Links);
+    Frames = MmGetMdlPfnArray(Bo->Mdl);
+    for (Page = 0; Page < Pages; Page += 1) {
+        Device->PageTable[Start + Page] = V3D_PTE_VALID | V3D_PTE_WRITEABLE | (ULONG)Frames[Page];
+    }
+
+    V3dMmuFlush(Device);
+    Device->Stats.Buffers += 1;
+    Device->Stats.BuffersMade += 1;
+    *Handle = Bo->Handle;
+    *Offset = Start << V3D_MMU_PAGE_SHIFT;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS
+V3dMapBo (
+    IN PV3D_BO Bo,
+    OUT PVOID *Address
+    )
+
+/*++
+
+Routine Description:
+
+    A buffer in the address space of the program that asks (what mmap of the
+    offset v3d_mmap_bo_ioctl gives is on Linux), not cached, since the core
+    reads and writes the pages beside the processor's caches. Once for a
+    buffer; the address again to the same process.
+
+--*/
+
+{
+    if (Bo->UserAddress != NULL) {
+        if (Bo->UserProcess != PsGetCurrentProcess()) {
+            return STATUS_ACCESS_DENIED;
+        }
+
+        *Address = Bo->UserAddress;
+        return STATUS_SUCCESS;
+    }
+
+    try {
+        Bo->UserAddress = MmMapLockedPagesSpecifyCache(Bo->Mdl, UserMode, MmNonCached, NULL, FALSE, NormalPagePriority);
+    } except (EXCEPTION_EXECUTE_HANDLER) {
+        Bo->UserAddress = NULL;
+    }
+
+    if (Bo->UserAddress == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    Bo->UserProcess = PsGetCurrentProcess();
+    *Address = Bo->UserAddress;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS
+V3dSubmitTfu (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN PBCMV3D_SUBMIT_TFU Job
+    )
+
+/*++
+
+Routine Description:
+
+    A job of the texture formatting unit (v3d_submit_tfu_ioctl and
+    v3d_tfu_job_run): its buffers must be the caller's, the registers are
+    written and the end waited for, by the interrupt and, should that not
+    come, by a look at the unit. One job at a time: the lock of the device is
+    held.
+
+--*/
+
+{
+    LARGE_INTEGER Timeout;
+    ULONG Index;
+    ULONG Tries;
+
+    for (Index = 0; Index < 4; Index += 1) {
+        if (Job->bo_handles[Index] != 0 && V3dFindBo(Device, Owner, Job->bo_handles[Index]) == NULL) {
+            return STATUS_INVALID_HANDLE;
+        }
+    }
+
+    if (Job->bo_handles[0] == 0) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    KeClearEvent(&Device->JobDone);
+    Device->InterruptStatus = 0;
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_ALL);
+    if (Device->Interrupt != NULL) {
+        V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_CLR, V3D_HUB_INT_TFUC | V3D_HUB_INT_MMU);
+    }
+
+    V3D_WRITE(Device->Hub, V3D_TFU_IIA, Job->iia);
+    V3D_WRITE(Device->Hub, V3D_TFU_IIS, Job->iis);
+    V3D_WRITE(Device->Hub, V3D_TFU_ICA, Job->ica);
+    V3D_WRITE(Device->Hub, V3D_TFU_IUA, Job->iua);
+    V3D_WRITE(Device->Hub, V3D_TFU_IOA, Job->ioa);
+    V3D_WRITE(Device->Hub, V3D_TFU_IOS, Job->ios);
+    V3D_WRITE(Device->Hub, V3D_TFU_COEF0, Job->coef[0]);
+    if ((Job->coef[0] & 0x80000000) != 0) {
+        V3D_WRITE(Device->Hub, V3D_TFU_COEF0 + 4, Job->coef[1]);
+        V3D_WRITE(Device->Hub, V3D_TFU_COEF0 + 8, Job->coef[2]);
+        V3D_WRITE(Device->Hub, V3D_TFU_COEF0 + 12, Job->coef[3]);
+    }
+
+    V3D_WRITE(Device->Hub, V3D_TFU_ICFG, Job->icfg | V3D_TFU_ICFG_IOC);
+    Device->Stats.TfuJobs += 1;
+
+    if (Device->Interrupt != NULL) {
+        Timeout.QuadPart = -10 * 1000 * 500;
+        if (KeWaitForSingleObject(&Device->JobDone, Executive, KernelMode, FALSE, &Timeout) == STATUS_SUCCESS) {
+            Device->Stats.TfuByInterrupt += 1;
+            Device->Stats.LastStatus = Device->InterruptStatus;
+            return (Device->InterruptStatus & V3D_HUB_INT_MMU) != 0 ? STATUS_ACCESS_VIOLATION : STATUS_SUCCESS;
+        }
+    }
+
+    //
+    // No interrupt: mask it and look.
+    //
+
+    V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_SET, 0xFFFFFFFF);
+    for (Tries = 0; Tries < 200000; Tries += 1) {
+        Device->Stats.LastStatus = V3D_READ(Device->Hub, V3D_HUB_INT_STS) | Device->InterruptStatus;
+        if ((Device->Stats.LastStatus & (V3D_HUB_INT_TFUC | V3D_HUB_INT_MMU)) != 0) {
+            V3D_WRITE(Device->Hub, V3D_HUB_INT_CLR, V3D_HUB_INT_ALL);
+            Device->Stats.TfuByPolling += 1;
+            return (Device->Stats.LastStatus & V3D_HUB_INT_MMU) != 0 ? STATUS_ACCESS_VIOLATION : STATUS_SUCCESS;
+        }
+
+        KeStallExecutionProcessor(1);
+    }
+
+    return STATUS_IO_TIMEOUT;
+}
+
+static NTSTATUS
+V3dRequest (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN ULONG Code,
+    IN OUT PVOID Buffer,
+    IN ULONG InputLength,
+    IN ULONG OutputLength,
+    OUT PULONG Information
+    )
+
+/*++
+
+Routine Description:
+
+    A request of Mesa's driver. The buffer holds its structure, which goes
+    back changed. Called with the lock of the device held.
+
+--*/
+
+{
+    PBCMV3D_CREATE_BO Create = Buffer;
+    PBCMV3D_MMAP_BO Map = Buffer;
+    PBCMV3D_GET_PARAM Param = Buffer;
+    PBCMV3D_GET_BO_OFFSET Offset = Buffer;
+    PBCMV3D_GEM_CLOSE Close = Buffer;
+    NTSTATUS Status;
+    PVOID Address;
+    PV3D_BO Bo;
+    ULONG Length;
+
+    switch (Code) {
+    case IOCTL_BCMV3D_CREATE_BO:     Length = sizeof(BCMV3D_CREATE_BO); break;
+    case IOCTL_BCMV3D_MMAP_BO:       Length = sizeof(BCMV3D_MMAP_BO); break;
+    case IOCTL_BCMV3D_GET_PARAM:     Length = sizeof(BCMV3D_GET_PARAM); break;
+    case IOCTL_BCMV3D_GET_BO_OFFSET: Length = sizeof(BCMV3D_GET_BO_OFFSET); break;
+    case IOCTL_BCMV3D_GEM_CLOSE:     Length = sizeof(BCMV3D_GEM_CLOSE); break;
+    case IOCTL_BCMV3D_SUBMIT_TFU:    Length = sizeof(BCMV3D_SUBMIT_TFU); break;
+    case IOCTL_BCMV3D_WAIT_BO:       Length = sizeof(BCMV3D_WAIT_BO); break;
+    case IOCTL_BCMV3D_GET_STATS:     Length = sizeof(BCMV3D_STATS); break;
+    default:                         return STATUS_INVALID_DEVICE_REQUEST;
+    }
+
+    if (OutputLength < Length || (InputLength < Length && Code != IOCTL_BCMV3D_GET_STATS)) {
+        return STATUS_BUFFER_TOO_SMALL;
+    }
+
+    if (Code == IOCTL_BCMV3D_GET_STATS) {
+        RtlCopyMemory(Buffer, &Device->Stats, sizeof(BCMV3D_STATS));
+        *Information = Length;
+        return STATUS_SUCCESS;
+    }
+
+    if (!V3dStart(Device)) {
+        return STATUS_DEVICE_NOT_READY;
+    }
+
+    *Information = Length;
+    switch (Code) {
+    case IOCTL_BCMV3D_CREATE_BO:
+        return V3dCreateBo(Device, Owner, Create->size, &Create->handle, &Create->offset);
+
+    case IOCTL_BCMV3D_MMAP_BO:
+        Bo = V3dFindBo(Device, Owner, Map->handle);
+        if (Bo == NULL) {
+            return STATUS_INVALID_HANDLE;
+        }
+
+        Status = V3dMapBo(Bo, &Address);
+        Map->offset = (ULONGLONG)(ULONG_PTR)Address;
+        return Status;
+
+    case IOCTL_BCMV3D_GET_BO_OFFSET:
+        Bo = V3dFindBo(Device, Owner, Offset->handle);
+        if (Bo == NULL) {
+            return STATUS_INVALID_HANDLE;
+        }
+
+        Offset->offset = Bo->StartPage << V3D_MMU_PAGE_SHIFT;
+        return STATUS_SUCCESS;
+
+    case IOCTL_BCMV3D_GEM_CLOSE:
+        Bo = V3dFindBo(Device, Owner, Close->handle);
+        if (Bo == NULL) {
+            return STATUS_INVALID_HANDLE;
+        }
+
+        V3dFreeBo(Device, Bo);
+        return STATUS_SUCCESS;
+
+    case IOCTL_BCMV3D_GET_PARAM:
+        switch (Param->param) {
+        case 0:  Param->value = V3D_READ(Device->Hub, V3D_HUB_UIFCFG); break;
+        case 1:  Param->value = Device->Info.HubIdent[1]; break;
+        case 2:  Param->value = Device->Info.HubIdent[2]; break;
+        case 3:  Param->value = Device->Info.HubIdent[3]; break;
+        case 4:  Param->value = Device->Info.CoreIdent[0]; break;
+        case 5:  Param->value = Device->Info.CoreIdent[1]; break;
+        case 6:  Param->value = Device->Info.CoreIdent[2]; break;
+        case 7:  Param->value = 1; break;           // the texture formatting unit
+        case 8:                                     // compute, cache flush, performance monitors,
+        case 9:                                     // more than one synchronisation object: not yet
+        case 10:
+        case 11: Param->value = 0; break;
+        default: return STATUS_INVALID_PARAMETER;
+        }
+
+        return STATUS_SUCCESS;
+
+    case IOCTL_BCMV3D_SUBMIT_TFU:
+        return V3dSubmitTfu(Device, Owner, Buffer);
+
+    case IOCTL_BCMV3D_WAIT_BO:
+
+        //
+        // A job is over when its request returns: nothing is ever outstanding on a buffer.
+        //
+
+        return V3dFindBo(Device, Owner, ((PBCMV3D_WAIT_BO)Buffer)->handle) != NULL ? STATUS_SUCCESS : STATUS_INVALID_HANDLE;
+    }
+
+    return STATUS_INVALID_DEVICE_REQUEST;
+}
+
+static NTSTATUS
+V3dCleanup (
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp
+    )
+
+/*++
+
+Routine Description:
+
+    The last handle of an open of the device is closed: its buffers go.
+
+--*/
+
+{
+    PV3D_DEVICE Device = DeviceObject->DeviceExtension;
+    PFILE_OBJECT Owner = IoGetCurrentIrpStackLocation(Irp)->FileObject;
+    PLIST_ENTRY Entry;
+    PLIST_ENTRY Next;
+    PV3D_BO Bo;
+
+    ExAcquireFastMutex(&Device->Lock);
+    for (Entry = Device->BoList.Flink; Entry != &Device->BoList; Entry = Next) {
+        Next = Entry->Flink;
+        Bo = CONTAINING_RECORD(Entry, V3D_BO, Links);
+        if (Bo->Owner == Owner) {
+            V3dFreeBo(Device, Bo);
+        }
+    }
+
+    ExReleaseFastMutex(&Device->Lock);
+    Irp->IoStatus.Status = STATUS_SUCCESS;
+    Irp->IoStatus.Information = 0;
+    IoCompleteRequest(Irp, IO_NO_INCREMENT);
+    return STATUS_SUCCESS;
+}
+
 static NTSTATUS
 V3dCreateClose (
     IN PDEVICE_OBJECT DeviceObject,
@@ -753,6 +1360,21 @@ V3dDeviceControl (
         break;
 
     default:
+        ExAcquireFastMutex(&Device->Lock);
+        if (Device->Info.Status != BCMV3D_READY || !Device->Probed) {
+            RtlZeroMemory(&Device->Info, sizeof(BCMV3D_INFO));
+            V3dProbe(Device);
+            Device->Probed = TRUE;
+        }
+
+        Status = V3dRequest(Device, Stack->FileObject, Stack->Parameters.DeviceIoControl.IoControlCode,
+                            Irp->AssociatedIrp.SystemBuffer, Stack->Parameters.DeviceIoControl.InputBufferLength,
+                            Stack->Parameters.DeviceIoControl.OutputBufferLength, &Information);
+        if (!NT_SUCCESS(Status)) {
+            Information = 0;
+        }
+
+        ExReleaseFastMutex(&Device->Lock);
         break;
     }
 
@@ -773,6 +1395,15 @@ V3dUnload (
 
     RtlInitUnicodeString(&DosName, BCMV3D_DOS_NAME);
     IoDeleteSymbolicLink(&DosName);
+    if (Device->Hub != NULL && Device->Started) {
+        V3D_WRITE(Device->Hub, V3D_HUB_INT_MSK_SET, 0xFFFFFFFF);
+    }
+
+    if (Device->Interrupt != NULL) {
+        IoDisconnectInterrupt(Device->Interrupt);
+        KeRemoveQueueDpc(&Device->Dpc);
+    }
+
     if (Device->PageTable != NULL) {
         if (Device->Hub != NULL) {
             V3D_WRITE(Device->Hub, V3D_MMU_CTL, 0);
@@ -828,6 +1459,9 @@ DriverEntry (
     Device = DeviceObject->DeviceExtension;
     RtlZeroMemory(Device, sizeof(V3D_DEVICE));
     ExInitializeFastMutex(&Device->Lock);
+    InitializeListHead(&Device->BoList);
+    KeInitializeEvent(&Device->JobDone, NotificationEvent, FALSE);
+    KeInitializeDpc(&Device->Dpc, V3dDpc, Device);
     V3dFindBoard(Device);
 
     RtlInitUnicodeString(&DosName, BCMV3D_DOS_NAME);
@@ -840,6 +1474,7 @@ DriverEntry (
     DriverObject->MajorFunction[IRP_MJ_CREATE] = V3dCreateClose;
     DriverObject->MajorFunction[IRP_MJ_CLOSE] = V3dCreateClose;
     DriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL] = V3dDeviceControl;
+    DriverObject->MajorFunction[IRP_MJ_CLEANUP] = V3dCleanup;
     DriverObject->DriverUnload = V3dUnload;
     return STATUS_SUCCESS;
 }

@@ -79,4 +79,47 @@ typedef struct _BCMV3D_TEST {
     ULONG Target[4];
 } BCMV3D_TEST, *PBCMV3D_TEST;
 
+//
+// The requests of Mesa's v3d driver (include/drm-uapi/v3d_drm.h, the structures as they
+// are there): function 0x810 and the number of the request in DRM, 0x81F for the closing
+// of a buffer (DRM_IOCTL_GEM_CLOSE). MMAP_BO gives the address of the buffer in the
+// calling process in "offset", where Linux gives an offset for mmap.
+//
+
+#define BCMV3D_REQUEST(Number)      CTL_CODE(FILE_DEVICE_UNKNOWN, 0x810 + (Number), METHOD_BUFFERED, FILE_ANY_ACCESS)
+#define IOCTL_BCMV3D_SUBMIT_CL      BCMV3D_REQUEST(0x00)
+#define IOCTL_BCMV3D_WAIT_BO        BCMV3D_REQUEST(0x01)
+#define IOCTL_BCMV3D_CREATE_BO      BCMV3D_REQUEST(0x02)
+#define IOCTL_BCMV3D_MMAP_BO        BCMV3D_REQUEST(0x03)
+#define IOCTL_BCMV3D_GET_PARAM      BCMV3D_REQUEST(0x04)
+#define IOCTL_BCMV3D_GET_BO_OFFSET  BCMV3D_REQUEST(0x05)
+#define IOCTL_BCMV3D_SUBMIT_TFU     BCMV3D_REQUEST(0x06)
+#define IOCTL_BCMV3D_GEM_CLOSE      BCMV3D_REQUEST(0x0F)
+#define IOCTL_BCMV3D_GET_STATS      CTL_CODE(FILE_DEVICE_UNKNOWN, 0x802, METHOD_BUFFERED, FILE_ANY_ACCESS)
+
+typedef struct _BCMV3D_CREATE_BO { ULONG size; ULONG flags; ULONG handle; ULONG offset; } BCMV3D_CREATE_BO, *PBCMV3D_CREATE_BO;
+typedef struct _BCMV3D_MMAP_BO { ULONG handle; ULONG flags; ULONGLONG offset; } BCMV3D_MMAP_BO, *PBCMV3D_MMAP_BO;
+typedef struct _BCMV3D_GET_PARAM { ULONG param; ULONG pad; ULONGLONG value; } BCMV3D_GET_PARAM, *PBCMV3D_GET_PARAM;
+typedef struct _BCMV3D_GET_BO_OFFSET { ULONG handle; ULONG offset; } BCMV3D_GET_BO_OFFSET, *PBCMV3D_GET_BO_OFFSET;
+typedef struct _BCMV3D_GEM_CLOSE { ULONG handle; ULONG pad; } BCMV3D_GEM_CLOSE, *PBCMV3D_GEM_CLOSE;
+typedef struct _BCMV3D_WAIT_BO { ULONG handle; ULONG pad; ULONGLONG timeout_ns; } BCMV3D_WAIT_BO, *PBCMV3D_WAIT_BO;
+typedef struct _BCMV3D_SUBMIT_TFU {
+    ULONG icfg; ULONG iia; ULONG iis; ULONG ica; ULONG iua; ULONG ioa; ULONG ios; ULONG coef[4];
+    ULONG bo_handles[4];        // the first is the one written, the others are read; 0 for none
+    ULONG in_sync; ULONG out_sync; ULONG flags; ULONG pad;
+    ULONGLONG extensions;
+    ULONG ioc; ULONG pad2;      // of the core of the Pi 5
+} BCMV3D_SUBMIT_TFU, *PBCMV3D_SUBMIT_TFU;
+
+typedef struct _BCMV3D_STATS {
+    ULONG InterruptConnected;   // 1 when the interrupt of the core was connected
+    ULONG Interrupts;           // interrupts taken from the hub
+    ULONG Buffers;              // buffers there are now
+    ULONG BuffersMade;          // buffers ever made
+    ULONG TfuJobs;              // jobs given to the texture formatting unit
+    ULONG TfuByInterrupt;       // of them, ended by the interrupt
+    ULONG TfuByPolling;         // of them, ended by a look at the unit
+    ULONG LastStatus;           // the interrupt status of the hub at the end of the last job
+} BCMV3D_STATS, *PBCMV3D_STATS;
+
 #endif // _BCMV3D_

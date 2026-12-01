@@ -18,6 +18,105 @@ Abstract:
 #include <stdio.h>
 #include "bcmv3d.h"
 
+//
+// The path Mesa takes: two buffers made and mapped by this program, a picture written into
+// one, the texture formatting unit asked by their handles to make the texture in the other,
+// and the texture read back here.
+//
+
+static int BufferTest(HANDLE Device)
+{
+    BCMV3D_GET_PARAM Param;
+    BCMV3D_CREATE_BO Source, Target;
+    BCMV3D_MMAP_BO Map;
+    BCMV3D_SUBMIT_TFU Job;
+    BCMV3D_GEM_CLOSE Close;
+    BCMV3D_STATS Stats;
+    DWORD Returned, *Picture, *Texture, X, Y, Wrong = 0, Written = 0;
+    BOOL Ran;
+
+    printf("\nthe path of Mesa: buffers of this program, a job by their handles...\n");
+    fflush(stdout);
+    for (X = 0; X < 8; X += 1) {
+        memset(&Param, 0, sizeof(Param)); Param.param = X;
+        if (!DeviceIoControl(Device, IOCTL_BCMV3D_GET_PARAM, &Param, sizeof(Param), &Param, sizeof(Param), &Returned, NULL)) {
+            printf("parameter %lu failed: error %lu\n", X, GetLastError());
+            return 4;
+        }
+
+        printf("%s%08lx", X ? " " : "parameters ", (DWORD)Param.value);
+    }
+
+    printf("\n");
+    memset(&Source, 0, sizeof(Source)); Source.size = 4096;
+    memset(&Target, 0, sizeof(Target)); Target.size = 4096;
+    if (!DeviceIoControl(Device, IOCTL_BCMV3D_CREATE_BO, &Source, sizeof(Source), &Source, sizeof(Source), &Returned, NULL) ||
+        !DeviceIoControl(Device, IOCTL_BCMV3D_CREATE_BO, &Target, sizeof(Target), &Target, sizeof(Target), &Returned, NULL)) {
+        printf("making a buffer failed: error %lu\n", GetLastError());
+        return 4;
+    }
+
+    printf("buffers: handle %lu at %08lx, handle %lu at %08lx\n", Source.handle, Source.offset, Target.handle, Target.offset);
+    memset(&Map, 0, sizeof(Map)); Map.handle = Source.handle;
+    if (!DeviceIoControl(Device, IOCTL_BCMV3D_MMAP_BO, &Map, sizeof(Map), &Map, sizeof(Map), &Returned, NULL)) {
+        printf("mapping the first buffer failed: error %lu\n", GetLastError());
+        return 4;
+    }
+
+    Picture = (DWORD *)(ULONG_PTR)Map.offset;
+    memset(&Map, 0, sizeof(Map)); Map.handle = Target.handle;
+    if (!DeviceIoControl(Device, IOCTL_BCMV3D_MMAP_BO, &Map, sizeof(Map), &Map, sizeof(Map), &Returned, NULL)) {
+        printf("mapping the second buffer failed: error %lu\n", GetLastError());
+        return 4;
+    }
+
+    Texture = (DWORD *)(ULONG_PTR)Map.offset;
+    printf("mapped at %p and %p\n", Picture, Texture);
+    fflush(stdout);
+    for (Y = 0; Y < 4; Y += 1) {
+        for (X = 0; X < 16; X += 1) {
+            Picture[Y * 16 + X] = 0x5A000000 | (Y << 16) | (X << 8) | (X + Y);
+        }
+    }
+
+    memset(Texture, 0xEE, 64 * sizeof(DWORD));
+    memset(&Job, 0, sizeof(Job));
+    Job.icfg = 4 << 9;                              // raster, RGBA8
+    Job.iia = Source.offset;
+    Job.iis = 16;
+    Job.ioa = Target.offset | (3 << 3);             // linear tile order
+    Job.ios = (4 << 16) | 16;
+    Job.bo_handles[0] = Target.handle;
+    Job.bo_handles[1] = Source.handle;
+    Ran = DeviceIoControl(Device, IOCTL_BCMV3D_SUBMIT_TFU, &Job, sizeof(Job), &Job, sizeof(Job), &Returned, NULL);
+    if (!Ran) {
+        printf("the job failed: error %lu\n", GetLastError());
+    }
+
+    for (Y = 0; Y < 4; Y += 1) {
+        for (X = 0; X < 16; X += 1) {
+            DWORD Value = Texture[(X / 4) * 16 + Y * 4 + X % 4];
+
+            Wrong += Value != Picture[Y * 16 + X];
+            Written += Value != 0xEEEEEEEE;
+        }
+    }
+
+    printf("pixels wrong %lu of 64, written %lu\n", Wrong, Written);
+    printf("picture  %08lx %08lx %08lx %08lx\n", Picture[0], Picture[1], Picture[4], Picture[63]);
+    printf("texture  %08lx %08lx %08lx %08lx\n", Texture[0], Texture[1], Texture[16], Texture[63]);
+    memset(&Close, 0, sizeof(Close)); Close.handle = Source.handle;
+    DeviceIoControl(Device, IOCTL_BCMV3D_GEM_CLOSE, &Close, sizeof(Close), &Close, sizeof(Close), &Returned, NULL);
+    if (DeviceIoControl(Device, IOCTL_BCMV3D_GET_STATS, NULL, 0, &Stats, sizeof(Stats), &Returned, NULL)) {
+        printf("interrupt connected %lu, interrupts %lu; jobs %lu: %lu ended by interrupt, %lu by polling; status %08lx\n",
+               Stats.InterruptConnected, Stats.Interrupts, Stats.TfuJobs, Stats.TfuByInterrupt, Stats.TfuByPolling, Stats.LastStatus);
+        printf("buffers now %lu (the second is left for the close of the device to take), made %lu\n", Stats.Buffers, Stats.BuffersMade);
+    }
+
+    printf("buffer test: %s\n", Ran && Wrong == 0 ? "PASSED" : "FAILED");
+    return Ran && Wrong == 0 ? 0 : 5;
+}
+
 int __cdecl main(int argc, char **argv)
 {
     static const char *Reasons[] = {
@@ -88,7 +187,11 @@ int __cdecl main(int argc, char **argv)
         printf("pixels wrong %lu of 64, written %lu\n", Test.Mismatches, Test.Changed);
         printf("picture  %08lx %08lx %08lx %08lx\n", Test.Source[0], Test.Source[1], Test.Source[2], Test.Source[3]);
         printf("texture  %08lx %08lx %08lx %08lx\n", Test.Target[0], Test.Target[1], Test.Target[2], Test.Target[3]);
-        return Test.Status == BCMV3D_TEST_PASSED ? 0 : 3;
+        if (Test.Status != BCMV3D_TEST_PASSED) {
+            return 3;
+        }
+
+        return BufferTest(Device);
     }
 
     CloseHandle(Device);
