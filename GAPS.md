@@ -2752,3 +2752,6 @@ No installation had a screen saver: none was in the component list (SETUP-GAPS.t
   build/xp-components.lst; their images are in obj/xp/image from the trial build, and a card built
   now would take the four that layout.inf names.
 - *ssmypics.scr* (printscan): not looked at.
+- *The OpenGL savers in the emulator, on softpipe (2026-12-01)*: Flower Box, Flying Objects, 3D Text
+  and 3D Maze (which sets 640 by 480) draw right; **3D Pipes showed a black screen for the minute it
+  was given**: softpipe being slow at 1024 by 768, or a fault; not looked into. None run on a Pi 4.
