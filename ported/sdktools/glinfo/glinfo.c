@@ -22,6 +22,63 @@ Abstract:
 
 #define OPENGL_GETINFO_ESCAPE 4353
 
+//
+// A fault in the client driver, written out before the program goes: the address, the registers and
+// what on the stack points into the driver, each also as an offset in pixpgl.dll for its map.
+//
+
+static LONG WINAPI Fault(EXCEPTION_POINTERS *Info)
+{
+    EXCEPTION_RECORD *Record = Info->ExceptionRecord;
+    CONTEXT *Context = Info->ContextRecord;
+    MEMORY_BASIC_INFORMATION Memory;
+    ULONG_PTR Base = (ULONG_PTR)GetModuleHandleA("pixpgl.dll");
+    ULONG_PTR Gl = (ULONG_PTR)GetModuleHandleA("opengl32.dll");
+    ULONG_PTR End = Base;
+    ULONG *Stack = (ULONG *)Context->Sp;
+    ULONG *Registers = (ULONG *)&Context->R0;
+    int i, n = 0;
+
+    while (VirtualQuery((void *)End, &Memory, sizeof(Memory)) && (ULONG_PTR)Memory.AllocationBase == Base) {
+        End += Memory.RegionSize;
+    }
+
+    printf("FAULT %08lx at %08lx", Record->ExceptionCode, (ULONG)(ULONG_PTR)Record->ExceptionAddress);
+    if (Record->NumberParameters >= 2) {
+        printf(", %s address %08lx", Record->ExceptionInformation[0] ? "writing" : "reading",
+               (ULONG)Record->ExceptionInformation[1]);
+    }
+
+    printf("\npixpgl.dll %08lx to %08lx, opengl32.dll %08lx\n", (ULONG)Base, (ULONG)End, (ULONG)Gl);
+    printf("pc %08lx lr %08lx sp %08lx psr %08lx\n", Context->Pc, Context->Lr, Context->Sp, Context->Cpsr);
+    for (i = 0; i < 13; i += 1) {
+        printf("r%d %08lx%s", i, Registers[i], i % 4 == 3 || i == 12 ? "\n" : "  ");
+    }
+
+    if ((ULONG_PTR)Context->Pc >= Base && (ULONG_PTR)Context->Pc < End) {
+        printf("pc is pixpgl+%08lx\n", Context->Pc - (ULONG)Base);
+    }
+
+    if ((ULONG_PTR)Context->Lr >= Base && (ULONG_PTR)Context->Lr < End) {
+        printf("lr is pixpgl+%08lx\n", Context->Lr - (ULONG)Base);
+    }
+
+    printf("on the stack, into pixpgl.dll:\n");
+    for (i = 0; i < 2048 && n < 48; i += 1) {
+        if (IsBadReadPtr(&Stack[i], sizeof(ULONG))) {
+            break;
+        }
+
+        if (Stack[i] >= Base && Stack[i] < End) {
+            printf("  sp+%04x pixpgl+%08lx\n", i * 4, Stack[i] - (ULONG)Base);
+            n += 1;
+        }
+    }
+
+    fflush(stdout);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
 int __cdecl main(int argc, char **argv)
 {
     struct { ULONG Version; ULONG DriverVersion; WCHAR Name[MAX_PATH + 1]; } DriverName;
@@ -149,6 +206,7 @@ int __cdecl main(int argc, char **argv)
         return 1;
     }
 
+    SetUnhandledExceptionFilter(Fault);
     printf("vendor:   %s\nrenderer: %s\nversion:  %s\n", (const char *)glGetString(GL_VENDOR),
            (const char *)glGetString(GL_RENDERER), (const char *)glGetString(GL_VERSION));
     fflush(stdout);
@@ -165,7 +223,9 @@ int __cdecl main(int argc, char **argv)
         glViewport(0, 0, 332, 246);
         glClearColor(0.1f, 0.2f, 0.4f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        printf("glClear returned; glFinish...\n"); fflush(stdout);
         glFinish();
+        printf("glFinish returned; glReadPixels...\n"); fflush(stdout);
         memset(Pixel, 0xEE, sizeof(Pixel));
         glReadPixels(5, 5, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, Pixel);
         printf("cleared: the pixel at 5,5 is %02x %02x %02x %02x (1a 33 66 ff is right), glGetError %04x\n", Pixel[0], Pixel[1],

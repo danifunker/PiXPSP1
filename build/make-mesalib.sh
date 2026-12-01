@@ -46,7 +46,7 @@ while read -r d; do
     case $d in gen/*) p=/mesagen/${d#gen/} ;; gen) p=/mesagen ;; .) p=/mesa ;; *) p=/mesa/$d; [ ! -d $MG/$d ] || INC="$INC -I$MG/$d" ;; esac
     INC="$INC -I$p"
 done < $L/INCLUDES
-OPT="-nologo -c -O1 -Gy -GS- -Zl -W1"
+OPT="-nologo -c -O1 -Gy -GS- -Zl -W1 -w14013 -w14133 -w14047 -w14024"
 path() { case $1 in gen/*) echo /mesagen/${1#gen/} ;; *) if [ -d $MG/$(dirname $1) ]; then echo $MG/$1; else echo /mesa/$1; fi ;; esac; }
 # (a line of SOURCES: the path, or "path:NAME=VALUE" for a source compiled with a definition of its own; its
 #  object then has "_vVALUE" after its name)
