@@ -33,26 +33,38 @@ wineserver -p 2>/dev/null
 L=/work/RASPI/third_party/mesa; OV=$L/overlay; C=/work/RASPI/ported/multimedia/opengl/mesa/compat
 O=/work/RASPI/obj/xp/mesa; IL=/work/RASPI/obj/xp/lib; IMG=/work/RASPI/obj/xp/image
 [ "$FORCE" != 1 ] || rm -f $O/o/*.obj
-INC="-FI$L/pixp_mesa.h"
+# (a directory of Mesa with a file in the overlay is compiled from a copy of it with the overlay laid over, dates
+#  kept: a source finds the headers beside it first, so a changed header has to lie beside the sources)
+MG=$O/merged; rm -rf $MG
+for d in $(cd $OV && find . -type f -printf "%h\n" | sort -u | sed "s|^\./||"); do
+    mkdir -p $MG/$d
+    [ ! -d /mesa/$d ] || find /mesa/$d -maxdepth 1 -type f -exec cp -p {} $MG/$d/ \;
+    cp -p $OV/$d/* $MG/$d/
+done
+INC="-FI$L/pixp_mesa.h -I$L/pixp-include"
 while read -r d; do
-    case $d in gen/*) p=/mesagen/${d#gen/} ;; gen) p=/mesagen ;; .) p=/mesa ;; *) p=/mesa/$d; [ ! -d $OV/$d ] || INC="$INC -I$OV/$d" ;; esac
+    case $d in gen/*) p=/mesagen/${d#gen/} ;; gen) p=/mesagen ;; .) p=/mesa ;; *) p=/mesa/$d; [ ! -d $MG/$d ] || INC="$INC -I$MG/$d" ;; esac
     INC="$INC -I$p"
 done < $L/INCLUDES
 OPT="-nologo -c -O1 -Gy -GS- -Zl -W1"
-path() { case $1 in gen/*) echo /mesagen/${1#gen/} ;; *) if [ -f $OV/$1 ]; then echo $OV/$1; else echo /mesa/$1; fi ;; esac; }
+path() { case $1 in gen/*) echo /mesagen/${1#gen/} ;; *) if [ -d $MG/$(dirname $1) ]; then echo $MG/$1; else echo /mesa/$1; fi ;; esac; }
+# (a line of SOURCES: the path, or "path:NAME=VALUE" for a source compiled with a definition of its own; its
+#  object then has "_vVALUE" after its name)
+objname() { local s=$1 d=; case $s in *:*) d=${s#*:}; s=${s%%:*} ;; esac; echo $(echo ${s%.*} | tr / _)${d:+_v${d#*=}}; }
 cc() {   # cc NAME SOURCE: the object of the name, compiled when it is older than its source or the configuration
     local o=$O/o/$1.obj e=$O/err/$1.err l
     if [ -s $o ] && [ $o -nt $2 ] && [ $o -nt $L/pixp_mesa.h ] && [ $o -nt $L/INCLUDES ] && [ $o -nt make-mesalib.sh ]; then return 0; fi
     case $2 in *.cpp|*.cc) l="-std:c++17 -EHs-c- -GR- -Zc:threadSafeInit- -Zc:tlsGuards- -Zc:sizedDealloc-" ;; *) l="-std:c17" ;; esac
     rm -f $o
-    cl $OPT $l $INC -I$(dirname $2) -Fo$o $2 > $e 2>&1 || { rm -f $o; echo "   CC FAIL $3: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $e | sed "s/^[^(]*[\\\\\\/]//" | cut -c1-180)"; return 1; }
+    cl $OPT $l $INC ${4:+-D$4} -I$(dirname $2) -Fo$o $2 > $e 2>&1 || { rm -f $o; echo "   CC FAIL $3: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $e | sed "s/^[^(]*[\\\\\\/]//" | cut -c1-180)"; return 1; }
 }
 SRCS=$(cat $L/SOURCES)
 running=0
 for s in $SRCS; do
     [ -z "$ONLY" ] || case " $ONLY " in *" $s "*) ;; *) continue ;; esac
-    n=$(echo ${s%.*} | tr / _)
-    ( cc $n $(path $s) $s ) &
+    d=; case $s in *:*) d=${s#*:}; s=${s%%:*} ;; esac
+    n=$(echo ${s%.*} | tr / _)${d:+_v${d#*=}}
+    ( cc $n $(path $s) $s "$d" ) &
     running=$((running + 1)); [ $running -lt ${CJ:-4} ] || { wait -n; running=$((running - 1)); }
 done
 wait
@@ -62,12 +74,12 @@ for s in $C/*.c; do
     if [ ! -s $o ] || [ $s -nt $o ]; then cl -nologo -c -Od -Oi- -GS- -Zl -W1 -Fo$o $s > $O/err/$n.err 2>&1 || { rm -f $o; echo "   CC FAIL $(basename $s): $(grep -m1 -E "error [A-Z]+[0-9]+" $O/err/$n.err | sed "s/^[^(]*[\\\\\\/]//" | cut -c1-180)"; }; fi
 done
 n=0; fail=0
-for s in $SRCS; do [ -s $O/o/$(echo ${s%.*} | tr / _).obj ] && n=$((n + 1)) || fail=$((fail + 1)); done
+for s in $SRCS; do [ -s $O/o/$(objname $s).obj ] && n=$((n + 1)) || fail=$((fail + 1)); done
 echo "   $n of Mesa compiled, $fail not"
-[ -z "$ONLY" ] || { for s in $ONLY; do e=$O/err/$(echo ${s%.*} | tr / _).err; grep -E "error|warning C4013" $e | head -${ERRS:-15} | sed "s/^[^(]*[\\\\\\/]//"; done; exit 0; }
+[ -z "$ONLY" ] || { for s in $ONLY; do e=$O/err/$(objname $s).err; grep -E "error|warning C4013" $e | head -${ERRS:-15} | sed "s/^[^(]*[\\\\\\/]//"; done; exit 0; }
 # the link: two libraries of the objects (a response file of all of them is more than the linker opens), whole
 cd $O/o
-for s in $SRCS; do n=$(echo ${s%.*} | tr / _).obj; [ ! -s $n ] || echo $n; done > $O/all.rsp
+for s in $SRCS; do n=$(objname $s).obj; [ ! -s $n ] || echo $n; done > $O/all.rsp
 head -400 $O/all.rsp > $O/a.rsp; tail -n +401 $O/all.rsp > $O/b.rsp
 lib -nologo -machine:arm -out:$O/mesa_a.lib @$O/a.rsp > $O/lib_a.err 2>&1 || { tail -3 $O/lib_a.err; exit 1; }
 lib -nologo -machine:arm -out:$O/mesa_b.lib @$O/b.rsp > $O/lib_b.err 2>&1 || { tail -3 $O/lib_b.err; exit 1; }

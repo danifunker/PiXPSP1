@@ -267,3 +267,41 @@ signalled. `v3dinfo test` now ends with two frames: 128 by 128, no primitive, cl
 stored as RGBA8 in raster order, the lists written by hand (`v3dframe.h`) in the order Mesa writes
 them for such a frame. `tools/v3dframe-check.c`, on the build machine, makes the same lists with
 Mesa's generated packers: 0 bytes differ.
+
+**Test7 on the Pi 4 (the user, 2026-12-01): PASSED.** Two frames, each 0 of 16384 pixels wrong and all
+written; binning lists 2, rendering lists 2, no overflow, no reset, no error of the memory unit; status
+00010002 (FLDONE, then FRDONE). The interrupt count of the core was 2 for four list ends: a list this
+small is over before the wait first looks, and the look takes its status. The kernel driver runs
+frames; next is Mesa's v3d driver in pixpgl.dll.
+
+## Mesa's v3d driver in pixpgl.dll (2026-12-01; links, not run on a Pi 4 yet)
+
+`tools/mesa-lists.pl` now takes `gallium/drivers/v3d` and `src/broadcom` (cle, common, compiler, qpu):
+851 sources. Nine of the driver are compiled once for V3D 4.2 and once for 7.1; a line of SOURCES
+`path:V3D_VERSION=42` gives the definition and the object its suffix. All compile and the DLL links
+with nothing unresolved (11.5 MB). What it took:
+
+- **`third_party/mesa/pixp-include`**, ahead of every other include directory: `xf86drm.h`,
+  `xf86drmMode.h`, `libsync.h`, `err.h`, `sys/ioccom.h`, `sys/mman.h`, `sys/sysinfo.h`. The request
+  numbers of drm.h are encoded as Linux encodes them; `drmIoctl`
+  (`overlay/src/gallium/winsys/v3d/pixp/pixp_v3d_drm.c`) takes number and size out of them and sends
+  the structure to bcmv3d.sys (0x810 + number - 0x40; GEM_CLOSE to 0x81F). `mmap` of the "offset"
+  MMAP_BO returns is the address itself. The device is one handle for the process, the "file
+  descriptor" a token; fences and synchronisation objects are always signalled.
+- **GNU C that Microsoft C does not take**, each changed in a copy in the overlay and marked PiXP:
+  the statement expressions of `cl_emit`, `cl_emit_with_prepacked`, `v3dx_pack` (v3d_cl.h),
+  `v3d_X`, `V3DV_X` (v3d_context.h) and `QPU_SET_FIELD` (qpu_pack.c), now expressions; two variable
+  length arrays (nir_to_vir.c, vir_register_allocate.c); arithmetic on `void *` (v3d_cpu_tiling.h,
+  v3d_tiling.c, v3d_cl.c, v3d_job.c, v3d_resource.c, v3dx_state.c); in v3d_screen.c the disk cache
+  query outside its `#ifdef` and a screen made with no configuration.
+- **make-mesalib.sh compiles a directory that has overlay files from a merged copy** (obj/xp/mesa/
+  merged, dates kept): a source finds the headers beside it before any include directory, so a
+  changed header was not seen while it lay in the overlay alone.
+- **The wgl target** (overlay of targets/wgl/wgl.c): "v3d" is tried first unless
+  LIBGL_ALWAYS_SOFTWARE; `pixp_v3d_open` succeeds only when bcmv3d.sys is started and its core
+  answers, otherwise softpipe as before. Presenting reads the back buffer through a transfer and
+  StretchDIBits it (slow; GAPS.md).
+- compat: `asprintf`, `llroundf`.
+
+`glinfo` now announces and reads back each step (clear, triangle, first SwapBuffers); `v3dinfo
+stats` prints what bcmv3d.sys counted.

@@ -139,6 +139,7 @@ int64 __cdecl llrintf(float x) { return (int64)rint(x); }
 long __cdecl lround(double x) { return (long)round(x); }
 long __cdecl lroundf(float x) { return (long)round(x); }
 int64 __cdecl llround(double x) { return (int64)round(x); }
+int64 __cdecl llroundf(float x) { return (int64)round(x); }
 
 double __cdecl fmax(double x, double y) { return IsNan(x) ? y : IsNan(y) ? x : x > y ? x : y; }
 double __cdecl fmin(double x, double y) { return IsNan(x) ? y : IsNan(y) ? x : x < y ? x : y; }
@@ -263,13 +264,35 @@ int __cdecl access(const char *Path, int Mode) { return _access(Path, Mode); }
 int __cdecl fileno(void *Stream) { return _fileno(Stream); }
 int __cdecl getpid(void) { return _getpid(); }
 int __cdecl isatty(int File) { return _isatty(File); }
+//
+// asprintf of GNU: the text formatted into memory of malloc.
+//
+
+void * __cdecl malloc(size_t_);
+
+int __cdecl asprintf(char **Text, const char *Format, ...)
+{
+    va_list_ Arguments = (va_list_)&Format + ((sizeof(Format) + 3) & ~3);
+    int Length;
+
+    Length = _vscprintf(Format, Arguments);
+    *Text = Length < 0 ? (char *)0 : malloc(Length + 1);
+    if (*Text == (char *)0) {
+        return -1;
+    }
+
+    Length = _vsnprintf(*Text, Length + 1, Format, Arguments);
+    (*Text)[Length < 0 ? 0 : Length] = 0;
+    return Length;
+}
+
 char * __cdecl strdup(const char *Text) { return _strdup(Text); }
 int __cdecl stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 int __cdecl unlink(const char *Path) { return _unlink(Path); }
 
 IMPORT(_dclass) IMPORT(_fdclass) IMPORT(_dtest) IMPORT(_fdtest) IMPORT(copysign) IMPORT(copysignf) IMPORT(trunc) IMPORT(truncf)
 IMPORT(round) IMPORT(roundf) IMPORT(rint) IMPORT(rintf) IMPORT(lrint) IMPORT(lrintf) IMPORT(llrint) IMPORT(llrintf) IMPORT(lround)
-IMPORT(lroundf) IMPORT(llround) IMPORT(fmax) IMPORT(fmin) IMPORT(fmaxf) IMPORT(fminf) IMPORT(fma) IMPORT(fmaf) IMPORT(log2)
+IMPORT(lroundf) IMPORT(llround) IMPORT(llroundf) IMPORT(asprintf) IMPORT(fmax) IMPORT(fmin) IMPORT(fmaxf) IMPORT(fminf) IMPORT(fma) IMPORT(fmaf) IMPORT(log2)
 IMPORT(log2f) IMPORT(exp2f) IMPORT(llabs) IMPORT(vsnprintf) IMPORT(snprintf) IMPORT(strtof) IMPORT(strtoll) IMPORT(strtoull)
 IMPORT(strnlen) IMPORT(strtok_s) IMPORT(__acrt_iob_func) IMPORT(_fstat64i32) IMPORT(_invoke_watson) IMPORT(_set_abort_behavior)
 IMPORT(access) IMPORT(fileno) IMPORT(getpid) IMPORT(isatty) IMPORT(strdup) IMPORT(stricmp) IMPORT(unlink)
