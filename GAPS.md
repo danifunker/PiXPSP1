@@ -2734,3 +2734,21 @@ probe's result for the shortcut object in the step of the component INFs.
   frame buffer driver shows, or the texture unit copying into it.
 - *bcmv3d.sys is not installed or started by setup*: started by hand (`net start bcmv3d`) for tests.
   Without it Mesa uses softpipe as before.
+
+## Screen savers (2026-12-01)
+
+No installation had a screen saver: none was in the component list (SETUP-GAPS.txt named all eleven).
+
+- *Built now, XP's own, tried in the emulator*: scrnsave.scr, logon.scr, ssbezier.scr, ssmarque.scr,
+  ssmyst.scr, ssstars.scr (`shell\osshell\control\scrnsave`, with its library `common`). make-xplib.sh
+  did not know their kind of program (UMAPPL_NOLIB: the resources are the .rc of SOURCES, the extension
+  UMAPPLEXT); before that Marquee and the logon saver were black and Blank showed an empty message box.
+- *ss3dfo, ssflwbox, sspipes, sstext3d of XP are Direct3D 8 programs* and want d3dx8.lib (and
+  d3d8rgb.lib), of which the tree has the headers only. Not built.
+- *The OpenGL ones of the same tree* (`multimedia\opengl\scrsave`: 3dfo, flwbox, pipes, text3d, maze;
+  what Windows 2000 shipped under the same names; XP's `dirs` no longer builds them) build whole.
+  **Open, the user's decision**: whether they go on the card under XP's names until the Direct3D 8
+  ones can be built, and whether ssmaze.scr goes too (XP has no such file). Not in
+  build/xp-components.lst; their images are in obj/xp/image from the trial build, and a card built
+  now would take the four that layout.inf names.
+- *ssmypics.scr* (printscan): not looked at.
