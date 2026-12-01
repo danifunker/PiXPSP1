@@ -73,7 +73,7 @@ typedef struct _BCMV3D_TEST {
     ULONG TfuCs[2];             // V3D_TFU_CS before and after
     ULONG IntSts;               // V3D_HUB_INT_STS when the wait ended
     ULONG Microseconds;         // how long the job was waited for
-    ULONG Mismatches;           // pixels of the 256 that differ
+    ULONG Mismatches;           // pixels of the 64 that differ
     ULONG Changed;              // pixels of the texture that were written at all
     ULONG Source[4];
     ULONG Target[4];
