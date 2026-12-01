@@ -15,4 +15,4 @@ USE_MSVCRT=1
 TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
            $(SDK_LIB_PATH)\gdi32.lib \
            $(SDK_LIB_PATH)\opengl32.lib
-SOURCES=glinfo.c
+SOURCES=glinfo.c glmore.c
