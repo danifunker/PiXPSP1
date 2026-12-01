@@ -2705,3 +2705,16 @@ probe's result for the shortcut object in the step of the component INFs.
     the network over it first of all. Not reproduced, so not found: to be narrowed on a board (the same
     shutdown with the wireless settings taken out of config.txt; `net stop` of dhcp, w32time,
     lanmanworkstation, termservice one at a time, timed).
+
+**Reported from the card78 installation on a Pi 4 (the user, 2026-12-01).**
+- *No PiNT groups in the Start menu*: the RunOnce command that finds the drive of the programs was longer
+  than the 260 characters a RunOnce command may have, and never ran. Shortened (tools/xpstartmenu.pl, 183
+  characters); in QEMU the command makes both groups and their shortcuts (absolute paths, directory id -1,
+  work). Card79. *Not seen*: through a setup run; with Windows on a partition of its own.
+- *The context menu of a folder comes up black below its third item* (1920 by 1080, HDMI): not
+  reproduced in QEMU at 1024 by 768, by the keyboard. Open.
+- *Explorer restarts silently when going between driver.cab and a folder*: not reproduced in QEMU
+  (explorer on the cabinet, up, back, up). Open: the user's steps are needed.
+- *MsiInstaller 11711, "WebFldrs XP -- Error 1711", and VSS 8193, CoCreateInstance 0x80040154 (19 times
+  during setup)*: both are in the application log of the run 61 installation in QEMU as well, so older
+  than card78. Not looked into.
