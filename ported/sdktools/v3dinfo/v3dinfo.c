@@ -62,8 +62,6 @@ int __cdecl main(int argc, char **argv)
         printf("core ident  %08lx %08lx %08lx\n", Info.CoreIdent[0], Info.CoreIdent[1], Info.CoreIdent[2]);
         printf("V3D %lu.%lu%s\n", Info.Version / 10, Info.Version % 10, Info.Version == 42 ? " (as expected of a Pi 4)" : "");
     }
-
-    CloseHandle(Device);
     if (Info.Status == BCMV3D_READY && argc > 1 && _stricmp(argv[1], "test") == 0) {
         static const char *Results[] = {
             "PASSED: the core made the texture, and it is the picture",
@@ -93,5 +91,6 @@ int __cdecl main(int argc, char **argv)
         return Test.Status == BCMV3D_TEST_PASSED ? 0 : 3;
     }
 
+    CloseHandle(Device);
     return Info.Status == BCMV3D_READY ? 0 : 2;
 }
