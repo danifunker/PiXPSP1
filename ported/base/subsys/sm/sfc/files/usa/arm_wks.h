@@ -390,6 +390,7 @@ PROTECT_FILE_ENTRY WksFiles[] =
     {NULL, L"%systemroot%\\system32\\getmac.exe", NULL},
     {NULL, L"%systemroot%\\system32\\getuname.dll", NULL},
     {NULL, L"%systemroot%\\system32\\glmf32.dll", NULL},
+    {NULL, L"%systemroot%\\system32\\glu32.dll", NULL},
     {NULL, L"%systemroot%\\system32\\gpedit.dll", NULL},
     {NULL, L"%systemroot%\\system32\\gpkcsp.dll", NULL},
     {NULL, L"%systemroot%\\system32\\gpkrsrc.dll", NULL},
@@ -850,6 +851,7 @@ PROTECT_FILE_ENTRY WksFiles[] =
     {NULL, L"%systemroot%\\system32\\oledlg.dll", NULL},
     {NULL, L"%systemroot%\\system32\\oleprn.dll", NULL},
     {L"opnfiles.exe", L"%systemroot%\\system32\\openfiles.exe", NULL},
+    {NULL, L"%systemroot%\\system32\\opengl32.dll", NULL},
     {NULL, L"%systemroot%\\system32\\osk.exe", NULL},
     {NULL, L"%systemroot%\\ime\\SHARED\\RES\\padrs412.dll", L"intl.inf"},
     {NULL, L"%systemroot%\\system32\\inetsrv\\PageCnt.dll", L"iis.inf"},
@@ -1302,6 +1304,7 @@ PROTECT_FILE_ENTRY WksFiles[] =
     {NULL, L"%systemroot%\\system32\\xactsrv.dll", NULL},
     {NULL, L"%systemroot%\\system32\\xcopy.exe", NULL},
     {NULL, L"%systemroot%\\system32\\xpsp1res.dll", NULL},
+    {NULL, L"%systemroot%\\system32\\zipfldr.dll", NULL},
 #if defined SFCFILES_SKU_TABLET
 #elif defined SFCFILES_SKU_MEDIA
 #endif

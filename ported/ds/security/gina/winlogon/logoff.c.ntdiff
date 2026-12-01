@@ -7,6 +7,20 @@
 +
 +VOID
 +ShellNotifyThemeUserChange(PTERMINAL pTerm, UINT eUserLogType, HANDLE hToken);
-=1 14 1104
+=1 14 66
++VOID NotifyLogoffToTermSrv(VOID);
+=1 79 800
++        //
++        // PiXP: Terminal Services told that the console is logged off before it is
++        // asked to shut down. For a restart or a power off from the console XP's
++        // termsrv resets the console and then waits two minutes for its logoff event
++        // (WinStationShutdownSystemWorker, ConsoleLogoffEvent), which
++        // _WinStationNotifyLogoff sets. XP's winlogon has told it by now; this one
++        // told it only back in its main loop, after this call: every shutdown from
++        // the Start menu stood two minutes at a black screen.
++        //
++
++        NotifyLogoffToTermSrv();
+=1 878 240
 +    ShellNotifyThemeUserChange( pTerm, SHELL_ULT_LOGOFF, NULL );
 =1 1118 535
