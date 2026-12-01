@@ -1,0 +1,13 @@
+#
+# v3dinfo.exe: asks bcmv3d.sys, the driver of the 3D core of the Raspberry Pi 4, to give the core power and
+# report what it identifies itself as (IOCTL_BCMV3D_GET_INFO). The port's own (MESA-PORT.md).
+#
+
+TARGETNAME=v3dinfo
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+INCLUDES=$(BASEDIR)\drivers\raspi\bcmv3d
+SOURCES=v3dinfo.c

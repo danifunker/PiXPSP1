@@ -132,6 +132,25 @@ does not take (a variable length array, arithmetic on `void *`, an initializer).
 | WAIT_BO, and the sync objects (create, destroy, wait) | waiting for the jobs that use a buffer, or for one job |
 | PERFMON_*, the PRIME and FLINK calls | performance counters; sharing buffers between processes: not needed at first |
 
+## The kernel driver, first step (2026-11-30)
+
+`drivers\bcmv3d` (bcmv3d.sys, GPL 2, from Linux `drm/v3d`): the driver loads and makes `\Device\BcmV3d`; at
+`IOCTL_BCMV3D_GET_INFO` (and not before: a load never touches the core) it finds the board (the audio node
+of the firmware's configuration tree carries the peripheral base and the BCM2711 flag), asks the VideoCore
+for the power domain and the clock of the core, maps the hub and core 0 and reads their identification.
+`v3dinfo.exe` (ported\sdktools\v3dinfo) makes the request and prints the answer. Setup installs both and
+the service (hivesys.inx, layout.inx). In the emulator (a Pi 3 model): the service starts, v3dinfo says
+"status 7: not a BCM2711" with the right board revision and peripheral base. **On a Pi 4: not run.**
+
+To try it on an installation that has no bcmv3d yet: copy bcmv3d.sys to system32\drivers and v3dinfo.exe
+anywhere, then `sc create bcmv3d type= kernel start= demand binPath= system32\drivers\bcmv3d.sys`,
+`net start bcmv3d`, `v3dinfo`. Hoped for: "status 0: the core answers" and "V3D 4.2". If the machine
+stops at v3dinfo, the registers were read without power or clock: the firmware does not do for the
+Pi 4 what the probe assumes, and the driver must power the core as Linux does (the PM block, the reset,
+the ASB bridge).
+
+Next in the driver: buffer objects and the MMU of the core, the interrupt, the queue of jobs.
+
 ## Mesa's generated sources (decided 2026-11-30: "Yes one-off then port the script into perl")
 
 `tools/mesa-gen.sh` ran Mesa's own configuration and generators once, in a container that is thrown away: 79

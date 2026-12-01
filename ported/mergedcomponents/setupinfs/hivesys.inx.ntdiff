@@ -119,6 +119,14 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ImagePath",0x00020000,"System32\drivers\bcmsound.sys"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","DisplayName",0x00000000,"Raspberry Pi Sound Driver"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound\Parameters\Device0",,0x00000010
++@@:@r:; (the 3D core of the Pi 4, drivers\raspi\bcmv3d, the kernel half of hardware OpenGL: MESA-PORT.md. It does nothing to
++@@:@r:; the core when it loads)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmv3d","Type",0x00010001,1
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmv3d","Start",0x00010001,2
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmv3d","ErrorControl",0x00010001,0
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmv3d","Group",0x00000000,"Extended Base"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmv3d","ImagePath",0x00020000,"System32\drivers\bcmv3d.sys"
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmv3d","DisplayName",0x00000000,"Raspberry Pi 4 3D Core Driver"
 +@@:@r:; (TCP/IP and Winsock as the INF of TCP/IP and the network configuration engine set them up, nettcpip.inx and
 +@@:@r:; netcfg\engine\ncwins.cpp: the engine, netcfgx.dll, is not built, GAPS.md. Without NetBT, which is not built:
 +@@:@r:; the DHCP client does not wait for it. TCP/IP does not start without the IPSec driver)
@@ -367,5 +375,4 @@
 =1 3433 290
 +HKLM,"SYSTEM\CurrentControlSet\Services\W32Time\Config","MaxPosPhaseCorrection",0x00010001,0xFFFFFFFF
 +HKLM,"SYSTEM\CurrentControlSet\Services\W32Time\Config","MaxNegPhaseCorrection",0x00010001,0xFFFFFFFF
-+HKLM,"SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpClient","ResolvePeerBackoffMinutes",0x00010001,1
 =1 3723 376
