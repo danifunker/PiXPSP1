@@ -31,6 +31,9 @@
 #define BCMV3D_CLOCK_REFUSED    5   // it did not take the clock request
 #define BCMV3D_NO_MAPPING       6   // the registers could not be mapped
 #define BCMV3D_NOT_BCM2711      7   // the board has another core (VideoCore IV): not this driver's yet
+#define BCMV3D_NO_BRIDGE        8   // the bridge block of the core does not identify itself
+#define BCMV3D_BRIDGE_SHUT      9   // a side of the bridge did not open
+#define BCMV3D_NO_ANSWER        10  // all done, and the registers of the core still read as a held block
 
 typedef struct _BCMV3D_INFO {
     ULONG Status;
@@ -40,6 +43,12 @@ typedef struct _BCMV3D_INFO {
     ULONG HubIdent[4];          // V3D_HUB_IDENT0..3
     ULONG CoreIdent[3];         // V3D_CTL_IDENT0..2 of core 0
     ULONG Version;              // 42 for V3D 4.2: 10 * the technology version + the revision
+    ULONG PmGrafx[2];           // PM_GRAFX as the firmware left it, and after the reset was released
+    ULONG AsbId;                // the identification of the bridge block ("BRDG")
+    ULONG AsbMaster[2];         // the master side of the bridge of the core, before and after
+    ULONG AsbSlave[2];          // the slave side, before and after
+    ULONG HubBefore;            // V3D_HUB_IDENT1 before anything was written
+    ULONG BridgeOpened;         // bit 0 the master side opened, bit 1 the slave side
 } BCMV3D_INFO, *PBCMV3D_INFO;
 
 #endif // _BCMV3D_

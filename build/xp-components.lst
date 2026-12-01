@@ -1159,6 +1159,7 @@ printscan/wia/drivers/video/filter/winnt
 printscan/wia/drivers/video/usd/winnt
 shell/ext/mydocs2/winnt
 shell/ext/cabview/winnt
+shell/ext/zipfldr
 shell/ext/sendmail
 shell/ext/docpropv3
 shell/ext/ftp

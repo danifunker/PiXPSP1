@@ -214,6 +214,14 @@ COM left initialized) go with it.
 - *Built and never run*: GDI+, Task Scheduler, ftp, finger, tftp, a printer on the spooler.
 
 **From the first complete installation on a Pi 3A+ (run 41 card, 2026-11-25 evening), and what QEMU showed.**
+- *No copy and paste over Remote Desktop* (the user, on a Pi, 2026-12-01): rdpclip.exe was not started
+  in a console session taken over by a remote client. XP's termsrv notify package (wlnotify.dll,
+  TSEventReconnect) starts the StartupPrograms of the connection (rdpclip) when winlogon tells it of a
+  reconnection, and the Windows 2000 winlogon has no Reconnect or Disconnect notification: both added
+  (winlogon.h, strings.h, notify.c; sas.c walks the notify list at SESSION_RECONNECTED and
+  SESSION_DISCONNECTED). Seen in QEMU on the run 61 disk: after rdesktop connects to the console session,
+  rdpclip.exe is in its process list. *Not seen*: the state before the change, a copy and a paste
+  themselves, the user's client, a Pi.
 - *Remote Desktop gave the user of the console a second session; the console was not locked*: **fixed, in
   QEMU** (`ported/ds/security/gina/winlogon`, connect.c and winlogon.c). Two things of XP's winlogon were
   missing from the Windows 2000 source: it creates `Local\WinlogonTSSynchronizeEvent`, without which
@@ -281,8 +289,14 @@ Directory N for name.zip", copying and dragging out, dropping files in), "Extrac
 (`third_party/wine/libs/zlib`). *Not XP's*: Extract All asks for a directory with the shell's folder dialog
 where XP has a wizard; no progress dialog; nothing is deleted or renamed inside an archive; no passwords
 (an encrypted file is refused), no Zip64, no right-drag handler; the texts are English and in the code.
-*State*: builds with all imports resolved; registration and use not yet seen (first try in QEMU under way);
-not in the list of components or in setup's file lists yet.
+*State* (2026-12-01): in the list of components, and setup copies and registers it on ARM (the lines of
+layout.inx and of [OleControlDlls] of syssetup.inx were tagged x86 only; the user found .zip files typed
+but dead on a Pi: the hive had the type and no DLL). DllRegisterServer also adds the category of browsable
+shell extensions to its class, which the CD's script does not carry and without which the file system
+folder takes a .zip for a document (Explorer offered to download it). Seen in QEMU on the run 61 disk:
+registered by regsvr32, `start c:\ztest.zip` opens the archive as a folder with its file and
+sub-directory. *Not seen yet*: through a setup run; opening a file inside, Extract All, dropping files
+in, Send To.
 
 **The programs for NT 4.0 on the card, and their versions (2026-11-26).** `build/check-pintapps.sh` compares
 what `pixp-build/nt4apps/VERSIONS.txt` says is under `\NT4APPS` with the latest release of each program's

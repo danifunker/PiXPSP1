@@ -1,3 +1,10 @@
 #ntdiff w2k/private/windows/gina/winlogon/winlogon.h
 #crlf
-=1 1 667
+=1 1 164
++// PiXP: the two events of a session that XP has and Windows 2000 had not; the termsrv notify package of
++// XP starts rdpclip and the device redirector at Reconnect (the console session taken over by a remote
++// client is never logged on remotely, only reconnected).
++#define WL_NOTIFY_DISCONNECT         10
++#define WL_NOTIFY_RECONNECT          11
++#define WL_NOTIFY_MAX                12
+=1 166 502
