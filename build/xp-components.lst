@@ -2477,6 +2477,7 @@ sdktools/ddtest
 sdktools/cptest
 sdktools/v3dinfo
 sdktools/glinfo
+sdktools/pixpcat
 sdktools/dsplay
 drivers/raspi/bcmv3d
 shell/osshell/control/scrnsave/common/scrnsave
