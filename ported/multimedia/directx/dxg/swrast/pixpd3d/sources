@@ -26,4 +26,5 @@ SOURCES = \
 	main.cpp \
 	surface.cpp \
 	context.cpp \
-	state.cpp
+	state.cpp \
+	dx7.cpp

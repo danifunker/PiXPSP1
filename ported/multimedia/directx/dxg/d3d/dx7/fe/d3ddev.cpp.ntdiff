@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx7/fe/d3ddev.cpp
+#crlf
+=1 1 956
++BOOL PixpHalProviderPresent(void);     // PiXP: rast\d3dif\swprov.cpp
+=1 957 125
++    // (PiXP: the HAL device of the port is a provider like the rasterizers: the last branch)
++    else if (IsEqualIID(riid, IID_IDirect3DHALDevice) && !PixpHalProviderPresent())
+=1 1083 2251

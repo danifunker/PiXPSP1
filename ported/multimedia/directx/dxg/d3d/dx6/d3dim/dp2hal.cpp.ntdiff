@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx6/d3dim/dp2hal.cpp
+#crlf
+=1 1 328
++    // (PiXP: the HAL device of the port is no driver of DirectDraw's: its surfaces are in system memory)
++    extern BOOL PixpHalProviderPresent(void);
++    if (IsEqualIID(riid, IID_IDirect3DHALDevice) && !PixpHalProviderPresent())
+=1 330 942

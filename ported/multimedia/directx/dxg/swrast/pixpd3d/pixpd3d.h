@@ -135,6 +135,11 @@ struct SURF {
     BOOL            GlDirty;        // the texture is newer than memory (drawn to)
     GLuint          Rb;             // of a depth buffer: the render buffer
     DWORD           Sampler[6];     // what the texture object was last given (filters, addresses)
+    // a surface of DirectDraw's own (Direct3D 7 and before): its global part, for where its memory is
+    // now and for DirectDraw's stamp of its contents, the stamp the texture has, and who holds the record
+    LPDDRAWI_DDRAWSURFACE_GBL Gbl;
+    DWORD           Stamp;
+    UINT            Refs;
     BOOL            SamplerSet;
 };
 
@@ -144,6 +149,9 @@ SURF *SurfFromHandle(LPDDRAWI_DIRECTDRAW_LCL Dd, DWORD Handle);
 void  SurfReadBack(SURF *Rt);       // the texture of a render target into its memory
 void  SurfUpload(SURF *Root);       // memory into the texture, the levels that changed
 void  SurfForget(SURF *Surf);       // a surface goes: no context may keep it
+SURF *SurfAdopt(LPDDRAWI_DDRAWSURFACE_LCL Lcl);    // the record of a surface of DirectDraw's own, and its levels
+void  SurfDisown(SURF *Surf);       // that record and those of its levels go
+BOOL  SurfChanged(SURF *Root);      // memory of the chain is newer than its texture
 
 DWORD APIENTRY PixpCreateSurface(LPDDHAL_CREATESURFACEDATA Data);
 DWORD APIENTRY PixpCreateSurfaceEx(LPDDHAL_CREATESURFACEEXDATA Data);
@@ -175,10 +183,15 @@ struct CTX {
     D3DHAL_DP2VIEWPORTINFO Vp;
     BOOL        InScene;
     BOOL        Drawn;          // since the frame was last brought to memory
+    BOOL        Legacy;         // a device of Direct3D 7 or before (dx7.cpp): vertices and their format come with each call
 };
 
 extern CTX *g_Contexts;
 
+CTX *CtxNew(LPDDRAWI_DIRECTDRAW_LCL Dd, SURF *Rt, SURF *Zb);
+CTX *CtxFromHandle(ULONG_PTR Handle);
+void CtxClear(CTX *Ctx, DWORD Flags, DWORD Color, float Depth, DWORD Stencil, const RECT *Rects, UINT RectCount);
+void FrameToMemory(CTX *Ctx);
 DWORD APIENTRY PixpContextCreate(LPD3DHAL_CONTEXTCREATEDATA Data);
 DWORD APIENTRY PixpContextDestroy(LPD3DHAL_CONTEXTDESTROYDATA Data);
 DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data);

@@ -6,7 +6,7 @@
 
 CTX *g_Contexts;
 
-static CTX *CtxFromHandle(ULONG_PTR Handle)
+CTX *CtxFromHandle(ULONG_PTR Handle)
 {
     for (CTX *Ctx = g_Contexts; Ctx != NULL; Ctx = Ctx->Next) {
         if ((ULONG_PTR)Ctx == Handle) {
@@ -22,20 +22,31 @@ DWORD APIENTRY PixpContextCreate(LPD3DHAL_CONTEXTCREATEDATA Data)
         Data->ddrval = D3DERR_NOTAVAILABLE;
         return DDHAL_DRIVER_HANDLED;
     }
-    CTX *Ctx = (CTX *)calloc(1, sizeof(CTX));
+    SURF *Rt = SurfFromLcl(Data->lpDDSLcl);
+    if (Rt == NULL || Rt->Kind != SK_COLOR) {
+        Trace("pixpd3d8: ContextCreate: the target is no surface of the device\n");
+        Data->ddrval = DDERR_INVALIDPARAMS;
+        return DDHAL_DRIVER_HANDLED;
+    }
+    CTX *Ctx = CtxNew(Data->lpDDLcl, Rt, SurfFromLcl(Data->lpDDSZLcl));
     if (Ctx == NULL) {
         Data->ddrval = DDERR_OUTOFMEMORY;
         return DDHAL_DRIVER_HANDLED;
     }
-    Ctx->Dd = Data->lpDDLcl;
-    Ctx->Rt = SurfFromLcl(Data->lpDDSLcl);
-    Ctx->Zb = SurfFromLcl(Data->lpDDSZLcl);
-    if (Ctx->Rt == NULL || Ctx->Rt->Kind != SK_COLOR) {
-        Trace("pixpd3d8: ContextCreate: the target is no surface of the device\n");
-        free(Ctx);
-        Data->ddrval = DDERR_INVALIDPARAMS;
-        return DDHAL_DRIVER_HANDLED;
+    Data->dwhContext = (ULONG_PTR)Ctx;
+    Data->ddrval = D3D_OK;
+    return DDHAL_DRIVER_HANDLED;
+}
+
+CTX *CtxNew(LPDDRAWI_DIRECTDRAW_LCL Dd, SURF *Rt, SURF *Zb)
+{
+    CTX *Ctx = (CTX *)calloc(1, sizeof(CTX));
+    if (Ctx == NULL) {
+        return NULL;
     }
+    Ctx->Dd = Dd;
+    Ctx->Rt = Rt;
+    Ctx->Zb = Zb != NULL && Zb->Kind == SK_DEPTH ? Zb : NULL;
     Ctx->Vp.dwWidth = Ctx->Rt->Width;
     Ctx->Vp.dwHeight = Ctx->Rt->Height;
     // (the states as Direct3D starts with them; the run-time sends them all once more)
@@ -74,9 +85,7 @@ DWORD APIENTRY PixpContextCreate(LPD3DHAL_CONTEXTCREATEDATA Data)
     StateInvalidate();
     Trace("pixpd3d8: context %p, target %ux%u format %d, depth %s\n", Ctx, Ctx->Rt->Width, Ctx->Rt->Height,
           Ctx->Rt->Fmt->Format, Ctx->Zb != NULL ? "yes" : "no");
-    Data->dwhContext = (ULONG_PTR)Ctx;
-    Data->ddrval = D3D_OK;
-    return DDHAL_DRIVER_HANDLED;
+    return Ctx;
 }
 
 DWORD APIENTRY PixpContextDestroy(LPD3DHAL_CONTEXTDESTROYDATA Data)
@@ -112,7 +121,7 @@ DWORD APIENTRY PixpGetDriverState(LPDDHAL_GETDRIVERSTATEDATA Data)
 //
 // Drawing
 //
-static void Clear(CTX *Ctx, const D3DHAL_DP2CLEAR *Clr, UINT RectCount)
+void CtxClear(CTX *Ctx, DWORD Flags, DWORD Color, float Depth, DWORD Stencil, const RECT *Rects, UINT RectCount)
 {
     GLbitfield Bits = 0;
 
@@ -120,20 +129,20 @@ static void Clear(CTX *Ctx, const D3DHAL_DP2CLEAR *Clr, UINT RectCount)
         return;
     }
     StateTarget(Ctx);
-    if (Clr->dwFlags & D3DCLEAR_TARGET) {
-        DWORD c = Clr->dwFillColor;
+    if (Flags & D3DCLEAR_TARGET) {
+        DWORD c = Color;
         glClearColor(((c >> 16) & 255) / 255.0f, ((c >> 8) & 255) / 255.0f, (c & 255) / 255.0f, (c >> 24) / 255.0f);
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
         Bits |= GL_COLOR_BUFFER_BIT;
     }
     if (Ctx->Zb != NULL) {
-        if (Clr->dwFlags & D3DCLEAR_ZBUFFER) {
-            glClearDepth(Clr->dvFillDepth);
+        if (Flags & D3DCLEAR_ZBUFFER) {
+            glClearDepth(Depth);
             glDepthMask(GL_TRUE);
             Bits |= GL_DEPTH_BUFFER_BIT;
         }
-        if (Clr->dwFlags & D3DCLEAR_STENCIL) {
-            glClearStencil(Clr->dwFillStencil);
+        if (Flags & D3DCLEAR_STENCIL) {
+            glClearStencil(Stencil);
             glStencilMask(0xFFFFFFFF);
             Bits |= GL_STENCIL_BUFFER_BIT;
         }
@@ -147,8 +156,8 @@ static void Clear(CTX *Ctx, const D3DHAL_DP2CLEAR *Clr, UINT RectCount)
         glClear(Bits);
     }
     for (UINT i = 0; i < RectCount; i++) {
-        LONG l = max(Clr->Rects[i].left, 0), t = max(Clr->Rects[i].top, 0);
-        LONG r = min(Clr->Rects[i].right, (LONG)Ctx->Rt->Width), b = min(Clr->Rects[i].bottom, (LONG)Ctx->Rt->Height);
+        LONG l = max(Rects[i].left, 0), t = max(Rects[i].top, 0);
+        LONG r = min(Rects[i].right, (LONG)Ctx->Rt->Width), b = min(Rects[i].bottom, (LONG)Ctx->Rt->Height);
         if (r > l && b > t) {
             glScissor(l, t, r - l, b - t);      // (the rows of Direct3D are the rows of OpenGL here)
             glClear(Bits);
@@ -159,7 +168,7 @@ static void Clear(CTX *Ctx, const D3DHAL_DP2CLEAR *Clr, UINT RectCount)
     StateInvalidate();
 }
 
-static void Draw(CTX *Ctx, D3DPRIMITIVETYPE Type, UINT PrimCount, const BYTE *Vertices, const BYTE *Indices)
+static void Draw(CTX *Ctx, D3DPRIMITIVETYPE Type, UINT PrimCount, const BYTE *Vertices, const BYTE *Indices, UINT IndexSize = 0)
 {
     GLenum Mode;
     UINT Count;
@@ -181,7 +190,7 @@ static void Draw(CTX *Ctx, D3DPRIMITIVETYPE Type, UINT PrimCount, const BYTE *Ve
         return;
     }
     if (Indices != NULL) {
-        glDrawElements(Mode, Count, Ctx->IbStride == 4 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, Indices);
+        glDrawElements(Mode, Count, (IndexSize != 0 ? IndexSize : Ctx->IbStride) == 4 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, Indices);
     } else {
         glDrawArrays(Mode, 0, Count);
     }
@@ -191,9 +200,11 @@ static void Draw(CTX *Ctx, D3DPRIMITIVETYPE Type, UINT PrimCount, const BYTE *Ve
 
 // The frame of the context into the memory of its target, where the run-time presents it from. At
 // the end of a scene, and after commands outside of one that drew (a clear and nothing else).
-static void FrameToMemory(CTX *Ctx)
+void FrameToMemory(CTX *Ctx)
 {
-    if (Ctx->Rt != NULL && Ctx->Rt->GlDirty && Ctx->Rt->LevelCount == 1 && !Ctx->Rt->IsTexture) {
+    // (a texture of the device's own that is drawn to stays in OpenGL until it is locked; a surface
+    // of DirectDraw's is read by DirectDraw and the program with no word to the device)
+    if (Ctx->Rt != NULL && Ctx->Rt->GlDirty && ((Ctx->Rt->LevelCount == 1 && !Ctx->Rt->IsTexture) || !Ctx->Rt->Owned)) {
         SurfReadBack(Ctx->Rt);
     }
     Ctx->Drawn = FALSE;
@@ -232,6 +243,61 @@ static void TexBlt(CTX *Ctx, const D3DHAL_DP2TEXBLT *Blt)
     }
 }
 
+// The render states of Direct3D 5 and before that are texture stage states since: the one texture,
+// how it is filtered and addressed, and how it is blended with the vertex colour.
+static void LegacyState(CTX *Ctx, DWORD State, DWORD Value)
+{
+    DWORD *Ts = Ctx->Tss[0];
+
+    switch (State) {
+    case D3DRENDERSTATE_TEXTUREHANDLE:
+        Ts[D3DTSS_TEXTUREMAP] = Value;
+        break;
+    case D3DRENDERSTATE_TEXTUREADDRESS:
+        Ts[D3DTSS_ADDRESSU] = Ts[D3DTSS_ADDRESSV] = Value;
+        break;
+    case D3DRENDERSTATE_TEXTUREADDRESSU:
+        Ts[D3DTSS_ADDRESSU] = Value;
+        break;
+    case D3DRENDERSTATE_TEXTUREADDRESSV:
+        Ts[D3DTSS_ADDRESSV] = Value;
+        break;
+    case D3DRENDERSTATE_TEXTUREMAG:
+        Ts[D3DTSS_MAGFILTER] = Value == D3DFILTER_NEAREST ? D3DTEXF_POINT : D3DTEXF_LINEAR;
+        break;
+    case D3DRENDERSTATE_TEXTUREMIN:
+        // (between levels, as Direct3D 7 counts it: 1 none, 2 the nearest, 3 both)
+        Ts[D3DTSS_MINFILTER] = (Value == D3DFILTER_NEAREST || Value == D3DFILTER_MIPNEAREST ||
+                                Value == D3DFILTER_LINEARMIPNEAREST) ? D3DTEXF_POINT : D3DTEXF_LINEAR;
+        Ts[D3DTSS_MIPFILTER] = (Value == D3DFILTER_MIPNEAREST || Value == D3DFILTER_MIPLINEAR) ? 2 :
+                               (Value == D3DFILTER_LINEARMIPNEAREST || Value == D3DFILTER_LINEARMIPLINEAR) ? 3 : 1;
+        break;
+    case D3DRENDERSTATE_TEXTUREMAPBLEND:
+        Ts[D3DTSS_COLORARG1] = Ts[D3DTSS_ALPHAARG1] = D3DTA_TEXTURE;
+        Ts[D3DTSS_COLORARG2] = Ts[D3DTSS_ALPHAARG2] = D3DTA_DIFFUSE;
+        switch (Value) {
+        case D3DTBLEND_DECAL:
+        case D3DTBLEND_COPY:
+            Ts[D3DTSS_COLOROP] = D3DTOP_SELECTARG1;
+            Ts[D3DTSS_ALPHAOP] = D3DTOP_SELECTARG1;
+            break;
+        case D3DTBLEND_DECALALPHA:
+            Ts[D3DTSS_COLOROP] = D3DTOP_BLENDTEXTUREALPHA;
+            Ts[D3DTSS_ALPHAOP] = D3DTOP_SELECTARG2;
+            break;
+        case D3DTBLEND_ADD:
+            Ts[D3DTSS_COLOROP] = D3DTOP_ADD;
+            Ts[D3DTSS_ALPHAOP] = D3DTOP_SELECTARG2;
+            break;
+        default:    // modulate, with or without alpha: a texture with no alpha samples 1 there
+            Ts[D3DTSS_COLOROP] = D3DTOP_MODULATE;
+            Ts[D3DTSS_ALPHAOP] = D3DTOP_MODULATE;
+            break;
+        }
+        break;
+    }
+}
+
 DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
 {
     CTX *Ctx = CtxFromHandle(Data->dwhContext);
@@ -244,6 +310,18 @@ DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
     const BYTE *End = p + Data->dwCommandLength;
     const BYTE *User = (Data->dwFlags & D3DHALDP2_USERMEMVERTICES) && Data->lpVertices != NULL
                        ? (const BYTE *)Data->lpVertices + Data->dwVertexOffset : NULL;
+
+    // (Direct3D 7 and before: the vertices of the call, their format and their size; the size shares
+    // its place with the result)
+    const DWORD VertexSize = Data->dwVertexSize;
+    const BYTE *Legacy = NULL;
+    if (Ctx->Legacy) {
+        Legacy = User != NULL ? User :
+                 (!(Data->dwFlags & D3DHALDP2_USERMEMVERTICES) && Data->lpDDVertex != NULL)
+                 ? (const BYTE *)Data->lpDDVertex->lpGbl->fpVidMem + Data->dwVertexOffset : NULL;
+        Ctx->Fvf = Data->dwVertexType;
+        Ctx->VbStride = VertexSize;
+    }
 
     Data->ddrval = D3D_OK;
     while (p + sizeof(D3DHAL_DP2COMMAND) <= End) {
@@ -264,6 +342,9 @@ DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
                     }
                 } else if ((DWORD)Rs[i].RenderState < MAX_RS) {
                     Ctx->Rs[Rs[i].RenderState] = Rs[i].dwState;
+                    if (Ctx->Legacy) {
+                        LegacyState(Ctx, Rs[i].RenderState, Rs[i].dwState);
+                    }
                     if (Data->lpdwRStates != NULL) {
                         Data->lpdwRStates[Rs[i].RenderState] = Rs[i].dwState;
                     }
@@ -278,6 +359,9 @@ DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
             for (UINT i = 0; i < n; i++) {
                 if (Ts[i].wStage < 8 && Ts[i].TSState < MAX_TSS) {
                     Ctx->Tss[Ts[i].wStage][Ts[i].TSState] = Ts[i].dwValue;
+                    if (Ctx->Legacy && Ts[i].TSState == 12) {      // D3DTSS_ADDRESS of Direct3D 7: both directions
+                        Ctx->Tss[Ts[i].wStage][D3DTSS_ADDRESSU] = Ctx->Tss[Ts[i].wStage][D3DTSS_ADDRESSV] = Ts[i].dwValue;
+                    }
                 }
             }
             StateInvalidate();
@@ -317,7 +401,10 @@ DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
             break;
         }
         case D3DDP2OP_CLEAR:
-            Clear(Ctx, (const D3DHAL_DP2CLEAR *)Arg, n);
+            {
+                const D3DHAL_DP2CLEAR *Clr = (const D3DHAL_DP2CLEAR *)Arg;
+                CtxClear(Ctx, Clr->dwFlags, Clr->dwFillColor, Clr->dvFillDepth, Clr->dwFillStencil, Clr->Rects, n);
+            }
             p = Arg + sizeof(D3DHAL_DP2CLEAR) - sizeof(RECT) + n * sizeof(RECT);
             break;
         case D3DDP2OP_SETVERTEXSHADER:
@@ -418,6 +505,89 @@ DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
                 }
             }
             p = Arg + n * sizeof(D3DHAL_DP2ADDDIRTYRECT);
+            break;
+        }
+        // The draw commands of Direct3D 7 and before: vertices by their number from the start of the
+        // call's vertices, indices of 16 bits in the stream after a start vertex, and what the clipper
+        // made with its vertices in the stream.
+        case D3DDP2OP_POINTS: {
+            const D3DHAL_DP2POINTS *Pt = (const D3DHAL_DP2POINTS *)Arg;
+            for (UINT i = 0; i < n && Legacy != NULL; i++) {
+                Draw(Ctx, D3DPT_POINTLIST, Pt[i].wCount, Legacy + Pt[i].wVStart * VertexSize, NULL);
+            }
+            p = Arg + n * sizeof(D3DHAL_DP2POINTS);
+            break;
+        }
+        case D3DDP2OP_LINELIST:
+        case D3DDP2OP_LINESTRIP:
+        case D3DDP2OP_TRIANGLELIST:
+        case D3DDP2OP_TRIANGLESTRIP:
+        case D3DDP2OP_TRIANGLEFAN: {
+            UINT Start = *(const WORD *)Arg;
+            D3DPRIMITIVETYPE Type = Cmd->bCommand == D3DDP2OP_LINELIST ? D3DPT_LINELIST :
+                                    Cmd->bCommand == D3DDP2OP_LINESTRIP ? D3DPT_LINESTRIP :
+                                    Cmd->bCommand == D3DDP2OP_TRIANGLELIST ? D3DPT_TRIANGLELIST :
+                                    Cmd->bCommand == D3DDP2OP_TRIANGLESTRIP ? D3DPT_TRIANGLESTRIP : D3DPT_TRIANGLEFAN;
+            if (Legacy != NULL) {
+                Draw(Ctx, Type, n, Legacy + Start * VertexSize, NULL);
+            }
+            p = Arg + sizeof(WORD);
+            break;
+        }
+        case D3DDP2OP_INDEXEDLINELIST2:
+        case D3DDP2OP_INDEXEDLINESTRIP:
+        case D3DDP2OP_INDEXEDTRIANGLELIST2:
+        case D3DDP2OP_INDEXEDTRIANGLESTRIP:
+        case D3DDP2OP_INDEXEDTRIANGLEFAN: {
+            UINT Start = *(const WORD *)Arg;
+            const BYTE *Index = Arg + sizeof(WORD);
+            D3DPRIMITIVETYPE Type;
+            UINT Count;
+            switch (Cmd->bCommand) {
+            case D3DDP2OP_INDEXEDLINELIST2:     Type = D3DPT_LINELIST;      Count = n * 2; break;
+            case D3DDP2OP_INDEXEDLINESTRIP:     Type = D3DPT_LINESTRIP;     Count = n + 1; break;
+            case D3DDP2OP_INDEXEDTRIANGLELIST2: Type = D3DPT_TRIANGLELIST;  Count = n * 3; break;
+            case D3DDP2OP_INDEXEDTRIANGLESTRIP: Type = D3DPT_TRIANGLESTRIP; Count = n + 2; break;
+            default:                            Type = D3DPT_TRIANGLEFAN;   Count = n + 2; break;
+            }
+            if (Legacy != NULL) {
+                Draw(Ctx, Type, n, Legacy + Start * VertexSize, Index, 2);
+            }
+            p = Index + Count * sizeof(WORD);
+            break;
+        }
+        case D3DDP2OP_INDEXEDLINELIST:
+            if (Legacy != NULL) {
+                Draw(Ctx, D3DPT_LINELIST, n, Legacy, Arg, 2);
+            }
+            p = Arg + n * sizeof(D3DHAL_DP2INDEXEDLINELIST);
+            break;
+        case D3DDP2OP_INDEXEDTRIANGLELIST: {
+            // (three indices and a word of edge flags a triangle: the indices alone)
+            const D3DHAL_DP2INDEXEDTRIANGLELIST *Tri = (const D3DHAL_DP2INDEXEDTRIANGLELIST *)Arg;
+            WORD *Index = Legacy != NULL ? (WORD *)malloc(n * 3 * sizeof(WORD) + 2) : NULL;
+            if (Index != NULL) {
+                for (UINT i = 0; i < n; i++) {
+                    Index[i * 3] = Tri[i].wV1;
+                    Index[i * 3 + 1] = Tri[i].wV2;
+                    Index[i * 3 + 2] = Tri[i].wV3;
+                }
+                Draw(Ctx, D3DPT_TRIANGLELIST, n, Legacy, (const BYTE *)Index, 2);
+                free(Index);
+            }
+            p = Arg + n * sizeof(D3DHAL_DP2INDEXEDTRIANGLELIST);
+            break;
+        }
+        case D3DDP2OP_TRIANGLEFAN_IMM:
+        case D3DDP2OP_LINELIST_IMM: {
+            BOOL Fan = Cmd->bCommand == D3DDP2OP_TRIANGLEFAN_IMM;
+            const BYTE *Inline = Fan ? Arg + sizeof(D3DHAL_DP2TRIANGLEFAN_IMM) : Arg;
+            UINT Count = Fan ? n + 2 : n * 2;
+            Inline = (const BYTE *)(((ULONG_PTR)Inline + 3) & ~(ULONG_PTR)3);
+            if (Ctx->Legacy && VertexSize != 0) {
+                Draw(Ctx, Fan ? D3DPT_TRIANGLEFAN : D3DPT_LINELIST, n, Inline, NULL);
+            }
+            p = Inline + Count * VertexSize;
             break;
         }
         // (what the device has nothing to do for)

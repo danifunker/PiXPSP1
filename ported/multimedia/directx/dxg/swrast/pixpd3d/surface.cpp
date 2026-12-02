@@ -186,6 +186,7 @@ void SurfForget(SURF *Surf)
     }
     Surf->Tex = 0;
     Surf->Rb = 0;
+    StateInvalidate();
     // (a cube and its faces forget each other)
     if (Surf->IsCube) {
         for (UINT f = 1; f < 6; f++) {
@@ -225,6 +226,33 @@ static void SurfFree(SURF *Surf)
     }
     ((SURFX *)Surf)->Magic = 0;
     free(Surf);
+}
+
+// Is the memory of a level newer than the texture? One of the device's: it was locked for writing. One
+// of DirectDraw's: DirectDraw counts the changes of a surface's contents (a lock, a blit, a device
+// context) once the count is set going, and its memory may be another after a flip. One of the
+// run-time's of Direct3D 8 in system memory: nobody says, so always.
+static BOOL LevelStale(SURF *Level)
+{
+    if (Level->Owned) {
+        return Level->MemDirty;
+    }
+    if (Level->Gbl == NULL) {
+        return TRUE;
+    }
+    Level->Bits = (BYTE *)Level->Gbl->fpVidMem;
+    Level->Pitch = Level->Gbl->lPitch;
+    return Level->MemDirty || GET_LPDDRAWSURFACE_GBL_MORE(Level->Gbl)->dwContentsStamp != Level->Stamp;
+}
+
+BOOL SurfChanged(SURF *Root)
+{
+    for (UINT i = 0; i < Root->LevelCount; i++) {
+        if (LevelStale(Root->Level[i])) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 // A level of a DXT format as pixels of A8R8G8B8. A block is 4 x 4 pixels: two colours of 5:6:5 and
@@ -314,7 +342,7 @@ void SurfUpload(SURF *Root)
     for (UINT f = 0; f < Faces && !Any; f++) {
         const SURF *Chain = Root->IsCube ? Root->Face[f] : Root;
         for (UINT i = 0; Chain != NULL && i < Chain->LevelCount && !Any; i++) {
-            Any = Chain->Level[i]->MemDirty || !Chain->Level[i]->Owned;
+            Any = LevelStale(Chain->Level[i]);
         }
     }
     if (Root->Tex == 0) {
@@ -330,7 +358,8 @@ void SurfUpload(SURF *Root)
     const GLenum Image = Root->IsCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D;
     for (UINT i = 0; Chain != NULL && i < Chain->LevelCount; i++) {
         SURF *Level = Chain->Level[i];
-        if (Root->TexMade && !Level->MemDirty && Level->Owned) {
+        BOOL Stale = LevelStale(Level);
+        if ((Root->TexMade && !Stale) || Level->Bits == NULL) {
             continue;
         }
         const void *Pixels = Level->Bits;
@@ -356,6 +385,9 @@ void SurfUpload(SURF *Root)
         }
         free(Decoded);
         Level->MemDirty = FALSE;
+        if (Level->Gbl != NULL) {
+            Level->Stamp = GET_LPDDRAWSURFACE_GBL_MORE(Level->Gbl)->dwContentsStamp;
+        }
     }
     }
     if (!Root->TexMade) {
@@ -372,7 +404,11 @@ static GLuint g_ReadFbo;
 
 void SurfReadBack(SURF *Rt)
 {
-    if (Rt == NULL || !Rt->GlDirty || Rt->Tex == 0 || Rt->Bits == NULL || Rt->Fmt->Internal == 0) {
+    if (Rt != NULL && Rt->Gbl != NULL) {
+        Rt->Bits = (BYTE *)Rt->Gbl->fpVidMem;
+        Rt->Pitch = Rt->Gbl->lPitch;
+    }
+    if (Rt == NULL || !Rt->GlDirty || Rt->Tex == 0 || Rt->Bits == NULL || Rt->Fmt->Internal == 0 || Rt->Fmt->Dxt != 0) {
         return;
     }
     if (g_ReadFbo == 0) {
@@ -588,6 +624,65 @@ DWORD APIENTRY PixpCreateSurfaceEx(LPDDHAL_CREATESURFACEEXDATA Data)
         }
     }
     return DDHAL_DRIVER_HANDLED;
+}
+
+// A surface of DirectDraw's own (Direct3D 7 and before; system memory): its record, by the handle
+// DirectDraw gave it, and those of the levels attached to it.
+static void Arm(SURF *Surf, LPDDRAWI_DDRAWSURFACE_LCL Lcl)
+{
+    Surf->Gbl = Lcl->lpGbl;
+    if (GET_LPDDRAWSURFACE_GBL_MORE(Lcl->lpGbl)->dwContentsStamp == 0) {
+        GET_LPDDRAWSURFACE_GBL_MORE(Lcl->lpGbl)->dwContentsStamp = 1;      // (DirectDraw counts from here on)
+    }
+}
+
+SURF *SurfAdopt(LPDDRAWI_DDRAWSURFACE_LCL Lcl)
+{
+    LPDDRAWI_DIRECTDRAW_LCL Dd = Lcl->lpSurfMore->lpDD_lcl;
+    SURF *Root = SurfFromHandle(Dd, Lcl->lpSurfMore->dwSurfaceHandle);
+
+    if (Root != NULL && !Root->Owned && Root->Gbl == Lcl->lpGbl && Root->Width == Lcl->lpGbl->wWidth &&
+        Root->Height == Lcl->lpGbl->wHeight && Root->Fmt == FormatOf(&Lcl->lpGbl->ddpfSurface)) {
+        return Root;        // known, and still what it was
+    }
+    if (Root != NULL && !Root->Owned) {
+        SurfDisown(Root);   // the handle is another surface's now
+    }
+    Root = Register(Dd, Lcl);
+    if (Root == NULL || Root->Owned) {
+        return NULL;
+    }
+    Arm(Root, Lcl);
+    Root->TexMade = FALSE;
+    Root->LevelCount = 1;
+    if (Lcl->ddsCaps.dwCaps & DDSCAPS_MIPMAP) {
+        LPDDRAWI_DDRAWSURFACE_LCL Sub = Attached(Lcl, DDSCAPS2_MIPMAPSUBLEVEL);
+        while (Sub != NULL && Root->LevelCount < MAX_LEVELS && Sub->lpGbl->fpVidMem != 0) {
+            SURF *Level = Register(Dd, Sub);
+            if (Level == NULL || Level->Owned || Level == Root) {
+                break;
+            }
+            Arm(Level, Sub);
+            Level->Root = Root;
+            Root->Level[Root->LevelCount++] = Level;
+            Sub = Attached(Sub, DDSCAPS2_MIPMAPSUBLEVEL);
+        }
+    }
+    return Root;
+}
+
+void SurfDisown(SURF *Surf)
+{
+    if (Surf == NULL || Surf->Owned) {
+        return;
+    }
+    for (UINT i = Surf->LevelCount; i > 1; i--) {
+        SURF *Level = Surf->Level[i - 1];
+        if (Level != NULL && Level != Surf && !Level->Owned) {
+            SurfFree(Level);
+        }
+    }
+    SurfFree(Surf);
 }
 
 DWORD APIENTRY PixpDestroySurface(LPDDHAL_DESTROYSURFACEDATA Data)

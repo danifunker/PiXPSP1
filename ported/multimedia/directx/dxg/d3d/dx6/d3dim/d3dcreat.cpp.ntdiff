@@ -1,0 +1,6 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx6/d3dim/d3dcreat.cpp
+#crlf
+=1 1 728
++    extern BOOL PixpHalProviderPresent(void);   // PiXP: the HAL device of the port names its depth formats as the rasterizers do
++    if(IsEqualIID(riid, IID_IDirect3DHALDevice) && !PixpHalProviderPresent()) {
+=1 730 320

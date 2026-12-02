@@ -2869,3 +2869,7 @@ layout.inf had their lines.
   Direct3D 7 and earlier still draw in software.
 - **card85 (2026-12-02, built, through no installation)**: card84 with pixpd3d8.dll and the d3d8.dll that
   gives it to who asks for the HAL. Delta: pixp-build/delta/card76-to-card85.zst (2.2 MB).
+- **Direct3D 7, 6 and before on the same device (2026-12-02, emulator)**: d3dim700.dll and d3dim.dll give
+  pixpd3d8.dll for the HAL device (D3D-GPU-OPTIONS.md, the last section); `ddtest d3dhal` and
+  `ddtest d3d3hal` find their pixels. *Not there*: colour keyed and palettized textures; surfaces asked
+  of DirectDraw in video memory (it has no driver). *Not yet on a board*: pi4-test/pi4-d3d-test3.zip.

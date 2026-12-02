@@ -1218,3 +1218,12 @@ ported/multimedia/directx/dxg/d3d8/fe/d3ddev.cpp
 ported/multimedia/directx/dxg/d3d8/fw/dxgcreat.cpp
 ported/multimedia/directx/dxg/d3d8/fw/enum.cpp
 ported/multimedia/directx/dxg/d3d8/fw/enum.hpp
+ported/multimedia/directx/dxg/d3d/dx7/fe/d3dcreat.cpp
+ported/multimedia/directx/dxg/d3d/dx7/fe/d3ddev.cpp
+ported/multimedia/directx/dxg/d3d/dx7/fe/dp2hal.cpp
+ported/multimedia/directx/dxg/d3d/dx7/rast/d3dif/swprov.cpp
+ported/multimedia/directx/dxg/d3d/dx6/d3dim/d3dcreat.cpp
+ported/multimedia/directx/dxg/d3d/dx6/d3dim/dp2hal.cpp
+ported/multimedia/directx/dxg/d3d/dx6/rast/d3dif/swprov.cpp
+ported/multimedia/directx/dxg/d3d/dx6/d3dim/d3ddev.cpp
+ported/multimedia/directx/dxg/d3d/dx6/d3dim/haldrv.cpp
