@@ -2804,3 +2804,8 @@ layout.inf had their lines.
   the child's buffer that lies within one 64 KB block. An interrupt endpoint of a child joins the slot at its
   first read. The children are enumerated on a Pi 4 now. Reads of interrupt endpoints give 64 bytes at most
   there (the ring's own buffer).
+- *The Game Controllers control panel* (2026-12-02): joy.cpl (`multimedia\directx\gamectrl\client\daytona`,
+  with MFC) and gcdef.dll (`...\default\daytona`) build whole and are in the component list. They wanted
+  DirectInputCreateW of dinput.lib, which the build made of the identifiers alone: make-xplib.sh now puts
+  the library HEADEROBJNAME names (the import library of dinput.dll) at the head of it, as XP's build does.
+  Not run. (shell\osshell\control\joy is the control panel of Windows 95, not XP's.)
