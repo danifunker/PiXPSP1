@@ -2830,3 +2830,8 @@ layout.inf had their lines.
   (once, in GUI setup): the Windows Installer could not write the installation information of Web Folders.
   Not looked into further: the next step is the same installation by hand with a verbose log
   (`msiexec /i webfldrs.msi /l*v`).
+- **card83 (2026-12-02, built, through no installation)**: card82 with the USB work: bcmusb.sys with the
+  children, usbd.sys, usbstor.sys, hidparse.sys, hidclass.sys, hidusb.sys, joy.cpl, gcdef.dll. The bcmusb.sys
+  on it passed the emulator once more (the stick listed, the 8.7 MB file compared, the network up). Delta:
+  pixp-build/delta/card76-to-card83.zst (2.1 MB). For an installation that is there: pi4-test/pi-usb-test1.zip
+  (install-usb.cmd keeps the old bcmusb.sys; restore-usb.cmd puts it back over Remote Desktop).
