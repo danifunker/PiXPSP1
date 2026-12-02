@@ -68,3 +68,17 @@ back and drawn by GDI). Not scoped here.
 
 A first (XP's run-time, our device, on the OpenGL we have), with the present path shared with OpenGL; B
 later if Direct3D 9 programs matter; C not unless A turns out not to carry real games.
+
+## Decision (the user, 2026-12-02): option A
+
+"Yes go with that recommendation." Started the same day, nothing built yet:
+
+- *Where d3d8.dll takes the device*: `fw\ddgdi32.c` D3D8CreateDirectDrawObject loads d3dref8.dll for
+  D3DDEVTYPE_REF and takes the function of RegisterSoftwareDevice for D3DDEVTYPE_SW; `fw\swddi.c`
+  SwDDIMungeCaps asks it (`D3D8GetSWInfo`) for the capabilities, the texture formats and the callbacks and
+  puts them in place of the display driver's. `fw\enum.cpp` keeps the capabilities by type (HAL, REF, SW).
+  The one change to make there: with no Direct3D in the display driver, a request for D3DDEVTYPE_HAL
+  is served by the port's device DLL, loaded as d3dref8.dll is.
+- *Microsoft's sample device* (`dxg\swrast\sample`, on the framework `dxg\swrast\inc\dx8sddifw.h`) does not
+  compile here yet: the public d3d8types.h and the private d3d8typesp.h of `dxg\inc` both come in
+  ('_D3DVIEWPORT8' redefined). First thing to settle, then the device is written on that framework.
