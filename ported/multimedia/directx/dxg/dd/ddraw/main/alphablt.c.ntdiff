@@ -1,0 +1,10 @@
+#ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/alphablt.c
+#crlf
+=1 1 1059
++	// PiXP: the memory of both surfaces is what the blit works on (ddsacc.c, DDPixpRegister)
++	{
++	    extern void PixpSurfaceRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl );
++	    PixpSurfaceRead( surf_src_lcl );
++	    PixpSurfaceRead( surf_dest_lcl );
+=1 239 3
+=1 1061 1703

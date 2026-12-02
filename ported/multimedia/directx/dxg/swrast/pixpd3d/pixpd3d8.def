@@ -5,3 +5,5 @@ EXPORTS
     PixpGetHalProvider6
     PixpGetTextureFormats7
     PixpGetZBufferFormats7
+    PixpPresent
+    PixpSurfaceSync

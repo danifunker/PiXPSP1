@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/directx/dxg/dd/ddraw/ddraw/daytona/ddraw_nt.def
+#crlf
+=1 1 33
++	DDPixpRegister		PRIVATE
+=1 34 3

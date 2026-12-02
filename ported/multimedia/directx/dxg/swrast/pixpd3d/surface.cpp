@@ -735,6 +735,9 @@ void SurfDisown(SURF *Surf)
     if (Surf == NULL || Surf->Owned) {
         return;
     }
+    if (Surf->GlDirty && Surf->Tex != 0) {
+        SurfReadBack(Surf);     // (what was drawn and never asked for: the record goes, the picture stays)
+    }
     for (UINT i = Surf->LevelCount; i > 1; i--) {
         SURF *Level = Surf->Level[i - 1];
         if (Level != NULL && Level != Surf && !Level->Owned) {
@@ -791,4 +794,148 @@ DWORD APIENTRY PixpUnlock(LPDDHAL_UNLOCKDATA Data)
 {
     Data->ddRVal = DD_OK;
     return DDHAL_DRIVER_HANDLED;
+}
+
+//
+// Showing a frame
+//
+// d3d8.dll asks before it copies a surface of the device to a window or to another surface through
+// GDI (DdBlt of ddgdi32.c: the presentation, CopyRects). A whole back buffer that goes to the whole
+// of a window is shown by OpenGL, from the texture it was drawn to: no reading back, and the copy to
+// the screen is the one OpenGL's own frames take. Anything else, and a window OpenGL cannot have,
+// is answered FALSE with the memory of the surface brought up to date, and GDI copies from that.
+// A surface the device drew to goes to the whole of a window, by OpenGL
+static BOOL Show(SURF *Surf, HWND Window, const RECT *Src, const RECT *Dst)
+{
+    RECT Client;
+    if (Window == NULL || !g_ShowByGl || Src == NULL || Dst == NULL || Surf->Fmt == NULL ||
+        Surf->Fmt->Internal == 0 || Surf->Fmt->Dxt != 0 || !GetClientRect(Window, &Client) ||
+        Client.right <= 0 || Client.bottom <= 0 ||
+        Dst->left > 0 || Dst->top > 0 || Dst->right < Client.right || Dst->bottom < Client.bottom) {
+        return FALSE;
+    }
+    if (Surf->Tex == 0 || !Surf->TexMade || Surf->MemDirty || (!Surf->Owned && !Surf->GlDirty && SurfChanged(Surf))) {
+        p_glActiveTexture(GL_TEXTURE0);
+        SurfUpload(Surf);       // (what the program wrote into the locked buffer, or nothing yet)
+        StateInvalidate();
+    }
+    HDC Dc;
+    static UINT Said;
+    LARGE_INTEGER T0, T1, T2, T3, Freq;
+    QueryPerformanceCounter(&T0);
+    if (Surf->Tex == 0 || !Surf->TexMade || !GlToWindow(Window, &Dc)) {
+        return FALSE;
+    }
+    QueryPerformanceCounter(&T1);
+    if (g_ReadFbo == 0) {
+        p_glGenFramebuffers(1, &g_ReadFbo);
+    }
+    p_glBindFramebuffer(GL_READ_FRAMEBUFFER, g_ReadFbo);
+    p_glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, Surf->Tex, 0);
+    p_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glDisable(GL_SCISSOR_TEST);
+    // (row y of the texture is row y of Direct3D; the window of OpenGL counts from the bottom)
+    const BOOL Same = Src->right - Src->left == Dst->right - Dst->left && Src->bottom - Src->top == Dst->bottom - Dst->top;
+    p_glBlitFramebuffer(Src->left, Src->top, Src->right, Src->bottom,
+                        Dst->left, Client.bottom - Dst->top, Dst->right, Client.bottom - Dst->bottom,
+                        GL_COLOR_BUFFER_BIT, Same ? GL_NEAREST : GL_LINEAR);
+    QueryPerformanceCounter(&T2);
+    SwapBuffers(Dc);
+    QueryPerformanceCounter(&T3);
+    p_glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    GlFromWindow(Window, Dc);
+    StateInvalidate();
+    if (Said < 8) {
+        // (the first frames: where the time of showing one goes)
+        LARGE_INTEGER T4;
+        QueryPerformanceCounter(&T4);
+        QueryPerformanceFrequency(&Freq);
+        Said += 1;
+        Trace("pixpd3d8: frame shown, %ldx%ld to %ldx%ld: window %ld, copy %ld, swap %ld, back %ld (ms)\n",
+              Src->right - Src->left, Src->bottom - Src->top, Dst->right - Dst->left, Dst->bottom - Dst->top,
+              (long)((T1.QuadPart - T0.QuadPart) * 1000 / Freq.QuadPart), (long)((T2.QuadPart - T1.QuadPart) * 1000 / Freq.QuadPart),
+              (long)((T3.QuadPart - T2.QuadPart) * 1000 / Freq.QuadPart), (long)((T4.QuadPart - T3.QuadPart) * 1000 / Freq.QuadPart));
+    }
+    return TRUE;
+}
+
+BOOL APIENTRY PixpPresent(LPDDRAWI_DDRAWSURFACE_LCL Lcl, HWND Window, const RECT *Src, const RECT *Dst)
+{
+    SURF *Surf = SurfFromLcl(Lcl);
+    if (Surf == NULL || Surf->Kind != SK_COLOR || Surf->Root != Surf || Surf->IsCube || !GlStart()) {
+        return FALSE;
+    }
+    if (Show(Surf, Window, Src, Dst)) {
+        return TRUE;
+    }
+    if (Surf->GlDirty) {
+        SurfReadBack(Surf);
+    }
+    return FALSE;
+}
+
+//
+// Direct3D 7 and before: the surfaces are DirectDraw's own, and ddraw.dll of the port tells the device
+// (DDPixpRegister, ddsacc.c) before the memory of a surface is given out, and before a surface is
+// blitted to the primary surface. While it does, a frame stays in OpenGL at the end of a scene
+// (FrameToMemory) as it does in Direct3D 8.
+//
+BOOL g_DirectDrawTells;
+
+static SURF *SurfOfDirectDraw(LPDDRAWI_DDRAWSURFACE_LCL Lcl)
+{
+    if (Lcl == NULL || Lcl->lpGbl == NULL || Lcl->lpSurfMore == NULL || Lcl->lpSurfMore->lpDD_lcl == NULL) {
+        return NULL;
+    }
+    SURF *Surf = SurfFromHandle(Lcl->lpSurfMore->lpDD_lcl, Lcl->lpSurfMore->dwSurfaceHandle);
+    return Surf != NULL && !Surf->Owned && Surf->Gbl == Lcl->lpGbl && Surf->Kind == SK_COLOR && Surf->Root == Surf ? Surf : NULL;
+}
+
+static void APIENTRY DirectDrawLock(LPDDRAWI_DDRAWSURFACE_LCL Lcl)
+{
+    SURF *Surf = SurfOfDirectDraw(Lcl);
+    if (Surf != NULL && Surf->GlDirty && GlStart()) {
+        SurfReadBack(Surf);
+    }
+}
+
+static BOOL APIENTRY DirectDrawBlt(LPDDRAWI_DDRAWSURFACE_LCL Lcl, HWND Window, const RECT *Src, const RECT *Dst)
+{
+    SURF *Surf = SurfOfDirectDraw(Lcl);
+    // (only what the device drew, or once showed: any other surface is DirectDraw's business)
+    return Surf != NULL && Surf->Tex != 0 && Surf->TexMade && GlStart() && Show(Surf, Window, Src, Dst);
+}
+
+void DirectDrawRegister(BOOL On)
+{
+    typedef void (APIENTRY *LOCKFN)(LPDDRAWI_DDRAWSURFACE_LCL);
+    typedef BOOL (APIENTRY *BLTFN)(LPDDRAWI_DDRAWSURFACE_LCL, HWND, const RECT *, const RECT *);
+    typedef void (WINAPI *REGISTERFN)(LOCKFN, BLTFN);
+    if (On == g_DirectDrawTells) {
+        return;
+    }
+    HMODULE DirectDraw = GetModuleHandleA("ddraw.dll");
+    REGISTERFN Register = DirectDraw != NULL ? (REGISTERFN)GetProcAddress(DirectDraw, "DDPixpRegister") : NULL;
+    if (Register == NULL) {
+        Trace("pixpd3d8: ddraw.dll does not tell the device of locks and blits: every frame is read back\n");
+        return;
+    }
+    Register(On ? DirectDrawLock : NULL, On ? DirectDrawBlt : NULL);
+    g_DirectDrawTells = On;
+}
+
+// The memory of a surface of the device is about to be read (Written: or drawn on) by GDI.
+void APIENTRY PixpSurfaceSync(LPDDRAWI_DDRAWSURFACE_LCL Lcl, BOOL Written)
+{
+    SURF *Surf = SurfFromLcl(Lcl);
+    if (Surf == NULL || Surf->Kind != SK_COLOR) {
+        return;
+    }
+    if (Surf->Root == Surf && Surf->GlDirty && GlStart()) {
+        SurfReadBack(Surf);
+    }
+    if (Written) {
+        Surf->MemDirty = TRUE;
+        StateInvalidate();
+    }
 }

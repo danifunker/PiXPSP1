@@ -61,6 +61,7 @@ static DWORD APIENTRY Dx7ContextCreate(LPD3DHAL_CONTEXTCREATEDATA Data)
         return DDHAL_DRIVER_HANDLED;
     }
     Ctx->Legacy = TRUE;
+    DirectDrawRegister(TRUE);
     Rt->Refs++;
     if (Zb != NULL) {
         Zb->Refs++;

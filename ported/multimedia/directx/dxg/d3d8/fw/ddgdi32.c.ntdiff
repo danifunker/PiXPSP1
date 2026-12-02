@@ -6,4 +6,46 @@
 +// PiXP: header, where they kept out d3dtypesp.h and d3dcapsp.h then failed for want of D3DCOLORMODEL and D3DVALUE
 +//#define _D3DTYPES_H_
 +//#define _D3DCAPS_H_
-=1 15 6121
+=1 15 2853
++// PiXP: the device of the port (pixpd3d8.dll) draws to OpenGL textures and brings a surface to its
++// PiXP: memory only when asked. Before a surface of a software device goes through GDI it is asked:
++// PiXP: a back buffer that goes to a whole window it shows itself, by OpenGL (TRUE: nothing left to
++// PiXP: do here); otherwise it brings the memory GDI reads up to date, and is told of what GDI writes.
++typedef BOOL (APIENTRY *PIXPPRESENT)(LPDDRAWI_DDRAWSURFACE_LCL, HWND, const RECT *, const RECT *);
++typedef void (APIENTRY *PIXPSURFACESYNC)(LPDDRAWI_DDRAWSURFACE_LCL, BOOL);
++
++static BOOL
++PixpShown(
+=1 2885 3
++    static HMODULE          hDevice;
++    static PIXPPRESENT      pfnPresent;
++    static PIXPSURFACESYNC  pfnSync;
++    PDDSURFHANDLE   pDst = (PDDSURFHANDLE) pBlt->hDestSurface;
++    PDDSURFHANDLE   pSrc = (PDDSURFHANDLE) pBlt->hSrcSurface;
++    BOOL            bWindow = (pBlt->hWnd) &&
+=1 3351 1 4
++
++    if (hDevice == NULL)
++    {
++        hDevice = GetModuleHandleA("pixpd3d8.dll");
++        if (hDevice != NULL)
++        {
++            pfnPresent = (PIXPPRESENT) GetProcAddress(hDevice, "PixpPresent");
++            pfnSync = (PIXPSURFACESYNC) GetProcAddress(hDevice, "PixpSurfaceSync");
++        }
++    }
++    if (pfnPresent == NULL || pfnSync == NULL)
+=1 342 3
++    if (!bWindow && pDst && IS_SOFTWARE_DRIVER_SURFACE(pDst) && pDst->pLcl)
++    {
++        pfnSync(pDst->pLcl, TRUE);
++    }
++    if (pSrc == NULL || !IS_SOFTWARE_DRIVER_SURFACE(pSrc) || pSrc->pLcl == NULL)
+=1 342 3
++    return pfnPresent(pSrc->pLcl, bWindow ? pBlt->hWnd : NULL,
++                      (const RECT *) &pBlt->rSrc, (const RECT *) &pBlt->rDest);
+=1 589 3
+=1 2869 475
++    if (FAILED(bd.ddRVal) && PixpShown(pBlt))
+=1 3377 4 -16
+=1 3344 2792

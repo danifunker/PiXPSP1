@@ -103,6 +103,8 @@ Near8 (
     return TRUE;
 }
 
+static int PixelShaders8;
+
 static void
 Expect8 (
     const char *What,
@@ -366,6 +368,71 @@ Direct3D8Test (
             }
         }
 
+        if (Hal && Texture != NULL) {
+            //
+            // Pixel shaders, at the left edge. The first looks the texture of four texels up and
+            // multiplies it by a constant the program sets (yellow: blue goes, white becomes
+            // yellow). The second takes a constant it defines itself through a source modifier
+            // (1 - r1) into the colour while an instruction issued with it writes the alpha.
+            //
+            //      ps.1.1                          ps.1.1
+            //      tex t0                          def c1, 0.25, 0.5, 0.75, 1.0
+            //      mul r0, t0, c0                  mov r1, c1
+            //                                      mov r0.rgb, 1 - r1
+            //                                    + mov r0.a, r1.b
+            //
+
+            static const DWORD ShaderA[] = {
+                0xFFFF0101,
+                D3DSIO_TEX, 0xB00F0000,
+                D3DSIO_MUL, 0x800F0000, 0xB0E40000, 0xA0E40000,
+                0x0000FFFF
+            };
+            static const DWORD ShaderB[] = {
+                0xFFFF0101,
+                D3DSIO_DEF, 0xA00F0001, 0x3E800000, 0x3F000000, 0x3F400000, 0x3F800000,
+                D3DSIO_MOV, 0x800F0001, 0xA0E40001,
+                D3DSIO_MOV, 0x80070000, 0x86E40001,
+                D3DSIO_MOV | D3DSI_COISSUE, 0x80080000, 0x80AA0001,
+                0x0000FFFF
+            };
+            static const float Yellow[4] = { 1.0f, 1.0f, 0.0f, 1.0f };
+            DWORD ShaderHandle[2] = { 0, 0 };
+            int Which;
+
+            IDirect3DDevice8_SetTexture(Device, 0, (IDirect3DBaseTexture8 *)Texture);
+            IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZ | D3DFVF_TEX1);
+            for (Which = 0; Which < 2; Which++) {
+                float Top = Which == 0 ? 0.22f : -0.09f;
+
+                Result = IDirect3DDevice8_CreatePixelShader(Device, Which == 0 ? ShaderA : ShaderB, &ShaderHandle[Which]);
+                Check8(Which == 0 ? "CreatePixelShader(tex t0; mul r0, t0, c0)" : "CreatePixelShader(def, 1 - r1, + mov)", Result);
+                if (FAILED(Result)) {
+                    continue;
+                }
+
+                Check8("SetPixelShader", IDirect3DDevice8_SetPixelShader(Device, ShaderHandle[Which]));
+                Check8("SetPixelShaderConstant(c0, yellow)", IDirect3DDevice8_SetPixelShaderConstant(Device, 0, Yellow, 1));
+                Square[0].x = -0.95f; Square[0].y = Top;         Square[0].u = 0.0f; Square[0].v = 0.0f;
+                Square[1].x = -0.70f; Square[1].y = Top;         Square[1].u = 1.0f; Square[1].v = 0.0f;
+                Square[2].x = -0.95f; Square[2].y = Top - 0.25f; Square[2].u = 0.0f; Square[2].v = 1.0f;
+                Square[3].x = -0.70f; Square[3].y = Top - 0.25f; Square[3].u = 1.0f; Square[3].v = 1.0f;
+                Square[0].z = Square[1].z = Square[2].z = Square[3].z = 0.25f;
+                Check8("DrawPrimitiveUP(square, pixel shader)",
+                       IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLESTRIP, 2, Square, sizeof(TEX_VERTEX8)));
+                PixelShaders8 += 1;
+            }
+
+            IDirect3DDevice8_SetPixelShader(Device, 0);
+            for (Which = 0; Which < 2; Which++) {
+                if (ShaderHandle[Which] != 0) {
+                    IDirect3DDevice8_DeletePixelShader(Device, ShaderHandle[Which]);
+                }
+            }
+
+            IDirect3DDevice8_SetTexture(Device, 0, NULL);
+        }
+
         Check8("EndScene", IDirect3DDevice8_EndScene(Device));
 
         Result = IDirect3DDevice8_GetBackBuffer(Device, 0, D3DBACKBUFFER_TYPE_MONO, &Back);
@@ -396,6 +463,13 @@ Direct3D8Test (
                     Expect8("DXT1, the lower half (blue)", &Locked, Mode.Format, 38, 235, 0x0000ff);
                     Expect8("cube texture, +x (yellow)", &Locked, Mode.Format, 205, 230, 0xffff00);
                     Expect8("cube texture, -y (cyan)", &Locked, Mode.Format, 237, 230, 0x00ffff);
+                    if (PixelShaders8 == 2) {
+                        Expect8("pixel shader: red by yellow", &Locked, Mode.Format, 14, 108, 0xff0000);
+                        Expect8("pixel shader: green by yellow", &Locked, Mode.Format, 30, 108, 0x00ff00);
+                        Expect8("pixel shader: blue by yellow", &Locked, Mode.Format, 14, 124, 0x000000);
+                        Expect8("pixel shader: white by yellow", &Locked, Mode.Format, 30, 124, 0xffff00);
+                        Expect8("pixel shader: 1 - (.25 .5 .75)", &Locked, Mode.Format, 22, 156, 0xbf8040);
+                    }
                 }
 
                 IDirect3DSurface8_UnlockRect(Back);
@@ -405,6 +479,42 @@ Direct3D8Test (
         }
 
         Check8("Present", IDirect3DDevice8_Present(Device, NULL, NULL, NULL, NULL));
+
+        //
+        // What the window shows after the presentation (the device of the port shows the frame
+        // itself, by OpenGL, without the memory of the back buffer): the same picture, stretched
+        // to the window.
+        //
+
+        if (Hal) {
+            static const struct { const char *What; int x, y; DWORD Wanted; } Shown[] = {
+                { "window: the clear", 4, 250, 0x0000ff },
+                { "window: texel red", 203, 23, 0xff0000 },
+                { "window: texel green", 232, 23, 0x00ff00 },
+                { "window: texel white", 232, 52, 0xffffff },
+                { "window: DXT1, the lower half", 38, 235, 0x0000ff },
+            };
+            RECT Client;
+            HDC Dc = GetDC(Window);
+            int i;
+
+            GdiFlush();
+            GetClientRect(Window, &Client);
+            for (i = 0; i < (int)(sizeof(Shown) / sizeof(Shown[0])); i++) {
+                int x = Shown[i].x * Client.right / 256, y = Shown[i].y * Client.bottom / 256;
+                COLORREF Color = GetPixel(Dc, x, y);
+                DWORD Pixel = (GetRValue(Color) << 16) | (GetGValue(Color) << 8) | GetBValue(Color);
+                BOOL Good = Color != CLR_INVALID && Near8(Pixel, Shown[i].Wanted);
+
+                printf("  %-34s (%3d,%3d) %06lx, wanted %06lx  %s\n", Shown[i].What, x, y, Pixel, Shown[i].Wanted,
+                       Good ? "ok" : "WRONG");
+                if (!Good) {
+                    Failures8 += 1;
+                }
+            }
+
+            ReleaseDC(Window, Dc);
+        }
     }
 
     printf("%d call(s) failed\n", Failures8);
