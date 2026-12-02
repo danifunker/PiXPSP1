@@ -2900,3 +2900,7 @@ layout.inf had their lines.
   `ddhel.c` keeps the pitch of a DIB now. `ddtest` reads the window in all three Direct3D tests.
   *Open*: `vmiData.lDisplayPitch` of the emulated driver object is the width in pixels (ddfake.c, GetCurrentMode),
   wrong for anything else that reads it.
+- **card87 (2026-12-02, built, through no installation)**: card86 with the colour keys, the ddraw.dll of this
+  day (video memory requests, the device told of locks and blits, the pitch of the primary), frames shown by
+  OpenGL, pixel shaders, and the pixpgl.dll with window buffers in raster order. Delta:
+  pixp-build/delta/card76-to-card87.zst (2.4 MB).
