@@ -2493,3 +2493,5 @@ multimedia/opengl/scrsave/3dfo/km
 multimedia/opengl/scrsave/flwbox/km
 multimedia/opengl/scrsave/text3d/km
 multimedia/opengl/scrsave/maze/km
+drivers/wdm/usb/usbd
+drivers/wdm/usb/driver/usbmass

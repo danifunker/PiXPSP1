@@ -13,4 +13,5 @@ DLLDEF=bcmusb.def
 SOURCES=bcmusb.c \
         usbhost.c \
         xhci.c \
+        usbbus.c \
         bcmusb.rc

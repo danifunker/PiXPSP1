@@ -178,6 +178,17 @@ typedef struct _DEVICE_EXTENSION {
 static PDEVICE_EXTENSION FunctionHost;
 
 //
+// The devices that are XP's own drivers' business (usbbus.c).
+//
+
+VOID UsbBusInitialize (IN PDRIVER_OBJECT DriverObject, IN PADAPTER_OBJECT Adapter);
+BOOLEAN UsbBusOwns (IN PDEVICE_OBJECT DeviceObject);
+NTSTATUS UsbBusDispatch (IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp);
+VOID UsbBusSetParent (IN PDEVICE_OBJECT PhysicalDeviceObject);
+NTSTATUS UsbBusRelations (IN OUT PIRP Irp);
+VOID UsbBusScan (VOID);
+
+//
 // The device of a keyboard or a pointer of Plug and Play (below, before the
 // entry of the driver).
 //
@@ -677,6 +688,7 @@ UsbPollThread(
     ULONG Leds;
     ULONG Index;
     BOOLEAN Changed;
+    BOOLEAN Rescanned = FALSE;
     LONG Length;
 
     KeSetPriorityThread(KeGetCurrentThread(), LOW_REALTIME_PRIORITY);
@@ -730,9 +742,15 @@ UsbPollThread(
         if (UsbClock() - Scan >= SCAN_INTERVAL_MS * Host->ClockRate) {
             UsbHostScan(Host);
             Scan = UsbClock();
+            Rescanned = TRUE;
         }
 
         KeReleaseMutex(&Extension->HostLock, FALSE);
+        if (Rescanned) {
+            Rescanned = FALSE;
+            UsbBusScan();
+        }
+
         UsbSleep(POLL_INTERVAL_MS);
     }
 }
@@ -743,6 +761,10 @@ UsbOpenClose(
     IN PIRP Irp
     )
 {
+    if (UsbBusOwns(DeviceObject)) {
+        return UsbBusDispatch(DeviceObject, Irp);
+    }
+
     Irp->IoStatus.Status = STATUS_SUCCESS;
     Irp->IoStatus.Information = 0;
     IoCompleteRequest(Irp, IO_NO_INCREMENT);
@@ -809,6 +831,10 @@ UsbInternalDeviceControl(
     IN PIRP Irp
     )
 {
+    if (UsbBusOwns(DeviceObject)) {
+        return UsbBusDispatch(DeviceObject, Irp);
+    }
+
     PDEVICE_EXTENSION Extension = FunctionHost;
     BOOLEAN Port = (BOOLEAN)(DeviceObject != FunctionHost->DeviceObject);
     PIO_STACK_LOCATION Stack = IoGetCurrentIrpStackLocation(Irp);
@@ -966,6 +992,10 @@ UsbPassDown(
     IN PIRP Irp
     )
 {
+    if (UsbBusOwns(DeviceObject)) {
+        return UsbBusDispatch(DeviceObject, Irp);
+    }
+
     PPORT_EXTENSION Port = DeviceObject->DeviceExtension;
 
     if (!UsbIsPort(DeviceObject)) {
@@ -985,6 +1015,10 @@ UsbPower(
     IN PIRP Irp
     )
 {
+    if (UsbBusOwns(DeviceObject)) {
+        return UsbBusDispatch(DeviceObject, Irp);
+    }
+
     PPORT_EXTENSION Port = DeviceObject->DeviceExtension;
     NTSTATUS Status;
 
@@ -1016,6 +1050,10 @@ UsbPnp(
     IN PIRP Irp
     )
 {
+    if (UsbBusOwns(DeviceObject)) {
+        return UsbBusDispatch(DeviceObject, Irp);
+    }
+
     PPORT_EXTENSION Port = DeviceObject->DeviceExtension;
     PIO_STACK_LOCATION Stack = IoGetCurrentIrpStackLocation(Irp);
     PINPUT_QUEUE Queue;
@@ -1049,6 +1087,25 @@ UsbPnp(
         Irp->IoStatus.Status = Status;
         IoCompleteRequest(Irp, IO_NO_INCREMENT);
         return Status;
+
+    case IRP_MN_QUERY_DEVICE_RELATIONS:
+
+        //
+        // The children of the keyboard controller: the USB devices of usbbus.c.
+        //
+
+        if (!Port->Pointer && Stack->Parameters.QueryDeviceRelations.Type == BusRelations) {
+            Status = UsbBusRelations(Irp);
+            if (!NT_SUCCESS(Status)) {
+                Irp->IoStatus.Status = Status;
+                IoCompleteRequest(Irp, IO_NO_INCREMENT);
+                return Status;
+            }
+
+            Irp->IoStatus.Status = STATUS_SUCCESS;
+        }
+
+        break;
 
     case IRP_MN_QUERY_STOP_DEVICE:
     case IRP_MN_CANCEL_STOP_DEVICE:
@@ -1150,6 +1207,15 @@ Routine Description:
 
     DeviceObject->Flags |= DO_BUFFERED_IO | DO_POWER_PAGABLE;
     DeviceObject->Flags &= ~DO_DEVICE_INITIALIZING;
+
+    //
+    // The keyboard controller is the parent of the USB devices of XP's own drivers (usbbus.c).
+    //
+
+    if (!Pointer) {
+        UsbBusSetParent(PhysicalDeviceObject);
+    }
+
     return STATUS_SUCCESS;
 }
 
@@ -1434,6 +1500,10 @@ Return Value:
     }
 
     FunctionHost = Extension;
+    if (!Extension->Host.Xhci) {
+        UsbBusInitialize(DriverObject, Adapter);
+    }
+
     DriverObject->MajorFunction[IRP_MJ_CREATE] = UsbOpenClose;
     DriverObject->MajorFunction[IRP_MJ_CLOSE] = UsbOpenClose;
     DriverObject->MajorFunction[IRP_MJ_INTERNAL_DEVICE_CONTROL] = UsbInternalDeviceControl;
@@ -1751,4 +1821,30 @@ Return Value:
 
 {
     return UsbPipeResult(&FunctionHost->Host, Pipe);
+}
+
+VOID
+UsbFunctionPipeMask(
+    IN PUSB_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    This routine keeps the channel of a pipe from interrupting the processor
+    (UsbPipeMask), for a function driver that looks at its pipes.
+
+Arguments:
+
+    Pipe - Supplies the pipe.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    UsbPipeMask(&FunctionHost->Host, Pipe);
 }
