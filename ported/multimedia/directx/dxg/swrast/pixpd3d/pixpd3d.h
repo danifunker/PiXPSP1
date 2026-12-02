@@ -138,6 +138,9 @@ struct SURF {
     // a surface of DirectDraw's own (Direct3D 7 and before): its global part, for where its memory is
     // now and for DirectDraw's stamp of its contents, the stamp the texture has, and who holds the record
     LPDDRAWI_DDRAWSURFACE_GBL Gbl;
+    LPDDRAWI_DDRAWSURFACE_LCL Lcl;
+    BOOL            Keyed;          // the texture was made with the surface's colour key: alpha 0 where the key is
+    DWORD           Key;
     DWORD           Stamp;
     UINT            Refs;
     BOOL            SamplerSet;

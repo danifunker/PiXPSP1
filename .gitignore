@@ -1227,3 +1227,4 @@ ported/multimedia/directx/dxg/d3d/dx6/d3dim/dp2hal.cpp
 ported/multimedia/directx/dxg/d3d/dx6/rast/d3dif/swprov.cpp
 ported/multimedia/directx/dxg/d3d/dx6/d3dim/d3ddev.cpp
 ported/multimedia/directx/dxg/d3d/dx6/d3dim/haldrv.cpp
+ported/multimedia/directx/dxg/dd/ddraw/main/ddcsurf.c

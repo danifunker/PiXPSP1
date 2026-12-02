@@ -1,0 +1,28 @@
+#ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/ddcsurf.c
+#crlf
+=1 1 5205
++	    /*
++	     * PiXP: DirectDraw has no driver on this port, and never video memory of its own.
++	     * Direct3D has a hardware device all the same (pixpd3d8.dll, which draws with
++	     * OpenGL on surfaces in system memory), and the programs that use a hardware
++	     * device ask for its surfaces in video memory, as they must with a driver. So the
++	     * surface is made in system memory instead of refusing it; its capabilities then
++	     * say system memory.
++	     */
++	    if( this->dwFlags & DDRAWI_NOEMULATION )
++	    {
++		DPF_ERR( "No hardware support" );
++		return DDERR_NODIRECTDRAWHW;
++	    }
++	    lpDDSurfaceDesc->ddsCaps.dwCaps &= ~(DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM | DDSCAPS_NONLOCALVIDMEM);
++	    lpDDSurfaceDesc->ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
++	    ddrval = createAndLinkSurfaces( this_lcl, lpDDSurfaceDesc, TRUE,
+=1 5124 1
++					    pSysMemInfo, DX8Flags);
++	    lpDDSurfaceDesc->ddsCaps = caps;
+=1 559 3
+=1 5236 1
++					    lplpDDSurface, FALSE, FALSE, this_int,
++					    pSysMemInfo, DX8Flags);
+=1 699 3
+=1 5214 378
