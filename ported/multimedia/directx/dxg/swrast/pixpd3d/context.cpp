@@ -209,6 +209,14 @@ static void TexBlt(CTX *Ctx, const D3DHAL_DP2TEXBLT *Blt)
     // (level by level, as far as both chains go)
     for (UINT i = 0; i < Dst->LevelCount && i < Src->LevelCount; i++) {
         SURF *d = Dst->Level[i], *s = Src->Level[i];
+        if (d->Fmt->Dxt != 0) {
+            // (blocks: a level of the same size whole, nothing else)
+            if (d->Width == s->Width && d->Height == s->Height && d->Pitch == s->Pitch) {
+                memcpy(d->Bits, s->Bits, d->Pitch * ((d->Height + 3) / 4));
+                d->MemDirty = TRUE;
+            }
+            continue;
+        }
         LONG l = Blt->rSrc.left >> i, t = Blt->rSrc.top >> i;
         LONG w = max((Blt->rSrc.right - Blt->rSrc.left) >> i, 1), h = max((Blt->rSrc.bottom - Blt->rSrc.top) >> i, 1);
         LONG dx = Blt->pDest.x >> i, dy = Blt->pDest.y >> i;

@@ -106,6 +106,7 @@ struct PIXFMT {
     GLenum      Internal;       // of the texture
     GLenum      GlFormat;       // of the pixels in memory, for glTexImage2D and glReadPixels
     GLenum      GlType;
+    UINT        Dxt;            // 1, 3 or 5: compressed, 4 x 4 pixels in a block of Bytes; the device decodes it
 };
 
 struct SURF {

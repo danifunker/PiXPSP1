@@ -128,6 +128,7 @@ Direct3D8Test (
     IDirect3DDevice8 *Device = NULL;
     IDirect3DSurface8 *Back = NULL;
     IDirect3DTexture8 *Texture = NULL;
+    IDirect3DTexture8 *Compressed = NULL;
     D3DADAPTER_IDENTIFIER8 Identifier;
     D3DDISPLAYMODE Mode;
     D3DPRESENT_PARAMETERS Present;
@@ -136,6 +137,7 @@ Direct3D8Test (
     D3DMATRIX Identity;
     TEST_VERTEX8 Triangle[3];
     TEX_VERTEX8 Square[4];
+    TEX_VERTEX8 Block[4];
     HRESULT Result;
     DWORD End, Start, Frames;
     MSG Message;
@@ -272,6 +274,41 @@ Direct3D8Test (
                 Check8("DrawPrimitiveUP(blended triangle)",
                        IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLELIST, 1, Triangle, sizeof(TEST_VERTEX8)));
                 IDirect3DDevice8_SetRenderState(Device, D3DRS_ALPHABLENDENABLE, FALSE);
+
+                //
+                // A compressed texture (DXT1) of one block, red in its upper half and blue in its
+                // lower, on a square at the lower left.
+                //
+
+                Check8("CheckDeviceFormat(texture DXT1)",
+                       IDirect3D8_CheckDeviceFormat(Direct3D, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, Mode.Format, 0,
+                                                    D3DRTYPE_TEXTURE, D3DFMT_DXT1));
+                Result = IDirect3DDevice8_CreateTexture(Device, 4, 4, 1, 0, D3DFMT_DXT1, D3DPOOL_MANAGED, &Compressed);
+                Check8("CreateTexture(4 x 4, DXT1, managed)", Result);
+                if (SUCCEEDED(Result)) {
+                    Result = IDirect3DTexture8_LockRect(Compressed, 0, &Locked, NULL, 0);
+                    Check8("LockRect(DXT1 texture)", Result);
+                    if (SUCCEEDED(Result)) {
+                        static const BYTE OneBlock[8] = { 0x00, 0xf8, 0x1f, 0x00, 0x00, 0x00, 0x55, 0x55 };
+
+                        CopyMemory(Locked.pBits, OneBlock, sizeof(OneBlock));
+                        IDirect3DTexture8_UnlockRect(Compressed, 0);
+                    }
+
+                    IDirect3DDevice8_SetTexture(Device, 0, (IDirect3DBaseTexture8 *)Compressed);
+                    IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                    IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+                    Block[0].x = -0.9f; Block[0].y = -0.5f; Block[0].u = 0.0f; Block[0].v = 0.0f;
+                    Block[1].x = -0.5f; Block[1].y = -0.5f; Block[1].u = 1.0f; Block[1].v = 0.0f;
+                    Block[2].x = -0.9f; Block[2].y = -0.9f; Block[2].u = 0.0f; Block[2].v = 1.0f;
+                    Block[3].x = -0.5f; Block[3].y = -0.9f; Block[3].u = 1.0f; Block[3].v = 1.0f;
+                    Block[0].z = Block[1].z = Block[2].z = Block[3].z = 0.25f;
+                    IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZ | D3DFVF_TEX1);
+                    Check8("DrawPrimitiveUP(DXT1 square)",
+                           IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLESTRIP, 2, Block, sizeof(TEX_VERTEX8)));
+                    IDirect3DDevice8_SetTexture(Device, 0, NULL);
+                }
             }
         }
 
@@ -301,6 +338,8 @@ Direct3D8Test (
                     Expect8("texel white", &Locked, Mode.Format, 232, 52, 0xffffff);
                     Expect8("white, half, over the clear", &Locked, Mode.Format, 30, 14, 0x8080ff);
                     Expect8("the square before the triangle", &Locked, Mode.Format, 200, 14, 0xff0000);
+                    Expect8("DXT1, the upper half (red)", &Locked, Mode.Format, 38, 200, 0xff0000);
+                    Expect8("DXT1, the lower half (blue)", &Locked, Mode.Format, 38, 235, 0x0000ff);
                 }
 
                 IDirect3DSurface8_UnlockRect(Back);
@@ -369,6 +408,7 @@ Direct3D8Test (
         fflush(stdout);
     }
 
+    if (Compressed != NULL) IDirect3DTexture8_Release(Compressed);
     if (Texture != NULL) IDirect3DTexture8_Release(Texture);
     if (Device != NULL) IDirect3DDevice8_Release(Device);
     IDirect3D8_Release(Direct3D);
