@@ -152,8 +152,11 @@ take the HAL device for a driver of DirectDraw's: `dx7\fe\d3ddev.cpp`, `dp2hal.c
 - **In the emulator**: `ddtest d3dhal` (Direct3D 7: depth buffer, a 2 x 2 texture, the same texture
   after two texels were written again, a triangle behind) and `ddtest d3d3hal` (IDirect3DDevice3: a
   viewport object that clears, D3DTLVERTEX, a texture object, TEXTUREMAPBLEND and the old filter states)
-  find every pixel they look for; `ddtest d3d8hal` as before. Not yet on a board:
-  pi4-test/pi4-d3d-test3.zip.
+  find every pixel they look for; `ddtest d3d8hal` as before.
+- **On the 3D core of a Pi 4 (the user, 2026-12-02, pi4-d3d-test3.zip): all three right.** Direct3D 6
+  (IDirect3DDevice3): every pixel; Direct3D 7: every pixel, the rewritten texture among them, **671
+  frames in 10 seconds** (each blitted to the window by DirectDraw); Direct3D 8: every pixel with the
+  DXT1 block and the cube texture, 1022 frames in 10 seconds; Irrlicht on Direct3D 8 106.9 frames a second.
 - *Not there*: colour keyed textures (D3DRENDERSTATE_COLORKEYENABLE: common in games of that time);
   palettized textures; a program that asks DirectDraw for surfaces in video memory is refused by
   DirectDraw before Direct3D is asked (DirectDraw has no driver: its capabilities say so); a target the
