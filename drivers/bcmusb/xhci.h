@@ -109,4 +109,40 @@ XhciInterrupt(
     IN ULONG Length
     );
 
+BOOLEAN
+XhciConfigureBulk(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum
+    );
+
+BOOLEAN
+XhciBulkStart(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length
+    );
+
+LONG
+XhciBulkResult(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Length,
+    IN BOOLEAN GiveUp
+    );
+
+BOOLEAN
+XhciHasEndpoint(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Index
+    );
+
 #endif // _XHCI_

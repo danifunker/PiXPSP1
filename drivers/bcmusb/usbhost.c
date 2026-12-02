@@ -2194,6 +2194,7 @@ UsbDeviceInterrupt(
     IN ULONG Index,
     IN ULONG Endpoint,
     IN ULONG Maximum,
+    IN ULONG Interval,
     IN OUT PUCHAR Toggle,
     OUT PUCHAR Buffer,
     IN ULONG Length
@@ -2218,6 +2219,8 @@ Arguments:
 
     Maximum - Supplies the maximum packet size of the endpoint.
 
+    Interval - Supplies the bInterval of the endpoint.
+
     Toggle - Supplies the data toggle of the endpoint, 0 at first, and
         receives the next.
 
@@ -2233,6 +2236,16 @@ Return Value:
 
 {
     if (Index >= USB_MAXIMUM_DEVICES || !Host->Devices[Index].Present) {
+        return XFER_ERROR;
+    }
+
+    //
+    // An xHCI reads the endpoints of its slots: this one joins them at its first read.
+    //
+
+    if (Host->Xhci && !XhciHasEndpoint(Host, &Host->Devices[Index], Endpoint * 2 + 1) &&
+        !XhciConfigureEndpoint(Host, &Host->Devices[Index], Endpoint, Maximum, Interval)) {
+
         return XFER_ERROR;
     }
 
