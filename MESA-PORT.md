@@ -395,3 +395,8 @@ resource (a table of 16 windows); another resource (SwapBuffers) is shown whole 
 make-mesalib.sh compiles a source again when a header beside it in a merged directory, or one of
 pixp-include, is newer than its object: the objects of v3d had to be removed by hand after the
 structure changed.
+
+**card82 (2026-12-01, built, through no installation):** card81 with bcmv3d.sys mapping its buffers
+through the cache, pixpgl.dll showing only what changed, and the firmware menu at 10 seconds.
+Delta: pixp-build/delta/card76-to-card82.zst. (setupdd.sys has had 17 names unresolved since before
+this branch: the cabinet compressors under NT 4.0's fci.lib; unchanged by the timeout.)
