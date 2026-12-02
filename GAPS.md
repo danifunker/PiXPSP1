@@ -2777,9 +2777,15 @@ layout.inf had their lines.
 - **In the emulator (Pi 3, QEMU's usb-storage behind its hub)**: "USB Mass Storage Device" found, usbstor
   started, "QEMU QEMU HARDDISK USB Device" on disk.sys, the FAT16 volume mounted as D:, its directory listed
   and its file read.
-- *The Found New Hardware wizard comes up* for the storage device (and wants usbstor.sys from the Windows
-  source, C:\arm, where a card with the two drivers has it): XP installs a device without asking only when
-  the INF is signed, and nothing of the port is. Open.
+- *The Found New Hardware wizard comes up* for each new USB device (and wants usbstor.sys from the Windows
+  source, C:\arm, where a card with the drivers has it). setupapi.log: "An unsigned or incorrectly signed
+  file C:\arm\USBSTOR.SYS ... blocked (server install)", then the client side (newdev). XP's setupapi
+  blocks an unsigned file in a non-interactive installation whatever the policy says (fileq4.c: "we always
+  silently block, regardless of policy"), so a device plugged in after setup installs without a question
+  only when its files verify against a catalog, and the port has no signed catalog. Open; it wants a
+  decision: catalogs of the port's own that its wintrust takes as good (membership by hash, since a
+  Microsoft signature cannot be made), or the wizard stays. A device is asked about once: its instance is
+  remembered by its serial number.
 - *Not there*: interrupt transfers (HID: game controllers; hidusb, hidclass, hidparse are not built),
   isochronous transfers (cameras, sound; XP SP1 has no USB video class driver), a device behind the
   transaction translator of a high speed hub (a full or low speed device on a Pi 3's ports: the host has no
