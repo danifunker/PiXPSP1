@@ -2747,11 +2747,13 @@ No installation had a screen saver: none was in the component list (SETUP-GAPS.t
   d3d8rgb.lib), of which the tree has the headers only. Not built.
 - *The OpenGL ones of the same tree* (`multimedia\opengl\scrsave`: 3dfo, flwbox, pipes, text3d, maze;
   what Windows 2000 shipped under the same names; XP's `dirs` no longer builds them) build whole.
-  **Open, the user's decision**: whether they go on the card under XP's names until the Direct3D 8
-  ones can be built, and whether ssmaze.scr goes too (XP has no such file). Not in
-  build/xp-components.lst; their images are in obj/xp/image from the trial build, and a card built
-  now would take the four that layout.inf names.
+  **The user, 2026-12-01: "Yes, ship them"**: in build/xp-components.lst, on the card under XP's names
+  until the Direct3D 8 ones can be built, with ssmaze.scr (a line of its own in layout.inx).
 - *ssmypics.scr* (printscan): not looked at.
 - *The OpenGL savers in the emulator, on softpipe (2026-12-01)*: Flower Box, Flying Objects, 3D Text
   and 3D Maze (which sets 640 by 480) draw right; **3D Pipes showed a black screen for the minute it
   was given**: softpipe being slow at 1024 by 768, or a fault; not looked into. None run on a Pi 4.
+- *3D Pipes black in the emulator*: it is the one saver that draws without a back buffer. `glinfo
+  single` (a format without one, the triangle, glFlush, then the window read by GDI) shows that path
+  right on softpipe, so the cause is elsewhere; open. card81 has all eleven savers; it was not put
+  through an installation (card80 was; the savers themselves were tried on that installation).

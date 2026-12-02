@@ -92,6 +92,7 @@ int __cdecl main(int argc, char **argv)
     ULONG SubEscape = 0;
     BOOL WantGeneric = FALSE;
     BOOL More = FALSE;
+    BOOL Single = FALSE;
     int Seconds = 5;
     int Count, Format, Chosen = 0, Generic = 0, Icd = 0, i;
     DWORD Start;
@@ -103,6 +104,8 @@ int __cdecl main(int argc, char **argv)
             i += 1;
         } else if (!strcmp(argv[i], "more")) {
             More = TRUE;
+        } else if (!strcmp(argv[i], "single")) {
+            Single = TRUE;      // a format without a back buffer: what is drawn goes to the window at glFlush
         } else {
             Seconds = atoi(argv[i]);
         }
@@ -180,7 +183,7 @@ int __cdecl main(int argc, char **argv)
         IsGeneric = (Pfd.dwFlags & PFD_GENERIC_FORMAT) != 0;
         if (IsGeneric) Generic += 1; else Icd += 1;
         if (Chosen == 0 && IsGeneric == WantGeneric && (Pfd.dwFlags & PFD_DRAW_TO_WINDOW) &&
-            (Pfd.dwFlags & PFD_SUPPORT_OPENGL) && (Pfd.dwFlags & PFD_DOUBLEBUFFER) &&
+            (Pfd.dwFlags & PFD_SUPPORT_OPENGL) && ((Pfd.dwFlags & PFD_DOUBLEBUFFER) != 0) == !Single &&
             Pfd.iPixelType == PFD_TYPE_RGBA && Pfd.cDepthBits >= 16) {
             Chosen = Format;
         }
@@ -250,9 +253,25 @@ int __cdecl main(int argc, char **argv)
         printf("drawn: the pixel in the middle is %02x %02x %02x %02x (a mix of the three colours, not 1a 33 66), glGetError %04x\n",
                Pixel[0], Pixel[1], Pixel[2], Pixel[3], glGetError());
         fflush(stdout);
-        printf("the first SwapBuffers...\n"); fflush(stdout);
+        if (Single) {
+            glFlush();
+            Sleep(1500);
+        } else {
+            printf("the first SwapBuffers...\n"); fflush(stdout);
         SwapBuffers(Dc);
         printf("shown\n"); fflush(stdout);
+        }
+
+        {
+            COLORREF Seen;
+
+            GdiFlush();
+            Sleep(500);
+            Seen = GetPixel(Dc, 166, 245 - 123);
+            printf("in the window, by GDI: the middle is %02x %02x %02x (the triangle; 1a 33 66 or anything else: it did not get there)\n",
+                   GetRValue(Seen), GetGValue(Seen), GetBValue(Seen));
+            fflush(stdout);
+        }
     }
 
     Start = GetTickCount();
