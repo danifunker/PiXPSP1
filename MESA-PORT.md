@@ -375,3 +375,9 @@ the pages; `v3dinfo test` times 25 MB of reads from a buffer.
 
 The firmware's menu waits 10 seconds after an installation, where text setup wrote 20 (bootvar.h,
 DEFAULT_TIMEOUT; the user). In the next card; not through an installation.
+
+**The cached buffers on the Pi 4 (the user, 2026-12-01): three times the frames, every picture
+right.** The triangle 435 frames in 3 s (147 before), 3000 triangles a frame 766 in 5 s (249
+before), all read-back values of `glinfo more` as before; 2439 frames, no reset, no error of the
+memory unit, 602448 pages taken out of the caches. (v3d.txt of that run, with the time of the
+reads, was not sent.)
