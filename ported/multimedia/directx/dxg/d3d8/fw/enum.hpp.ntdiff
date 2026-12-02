@@ -1,0 +1,19 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fw/enum.hpp
+#crlf
+=1 1 260
++
++    // PiXP: the display driver of the port has no Direct3D. Its Direct3D device is a DLL of the
++    // kind the reference device is (pixpd3d8.dll, D3D8GetSWInfo; it draws with OpenGL), registered
++    // when the object is made as RegisterSoftwareDevice registers one; a program that asks for
++    // D3DDEVTYPE_HAL is given it, and is told HAL where it asks what it has.
++    BOOL IsPortDevice() const
++    {
++        return m_bPortDevice;
++    }
++    D3DDEVTYPE PortType(D3DDEVTYPE Type) const
++    {
++        return (Type == D3DDEVTYPE_HAL && m_bPortDevice) ? D3DDEVTYPE_SW : Type;
+=1 260 16
++    BOOL                    m_bPortDevice;      // PiXP
++    HINSTANCE               m_hPortDevice;      // PiXP
+=1 276 12

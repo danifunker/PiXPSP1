@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fe/d3ddev.cpp
+#crlf
+=1 1 646
++    DeviceType = PortType(DeviceType);    // PiXP: the device of the port for the HAL
+=1 647 860

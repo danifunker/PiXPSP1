@@ -1,0 +1,517 @@
+// pixpd3d8.dll: surfaces. The run-time asks the device for the memory of the surfaces it calls video
+// memory or driver managed (back buffers, depth buffers, textures of the default and managed pools,
+// vertex and index buffers: CreateSurface), tells it of every surface and its handle (CreateSurfaceEx),
+// and asks before it reads or writes one of the device's (Lock). The device keeps each in plain memory,
+// which is what the run-time presents a back buffer from, and beside it an OpenGL texture that is
+// brought up to date from the memory before it is drawn with, and read back after it was drawn to.
+#include "pch.h"
+#include "pixpd3d.h"
+
+#define SURF_MAGIC 0x50495853   // 'PIXS'
+
+struct SURFX : SURF {
+    DWORD Magic;
+};
+
+static const PIXFMT g_Pixfmt[] = {
+    { D3DFMT_X8R8G8B8, 4, GL_RGB8,              GL_BGRA,            GL_UNSIGNED_BYTE },
+    { D3DFMT_A8R8G8B8, 4, GL_RGBA8,             GL_BGRA,            GL_UNSIGNED_BYTE },
+    { D3DFMT_R5G6B5,   2, GL_RGB8,              GL_RGB,             GL_UNSIGNED_SHORT_5_6_5 },
+    { D3DFMT_X1R5G5B5, 2, GL_RGB8,              GL_BGRA,            GL_UNSIGNED_SHORT_1_5_5_5_REV },
+    { D3DFMT_A1R5G5B5, 2, GL_RGB5_A1,           GL_BGRA,            GL_UNSIGNED_SHORT_1_5_5_5_REV },
+    { D3DFMT_A4R4G4B4, 2, GL_RGBA4,             GL_BGRA,            GL_UNSIGNED_SHORT_4_4_4_4_REV },
+    { D3DFMT_R8G8B8,   3, GL_RGB8,              GL_BGR,             GL_UNSIGNED_BYTE },
+    { D3DFMT_A8,       1, GL_ALPHA8,            GL_ALPHA,           GL_UNSIGNED_BYTE },
+    { D3DFMT_L8,       1, GL_LUMINANCE8,        GL_LUMINANCE,       GL_UNSIGNED_BYTE },
+    { D3DFMT_A8L8,     2, GL_LUMINANCE8_ALPHA8, GL_LUMINANCE_ALPHA, GL_UNSIGNED_BYTE },
+    { D3DFMT_D16,      2, 0, 0, 0 },
+    { D3DFMT_D24S8,    4, 0, 0, 0 },
+    { D3DFMT_D24X8,    4, 0, 0, 0 },
+};
+
+static const PIXFMT *FormatByCode(D3DFORMAT Format)
+{
+    for (UINT i = 0; i < sizeof(g_Pixfmt) / sizeof(g_Pixfmt[0]); i++) {
+        if (g_Pixfmt[i].Format == Format) {
+            return &g_Pixfmt[i];
+        }
+    }
+    return NULL;
+}
+
+// The pixel format of a surface comes as DirectDraw's structure: the Direct3D 8 format in dwFourCC, or
+// the masks of the formats DirectDraw always had.
+const PIXFMT *FormatOf(const DDPIXELFORMAT *Pf)
+{
+    if (Pf->dwFlags & (DDPF_D3DFORMAT | DDPF_FOURCC)) {
+        return FormatByCode((D3DFORMAT)Pf->dwFourCC);
+    }
+    if (Pf->dwFlags & DDPF_ZBUFFER) {
+        if (Pf->dwZBufferBitDepth == 16) {
+            return FormatByCode(D3DFMT_D16);
+        }
+        return FormatByCode((Pf->dwFlags & DDPF_STENCILBUFFER) ? D3DFMT_D24S8 : D3DFMT_D24X8);
+    }
+    if (Pf->dwFlags & DDPF_LUMINANCE) {
+        return FormatByCode(Pf->dwLuminanceBitCount == 16 ? D3DFMT_A8L8 : D3DFMT_L8);
+    }
+    if (Pf->dwFlags & DDPF_ALPHA) {
+        return FormatByCode(D3DFMT_A8);
+    }
+    if (Pf->dwFlags & DDPF_RGB) {
+        BOOL Alpha = (Pf->dwFlags & DDPF_ALPHAPIXELS) && Pf->dwRGBAlphaBitMask != 0;
+        switch (Pf->dwRGBBitCount) {
+        case 32: return FormatByCode(Alpha ? D3DFMT_A8R8G8B8 : D3DFMT_X8R8G8B8);
+        case 24: return FormatByCode(D3DFMT_R8G8B8);
+        case 16:
+            if (Pf->dwGBitMask == 0x07E0) return FormatByCode(D3DFMT_R5G6B5);
+            if (Pf->dwGBitMask == 0x03E0) return FormatByCode(Alpha ? D3DFMT_A1R5G5B5 : D3DFMT_X1R5G5B5);
+            if (Pf->dwGBitMask == 0x00F0) return FormatByCode(D3DFMT_A4R4G4B4);
+            break;
+        }
+    }
+    return NULL;
+}
+
+//
+// The handles of the run-time, of each DirectDraw object it made for the device
+//
+struct DDTAB {
+    LPDDRAWI_DIRECTDRAW_LCL Dd;
+    SURF  **Tab;
+    DWORD   Size;
+};
+#define MAX_DD 8
+static DDTAB g_Dd[MAX_DD];
+
+static DDTAB *TabOf(LPDDRAWI_DIRECTDRAW_LCL Dd, BOOL Make)
+{
+    DDTAB *Free = NULL;
+    for (UINT i = 0; i < MAX_DD; i++) {
+        if (g_Dd[i].Dd == Dd) {
+            return &g_Dd[i];
+        }
+        if (g_Dd[i].Dd == NULL && Free == NULL) {
+            Free = &g_Dd[i];
+        }
+    }
+    if (Make && Free != NULL) {
+        Free->Dd = Dd;
+    }
+    return Make ? Free : NULL;
+}
+
+static BOOL HandleSet(LPDDRAWI_DIRECTDRAW_LCL Dd, DWORD Handle, SURF *Surf)
+{
+    DDTAB *Tab = TabOf(Dd, TRUE);
+    if (Tab == NULL || Handle == 0) {
+        return FALSE;
+    }
+    if (Handle >= Tab->Size) {
+        DWORD Size = (Handle + 256) & ~255;
+        SURF **New = (SURF **)realloc(Tab->Tab, Size * sizeof(SURF *));
+        if (New == NULL) {
+            return FALSE;
+        }
+        ZeroMemory(New + Tab->Size, (Size - Tab->Size) * sizeof(SURF *));
+        Tab->Tab = New;
+        Tab->Size = Size;
+    }
+    Tab->Tab[Handle] = Surf;
+    return TRUE;
+}
+
+SURF *SurfFromHandle(LPDDRAWI_DIRECTDRAW_LCL Dd, DWORD Handle)
+{
+    DDTAB *Tab = TabOf(Dd, FALSE);
+    if (Tab == NULL || Handle == 0 || Handle >= Tab->Size) {
+        return NULL;
+    }
+    return Tab->Tab[Handle];
+}
+
+SURF *SurfFromLcl(LPDDRAWI_DDRAWSURFACE_LCL Lcl)
+{
+    if (Lcl == NULL || Lcl->lpGbl == NULL) {
+        return NULL;
+    }
+    SURFX *Surf = (SURFX *)Lcl->lpGbl->dwReserved1;
+    if (Surf == NULL || IsBadReadPtr(Surf, sizeof(*Surf)) || Surf->Magic != SURF_MAGIC) {
+        return NULL;
+    }
+    return Surf;
+}
+
+static SURF *SurfNew(void)
+{
+    SURFX *Surf = (SURFX *)calloc(1, sizeof(SURFX));
+    if (Surf != NULL) {
+        Surf->Magic = SURF_MAGIC;
+        Surf->Root = Surf;
+        Surf->LevelCount = 1;
+        Surf->Level[0] = Surf;
+    }
+    return Surf;
+}
+
+// A surface goes: out of the handle tables and the contexts, its OpenGL objects deleted.
+void SurfForget(SURF *Surf)
+{
+    for (UINT i = 0; i < MAX_DD; i++) {
+        for (DWORD h = 0; h < g_Dd[i].Size; h++) {
+            if (g_Dd[i].Tab[h] == Surf) {
+                g_Dd[i].Tab[h] = NULL;
+            }
+        }
+    }
+    for (CTX *Ctx = g_Contexts; Ctx != NULL; Ctx = Ctx->Next) {
+        if (Ctx->Rt == Surf) Ctx->Rt = NULL;
+        if (Ctx->Zb == Surf) Ctx->Zb = NULL;
+        if (Ctx->Vb == Surf) Ctx->Vb = NULL;
+        if (Ctx->Ib == Surf) Ctx->Ib = NULL;
+    }
+    if ((Surf->Tex != 0 || Surf->Rb != 0) && GlStart()) {
+        if (Surf->Tex != 0) {
+            glDeleteTextures(1, &Surf->Tex);
+        }
+        if (Surf->Rb != 0) {
+            p_glDeleteRenderbuffers(1, &Surf->Rb);
+        }
+        StateInvalidate();
+    }
+    Surf->Tex = 0;
+    Surf->Rb = 0;
+    // (a level that goes before its chain does: the chain forgets it)
+    if (Surf->Root != Surf && Surf->Root != NULL) {
+        for (UINT i = 0; i < Surf->Root->LevelCount; i++) {
+            if (Surf->Root->Level[i] == Surf) {
+                Surf->Root->LevelCount = i;
+                break;
+            }
+        }
+    } else {
+        for (UINT i = 1; i < Surf->LevelCount; i++) {
+            if (Surf->Level[i] != NULL) {
+                Surf->Level[i]->Root = Surf->Level[i];
+            }
+        }
+    }
+}
+
+static void SurfFree(SURF *Surf)
+{
+    SurfForget(Surf);
+    if (Surf->Owned && Surf->Bits != NULL) {
+        VirtualFree(Surf->Bits, 0, MEM_RELEASE);
+    }
+    ((SURFX *)Surf)->Magic = 0;
+    free(Surf);
+}
+
+// How the rows of a surface lie in memory, for glTexImage2D and glReadPixels
+static void RowLayout(const SURF *Surf, BOOL Pack)
+{
+    UINT Bytes = Surf->Fmt->Bytes;
+    if (Surf->Pitch % Bytes == 0) {
+        glPixelStorei(Pack ? GL_PACK_ALIGNMENT : GL_UNPACK_ALIGNMENT, 1);
+        glPixelStorei(Pack ? GL_PACK_ROW_LENGTH : GL_UNPACK_ROW_LENGTH, Surf->Pitch / Bytes);
+    } else {
+        glPixelStorei(Pack ? GL_PACK_ALIGNMENT : GL_UNPACK_ALIGNMENT, 4);
+        glPixelStorei(Pack ? GL_PACK_ROW_LENGTH : GL_UNPACK_ROW_LENGTH, 0);
+    }
+}
+
+// Memory into the texture of a chain: every level that is new or was written since. A surface whose
+// memory is the run-time's (system memory) is written without a word to the device, so it is brought
+// over each time it is used.
+void SurfUpload(SURF *Root)
+{
+    if (Root->Fmt == NULL || Root->Fmt->Internal == 0) {
+        return;
+    }
+    BOOL Any = !Root->TexMade;
+    for (UINT i = 0; i < Root->LevelCount && !Any; i++) {
+        Any = Root->Level[i]->MemDirty || !Root->Level[i]->Owned;
+    }
+    if (Root->Tex == 0) {
+        glGenTextures(1, &Root->Tex);
+        Root->SamplerSet = FALSE;
+    }
+    glBindTexture(GL_TEXTURE_2D, Root->Tex);
+    if (!Any) {
+        return;
+    }
+    for (UINT i = 0; i < Root->LevelCount; i++) {
+        SURF *Level = Root->Level[i];
+        if (Root->TexMade && !Level->MemDirty && Level->Owned) {
+            continue;
+        }
+        RowLayout(Level, FALSE);
+        if (!Root->TexMade) {
+            glTexImage2D(GL_TEXTURE_2D, i, Root->Fmt->Internal, Level->Width, Level->Height, 0,
+                         Root->Fmt->GlFormat, Root->Fmt->GlType, Level->Bits);
+        } else {
+            glTexSubImage2D(GL_TEXTURE_2D, 0 + i, 0, 0, Level->Width, Level->Height,
+                            Root->Fmt->GlFormat, Root->Fmt->GlType, Level->Bits);
+        }
+        Level->MemDirty = FALSE;
+    }
+    if (!Root->TexMade) {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, Root->LevelCount - 1);
+        Root->TexMade = TRUE;
+    }
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+}
+
+// The texture of a render target into its memory: before the run-time or the program reads it (the
+// end of a scene, for the presentation that follows; a lock). The device draws with the rows of
+// Direct3D as the rows of OpenGL, so the first row read is the top one and nothing is turned over.
+static GLuint g_ReadFbo;
+
+void SurfReadBack(SURF *Rt)
+{
+    if (Rt == NULL || !Rt->GlDirty || Rt->Tex == 0 || Rt->Bits == NULL || Rt->Fmt->Internal == 0) {
+        return;
+    }
+    if (g_ReadFbo == 0) {
+        p_glGenFramebuffers(1, &g_ReadFbo);
+    }
+    p_glBindFramebuffer(GL_FRAMEBUFFER, g_ReadFbo);
+    p_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, Rt->Tex, 0);
+    RowLayout(Rt, TRUE);
+    glReadPixels(0, 0, Rt->Width, Rt->Height, Rt->Fmt->GlFormat, Rt->Fmt->GlType, Rt->Bits);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    Rt->GlDirty = FALSE;
+    StateInvalidate();
+}
+
+//
+// The callbacks
+//
+static LPDDRAWI_DDRAWSURFACE_LCL Attached(LPDDRAWI_DDRAWSURFACE_LCL Lcl, DWORD Caps2)
+{
+    for (LPATTACHLIST List = Lcl->lpAttachList; List != NULL; List = List->lpLink) {
+        if (Caps2 == 0 || (List->lpAttached->lpSurfMore->ddsCapsEx.dwCaps2 & Caps2)) {
+            return List->lpAttached;
+        }
+    }
+    return NULL;
+}
+
+DWORD APIENTRY PixpCreateSurface(LPDDHAL_CREATESURFACEDATA Data)
+{
+    Data->ddRVal = DD_OK;
+    if (Data->dwSCnt < 1 || Data->lplpSList == NULL) {
+        Data->ddRVal = DDERR_INVALIDPARAMS;
+        return DDHAL_DRIVER_HANDLED;
+    }
+    DWORD Caps = Data->lplpSList[0]->ddsCaps.dwCaps;
+    if (Caps & DDSCAPS_PRIMARYSURFACE) {
+        Data->ddRVal = DDERR_UNSUPPORTED;
+        return DDHAL_DRIVER_HANDLED;
+    }
+    BOOL Buffer = (Caps & DDSCAPS_EXECUTEBUFFER) != 0;
+    BOOL Chain = !Buffer && (Caps & DDSCAPS_TEXTURE) != 0;      // the levels of one texture
+    SURF *Root = NULL;
+
+    for (DWORD i = 0; i < Data->dwSCnt; i++) {
+        LPDDRAWI_DDRAWSURFACE_LCL Lcl = Data->lplpSList[i];
+        LPDDRAWI_DDRAWSURFACE_GBL Gbl = Lcl->lpGbl;
+        SURF *Surf = SurfNew();
+        if (Surf == NULL) {
+            Data->ddRVal = DDERR_OUTOFMEMORY;
+            break;
+        }
+        Surf->Owned = TRUE;
+        Surf->IsTexture = Chain;
+        Surf->Owner = Lcl->lpSurfMore->lpDD_lcl;
+        if (Buffer) {
+            Surf->Kind = SK_BUFFER;
+            Surf->Size = ((LPDDSURFACEDESC2)Data->lpDDSurfaceDesc)->dwWidth;
+            Surf->Pitch = Surf->Size;
+        } else {
+            Surf->Fmt = FormatOf(&Gbl->ddpfSurface);
+            if (Surf->Fmt == NULL) {
+                Trace("pixpd3d8: CreateSurface: a format the device does not have (flags %lx, fourcc %lx, %lu bits)\n",
+                      Gbl->ddpfSurface.dwFlags, Gbl->ddpfSurface.dwFourCC, Gbl->ddpfSurface.dwRGBBitCount);
+                free(Surf);
+                Data->ddRVal = DDERR_UNSUPPORTEDFORMAT;
+                break;
+            }
+            Surf->Kind = Surf->Fmt->Internal != 0 ? SK_COLOR : SK_DEPTH;
+            Surf->Width = Gbl->wWidth;
+            Surf->Height = Gbl->wHeight;
+            Surf->Pitch = (Surf->Width * Surf->Fmt->Bytes + 3) & ~3;
+            Surf->Size = Surf->Pitch * Surf->Height;
+        }
+        Surf->Bits = (BYTE *)VirtualAlloc(NULL, Surf->Size ? Surf->Size : 4, MEM_COMMIT, PAGE_READWRITE);
+        if (Surf->Bits == NULL) {
+            free(Surf);
+            Data->ddRVal = DDERR_OUTOFMEMORY;
+            break;
+        }
+        if (Chain) {
+            if (i == 0) {
+                Root = Surf;
+            } else if (i < MAX_LEVELS) {
+                Surf->Root = Root;
+                Root->Level[i] = Surf;
+                Root->LevelCount = i + 1;
+            }
+        }
+        Gbl->fpVidMem = (FLATPTR)Surf->Bits;
+        Gbl->lPitch = Surf->Pitch;
+        Gbl->dwReserved1 = (ULONG_PTR)Surf;
+    }
+    if (Data->ddRVal != DD_OK) {
+        for (DWORD i = 0; i < Data->dwSCnt; i++) {
+            SURF *Surf = SurfFromLcl(Data->lplpSList[i]);
+            if (Surf != NULL) {
+                Data->lplpSList[i]->lpGbl->fpVidMem = 0;
+                Data->lplpSList[i]->lpGbl->dwReserved1 = 0;
+                SurfFree(Surf);
+            }
+        }
+    }
+    return DDHAL_DRIVER_HANDLED;
+}
+
+// One surface the run-time tells of: one of the device's gets its handle; of another (system memory)
+// the device makes its record. No memory means the surface is going.
+static SURF *Register(LPDDRAWI_DIRECTDRAW_LCL Dd, LPDDRAWI_DDRAWSURFACE_LCL Lcl)
+{
+    LPDDRAWI_DDRAWSURFACE_GBL Gbl = Lcl->lpGbl;
+    DWORD Handle = Lcl->lpSurfMore->dwSurfaceHandle;
+    SURF *Surf = SurfFromLcl(Lcl);
+
+    if (Surf == NULL) {
+        Surf = SurfFromHandle(Dd, Handle);
+        if (Surf != NULL && Surf->Owned) {
+            Surf = NULL;        // the handle was another surface's
+        }
+        if (Surf == NULL) {
+            Surf = SurfNew();
+            if (Surf == NULL) {
+                return NULL;
+            }
+        }
+        Surf->Owner = Dd;
+        Surf->IsTexture = (Lcl->ddsCaps.dwCaps & DDSCAPS_TEXTURE) != 0;
+        Surf->Bits = (BYTE *)Gbl->fpVidMem;
+        Surf->Pitch = Gbl->lPitch;
+        if (Lcl->ddsCaps.dwCaps & DDSCAPS_EXECUTEBUFFER) {
+            Surf->Kind = SK_BUFFER;
+        } else {
+            Surf->Fmt = FormatOf(&Gbl->ddpfSurface);
+            Surf->Width = Gbl->wWidth;
+            Surf->Height = Gbl->wHeight;
+            Surf->Kind = Surf->Fmt == NULL ? SK_OTHER : Surf->Fmt->Internal != 0 ? SK_COLOR : SK_DEPTH;
+            Surf->MemDirty = TRUE;
+        }
+    }
+    Surf->Handle = Handle;
+    HandleSet(Dd, Handle, Surf);
+    return Surf;
+}
+
+DWORD APIENTRY PixpCreateSurfaceEx(LPDDHAL_CREATESURFACEEXDATA Data)
+{
+    LPDDRAWI_DDRAWSURFACE_LCL Lcl = Data->lpDDSLcl;
+    Data->ddRVal = DD_OK;
+    if (Lcl == NULL || Data->lpDDLcl == NULL) {
+        return DDHAL_DRIVER_HANDLED;
+    }
+    if (Lcl->lpGbl->fpVidMem == 0) {
+        // (a surface of the run-time's memory that is going; one of the device's goes by DestroySurface)
+        SURF *Surf = SurfFromHandle(Data->lpDDLcl, Lcl->lpSurfMore->dwSurfaceHandle);
+        if (Surf != NULL && !Surf->Owned) {
+            SurfFree(Surf);
+        } else if (Surf != NULL) {
+            HandleSet(Data->lpDDLcl, Lcl->lpSurfMore->dwSurfaceHandle, NULL);
+        }
+        return DDHAL_DRIVER_HANDLED;
+    }
+    SURF *Root = Register(Data->lpDDLcl, Lcl);
+    if (Root == NULL) {
+        Data->ddRVal = DDERR_OUTOFMEMORY;
+        return DDHAL_DRIVER_HANDLED;
+    }
+    if (Lcl->ddsCaps.dwCaps & DDSCAPS_MIPMAP) {
+        // the levels below it
+        UINT Count = 1;
+        LPDDRAWI_DDRAWSURFACE_LCL Sub = Attached(Lcl, DDSCAPS2_MIPMAPSUBLEVEL);
+        while (Sub != NULL && Count < MAX_LEVELS && Sub->lpGbl->fpVidMem != 0) {
+            SURF *Level = Register(Data->lpDDLcl, Sub);
+            if (Level == NULL) {
+                break;
+            }
+            if (!Root->Owned) {
+                Level->Root = Root;
+                Root->Level[Count] = Level;
+            }
+            Count++;
+            Sub = Attached(Sub, DDSCAPS2_MIPMAPSUBLEVEL);
+        }
+        if (!Root->Owned) {
+            if (Root->LevelCount != Count) {
+                Root->TexMade = FALSE;
+            }
+            Root->LevelCount = Count;
+        }
+    } else if (Lcl->lpAttachList != NULL && !(Lcl->ddsCaps.dwCaps & (DDSCAPS_TEXTURE | DDSCAPS_EXECUTEBUFFER))) {
+        // the other buffers of a chain of back buffers
+        LPDDRAWI_DDRAWSURFACE_LCL Next = Lcl->lpAttachList->lpAttached;
+        for (UINT i = 0; i < 16 && Next != NULL && Next != Lcl; i++) {
+            if (Next->lpGbl->fpVidMem != 0) {
+                Register(Data->lpDDLcl, Next);
+            }
+            Next = Next->lpAttachList != NULL ? Next->lpAttachList->lpAttached : NULL;
+        }
+    }
+    return DDHAL_DRIVER_HANDLED;
+}
+
+DWORD APIENTRY PixpDestroySurface(LPDDHAL_DESTROYSURFACEDATA Data)
+{
+    SURF *Surf = SurfFromLcl(Data->lpDDSurface);
+    Data->ddRVal = DD_OK;
+    if (Surf != NULL) {
+        Data->lpDDSurface->lpGbl->dwReserved1 = 0;
+        Data->lpDDSurface->lpGbl->fpVidMem = 0;
+        SurfFree(Surf);
+    }
+    return DDHAL_DRIVER_HANDLED;
+}
+
+DWORD APIENTRY PixpLock(LPDDHAL_LOCKDATA Data)
+{
+    SURF *Surf = SurfFromLcl(Data->lpDDSurface);
+    if (Surf == NULL) {
+        Data->ddRVal = DDERR_INVALIDOBJECT;
+        return DDHAL_DRIVER_HANDLED;
+    }
+    Data->ddRVal = DD_OK;
+    if (Surf->Kind == SK_COLOR && Surf->Root == Surf && Surf->GlDirty && GlStart()) {
+        SurfReadBack(Surf);
+    }
+    BYTE *Bits = Surf->Bits;
+    if (Data->bHasRect) {
+        if (Surf->Kind == SK_BUFFER) {
+            Bits += Data->rArea.top;
+        } else {
+            Bits += Data->rArea.top * Surf->Pitch + Data->rArea.left * Surf->Fmt->Bytes;
+        }
+    }
+    Data->lpSurfData = Bits;
+    if (!(Data->dwFlags & DDLOCK_READONLY)) {
+        Surf->MemDirty = TRUE;
+        StateInvalidate();
+    }
+    return DDHAL_DRIVER_HANDLED;
+}
+
+DWORD APIENTRY PixpUnlock(LPDDHAL_UNLOCKDATA Data)
+{
+    Data->ddRVal = DD_OK;
+    return DDHAL_DRIVER_HANDLED;
+}

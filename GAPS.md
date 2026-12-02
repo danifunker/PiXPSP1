@@ -2861,3 +2861,9 @@ layout.inf had their lines.
   number installed by services.exe with no wizard, once with the catalog and the old setupapi.dll, once
   with the new setupapi.dll and the catalog taken away ("will be installed (Policy=Ignore)"), D: listed
   both times.
+- **Direct3D 8 on OpenGL: pixpd3d8.dll (2026-12-02, emulator; the user chose option A of
+  D3D-GPU-OPTIONS.md, where it is written up).** A device DLL of the port's own that d3d8.dll gives to a
+  program asking for the HAL device; `ddtest d3d8hal` finds every pixel it looks for and Irrlicht's
+  Direct3D 8 driver draws its scene, both on softpipe. *Not yet on a board* (pi4-test/pi4-d3d-test1.zip).
+  *Not there*: pixel shaders, cube and volume textures, DXT formats, bump mapping, point sprites;
+  Direct3D 7 and earlier still draw in software.
