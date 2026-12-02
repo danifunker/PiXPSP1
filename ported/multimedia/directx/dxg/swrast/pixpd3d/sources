@@ -27,4 +27,5 @@ SOURCES = \
 	surface.cpp \
 	context.cpp \
 	state.cpp \
-	dx7.cpp
+	dx7.cpp \
+	pshader.cpp

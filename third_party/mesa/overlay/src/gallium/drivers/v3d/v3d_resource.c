@@ -816,6 +816,13 @@ v3d_resource_create_with_modifiers(struct pipe_screen *pscreen,
             tmpl->bind & (PIPE_BIND_SHARED | PIPE_BIND_SCANOUT))
                 should_tile = false;
 
+        /* PiXP: the buffers of a window (wgl: PIPE_BIND_DISPLAY_TARGET) are shown by reading them and
+         * drawing them with GDI. A tiled one was taken out of the tiled order into a buffer made for
+         * each read; in raster order the mapping of the buffer itself is what GDI copies from.
+         */
+        if (tmpl->bind & PIPE_BIND_DISPLAY_TARGET)
+                should_tile = false;
+
         /* If using the old-school SCANOUT flag, we don't know what the screen
          * might support other than linear. Just force linear.
          */

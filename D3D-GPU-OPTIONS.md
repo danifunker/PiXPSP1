@@ -172,3 +172,88 @@ take the HAL device for a driver of DirectDraw's: `dx7\fe\d3ddev.cpp`, `dp2hal.c
   makes video memory requests in system memory and the colour keys: Direct3D 7 finds every pixel (the
   target and the depth buffer asked for in video memory; key on, key off), 657 frames in 10 seconds;
   Direct3D 6 and 8 as before (1009 frames); Irrlicht 105 frames a second; five files "trusted".
+
+## Frames without the read-back, and pixel shaders (2026-12-02, the user: "finish up the last of the frames without read-back and pixel shaders")
+
+**Showing a frame.** Until now every frame was read back from the texture it was drawn to into plain
+memory at the end of the scene, and the run-time or DirectDraw copied that memory to the window with GDI.
+Now the device shows the frame itself and reads back only when someone wants the pixels:
+
+- `surface.cpp` `Show`: the OpenGL context of the device is made current on the window of the program
+  (which takes the pixel format of the device's own window, once), the texture is copied to the window's
+  back buffer by glBlitFramebuffer (stretched there, where GDI stretched before) and SwapBuffers shows it,
+  the one copy to the screen OpenGL's own frames take. Only a whole surface to the whole of a window;
+  anything else, and a window that has another pixel format, goes from memory as before.
+- Direct3D 8: `d3d8\fw\ddgdi32.c` (DdBlt, the port's change) asks the device before a surface of a
+  software device goes through GDI: `PixpPresent` (shown: nothing left to do; not shown: the memory is
+  brought up to date first) and `PixpSurfaceSync` for a destination. The read-back at the end of a scene
+  is gone; a lock of the back buffer reads it back as before.
+- Direct3D 7 and before: the surfaces are DirectDraw's, and DirectDraw read them with no word to the
+  device. ddraw.dll now has `DDPixpRegister` (`dd\ddraw\main\ddsacc.c`; the device registers when its
+  first context of that kind is made): it tells the device before the memory of a surface is given out
+  (InternalLock: Lock, GetDC, the locks of the emulated blits), before Blt, BltFast and AlphaBlt work on
+  the memory of system memory surfaces (which they do without a lock: found by the window staying grey),
+  and before a flip; and a plain Blt of a surface the device drew to, to the primary surface and the
+  window of its clipper (or of the exclusive mode), the device shows itself. With an older ddraw.dll the
+  device reads every frame back as before. A record of a surface that goes is read back first.
+- **Only where OpenGL draws with a 3D core.** On softpipe the frame is in plain memory already and the
+  copy through OpenGL is drawn pixel by pixel: in the emulator 1.5 s for 256 by 256 stretched to 512 by
+  386, against 0.1 s for the whole frame before. So the device shows by OpenGL unless the renderer is
+  softpipe, llvmpipe or GDI Generic; `PIXPD3D_PRESENT=1` or `0` in the environment says which whatever
+  the renderer (1 is how the path was tested in the emulator; 0 is the way back on a board). The log
+  (PIXPD3D_TRACE=1) says which, and for the first eight frames shown by OpenGL where the time went.
+- pixpgl.dll: the buffers of a window (PIPE_BIND_DISPLAY_TARGET) are in raster order on the 3D core
+  (`v3d_resource.c` of the overlay). They were tiled, and each frame shown was taken out of the tiled
+  order into a buffer made for it before GDI copied it; now GDI copies from the mapping of the buffer
+  itself. For OpenGL programs too. **Not run on a Pi 4.**
+- **In the emulator** (softpipe, PIXPD3D_PRESENT=1): `ddtest d3d8hal`, `d3dhal` and `d3d3hal` now also
+  read the window after the presentation (GetPixel) and find the clear and the texels there, stretched;
+  Irrlicht draws. Without the variable (frames from memory): the same checks (for Direct3D 7 and before only after the
+  correction of DirectDraw below), 65 frames in 8 seconds (Direct3D 8), 61 (Direct3D 7), Irrlicht 6.0 a
+  second, as before the change.
+- *Not there*: a part of a surface or a part of a window by OpenGL; a flip in the exclusive mode by
+  OpenGL (it is read back and flipped by DirectDraw); the copy to the screen itself (GDI, from the
+  mapped buffer): a flip of the display driver, or the core drawing into the frame buffer, would save
+  it. A thread other than the one that draws cannot have the context while that one holds it: a lock
+  from such a thread gets the memory as it was.
+
+**Pixel shaders** (`pshader.cpp`): versions 1.0 to 1.3 (the capabilities say 1.3; MaxPixelShaderValue 1).
+The device keeps the token list of each shader (D3DDP2OP_CREATEPIXELSHADER, DELETE, SET, SETPIXELSHADERCONST)
+and writes it out as the statements of a GLSL fragment shader, between the start (samplers, coordinates)
+and the end (alpha test, fog) the fixed stages already had: registers as variables of four components,
+source selectors and modifiers (negate, bias, signed, complement, x2), destination masks, shifts and
+saturation, an instruction issued together with the one before it (+), the constants as uniforms or as
+`def` gave them, and the texture instructions: tex, texcoord, texkill, texbem and texbeml (the bump
+matrix and luminance of the stage as uniforms), texreg2ar, texreg2gb, texreg2rgb, texm3x2pad/tex/depth,
+texm3x3pad/tex/spec/vspec, texm3x3, texdp3, texdp3tex; mov, add, sub, mul, mad, lrp, dp3, dp4, cnd, cmp.
+With a shader set, every stage has its texture and the operations of the stages count for nothing; the
+specular colour is not added. A program made of a shader goes with the shader.
+- **In the emulator**: `ddtest d3d8hal` makes two shaders from tokens written out in the test (a texture
+  times a constant set by the program; a `def`, `1 - r1` and an instruction issued with another) and
+  finds the five pixels it looks for.
+- The translator also knows the instructions of 1.4 (texld, texcrd, phase, bem, the six registers), but
+  1.4 means six textures at a time and the device has four stages: not offered, never run.
+- Irrlicht asks for shader materials once the device has pixel shaders and assembles them with D3DX,
+  whose assembler the port does not have: `D3DXAssembleShader` answered E_NOTIMPL with no error text,
+  which Irrlicht takes for success (it read the code that was not there: access violation). It now
+  returns the reason as text (`D3DXCreateBuffer`, ID3DXBuffer: written), as D3DX does for a shader that
+  does not assemble; Irrlicht says so and goes on without those materials.
+- *Not there*: the shader assembler of D3DX 8 (so a program built here cannot make a shader from text;
+  a program that brings its tokens, or its own D3DX, can); 1.4; signed texture formats (texbem reads the
+  bump map as it is); the clamping of intermediate values to -1..1.
+
+**Nothing of Direct3D 7 and before reached the window (found 2026-12-02 by the new check of the window;
+there since the device for them was written that morning).** The checks before read the memory of the
+target, which was right; the window stayed grey, in the emulator and so, in all likelihood, in the user's
+runs of pi4-d3d-test3 and test4 on the Pi 4 (which sent text files back, and the frame counts counted
+blits that showed nothing). The cause was in DirectDraw, not in the device: opengl32.dll of XP makes a
+DirectDraw object and a primary surface of its own when it is loaded (`opengl\client\dllinit.c`: "direct
+screen access"), the second primary surface of a process shares the first one's, and `ddcsurf.c` gives
+that surface the pitch of the mode again: 1024 for 1024 pixels of 32 bits, where its memory has the
+pitch of a DIB, 4096. The port's emulation (`ddhel`) refuses to show a primary whose pitch is not a
+DIB's, and said nothing. So from the moment a program of DirectDraw loaded OpenGL (pixpd3d8.dll does;
+d3dim700.dll loads it at EnumDevices, for the software devices too) nothing it drew to the primary
+surface was seen, and a lock of it gave the wrong pitch. Found by a square filled after each step of
+`ddtest d3d` (DDTEST_PROBE=1: shown until opengl32.dll is loaded, never after; the fill in the memory,
+pitch 1024). `ddhel.c` (the port's own) now gives a primary surface that has its memory the pitch of
+a DIB whenever it is created again, and whenever it is described.

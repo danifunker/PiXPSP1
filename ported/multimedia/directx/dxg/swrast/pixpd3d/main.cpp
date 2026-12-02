@@ -18,6 +18,13 @@ static HWND      g_Window;
 static HDC       g_Dc;
 static HGLRC     g_Rc;
 static BOOL      g_GlFailed;
+static int       g_Format;
+static PIXELFORMATDESCRIPTOR g_Pfd;
+static HWND      g_NoWindow;        // the window that last refused the pixel format or the context
+typedef BOOL (APIENTRY *PFN_wglSwapIntervalEXT)(int);
+static PFN_wglSwapIntervalEXT p_wglSwapIntervalEXT;
+PFN_glBlitFramebuffer p_glBlitFramebuffer;
+BOOL             g_ShowByGl;        // frames go to a window by OpenGL (surface.cpp, Show)
 static int       g_Trace = -1;
 
 // PIXPD3D_TRACE=1 in the environment: what the device does, to the debugger and to pixpd3d8.log
@@ -49,10 +56,8 @@ void Trace(const char *Format, ...)
 BOOL GlStart(void)
 {
     if (g_Rc != NULL) {
-        if (wglGetCurrentContext() != g_Rc) {
-            wglMakeCurrent(g_Dc, g_Rc);
-        }
-        return TRUE;
+        // (a thread that cannot have it, because another draws with it now, does without)
+        return wglGetCurrentContext() == g_Rc || wglMakeCurrent(g_Dc, g_Rc);
     }
     if (g_GlFailed) {
         return FALSE;
@@ -76,7 +81,7 @@ BOOL GlStart(void)
     ZeroMemory(&Pfd, sizeof(Pfd));
     Pfd.nSize = sizeof(Pfd);
     Pfd.nVersion = 1;
-    Pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL;
+    Pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;    // (two buffers: a window a frame is shown in gets the same format)
     Pfd.iPixelType = PFD_TYPE_RGBA;
     Pfd.cColorBits = 32;
     int Format = ChoosePixelFormat(g_Dc, &Pfd);
@@ -84,6 +89,8 @@ BOOL GlStart(void)
         Trace("pixpd3d8: no pixel format (%lu)\n", GetLastError());
         return FALSE;
     }
+    g_Format = Format;
+    g_Pfd = Pfd;
     g_Rc = wglCreateContext(g_Dc);
     if (g_Rc == NULL || !wglMakeCurrent(g_Dc, g_Rc)) {
         Trace("pixpd3d8: no OpenGL context (%lu)\n", GetLastError());
@@ -100,7 +107,26 @@ BOOL GlStart(void)
     if (p_glProvokingVertex == NULL) {
         p_glProvokingVertex = (PFN_glProvokingVertex)wglGetProcAddress("glProvokingVertexEXT");
     }
+    p_glBlitFramebuffer = (PFN_glBlitFramebuffer)wglGetProcAddress("glBlitFramebuffer");
+    p_wglSwapIntervalEXT = (PFN_wglSwapIntervalEXT)wglGetProcAddress("wglSwapIntervalEXT");
+    {
+        // A frame is shown by OpenGL where OpenGL draws with a 3D core: the frame is in the memory of
+        // the core, and reading it back is what costs. A renderer in software (softpipe, where there
+        // is no core or no driver for it) has the frame in plain memory already, and copying it to
+        // the window through OpenGL means drawing it once more, pixel by pixel: measured in the
+        // emulator, 1.5 s for 512 by 386 against 0.1 s read back and drawn by GDI. PIXPD3D_PRESENT=1
+        // or 0 in the environment says which, whatever the renderer.
+        const char *Renderer = (const char *)glGetString(GL_RENDERER);
+        char Value[8];
+        g_ShowByGl = p_glBlitFramebuffer != NULL && Renderer != NULL &&
+                     strstr(Renderer, "softpipe") == NULL && strstr(Renderer, "llvmpipe") == NULL &&
+                     strstr(Renderer, "GDI Generic") == NULL;
+        if (GetEnvironmentVariableA("PIXPD3D_PRESENT", Value, sizeof(Value)) != 0) {
+            g_ShowByGl = Value[0] != '0' && p_glBlitFramebuffer != NULL;
+        }
+    }
     Trace("pixpd3d8: OpenGL %s, %s\n", (const char *)glGetString(GL_VERSION), (const char *)glGetString(GL_RENDERER));
+    Trace("pixpd3d8: frames are shown %s\n", g_ShowByGl ? "by OpenGL" : "from memory, by GDI");
     if (Missing) {
         wglMakeCurrent(NULL, NULL);
         wglDeleteContext(g_Rc);
@@ -128,6 +154,45 @@ void GlStop(void)
         DestroyWindow(g_Window);
         g_Window = NULL;
     }
+}
+
+// A frame is shown in a window of the program by OpenGL: the context of the device is made current
+// on that window, which takes the pixel format of the device's own window for it (once, and for
+// good: a window has one pixel format in its life). A window that has another format, or refuses,
+// is shown from memory as before.
+BOOL GlToWindow(HWND Window, HDC *Dc)
+{
+    if (Window == NULL || Window == g_NoWindow || g_Rc == NULL) {
+        return FALSE;
+    }
+    HDC Target = GetDC(Window);
+    if (Target == NULL) {
+        return FALSE;
+    }
+    int Format = GetPixelFormat(Target);
+    if (Format == 0 && SetPixelFormat(Target, g_Format, &g_Pfd)) {
+        Format = g_Format;
+        Trace("pixpd3d8: window %p takes the pixel format of the device, frames are shown in it by OpenGL\n", Window);
+    }
+    if (Format != g_Format || !wglMakeCurrent(Target, g_Rc)) {
+        Trace("pixpd3d8: window %p is not shown by OpenGL (pixel format %d, the device's %d, error %lu)\n",
+              Window, Format, g_Format, GetLastError());
+        wglMakeCurrent(g_Dc, g_Rc);
+        ReleaseDC(Window, Target);
+        g_NoWindow = Window;
+        return FALSE;
+    }
+    if (p_wglSwapIntervalEXT != NULL) {
+        p_wglSwapIntervalEXT(0);        // (a frame of Direct3D in a window does not wait for the refresh)
+    }
+    *Dc = Target;
+    return TRUE;
+}
+
+void GlFromWindow(HWND Window, HDC Dc)
+{
+    wglMakeCurrent(g_Dc, g_Rc);
+    ReleaseDC(Window, Dc);
 }
 
 //
@@ -207,7 +272,9 @@ static void FillCaps(D3DCAPS8 *Caps)
     Caps->MaxStreams = 1;
     Caps->MaxStreamStride = 256;
     Caps->VertexShaderVersion = D3DVS_VERSION(0, 0);    // the run-time runs vertex shaders itself
-    Caps->PixelShaderVersion = D3DPS_VERSION(0, 0);
+    // (pshader.cpp. 1.4 asks for six textures at a time, the device has four stages)
+    Caps->PixelShaderVersion = D3DPS_VERSION(1, 3);
+    Caps->MaxPixelShaderValue = 1.0f;
 }
 
 // The formats, in the pixel format structure of DirectDraw as Direct3D 8 uses it: the format itself
@@ -285,6 +352,8 @@ BOOL WINAPI DllMain(HINSTANCE Instance, DWORD Reason, LPVOID Reserved)
     if (Reason == DLL_PROCESS_ATTACH) {
         g_Instance = Instance;
         DisableThreadLibraryCalls(Instance);
+    } else if (Reason == DLL_PROCESS_DETACH && Reserved == NULL) {
+        DirectDrawRegister(FALSE);      // (unloaded: ddraw.dll must not call what is gone)
     }
     return TRUE;
 }

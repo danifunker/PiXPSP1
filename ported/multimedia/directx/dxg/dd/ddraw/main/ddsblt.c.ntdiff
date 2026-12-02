@@ -1,0 +1,27 @@
+#ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/ddsblt.c
+#crlf
+=1 1 771
++        // PiXP: the memory of both surfaces is what the blit works on (ddsacc.c, DDPixpRegister)
++        {
++            extern void PixpSurfaceRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl );
++            PixpSurfaceRead( this_src_lcl );
++            PixpSurfaceRead( this_dest_lcl );
++        }
+=1 772 1264
++extern BOOL PixpBltShown( LPDDRAWI_DDRAWSURFACE_LCL this_dest_lcl, LPRECT lpDestRect,
++                          LPDDRAWI_DDRAWSURFACE_LCL this_src_lcl, LPRECT lpSrcRect, DWORD dwFlags );   // PiXP: ddsacc.c
++
+=1 2036 446
++        // PiXP: a frame the Direct3D device of the port drew, on its way to the window: the device
++        // PiXP: shows it itself (ddsacc.c, DDPixpRegister)
++        if( PixpBltShown( this_dest_lcl, lpDestRect, this_src_lcl, lpSrcRect, dwFlags ) )
+=1 2781 2 -20
++            return DD_OK;
++        }
++        // PiXP: not shown by the device: the memory of both surfaces is what the blit works on
++        {
++            extern void PixpSurfaceRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl );
++            PixpSurfaceRead( this_src_lcl );
++            PixpSurfaceRead( this_dest_lcl );
+=1 780 12
+=1 2492 2522

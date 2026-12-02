@@ -2645,7 +2645,9 @@ probe's result for the shortcut object in the step of the component INFs.
     - `multimedia\directx\dxguid` (dxguid.lib, the identifiers of DirectX as data: the trees have an x86 binary
       only; the headers define them under INITGUID). The port's own.
     - D3DX 8 (`dxg\d3dx8`): `D3DXFilterTexture` written (the mipmap levels of a 2D texture, from teximage.cpp);
-      `D3DXAssembleShader` returns E_NOTIMPL: **no shader assembler** (vertex and pixel shader materials fail).
+      `D3DXAssembleShader` returns E_NOTIMPL: **no shader assembler** (vertex and pixel shader materials fail);
+      since 2026-12-02 with the reason as text in an ID3DXBuffer (`D3DXCreateBuffer` written), because Irrlicht
+      takes "no text" for success and read code that was not there once pixpd3d8.dll had pixel shaders.
     - *Run* (emulator, run 59's disk): Irrlicht's software renderer draws a textured, lit cube and a sphere
       through it; Chocolate Doom plays Freedoom's demo in a window (no sound asked for).
     - **OpenGL (2026-11-30; the user: "Can we get opengl working next?"): opengl32.dll and glu32.dll link whole and
@@ -2734,6 +2736,8 @@ probe's result for the shortcut object in the step of the component INFs.
 - *Presentation*: the back buffer is read back through a transfer (out of the tiled order, from
   memory that is not cached) and goes to the window by GDI. Slow; the way out is a raster target the
   frame buffer driver shows, or the texture unit copying into it.
+  *2026-12-02*: the buffers of a window are in raster order now (v3d_resource.c: GDI copies from the
+  mapping of the buffer, no buffer made for each frame). Built, not run on a Pi 4. The copy by GDI stays.
 - *bcmv3d.sys is not installed or started by setup*: started by hand (`net start bcmv3d`) for tests.
   Without it Mesa uses softpipe as before.
 
@@ -2878,3 +2882,21 @@ layout.inf had their lines.
   pixp-build/delta/card76-to-card86.zst.
 - **Colour keyed textures, and surfaces asked of DirectDraw in video memory (2026-12-02, emulator)**: both
   there now (D3D-GPU-OPTIONS.md); pi4-test/pi4-d3d-test4.zip brings ddraw.dll with the rest. Not on a card yet.
+- **Frames shown without reading them back, and pixel shaders 1.0 to 1.3 (2026-12-02, emulator;
+  D3D-GPU-OPTIONS.md, the last section)**: pixpd3d8.dll shows a frame in the window itself by OpenGL where
+  OpenGL has a 3D core (d3d8.dll and ddraw.dll ask it and tell it: `ddgdi32.c`, `ddsacc.c` DDPixpRegister,
+  `ddsblt.c`, `ddsurf.c`, `alphablt.c`), and translates pixel shaders to GLSL (`pshader.cpp`).
+  `ddtest` reads the window after the presentation and draws with two shaders: right in the emulator,
+  where the path by OpenGL is switched on by PIXPD3D_PRESENT=1 (softpipe keeps the old one: it is ten
+  times slower there). **Not on a Pi 4 yet** (pi4-test/pi4-d3d-test5.zip, which runs both ways and
+  compares). *Not there*: the shader assembler of D3DX 8; pixel shaders 1.4 (six textures; the device has
+  four stages); a part of a window, or a flip in the exclusive mode, by OpenGL; volume textures, bump
+  mapping in the fixed stages, point sprites, palettized textures.
+- **DirectDraw showed nothing once OpenGL was loaded (found and corrected 2026-12-02)**: opengl32.dll makes a
+  second primary surface in the process, `ddcsurf.c` then gives the shared surface the pitch of the mode
+  (1024 for 1024 pixels of 32 bits), and `ddhel` refuses to show a primary with a pitch that is not a
+  DIB's. Every window of Direct3D 7 and before stayed grey since pixpd3d8.dll serves them (the checks read
+  the target's memory, not the window; the user's test3 and test4 on the Pi 4 will have shown grey windows).
+  `ddhel.c` keeps the pitch of a DIB now. `ddtest` reads the window in all three Direct3D tests.
+  *Open*: `vmiData.lDisplayPitch` of the emulated driver object is the width in pixels (ddfake.c, GetCurrentMode),
+  wrong for anything else that reads it.

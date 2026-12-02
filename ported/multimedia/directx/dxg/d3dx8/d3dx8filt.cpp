@@ -15,7 +15,8 @@ Abstract:
     D3DERR_INVALIDCALL.
 
     D3DXAssembleShader: the assembler of vertex and pixel shaders is not written; it returns
-    E_NOTIMPL with no buffers, which a caller takes as a shader that does not assemble (the
+    E_NOTIMPL, no code and the reason as text (D3DXCreateBuffer, ID3DXBuffer: written),
+    which a caller takes as a shader that does not assemble (the
     devices of the port, the reference rasterizer and the software ones, are given no
     assembled shaders by anything yet). GAPS.md of PiXPSP1.
 
@@ -128,6 +129,104 @@ D3DXFilterTexture(
     return hr;
 }
 
+//
+// ID3DXBuffer: a block of bytes handed to the caller
+//
+
+class CD3DXBuffer : public ID3DXBuffer
+{
+public:
+    CD3DXBuffer() : m_Ref(1), m_Size(0), m_Data(NULL) {}
+
+    STDMETHOD(QueryInterface)(REFIID iid, LPVOID *ppv)
+    {
+        static const GUID BufferId = { 0x932e6a7e, 0xc68e, 0x45dd, { 0xa7, 0xbf, 0x53, 0xd1, 0x9c, 0x86, 0xdb, 0x1f } };
+        static const GUID UnknownId = { 0x00000000, 0x0000, 0x0000, { 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46 } };
+
+        if (ppv == NULL) {
+            return E_POINTER;
+        }
+
+        if (memcmp(&iid, &BufferId, sizeof(GUID)) == 0 || memcmp(&iid, &UnknownId, sizeof(GUID)) == 0) {
+            *ppv = static_cast<ID3DXBuffer *>(this);
+            AddRef();
+            return S_OK;
+        }
+
+        *ppv = NULL;
+        return E_NOINTERFACE;
+    }
+
+    STDMETHOD_(ULONG, AddRef)()
+    {
+        return InterlockedIncrement(&m_Ref);
+    }
+
+    STDMETHOD_(ULONG, Release)()
+    {
+        LONG Ref = InterlockedDecrement(&m_Ref);
+
+        if (Ref == 0) {
+            if (m_Data != NULL) {
+                HeapFree(GetProcessHeap(), 0, m_Data);
+            }
+
+            this->~CD3DXBuffer();
+            HeapFree(GetProcessHeap(), 0, this);
+        }
+
+        return Ref;
+    }
+
+    STDMETHOD_(LPVOID, GetBufferPointer)()
+    {
+        return m_Data;
+    }
+
+    STDMETHOD_(DWORD, GetBufferSize)()
+    {
+        return m_Size;
+    }
+
+    LONG  m_Ref;
+    DWORD m_Size;
+    BYTE *m_Data;
+};
+
+inline void *operator new(size_t, void *Place, int) { return Place; }
+inline void operator delete(void *, void *, int) {}
+
+HRESULT WINAPI
+D3DXCreateBuffer(
+    DWORD NumBytes,
+    LPD3DXBUFFER *ppBuffer
+    )
+{
+    void *Memory;
+    CD3DXBuffer *Buffer;
+
+    if (ppBuffer == NULL) {
+        return D3DERR_INVALIDCALL;
+    }
+
+    *ppBuffer = NULL;
+    Memory = HeapAlloc(GetProcessHeap(), 0, sizeof(CD3DXBuffer));
+    if (Memory == NULL) {
+        return E_OUTOFMEMORY;
+    }
+
+    Buffer = new (Memory, 0) CD3DXBuffer;
+    Buffer->m_Data = (BYTE *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, NumBytes != 0 ? NumBytes : 1);
+    if (Buffer->m_Data == NULL) {
+        Buffer->Release();
+        return E_OUTOFMEMORY;
+    }
+
+    Buffer->m_Size = NumBytes;
+    *ppBuffer = Buffer;
+    return S_OK;
+}
+
 HRESULT WINAPI
 D3DXAssembleShader(
     LPCVOID pSrcData,
@@ -150,8 +249,19 @@ D3DXAssembleShader(
         *ppCompiledShader = NULL;
     }
 
+    //
+    // As D3DX does for a shader that does not assemble: no code, and the reason as text. (A caller
+    // that looks at the text alone, as Irrlicht does, took no text for success and read the code
+    // that is not there.)
+    //
+
     if (ppCompilationErrors != NULL) {
+        static const char Reason[] = "(1) : error : this D3DX 8 has no shader assembler\n";
+
         *ppCompilationErrors = NULL;
+        if (SUCCEEDED(D3DXCreateBuffer(sizeof(Reason), ppCompilationErrors))) {
+            memcpy((*ppCompilationErrors)->GetBufferPointer(), Reason, sizeof(Reason));
+        }
     }
 
     return E_NOTIMPL;

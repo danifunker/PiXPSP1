@@ -333,6 +333,205 @@ Expect7 (
     }
 }
 
+//
+// What the window shows of a picture of 256 by 256 that was blitted to all of it
+//
+
+static void
+WindowExpect (
+    HWND Window,
+    const char *What,
+    int x,
+    int y,
+    DWORD Wanted
+    )
+{
+    RECT Client;
+    HDC Dc = GetDC(Window);
+    COLORREF Color;
+    DWORD Pixel;
+    BOOL Good;
+    int i;
+
+    GdiFlush();
+    GetClientRect(Window, &Client);
+    x = x * Client.right / 256;
+    y = y * Client.bottom / 256;
+    Color = GetPixel(Dc, x, y);
+    ReleaseDC(Window, Dc);
+    Pixel = (GetRValue(Color) << 16) | (GetGValue(Color) << 8) | GetBValue(Color);
+    Good = Color != CLR_INVALID;
+    for (i = 0; i < 24; i += 8) {
+        int Difference = (int)((Pixel >> i) & 255) - (int)((Wanted >> i) & 255);
+        if (Difference < -24 || Difference > 24) {
+            Good = FALSE;
+        }
+    }
+
+    printf("  %-34s (%3d,%3d) %06lx, wanted %06lx  %s\n", What, x, y, Pixel, Wanted, Good ? "ok" : "WRONG");
+    if (!Good) {
+        Failures += 1;
+    }
+}
+
+//
+// Does a colour fill of the primary surface reach the window at this point of a test? (A
+// small square at the lower left, in a colour of its own each time.)
+//
+
+static void
+PrimaryProbe (
+    HWND Window,
+    LPDIRECTDRAWSURFACE7 Primary,
+    const char *When
+    )
+{
+    static DWORD Count;
+    DDBLTFX Effects;
+    HRESULT Result;
+    RECT Client, Dest;
+    POINT Origin;
+    HDC Dc;
+    COLORREF Color;
+    DWORD Fill = 0x00204000 + (Count++ * 0x30);
+
+    if (Primary == NULL || getenv("DDTEST_PROBE") == NULL) {
+        return;
+    }
+
+    GetClientRect(Window, &Client);
+    Origin.x = 0; Origin.y = 0;
+    ClientToScreen(Window, &Origin);
+    ZeroMemory(&Effects, sizeof(Effects)); Effects.dwSize = sizeof(Effects);
+    Effects.dwFillColor = Fill;
+    SetRect(&Dest, Origin.x + 4, Origin.y + Client.bottom - 24, Origin.x + 24, Origin.y + Client.bottom - 4);
+    Result = IDirectDrawSurface7_Blt(Primary, &Dest, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &Effects);
+    GdiFlush();
+    Dc = GetDC(Window);
+    Color = GetPixel(Dc, 14, Client.bottom - 14);
+    ReleaseDC(Window, Dc);
+    printf("  probe %-28s fill %06lx: Blt %08lx, the window has %02x%02x%02x  %s\n", When, Fill, Result,
+           GetRValue(Color), GetGValue(Color), GetBValue(Color),
+           (DWORD)((GetRValue(Color) << 16) | (GetGValue(Color) << 8) | GetBValue(Color)) == Fill ? "shown" : "NOT SHOWN");
+    fflush(stdout);
+    if ((DWORD)((GetRValue(Color) << 16) | (GetGValue(Color) << 8) | GetBValue(Color)) != Fill) {
+        //
+        // Not shown: did the fill reach the memory of the primary surface (a lock for writing
+        // only reads nothing back from the screen)? And does what is written under a lock reach
+        // the screen when the lock goes?
+        //
+
+        static BOOL Once;
+        DDSURFACEDESC2 Desc;
+
+        if (!Once) {
+            Once = TRUE;
+            printf("    IsLost %08lx\n", IDirectDrawSurface7_IsLost(Primary));
+            ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+            Result = IDirectDrawSurface7_Lock(Primary, &Dest, &Desc, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL);
+            printf("    Lock(primary, write only) %08lx", Result);
+            if (SUCCEEDED(Result)) {
+                DWORD *Pixels = (DWORD *)Desc.lpSurface;
+                int x, y;
+
+                printf(": memory %p, pitch %ld, %lu x %lu, the pixel there %08lx (the fill: %08lx)", Desc.lpSurface,
+                       Desc.lPitch, Desc.dwWidth, Desc.dwHeight, Pixels[0], Fill);
+                for (y = 0; y < 20; y++) {
+                    for (x = 0; x < 20; x++) {
+                        *(DWORD *)((BYTE *)Desc.lpSurface + y * Desc.lPitch + x * 4) = 0x00ffffff;
+                    }
+                }
+
+                Result = IDirectDrawSurface7_Unlock(Primary, &Dest);
+                GdiFlush();
+                Dc = GetDC(Window);
+                Color = GetPixel(Dc, 14, Client.bottom - 14);
+                ReleaseDC(Window, Dc);
+                printf("\n    white written under the lock, Unlock %08lx: the window has %06lx", Result, Color);
+            }
+
+            printf("\n");
+            fflush(stdout);
+        }
+    }
+}
+
+//
+// When the window does not show what was blitted to it: what DirectDraw has for the window (the
+// clip list of the clipper), whether a colour fill and an unstretched blit reach it, and what a
+// lock of the primary surface reads there.
+//
+
+static void
+PrimaryDiagnosis (
+    HWND Window,
+    LPDIRECTDRAWSURFACE7 Primary,
+    LPDIRECTDRAWSURFACE7 Target,
+    LPDIRECTDRAWCLIPPER Clipper
+    )
+{
+    BYTE Buffer[1024];
+    LPRGNDATA Region = (LPRGNDATA)Buffer;
+    DWORD Size = sizeof(Buffer);
+    DDSURFACEDESC2 Desc;
+    DDBLTFX Effects;
+    HRESULT Result;
+    RECT Client, Dest;
+    POINT Origin;
+    HDC Dc;
+    COLORREF Color;
+
+    GetClientRect(Window, &Client);
+    Origin.x = 0; Origin.y = 0;
+    ClientToScreen(Window, &Origin);
+    printf("  diagnosis: client %ld x %ld at (%ld,%ld) on the screen, visible %d, iconic %d\n", Client.right, Client.bottom,
+           Origin.x, Origin.y, IsWindowVisible(Window), IsIconic(Window));
+    if (Clipper != NULL) {
+        Result = IDirectDrawClipper_GetClipList(Clipper, NULL, Region, &Size);
+        printf("  diagnosis: GetClipList %08lx", Result);
+        if (SUCCEEDED(Result)) {
+            const RECT *First = (const RECT *)Region->Buffer;
+            printf(", %lu rectangle(s), bounds (%ld,%ld)-(%ld,%ld)", Region->rdh.nCount, Region->rdh.rcBound.left,
+                   Region->rdh.rcBound.top, Region->rdh.rcBound.right, Region->rdh.rcBound.bottom);
+            if (Region->rdh.nCount > 0) {
+                printf(", first (%ld,%ld)-(%ld,%ld)", First->left, First->top, First->right, First->bottom);
+            }
+        }
+
+        printf("\n");
+    }
+
+    ZeroMemory(&Effects, sizeof(Effects)); Effects.dwSize = sizeof(Effects);
+    Effects.dwFillColor = 0x0000ff00;
+    SetRect(&Dest, Origin.x + 10, Origin.y + 10, Origin.x + 60, Origin.y + 60);
+    Result = IDirectDrawSurface7_Blt(Primary, &Dest, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &Effects);
+    GdiFlush();
+    Dc = GetDC(Window);
+    Color = GetPixel(Dc, 30, 30);
+    ReleaseDC(Window, Dc);
+    printf("  diagnosis: colour fill (green) of the primary %08lx, the window has %06lx there (bgr)\n", Result, Color);
+
+    SetRect(&Dest, Origin.x + 70, Origin.y + 10, Origin.x + 70 + 256, Origin.y + 10 + 256);
+    Result = IDirectDrawSurface7_Blt(Primary, &Dest, Target, NULL, DDBLT_WAIT, NULL);
+    GdiFlush();
+    Dc = GetDC(Window);
+    Color = GetPixel(Dc, 70 + 4, 10 + 250);
+    ReleaseDC(Window, Dc);
+    printf("  diagnosis: blit of the target, not stretched %08lx, the window has %06lx at the clear (bgr)\n", Result, Color);
+
+    SetRect(&Dest, Origin.x + 20, Origin.y + 20, Origin.x + 40, Origin.y + 40);
+    ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+    Result = IDirectDrawSurface7_Lock(Primary, &Dest, &Desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL);
+    printf("  diagnosis: Lock(primary) %08lx", Result);
+    if (SUCCEEDED(Result)) {
+        printf(", %lu bits, pixel %08lx", Desc.ddpfPixelFormat.dwRGBBitCount, *(DWORD *)Desc.lpSurface);
+        IDirectDrawSurface7_Unlock(Primary, &Dest);
+    }
+
+    printf("\n");
+    fflush(stdout);
+}
+
 static void
 Square7 (
     TEX_VERTEX *Square,
@@ -399,6 +598,8 @@ Direct3DTest (
         IDirectDrawSurface7_SetClipper(Primary, Clipper);
     }
 
+    PrimaryProbe(Window, Primary, "after the clipper");
+
     ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
     Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
     // (the HAL: in video memory, as a program asks that means a driver; DirectDraw of this port makes it in system memory)
@@ -406,15 +607,43 @@ Direct3DTest (
     Desc.dwWidth = 256; Desc.dwHeight = 256;
     Result = IDirectDraw7_CreateSurface(DirectDraw, &Desc, &Target, NULL);
     Check(Hal ? "CreateSurface(256x256, 3D device, video memory)" : "CreateSurface(256x256, 3D device)", Result);
+    PrimaryProbe(Window, Primary, "after the target");
 
     Result = IDirectDraw7_QueryInterface(DirectDraw, &IID_IDirect3D7, (VOID **)&Direct3D);
     Check("QueryInterface(IID_IDirect3D7)", Result);
+    PrimaryProbe(Window, Primary, "after IDirect3D7");
     if (FAILED(Result) || Target == NULL) {
         printf("%d call(s) failed\n", Failures);
         return 1;
     }
 
+    if (getenv("DDTEST_PROBE") != NULL) {
+        // (what EnumDevices loads, one at a time)
+        LoadLibraryA("opengl32.dll");
+        PrimaryProbe(Window, Primary, "opengl32.dll loaded");
+        LoadLibraryA("pixpd3d8.dll");
+        PrimaryProbe(Window, Primary, "pixpd3d8.dll loaded");
+        LoadLibraryA("d3dref.dll");
+        PrimaryProbe(Window, Primary, "d3dref.dll loaded");
+    }
+
     Check("EnumDevices", IDirect3D7_EnumDevices(Direct3D, DeviceCallback, NULL));
+    PrimaryProbe(Window, Primary, "after EnumDevices");
+    if (getenv("DDTEST_PROBE") != NULL) {
+        // (is it the OpenGL context the device left current in this thread?)
+        HMODULE OpenGl = GetModuleHandleA("opengl32.dll");
+        typedef BOOL (WINAPI *MAKECURRENT)(HDC, HGLRC);
+        typedef HGLRC (WINAPI *GETCURRENT)(void);
+        MAKECURRENT MakeCurrent = OpenGl != NULL ? (MAKECURRENT)GetProcAddress(OpenGl, "wglMakeCurrent") : NULL;
+        GETCURRENT GetCurrent = OpenGl != NULL ? (GETCURRENT)GetProcAddress(OpenGl, "wglGetCurrentContext") : NULL;
+
+        printf("  opengl32.dll %s, a context current: %s\n", OpenGl != NULL ? "loaded" : "not loaded",
+               GetCurrent != NULL && GetCurrent() != NULL ? "yes" : "no");
+        if (MakeCurrent != NULL) {
+            MakeCurrent(NULL, NULL);
+            PrimaryProbe(Window, Primary, "no OpenGL context current");
+        }
+    }
     if (Hal) {
         ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
         Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
@@ -447,6 +676,7 @@ Direct3DTest (
 
     Result = IDirect3D7_CreateDevice(Direct3D, Hal ? &IID_IDirect3DHALDevice : &IID_IDirect3DRGBDevice, Target, &Device);
     Check(Hal ? "CreateDevice(HAL)" : "CreateDevice(RGB)", Result);
+    PrimaryProbe(Window, Primary, "after CreateDevice");
     if (SUCCEEDED(Result)) {
         ZeroMemory(&Viewport, sizeof(Viewport));
         Viewport.dwWidth = 256; Viewport.dwHeight = 256;
@@ -461,6 +691,7 @@ Direct3DTest (
         Triangle[0].z = Triangle[1].z = Triangle[2].z = 0.5f;
         Triangle[0].rhw = Triangle[1].rhw = Triangle[2].rhw = 1.0f;
 
+        PrimaryProbe(Window, Primary, "after Clear");
         Check("BeginScene", IDirect3DDevice7_BeginScene(Device));
         Check("SetRenderState(shade mode, Gouraud)", IDirect3DDevice7_SetRenderState(Device, D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD));
         Check("DrawPrimitive(one triangle)",
@@ -561,6 +792,7 @@ Direct3DTest (
         }
 
         Check("EndScene", IDirect3DDevice7_EndScene(Device));
+        PrimaryProbe(Window, Primary, "after EndScene");
 
         ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
         Result = IDirectDrawSurface7_Lock(Target, NULL, &Desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL);
@@ -610,7 +842,18 @@ Direct3DTest (
         Origin.x = 0; Origin.y = 0;
         ClientToScreen(Window, &Origin);
         OffsetRect(&Dest, Origin.x, Origin.y);
-        Check("Blt(target to primary)", IDirectDrawSurface7_Blt(Primary, &Dest, Target, NULL, DDBLT_WAIT, NULL));
+        {
+            int Before = Failures;
+
+            Check("Blt(target to primary)", IDirectDrawSurface7_Blt(Primary, &Dest, Target, NULL, DDBLT_WAIT, NULL));
+        WindowExpect(Window, "window: the clear", 4, 250, 0x0000ff);
+        WindowExpect(Window, "window: texel red", 203, 23, 0xff0000);
+        WindowExpect(Window, "window: texel green", 232, 23, 0x00ff00);
+        WindowExpect(Window, "window: texel white", 232, 52, 0xffffff);
+            if (Failures != Before) {
+                PrimaryDiagnosis(Window, Primary, Target, Clipper);
+            }
+        }
     }
 
     printf("%d call(s) failed\n", Failures);
@@ -841,6 +1084,10 @@ Direct3D3Test (
         ClientToScreen(Window, &Origin);
         OffsetRect(&Dest, Origin.x, Origin.y);
         Check("Blt(target to primary)", IDirectDrawSurface4_Blt(Primary, &Dest, Target, NULL, DDBLT_WAIT, NULL));
+        WindowExpect(Window, "window: the clear", 4, 250, 0x0000ff);
+        WindowExpect(Window, "window: texel red", 203, 23, 0xff0000);
+        WindowExpect(Window, "window: texel green", 232, 23, 0x00ff00);
+        WindowExpect(Window, "window: texel white", 232, 52, 0xffffff);
     }
 
     printf("%d call(s) failed\n", Failures);

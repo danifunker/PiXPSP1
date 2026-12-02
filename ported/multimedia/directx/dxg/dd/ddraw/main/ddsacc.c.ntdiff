@@ -1,0 +1,106 @@
+#ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/ddsacc.c
+#crlf
+=1 1 205
++// PiXP: the Direct3D device of the port (pixpd3d8.dll, for Direct3D 7 and before a "HAL provider"
++// PiXP: of d3dim700.dll and d3dim.dll) draws to OpenGL textures; the surfaces are DirectDraw's own,
++// PiXP: in system memory. It gives DirectDraw two functions (DDPixpRegister) and from then on leaves
++// PiXP: a frame in OpenGL at the end of a scene:
++// PiXP:  - before the memory of a surface is given to anyone (InternalLock: Lock, GetDC, the
++// PiXP:    emulated Blt and BltFast; and a flip) the device is told, and brings the memory up to
++// PiXP:    date if it drew to the surface;
++// PiXP:  - a plain Blt of a whole surface to the primary surface, to the window of its clipper or
++// PiXP:    the window of the exclusive mode, the device shows itself, by OpenGL, when the surface is
++// PiXP:    one it drew to and the rectangle is the whole of the window. Nothing is read back then.
++typedef void (APIENTRY *PIXPLOCK)(LPDDRAWI_DDRAWSURFACE_LCL);
++typedef BOOL (APIENTRY *PIXPBLT)(LPDDRAWI_DDRAWSURFACE_LCL, HWND, const RECT *, const RECT *);
++static PIXPLOCK g_pfnPixpLock;
++static PIXPBLT  g_pfnPixpBlt;
++
++void WINAPI DDPixpRegister( PIXPLOCK pfnLock, PIXPBLT pfnBlt )
++{
++    g_pfnPixpLock = pfnLock;
++    g_pfnPixpBlt = pfnBlt;
++}
++
++void PixpSurfaceRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl )
++{
++    if( g_pfnPixpLock != NULL && this_lcl != NULL )
++    {
++        g_pfnPixpLock( this_lcl );
+=1 332 3 -4
++void PixpFlipRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl )
++{
++    LPDDRAWI_DDRAWSURFACE_LCL   next = this_lcl;
++    int                         i;
++
++    if( g_pfnPixpLock == NULL )
+=1 125 3
++    for( i = 0; next != NULL && i < 16; i++ )
++    {
++        LPATTACHLIST    pal;
++
++        g_pfnPixpLock( next );
++        for( pal = next->lpAttachList; pal != NULL; pal = pal->lpLink )
++        {
++            if( pal->lpAttached != NULL && ( pal->lpAttached->ddsCaps.dwCaps & DDSCAPS_FLIP ) )
++            {
++                break;
++            }
++        }
++        next = ( pal != NULL ) ? pal->lpAttached : NULL;
++        if( next == this_lcl )
++        {
++            break;
+=1 978 4 -12
++BOOL PixpBltShown( LPDDRAWI_DDRAWSURFACE_LCL this_dest_lcl, LPRECT lpDestRect,
++                   LPDDRAWI_DDRAWSURFACE_LCL this_src_lcl, LPRECT lpSrcRect, DWORD dwFlags )
++{
++    LPDDRAWI_DDRAWCLIPPER_INT   lpDDIClipper;
+=1 238 1
++    HWND                        hWnd = NULL;
++    RECT                        rSrc;
++    RECT                        rDest;
++    POINT                       pt;
++
++    if( g_pfnPixpBlt == NULL || this_src_lcl == NULL || this_dest_lcl == NULL ||
++        !( this_dest_lcl->ddsCaps.dwCaps & DDSCAPS_PRIMARYSURFACE ) ||
++        ( dwFlags & ~( DDBLT_WAIT | DDBLT_ASYNC | DDBLT_DONOTWAIT ) ) )
++    {
++        return FALSE;
++    }
++    lpDDIClipper = this_dest_lcl->lpSurfMore->lpDDIClipper;
++    pdrv_lcl = this_dest_lcl->lpSurfMore->lpDD_lcl;
++    if( lpDDIClipper != NULL )
++    {
++        hWnd = (HWND) lpDDIClipper->lpLcl->lpGbl->hWnd;
++    }
++    else if( pdrv_lcl != NULL && ( pdrv_lcl->dwLocalFlags & DDRAWILCL_HASEXCLUSIVEMODE ) )
++    {
++        hWnd = (HWND) pdrv_lcl->hWnd;
++    }
++    if( hWnd == NULL || !IsWindow( hWnd ) )
++    {
++        return FALSE;
++    }
++    if( lpSrcRect != NULL )
++    {
++        rSrc = *lpSrcRect;
+=1 562 3
++        SetRect( &rSrc, 0, 0, this_src_lcl->lpGbl->wWidth, this_src_lcl->lpGbl->wHeight );
++    }
+=1 449 2 -4
++        rDest = *lpDestRect;
+=1 562 3
++        SetRect( &rDest, 0, 0, this_dest_lcl->lpGbl->wWidth, this_dest_lcl->lpGbl->wHeight );
++    }
++    pt.x = pt.y = 0;
++    if( !ClientToScreen( hWnd, &pt ) )
++    {
++        return FALSE;
++    }
++    OffsetRect( &rDest, -pt.x, -pt.y );
++    return g_pfnPixpBlt( this_src_lcl, hWnd, &rSrc, &rDest );
++}
+=1 205 51
++    PixpSurfaceRead( this_lcl );     // PiXP: see DDPixpRegister
+=1 256 1959

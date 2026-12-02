@@ -400,3 +400,10 @@ structure changed.
 through the cache, pixpgl.dll showing only what changed, and the firmware menu at 10 seconds.
 Delta: pixp-build/delta/card76-to-card82.zst. (setupdd.sys has had 17 names unresolved since before
 this branch: the cabinet compressors under NT 4.0's fci.lib; unchanged by the timeout.)
+
+**The buffers of a window in raster order (2026-12-02; built, not run on a Pi 4).** v3d made them
+tiled like any texture (wgl asks for PIPE_BIND_DISPLAY_TARGET, which v3d did not look at), so each
+frame shown was taken out of the tiled order into a buffer made for that frame before GDI copied it
+to the window. `v3d_resource.c` of the overlay now makes such a buffer in raster order, and the
+transfer of `pixp_v3d_present` is the mapping of the buffer itself: one copy, by GDI. The Direct3D
+device (pixpd3d8.dll) shows its frames through the same path now (D3D-GPU-OPTIONS.md).

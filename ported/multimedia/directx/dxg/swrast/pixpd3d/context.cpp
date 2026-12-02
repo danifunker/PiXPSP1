@@ -99,6 +99,7 @@ DWORD APIENTRY PixpContextDestroy(LPD3DHAL_CONTEXTDESTROYDATA Data)
                 break;
             }
         }
+        PsFree(Ctx);
         free(Ctx);
         StateInvalidate();
     }
@@ -202,9 +203,11 @@ static void Draw(CTX *Ctx, D3DPRIMITIVETYPE Type, UINT PrimCount, const BYTE *Ve
 // the end of a scene, and after commands outside of one that drew (a clear and nothing else).
 void FrameToMemory(CTX *Ctx)
 {
-    // (a texture of the device's own that is drawn to stays in OpenGL until it is locked; a surface
-    // of DirectDraw's is read by DirectDraw and the program with no word to the device)
-    if (Ctx->Rt != NULL && Ctx->Rt->GlDirty && ((Ctx->Rt->LevelCount == 1 && !Ctx->Rt->IsTexture) || !Ctx->Rt->Owned)) {
+    // (a surface of the device's own that is drawn to stays in OpenGL until it is locked, or until
+    // d3d8.dll says that it is shown or copied from memory: PixpPresent, PixpSurfaceSync; a surface
+    // of DirectDraw's likewise when ddraw.dll tells the device of locks and blits, DirectDrawRegister;
+    // else it is read by DirectDraw and the program with no word to the device)
+    if (Ctx->Rt != NULL && Ctx->Rt->GlDirty && !Ctx->Rt->Owned && !g_DirectDrawTells) {
         SurfReadBack(Ctx->Rt);
     }
     Ctx->Drawn = FALSE;
@@ -398,6 +401,58 @@ DWORD APIENTRY PixpDrawPrimitives2(LPD3DHAL_DRAWPRIMITIVES2DATA Data)
             }
             StateInvalidate();
             p = Arg + n * sizeof(D3DHAL_DP2SETRENDERTARGET);
+            break;
+        }
+        case D3DDP2OP_CREATEPIXELSHADER: {
+            // (each is followed by its code)
+            for (UINT i = 0; i < n && Arg + sizeof(D3DHAL_DP2CREATEPIXELSHADER) <= End; i++) {
+                const D3DHAL_DP2CREATEPIXELSHADER *Ps = (const D3DHAL_DP2CREATEPIXELSHADER *)Arg;
+                if (Arg + sizeof(*Ps) + Ps->dwCodeSize > End) {
+                    Arg = End;
+                    break;
+                }
+                PsCreate(Ctx, Ps->dwHandle, (const DWORD *)(Ps + 1), Ps->dwCodeSize);
+                Arg += sizeof(*Ps) + Ps->dwCodeSize;
+            }
+            p = Arg;
+            break;
+        }
+        case D3DDP2OP_DELETEPIXELSHADER: {
+            const D3DHAL_DP2PIXELSHADER *Ps = (const D3DHAL_DP2PIXELSHADER *)Arg;
+            for (UINT i = 0; i < n; i++) {
+                PsDelete(Ctx, Ps[i].dwHandle);
+            }
+            StateInvalidate();
+            p = Arg + n * sizeof(D3DHAL_DP2PIXELSHADER);
+            break;
+        }
+        case D3DDP2OP_SETPIXELSHADER: {
+            const D3DHAL_DP2PIXELSHADER *Ps = (const D3DHAL_DP2PIXELSHADER *)Arg;
+            if (n > 0) {
+                PsSet(Ctx, Ps[n - 1].dwHandle);
+            }
+            StateInvalidate();
+            p = Arg + n * sizeof(D3DHAL_DP2PIXELSHADER);
+            break;
+        }
+        case D3DDP2OP_SETPIXELSHADERCONST: {
+            // (each is followed by its vectors of four)
+            for (UINT i = 0; i < n && Arg + sizeof(D3DHAL_DP2SETPIXELSHADERCONST) <= End; i++) {
+                const D3DHAL_DP2SETPIXELSHADERCONST *Set = (const D3DHAL_DP2SETPIXELSHADERCONST *)Arg;
+                const float *Values = (const float *)(Set + 1);
+                if (Set->dwCount > 256 || Arg + sizeof(*Set) + Set->dwCount * 16 > End) {
+                    Arg = End;
+                    break;
+                }
+                for (DWORD c = 0; c < Set->dwCount; c++) {
+                    if (Set->dwRegister + c < 8) {
+                        memcpy(Ctx->PsConst[Set->dwRegister + c], Values + 4 * c, 16);
+                    }
+                }
+                Arg += sizeof(*Set) + Set->dwCount * 16;
+            }
+            StateInvalidate();
+            p = Arg;
             break;
         }
         case D3DDP2OP_CLEAR:

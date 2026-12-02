@@ -27,12 +27,14 @@ struct STAGEKEY {
 struct KEY {
     STAGEKEY Stage[MAX_STAGES];
     BYTE Specular, Fog, AlphaFunc, Pad;
+    DWORD Ps;           // the serial number of the pixel shader that takes the place of the stages
 };
 
 struct PROGRAM {
     KEY     Key;
     GLuint  Id;
     GLint   Vp, Factor, FogColor, FogParam, AlphaRef;
+    GLint   Const[8], Bem[MAX_STAGES], Lum[MAX_STAGES];     // of a pixel shader
 };
 
 #define MAX_PROGRAMS 64
@@ -185,7 +187,22 @@ static const char *OpExpr(DWORD Op)
     }
 }
 
-static PROGRAM *ProgramFor(const KEY *Key)
+// A pixel shader goes: its number is never given again, and the programs made of it go too
+void StateForgetShader(DWORD Serial)
+{
+    for (UINT i = 0; i < g_ProgramCount; ) {
+        if (g_Programs[i].Key.Ps == Serial) {
+            p_glUseProgram(0);
+            p_glDeleteProgram(g_Programs[i].Id);
+            g_Programs[i] = g_Programs[--g_ProgramCount];
+        } else {
+            i++;
+        }
+    }
+    StateInvalidate();
+}
+
+static PROGRAM *ProgramFor(const KEY *Key, const PSHADER *Ps)
 {
     for (UINT i = 0; i < g_ProgramCount; i++) {
         if (memcmp(&g_Programs[i].Key, Key, sizeof(KEY)) == 0) {
@@ -193,7 +210,7 @@ static PROGRAM *ProgramFor(const KEY *Key)
         }
     }
 
-    char *Src = (char *)malloc(16384), *s = Src;
+    char *Src = (char *)malloc(32768), *s = Src;
     char A1[32], A2[32], A0[32];
     if (Src == NULL) {
         return NULL;
@@ -202,6 +219,7 @@ static PROGRAM *ProgramFor(const KEY *Key)
         "#version 120\n"
         "uniform %s uS0;\nuniform %s uS1;\nuniform %s uS2;\nuniform %s uS3;\n"
         "uniform vec4 uTF, uFogC, uFogP;\n"
+        "uniform vec4 uC[8], uBem0, uBem1, uBem2, uBem3, uLum0, uLum1, uLum2, uLum3;\n"
         "uniform float uARef;\n"
         "varying vec4 vT0, vT1, vT2, vT3;\n"
         "varying float vFogZ;\n"
@@ -209,7 +227,16 @@ static PROGRAM *ProgramFor(const KEY *Key)
         "    vec4 dif = gl_Color, spc = gl_SecondaryColor, cur = gl_Color, tmp = vec4(0.0), tex = vec4(1.0);\n",
         (Key->Stage[0].Flags & 8) ? "samplerCube" : "sampler2D", (Key->Stage[1].Flags & 8) ? "samplerCube" : "sampler2D",
         (Key->Stage[2].Flags & 8) ? "samplerCube" : "sampler2D", (Key->Stage[3].Flags & 8) ? "samplerCube" : "sampler2D");
-    for (UINT i = 0; i < MAX_STAGES; i++) {
+    if (Ps != NULL) {
+        // (a pixel shader: its statements, and what it leaves in r0 is the colour)
+        BYTE Flags[MAX_STAGES];
+        for (UINT i = 0; i < MAX_STAGES; i++) {
+            Flags[i] = Key->Stage[i].Flags;
+        }
+        s = PsWrite(Ps, s, Src + 32768 - 2048, Flags);
+        s += sprintf(s, "    cur = clamp(r0, 0.0, 1.0);\n");
+    }
+    for (UINT i = 0; i < MAX_STAGES && Ps == NULL; i++) {
         const STAGEKEY *St = &Key->Stage[i];
         if (St->ColorOp == 0 || St->ColorOp == D3DTOP_DISABLE) {
             break;
@@ -305,6 +332,17 @@ static PROGRAM *ProgramFor(const KEY *Key)
     Program->FogColor = p_glGetUniformLocation(Id, "uFogC");
     Program->FogParam = p_glGetUniformLocation(Id, "uFogP");
     Program->AlphaRef = p_glGetUniformLocation(Id, "uARef");
+    for (UINT i = 0; i < 8; i++) {
+        char Name[16];
+        sprintf(Name, "uC[%u]", i);
+        Program->Const[i] = p_glGetUniformLocation(Id, Name);
+        if (i < MAX_STAGES) {
+            sprintf(Name, "uBem%u", i);
+            Program->Bem[i] = p_glGetUniformLocation(Id, Name);
+            sprintf(Name, "uLum%u", i);
+            Program->Lum[i] = p_glGetUniformLocation(Id, Name);
+        }
+    }
     static const char *Samplers[MAX_STAGES] = { "uS0", "uS1", "uS2", "uS3" };
     for (UINT i = 0; i < MAX_STAGES; i++) {
         GLint Location = p_glGetUniformLocation(Id, Samplers[i]);
@@ -433,18 +471,22 @@ static BOOL ApplyState(CTX *Ctx)
     for (UINT i = 0; i < MAX_STAGES; i++) {
         const DWORD *Ts = Ctx->Tss[i];
         STAGEKEY *St = &Key.Stage[i];
-        if (Ts[D3DTSS_COLOROP] == D3DTOP_DISABLE || Ts[D3DTSS_COLOROP] == 0) {
-            break;
+        // (with a pixel shader the operations of the stages count for nothing, and every stage has
+        // its texture)
+        if (Ctx->Ps == NULL) {
+            if (Ts[D3DTSS_COLOROP] == D3DTOP_DISABLE || Ts[D3DTSS_COLOROP] == 0) {
+                break;
+            }
+            St->ColorOp = (BYTE)Ts[D3DTSS_COLOROP];
+            St->ColorArg1 = (BYTE)Ts[D3DTSS_COLORARG1];
+            St->ColorArg2 = (BYTE)Ts[D3DTSS_COLORARG2];
+            St->ColorArg0 = (BYTE)Ts[D3DTSS_COLORARG0];
+            St->AlphaOp = (BYTE)Ts[D3DTSS_ALPHAOP];
+            St->AlphaArg1 = (BYTE)Ts[D3DTSS_ALPHAARG1];
+            St->AlphaArg2 = (BYTE)Ts[D3DTSS_ALPHAARG2];
+            St->AlphaArg0 = (BYTE)Ts[D3DTSS_ALPHAARG0];
+            St->Temp = (Ts[D3DTSS_RESULTARG] & D3DTA_SELECTMASK) == D3DTA_TEMP;
         }
-        St->ColorOp = (BYTE)Ts[D3DTSS_COLOROP];
-        St->ColorArg1 = (BYTE)Ts[D3DTSS_COLORARG1];
-        St->ColorArg2 = (BYTE)Ts[D3DTSS_COLORARG2];
-        St->ColorArg0 = (BYTE)Ts[D3DTSS_COLORARG0];
-        St->AlphaOp = (BYTE)Ts[D3DTSS_ALPHAOP];
-        St->AlphaArg1 = (BYTE)Ts[D3DTSS_ALPHAARG1];
-        St->AlphaArg2 = (BYTE)Ts[D3DTSS_ALPHAARG2];
-        St->AlphaArg0 = (BYTE)Ts[D3DTSS_ALPHAARG0];
-        St->Temp = (Ts[D3DTSS_RESULTARG] & D3DTA_SELECTMASK) == D3DTA_TEMP;
 
         SURF *Tex = SurfFromHandle(Ctx->Dd, Ts[D3DTSS_TEXTUREMAP]);
         if (Tex != NULL) {
@@ -505,7 +547,8 @@ static BOOL ApplyState(CTX *Ctx)
     }
     p_glActiveTexture(GL_TEXTURE0);
 
-    Key.Specular = Rs[D3DRS_SPECULARENABLE] != 0;
+    Key.Specular = Rs[D3DRS_SPECULARENABLE] != 0 && Ctx->Ps == NULL;
+    Key.Ps = Ctx->Ps != NULL ? Ctx->Ps->Serial : 0;
     if (Rs[D3DRS_FOGENABLE]) {
         DWORD Table = Rs[D3DRS_FOGTABLEMODE];
         Key.Fog = Table == D3DFOG_EXP ? 2 : Table == D3DFOG_EXP2 ? 3 : Table == D3DFOG_LINEAR ? 4 : 1;
@@ -513,7 +556,7 @@ static BOOL ApplyState(CTX *Ctx)
     if (Rs[D3DRS_ALPHATESTENABLE] && Rs[D3DRS_ALPHAFUNC] != D3DCMP_ALWAYS) {
         Key.AlphaFunc = (BYTE)Rs[D3DRS_ALPHAFUNC];
     }
-    PROGRAM *Program = ProgramFor(&Key);
+    PROGRAM *Program = ProgramFor(&Key, Ctx->Ps);
     if (Program == NULL) {
         return FALSE;
     }
@@ -525,6 +568,24 @@ static BOOL ApplyState(CTX *Ctx)
     p_glUniform4f(Program->FogParam, *(const float *)&Rs[D3DRS_FOGSTART], *(const float *)&Rs[D3DRS_FOGEND],
                   *(const float *)&Rs[D3DRS_FOGDENSITY], 0.0f);
     p_glUniform1f(Program->AlphaRef, (Rs[D3DRS_ALPHAREF] & 255) / 255.0f);
+    if (Ctx->Ps != NULL) {
+        for (UINT i = 0; i < 8; i++) {
+            if (Program->Const[i] >= 0) {
+                const float *c = Ctx->PsConst[i];
+                p_glUniform4f(Program->Const[i], c[0], c[1], c[2], c[3]);
+            }
+        }
+        for (UINT i = 0; i < MAX_STAGES; i++) {
+            const float *Ts = (const float *)Ctx->Tss[i];
+            if (Program->Bem[i] >= 0) {
+                p_glUniform4f(Program->Bem[i], Ts[D3DTSS_BUMPENVMAT00], Ts[D3DTSS_BUMPENVMAT01],
+                              Ts[D3DTSS_BUMPENVMAT10], Ts[D3DTSS_BUMPENVMAT11]);
+            }
+            if (Program->Lum[i] >= 0) {
+                p_glUniform4f(Program->Lum[i], Ts[D3DTSS_BUMPENVLSCALE], Ts[D3DTSS_BUMPENVLOFFSET], 0.0f, 0.0f);
+            }
+        }
+    }
 
     g_Applied = Ctx;
     g_StateDirty = Volatile;    // (a texture in the run-time's memory is brought over at every draw)

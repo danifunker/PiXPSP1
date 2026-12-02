@@ -383,6 +383,20 @@ HelDescribeSurface(
         return FALSE;
     }
 
+    /*
+     * (The memory of the primary's chain is the HEL's, at the pitch of a DIB; see
+     * HelCreateSurface for who sets another, and when.)
+     */
+    if (lpGbl->fpVidMem != 0 &&
+        ((lpSurf->ddsCaps.dwCaps & DDSCAPS_PRIMARYSURFACE) ||
+         (lpSurf->dwFlags & DDRAWISURF_PARTOFPRIMARYCHAIN)) &&
+        (lpGbl->lpDD->dwFlags & DDRAWI_DISPLAYDRV)) {
+        LONG lDib = HelDibPitch(lpGbl->wWidth, pddpf->dwRGBBitCount);
+        if (lDib > 0 && lpGbl->lPitch != lDib) {
+            lpGbl->lPitch = lDib;
+        }
+    }
+
     pSurf->lpLcl = lpSurf;
     pSurf->pBits = (LPBYTE)lpGbl->fpVidMem;
     pSurf->lPitch = lpGbl->lPitch;
@@ -533,6 +547,23 @@ HelCreateSurface(
         LPVOID p;
 
         if (lpGbl->fpVidMem != 0) {
+            /*
+             * A primary surface that has its memory: the second object of a process for the
+             * same display (opengl32.dll makes a DirectDraw object and a primary surface of
+             * its own when it is loaded) shares the surface of the first, and main has just
+             * given that surface the pitch of the mode again (ddcsurf.c), which is not the
+             * pitch its memory was made with. Nothing drawn to the primary surface reached
+             * the screen from then on (HelPresent refuses a pitch that is not a DIB's), for
+             * every program that uses DirectDraw and loads OpenGL, so every program of
+             * Direct3D 7 and before since the device of the port draws with OpenGL.
+             */
+            if ((lpSurf->ddsCaps.dwCaps & DDSCAPS_PRIMARYSURFACE) ||
+                (lpSurf->dwFlags & DDRAWISURF_PARTOFPRIMARYCHAIN)) {
+                GET_PIXEL_FORMAT(lpSurf, lpGbl, pddpf);
+                if (HelFormatSupported(pddpf)) {
+                    lpGbl->lPitch = HelDibPitch(lpGbl->wWidth, pddpf->dwRGBBitCount);
+                }
+            }
             continue;
         }
 

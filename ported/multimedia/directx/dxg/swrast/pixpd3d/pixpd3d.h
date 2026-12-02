@@ -21,6 +21,8 @@
 #define GL_TEXTURE_CUBE_MAP             0x8513
 #define GL_TEXTURE_CUBE_MAP_POSITIVE_X  0x8515
 #define GL_FRAMEBUFFER                  0x8D40
+#define GL_READ_FRAMEBUFFER             0x8CA8
+#define GL_DRAW_FRAMEBUFFER             0x8CA9
 #define GL_RENDERBUFFER                 0x8D41
 #define GL_COLOR_ATTACHMENT0            0x8CE0
 #define GL_DEPTH_ATTACHMENT             0x8D00
@@ -75,6 +77,7 @@ typedef char GLchar_;
     F(void,   glGetProgramiv,           (GLuint, GLenum, GLint *)) \
     F(void,   glGetProgramInfoLog,      (GLuint, GLsizei, GLsizei *, GLchar_ *)) \
     F(void,   glUseProgram,             (GLuint)) \
+    F(void,   glDeleteProgram,          (GLuint)) \
     F(GLint,  glGetUniformLocation,     (GLuint, const GLchar_ *)) \
     F(void,   glUniform1i,              (GLint, GLint)) \
     F(void,   glUniform1f,              (GLint, GLfloat)) \
@@ -90,9 +93,14 @@ typedef char GLchar_;
 PIXP_GL_FUNCTIONS(PIXP_GL_DECLARE)
 typedef void (APIENTRY *PFN_glProvokingVertex)(GLenum);
 extern PFN_glProvokingVertex p_glProvokingVertex;       // optional (EXT_provoking_vertex)
+typedef void (APIENTRY *PFN_glBlitFramebuffer)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
+extern PFN_glBlitFramebuffer p_glBlitFramebuffer;       // optional (OpenGL 3.0): a frame is shown by it
+extern BOOL g_ShowByGl;
 
 BOOL GlStart(void);         // the context of the device, made at the first use, current in this thread after
 void GlStop(void);
+BOOL GlToWindow(HWND Window, HDC *Dc);  // the context current on a window of the program, to show a frame in it
+void GlFromWindow(HWND Window, HDC Dc); // and back on the device's own
 void Trace(const char *Format, ...);
 
 //
@@ -154,6 +162,8 @@ void  SurfUpload(SURF *Root);       // memory into the texture, the levels that 
 void  SurfForget(SURF *Surf);       // a surface goes: no context may keep it
 SURF *SurfAdopt(LPDDRAWI_DDRAWSURFACE_LCL Lcl);    // the record of a surface of DirectDraw's own, and its levels
 void  SurfDisown(SURF *Surf);       // that record and those of its levels go
+extern BOOL g_DirectDrawTells;      // ddraw.dll tells the device before the memory of a surface is read
+void  DirectDrawRegister(BOOL On);
 BOOL  SurfChanged(SURF *Root);      // memory of the chain is newer than its texture
 
 DWORD APIENTRY PixpCreateSurface(LPDDHAL_CREATESURFACEDATA Data);
@@ -171,6 +181,15 @@ DWORD APIENTRY PixpUnlock(LPDDHAL_UNLOCKDATA Data);
 
 struct PROGRAM;
 
+// A pixel shader as the run-time gave it (pshader.cpp)
+struct PSHADER {
+    PSHADER    *Next;
+    DWORD       Handle;
+    DWORD       Serial;         // one for each shader ever made: what a program made of it is known by
+    UINT        Count;
+    DWORD       Code[1];
+};
+
 struct CTX {
     CTX        *Next;
     LPDDRAWI_DIRECTDRAW_LCL Dd;
@@ -187,6 +206,9 @@ struct CTX {
     BOOL        InScene;
     BOOL        Drawn;          // since the frame was last brought to memory
     BOOL        Legacy;         // a device of Direct3D 7 or before (dx7.cpp): vertices and their format come with each call
+    PSHADER    *Shaders;        // the pixel shaders of the context
+    PSHADER    *Ps;             // the one set, or none: the texture stages blend
+    float       PsConst[8][4];
 };
 
 extern CTX *g_Contexts;
@@ -205,3 +227,11 @@ DWORD APIENTRY PixpGetDriverState(LPDDHAL_GETDRIVERSTATEDATA Data);
 BOOL StateApply(CTX *Ctx, const BYTE *Vertices);
 void StateInvalidate(void);
 void StateTarget(CTX *Ctx);         // the frame buffer of the context bound, its target ready to draw to
+void StateForgetShader(DWORD Serial); // a pixel shader goes: the programs made of it too
+
+// pshader.cpp
+void  PsCreate(CTX *Ctx, DWORD Handle, const DWORD *Code, UINT Bytes);
+void  PsDelete(CTX *Ctx, DWORD Handle);
+void  PsSet(CTX *Ctx, DWORD Handle);
+void  PsFree(CTX *Ctx);
+char *PsWrite(const PSHADER *Ps, char *s, char *End, const BYTE *StageFlags);

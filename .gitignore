@@ -1228,3 +1228,8 @@ ported/multimedia/directx/dxg/d3d/dx6/rast/d3dif/swprov.cpp
 ported/multimedia/directx/dxg/d3d/dx6/d3dim/d3ddev.cpp
 ported/multimedia/directx/dxg/d3d/dx6/d3dim/haldrv.cpp
 ported/multimedia/directx/dxg/dd/ddraw/main/ddcsurf.c
+ported/multimedia/directx/dxg/dd/ddraw/main/ddsacc.c
+ported/multimedia/directx/dxg/dd/ddraw/main/ddsblt.c
+ported/multimedia/directx/dxg/dd/ddraw/main/ddsurf.c
+ported/multimedia/directx/dxg/dd/ddraw/ddraw/daytona/ddraw_nt.def
+ported/multimedia/directx/dxg/dd/ddraw/main/alphablt.c

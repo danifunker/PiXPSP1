@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/ddsurf.c
+#crlf
+=1 1 949
++extern void PixpFlipRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl );      // PiXP: ddsacc.c
++
+=1 950 54
++	PixpFlipRead( this_lcl );       // PiXP: the device of the port brings what it drew to the memory that is flipped
+=1 1004 5979
