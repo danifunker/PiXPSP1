@@ -2818,3 +2818,15 @@ layout.inf had their lines.
   DirectInputCreateW of dinput.lib, which the build made of the identifiers alone: make-xplib.sh now puts
   the library HEADEROBJNAME names (the import library of dinput.dll) at the head of it, as XP's build does.
   Not run. (shell\osshell\control\joy is the control panel of Windows 95, not XP's.)
+
+## The two errors every installation logs (looked at 2026-12-02)
+
+- *VSS 8193, "CoCreateInstance", 0x80040154* (a burst of a dozen within three seconds of GUI setup, and once
+  or twice later): the shadow copy components register a COM+ application and their event classes through
+  the COM+ catalog (`volsnap\vss\server\modules\comadmin`: COMAdminCatalog), and comadmin.dll, clbcatq.dll and
+  the event system are the COM+ pieces no tree has source for (above, "COM+, no source in any tree"; the
+  reconstruction is under way in `ported/com/complus`). So this is that gap showing, not a fault of its own.
+- *MsiInstaller 11711, "Product: WebFldrs XP -- Error 1711", then 11708 "Installation operation failed"*
+  (once, in GUI setup): the Windows Installer could not write the installation information of Web Folders.
+  Not looked into further: the next step is the same installation by hand with a verbose log
+  (`msiexec /i webfldrs.msi /l*v`).
