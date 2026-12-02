@@ -2800,7 +2800,10 @@ layout.inf had their lines.
   interrupt transfer (the one the keyboards use, split transactions included), cancellable, ended by
   ABORT_PIPE. XP's hidparse.sys, hidclass.sys and hidusb.sys build unchanged and are in the component list;
   the emulator has no game controller to try them with.
-- *Not tried*: unplugging and plugging while the system runs, removal through the tray icon, a real board.
+- **Unplugged and plugged in again while the system ran (emulator)**: D: listed; after the removal D: and the
+  icon of the tray gone, no fault; after the stick came back (same serial number) D: again and its file
+  read, with no wizard.
+- *Not tried*: removal through the tray icon, two devices at once, a real board.
 - (A first try reported a bus device of its own with IoReportDetectedDevice: Windows asked for a driver for
   it, never started it without one, and the driver reported another at each start.)
 - **The xHCI of the Pi 4 (2026-12-02, built, run nowhere: the emulator has no such controller)**: xhci.c
