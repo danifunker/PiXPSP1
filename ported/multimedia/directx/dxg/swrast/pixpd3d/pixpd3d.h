@@ -18,6 +18,8 @@
 #define GL_TEXTURE_MAX_LEVEL            0x813D
 #define GL_TEXTURE_LOD_BIAS             0x8501
 #define GL_TEXTURE0                     0x84C0
+#define GL_TEXTURE_CUBE_MAP             0x8513
+#define GL_TEXTURE_CUBE_MAP_POSITIVE_X  0x8515
 #define GL_FRAMEBUFFER                  0x8D40
 #define GL_RENDERBUFFER                 0x8D41
 #define GL_COLOR_ATTACHMENT0            0x8CE0
@@ -122,6 +124,10 @@ struct SURF {
     SURF           *Root;           // the first level (itself for one)
     UINT            LevelCount;
     SURF           *Level[MAX_LEVELS];
+    // a cube texture: six such chains, +x -x +y -y +z -z; the first of the first holds the texture
+    BOOL            IsCube;         // (of that first one)
+    SURF           *Cube;           // of the first level of a face: the cube it is a face of
+    SURF           *Face[6];
     // OpenGL side, of the first level
     GLuint          Tex;            // the texture of the chain (also the colour of a frame buffer)
     BOOL            TexMade;        // its storage is defined

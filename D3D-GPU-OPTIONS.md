@@ -120,7 +120,10 @@ port's own; in the component list and the layout):
 - *DXT textures* (the same day): decoded by the device (`surface.cpp` DecodeDxt) when a texture is brought
   to OpenGL, because the 3D core of the Pi 4 has no S3TC; `ddtest d3d8hal` draws a DXT1 block and finds
   its two colours. pi4-test/pi4-d3d-test2.zip has this build; card85 does not.
-- *Not there*: pixel shaders (1.x, assembly: a translator to GLSL); cube and volume textures;
+- *Cube textures* (the same day): six chains of levels under one OpenGL cube texture (the faces of Direct3D
+  and of OpenGL are the same images in the same order); `ddtest d3d8hal` finds the colour of the face a
+  direction looks at, for two directions (emulator). Not as targets; one in system memory is not known as a cube.
+- *Not there*: pixel shaders (1.x, assembly: a translator to GLSL); volume textures;
   bump mapping; point sprites; W buffer and W fog (Z is used); more than four stages;
   anisotropic filtering; multisampling. Direct3D 7 and earlier (DirectDraw's `d3dim`) still draw in
   software. A frame is read back and shown by the run-time through GDI, as OpenGL's frames are: the

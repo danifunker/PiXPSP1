@@ -186,6 +186,20 @@ void SurfForget(SURF *Surf)
     }
     Surf->Tex = 0;
     Surf->Rb = 0;
+    // (a cube and its faces forget each other)
+    if (Surf->IsCube) {
+        for (UINT f = 1; f < 6; f++) {
+            if (Surf->Face[f] != NULL) {
+                Surf->Face[f]->Cube = NULL;
+            }
+        }
+    } else if (Surf->Cube != NULL) {
+        for (UINT f = 0; f < 6; f++) {
+            if (Surf->Cube->Face[f] == Surf) {
+                Surf->Cube->Face[f] = NULL;
+            }
+        }
+    }
     // (a level that goes before its chain does: the chain forgets it)
     if (Surf->Root != Surf && Surf->Root != NULL) {
         for (UINT i = 0; i < Surf->Root->LevelCount; i++) {
@@ -294,20 +308,28 @@ void SurfUpload(SURF *Root)
     if (Root->Fmt == NULL || Root->Fmt->Internal == 0) {
         return;
     }
+    const GLenum Target = Root->IsCube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
+    const UINT Faces = Root->IsCube ? 6 : 1;
     BOOL Any = !Root->TexMade;
-    for (UINT i = 0; i < Root->LevelCount && !Any; i++) {
-        Any = Root->Level[i]->MemDirty || !Root->Level[i]->Owned;
+    for (UINT f = 0; f < Faces && !Any; f++) {
+        const SURF *Chain = Root->IsCube ? Root->Face[f] : Root;
+        for (UINT i = 0; Chain != NULL && i < Chain->LevelCount && !Any; i++) {
+            Any = Chain->Level[i]->MemDirty || !Chain->Level[i]->Owned;
+        }
     }
     if (Root->Tex == 0) {
         glGenTextures(1, &Root->Tex);
         Root->SamplerSet = FALSE;
     }
-    glBindTexture(GL_TEXTURE_2D, Root->Tex);
+    glBindTexture(Target, Root->Tex);
     if (!Any) {
         return;
     }
-    for (UINT i = 0; i < Root->LevelCount; i++) {
-        SURF *Level = Root->Level[i];
+    for (UINT f = 0; f < Faces; f++) {
+    SURF *Chain = Root->IsCube ? Root->Face[f] : Root;
+    const GLenum Image = Root->IsCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D;
+    for (UINT i = 0; Chain != NULL && i < Chain->LevelCount; i++) {
+        SURF *Level = Chain->Level[i];
         if (Root->TexMade && !Level->MemDirty && Level->Owned) {
             continue;
         }
@@ -326,17 +348,18 @@ void SurfUpload(SURF *Root)
             RowLayout(Level, FALSE);
         }
         if (!Root->TexMade) {
-            glTexImage2D(GL_TEXTURE_2D, i, Root->Fmt->Internal, Level->Width, Level->Height, 0,
+            glTexImage2D(Image, i, Root->Fmt->Internal, Level->Width, Level->Height, 0,
                          Root->Fmt->GlFormat, Root->Fmt->GlType, Pixels);
         } else {
-            glTexSubImage2D(GL_TEXTURE_2D, 0 + i, 0, 0, Level->Width, Level->Height,
+            glTexSubImage2D(Image, 0 + i, 0, 0, Level->Width, Level->Height,
                             Root->Fmt->GlFormat, Root->Fmt->GlType, Pixels);
         }
         free(Decoded);
         Level->MemDirty = FALSE;
     }
+    }
     if (!Root->TexMade) {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, Root->LevelCount - 1);
+        glTexParameteri(Target, GL_TEXTURE_MAX_LEVEL, Root->LevelCount - 1);
         Root->TexMade = TRUE;
     }
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
@@ -391,7 +414,10 @@ DWORD APIENTRY PixpCreateSurface(LPDDHAL_CREATESURFACEDATA Data)
     }
     BOOL Buffer = (Caps & DDSCAPS_EXECUTEBUFFER) != 0;
     BOOL Chain = !Buffer && (Caps & DDSCAPS_TEXTURE) != 0;      // the levels of one texture
-    SURF *Root = NULL;
+    SURF *Root = NULL, *CubeRoot = NULL;
+    // (a cube texture: six chains one after the other, each of the same number of levels)
+    BOOL Cube = Chain && (Data->lplpSList[0]->lpSurfMore->ddsCapsEx.dwCaps2 & DDSCAPS2_CUBEMAP) && Data->dwSCnt % 6 == 0;
+    DWORD PerChain = Cube ? Data->dwSCnt / 6 : Data->dwSCnt;
 
     for (DWORD i = 0; i < Data->dwSCnt; i++) {
         LPDDRAWI_DDRAWSURFACE_LCL Lcl = Data->lplpSList[i];
@@ -435,12 +461,21 @@ DWORD APIENTRY PixpCreateSurface(LPDDHAL_CREATESURFACEDATA Data)
             break;
         }
         if (Chain) {
-            if (i == 0) {
+            DWORD Level = i % PerChain;
+            if (Level == 0) {
                 Root = Surf;
-            } else if (i < MAX_LEVELS) {
+                if (Cube) {
+                    if (i == 0) {
+                        CubeRoot = Surf;
+                        Surf->IsCube = TRUE;
+                    }
+                    Surf->Cube = CubeRoot;
+                    CubeRoot->Face[i / PerChain] = Surf;
+                }
+            } else if (Level < MAX_LEVELS) {
                 Surf->Root = Root;
-                Root->Level[i] = Surf;
-                Root->LevelCount = i + 1;
+                Root->Level[Level] = Surf;
+                Root->LevelCount = Level + 1;
             }
         }
         Gbl->fpVidMem = (FLATPTR)Surf->Bits;

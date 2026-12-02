@@ -19,7 +19,8 @@ struct STAGEKEY {
     BYTE ColorOp, ColorArg1, ColorArg2, ColorArg0;
     BYTE AlphaOp, AlphaArg1, AlphaArg2, AlphaArg0;
     BYTE Temp;          // the result goes to the temporary register
-    BYTE Flags;         // 1: a texture is bound; 2: projected, by the third coordinate; 4: by the fourth
+    BYTE Flags;         // 1: a texture is bound; 2: projected, by the third coordinate; 4: by the fourth;
+                        // 8: it is a cube texture
 };
 
 struct KEY {
@@ -195,20 +196,24 @@ static PROGRAM *ProgramFor(const KEY *Key)
     }
     s += sprintf(s,
         "#version 120\n"
-        "uniform sampler2D uS0, uS1, uS2, uS3;\n"
+        "uniform %s uS0;\nuniform %s uS1;\nuniform %s uS2;\nuniform %s uS3;\n"
         "uniform vec4 uTF, uFogC, uFogP;\n"
         "uniform float uARef;\n"
         "varying vec4 vT0, vT1, vT2, vT3;\n"
         "varying float vFogZ;\n"
         "void main() {\n"
-        "    vec4 dif = gl_Color, spc = gl_SecondaryColor, cur = gl_Color, tmp = vec4(0.0), tex = vec4(1.0);\n");
+        "    vec4 dif = gl_Color, spc = gl_SecondaryColor, cur = gl_Color, tmp = vec4(0.0), tex = vec4(1.0);\n",
+        (Key->Stage[0].Flags & 8) ? "samplerCube" : "sampler2D", (Key->Stage[1].Flags & 8) ? "samplerCube" : "sampler2D",
+        (Key->Stage[2].Flags & 8) ? "samplerCube" : "sampler2D", (Key->Stage[3].Flags & 8) ? "samplerCube" : "sampler2D");
     for (UINT i = 0; i < MAX_STAGES; i++) {
         const STAGEKEY *St = &Key->Stage[i];
         if (St->ColorOp == 0 || St->ColorOp == D3DTOP_DISABLE) {
             break;
         }
         // (a stage with no texture set samples white: the default states draw the diffuse colour)
-        if (St->Flags & 1) {
+        if (St->Flags & 8) {
+            s += sprintf(s, "    tex = textureCube(uS%u, vT%u.xyz);\n", i, i);
+        } else if (St->Flags & 1) {
             if (St->Flags & 4) {
                 s += sprintf(s, "    tex = texture2DProj(uS%u, vT%u);\n", i, i);
             } else if (St->Flags & 2) {
@@ -433,17 +438,23 @@ static BOOL ApplyState(CTX *Ctx)
         SURF *Tex = SurfFromHandle(Ctx->Dd, Ts[D3DTSS_TEXTUREMAP]);
         if (Tex != NULL) {
             Tex = Tex->Root;
+            if (Tex->Cube != NULL) {
+                Tex = Tex->Cube;
+            }
         }
+        const GLenum Target = Tex != NULL && Tex->IsCube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
         if (Tex == NULL || Tex->Kind != SK_COLOR || Tex->Bits == NULL) {
             continue;
         }
         St->Flags = 1;
-        if (Ts[D3DTSS_TEXTURETRANSFORMFLAGS] & D3DTTFF_PROJECTED) {
+        if (Tex->IsCube) {
+            St->Flags = 1 | 8;
+        } else if (Ts[D3DTSS_TEXTURETRANSFORMFLAGS] & D3DTTFF_PROJECTED) {
             St->Flags |= (Ts[D3DTSS_TEXTURETRANSFORMFLAGS] & 0xFF) == D3DTTFF_COUNT3 ? 2 : 4;
         }
         p_glActiveTexture(GL_TEXTURE0 + i);
         if (Tex == Rt || (Tex->GlDirty && Tex->TexMade)) {
-            glBindTexture(GL_TEXTURE_2D, Tex->Tex);     // drawn to: the texture is what is current
+            glBindTexture(Target, Tex->Tex);     // drawn to: the texture is what is current
         } else {
             SurfUpload(Tex);
         }
@@ -462,12 +473,12 @@ static BOOL ApplyState(CTX *Ctx)
         Want[4] = Ts[D3DTSS_BORDERCOLOR];
         Want[5] = 0;
         if (!Tex->SamplerSet || memcmp(Want, Tex->Sampler, sizeof(Want)) != 0) {
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, Want[0]);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, Want[1]);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, Want[2]);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, Want[3]);
+            glTexParameteri(Target, GL_TEXTURE_MAG_FILTER, Want[0]);
+            glTexParameteri(Target, GL_TEXTURE_MIN_FILTER, Want[1]);
+            glTexParameteri(Target, GL_TEXTURE_WRAP_S, Want[2]);
+            glTexParameteri(Target, GL_TEXTURE_WRAP_T, Want[3]);
             GLfloat Border[4] = { ColorPart(Want[4], 16), ColorPart(Want[4], 8), ColorPart(Want[4], 0), ColorPart(Want[4], 24) };
-            glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, Border);
+            glTexParameterfv(Target, GL_TEXTURE_BORDER_COLOR, Border);
             memcpy(Tex->Sampler, Want, sizeof(Want));
             Tex->SamplerSet = TRUE;
         }
