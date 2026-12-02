@@ -2867,3 +2867,5 @@ layout.inf had their lines.
   Direct3D 8 driver draws its scene, both on softpipe. *Not yet on a board* (pi4-test/pi4-d3d-test1.zip).
   *Not there*: pixel shaders, cube and volume textures, DXT formats, bump mapping, point sprites;
   Direct3D 7 and earlier still draw in software.
+- **card85 (2026-12-02, built, through no installation)**: card84 with pixpd3d8.dll and the d3d8.dll that
+  gives it to who asks for the HAL. Delta: pixp-build/delta/card76-to-card85.zst (2.2 MB).
