@@ -833,6 +833,16 @@ if [ $TT = LIBRARY ]; then
     c2=${p#/work/nt/}; c2=${c2%%/obj/arm/*}; [ "$c2" != "$COMP" ] || continue
     mkdir -p /work/RASPI/obj/xp/lib/$c2 && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib/$c2/ && echo "   wrote obj/xp/lib/$c2/$NAME.lib"
   done
+  # (HEADEROBJNAME names a library whose members this one begins with: ..\daytona\$O\$(TARGETNAME).lib of
+  # multimedia\directx\dinput\dx7\dll\dilib, the import library of dinput.dll, so that the dinput.lib of the SDK
+  # has DirectInputCreate besides the identifiers and data formats; joy.cpl could not find it)
+  h=$(macro HEADEROBJNAME | tr -d " \t" | tr "\\\\" /)
+  case $h in *.[Ll][Ii][Bb])
+    hc=$(realpath -ms "/$COMP/$(echo "$h" | sed "s|/[^/]*\$||; s|/obj\(/.*\)\{0,1\}\$||; s|/\$[(]\{0,1\}O[)]\{0,1\}\$||")"); hl=/work/RASPI/obj/xp/lib$hc/$NAME.lib
+    if [ -f "$hl" ]; then
+      lib -nologo -out:$OUT/$NAME.lib "$hl" $OUT/$NAME.lib > $DIR/headerlib.err 2>&1 && echo "   the library of ${hc#/} in $NAME.lib"
+    else echo "   not built yet: $NAME.lib (${hc#/})"; fi ;;
+  esac
   # (and under the name PASS1_PUBLISH publishes it by, {$(O)\crypt.lib=$(PROJECT_LIB_PATH)\sys003.lib}:
   # what the images that link it name)
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do

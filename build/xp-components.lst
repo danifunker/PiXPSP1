@@ -2498,3 +2498,5 @@ drivers/wdm/usb/driver/usbmass
 drivers/wdm/input/hidparse
 drivers/wdm/input/hidclass
 drivers/wdm/input/hidusb
+multimedia/directx/gamectrl/client/daytona
+multimedia/directx/gamectrl/default/daytona
