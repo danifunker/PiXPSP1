@@ -2872,7 +2872,7 @@ layout.inf had their lines.
 - **Direct3D 7, 6 and before on the same device (2026-12-02, emulator)**: d3dim700.dll and d3dim.dll give
   pixpd3d8.dll for the HAL device (D3D-GPU-OPTIONS.md, the last section); `ddtest d3dhal` and
   `ddtest d3d3hal` find their pixels. *Not there*: colour keyed and palettized textures; surfaces asked
-  of DirectDraw in video memory (it has no driver). *Not yet on a board*: pi4-test/pi4-d3d-test3.zip.
+  of DirectDraw in video memory (it has no driver). On the 3D core of a Pi 4 (the user, the same day) all three find their pixels; Direct3D 7 at 67 frames a second with a blit each.
 - **card86 (2026-12-02, built, through no installation)**: card85 with the device for all of Direct3D
   (DXT and cube textures; d3dim700.dll and d3dim.dll giving it for the HAL device). Delta:
   pixp-build/delta/card76-to-card86.zst.
