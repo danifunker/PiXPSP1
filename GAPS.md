@@ -2786,8 +2786,8 @@ layout.inf had their lines.
   bulk pipes there), **the xHCI of the Pi 4 (no bulk pipes: on a Pi 4 nothing is enumerated yet)**,
   composite devices (usbccgp.sys not built), cancelling a request, power management, the reset of the port
   (answered with success, nothing done).
-- **Writing (emulator)**: an 8.7 MB file copied to the stick in about a minute and a half (the emulator's
-  full speed bus; every bulk packet is 64 bytes there), `fc /b` finds no difference, a text file written; after
+- **Writing (emulator)**: an 8.7 MB file copied to the stick (how long it took was not measured: both
+  time stamps of the test were taken when the line was read), `fc /b` finds no difference, a text file written; after
   the shutdown the image of the stick has both, the big one with the checksum of its source.
 - *Interrupt endpoints read* (2026-12-02, built, **run nowhere**): a read of an interrupt IN endpoint waits in
   a list of the child, whose thread reads the endpoints that have one every 8 ms with the host's own
