@@ -256,7 +256,9 @@
 =1 7851 1 -6 @@:@i:
 =1 7852 232
 =1 8084 1 -6 @@:@i:
-=1 8085 201
+=1 8085 169
++@@:ssmaze.scr   = 1,,,,,,,2,0,0     ; PiXP: the 3D Maze of multimedia\opengl\scrsave, with the OpenGL savers under the names above (GAPS.md)
+=1 8254 32
 =1 8286 1 -6 @@:@i:
 =1 8287 75
 =1 8362 1 -6 @@:@i:
