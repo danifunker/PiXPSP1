@@ -2777,15 +2777,33 @@ layout.inf had their lines.
 - **In the emulator (Pi 3, QEMU's usb-storage behind its hub)**: "USB Mass Storage Device" found, usbstor
   started, "QEMU QEMU HARDDISK USB Device" on disk.sys, the FAT16 volume mounted as D:, its directory listed
   and its file read.
-- *The Found New Hardware wizard comes up* for each new USB device (and wants usbstor.sys from the Windows
-  source, C:\arm, where a card with the drivers has it). setupapi.log: "An unsigned or incorrectly signed
-  file C:\arm\USBSTOR.SYS ... blocked (server install)", then the client side (newdev). XP's setupapi
-  blocks an unsigned file in a non-interactive installation whatever the policy says (fileq4.c: "we always
-  silently block, regardless of policy"), so a device plugged in after setup installs without a question
-  only when its files verify against a catalog, and the port has no signed catalog. Open; it wants a
-  decision: catalogs of the port's own that its wintrust takes as good (membership by hash, since a
-  Microsoft signature cannot be made), or the wizard stays. A device is asked about once: its instance is
-  remembered by its serial number.
+- **Drivers of the port install without the Found New Hardware wizard (2026-12-02, emulator).** The wizard
+  came up for the first USB stick, and what was written here about it ("the port has no signed catalog")
+  was wrong. The port has had its own signing since the product catalogs (above): a test root that setup
+  installs, and nt5.cat and nt5inf.cat signed under it, of every file of a card. On the installed system
+  `disk.sys` verifies against NT5.CAT with the driver policy (the catalogs in CatRoot have the system
+  attribute: `dir` and `mdir` do not list them without /a, -a). The stick asked because of how the
+  drivers got there: copied from a zip onto a system installed from a card that did not have them, so
+  usbstor.sys was first not in the Windows source at all (NEEDMEDIA, which a server side installation
+  cannot ask for) and then in no catalog (blocked: XP's setupapi refuses an unverified file in a
+  non-interactive installation whatever the policy says). Three things, each tried:
+  - *An update brings its catalog*: `pixpcat.exe` (`ported\sdktools\pixpcat`, the port's own: `add FILE.cat`,
+    `verify FILE`, `list`) adds a catalog of the update's files, made by `tools/xpmakecat.pl` with the
+    port's key as the card's are (the key stays on the build machine, obj/xp/sign). With pixpusb.cat added,
+    usbstor.sys and bcmusb.sys verify ("trusted"), and a stick with a serial number the system had never
+    seen was installed by services.exe with no question: setupapi.log has the two installations
+    ("finished successfully"), no line about a signature, no newdev.
+  - *A card has them anyway*: a file in the component list and layout.inf is in the card's nt5.cat. A device
+    whose driver came with the card never asks.
+  - *Policy Ignore holds in a non-interactive installation too* (`setupapi\fileutil.c`
+    pSetupGetCurrentDriverSigningPolicy, `fileq4.c` _HandleFailedVerification): XP returned "block" there
+    whatever was set. The port's policy is Ignore, set by the answer file of every card
+    (`DriverSigningPolicy = Ignore`, make-xpsetupcard.sh; HKLM\SOFTWARE\Microsoft\Driver Signing\Policy
+    is 0 on the installed system), and with it, and only with it, an unverified file is now installed
+    and logged as in an interactive installation. A driver the compatibility database blocks stays
+    blocked. This is the port's own change to XP's behaviour, asked for by the user ("the port should
+    treat its own driver files as trusted", "how can we always bypass this"); a file tested by hand
+    (copied over an installed one) needs no catalog with it.
 - *Not there*: interrupt transfers (HID: game controllers; hidusb, hidclass, hidparse are not built),
   isochronous transfers (cameras, sound; XP SP1 has no USB video class driver), a device behind the
   transaction translator of a high speed hub (a full or low speed device on a Pi 3's ports: the host has no
@@ -2835,3 +2853,11 @@ layout.inf had their lines.
   on it passed the emulator once more (the stick listed, the 8.7 MB file compared, the network up). Delta:
   pixp-build/delta/card76-to-card83.zst (2.1 MB). For an installation that is there: pi4-test/pi-usb-test1.zip
   (install-usb.cmd keeps the old bcmusb.sys; restore-usb.cmd puts it back over Remote Desktop).
+- **card84 (2026-12-02, built, through no installation)**: card83 with setupapi.dll taking the policy Ignore
+  in a non-interactive installation and pixpcat.exe. Delta: pixp-build/delta/card76-to-card84.zst (2.1 MB).
+  For an installation that is there: pi4-test/pi-usb-test2.zip, which is pi-usb-test1.zip with pixpusb.cat
+  and pixpcat.exe (install-usb.cmd adds the catalog and writes what three of the drivers verify as).
+  In the emulator, on the installation of card81 with the files of the zip: a stick with a new serial
+  number installed by services.exe with no wizard, once with the catalog and the old setupapi.dll, once
+  with the new setupapi.dll and the catalog taken away ("will be installed (Policy=Ignore)"), D: listed
+  both times.

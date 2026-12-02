@@ -1213,3 +1213,4 @@ ported/drivers/video/ms/framebuf/disp/enable.c
 ported/base/ntdll/ldrinit.c
 ported/base/ntdll/ldrapi.c
 ported/base/ntsetup/textmode/kernel/bootvar.h
+ported/base/pnp/setupapi/fileq4.c

@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 463 files
+# 451 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -126,7 +126,6 @@ exts.dll                 sdktools/debuggers/exts/extsdll
 fontsub.dll              
 fp40ext.dll              
 ftsrch.dll               
-gcdef.dll                multimedia/directx/gamectrl/gcdef multimedia/directx/gamectrl/default multimedia/directx/gamectrl/gcdef/win9x multimedia/directx/gamectrl/default/win9x multimedia/directx/gamectrl/default/daytona
 h323.tsp                 net/tapi/skywalker/h323tsp net/tapi/skywalker/h323/tsp
 h323msp.dll              net/tapi/skywalker/h323msp
 hidphone.tsp             net/tapi/skywalker/hidtsp
@@ -156,7 +155,6 @@ jgpl400.dll
 jgsd400.dll              
 jgsh400.dll              
 jobexec.dll              
-joy.cpl                  shell/osshell/control/joy multimedia/directx/gamectrl/client multimedia/directx/gamectrl/clientnt multimedia/directx/gamectrl/client/win9x multimedia/directx/gamectrl/client/daytona multimedia/directx/gamectrl/clientnt/daytona
 kbdusl.dll               windows/core/ntuser/kbd/all_kbds/kbdusl/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusl/daytona
 kbdusr.dll               windows/core/ntuser/kbd/all_kbds/kbdusr/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusr/daytona
 kd1394.dll               
@@ -168,7 +166,6 @@ laprxy.dll
 locator.exe              com/rpc/locator/nsserver/src
 logagent.exe             
 logman.exe               sdktools/trace/logman sdktools/trace/logman/win2000
-logon.scr                
 lpq.exe                  
 lpr.exe                  
 lprhelp.dll              
@@ -346,7 +343,6 @@ scardssp.dll             ds/security/services/smartcrd/newssp/scardssp
 scardsvr.exe             ds/security/services/smartcrd/server/scardsvr
 sccbase.dll              
 sccsccp.dll              
-scrnsave.scr             
 scrobj.dll               
 scrrun.dll               
 secdrv.sys               
@@ -397,15 +393,7 @@ sqlsrv32.rll
 sqlunirl.dll             
 sqlwid.dll               
 sqlwoa.dll               
-ss3dfo.scr               shell/osshell/control/scrnsave/flyingobjects
-ssbezier.scr             
-ssflwbox.scr             shell/osshell/control/scrnsave/flowerbox
-ssmarque.scr             
 ssmypics.scr             
-ssmyst.scr               
-sspipes.scr              shell/osshell/control/scrnsave/pipes
-ssstars.scr              
-sstext3d.scr             shell/osshell/control/scrnsave/text3d
 stdole2.tlb              
 stdole32.tlb             
 strmdll.dll              

@@ -1,0 +1,11 @@
+#ntdiff nt/base/pnp/setupapi/fileq4.c
+#crlf
+=1 1 4923
++    // PiXP: except with the policy Ignore, which asks nothing in an
++    // interactive installation either (pSetupGetCurrentDriverSigningPolicy
++    // returns it in a non-interactive one now); a blocked driver stays blocked.
++    //
++    if((GlobalSetupFlags & PSPGF_NONINTERACTIVE) &&
++       ((Problem == SetupapiVerifyDriverBlocked) ||
++        (DriverSigningPolicy != DRIVERSIGN_NONE))) {
+=1 4925 1470

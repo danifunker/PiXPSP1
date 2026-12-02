@@ -1,0 +1,13 @@
+#
+# pixpcat.exe: adds a catalog of the port to the catalog database of an installed system, and says whether a
+# file verifies against it (the check setupapi makes when a device is installed). The port's own (GAPS.md).
+#
+
+TARGETNAME=pixpcat
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+TARGETLIBS=$(SDK_LIB_PATH)\wintrust.lib $(SDK_LIB_PATH)\crypt32.lib $(SDK_LIB_PATH)\user32.lib
+SOURCES=pixpcat.c
