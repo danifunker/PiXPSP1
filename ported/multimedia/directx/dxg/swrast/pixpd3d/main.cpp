@@ -209,7 +209,7 @@ static void FillCaps(D3DCAPS8 *Caps)
 
 // The formats, in the pixel format structure of DirectDraw as Direct3D 8 uses it: the format itself
 // in dwFourCC, and what it may be used for.
-#define MAX_FORMATS 16
+#define MAX_FORMATS 24
 static DDSURFACEDESC g_Formats[MAX_FORMATS];
 static DWORD g_FormatCount;
 
@@ -240,6 +240,13 @@ static void FillFormats(void)
     AddFormat(D3DFMT_A8, D3DFORMAT_OP_TEXTURE);
     AddFormat(D3DFMT_L8, D3DFORMAT_OP_TEXTURE);
     AddFormat(D3DFMT_A8L8, D3DFORMAT_OP_TEXTURE);
+    // (the compressed formats: decoded by the device when a texture is brought to OpenGL, so that they
+    // are there whatever the OpenGL underneath has; the 3D core of the Pi 4 has no S3TC)
+    AddFormat(D3DFMT_DXT1, D3DFORMAT_OP_TEXTURE);
+    AddFormat(D3DFMT_DXT2, D3DFORMAT_OP_TEXTURE);
+    AddFormat(D3DFMT_DXT3, D3DFORMAT_OP_TEXTURE);
+    AddFormat(D3DFMT_DXT4, D3DFORMAT_OP_TEXTURE);
+    AddFormat(D3DFMT_DXT5, D3DFORMAT_OP_TEXTURE);
     AddFormat(D3DFMT_D16, Depth);
     AddFormat(D3DFMT_D24S8, Depth);
     AddFormat(D3DFMT_D24X8, Depth);

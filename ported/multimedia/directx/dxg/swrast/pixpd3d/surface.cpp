@@ -24,6 +24,11 @@ static const PIXFMT g_Pixfmt[] = {
     { D3DFMT_A8,       1, GL_ALPHA8,            GL_ALPHA,           GL_UNSIGNED_BYTE },
     { D3DFMT_L8,       1, GL_LUMINANCE8,        GL_LUMINANCE,       GL_UNSIGNED_BYTE },
     { D3DFMT_A8L8,     2, GL_LUMINANCE8_ALPHA8, GL_LUMINANCE_ALPHA, GL_UNSIGNED_BYTE },
+    { D3DFMT_DXT1,     8, GL_RGBA8,             GL_BGRA,            GL_UNSIGNED_BYTE, 1 },
+    { D3DFMT_DXT2,    16, GL_RGBA8,             GL_BGRA,            GL_UNSIGNED_BYTE, 3 },
+    { D3DFMT_DXT3,    16, GL_RGBA8,             GL_BGRA,            GL_UNSIGNED_BYTE, 3 },
+    { D3DFMT_DXT4,    16, GL_RGBA8,             GL_BGRA,            GL_UNSIGNED_BYTE, 5 },
+    { D3DFMT_DXT5,    16, GL_RGBA8,             GL_BGRA,            GL_UNSIGNED_BYTE, 5 },
     { D3DFMT_D16,      2, 0, 0, 0 },
     { D3DFMT_D24S8,    4, 0, 0, 0 },
     { D3DFMT_D24X8,    4, 0, 0, 0 },
@@ -208,6 +213,66 @@ static void SurfFree(SURF *Surf)
     free(Surf);
 }
 
+// A level of a DXT format as pixels of A8R8G8B8. A block is 4 x 4 pixels: two colours of 5:6:5 and
+// sixteen indices of two bits into them and the two between them (DXT1 with the first colour not above
+// the second: one between, and a transparent one); before that, in DXT2 to 5, the alpha: sixteen values
+// of four bits (2, 3), or two values and sixteen indices of three bits into them and those between (4, 5).
+static void DecodeDxt(const SURF *Level, DWORD *Out)
+{
+    UINT Kind = Level->Fmt->Dxt, W = Level->Width, H = Level->Height;
+
+    for (UINT by = 0; by < (H + 3) / 4; by++) {
+        for (UINT bx = 0; bx < (W + 3) / 4; bx++) {
+            const BYTE *Block = Level->Bits + by * Level->Pitch + bx * Level->Fmt->Bytes;
+            const BYTE *Colour = Kind == 1 ? Block : Block + 8;
+            UINT c0 = Colour[0] | Colour[1] << 8, c1 = Colour[2] | Colour[3] << 8;
+            DWORD Bits = Colour[4] | Colour[5] << 8 | Colour[6] << 16 | (DWORD)Colour[7] << 24;
+            UINT r[4], g[4], b[4], a[4] = { 255, 255, 255, 255 };
+            BYTE Alpha[16];
+
+            r[0] = (c0 >> 11) * 255 / 31; g[0] = ((c0 >> 5) & 63) * 255 / 63; b[0] = (c0 & 31) * 255 / 31;
+            r[1] = (c1 >> 11) * 255 / 31; g[1] = ((c1 >> 5) & 63) * 255 / 63; b[1] = (c1 & 31) * 255 / 31;
+            if (Kind != 1 || c0 > c1) {
+                r[2] = (2 * r[0] + r[1]) / 3; g[2] = (2 * g[0] + g[1]) / 3; b[2] = (2 * b[0] + b[1]) / 3;
+                r[3] = (r[0] + 2 * r[1]) / 3; g[3] = (g[0] + 2 * g[1]) / 3; b[3] = (b[0] + 2 * b[1]) / 3;
+            } else {
+                r[2] = (r[0] + r[1]) / 2; g[2] = (g[0] + g[1]) / 2; b[2] = (b[0] + b[1]) / 2;
+                r[3] = g[3] = b[3] = 0; a[3] = 0;
+            }
+            if (Kind == 3) {
+                for (UINT i = 0; i < 16; i++) {
+                    Alpha[i] = (BYTE)(((Block[i / 2] >> ((i & 1) * 4)) & 15) * 17);
+                }
+            } else if (Kind == 5) {
+                UINT Table[8];
+                Table[0] = Block[0];
+                Table[1] = Block[1];
+                if (Table[0] > Table[1]) {
+                    for (UINT i = 1; i < 7; i++) Table[i + 1] = ((7 - i) * Table[0] + i * Table[1]) / 7;
+                } else {
+                    for (UINT i = 1; i < 5; i++) Table[i + 1] = ((5 - i) * Table[0] + i * Table[1]) / 5;
+                    Table[6] = 0;
+                    Table[7] = 255;
+                }
+                for (UINT half = 0; half < 2; half++) {
+                    const BYTE *p = Block + 2 + half * 3;
+                    DWORD Index = p[0] | p[1] << 8 | p[2] << 16;
+                    for (UINT i = 0; i < 8; i++) {
+                        Alpha[half * 8 + i] = (BYTE)Table[(Index >> (i * 3)) & 7];
+                    }
+                }
+            }
+            for (UINT y = 0; y < 4 && by * 4 + y < H; y++) {
+                for (UINT x = 0; x < 4 && bx * 4 + x < W; x++) {
+                    UINT i = y * 4 + x, c = (Bits >> (i * 2)) & 3;
+                    UINT Av = Kind == 1 ? a[c] : Alpha[i];
+                    Out[(by * 4 + y) * W + bx * 4 + x] = Av << 24 | r[c] << 16 | g[c] << 8 | b[c];
+                }
+            }
+        }
+    }
+}
+
 // How the rows of a surface lie in memory, for glTexImage2D and glReadPixels
 static void RowLayout(const SURF *Surf, BOOL Pack)
 {
@@ -246,14 +311,28 @@ void SurfUpload(SURF *Root)
         if (Root->TexMade && !Level->MemDirty && Level->Owned) {
             continue;
         }
-        RowLayout(Level, FALSE);
+        const void *Pixels = Level->Bits;
+        DWORD *Decoded = NULL;
+        if (Root->Fmt->Dxt != 0) {
+            Decoded = (DWORD *)malloc(Level->Width * Level->Height * 4 + 4);
+            if (Decoded == NULL) {
+                continue;
+            }
+            DecodeDxt(Level, Decoded);
+            Pixels = Decoded;
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        } else {
+            RowLayout(Level, FALSE);
+        }
         if (!Root->TexMade) {
             glTexImage2D(GL_TEXTURE_2D, i, Root->Fmt->Internal, Level->Width, Level->Height, 0,
-                         Root->Fmt->GlFormat, Root->Fmt->GlType, Level->Bits);
+                         Root->Fmt->GlFormat, Root->Fmt->GlType, Pixels);
         } else {
             glTexSubImage2D(GL_TEXTURE_2D, 0 + i, 0, 0, Level->Width, Level->Height,
-                            Root->Fmt->GlFormat, Root->Fmt->GlType, Level->Bits);
+                            Root->Fmt->GlFormat, Root->Fmt->GlType, Pixels);
         }
+        free(Decoded);
         Level->MemDirty = FALSE;
     }
     if (!Root->TexMade) {
@@ -341,8 +420,13 @@ DWORD APIENTRY PixpCreateSurface(LPDDHAL_CREATESURFACEDATA Data)
             Surf->Kind = Surf->Fmt->Internal != 0 ? SK_COLOR : SK_DEPTH;
             Surf->Width = Gbl->wWidth;
             Surf->Height = Gbl->wHeight;
-            Surf->Pitch = (Surf->Width * Surf->Fmt->Bytes + 3) & ~3;
-            Surf->Size = Surf->Pitch * Surf->Height;
+            if (Surf->Fmt->Dxt != 0) {
+                Surf->Pitch = ((Surf->Width + 3) / 4) * Surf->Fmt->Bytes;
+                Surf->Size = Surf->Pitch * ((Surf->Height + 3) / 4);
+            } else {
+                Surf->Pitch = (Surf->Width * Surf->Fmt->Bytes + 3) & ~3;
+                Surf->Size = Surf->Pitch * Surf->Height;
+            }
         }
         Surf->Bits = (BYTE *)VirtualAlloc(NULL, Surf->Size ? Surf->Size : 4, MEM_COMMIT, PAGE_READWRITE);
         if (Surf->Bits == NULL) {
@@ -499,7 +583,11 @@ DWORD APIENTRY PixpLock(LPDDHAL_LOCKDATA Data)
         if (Surf->Kind == SK_BUFFER) {
             Bits += Data->rArea.top;
         } else {
-            Bits += Data->rArea.top * Surf->Pitch + Data->rArea.left * Surf->Fmt->Bytes;
+            if (Surf->Fmt->Dxt != 0) {
+                Bits += (Data->rArea.top / 4) * Surf->Pitch + (Data->rArea.left / 4) * Surf->Fmt->Bytes;
+            } else {
+                Bits += Data->rArea.top * Surf->Pitch + Data->rArea.left * Surf->Fmt->Bytes;
+            }
         }
     }
     Data->lpSurfData = Bits;

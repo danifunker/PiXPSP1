@@ -81,7 +81,8 @@ port's own; in the component list and the layout):
   device (`ref8\drv`) was the guide for what the run-time sends.
   - `main.cpp`: capabilities (no hardware transformation: d3d8.dll transforms, lights and clips, and runs
     vertex shaders; four texture stages; no pixel shaders), the formats (X8R8G8B8, A8R8G8B8 and R5G6B5 as
-    targets and textures; the 16 bit alpha formats, R8G8B8, A8, L8, A8L8 as textures; D16, D24S8, D24X8),
+    targets and textures; the 16 bit alpha formats, R8G8B8, A8, L8, A8L8 and DXT1 to DXT5 as textures;
+    D16, D24S8, D24X8),
     the OpenGL context (on a window of the device's own that is never shown).
   - `surface.cpp`: the surfaces the run-time has the device allocate (back buffers, depth buffers,
     textures of the default and managed pools, vertex and index buffers) are plain memory, which is what
@@ -109,10 +110,13 @@ port's own; in the component list and the layout):
   chequered cube and sphere, resets the device on the resize, 5.7 frames a second (its OpenGL driver on
   the same softpipe: 3.8). The device's log (PIXPD3D_TRACE=1: pixpd3d8.log) names no command it does not
   know and no shader that fails.
-- **Not on a board yet.** `pi4-test/pi4-d3d-test1.zip` (test-d3d.cmd: adds the catalog of its files,
+- **Not on a board yet.** `pi4-test/pi4-d3d-test2.zip` (test-d3d.cmd: adds the catalog of its files,
   installs d3d8.dll and pixpd3d8.dll, runs `ddtest d3d8hal` and irrtest on Direct3D and on OpenGL).
-- *Not there*: pixel shaders (1.x, assembly: a translator to GLSL); cube and volume textures; DXT
-  formats; bump mapping; point sprites; W buffer and W fog (Z is used); more than four stages;
+- *DXT textures* (the same day): decoded by the device (`surface.cpp` DecodeDxt) when a texture is brought
+  to OpenGL, because the 3D core of the Pi 4 has no S3TC; `ddtest d3d8hal` draws a DXT1 block and finds
+  its two colours. pi4-test/pi4-d3d-test2.zip has this build; card85 does not.
+- *Not there*: pixel shaders (1.x, assembly: a translator to GLSL); cube and volume textures;
+  bump mapping; point sprites; W buffer and W fog (Z is used); more than four stages;
   anisotropic filtering; multisampling. Direct3D 7 and earlier (DirectDraw's `d3dim`) still draw in
   software. A frame is read back and shown by the run-time through GDI, as OpenGL's frames are: the
   flip of the display driver would serve both.
