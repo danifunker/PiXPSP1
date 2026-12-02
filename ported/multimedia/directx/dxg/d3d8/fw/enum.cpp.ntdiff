@@ -1,0 +1,47 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fw/enum.cpp
+#crlf
+=1 1 1768
++    // PiXP: the device of the port, where the display driver accelerates nothing (enum.hpp)
++    m_bPortDevice = FALSE;
++    m_hPortDevice = NULL;
++    if (m_cAdapter != 0 && m_pSwInitFunction == NULL)
++    {
++        BOOL    bHal3D = FALSE;
++        DWORD   iOp;
++
++        for (iOp = 0; iOp < m_AdapterInfo[0].HALCaps.GDD8NumSupportedFormatOps; iOp++)
++        {
++            if (m_AdapterInfo[0].HALCaps.pGDD8SupportedFormatOps[iOp].ddpfPixelFormat.dwOperations &
++                D3DFORMAT_OP_3DACCELERATION)
++            {
++                bHal3D = TRUE;
++            }
++        }
++        if (!bHal3D)
++        {
++            m_hPortDevice = LoadLibrary("pixpd3d8.dll");
++            if (m_hPortDevice != NULL)
++            {
++                VOID *pInit = (VOID *)GetProcAddress(m_hPortDevice, "D3D8GetSWInfo");
++                if (pInit != NULL &&
++                    SUCCEEDED(AddSoftwareDevice(D3DDEVTYPE_SW, &m_SwCaps[0], &m_AdapterInfo[0], pInit)))
++                {
++                    m_pSwInitFunction = pInit;
++                    m_bPortDevice = TRUE;
+=1 1759 3
++                    FreeLibrary(m_hPortDevice);
++                    m_hPortDevice = NULL;
+=1 2521 5
+=1 1769 135
++    DevType = PortType(DevType);    // PiXP: the device of the port for the HAL
+=1 1904 211
++    DevType = PortType(DevType);    // PiXP: the device of the port for the HAL
+=1 2115 189
++    DevType = PortType(DevType);    // PiXP: the device of the port for the HAL
+=1 2304 101
++    DevType = PortType(DevType);    // PiXP: the device of the port for the HAL
+=1 2405 198
++    pCaps->DeviceType = (Type == D3DDEVTYPE_SW && m_bPortDevice) ? D3DDEVTYPE_HAL : Type;   // PiXP
+=1 2604 61
++    Type = PortType(Type);    // PiXP: the device of the port for the HAL
+=1 2665 304

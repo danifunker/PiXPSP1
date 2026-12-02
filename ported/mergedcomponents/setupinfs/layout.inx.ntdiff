@@ -356,6 +356,7 @@
 +@@:v3dinfo.exe  = 1,,,,,,,2,0,0     ; PiXP: asks bcmv3d.sys what the 3D core identifies itself as
 +@@:glinfo.exe   = 1,,,,,,,2,0,0     ; PiXP: which OpenGL a window gets, and a triangle on it
 +@@:pixpcat.exe  = 1,,,,,,,2,0,0     ; PiXP: adds a catalog of the port to the system, says whether a file verifies
++@@:pixpd3d8.dll = 1,,,,,,,2,0,0     ; PiXP: the Direct3D 8 device, which draws with OpenGL (d3d8.dll loads it for the HAL)
 +@@:@r:bcmsnd32.dll = 1,,,,,,,2,0,0,,1,2
 +@@:@r:; (the INFs of the devices of the Pi, drivers\inf: to the inf directory, where setup looks for the driver of a device)
 +@@:@r:raspicpu.inf = 1,,,,,,,20,0,0

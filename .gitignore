@@ -1214,3 +1214,7 @@ ported/base/ntdll/ldrinit.c
 ported/base/ntdll/ldrapi.c
 ported/base/ntsetup/textmode/kernel/bootvar.h
 ported/base/pnp/setupapi/fileq4.c
+ported/multimedia/directx/dxg/d3d8/fe/d3ddev.cpp
+ported/multimedia/directx/dxg/d3d8/fw/dxgcreat.cpp
+ported/multimedia/directx/dxg/d3d8/fw/enum.cpp
+ported/multimedia/directx/dxg/d3d8/fw/enum.hpp

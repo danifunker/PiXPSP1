@@ -7,22 +7,36 @@ Module Name:
 Abstract:
 
     ddtest d3d8: Direct3D 8 on the reference rasterizer (d3dref8.dll, which d3d8.dll loads for
-    D3DDEVTYPE_REF; there is no other device without a driver). The adapter and its mode are
-    printed; a windowed device with a lockable back buffer; a clear to blue and one triangle with
-    a red, a green and a blue corner; the back buffer is read (a corner must be the clear's blue,
-    the middle of the triangle not) and presented to the window. A file of its own because the
-    headers of Direct3D 8 and those of Direct3D 7 (ddtest.c) do not go into one.
+    D3DDEVTYPE_REF). The adapter and its mode are printed; a windowed device with a lockable back
+    buffer; a clear to blue and one triangle with a red, a green and a blue corner; the back buffer
+    is read (a corner must be the clear's blue, the middle of the triangle not) and presented to
+    the window.
+
+    ddtest d3d8hal: the same on D3DDEVTYPE_HAL, which on this port is the device DLL pixpd3d8.dll
+    (it draws with OpenGL; d3d8.dll gives it to who asks for the HAL), and more of it: a depth
+    buffer, a square of vertices the run-time transforms with a 2 x 2 texture on it whose texels are
+    looked for in the back buffer, a half transparent triangle over it, and then frames of a turning
+    triangle for the seconds given, counted.
+
+    A file of its own because the headers of Direct3D 8 and those of Direct3D 7 (ddtest.c) do not
+    go into one.
 
 --*/
 
 #include <windows.h>
 #include <stdio.h>
+#include <math.h>
 #include <d3d8.h>
 
 typedef struct _TEST_VERTEX8 {
     float x, y, z, rhw;
     DWORD Colour;
 } TEST_VERTEX8;
+
+typedef struct _TEX_VERTEX8 {
+    float x, y, z;
+    float u, v;
+} TEX_VERTEX8;
 
 static int Failures8;
 
@@ -38,23 +52,94 @@ Check8 (
     }
 }
 
+//
+// A pixel of the back buffer as 0xRRGGBB
+//
+
+static DWORD
+Pixel8 (
+    const D3DLOCKED_RECT *Locked,
+    D3DFORMAT Format,
+    int x,
+    int y
+    )
+{
+    const BYTE *Row = (const BYTE *)Locked->pBits + y * Locked->Pitch;
+    DWORD Value;
+
+    if (Format == D3DFMT_R5G6B5) {
+        Value = *(const WORD *)(Row + x * 2);
+        return (((Value >> 11) & 31) * 255 / 31) << 16 | (((Value >> 5) & 63) * 255 / 63) << 8 | ((Value & 31) * 255 / 31);
+    }
+
+    if (Format == D3DFMT_X1R5G5B5) {
+        Value = *(const WORD *)(Row + x * 2);
+        return (((Value >> 10) & 31) * 255 / 31) << 16 | (((Value >> 5) & 31) * 255 / 31) << 8 | ((Value & 31) * 255 / 31);
+    }
+
+    return *(const DWORD *)(Row + x * 4) & 0x00ffffff;
+}
+
+static BOOL
+Near8 (
+    DWORD Pixel,
+    DWORD Wanted
+    )
+{
+    int i;
+
+    for (i = 0; i < 24; i += 8) {
+        int Difference = (int)((Pixel >> i) & 255) - (int)((Wanted >> i) & 255);
+        if (Difference < -24 || Difference > 24) {
+            return FALSE;
+        }
+    }
+
+    return TRUE;
+}
+
+static void
+Expect8 (
+    const char *What,
+    const D3DLOCKED_RECT *Locked,
+    D3DFORMAT Format,
+    int x,
+    int y,
+    DWORD Wanted
+    )
+{
+    DWORD Pixel = Pixel8(Locked, Format, x, y);
+    BOOL Good = Near8(Pixel, Wanted);
+
+    printf("  %-34s (%3d,%3d) %06lx, wanted %06lx  %s\n", What, x, y, Pixel, Wanted, Good ? "ok" : "WRONG");
+    if (!Good) {
+        Failures8 += 1;
+    }
+}
+
 int
 Direct3D8Test (
     HWND Window,
-    DWORD Seconds
+    DWORD Seconds,
+    BOOL Hal
     )
 {
     IDirect3D8 *Direct3D;
     IDirect3DDevice8 *Device = NULL;
     IDirect3DSurface8 *Back = NULL;
+    IDirect3DTexture8 *Texture = NULL;
     D3DADAPTER_IDENTIFIER8 Identifier;
     D3DDISPLAYMODE Mode;
     D3DPRESENT_PARAMETERS Present;
     D3DLOCKED_RECT Locked;
+    D3DCAPS8 Caps;
+    D3DMATRIX Identity;
     TEST_VERTEX8 Triangle[3];
+    TEX_VERTEX8 Square[4];
     HRESULT Result;
-    DWORD End;
+    DWORD End, Start, Frames;
     MSG Message;
+    int i;
 
     Direct3D = Direct3DCreate8(D3D_SDK_VERSION);
     printf("%-44s %s\n", "Direct3DCreate8", Direct3D != NULL ? "ok" : "FAILED");
@@ -73,6 +158,22 @@ Direct3D8Test (
     Check8("GetAdapterDisplayMode", Result);
     printf("  mode: %u x %u, format %u\n", Mode.Width, Mode.Height, (unsigned)Mode.Format);
 
+    if (Hal) {
+        ZeroMemory(&Caps, sizeof(Caps));
+        Result = IDirect3D8_GetDeviceCaps(Direct3D, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &Caps);
+        Check8("GetDeviceCaps(D3DDEVTYPE_HAL)", Result);
+        printf("  device type %u, DevCaps %08lx, %lu texture stages, textures to %lu x %lu\n", (unsigned)Caps.DeviceType,
+               Caps.DevCaps, Caps.MaxTextureBlendStages, Caps.MaxTextureWidth, Caps.MaxTextureHeight);
+        Check8("CheckDeviceType(HAL, windowed)",
+               IDirect3D8_CheckDeviceType(Direct3D, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, Mode.Format, Mode.Format, TRUE));
+        Check8("CheckDeviceFormat(texture A8R8G8B8)",
+               IDirect3D8_CheckDeviceFormat(Direct3D, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, Mode.Format, 0,
+                                            D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8));
+        Check8("CheckDeviceFormat(depth D16)",
+               IDirect3D8_CheckDeviceFormat(Direct3D, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, Mode.Format,
+                                            D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D16));
+    }
+
     ZeroMemory(&Present, sizeof(Present));
     Present.Windowed = TRUE;
     Present.SwapEffect = D3DSWAPEFFECT_COPY;
@@ -82,11 +183,17 @@ Direct3D8Test (
     Present.BackBufferCount = 1;
     Present.hDeviceWindow = Window;
     Present.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
-    Result = IDirect3D8_CreateDevice(Direct3D, D3DADAPTER_DEFAULT, D3DDEVTYPE_REF, Window,
+    if (Hal) {
+        Present.EnableAutoDepthStencil = TRUE;
+        Present.AutoDepthStencilFormat = D3DFMT_D16;
+    }
+
+    Result = IDirect3D8_CreateDevice(Direct3D, D3DADAPTER_DEFAULT, Hal ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF, Window,
                                      D3DCREATE_SOFTWARE_VERTEXPROCESSING, &Present, &Device);
-    Check8("CreateDevice(D3DDEVTYPE_REF)", Result);
+    Check8(Hal ? "CreateDevice(D3DDEVTYPE_HAL)" : "CreateDevice(D3DDEVTYPE_REF)", Result);
     if (SUCCEEDED(Result)) {
-        Check8("Clear(blue)", IDirect3DDevice8_Clear(Device, 0, NULL, D3DCLEAR_TARGET, 0xff0000ff, 1.0f, 0));
+        Check8("Clear(blue)", IDirect3DDevice8_Clear(Device, 0, NULL, D3DCLEAR_TARGET | (Hal ? D3DCLEAR_ZBUFFER : 0),
+                                                     0xff0000ff, 1.0f, 0));
 
         Triangle[0].x = 128.0f; Triangle[0].y = 20.0f;  Triangle[0].Colour = 0xffff0000;
         Triangle[1].x = 236.0f; Triangle[1].y = 236.0f; Triangle[1].Colour = 0xff00ff00;
@@ -98,6 +205,76 @@ Direct3D8Test (
         Check8("SetVertexShader(XYZRHW | DIFFUSE)", IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE));
         Check8("DrawPrimitiveUP(one triangle)",
                IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLELIST, 1, Triangle, sizeof(TEST_VERTEX8)));
+
+        if (Hal) {
+            //
+            // A square at the upper right, of vertices the run-time transforms (nothing but the
+            // identity), with a texture of four texels: red and green above, blue and white below.
+            //
+
+            Result = IDirect3DDevice8_CreateTexture(Device, 2, 2, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &Texture);
+            Check8("CreateTexture(2 x 2, A8R8G8B8, managed)", Result);
+            if (SUCCEEDED(Result)) {
+                Result = IDirect3DTexture8_LockRect(Texture, 0, &Locked, NULL, 0);
+                Check8("LockRect(texture)", Result);
+                if (SUCCEEDED(Result)) {
+                    DWORD *Row0 = (DWORD *)Locked.pBits;
+                    DWORD *Row1 = (DWORD *)((BYTE *)Locked.pBits + Locked.Pitch);
+
+                    Row0[0] = 0xffff0000; Row0[1] = 0xff00ff00;
+                    Row1[0] = 0xff0000ff; Row1[1] = 0xffffffff;
+                    IDirect3DTexture8_UnlockRect(Texture, 0);
+                }
+
+                ZeroMemory(&Identity, sizeof(Identity));
+                Identity.m[0][0] = Identity.m[1][1] = Identity.m[2][2] = Identity.m[3][3] = 1.0f;
+                IDirect3DDevice8_SetTransform(Device, D3DTS_WORLD, &Identity);
+                IDirect3DDevice8_SetTransform(Device, D3DTS_VIEW, &Identity);
+                IDirect3DDevice8_SetTransform(Device, D3DTS_PROJECTION, &Identity);
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_LIGHTING, FALSE);
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_CULLMODE, D3DCULL_NONE);
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_ZENABLE, D3DZB_TRUE);
+                Check8("SetTexture", IDirect3DDevice8_SetTexture(Device, 0, (IDirect3DBaseTexture8 *)Texture));
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+
+                Square[0].x = 0.5f; Square[0].y = 0.9f; Square[0].u = 0.0f; Square[0].v = 0.0f;
+                Square[1].x = 0.9f; Square[1].y = 0.9f; Square[1].u = 1.0f; Square[1].v = 0.0f;
+                Square[2].x = 0.5f; Square[2].y = 0.5f; Square[2].u = 0.0f; Square[2].v = 1.0f;
+                Square[3].x = 0.9f; Square[3].y = 0.5f; Square[3].u = 1.0f; Square[3].v = 1.0f;
+                Square[0].z = Square[1].z = Square[2].z = Square[3].z = 0.25f;
+                Check8("SetVertexShader(XYZ | TEX1)", IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZ | D3DFVF_TEX1));
+                Check8("DrawPrimitiveUP(textured square)",
+                       IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLESTRIP, 2, Square, sizeof(TEX_VERTEX8)));
+
+                //
+                // Behind the square (the depth test must keep it out of the square) and half
+                // transparent over the clear: a white triangle at the upper left and into the square.
+                //
+
+                IDirect3DDevice8_SetTexture(Device, 0, NULL);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_ALPHABLENDENABLE, TRUE);
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+                Triangle[0].x = 8.0f;   Triangle[0].y = 8.0f;
+                Triangle[1].x = 230.0f; Triangle[1].y = 8.0f;
+                Triangle[2].x = 8.0f;   Triangle[2].y = 60.0f;
+                Triangle[0].z = Triangle[1].z = Triangle[2].z = 0.75f;
+                Triangle[0].Colour = Triangle[1].Colour = Triangle[2].Colour = 0x80ffffff;
+                IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+                Check8("DrawPrimitiveUP(blended triangle)",
+                       IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLELIST, 1, Triangle, sizeof(TEST_VERTEX8)));
+                IDirect3DDevice8_SetRenderState(Device, D3DRS_ALPHABLENDENABLE, FALSE);
+            }
+        }
+
         Check8("EndScene", IDirect3DDevice8_EndScene(Device));
 
         Result = IDirect3DDevice8_GetBackBuffer(Device, 0, D3DBACKBUFFER_TYPE_MONO, &Back);
@@ -106,17 +283,27 @@ Direct3D8Test (
             Result = IDirect3DSurface8_LockRect(Back, &Locked, NULL, D3DLOCK_READONLY);
             Check8("LockRect(back buffer)", Result);
             if (SUCCEEDED(Result)) {
-                DWORD Bytes = (Mode.Format == D3DFMT_R5G6B5 || Mode.Format == D3DFMT_X1R5G5B5) ? 2 : 4;
-                DWORD Corner = 0, Middle = 0;
+                DWORD Corner = Pixel8(&Locked, Mode.Format, 4, 250);
+                DWORD Middle = Pixel8(&Locked, Mode.Format, 128, 160);
 
-                CopyMemory(&Corner, (BYTE *)Locked.pBits + 4 * Locked.Pitch + 4 * Bytes, Bytes);
-                CopyMemory(&Middle, (BYTE *)Locked.pBits + 160 * Locked.Pitch + 128 * Bytes, Bytes);
-                IDirect3DSurface8_UnlockRect(Back);
-                printf("  pixel at the corner %08lx, in the triangle %08lx\n", Corner, Middle);
+                printf("  pixel at the corner %06lx, in the triangle %06lx\n", Corner, Middle);
                 printf("%-44s %s\n", "the triangle was drawn", (Corner != Middle && Corner != 0) ? "ok" : "WRONG");
                 if (Corner == Middle || Corner == 0) {
                     Failures8 += 1;
                 }
+
+                if (Hal) {
+                    Expect8("the clear", &Locked, Mode.Format, 4, 250, 0x0000ff);
+                    Expect8("the top of the triangle (red)", &Locked, Mode.Format, 128, 36, 0xff0000);
+                    Expect8("texel red", &Locked, Mode.Format, 203, 23, 0xff0000);
+                    Expect8("texel green", &Locked, Mode.Format, 232, 23, 0x00ff00);
+                    Expect8("texel blue", &Locked, Mode.Format, 203, 52, 0x0000ff);
+                    Expect8("texel white", &Locked, Mode.Format, 232, 52, 0xffffff);
+                    Expect8("white, half, over the clear", &Locked, Mode.Format, 30, 14, 0x8080ff);
+                    Expect8("the square before the triangle", &Locked, Mode.Format, 200, 14, 0xff0000);
+                }
+
+                IDirect3DSurface8_UnlockRect(Back);
             }
 
             IDirect3DSurface8_Release(Back);
@@ -127,20 +314,62 @@ Direct3D8Test (
 
     printf("%d call(s) failed\n", Failures8);
     fflush(stdout);
-    End = GetTickCount() + Seconds * 1000;
+
+    //
+    // The seconds given: the picture kept on the window, or (the HAL) frames of a turning
+    // triangle with the textured square, as many as there are.
+    //
+
+    Start = GetTickCount();
+    End = Start + Seconds * 1000;
+    Frames = 0;
     while ((LONG)(End - GetTickCount()) > 0) {
         while (PeekMessage(&Message, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&Message);
             DispatchMessage(&Message);
         }
 
-        if (Device != NULL) {
-            IDirect3DDevice8_Present(Device, NULL, NULL, NULL, NULL);
-        }
+        if (Device != NULL && Hal) {
+            float Angle = (GetTickCount() - Start) * 0.002f;
 
-        Sleep(200);
+            IDirect3DDevice8_Clear(Device, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff203040, 1.0f, 0);
+            IDirect3DDevice8_BeginScene(Device);
+            for (i = 0; i < 3; i++) {
+                Triangle[i].x = 128.0f + 100.0f * (float)cos(Angle + i * 2.0944f);
+                Triangle[i].y = 128.0f + 100.0f * (float)sin(Angle + i * 2.0944f);
+                Triangle[i].z = 0.5f;
+                Triangle[i].Colour = i == 0 ? 0xffff0000 : i == 1 ? 0xff00ff00 : 0xff0000ff;
+            }
+
+            IDirect3DDevice8_SetTexture(Device, 0, NULL);
+            IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+            IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+            IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLELIST, 1, Triangle, sizeof(TEST_VERTEX8));
+            if (Texture != NULL) {
+                IDirect3DDevice8_SetTexture(Device, 0, (IDirect3DBaseTexture8 *)Texture);
+                IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZ | D3DFVF_TEX1);
+                IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLESTRIP, 2, Square, sizeof(TEX_VERTEX8));
+            }
+
+            IDirect3DDevice8_EndScene(Device);
+            IDirect3DDevice8_Present(Device, NULL, NULL, NULL, NULL);
+            Frames += 1;
+        } else {
+            if (Device != NULL) {
+                IDirect3DDevice8_Present(Device, NULL, NULL, NULL, NULL);
+            }
+
+            Sleep(200);
+        }
     }
 
+    if (Hal && Seconds != 0) {
+        printf("%lu frames in %lu seconds\n", Frames, Seconds);
+        fflush(stdout);
+    }
+
+    if (Texture != NULL) IDirect3DTexture8_Release(Texture);
     if (Device != NULL) IDirect3DDevice8_Release(Device);
     IDirect3D8_Release(Direct3D);
     return Failures8 != 0;

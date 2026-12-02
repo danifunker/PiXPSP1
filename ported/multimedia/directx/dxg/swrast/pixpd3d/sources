@@ -1,0 +1,29 @@
+#
+# pixpd3d8.dll: the Direct3D 8 device of the port. A software device of XP's Direct3D 8 run-time
+# (D3D8GetSWInfo, on Microsoft's framework dxg\swrast\inc\dx8sddifw.h) that draws with OpenGL, so with the
+# 3D core where pixpgl.dll has one. The port's own (D3D-GPU-OPTIONS.md, option A).
+#
+!INCLUDE ..\swrast.inc
+
+MAJORCOMP=d3d
+MINORCOMP=d3d8
+TARGETNAME=pixpd3d8
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLENTRY=_DllMainCRTStartup
+DLLDEF=pixpd3d8.def
+USE_MSVCRT=1
+
+TARGETLIBS = \
+	$(SDK_LIB_PATH)\user32.lib \
+	$(SDK_LIB_PATH)\gdi32.lib \
+	$(SDK_LIB_PATH)\opengl32.lib \
+	$(SDK_LIB_PATH)\advapi32.lib \
+	$(SDK_LIB_PATH)\uuid.lib \
+	$(SDK_LIB_PATH)\kernel32.lib
+
+SOURCES = \
+	main.cpp \
+	surface.cpp \
+	context.cpp \
+	state.cpp

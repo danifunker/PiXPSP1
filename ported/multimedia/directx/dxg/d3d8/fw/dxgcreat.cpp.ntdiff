@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/directx/dxg/d3d8/fw/dxgcreat.cpp
+#crlf
+=1 1 665
++    if (m_DeviceType == D3DDEVTYPE_SW && m_pD3DClass->IsPortDevice())
++    {
++        pParameters->DeviceType = D3DDEVTYPE_HAL;   // PiXP: the device of the port (enum.hpp)
++    }
+=1 666 1704

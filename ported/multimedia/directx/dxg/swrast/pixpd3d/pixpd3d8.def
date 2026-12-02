@@ -1,0 +1,3 @@
+LIBRARY pixpd3d8
+EXPORTS
+    D3D8GetSWInfo

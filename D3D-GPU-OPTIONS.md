@@ -69,16 +69,50 @@ back and drawn by GDI). Not scoped here.
 A first (XP's run-time, our device, on the OpenGL we have), with the present path shared with OpenGL; B
 later if Direct3D 9 programs matter; C not unless A turns out not to carry real games.
 
-## Decision (the user, 2026-12-02): option A
+## Decision (the user, 2026-12-02): option A. Built the same day: pixpd3d8.dll
 
-"Yes go with that recommendation." Started the same day, nothing built yet:
+"Yes go with that recommendation." What is there (`ported\multimedia\directx\dxg\swrast\pixpd3d`, the
+port's own; in the component list and the layout):
 
-- *Where d3d8.dll takes the device*: `fw\ddgdi32.c` D3D8CreateDirectDrawObject loads d3dref8.dll for
-  D3DDEVTYPE_REF and takes the function of RegisterSoftwareDevice for D3DDEVTYPE_SW; `fw\swddi.c`
-  SwDDIMungeCaps asks it (`D3D8GetSWInfo`) for the capabilities, the texture formats and the callbacks and
-  puts them in place of the display driver's. `fw\enum.cpp` keeps the capabilities by type (HAL, REF, SW).
-  The one change to make there: with no Direct3D in the display driver, a request for D3DDEVTYPE_HAL
-  is served by the port's device DLL, loaded as d3dref8.dll is.
-- *Microsoft's sample device* (`dxg\swrast\sample`, on the framework `dxg\swrast\inc\dx8sddifw.h`) does not
-  compile here yet: the public d3d8types.h and the private d3d8typesp.h of `dxg\inc` both come in
-  ('_D3DVIEWPORT8' redefined). First thing to settle, then the device is written on that framework.
+- **pixpd3d8.dll**, a software device in the sense of `d3d8\fw\swddi.c` (`D3D8GetSWInfo`: capabilities,
+  formats, callbacks), written on the callbacks themselves. Microsoft's framework for such devices
+  (`dxg\swrast\inc\dx8sddifw.h`, 7400 lines of templates of 2000) does not compile with today's compiler
+  (dependent names without `typename`, a template as its own argument) and was left alone; the reference
+  device (`ref8\drv`) was the guide for what the run-time sends.
+  - `main.cpp`: capabilities (no hardware transformation: d3d8.dll transforms, lights and clips, and runs
+    vertex shaders; four texture stages; no pixel shaders), the formats (X8R8G8B8, A8R8G8B8 and R5G6B5 as
+    targets and textures; the 16 bit alpha formats, R8G8B8, A8, L8, A8L8 as textures; D16, D24S8, D24X8),
+    the OpenGL context (on a window of the device's own that is never shown).
+  - `surface.cpp`: the surfaces the run-time has the device allocate (back buffers, depth buffers,
+    textures of the default and managed pools, vertex and index buffers) are plain memory, which is what
+    the run-time presents a back buffer from; beside each an OpenGL texture brought up to date from the
+    memory when it was written (Lock) and read back into it after it was drawn to (the end of a scene, a
+    lock of a target).
+  - `context.cpp`: the command stream (DrawPrimitives2): render states, texture stage states, viewport,
+    target, clear, the stream and index sources, the five draw commands of Direct3D 8 and the clipped fan.
+  - `state.cpp`: a frame buffer object on the target's texture; one vertex shader that makes clip
+    coordinates of screen coordinates and 1/w; a fragment shader written for each combination of texture
+    stage states, specular, fog and alpha test the program uses (all operations of the fixed function
+    but bump mapping); depth, stencil, blending, culling, fill and shade mode, colour mask, Z bias.
+    Row y of Direct3D is drawn to row y of OpenGL, so nothing is turned over between memory and texture,
+    and only the sense of rotation differs.
+- **d3d8.dll, changed in one place** (`fw\enum.hpp`, `enum.cpp`, `dxgcreat.cpp`, `fe\d3ddev.cpp`): when
+  the object is made and the display driver accelerates nothing, pixpd3d8.dll is loaded and registered as
+  RegisterSoftwareDevice registers a device; a request for D3DDEVTYPE_HAL (the capabilities, the format
+  checks, CreateDevice) is served by it, and the capabilities and creation parameters say HAL.
+- **In the emulator** (softpipe; slot 2's installation of card81 with the files copied in):
+  `ddtest d3d8hal` (new: `ported\sdktools\ddtest\d3d8test.c`) creates the HAL device with a depth buffer
+  and finds every pixel it looks for: the clear, a shaded triangle, a square of untransformed vertices
+  with a 2 x 2 texture (the four texels), a half transparent triangle over the clear, the same triangle
+  kept out by the depth test; 60 frames of a turning triangle in 8 seconds. **Irrlicht's Direct3D 8
+  driver** (`irrtest d3d8`, which on the reference device "ended without a word") draws its lit,
+  chequered cube and sphere, resets the device on the resize, 5.7 frames a second (its OpenGL driver on
+  the same softpipe: 3.8). The device's log (PIXPD3D_TRACE=1: pixpd3d8.log) names no command it does not
+  know and no shader that fails.
+- **Not on a board yet.** `pi4-test/pi4-d3d-test1.zip` (test-d3d.cmd: adds the catalog of its files,
+  installs d3d8.dll and pixpd3d8.dll, runs `ddtest d3d8hal` and irrtest on Direct3D and on OpenGL).
+- *Not there*: pixel shaders (1.x, assembly: a translator to GLSL); cube and volume textures; DXT
+  formats; bump mapping; point sprites; W buffer and W fog (Z is used); more than four stages;
+  anisotropic filtering; multisampling. Direct3D 7 and earlier (DirectDraw's `d3dim`) still draw in
+  software. A frame is read back and shown by the run-time through GDI, as OpenGL's frames are: the
+  flip of the display driver would serve both.
