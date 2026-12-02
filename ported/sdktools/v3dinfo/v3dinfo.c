@@ -222,6 +222,25 @@ static int FrameTest(HANDLE Device)
         }
     }
 
+    //
+    // How fast the program reads a buffer of the core: every frame shown is read back.
+    //
+
+    {
+        ULONG Sum = 0;
+
+        Ticks = GetTickCount();
+        for (Pass = 0; Pass < 400; Pass += 1) {
+            for (Index = 0; Index < 128 * 128; Index += 1) {
+                Sum += Picture[Index];
+            }
+        }
+
+        Ticks = GetTickCount() - Ticks;
+        printf("reading the picture 400 times (25 MB): %lu ms%s (sum %08lx)\n", Ticks,
+               Ticks > 1000 ? ": SLOW, the buffer is read around the cache" : "", Sum);
+    }
+
     printf("frame test: %s\n", Ran ? "PASSED" : "FAILED");
     return Ran ? 0 : 7;
 }
@@ -248,6 +267,7 @@ static void PrintStats(HANDLE Device)
     printf("last hang: CT0CS %08lx CT1CS %08lx CT0CA %08lx CT1CA %08lx ERR_STAT %08lx\n", Stats.HungCs[0], Stats.HungCs[1],
            Stats.HungCa[0], Stats.HungCa[1], Stats.HungErrStat);
     printf("last error of the memory unit: MMU_CTL %08lx, violation address %08lx\n", Stats.MmuStatus, Stats.MmuVioAddr);
+    printf("pages taken out of the data caches around jobs: %lu\n", Stats.SyncedPages);
 }
 
 int __cdecl main(int argc, char **argv)

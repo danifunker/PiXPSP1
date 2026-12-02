@@ -1023,7 +1023,7 @@ V3dMapBo (
 Routine Description:
 
     A buffer in the address space of the program that asks (what mmap of the
-    offset v3d_mmap_bo_ioctl gives is on Linux), not cached, since the core
+    offset v3d_mmap_bo_ioctl gives is on Linux), cached (V3dSyncBo), since the core
     reads and writes the pages beside the processor's caches. Once for a
     buffer; the address again to the same process.
 
@@ -1040,7 +1040,7 @@ Routine Description:
     }
 
     try {
-        Bo->UserAddress = MmMapLockedPagesSpecifyCache(Bo->Mdl, UserMode, MmNonCached, NULL, FALSE, NormalPagePriority);
+        Bo->UserAddress = MmMapLockedPagesSpecifyCache(Bo->Mdl, UserMode, MmCached, NULL, FALSE, NormalPagePriority);
     } except (EXCEPTION_EXECUTE_HANDLER) {
         Bo->UserAddress = NULL;
     }
@@ -1052,6 +1052,89 @@ Routine Description:
     Bo->UserProcess = PsGetCurrentProcess();
     *Address = Bo->UserAddress;
     return STATUS_SUCCESS;
+}
+
+//
+// The buffers are mapped into their program through the data cache (reading one that is mapped
+// around it took 20 ms for a 332 by 246 picture on a Pi 4: every frame shown is read back). The core
+// reads and writes memory, not the cache, so around each job the lines of the job's buffers are
+// written back and dropped: before it, for what the program wrote; after it, for what the core
+// wrote. By address, which reaches every processor (DCCIMVAC), not by set and way.
+//
+
+void _MoveToCoprocessor (unsigned int Value, unsigned int Coprocessor, unsigned int Opcode1, unsigned int Crn, unsigned int Crm, unsigned int Opcode2);
+unsigned int _MoveFromCoprocessor (unsigned int Coprocessor, unsigned int Opcode1, unsigned int Crn, unsigned int Crm, unsigned int Opcode2);
+#pragma intrinsic(_MoveToCoprocessor)
+#pragma intrinsic(_MoveFromCoprocessor)
+
+static VOID
+V3dSyncBo (
+    IN PV3D_DEVICE Device,
+    IN PV3D_BO Bo
+    )
+
+/*++
+
+Routine Description:
+
+    The lines of a buffer out of the data caches, written back first if they
+    were changed. Only a buffer the calling process has mapped has any. Called
+    in that process, with the lock of the device held.
+
+--*/
+
+{
+    ULONG_PTR Address;
+    ULONG_PTR End;
+    ULONG Line;
+
+    if (Bo->UserAddress == NULL || Bo->UserProcess != PsGetCurrentProcess()) {
+        return;
+    }
+
+    Line = 4 << ((_MoveFromCoprocessor(15, 0, 0, 0, 1) >> 16) & 0xF);       // CTR: the smallest line of a data cache
+    Address = (ULONG_PTR)Bo->UserAddress & ~(ULONG_PTR)(Line - 1);
+    End = (ULONG_PTR)Bo->UserAddress + Bo->Pages * PAGE_SIZE;
+    for ( ; Address < End; Address += Line) {
+        _MoveToCoprocessor((unsigned int)Address, 15, 0, 7, 14, 1);         // DCCIMVAC
+    }
+
+    _MoveToCoprocessor(0, 15, 0, 7, 10, 4);                                 // a data synchronisation barrier
+    Device->Stats.SyncedPages += Bo->Pages;
+}
+
+static VOID
+V3dSyncHandles (
+    IN PV3D_DEVICE Device,
+    IN PFILE_OBJECT Owner,
+    IN PULONG Handles,
+    IN ULONG Count
+    )
+
+/*++
+
+Routine Description:
+
+    V3dSyncBo for each buffer of a list of handles, which may lie in the
+    memory of the caller.
+
+--*/
+
+{
+    ULONG Index;
+    PV3D_BO Bo;
+
+    try {
+        for (Index = 0; Index < Count; Index += 1) {
+            Bo = Handles[Index] != 0 ? V3dFindBo(Device, Owner, Handles[Index]) : NULL;
+            if (Bo != NULL) {
+                V3dSyncBo(Device, Bo);
+            }
+        }
+
+    } except (EXCEPTION_EXECUTE_HANDLER) {
+        NOTHING;
+    }
 }
 
 static NTSTATUS
@@ -1424,6 +1507,7 @@ Routine Description:
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
+    V3dSyncHandles(Device, Owner, Handles, Job->bo_handle_count);
     Device->Stats.ClJobs += 1;
     Device->Stats.LastStage = 0;
     Device->Stats.LastCoreStatus = 0;
@@ -1503,6 +1587,7 @@ Routine Description:
     }
 
     ExFreePool(Overflow);
+    V3dSyncHandles(Device, Owner, Handles, Job->bo_handle_count);
     return Status;
 }
 
@@ -1617,7 +1702,10 @@ Routine Description:
         return STATUS_SUCCESS;
 
     case IOCTL_BCMV3D_SUBMIT_TFU:
-        return V3dSubmitTfu(Device, Owner, Buffer);
+        V3dSyncHandles(Device, Owner, ((PBCMV3D_SUBMIT_TFU)Buffer)->bo_handles, 4);
+        Status = V3dSubmitTfu(Device, Owner, Buffer);
+        V3dSyncHandles(Device, Owner, ((PBCMV3D_SUBMIT_TFU)Buffer)->bo_handles, 4);
+        return Status;
 
     case IOCTL_BCMV3D_SUBMIT_CL:
         return V3dSubmitCl(Device, Owner, Buffer);

@@ -146,6 +146,7 @@ typedef struct _BCMV3D_STATS {
     ULONG MmuErrors;            // errors of the memory management unit during frames
     ULONG MmuStatus;            // V3D_MMU_CTL at the last of them
     ULONG MmuVioAddr;           // V3D_MMU_VIO_ADDR at the last of them
+    ULONG SyncedPages;          // pages taken out of the data caches around jobs, in all
 } BCMV3D_STATS, *PBCMV3D_STATS;
 
 #endif // _BCMV3D_
