@@ -110,7 +110,12 @@ port's own; in the component list and the layout):
   chequered cube and sphere, resets the device on the resize, 5.7 frames a second (its OpenGL driver on
   the same softpipe: 3.8). The device's log (PIXPD3D_TRACE=1: pixpd3d8.log) names no command it does not
   know and no shader that fails.
-- **Not on a board yet.** `pi4-test/pi4-d3d-test2.zip` (test-d3d.cmd: adds the catalog of its files,
+- **On the 3D core of a Pi 4 (the user, 2026-12-02, pi4-d3d-test2.zip): all right.** The catalog added and
+  both DLLs "trusted"; `ddtest d3d8hal` on "OpenGL 3.1 Mesa 24.0.9, V3D 4.2.14" at 1920x1080: every pixel
+  as wanted (the DXT1 block among them), **1035 frames in 10 seconds** (the emulator: 58 in 8);
+  `irrtest d3d8` **108.9 frames a second**, `irrtest opengl` on the same core 121.7. The log of the device
+  names nothing it does not know.
+- `pi4-test/pi4-d3d-test2.zip` (test-d3d.cmd: adds the catalog of its files,
   installs d3d8.dll and pixpd3d8.dll, runs `ddtest d3d8hal` and irrtest on Direct3D and on OpenGL).
 - *DXT textures* (the same day): decoded by the device (`surface.cpp` DecodeDxt) when a texture is brought
   to OpenGL, because the 3D core of the Pi 4 has no S3TC; `ddtest d3d8hal` draws a DXT1 block and finds
