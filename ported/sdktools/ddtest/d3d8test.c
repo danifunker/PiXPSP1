@@ -38,6 +38,11 @@ typedef struct _TEX_VERTEX8 {
     float u, v;
 } TEX_VERTEX8;
 
+typedef struct _CUBE_VERTEX8 {
+    float x, y, z;
+    float u, v, w;
+} CUBE_VERTEX8;
+
 static int Failures8;
 
 static void
@@ -129,6 +134,7 @@ Direct3D8Test (
     IDirect3DSurface8 *Back = NULL;
     IDirect3DTexture8 *Texture = NULL;
     IDirect3DTexture8 *Compressed = NULL;
+    IDirect3DCubeTexture8 *Cube = NULL;
     D3DADAPTER_IDENTIFIER8 Identifier;
     D3DDISPLAYMODE Mode;
     D3DPRESENT_PARAMETERS Present;
@@ -138,6 +144,8 @@ Direct3D8Test (
     TEST_VERTEX8 Triangle[3];
     TEX_VERTEX8 Square[4];
     TEX_VERTEX8 Block[4];
+    CUBE_VERTEX8 Side[4];
+    int Face;
     HRESULT Result;
     DWORD End, Start, Frames;
     MSG Message;
@@ -309,6 +317,52 @@ Direct3D8Test (
                            IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLESTRIP, 2, Block, sizeof(TEX_VERTEX8)));
                     IDirect3DDevice8_SetTexture(Device, 0, NULL);
                 }
+
+                //
+                // A cube texture of one texel a face, each face its colour; two squares at the lower
+                // right whose vertices all look along +x (yellow) and along -y (cyan).
+                //
+
+                Result = IDirect3DDevice8_CreateCubeTexture(Device, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &Cube);
+                Check8("CreateCubeTexture(1, A8R8G8B8, managed)", Result);
+                if (SUCCEEDED(Result)) {
+                    static const DWORD FaceColour[6] = { 0xffffff00, 0xffff00ff, 0xffffffff, 0xff00ffff, 0xff808080, 0xff000000 };
+
+                    for (Face = 0; Face < 6; Face++) {
+                        Result = IDirect3DCubeTexture8_LockRect(Cube, (D3DCUBEMAP_FACES)Face, 0, &Locked, NULL, 0);
+                        if (SUCCEEDED(Result)) {
+                            *(DWORD *)Locked.pBits = FaceColour[Face];
+                            IDirect3DCubeTexture8_UnlockRect(Cube, (D3DCUBEMAP_FACES)Face, 0);
+                        } else {
+                            Check8("LockRect(cube face)", Result);
+                        }
+                    }
+
+                    IDirect3DDevice8_SetTexture(Device, 0, (IDirect3DBaseTexture8 *)Cube);
+                    IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                    IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    IDirect3DDevice8_SetTextureStageState(Device, 0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+                    IDirect3DDevice8_SetVertexShader(Device, D3DFVF_XYZ | D3DFVF_TEX1 | D3DFVF_TEXCOORDSIZE3(0));
+                    for (Face = 0; Face < 2; Face++) {
+                        float Left = Face == 0 ? 0.5f : 0.75f;
+
+                        Side[0].x = Left;        Side[0].y = -0.7f;
+                        Side[1].x = Left + 0.2f; Side[1].y = -0.7f;
+                        Side[2].x = Left;        Side[2].y = -0.9f;
+                        Side[3].x = Left + 0.2f; Side[3].y = -0.9f;
+                        for (i = 0; i < 4; i++) {
+                            Side[i].z = 0.25f;
+                            Side[i].u = Face == 0 ? 1.0f : 0.0f;
+                            Side[i].v = Face == 0 ? 0.0f : -1.0f;
+                            Side[i].w = 0.0f;
+                        }
+
+                        Check8(Face == 0 ? "DrawPrimitiveUP(cube texture, +x)" : "DrawPrimitiveUP(cube texture, -y)",
+                               IDirect3DDevice8_DrawPrimitiveUP(Device, D3DPT_TRIANGLESTRIP, 2, Side, sizeof(CUBE_VERTEX8)));
+                    }
+
+                    IDirect3DDevice8_SetTexture(Device, 0, NULL);
+                }
             }
         }
 
@@ -340,6 +394,8 @@ Direct3D8Test (
                     Expect8("the square before the triangle", &Locked, Mode.Format, 200, 14, 0xff0000);
                     Expect8("DXT1, the upper half (red)", &Locked, Mode.Format, 38, 200, 0xff0000);
                     Expect8("DXT1, the lower half (blue)", &Locked, Mode.Format, 38, 235, 0x0000ff);
+                    Expect8("cube texture, +x (yellow)", &Locked, Mode.Format, 205, 230, 0xffff00);
+                    Expect8("cube texture, -y (cyan)", &Locked, Mode.Format, 237, 230, 0x00ffff);
                 }
 
                 IDirect3DSurface8_UnlockRect(Back);
@@ -408,6 +464,7 @@ Direct3D8Test (
         fflush(stdout);
     }
 
+    if (Cube != NULL) IDirect3DCubeTexture8_Release(Cube);
     if (Compressed != NULL) IDirect3DTexture8_Release(Compressed);
     if (Texture != NULL) IDirect3DTexture8_Release(Texture);
     if (Device != NULL) IDirect3DDevice8_Release(Device);
