@@ -1,3 +1,7 @@
 LIBRARY pixpd3d8
 EXPORTS
     D3D8GetSWInfo
+    PixpGetHalProvider7
+    PixpGetHalProvider6
+    PixpGetTextureFormats7
+    PixpGetZBufferFormats7

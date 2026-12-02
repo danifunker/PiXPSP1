@@ -43,11 +43,13 @@ static SURF   *g_BoundRt, *g_BoundZb;
 static BOOL    g_TargetDirty = TRUE, g_StateDirty = TRUE;
 static CTX    *g_Applied;
 static BOOL    g_SaidFvf;
+static SURF   *g_Watch[MAX_STAGES];    // the textures bound whose memory DirectDraw may change
 
 void StateInvalidate(void)
 {
     g_TargetDirty = TRUE;
     g_StateDirty = TRUE;
+    ZeroMemory(g_Watch, sizeof(g_Watch));
 }
 
 //
@@ -57,13 +59,14 @@ void StateTarget(CTX *Ctx)
 {
     SURF *Rt = Ctx->Rt, *Zb = Ctx->Zb;
 
-    if (!g_TargetDirty && g_BoundRt == Rt && g_BoundZb == Zb && !Rt->MemDirty) {
+    BOOL Changed = Rt->MemDirty || (!Rt->Owned && SurfChanged(Rt));
+    if (!g_TargetDirty && g_BoundRt == Rt && g_BoundZb == Zb && !Changed) {
         return;
     }
     if (g_Fbo == 0) {
         p_glGenFramebuffers(1, &g_Fbo);
     }
-    if (Rt->Tex == 0 || !Rt->TexMade || Rt->MemDirty) {
+    if (Rt->Tex == 0 || !Rt->TexMade || Changed) {
         // (its memory first: what the program wrote into a locked target, or nothing yet)
         p_glActiveTexture(GL_TEXTURE0);
         SurfUpload(Rt);
@@ -377,6 +380,8 @@ static BOOL ApplyState(CTX *Ctx)
     BOOL Volatile = FALSE;
     KEY Key;
 
+    ZeroMemory(g_Watch, sizeof(g_Watch));
+
     // the viewport, as a scissor: the vertices are in the coordinates of the target already
     LONG l = Ctx->Vp.dwX, t = Ctx->Vp.dwY, r = l + Ctx->Vp.dwWidth, b = t + Ctx->Vp.dwHeight;
     if (r > (LONG)Rt->Width) r = Rt->Width;
@@ -459,14 +464,20 @@ static BOOL ApplyState(CTX *Ctx)
             SurfUpload(Tex);
         }
         if (!Tex->Owned) {
-            Volatile = TRUE;
+            if (Tex->Gbl != NULL) {
+                g_Watch[i] = Tex;       // looked at before each draw (StateApply)
+            } else {
+                Volatile = TRUE;
+            }
         }
-        BOOL Mips = Tex->LevelCount > 1 && Ts[D3DTSS_MIPFILTER] != D3DTEXF_NONE;
+        // (Direct3D 7 counts the filters between levels from 1: none, point, linear)
+        const DWORD MipFilter = Ctx->Legacy ? (Ts[D3DTSS_MIPFILTER] > 0 ? Ts[D3DTSS_MIPFILTER] - 1 : 0) : Ts[D3DTSS_MIPFILTER];
+        BOOL Mips = Tex->LevelCount > 1 && MipFilter != D3DTEXF_NONE;
         BOOL MinLinear = Ts[D3DTSS_MINFILTER] >= D3DTEXF_LINEAR;
         DWORD Want[6];
         Want[0] = Ts[D3DTSS_MAGFILTER] >= D3DTEXF_LINEAR ? GL_LINEAR : GL_NEAREST;
         Want[1] = !Mips ? (MinLinear ? GL_LINEAR : GL_NEAREST) :
-                  Ts[D3DTSS_MIPFILTER] >= D3DTEXF_LINEAR ? (MinLinear ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR)
+                  MipFilter >= D3DTEXF_LINEAR ? (MinLinear ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR)
                                                          : (MinLinear ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST);
         Want[2] = Address(Ts[D3DTSS_ADDRESSU]);
         Want[3] = Address(Ts[D3DTSS_ADDRESSV]);
@@ -524,6 +535,11 @@ BOOL StateApply(CTX *Ctx, const BYTE *Vertices)
             g_SaidFvf = TRUE;
         }
         return FALSE;
+    }
+    for (UINT i = 0; i < MAX_STAGES && !g_StateDirty; i++) {
+        if (g_Watch[i] != NULL && SurfChanged(g_Watch[i])) {
+            g_StateDirty = TRUE;
+        }
     }
     if ((g_StateDirty || g_Applied != Ctx) && !ApplyState(Ctx)) {
         return FALSE;

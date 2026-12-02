@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx6/d3dim/d3ddev.cpp
+#crlf
+=1 1 403
++    if (hwDesc.dwFlags && IS_HW_DEVICE(this)) {   // PiXP: not the device of the port
+=1 405 50
++    if (hwDesc.dwFlags && IS_HW_DEVICE(this)) {   // PiXP: not the device of the port
+=1 456 2786

@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    ddtest [seconds | full | d3d | d3d8 | d3d8hal [seconds]]: exercises DirectDraw in a window (or full screen: see FullScreenTest) and prints the result of each call.
+    ddtest [seconds | full | d3d | d3dhal [seconds] | d3d3hal [seconds] | d3d8 | d3d8hal [seconds]]: exercises DirectDraw in a window (or full screen: see FullScreenTest) and prints the result of each call.
     What should be seen in the window: a colour gradient stretched over the client area
     (drawn into a system memory surface through Lock, then a stretching Blt to the primary
     surface through a clipper), over it at the top left a green square with a hole where its
@@ -20,6 +20,7 @@ Abstract:
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 #include <ddraw.h>
 #include <d3d.h>
 
@@ -269,12 +270,102 @@ DeviceCallback (
     return D3DENUMRET_OK;
 }
 
+//
+// ddtest d3dhal: the same on the HAL device, which on this port is pixpd3d8.dll (it draws with
+// OpenGL; d3dim700.dll takes it for the HAL), and more: a depth buffer, a square with a texture of
+// 2 x 2 texels in system memory, a second square after two of the texels were written again, a
+// triangle behind the first square; the pixels are looked for in the target. Then frames of a
+// turning triangle for the seconds given, each blitted to the window, counted.
+//
+
+typedef struct _TEX_VERTEX {
+    float x, y, z, rhw;
+    float u, v;
+} TEX_VERTEX;
+
+static DWORD
+Rgb7 (
+    const DDSURFACEDESC2 *Desc,
+    int x,
+    int y
+    )
+{
+    const DDPIXELFORMAT *Format = &Desc->ddpfPixelFormat;
+    DWORD Value = 0, Part[3], Mask[3];
+    int i;
+
+    CopyMemory(&Value, (const BYTE *)Desc->lpSurface + y * Desc->lPitch + x * (Format->dwRGBBitCount / 8),
+               Format->dwRGBBitCount / 8);
+    Mask[0] = Format->dwRBitMask; Mask[1] = Format->dwGBitMask; Mask[2] = Format->dwBBitMask;
+    for (i = 0; i < 3; i++) {
+        DWORD Shift = 0, Top = Mask[i];
+
+        while (Top != 0 && (Top & 1) == 0) { Top >>= 1; Shift += 1; }
+        Part[i] = Top != 0 ? ((Value & Mask[i]) >> Shift) * 255 / Top : 0;
+    }
+
+    return Part[0] << 16 | Part[1] << 8 | Part[2];
+}
+
+static void
+Expect7 (
+    const char *What,
+    const DDSURFACEDESC2 *Desc,
+    int x,
+    int y,
+    DWORD Wanted
+    )
+{
+    DWORD Pixel = Rgb7(Desc, x, y);
+    BOOL Good = TRUE;
+    int i;
+
+    for (i = 0; i < 24; i += 8) {
+        int Difference = (int)((Pixel >> i) & 255) - (int)((Wanted >> i) & 255);
+        if (Difference < -24 || Difference > 24) {
+            Good = FALSE;
+        }
+    }
+
+    printf("  %-34s (%3d,%3d) %06lx, wanted %06lx  %s\n", What, x, y, Pixel, Wanted, Good ? "ok" : "WRONG");
+    if (!Good) {
+        Failures += 1;
+    }
+}
+
+static void
+Square7 (
+    TEX_VERTEX *Square,
+    float Left,
+    float Top,
+    float Size,
+    float z
+    )
+{
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        Square[i].x = Left + ((i & 1) ? Size : 0.0f);
+        Square[i].y = Top + ((i & 2) ? Size : 0.0f);
+        Square[i].z = z;
+        Square[i].rhw = 1.0f;
+        Square[i].u = (i & 1) ? 1.0f : 0.0f;
+        Square[i].v = (i & 2) ? 1.0f : 0.0f;
+    }
+}
+
 static int
 Direct3DTest (
     HWND Window,
-    DWORD Seconds
+    DWORD Seconds,
+    BOOL Hal
     )
 {
+    LPDIRECTDRAWSURFACE7 Depth = NULL;
+    LPDIRECTDRAWSURFACE7 Texture = NULL;
+    TEX_VERTEX Square[4];
+    DWORD Start, Frames;
+    int i;
     LPDIRECTDRAW7 DirectDraw = NULL;
     LPDIRECTDRAWSURFACE7 Primary = NULL;
     LPDIRECTDRAWSURFACE7 Target = NULL;
@@ -321,14 +412,45 @@ Direct3DTest (
     }
 
     Check("EnumDevices", IDirect3D7_EnumDevices(Direct3D, DeviceCallback, NULL));
-    Result = IDirect3D7_CreateDevice(Direct3D, &IID_IDirect3DRGBDevice, Target, &Device);
-    Check("CreateDevice(RGB)", Result);
+    if (Hal) {
+        ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+        Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
+        Desc.ddsCaps.dwCaps = DDSCAPS_ZBUFFER | DDSCAPS_SYSTEMMEMORY;
+        Desc.dwWidth = 256; Desc.dwHeight = 256;
+        Desc.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+        Desc.ddpfPixelFormat.dwFlags = DDPF_ZBUFFER;
+        Desc.ddpfPixelFormat.dwZBufferBitDepth = 16;
+        Desc.ddpfPixelFormat.dwZBitMask = 0xffff;
+        Result = IDirectDraw7_CreateSurface(DirectDraw, &Desc, &Depth, NULL);
+        Check("CreateSurface(depth buffer, 16 bits)", Result);
+        if (SUCCEEDED(Result)) {
+            Check("AddAttachedSurface(depth buffer)", IDirectDrawSurface7_AddAttachedSurface(Target, Depth));
+        }
+
+        ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+        Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
+        Desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY;
+        Desc.dwWidth = 2; Desc.dwHeight = 2;
+        Desc.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+        Desc.ddpfPixelFormat.dwFlags = DDPF_RGB | DDPF_ALPHAPIXELS;
+        Desc.ddpfPixelFormat.dwRGBBitCount = 32;
+        Desc.ddpfPixelFormat.dwRBitMask = 0x00ff0000;
+        Desc.ddpfPixelFormat.dwGBitMask = 0x0000ff00;
+        Desc.ddpfPixelFormat.dwBBitMask = 0x000000ff;
+        Desc.ddpfPixelFormat.dwRGBAlphaBitMask = 0xff000000;
+        Result = IDirectDraw7_CreateSurface(DirectDraw, &Desc, &Texture, NULL);
+        Check("CreateSurface(texture 2 x 2, 32 bits)", Result);
+    }
+
+    Result = IDirect3D7_CreateDevice(Direct3D, Hal ? &IID_IDirect3DHALDevice : &IID_IDirect3DRGBDevice, Target, &Device);
+    Check(Hal ? "CreateDevice(HAL)" : "CreateDevice(RGB)", Result);
     if (SUCCEEDED(Result)) {
         ZeroMemory(&Viewport, sizeof(Viewport));
         Viewport.dwWidth = 256; Viewport.dwHeight = 256;
         Viewport.dvMinZ = 0.0f; Viewport.dvMaxZ = 1.0f;
         Check("SetViewport", IDirect3DDevice7_SetViewport(Device, &Viewport));
-        Check("Clear(blue)", IDirect3DDevice7_Clear(Device, 0, NULL, D3DCLEAR_TARGET, 0x000000ff, 1.0f, 0));
+        Check("Clear(blue)", IDirect3DDevice7_Clear(Device, 0, NULL, D3DCLEAR_TARGET | (Depth != NULL ? D3DCLEAR_ZBUFFER : 0),
+                                                    0x000000ff, 1.0f, 0));
 
         Triangle[0].x = 128.0f; Triangle[0].y = 20.0f;  Triangle[0].Colour = 0x00ff0000;
         Triangle[1].x = 236.0f; Triangle[1].y = 236.0f; Triangle[1].Colour = 0x0000ff00;
@@ -340,6 +462,58 @@ Direct3DTest (
         Check("SetRenderState(shade mode, Gouraud)", IDirect3DDevice7_SetRenderState(Device, D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD));
         Check("DrawPrimitive(one triangle)",
               IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLELIST, D3DFVF_XYZRHW | D3DFVF_DIFFUSE, Triangle, 3, 0));
+        if (Hal && Texture != NULL) {
+            DDSURFACEDESC2 Locked;
+
+            ZeroMemory(&Locked, sizeof(Locked)); Locked.dwSize = sizeof(Locked);
+            Result = IDirectDrawSurface7_Lock(Texture, NULL, &Locked, DDLOCK_WAIT, NULL);
+            Check("Lock(texture)", Result);
+            if (SUCCEEDED(Result)) {
+                DWORD *Row0 = (DWORD *)Locked.lpSurface, *Row1 = (DWORD *)((BYTE *)Locked.lpSurface + Locked.lPitch);
+
+                Row0[0] = 0xffff0000; Row0[1] = 0xff00ff00;
+                Row1[0] = 0xff0000ff; Row1[1] = 0xffffffff;
+                IDirectDrawSurface7_Unlock(Texture, NULL);
+            }
+
+            IDirect3DDevice7_SetRenderState(Device, D3DRENDERSTATE_ZENABLE, Depth != NULL);
+            IDirect3DDevice7_SetRenderState(Device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
+            Check("SetTexture", IDirect3DDevice7_SetTexture(Device, 0, Texture));
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_MAGFILTER, D3DTFG_POINT);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_MINFILTER, D3DTFN_POINT);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_MIPFILTER, D3DTFP_NONE);
+            Square7(Square, 192.0f, 12.0f, 52.0f, 0.25f);
+            Check("DrawPrimitive(textured square)",
+                  IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLESTRIP, D3DFVF_XYZRHW | D3DFVF_TEX1, Square, 4, 0));
+
+            // (the texture written again, with nothing said to Direct3D: yellow and cyan above)
+            ZeroMemory(&Locked, sizeof(Locked)); Locked.dwSize = sizeof(Locked);
+            if (SUCCEEDED(IDirectDrawSurface7_Lock(Texture, NULL, &Locked, DDLOCK_WAIT, NULL))) {
+                ((DWORD *)Locked.lpSurface)[0] = 0xffffff00;
+                ((DWORD *)Locked.lpSurface)[1] = 0xff00ffff;
+                IDirectDrawSurface7_Unlock(Texture, NULL);
+            }
+
+            Square7(Square, 12.0f, 192.0f, 52.0f, 0.25f);
+            Check("DrawPrimitive(square, texture rewritten)",
+                  IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLESTRIP, D3DFVF_XYZRHW | D3DFVF_TEX1, Square, 4, 0));
+
+            // (a white triangle behind the first square: the depth test keeps it out of it)
+            IDirect3DDevice7_SetTexture(Device, 0, NULL);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+            Triangle[0].x = 150.0f; Triangle[0].y = 8.0f;
+            Triangle[1].x = 250.0f; Triangle[1].y = 8.0f;
+            Triangle[2].x = 150.0f; Triangle[2].y = 40.0f;
+            Triangle[0].z = Triangle[1].z = Triangle[2].z = 0.75f;
+            Triangle[0].Colour = Triangle[1].Colour = Triangle[2].Colour = 0x00ffffff;
+            Check("DrawPrimitive(triangle behind)",
+                  IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLELIST, D3DFVF_XYZRHW | D3DFVF_DIFFUSE, Triangle, 3, 0));
+        }
+
         Check("EndScene", IDirect3DDevice7_EndScene(Device));
 
         ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
@@ -351,8 +525,27 @@ Direct3DTest (
 
             CopyMemory(&Corner, (BYTE *)Desc.lpSurface + 4 * Desc.lPitch + 4 * Bytes, Bytes);
             CopyMemory(&Middle, (BYTE *)Desc.lpSurface + 160 * Desc.lPitch + 128 * Bytes, Bytes);
+            if (Hal) {
+                Expect7("the clear", &Desc, 4, 250, 0x0000ff);
+                Expect7("texel red", &Desc, 203, 23, 0xff0000);
+                Expect7("texel green", &Desc, 232, 23, 0x00ff00);
+                Expect7("texel blue", &Desc, 203, 52, 0x0000ff);
+                Expect7("texel white", &Desc, 232, 52, 0xffffff);
+                Expect7("rewritten texel (yellow)", &Desc, 23, 203, 0xffff00);
+                Expect7("rewritten texel (cyan)", &Desc, 52, 203, 0x00ffff);
+                Expect7("the triangle behind (white)", &Desc, 160, 12, 0xffffff);
+                Expect7("the square before it (red)", &Desc, 200, 14, 0xff0000);
+            }
+
             IDirectDrawSurface7_Unlock(Target, NULL);
             Blue = PixelOf(&Desc.ddpfPixelFormat, 0, 0, 255);
+            if (Hal && Bytes == 4) {
+                // (the byte of a 32 bit pixel that is no colour: the rasterizers leave the clear colour's there,
+                // a device that draws with OpenGL has it full)
+                Corner &= 0x00ffffff;
+                Middle &= 0x00ffffff;
+            }
+
             printf("  pixel at the corner %08lx (the clear: %08lx), in the triangle %08lx\n", Corner, Blue, Middle);
             printf("%-44s %s\n", "the corner is the clear colour", Corner == Blue ? "ok" : "WRONG");
             printf("%-44s %s\n", "the triangle was drawn", Middle != Blue ? "ok" : "WRONG");
@@ -372,6 +565,235 @@ Direct3DTest (
 
     printf("%d call(s) failed\n", Failures);
     fflush(stdout);
+    Start = GetTickCount();
+    End = Start + Seconds * 1000;
+    Frames = 0;
+    while ((LONG)(End - GetTickCount()) > 0) {
+        while (PeekMessage(&Message, NULL, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&Message);
+            DispatchMessage(&Message);
+        }
+
+        if (Hal && Device != NULL && Primary != NULL) {
+            float Angle = (GetTickCount() - Start) * 0.002f;
+
+            IDirect3DDevice7_Clear(Device, 0, NULL, D3DCLEAR_TARGET | (Depth != NULL ? D3DCLEAR_ZBUFFER : 0), 0x00203040, 1.0f, 0);
+            IDirect3DDevice7_BeginScene(Device);
+            for (i = 0; i < 3; i++) {
+                Triangle[i].x = 128.0f + 100.0f * (float)cos(Angle + i * 2.0944f);
+                Triangle[i].y = 128.0f + 100.0f * (float)sin(Angle + i * 2.0944f);
+                Triangle[i].z = 0.5f;
+                Triangle[i].Colour = i == 0 ? 0x00ff0000 : i == 1 ? 0x0000ff00 : 0x000000ff;
+            }
+
+            IDirect3DDevice7_SetTexture(Device, 0, NULL);
+            IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+            IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLELIST, D3DFVF_XYZRHW | D3DFVF_DIFFUSE, Triangle, 3, 0);
+            if (Texture != NULL) {
+                IDirect3DDevice7_SetTexture(Device, 0, Texture);
+                IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                Square7(Square, 192.0f, 12.0f, 52.0f, 0.25f);
+                IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLESTRIP, D3DFVF_XYZRHW | D3DFVF_TEX1, Square, 4, 0);
+            }
+
+            IDirect3DDevice7_EndScene(Device);
+            GetClientRect(Window, &Dest);
+            Origin.x = 0; Origin.y = 0;
+            ClientToScreen(Window, &Origin);
+            OffsetRect(&Dest, Origin.x, Origin.y);
+            IDirectDrawSurface7_Blt(Primary, &Dest, Target, NULL, DDBLT_WAIT, NULL);
+            Frames += 1;
+        } else {
+            Sleep(50);
+        }
+    }
+
+    if (Hal && Seconds != 0) {
+        printf("%lu frames in %lu seconds\n", Frames, Seconds);
+        fflush(stdout);
+    }
+
+    if (Device != NULL) IDirect3DDevice7_Release(Device);
+    if (Texture != NULL) IDirectDrawSurface7_Release(Texture);
+    if (Depth != NULL) IDirectDrawSurface7_Release(Depth);
+    if (Direct3D != NULL) IDirect3D7_Release(Direct3D);
+    if (Target != NULL) IDirectDrawSurface7_Release(Target);
+    if (Clipper != NULL) IDirectDrawClipper_Release(Clipper);
+    if (Primary != NULL) IDirectDrawSurface7_Release(Primary);
+    IDirectDraw7_Release(DirectDraw);
+    return Failures != 0;
+}
+
+//
+// ddtest d3d3hal: the HAL device through the interfaces of Direct3D 6 (IDirect3D3, IDirect3DDevice3,
+// d3dim.dll), as programs of that time and before use it: a viewport object that clears, vertices of
+// the fixed transformed format, a texture object of a surface, and the texture blending and filtering
+// set by the render states of Direct3D 5.
+//
+
+static int
+Direct3D3Test (
+    HWND Window,
+    DWORD Seconds
+    )
+{
+    LPDIRECTDRAW DirectDraw1 = NULL;
+    LPDIRECTDRAW4 DirectDraw = NULL;
+    LPDIRECTDRAWSURFACE4 Primary = NULL, Target = NULL, Surface = NULL;
+    LPDIRECTDRAWCLIPPER Clipper = NULL;
+    LPDIRECT3D3 Direct3D = NULL;
+    LPDIRECT3DDEVICE3 Device = NULL;
+    LPDIRECT3DVIEWPORT3 View = NULL;
+    LPDIRECT3DTEXTURE2 Texture = NULL;
+    DDSURFACEDESC2 Desc;
+    D3DVIEWPORT2 Viewport;
+    D3DRECT Area;
+    D3DTLVERTEX Vertex[4];
+    HRESULT Result;
+    RECT Dest;
+    POINT Origin;
+    DWORD End;
+    MSG Message;
+    int i;
+
+    Result = DirectDrawCreate(NULL, &DirectDraw1, NULL);
+    Check("DirectDrawCreate", Result);
+    if (FAILED(Result)) {
+        return 1;
+    }
+
+    Result = IDirectDraw_QueryInterface(DirectDraw1, &IID_IDirectDraw4, (VOID **)&DirectDraw);
+    Check("QueryInterface(IID_IDirectDraw4)", Result);
+    if (FAILED(Result)) {
+        return 1;
+    }
+
+    Check("SetCooperativeLevel(DDSCL_NORMAL)", IDirectDraw4_SetCooperativeLevel(DirectDraw, Window, DDSCL_NORMAL));
+    ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+    Desc.dwFlags = DDSD_CAPS;
+    Desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+    Check("CreateSurface(primary)", IDirectDraw4_CreateSurface(DirectDraw, &Desc, &Primary, NULL));
+    if (Primary != NULL && SUCCEEDED(IDirectDraw4_CreateClipper(DirectDraw, 0, &Clipper, NULL))) {
+        IDirectDrawClipper_SetHWnd(Clipper, 0, Window);
+        IDirectDrawSurface4_SetClipper(Primary, Clipper);
+    }
+
+    ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+    Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+    Desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
+    Desc.dwWidth = 256; Desc.dwHeight = 256;
+    Check("CreateSurface(256x256, 3D device)", IDirectDraw4_CreateSurface(DirectDraw, &Desc, &Target, NULL));
+
+    ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+    Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
+    Desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY;
+    Desc.dwWidth = 2; Desc.dwHeight = 2;
+    Desc.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+    Desc.ddpfPixelFormat.dwFlags = DDPF_RGB | DDPF_ALPHAPIXELS;
+    Desc.ddpfPixelFormat.dwRGBBitCount = 32;
+    Desc.ddpfPixelFormat.dwRBitMask = 0x00ff0000;
+    Desc.ddpfPixelFormat.dwGBitMask = 0x0000ff00;
+    Desc.ddpfPixelFormat.dwBBitMask = 0x000000ff;
+    Desc.ddpfPixelFormat.dwRGBAlphaBitMask = 0xff000000;
+    Result = IDirectDraw4_CreateSurface(DirectDraw, &Desc, &Surface, NULL);
+    Check("CreateSurface(texture 2 x 2, 32 bits)", Result);
+    if (SUCCEEDED(Result)) {
+        ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+        if (SUCCEEDED(IDirectDrawSurface4_Lock(Surface, NULL, &Desc, DDLOCK_WAIT, NULL))) {
+            DWORD *Row0 = (DWORD *)Desc.lpSurface, *Row1 = (DWORD *)((BYTE *)Desc.lpSurface + Desc.lPitch);
+
+            Row0[0] = 0xffff0000; Row0[1] = 0xff00ff00;
+            Row1[0] = 0xff0000ff; Row1[1] = 0xffffffff;
+            IDirectDrawSurface4_Unlock(Surface, NULL);
+        }
+
+        Check("QueryInterface(IID_IDirect3DTexture2)",
+              IDirectDrawSurface4_QueryInterface(Surface, &IID_IDirect3DTexture2, (VOID **)&Texture));
+    }
+
+    Result = IDirectDraw4_QueryInterface(DirectDraw, &IID_IDirect3D3, (VOID **)&Direct3D);
+    Check("QueryInterface(IID_IDirect3D3)", Result);
+    if (FAILED(Result) || Target == NULL) {
+        printf("%d call(s) failed\n", Failures);
+        return 1;
+    }
+
+    Result = IDirect3D3_CreateDevice(Direct3D, &IID_IDirect3DHALDevice, Target, &Device, NULL);
+    Check("CreateDevice(HAL, IDirect3DDevice3)", Result);
+    if (SUCCEEDED(Result)) {
+        Check("CreateViewport", IDirect3D3_CreateViewport(Direct3D, &View, NULL));
+        if (View != NULL) {
+            Check("AddViewport", IDirect3DDevice3_AddViewport(Device, View));
+            ZeroMemory(&Viewport, sizeof(Viewport));
+            Viewport.dwSize = sizeof(Viewport);
+            Viewport.dwWidth = 256; Viewport.dwHeight = 256;
+            Viewport.dvClipX = -1.0f; Viewport.dvClipY = 1.0f;
+            Viewport.dvClipWidth = 2.0f; Viewport.dvClipHeight = 2.0f;
+            Viewport.dvMinZ = 0.0f; Viewport.dvMaxZ = 1.0f;
+            Check("SetViewport2", IDirect3DViewport3_SetViewport2(View, &Viewport));
+            Check("SetCurrentViewport", IDirect3DDevice3_SetCurrentViewport(Device, View));
+            Area.x1 = 0; Area.y1 = 0; Area.x2 = 256; Area.y2 = 256;
+            Check("Viewport Clear2(blue)", IDirect3DViewport3_Clear2(View, 1, &Area, D3DCLEAR_TARGET, 0x000000ff, 1.0f, 0));
+        }
+
+        ZeroMemory(Vertex, sizeof(Vertex));
+        Vertex[0].sx = 128.0f; Vertex[0].sy = 20.0f;  Vertex[0].color = 0xffff0000;
+        Vertex[1].sx = 236.0f; Vertex[1].sy = 236.0f; Vertex[1].color = 0xff00ff00;
+        Vertex[2].sx = 20.0f;  Vertex[2].sy = 236.0f; Vertex[2].color = 0xff0000ff;
+        for (i = 0; i < 3; i++) {
+            Vertex[i].sz = 0.5f; Vertex[i].rhw = 1.0f;
+        }
+
+        Check("BeginScene", IDirect3DDevice3_BeginScene(Device));
+        IDirect3DDevice3_SetRenderState(Device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
+        IDirect3DDevice3_SetRenderState(Device, D3DRENDERSTATE_ZENABLE, FALSE);
+        Check("DrawPrimitive(triangle, D3DTLVERTEX)",
+              IDirect3DDevice3_DrawPrimitive(Device, D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, Vertex, 3, 0));
+        if (Texture != NULL) {
+            Check("SetTexture", IDirect3DDevice3_SetTexture(Device, 0, Texture));
+            Check("SetRenderState(TEXTUREMAPBLEND, decal)",
+                  IDirect3DDevice3_SetRenderState(Device, D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_DECAL));
+            IDirect3DDevice3_SetRenderState(Device, D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_NEAREST);
+            IDirect3DDevice3_SetRenderState(Device, D3DRENDERSTATE_TEXTUREMIN, D3DFILTER_NEAREST);
+            for (i = 0; i < 4; i++) {
+                Vertex[i].sx = 192.0f + ((i & 1) ? 52.0f : 0.0f);
+                Vertex[i].sy = 12.0f + ((i & 2) ? 52.0f : 0.0f);
+                Vertex[i].sz = 0.25f; Vertex[i].rhw = 1.0f;
+                Vertex[i].color = 0xffffffff; Vertex[i].specular = 0;
+                Vertex[i].tu = (i & 1) ? 1.0f : 0.0f;
+                Vertex[i].tv = (i & 2) ? 1.0f : 0.0f;
+            }
+
+            Check("DrawPrimitive(textured square)",
+                  IDirect3DDevice3_DrawPrimitive(Device, D3DPT_TRIANGLESTRIP, D3DFVF_TLVERTEX, Vertex, 4, 0));
+        }
+
+        Check("EndScene", IDirect3DDevice3_EndScene(Device));
+
+        ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
+        Result = IDirectDrawSurface4_Lock(Target, NULL, &Desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL);
+        Check("Lock(target)", Result);
+        if (SUCCEEDED(Result)) {
+            Expect7("the clear", &Desc, 4, 250, 0x0000ff);
+            Expect7("the top of the triangle (red)", &Desc, 128, 36, 0xff0000);
+            Expect7("texel red", &Desc, 203, 23, 0xff0000);
+            Expect7("texel green", &Desc, 232, 23, 0x00ff00);
+            Expect7("texel blue", &Desc, 203, 52, 0x0000ff);
+            Expect7("texel white", &Desc, 232, 52, 0xffffff);
+            IDirectDrawSurface4_Unlock(Target, NULL);
+        }
+    }
+
+    if (Primary != NULL && Target != NULL) {
+        GetClientRect(Window, &Dest);
+        Origin.x = 0; Origin.y = 0;
+        ClientToScreen(Window, &Origin);
+        OffsetRect(&Dest, Origin.x, Origin.y);
+        Check("Blt(target to primary)", IDirectDrawSurface4_Blt(Primary, &Dest, Target, NULL, DDBLT_WAIT, NULL));
+    }
+
+    printf("%d call(s) failed\n", Failures);
+    fflush(stdout);
     End = GetTickCount() + Seconds * 1000;
     while ((LONG)(End - GetTickCount()) > 0) {
         while (PeekMessage(&Message, NULL, 0, 0, PM_REMOVE)) {
@@ -382,13 +804,48 @@ Direct3DTest (
         Sleep(50);
     }
 
-    if (Device != NULL) IDirect3DDevice7_Release(Device);
-    if (Direct3D != NULL) IDirect3D7_Release(Direct3D);
-    if (Target != NULL) IDirectDrawSurface7_Release(Target);
+    if (Texture != NULL) IDirect3DTexture2_Release(Texture);
+    if (View != NULL) IDirect3DViewport3_Release(View);
+    if (Device != NULL) IDirect3DDevice3_Release(Device);
+    if (Direct3D != NULL) IDirect3D3_Release(Direct3D);
+    if (Surface != NULL) IDirectDrawSurface4_Release(Surface);
+    if (Target != NULL) IDirectDrawSurface4_Release(Target);
     if (Clipper != NULL) IDirectDrawClipper_Release(Clipper);
-    if (Primary != NULL) IDirectDrawSurface7_Release(Primary);
-    IDirectDraw7_Release(DirectDraw);
+    if (Primary != NULL) IDirectDrawSurface4_Release(Primary);
+    IDirectDraw4_Release(DirectDraw);
+    IDirectDraw_Release(DirectDraw1);
     return Failures != 0;
+}
+
+//
+// A fault: where, and where the modules of Direct3D lie, so that the address can be looked up in a map.
+//
+
+static LONG WINAPI
+Fault (
+    EXCEPTION_POINTERS *Info
+    )
+{
+    static const char *Modules[] = { "ddtest.exe", "pixpd3d8.dll", "pixpgl.dll", "d3dim.dll", "d3dim700.dll", "d3d8.dll", "ddraw.dll", "opengl32.dll" };
+    int i;
+
+    printf("FAULT %08lx at %p, address %08lx; pc %08lx lr %08lx sp %08lx\n", Info->ExceptionRecord->ExceptionCode,
+           Info->ExceptionRecord->ExceptionAddress,
+           Info->ExceptionRecord->NumberParameters >= 2 ? (unsigned long)Info->ExceptionRecord->ExceptionInformation[1] : 0,
+           Info->ContextRecord->Pc, Info->ContextRecord->Lr, Info->ContextRecord->Sp);
+    for (i = 0; i < sizeof(Modules) / sizeof(Modules[0]); i++) {
+        HMODULE Module = GetModuleHandleA(Modules[i]);
+        if (Module != NULL) {
+            printf("  %s at %p\n", Modules[i], (void *)Module);
+        }
+    }
+
+    for (i = 0; i < 24; i++) {
+        printf("  stack %08lx\n", ((unsigned long *)Info->ContextRecord->Sp)[i]);
+    }
+
+    fflush(stdout);
+    return EXCEPTION_EXECUTE_HANDLER;
 }
 
 int __cdecl
@@ -416,6 +873,8 @@ main (
     DWORD x, y, BytesPerPixel;
     MSG Message;
 
+    SetUnhandledExceptionFilter(Fault);
+    setvbuf(stdout, NULL, _IONBF, 0);
     ZeroMemory(&Class, sizeof(Class));
     Class.lpfnWndProc = WindowProc;
     Class.hInstance = GetModuleHandle(NULL);
@@ -437,7 +896,15 @@ main (
     }
 
     if (argc > 1 && lstrcmpiA(argv[1], "d3d") == 0) {
-        return Direct3DTest(Window, 25);
+        return Direct3DTest(Window, 25, FALSE);
+    }
+
+    if (argc > 1 && lstrcmpiA(argv[1], "d3d3hal") == 0) {
+        return Direct3D3Test(Window, argc > 2 ? atoi(argv[2]) : 5);
+    }
+
+    if (argc > 1 && lstrcmpiA(argv[1], "d3dhal") == 0) {
+        return Direct3DTest(Window, argc > 2 ? atoi(argv[2]) : 10, TRUE);
     }
 
     if (argc > 1 && lstrcmpiA(argv[1], "d3d8") == 0) {

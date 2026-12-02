@@ -128,3 +128,34 @@ port's own; in the component list and the layout):
   anisotropic filtering; multisampling. Direct3D 7 and earlier (DirectDraw's `d3dim`) still draw in
   software. A frame is read back and shown by the run-time through GDI, as OpenGL's frames are: the
   flip of the display driver would serve both.
+
+## Direct3D 7 and before on the same device (2026-12-02, the user: "Cube textures, then D3D and earlier")
+
+d3dim700.dll (Direct3D 7) and d3dim.dll (6 and before) take every device from a "HAL provider"
+(`d3d\dx7\inc\halprov.h`): the rasterizers are providers inside them, the reference device one in
+d3dref.dll. pixpd3d8.dll is one more (`dx7.cpp`: `PixpGetHalProvider7`, `PixpGetHalProvider6`), and
+both DLLs give it for IID_IDirect3DHALDevice (`rast\d3dif\swprov.cpp`; in the front ends the places that
+take the HAL device for a driver of DirectDraw's: `dx7\fe\d3ddev.cpp`, `dp2hal.cpp`, `d3dcreat.cpp`;
+`dx6\d3dim\dp2hal.cpp`, `haldrv.cpp`, `d3ddev.cpp`, `d3dcreat.cpp`).
+
+- It is driven as a device of the DirectX 6 kind, as the rasterizers are: DrawPrimitives2 with the draw
+  commands of that time (a start vertex and a count; 16 bit indices in the stream; the clipper's fans
+  and lines with their vertices in the stream; the points, lines and triangles of an execute buffer),
+  and callbacks for the target, the clear, the scene and the textures. The render states of Direct3D 5
+  for the one texture (handle, blend, filters, address) are taken as the stage states they became.
+- **The surfaces are DirectDraw's, in system memory** (DirectDraw has no driver here). The device keeps a
+  record of each it is shown (target, depth buffer, texture and its levels) and brings its memory to
+  the OpenGL texture when DirectDraw's count of the changes of its contents (dwContentsStamp, which
+  the device sets going) has moved: a texture or a target the program locks, blits to or draws on with
+  GDI is seen again at the next draw, with no word from Direct3D. The frame is read back into the
+  target's memory at the end of the scene, where DirectDraw flips or blits it from.
+- **In the emulator**: `ddtest d3dhal` (Direct3D 7: depth buffer, a 2 x 2 texture, the same texture
+  after two texels were written again, a triangle behind) and `ddtest d3d3hal` (IDirect3DDevice3: a
+  viewport object that clears, D3DTLVERTEX, a texture object, TEXTUREMAPBLEND and the old filter states)
+  find every pixel they look for; `ddtest d3d8hal` as before. Not yet on a board:
+  pi4-test/pi4-d3d-test3.zip.
+- *Not there*: colour keyed textures (D3DRENDERSTATE_COLORKEYENABLE: common in games of that time);
+  palettized textures; a program that asks DirectDraw for surfaces in video memory is refused by
+  DirectDraw before Direct3D is asked (DirectDraw has no driver: its capabilities say so); a target the
+  program reads in the middle of a scene has the frame only after the scene's end; the ramp and MMX
+  device names are the rasterizers still.

@@ -1,0 +1,42 @@
+#ntdiff nt/multimedia/directx/dxg/d3d/dx6/rast/d3dif/swprov.cpp
+#crlf
+=1 1 559
++// PiXP: the display driver of the port has no Direct3D, and DirectDraw no driver at all. The HAL
++// device is a provider in a DLL, as the reference device is one in d3dref.dll: pixpd3d8.dll, the
++// port's Direct3D device, which draws with OpenGL. It is driven as the rasterizers here are (a device
++// of the DirectX 6 kind on surfaces in system memory), so the front end does not take it for a driver
++// of DirectDraw's (fe\d3ddev.cpp, dp2hal.cpp, d3dcreat.cpp ask PixpHalProviderPresent).
++static HINSTANCE g_hPixpDevice;
++static BOOL g_bPixpDeviceTried;
++
++static FARPROC PixpDeviceProc(const char *pszName)
++{
++    if (!g_bPixpDeviceTried)
++    {
++        g_bPixpDeviceTried = TRUE;
++        g_hPixpDevice = LoadLibraryA("pixpd3d8.dll");
++    }
++    return g_hPixpDevice != NULL ? GetProcAddress(g_hPixpDevice, pszName) : NULL;
++}
++
++BOOL PixpHalProviderPresent(void)
++{
++    return PixpDeviceProc("PixpGetHalProvider6") != NULL;
++}
+=1 559 46
++    else if (IsEqualIID(riid, IID_IDirect3DHALDevice) && PixpHalProviderPresent())
++    {
++        // PiXP: the device of the port (above)
++        ((HRESULT (APIENTRY *)(void **))PixpDeviceProc("PixpGetHalProvider6"))((void **)ppHalProvider);
++        return S_OK;
+=1 604 82
++    if (IsEqualIID(riid, IID_IDirect3DHALDevice) && PixpHalProviderPresent())    // PiXP
++    {
++        return ((DWORD (APIENTRY *)(LPDDSURFACEDESC *))PixpDeviceProc("PixpGetTextureFormats7"))(lplpddsd);
++    }
+=1 686 45
++    if (IsEqualIID(riid, IID_IDirect3DHALDevice) && PixpHalProviderPresent())    // PiXP
++    {
++        return ((DWORD (APIENTRY *)(DDPIXELFORMAT **))PixpDeviceProc("PixpGetZBufferFormats7"))(ppDDPF);
++    }
+=1 731 31
