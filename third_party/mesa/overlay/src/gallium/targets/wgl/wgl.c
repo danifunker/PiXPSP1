@@ -79,12 +79,17 @@ static bool use_zink = false;
 struct renderonly;
 struct pipe_screen *v3d_screen_create(int fd, const struct pipe_screen_config *config, struct renderonly *ro);
 int pixp_v3d_open(void);
+bool pixp_v3d_take_damage(struct pipe_resource *prsc, struct pipe_box *box);   /* v3d_resource.c */
 static bool use_v3d = false;
 static struct pipe_context *v3d_present_context = NULL;
 
 /* The picture is read back through a transfer, which waits for the jobs that draw it and takes it
- * out of the tiled order of the core, and goes to the window by GDI.
+ * out of the tiled order of the core, and goes to the window by GDI. A window that shows this
+ * picture already gets only what has changed in it since (the damage the driver keeps): a program
+ * that draws without a back buffer and flushes after every small step, as the 3D Pipes saver does
+ * thousands of times before its first pipe, had the whole screen read back and drawn each time.
  */
+static struct { HWND window; struct pipe_resource *shown; } pixp_v3d_windows[16];
 static void
 pixp_v3d_present(struct pipe_screen *screen, struct pipe_context *ctx, struct pipe_resource *res, HDC hDC)
 {
@@ -101,7 +106,30 @@ pixp_v3d_present(struct pipe_screen *screen, struct pipe_context *ctx, struct pi
          return;
    }
 
-   u_box_2d(0, 0, res->width0, res->height0, &box);
+   {
+      HWND window = WindowFromDC(hDC);
+      bool damaged = pixp_v3d_take_damage(res, &box);
+      unsigned slot, use = 0;
+      bool same = false;
+
+      for (slot = 0; slot < ARRAY_SIZE(pixp_v3d_windows); slot++) {
+         if (pixp_v3d_windows[slot].window == window) {
+            same = pixp_v3d_windows[slot].shown == res;
+            use = slot;
+            break;
+         }
+         if (pixp_v3d_windows[slot].window == NULL || !IsWindow(pixp_v3d_windows[slot].window))
+            use = slot;
+      }
+
+      pixp_v3d_windows[use].window = window;
+      pixp_v3d_windows[use].shown = res;
+      if (!same || window == NULL)
+         u_box_2d(0, 0, res->width0, res->height0, &box);
+      else if (!damaged)
+         return;
+   }
+
    map = ctx->texture_map(ctx, res, 0, PIPE_MAP_READ, &box, &transfer);
    if (!map)
       return;
@@ -109,7 +137,7 @@ pixp_v3d_present(struct pipe_screen *screen, struct pipe_context *ctx, struct pi
    memset(&bmi, 0, sizeof(bmi));
    bmi.bV4Size = sizeof(bmi);
    bmi.bV4Width = transfer->stride / 4;
-   bmi.bV4Height = -(long)res->height0;
+   bmi.bV4Height = -(long)box.height;
    bmi.bV4Planes = 1;
    bmi.bV4BitCount = 32;
    bmi.bV4V4Compression = BI_RGB;
@@ -120,7 +148,7 @@ pixp_v3d_present(struct pipe_screen *screen, struct pipe_context *ctx, struct pi
       bmi.bV4BlueMask = 0x00FF0000;
    }
 
-   StretchDIBits(hDC, 0, 0, res->width0, res->height0, 0, 0, res->width0, res->height0, map, (BITMAPINFO *)&bmi, 0,
+   StretchDIBits(hDC, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height, map, (BITMAPINFO *)&bmi, 0,
                  SRCCOPY);
    ctx->texture_unmap(ctx, transfer);
 }

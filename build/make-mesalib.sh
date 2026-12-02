@@ -53,7 +53,11 @@ path() { case $1 in gen/*) echo /mesagen/${1#gen/} ;; *) if [ -d $MG/$(dirname $
 objname() { local s=$1 d=; case $s in *:*) d=${s#*:}; s=${s%%:*} ;; esac; echo $(echo ${s%.*} | tr / _)${d:+_v${d#*=}}; }
 cc() {   # cc NAME SOURCE: the object of the name, compiled when it is older than its source or the configuration
     local o=$O/o/$1.obj e=$O/err/$1.err l
-    if [ -s $o ] && [ $o -nt $2 ] && [ $o -nt $L/pixp_mesa.h ] && [ $o -nt $L/INCLUDES ] && [ $o -nt make-mesalib.sh ]; then return 0; fi
+    # (and than the headers beside it in a merged directory, and the include files of the port: an object
+    #  left from before a changed header has another layout of its structures, and nothing says so)
+    if [ -s $o ] && [ $o -nt $2 ] && [ $o -nt $L/pixp_mesa.h ] && [ $o -nt $L/INCLUDES ] && [ $o -nt make-mesalib.sh ] &&
+       [ -z "$(find $L/pixp-include -type f -newer $o 2> /dev/null | head -1)" ] &&
+       { case $2 in $MG/*) [ -z "$(find $(dirname $2) -maxdepth 1 -name "*.h" -newer $o | head -1)" ] ;; *) true ;; esac; }; then return 0; fi
     case $2 in *.cpp|*.cc) l="-std:c++17 -EHs-c- -GR- -Zc:threadSafeInit- -Zc:tlsGuards- -Zc:sizedDealloc-" ;; *) l="-std:c17" ;; esac
     rm -f $o
     cl $OPT $l $INC ${4:+-D$4} -I$(dirname $2) -Fo$o $2 > $e 2>&1 || { rm -f $o; echo "   CC FAIL $3: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $e | sed "s/^[^(]*[\\\\\\/]//" | cut -c1-180)"; return 1; }
