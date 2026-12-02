@@ -356,3 +356,22 @@ with no dialog): the eleven screen savers in system32 and in the list of Display
 logon saver the default, its preview drawn), `glinfo more` on softpipe all right, the window read by
 GDI shows the triangle, the adapter at 10.0.2.15, bcmv3d running. Deltas: card76-to-card81.zst
 (2.0 MB), card80-to-card81.zst (1.2 MB).
+
+**update81 on the Pi 4 (the user, 2026-12-01): all of `glinfo more` right on the core**, the GLSL 1.40
+group too (28 50 c8, 22 50 06, 80 40 20, ff 00 00); the texture unit job of Mesa taken (1, ended by
+the interrupt). But 3000 triangles a frame with the swap interval at 0: 249 frames in 5 s, the same
+50 a second as everything else, so it was never the refresh: a frame shown is read back from a buffer
+mapped around the cache (MmNonCached), about 20 ms for 332 by 246. The user: 3D Pipes "is having a
+really hard time", the other OpenGL savers work; Pipes draws without a back buffer and flushes all
+the time, each flush a read of the whole screen.
+
+**The buffers through the data cache (2026-12-01; built, loads in the emulator, not run on a Pi 4).**
+MMAP_BO maps MmCached. Around every job (SUBMIT_CL, SUBMIT_TFU) the lines of each buffer of the job
+that the calling process has mapped are written back and dropped, by address (DCCIMVAC over the
+user mapping, then a barrier): before the job for what the program wrote, after it for what the core
+wrote. Right because a job is over when its request returns; costs a pass over every mapped buffer
+of the job twice (textures too), which a list of what was written since would cut. GET_STATS counts
+the pages; `v3dinfo test` times 25 MB of reads from a buffer.
+
+The firmware's menu waits 10 seconds after an installation, where text setup wrote 20 (bootvar.h,
+DEFAULT_TIMEOUT; the user). In the next card; not through an installation.
