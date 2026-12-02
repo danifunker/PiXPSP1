@@ -363,6 +363,8 @@ Direct3DTest (
 {
     LPDIRECTDRAWSURFACE7 Depth = NULL;
     LPDIRECTDRAWSURFACE7 Texture = NULL;
+    LPDIRECTDRAWSURFACE7 KeyTexture = NULL;
+    DDCOLORKEY ColourKey;
     TEX_VERTEX Square[4];
     DWORD Start, Frames;
     int i;
@@ -399,10 +401,11 @@ Direct3DTest (
 
     ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
     Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-    Desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
+    // (the HAL: in video memory, as a program asks that means a driver; DirectDraw of this port makes it in system memory)
+    Desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE | (Hal ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY);
     Desc.dwWidth = 256; Desc.dwHeight = 256;
     Result = IDirectDraw7_CreateSurface(DirectDraw, &Desc, &Target, NULL);
-    Check("CreateSurface(256x256, 3D device)", Result);
+    Check(Hal ? "CreateSurface(256x256, 3D device, video memory)" : "CreateSurface(256x256, 3D device)", Result);
 
     Result = IDirectDraw7_QueryInterface(DirectDraw, &IID_IDirect3D7, (VOID **)&Direct3D);
     Check("QueryInterface(IID_IDirect3D7)", Result);
@@ -415,7 +418,7 @@ Direct3DTest (
     if (Hal) {
         ZeroMemory(&Desc, sizeof(Desc)); Desc.dwSize = sizeof(Desc);
         Desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
-        Desc.ddsCaps.dwCaps = DDSCAPS_ZBUFFER | DDSCAPS_SYSTEMMEMORY;
+        Desc.ddsCaps.dwCaps = DDSCAPS_ZBUFFER | DDSCAPS_VIDEOMEMORY;
         Desc.dwWidth = 256; Desc.dwHeight = 256;
         Desc.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
         Desc.ddpfPixelFormat.dwFlags = DDPF_ZBUFFER;
@@ -512,6 +515,49 @@ Direct3DTest (
             Triangle[0].Colour = Triangle[1].Colour = Triangle[2].Colour = 0x00ffffff;
             Check("DrawPrimitive(triangle behind)",
                   IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLELIST, D3DFVF_XYZRHW | D3DFVF_DIFFUSE, Triangle, 3, 0));
+
+            //
+            // A texture without alpha whose green is its colour key: with the key enabled the green
+            // texel is not drawn (the clear shows), with it disabled it is.
+            //
+
+            ZeroMemory(&Locked, sizeof(Locked)); Locked.dwSize = sizeof(Locked);
+            Locked.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
+            Locked.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY;
+            Locked.dwWidth = 2; Locked.dwHeight = 2;
+            Locked.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+            Locked.ddpfPixelFormat.dwFlags = DDPF_RGB;
+            Locked.ddpfPixelFormat.dwRGBBitCount = 32;
+            Locked.ddpfPixelFormat.dwRBitMask = 0x00ff0000;
+            Locked.ddpfPixelFormat.dwGBitMask = 0x0000ff00;
+            Locked.ddpfPixelFormat.dwBBitMask = 0x000000ff;
+            Result = IDirectDraw7_CreateSurface(DirectDraw, &Locked, &KeyTexture, NULL);
+            Check("CreateSurface(texture 2 x 2, no alpha)", Result);
+            if (SUCCEEDED(Result)) {
+                ZeroMemory(&Locked, sizeof(Locked)); Locked.dwSize = sizeof(Locked);
+                if (SUCCEEDED(IDirectDrawSurface7_Lock(KeyTexture, NULL, &Locked, DDLOCK_WAIT, NULL))) {
+                    DWORD *Row0 = (DWORD *)Locked.lpSurface, *Row1 = (DWORD *)((BYTE *)Locked.lpSurface + Locked.lPitch);
+
+                    Row0[0] = 0x00ff0000; Row0[1] = 0x0000ff00;
+                    Row1[0] = 0x00ff00ff; Row1[1] = 0x00ffffff;
+                    IDirectDrawSurface7_Unlock(KeyTexture, NULL);
+                }
+
+                ColourKey.dwColorSpaceLowValue = ColourKey.dwColorSpaceHighValue = 0x0000ff00;
+                Check("SetColorKey(green)", IDirectDrawSurface7_SetColorKey(KeyTexture, DDCKEY_SRCBLT, &ColourKey));
+                IDirect3DDevice7_SetTexture(Device, 0, KeyTexture);
+                IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+                IDirect3DDevice7_SetTextureStageState(Device, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                Check("SetRenderState(COLORKEYENABLE)", IDirect3DDevice7_SetRenderState(Device, D3DRENDERSTATE_COLORKEYENABLE, TRUE));
+                Square7(Square, 20.0f, 60.0f, 24.0f, 0.1f);
+                Check("DrawPrimitive(square, colour key on)",
+                      IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLESTRIP, D3DFVF_XYZRHW | D3DFVF_TEX1, Square, 4, 0));
+                IDirect3DDevice7_SetRenderState(Device, D3DRENDERSTATE_COLORKEYENABLE, FALSE);
+                Square7(Square, 60.0f, 60.0f, 24.0f, 0.1f);
+                Check("DrawPrimitive(square, colour key off)",
+                      IDirect3DDevice7_DrawPrimitive(Device, D3DPT_TRIANGLESTRIP, D3DFVF_XYZRHW | D3DFVF_TEX1, Square, 4, 0));
+                IDirect3DDevice7_SetTexture(Device, 0, NULL);
+            }
         }
 
         Check("EndScene", IDirect3DDevice7_EndScene(Device));
@@ -535,6 +581,10 @@ Direct3DTest (
                 Expect7("rewritten texel (cyan)", &Desc, 52, 203, 0x00ffff);
                 Expect7("the triangle behind (white)", &Desc, 160, 12, 0xffffff);
                 Expect7("the square before it (red)", &Desc, 200, 14, 0xff0000);
+                Expect7("colour key on: red texel", &Desc, 25, 65, 0xff0000);
+                Expect7("colour key on: green is the clear", &Desc, 38, 65, 0x0000ff);
+                Expect7("colour key on: magenta texel", &Desc, 25, 78, 0xff00ff);
+                Expect7("colour key off: green texel", &Desc, 78, 65, 0x00ff00);
             }
 
             IDirectDrawSurface7_Unlock(Target, NULL);
@@ -614,6 +664,7 @@ Direct3DTest (
     }
 
     if (Device != NULL) IDirect3DDevice7_Release(Device);
+    if (KeyTexture != NULL) IDirectDrawSurface7_Release(KeyTexture);
     if (Texture != NULL) IDirectDrawSurface7_Release(Texture);
     if (Depth != NULL) IDirectDrawSurface7_Release(Depth);
     if (Direct3D != NULL) IDirect3D7_Release(Direct3D);

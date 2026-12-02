@@ -157,8 +157,14 @@ take the HAL device for a driver of DirectDraw's: `dx7\fe\d3ddev.cpp`, `dp2hal.c
   (IDirect3DDevice3): every pixel; Direct3D 7: every pixel, the rewritten texture among them, **671
   frames in 10 seconds** (each blitted to the window by DirectDraw); Direct3D 8: every pixel with the
   DXT1 block and the cube texture, 1022 frames in 10 seconds; Irrlicht on Direct3D 8 106.9 frames a second.
-- *Not there*: colour keyed textures (D3DRENDERSTATE_COLORKEYENABLE: common in games of that time);
-  palettized textures; a program that asks DirectDraw for surfaces in video memory is refused by
-  DirectDraw before Direct3D is asked (DirectDraw has no driver: its capabilities say so); a target the
+- **Colour keyed textures** (the same day): a texture without alpha whose surface has a source colour key
+  is brought to OpenGL with alpha 0 where the key is; with D3DRENDERSTATE_COLORKEYENABLE the shader drops
+  those texels, without it they are drawn in their colour. `ddtest d3dhal` checks both (emulator).
+- **Surfaces asked for in video memory** (the same day): DirectDraw, which has no driver, refused them
+  (DDERR_NODIRECTDRAWHW), and a program that uses a hardware device asks for exactly those. ddraw.dll
+  (`dd\ddraw\main\ddcsurf.c`, the port's change) now makes such a surface in system memory; `ddtest
+  d3dhal` asks for its target and depth buffer that way (emulator). The capabilities of DirectDraw
+  itself still say "no hardware".
+- *Not there*: palettized textures; a colour key on a texture that has alpha; a target the
   program reads in the middle of a scene has the frame only after the scene's end; the ramp and MMX
   device names are the rasterizers still.

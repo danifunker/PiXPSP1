@@ -2876,3 +2876,5 @@ layout.inf had their lines.
 - **card86 (2026-12-02, built, through no installation)**: card85 with the device for all of Direct3D
   (DXT and cube textures; d3dim700.dll and d3dim.dll giving it for the HAL device). Delta:
   pixp-build/delta/card76-to-card86.zst.
+- **Colour keyed textures, and surfaces asked of DirectDraw in video memory (2026-12-02, emulator)**: both
+  there now (D3D-GPU-OPTIONS.md); pi4-test/pi4-d3d-test4.zip brings ddraw.dll with the rest. Not on a card yet.

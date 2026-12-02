@@ -20,7 +20,8 @@ struct STAGEKEY {
     BYTE AlphaOp, AlphaArg1, AlphaArg2, AlphaArg0;
     BYTE Temp;          // the result goes to the temporary register
     BYTE Flags;         // 1: a texture is bound; 2: projected, by the third coordinate; 4: by the fourth;
-                        // 8: it is a cube texture
+                        // 8: it is a cube texture; 16: its alpha is a colour key, and the key is on;
+                        // 32: and the key is off
 };
 
 struct KEY {
@@ -226,6 +227,11 @@ static PROGRAM *ProgramFor(const KEY *Key)
             }
         } else {
             s += sprintf(s, "    tex = vec4(1.0);\n");
+        }
+        if (St->Flags & 16) {
+            s += sprintf(s, "    if (tex.a < 0.5) discard;\n    tex.a = 1.0;\n");
+        } else if (St->Flags & 32) {
+            s += sprintf(s, "    tex.a = 1.0;\n");
         }
         s += sprintf(s, "    {\n        vec4 x1 = %s, x2 = %s, x0 = %s;\n        vec3 c = vec4(%s).rgb;\n",
                      ArgName(St->ColorArg1, A1), ArgName(St->ColorArg2, A2), ArgName(St->ColorArg0, A0),
@@ -462,6 +468,9 @@ static BOOL ApplyState(CTX *Ctx)
             glBindTexture(Target, Tex->Tex);     // drawn to: the texture is what is current
         } else {
             SurfUpload(Tex);
+        }
+        if (Tex->Keyed) {
+            St->Flags |= Rs[D3DRENDERSTATE_COLORKEYENABLE] ? 16 : 32;
         }
         if (!Tex->Owned) {
             if (Tex->Gbl != NULL) {

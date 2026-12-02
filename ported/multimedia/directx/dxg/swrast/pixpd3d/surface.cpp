@@ -245,8 +245,54 @@ static BOOL LevelStale(SURF *Level)
     return Level->MemDirty || GET_LPDDRAWSURFACE_GBL_MORE(Level->Gbl)->dwContentsStamp != Level->Stamp;
 }
 
+// The colour key of a texture of DirectDraw's (Direct3D 7 and before: with COLORKEYENABLE the texels
+// of that colour are not drawn). Of the formats without alpha, where the texture's alpha is free to
+// carry it: 0 where the key is, the shader does the rest (state.cpp).
+static BOOL KeyOf(const SURF *Root, DWORD *Key)
+{
+    if (Root->Lcl == NULL || !(Root->Lcl->dwFlags & DDRAWISURF_HASCKEYSRCBLT) || Root->Fmt == NULL) {
+        return FALSE;
+    }
+    switch (Root->Fmt->Format) {
+    case D3DFMT_X8R8G8B8: *Key = Root->Lcl->ddckCKSrcBlt.dwColorSpaceLowValue & 0x00FFFFFF; return TRUE;
+    case D3DFMT_R5G6B5:   *Key = Root->Lcl->ddckCKSrcBlt.dwColorSpaceLowValue & 0xFFFF; return TRUE;
+    case D3DFMT_X1R5G5B5: *Key = Root->Lcl->ddckCKSrcBlt.dwColorSpaceLowValue & 0x7FFF; return TRUE;
+    }
+    return FALSE;
+}
+
+static void KeyConvert(const SURF *Level, DWORD Key, DWORD *Out)
+{
+    for (UINT y = 0; y < Level->Height; y++) {
+        const BYTE *Row = Level->Bits + y * Level->Pitch;
+        for (UINT x = 0; x < Level->Width; x++) {
+            DWORD v, Colour;
+            switch (Level->Fmt->Format) {
+            case D3DFMT_R5G6B5:
+                v = ((const WORD *)Row)[x];
+                Colour = ((v >> 11) * 255 / 31) << 16 | (((v >> 5) & 63) * 255 / 63) << 8 | ((v & 31) * 255 / 31);
+                break;
+            case D3DFMT_X1R5G5B5:
+                v = ((const WORD *)Row)[x] & 0x7FFF;
+                Colour = ((v >> 10) * 255 / 31) << 16 | (((v >> 5) & 31) * 255 / 31) << 8 | ((v & 31) * 255 / 31);
+                break;
+            default:
+                v = ((const DWORD *)Row)[x] & 0x00FFFFFF;
+                Colour = v;
+                break;
+            }
+            *Out++ = v == Key ? Colour : (0xFF000000 | Colour);     // (its colour stays, for when the key is off)
+        }
+    }
+}
+
 BOOL SurfChanged(SURF *Root)
 {
+    DWORD Key = 0;
+    BOOL Keyed = KeyOf(Root, &Key);
+    if (Keyed != Root->Keyed || (Keyed && Key != Root->Key)) {
+        return TRUE;
+    }
     for (UINT i = 0; i < Root->LevelCount; i++) {
         if (LevelStale(Root->Level[i])) {
             return TRUE;
@@ -338,6 +384,16 @@ void SurfUpload(SURF *Root)
     }
     const GLenum Target = Root->IsCube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
     const UINT Faces = Root->IsCube ? 6 : 1;
+    DWORD Key = 0;
+    BOOL Keyed = KeyOf(Root, &Key);
+    if (Keyed != Root->Keyed || (Keyed && Key != Root->Key)) {
+        Root->Keyed = Keyed;        // (the key came, went or changed: the whole texture again)
+        Root->Key = Key;
+        Root->TexMade = FALSE;
+    }
+    const GLenum Internal = Keyed ? GL_RGBA8 : Root->Fmt->Internal;
+    const GLenum GlFormat = Keyed ? GL_BGRA : Root->Fmt->GlFormat;
+    const GLenum GlType = Keyed ? GL_UNSIGNED_BYTE : Root->Fmt->GlType;
     BOOL Any = !Root->TexMade;
     for (UINT f = 0; f < Faces && !Any; f++) {
         const SURF *Chain = Root->IsCube ? Root->Face[f] : Root;
@@ -364,12 +420,16 @@ void SurfUpload(SURF *Root)
         }
         const void *Pixels = Level->Bits;
         DWORD *Decoded = NULL;
-        if (Root->Fmt->Dxt != 0) {
+        if (Root->Fmt->Dxt != 0 || Keyed) {
             Decoded = (DWORD *)malloc(Level->Width * Level->Height * 4 + 4);
             if (Decoded == NULL) {
                 continue;
             }
-            DecodeDxt(Level, Decoded);
+            if (Keyed) {
+                KeyConvert(Level, Key, Decoded);
+            } else {
+                DecodeDxt(Level, Decoded);
+            }
             Pixels = Decoded;
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
             glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
@@ -377,11 +437,9 @@ void SurfUpload(SURF *Root)
             RowLayout(Level, FALSE);
         }
         if (!Root->TexMade) {
-            glTexImage2D(Image, i, Root->Fmt->Internal, Level->Width, Level->Height, 0,
-                         Root->Fmt->GlFormat, Root->Fmt->GlType, Pixels);
+            glTexImage2D(Image, i, Internal, Level->Width, Level->Height, 0, GlFormat, GlType, Pixels);
         } else {
-            glTexSubImage2D(Image, 0 + i, 0, 0, Level->Width, Level->Height,
-                            Root->Fmt->GlFormat, Root->Fmt->GlType, Pixels);
+            glTexSubImage2D(Image, 0 + i, 0, 0, Level->Width, Level->Height, GlFormat, GlType, Pixels);
         }
         free(Decoded);
         Level->MemDirty = FALSE;
@@ -631,6 +689,7 @@ DWORD APIENTRY PixpCreateSurfaceEx(LPDDHAL_CREATESURFACEEXDATA Data)
 static void Arm(SURF *Surf, LPDDRAWI_DDRAWSURFACE_LCL Lcl)
 {
     Surf->Gbl = Lcl->lpGbl;
+    Surf->Lcl = Lcl;
     if (GET_LPDDRAWSURFACE_GBL_MORE(Lcl->lpGbl)->dwContentsStamp == 0) {
         GET_LPDDRAWSURFACE_GBL_MORE(Lcl->lpGbl)->dwContentsStamp = 1;      // (DirectDraw counts from here on)
     }
