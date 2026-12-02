@@ -168,3 +168,7 @@ take the HAL device for a driver of DirectDraw's: `dx7\fe\d3ddev.cpp`, `dp2hal.c
 - *Not there*: palettized textures; a colour key on a texture that has alpha; a target the
   program reads in the middle of a scene has the frame only after the scene's end; the ramp and MMX
   device names are the rasterizers still.
+- **On the 3D core of a Pi 4 (the user, 2026-12-02, pi4-d3d-test4.zip): right.** With the ddraw.dll that
+  makes video memory requests in system memory and the colour keys: Direct3D 7 finds every pixel (the
+  target and the depth buffer asked for in video memory; key on, key off), 657 frames in 10 seconds;
+  Direct3D 6 and 8 as before (1009 frames); Irrlicht 105 frames a second; five files "trusted".
