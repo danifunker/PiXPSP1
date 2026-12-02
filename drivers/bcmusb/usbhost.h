@@ -357,6 +357,17 @@ UsbDeviceControl(
     IN ULONG Length
     );
 
+LONG
+UsbDeviceInterrupt(
+    IN PUSB_HOST Host,
+    IN ULONG Index,
+    IN ULONG Endpoint,
+    IN ULONG Maximum,
+    IN OUT PUCHAR Toggle,
+    OUT PUCHAR Buffer,
+    IN ULONG Length
+    );
+
 BOOLEAN
 UsbOpenPipe(
     IN PUSB_HOST Host,

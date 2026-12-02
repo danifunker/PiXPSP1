@@ -2189,6 +2189,57 @@ Return Value:
 #define CHANNEL(Offset, Channel) ((Offset) + (Channel) * 0x20)
 
 LONG
+UsbDeviceInterrupt(
+    IN PUSB_HOST Host,
+    IN ULONG Index,
+    IN ULONG Endpoint,
+    IN ULONG Maximum,
+    IN OUT PUCHAR Toggle,
+    OUT PUCHAR Buffer,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    This routine reads the interrupt endpoint of a device once, as the
+    keyboards and pointers are read: through a transaction translator if the
+    device is behind one. On an xHCI only the endpoints the host configured
+    can be read.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Index - Supplies the index of the device.
+
+    Endpoint - Supplies the endpoint number.
+
+    Maximum - Supplies the maximum packet size of the endpoint.
+
+    Toggle - Supplies the data toggle of the endpoint, 0 at first, and
+        receives the next.
+
+    Buffer - Receives the data.
+
+    Length - Supplies the length of the buffer.
+
+Return Value:
+
+    The length read, or a negative XFER_ status (XFER_NAK: nothing to read).
+
+--*/
+
+{
+    if (Index >= USB_MAXIMUM_DEVICES || !Host->Devices[Index].Present) {
+        return XFER_ERROR;
+    }
+
+    return UsbInterrupt(Host, &Host->Devices[Index], Endpoint, Maximum, Toggle, Buffer, Length);
+}
+
+LONG
 UsbDeviceControl(
     IN PUSB_HOST Host,
     IN ULONG Index,

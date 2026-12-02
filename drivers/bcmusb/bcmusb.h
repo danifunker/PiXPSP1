@@ -53,6 +53,16 @@ UsbFunctionControl(
     IN ULONG Length
     );
 
+LONG
+UsbFunctionInterrupt(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN ULONG Maximum,
+    IN OUT PUCHAR Toggle,
+    OUT PUCHAR Buffer,
+    IN ULONG Length
+    );
+
 BOOLEAN
 UsbFunctionOpenPipe(
     IN ULONG Device,
