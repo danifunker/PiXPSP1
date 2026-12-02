@@ -388,6 +388,12 @@ UsbPipeInterrupt(
     IN BOOLEAN Enable
     );
 
+VOID
+UsbPipeMask(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe
+    );
+
 BOOLEAN
 UsbPipeHalted(
     IN PUSB_HOST Host,

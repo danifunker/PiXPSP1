@@ -80,6 +80,11 @@ UsbFunctionPipeInterrupt(
     IN BOOLEAN Enable
     );
 
+VOID
+UsbFunctionPipeMask(
+    IN PUSB_PIPE Pipe
+    );
+
 BOOLEAN
 UsbFunctionPipeHalted(
     IN PUSB_PIPE Pipe

@@ -2432,6 +2432,36 @@ Return Value:
     WRITE_REG(Host, CHANNEL(HCINTMSK, Pipe->Channel), Enable ? HCINT_CHHLTD : 0);
 }
 
+VOID
+UsbPipeMask(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    This routine keeps the channel of a pipe out of the interrupt of the
+    host: its halt still shows in the channel (UsbPipeHalted), for an owner
+    that looks instead of being interrupted.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Pipe - Supplies the pipe.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    WRITE_REG(Host, HAINTMSK, READ_REG(Host, HAINTMSK) & ~(1 << Pipe->Channel));
+}
+
 BOOLEAN
 UsbPipeHalted(
     IN PUSB_HOST Host,

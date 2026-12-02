@@ -2073,6 +2073,8 @@ probe's result for the shortcut object in the step of the component INFs.
   playback (DirectShow) goes with DirectX as one piece of work; NTFS for completeness since it was close;
   USB for other devices by keeping the port's driver and letting it serve XP's client drivers (below); sound
   (the WDM audio stack) is next after the power work (the idle loop).
+- **USB for other devices: started 2026-12-02, a USB disk works in the emulator** (`drivers\bcmusb\usbbus.c`;
+  the last entry of this file has the state). The plan it follows:
 - **USB for other devices without replacing what works** (the plan the user asked about): `bcmusb.sys` stays
   the owner of the host controller and of the hubs, keyboards, pointers and the Ethernet function. For any
   other device it finds it makes a device object of its own with XP's hardware and compatible identifiers
@@ -2757,3 +2759,34 @@ No installation had a screen saver: none was in the component list (SETUP-GAPS.t
   single` (a format without one, the triangle, glFlush, then the window read by GDI) shows that path
   right on softpipe, so the cause is elsewhere; open. card81 has all eleven savers; it was not put
   through an installation (card80 was; the savers themselves were tried on that installation).
+
+## USB devices for XP's own drivers (2026-12-02; the user: game controllers, mass storage, webcams)
+
+`drivers\bcmusb\usbbus.c`, in bcmusb.sys, as planned on 2026-11-28: every function the host finds that is
+not a hub, keyboard, pointer or the Ethernet of bcmeth.sys becomes a device object, a child of the keyboard
+controller the HAL enumerates (ARC\KeyboardController, whose function device is bcmusb's port: it answers the
+query of bus relations), with the identifiers the hub driver of Windows gives (USB\Vid_xxxx&Pid_xxxx&Rev_xxxx,
+USB\Class_xx&SubClass_xx&Prot_xx, the serial number as the instance), and answers
+IOCTL_INTERNAL_USB_SUBMIT_URB with the transfers of the host: descriptors, SELECT_CONFIGURATION and
+SELECT_INTERFACE, control transfers (the class and vendor requests, status, features), bulk transfers through a
+64 KB buffer of the host adapter, the reset of a pipe. A child has a thread that runs its requests one at a time
+and looks at the channel of a bulk pipe until it halts. XP's `usbd.sys` and `usbstor.sys`
+(`drivers\wdm\usb\usbd`, `drivers\wdm\usb\driver\usbmass`) build unchanged and are in the component list;
+layout.inf had their lines.
+
+- **In the emulator (Pi 3, QEMU's usb-storage behind its hub)**: "USB Mass Storage Device" found, usbstor
+  started, "QEMU QEMU HARDDISK USB Device" on disk.sys, the FAT16 volume mounted as D:, its directory listed
+  and its file read.
+- *The Found New Hardware wizard comes up* for the storage device (and wants usbstor.sys from the Windows
+  source, C:\arm, where a card with the two drivers has it): XP installs a device without asking only when
+  the INF is signed, and nothing of the port is. Open.
+- *Not there*: interrupt transfers (HID: game controllers; hidusb, hidclass, hidparse are not built),
+  isochronous transfers (cameras, sound; XP SP1 has no USB video class driver), a device behind the
+  transaction translator of a high speed hub (a full or low speed device on a Pi 3's ports: the host has no
+  bulk pipes there), **the xHCI of the Pi 4 (no bulk pipes: on a Pi 4 nothing is enumerated yet)**,
+  composite devices (usbccgp.sys not built), cancelling a request, power management, the reset of the port
+  (answered with success, nothing done).
+- *Not tried*: writing, a large copy, unplugging and plugging while the system runs, removal through the
+  tray icon, a real board.
+- (A first try reported a bus device of its own with IoReportDetectedDevice: Windows asked for a driver for
+  it, never started it without one, and the driver reported another at each start.)
