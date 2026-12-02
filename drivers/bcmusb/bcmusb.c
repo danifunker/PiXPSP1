@@ -39,6 +39,7 @@ Environment:
 #include "ntddmou.h"
 #include "kbdmou.h"
 #include "bcmusb.h"
+#include "xhci.h"
 
 //
 // VideoCore mailbox registers, the property channel and the power of the USB
@@ -1500,9 +1501,7 @@ Return Value:
     }
 
     FunctionHost = Extension;
-    if (!Extension->Host.Xhci) {
-        UsbBusInitialize(DriverObject, Adapter);
-    }
+    UsbBusInitialize(DriverObject, Adapter);
 
     DriverObject->MajorFunction[IRP_MJ_CREATE] = UsbOpenClose;
     DriverObject->MajorFunction[IRP_MJ_CLOSE] = UsbOpenClose;
@@ -1854,6 +1853,7 @@ UsbFunctionInterrupt(
     IN ULONG Device,
     IN ULONG Endpoint,
     IN ULONG Maximum,
+    IN ULONG Interval,
     IN OUT PUCHAR Toggle,
     OUT PUCHAR Buffer,
     IN ULONG Length
@@ -1890,7 +1890,92 @@ Return Value:
     }
 
     KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
-    Status = UsbDeviceInterrupt(&FunctionHost->Host, Device, Endpoint, Maximum, Toggle, Buffer, Length);
+    Status = UsbDeviceInterrupt(&FunctionHost->Host, Device, Endpoint, Maximum, Interval, Toggle, Buffer, Length);
     KeReleaseMutex(&FunctionHost->HostLock, FALSE);
     return Status;
+}
+
+//
+// The bulk endpoints of a function on the xHCI of a Pi 4 (xhci.c), where the core has no pipes: an
+// endpoint is configured, a transfer started and asked after. Each takes the lock of the host for
+// its moment only.
+//
+
+BOOLEAN
+UsbFunctionIsXhci(
+    VOID
+    )
+{
+    return (BOOLEAN)(FunctionHost != NULL && FunctionHost->Host.Xhci);
+}
+
+BOOLEAN
+UsbFunctionXhciOpen(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum
+    )
+{
+    BOOLEAN Opened = FALSE;
+
+    if (!UsbFunctionIsXhci() || Device >= USB_MAXIMUM_DEVICES) {
+        return FALSE;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    if (FunctionHost->Host.Devices[Device].Present) {
+        Opened = XhciConfigureBulk(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In, Maximum);
+    }
+
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Opened;
+}
+
+BOOLEAN
+UsbFunctionXhciStart(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length
+    )
+{
+    BOOLEAN Started = FALSE;
+
+    if (!UsbFunctionIsXhci() || Device >= USB_MAXIMUM_DEVICES) {
+        return FALSE;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    if (FunctionHost->Host.Devices[Device].Present) {
+        Started = XhciBulkStart(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In, Address, Length);
+    }
+
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Started;
+}
+
+LONG
+UsbFunctionXhciResult(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Length,
+    IN BOOLEAN GiveUp
+    )
+{
+    LONG Result = XFER_ERROR;
+
+    if (!UsbFunctionIsXhci() || Device >= USB_MAXIMUM_DEVICES) {
+        return XFER_ERROR;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    if (FunctionHost->Host.Devices[Device].Present) {
+        Result = XhciBulkResult(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In, Length, GiveUp);
+    }
+
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Result;
 }

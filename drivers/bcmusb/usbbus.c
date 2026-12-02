@@ -90,6 +90,7 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_CONFIGURATION_SIZE  1024
 #define BUS_BOUNCE_SIZE         0x10000         // what one start of a bulk transfer moves
 #define BUS_BOUNCE_ROOM         0x800           // an IN transfer is of whole packets
+#define BUS_BOUNCE_ALLOCATION   (2 * BUS_BOUNCE_SIZE + BUS_BOUNCE_ROOM)
 #define BUS_TRANSFER_TIMEOUT_MS 20000
 #define BUS_REPORT_SIZE         1024            // the most an interrupt endpoint gives at once
 #define BUS_POLL_MS             8               // how often the interrupt endpoints with a read waiting are read
@@ -108,6 +109,7 @@ typedef struct _BUS_PIPE {
     USHORT MaximumPacket;
     UCHAR Interval;
     UCHAR Toggle;                               // of an interrupt endpoint
+    BOOLEAN Xhci;                               // opened on the xHCI: no channel of the core to close
     UCHAR Failures;
     BOOLEAN HeldValid;                          // a report read and not yet asked for
     ULONG HeldLength;
@@ -131,7 +133,9 @@ typedef struct _BUS_CHILD {
     WCHAR Serial[64];
     WCHAR Product[64];
     BUS_PIPE Pipes[BUS_MAXIMUM_PIPES];
-    PUCHAR Bounce;
+    PUCHAR BounceBase;                          // the buffer as it was allocated
+    PHYSICAL_ADDRESS BounceBaseLogical;
+    PUCHAR Bounce;                              // the part of it transfers go through
     PHYSICAL_ADDRESS BounceLogical;
     KSPIN_LOCK QueueLock;
     LIST_ENTRY Queue;
@@ -372,7 +376,7 @@ BusClosePipes (
 
     BusEndReads(Child, NULL, STATUS_CANCELLED, USBD_STATUS_CANCELED);
     for (Index = 0; Index < BUS_MAXIMUM_PIPES; Index += 1) {
-        if (Child->Pipes[Index].Opened) {
+        if (Child->Pipes[Index].Opened && !Child->Pipes[Index].Xhci) {
             UsbFunctionClosePipe(&Child->Pipes[Index].Pipe);
         }
 
@@ -394,8 +398,23 @@ BusOpenPipe (
         return TRUE;
     }
 
-    if (Pipe->Type != UsbdPipeTypeBulk || Child->Gone ||
-        !UsbFunctionOpenPipe(Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
+    if (Pipe->Type != UsbdPipeTypeBulk || Child->Gone) {
+        return FALSE;
+    }
+
+    //
+    // On the xHCI of a Pi 4 the endpoint joins the slot of the device; on the core it gets a channel.
+    //
+
+    if (UsbFunctionIsXhci()) {
+        Pipe->Opened = UsbFunctionXhciOpen(Child->Device, Pipe->EndpointAddress & 0x0F,
+                                           (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0), Pipe->MaximumPacket);
+
+        Pipe->Xhci = Pipe->Opened;
+        return Pipe->Opened;
+    }
+
+    if (!UsbFunctionOpenPipe(Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
                              Pipe->MaximumPacket, &Pipe->Pipe)) {
 
         return FALSE;
@@ -549,6 +568,73 @@ Routine Description:
 }
 
 static NTSTATUS
+BusXhciBulk (
+    IN PBUS_CHILD Child,
+    IN PBUS_PIPE Pipe,
+    IN BOOLEAN In,
+    IN ULONG Length,
+    OUT PULONG Done,
+    OUT PULONG UsbdStatus
+    )
+
+/*++
+
+Routine Description:
+
+    One part of a bulk transfer on the xHCI, through the buffer of the
+    child: started, then asked after until it is over. The controller
+    repeats what a device does not take at once, so there is no NAK to see.
+
+--*/
+
+{
+    ULONG Endpoint = Pipe->EndpointAddress & 0x0F;
+    LARGE_INTEGER Delay;
+    ULONG Looks = 0;
+    ULONG Waited = 0;
+    LONG Result;
+
+    *Done = 0;
+    if (!UsbFunctionXhciStart(Child->Device, Endpoint, In, Child->BounceLogical.LowPart, Length)) {
+        *UsbdStatus = USBD_STATUS_DEV_NOT_RESPONDING;
+        return Child->Gone ? STATUS_DEVICE_NOT_CONNECTED : STATUS_DEVICE_DATA_ERROR;
+    }
+
+    Delay.QuadPart = -10 * 1000;
+    for (;;) {
+        Result = UsbFunctionXhciResult(Child->Device, Endpoint, In, Length,
+                                       (BOOLEAN)(Waited >= BUS_TRANSFER_TIMEOUT_MS || Child->Gone));
+
+        if (Result != XFER_NAK) {
+            break;
+        }
+
+        if (Looks < 400) {
+            Looks += 1;
+            KeStallExecutionProcessor(25);
+
+        } else {
+            KeDelayExecutionThread(KernelMode, FALSE, &Delay);
+            Waited += 10;
+        }
+    }
+
+    if (Result == XFER_STALL) {
+        *UsbdStatus = USBD_STATUS_STALL_PID;
+        return STATUS_DEVICE_DATA_ERROR;
+    }
+
+    if (Result < 0) {
+        *UsbdStatus = USBD_STATUS_DEV_NOT_RESPONDING;
+        return Child->Gone ? STATUS_DEVICE_NOT_CONNECTED : Waited >= BUS_TRANSFER_TIMEOUT_MS ? STATUS_IO_TIMEOUT :
+               STATUS_DEVICE_DATA_ERROR;
+    }
+
+    *Done = (ULONG)Result;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS
 BusBulk (
     IN PBUS_CHILD Child,
     IN PBUS_PIPE Pipe,
@@ -563,6 +649,7 @@ BusBulk (
     ULONG Chunk;
     ULONG Done;
     ULONG Naks;
+    NTSTATUS Status;
     LONG Result;
 
     *Moved = 0;
@@ -580,6 +667,15 @@ BusBulk (
 
         if (!In && Chunk != 0) {
             RtlCopyMemory(Child->Bounce, Buffer + *Moved, Chunk);
+        }
+
+        if (Pipe->Xhci) {
+            Status = BusXhciBulk(Child, Pipe, In, Chunk, &Done, UsbdStatus);
+            if (!NT_SUCCESS(Status)) {
+                return Status;
+            }
+
+            goto Moved;
         }
 
         Done = 0;
@@ -646,6 +742,7 @@ BusBulk (
             break;
         }
 
+Moved:
         if (Done > Chunk) {
             Done = Chunk;
         }
@@ -954,7 +1051,7 @@ Routine Description:
             BusControl(Child, 0x02, USB_REQUEST_CLEAR_FEATURE, 0, Pipe->EndpointAddress, NULL, 0);
         }
 
-        if (Urb->UrbHeader.Function != URB_FUNCTION_SYNC_CLEAR_STALL && Pipe->Opened) {
+        if (Urb->UrbHeader.Function != URB_FUNCTION_SYNC_CLEAR_STALL && Pipe->Opened && !Pipe->Xhci) {
             UsbFunctionClosePipe(&Pipe->Pipe);
             Pipe->Opened = FALSE;
         }
@@ -1209,8 +1306,8 @@ Return Value:
         }
 
         if (!Pipe->HeldValid) {
-            Result = UsbFunctionInterrupt(Child->Device, Pipe->EndpointAddress & 0x0F, Pipe->MaximumPacket, &Pipe->Toggle,
-                                          Pipe->Held, BUS_REPORT_SIZE);
+            Result = UsbFunctionInterrupt(Child->Device, Pipe->EndpointAddress & 0x0F, Pipe->MaximumPacket, Pipe->Interval,
+                                          &Pipe->Toggle, Pipe->Held, BUS_REPORT_SIZE);
 
             if (Result >= 0) {
                 Pipe->HeldLength = (ULONG)Result;
@@ -1404,7 +1501,7 @@ BusDeleteChild (
 
     BusClosePipes(Child);
     if (Child->Bounce != NULL) {
-        HalFreeCommonBuffer(BusAdapter, BUS_BOUNCE_SIZE + BUS_BOUNCE_ROOM, Child->BounceLogical, Child->Bounce, FALSE);
+        HalFreeCommonBuffer(BusAdapter, BUS_BOUNCE_ALLOCATION, Child->BounceBaseLogical, Child->BounceBase, FALSE);
     }
 
     ExAcquireFastMutex(&BusLock);
@@ -1719,12 +1816,24 @@ BusCreateChild (
     Child->ConfigurationLength = Length > 0 ? (ULONG)Length : 0;
     BusString(Child, Child->Descriptor.iSerialNumber, Child->Serial, sizeof(Child->Serial) / sizeof(WCHAR));
     BusString(Child, Child->Descriptor.iProduct, Child->Product, sizeof(Child->Product) / sizeof(WCHAR));
-    Child->Bounce = HalAllocateCommonBuffer(BusAdapter, BUS_BOUNCE_SIZE + BUS_BOUNCE_ROOM, &Child->BounceLogical, FALSE);
+    Child->BounceBase = HalAllocateCommonBuffer(BusAdapter, BUS_BOUNCE_ALLOCATION, &Child->BounceBaseLogical, FALSE);
+    if (Child->BounceBase != NULL) {
+
+        //
+        // The part used begins at a 64 KB boundary: a transfer of the xHCI must not cross one.
+        //
+
+        Length = (LONG)((0x10000 - (Child->BounceBaseLogical.LowPart & 0xFFFF)) & 0xFFFF);
+        Child->Bounce = Child->BounceBase + Length;
+        Child->BounceLogical = Child->BounceBaseLogical;
+        Child->BounceLogical.LowPart += (ULONG)Length;
+    }
+
     if (Child->Bounce == NULL ||
         !NT_SUCCESS(PsCreateSystemThread(&Child->Thread, THREAD_ALL_ACCESS, NULL, NULL, NULL, BusChildThread, Child))) {
 
         if (Child->Bounce != NULL) {
-            HalFreeCommonBuffer(BusAdapter, BUS_BOUNCE_SIZE + BUS_BOUNCE_ROOM, Child->BounceLogical, Child->Bounce, FALSE);
+            HalFreeCommonBuffer(BusAdapter, BUS_BOUNCE_ALLOCATION, Child->BounceBaseLogical, Child->BounceBase, FALSE);
         }
 
         IoDeleteDevice(DeviceObject);

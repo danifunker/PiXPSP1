@@ -2783,7 +2783,7 @@ layout.inf had their lines.
 - *Not there*: interrupt transfers (HID: game controllers; hidusb, hidclass, hidparse are not built),
   isochronous transfers (cameras, sound; XP SP1 has no USB video class driver), a device behind the
   transaction translator of a high speed hub (a full or low speed device on a Pi 3's ports: the host has no
-  bulk pipes there), **the xHCI of the Pi 4 (no bulk pipes: on a Pi 4 nothing is enumerated yet)**,
+  bulk pipes there),
   composite devices (usbccgp.sys not built), cancelling a request, power management, the reset of the port
   (answered with success, nothing done).
 - **Writing (emulator)**: an 8.7 MB file copied to the stick (how long it took was not measured: both
@@ -2797,3 +2797,10 @@ layout.inf had their lines.
 - *Not tried*: unplugging and plugging while the system runs, removal through the tray icon, a real board.
 - (A first try reported a bus device of its own with IoReportDetectedDevice: Windows asked for a driver for
   it, never started it without one, and the driver reported another at each start.)
+- **The xHCI of the Pi 4 (2026-12-02, built, run nowhere: the emulator has no such controller)**: xhci.c
+  configures a bulk endpoint in the slot of its device with a ring (`XhciConfigureBulk`), starts a transfer as
+  one normal TRB and is asked after it (`XhciBulkStart`, `XhciBulkResult`; given up after 20 s: the endpoint
+  stopped, its ring set past the transfer); usbbus.c uses these where the host is an xHCI, through a part of
+  the child's buffer that lies within one 64 KB block. An interrupt endpoint of a child joins the slot at its
+  first read. The children are enumerated on a Pi 4 now. Reads of interrupt endpoints give 64 bytes at most
+  there (the ring's own buffer).

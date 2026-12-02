@@ -1421,3 +1421,209 @@ Return Value:
     XhciQueueRead(Host, Ring);
     return (LONG)Count;
 }
+
+//
+// Bulk endpoints, for the devices of XP's own drivers (usbbus.c). A transfer is one normal TRB (the
+// caller's buffer must not cross a 64 KB boundary); it is started, then asked after, so that the lock
+// of the host is not held while a device keeps the host waiting.
+//
+
+#define ENDPOINT_BULK_OUT       2
+#define ENDPOINT_BULK_IN        6
+
+BOOLEAN
+XhciConfigureBulk(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum
+    )
+
+/*++
+
+Routine Description:
+
+    This routine adds a bulk endpoint of a device to its slot, with a ring.
+    An endpoint that has a ring already is left as it is.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint - Supplies the endpoint number.
+
+    In - Supplies TRUE for an IN endpoint.
+
+    Maximum - Supplies its maximum packet size.
+
+Return Value:
+
+    TRUE if the endpoint is configured, else FALSE.
+
+--*/
+
+{
+    ULONG Index = Endpoint * 2 + (In ? 1 : 0);
+    PXHCI_RING Ring;
+    PULONG Input;
+
+    if (Device->Slot == 0 || Maximum == 0 || Endpoint == 0) {
+        return FALSE;
+    }
+
+    if (XhciFindRing(Host, Device->Slot, Index) != NULL) {
+        return TRUE;
+    }
+
+    Ring = XhciAllocateRing(Host, Device->Slot, Index, Maximum);
+    if (Ring == NULL) {
+        return FALSE;
+    }
+
+    XhciInputSlot(Host, Device, Index);
+    Input = XhciInputContext(Host, 1 + Index);
+    Input[0] = 0;
+    Input[1] = ENDPOINT_ERRORS | ((In ? ENDPOINT_BULK_IN : ENDPOINT_BULK_OUT) << ENDPOINT_TYPE_SHIFT) |
+               (Maximum << ENDPOINT_MAXIMUM_SHIFT);
+
+    Input[2] = Ring->Address | Ring->Cycle;
+    Input[4] = 3072;
+    if (XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT,
+                    TRB_TYPE(TYPE_CONFIGURE_ENDPOINT) | TRB_SLOT(Device->Slot)) != CODE_SUCCESS) {
+
+        Ring->Slot = 0;
+        Ring->Endpoint = 0;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOLEAN
+XhciBulkStart(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    This routine starts a transfer on a bulk endpoint that
+    XhciConfigureBulk configured.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint, In - Supply the endpoint.
+
+    Address - Supplies the bus address of the buffer, which lies within one
+        64 KB block.
+
+    Length - Supplies the length of the transfer, 64 KB at most.
+
+Return Value:
+
+    TRUE if the transfer was started, else FALSE.
+
+--*/
+
+{
+    PXHCI_RING Ring = XhciFindRing(Host, Device->Slot, Endpoint * 2 + (In ? 1 : 0));
+
+    if (Device->Slot == 0 || Ring == NULL || Ring->Pending || Length > 0x10000) {
+        return FALSE;
+    }
+
+    Ring->Pending = TRUE;
+    Ring->Done = FALSE;
+    Ring->DataTrb = 0;
+    Ring->LastTrb = XhciQueue(Ring, Address, 0, Length, TRB_TYPE(TYPE_NORMAL) | TRB_ISP | TRB_IOC, FALSE);
+    XhciDoorbell(Host, Ring->Slot, Ring->Endpoint);
+    return TRUE;
+}
+
+LONG
+XhciBulkResult(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Length,
+    IN BOOLEAN GiveUp
+    )
+
+/*++
+
+Routine Description:
+
+    This routine asks after the transfer XhciBulkStart started.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint, In - Supply the endpoint.
+
+    Length - Supplies the length the transfer was started with.
+
+    GiveUp - Supplies TRUE to end a transfer that is not over: the endpoint
+        is stopped and its ring set past it.
+
+Return Value:
+
+    The length moved; XFER_NAK while the transfer is under way; XFER_STALL
+    or XFER_ERROR.
+
+--*/
+
+{
+    PXHCI_RING Ring = XhciFindRing(Host, Device->Slot, Endpoint * 2 + (In ? 1 : 0));
+    UCHAR Code;
+
+    if (Device->Slot == 0 || Ring == NULL || !Ring->Pending) {
+        return XFER_ERROR;
+    }
+
+    XhciEvents(Host);
+    if (!Ring->Done) {
+        if (!GiveUp) {
+            return XFER_NAK;
+        }
+
+        XhciRecover(Host, Ring);
+        return XFER_ERROR;
+    }
+
+    Code = Ring->Code;
+    Ring->Pending = FALSE;
+    Host->Interrupt = Code;
+    if (Code != CODE_SUCCESS && Code != CODE_SHORT_PACKET) {
+        XhciRecover(Host, Ring);
+        return Code == CODE_STALL ? XFER_STALL : XFER_ERROR;
+    }
+
+    return (LONG)(Ring->Residual > Length ? 0 : Length - Ring->Residual);
+}
+
+BOOLEAN
+XhciHasEndpoint(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Index
+    )
+{
+    return (BOOLEAN)(Device->Slot != 0 && XhciFindRing(Host, Device->Slot, Index) != NULL);
+}

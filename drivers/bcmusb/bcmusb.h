@@ -58,6 +58,7 @@ UsbFunctionInterrupt(
     IN ULONG Device,
     IN ULONG Endpoint,
     IN ULONG Maximum,
+    IN ULONG Interval,
     IN OUT PUCHAR Toggle,
     OUT PUCHAR Buffer,
     IN ULONG Length
@@ -103,6 +104,37 @@ UsbFunctionPipeHalted(
 LONG
 UsbFunctionPipeResult(
     IN PUSB_PIPE Pipe
+    );
+
+BOOLEAN
+UsbFunctionIsXhci(
+    VOID
+    );
+
+BOOLEAN
+UsbFunctionXhciOpen(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum
+    );
+
+BOOLEAN
+UsbFunctionXhciStart(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length
+    );
+
+LONG
+UsbFunctionXhciResult(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Length,
+    IN BOOLEAN GiveUp
     );
 
 #endif // _BCMUSB_

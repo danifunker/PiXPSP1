@@ -363,6 +363,7 @@ UsbDeviceInterrupt(
     IN ULONG Index,
     IN ULONG Endpoint,
     IN ULONG Maximum,
+    IN ULONG Interval,
     IN OUT PUCHAR Toggle,
     OUT PUCHAR Buffer,
     IN ULONG Length
