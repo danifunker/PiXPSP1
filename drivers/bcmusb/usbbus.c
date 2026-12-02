@@ -60,6 +60,9 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #ifndef USBD_STATUS_DEVICE_GONE
 #define USBD_STATUS_DEVICE_GONE             ((USBD_STATUS)0xC0007000L)
 #endif
+#ifndef USBD_STATUS_CANCELED
+#define USBD_STATUS_CANCELED                ((USBD_STATUS)0xC0010000L)
+#endif
 #ifndef USBD_STATUS_NOT_SUPPORTED
 #define USBD_STATUS_NOT_SUPPORTED           ((USBD_STATUS)0xC0000E00L)
 #endif
@@ -88,6 +91,9 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_BOUNCE_SIZE         0x10000         // what one start of a bulk transfer moves
 #define BUS_BOUNCE_ROOM         0x800           // an IN transfer is of whole packets
 #define BUS_TRANSFER_TIMEOUT_MS 20000
+#define BUS_REPORT_SIZE         1024            // the most an interrupt endpoint gives at once
+#define BUS_POLL_MS             8               // how often the interrupt endpoints with a read waiting are read
+#define BUS_READ_FAILURES       100             // reads that fail in a row before the waiting read is given the error
 
 #define USB_VENDOR_SMSC         0x0424          // the Ethernet functions bcmeth.sys takes (chip.c)
 #define USB_PRODUCT_LAN9500     0xEC00
@@ -101,6 +107,11 @@ typedef struct _BUS_PIPE {
     UCHAR Type;
     USHORT MaximumPacket;
     UCHAR Interval;
+    UCHAR Toggle;                               // of an interrupt endpoint
+    UCHAR Failures;
+    BOOLEAN HeldValid;                          // a report read and not yet asked for
+    ULONG HeldLength;
+    PUCHAR Held;
     USB_PIPE Pipe;
 } BUS_PIPE, *PBUS_PIPE;
 
@@ -124,6 +135,7 @@ typedef struct _BUS_CHILD {
     PHYSICAL_ADDRESS BounceLogical;
     KSPIN_LOCK QueueLock;
     LIST_ENTRY Queue;
+    LIST_ENTRY Reads;                           // the reads of interrupt endpoints that wait for a report
     KSEMAPHORE QueueSemaphore;
     HANDLE Thread;
     PVOID ThreadObject;
@@ -345,6 +357,8 @@ BusFindInterface (
     return NULL;
 }
 
+static VOID BusEndReads (IN struct _BUS_CHILD *Child, IN struct _BUS_PIPE *Pipe, IN NTSTATUS Status, IN ULONG UsbdStatus);
+
 static VOID
 BusClosePipes (
     IN PBUS_CHILD Child
@@ -352,9 +366,18 @@ BusClosePipes (
 {
     ULONG Index;
 
+    //
+    // No read waits on a pipe that is no more.
+    //
+
+    BusEndReads(Child, NULL, STATUS_CANCELLED, USBD_STATUS_CANCELED);
     for (Index = 0; Index < BUS_MAXIMUM_PIPES; Index += 1) {
         if (Child->Pipes[Index].Opened) {
             UsbFunctionClosePipe(&Child->Pipes[Index].Pipe);
+        }
+
+        if (Child->Pipes[Index].Held != NULL) {
+            ExFreePool(Child->Pipes[Index].Held);
         }
 
         RtlZeroMemory(&Child->Pipes[Index], sizeof(BUS_PIPE));
@@ -786,7 +809,8 @@ Routine Description:
         if (Pipe->Type != UsbdPipeTypeBulk) {
 
             //
-            // Interrupt transfers: not yet.
+            // A read of an interrupt endpoint does not come here (BusQueueRead); writing to one, and
+            // isochronous endpoints: not yet.
             //
 
             Urb->UrbBulkOrInterruptTransfer.TransferBufferLength = 0;
@@ -940,8 +964,14 @@ Routine Description:
     case URB_FUNCTION_ABORT_PIPE:
 
         //
-        // Nothing of the pipe is under way while this runs: the requests of a child run one at a time.
+        // The reads that wait on the pipe end; nothing else of it is under way while this runs, the
+        // requests of a child run one at a time.
         //
+
+        Pipe = (PBUS_PIPE)Urb->UrbPipeRequest.PipeHandle;
+        if (Pipe >= &Child->Pipes[0] && Pipe < &Child->Pipes[BUS_MAXIMUM_PIPES]) {
+            BusEndReads(Child, Pipe, STATUS_CANCELLED, USBD_STATUS_CANCELED);
+        }
 
         break;
 
@@ -958,6 +988,268 @@ Routine Description:
     return Status;
 }
 
+//
+// The reads of interrupt endpoints. A client driver leaves one waiting for as long as the device has
+// nothing to say (hidusb's read of a game controller), so they do not go through the queue, where the
+// next request would wait behind them: they wait in a list, and the thread of the child reads the
+// endpoints that have one every few milliseconds, as bcmusb.c reads the keyboards. A report read
+// when its read has just been cancelled is kept for the next.
+//
+
+static PBUS_PIPE
+BusReadPipe (
+    IN PBUS_CHILD Child,
+    IN PIRP Irp
+    )
+{
+    PURB Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+    PBUS_PIPE Pipe;
+
+    if (Urb == NULL || Urb->UrbHeader.Function != URB_FUNCTION_BULK_OR_INTERRUPT_TRANSFER) {
+        return NULL;
+    }
+
+    Pipe = (PBUS_PIPE)Urb->UrbBulkOrInterruptTransfer.PipeHandle;
+    if (Pipe < &Child->Pipes[0] || Pipe >= &Child->Pipes[BUS_MAXIMUM_PIPES] || !Pipe->Used ||
+        Pipe->Type != UsbdPipeTypeInterrupt || (Pipe->EndpointAddress & 0x80) == 0) {
+
+        return NULL;
+    }
+
+    return Pipe;
+}
+
+static VOID
+BusCancelRead (
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp
+    )
+{
+    PBUS_CHILD Child = DeviceObject->DeviceExtension;
+    PURB Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+    KIRQL Irql;
+
+    IoReleaseCancelSpinLock(Irp->CancelIrql);
+    KeAcquireSpinLock(&Child->QueueLock, &Irql);
+    RemoveEntryList(&Irp->Tail.Overlay.ListEntry);
+    KeReleaseSpinLock(&Child->QueueLock, Irql);
+    Urb->UrbBulkOrInterruptTransfer.TransferBufferLength = 0;
+    Urb->UrbHeader.Status = USBD_STATUS_CANCELED;
+    Irp->IoStatus.Information = 0;
+    Irp->IoStatus.Status = STATUS_CANCELLED;
+    IoCompleteRequest(Irp, IO_NO_INCREMENT);
+}
+
+static NTSTATUS
+BusQueueRead (
+    IN PBUS_CHILD Child,
+    IN PIRP Irp
+    )
+{
+    KIRQL Irql;
+
+    IoMarkIrpPending(Irp);
+    KeAcquireSpinLock(&Child->QueueLock, &Irql);
+    IoSetCancelRoutine(Irp, BusCancelRead);
+    if (Irp->Cancel && IoSetCancelRoutine(Irp, NULL) != NULL) {
+
+        //
+        // Cancelled before it was queued, and the routine will not be called: it ends here.
+        //
+
+        KeReleaseSpinLock(&Child->QueueLock, Irql);
+        Irp->IoStatus.Information = 0;
+        Irp->IoStatus.Status = STATUS_CANCELLED;
+        IoCompleteRequest(Irp, IO_NO_INCREMENT);
+        return STATUS_PENDING;
+    }
+
+    InsertTailList(&Child->Reads, &Irp->Tail.Overlay.ListEntry);
+    KeReleaseSpinLock(&Child->QueueLock, Irql);
+    KeReleaseSemaphore(&Child->QueueSemaphore, 0, 1, FALSE);
+    return STATUS_PENDING;
+}
+
+static PIRP
+BusTakeRead (
+    IN PBUS_CHILD Child,
+    IN PBUS_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    The first waiting read of a pipe (of any, if Pipe is NULL), taken out of
+    the list for the caller to complete; NULL if there is none. One that is
+    being cancelled is left to its cancel routine.
+
+--*/
+
+{
+    PLIST_ENTRY Entry;
+    KIRQL Irql;
+    PIRP Irp;
+
+    KeAcquireSpinLock(&Child->QueueLock, &Irql);
+    for (Entry = Child->Reads.Flink; Entry != &Child->Reads; Entry = Entry->Flink) {
+        Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+        if ((Pipe == NULL || BusReadPipe(Child, Irp) == Pipe) && IoSetCancelRoutine(Irp, NULL) != NULL) {
+            RemoveEntryList(Entry);
+            KeReleaseSpinLock(&Child->QueueLock, Irql);
+            return Irp;
+        }
+    }
+
+    KeReleaseSpinLock(&Child->QueueLock, Irql);
+    return NULL;
+}
+
+static VOID
+BusEndRead (
+    IN PIRP Irp,
+    IN NTSTATUS Status,
+    IN ULONG UsbdStatus,
+    IN PUCHAR Data,
+    IN ULONG Length
+    )
+{
+    PURB Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+    PUCHAR Buffer = BusBuffer(Urb->UrbBulkOrInterruptTransfer.TransferBuffer,
+                              Urb->UrbBulkOrInterruptTransfer.TransferBufferMDL);
+
+    if (Length > Urb->UrbBulkOrInterruptTransfer.TransferBufferLength) {
+        Length = Urb->UrbBulkOrInterruptTransfer.TransferBufferLength;
+    }
+
+    if (Buffer == NULL) {
+        Length = 0;
+    }
+
+    if (Length != 0) {
+        RtlCopyMemory(Buffer, Data, Length);
+    }
+
+    Urb->UrbBulkOrInterruptTransfer.TransferBufferLength = Length;
+    Urb->UrbHeader.Status = UsbdStatus;
+    Irp->IoStatus.Information = 0;
+    Irp->IoStatus.Status = Status;
+    IoCompleteRequest(Irp, IO_NO_INCREMENT);
+}
+
+static VOID
+BusEndReads (
+    IN PBUS_CHILD Child,
+    IN PBUS_PIPE Pipe,
+    IN NTSTATUS Status,
+    IN ULONG UsbdStatus
+    )
+{
+    PIRP Irp;
+
+    while ((Irp = BusTakeRead(Child, Pipe)) != NULL) {
+        BusEndRead(Irp, Status, UsbdStatus, NULL, 0);
+    }
+}
+
+static BOOLEAN
+BusPollReads (
+    IN PBUS_CHILD Child
+    )
+
+/*++
+
+Routine Description:
+
+    Each interrupt endpoint that has a read waiting is read once, and the
+    read given what came. In the thread of the child.
+
+Return Value:
+
+    TRUE if reads are still waiting.
+
+--*/
+
+{
+    PBUS_PIPE Pipe;
+    PLIST_ENTRY Entry;
+    BOOLEAN Wanted[BUS_MAXIMUM_PIPES];
+    BOOLEAN Waiting;
+    ULONG Index;
+    KIRQL Irql;
+    LONG Result;
+    PIRP Irp;
+
+    if (Child->Gone || Child->Stop) {
+        BusEndReads(Child, NULL, STATUS_DEVICE_NOT_CONNECTED, USBD_STATUS_DEVICE_GONE);
+        return FALSE;
+    }
+
+    RtlZeroMemory(Wanted, sizeof(Wanted));
+    KeAcquireSpinLock(&Child->QueueLock, &Irql);
+    for (Entry = Child->Reads.Flink; Entry != &Child->Reads; Entry = Entry->Flink) {
+        Pipe = BusReadPipe(Child, CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry));
+        if (Pipe != NULL) {
+            Wanted[Pipe - &Child->Pipes[0]] = TRUE;
+        }
+    }
+
+    KeReleaseSpinLock(&Child->QueueLock, Irql);
+    for (Index = 0; Index < BUS_MAXIMUM_PIPES; Index += 1) {
+        Pipe = &Child->Pipes[Index];
+        if (!Wanted[Index]) {
+            continue;
+        }
+
+        if (Pipe->Held == NULL) {
+            Pipe->Held = ExAllocatePoolWithTag(NonPagedPool, BUS_REPORT_SIZE, 'BbsU');
+            if (Pipe->Held == NULL) {
+                continue;
+            }
+        }
+
+        if (!Pipe->HeldValid) {
+            Result = UsbFunctionInterrupt(Child->Device, Pipe->EndpointAddress & 0x0F, Pipe->MaximumPacket, &Pipe->Toggle,
+                                          Pipe->Held, BUS_REPORT_SIZE);
+
+            if (Result >= 0) {
+                Pipe->HeldLength = (ULONG)Result;
+                Pipe->HeldValid = TRUE;
+                Pipe->Failures = 0;
+
+            } else if (Result == XFER_STALL) {
+                Irp = BusTakeRead(Child, Pipe);
+                if (Irp != NULL) {
+                    BusEndRead(Irp, STATUS_DEVICE_DATA_ERROR, USBD_STATUS_STALL_PID, NULL, 0);
+                }
+
+            } else if (Result == XFER_ERROR) {
+                Pipe->Failures += 1;
+                if (Pipe->Failures >= BUS_READ_FAILURES) {
+                    Pipe->Failures = 0;
+                    Irp = BusTakeRead(Child, Pipe);
+                    if (Irp != NULL) {
+                        BusEndRead(Irp, STATUS_DEVICE_DATA_ERROR, USBD_STATUS_DEV_NOT_RESPONDING, NULL, 0);
+                    }
+                }
+            }
+        }
+
+        if (Pipe->HeldValid) {
+            Irp = BusTakeRead(Child, Pipe);
+            if (Irp != NULL) {
+                Pipe->HeldValid = FALSE;
+                BusEndRead(Irp, STATUS_SUCCESS, USBD_STATUS_SUCCESS, Pipe->Held, Pipe->HeldLength);
+            }
+        }
+    }
+
+    KeAcquireSpinLock(&Child->QueueLock, &Irql);
+    Waiting = (BOOLEAN)!IsListEmpty(&Child->Reads);
+    KeReleaseSpinLock(&Child->QueueLock, Irql);
+    return Waiting;
+}
+
 static VOID
 BusChildThread (
     IN PVOID Context
@@ -966,15 +1258,24 @@ BusChildThread (
     PBUS_CHILD Child = Context;
     PIO_STACK_LOCATION Stack;
     PLIST_ENTRY Entry;
+    LARGE_INTEGER Poll;
+    BOOLEAN Reading = FALSE;
     NTSTATUS Status;
     KIRQL Irql;
     PIRP Irp;
 
+    Poll.QuadPart = -10 * 1000 * BUS_POLL_MS;
     for (;;) {
-        KeWaitForSingleObject(&Child->QueueSemaphore, Executive, KernelMode, FALSE, NULL);
+
+        //
+        // A request, or the time to read the interrupt endpoints again while reads wait.
+        //
+
+        KeWaitForSingleObject(&Child->QueueSemaphore, Executive, KernelMode, FALSE, Reading ? &Poll : NULL);
         KeAcquireSpinLock(&Child->QueueLock, &Irql);
         Entry = IsListEmpty(&Child->Queue) ? NULL : RemoveHeadList(&Child->Queue);
         KeReleaseSpinLock(&Child->QueueLock, Irql);
+        Reading = BusPollReads(Child);
         if (Entry == NULL) {
             if (Child->Stop) {
                 break;
@@ -1307,6 +1608,10 @@ Routine Description:
                 return BusComplete(Irp, STATUS_DEVICE_NOT_CONNECTED);
             }
 
+            if (BusReadPipe(Child, Irp) != NULL) {
+                return BusQueueRead(Child, Irp);
+            }
+
             IoMarkIrpPending(Irp);
             KeAcquireSpinLock(&Child->QueueLock, &Irql);
             InsertTailList(&Child->Queue, &Irp->Tail.Overlay.ListEntry);
@@ -1382,6 +1687,7 @@ BusCreateChild (
     Child->Speed = Function->Speed;
     KeInitializeSpinLock(&Child->QueueLock);
     InitializeListHead(&Child->Queue);
+    InitializeListHead(&Child->Reads);
     KeInitializeSemaphore(&Child->QueueSemaphore, 0, MAXLONG);
 
     //
@@ -1504,6 +1810,7 @@ Routine Description:
             if (!Child->Gone) {
                 Child->Gone = TRUE;
                 Changed = TRUE;
+                KeReleaseSemaphore(&Child->QueueSemaphore, 0, 1, FALSE);
                 if (!Child->Reported) {
                     BusDeleteChild(BusChildren[Slot]);
                 }

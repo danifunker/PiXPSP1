@@ -2786,7 +2786,14 @@ layout.inf had their lines.
   bulk pipes there), **the xHCI of the Pi 4 (no bulk pipes: on a Pi 4 nothing is enumerated yet)**,
   composite devices (usbccgp.sys not built), cancelling a request, power management, the reset of the port
   (answered with success, nothing done).
-- *Not tried*: writing, a large copy, unplugging and plugging while the system runs, removal through the
-  tray icon, a real board.
+- **Writing (emulator)**: an 8.7 MB file copied to the stick in about a minute and a half (the emulator's
+  full speed bus; every bulk packet is 64 bytes there), `fc /b` finds no difference, a text file written; after
+  the shutdown the image of the stick has both, the big one with the checksum of its source.
+- *Interrupt endpoints read* (2026-12-02, built, **run nowhere**): a read of an interrupt IN endpoint waits in
+  a list of the child, whose thread reads the endpoints that have one every 8 ms with the host's own
+  interrupt transfer (the one the keyboards use, split transactions included), cancellable, ended by
+  ABORT_PIPE. XP's hidparse.sys, hidclass.sys and hidusb.sys build unchanged and are in the component list;
+  the emulator has no game controller to try them with.
+- *Not tried*: unplugging and plugging while the system runs, removal through the tray icon, a real board.
 - (A first try reported a bus device of its own with IoReportDetectedDevice: Windows asked for a driver for
   it, never started it without one, and the driver reported another at each start.)

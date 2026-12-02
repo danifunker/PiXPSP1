@@ -2495,3 +2495,6 @@ multimedia/opengl/scrsave/text3d/km
 multimedia/opengl/scrsave/maze/km
 drivers/wdm/usb/usbd
 drivers/wdm/usb/driver/usbmass
+drivers/wdm/input/hidparse
+drivers/wdm/input/hidclass
+drivers/wdm/input/hidusb

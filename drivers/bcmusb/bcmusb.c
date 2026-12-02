@@ -1848,3 +1848,49 @@ Return Value:
 {
     UsbPipeMask(&FunctionHost->Host, Pipe);
 }
+
+LONG
+UsbFunctionInterrupt(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN ULONG Maximum,
+    IN OUT PUCHAR Toggle,
+    OUT PUCHAR Buffer,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    This routine reads the interrupt endpoint of a function once
+    (UsbDeviceInterrupt).
+
+Arguments:
+
+    Device - Supplies the device of the function.
+
+    Endpoint, Maximum - Supply the endpoint number and its packet size.
+
+    Toggle - Supplies and receives the data toggle of the endpoint.
+
+    Buffer, Length - Receive the data.
+
+Return Value:
+
+    The length read, or a negative XFER_ status.
+
+--*/
+
+{
+    LONG Status;
+
+    if (FunctionHost == NULL) {
+        return XFER_ERROR;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    Status = UsbDeviceInterrupt(&FunctionHost->Host, Device, Endpoint, Maximum, Toggle, Buffer, Length);
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Status;
+}
