@@ -350,3 +350,9 @@ matrix, a loop and a texture in the shaders; integers and bit operations; a unif
 instances; the compiler's words on a wrong shader): on softpipe 28 50 c8 / 22 50 06 / 80 40 20 /
 ff 00 00 and "0:2(15): error: `undeclared' undeclared". Not run on a Pi 4 yet (test5), nor the
 texture unit jobs of Mesa after the structure was put right.
+
+**card81 (2026-12-01): through an installation in the emulator** (the second of the day, to the desktop
+with no dialog): the eleven screen savers in system32 and in the list of Display Properties (the
+logon saver the default, its preview drawn), `glinfo more` on softpipe all right, the window read by
+GDI shows the triangle, the adapter at 10.0.2.15, bcmv3d running. Deltas: card76-to-card81.zst
+(2.0 MB), card80-to-card81.zst (1.2 MB).
