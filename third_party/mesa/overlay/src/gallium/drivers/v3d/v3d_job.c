@@ -539,6 +539,13 @@ v3d_job_submit(struct v3d_context *v3d, struct v3d_job *job)
         job->submit.bcl_end = job->bcl.bo->offset + cl_offset(&job->bcl);
         job->submit.rcl_end = job->rcl.bo->offset + cl_offset(&job->rcl);
 
+        /* PiXP: what this job draws of its colour buffers is what has to be shown of them again */
+        for (int i = 0; i < job->nr_cbufs; i++) {
+                if (job->cbufs[i] && job->cbufs[i]->u.tex.level == 0)
+                        pixp_v3d_damage(job->cbufs[i]->texture, (int)job->draw_min_x, (int)job->draw_min_y,
+                                        (int)job->draw_max_x, (int)job->draw_max_y);
+        }
+
         if (v3d->active_perfmon) {
                 assert(screen->has_perfmon);
                 job->submit.perfmon_id = v3d->active_perfmon->kperfmon_id;

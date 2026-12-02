@@ -258,6 +258,10 @@ v3d_resource_transfer_map(struct pipe_context *pctx,
         /* MSAA maps should have been handled by u_transfer_helper. */
         assert(prsc->nr_samples <= 1);
 
+        /* PiXP: what the program writes itself has to be shown as well (v3d_resource.h) */
+        if ((usage & PIPE_MAP_WRITE) && level == 0 && prsc->target != PIPE_BUFFER)
+                pixp_v3d_damage(prsc, box->x, box->y, box->x + box->width, box->y + box->height);
+
         /* Upgrade DISCARD_RANGE to WHOLE_RESOURCE if the whole resource is
          * being mapped.
          */
@@ -1221,4 +1225,43 @@ v3d_resource_context_init(struct pipe_context *pctx)
         pctx->blit = v3d_blit;
         pctx->generate_mipmap = v3d_generate_mipmap;
         pctx->flush_resource = v3d_flush_resource;
+}
+
+/* PiXP: the part of a resource that has changed since it was last shown (v3d_resource.h). */
+void
+pixp_v3d_damage(struct pipe_resource *prsc, int min_x, int min_y, int max_x, int max_y)
+{
+        struct v3d_resource *rsc = v3d_resource(prsc);
+
+        min_x = MAX2(min_x, 0);
+        min_y = MAX2(min_y, 0);
+        max_x = MIN2(max_x, (int)prsc->width0);
+        max_y = MIN2(max_y, (int)prsc->height0);
+        if (max_x <= min_x || max_y <= min_y)
+                return;
+
+        if (rsc->pixp_damage[2] <= rsc->pixp_damage[0] || rsc->pixp_damage[3] <= rsc->pixp_damage[1]) {
+                rsc->pixp_damage[0] = min_x;
+                rsc->pixp_damage[1] = min_y;
+                rsc->pixp_damage[2] = max_x;
+                rsc->pixp_damage[3] = max_y;
+        } else {
+                rsc->pixp_damage[0] = MIN2(rsc->pixp_damage[0], min_x);
+                rsc->pixp_damage[1] = MIN2(rsc->pixp_damage[1], min_y);
+                rsc->pixp_damage[2] = MAX2(rsc->pixp_damage[2], max_x);
+                rsc->pixp_damage[3] = MAX2(rsc->pixp_damage[3], max_y);
+        }
+}
+
+bool
+pixp_v3d_take_damage(struct pipe_resource *prsc, struct pipe_box *box)
+{
+        struct v3d_resource *rsc = v3d_resource(prsc);
+        bool any = rsc->pixp_damage[2] > rsc->pixp_damage[0] && rsc->pixp_damage[3] > rsc->pixp_damage[1];
+
+        if (any)
+                u_box_2d(rsc->pixp_damage[0], rsc->pixp_damage[1], rsc->pixp_damage[2] - rsc->pixp_damage[0],
+                         rsc->pixp_damage[3] - rsc->pixp_damage[1], box);
+        memset(rsc->pixp_damage, 0, sizeof(rsc->pixp_damage));
+        return any;
 }

@@ -381,3 +381,17 @@ right.** The triangle 435 frames in 3 s (147 before), 3000 triangles a frame 766
 before), all read-back values of `glinfo more` as before; 2439 frames, no reset, no error of the
 memory unit, 602448 pages taken out of the caches. (v3d.txt of that run, with the time of the
 reads, was not sent.)
+
+**3D Pipes "hanging the system" on the Pi 4 (the user, 2026-12-01), black in the emulator.** The
+saver was running, in `SS_DIGITAL_DISSOLVE_CLEAR::CalibrateClear` (sscommon clear.cxx): before its
+first pipe it clears the screen in some thousands of small rectangles, glScissor, glClear and glFlush
+for each, with no back buffer; and the wgl target read the whole picture back and drew it to the
+window at every flush. The v3d driver now keeps for each resource what jobs (their draw rectangle)
+and writes have changed of it since it was last shown (`pixp_damage`, v3d_resource.h, v3d_job.c,
+v3d_resource.c), and `pixp_v3d_present` shows only that when the window already shows the same
+resource (a table of 16 windows); another resource (SwapBuffers) is shown whole as before. Built;
+`glinfo more` and `glinfo single` right on softpipe in the emulator (whose path is not this one);
+**not run on a Pi 4** (pi4-pipes-test.zip). On softpipe the saver stays as slow as it was.
+make-mesalib.sh compiles a source again when a header beside it in a merged directory, or one of
+pixp-include, is newer than its object: the objects of v3d had to be removed by hand after the
+structure changed.
