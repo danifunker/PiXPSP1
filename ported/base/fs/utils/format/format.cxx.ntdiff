@@ -1,0 +1,11 @@
+#ntdiff nt/base/fs/utils/format/format.cxx
+=1 1 751
++            {
++                DSTRING ExFatName;      // PiXP
++
++                if (ExFatName.Initialize( "exFAT" ) && LibSuffix.Stricmp( &ExFatName ) == 0) {
++                    message->Set( MSG_FS_EXFAT_ELSEWHERE );
+=1 787 1
++                }
++            }
+=1 752 386

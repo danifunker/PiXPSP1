@@ -2930,8 +2930,10 @@ component list.
   (QEMU's device_del): "the path was not found", the system runs on and shuts down.
 - *Not there*: **format and chkdsk** (uexfat.dll, the library `format` and `chkdsk` load: "CHKDSK is not
   available for RAW drives" is what chkdsk says of such a volume now; it asks for the name of the file
-  system in a way not looked at yet); oplocks (refused, which the server and Explorer take); TexFAT (two
-  FATs: not mounted); sectors above 4 KB; the allocation and move requests of a defragmenter; file IDs.
+  system by reading the boot sector itself: ifsutil now knows the name and chkdsk and format say "use another
+  computer"); oplocks (refused, which the server and Explorer take); writing to a TexFAT volume (two FATs, of
+  Windows CE: mounted read-only by its active FAT, never tried for want of one); the allocation and move
+  requests of a defragmenter; file IDs. (Sectors above 4 KB are not a gap: the format has none.)
   A volume that was dirty when mounted stays marked dirty (nothing here repairs it).
 - *Not tried*: a file above 4 GB, a volume above 32 GB, clusters above 32 KB, a full disk, a card reader
   whose medium is changed (the verify path), removal through the tray icon, a board, an installation from a

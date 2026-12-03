@@ -1,0 +1,13 @@
+#ntdiff nt/base/fs/utils/ifsutil/src/ifssys.cxx
+=1 1 745
++    //
++    // PiXP: exFAT, by the name of the file system after the jump of the boot sector. The driver is
++    // the port's (base\fs\exfat); nothing checks or formats such a volume here, and the programs
++    // that ask say so by this name instead of "RAW".
++    //
++
++    if (!first_read_failed &&
++        memcmp((PUCHAR)bootsec.GetBuf() + 3, "EXFAT   ", 8) == 0) {
++        return FileSystemName->Initialize("exFAT") &&
++               FileSystemNameAndVersion->Initialize("exFAT");
+=1 744 1559
