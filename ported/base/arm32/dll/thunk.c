@@ -428,6 +428,7 @@ A32MapViewOfSection (
         Nt = RtlImageNtHeader(Base);
         if (Nt != NULL && Nt->FileHeader.Machine == IMAGE_FILE_MACHINE_I386) {
             Status = (ULONG_PTR)Base == Nt->OptionalHeader.ImageBase ? STATUS_SUCCESS : STATUS_IMAGE_NOT_AT_BASE;
+            A32ImageMapped(Base);
         }
         Arm32CpuMemoryChanged((A32U32)(ULONG_PTR)Base, 0, 0);
     } else if (NT_SUCCESS(Status) && Args[1] == (ULONG)(ULONG_PTR)NtCurrentProcess()) {

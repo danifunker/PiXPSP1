@@ -2,4 +2,11 @@
 #crlf
 =1 1 1379
 +#if defined(_WIN64) || defined(_ARM_)     // (_ARM_: an x86 process of arm!32, queue.c)
-=1 1381 1187
+=1 1381 1175
++#if !defined(_ARM_)
++        // (not on ARM: an x86 process of arm!32 takes the user API hook too, with the x86 DLL of the
++        //  name; libmgmt.c)
++        ((gppiUserApiHook->W32PF_Flags & W32PF_WOW64) != (ptiCurrent->ppi->W32PF_Flags & W32PF_WOW64)) ||
++#endif
++        FALSE) {
+=1 2557 11

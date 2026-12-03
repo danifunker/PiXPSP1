@@ -117,6 +117,7 @@ VOID A32SetServiceNumber(ULONG Number, A32_SERVICE Routine);
 // win.c
 VOID A32InitWindows(VOID);
 VOID A32MapClientRoutines(VOID);
+VOID A32ImageMapped(PVOID Base);
 extern BOOLEAN A32WindowsMapped;
 
 // thunk.c
