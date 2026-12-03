@@ -1,0 +1,32 @@
+#ntdiff nt/windows/core/ntuser/kernel/libmgmt.c
+#crlf
+=1 1 213
++#if defined(_ARM_)
++
++    /*
++     * (arm!32 of the port, ported\base\arm32: the process may be one of the x86 side. Its
++     * user32 loads the x86 library of the name, and the offset of the initialization routine
++     * of the user API hook, which the theme service registered, is that of this machine's
++     * uxtheme.dll: the x86 process gets the library without the hook, and draws its windows
++     * unthemed.)
++     */
++    {
++        ULONG_PTR offPfn = (iatom == gihmodUserApiHook) ? goffPfnInitUserApiHook : 0;
++
++        if (offPfn != 0) {
++            try {
++                PVOID ImageBase = PsGetProcessSectionBaseAddress(PsGetCurrentProcess());
++                PIMAGE_NT_HEADERS NtHeaders = RtlImageNtHeader(ImageBase);
++
++                if (NtHeaders != NULL && NtHeaders->FileHeader.Machine == IMAGE_FILE_MACHINE_I386) {
++                    offPfn = 0;
++                }
++            } except (EXCEPTION_EXECUTE_HANDLER) {
+=1 142 3 8
++        hmod = ClientLoadLibrary(&strLibrary, offPfn);
++    }
++
++#else
+=1 214 1
++#endif
+=1 215 80

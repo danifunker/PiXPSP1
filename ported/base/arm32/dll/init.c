@@ -38,7 +38,7 @@ LONG __cdecl _InterlockedExchange(LONG volatile *Target, LONG Value);
 
 //
 // The log: a file in the system root, when the registry asks for one
-// (HKLM\Software\PiXP\arm32: LogLevel, a DWORD; 1 information, 2 and more the processor's own).
+// (HKLM\Software\PiXP\arm32: LogLevel, a DWORD; 1 information, 2 also every service that fails, 3 and more the processor's own).
 //
 
 VOID
@@ -441,7 +441,7 @@ A32ProcessInit (
     A32Host.ThreadId = A32HostThreadId;
     A32Host.Yield = A32HostYield;
     A32Host.Ticks = A32HostTicks;
-    A32Host.LogLevel = A32LogLevel > 1 ? A32LogLevel - 1 : 0;
+    A32Host.LogLevel = A32LogLevel > 2 ? A32LogLevel - 2 : 0;
     A32Host.NoTranslator = A32NoTranslator;
 
     if (!Arm32CpuProcessInit(&A32Host)) {
@@ -451,6 +451,7 @@ A32ProcessInit (
     A32MapNtdll();
     A32InitServices();
     A32InitThunks();
+    A32InitWindows();
     A32InitRedirection();
 
     if (RtlAddVectoredExceptionHandler(1, A32VectoredHandler) == NULL) {

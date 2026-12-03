@@ -100,6 +100,10 @@ void Arm32CpuGetContext(A32_CPU *Cpu, X86_CONTEXT *Context);    /* the parts Con
 void Arm32CpuSetContext(A32_CPU *Cpu, const X86_CONTEXT *Context);
 void Arm32CpuRun(A32_CPU *Cpu, A32_EVENT *Event);
 
+/* A transfer of x86 code to From goes to To (routines of this machine's user32.dll that the x86 side is
+ * handed: dll/win.c). */
+void Arm32CpuAddAlternate(A32U32 From, A32U32 To);
+
 /* The memory of the x86 side changed under [Address, Address+Bytes): freed or unmapped (Gone), or its
  * protection changed. Translations of code there are dropped or marked to be checked. */
 void Arm32CpuMemoryChanged(A32U32 Address, A32U32 Bytes, int Gone);

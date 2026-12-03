@@ -1,0 +1,26 @@
+#ntdiff nt/base/win32/server/srvtask.c
+#crlf
+=1 1 119
++#if defined(_ARM_)
++
++    //
++    // (arm!32 of the port, ported\base\arm32: CreateProcess of the x86 kernel32 knows the machines
++    // of its day and names none for an image of this machine; and it is told an x86 image is one of
++    // this machine, since it compares with the range of SharedUserData (arm32.dll: A32QuerySection).
++    // What the image of the new process is for is read from the process itself.)
++    //
++
++    if (ProcessorArchitecture == PROCESSOR_ARCHITECTURE_UNKNOWN) {
++        PVOID ImageBase;
++        IMAGE_DOS_HEADER DosHeader;
++        struct { ULONG Signature; IMAGE_FILE_HEADER FileHeader; } NtHeader;
++
++        if (NT_SUCCESS(NtReadVirtualMemory(NewProcess, &NewPeb->ImageBaseAddress, &ImageBase, sizeof(ImageBase), NULL)) &&
++            NT_SUCCESS(NtReadVirtualMemory(NewProcess, ImageBase, &DosHeader, sizeof(DosHeader), NULL)) &&
++            NT_SUCCESS(NtReadVirtualMemory(NewProcess, (PUCHAR)ImageBase + DosHeader.e_lfanew, &NtHeader, sizeof(NtHeader), NULL))) {
++            ProcessorArchitecture = NtHeader.FileHeader.Machine == IMAGE_FILE_MACHINE_I386 ?
++                                    PROCESSOR_ARCHITECTURE_INTEL : PROCESSOR_ARCHITECTURE_ARM;
++            a->ProcessorArchitecture = ProcessorArchitecture;
+=1 124 3
++#endif
+=1 119 343

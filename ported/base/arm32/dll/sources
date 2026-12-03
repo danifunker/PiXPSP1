@@ -25,4 +25,5 @@ SOURCES=init.c  \
         loop.c  \
         thunk.c \
         redir.c \
+        win.c   \
         arm32.rc

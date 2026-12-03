@@ -73,8 +73,6 @@ void MarkElfInitDone(void *h) { (void)h; }
 void RunElfInit(void *h, x86emu_t *e) { (void)h; (void)e; }
 uint32_t RunFunctionWithEmu(x86emu_t *e, int q, uintptr_t f, int n, ...) { (void)e; (void)q; (void)f; (void)n; return 0; }
 int isRetX87Wrapper(void *f) { (void)f; return 0; }
-void *getAlternate(void *a) { return a; }
-int hasAlternate(void *a) { (void)a; return 0; }
 int my_setcontext(x86emu_t *e, void *u) { (void)e; (void)u; return 0; }
 x86emu_t *x86emu_fork(x86emu_t *e, int t) { (void)t; return e; }
 const char *DecodeX86Trace(void *d, uint32_t p) { (void)d; (void)p; return ""; }
@@ -86,6 +84,39 @@ void PltResolver(x86emu_t *e) { (void)e; }
 void *GetSegmentBase(uint32_t desc) { (void)desc; return NULL; }       /* the bases are set when a processor is made */
 void Push16(x86emu_t *emu, uint16_t v) { R_ESP -= 2; *(uint16_t *)(uintptr_t)R_ESP = v; }
 uint16_t Pop16(x86emu_t *emu) { uint16_t v = *(uint16_t *)(uintptr_t)R_ESP; R_ESP += 2; return v; }
+
+/* ---- addresses that stand for others ----
+ * Box86 has "alternate" addresses for code it replaces. Here they are the addresses of routines of this
+ * machine that the x86 side is handed and calls as if they were its own: the window procedures and
+ * dispatch routines of this machine's user32.dll, which win32k keeps once for all processes
+ * (dll/win.c). A transfer to one goes to the routine of the x86 user32.dll in its place. */
+#define PIXP_ALTERNATES 160
+static struct { uintptr_t from, to; } pixp_alt[PIXP_ALTERNATES];
+static int pixp_alt_count;
+static uintptr_t pixp_alt_low = ~(uintptr_t)0, pixp_alt_high;
+
+void Arm32CpuAddAlternate(A32U32 From, A32U32 To)
+{
+    int i;
+    for(i = 0; i < pixp_alt_count; ++i)
+        if(pixp_alt[i].from == From) { pixp_alt[i].to = To; return; }
+    if(pixp_alt_count == PIXP_ALTERNATES) return;
+    pixp_alt[pixp_alt_count].from = From;
+    pixp_alt[pixp_alt_count].to = To;
+    if(From < pixp_alt_low) pixp_alt_low = From;
+    if(From > pixp_alt_high) pixp_alt_high = From;
+    ++pixp_alt_count;         /* (readers may run meanwhile: the entry is whole before it counts) */
+}
+void *getAlternate(void *a)
+{
+    uintptr_t v = (uintptr_t)a;
+    int i;
+    if(v < pixp_alt_low || v > pixp_alt_high) return a;
+    for(i = 0; i < pixp_alt_count; ++i)
+        if(pixp_alt[i].from == v) return (void *)pixp_alt[i].to;
+    return a;
+}
+int hasAlternate(void *a) { return getAlternate(a) != a; }
 
 /* ---- a processor: Box86's emulator and what the port keeps beside it ---- */
 typedef struct pixp_cpu_s {
@@ -315,6 +346,8 @@ void Arm32CpuRun(A32_CPU *Cpu, A32_EVENT *Event)
                 p->event.Type = A32_EV_SYSCALL;
                 break;
             }
+            if(pixp_alt_count)
+                R_EIP = (uint32_t)(uintptr_t)getAlternate((void *)(uintptr_t)R_EIP);
             emu->quit = 0;
             if(box86_dynarec) {
                 dynablock_t *block = DBGetBlock(emu, R_EIP, 1);

@@ -1242,3 +1242,5 @@ ported/base/fs/utils/ulib/src/rtmsg.mc
 ported/base/fs/utils/ifsutil/src/ifssys.cxx
 ported/base/fs/utils/chkdsk/chkdsk.cxx
 ported/base/fs/utils/format/format.cxx
+ported/base/win32/server/srvtask.c
+ported/windows/core/ntuser/kernel/libmgmt.c

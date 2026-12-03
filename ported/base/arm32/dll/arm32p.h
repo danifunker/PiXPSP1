@@ -112,6 +112,13 @@ VOID A32InitServices(VOID);
 ULONG A32ServiceNumber(const char *Name);
 VOID A32SetService(const char *Name, A32_SERVICE Routine);
 
+VOID A32SetServiceNumber(ULONG Number, A32_SERVICE Routine);
+
+// win.c
+VOID A32InitWindows(VOID);
+VOID A32MapClientRoutines(VOID);
+extern BOOLEAN A32WindowsMapped;
+
 // thunk.c
 VOID A32InitThunks(VOID);
 
