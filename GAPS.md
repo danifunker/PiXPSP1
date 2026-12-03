@@ -2953,3 +2953,18 @@ Network Places until the system runs x86 code (arm!32). The installer still take
 *DirectDraw's display pitch* (the open point of the entry on the grey windows above): not a fault of the
 port. `ddfake.c` of XP gives the emulated driver's mode the width in pixels as its pitch on x86 too; the
 HEL has to keep its own, which the port's now does. Closed.
+
+## The OpenGL screen savers ran on the generic renderer; 3D Pipes black (found 2026-12-02)
+
+The user: 3D Pipes still shows nothing on a Pi 4. `glinfo pipes` (a window opened as the savers' library opens
+one, SSU_ChoosePixelFormat: the colour bits of the screen, no alpha) showed why: pixpgl.dll described its
+formats without alpha as 24 colour bits (Mesa adds up red, green and blue), so on a 32 bit screen none of
+them matched and every saver of `multimedia\opengl\scrsave` got a format of XP's generic software renderer,
+never the 3D core. 3D Pipes, the one that draws without a back buffer, stayed black on it (why the generic
+renderer shows nothing there was not looked into). `stw_pixelformat.c` of the overlay gives such a format
+the bits of its pixel (32 for B8G8R8X8), as display drivers of Windows do. In the emulator, on softpipe:
+`glinfo pipes` gets format 1 of the driver and every piece is in the window; 3D Pipes draws its pipes.
+*Not seen*: on a Pi 4 (card88); the other savers on the new format; the Settings button of Display
+Properties for 3D Pipes, which the user found dead (`sspipes.scr /c` typed by hand opens the dialog).
+*The ports' Start menu entries* are in groups of their own now, "PiXP Games" and "PiXP Apps"
+(tools/xpstartmenu.pl): they were in "PiNT Games", where the user did not find them.
