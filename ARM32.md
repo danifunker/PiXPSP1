@@ -100,6 +100,20 @@ needed for either.
 
 Each step can be tried in the emulator. The first sight of it working is at step 4.
 
+## A second look: the start of a process is Wx86's, and mostly still there
+
+WoW64 is for a 64-bit kernel. The 32-bit RISC versions of NT ran x86 programs with **Wx86**, wholly in
+user mode, and its plumbing is still in the XP tree under `WX86`: `CreateProcess` of kernel32
+(process.c, module.c, pathmisc.c with the directory of x86 DLLs, thread.c) starts a process from an x86
+image and marks it, the loader of ntdll knows such images (`LdrpWx86FormatVirtualImage`), the TEB has
+its fields (`Wx86Thread`), ole32 and RPC have their hooks. The kernel already maps an image of another
+machine: the section is made and the caller told so (STATUS_IMAGE_MACHINE_TYPE_MISMATCH, a success code;
+creasect.c). What Wx86 loaded then, wx86.dll and its thunk DLLs, is in no tree: shape B. So steps 1 and 2
+above shrink to: build kernel32 and ntdll with those paths for ARM, and write the module they load
+(arm32.dll) to set up the x86 side as WoW64's wow64.dll does (a PEB and TEB of its own for the x86
+ntdll, made in user mode), with mscpu, whose `cpumain` is still named wx86cpu, as its processor. No
+change to the kernel is known to be needed for a first program; that is to be shown by trying.
+
 ## To decide (the user)
 
 1. Shape A, as proposed?
