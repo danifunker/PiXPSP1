@@ -1,0 +1,21 @@
+#ntdiff nt/windows/core/ntgdi/client/fareast.c
+#crlf
+=1 1 229
++            if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))
+=1 231 37
++                    *pl++ = lCvt(EF_SHARED(pcf->efDtoWBaseline),ausWidths[ii] + fxOverhang);
+=1 269 16
++            if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))
+=1 286 41
++                                   EF_SHARED(pcf->efDtoWBaseline),
+=1 328 15
++                vMulEFLOAT(efWidthLogical,efWidth,EF_SHARED(pcf->efDtoWBaseline));
+=1 344 108
++        fxCharExtra = lCvt(EF_SHARED(pcf->efM11),lTextExtra);
+=1 453 46
++        fxBreakExtra = lCvt(EF_SHARED(pcf->efM11),lBreakExtra) / cBreak;
+=1 500 35
++    if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))
+=1 536 2
++        psizl->cx = lCvt(EF_SHARED(pcf->efDtoWBaseline),fxBasicExtent);
+=1 539 390

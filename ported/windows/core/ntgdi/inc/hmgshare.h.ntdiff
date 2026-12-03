@@ -1,0 +1,187 @@
+#ntdiff nt/windows/core/ntgdi/inc/hmgshare.h
+#crlf
+=1 1 222
++//
++// (The port, for arm!32, ported\base\arm32: the transforms of DC_ATTR as an x86 gdi32.dll has them.
++//
++// The x86 has a floating point of its own in GDI, a mantissa and an exponent in two words
++// (EFLOAT_S of math\daytona\i386\efloat.hxx: the value is lMant * 2^(lExp - 32)), where every other
++// machine has that machine's 4 byte float. DC_ATTR is memory the kernel and gdi32.dll share, so
++// with the float of this machine the transforms in it, and every member after them, are not where
++// the x86 gdi32.dll of an x86 process looks for them, nor what it expects.
++//
++// So on ARM the transforms of DC_ATTR are kept in the x86 form, for every process: DC_ATTR is then
++// the x86's, byte for byte. The kernel works on its own transforms (DCLEVEL) as before and
++// converts where it copies one out to DC_ATTR (gre\dcobj.hxx: vCopyMatrixToUser); this machine's
++// gdi32.dll converts where it reads one (client\cfont.c, csxobj.cxx).)
++//
++
++#if defined(_ARM_)
++
++typedef struct _EFLOAT_X86
++{
++    LONG        lMant;
++    LONG        lExp;
++} EFLOAT_X86;
++
++typedef struct _MATRIX_X86
++{
++    EFLOAT_X86  efM11;
++    EFLOAT_X86  efM12;
++    EFLOAT_X86  efM21;
++    EFLOAT_X86  efM22;
++    EFLOAT_X86  efDx;
++    EFLOAT_X86  efDy;
+=1 218 3
++} MATRIX_X86;
++
++typedef EFLOAT_X86 EFLOAT_SHARED;
++typedef MATRIX_X86 MATRIX_SHARED;
++
++#define EFLOAT_SHARED_0         {0, 0}
++#define EFLOAT_SHARED_1Over16   {0x40000000, -2}
++#define EFLOAT_SHARED_1         {0x40000000, 2}
++#define EFLOAT_SHARED_16        {0x40000000, 6}
++
++//
++// A float of this machine, by its bits, to the x86 form and back.
++//
++
++__inline VOID vEfloatToShared(EFLOAT_X86 *pef, ULONG ulFloat)
++{
++    LONG lExp = (LONG)((ulFloat >> 23) & 0xFF);
++    LONG lMant = (LONG)(((ulFloat & 0x007FFFFF) | 0x00800000) << 7);
++
++    if (lExp == 0)                      // zero (and what is too small to matter)
++    {
++        pef->lMant = 0;
++        pef->lExp = 0;
++        return;
++    }
++
++    pef->lMant = (ulFloat & 0x80000000) ? -lMant : lMant;
++    pef->lExp = lExp - 127 + 2;
++}
++
++__inline ULONG ulEfloatFromShared(const EFLOAT_X86 *pef)
++{
++    ULONG ulSign = 0;
++    ULONG ulMant;
++    LONG lExp = pef->lExp;
++
++    if (pef->lMant == 0)
++    {
++        return 0;
++    }
++
++    if (pef->lMant < 0)
++    {
++        ulSign = 0x80000000;
++        ulMant = (ULONG)(-pef->lMant);  // (0x80000000 stays: 2^31)
++    }
++    else
++    {
++        ulMant = (ULONG)pef->lMant;
++    }
++
++    while (!(ulMant & 0x80000000))      // the first bit to the top
++    {
++        ulMant <<= 1;
++        lExp -= 1;
++    }
++
++    lExp += 127 - 1;                    // the value is 1.xxx * 2^(lExp - 1)
++    if (lExp <= 0)
++    {
++        return ulSign;
++    }
++    if (lExp >= 255)
++    {
++        return ulSign | 0x7F800000;
++    }
++
++    return ulSign | ((ULONG)lExp << 23) | ((ulMant >> 8) & 0x007FFFFF);
++}
++
++//
++// A transform of this machine (MATRIX_S: six floats, the two FIX and the flags) to the shared
++// form and back; without the flags where the kernel copies it so (the world to page transform).
++//
++
++__inline VOID vMatrixToShared(MATRIX_X86 *pmxShared, const VOID *pvMatrix, BOOL bFlags)
++{
++    const ULONG *pul = (const ULONG *)pvMatrix;
++
++    vEfloatToShared(&pmxShared->efM11, pul[0]);
++    vEfloatToShared(&pmxShared->efM12, pul[1]);
++    vEfloatToShared(&pmxShared->efM21, pul[2]);
++    vEfloatToShared(&pmxShared->efM22, pul[3]);
++    vEfloatToShared(&pmxShared->efDx, pul[4]);
++    vEfloatToShared(&pmxShared->efDy, pul[5]);
++    pmxShared->fxDx = (FIX)pul[6];
++    pmxShared->fxDy = (FIX)pul[7];
++    if (bFlags)
++    {
++        pmxShared->flAccel = (FLONG)pul[8];
++    }
++}
++
++__inline VOID vMatrixFromShared(VOID *pvMatrix, const MATRIX_X86 *pmxShared)
++{
++    ULONG *pul = (ULONG *)pvMatrix;
++
++    pul[0] = ulEfloatFromShared(&pmxShared->efM11);
++    pul[1] = ulEfloatFromShared(&pmxShared->efM12);
++    pul[2] = ulEfloatFromShared(&pmxShared->efM21);
++    pul[3] = ulEfloatFromShared(&pmxShared->efM22);
++    pul[4] = ulEfloatFromShared(&pmxShared->efDx);
++    pul[5] = ulEfloatFromShared(&pmxShared->efDy);
++    pul[6] = (ULONG)pmxShared->fxDx;
++    pul[7] = (ULONG)pmxShared->fxDy;
++    pul[8] = (ULONG)pmxShared->flAccel;
++}
++
++//
++// A number in the shared form as a float of this machine, and a float stored in the shared form
++// (gdi32.dll: the transforms of DC_ATTR, and CFONT, whose public ones all processes share).
++//
++
++__inline EFLOAT_S efFromShared(const EFLOAT_X86 *pef)
++{
++    EFLOAT_S ef;
++
++    *(ULONG *)&ef = ulEfloatFromShared(pef);
++    return ef;
++}
++
++#define EF_SHARED(ef)           efFromShared(&(ef))
++#define EF_SET_SHARED(efs, ef)  { EFLOAT_S efTmp_ = (ef); vEfloatToShared(&(efs), *(ULONG *)&efTmp_); }
+=1 865 3
++typedef EFLOAT_S EFLOAT_SHARED;
++typedef MATRIX_S MATRIX_SHARED;
++
++#define EF_SHARED(ef)           (ef)
++#define EF_SET_SHARED(efs, ef)  { (efs) = (ef); }
++
++#define EFLOAT_SHARED_0         EFLOAT_0
++#define EFLOAT_SHARED_1Over16   EFLOAT_1Over16
++#define EFLOAT_SHARED_1         EFLOAT_1
++#define EFLOAT_SHARED_16        EFLOAT_16
+=1 872 5
+=1 225 263
++    MATRIX_SHARED mxWtoD;               // World to Device Transform.
++    MATRIX_SHARED mxDtoW;               // Device to World.
++    MATRIX_SHARED mxWtoP;               // World transform
++    EFLOAT_SHARED efM11PtoD;              // efM11 of the Page transform
++    EFLOAT_SHARED efM22PtoD;              // efM22 of the Page transform
++    EFLOAT_SHARED efDxPtoD;              // efDx of the Page transform
++    EFLOAT_SHARED efDyPtoD;              // efDy of the Page transform
+=1 495 428
++    EFLOAT_SHARED   efM11;              // efM11 of WtoD of DC of realization
++    EFLOAT_SHARED   efM22;              // efM22 of WtoD of DC of realization
++
++    EFLOAT_SHARED   efDtoWBaseline;     // Precomputed back transform.  (FXtoL)
++    EFLOAT_SHARED   efDtoWAscent;       // Precomputed back transform.  (FXtoL)
+=1 928 267
++
+#noeol

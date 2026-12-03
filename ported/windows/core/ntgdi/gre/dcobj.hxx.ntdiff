@@ -1,0 +1,55 @@
+#ntdiff nt/windows/core/ntgdi/gre/dcobj.hxx
+#crlf
+=1 1 261
++//
++// (The port: a transform copied out to DC_ATTR, and one of the four numbers of the page to device
++// transform. DC_ATTR has them in the x86 form on ARM: inc\hmgshare.h, MATRIX_SHARED.)
++//
++
++#if defined(_ARM_)
++
++inline VOID vCopyMatrixToUser(PVOID pvUser, const VOID *pvMatrix, SIZE_T cj)
++{
++    vMatrixToShared((MATRIX_X86 *)pvUser, pvMatrix, cj >= sizeof(MATRIX_S));
++}
++
++inline VOID vEfloatToUser(EFLOAT_X86 *pefUser, EFLOAT ef)
++{
++    EFLOAT_S efBase = ef.Base();
++
++    vEfloatToShared(pefUser, *(ULONG *)&efBase);
++}
++
++#else
++
++inline VOID vCopyMatrixToUser(PVOID pvUser, const VOID *pvMatrix, SIZE_T cj)
++{
++    RtlCopyMemory(pvUser, pvMatrix, cj);
++}
++
++inline VOID vEfloatToUser(EFLOAT_S *pefUser, EFLOAT ef)
++{
++    *pefUser = ef.Base();
++}
++
++#endif
+=1 261 715
++    // (the transforms of DC_ATTR: in the x86 form on ARM, inc\hmgshare.h; written with
++    //  vCopyMatrixToUser alone)
+=1 976 24
++                                          vEfloatToUser(&pDCAttr->efM11PtoD, ef);
+=1 1001 4
++                                          vEfloatToUser(&pDCAttr->efM22PtoD, ef);
+=1 1006 4
++                                          vEfloatToUser(&pDCAttr->efDxPtoD, ef);
+=1 1011 4
++                                          vEfloatToUser(&pDCAttr->efDyPtoD, ef);
+=1 1016 8
++                                          vEfloatToUser(&pDCAttr->efM11PtoD, ef);
+=1 1025 5
++                                          vEfloatToUser(&pDCAttr->efM22PtoD, ef);
+=1 1031 5
++                                          vEfloatToUser(&pDCAttr->efDxPtoD, ef);
+=1 1037 5
++                                          vEfloatToUser(&pDCAttr->efDyPtoD, ef);
+=1 1043 977

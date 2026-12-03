@@ -1,0 +1,29 @@
+#ntdiff nt/windows/core/ntgdi/gre/dcobj.cxx
+#crlf
+=1 1 175
++        EFLOAT_SHARED_16,                  // EFLOAT        efM11
++        EFLOAT_SHARED_0,                   // EFLOAT        efM12
++        EFLOAT_SHARED_0,                   // EFLOAT        efM21
++        EFLOAT_SHARED_16,                  // EFLOAT        efM22
++        EFLOAT_SHARED_0,                   // EFLOAT        efDx
++        EFLOAT_SHARED_0,                   // EFLOAT        efDy
+=1 182 8
++        EFLOAT_SHARED_1Over16,             // EFLOAT        efM11
++        EFLOAT_SHARED_0,                   // EFLOAT        efM12
++        EFLOAT_SHARED_0,                   // EFLOAT        efM21
++        EFLOAT_SHARED_1Over16,             // EFLOAT        efM22
++        EFLOAT_SHARED_0,                   // EFLOAT        efDx
++        EFLOAT_SHARED_0,                   // EFLOAT        efDy
+=1 196 8
++        EFLOAT_SHARED_1,                   // EFLOAT        efM11
++        EFLOAT_SHARED_0,                   // EFLOAT        efM12
++        EFLOAT_SHARED_0,                   // EFLOAT        efM21
++        EFLOAT_SHARED_1,                   // EFLOAT        efM22
++        EFLOAT_SHARED_0,                   // EFLOAT        efDx
++        EFLOAT_SHARED_0,                   // EFLOAT        efDy
+=1 210 8
++    EFLOAT_SHARED_16,                      // EFLOAT efM11PtoD
++    EFLOAT_SHARED_16,                      // EFLOAT efM22PtoD
++    EFLOAT_SHARED_0,                       // EFLOAT efDxPtoD
++    EFLOAT_SHARED_0,                       // EFLOAT efDyPtoD
+=1 222 1161

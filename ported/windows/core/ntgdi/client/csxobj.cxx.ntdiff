@@ -2,4 +2,22 @@
 #crlf
 =1 1 53
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(BUILD_WOW6432)
-=1 55 149
+=1 55 62
++#if defined(_ARM_)
++                // (the port: DC_ATTR has its transforms in the x86 form, inc\hmgshare.h)
++                MATRIX_S mxFromShared;
++                vMatrixFromShared(&mxFromShared, &pdcattr->mxDtoW);
++                PMATRIX pmx = (PMATRIX)&mxFromShared;
++#else
+=1 117 1
++#endif
+=1 118 60
++#if defined(_ARM_)
++                // (the port: DC_ATTR has its transforms in the x86 form, inc\hmgshare.h)
++                MATRIX_S mxFromShared;
++                vMatrixFromShared(&mxFromShared, &pdcattr->mxWtoD);
++                PMATRIX pmx = (PMATRIX)&mxFromShared;
++#else
+=1 178 1
++#endif
+=1 179 25
