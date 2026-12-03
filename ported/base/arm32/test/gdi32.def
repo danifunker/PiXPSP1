@@ -1,0 +1,10 @@
+LIBRARY gdi32.dll
+EXPORTS
+CreateFontA@56
+SelectObject@8
+GetTextMetricsA@8
+GetTextExtentPoint32A@16
+DeleteObject@4
+GetStockObject@4
+GetDeviceCaps@8
+GetTextFaceA@12

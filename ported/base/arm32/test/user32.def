@@ -1,0 +1,17 @@
+LIBRARY user32.dll
+EXPORTS
+GetDialogBaseUnits@0
+GetSystemMetrics@4
+GetDC@4
+ReleaseDC@8
+MessageBoxA@16
+wsprintfA
+CreateDialogIndirectParamA@20
+GetClientRect@8
+GetWindowRect@8
+DestroyWindow@4
+MapDialogRect@8
+GetDesktopWindow@0
+CreateWindowExA@48
+GetDlgItem@8
+SendMessageA@16

@@ -1243,4 +1243,13 @@ ported/base/fs/utils/ifsutil/src/ifssys.cxx
 ported/base/fs/utils/chkdsk/chkdsk.cxx
 ported/base/fs/utils/format/format.cxx
 ported/base/win32/server/srvtask.c
-ported/windows/core/ntuser/kernel/libmgmt.c
+pi4-test/arm32/*.zip
+ported/windows/core/ntuser/kernel/queue.c
+ported/windows/core/ntuser/kernel/hooks.c
+ported/windows/core/ntuser/kernel/winable.c
+ported/windows/core/ntgdi/inc/hmgshare.h
+ported/windows/core/ntgdi/gre/dcobj.hxx
+ported/windows/core/ntgdi/gre/dcobj.cxx
+ported/windows/core/ntgdi/client/cfont.c
+ported/windows/core/ntgdi/gre/textgdi.cxx
+ported/windows/core/ntgdi/client/fareast.c

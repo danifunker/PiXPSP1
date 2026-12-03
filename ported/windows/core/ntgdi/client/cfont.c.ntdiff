@@ -1,0 +1,45 @@
+#ntdiff nt/windows/core/ntgdi/client/cfont.c
+#crlf
+=1 1 14
+=1 14 156
++            if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))
+=1 171 37
++                    *pl++ = lCvt(EF_SHARED(pcf->efDtoWBaseline),pcf->sWidth[ii] + fxOverhang);
+=1 209 16
++            if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))
+=1 226 41
++                                   EF_SHARED(pcf->efDtoWBaseline),
+=1 268 15
++                vMulEFLOAT(efWidthLogical,efWidth,EF_SHARED(pcf->efDtoWBaseline));
+=1 284 131
++        fxCharExtra = lCvt(EF_SHARED(pcf->efM11),lTextExtra);
+=1 416 49
++        fxBreakExtra = lCvt(EF_SHARED(pcf->efM11),lBreakExtra) / cBreak;
+=1 466 40
++    if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))
+=1 507 2
++        psizl->cx = lCvt(EF_SHARED(pcf->efDtoWBaseline),fxBasicExtent);
+=1 510 141
++               bEqualEFLOAT(EF_SHARED(pcf->efM11), EF_SHARED(pDcAttr->mxWtoD.efM11)) &&
++               bEqualEFLOAT(EF_SHARED(pcf->efM22), EF_SHARED(pDcAttr->mxWtoD.efM22)))
+=1 653 203
++        // (the port: CFONT and DC_ATTR have these numbers in the shared form, inc\hmgshare.h)
++        {
++            EFLOAT_S efM11 = EF_SHARED(pDcAttr->mxWtoD.efM11);
++            EFLOAT_S efM22 = EF_SHARED(pDcAttr->mxWtoD.efM22);
++            EFLOAT_S efBack;
++
+=1 856 3 4
++            efDivEFLOAT(efBack,ef_1,efM11);
++            vAbsEFLOAT(efBack);
++            EF_SET_SHARED(pcfNew->efDtoWBaseline, efBack);
++
++            efDivEFLOAT(efBack,ef_1,efM22);
++            vAbsEFLOAT(efBack);
++            EF_SET_SHARED(pcfNew->efDtoWAscent, efBack);
++        }
+=1 864 136
++                pcf->lHeight = lCvt(EF_SHARED(pcf->efDtoWAscent),(LONG) pcf->wd.sHeight);
+=1 1001 121
++                pcf->lHeight = lCvt(EF_SHARED(pcf->efDtoWAscent),(LONG) pcf->wd.sHeight);
+=1 1123 150

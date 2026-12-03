@@ -1,0 +1,7 @@
+#ntdiff nt/windows/core/ntgdi/gre/textgdi.cxx
+#crlf
+=1 1 4067
++// (the port: CFONT has its numbers in the shared form, the x86's on ARM: inc\hmgshare.h)
++EFLOAT_SHARED ef_16   = EFLOAT_SHARED_16;
++EFLOAT_SHARED ef_1_16 = EFLOAT_SHARED_1Over16;
+=1 4070 233
