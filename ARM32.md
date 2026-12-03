@@ -106,20 +106,64 @@ WoW64 is for a 64-bit kernel. The 32-bit RISC versions of NT ran x86 programs wi
 user mode, and its plumbing is still in the XP tree under `WX86`: `CreateProcess` of kernel32
 (process.c, module.c, pathmisc.c with the directory of x86 DLLs, thread.c) starts a process from an x86
 image and marks it, the loader of ntdll knows such images (`LdrpWx86FormatVirtualImage`), the TEB has
-its fields (`Wx86Thread`), ole32 and RPC have their hooks. The kernel already maps an image of another
-machine: the section is made and the caller told so (STATUS_IMAGE_MACHINE_TYPE_MISMATCH, a success code;
-creasect.c). What Wx86 loaded then, wx86.dll and its thunk DLLs, is in no tree: shape B. So steps 1 and 2
+its fields (`Wx86Thread`), ole32 and RPC have their hooks. The kernel tells the caller of an image of another
+machine when it is mapped (STATUS_IMAGE_MACHINE_TYPE_MISMATCH, a success code; mapview.c); the port's
+memory manager refused to make a section of an x86 image at all, though (creasect.c: a 32-bit image had
+to be ARM), which this note first got wrong and the first run showed ("not a valid Win32 application"). What Wx86 loaded then, wx86.dll and its thunk DLLs, is in no tree: shape B. So steps 1 and 2
 above shrink to: build kernel32 and ntdll with those paths for ARM, and write the module they load
 (arm32.dll) to set up the x86 side as WoW64's wow64.dll does (a PEB and TEB of its own for the x86
-ntdll, made in user mode), with mscpu, whose `cpumain` is still named wx86cpu, as its processor. No
-change to the kernel is known to be needed for a first program; that is to be shown by trying.
+ntdll, made in user mode), with mscpu, whose `cpumain` is still named wx86cpu, as its processor. One
+change to the kernel was needed for a first program: creasect.c accepts an x86 image.
 
-## To decide (the user)
+## Decided (the user, 2026-12-03)
 
-1. Shape A, as proposed?
-2. mscpu first, with Box86's translator as the later alternative behind the same interface, or Box86
-   from the start?
-3. The x86 DLLs of Windows come from the user's XP CD and are needed on the installed system: on the
-   card as an optional component of setup ("x86 program support"), which is how it stays optional?
-4. With shape A the VB run-times, Jet/MDAC, Web Folders, the text converters and Spider need no
-   reimplementation: they are x86 files of the CD. Take "VB run-times to reimplement" off the list?
+1. Shape A, the shape of WoW64.
+2. Box86's translator from the start (not mscpu first).
+3. The x86 DLLs of Windows come from the XP CD and are part of the default build and installation, not
+   something setup asks about; the layer can be removed again after installation.
+4. "VB run-times to reimplement" is off the list: they are x86 files of the CD.
+
+## As it is being built
+
+**No second PEB and TEB.** WoW64 gives the 32-bit side a PEB and a TEB of its own because the 64-bit ones
+differ. An x86 process and this machine's kernel are both 32-bit and little-endian, and `pebteb.h` lays the
+two structures out the same on both; so the x86 code works on the very PEB, TEB and user stack the kernel
+knows (`fs:` is the TEB). What the kernel and the x86 user32 and gdi32 share there (the client information
+of the thread, the batch of GDI, the callback table of the PEB) needs no copying, and a system service gets
+its arguments as the x86 stub pushed them.
+
+**The system services are passed on by number.** The two service tables come from the same lists;
+`tools/xpsysnum.pl` compares every exported stub of the CD's x86 ntdll, user32 and gdi32 with the port's
+(838 stubs, none differs). The x86 stub calls `SharedUserData->SystemCall` (7FFE0300h), where the x86
+kernel puts `sysenter`; a transfer there ends the run of the processor, and arm32.dll makes the service
+of this machine with the stack pointer below the x86 one, so that what the kernel builds on the user stack
+meanwhile (a callback of win32k, an APC) lies where it would on x86. Some twenty services have routines of
+their own (`dll/thunk.c`): those with a CONTEXT, the creation of a thread, what an image is for, changes of
+memory that x86 code may lie in, files of system32.
+
+**The pieces**
+
+| Piece | Where | What |
+|---|---|---|
+| the x86 processor | `third_party/box86` (MIT; `UPSTREAM` the commit; `overlay` the port's changes, each marked PiXP), `ported/base/arm32/cpu`, `build/make-arm32lib.sh` | Box86's interpreter and translator as a library, compiled with clang (it is GNU C) for the port's object format; its Linux side (ELF, wrapped libraries, signals, mmap) replaced by `cpu/*.c` over ntdll.dll |
+| arm32.dll | `ported/base/arm32/dll` | the start of process and thread, the loop, services, exceptions, callbacks and APCs, the x86 files; imports ntdll.dll alone |
+| the loader | `ported/base/ntdll/ldrinit.c` (the WoW64 paths of the 64-bit loader, for ARM) | an image for the x86: arm32.dll is loaded and gets every thread |
+| the dispatchers | `kernel/rtl/arm/trampoln.asm` | a user APC with an x86 routine and a callback of win32k go to arm32.dll |
+| exceptions | `kernel/rtl/arm/exdsptch.c` | the vectored handlers are called (they were not, on ARM): arm32.dll's is the first of the process and turns every exception into one of the x86 side |
+| CreateProcess | `ported/base/win32/client/process.c` | an x86 image is a valid one |
+| the memory manager | `kernel/mm/creasect.c` | a section can be made of an x86 image |
+| the x86 files | `%SystemRoot%\SysX86` | an x86 program that names a file of system32 gets the file of that name there when there is one (`dll/redir.c`) |
+
+**Code that changes.** Box86 on Linux write-protects every page it translated. On NT a system service that
+writes to such a page would fail, not fault, so the protection of the x86 program's memory is never changed:
+code in memory that cannot be written is trusted (arm32.dll tells the processor of every service that
+changes protection or frees memory), code in memory that can be written is checked against its bytes each
+time it is entered (`cpu/pixp_prot.h`).
+
+**ARM, not Thumb.** The images of the port are Thumb-2; Box86's translator emits ARM code. The processor
+library is Thumb-2 like everything else, the translated code and the three routines that enter and leave
+it (`cpu/arm/stubs.S`, copied into memory at the start) are ARM, and the two call each other with the
+interworking branches.
+
+**Settings.** `HKLM\Software\PiXP\arm32`: `LogLevel` (1: a log in `%SystemRoot%\arm32.log`; more: the
+processor's own), `NoTranslator` (1: the interpreter alone).

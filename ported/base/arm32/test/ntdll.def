@@ -1,0 +1,10 @@
+LIBRARY ntdll.dll
+EXPORTS
+_alldiv
+_aulldiv
+_allmul
+_allrem
+_aullrem
+_allshl
+_aullshr
+_allshr

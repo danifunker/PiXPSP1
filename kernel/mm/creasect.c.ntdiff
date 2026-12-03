@@ -9,6 +9,18 @@
 +#define MI_IMAGE_MACHINE_32 IMAGE_FILE_MACHINE_ARMNT
 +#else
 +#define MI_IMAGE_MACHINE_32 IMAGE_FILE_MACHINE_I386
++#endif
++
++//
++// (On ARM an image for the x86 is a valid one too: it can be mapped, which comes back as
++// STATUS_IMAGE_MACHINE_TYPE_MISMATCH (mapview.c), and be the image of a process, which arm!32
++// of the port then runs: ported\base\arm32, ntdll\ldrinit.c.)
++//
++
++#if defined(_ARM_)
++#define MI_IMAGE_MACHINE_X86(Hdr) || (Hdr)->FileHeader.Machine == IMAGE_FILE_MACHINE_I386
++#else
++#define MI_IMAGE_MACHINE_X86(Hdr)
 =1 3776 32
-+        !((Hdr)->FileHeader.Machine == MI_IMAGE_MACHINE_32) ) { \
++        !((Hdr)->FileHeader.Machine == MI_IMAGE_MACHINE_32 MI_IMAGE_MACHINE_X86(Hdr)) ) { \
 =1 3809 1720

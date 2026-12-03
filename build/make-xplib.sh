@@ -49,6 +49,9 @@ COMP=$(canon "$COMP")
 # (mpgcodec.ax, the port's MPEG decoders, links FFmpeg's libraries, which build/make-ffmpeglib.sh makes outside this
 # script's build of a component: made first, when their inputs have changed since their last build)
 [ "$COMP" != multimedia/dshow/filters/mpeg1/codec ] || [ -n "${ONLY:-}" ] || bash make-ffmpeglib.sh || exit 1
+# (arm32.dll, arm!32 of the port, links the x86 processor, which build/make-arm32lib.sh makes with clang from Box86
+#  and the files of ported/base/arm32/cpu: ARM32.md)
+[ "$COMP" != base/arm32/dll ] || [ -n "${ONLY:-}" ] || bash make-arm32lib.sh || exit 1
 
 # (T: the build tree, the parent of this directory; W, above, is the directory that holds it)
 T="$(cd .. && pwd)"

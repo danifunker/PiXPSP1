@@ -1978,6 +1978,7 @@ base/pnp/newdev
 shell/osshell/accesory/notepad
 base/fs/npfs/mp
 base/ntdll/daytona
+base/arm32/dll
 ds/ds/src/ntdsapi/winnt
 ds/ds/src/util/ntdsetup
 ds/security/ntmarta/newsrc

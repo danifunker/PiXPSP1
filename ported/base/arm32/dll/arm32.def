@@ -1,0 +1,6 @@
+LIBRARY arm32
+
+EXPORTS
+    Arm32LdrpInitialize
+    Arm32ApcDispatch
+    Arm32CallbackDispatch

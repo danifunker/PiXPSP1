@@ -8,4 +8,10 @@
 +    RtlRaiseException = NTDLL.RtlRaiseException
 =1 924 2
 =1 929 1
-=1 946 82
+=1 946 12
++#if defined(_ARM_)
++
++; (arm!32 of the port: ntdll.dll enters a thread that an x86 process created through these, ldrinit.c)
+=1 962 3
++#endif
+=1 957 71
