@@ -2979,3 +2979,11 @@ Properties for 3D Pipes, which the user found dead (`sspipes.scr /c` typed by ha
   back at the size of the remote session, stretched to the monitor (Display Properties listed the modes and
   set the old one again). XP's xxxRemoteReconnect asks for the mode of the registry there; what the
   registry holds at that moment is to be read in the emulator with the RDP rig.
+- *The console's size after Remote Desktop, in the emulator (2026-12-02, night)*: **not reproduced.** A
+  session begun at the console and taken over by rdesktop at 800 by 600, and a session begun by rdesktop
+  and taken over at the console: both come back at the console in 1024 by 768, the size of the registry
+  (the hardware profile's key holds it whole before and after). So it needs the board: the monitor's own
+  mode there is mode 0 of bcmvideo, which is not set through the VideoCore, and the same size is in the
+  list a second time as a mode that is; which of the two the window manager asks for on the way back, and
+  what the VideoCore answers then, the emulator does not tell. `pi4-test\rdp-mode\collect.cmd` writes down
+  what the registry holds at the three moments, for the user to run.
