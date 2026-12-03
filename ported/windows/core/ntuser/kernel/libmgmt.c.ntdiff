@@ -1,0 +1,18 @@
+#ntdiff nt/windows/core/ntuser/kernel/libmgmt.c
+#crlf
+=1 1 213
++#if defined(_ARM_)
++
++    /*
++     * (arm!32 of the port, ported\base\arm32: a process of the x86 side loads the x86 DLL of
++     * the name, whose initialization routine is not at the offset of this machine's. It is
++     * sent the offset 1, which arm32.dll makes stand for the routine of the x86 DLL: win.c.)
++     */
++    hmod = ClientLoadLibrary(&strLibrary,
++                             (iatom != gihmodUserApiHook) ? 0 :
++                             (PpiCurrent()->W32PF_Flags & W32PF_WOW64) ? 1 : goffPfnInitUserApiHook);
++
++#else
+=1 214 1
++#endif
+=1 215 80

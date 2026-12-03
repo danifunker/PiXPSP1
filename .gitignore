@@ -1254,3 +1254,4 @@ ported/windows/core/ntgdi/client/cfont.c
 ported/windows/core/ntgdi/gre/textgdi.cxx
 ported/windows/core/ntgdi/client/fareast.c
 pi4-test/arm32/*.cab
+ported/windows/core/ntuser/kernel/libmgmt.c

@@ -182,3 +182,105 @@ A32InitWindows (
     )
 {
 }
+
+//
+// The user API hook: themes.
+//
+// The theme service registers uxtheme.dll with win32k as the "user API hook": every process loads
+// the DLL when it first makes a window, and user32.dll calls an initialization routine in it, by
+// which uxtheme takes over the drawing of frames, scroll bars and the standard controls. The
+// routine is registered as an offset in the DLL, the one of this machine's uxtheme.dll; the x86
+// uxtheme.dll of an x86 process has its routine elsewhere, and does not export it.
+//
+// For a process of the x86 side win32k sends the offset 1 (ntuser\kernel\libmgmt.c): the x86
+// user32.dll then calls the address after the first byte of the DLL's header, which is no code,
+// and that address is made to stand for the routine. The routine is found in the x86 image when
+// it is mapped: it is the one argument the image gives to RegisterUserApiHook of user32.dll
+// besides its own handle ("push offset routine; push handle; call [RegisterUserApiHook]").
+//
+
+VOID
+A32ImageMapped (
+    PVOID Base
+    )
+
+/*++
+
+    An x86 image was mapped as an image (thunk.c: NtMapViewOfSection); it is not relocated yet,
+    its addresses are those for the base it is linked for.
+
+--*/
+
+{
+    PIMAGE_NT_HEADERS Nt = RtlImageNtHeader(Base);
+    PIMAGE_IMPORT_DESCRIPTOR Import;
+    PIMAGE_SECTION_HEADER Section;
+    PIMAGE_THUNK_DATA Names;
+    PIMAGE_IMPORT_BY_NAME ByName;
+    ULONG Rva, Size, Preferred, Slot = 0;
+    ULONG i, j, k;
+    PUCHAR Code;
+
+    if (Nt == NULL || Nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386) {
+        return;
+    }
+
+    Preferred = Nt->OptionalHeader.ImageBase;
+    Rva = Nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
+    Size = Nt->OptionalHeader.SizeOfImage;
+    if (Rva == 0 || Rva >= Size) {
+        return;
+    }
+
+    for (Import = (PIMAGE_IMPORT_DESCRIPTOR)((PUCHAR)Base + Rva); Import->Name != 0 && Slot == 0; Import += 1) {
+        if (Import->Name >= Size || _stricmp((PCHAR)Base + Import->Name, "user32.dll") != 0 ||
+            Import->OriginalFirstThunk == 0 || Import->OriginalFirstThunk >= Size) {
+            continue;
+        }
+
+        Names = (PIMAGE_THUNK_DATA)((PUCHAR)Base + Import->OriginalFirstThunk);
+        for (i = 0; Names[i].u1.AddressOfData != 0; i += 1) {
+            if (IMAGE_SNAP_BY_ORDINAL(Names[i].u1.Ordinal) || (ULONG)Names[i].u1.AddressOfData >= Size) {
+                continue;
+            }
+            ByName = (PIMAGE_IMPORT_BY_NAME)((PUCHAR)Base + (ULONG)Names[i].u1.AddressOfData);
+            if (strcmp((PCHAR)ByName->Name, "RegisterUserApiHook") == 0) {
+                Slot = Preferred + Import->FirstThunk + i * sizeof(ULONG);
+                break;
+            }
+        }
+    }
+
+    if (Slot == 0) {
+        return;
+    }
+
+    Section = IMAGE_FIRST_SECTION(Nt);
+    for (i = 0; i < Nt->FileHeader.NumberOfSections; i += 1) {
+        if (!(Section[i].Characteristics & IMAGE_SCN_MEM_EXECUTE)) {
+            continue;
+        }
+
+        Code = (PUCHAR)Base + Section[i].VirtualAddress;
+        for (j = 16; j + 6 <= Section[i].Misc.VirtualSize; j += 1) {
+            if (Code[j] != 0xFF || Code[j + 1] != 0x15 || *(ULONG UNALIGNED *)(Code + j + 2) != Slot) {
+                continue;
+            }
+
+            //
+            // The call; the routine is pushed a few instructions before it.
+            //
+
+            for (k = 5; k <= 16; k += 1) {
+                ULONG Routine = *(ULONG UNALIGNED *)(Code + j - k + 1);
+
+                if (Code[j - k] == 0x68 && Routine > Preferred && Routine < Preferred + Size) {
+                    Routine = Routine - Preferred + (ULONG)(ULONG_PTR)Base;
+                    Arm32CpuAddAlternate((ULONG)(ULONG_PTR)Base + 1, Routine);
+                    A32Log(1, "arm32: the user API hook of the image at %p: its routine is at %08x\n", Base, Routine);
+                    return;
+                }
+            }
+        }
+    }
+}
