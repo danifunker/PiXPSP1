@@ -143,6 +143,16 @@ perl $R/tools/xpdrivercab.pl $D/files/drvindex.inf $I $S || exit 1
 # the side by side assemblies, which the setup pass of the installed system hands to sxs.dll
 # ([AssemblyDirectories] of syssetup.inf: asms under the directory of the platform; build/make-xpasms.sh)
 if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the card yet: asms (build/make-xpasms.sh)"; fi
+# arm!32, x86 programs on the port (ARM32.md): the x86 files of Windows in one cabinet, which a32setup.exe
+# expands into %SystemRoot%\SysX86 when setup installs the optional component arm32.inf (sysoc.inf names it),
+# and the x86 assemblies of the CD beside the port's own, installed with them (build/make-arm32x86.sh)
+cp $R/ported/base/arm32/setup/arm32.inf $S/
+if [ -s $O/xp/x86sys/x86sys.cab ]; then
+    cp $O/xp/x86sys/x86sys.cab $S/
+    [ ! -d $S/asms ] || [ ! -d $O/xp/x86sys/asms ] || cp -r $O/xp/x86sys/asms $S/asms/x86
+else
+    echo "   not on the card yet: the x86 files of arm!32 (build/make-arm32x86.sh); x86 programs will not start"
+fi
 # the firmware, NVRAM and regulatory files of the wireless chips of the Pi, which bcmwlan.sys reads from
 # system32\drivers\BCMWLAN (layout.inx of the port names them): files of the chip maker, not in this
 # repository (WLANFW, by default those of the NT 4.0 port, pint-build; without them setup is told not to
