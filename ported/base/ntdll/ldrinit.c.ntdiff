@@ -3,7 +3,142 @@
 =1 1 33
 +extern ULONG LdrpTlsVectorSize;      // (PiXP: the size of a thread's vector, LdrpAddDynamicTls)
 +#define LDRP_TLS_SPARE 16
-=1 34 2803
+=1 34 8
++#if defined(_ARM_)
++
++//
++// arm!32, the port's layer for x86 programs (ARM32.md; ported\base\arm32): a process whose image
++// is for the x86 has UseWOW64 set, as a 32-bit one has for the 64-bit loader. This loader then
++// does for it what the 64-bit one does there: no more than itself needs, then arm32.dll, which
++// gets every thread of the process (Arm32LdrpInitialize), every user APC whose routine is x86
++// code and every callback of win32k (rtl\arm\trampoln.asm reads the two pointers).
++//
++
+=1 43 4
++typedef VOID (*tX86ApcDispatch)(IN PVOID NormalContext, IN PVOID SystemArgument1, IN PVOID SystemArgument2, IN PVOID NormalRoutine, IN PCONTEXT Context);
++tX86ApcDispatch LdrpX86ApcDispatch;
++PVOID LdrpX86CallbackDispatch;
+=1 329 6
+=1 145 3
++LdrInitializeThunk (
++    VOID
+=1 145 3
++LdrpX86CreatorContext (
++    IN OUT PCONTEXT Context
+=1 857 4
++    A thread of this process was created by a process of the x86 side (arm!32: an x86 program
++    started a program of this machine, or a thread in one). Its context came from an x86 one, which
++    names the start routines of the x86 kernel32; arm32.dll there (dll\thunk.c: A32CreateThread)
++    marked it in R12 and said in R11 which routine was meant, with the start address in R0 and its
++    parameter in R1. This process's own kernel32 has them: BaseProcessStart and BaseThreadStart.
+=1 359 4
++    static UNICODE_STRING Kernel32 = RTL_CONSTANT_STRING(L"kernel32.dll");
++    CONST static ANSI_STRING ProcessStart = RTL_CONSTANT_STRING("BaseProcessStart");
++    CONST static ANSI_STRING ThreadStart = RTL_CONSTANT_STRING("BaseThreadStart");
++    PVOID Handle;
++    PVOID Routine;
++    ULONG Kind = Context->R11;
++    NTSTATUS st;
++
++    Context->R12 = 0;
++    Context->R11 = 0;
++    if (Kind == 1 || Kind == 2) {
++        st = LdrGetDllHandle(NULL, NULL, &Kernel32, &Handle);
++        if (NT_SUCCESS(st)) {
++            st = LdrGetProcedureAddress(Handle, Kind == 1 ? &ProcessStart : &ThreadStart, 0, &Routine);
++        }
+=1 512 1
++            DbgPrint("LDR: a thread made by an x86 process, and kernel32.dll has no start routine.  Status=%x\n", st);
++            RtlRaiseStatus(st);
++        }
++        Context->Pc = (ULONG)(ULONG_PTR)Routine;
++    }
++
++    if (Context->Pc & 1) {
++        Context->Pc &= ~1;
++        Context->Cpsr |= 0x20;
+=1 2441 4
++LdrpCallX86Apc (
++    IN PVOID NormalContext,
+=1 333 1
++    IN PVOID SystemArgument2,
++    IN PVOID NormalRoutine,
+=1 2446 5
++    A user APC in a process of the x86 side, from KiUserApcDispatcher. The one APC routine of this
++    machine there is the loader's for a new thread, which KiUserApcDispatcher would enter with the
++    context at the stack pointer; every other is x86 code.
+=1 359 4
++    if (((ULONG_PTR)NormalRoutine & ~1) == ((ULONG_PTR)LdrInitializeThunk & ~1)) {
++        LdrpInitialize(Context, SystemArgument1, SystemArgument2);
+=1 3640 3
++    (*LdrpX86ApcDispatch)(NormalContext, SystemArgument1, SystemArgument2, NormalRoutine, Context);
++}
+=1 1288 3
+=1 42 377
++#if defined(_ARM_)
++        {
++            PIMAGE_NT_HEADERS X86Header = RtlImageNtHeader(Peb->ImageBaseAddress);
++
++            if (X86Header && X86Header->FileHeader.Machine == IMAGE_FILE_MACHINE_I386) {
++                UseWOW64 = TRUE;        // arm!32
++            }
+=1 657 3
+=1 419 208
++#if defined(_WIN64) || defined(_ARM_)
+=1 628 22
++#if defined(_WIN64) || defined(_ARM_)
+=1 651 5
++#if defined(_WIN64) || defined(_ARM_)
+=1 657 8
++#if defined(_ARM_)
++    if (Context->R12 == 0x6E363878) {       // 'x86n', A32_START_NATIVE of arm32.dll
++        LdrpX86CreatorContext(Context);
+=1 1019 3
+=1 665 307
++#if defined(_WIN64) || defined(_ARM_)
+=1 973 330
++#if defined(_ARM_)
++    if (UseWOW64) {
++
++        //
++        // arm!32: a heap of defaults for this side; the x86 ntdll makes the heap of the process
++        // from what the image says.
++        //
+=1 1327 3
+=1 1313 7
+=1 1303 461
++#if defined(_ARM_)
++
++    //
++    // arm!32: the image is for the x86. arm32.dll is loaded and takes the thread; it maps the x86
++    // ntdll.dll, whose loader does the rest of what this routine does for an image of this machine.
+=1 631 3 -12
++        static UNICODE_STRING Arm32DllName = RTL_CONSTANT_STRING(L"arm32.dll");
++        CONST static ANSI_STRING Arm32InitializeName = RTL_CONSTANT_STRING("Arm32LdrpInitialize");
++        CONST static ANSI_STRING Arm32ApcName = RTL_CONSTANT_STRING("Arm32ApcDispatch");
++        CONST static ANSI_STRING Arm32CallbackName = RTL_CONSTANT_STRING("Arm32CallbackDispatch");
++        PVOID ApcDispatch, CallbackDispatch;
++
++        st = LdrLoadDll(NULL, NULL, &Arm32DllName, &Wow64Handle);
++        if (NT_SUCCESS(st)) {
++            st = LdrGetProcedureAddress(Wow64Handle, &Arm32InitializeName, 0, (PVOID *)&Wow64LdrpInitialize);
++        }
++        if (NT_SUCCESS(st)) {
++            st = LdrGetProcedureAddress(Wow64Handle, &Arm32ApcName, 0, &ApcDispatch);
++        }
++        if (NT_SUCCESS(st)) {
++            st = LdrGetProcedureAddress(Wow64Handle, &Arm32CallbackName, 0, &CallbackDispatch);
++        }
+=1 512 1
++            DbgPrint("LDR: an x86 image, and arm32.dll cannot be loaded.  Status=%x\n", st);
+=1 1740 3
++        LdrpX86ApcDispatch = (tX86ApcDispatch)ApcDispatch;
++        LdrpX86CallbackDispatch = CallbackDispatch;
++
+=1 635 2 -12
++        // This never returns.
+=1 1019 3
+=1 1764 1073
 +    LdrpTlsVectorSize = LdrpNumberOfTlsEntries + LDRP_TLS_SPARE;
 =1 2837 3
 +//

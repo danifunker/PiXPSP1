@@ -1,6 +1,9 @@
 #ntdiff nt/base/win32/client/process.c
 #crlf
-=1 1 4010
+=1 1 3362
++#if defined(_WIN64) || defined(BUILD_WOW6432) || defined(_ARM_)
++            // (_ARM_: arm!32 of the port runs it, ported\base\arm32; the loader of ntdll.dll hands the process to arm32.dll)
+=1 3364 647
 +        // (the images of the port: ARM, Thumb-2)
 +        case IMAGE_FILE_MACHINE_ARM:
 +        case IMAGE_FILE_MACHINE_THUMB:

@@ -1,0 +1,28 @@
+!IF 0
+
+arm32.dll: arm!32, the port's layer that runs x86 programs for Windows XP (ARM32.md; arm32p.h). The
+loader of this machine's ntdll.dll loads it into a process whose image is for the x86 (ldrinit.c) and
+hands every thread of the process to it; it maps the x86 ntdll.dll and runs the x86 side through the
+processor library arm32cpu.lib (Box86's interpreter and translator, third_party\box86, built by
+build\make-arm32lib.sh with the files of ..\cpu).
+
+It imports ntdll.dll alone: the other DLLs of such a process are x86.
+
+!ENDIF
+
+TARGETNAME=arm32
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+
+DLLENTRY=-noentry
+USE_NTDLL=1
+DLLDEF=arm32.def
+
+TARGETLIBS=$(SDK_LIB_PATH)\arm32cpu.lib \
+           $(SDK_LIB_PATH)\ntdll.lib
+
+SOURCES=init.c  \
+        loop.c  \
+        thunk.c \
+        redir.c \
+        arm32.rc

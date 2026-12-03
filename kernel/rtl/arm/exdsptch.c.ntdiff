@@ -41,6 +41,10 @@
 +    RtlMoveMemory(&NonVolatileRegisters->D[0], &ContextRecord->u.D[8], sizeof(NonVolatileRegisters->D));
 +}
 +
++#if !defined(NTOS_KERNEL_RUNTIME)
++extern LIST_ENTRY RtlpCalloutEntryList;     // ntdll\vectxcpt.c
++#endif
++
 =1 100 45
 +    PEXCEPTION_ROUTINE ExceptionRoutine;
 =1 145 2
@@ -50,7 +54,23 @@
 +    ULONG Index;
 =1 150 3
 +    NONVOLATILE_REGISTERS NonVolatileRegisters;
-=1 153 9
++
++#if !defined(NTOS_KERNEL_RUNTIME)
++
++    //
++    // The vectored exception handlers of the process come before every frame based
++    // one, as on the other machines of XP (rtl\i386\exdsptch.c, rtl\amd64\exdsptch.c).
++    //
++
++    // (their list is made by the loader when the process starts; an exception before that finds
++    // it all zeroes)
++    //
++
++    if (RtlpCalloutEntryList.Flink != NULL &&
++        RtlCallVectoredExceptionHandlers(ExceptionRecord, ContextRecord)) {
+=1 282 3 -16
+=2 188 3
+=1 155 7
 +    ControlPc = CONTROL_PC(&ContextRecord1);
 =1 163 16
 +        FunctionEntry = RtlLookupFunctionEntry(ControlPc, &ImageBase);

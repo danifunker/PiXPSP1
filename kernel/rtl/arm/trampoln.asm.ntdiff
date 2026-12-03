@@ -21,6 +21,9 @@
 +        IMPORT  RtlDispatchException
 +        IMPORT  RtlRaiseException
 +        IMPORT  RtlRaiseStatus
++        IMPORT  LdrpX86ApcDispatch
++        IMPORT  LdrpX86CallbackDispatch
++        IMPORT  LdrpCallX86Apc
 +
 +        TEXTAREA
 +
@@ -34,7 +37,18 @@
 =1 195 3
 +        NESTED_ENTRY KiUserApcDispatcher,,KiUserApcHandler
 +        PROLOG_PUSH_CONTEXT
++        ldr     r12, =LdrpX86ApcDispatch        ; a process of the x86 side (arm!32, ldrinit.c)?
++        ldr     r12, [r12]
++        cmp     r12, #0
++        bne     %F5
 +        blx     r3                              ; call the APC routine
++        b       %F6
++5       mov     r12, sp                         ; its APC routines are x86 code but for the loader's:
++        sub     sp, sp, #8                      ; LdrpCallX86Apc(NormalContext, SystemArgument1,
++        str     r12, [sp]                       ;                SystemArgument2, NormalRoutine, Context)
++        bl      LdrpCallX86Apc
++        add     sp, sp, #8
++6
 +        mov     r0, sp                          ; context frame
 +        movs    r1, #1                          ; test alert
 +        bl      ZwContinue
@@ -97,6 +111,11 @@
 +        ldr     r0, [sp, #CkBuffer]             ; input buffer
 +        ldr     r1, [sp, #CkLength]             ; input length
 +        ldr     r2, [sp, #CkApiNumber]
++        ldr     r3, =LdrpX86CallbackDispatch    ; a process of the x86 side: the table of the PEB is the
++        ldr     r3, [r3]                        ; x86 user32's, and arm32.dll runs the x86 dispatcher
++        cbz     r3, %F7                         ; (it does not return here)
++        blx     r3
++7
 +        CP_READ r3, 15, 0, 13, 0, 2             ; TEB
 +        ldr     r3, [r3, #TePeb]
 +        ldr     r3, [r3, #PeKernelCallbackTable]
