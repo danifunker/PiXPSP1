@@ -1,0 +1,8 @@
+#ntdiff nt/base/fsrec/fs_rec.h
+=1 1 63
++    UdfsFileSystem,
++    ExFatFileSystem
+=1 65 147
++NTSTATUS
++ExFatRecFsControl(
+=1 95 4

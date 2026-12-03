@@ -1233,3 +1233,8 @@ ported/multimedia/directx/dxg/dd/ddraw/main/ddsblt.c
 ported/multimedia/directx/dxg/dd/ddraw/main/ddsurf.c
 ported/multimedia/directx/dxg/dd/ddraw/ddraw/daytona/ddraw_nt.def
 ported/multimedia/directx/dxg/dd/ddraw/main/alphablt.c
+ported/base/fsrec/fs_rec.c
+ported/base/fsrec/fs_rec.h
+ported/base/fsrec/sources
+ported/admin/darwin/src/engine/script.cpp
+ported/shell/shell32/dll.cpp

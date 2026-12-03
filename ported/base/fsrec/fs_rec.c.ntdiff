@@ -1,0 +1,13 @@
+#ntdiff nt/base/fsrec/fs_rec.c
+=1 1 199
++    //
++    // exFAT: the driver of the port (base\fs\exfat), loaded when a volume has its boot sector.
+=1 132 5
++                                       L"\\exFAT",
++                                       L"\\FileSystem\\ExFatRecognizer",
++                                       ExFatFileSystem,
+=1 195 344
++        case ExFatFileSystem:
++
++            status = ExFatRecFsControl( DeviceObject, Irp );
+=1 537 647

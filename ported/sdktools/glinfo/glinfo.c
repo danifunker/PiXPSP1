@@ -81,6 +81,99 @@ static LONG WINAPI Fault(EXCEPTION_POINTERS *Info)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
+
+//
+// "glinfo pipes": a window as the 3D Pipes screen saver opens one. The format is chosen by the rules of
+// the savers' library (SSU_ChoosePixelFormat: the depth of the screen in colour bits, no alpha, no back
+// buffer, 16 bits of depth or more), drawn into without a clear between the pieces, each piece followed
+// by glFlush, from a second context that shares the lists of the first.
+//
+static int PipesTest(HWND Window, HDC Dc)
+{
+    PIXELFORMATDESCRIPTOR Pfd;
+    int Count, Format, Chosen = 0, Bits, i;
+    HGLRC First, Second;
+    COLORREF Seen;
+
+    Bits = GetDeviceCaps(Dc, BITSPIXEL) * GetDeviceCaps(Dc, PLANES);
+    Count = DescribePixelFormat(Dc, 1, sizeof(Pfd), &Pfd);
+    printf("%d pixel formats, the screen has %d bits\n", Count, Bits);
+    for (Format = 1; Format <= Count; Format++) {
+        if (!DescribePixelFormat(Dc, Format, sizeof(Pfd), &Pfd)) {
+            continue;
+        }
+        if (!(Pfd.dwFlags & PFD_DOUBLEBUFFER) && (Pfd.dwFlags & PFD_DRAW_TO_WINDOW)) {
+            printf("  %3d: flags %08lx, type %d, colour %d (%d %d %d alpha %d), depth %d, stencil %d\n", Format, Pfd.dwFlags,
+                   Pfd.iPixelType, Pfd.cColorBits, Pfd.cRedBits, Pfd.cGreenBits, Pfd.cBlueBits, Pfd.cAlphaBits,
+                   Pfd.cDepthBits, Pfd.cStencilBits);
+        }
+        if (Chosen == 0 && (Pfd.dwFlags & PFD_SUPPORT_OPENGL) && (Pfd.dwFlags & PFD_DRAW_TO_WINDOW) &&
+            !(Pfd.dwFlags & PFD_DOUBLEBUFFER) && Pfd.iPixelType == PFD_TYPE_RGBA && Pfd.cColorBits == Bits &&
+            Pfd.cAlphaBits == 0 && Pfd.cDepthBits >= 16) {
+            Chosen = Format;
+        }
+    }
+    printf("the library's rules choose format %d\n", Chosen);
+    if (Chosen == 0) {
+        memset(&Pfd, 0, sizeof(Pfd));
+        Pfd.nSize = sizeof(Pfd);
+        Pfd.nVersion = 1;
+        Pfd.iPixelType = PFD_TYPE_RGBA;
+        Pfd.dwFlags = PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;
+        Pfd.cColorBits = (BYTE)Bits;
+        Pfd.cDepthBits = 16;
+        Chosen = ChoosePixelFormat(Dc, &Pfd);
+        printf("ChoosePixelFormat, its way out, gives %d (last error %lu)\n", Chosen, GetLastError());
+    }
+    DescribePixelFormat(Dc, Chosen, sizeof(Pfd), &Pfd);
+    printf("format %d: flags %08lx, colour %d, alpha %d, depth %d\n", Chosen, Pfd.dwFlags, Pfd.cColorBits, Pfd.cAlphaBits, Pfd.cDepthBits);
+    if (!SetPixelFormat(Dc, Chosen, &Pfd)) {
+        printf("SetPixelFormat failed: %lu\n", GetLastError());
+        return 1;
+    }
+    First = wglCreateContext(Dc);
+    if (First == NULL || !wglMakeCurrent(Dc, First)) {
+        printf("the first context: %p, last error %lu\n", First, GetLastError());
+        return 1;
+    }
+    printf("renderer: %s, wglGetCurrentDC %p (the window's %p)\n", (const char *)glGetString(GL_RENDERER), wglGetCurrentDC(), Dc);
+    glViewport(0, 0, 332, 246);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glFlush();
+
+    Second = wglCreateContext(wglGetCurrentDC());
+    printf("the second context: %p; wglShareLists %d\n", Second, Second ? wglShareLists(First, Second) : 0);
+    for (i = 0; i < 6; i++) {
+        HGLRC Use = (i & 1) && Second ? Second : First;
+
+        if (Use != wglGetCurrentContext() && !wglMakeCurrent(Dc, Use)) {
+            printf("wglMakeCurrent of context %d failed: %lu\n", i & 1, GetLastError());
+        }
+        glViewport(0, 0, 332, 246);
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glTranslatef(-0.75f + 0.3f * (float)i, 0.0f, 0.0f);
+        glBegin(GL_TRIANGLES);
+        glColor3f(1.0f, (float)(i & 1), 0.0f);
+        glVertex2f(0.0f, 0.5f); glVertex2f(-0.12f, -0.5f); glVertex2f(0.12f, -0.5f);
+        glEnd();
+        glFlush();
+        GdiFlush();
+        Sleep(700);
+        Seen = GetPixel(Dc, (int)(166.0f + (-0.75f + 0.3f * (float)i) * 166.0f), 123);
+        printf("piece %d by context %d: in the window %02x %02x %02x (ff %s 00 is right), glGetError %04x\n", i, i & 1,
+               GetRValue(Seen), GetGValue(Seen), GetBValue(Seen), (i & 1) ? "ff" : "00", glGetError());
+        fflush(stdout);
+    }
+    Seen = GetPixel(Dc, (int)(166.0f - 0.75f * 166.0f), 123);
+    printf("the first piece at the end: %02x %02x %02x (ff 00 00: nothing was cleared between)\n", GetRValue(Seen),
+           GetGValue(Seen), GetBValue(Seen));
+    Sleep(2000);
+    wglMakeCurrent(NULL, NULL);
+    return 0;
+}
+
 int __cdecl main(int argc, char **argv)
 {
     struct { ULONG Version; ULONG DriverVersion; WCHAR Name[MAX_PATH + 1]; } DriverName;
@@ -93,6 +186,7 @@ int __cdecl main(int argc, char **argv)
     BOOL WantGeneric = FALSE;
     BOOL More = FALSE;
     BOOL Single = FALSE;
+    BOOL Pipes = FALSE;
     int Seconds = 5;
     int Count, Format, Chosen = 0, Generic = 0, Icd = 0, i;
     DWORD Start;
@@ -104,6 +198,8 @@ int __cdecl main(int argc, char **argv)
             i += 1;
         } else if (!strcmp(argv[i], "more")) {
             More = TRUE;
+        } else if (!strcmp(argv[i], "pipes")) {
+            Pipes = TRUE;
         } else if (!strcmp(argv[i], "single")) {
             Single = TRUE;      // a format without a back buffer: what is drawn goes to the window at glFlush
         } else {
@@ -169,6 +265,10 @@ int __cdecl main(int argc, char **argv)
             fflush(stdout);
             return 0;
         }
+    }
+
+    if (Pipes) {
+        return PipesTest(Window, Dc);
     }
 
     Count = DescribePixelFormat(Dc, 1, sizeof(Pfd), &Pfd);
