@@ -64,6 +64,17 @@ A32SetService (
 }
 
 VOID
+A32SetServiceNumber (
+    ULONG Number,
+    A32_SERVICE Routine
+    )
+{
+    if (Number < A32_MAX_SERVICE) {
+        A32Services[Number] = Routine;
+    }
+}
+
+VOID
 A32InitServices (
     VOID
     )
@@ -174,6 +185,10 @@ A32SystemCall (
     }
     SavedEip = (ULONG)(ULONG_PTR)Return;
 
+    if (Number >= 0x1000 && !A32WindowsMapped) {
+        A32MapClientRoutines();         // the first service of win32k: win.c
+    }
+
     if (Number < A32_MAX_SERVICE && A32Services[Number] != NULL) {
         Status = A32Services[Number](Thread, Number, Args, Count);
     } else {
@@ -183,6 +198,11 @@ A32SystemCall (
     if (Thread->ContextReplaced) {
         Thread->ContextReplaced = FALSE;
         return;
+    }
+
+    if (A32LogLevel >= 2 && (LONG)Status < 0) {
+        A32Log(2, "arm32: service %x from %p: %08x (%08x %08x %08x %08x)\n", Number, Return, Status,
+               Count > 0 ? Args[0] : 0, Count > 1 ? Args[1] : 0, Count > 2 ? Args[2] : 0, Count > 3 ? Args[3] : 0);
     }
 
     Thread->Level = Level;
@@ -365,6 +385,55 @@ A32LoopRestart (
     A32Loop(Thread);
 }
 
+static
+VOID
+A32LogX86State (
+    PA32_THREAD Thread,
+    ULONG Eip
+    )
+
+/*++
+
+    For the log: the module of the x86 side an address is in, and the x86 registers.
+
+--*/
+
+{
+    PPEB_LDR_DATA Ldr = NtCurrentPeb()->Ldr;
+    PLIST_ENTRY Next;
+    PLDR_DATA_TABLE_ENTRY Entry;
+    A32U32 *Regs = Thread->Regs;
+
+    if (A32LogLevel < 1) {
+        return;
+    }
+
+    A32Log(1, "arm32:   eax %08x ecx %08x edx %08x ebx %08x esp %08x ebp %08x esi %08x edi %08x\n",
+           Regs[A32_EAX], Regs[A32_ECX], Regs[A32_EDX], Regs[A32_EBX], Regs[A32_ESP], Regs[A32_EBP], Regs[A32_ESI],
+           Regs[A32_EDI]);
+    if (Regs[A32_ESP] > 0x10000 && (Regs[A32_ESP] & 3) == 0) {
+        PULONG Stack = (PULONG)(ULONG_PTR)Regs[A32_ESP];
+
+        A32Log(1, "arm32:   stack %08x %08x %08x %08x %08x %08x %08x %08x %08x %08x %08x %08x\n", Stack[0], Stack[1], Stack[2],
+               Stack[3], Stack[4], Stack[5], Stack[6], Stack[7], Stack[8], Stack[9], Stack[10], Stack[11]);
+    }
+
+    if (Ldr == NULL) {
+        return;
+    }
+
+    for (Next = Ldr->InLoadOrderModuleList.Flink; Next != &Ldr->InLoadOrderModuleList; Next = Next->Flink) {
+        Entry = CONTAINING_RECORD(Next, LDR_DATA_TABLE_ENTRY, InLoadOrderLinks);
+        if (Eip >= (ULONG)(ULONG_PTR)Entry->DllBase && Eip < (ULONG)(ULONG_PTR)Entry->DllBase + Entry->SizeOfImage) {
+            A32Log(1, "arm32:   in %wZ at %p, offset %x\n", &Entry->BaseDllName, Entry->DllBase,
+                   Eip - (ULONG)(ULONG_PTR)Entry->DllBase);
+            return;
+        }
+    }
+
+    A32Log(1, "arm32:   in no module of the x86 side\n");
+}
+
 LONG
 NTAPI
 A32VectoredHandler (
@@ -447,6 +516,13 @@ Routine Description:
     Arm32CpuSetEip(Thread->Cpu, A32KiUserExceptionDispatcher);
 
     A32Log(1, "arm32: x86 exception %08x at %08x (esp %08x)\n", Record->ExceptionCode, Eip, X86->Esp);
+    if (Record->ExceptionCode == STATUS_ACCESS_VIOLATION && Record->NumberParameters >= 2) {
+        A32Log(1, "arm32:   %s of %08x\n", Record->ExceptionInformation[0] ? "write" : "read",
+               (ULONG)Record->ExceptionInformation[1]);
+    }
+    Regs[A32_ESP] = X86->Esp;
+    A32LogX86State(Thread, Eip);
+    Regs[A32_ESP] = (ULONG)(ULONG_PTR)Frame;
 
     Context->R0 = (ULONG)(ULONG_PTR)Thread;
     Context->Sp = Thread->LoopSp;

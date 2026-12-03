@@ -431,7 +431,24 @@ A32MapViewOfSection (
         }
         Arm32CpuMemoryChanged((A32U32)(ULONG_PTR)Base, 0, 0);
     } else if (NT_SUCCESS(Status) && Args[1] == (ULONG)(ULONG_PTR)NtCurrentProcess()) {
+        MEMORY_BASIC_INFORMATION Info;
+
         Arm32CpuMemoryChanged(0, 0, 0);
+
+        //
+        // An image of this machine, mapped as an image: for the x86 side, of another machine. Its
+        // loader does not expect that status from an x86 kernel and would go on; it gets a plain
+        // failure.
+        //
+
+        Base = *(PVOID *)ARG_PTR(2);
+        if (NT_SUCCESS(NtQueryVirtualMemory(NtCurrentProcess(), Base, MemoryBasicInformation, &Info, sizeof(Info), NULL)) &&
+            Info.Type == MEM_IMAGE && (Nt = RtlImageNtHeader(Base)) != NULL &&
+            Nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386) {
+            NtUnmapViewOfSection(NtCurrentProcess(), Base);
+            *(PVOID *)ARG_PTR(2) = NULL;
+            Status = STATUS_INVALID_IMAGE_FORMAT;
+        }
     }
 
     return (ULONG)Status;
@@ -595,6 +612,85 @@ A32FileService (
     return A32Generic(Thread, Number, Copy, Count);
 }
 
+static
+BOOLEAN
+A32IsImageOfThisMachine (
+    POBJECT_ATTRIBUTES Attributes
+    )
+
+/*++
+
+    Whether a file is an image for this machine (not the x86): its headers are read.
+
+--*/
+
+{
+    HANDLE File;
+    IO_STATUS_BLOCK Iosb;
+    UCHAR Buffer[0x400];
+    LARGE_INTEGER Offset;
+    PIMAGE_DOS_HEADER Dos = (PIMAGE_DOS_HEADER)Buffer;
+    PIMAGE_NT_HEADERS Nt;
+    NTSTATUS Status;
+
+    Status = NtOpenFile(&File, FILE_READ_DATA | SYNCHRONIZE, Attributes, &Iosb, FILE_SHARE_READ | FILE_SHARE_DELETE,
+                        FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE);
+    if (!NT_SUCCESS(Status)) {
+        return FALSE;
+    }
+
+    Offset.QuadPart = 0;
+    Status = NtReadFile(File, NULL, NULL, NULL, &Iosb, Buffer, sizeof(Buffer), &Offset, NULL);
+    NtClose(File);
+    if (!NT_SUCCESS(Status) || Iosb.Information < sizeof(IMAGE_DOS_HEADER) || Dos->e_magic != IMAGE_DOS_SIGNATURE ||
+        Dos->e_lfanew < 0 || (ULONG)Dos->e_lfanew + 24 > Iosb.Information) {
+        return FALSE;
+    }
+
+    Nt = (PIMAGE_NT_HEADERS)(Buffer + Dos->e_lfanew);
+    return (BOOLEAN)(Nt->Signature == IMAGE_NT_SIGNATURE && Nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386);
+}
+
+static
+ULONG
+A32QueryAttributesFile (
+    PA32_THREAD Thread,
+    ULONG Number,
+    ULONG *Args,
+    ULONG Count
+    )
+
+/*++
+
+    NtQueryAttributesFile: how the x86 loader asks whether a DLL is in a directory of its search
+    path. A DLL of this machine is none the x86 side can load, and is reported as not there: the
+    search goes on to the next directory, where the x86 DLL of the name may be (an x86 program in
+    a directory that also has DLLs of this machine).
+
+--*/
+
+{
+    OBJECT_ATTRIBUTES Local;
+    UNICODE_STRING LocalName;
+    WCHAR Buffer[400];
+    ULONG Copy[2];
+    POBJECT_ATTRIBUTES Use;
+    PUNICODE_STRING Name;
+    NTSTATUS Status;
+
+    Use = A32RedirectFile(ARG_PTR(0), &Local, &LocalName, Buffer, sizeof(Buffer));
+    Copy[0] = (ULONG)(ULONG_PTR)Use;
+    Copy[1] = Args[1];
+    Status = (NTSTATUS)A32Generic(Thread, Number, Copy, 2);
+    if (NT_SUCCESS(Status) && Use != NULL && (Name = Use->ObjectName) != NULL && Name->Length >= 4 * sizeof(WCHAR) &&
+        _wcsnicmp(Name->Buffer + Name->Length / sizeof(WCHAR) - 4, L".dll", 4) == 0 &&
+        A32IsImageOfThisMachine(Use)) {
+        return (ULONG)STATUS_OBJECT_NAME_NOT_FOUND;
+    }
+
+    return (ULONG)Status;
+}
+
 static ULONG A32FileService0 (PA32_THREAD Thread, ULONG Number, ULONG *Args, ULONG Count) { return A32FileService(Thread, Number, Args, Count, 0); }
 static ULONG A32FileService2 (PA32_THREAD Thread, ULONG Number, ULONG *Args, ULONG Count) { return A32FileService(Thread, Number, Args, Count, 2); }
 
@@ -714,7 +810,7 @@ A32InitThunks (
     A32SetService("NtFlushInstructionCache", A32FlushInstructionCache);
     A32SetService("NtCreateFile", A32FileService2);
     A32SetService("NtOpenFile", A32FileService2);
-    A32SetService("NtQueryAttributesFile", A32FileService0);
+    A32SetService("NtQueryAttributesFile", A32QueryAttributesFile);
     A32SetService("NtQueryFullAttributesFile", A32FileService0);
     A32SetService("NtDeleteFile", A32FileService0);
     A32SetService("NtOpenDirectoryObject", A32OpenDirectoryObject);

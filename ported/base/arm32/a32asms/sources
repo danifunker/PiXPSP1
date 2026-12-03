@@ -1,0 +1,27 @@
+!IF 0
+
+a32asms.exe: installs side by side assemblies from a directory, for arm!32 (ARM32.md): the x86
+assemblies of the XP CD (I386\ASMS: the common controls, GDI+, the C run-times), which x86 programs
+with a manifest ask for.
+
+    a32asms DIRECTORY
+
+The three calls GUI setup makes (syssetup\copy.c; pixpsetup.c of the port for its own assemblies),
+on an installed system.
+
+!ENDIF
+
+TARGETNAME=a32asms
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=wmain
+USE_MSVCRT=1
+
+INCLUDES=$(BASEDIR)\public\internal\base\inc
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+SOURCES=a32asms.c
+
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib
