@@ -1,0 +1,4 @@
+#ntdiff nt/base/fsrec/sources
+=1 1 39
++        exfat_rec.c \
+=1 40 3

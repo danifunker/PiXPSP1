@@ -1843,6 +1843,7 @@ base/win32/lz32/tools/expand
 shell/explorer/winnt
 enduser/stuff/expsrv
 base/fs/fastfat/mp
+base/fs/exfat
 base/fs/utils/fc/usa
 drivers/storage/fdc/fdc
 admin/snapin/filemgmt

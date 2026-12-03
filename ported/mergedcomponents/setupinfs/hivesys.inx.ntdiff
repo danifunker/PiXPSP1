@@ -223,7 +223,12 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","DependOnService",0x00010000,"Tcpip"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache","ObjectName",0x00000000,"NT AUTHORITY\NetworkService"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters","ServiceDll",0x00020000,"%SystemRoot%\System32\dnsrslvr.dll"
-=1 3100 276
+=1 3100 123
++HKLM,"SYSTEM\CurrentControlSet\Services\exfat","ErrorControl",0x00010003,1
++HKLM,"SYSTEM\CurrentControlSet\Services\exfat","Group",0x00000002,"File system"
++HKLM,"SYSTEM\CurrentControlSet\Services\exfat","Start",0x00010003,4
++HKLM,"SYSTEM\CurrentControlSet\Services\exfat","Type",0x00010003,2
+=1 3223 153
 +@@:@r:; (NetBT, the Server and the Workstation with the drivers they use, Srv, Rdbss and MRxSmb, and the Computer Browser:
 +@@:@r:; what the INFs of TCP/IP, of the Server and of the Client for Microsoft Networks have the network configuration
 +@@:@r:; engine set up (nettcpip.inx, netserv.inx, netmscli.inx), bound to the two adapters: the engine, netcfgx.dll, is

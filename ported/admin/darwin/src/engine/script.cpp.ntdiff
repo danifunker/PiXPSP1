@@ -1,0 +1,5 @@
+#ntdiff nt/admin/darwin/src/engine/script.cpp
+=1 1 111
++	else if ( wTargetProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM )  // ARM: the port; a script is written by and for the machine itself
++		dwPlatform = MAKELONG(/*low*/PROCESSOR_ARCHITECTURE_ARM,/*high*/wTargetProcessorArchitecture);
+=1 112 45

@@ -63,3 +63,12 @@ Rules for new entries: a row for every case added for a processor's sake, at the
 | IIS SMTP: `staxcore/fcache2/dll/fcache.cpp`, `staxinc/align.h` (`#error`), `staxinc/sync.hxx` | Do not compile for an unknown processor. | Not built; work items for SMTP. |
 | `inetsrv/iis/setup/osrc/initapp.cpp` | IIS setup calls every unknown processor "x86": x86-only INF entries run. Right for the port by accident. | Make it explicit. |
 | Memory ordering in lock-free code (dplay pools, dsound/dmusic threads, atq, double-checked initialisation everywhere) | x86 orders stores; ARM does not. | Not swept: the most likely remaining class of ARM-only faults in threaded services. Full lists: `ARM-SWEEP-DX-IIS.md`. |
+
+## Windows Installer: the processor of a script (2026-12-02)
+
+`admin\darwin\src\engine\script.cpp` (CScriptGenerate::InitializeScript) and `inc\script.h`: the low and
+high word of the script header's platform are chosen from Alpha, x86 and IA64 alone, anything else is a
+failure (error 1711 at the first record of every installation). ARM added. `engine.cpp` ProcessPlatform
+already took ARM with Alpha ("we accept anything"). For ARM64: the same two places, and the question of
+which packages to accept once x86 code runs.
+`shell\shell32\dll.cpp`: INSTALL_MSI (webfldrs.msi, x86 code of Office) is not defined for ARM.

@@ -2904,3 +2904,52 @@ layout.inf had their lines.
   day (video memory requests, the device told of locks and blits, the pitch of the primary), frames shown by
   OpenGL, pixel shaders, and the pixpgl.dll with window buffers in raster order. Delta:
   pixp-build/delta/card76-to-card87.zst (2.4 MB).
+
+## exFAT (2026-12-02; the user: "start exfat first")
+
+`ported\base\fs\exfat` is **exfat.sys, the port's own driver** (XP SP1 has none, no tree has Microsoft's): some
+5,100 lines written from the specification Microsoft published in 2019, in the manner of fastfat and cdfs for
+what is not the format (cache manager, byte range locks, change notification, the volume parameter block), not
+a fork of fastfat as first planned: sizes of 64 bits and the other directory entries reach into nearly every
+file of it. `ported\base\fsrec\exfat_rec.c` and three edit scripts add exFAT to XP's recognizer (fs_rec.sys),
+which loads the driver when a volume has the boot sector; layout.inf and the system hive name it; in the
+component list.
+
+- *What it does*: mount (boot sector, FAT, allocation bitmap, up-case table, label), files of any size with
+  their valid data length kept on the disk, files in one piece without a chain (NoFatChain) and the chain
+  written when one stops being so, directories (entry sets with checksum and name hash, grown by a cluster
+  when full), create, overwrite, delete, rename and move (over an existing file too), attributes and times
+  (local time with the offset, as Windows writes them), the label, directory change notification, locking
+  and dismounting a volume, the device removed while mounted, write protection, the VolumeDirty flag set at
+  the first change and cleared when nothing is open.
+- **Seen in the emulator** (a 256 MB stick made by Linux's mkfs.exfat and filled there: a file of 20 MB, 600
+  files with long names, names with accents): everything read back identical; then written by XP: files
+  copied and compared, directories made, a file renamed, moved, deleted, appended to, a tree of 529 files
+  removed, a file moved over another, the label set. Linux reads all of it with the right checksums and
+  `fsck.exfat` calls the volume clean after each of three runs. The stick taken away while mounted
+  (QEMU's device_del): "the path was not found", the system runs on and shuts down.
+- *Not there*: **format and chkdsk** (uexfat.dll, the library `format` and `chkdsk` load: "CHKDSK is not
+  available for RAW drives" is what chkdsk says of such a volume now; it asks for the name of the file
+  system in a way not looked at yet); oplocks (refused, which the server and Explorer take); TexFAT (two
+  FATs: not mounted); sectors above 4 KB; the allocation and move requests of a defragmenter; file IDs.
+  A volume that was dirty when mounted stays marked dirty (nothing here repairs it).
+- *Not tried*: a file above 4 GB, a volume above 32 GB, clusters above 32 KB, a full disk, a card reader
+  whose medium is changed (the verify path), removal through the tray icon, a board, an installation from a
+  card that has it (card88).
+
+## Windows Installer and Web Folders on ARM (2026-12-02; the error every installation logged)
+
+*MsiInstaller 11711, "WebFldrs XP -- Error 1711"*: the script writer of the installer
+(`admin\darwin\src\engine\script.cpp`, InitializeScript) knows Alpha, x86 and IA64 as the processor of a
+script and fails for any other, which the installer words as "error writing installation information to
+disk". No package could be installed at all. It takes ARM now (script.cpp, inc\script.h; ARCH-CASES.md);
+seen in the emulator: webfldrs.msi installs and is removed again, both ending with 0.
+*And the package itself is not for this machine*: webfldrs.msi is the Web Folders of Office, x86 code, no
+source in any tree. shell32 (dll.cpp, INSTALL_MSI) no longer installs it on ARM: no Web Folders in My
+Network Places until the system runs x86 code (arm!32). The installer still takes a package for x86 on ARM
+(the rule of Alpha, which had FX!32): until then such a package installs files that cannot run.
+*VSS 8193* is as it was: the COM+ catalog.
+
+*DirectDraw's display pitch* (the open point of the entry on the grey windows above): not a fault of the
+port. `ddfake.c` of XP gives the emulated driver's mode the width in pixels as its pitch on x86 too; the
+HEL has to keep its own, which the port's now does. Closed.
