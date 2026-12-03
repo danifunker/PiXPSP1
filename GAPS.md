@@ -2968,3 +2968,12 @@ the bits of its pixel (32 for B8G8R8X8), as display drivers of Windows do. In th
 Properties for 3D Pipes, which the user found dead (`sspipes.scr /c` typed by hand opens the dialog).
 *The ports' Start menu entries* are in groups of their own now, "PiXP Games" and "PiXP Apps"
 (tools/xpstartmenu.pl): they were in "PiNT Games", where the user did not find them.
+- **card88 (2026-12-02, built, through no installation)**: card87 with exfat.sys and the recognizer that
+  loads it, the installer that writes a script on ARM, shell32 without the Web Folders package, pixpgl.dll
+  with 32 colour bits for its formats without alpha, and the ports in "PiXP Games". Delta:
+  pixp-build/delta/card76-to-card88.zst (2.6 MB). card87 itself went through a whole installation on the
+  user's Pi 4 that day ("working well").
+- *Reported from that installation, open*: after a Remote Desktop session at another size the console came
+  back at the size of the remote session, stretched to the monitor (Display Properties listed the modes and
+  set the old one again). XP's xxxRemoteReconnect asks for the mode of the registry there; what the
+  registry holds at that moment is to be read in the emulator with the RDP rig.
