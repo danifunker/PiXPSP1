@@ -21,7 +21,10 @@
 =1 39 1 -3 @w:@i:
 =1 40 1 -3 @s:@i:
 +@@!d!b:@i:WMPOCM=ocgen.dll,OcEntry,wmpocm.inf,,7
-=1 42 7
+=1 42 3
++;PiXP: arm!32, x86 programs on the port (ARM32.md): the x86 files of Windows, installed with every installation and removable
++arm32=ocgen.dll,OcEntry,arm32.inf,,7
+=1 45 4
 =1 49 1 -6 @w:@i:
 =1 50 10
 +@w!p:@i:TabletPC=tabletoc.dll,TabletSetupProc,Tabletpc.inf,HIDE,7

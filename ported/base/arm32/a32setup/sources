@@ -1,0 +1,27 @@
+!IF 0
+
+a32setup.exe: puts the x86 files of arm!32 (ARM32.md) on the system and takes them away again:
+
+    a32setup /install       expands x86sys.cab of the setup source into %SystemRoot%\SysX86
+    a32setup /remove        removes that directory
+
+arm32.inf, the optional component "x86 program support" of Windows setup (Add or Remove Windows
+Components), runs it with these arguments when the component is installed and removed
+(RegisterDlls, UnregisterDlls). A line for each run in %SystemRoot%\arm32setup.log.
+
+!ENDIF
+
+TARGETNAME=a32setup
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=windows
+UMENTRY=wwinmain
+USE_MSVCRT=1
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+SOURCES=a32setup.c
+
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\setupapi.lib

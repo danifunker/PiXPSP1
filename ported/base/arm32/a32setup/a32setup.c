@@ -1,0 +1,238 @@
+/*++
+
+Module Name:
+
+    a32setup.c
+
+Abstract:
+
+    a32setup /install | /remove: the x86 files of arm!32 of the port (ARM32.md).
+
+    The x86 files of Windows (the DLLs and programs of the XP CD) are on the setup source in one
+    cabinet, x86sys.cab, in the directory of the platform. Installing the component expands it
+    into %SystemRoot%\SysX86, where arm32.dll takes the files of system32 from for an x86 process;
+    removing it deletes that directory. An x86 program then no longer starts: its x86 ntdll.dll is
+    not there. Nothing of this machine's own system needs the directory.
+
+--*/
+
+#include <windows.h>
+#include <setupapi.h>
+#include <stdio.h>
+#include <string.h>
+
+#define X86_DIRECTORY L"SysX86"
+#define X86_CABINET   L"x86sys.cab"
+
+static WCHAR Target[MAX_PATH];
+static ULONG Files;
+static FILE *LogFile;
+
+static
+VOID
+Log (
+    PCWSTR Format,
+    ...
+    )
+{
+    va_list Args;
+    SYSTEMTIME Now;
+
+    if (LogFile == NULL) {
+        return;
+    }
+
+    GetLocalTime(&Now);
+    fwprintf(LogFile, L"%04u-%02u-%02u %02u:%02u:%02u ", Now.wYear, Now.wMonth, Now.wDay, Now.wHour, Now.wMinute, Now.wSecond);
+    va_start(Args, Format);
+    vfwprintf(LogFile, Format, Args);
+    va_end(Args);
+    fwprintf(LogFile, L"\n");
+    fflush(LogFile);
+}
+
+static
+UINT
+CALLBACK
+CabinetCallback (
+    PVOID Context,
+    UINT Notification,
+    UINT_PTR Param1,
+    UINT_PTR Param2
+    )
+{
+    PFILE_IN_CABINET_INFO_W Info;
+    PCWSTR Name;
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(Param2);
+
+    switch (Notification) {
+    case SPFILENOTIFY_FILEINCABINET:
+        Info = (PFILE_IN_CABINET_INFO_W)Param1;
+        Name = wcsrchr(Info->NameInCabinet, L'\\');
+        Name = Name ? Name + 1 : Info->NameInCabinet;
+        _snwprintf(Info->FullTargetName, MAX_PATH - 1, L"%s\\%s", Target, Name);
+        Info->FullTargetName[MAX_PATH - 1] = 0;
+        Files += 1;
+        return FILEOP_DOIT;
+
+    case SPFILENOTIFY_FILEEXTRACTED:
+        if (((PFILEPATHS_W)Param1)->Win32Error != NO_ERROR) {
+            Log(L"%s: error %lu", ((PFILEPATHS_W)Param1)->Target, ((PFILEPATHS_W)Param1)->Win32Error);
+        }
+        return NO_ERROR;
+
+    case SPFILENOTIFY_NEEDNEWCABINET:
+        return ERROR_FILE_NOT_FOUND;
+    }
+
+    return NO_ERROR;
+}
+
+static
+BOOL
+FindCabinet (
+    PWSTR Cabinet
+    )
+
+/*++
+
+    The cabinet: in the directory of the platform of the setup source (SourcePath of the Setup
+    key, where setup and Add or Remove Windows Components take their files from), or in the
+    source directory itself.
+
+--*/
+
+{
+    static PCWSTR Places[] = { L"%s\\arm\\" X86_CABINET, L"%s\\" X86_CABINET, L"%s" X86_CABINET };
+    WCHAR Source[MAX_PATH];
+    DWORD Size = sizeof(Source);
+    DWORD Type;
+    HKEY Key;
+    ULONG i;
+    size_t Length;
+
+    Source[0] = 0;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Setup", 0, KEY_READ, &Key) == ERROR_SUCCESS) {
+        if (RegQueryValueExW(Key, L"SourcePath", NULL, &Type, (LPBYTE)Source, &Size) != ERROR_SUCCESS || Type != REG_SZ) {
+            Source[0] = 0;
+        }
+        RegCloseKey(Key);
+    }
+
+    Length = wcslen(Source);
+    while (Length > 0 && Source[Length - 1] == L'\\') {
+        Source[--Length] = 0;
+    }
+
+    for (i = 0; i < 3; i += 1) {
+        _snwprintf(Cabinet, MAX_PATH - 1, Places[i], Source);
+        Cabinet[MAX_PATH - 1] = 0;
+        if (GetFileAttributesW(Cabinet) != INVALID_FILE_ATTRIBUTES) {
+            return TRUE;
+        }
+    }
+
+    Log(L"no " X86_CABINET L" in the setup source \"%s\"", Source);
+    return FALSE;
+}
+
+static
+int
+Install (
+    VOID
+    )
+{
+    WCHAR Cabinet[MAX_PATH];
+
+    if (!FindCabinet(Cabinet)) {
+        return 1;
+    }
+
+    if (!CreateDirectoryW(Target, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
+        Log(L"%s cannot be made: error %lu", Target, GetLastError());
+        return 1;
+    }
+
+    if (!SetupIterateCabinetW(Cabinet, 0, CabinetCallback, NULL)) {
+        Log(L"%s: error %lu after %lu files", Cabinet, GetLastError(), Files);
+        return 1;
+    }
+
+    Log(L"installed: %lu files of %s in %s", Files, Cabinet, Target);
+    return 0;
+}
+
+static
+int
+Remove (
+    VOID
+    )
+{
+    WCHAR Pattern[MAX_PATH], Name[MAX_PATH];
+    WIN32_FIND_DATAW Find;
+    HANDLE Handle;
+    ULONG Failed = 0;
+
+    _snwprintf(Pattern, MAX_PATH - 1, L"%s\\*", Target);
+    Pattern[MAX_PATH - 1] = 0;
+    Handle = FindFirstFileW(Pattern, &Find);
+    if (Handle != INVALID_HANDLE_VALUE) {
+        do {
+            if (Find.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                continue;
+            }
+            _snwprintf(Name, MAX_PATH - 1, L"%s\\%s", Target, Find.cFileName);
+            Name[MAX_PATH - 1] = 0;
+            SetFileAttributesW(Name, FILE_ATTRIBUTE_NORMAL);
+            if (DeleteFileW(Name)) {
+                Files += 1;
+            } else {
+                Failed += 1;
+            }
+        } while (FindNextFileW(Handle, &Find));
+        FindClose(Handle);
+    }
+
+    RemoveDirectoryW(Target);
+    Log(L"removed: %lu files of %s (%lu could not be deleted: an x86 program is running)", Files, Target, Failed);
+    return Failed ? 1 : 0;
+}
+
+int
+WINAPI
+wWinMain (
+    HINSTANCE Instance,
+    HINSTANCE Previous,
+    PWSTR CommandLine,
+    int Show
+    )
+{
+    WCHAR LogName[MAX_PATH];
+    int Result = 2;
+
+    UNREFERENCED_PARAMETER(Instance);
+    UNREFERENCED_PARAMETER(Previous);
+    UNREFERENCED_PARAMETER(Show);
+
+    GetWindowsDirectoryW(Target, MAX_PATH - 16);
+    _snwprintf(LogName, MAX_PATH - 1, L"%s\\arm32setup.log", Target);
+    LogName[MAX_PATH - 1] = 0;
+    LogFile = _wfopen(LogName, L"a");
+    wcscat(Target, L"\\" X86_DIRECTORY);
+
+    if (wcsstr(CommandLine, L"/install") != NULL) {
+        Result = Install();
+    } else if (wcsstr(CommandLine, L"/remove") != NULL) {
+        Result = Remove();
+    } else {
+        Log(L"usage: a32setup /install | /remove");
+    }
+
+    if (LogFile != NULL) {
+        fclose(LogFile);
+    }
+
+    return Result;
+}

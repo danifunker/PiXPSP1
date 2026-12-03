@@ -1,0 +1,36 @@
+; arm32.inf: "x86 program support", the optional component of Windows setup for arm!32 of the port
+; (ARM32.md): the x86 DLLs and programs of Windows XP, with which a program for the x86 runs.
+; sysoc.inf names it; setup installs it with every installation (Modes), and Add or Remove Windows
+; Components removes and adds it again. The files are in one cabinet of the setup source,
+; x86sys.cab, which a32setup.exe expands into %SystemRoot%\SysX86 and removes from there.
+
+[Version]
+Signature = "$Windows NT$"
+ClassGUID = {00000000-0000-0000-0000-000000000000}
+LayoutFile = layout.inf
+
+[Optional Components]
+arm32
+
+[arm32]
+OptionDesc        = %ARM32_DESC%
+Tip               = %ARM32_TIP%
+IconIndex         = 34
+Modes             = 0,1,2,3
+SizeApproximation = 345000000
+RegisterDlls      = arm32.Install
+Uninstall         = arm32.Uninstall
+
+[arm32.Uninstall]
+UnregisterDlls    = arm32.Remove
+
+; (a program, not a DLL: setup runs it with the arguments and waits for it, here up to 30 minutes)
+[arm32.Install]
+11,,a32setup.exe,,1800,"/install"
+
+[arm32.Remove]
+11,,a32setup.exe,,1800,"/remove"
+
+[Strings]
+ARM32_DESC = "x86 Program Support"
+ARM32_TIP  = "Runs programs made for x86 processors, with the x86 files of Windows XP (arm!32)."
