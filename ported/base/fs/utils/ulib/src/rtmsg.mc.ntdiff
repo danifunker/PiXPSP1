@@ -1,0 +1,8 @@
+#ntdiff nt/base/fs/utils/ulib/src/rtmsg.mc
+=1 1 1558
++;// PiXP: exFAT volumes are read and written by exfat.sys of the port; there is no uexfat.dll.
++MessageId=3046 SymbolicName=MSG_FS_EXFAT_ELSEWHERE
++Language=English
++This system reads and writes exFAT volumes, but it cannot check or format them.
++Use another computer to check or format this volume.
+=1 1557 5971

@@ -51,7 +51,19 @@ Everything is compiled for ARM from source; no x86 code of the XP CD is on the c
 - **IIS**: the FTP server, the common part and the management console are there since 2026-11-29; the Web
   service itself (`w3svc.dll`, ASP) and SMTP still have unresolved names.
 - **NTFS**: text setup formats a second partition with it and Windows installs and runs there (the card's
-  first partition stays FAT32, which the Pi starts from). **exFAT**: not in XP.
+  first partition stays FAT32, which the Pi starts from).
+- **exFAT** (XP SP1 has none; `exfat.sys` is the port's own driver, loaded when a volume has an exFAT boot
+  sector). Volumes are **read and written**: files of any size, long and Unicode names, creating, deleting,
+  renaming and moving, attributes and times, the label, removal while mounted. What it does not do:
+  - **no `format`**: an exFAT volume has to be formatted on another computer (Windows, macOS, Linux's
+    `mkfs.exfat`); `format` says so;
+  - **no `chkdsk`**, at the prompt or at start-up: nothing here repairs an exFAT volume. A volume that was
+    not removed cleanly stays marked dirty until another computer checks it; it is still mounted and used;
+  - **TexFAT** volumes (the transaction-safe variant of Windows CE devices, with two FATs; no desktop
+    system makes them) are mounted to be read only, by their active FAT; not tried, for want of one;
+  - no opportunistic locks, no defragmenter requests, no file IDs; Windows cannot be installed on it or
+    started from it (the card's first partition is FAT32, a system partition FAT32 or NTFS).
+  Tried in the emulator only so far, against volumes made and checked by Linux (GAPS.md, "exFAT").
 - **Crash dumps**: the driver side is PINT's; not tried under XP, and `savedump.exe` does not link yet.
 - **Programs built with unresolved names** and so not on the card (some 50: Dr. Watson, the NetWare
   client, the Connection Manager, others): `SETUP-GAPS.txt` and

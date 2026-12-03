@@ -31,7 +31,7 @@ IsExFatVolume(
 
     //
     // The name of the file system after the jump, zeroes where a FAT volume has its parameter
-    // block, the size of a sector as the device has it, one FAT, and the signature.
+    // block, the size of a sector as the device has it, one FAT or two, and the signature.
     //
 
     if (RtlCompareMemory( BootSector + 3, name, 8 ) != 8) {
@@ -46,7 +46,7 @@ IsExFatVolume(
 
     if (BootSector[108] < 9 || BootSector[108] > 12 ||
         (1u << BootSector[108]) != BytesPerSector ||
-        BootSector[110] != 1 ||
+        (BootSector[110] != 1 && BootSector[110] != 2) ||
         BootSector[510] != 0x55 || BootSector[511] != 0xAA) {
         return FALSE;
     }

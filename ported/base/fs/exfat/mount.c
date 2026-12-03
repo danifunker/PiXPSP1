@@ -65,12 +65,14 @@ ExfBootValid(PEXF_BOOT Boot, ULONG SectorSize)
         }
     }
     if (Boot->SectorShift < 9 || Boot->SectorShift > 12 || (1u << Boot->SectorShift) != SectorSize ||
-        Boot->ClusterShift > 25 - Boot->SectorShift || Boot->Fats != 1 || (Boot->Revision >> 8) != 1) {
+        Boot->ClusterShift > 25 - Boot->SectorShift || (Boot->Fats != 1 && Boot->Fats != 2) ||
+        (Boot->Revision >> 8) != 1) {
         return FALSE;
     }
     if (Boot->ClusterCount == 0 || Boot->ClusterCount > 0xFFFFFFF5 || Boot->FatOffset < 24 ||
         Boot->HeapOffset < Boot->FatOffset + Boot->FatLength ||
         Boot->RootCluster < 2 || Boot->RootCluster >= Boot->ClusterCount + 2 ||
+        Boot->HeapOffset < Boot->FatOffset + (ULONGLONG)Boot->FatLength * Boot->Fats ||
         ((ULONGLONG)Boot->FatLength << Boot->SectorShift) < ((ULONGLONG)Boot->ClusterCount + 2) * 4 ||
         (ULONGLONG)Boot->HeapOffset + ((ULONGLONG)Boot->ClusterCount << Boot->ClusterShift) > Boot->VolumeLength) {
         return FALSE;
@@ -103,7 +105,8 @@ ExfLoadSystemFiles(PEXF_VCB Vcb)
         if (Entry.Raw[0] == EXF_TYPE_END) {
             break;
         }
-        if (Entry.Raw[0] == EXF_TYPE_BITMAP && Bitmap.Raw[0] == 0) {
+        if (Entry.Raw[0] == EXF_TYPE_BITMAP && Bitmap.Raw[0] == 0 &&
+            (Entry.Bitmap.Flags & 1) == ((Vcb->BootFlags & 1) && (Vcb->Flags & VCB_READONLY) ? 1 : 0)) {
             Bitmap = Entry;
         } else if (Entry.Raw[0] == EXF_TYPE_UPCASE && Upcase.Raw[0] == 0) {
             Upcase = Entry;
@@ -274,6 +277,18 @@ ExfMount(PIRP Irp)
     Vcb->ClusterShift = Boot->SectorShift + Boot->ClusterShift;
     Vcb->ClusterSize = 1u << Vcb->ClusterShift;
     Vcb->FatStart = (ULONGLONG)Boot->FatOffset << Boot->SectorShift;
+
+    /*
+     * A volume with two FATs is a TexFAT volume, of Windows CE: two FATs and two bitmaps, one pair of
+     * them the active one (the first flag of the boot sector). It is mounted to be read, by the
+     * active pair; keeping both in step is not done here.
+     */
+    if (Boot->Fats == 2) {
+        Vcb->Flags |= VCB_READONLY;
+        if (Boot->Flags & 1) {
+            Vcb->FatStart += (ULONGLONG)Boot->FatLength << Boot->SectorShift;
+        }
+    }
     Vcb->FatBytes = (ULONGLONG)Boot->FatLength << Boot->SectorShift;
     Vcb->HeapStart = (ULONGLONG)Boot->HeapOffset << Boot->SectorShift;
     Vcb->ClusterCount = Boot->ClusterCount;
