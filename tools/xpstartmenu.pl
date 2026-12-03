@@ -9,7 +9,8 @@
 #                  drive, directory id 24, and its directory as the working directory);
 #   CMDLINES.TXT   the command that installs it, which setup runs before the first logon:
 #                  rundll32 setupapi,InstallHinfSection DefaultInstall 128 .\pintapps.inf
-# The groups: "PiNT Games" for what is in a directory named GAMES, "PiNT Apps" for the rest (the
+# The groups: "PiNT Games" for what is in a directory named GAMES, "PiNT Apps" for the rest, and
+# "PiXP Games", "PiXP Apps" for what is under PIXPPORTS (the
 # programs are builds for NT 4.0 on ARM, of PINT and of ports for it). The name of a shortcut is
 # that of its program, as its file has it.
 use strict; use warnings;
@@ -23,7 +24,10 @@ my (%seen, @item);
 for my $p (@exe) {
     my @part = split m{/}, $p; my $file = pop @part;
     (my $name = $file) =~ s/\.exe$//i;
-    my $group = (grep { lc $_ eq 'games' } @part) ? 'PiNT Games' : 'PiNT Apps';
+    # (the ports of the pixpports repository, built for this system, have groups of their own: the user,
+    # 2026-12-02, did not find them among the programs of PiNT)
+    my $whose = (@part && lc $part[0] eq 'pixpports') ? 'PiXP' : 'PiNT';
+    my $group = $whose . ((grep { lc $_ eq 'games' } @part) ? ' Games' : ' Apps');
     # (two programs of one name in a group: the directory of the second with it)
     $name .= " ($part[-1])" if $seen{lc "$group/$name"}++ && @part;
     push @item, [$name, $group, join('\\', @part), $file];
