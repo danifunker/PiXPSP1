@@ -8,6 +8,7 @@ ARM64_SOURCES=..\arm64\allproc.c \
               ..\arm64\apcuser.c \
               ..\arm64\buserror.c \
               ..\arm64\callback.c \
+              ..\arm64\callout.asm \
               ..\arm64\clock.c \
               ..\arm64\ctxswc.c \
               ..\arm64\dmpstate.c \
@@ -22,6 +23,8 @@ ARM64_SOURCES=..\arm64\allproc.c \
               ..\arm64\mpipi.c \
               ..\arm64\queuelock.c \
               ..\arm64\start.asm \
+              $(O)\sysstubs.asm \
+              $(O)\systable.asm \
               ..\arm64\tbarm64.c \
               ..\arm64\thredini.c \
               ..\arm64\timindex.c \

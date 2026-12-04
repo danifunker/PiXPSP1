@@ -1,0 +1,9 @@
+!IF 0
+
+The ARM64 sources of the kernel debugger (the 32-bit port's kd64\arm\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\kdtrap.c \
+              ..\arm64\kdcpuapi.c \
+              ..\ia64\kdcmsup.c

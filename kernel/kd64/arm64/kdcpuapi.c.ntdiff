@@ -1,0 +1,68 @@
+#ntdiff nt/base/ntos/kd64/ia64/kdcpuapi.c
+=1 1 12
++    ARM: KD64\IA64\KDCPUAPI.C. Control space is that of AMD64 (the PCR,
++    PRCB, current thread and the special registers: the system control and
++    translation registers of the processor state); there is no I/O space,
++    no model specific register and no single step.
+=1 12 14
++//
++// The special registers of a processor: the system control and translation
++// registers of its processor state, after its context.
++//
++
++#define ARM_SPECIAL_REGISTERS_LENGTH \
++    (sizeof(KSPECIAL_REGISTERS))
+=1 36 91
++    UNREFERENCED_PARAMETER (ManipulateState);
++    UNREFERENCED_PARAMETER (ContextRecord);
++
++    //
++    // No CPU specific work necessary: ARMv7 has no single step outside its
++    // debug architecture, and the debugger steps by breakpoints.
++    //
+=1 172 55
++    case ARM_DEBUG_CONTROL_SPACE_PCR:
++
++        Pointer = (PKPCR)(KSEG0_BASE | (KiProcessorBlock[Processor]->PcrPage << PAGE_SHIFT));
+=1 230 8
++    case ARM_DEBUG_CONTROL_SPACE_PRCB:
+=1 239 11
++    case ARM_DEBUG_CONTROL_SPACE_THREAD:
+=1 251 6
++    case ARM_DEBUG_CONTROL_SPACE_KSPECIAL:
+=1 258 2
++        Length = ARM_SPECIAL_REGISTERS_LENGTH;
+=1 261 58
++    case ARM_DEBUG_CONTROL_SPACE_KSPECIAL:
++
++        if (Request > ARM_SPECIAL_REGISTERS_LENGTH) {
++            Length = ARM_SPECIAL_REGISTERS_LENGTH;
+=1 323 54
++    //
++    // ARM has no I/O space: its devices are memory mapped.
++    //
++
+=1 213 4 -4
+=1 423 40
++    //
++    // ARM has no I/O space: its devices are memory mapped.
++    //
++
+=1 213 4 -4
+=1 512 25
++    //
++    // ARM has no model specific registers.
++    //
++
++    *Data = 0;
++    return STATUS_NO_SUCH_DEVICE;
+=1 547 27
++    UNREFERENCED_PARAMETER (Msr);
++    UNREFERENCED_PARAMETER (Data);
++
++    //
++    // ARM has no model specific registers.
++    //
++
++    return STATUS_NO_SUCH_DEVICE;
++}

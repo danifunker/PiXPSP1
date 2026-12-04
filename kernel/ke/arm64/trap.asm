@@ -90,6 +90,9 @@
         IMPORT  KeRaiseIrql
         IMPORT  KeLowerIrql
         IMPORT  MmUserProbeAddress
+        IMPORT  KiContinue
+        IMPORT  KiRaiseException
+        IMPORT  KeTestAlertThread
 
 ;
 ; (Labels inside the system service dispatcher. They are plain labels: the
@@ -768,6 +771,115 @@ KiSystemServiceExit
         NESTED_END KiSystemService
 
         LTORG
+
+;++
+;
+; NTSTATUS
+; NtContinue (
+;    IN PCONTEXT ContextRecord,
+;    IN BOOLEAN TestAlert
+;    )
+;
+; Routine Description:
+;
+;    This routine is called as a system service to continue execution after
+;    an exception has occurred. Its function is to transfer information from
+;    the specified context record into the trap frame that was built when the
+;    system service was executed, which is the trap frame of the thread, and
+;    the exception frame below it, and then exit the system as if an
+;    exception had occurred.
+;
+; Return Value:
+;
+;    Normally there is no return from this routine. However, if the specified
+;    context record is misaligned or is not accessible, then the appropriate
+;    status code is returned.
+;
+;--
+
+        NESTED_ENTRY NtContinue
+
+        PROLOG_SAVE_REG_PAIR fp, lr, #-32!
+        PROLOG_SAVE_REG_PAIR x19, x20, #16
+
+        mov     w20, w1                         ; test alert
+        mrs     x9, TPIDRRO_EL0                 ; current thread
+        ldr     x19, [x9, #ThTrapFrame]         ; trap frame
+        sub     x1, x19, #ExceptionFrameLength  ; exception frame
+        mov     x2, x19
+        bl      KiContinue                      ; transfer the context to the kernel frames
+        cbnz    w0, %F20
+
+;
+; Restore the previous mode and the trap frame address of the thread from
+; the trap frame, test alert if requested, and exit the system.
+;
+
+        mrs     x3, TPIDRRO_EL0                 ; current thread
+        ldrb    w1, [x19, #TrPreviousMode]
+        ldrb    w0, [x3, #ThPreviousMode]       ; previous mode
+        strb    w1, [x3, #ThPreviousMode]       ; restore the previous mode of the thread
+        ldr     x4, [x19, #TrTrapFrame]
+        str     x4, [x3, #ThTrapFrame]          ; and its trap frame address
+        cbz     w20, %F10
+        bl      KeTestAlertThread               ; test alert for the previous mode
+10      sub     x9, x19, #ExceptionFrameLength
+        mov     sp, x9
+        b       KiExceptionExit
+
+;
+; The context record is misaligned or not accessible.
+;
+
+20      EPILOG_RESTORE_REG_PAIR x19, x20, #16
+        EPILOG_RESTORE_REG_PAIR fp, lr, #32!
+        EPILOG_RETURN
+
+        NESTED_END NtContinue
+
+;++
+;
+; NTSTATUS
+; NtRaiseException (
+;    IN PEXCEPTION_RECORD ExceptionRecord,
+;    IN PCONTEXT ContextRecord,
+;    IN BOOLEAN FirstChance
+;    )
+;
+; Routine Description:
+;
+;    This routine is called as a system service to raise an exception. The
+;    exception can be raised as a first or second chance exception.
+;
+; Return Value:
+;
+;    Normally there is no return from this routine. However, if the specified
+;    context record or exception record is misaligned or is not accessible,
+;    then the appropriate status code is returned.
+;
+;--
+
+        NESTED_ENTRY NtRaiseException
+
+        PROLOG_SAVE_REG_PAIR fp, lr, #-32!
+        PROLOG_SAVE_REG_PAIR x19, x20, #16
+
+        mrs     x9, TPIDRRO_EL0                 ; current thread
+        ldr     x19, [x9, #ThTrapFrame]         ; trap frame
+        mov     w4, w2                          ; first chance
+        sub     x2, x19, #ExceptionFrameLength  ; exception frame
+        mov     x3, x19
+        bl      KiRaiseException                ; marshall the arguments and dispatch
+        cbnz    w0, %F10
+        sub     x9, x19, #ExceptionFrameLength
+        mov     sp, x9
+        b       KiExceptionExit
+
+10      EPILOG_RESTORE_REG_PAIR x19, x20, #16
+        EPILOG_RESTORE_REG_PAIR fp, lr, #32!
+        EPILOG_RETURN
+
+        NESTED_END NtRaiseException
 
 ;++
 ;

@@ -2,14 +2,14 @@
 =1 1 6
 +//    sysstubs.asm, usrstubs.asm
 =1 8 3
-+//    The system service stub procedures. A user mode stub executes svc with the
-+//    service number in r12; a kernel mode one (Zw) enters the system service
-+//    dispatcher by a branch to KiServiceInternal with the number in r12, as the
-+//    trap of a svc in the supervisor mode would take the return address in lr.
++//    The system service stub procedures of ARM64. A user mode stub executes svc
++//    with the service number in x16; a kernel mode one (Zw) enters the system
++//    service dispatcher by a branch to KiServiceInternal with the number in x16
++//    and its return address in lr (ke\arm64\trap.asm).
 =1 16 5
 +//--
 +
-+#include "kxarm.h"
++#include "kxarm64.h"
 =1 26 10
 +#define STUBS_END END
 +
@@ -28,7 +28,7 @@
 +        SYSSTUB $Name, $Number
 +        IMPORT  KiServiceInternal
 +        LEAF_ENTRY $Name
-+        movw    r12, #$Number
++        mov     x16, #$Number
 +        b       KiServiceInternal
 +        LEAF_END $Name
 +        MEND
@@ -37,9 +37,9 @@
 +        USRSTUB $Zw, $Nt, $Number
 +        LEAF_ENTRY $Zw
 +        ALTERNATE_ENTRY $Nt
-+        movw    r12, #$Number
-+        svc     #1
-+        bx      lr
++        mov     x16, #$Number
++        svc     #0
++        ret
 +        LEAF_END $Zw
 +        MEND
 +
