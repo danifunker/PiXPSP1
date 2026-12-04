@@ -1,0 +1,23 @@
+#ntdiff nt/base/boot/efi/entry.c
+#crlf
+=1 1 19
++#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_ARM64_)
++#include "bootarm64.h"
++#else
+=1 21 2
+=1 22 193
++
++        //
++        // (ARM64: the disk is whichever the firmware started the loader from,
++        // by whatever bus it is reached: arm64\efidisk.c.)
++        //
++
++#if defined(_ARM64_)
+=1 217 2 -4
++                BlArm64BootDriveId(),
+=1 220 1 -4
++#else
+=1 215 19
++#endif
+=1 234 101

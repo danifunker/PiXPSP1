@@ -1,0 +1,42 @@
+#ntdiff nt/base/boot/efi/sumain.c
+#crlf
+=1 1 24
++#if defined(_IA64_)
++#include "sal.h"
++#endif
+=1 26 2
++#if defined(_ARM64_)
++#include "bootarm64.h"
++#else
+=1 28 1
++#endif
+=1 29 57
++#if defined(_IA64_)
+=1 86 1
++#endif
+=1 87 22
++#if defined(_IA64_)
+=1 109 1
++#endif
++
++#if defined(_IA64_)
+=1 110 22
++#endif
+=1 131 131
++#if defined(_IA64_)
+=1 262 9
++#endif
+=1 271 293
++#if defined(_IA64_)
+=1 564 7
++#endif
+=1 571 7
++//
++// (ARM64: the memory descriptors are built in arm64\memory.c, from the run of
++// memory the loader took at its start; there is no PAL.)
++//
++
++#if defined(_IA64_)
+=1 577 428
++#endif // defined(_IA64_)
+=1 1004 487

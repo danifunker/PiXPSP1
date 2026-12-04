@@ -1,0 +1,12 @@
+!IF 0
+
+The ARM64 part of the TFTP library: the UDP routines over the firmware's PXE
+protocol are those of the other EFI machine (ia64\rom.c, ia64\sources).
+
+!ENDIF
+
+C_DEFINES=$(C_DEFINES) -DEFI
+
+INCLUDES=$(INCLUDES);..\efi\arm64;..\efi\ia64;..\efi\inc;..\lib
+
+ARM64_SOURCES=ia64\rom.c

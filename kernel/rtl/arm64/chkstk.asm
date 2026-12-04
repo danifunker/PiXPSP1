@@ -44,7 +44,7 @@
 
         LEAF_ENTRY __chkstk
 
-#if !defined(NTOS_KERNEL_RUNTIME)
+#if !defined(NTOS_KERNEL_RUNTIME) && !defined(BLDR_KERNEL_RUNTIME)
 
         mov     x17, sp
         subs    x17, x17, x15, lsl #4           ; new stack pointer

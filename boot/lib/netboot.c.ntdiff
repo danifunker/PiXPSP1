@@ -1,0 +1,6 @@
+#ntdiff nt/base/boot/lib/netboot.c
+#crlf
+=1 1 42
++#elif defined(_ARM64_)
++#include "bootarm64.h"
+=1 43 723

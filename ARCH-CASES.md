@@ -23,7 +23,7 @@ Rules for new entries: a row for every case added for a processor's sake, at the
 
 | Where (XP tree) | Without a case | 32-bit ARM (2026-11-29 unless dated) | ARM64 |
 |---|---|---|---|
-| `public/sdk/inc/crt/stdarg.h`, `base/crts/crtw32/h/stdarg.h` | "A guess at the proper definitions for other platforms": `va_arg` steps by words, no alignment. An `__int64`, `double` or `LARGE_INTEGER` after an odd number of words was read one word early, and everything after it. Found through autochk hanging in chkdsk. | ARM branch with `_APALIGN` (alignment of the type), both headers. | Needs its own branch: `va_list` is a plain pointer on Windows ARM64, slots of 8 bytes, types over 16 bytes by reference; take the compiler's own header (`__va_start`). The x86 guess is wrong there too. |
+| `public/sdk/inc/crt/stdarg.h`, `base/crts/crtw32/h/stdarg.h` | "A guess at the proper definitions for other platforms": `va_arg` steps by words, no alignment. An `__int64`, `double` or `LARGE_INTEGER` after an odd number of words was read one word early, and everything after it. Found through autochk hanging in chkdsk. | ARM branch with `_APALIGN` (alignment of the type), both headers. | **Done 2026-12-04**, both headers, as the compiler's own vadefs.h: `__va_start`, slots of 8 bytes, the alignment of the type, a type over 16 bytes by reference. Found as predicted: the "guess" printed the same value for every `%x` of the loader's BlPrint. `varargs.h` (the old style) still has only the guess. |
 | `base/ntos/rtl/message.c` (RtlFormatMessage) | A 64-bit insert (`%1!I64d!`) taken from a `va_list` as two `va_arg(ULONG_PTR)`: skips no padding. | Under `_ARM_` one `va_arg(ULONGLONG)`, split in two. | Not needed (one slot of 64 bits; check the `_WIN64` path of the same code). |
 | `base/crts/crtw32/h/cruntime.h` (`UNALIGNED`) | Empty for an unknown processor, inside the run-time's own sources: scanf stores a `double` or `__int64` to wherever the caller points with an aligned store. | `_M_ARM` added to the list that gets `__unaligned`. | Add `_M_ARM64`. |
 | `base/ntos/io/iomgr` qsinfo.c, qsfs.c, dir.c, read.c, write.c, qsquota.c; `windows/core/ntuser/kernel` ntstubs.c, userk.h | Only x86 probes the caller's buffer for 4 byte (I/O) or 1 byte (win32k strings and arrays) alignment; every other processor gets the "RISC" rule (the natural alignment of the structure, 8 for a class with a LARGE_INTEGER, 2 for a Unicode string) and STATUS_DATATYPE_MISALIGNMENT otherwise. Code that passes a byte buffer works on x86 and fails elsewhere. | x86's rule for `_ARM_` (the user's decision; the processor reads unaligned). | 64-bit: the tree's `_WIN64` branches apply (natural alignment, x86's rule for WOW64); decide the same question again, ARM64 reads unaligned too. |
@@ -85,3 +85,34 @@ lookaside locks), ke.h (KeLowerIrql/KeRaiseIrql as functions, KeTickCount a LARG
 hal.h, io.h (no pshpack4), ps.h (PsInvertedFunctionTable), perf.h (cycle count).
 Left as AMD64's alone: KINTERRUPT.TrapFrame, KTHREAD.AlignmentEmulationFlags, KPROCESS.IopmOffset, the HAL's
 NMI/machine check/MCA interfaces, RtlCopyMemoryNonTemporal, `__stdcall` (the compiler ignores it).
+
+## ARM64: the loader (2026-12-04)
+
+`ARM64.md`, "The loader and what it hands the kernel". The loader is XP's EFI loader, which the tree has for
+IA64 alone, so a case is the twin of `_IA64_` wherever that stands for "the firmware is EFI":
+`base\published` arc.w (`SYSTEM_BLOCK` is `GlobalSystemBlock`; `ARM64_LOADER_BLOCK`), `boot\inc` bldr.h
+(TARGET_IMAGE, the headless terminal, OsLoaderBase, the escape sequence, GPT), netboot.h, `boot\lib`
+blres.c (the image's resources by its NT headers), bootlib.h (DRIVE_CONTEXT.DeviceHandle), the includes of
+bldria64.h and bootia64.h in the shared sources (bldrarm64.h and `efi\arm64\bootarm64.h` are those headers
+with the ranges of memory and the PAL taken out), `boot\bldr` osloader.c (the loader's name, BuildArcTree
+in place of NTDETECT), regboot.c, `boot\tftplib` (ia64\rom.c, the UDP routines over PXE).
+Not IA64's twin, on purpose:
+- `boot\efi\sumain.c`: the SAL, the PAL and the memory descriptors (IA64's fixed regions below 80 MB that
+  its translation registers cover) are IA64's alone; ARM64's descriptors are built in `efi\arm64\memory.c`.
+- `boot\lib\blmemory.c`: IA64's limits of 16 MB to 80 MB are not ARM64's (its bounds are those of the run
+  of memory it took).
+- `boot\efi\biosdrv.c`: BlGetDriveId, GetHardDrive, GetDriveCount and the two Find routines know ATAPI,
+  SCSI and vendor device paths; ARM64 has `efi\arm64\efidisk.c` (any whole disk with media).
+- `boot\efi\entry.c`: the boot partition's name by that numbering, not by the bus of the boot device.
+- `boot\bldr\osloader.c`: the boot debugger and resume from hibernation stay IA64's (not ported); the
+  kernel is entered by `BlTransferToKernel` (its own stack and page tables), not by a call.
+- `boot\bldr\i386\parsboot.c` (BOOT.INI and its menu), which IA64 does not use at all: built for ARM64,
+  with the PC's boot sector chaining left to `_X86_`, the display operations by the EFI routines, and the
+  messages taken as Unicode (the file assumed strings of bytes throughout); `efi\arcemul.c`
+  BlpTranslateDosToArc, which was under `#if 0`, is ARM64's for the same file.
+Found on the way, not ARM64's alone: `boot\efi\biosdrv.c` and `efiutil.c` computed the pages of nine
+allocations as `size >> PAGE_SIZE` (zero pages, always) and then wrote to them and freed them; corrected to
+the pages the size needs.
+`base\crts\crtw32\string`: the machine's list of sources for the kernel's run-time (`nt\arm64\sources`, the
+portable C, as the 32-bit port's `dll\arm\sources`). `base\ntos\rtl\arm64\chkstk.asm`: no probing in the
+loader either (there is no TEB behind x18 there).

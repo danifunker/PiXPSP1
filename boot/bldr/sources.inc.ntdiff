@@ -1,0 +1,5 @@
+#ntdiff nt/base/boot/bldr/sources.inc
+#crlf
+=1 1 41
++!IF $(IA64) || $(ARM64)
+=1 43 48

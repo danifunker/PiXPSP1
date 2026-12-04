@@ -1,0 +1,5 @@
+#ntdiff nt/base/boot/efi/efiutil.c
+#crlf
+=1 1 146
++                            (ULONG)((HandleArraySize + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 148 1149

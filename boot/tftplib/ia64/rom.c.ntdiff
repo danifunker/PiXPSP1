@@ -1,0 +1,9 @@
+#ntdiff nt/base/boot/tftplib/ia64/rom.c
+#crlf
+=1 1 30
++#if defined(_ARM64_)
++#include "bldrarm64.h"
++#else
+=1 31 1
++#endif
+=1 32 184

@@ -7,7 +7,13 @@
 # (libcntpr.lib), fixed at 0x80600000 with entry BlOsLoader and the message table of msg.usa, made
 # an ARC program image (link -rom: tools/pe2img -rom, as PINT's).
 #
-# Usage:  build/make-xposloader.sh                       # -> obj/xp/image/OSLOADER.EXE
+# On ARM64 the loader is an EFI program, as IA64's (makefile.inc: ia64ldr.efi): the same libraries and the
+# EFI library (efi.lib, of base\boot\efi\daytona), no fixed base (the firmware loads it where it has
+# memory, and the loader relocates itself to KSEG0: boot\efi\arm64\miscc.c), entry main. The one
+# file of the kernel the loader calls (ke\config.c) is in its boot library until the kernel is built,
+# and the C run-time is XP's own (base\crts, the libraries libcntpr.lib is made of).
+#
+# Usage:  build/make-xposloader.sh                       # -> obj/xp/image/OSLOADER.EXE (ARM64: osloader.efi)
 #         ALLOW_UNRESOLVED=1 build/make-xposloader.sh    # link what resolves, list the rest
 # Needs the libraries: build/make-xplib.sh base/boot/lib/daytona, base/boot/bldr/daytona,
 # base/ntos/ke/up, base/ntos/rtl/boot, base/ntos/config/boot.
@@ -25,29 +31,43 @@ V=$(bash xptree.sh) || exit 1
 L=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image
 DIR=/tmp/xposl; rm -rf $DIR; mkdir -p $DIR $IMG
 LIBS=
-for l in base/boot/bldr/daytona/bldr.lib base/boot/lib/daytona/boot.lib base/ntos/ke/up/ke.lib \
-         base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib; do
+LIST="base/boot/bldr/daytona/bldr.lib base/boot/lib/daytona/boot.lib base/ntos/ke/up/ke.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib"
+CRT=/work/RASPI/obj/libcntpr.lib
+if [ $A = arm64 ]; then
+  LIST="base/boot/bldr/daytona/bldr.lib base/boot/lib/daytona/boot.lib base/boot/efi/daytona/efi.lib base/boot/tftplib/tftplib.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib"
+  # (the libraries libcntpr.lib is made of, but the floating point one, base/crts/fpw32/tran/nt, which
+  # is not ported to ARM64 yet and the loader does not need)
+  CRT=
+  for l in string convert hack helper misc startup stdio; do
+    [ -f $L/base/crts/crtw32/$l/nt/$l.lib ] || { echo ">> no $l.lib: build/make-xplib.sh base/crts/crtw32/$l/nt"; exit 1; }
+    CRT="$CRT $L/base/crts/crtw32/$l/nt/$l.lib"
+  done
+fi
+for l in $LIST; do
   [ -f $L/$l ] || { echo ">> no $l: build/make-xplib.sh $(dirname $l)"; exit 1; }
   LIBS="$LIBS $L/$l"
 done
 
 # the message table: osloader.rc with msg.rc and its binary, which mc made in bldr s $(O)
-MSG=$V/base/boot/bldr/daytona/obj/arm
+MSG=$V/base/boot/bldr/daytona/obj/$A
 RES=
 if [ -f $MSG/msg.rc ]; then
   (cd $MSG && rc -nologo -fo $DIR/msg.res msg.rc) > $DIR/rc.err 2>&1 && RES=$DIR/msg.res || { cat $DIR/rc.err; exit 1; }
 fi
 
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
+# (what of the link is the machine: the ARC program at its fixed base, or the EFI program)
+OUT=osloader.pe; LF="-machine:arm -subsystem:native -entry:BlOsLoader -base:0x80600000"
+[ $A = arm64 ] && { OUT=osloader.efi; LF="-machine:arm64 -subsystem:efi_application -entry:main -ignore:4049,4217"; }
 # the C run-time functions the components of the loader import (compiled with _DLL): included from
 # libcntpr.lib, the imports bind to them in the image (a first link names them)
-link -nologo -machine:arm -subsystem:native -entry:BlOsLoader -base:0x80600000 -nodefaultlib -force:unresolved \
-     -out:$DIR/probe.exe $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/probe.err 2>&1
+link -nologo $LF -nodefaultlib -force:unresolved \
+     -out:$DIR/probe.exe $LIBS $CRT > $DIR/probe.err 2>&1
 CRTINC=$(grep -oE "__imp_[A-Za-z0-9_]+" $DIR/probe.err | sed "s/^__imp_//" | sort -u | sed "s/^/-include:/" | tr "\n" " ")
 echo ">> linking osloader.exe"
-link -nologo -machine:arm -subsystem:native -entry:BlOsLoader -base:0x80600000 -nodefaultlib -opt:noicf \
-     -debug -pdb:$IMG/osloader.pdb -map:$IMG/osloader.map -out:$IMG/osloader.pe $FORCE $CRTINC \
-     $LIBS /work/RASPI/obj/libcntpr.lib $RES > $DIR/link.err 2>&1
+link -nologo $LF -nodefaultlib -opt:noicf \
+     -debug -pdb:$IMG/osloader.pdb -map:$IMG/osloader.map -out:$IMG/$OUT $FORCE $CRTINC \
+     $LIBS $CRT $RES > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $IMG/osloader.link.err
 grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/osloader.unresolved
@@ -56,6 +76,7 @@ if [ "$ALLOW_UNRESOLVED" = 1 ] || [ $st -ne 0 ]; then
   grep -E "LNK1[0-9]+|LNK2005" $DIR/link.err | grep -v LNK1120 | head -10
 fi
 [ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/image/osloader.link.err)"; exit 1; }
+if [ $A = arm64 ]; then echo "   wrote obj/xp/image/osloader.efi"; exit 0; fi
 bash /work/RASPI/tools/host.sh pe2img -rom $IMG/osloader.pe $IMG/OSLOADER.EXE || exit 1
 echo "   wrote obj/xp/image/OSLOADER.EXE"
 '

@@ -1,0 +1,24 @@
+!IF 0
+
+The ARM64 part of the boot library (as ia64\sources): the loader runs on EFI, so what is the
+machine's is in the EFI library (boot\efi\arm64); here only what the shared sources are compiled
+with. Headers the ARM64 directory of the EFI library does not have itself are IA64's.
+
+!ENDIF
+
+C_DEFINES=$(C_DEFINES) -DELTORITO -DUNICODE -D_UNICODE -DEFI
+
+INCLUDES= $(INCLUDES);..\..\efi\arm64;..\..\efi\ia64;
+
+#
+# The HAL the loader names (the port's haldtect.c), and the two files of the kernel
+# the loader takes, the search of the configuration tree and the kernel's tables
+# (the hive code scans bits by one): the other machines link the whole kernel library
+# (ke.lib) for them, which ARM64 does not have yet.
+#
+
+INCLUDES= $(INCLUDES);..\..\..\ntos\ke
+
+ARM64_SOURCES=..\haldtect.c \
+              ..\..\..\ntos\ke\config.c \
+              ..\..\..\ntos\ke\kernldat.c

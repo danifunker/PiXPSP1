@@ -43,7 +43,13 @@
 +//
 +
 +#define SYSTEM_BLOCK ((PSYSTEM_PARAMETER_BLOCK)(0x80000000 | 0x1000))
-=1 1405 567
++
++#elif defined(_IA64_) || defined(_ARM64_)
++
++//
++// (ARM64: the loader runs on EFI, as IA64's, and emulates the ARC firmware itself.)
++//
+=1 1407 565
 +//
 +// ARM port (not in the original NT 3.5 arc.h): the processor state the kernel
 +// needs at entry, as the MIPS block, filled by BlSetupForNt. The union is the
@@ -63,6 +69,42 @@
 +} ARM_LOADER_BLOCK, *PARM_LOADER_BLOCK;
 +
 +//
++// ARM64 port: what the EFI loader hands the kernel besides the lists. The page
++// numbers are physical, the stacks addresses in KSEG0. PdrPage is the top level
++// page table: the first half the user's (TTBR0_EL1), the second the system's
++// (TTBR1_EL1), with the tables mapped onto themselves at PXE_SELFMAP. The EFI
++// system table and the ACPI root pointer are physical addresses, as the firmware
++// gives them; the memory map is the one ExitBootServices was called with, for
++// SetVirtualAddressMap. The frame buffer is that of the firmware's graphics
++// output protocol, for the boot video driver and the display driver (none if
++// FrameBufferBase is zero); the masks say where a pixel keeps each colour.
++// EntryExceptionLevel is the level the firmware ran the loader at (1 or 2).
++//
++typedef struct _ARM64_LOADER_BLOCK {
++
++#if defined(_ARM64_)
++
+=1 1949 5
+=1 1955 1
++    ULONG_PTR AcpiRsdp;
++    ULONG_PTR EfiMemoryMap;
++    ULONGLONG EfiMemoryMapSize;
++    ULONGLONG EfiDescriptorSize;
++    ULONG EfiDescriptorVersion;
++    ULONG EntryExceptionLevel;
++    ULONGLONG FrameBufferBase;
++    ULONGLONG FrameBufferSize;
++    ULONG FrameBufferWidth;
++    ULONG FrameBufferHeight;
++    ULONG FrameBufferPixelsPerScanLine;
++    ULONG FrameBufferRedMask;
++    ULONG FrameBufferGreenMask;
++    ULONG FrameBufferBlueMask;
++    ULONG_PTR Reserved[8];
+=1 993 7
++} ARM64_LOADER_BLOCK, *PARM64_LOADER_BLOCK;
++
++//
 +// ARM port: the device specific configuration data of the system component.
 +// The ARC firmware fills it with what the VideoCore reports about the board and
 +// the firmware, as a PC keeps the date and version strings of its BIOS in ROM,
@@ -78,4 +120,6 @@
 +} ARM_SYSTEM_FIRMWARE_DATA, *PARM_SYSTEM_FIRMWARE_DATA;
 =1 1971 73
 +        ARM_LOADER_BLOCK Arm;
-=1 2044 8
+=1 2044 1
++        ARM64_LOADER_BLOCK Arm64;
+=1 2045 7

@@ -1,5 +1,9 @@
 #ntdiff nt/base/boot/bldr/advboot.c
-=1 1 28
+=1 1 27
++#if defined(_ARM64_)
++#include "bldrarm64.h"
++#endif
++
 +#if defined(_ARM_)
 +#include "bldrarm.h"
 =1 27 853

@@ -1,0 +1,35 @@
+#ntdiff nt/base/boot/efi/biosdrv.c
+#crlf
+=1 1 27
++#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_ARM64_)
++#include "bootarm64.h"
++#else
+=1 29 2
+=1 30 2387
++//
++// (ARM64 finds its disks in arm64\efidisk.c: the routines from here to
++// GetDriveCount know the device paths of an IA64 machine's disks, which
++// are not those of an SD card or a virtual machine's disk.)
++//
++
++#if !defined(_ARM64_)
+=1 2416 45
++                            (ULONG)(((HandleCount*sizeof(ULONGLONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 2462 14
++                            (ULONG)(((HandleCount*sizeof(ULONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 2477 240
++                            (ULONG)(((HandleCount*sizeof(ULONGLONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 2462 14
++                            (ULONG)(((HandleCount*sizeof(ULONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 2733 349
++                            (ULONG)(((HandleCount*sizeof(ULONGLONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 2462 14
++                            (ULONG)(((HandleCount*sizeof(ULONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 3098 166
++#endif // !defined(_ARM64_)
+=1 3263 122
++                            (ULONG)(((HandleCount*sizeof(ULONGLONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 2462 14
++                            (ULONG)(((HandleCount*sizeof(ULONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
+=1 3401 704

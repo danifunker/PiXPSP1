@@ -2987,3 +2987,27 @@ Properties for 3D Pipes, which the user found dead (`sspipes.scr /c` typed by ha
   list a second time as a mode that is; which of the two the window manager asks for on the way back, and
   what the VideoCore answers then, the emulator does not tell. `pi4-test\rdp-mode\collect.cmd` writes down
   what the registry holds at the three moments, for the user to run.
+
+## ARM64: what the loader leaves out (2026-12-04)
+
+Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on purpose and each to be done:
+
+- **Firmware at exception level 2.** The loader keeps the kernel's mapping of memory beside the firmware's
+  (the second translation table of level 1). A firmware that runs at level 2 without the host extensions
+  has one table only; the loader says so and returns to the firmware. The Raspberry Pi's UEFI firmware
+  runs its payload at level 2. To do: drop to level 1 in `FlipToVirtual` and come back by a hypervisor
+  call in `FlipToPhysical` (the two routines exist and are called around every firmware call), or a
+  firmware setting if there is one.
+- **The boot debugger** (`base\boot\bd`): not ported; `BdDebuggerEnabled` is FALSE in
+  `boot\efi\arm64\stubs.c`.
+- **Resume from hibernation** (`bldr\hiber.c` is built, `BlHiberRestore` is not called; the machine part,
+  IA64's `wake.c`, has no ARM64 counterpart).
+- **Advanced boot after a failed start** (the automatic menu the PC's BlStartup shows when the last boot
+  did not finish): IA64's BlStartup does not have it either. F8 in the BOOT.INI menu is parsboot.c's own code and
+  has not been tried.
+- **The floating point part of the kernel's C run-time** (`base\crts\fpw32\tran\nt`: the control word
+  definitions in trans.h have no ARM64 case). libcntpr.lib for ARM64 is therefore not made;
+  `build/make-xposloader.sh` links the libraries it is made of without that one.
+- **SETUPLDR** (`base\boot\setup`) for ARM64: not started; `build/make-xpsetupldr.sh` still writes `arm`.
+- **A CD as the boot device**: `efi\entry.c` names it by the ATAPI or SCSI address of IA64's device paths.
+- **`varargs.h`** (the old style of variable arguments): no ARM64 case; stdarg.h has one.
