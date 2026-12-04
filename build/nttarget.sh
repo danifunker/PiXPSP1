@@ -1,4 +1,6 @@
 #!/bin/bash
+# (the machine: msvc.sh sets and exports A, AU and MACH; a 32-bit ARM build without it)
+A=${A:-arm} AU=${AU:-ARM} MACH=${MACH:-arm}; export A AU MACH
 # Make the NTTARGETFILE0/1 and NTTARGETFILES of a component (its SOURCES) by the
 # recipes of its MAKEFILE.INC (nmk.awk), as makefile.def does: NTTARGETFILE0 and
 # the sources among NTTARGETFILES before the component compiles (pre), the rest,
@@ -56,7 +58,7 @@ nmk_copy() {
 outlib() { echo $OUT/$(basename "$1" .lib | tr A-Z a-z).lib; }
 # a library a recipe names (..\buffer\obj\arm\buffer.lib, ..\lib\arm\msvfw32.lib of avi\mciavi32):
 # the one made for that directory (libpath.sh), else that of its name
-inlib() { local l; l=$(bash $B/libpath.sh $D "$(echo "$1" | sed -E 's#(^|/)arm/([^/]+)$#\1*/\2#')"); echo ${l:-$(outlib "$1")}; }
+inlib() { local l; l=$(bash $B/libpath.sh $D "$(echo "$1" | sed -E "s#(^|/)$A/([^/]+)\$#\\1*/\\2#")"); echo ${l:-$(outlib "$1")}; }
 # a library of libraries and objects, given to lib in reverse order as ntlib (msvc.sh) does: the
 # library of the directory it names (obj\arm\uimisc.lib: the component's, ..\lib\arm\x.lib;
 # libpath.sh -d), one of the public libraries <out>/<name>.lib, one of kernel mode both; an object
@@ -71,7 +73,7 @@ nmk_lib() {
         [-/][Oo][Uu][Tt]:*) p=${a#*:} ;;
         [-/][Dd][Ee][Ff]:*) f=$(out "${a#*:}"); [ -f "$f" ] || f=$(locate "${a#*:}") || { echo "nttarget: no ${a#*:}" >&2; return 1; } ;;
         *.lib) l="$(inlib "$a") $l" ;;
-        *.obj) x=$(bash $B/libpath.sh $D "$(echo "$a" | sed -E 's#(^|/)obj/arm/#\1obj/*/#')")
+        *.obj) x=$(bash $B/libpath.sh $D "$(echo "$a" | sed -E "s#(^|/)obj/$A/#\\1obj/*/#")")
                [ -n "$x" ] || { echo "nttarget: no $a" >&2; return 1; }; l="$x $l" ;;
         esac
     done
@@ -79,7 +81,7 @@ nmk_lib() {
     d=$(bash $B/libpath.sh -d $D "$(echo "$d" | sed 's/^BASEDIR/$(BASEDIR)/')")
     case $d in /work/public/*) o=$(outlib "$p") ;; *) o=$OUT/dir/${d#/work/}/$(basename "$p" | tr A-Z a-z) ;; esac
     mkdir -p $(dirname $o) && rm -f $o
-    MSVC_ENV=0 WINEDEBUG=-all lib -nologo ${f:+-machine:arm -def:$f} -out:$o $l > /tmp/nttarget.err 2>&1 || { cat /tmp/nttarget.err >&2; return 1; }
+    MSVC_ENV=0 WINEDEBUG=-all lib -nologo ${f:+-machine:$MACH -def:$f} -out:$o $l > /tmp/nttarget.err 2>&1 || { cat /tmp/nttarget.err >&2; return 1; }
     [ $OUT != /work/RASPI/obj ] || [ $o = $(outlib "$p") ] || cp $o $OUT/
 }
 # link32 -dump -symbols: the symbol tables of libraries, by the linker of Microsoft C
@@ -138,7 +140,7 @@ nmk_cpp() {
         esac
     done
     tr -d '\032\r' < "$s" > /tmp/nmkcpp.src && mkdir -p "$(dirname "$o")"
-    cl -nologo -I"$(dirname "$s")" "${args[@]}" -D_ARM_ $t/tmp/nmkcpp.src > "$o" 2> /tmp/nmkcpp.log || { cat /tmp/nmkcpp.log >&2; return 1; }
+    cl -nologo -I"$(dirname "$s")" "${args[@]}" -D_${AU}_ $t/tmp/nmkcpp.src > "$o" 2> /tmp/nmkcpp.log || { cat /tmp/nmkcpp.log >&2; return 1; }
 }
 # riscdef [-x string]... [-r from to]... def > file: the module definition file of a RISC machine
 # from that of the Intel machine (tools/riscdef.pl: the MFC 4.2 DLLs, whose RISC .def files the
@@ -203,7 +205,7 @@ nmk_guidlib() {
 # names of the services of pstat: syssvc.h, w32svc.h). GENSRV takes its options in one
 # order: -d -e -g -stubs -sstb -B -a -s.
 nmk_gensrv() {
-    local d=arm e=asm g=. b= s=. t= o= h= w=/tmp/nmkgensrv f p
+    local d=$A e=asm g=. b= s=. t= o= h= w=/tmp/nmkgensrv f p
     while [ $# -gt 0 ]; do
         case $1 in
         -d) d=$2; shift 2 ;;
@@ -253,7 +255,7 @@ nmk_nmake() {
     local o=$1 b d x s=; shift
     case $o in [Oo][Bb][Jj]/*/*.[Oo][Bb][Jj]) ;; *) echo "nttarget: nmake $o not supported" >&2; return 1 ;; esac
     b=$(basename "$o" | sed "s/\.[Oo][Bb][Jj]$//")
-    for d in arm ../arm . ..; do
+    for d in $A ../$A . ..; do
         for x in cxx c; do s=$(locate "$d/$b.$x") && break 2; done
     done
     [ -n "$s" ] || { echo "nttarget: no source of $o" >&2; return 1; }
@@ -472,7 +474,7 @@ set -f
 targets() { bash $B/srcmacro.sh $D/sources $1 | tr " " "\n" | sed 's/\*/$(TARGET_DIRECTORY)/g'; }
 # the macros of the component (its makefile and SOURCES) and of the build of ARM
 macros="$(bash $B/srcmacro.sh $D/sources '*')
-TARGET_DIRECTORY=arm
+TARGET_DIRECTORY=$A
 O=obj\\\$(TARGET_DIRECTORY)
 _NTROOT=\$(BASEDIR)
 _NTBINDIR=\$(BASEDIR)
@@ -487,7 +489,8 @@ C_PREPROCESSOR=cl -EP \$(C_DEFINES)
 MIPS=0
 ALPHA=0
 PPC=0
-ARM=1"
+ARM=$([ $A = arm ] && echo 1 || echo 0)
+ARM64=$([ $A = arm64 ] && echo 1 || echo 0)"
 for m in NTTARGETFILE0 NTTARGETFILE1 NTTARGETFILES; do
     macros="$macros
 $m=$(targets $m | tr "\n" " " | sed "s/ *$//")"
@@ -537,7 +540,7 @@ files) T="$(targets NTTARGETFILES | grep -viE "\.(c|cxx|h|hxx)$")" ;;
 esac
 for t in $T; do
     # a target its caller makes (NTTARGET_SKIP, as obj/arm/ntdll.def)
-    case " ${NTTARGET_SKIP:-} " in *" $(echo "$t" | tr '\\' / | sed 's/\$(TARGET_DIRECTORY)/arm/g' | tr A-Z a-z) "*) continue ;; esac
+    case " ${NTTARGET_SKIP:-} " in *" $(echo "$t" | tr '\\' / | sed "s/\\\$(TARGET_DIRECTORY)/$A/g" | tr A-Z a-z) "*) continue ;; esac
     target "$t" || exit 1
 done
 bash $B/gensave.sh

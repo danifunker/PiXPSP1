@@ -360,7 +360,7 @@ BEGIN {
     depth = 0; on[0] = 1; nest = 0; sources = 0; cwd = dirof(src)
     mac["NTMAKEENV"] = "\\nt\\public\\oak\\bin"; mac["FREEBUILD"] = "1"
     # (the XP tree: its BASEDIR, makefile.def in its tools, an ARM build)
-    if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" }
+    if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; if (ENVIRON["A"] == "arm64") { mac["ARM64"] = "1"; mac["TARGETCPU"] = "ARM64" } else { mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" } }
     # (the name of who builds, which razzle sets and ndis.sys keeps as text: -DBUILT_BY=$(_NTUSER))
     mac["_NTUSER"] = "pixp"
     # (and OS, of the environment of NT: the makefiles of DirectPlay include makefile.def only !if "$(OS)" == "Windows_NT")
