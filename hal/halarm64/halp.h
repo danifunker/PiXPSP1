@@ -1,0 +1,179 @@
+/*++
+
+Module Name:
+
+    halp.h
+
+Abstract:
+
+    The private definitions of the ARM64 HAL: a machine with UEFI firmware
+    and ACPI tables, a GIC interrupt controller of version 2 and the
+    processors' generic timer (QEMU's virt machine first; a Raspberry Pi 4
+    under its UEFI firmware has the same parts).
+
+    This is the first cut of the HAL (ARM64.md): what the kernel needs to
+    initialize and to take interrupts. What the 32-bit port's HAL
+    (hals\halarm) has beyond that - bus handlers, PCI, DMA, the display,
+    the real time clock, environment variables, the other processors - is
+    not here yet (GAPS.md).
+
+--*/
+
+#ifndef _HALP_
+#define _HALP_
+
+#include "nthal.h"
+#include "arc.h"
+#include "hal.h"
+
+//
+// Device registers.
+//
+
+#define HAL_REG(a)              (*(volatile ULONG *)(ULONG_PTR)(a))
+#define HAL_REG8(a)             (*(volatile UCHAR *)(ULONG_PTR)(a))
+
+//
+// The GIC, version 2: the distributor and the processor's interface, each
+// where the HAL mapped it.
+//
+
+extern PUCHAR HalpGicDistributor;
+extern PUCHAR HalpGicInterface;
+
+#define HAL_GICD_CTLR           (HalpGicDistributor + 0x000)
+#define HAL_GICD_TYPER          (HalpGicDistributor + 0x004)
+#define HAL_GICD_ISENABLER(n)   (HalpGicDistributor + 0x100 + 4 * (n))
+#define HAL_GICD_ICENABLER(n)   (HalpGicDistributor + 0x180 + 4 * (n))
+#define HAL_GICD_IPRIORITYR(i)  (HalpGicDistributor + 0x400 + (i))
+#define HAL_GICD_ITARGETSR(i)   (HalpGicDistributor + 0x800 + (i))
+#define HAL_GICD_ICFGR(n)       (HalpGicDistributor + 0xC00 + 4 * (n))
+
+#define HAL_GICC_CTLR           (HalpGicInterface + 0x00)
+#define HAL_GICC_PMR            (HalpGicInterface + 0x04)
+#define HAL_GICC_BPR            (HalpGicInterface + 0x08)
+#define HAL_GICC_IAR            (HalpGicInterface + 0x0C)
+#define HAL_GICC_EOIR           (HalpGicInterface + 0x10)
+
+#define HAL_GIC_SPURIOUS        1020
+#define HAL_GIC_FIRST_SPI       32
+
+//
+// A system interrupt vector is DEVICE_VECTORS + the interrupt ID of the GIC,
+// 0-223 (as the 32-bit HAL has it for the GIC-400). The HAL keeps the
+// sources in 32-bit banks.
+//
+
+#define HAL_MAXIMUM_GIC_VECTOR  223
+#define HAL_VECTOR_BANKS        7
+#define HAL_VECTOR_BIT(v)       ((v) & 31)
+
+//
+// The interrupt levels of the devices, and the second-level dispatch slots
+// of the device vectors in the PCR's interrupt routine table, above the
+// vectors indexed by IRQL.
+//
+
+#define DEVICE_LEVEL            3       // device interrupt level
+#define CLOCK_LEVEL             6       // interval clock level
+#define CLOCK2_LEVEL            CLOCK_LEVEL
+
+#define DEVICE_VECTORS          16
+
+//
+// An interrupt routine is called with its own address, which locates the
+// interrupt object of a connected vector, and the trap frame of the
+// interrupt (ke\arm64\trap.asm, KiInterruptException).
+//
+
+typedef VOID (*PHALP_INTERRUPT_ROUTINE)(PVOID Routine, PKTRAP_FRAME TrapFrame);
+
+//
+// The system registers of the generic timer, for _ReadStatusReg and
+// _WriteStatusReg.
+//
+
+#define HAL_CNTFRQ_EL0          ARM64_SYSREG(3, 3, 14, 0, 0)
+#define HAL_CNTVCT_EL0          ARM64_SYSREG(3, 3, 14, 0, 2)
+#define HAL_CNTV_TVAL_EL0       ARM64_SYSREG(3, 3, 14, 3, 0)
+#define HAL_CNTV_CTL_EL0        ARM64_SYSREG(3, 3, 14, 3, 1)
+#define HAL_CNTV_CVAL_EL0       ARM64_SYSREG(3, 3, 14, 3, 2)
+
+//
+// What the firmware's tables said (halacpi.c).
+//
+
+extern PHYSICAL_ADDRESS HalpGicDistributorPhysical;
+extern PHYSICAL_ADDRESS HalpGicInterfacePhysical;
+extern PHYSICAL_ADDRESS HalpUartPhysical;
+extern ULONG HalpGicVersion;
+extern ULONG HalpTimerVector;
+extern BOOLEAN HalpTimerLatched;
+extern BOOLEAN HalpPsciUseHvc;
+
+//
+// The serial port of the debug output, mapped (halacpi.c), or NULL.
+//
+
+extern PUCHAR HalpUart;
+
+extern KSPIN_LOCK HalpSystemInterruptLock;
+extern ULONG HalpClockVector;
+
+PVOID
+HalpMapEarly (
+    IN PHYSICAL_ADDRESS PhysicalAddress,
+    IN ULONG NumberOfBytes,
+    IN BOOLEAN Device
+    );
+
+BOOLEAN
+HalpReadFirmwareTables (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    );
+
+VOID
+HalpSerialOutput (
+    IN PCHAR String
+    );
+
+BOOLEAN
+HalpInitializeInterrupts (
+    VOID
+    );
+
+VOID
+HalpStartClock (
+    VOID
+    );
+
+VOID
+HalpClockInterrupt (
+    IN PVOID Routine,
+    IN PKTRAP_FRAME TrapFrame
+    );
+
+ULONG64
+HalpDisableInterrupts (
+    VOID
+    );
+
+VOID
+HalpRestoreInterrupts (
+    IN ULONG64 Psr
+    );
+
+VOID
+HalpWaitForInterrupt (
+    VOID
+    );
+
+ULONG64
+HalpPsciCall (
+    IN ULONG64 Function,
+    IN ULONG64 Argument1,
+    IN ULONG64 Argument2,
+    IN BOOLEAN UseHvc
+    );
+
+#endif // _HALP_

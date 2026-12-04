@@ -1248,7 +1248,13 @@ if [ $TT = DYNLINK ]; then DRV=; SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$]
 # (@file,name: the base of name in the file, coffbase.txt)
 case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1)); BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
 # (its low 32 bits, of a base of fewer than eight digits too: DLLBASE=0x7A00000 of pdh.dll)
+# (ARM64: an image cannot be based below 4 GB. A base of 64 bits is kept; any other becomes one above 4 GB,
+# and the image is relocated when it is loaded.)
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+  case $BASE in 0[xX]?????????*) BASE64=$BASE ;; *) BASE64=0x140000000 ;; esac
+fi
 case $BASE in 0[xX]*) BASE=$(printf "0x%08X" $(( BASE & 0xFFFFFFFF ))) ;; [0-9]*) BASE=$(printf "0x%08X" $(( 0x${BASE: -8} ))) ;; *) BASE=0x10000 ;; esac
+[ "${PIXP_ARCH:-arm}" = arm64 ] && BASE=$BASE64
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # (an image of the Windows subsystem: RaiseException of kernel32 before that of the helper library of the
 # kernel, libcntpr.lib, whose floating point object defines its own: the first definition, no error)
@@ -1292,6 +1298,15 @@ INCM=; case $TT:$ENTRY in DYNLINK:-entry:_DllMainCRTStartup*) INCM=-include:DllM
 CRTL=$(for l in $LIBS; do b=$(basename -- $l | tr A-Z a-z); case $b in msvcrt.lib|msvcrtxp.lib) cp $l $DIR/again_$b && echo $DIR/again_$b ;; esac; done | tr "\n" " ")
 # (what the image defines itself and the link takes of the C run-time DLL instead, tools/xpownfirst.pl:
 # found after the first link, and the image linked once more with its own first)
+# (the C run-time of the kernel for an image: libcntpr.lib; on ARM64, which has none yet, the libraries
+# it is made of but the floating point one, as build/make-xpkernel.sh links them)
+KCRT=/work/RASPI/obj/libcntpr.lib
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+  KCRT=
+  for l in string convert hack helper misc startup stdio; do
+    [ -f /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib ] && KCRT="$KCRT /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib"
+  done
+fi
 OWNF=; OWNX=
 for try in 1 2 3 4; do
   # (the debug file made anew: one a build that was stopped left half written is "corrupt" to every link
@@ -1299,7 +1314,7 @@ for try in 1 2 3 4; do
   rm -f $IMG/$SB.pdb
   link -nologo -machine:$MACH -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$SB.pdb -map:$IMG/$SB.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
-       $WA $OL $OWNX $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
+       $WA $OL $OWNX $RES $LIBS $CRTL $KCRT $NTD > $DIR/link.err 2>&1
   st=$?
   # (_fltused, the mark of floating point use, of gre.lib and of the stubs of the helper library both: the
   # same word either way, the first one taken)
@@ -1387,7 +1402,7 @@ case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_
     (cd $DIR && cl -nologo -c -O2 -Fohostilk.obj /work/RASPI/tools/hostilk.c > hostilk.err 2>&1) &&
     link -nologo -machine:$MACH -release -opt:ref,noicf -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
          $DEFA -implib:$DIR/host.implib.lib -out:$HOSTD/$HN $FORCE $DLF $INCM $DIR/hostilk.obj \
-         $WA $OL $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/hostlink.err 2>&1 &&
+         $WA $OL $RES $LIBS $CRTL $KCRT $NTD > $DIR/hostlink.err 2>&1 &&
       echo "   wrote obj/host/$HN (host tool)" || { tr -d "\r" < $DIR/hostilk.err; grep -m5 -E "error|LNK" $DIR/hostlink.err; echo "   obj/host/$HN not made"; }
   fi ;;
 esac

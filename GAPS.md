@@ -3021,10 +3021,19 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 `ARM64.md`, stage 3, has what exists. Not done, each to be done:
 
 - **It runs to stop 0x7B and no further**: there is no disk driver for anything QEMU's virt machine or a
-  Pi has, and no HAL, so no interrupt and no clock have been taken (`tools/a64krn/run.sh`). Nothing
-  that waits, no user mode, no system service from user mode has run.
-- **The HAL, kdcom, bootvid for ARM64**: not started. The test uses stand-ins (`tools/a64krn/stand.c`),
-  whose import libraries it puts in the build mirror's `obj/xp/lib` with a `.standin` mark beside them.
+  Pi has (`tools/a64krn/run.sh`). No user mode and no system service from user mode has run.
+- **kdcom and bootvid for ARM64**: not started. The test uses stand-ins (`tools/a64krn/stand.c`), whose
+  import libraries it puts in the build mirror's `obj/xp/lib` with a `.standin` mark beside them.
+- **The HAL (`hals\halarm64`) is a first cut.** It has the interrupt controller (GIC version 2 only, one
+  processor), the clock, the stall, the performance counter, the caches, idle, and power off and reset
+  through PSCI. Missing, each returning "nothing" until written: the real time clock (the system starts
+  with no time of day), the firmware's environment variables, bus handlers and bus data, PCI, DMA
+  (`HalGetAdapter` and the rest are not exported at all), the flush of I/O buffers for a device that
+  does not see the processor's cache, the report of the HAL's resources, the profile interrupt, the
+  other processors, a display (its strings go to the serial port), a GIC of version 3, and everything
+  the 32-bit HAL has for the Pi's own devices. Tried in QEMU's virt machine only.
+- **The version stamp of an ARM64 image**: the tool that sets it (pe2img) does not know the 64-bit image
+  format; images are linked without the stamp.
 - **Multiprocessor kernel**: the context switch (ctxswc.c), the start of the other processors
   (allproc.c) and the interprocessor interrupt are uniprocessor only.
 - **Kernel stack overflow**: no check at a trap and no switch to the panic stack; an exception on a bad

@@ -128,8 +128,20 @@ This file is the design and the state of it. Per-processor cases still go to `AR
      use the instructions the processors broadcast themselves, so there is no interprocessor
      interrupt for them.
 
-   Then: the HAL (interrupt controller, timer, serial port: `tools/a64krn/stand.c` lists what the kernel
-   imports), kdcom, bootvid, a disk driver; phase 1 to the session manager.
+   **The HAL, first cut (2026-12-04): `hals\halarm64`.** For a machine with UEFI and ACPI, a GIC of
+   version 2 and the generic timer: it finds the ACPI tables from the root pointer of the loader block
+   (the interrupt controller in the MADT, the virtual timer's interrupt in the GTDT, the serial port in
+   the SPCR, how the firmware's power interface is called in the FADT), maps device registers in the
+   HAL's range of addresses by writing the page table entries the loader left empty, runs the GIC with
+   the 32-bit port's lazy IRQL, and ticks the clock every ten milliseconds from the virtual timer.
+   With it in place of the stand-in the kernel reaches the same stop 0x7B having taken some 600 clock
+   interrupts on the way (`tools/a64krn/run.sh` uses the real HAL when it is built), so the interrupt
+   entry and exit, the interrupt stack, IRQL, the dispatch interrupt and timers have run. Page faults
+   of paged pool are served, and the debug print's break instruction returns. Not in the HAL yet:
+   GAPS.md.
+
+   Then: kdcom and bootvid (still stand-ins), a disk driver, the rest of the HAL; phase 1 to the session
+   manager.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

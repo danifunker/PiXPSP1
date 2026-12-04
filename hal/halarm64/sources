@@ -1,0 +1,20 @@
+TARGETNAME=hal
+TARGETPATH=obj
+TARGETTYPE=HAL
+
+# the first cut of the ARM64 HAL (ARM64.md): one processor
+NT_UP=1
+
+INCLUDES=.;$(INCLUDES);..\inc;$(DDK_INC_PATH);$(HALKIT_INC_PATH);$(WDM_INC_PATH)
+
+DLLDEF=hal.src
+
+SOURCES=
+
+ARM64_SOURCES=halacpi.c    \
+              halasm.asm   \
+              halclock.c   \
+              halint.c     \
+              halmisc.c
+
+HALBASE=0xFFFFF80000700000
