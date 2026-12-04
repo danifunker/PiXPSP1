@@ -1,0 +1,14 @@
+!IF 0
+
+The ARM64 part of the EFI library (as ia64\sources): the loader's memory and its view of it
+through the kernel's page tables, the transfer to the kernel, and what the shared sources ask
+of the machine.
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\memory.c    \
+              ..\arm64\efidisk.c   \
+              ..\arm64\ntsetup.c   \
+              ..\arm64\miscc.c     \
+              ..\arm64\miscs.asm   \
+              ..\arm64\stubs.c

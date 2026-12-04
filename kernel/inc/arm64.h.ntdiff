@@ -235,14 +235,19 @@
 =1 1184 3
 +// Define the memory attribute indexes of a page (CachePolicy), which the
 +// kernel loads MAIR_EL1 for: normal write-back memory, device memory, and
-+// normal memory that is not cached (write combined).
++// normal memory that is not cached (write combined). They are the upper four
++// of the eight: the loader maps the system half of the address space while
++// the firmware still runs on its own page tables, and MAIR_EL1 serves both,
++// so the loader adds these attributes to the register beside the firmware's
++// (EDK2 uses the lower four).
 +//
 +
-+#define CACHED_POLICY 0                 // cached write-back
-+#define UNCACHED_POLICY 1               // device
-+#define WRITECOMBINED_POLICY 2          // normal, not cached
++#define CACHED_POLICY 4                 // cached write-back
++#define UNCACHED_POLICY 5               // device
++#define WRITECOMBINED_POLICY 6          // normal, not cached
 +
-+#define ARM64_MAIR_VALUE 0x4400ffUI64   // (attribute 0: 0xff, 1: 0x00, 2: 0x44)
++#define ARM64_MAIR_VALUE 0x004400ff00000000UI64 // (attribute 4: 0xff, 5: 0x00, 6: 0x44)
++#define ARM64_MAIR_MASK  0xffffffff00000000UI64
 +
 +//
 +// Define macro to initialize directory table base: the physical address of

@@ -3,9 +3,21 @@
 +#if defined(_ARM_)
 +
 +#define TARGET_IMAGE IMAGE_FILE_MACHINE_ARMNT
-=1 98 34
+=1 62 3
++#if defined(_ARM64_)
++
++#define TARGET_IMAGE IMAGE_FILE_MACHINE_ARM64
+=1 98 28
++#if(defined(_IA64_) || defined(_ARM64_))
+=1 127 5
 +#if defined(_ARM_)
 =1 116 1
-=1 130 1561
-+#if defined(_IA64_) || defined(_X86_) || defined(_ARM_)
-=1 1692 21
+=1 130 1162
++#if(defined(_IA64_) || defined(_ARM64_))
+=1 1293 50
++#if defined(_X86_) ||(defined(_IA64_) || defined(_ARM64_))
+=1 1344 347
++#if defined(_IA64_) || defined(_X86_) || defined(_ARM_) || defined(_ARM64_)
+=1 1692 5
++#if(defined(_IA64_) || defined(_ARM64_))
+=1 1698 15

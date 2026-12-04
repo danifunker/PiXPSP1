@@ -1,0 +1,9 @@
+#ntdiff nt/base/boot/efi/input.c
+#crlf
+=1 1 16
++#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_ARM64_)
++#include "bootarm64.h"
++#else
+=1 18 2
+=1 19 310

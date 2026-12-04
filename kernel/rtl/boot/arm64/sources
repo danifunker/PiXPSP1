@@ -1,0 +1,11 @@
+!IF 0
+
+The ARM64 sources of the loader's run-time library (rtl\boot\ia64\sources): the debugger's
+stubs, moving and filling memory, and the stack probe of functions with large frames. (The
+large integer routines of the other machines are the compiler's own here, as on AMD64.)
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\debugstb.asm \
+              ..\arm64\movemem.asm  \
+              ..\arm64\chkstk.asm

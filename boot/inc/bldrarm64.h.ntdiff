@@ -1,0 +1,58 @@
+#ntdiff nt/base/boot/inc/bldria64.h
+#crlf
+=1 1 6
++    bldrarm64.h
+=1 8 3
++    Contains definitions and prototypes specific to the ARM64 loader, which runs on EFI as
++    IA64's does (this is bldria64.h with the ranges of memory changed).
+=1 12 9
++#ifndef _BLDRARM64_
++#define _BLDRARM64_
+=1 23 16
++// (as on IA64)
+=1 40 23
++//
++// The transfer to the kernel, when BlSetupForNt has returned (efi\arm64\ntsetup.c).
++//
++
++VOID
++BlTransferToKernel(
++    IN PVOID SystemEntry,
++    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+=1 61 46
++#else
++//
++// On EFI the same operations are the firmware's (efidisp.c), for the code that
++// is the PC's and names them this way (the menu of BOOT.INI, i386\parsboot.c).
++// The one colour that code sets is the bright one of the countdown.
++//
++#define ARC_DISPLAY_CLEAR()               BlEfiClearDisplay()
++#define ARC_DISPLAY_CLEAR_TO_EOD()        BlEfiClearToEndOfDisplay()
++#define ARC_DISPLAY_CLEAR_TO_EOL()        BlEfiClearToEndOfLine()
++#define ARC_DISPLAY_ATTRIBUTES_OFF()      BlEfiSetAttribute(DEFATT)
++#define ARC_DISPLAY_INVERSE_VIDEO()       BlEfiSetAttribute(INVATT)
++#define ARC_DISPLAY_SET_COLOR(c)          BlEfiSetAttribute(DEFIATT)
++#define ARC_DISPLAY_POSITION_CURSOR(x, y) BlEfiPositionCursor(x, y)
+=1 107 112
++// define various memory boundaries (in pages)
+=1 220 18
+=1 268 3
+=1 252 2
++// The ARM64 loader takes one run of memory from the firmware at its start
++// (efi\arm64\memory.c) and allocates everything it loads from it: memory
++// begins where the board puts it, so no range is at a fixed place.
++//
++
++#define BL_KERNEL_RANGE_LOW       BlUsableBase
++#define BL_KERNEL_RANGE_HIGH      BlUsableLimit
++
++#define BL_DRIVER_RANGE_LOW       BlUsableBase
++#define BL_DRIVER_RANGE_HIGH      BlUsableLimit
++
++#define BL_DECOMPRESS_RANGE_LOW   BlUsableBase
++#define BL_DECOMPRESS_RANGE_HIGH  BlUsableLimit
+=1 262 5
++#define BL_XIPROM_RANGE_HIGH  BlUsableLimit
+=1 268 115
++#endif // _BLDRARM64_
++

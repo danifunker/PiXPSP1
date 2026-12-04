@@ -1,0 +1,10 @@
+#ntdiff nt/base/boot/efi/sources.inc
+#crlf
+=1 1 58
++#
++# (ARM64: headers its directory does not have itself are IA64's.)
++#
++
++!IF $(ARM64)
++INCLUDES = $(INCLUDES);..\..\lib\$(TARGET_DIRECTORY);..\ia64
+=1 57 25

@@ -1,0 +1,5 @@
+#ntdiff nt/base/boot/inc/netboot.h
+#crlf
+=1 1 102
++#if(defined(_IA64_) || defined(_ARM64_))
+=1 104 208

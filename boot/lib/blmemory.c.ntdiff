@@ -1,0 +1,6 @@
+#ntdiff nt/base/boot/lib/blmemory.c
+#crlf
+=1 1 29
++#if defined(_ARM64_)
++#include "bldrarm64.h"
+=1 29 1738

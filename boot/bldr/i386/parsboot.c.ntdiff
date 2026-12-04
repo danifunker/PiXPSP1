@@ -1,0 +1,101 @@
+#ntdiff nt/base/boot/bldr/i386/parsboot.c
+#crlf
+=1 1 20
++//
++// (ARM64 reads BOOT.INI too, where the firmware's boot entry does not say what to load:
++// arm64\initarm64.c.)
++//
++
++#if defined(_ARM64_)
++#include "bldrarm64.h"
++#include "..\bldrint.h"
++#else
++#include "bldrx86.h"
++#endif
+=1 22 6
++//
++// The menu was written for the PC's loader, whose messages are strings of
++// bytes as the text of BOOT.INI is. In a loader built for Unicode (EFI) the
++// messages and what BlPrint is given to format are strings of wide
++// characters, the titles and paths of BOOT.INI still of bytes: the length
++// of a message, the search for the end of its line, and the formats that
++// print strings of BOOT.INI are written through these.
++//
++
++#ifdef UNICODE
++
++#define MsgLength(m)        ((ULONG)wcslen((PWCHAR)(m)))
++#define MsgFindChar(m, c)   ((PCHAR)wcschr((PWCHAR)(m), L##c))
++#define TITLE_FORMAT        L"    %S"
++#define SECONDS_FORMAT      L" %d \n"
++
++VOID
++BlpPrintWithStrings (
++    IN PCHAR Format,
++    IN PCHAR String1,
++    IN PCHAR String2,
++    IN PCHAR String3
+=1 900 6
++    Prints a message that has strings of BOOT.INI inserted: the message
++    names them %s, which in a Unicode loader means a wide string.
+=1 163 4
++    WCHAR Buffer[512];
++    PWCHAR s = (PWCHAR)Format;
++    ULONG i = 0;
++
++    while ((*s != 0) && (i < (sizeof(Buffer) / sizeof(WCHAR)) - 2)) {
++        Buffer[i++] = *s;
++        if ((s[0] == L'%') && (s[1] == L's')) {
++            Buffer[i++] = L'S';
++            s += 1;
++        }
++        s += 1;
++    }
++    Buffer[i] = 0;
++    BlPrint(Buffer, String1, String2, String3);
++}
++
++#else
++
++#define MsgLength(m)        strlen(m)
++#define MsgFindChar(m, c)   strchr(m, c)
++#define TITLE_FORMAT        "    %s"
++#define SECONDS_FORMAT      " %d \n"
++#define BlpPrintWithStrings(f, a, b, c) BlPrint(f, a, b, c)
+=1 607 3
+=1 27 1116
++
++//
++// (A boot sector is the PC's way to start a system. Elsewhere the routine
++// returns, which its caller takes for "no such boot sector".)
++//
++
++#if defined(_X86_)
++
+=1 1143 156
++#endif // defined(_X86_)
+=1 1298 82
++    p=MsgFindChar(TimeoutCountdown,'\r');
+=1 1381 4
++    p=MsgFindChar(EnabledKd,'\r');
+=1 1381 4
++    p=MsgFindChar(HeadlessRedirect,'\r');
+=1 1391 51
++            CurrentLength += MsgLength(HeadlessRedirect);
+=1 1443 9
++                MenuOption[i].Title[MAX_TITLE_LENGTH - MsgLength(HeadlessRedirect)] = '\0';
+=1 1453 10
++            CurrentLength += MsgLength(EnabledKd);
+=1 1464 7
++                MenuOption[i].Title[strlen(MenuOption[i].Title) - MsgLength(EnabledKd)] = '\0';
+=1 1472 54
++                BlPrint( TITLE_FORMAT, MenuOption[i].Title);
+=1 1527 25
++                BlpPrintWithStrings (
+=1 1553 45
++                    BlPrint(SECONDS_FORMAT,SecondsLeft);
+=1 1599 97
++            BlPrint( TITLE_FORMAT, MenuOption[Selection].Title);
+=1 1697 24
++        BlpPrintWithStrings (
+=1 1722 168

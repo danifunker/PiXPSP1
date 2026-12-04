@@ -15,6 +15,8 @@ This file is the design and the state of it. Per-processor cases still go to `AR
 | Compiler | Microsoft C 14.44 for ARM64 (`build/get-msvc-arm64.sh`), the same family as the 32-bit build: `cl`, `armasm64`, `link -machine:arm64`. Structured exception handling is the compiler's own. |
 | Firmware | UEFI with ACPI, from the first day. Bring-up in QEMU's `virt` machine with EDK2. The Pi through its UEFI firmware; no second boot path unless that proves unusable. |
 | Loader | XP's own EFI loader (`base\boot\efi`, written for IA64): the ARC emulation over EFI, so that SETUPLDR and OSLOADER stay XP's. `BOOTAA64.EFI`. |
+| What to boot | The firmware's boot entry if it carries Windows' options (IA64's way, `BlGetEfiBootOptions`); otherwise `BOOT.INI` on the partition the loader came from, with the PC's menu (`bldr\i386\parsboot.c`). A card written on another machine describes itself, and the firmware's default boot file needs no boot entry. (Decided while writing the loader, 2026-12-04; the user has not been asked.) |
+| Disks in the loader | `multi(0)disk(0)rdisk(n)`: the n-th whole disk with media the firmware lists, whatever its bus and removable or not (`boot\efi\arm64\efidisk.c`). IA64's routines know ATAPI and SCSI device paths only. |
 | Models in the tree | AMD64 for everything 64-bit that is not IA64's alone: `ke\amd64`, `mm\amd64` (four levels of page tables, nine bits each, as AArch64 with 4 KB pages), `rtl\amd64` (unwinding by tables). The 32-bit ARM port for the processor itself. |
 | User mode | All native ARM64. Apple's and Qualcomm's newer cores have no 32-bit ARM state at all. |
 | 32-bit programs | WOW64 from XP's source (`base\wow64`) and its thunk generators. Two guests: ARM32 images where the processor has AArch32 at EL0 (the Pi), x86 images through a translator. |
@@ -48,19 +50,24 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    `nxarm64.w` (CONTEXT, the function table and unwind types, the intrinsics, the TEB in x18) beside `ntarm.w`,
    `ntos\inc\arm64.h` (the PCR, the frames, the page table entry, the address space of AMD64), and the ARM64
    cases of ntdef, ntrtl, ntimage, ntpsapi, ntxcapi, mce, ex.h, hal.h, ke.h, io.h, ps.h, perf.h; the header pass
-   (`xpgen.sh`) runs in the ARM64 mirror and `ntos.h` compiles. **Not done:** `make-ksarm.sh` (ksarm64.h) for the
-   machine, the scripts that still write `arm` (make-dll.sh, make-exe.sh, make-driver.sh, make-xpkernel.sh, the
-   loaders), and the use of the assembler macros `kxarm64.h`/`kxarm64unw.h` (in the kits, by
-   `build/get-msvc-arm64.sh`).
+   (`xpgen.sh`) runs in the ARM64 mirror and `ntos.h` compiles. `stdarg.h` has the compiler's variable
+   arguments for ARM64 (without it every `va_arg` read the wrong place). `make-xposloader.sh` links the EFI
+   loader. **Not done:** the scripts that still write `arm` (make-dll.sh, make-exe.sh, make-driver.sh,
+   make-xpkernel.sh, make-xpsetupldr.sh).
 2. **Loader.** `base\boot\efi` for ARM64: file systems, the hive, the boot drivers, the loader block, the
-   page tables, the jump. Surveyed 2026-12-04, not started: the boot library (`boot\lib`) compiles for ARM64 but
-   for 14 files that wait for the per-machine pieces. To write: `bldrarm64.h` and the ARM64 cases of `bldr.h` and
-   `arc.w` (in boot code the case to follow is IA64's wherever it stands for EFI: `SYSTEM_BLOCK` as
-   `GlobalSystemBlock`, the EFI memory map, GPT; `TARGET_IMAGE` is ARM64), an `ARM64_LOADER_BLOCK` (the PCR and
-   top level table pages, the stacks, the EFI system table and memory map, the ACPI root, the frame buffer of
-   GOP), `boot\lib\arm64` and `boot\efi\arm64` in place of IA64's 17 files (memory and page tables, the
-   transfer to the kernel, the I/O and PCI access the detection uses), `bldr\arm64\initarm64.c`, and the link
-   scripts for `BOOTAA64.EFI` (make-xposloader.sh and make-xpsetupldr.sh write `arm`).
+   page tables, the jump. **OSLOADER works (2026-12-04)**: `obj/xp/image/osloader.efi`, by
+   `build/make-xposloader.sh` in the ARM64 mirror, from the boot library, the EFI library with its ARM64
+   directory (`boot\efi\arm64`: memory.c, miscc.c, miscs.asm, ntsetup.c, efidisk.c, stubs.c), the loader
+   (`bldr\arm64\initarm64.c`, and the PC's parsboot.c for BOOT.INI), the TFTP library, the boot run-time and
+   configuration libraries and XP's own C run-time. `tools/a64ldr/run.sh` runs it under EDK2 in QEMU's virt
+   machine as the firmware's default boot file on a FAT disk: it reads BOOT.INI, shows the menu, loads the
+   hive, the NLS files, the font and stand-ins for the kernel, the HAL, kdcom.dll and two boot drivers, ends
+   the boot services and enters the stand-in kernel, which checks the processor's state and the loader block
+   and reports on the serial port (passes). The design is in "The loader and what it hands the kernel"
+   below, with what is not done. With `A64LDR_QEMU="-device ramfb"` the loader block has the firmware's frame buffer (800 by 600; nothing
+   draws on it yet). Not tried: a GPT disk, NTFS, a disk other than virtio, the firmware's own boot entries
+   with Windows' options, network boot, real firmware other than QEMU's EDK2. The 32-bit loader was
+   rebuilt with the shared changes and links; it was not booted again.
 3. **Kernel to the first thread.** The run-time library is in (2026-12-04): `rtl\arm64` with the unwinder
    (`vunwind.c`, from the compiler's documentation of its unwind data: records and packed entries, prologues
    and epilogues, the frames of traps), exception dispatch and unwind (AMD64's `exdsptch.c`), the C language
@@ -90,6 +97,46 @@ Two models meet in `ntos\inc\arm64.h`, and the rule for a case in shared kernel 
 - **The trap frame holds all of v0-v31**: the calling standard keeps only the low halves of v8-v15 and the
   compiler uses the registers in the kernel.
 
+## The loader and what it hands the kernel
+
+The loader is an EFI program and stays one until it has everything loaded. The firmware runs it on the
+firmware's own page tables, which map memory at its physical addresses in the first half of the address
+space (`TTBR0_EL1`); the second half is free while the firmware runs. The loader (`boot\efi\arm64`):
+
+- **takes one run of memory** from the firmware at once (256 MB if there is that much in one piece, down
+  to 48 MB; below 4 GB, because the loader library computes addresses from 32-bit page numbers) and
+  allocates everything from it (`BlUsableBase`, `BlUsableLimit`);
+- **builds the kernel's top level page table at its first instructions** and gives its second half to
+  `TTBR1_EL1`: the run of memory and the loader's own image at `KSEG0_BASE` plus their physical addresses, in
+  4 KB pages, the table mapped onto itself at `PXE_SELFMAP`. An entry that points at a table carries the
+  attribute bits of a page (they are ignored there), so that it is a valid page entry through the self map.
+  The kernel's memory attributes are the upper four of `MAIR_EL1` (`CACHED_POLICY` 4), since the register
+  serves the firmware's tables too and EDK2 uses the lower four;
+- **relocates its own image to KSEG0** and runs there: an address of anything in the loader, which the
+  loader block may point at, is one the kernel can use. The firmware is called as before (`FlipToPhysical`
+  and `FlipToVirtual`, where IA64 changes its addressing mode, do nothing: both mappings are in force);
+- **describes memory** from the firmware's map: its own run is free memory and what it allocates of it,
+  the page tables are memory management's data, its image stays (firmware permanent: the loader block
+  points at strings in it), what the firmware frees with its boot services is firmware temporary (the
+  kernel takes it), what the firmware keeps is firmware permanent. The map is read again when the boot
+  services have ended, for memory the firmware took to keep in between.
+
+**At the kernel's entry point** (`BlArm64TransferToKernel`): exception level 1 on `SP_EL1`, the kernel stack
+of the loader block; interrupts masked; x0 the loader block, x29 and x30 zero; `TTBR0_EL1` the top level
+table and `TTBR1_EL1` its second half, each 47 bits with 4 KB pages, nothing mapped in the first half;
+`MAIR_EL1` holding `ARM64_MAIR_VALUE`; `SCTLR_EL1` as the firmware had it; the vector base still the
+firmware's and no longer mapped. In the loader block (`ARM64_LOADER_BLOCK`, arc.w): the interrupt and panic
+stacks, the page of the PCR and the page of the shared user data (mapped at `KI_USER_SHARED_DATA`), the top
+level table's page, the EFI system table and the ACPI root pointer (physical), the firmware's last memory
+map, the frame buffer of the graphics output protocol. The page tables of the HAL's range
+(`HAL_VA_START`) are in place, empty.
+
+**Not done in the loader:** firmware that runs at exception level 2 (the Pi's does by default; the loader
+says so and stops: either the firmware is set to start its payload at level 1, or the two routines that
+do nothing get to drop to level 1 and come back); the boot debugger (`base\boot\bd`); resume from
+hibernation; the floating point part of the kernel's C run-time (`base\crts\fpw32\tran\nt`, so
+libcntpr.lib is not complete and the loader links its parts); SETUPLDR.
+
 ## Build
 
 The build scripts name `/work/RASPI` and `obj/xp` everywhere. The 64-bit build therefore gets its own build
@@ -108,5 +155,10 @@ reach the source trees as `work/..`), which leaves the fast disk to the 64-bit b
 - **A 64-bit MIDL and type libraries.** The 32-bit build takes type libraries from the x86 CD; 64-bit ones
   must be generated.
 - **The Pi's UEFI firmware on the Pi 5** and what its ACPI tables describe.
+- **The working set index in a page table entry.** `HARDWARE_PTE` (arm64.h) keeps AMD64's software field
+  in bits 59 to 62. In an entry that points at a table those bits are the hierarchical permissions of the
+  processor (ARMv8.0 cannot turn them off), and memory management writes the field in such entries too (a
+  page table page is in a working set). `mm\arm64` must keep the index elsewhere, as x86 does (the PFN
+  entry), or the header must change before the memory manager is built.
 - **Which pieces of the 32-bit port are not 64-bit clean**: the W2K winlogon, the modules from Wine, pixpd3d8,
   the port's own drivers.

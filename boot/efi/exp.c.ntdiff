@@ -1,0 +1,14 @@
+#ntdiff nt/base/boot/efi/exp.c
+#crlf
+=1 1 23
++#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_ARM64_)
++#include "bootarm64.h"
++#else
+=1 25 1
++#endif
++#if defined(_ARM64_)
++#include "bldrarm64.h"
++#else
+=1 26 2
+=1 27 480

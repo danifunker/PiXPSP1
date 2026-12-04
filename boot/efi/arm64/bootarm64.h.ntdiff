@@ -1,0 +1,25 @@
+#ntdiff nt/base/boot/efi/ia64/bootia64.h
+#crlf
+=1 1 15
++    bootarm64.h
+=1 17 3
++    Header file for the ARM64 portions of the common boot library
+=1 21 11
++#include "bldrarm64.h"
+=1 33 4
++// The boot context names the bus of a PC (ntos\inc of the other machines);
++// ARM64 has none of them, and the value is not looked at.
++//
++
++#define MACHINE_TYPE_ISA 0
++
++//
++// The number of the disk the loader was started from (arm64\efidisk.c).
++//
++
++ULONG
++BlArm64BootDriveId (
+=1 281 4
+=1 37 6
+=1 66 225
+=1 292 245
