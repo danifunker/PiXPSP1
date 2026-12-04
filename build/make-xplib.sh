@@ -205,7 +205,7 @@ if [ -n "${UMAPP:-}" ]; then
   if [ "$(macro TARGETTYPE | tr -d " ")" = UMAPPL_NOLIB ]; then
     for r in $(printf "%s\n" "$usrcs" | grep -iE "\.(c|cpp|cxx|rc)\$"); do case " $usrc " in *" $r "*) ;; *) usrc="$usrc $r" ;; esac; done
   fi
-  MAC=$(printf "%s\n" "$MAC" | grep -vE "^(TARGETNAME|TARGETTYPE|SOURCES|ARM_SOURCES|TARGETLIBS|DLLDEF|DLLENTRY|PASS1_PUBLISH|UMAPPL)="; echo "TARGETNAME=$UMAPP"; echo "TARGETTYPE=PROGRAM"; echo "SOURCES=$usrc")
+  MAC=$(printf "%s\n" "$MAC" | grep -vE "^(TARGETNAME|TARGETTYPE|SOURCES|${AU}_SOURCES|TARGETLIBS|DLLDEF|DLLENTRY|PASS1_PUBLISH|UMAPPL)="; echo "TARGETNAME=$UMAPP"; echo "TARGETTYPE=PROGRAM"; echo "SOURCES=$usrc")
 fi
 NAME=$(macro TARGETNAME | tr -d " ")
 TT=$(macro TARGETTYPE | tr -d " ")
@@ -244,17 +244,17 @@ inview() {
 # libraries the tree keeps there, the same for every 32-bit machine (mstime.tlb of datime.rc, time\\rsrc)
 rcincs() {
   local i o="$INCS"
-  for i in $INCS; do case $i in -I*/lib/arm) i=${i#-I}; [ ! -d "${i%/arm}/i386" ] || o="$o -I${i%/arm}/i386" ;; esac; done
+  for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; [ ! -d "${i%/$A}/i386" ] || o="$o -I${i%/$A}/i386" ;; esac; done
   echo "$o"
 }
 # the -I of GLOBAL_C_FLAGS of the machine (i386mk.inc, ia64mk.inc: -Ii386\ -I. before INCPATH1: the
 # directory of the machine and that of the component, where <partmgr.h> is), and those of makefile.def, in the
 # view; the forced include of COMPILER_WARNINGS too
-INCS="-I$VD/arm -I$VD"; for i in $(macro INCPATH1 | sed "s|\*|arm|g"); do INCS="$INCS -I$(inview ${i#-I})"; done
+INCS="-I$VD/$A -I$VD"; for i in $(macro INCPATH1 | sed "s|\*|$A|g"); do INCS="$INCS -I$(inview ${i#-I})"; done
 # (a precompiled header another directory makes, PRECOMPILED_OPTION=/Fp..\inc\obj\*\wininetp.pch: the
 # port compiles without, so what that header reads of its own $(O), the unsup.h of wininet\inc, is
 # found by that directory on the include path)
-for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | sed "s|\*|arm|g"); do INCS="$INCS -I$(inview $i)"; done
+for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | sed "s|\*|$A|g"); do INCS="$INCS -I$(inview $i)"; done
 # (and that directory, with the include path of its own sources file: the header was compiled there)
 PCHI=; PCHFI=; PCHR=
 for i in $(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/obj/[^/]*/[^/]*$|\1|p"); do
@@ -280,13 +280,13 @@ done
 # of inetcore\passport for wininetp.h, is not to be taken from a directory the component adds for its own
 # sources, $(DS_INC_PATH) of wininet\auth, which has the passport.h of the Passport Manager. Until
 # 2026-11-26 they went after with the rest, and wininet\auth, last built before that order, no longer compiled)
-[ -z "$PCHR" ] || INCS=$(echo "$INCS" | sed "s|^-I$VD/arm -I$VD|-I$VD/arm -I$VD $PCHR|")
+[ -z "$PCHR" ] || INCS=$(echo "$INCS" | sed "s|^-I$VD/$A -I$VD|-I$VD/$A -I$VD $PCHR|")
 if [ -n "$PCHI" ]; then
   nsys=$(echo "$(macro NTINCLUDES);$(macro UMINCL)" | tr ";" "\n" | tr -d " \t" | grep -c .)
   nfp=$(macro PRECOMPILED_OPTION | tr "\\\\" / | tr " " "\n" | sed -n "s|^[-/]Fp\(.*\)/[^/]*$|\1|p" | grep -c .)
   read -ra IA <<< "$INCS"; n=$(( ${#IA[@]} - nsys - nfp ))
   if [ "$nsys" -gt 0 ] && [ $n -ge 2 ]; then INCS="${IA[*]:0:$n} $PCHI ${IA[*]:$n}"
-  else INCS=$(echo "$INCS" | sed "s|^-I$VD/arm -I$VD|-I$VD/arm -I$VD $PCHI|"); fi
+  else INCS=$(echo "$INCS" | sed "s|^-I$VD/$A -I$VD|-I$VD/$A -I$VD $PCHI|"); fi
 fi
 # (a precompiled header that is not stdafx.h: the lines before its include, which /Yu skips, may name
 # stdafx.h; build/pchskip has an empty one, found last)
@@ -330,7 +330,7 @@ OUT=/work/RASPI/obj/xp/lib/$COMP; mkdir -p $OUT
 # (nmk_obj: nmake inference rule), as the sources are
 MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
 # (the macros and the recipes of the makefiles of the tree, xpnmk.sh, for makefile.inc and makefil0)
-  O=$VD/obj/arm W=$DIR/nmk
+  O=$VD/obj/$A W=$DIR/nmk
   # (made anew each build, but for what another component put there for this one, the stubs MIDL makes
   # of the interfaces of oleprx32\idl in the $(O) of oleprx32\proxy: their names are in .foreign)
   if [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
@@ -355,7 +355,7 @@ $(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=(\.\.?[\\\\/][^ ;]*|\.\.)$" | grep
   # or several such files: TARGETSRCS_PRIV of printscan\wia\inc, the files MIDL makes of an interface,
   # which name the rule that makes them)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]arm[\\\\/][^;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES|[A-Z0-9_]*NTTARGETFILE[0-9S])=" | tr "\\\\" / | sed -e "s#=obj/arm/#=$O/#" -e "s# obj/arm/# $O/#g")"
+$(printf "%s\n" "$MAC" | grep -E "^[A-Z0-9_]+=obj[\\\\/]$A[\\\\/][^;]*$" | grep -vE "^(O|DLLDEF|SOURCES|INCLUDES|[A-Z0-9_]*NTTARGETFILE[0-9S])=" | tr "\\\\" / | sed -e "s#=obj/$A/#=$O/#" -e "s# obj/$A/# $O/#g")"
   MACROS="$MACROS
 C_PREPROCESSOR=cl -nologo $INCS $CDEFS -EP -Tc
 C_PREPROCESSOR_NAME=cl
@@ -371,7 +371,7 @@ $(printf "%s\n" "$MAC" | grep -E "^(ASM_SUFFIX|ASM_INCLUDE_SUFFIX|TARGET_DIRECTO
   # (and the names of its targets and what their recipes take: the DLLDEF of ntdll, made by
   # TARGET_CPP /EP with CDEFINES)
   MACROS="$MACROS
-$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION[A-Z0-9_]*|IDL_TYPE|IDL_NAME|C_DEFINES|INCPATH0|[A-Z0-9_]*NTTARGETFILE[0-9S]|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/arm/|DLLDEF=$O/|" -e "/^[A-Z0-9_]*NTTARGETFILE[0-9S]=/ s#\\(=\\| \\)obj/arm/#\\1$O/#g")
+$(printf "%s\n" "$MAC" | grep -E "^(TARGETNAME|DLLDEF|CDEFINES|ALT_PROJECT|ALT_PROJECT_TARGET|MIDL|MIDL_FLAGS|MIDL_OPTIMIZATION[A-Z0-9_]*|IDL_TYPE|IDL_NAME|C_DEFINES|INCPATH0|[A-Z0-9_]*NTTARGETFILE[0-9S]|CLEANINF|CLEANINF_FLAGS)=" | tr "\\\\" / | sed -e "s|^DLLDEF=obj/$A/|DLLDEF=$O/|" -e "/^[A-Z0-9_]*NTTARGETFILE[0-9S]=/ s#\\(=\\| \\)obj/$A/#\\1$O/#g")
 TARGET_CPP=cl
 CLEANSE_PUBLISHED_HDR=copy
 BASEDIR=$V
@@ -426,7 +426,7 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     [ -z "$MKT" ] || OUTS="-iid $SD/${b}_i.c $MKT"
     # (stubs for the $(O) of another component, PASS0_SOURCEDIR=..\..\proxy\daytona\$(O): kept there when
     # that component is built)
-    for d in $SD $UD; do case $d in $O|$O/*) ;; */obj/arm) printf "%s\n" ${b}_p.c dlldata.c ${b}_i.c >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign ;; esac; done
+    for d in $SD $UD; do case $d in $O|$O/*) ;; */obj/$A) printf "%s\n" ${b}_p.c dlldata.c ${b}_i.c >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign ;; esac; done
   fi
   mkdir -p $HD
   # (a type library the OLE of the host cannot write, MIDL2020: the interface once more without it,
@@ -442,7 +442,7 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     # the public tree it names, lib\\$(TARGET_DIRECTORY), which the tree has for its own machines only; a
     # type library is the same for every 32-bit one, so that of i386: rdshost.tlb and msxml.tlb, which
     # HelpServiceTypeLib.idl of pchealth imports)
-    for i in $INCS; do case $i in -I*/lib/arm) i=${i#-I}; [ -d "$i" ] || [ ! -d "${i%/arm}/i386" ] || case " $MI " in *" -I${i%/arm}/i386 "*) ;; *) MI="$MI -I${i%/arm}/i386" ;; esac ;; esac; done
+    for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; [ -d "$i" ] || [ ! -d "${i%/$A}/i386" ] || case " $MI " in *" -I${i%/$A}/i386 "*) ;; *) MI="$MI -I${i%/$A}/i386" ;; esac ;; esac; done
     # (and the type library, where it writes one, in MIDL_TLBDIR, as makefile.def has it (/tlb): where the
     # importlib of another interface of the project finds it, safrdm.tlb of pchealth in helpctr\\target)
     TLBO=; [ -n "$tlb" ] || [ -z "$(macro MIDL_TLBDIR | tr -d " ")" ] || { TLBO="-tlb $(pdir MIDL_TLBDIR .)/$b.tlb"; mkdir -p $(pdir MIDL_TLBDIR .); }
@@ -502,25 +502,25 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   # interfaces of filterus\\dexter\\idl: the build of that component, not a part of this one)
   if [ "$d" != "$COMP" ] && nmk_flat $V/$d/$m0 | grep -qiE "^[ \t]+build([ \t]|$)"; then continue; fi
   # (its own $(O), which it makes itself, "!if [mkdir $(O)]": that of its directory, netdfs_c.c of dfs)
-  mkdir -p $V/$d/obj/arm
+  mkdir -p $V/$d/obj/$A
   # (and the obj\arm of each directory below whose files it makes, which build.exe has made by then; MC
   # makes no directory: inc\$(O) and service\init\$(O) of base\cluster\makefil0, the messages of the
   # cluster service)
   for t in $(NMK_DEPS=1 nmk $d $m0 $t0 $O 2>/dev/null | tr "\\\\" / | tr -s " \t" "\n\n"); do
-    case $t in /*|../*) ;; */obj/arm/*) mkdir -p "$V/$d/${t%/obj/arm/*}/obj/arm" ;; esac
+    case $t in /*|../*) ;; */obj/$A/*) mkdir -p "$V/$d/${t%/obj/$A/*}/obj/$A" ;; esac
   done
   RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
   echo "   pass 0: $d/$m0 ($t0)"
 done
 # (before the targets of the makefile: its rules take the headers MIDL made, hsplit of shell\\published)
 if [ -n "$MK" ]; then
-  for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+  for s in $(macro SOURCES) $(macro ${AU}_SOURCES); do
     t=$(echo $s | tr "\\\\" /)
     # (a source of $(O) is itself made: $(O)\sysstubs.asm of ke, by gensrv)
-    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t";
+    case $t in obj/$A/*) run ${COMP} $MK $O/${t#obj/$A/} $O || { fail0 "$t"; }; echo "   pass 0: $t";
       # (a message file then through mc, as build.exe compiles a .mc of SOURCES: its header and
       # message table in $(O), PASS0_HEADERDIR and PASS0_SOURCEDIR)
-      case $t in *.mc) bash /work/RASPI/tools/host.sh mc -U -h $O -r $O $O/${t#obj/arm/} > $W/mc.log 2>&1 || { cat $W/mc.log; echo "   pass 0 failed: mc $t"; exit 1; }; echo "   pass 0: mc $t" ;; esac
+      case $t in *.mc) bash /work/RASPI/tools/host.sh mc -U -h $O -r $O $O/${t#obj/$A/} > $W/mc.log 2>&1 || { cat $W/mc.log; echo "   pass 0 failed: mc $t"; exit 1; }; echo "   pass 0: mc $t" ;; esac
       continue ;; esac
     # (a source named without a directory that is not beside the others, which a rule of the makefile.inc makes
     # in $(O), where the inference rules of makefile.def, {$(O)}.c{$(O)}.obj, find it: HelpServiceInterfaces_i.c
@@ -535,18 +535,18 @@ if [ -n "$MK" ]; then
   # and the targets of NTTARGETFILE0 (the .def of ntdll, which its makefile.inc makes)
   for t in $(macro NTTARGETFILE0); do
     t=$(echo $t | tr "\\\\" /)
-    case $t in obj/arm/*) run ${COMP} $MK $O/${t#obj/arm/} $O || { fail0 "$t"; }; echo "   pass 0: $t"
+    case $t in obj/$A/*) run ${COMP} $MK $O/${t#obj/$A/} $O || { fail0 "$t"; }; echo "   pass 0: $t"
       # (a header or resource script of $(O) that no rule of the makefile.inc makes, of a message file of that
       # name beside the sources: the inference rule of makefile.def, .mc to $(O), with MC_FLAGS. w3msg.h of
       # iisrearc\core\w3ctrs, whose own rule makes it in the source directory)
-      mb=${t#obj/arm/}; case $mb in *.h|*.rc) mb=${mb%.*}
-        if [ ! -e $O/${t#obj/arm/} ]; then mcf=$(ls $VD 2>/dev/null | grep -ixF "$mb.mc" | head -1)
+      mb=${t#obj/$A/}; case $mb in *.h|*.rc) mb=${mb%.*}
+        if [ ! -e $O/${t#obj/$A/} ]; then mcf=$(ls $VD 2>/dev/null | grep -ixF "$mb.mc" | head -1)
           if [ -n "$mcf" ]; then (cd $VD && bash /work/RASPI/tools/host.sh mc -U $(macro MC_FLAGS) -h $O -r $O $mcf) > $W/mc.log 2>&1 || { cat $W/mc.log; echo "   pass 0 failed: mc $mcf"; exit 1; }; echo "   pass 0: mc $mcf"; fi
         fi ;; esac ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
       # (one of the tree by its full path keeps the obj\\arm of its own directory: $(SDKDIR)\\danim.tlb of danim, $(ROOT)\\lib\\$(O))
       # (its directory made, as build.exe makes that of a TARGETPATH: danim\\lib\\obj\\arm)
-      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$t")" ;; */obj/arm/*) t=${t%/obj/arm/*}/$O/${t##*/obj/arm/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
+      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$t")" ;; */obj/$A/*) t=${t%/obj/$A/*}/$O/${t##*/obj/$A/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; echo "      last: $(grep -v "^+\| || exit 1$" $W/pseudo.err | tail -3 | tr "\n" "|" | tr -s " " | cut -c1-200)"; fi ;;
     esac
@@ -556,9 +556,9 @@ if [ -n "$MK" ]; then
   # gathered, which the sources of mshtml include; one that is not made is said, the build goes on)
   for t in $(macro NTTARGETFILES); do
     t=$(echo $t | tr "\\\\" /)
-    case $t in *.[Ll][Ii][Bb]) continue ;; obj/arm/*) ;; *) continue ;; esac
-    NMK_RULE=1 nmk ${COMP} $MK $O/${t#obj/arm/} $O > /dev/null 2>&1 || continue
-    run ${COMP} $MK $O/${t#obj/arm/} $O 2> $W/nt1.err && echo "   pass 1: $t" || echo "   pass 1: $t not made ($(grep -m1 -v "^ " $W/nt1.err | tr -s " " | cut -c1-120))"
+    case $t in *.[Ll][Ii][Bb]) continue ;; obj/$A/*) ;; *) continue ;; esac
+    NMK_RULE=1 nmk ${COMP} $MK $O/${t#obj/$A/} $O > /dev/null 2>&1 || continue
+    run ${COMP} $MK $O/${t#obj/$A/} $O 2> $W/nt1.err && echo "   pass 1: $t" || echo "   pass 1: $t not made ($(grep -m1 -v "^ " $W/nt1.err | tr -s " " | cut -c1-120))"
   done
 fi
 # the message files of SOURCES in the directory of the component, as makefile.def compiles them
@@ -606,12 +606,12 @@ fi
 # (and the compiled resources its makefile made in pass 0, beside the libraries of the component, where
 # another that links one by its path finds it: msiall.res of admin\darwin\src\res, of msi.dll)
 if [ $TT = NOTARGET ] && [ -z "$ONLY" ]; then
-  for r in $VD/obj/arm/*.[Rr][Ee][Ss]; do [ -f "$r" ] && cp "$r" $OUT/ && echo "   wrote ${OUT#/work/RASPI/}/$(basename "$r")"; done
+  for r in $VD/obj/$A/*.[Rr][Ee][Ss]; do [ -f "$r" ] && cp "$r" $OUT/ && echo "   wrote ${OUT#/work/RASPI/}/$(basename "$r")"; done
 fi
 [ $TT = NOTARGET ] && [ -z "$(macro SOURCES | tr -d " ")" ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
 # (what pass 0 made in the $(O) of a directory beside this one, the server stubs rtifs makes in
 # ..\epmap\$(O): kept there when that directory is built, as the stubs MIDL puts there are, .foreign)
-for d in $(dirname $VD)/*/obj/arm; do
+for d in $(dirname $VD)/*/obj/$A; do
   [ -d "$d" ] && [ "$d" != "$O" ] || continue
   n=$(find $d -maxdepth 1 -type f -newer $DIR/start ! -name .foreign -printf "%f\n")
   [ -z "$n" ] || { printf "%s\n" $n >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign; }
@@ -641,7 +641,7 @@ one() {
 for p in $( (macro PASS0_PUBLISH; macro PASS1_PUBLISH) | tr -d " \t" | tr "}" "\n" | tr -d "{"); do
   case $p in *=*) ;; *) continue ;; esac
   case ${p%%=*} in *.[Ll][Ii][Bb]|*.[Oo][Bb][Jj]) continue ;; esac
-  f=$(inview "${p%%=*}"); [ -f "$f" ] || { case $(echo "${p%%=*}" | tr "\\\\" /) in obj/arm/*) f=$O/$(basename "$f") ;; esac; }
+  f=$(inview "${p%%=*}"); [ -f "$f" ] || { case $(echo "${p%%=*}" | tr "\\\\" /) in obj/$A/*) f=$O/$(basename "$f") ;; esac; }
   [ -f "$f" ] || continue
   for t in $(echo "${p#*=}" | tr ";" " "); do
     t=$(inview "$t"); mkdir -p "$(dirname "$t")"; rm -f "$t"; cp "$f" "$t" && echo "   published ${t#$V/}"
@@ -653,7 +653,7 @@ skipped=
 # functions are defined there)
 PCSF=$(macro PRECOMPILED_SOURCEFILE | tr -d " ")
 [ -z "$PCSF" ] || ! macro SOURCES | tr " \\\\" "\n/" | grep -qixF "$(basename "$(echo $PCSF | tr "\\\\" /)")" || PCSF=
-for s in $(macro SOURCES) $(macro ARM_SOURCES) $PCSF; do
+for s in $(macro SOURCES) $(macro ${AU}_SOURCES) $PCSF; do
   [ "$IMPLIB" = 1 ] && continue
   case $s in *.[Cc]|*.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]|*.[Aa][Ss][Mm]) ;; *) continue ;; esac
   [ -z "$ONLY" ] || case " $ONLY " in *" $(basename $(echo $s | tr "\\\\" /)) "*) ;; *) continue ;; esac
@@ -667,7 +667,7 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES) $PCSF; do
   case $s in *[\\/]*) ;; *) [ -f "$f" ] || { n=$(ls "$O" 2>/dev/null | grep -ixF "$s" | head -1) && [ -n "$n" ] && f=$O/$n; } ;; esac
   # (or one of $(O) that MIDL wrote in the directory of the component, MIDL_UUIDDIR=. of spooler\idl:
   # $(O)\bidispl_i.c)
-  case $(echo $s | tr "\\\\" /) in obj/arm/*) [ -f "$f" ] || { n=$(ls "$VD" 2>/dev/null | grep -ixF "$(basename "$(echo $s | tr "\\\\" /)")" | head -1) && [ -n "$n" ] && f=$VD/$n; } ;; esac
+  case $(echo $s | tr "\\\\" /) in obj/$A/*) [ -f "$f" ] || { n=$(ls "$VD" 2>/dev/null | grep -ixF "$(basename "$(echo $s | tr "\\\\" /)")" | head -1) && [ -n "$n" ] && f=$VD/$n; } ;; esac
   # (or the source of that name of another language, in its directory or in $(O): the object is
   # made of whichever is there, by the inference rules; ..\agfxc.c and ..\audiosrv_c.cpp of winmm,
   # which are agfxc.cpp and the audiosrv_c.c MIDL made)
@@ -691,11 +691,11 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES) $PCSF; do
   if [ ! -f "$f" ]; then
     for id in $(macro INCLUDES | tr ";" " "); do
       case $id in *\$\(*) continue ;; esac
-      n=$(inview "$id/obj/arm/$(basename "$(echo $s | tr "\\\\" /)")"); [ -f "$n" ] && { f=$n; break; }
+      n=$(inview "$id/obj/$A/$(basename "$(echo $s | tr "\\\\" /)")"); [ -f "$n" ] && { f=$n; break; }
     done
   fi
   if [ ! -f "$f" ]; then
-    case "$ARMSTUB: $(macro ARM_SOURCES) " in 1:*" $s "*) skipped="$skipped $(basename $s)"; continue ;; esac
+    case "$ARMSTUB: $(macro ${AU}_SOURCES) " in 1:*" $s "*) skipped="$skipped $(basename $s)"; continue ;; esac
     echo "   no source $s"; touch $DIR/missing; continue
   fi
   par one $f
@@ -707,7 +707,7 @@ pwait
 # client stub of clusapi.dll; beside the libraries of the component, where those images find them)
 if [ "$IMPLIB" != 1 ] && [ -z "$ONLY" ]; then
   for t in $(macro NTTARGETFILES); do
-    t=$(echo $t | tr "\\\\" /); case $t in obj/arm/*.[Oo][Bb][Jj]) ;; *) continue ;; esac
+    t=$(echo $t | tr "\\\\" /); case $t in obj/$A/*.[Oo][Bb][Jj]) ;; *) continue ;; esac
     b=$(basename "${t%.*}"); f=
     for e in c cpp cxx; do
       for dd in $O $VD; do n=$(ls "$dd" 2>/dev/null | grep -ixF "$b.$e" | head -1); [ -n "$n" ] && { f=$dd/$n; break 2; }; done
@@ -757,7 +757,7 @@ fi
 # DYNLINK of the name sapi for the headers MIDL makes, whose image would be the run-time alone, which
 # the build of XP put in place of nothing (sapi\sapi makes sapi.dll after it); not linked, over the real one)
 if [ $PAROK -eq 0 ] && [ -z "$ONLY" ] && [ "$IMPLIB" != 1 ] && case $TT in DYNLINK|PROGRAM) true ;; *) false ;; esac &&
-   [ -z "$(printf "%s\n" $(macro SOURCES) $(macro ARM_SOURCES) $(macro OBJLIBFILES) | grep -viE "\.(idl|mc)$")" ]; then
+   [ -z "$(printf "%s\n" $(macro SOURCES) $(macro ${AU}_SOURCES) $(macro OBJLIBFILES) | grep -viE "\.(idl|mc)$")" ]; then
   echo "   made the targets of pass 0 of $COMP (no source of its own to link)"; exit 0
 fi
 [ -z "$ONLY" ] || exit 0
@@ -765,11 +765,11 @@ fi
 # dload.lib of mergedcomponents, of the dload libraries of each project, found by name)
 OLIBS=
 for l in $(macro OBJLIBFILES); do
-  c=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*} ;; esac; b=$(basename "$p")
+  c=; p=$(echo $l | tr "\\\\" /); case $p in /work/nt/*/obj/$A/*) c=${p#/work/nt/}; c=${c%%/obj/$A/*} ;; esac; b=$(basename "$p")
   # (the library of the directory the name gives, before one of that name anywhere: ..\common\client\$(O)\common.lib
   # of appmgmt\client; of the many common.lib the first found was another on 2026-11-26, and advapi32, which
   # links appmgmt.lib, was left without CEventsBase)
-  f=; case $p in /work/nt/*) ;; */obj/arm/*|*/obj/*) rc=$(realpath -m "/$COMP/${p//\$(O)/obj/arm}"); rc=${rc#/}; rc=${rc%%/obj/*}; f=$(find /work/RASPI/obj/xp/lib/$rc -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] && c=${c:-$rc} ;; esac
+  f=; case $p in /work/nt/*) ;; */obj/$A/*|*/obj/*) rc=$(realpath -m "/$COMP/${p//\$(O)/obj/$A}"); rc=${rc#/}; rc=${rc%%/obj/*}; f=$(find /work/RASPI/obj/xp/lib/$rc -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] && c=${c:-$rc} ;; esac
   [ -n "$c" ] && [ -z "$f" ] && f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   [ -n "$f" ] || f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | grep -vi "/amd64/\|/ia64/" | head -1)
   # (an object its makefile.inc takes out of the C run-time library, MAIN_CRT_LIB: the XML parser, which
@@ -788,7 +788,7 @@ done
 # of buffer.lib, misc.lib, trace.lib and the others, which netui0.dll links)
 if [ -n "$MK" ] && printf "%s\n" $(macro NTTARGETFILES) | grep -qix comblib; then
   for l in $(tr -d "\r" < $VD/$MK | awk "/^COMBINE_SOURCELIBS[ \t]*=/ { on = 1; sub(/^[^=]*=/, \"\") } on { c = sub(/\\\\[ \t]*\$/, \"\"); print; if (!c) on = 0 }"); do
-    p=$(realpath -m "/$COMP/$(echo $l | tr "\\\\" / | sed "s|\$(O)|obj/arm|")"); c=${p#/}; c=${c%%/obj/arm/*}
+    p=$(realpath -m "/$COMP/$(echo $l | tr "\\\\" / | sed "s|\$(O)|obj/$A|")"); c=${p#/}; c=${c%%/obj/$A/*}
     f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$(basename $p)" 2>/dev/null | head -1)
     [ -n "$f" ] && OLIBS="$OLIBS $f" || echo "   not built yet: $(basename $p) ($c)"
   done
@@ -810,7 +810,7 @@ if [ $TT = LIBRARY ]; then
       case $k in
       L) [ -z "$XL" ] || { ntlib $OUT/$XL $XO && echo "   wrote ${OUT#/work/RASPI/}/$XL"; }; XL=$n; XO= ;;
       # (a source of $(O), as the rule names it: $(O)\TimeEng_i.c, which MIDL made, of time\idl)
-      O) s=${s//\$(O)/$VD/obj/arm}; ntcc $DIR/x_$n $(inview $s) $CDEFS $d $INCS && XO="$XO $DIR/x_$n" || exit 1 ;;
+      O) s=${s//\$(O)/$VD/obj/$A}; ntcc $DIR/x_$n $(inview $s) $CDEFS $d $INCS && XO="$XO $DIR/x_$n" || exit 1 ;;
       A) XO="$XO $OUT/$n" ;;
       esac
     # (and the library of the component itself where a rule of the makefile.inc makes it of objects that
@@ -831,10 +831,10 @@ if [ $TT = LIBRARY ]; then
   # (or the copy of it its makefile.inc makes in the $(O) of another directory, a target of NTTARGETFILES of
   # its own name: $(DSUI_DIR)\lib\$(PLATFORM)\$(O)\common.lib of shell\ext\dsui\common, which dsuiext links)
   for t in $(macro NTTARGETFILES); do
-    p=$(echo $t | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|")
+    p=$(echo $t | tr "\\\\" / | sed "s|/obj/[*]/|/obj/$A/|")
     [ "$(basename $p | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] || continue
-    case $p in /work/nt/*/obj/arm/*) ;; */obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; *) continue ;; esac
-    c2=${p#/work/nt/}; c2=${c2%%/obj/arm/*}; [ "$c2" != "$COMP" ] || continue
+    case $p in /work/nt/*/obj/$A/*) ;; */obj/$A/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; *) continue ;; esac
+    c2=${p#/work/nt/}; c2=${c2%%/obj/$A/*}; [ "$c2" != "$COMP" ] || continue
     mkdir -p /work/RASPI/obj/xp/lib/$c2 && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib/$c2/ && echo "   wrote obj/xp/lib/$c2/$NAME.lib"
   done
   # (HEADEROBJNAME names a library whose members this one begins with: ..\daytona\$O\$(TARGETNAME).lib of
@@ -855,7 +855,7 @@ if [ $TT = LIBRARY ]; then
     [ "$(echo $o | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] || continue
     # (and where its path puts it among the published libraries of its project, public\internal\shell\lib:
     # dload.lib is the name of a library of every project)
-    pd=$(dirname "$(echo ${p#*=} | tr "\\\\" / | tr A-Z a-z)"); case $pd in /work/nt/public/*) pd=${pd#/work/nt}; pd=${pd%/arm}; mkdir -p /work/RASPI/obj/xp/lib$pd && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$pd/$l ;; esac
+    pd=$(dirname "$(echo ${p#*=} | tr "\\\\" / | tr A-Z a-z)"); case $pd in /work/nt/public/*) pd=${pd#/work/nt}; pd=${pd%/$A}; mkdir -p /work/RASPI/obj/xp/lib$pd && cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib$pd/$l ;; esac
     # (under its own name too when it is published to the libraries of the SDK: uuid.lib of mergedcomponents)
     [ "$(echo $l | tr A-Z a-z)" != "$(echo $o | tr A-Z a-z)" ] || case $(echo ${p#*=} | tr "\\\\" / | tr A-Z a-z) in */public/sdk/lib/*) ;; *) continue ;; esac
     cp $OUT/$NAME.lib /work/RASPI/obj/xp/lib/$l && echo "   wrote obj/xp/lib/$l (published)"
@@ -895,7 +895,7 @@ fi
 # as it was loaded and was never registered: no Win32 class of WMI, 2026-11-26. The constructors run in the
 # order ntlib is given the objects (seen in the map of cimwin32); an object no source of SOURCES names comes last)
 OL=; if [ "$IMPLIB" != 1 ] && ls $DIR/*.obj > /dev/null 2>&1; then
-  OBJS=; for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+  OBJS=; for s in $(macro SOURCES) $(macro ${AU}_SOURCES); do
     ob=$(basename "$(echo $s | tr "\\" /)"); ob=$(ls $DIR | grep -ixF -- "${ob%.*}.obj" | head -1); [ -n "$ob" ] || continue
     case " $OBJS " in *" $DIR/$ob "*) ;; *) OBJS="$OBJS $DIR/$ob" ;; esac
   done
@@ -976,12 +976,12 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     PX=-DPRIVATE=; grep -q PRIVATEEXPORT $DIR/$NAME.pp && PX=-DPRIVATEEXPORT=
     if [ -n "$PL" ]; then
       cl -nologo -EP $PX -DULTRAPRIVATE=PRIVATE $CDEFS -I$(dirname "$DEFF") $INCS -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.priv.def
-      lib -nologo -machine:arm -def:$DIR/$NAME.priv.def -name:$NAME.$EXT -out:$ILN/$PL > $DIR/implibp.err 2>&1 && echo "   wrote obj/xp/lib/$PL (private import library)"
+      lib -nologo -machine:$MACH -def:$DIR/$NAME.priv.def -name:$NAME.$EXT -out:$ILN/$PL > $DIR/implibp.err 2>&1 && echo "   wrote obj/xp/lib/$PL (private import library)"
     fi
   else
     cp $DIR/$NAME.pp $DIR/$NAME.def
   fi
-  lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$ILN/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+  lib -nologo -machine:$MACH -def:$DIR/$NAME.def -name:$NAME.$EXT -out:$ILN/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
   echo "   wrote obj/xp/lib/$NAME.lib (import library)"
   # (and the C++ names of its exports by name, each a jump to the export: AccRewriteSetNamedRights of ntmarta)
   if [ -s $DIR/cppnames.asm ]; then
@@ -1007,7 +1007,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     # (with the objects where the rule of the makefile has them, $(LIBRARY_OBJS): a C++ function among the
     # exports is then imported under its decorated name, SyncMgrRasProc of mobsyncp.lib, which netshell takes)
     PLO2=; [ -z "$MK" ] || [ -z "$OL" ] || ! grep -qi "LIBRARY_OBJS" $VD/$MK || PLO2=$OL
-    lib -nologo -machine:arm -def:$DIR/${l%.*}.def -name:$NAME.$EXT -out:$IL/$l ${PLO2:+-nodefaultlib $PLO2} > $DIR/implib2.err 2>&1 && echo "   wrote obj/xp/lib/$l (import library of ${d2})" || { echo "   LIB FAIL $l"; grep -m3 -E "error|LNK" $DIR/implib2.err | tr -d "\r"; }
+    lib -nologo -machine:$MACH -def:$DIR/${l%.*}.def -name:$NAME.$EXT -out:$IL/$l ${PLO2:+-nodefaultlib $PLO2} > $DIR/implib2.err 2>&1 && echo "   wrote obj/xp/lib/$l (import library of ${d2})" || { echo "   LIB FAIL $l"; grep -m3 -E "error|LNK" $DIR/implib2.err | tr -d "\r"; }
   done
   DEFA=-def:$DIR/$NAME.def
   # (and the private import library, of the exports PRIVATE too, that the makefile.inc of the
@@ -1028,8 +1028,8 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
     PLO=; [ -z "$MK" ] || [ -z "$OL" ] || ! grep -qi "LIBRARY_OBJS" $VD/$MK || PLO=$OL
     # (or of the definition alone, where exports are in the libraries the image links rather than in its
     # objects: the PdhiPla functions of pdhp.lib, in pdhpla.lib of the LINKLIBS of pdh.dll)
-    lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib ${PLO:+-nodefaultlib $PLO} > $DIR/implib.err 2>&1 ||
-      { [ -n "$PLO" ] && lib -nologo -machine:arm -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib > $DIR/implib.err 2>&1; } || { cat $DIR/implib.err; exit 1; }
+    lib -nologo -machine:$MACH -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib ${PLO:+-nodefaultlib $PLO} > $DIR/implib.err 2>&1 ||
+      { [ -n "$PLO" ] && lib -nologo -machine:$MACH -def:$DIR/$PN.def -name:$NAME.$EXT -out:$ILN/$PN.lib > $DIR/implib.err 2>&1; } || { cat $DIR/implib.err; exit 1; }
     echo "   wrote obj/xp/lib/$PN.lib (private import library)"
     # (under the name the rule of the library gives it, where that is not the name of its .def:
     # $(O)\mshtmlp.lib: $(O)\forms3p.def of mshtml)
@@ -1078,7 +1078,7 @@ for l in $LORDER; do
   # ntlanman, which TARGETPATH=..\\bin of admin\\netui\\shell\\util puts there, no util.lib of another component)
   # (or a directory of libraries by its TARGETPATH, the star for the machine: $(PROJECT_ROOT)\\ui\\shellext\\lib\\.\\*\\common.lib
   # of wiashext.dll, and the path made plain)
-  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/arm/|; s|/[*]/|/obj/arm/|"); case $p in /*) p=$(realpath -ms "$p") ;; */obj/arm/*|obj/arm/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/arm/*) c=${p#/work/nt/}; c=${c%%/obj/arm/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
+  f=; c=; p=$(echo $l | tr "\\\\" / | sed "s|/obj/[*]/|/obj/$A/|; s|/[*]/|/obj/$A/|"); case $p in /*) p=$(realpath -ms "$p") ;; */obj/$A/*|obj/$A/*) p=/work/nt$(realpath -m "/$COMP/$p") ;; esac; case $p in /work/nt/*/obj/$A/*) c=${p#/work/nt/}; c=${c%%/obj/$A/*}; f=$(find $IL -ipath "$IL/$c/$b" 2>/dev/null | head -1) ;; esac
   # (a library of the SDK by its directory, $(BASEDIR)\\public\\sdk\\lib\\*\\msvcrt.lib of DirectPlay: no component, a library by its name)
   case ${c:-} in public/*/lib) c= ;; esac
   # (an object of a library of that component named by itself, wxcli.obj of wxlpc\client for samsrv: out of
@@ -1092,7 +1092,7 @@ for l in $LORDER; do
       m=$(lib -nologo -list $xl 2>/dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])$b\$" | head -1)
       [ -n "$m" ] && lib -nologo -extract:$m -out:$DIR/x_$b $xl > /dev/null 2>&1 && { f=$DIR/x_$b; break; }
     done; fi ;; esac
-  case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/arm/*) pd=$(dirname "$(echo $p | tr A-Z a-z)"); pd=${pd#/work/nt}; pd=${pd%/arm}; [ -n "$f" ] || f=$(find $IL$pd -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
+  case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/$A/*) pd=$(dirname "$(echo $p | tr A-Z a-z)"); pd=${pd#/work/nt}; pd=${pd%/$A}; [ -n "$f" ] || f=$(find $IL$pd -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
   # NT 4.0 build, the C run-time, uuid.lib: those of XP before those of NT 4.0 of the same name, gre.lib)
@@ -1124,7 +1124,7 @@ RCN=; if cat $VD/makefile.inc $VD/../makefile.inc $VD/../../makefile.inc $VD/../
 # the resource scripts of SOURCES, compiled by rc in their directory with the defines and include
 # path of the sources (winsrv.rc: the strings and fonts of winsrv), linked into the image
 RES=
-for s in $(macro SOURCES) $(macro ARM_SOURCES); do
+for s in $(macro SOURCES) $(macro ${AU}_SOURCES); do
   case $s in *.[Rr][Cc]) ;; *) continue ;; esac
   f=$(inview $s); b=$(basename $f); b=${b%.*}
   # (a script SOURCES names in the directory above that a rule of the makefile makes in this one, which
@@ -1148,13 +1148,13 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
   # that of the image of the XP SP1 CD, tools/xptlb.pl, in $(O); it describes interfaces, the same on
   # every processor. The resource of the number the script gives it, of the image of this name.)
   for try in 1 2 3 4 5; do
-      (cd $(dirname $f) && rc -nologo $RCN $CDEFS "${SXA[@]}" $(rcincs) -I. -I${O:-$VD/obj/arm} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
+      (cd $(dirname $f) && rc -nologo $RCN $CDEFS "${SXA[@]}" $(rcincs) -I. -I${O:-$VD/obj/$A} -fo $DIR/$b.res $RCF) > $DIR/$b.rc.err 2>&1 && break
     t=$(tr -d "\r" < $DIR/$b.rc.err | sed -n "s/.*RC2135 *: *file not found: *\([^ ]*\.\([Tt][Ll][Bb]\|[Bb][Mm][Ff]\|[Bb][Ii][Nn]\)\) *$/\1/p" | head -1)
     cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1); cdf=${cd:+/work/xpcdfiles/$cd}
     # (or the image of a side by side assembly, in the asms tree of the CD: gdiplus.dll)
     [ -n "$cdf" ] || { cdf=$(find /work/xpcdasms -type f -iname "$NAME.$EXT" 2>/dev/null | head -1); cd=${cdf#/work/xpcdasms/}; }
     [ -n "$t" ] && [ -n "$cdf" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
-    tn=$(basename "$(echo $t | tr "\\\\" /)"); out=${O:-$VD/obj/arm}/$tn
+    tn=$(basename "$(echo $t | tr "\\\\" /)"); out=${O:-$VD/obj/$A}/$tn
     # (or the binary MOF of its WMI events, "MofResource MOFDATA msv1_0.bmf", which mofcomp makes of a .mof
     # in the build of XP: data of the same kind, of the same image)
     rt=TYPELIB; case $tn in *.[Bb][Mm][Ff]) rt=MOFDATA ;; esac
@@ -1172,7 +1172,7 @@ for s in $(macro SOURCES) $(macro ARM_SOURCES); do
     esac
     export XPRES_TYPE=$rt
     id=${idb:-$(grep -rihE "^[ \t]*[0-9A-Za-z_]+[ \t]+$rt[ \t].*$tn" $(dirname $f) $VD 2>/dev/null | head -1 | awk "{ print \$1 }")}; id=${id:-1}
-    mkdir -p ${O:-$VD/obj/arm} "$(dirname $out)"
+    mkdir -p ${O:-$VD/obj/$A} "$(dirname $out)"
     perl /work/RASPI/tools/xptlb.pl $cdf $id $out 2> $DIR/tlb.err || perl /work/RASPI/tools/xptlb.pl $cdf - $out 2> $DIR/tlb.err ||
       { echo "   RC FAIL $s: no $rt resource $tn ($(head -1 $DIR/tlb.err))"; exit 1; }
     echo "   $rt $tn of the CD image $cd"
@@ -1297,7 +1297,7 @@ for try in 1 2 3 4; do
   # (the debug file made anew: one a build that was stopped left half written is "corrupt" to every link
   # after it, LNK1285, and three keyboard layouts had no image on 2026-11-26)
   rm -f $IMG/$SB.pdb
-  link -nologo -machine:arm -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
+  link -nologo -machine:$MACH -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$SB.pdb -map:$IMG/$SB.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
        $WA $OL $OWNX $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/link.err 2>&1
   st=$?
@@ -1385,7 +1385,7 @@ case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_
   if [ $st -eq 0 ] && [ -s $IMG/$NAME.$EXT ]; then
     HOSTD=/work/RASPI/obj/host; HN=$NAME.$EXT; [ "$EXT" = exe ] && HN=$(echo $NAME | tr a-z A-Z).EXE
     (cd $DIR && cl -nologo -c -O2 -Fohostilk.obj /work/RASPI/tools/hostilk.c > hostilk.err 2>&1) &&
-    link -nologo -machine:arm -release -opt:ref,noicf -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
+    link -nologo -machine:$MACH -release -opt:ref,noicf -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
          $DEFA -implib:$DIR/host.implib.lib -out:$HOSTD/$HN $FORCE $DLF $INCM $DIR/hostilk.obj \
          $WA $OL $RES $LIBS $CRTL /work/RASPI/obj/libcntpr.lib $NTD > $DIR/hostlink.err 2>&1 &&
       echo "   wrote obj/host/$HN (host tool)" || { tr -d "\r" < $DIR/hostilk.err; grep -m5 -E "error|LNK" $DIR/hostlink.err; echo "   obj/host/$HN not made"; }
