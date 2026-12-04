@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/inc/perf.h
+#crlf
+=1 1 131
++#elif(defined(_AMD64_) || defined(_ARM64_))
+=1 133 296

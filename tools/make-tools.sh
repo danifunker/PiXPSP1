@@ -20,6 +20,7 @@
 #         tools/make-tools.sh mibcc      # those and MIBCC alone
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ../build/arch.sh
 NT40="$(cd ../.. && pwd)"
 B=$NT40/RASPI/build
 

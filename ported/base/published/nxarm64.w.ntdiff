@@ -1,0 +1,26 @@
+#ntdiff nt/base/published/nxamd64.w
+#crlf
+=1 1 6
++    nxarm64.w
+=1 8 3
++    User mode visible ARM64 specific structures and constants: the
++    definitions that are included after all other files have been included
++    from nt.h (as nxamd64.w).
+=1 15 3
++    David N. Cutler (davec) 4-May-2000
+=1 19 5
++#ifndef _NXARM64_
++#define _NXARM64_
+=1 26 10
++// Define platform specific functions to access the TEB: its address is in
++// x18 in user mode, which the compiler keeps for the platform.
+=1 37 4
++#if defined(_M_ARM64) && !defined(__midl)
+=1 42 10
++    return (PTEB)__getReg(18);
+=1 53 12
++    return ((PNT_TIB)__getReg(18))->FiberData;
+=1 66 13
++#endif // _M_ARM64 && !defined(__midl)
+=1 80 7
++#endif // _NXARM64_

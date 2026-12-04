@@ -1,0 +1,371 @@
+#ntdiff nt/base/published/ntamd64.w
+#crlf
+=1 1 6
++    ntarm64.w
+=1 8 3
++    User mode visible ARM64 (AArch64, ARMv8-A) specific structures and
++    constants: the analog of ntamd64.w, with its sections and extraction
++    tags. The register set is x0-x30, sp, pc, the processor state and the
++    Advanced SIMD v0-v31; CONTEXT, the function table entries and the unwind
++    data are those of Windows on ARM64, since Microsoft C for ARM64 makes
++    the .pdata and .xdata they describe.
+=1 12 9
++#ifndef _NTARM64_
++#define _NTARM64_
+=1 23 11
++#if defined(_ARM64_)
+=1 35 4
++// Define breakpoint codes: the value in x16 of a debug service trap
++// (ARM64_DEBUG_SERVICE below), or the code of a breakpoint. They are the
++// codes of the 32-bit ARM port.
++//
++
++#define USER_BREAKPOINT 0                   // user breakpoint
++#define KERNEL_BREAKPOINT 1                 // kernel breakpoint
++#define BREAKIN_BREAKPOINT 2                // break into kernel debugger
++#define SINGLE_STEP_BREAKPOINT 5            // single step breakpoint
++#define DIVIDE_OVERFLOW_BREAKPOINT 6        // divide overflow breakpoint
++#define DIVIDE_BY_ZERO_BREAKPOINT 7         // divide by zero breakpoint
++#define RANGE_CHECK_BREAKPOINT 8            // range check breakpoint
++#define STACK_OVERFLOW_BREAKPOINT 9         // stack overflow breakpoint
++#define MULTIPLY_OVERFLOW_BREAKPOINT 10     // multiply overflow breakpoint
++
++#define DEBUG_PRINT_BREAKPOINT 20           // debug print breakpoint
++#define DEBUG_PROMPT_BREAKPOINT 21          // debug prompt breakpoint
++#define DEBUG_STOP_BREAKPOINT 22            // debug stop breakpoint
++#define DEBUG_LOAD_SYMBOLS_BREAKPOINT 23    // load symbols breakpoint
++#define DEBUG_UNLOAD_SYMBOLS_BREAKPOINT 24  // unload symbols breakpoint
++#define DEBUG_COMMAND_STRING_BREAKPOINT 25  // command string breakpoint
++
++#define BREAKPOINT_BREAK          USER_BREAKPOINT
++#define BREAKPOINT_PRINT          DEBUG_PRINT_BREAKPOINT
++#define BREAKPOINT_PROMPT         DEBUG_PROMPT_BREAKPOINT
++#define BREAKPOINT_STOP           DEBUG_STOP_BREAKPOINT
++#define BREAKPOINT_LOAD_SYMBOLS   DEBUG_LOAD_SYMBOLS_BREAKPOINT
++#define BREAKPOINT_UNLOAD_SYMBOLS DEBUG_UNLOAD_SYMBOLS_BREAKPOINT
++#define BREAKPOINT_BREAKIN        BREAKIN_BREAKPOINT
++#define BREAKPOINT_COMMAND_STRING DEBUG_COMMAND_STRING_BREAKPOINT
++
++//
++// Define the immediates of the brk instruction that serve as traps, as
++// Microsoft C for ARM64 and Windows on ARM64 use them: a breakpoint, an
++// assertion, a debug service (with one of the codes above in x16), a fast
++// fail and an integer divide by zero. ARM64_BRK(n) is the instruction.
++//
++
++#define ARM64_BREAKPOINT 0xf000
++#define ARM64_ASSERT 0xf001
++#define ARM64_DEBUG_SERVICE 0xf002
++#define ARM64_FASTFAIL 0xf003
++#define ARM64_DIVIDE_BY_0 0xf004
++
++#define ARM64_BRK(Code) (0xd4200000 | ((Code) << 5))
++#define ARM64_BREAK_INSTRUCTION ARM64_BRK(ARM64_BREAKPOINT)
++
++//
++// Define ARM64 specific control space.
+=1 53 32
++#if defined(_M_ARM64) && !defined(RC_INVOKED) && !defined(MIDL_PASS)
++
++//
++// Define the intrinsic functions of the compiler that read and write a
++// system register, read a general register, trap, and order memory accesses.
++// A system register is named by ARM64_SYSREG(op0, op1, crn, crm, op2), the
++// fields of its mrs/msr instruction.
++//
++
++#define ARM64_SYSREG(op0, op1, crn, crm, op2) \
++        ( ((op0 & 1) << 14) | \
++          ((op1 & 7) << 11) | \
++          ((crn & 15) << 7) | \
++          ((crm & 15) << 3) | \
++          ((op2 & 7) << 0) )
++
++#define ARM64_CNTVCT            ARM64_SYSREG(3,3,14, 0,2)  // Generic Timer counter register
++#define ARM64_PMCCNTR_EL0       ARM64_SYSREG(3,3, 9,13,0)  // Cycle Count Register [CP15_PMCCNTR]
++#define ARM64_TPIDR_EL0         ARM64_SYSREG(3,3,13, 0,2)  // Thread ID Register, User Read/Write [CP15_TPIDRURW]
++#define ARM64_TPIDRRO_EL0       ARM64_SYSREG(3,3,13, 0,3)  // Thread ID Register, User Read Only [CP15_TPIDRURO]
++#define ARM64_TPIDR_EL1         ARM64_SYSREG(3,0,13, 0,4)  // Thread ID Register, Privileged Only [CP15_TPIDRPRW]
++
++__int64
++_ReadStatusReg (
++    int Register
++    );
++
++void
++_WriteStatusReg (
++    int Register,
++    __int64 Value
++    );
++
++unsigned __int64
++__getReg (
++    int Register
++    );
++
++void
++__break (
++    int Code
++    );
++
++void
++__dmb (
++    unsigned int Type
++    );
++
++void
++__dsb (
++    unsigned int Type
++    );
++
++void
++__isb (
++    unsigned int Type
++    );
++
++void
++__yield (
++    void
++    );
++
++#pragma intrinsic(_ReadStatusReg)
++#pragma intrinsic(_WriteStatusReg)
++#pragma intrinsic(__getReg)
++#pragma intrinsic(__break)
++#pragma intrinsic(__dmb)
++#pragma intrinsic(__dsb)
++#pragma intrinsic(__isb)
++#pragma intrinsic(__yield)
++
++#define _ARM64_BARRIER_SY 0xf
++#define _ARM64_BARRIER_ISH 0xb
++
++#define YieldProcessor() __yield()
++#define MemoryBarrier() __dmb(_ARM64_BARRIER_SY)
++
++//
++// Define function to read the value of the time stamp counter: the virtual
++// count of the generic timer.
++//
++
++#define ReadTimeStampCounter() ((ULONG64)_ReadStatusReg(ARM64_CNTVCT))
+=1 149 23
++#endif // defined(_M_ARM64) && !defined(RC_INVOKED) && !defined(MIDL_PASS)
+=1 230 8
++#define KERNEL_STACK_SIZE 0x6000
+=1 239 5
++#define KERNEL_LARGE_STACK_SIZE 0x12000
+=1 245 5
++#define KERNEL_LARGE_STACK_COMMIT 0x6000
+=1 257 3
++// begin_nthal
++//
+=1 265 6
+=1 279 7
++#define CONTEXT_ARM64   0x00400000L
+=1 287 3
++#define CONTEXT_CONTROL (CONTEXT_ARM64 | 0x1L)
++#define CONTEXT_INTEGER (CONTEXT_ARM64 | 0x2L)
++#define CONTEXT_FLOATING_POINT  (CONTEXT_ARM64 | 0x4L)
++#define CONTEXT_DEBUG_REGISTERS (CONTEXT_ARM64 | 0x8L)
+=1 295 8
++// Define the number of hardware breakpoints and watchpoints a context holds.
++//
++
++#define ARM64_MAX_BREAKPOINTS 8
++#define ARM64_MAX_WATCHPOINTS 2
++
++//
++// Define 128-bit 16-byte aligned Advanced SIMD register type.
++//
++
++typedef union DECLSPEC_ALIGN(16) _NEON128 {
++    struct {
+=1 307 2 4
++    };
++    double D[2];
++    float S[4];
++    USHORT H[8];
++    UCHAR B[16];
++} NEON128, *PNEON128;
+=1 334 22
++// CONTEXT_CONTROL specifies Fp, Lr, Sp, Pc, and Cpsr.
++//
++// CONTEXT_INTEGER specifies X0-X28.
++//
++// CONTEXT_FLOATING_POINT specifies Fpcr, Fpsr and V0-V31.
++//
++// CONTEXT_DEBUG_REGISTERS specifies Bcr, Bvr, Wcr and Wvr.
++//
++// N.B. The record is 0x390 bytes, as on Windows on ARM64.
+=1 366 5
+=1 382 4
++
++    //
++    // Integer registers: the processor state (the saved program status of
++    // the exception level, SPSR), x0 to x28, the frame pointer x29 and the
++    // link register x30, the stack pointer and the program counter.
++    //
++
++    ULONG Cpsr;
++    union {
++        struct {
++            ULONG64 X0;
++            ULONG64 X1;
++            ULONG64 X2;
++            ULONG64 X3;
++            ULONG64 X4;
++            ULONG64 X5;
++            ULONG64 X6;
++            ULONG64 X7;
++            ULONG64 X8;
++            ULONG64 X9;
++            ULONG64 X10;
++            ULONG64 X11;
++            ULONG64 X12;
++            ULONG64 X13;
++            ULONG64 X14;
++            ULONG64 X15;
++            ULONG64 X16;
++            ULONG64 X17;
++            ULONG64 X18;
++            ULONG64 X19;
++            ULONG64 X20;
++            ULONG64 X21;
++            ULONG64 X22;
++            ULONG64 X23;
++            ULONG64 X24;
++            ULONG64 X25;
++            ULONG64 X26;
++            ULONG64 X27;
++            ULONG64 X28;
++            ULONG64 Fp;
++            ULONG64 Lr;
++        };
++        ULONG64 X[31];
++    };
++
++    ULONG64 Sp;
++    ULONG64 Pc;
++
++    //
++    // Floating point and Advanced SIMD registers.
++    //
++
++    NEON128 V[32];
++    ULONG Fpcr;
++    ULONG Fpsr;
++
++    //
++    // Debug registers.
++    //
++
++    ULONG Bcr[ARM64_MAX_BREAKPOINTS];
++    ULONG64 Bvr[ARM64_MAX_BREAKPOINTS];
++    ULONG Wcr[ARM64_MAX_WATCHPOINTS];
++    ULONG64 Wvr[ARM64_MAX_WATCHPOINTS];
++
+=1 465 4
++#define CONTEXT_TO_PROGRAM_COUNTER(Context) ((Context)->Pc)
+=1 470 1
++    ((Context)->Pc = (ProgramCounter))
+=1 472 5
++// Define the context flag a virtual unwind sets when the program counter of
++// the context is the return address of a call.
++//
++
++#define CONTEXT_UNWOUND_TO_CALL 0x20000000
++
++//
++// Nonvolatile context pointer record: the callee saved registers of the
++// procedure call standard, x19-x28, the frame pointer and the link register,
++// and the low halves of v8-v15.
+=1 478 3
++    PULONG64 X19;
++    PULONG64 X20;
++    PULONG64 X21;
++    PULONG64 X22;
++    PULONG64 X23;
++    PULONG64 X24;
++    PULONG64 X25;
++    PULONG64 X26;
++    PULONG64 X27;
++    PULONG64 X28;
++    PULONG64 Fp;
++    PULONG64 Lr;
++    PULONG64 D8;
++    PULONG64 D9;
++    PULONG64 D10;
++    PULONG64 D11;
++    PULONG64 D12;
++    PULONG64 D13;
++    PULONG64 D14;
++    PULONG64 D15;
+=1 525 2
++// begin_winnt
++
++//
++// Define the processor types reported by SystemProcessorInformation: the
++// core's part number, MIDR_EL1[15:4].
++//
++
++#define PROCESSOR_ARM_CORTEX_A53 0xD03
++#define PROCESSOR_ARM_CORTEX_A72 0xD08
++#define PROCESSOR_ARM_CORTEX_A76 0xD0B
++
++// end_winnt
++
++//
++// Define ARM64 exception handling structures and function prototypes.
++//
++// Function table entry structure definition: the .pdata entry the compiler
++// makes for each function, the image relative address of the function, and
++// either the image relative address of its unwind data in .xdata (Flag is
++// zero) or, for a function of canonical form, the packed unwind data.
+=1 627 4
++    union {
++        ULONG UnwindData;
++        struct {
++            ULONG Flag : 2;
++            ULONG FunctionLength : 11;
++            ULONG RegF : 3;
++            ULONG RegI : 4;
++            ULONG H : 1;
++            ULONG CR : 2;
++            ULONG FrameSize : 9;
++        };
++    };
+=1 633 3
+=1 587 6
++
++//
++// Scope table structure definition: the data of the C specific handler,
++// which follows the address of the handler in the unwind data. The addresses
++// are image relative. A handler address of one is a filter that returns
++// EXCEPTION_EXECUTE_HANDLER, and a jump target of zero describes a
++// termination handler.
+=1 637 80
++// Define exception dispatch context structure, as the language handlers of
++// Microsoft C for ARM64 take it.
+=1 718 7
++    ULONG64 TargetPc;
+=1 726 4
++    ULONG ScopeIndex;
++    BOOLEAN ControlPcIsUnwound;
++    PUCHAR NonVolatileRegisters;
+=1 730 3
++// Define the size of the nonvolatile register record of a dispatcher
++// context: x19-x28, the frame pointer, the link register, and d8-d15.
++//
++
++#define NONVOL_INT_NUMREG_ARM64 (11)
++#define NONVOL_FP_NUMREG_ARM64  (8)
++
++#define NONVOL_INT_SIZE_ARM64 (NONVOL_INT_NUMREG_ARM64 * sizeof(ULONG64))
++#define NONVOL_FP_SIZE_ARM64  (NONVOL_FP_NUMREG_ARM64 * sizeof(double))
+=1 731 86
+=1 546 2
++#endif // _ARM64_
+=1 549 3
+=1 817 4
++#endif // _NTARM64_

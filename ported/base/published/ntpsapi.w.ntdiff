@@ -1,5 +1,11 @@
 #ntdiff nt/base/published/ntpsapi.w
 #crlf
-=1 1 310
-+#if !defined(_X86_) && !defined(_IA64_) && !defined(_AMD64_) && !defined(_ARM_)
-=1 312 1029
+=1 1 150
++#if !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_))
+=1 152 159
++#if !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_ARM_)
+=1 312 463
++#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 776 32
++#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 809 532

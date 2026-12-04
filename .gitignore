@@ -1256,3 +1256,10 @@ ported/windows/core/ntgdi/client/fareast.c
 pi4-test/arm32/*.cab
 ported/windows/core/ntuser/kernel/libmgmt.c
 ported/tools/arm64mk.inc
+ported/base/published/ntarm64.w
+ported/base/published/nxarm64.w
+ported/base/published/ntxcapi.w
+kernel/inc/arm64.h
+kernel/inc/io.h
+kernel/inc/ps.h
+kernel/inc/perf.h

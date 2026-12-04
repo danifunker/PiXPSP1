@@ -1,8 +1,14 @@
 #ntdiff nt/base/published/ntdef.w
 =1 1 63
-+#if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM)
-=1 65 91
-+#if (defined(_M_IX86) || defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM)) && !defined(MIDL_PASS)
++#if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) ||(defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_ARM)
+=1 65 56
++#if !defined(_MAC) && (defined(_M_MRX000) ||(defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_VER >= 1100) && !(defined(MIDL_PASS) || defined(RC_INVOKED))
+=1 122 18
++#if defined(_IA64_) ||(defined(_AMD64_) || defined(_ARM64_))
+=1 141 15
++#if (defined(_M_IX86) || defined(_M_IA64) ||(defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_ARM)) && !defined(MIDL_PASS)
 =1 157 803
 +#elif defined(_M_PPC) || defined(_M_ARM)
-=1 961 980
+=1 961 21
++#elif defined(_M_IA64) ||(defined(_M_AMD64) || defined(_M_ARM64))
+=1 983 958
