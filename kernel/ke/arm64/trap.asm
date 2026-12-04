@@ -900,7 +900,9 @@ KiSystemServiceExit
 ;
 ;      x19 - trap frame
 ;      x20 - PCR
-;      fp  - the exception frame: the stack pointer on the thread's stack
+;      fp  - the frame record in the exception frame (fp and lr of the
+;            interrupted code), by which the stack of the frames is found
+;            again and the stack walked from the interrupt stack
 ;
 ;--
 
@@ -933,7 +935,8 @@ KiSystemServiceExit
         mov     x1, x19
         blr     x0                              ; the HAL's interrupt dispatcher
         msr     DAIFSet, #2
-        mov     sp, fp                          ; back on the stack of the frames
+        sub     x9, fp, #ExFp                   ; back on the stack of the frames
+        mov     sp, x9
         ldr     x0, [x19, #TrOnInterruptStack]
         str     w0, [x20, #PcOnInterruptStack]  ; restore the stack indicator
         cbnz    w0, %F20

@@ -7,6 +7,8 @@
 #   A64KRN_SECONDS=60 ...            how long to let it run (default 40)
 #   A64KRN_QEMU="-d int" ...         more of QEMU's arguments (its log is in the test's directory, qemu.log)
 #   A64KRN_STANDIN_LIBS=1 ...        put the stand-ins' import libraries in the mirror over whatever is there
+#   A64KRN_STANDIN_HAL=1 ...         the stand-in HAL though the real one (build/make-xplib.sh base/hals/halarm64)
+#                                    is built; the real one is used when it is there
 # Needs what tools/a64ldr/run.sh needs, and the kernel's libraries in the ARM64 mirror (build/make-xplib.sh
 # of each, as build/make-xpkernel.sh names them). The import libraries of the three stand-ins are put in
 # the mirror's obj/xp/lib where there are none, for the kernel to link with: the real images' replace them.
@@ -29,7 +31,8 @@ printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1
 mkdir -p "$W6/tools/a64krn" && cp "$HERE/stand.c" "$W6/tools/a64krn/"
 cd "$W6/build" && . ./arch.sh
 W="$(cd ../.. && pwd)"
-docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+REALHAL=0; [ -f "$W6/obj/xp/image/hal.dll" ] && [ "${A64KRN_STANDIN_HAL:-0}" != 1 ] && REALHAL=1
+docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -e REALHAL=$REALHAL -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh > /tmp/msvc.log 2>&1
 cl -nologo -c -Zl -GS- -O2 -Fo/tmp/stand.obj /work/RASPI/tools/a64krn/stand.c > /out/stand.log 2>&1 || { cat /out/stand.log; exit 1; }
@@ -43,6 +46,8 @@ for d in "hal Hal|Ke" "kdcom Kd" "bootvid Vid"; do set -- $d
       -out:/out/$1.dll -implib:/out/$1.lib $([ $1 = hal ] && echo "/tmp/standhal.obj /work/RASPI/obj/xp/lib/ntoskrnl.lib" || echo /tmp/stand.obj) > /out/$1.link.log 2>&1 || { cat /out/$1.link.log; exit 1; }
   # (the import library of a stand-in is marked as one, and replaced by that of the next)
   L=/work/RASPI/obj/xp/lib/$1.lib
+  # (the real HAL, when it is built and not put aside: its own import library stays)
+  if [ $1 = hal ] && [ "$REALHAL" = 1 ]; then rm -f /work/RASPI/obj/xp/lib/hal.lib.standin; continue; fi
   if [ ! -f $L ] || [ -f $L.standin ] || [ "$FORCE" = 1 ]; then cp /out/$1.lib $L && : > $L.standin; fi
 done
 link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefaultlib \
@@ -51,6 +56,7 @@ link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefau
 
 (cd "$W6/build" && bash make-xpkernel.sh up) > "$T/kernel.log" 2>&1 || { tail -30 "$T/kernel.log"; exit 1; }
 cp "$W6/obj/xp/kernel/up/ntoskrnl.exe" "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
+[ $REALHAL = 1 ] && cp "$W6/obj/xp/image/hal.dll" "$S/hal.dll"
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 
 rm -f "$T/ser.log"
