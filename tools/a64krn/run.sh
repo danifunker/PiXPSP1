@@ -33,10 +33,14 @@ docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -v "$W/../nt35/msvc":/opt/m
 set -u
 . ./msvc.sh > /tmp/msvc.log 2>&1
 cl -nologo -c -Zl -GS- -O2 -Fo/tmp/stand.obj /work/RASPI/tools/a64krn/stand.c > /out/stand.log 2>&1 || { cat /out/stand.log; exit 1; }
+# (the HAL calls the kernel: its image is linked with the import library of the kernel, which
+# build/make-xpkernel.sh makes before it links the kernel itself)
+cl -nologo -c -Zl -GS- -O2 -DSTAND_HAL -Fo/tmp/standhal.obj /work/RASPI/tools/a64krn/stand.c > /out/standhal.log 2>&1 || { cat /out/standhal.log; exit 1; }
+[ -f /work/RASPI/obj/xp/lib/ntoskrnl.lib ] || { echo "a64krn: no ntoskrnl.lib yet: run build/make-xpkernel.sh once (it may fail at its link)"; exit 1; }
 exports() { grep -o "^STUB([A-Za-z0-9]*\|^QUIET([A-Za-z0-9]*\|^[A-Za-z0-9]* ($" /work/RASPI/tools/a64krn/stand.c | sed "s/^STUB(//; s/^QUIET(//; s/ (\$//" | grep "^$1" | sed "s/^/-export:/" | tr "\n" " "; }
 for d in "hal Hal|Ke" "kdcom Kd" "bootvid Vid"; do set -- $d
   link -nologo -dll -machine:arm64 -subsystem:native -entry:StandEntry -nodefaultlib $(exports "\($(echo $2 | sed "s/|/\\\\|/g")\)") \
-      -out:/out/$1.dll -implib:/out/$1.lib /tmp/stand.obj > /out/$1.link.log 2>&1 || { cat /out/$1.link.log; exit 1; }
+      -out:/out/$1.dll -implib:/out/$1.lib $([ $1 = hal ] && echo "/tmp/standhal.obj /work/RASPI/obj/xp/lib/ntoskrnl.lib" || echo /tmp/stand.obj) > /out/$1.link.log 2>&1 || { cat /out/$1.link.log; exit 1; }
   # (the import library of a stand-in is marked as one, and replaced by that of the next)
   L=/work/RASPI/obj/xp/lib/$1.lib
   if [ ! -f $L ] || [ -f $L.standin ] || [ "$FORCE" = 1 ]; then cp /out/$1.lib $L && : > $L.standin; fi

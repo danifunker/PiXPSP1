@@ -2371,6 +2371,14 @@ Environment:
 
     KeFlushCurrentTb();
 
+    //
+    // (ARM64: the page of the working set list is zeroed, as x86 zeroes it:
+    // the counts in it are read before anything sets them, and a page the
+    // firmware had is not zero.)
+    //
+
+    RtlZeroMemory (MmWorkingSetList, PAGE_SIZE);
+
     CurrentProcess->Vm.MaximumWorkingSetSize = (ULONG)MmSystemProcessWorkingSetMax;
     CurrentProcess->Vm.MinimumWorkingSetSize = (ULONG)MmSystemProcessWorkingSetMin;
 

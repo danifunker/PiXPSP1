@@ -117,7 +117,7 @@ STUB(HalGetBusDataByOffset, 0)
 STUB(HalGetDmaAlignmentRequirement, 1)
 STUB(HalGetEnvironmentVariable, 2)
 STUB(HalInitializeProcessor, 0)
-STUB(HalInitSystem, 1)
+
 STUB(HalReportResourceUsage, 0)
 STUB(HalSetBusDataByOffset, 0)
 STUB(HalSetEnvironmentVariable, 2)
@@ -132,6 +132,33 @@ QUIET(HalSweepIcacheRange, 0)
 STUB(HalTranslateBusAddress, 0)
 QUIET(KeFlushWriteBuffer, 0)
 QUIET(KeStallExecutionProcessor, 0)
+
+//
+// The one thing of the HAL's initialization the kernel cannot go without:
+// the time a clock tick adds (the cache manager divides by it). There is no
+// clock: ten milliseconds are named. (Only the image of the HAL has this
+// routine: it imports from the kernel.)
+//
+
+#if defined(STAND_HAL)
+
+__declspec(dllimport) void KeSetTimeIncrement(ULONG MaximumIncrement, ULONG MinimumIncrement);
+
+BOOLEAN
+HalInitSystem (
+    ULONG Phase,
+    void *LoaderBlock
+    )
+{
+    Trace("HalInitSystem");
+    if (Phase == 0) {
+        KeSetTimeIncrement(100000, 100000);
+    }
+
+    return 1;
+}
+
+#endif
 
 void
 HalProcessorIdle (
