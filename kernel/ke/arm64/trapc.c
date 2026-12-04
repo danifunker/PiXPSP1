@@ -348,7 +348,7 @@ Return Value:
         case ARM64_BREAKPOINT:
             ExceptionRecord->ExceptionCode = STATUS_BREAKPOINT;
             ExceptionRecord->NumberParameters = 1;
-            ExceptionRecord->ExceptionInformation[0] = BREAKPOINT_BREAK;
+            ExceptionRecord->ExceptionInformation[0] = KERNEL_BREAKPOINT;
             break;
 
         case ARM64_DEBUG_SERVICE:

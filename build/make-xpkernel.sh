@@ -25,6 +25,18 @@ V=$(bash xptree.sh) || exit 1
 L=/work/RASPI/obj/xp/lib/base/ntos
 OUT=/work/RASPI/obj/xp/kernel/$VAR; mkdir -p $OUT
 NAME=ntoskrnl; [ $VAR = mp ] && NAME=ntkrnlmp
+# the machine: its name for the linker, its exports, where the image is based, and the C run-time
+# (ARM64: the kernel is loaded where the loader has memory and relocated there; the base is the start of
+# KSEG0. Its C run-time is the libraries libcntpr.lib is made of but the floating point one,
+# base/crts/fpw32/tran/nt, which is not ported to ARM64 yet.)
+A=${PIXP_ARCH:-arm}; MACH=arm; DEFSRC=armdef.src; BASE=0x80400000; CRT=/work/RASPI/obj/libcntpr.lib
+if [ $A = arm64 ]; then
+  MACH=arm64; DEFSRC=arm64def.src; BASE=0xFFFFF80000800000; CRT=
+  for l in string convert hack helper misc startup stdio; do
+    [ -f /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib ] || { echo ">> no $l.lib: build/make-xplib.sh base/crts/crtw32/$l/nt"; exit 1; }
+    CRT="$CRT /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib"
+  done
+fi
 DIR=/tmp/xpk; rm -rf $DIR; mkdir -p $DIR
 
 # the libraries of KERNEL_LIBS (init\up\sources.cmn)
@@ -43,14 +55,14 @@ done
 # the exports: ntoskrnl.src and the machine s, through the C preprocessor (makefile.inc)
 MAC=$(bash srcmacro.sh /work/nt/base/ntos/init/$VAR/sources "*")
 macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
-cat $V/base/ntos/init/ntoskrnl.src $V/base/ntos/init/armdef.src | tr -d "\032\r" > $DIR/$NAME.pp
+cat $V/base/ntos/init/ntoskrnl.src $V/base/ntos/init/$DEFSRC | tr -d "\032\r" > $DIR/$NAME.pp
 cl -nologo -EP $(macro TARGET_DEFINES) $(macro C_DEFINES) -Tc $DIR/$NAME.pp 2> /dev/null | sed "/^\s*$/d" > $DIR/$NAME.def
 # its import library first, as the makefile.inc of XP makes it (LIB -def), for the images that import from
 # it (the HAL, kdcom, bootvid) to link before it does
-lib -nologo -machine:arm -def:$DIR/$NAME.def -name:$NAME.exe -out:/work/RASPI/obj/xp/lib/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
+lib -nologo -machine:$MACH -def:$DIR/$NAME.def -name:$NAME.exe -out:/work/RASPI/obj/xp/lib/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
 # (and wdm.lib, which a WDM driver links in place of ntoskrnl.lib and hal.lib: the import libraries of
 # both, the HAL once it is built; XP makes it of the subset wdm.h declares)
-[ $VAR != up ] || [ ! -f /work/RASPI/obj/xp/lib/hal.lib ] || lib -nologo -machine:arm -out:/work/RASPI/obj/xp/lib/wdm.lib /work/RASPI/obj/xp/lib/ntoskrnl.lib /work/RASPI/obj/xp/lib/hal.lib > $DIR/wdmlib.err 2>&1 || cat $DIR/wdmlib.err
+[ $VAR != up ] || [ ! -f /work/RASPI/obj/xp/lib/hal.lib ] || lib -nologo -machine:$MACH -out:/work/RASPI/obj/xp/lib/wdm.lib /work/RASPI/obj/xp/lib/ntoskrnl.lib /work/RASPI/obj/xp/lib/hal.lib > $DIR/wdmlib.err 2>&1 || cat $DIR/wdmlib.err
 
 # the import libraries of the images it imports from, where they are built
 IMPS=
@@ -66,18 +78,18 @@ RES=$DIR/res; mkdir -p $RES
 bash /work/RASPI/tools/host.sh mc -h $RES -r $RES $V/base/ntos/nls/bugcodes.mc > $DIR/mc.err 2>&1 || { cat $DIR/mc.err; echo ">> mc bugcodes.mc failed"; exit 1; }
 (cd $V/base/ntos/init && rc -nologo -I$RES -I$V/public/sdk/inc -I$V/public/sdk/inc/crt -DKERNEL_NAME=$NAME.exe -fo $DIR/$NAME.res ntoskrnl.rc) > $DIR/rc.err 2>&1 || { cat $DIR/rc.err; echo ">> rc ntoskrnl.rc failed"; exit 1; }
 echo ">> linking $NAME.exe ($VAR)"
-link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib -version:5.01 -osversion:5.01 \
+link -nologo -machine:$MACH -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
      -merge:PAGECONST=PAGE -merge:INITCONST=INIT -merge:INITDATA=INIT -merge:PAGELKCONST=PAGELK -merge:PAGEVRFY_CONST=PAGEVRFY \
      -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE $CRTINC \
-     $LIBS /work/RASPI/obj/libcntpr.lib $IMPS $DIR/$NAME.res > $DIR/link.err 2>&1
+     $LIBS $CRT $IMPS $DIR/$NAME.res > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $OUT/$NAME.link.err
 if [ "$ALLOW_UNRESOLVED" = 1 ]; then
   # each unresolved symbol, once, with the number of objects that name it
   # (the exports of the .def first, then the image linked without them: the import library
   # is made first, and an export missing stops the link there)
-  link -nologo -machine:arm -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:0x80400000 -nodefaultlib \
-       -out:$DIR/nodef.exe -force:unresolved $LIBS /work/RASPI/obj/libcntpr.lib $IMPS > $DIR/nodef.err 2>&1
+  link -nologo -machine:$MACH -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:$BASE -nodefaultlib \
+       -out:$DIR/nodef.exe -force:unresolved $LIBS $CRT $IMPS > $DIR/nodef.err 2>&1
   cat $DIR/link.err $DIR/nodef.err > $OUT/$NAME.link.err
   { grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1 (export)/"
     grep -E "LNK2001|LNK2019" $DIR/nodef.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/"; } | sort | uniq -c | sort -k2 > $OUT/$NAME.unresolved

@@ -1,0 +1,11 @@
+!IF 0
+
+The ARM64 sources of the executive (the 32-bit port's ex\arm\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\fmutex.c \
+              ..\arm64\hifreqlk.asm \
+              ..\arm64\intrlock.c \
+              ..\arm64\raisests.c \
+              ..\alpha\splocks.c

@@ -1,0 +1,8 @@
+!IF 0
+
+The ARM64 sources of the configuration manager (the 32-bit port's config\arm\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\initarm64.c \
+              ..\cmwpa.c

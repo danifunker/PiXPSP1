@@ -1,0 +1,7 @@
+!IF 0
+
+The ARM64 sources of the power manager (the 32-bit port's po\arm\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\xsum.c

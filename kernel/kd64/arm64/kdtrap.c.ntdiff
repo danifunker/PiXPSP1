@@ -1,0 +1,45 @@
+#ntdiff nt/base/ntos/kd64/ia64/kdtrap.c
+=1 1 14
++    ARM64: KD64\IA64\KDTRAP.C as the 32-bit port has it, the arguments of a
++    debug service in x0-x3 (rtl\arm64\debugstb.asm) and its instruction a
++    break instruction of four bytes, past which the PC is advanced.
+=1 14 10
+=1 28 47
++    ULONG64 OldPc;
++
+=1 82 24
++            // Arguments (rtl\arm\debugstb.asm):
+=1 109 14
++            ContextRecord->Pc += 4;
+=1 126 5
++            ContextRecord->X0 = KdpPrint((ULONG)ContextRecord->X2,
++                                            (ULONG)ContextRecord->X3,
++                                            (PCHAR)ContextRecord->X0,
++                                            (USHORT)ContextRecord->X1,
+=1 135 23
++            ContextRecord->Pc += 4;
++
++
++            ContextRecord->X0 = KdpPrompt((PCHAR)ContextRecord->X0,
++                                             (USHORT)ContextRecord->X1,
++                                             (PCHAR)ContextRecord->X2,
++                                             (USHORT)ContextRecord->X3,
+=1 167 23
++            OldPc = ContextRecord->Pc;
++            KdpSymbol((PSTRING)ContextRecord->X0,
++                      (PKD_SYMBOLS_INFO)ContextRecord->X1,
+=1 194 11
++            if (ContextRecord->Pc == OldPc) {
++            	ContextRecord->Pc += 4;
+=1 210 5
++            OldPc = ContextRecord->Pc;
++            KdpCommandString((PSTRING)ContextRecord->X0,
++                             (PSTRING)ContextRecord->X1,
+=1 219 10
++            if (ContextRecord->Pc == OldPc) {
++            	ContextRecord->Pc += 4;
+=1 234 15
++            ContextRecord->Pc += 4;
+=1 252 212
++        ContextRecord->Pc += 4;
+=1 467 8

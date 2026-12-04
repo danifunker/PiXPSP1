@@ -1,0 +1,9 @@
+!IF 0
+
+The ARM64 sources of the process structure (the 32-bit port's ps\arm\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\psctxarm64.c \
+              ..\alpha\psldt.c \
+              ..\alpha\psvdm.c

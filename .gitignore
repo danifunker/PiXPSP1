@@ -1310,3 +1310,5 @@ kernel/rtl/arm64/chandler.c
 /kernel/ke/arm64/services.stb
 /kernel/ke/arm64/table.stb
 /kernel/ke/arm64/thredini.c
+/kernel/kd64/arm64/kdcpuapi.c
+/kernel/kd64/arm64/kdtrap.c
