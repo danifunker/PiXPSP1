@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/ke/miscc.c
+#crlf
+=1 1 725
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
+=1 727 448

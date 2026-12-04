@@ -12,4 +12,12 @@
 +#define KDP_BREAKPOINT_ALIGN 1
 +#define KDP_BREAKPOINT_INSTR_ALIGN 1
 +#define KDP_BREAKPOINT_VALUE THUMB_BREAKPOINT
++
++#elif defined(_ARM64_)
++
++//
++// The breakpoint instruction (brk), a word.
+=1 72 4
+=1 78 2
++#define KDP_BREAKPOINT_VALUE ARM64_BREAK_INSTRUCTION
 =1 84 867

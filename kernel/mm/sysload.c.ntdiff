@@ -1,5 +1,9 @@
 #ntdiff nt/base/ntos/mm/sysload.c
-=1 1 6627
+=1 1 301
++#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
+=1 303 10
++#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
+=1 314 6314
 +#if defined(_ARM_)
 +
 +        //
@@ -11,4 +15,8 @@
 +        if (MI_IS_PHYSICAL_ADDRESS (DataTableEntry->DllBase)) {
 =1 3763 3
 +#endif
-=1 6627 1141
+=1 6627 525
++#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
+=1 7153 138
++#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
+=1 7292 476

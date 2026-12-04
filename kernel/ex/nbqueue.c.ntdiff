@@ -1,6 +1,10 @@
 #ntdiff nt/base/ntos/ex/nbqueue.c
-=1 1 41
+=1 1 30
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 32 10
 +#elif defined(_X86_) || defined(_ARM_)
-=1 43 68
+=1 43 43
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 87 24
 +#elif defined(_X86_) || defined(_ARM_)
 =1 112 394

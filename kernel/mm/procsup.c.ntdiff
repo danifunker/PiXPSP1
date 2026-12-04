@@ -1,6 +1,14 @@
 #ntdiff nt/base/ntos/mm/procsup.c
 #crlf
-=1 1 729
+=1 1 30
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 32 430
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 463 87
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 551 24
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 576 154
 +#if defined (_ARM_)
 +
 +        //

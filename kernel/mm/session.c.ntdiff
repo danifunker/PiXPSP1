@@ -1,0 +1,21 @@
+#ntdiff nt/base/ntos/mm/session.c
+#crlf
+=1 1 35
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 37 1093
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 1131 130
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 1262 245
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 1508 172
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 1681 62
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 1744 65
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 1810 358
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 2169 507
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 2677 1645

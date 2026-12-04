@@ -1,0 +1,8 @@
+!IF 0
+
+The ARM64 sources of memory management (mm\amd64\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\initarm64.c \
+              ..\arm64\dataarm64.c

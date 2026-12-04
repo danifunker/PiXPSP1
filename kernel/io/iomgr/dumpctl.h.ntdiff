@@ -5,4 +5,12 @@
 +#define PROGRAM_COUNTER(_context)   ((_context)->Pc)
 +#define STACK_POINTER(_context)     ((_context)->Sp)
 +#define CURRENT_IMAGE_TYPE()        IMAGE_FILE_MACHINE_ARMNT
-=1 79 118
+=1 72 2
++#elif defined(_ARM64_)
++
++#define PROGRAM_COUNTER(_context)   ((_context)->Pc)
++#define STACK_POINTER(_context)     ((_context)->Sp)
++#define CURRENT_IMAGE_TYPE()        IMAGE_FILE_MACHINE_ARM64
+=1 79 113
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 193 4

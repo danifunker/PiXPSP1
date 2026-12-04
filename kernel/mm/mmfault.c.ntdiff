@@ -3,4 +3,6 @@
 +#if !defined(_ARM_)
 =1 237 3
 +#endif
-=1 240 1795
+=1 240 811
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 1052 983
