@@ -48,7 +48,8 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    (`ntarm64.w`/`nxarm64.w` for winnt.h and nt.h beside `ntarm.w`, `ntos\inc\arm64.h`, the `_ARM64_` cases of
    ntdef.h, ntrtl.h, ke.h, mi.h ...), `xpgen.sh` and `make-ksarm.sh` (ksarm64.h) for the machine, the scripts
    that still write `arm` (make-dll.sh, make-exe.sh, make-driver.sh, make-xpkernel.sh, the loaders), and the
-   assembler macros `kxarm64.h`/`kxarm64unw.h` (Windows SDK, ARM64 desktop headers: not in the kits yet).
+   use of the assembler macros `kxarm64.h`/`kxarm64unw.h` (Windows SDK, ARM64 desktop headers: in the kits since
+   2026-12-04, by `build/get-msvc-arm64.sh`).
 2. **Loader.** `base\boot\efi` for ARM64: file systems, the hive, the boot drivers, the loader block, the
    page tables, the jump.
 3. **Kernel to the first thread.** `ke\arm64` (start, traps, system calls, context switch, interrupts),
@@ -63,8 +64,9 @@ The build scripts name `/work/RASPI` and `obj/xp` everywhere. The 64-bit build t
 mirror of the same repository (`<build>/work64/RASPI`, mounted at the same place in the container) and its
 own `obj`; what it builds for is decided by the mirror itself (`build/arch.sh`), which gives the container
 `PIXP_ARCH=arm64` and the host tools of the 32-bit mirror. Sync it as the 32-bit one, to `work64/RASPI`. One
-build stream at a time still holds across both. **Disk:** the 32-bit `obj` is 16 GB; the SSD had 7 GB free on
-2026-12-04, enough for the loader and the kernel, not for a whole system.
+build stream at a time still holds across both. **Disk:** the 32-bit `obj` is 16 GB and lives on the large disk
+since 2026-12-04 (`work/RASPI/obj` is a link to it; the mirror itself stays where it was, because the scripts
+reach the source trees as `work/..`), which leaves the fast disk to the 64-bit build.
 
 ## Open questions
 
