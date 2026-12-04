@@ -54,7 +54,15 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    `build/get-msvc-arm64.sh`).
 2. **Loader.** `base\boot\efi` for ARM64: file systems, the hive, the boot drivers, the loader block, the
    page tables, the jump.
-3. **Kernel to the first thread.** `ke\arm64` (start, traps, system calls, context switch, interrupts),
+3. **Kernel to the first thread.** The run-time library is in (2026-12-04): `rtl\arm64` with the unwinder
+   (`vunwind.c`, from the compiler's documentation of its unwind data: records and packed entries, prologues
+   and epilogues, the frames of traps), exception dispatch and unwind (AMD64's `exdsptch.c`), the C language
+   handler, context capture and restore, the interlocked lists, memory moves; `ke\arm64\genarm64.c` gives
+   `ksarm64.h`. `ntosrtl.lib` builds, and `tools/a64unwind/run.sh` runs it under EDK2 in QEMU: a walk out of
+   four frame shapes and exceptions through filters, termination handlers and handlers pass. Not exercised
+   there: an exception inside a prologue or an epilogue, a collided unwind, a nested exception. Not written:
+   long jump in `RtlRestoreContext` (with the C run-time's setjmp), the user mode trampolines
+   (`trampoln.asm`, with ntdll). Then: `ke\arm64` (start, traps, system calls, context switch, interrupts),
    `rtl\arm64` (unwinding, exception dispatch), `mm\arm64`, the HAL; phase 1 to the session manager.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
