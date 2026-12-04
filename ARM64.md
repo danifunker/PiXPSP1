@@ -53,7 +53,14 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    loaders), and the use of the assembler macros `kxarm64.h`/`kxarm64unw.h` (in the kits, by
    `build/get-msvc-arm64.sh`).
 2. **Loader.** `base\boot\efi` for ARM64: file systems, the hive, the boot drivers, the loader block, the
-   page tables, the jump.
+   page tables, the jump. Surveyed 2026-12-04, not started: the boot library (`boot\lib`) compiles for ARM64 but
+   for 14 files that wait for the per-machine pieces. To write: `bldrarm64.h` and the ARM64 cases of `bldr.h` and
+   `arc.w` (in boot code the case to follow is IA64's wherever it stands for EFI: `SYSTEM_BLOCK` as
+   `GlobalSystemBlock`, the EFI memory map, GPT; `TARGET_IMAGE` is ARM64), an `ARM64_LOADER_BLOCK` (the PCR and
+   top level table pages, the stacks, the EFI system table and memory map, the ACPI root, the frame buffer of
+   GOP), `boot\lib\arm64` and `boot\efi\arm64` in place of IA64's 17 files (memory and page tables, the
+   transfer to the kernel, the I/O and PCI access the detection uses), `bldr\arm64\initarm64.c`, and the link
+   scripts for `BOOTAA64.EFI` (make-xposloader.sh and make-xpsetupldr.sh write `arm`).
 3. **Kernel to the first thread.** The run-time library is in (2026-12-04): `rtl\arm64` with the unwinder
    (`vunwind.c`, from the compiler's documentation of its unwind data: records and packed entries, prologues
    and epilogues, the frames of traps), exception dispatch and unwind (AMD64's `exdsptch.c`), the C language
