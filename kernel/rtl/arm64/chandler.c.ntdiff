@@ -1,0 +1,5 @@
+#ntdiff nt/base/crts/crtw32/misc/amd64/chandler.c
+#crlf
+=1 1 148
++        TargetPc = DispatcherContext->TargetPc - ImageBase;
+=1 150 56

@@ -1,0 +1,18 @@
+#ntdiff nt/base/ntos/rtl/amd64/ntrtlamd64.h
+#crlf
+=1 1 6
++    ntrtlarm64.h
+=1 8 3
++    ARM64 specific parts of ntrtlp.h.
+=1 12 7
++#ifndef _NTRTLARM64_
++#define _NTRTLARM64_
+=1 21 21
++//
++// Define the language handler of C (chandler.c).
+=1 24 3
++__C_specific_handler (
+=1 28 1
++    IN PVOID EstablisherFrame,
+=1 30 4
++#endif // _NTRTLARM64_

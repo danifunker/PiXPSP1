@@ -1,0 +1,59 @@
+#ntdiff nt/base/ntos/rtl/amd64/context.c
+#crlf
+=1 1 78
++    // Initialize the processor state: user mode, interrupts enabled.
++    //
++
++    Context->Cpsr = 0;
++
++    //
++    // Initialize the integer registers: each nonvolatile register with its
++    // own number, as an aid to debugging.
++    //
++
++    RtlZeroMemory(&Context->X0, 31 * sizeof(ULONG64));
++    Context->X19 = 19;
++    Context->X20 = 20;
++    Context->X21 = 21;
++    Context->X22 = 22;
++    Context->X23 = 23;
++    Context->X24 = 24;
++    Context->X25 = 25;
++    Context->X26 = 26;
++    Context->X27 = 27;
++    Context->X28 = 28;
++    Context->Sp = (ULONG64)InitialSp;
++
++    //
++    // Initialize the floating registers and the floating point control:
++    // round to nearest, the default NaN and flush to zero modes off, no
++    // exception trapped.
++    //
++
++    RtlZeroMemory(&Context->V[0], sizeof(Context->V));
++    Context->Fpcr = 0;
++    Context->Fpsr = 0;
+=1 155 5
++    Context->Pc = (ULONG64)InitialPc;
+=1 161 11
++    Context->X0 = (ULONG64)Parameter;
+=1 173 93
++        Context.X0 = STATUS_ALERTED;
+=1 267 6
++    NewSp = Context.Sp - sizeof(CONTEXT);
+=1 274 16
++    // x19-x23.
++    //
++
++    Context.Sp = NewSp;
+=1 294 1
++        Context.X19 = NewSp;
+=1 296 1
++            (&Context.X20)[Index] = Arguments[Index];
+=1 298 4
++            (&Context.X19)[Index] = Arguments[Index];
+=1 248 4
++    // Set the address of the target code into the PC and set the thread context
+=1 308 3
++    Context.Pc = (ULONG64)CallSite;
+=1 312 7

@@ -2,4 +2,7 @@
 =1 1 43
 +#elif defined(_ARM_)
 +#include "arm\ntrtlarm.h"
++
++#elif defined(_ARM64_)
++#include "arm64\ntrtlarm64.h"
 =1 43 445

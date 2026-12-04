@@ -1263,3 +1263,9 @@ kernel/inc/arm64.h
 kernel/inc/io.h
 kernel/inc/ps.h
 kernel/inc/perf.h
+kernel/rtl/arm64/exdsptch.c
+kernel/rtl/arm64/context.c
+kernel/rtl/arm64/raise.c
+kernel/rtl/arm64/stkwalk.c
+kernel/rtl/arm64/ntrtlarm64.h
+kernel/rtl/arm64/chandler.c

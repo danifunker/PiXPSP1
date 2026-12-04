@@ -22,7 +22,7 @@ set -u
 B=$(cd "$(dirname "$0")" && pwd)
 R=/work/RASPI G=$R/obj/xp/gen
 V=$(bash $B/xptree.sh) || exit 1
-if [ -f $G/.stamp ] && [ -z "$(find $R/ported/base/published $R/ported/base/ntos $R/ported/public $R/ported/windows $R/kernel/makefil0 $R/kernel/inc $B/xpgen.sh $B/xpnmk.sh $B/nmk.awk -newer $G/.stamp -print -quit 2>/dev/null)" ]; then
+if [ -f $G/.stamp ] && [ -z "$(find $R/ported/base/published $R/ported/sdktools/debuggers/published $R/ported/base/ntos $R/ported/public $R/ported/windows $R/kernel/makefil0 $R/kernel/inc $B/xpgen.sh $B/xpnmk.sh $B/nmk.awk -newer $G/.stamp -print -quit 2>/dev/null)" ]; then
     exit 0
 fi
 echo ">> header pass (xpgen.sh)"
