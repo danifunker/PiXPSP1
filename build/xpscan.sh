@@ -8,6 +8,7 @@
 #         REPORT=dir: libindex.txt and genindex.txt (pixp-build/xpcd/report by default)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 NAME=${1:?usage: xpscan.sh NAME COMPONENT...}; shift
 REPORT=${REPORT:-$(cd "$W/.." && pwd)/xpcd/report}

@@ -11,6 +11,7 @@
 #         ./make-lib.sh config/boot && ./make-lib.sh boot/bldr && INSTALL=1 ./make-osloader.sh
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 NT40="$(cd ../.. && pwd)"
 
 docker run --rm -e INSTALL="${INSTALL:-0}" -v "$NT40/../nt35/msvc":/opt/msvc -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40/../ws03":/work/ws03:ro -v "$NT40":/work -v "$NT40/../nt40/private":/work/private:ro -v "$NT40/../nt40/public":/work/public:ro -w /work/RASPI/build \

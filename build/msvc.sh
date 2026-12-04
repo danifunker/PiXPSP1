@@ -9,6 +9,31 @@ export MSVC_ENV=0 WINEDEBUG=-all
 ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 wineserver -p 2>/dev/null
 
+# The machine this mirror builds for (arch.sh): A the name of its directories (arm\sources, obj\arm), AU that
+# of its macros (ARM_SOURCES), MACH the linker's. For ARM64 (ARM64.md) the tools are those of the ARM64
+# toolset of the same MSVC (build/get-msvc-arm64.sh): cl, link, lib and the rest by the image's own wrapper
+# (wine-msvc, its paths), pointed at bin/Host*/arm64; armasm is armasm64; and a -machine:arm that a script
+# still writes out goes to the linker and the librarian as -machine:arm64.
+A=arm AU=ARM MACH=arm
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+    A=arm64 AU=ARM64 MACH=arm64
+    A64BIN=/tmp/a64bin
+    if [ ! -x $A64BIN/cl ]; then
+        mkdir -p $A64BIN
+        sed -e 's#bin/Host\$h/arm 2>#bin/Host$h/arm64 2>#' -e 's#lib/arm)#lib/arm64)#' /usr/local/bin/wine-msvc > $A64BIN/wine-msvc
+        grep -q "bin/Host\$h/arm64 2>" $A64BIN/wine-msvc || { echo "msvc.sh: the wrapper of the image is not as expected (wine-msvc)" >&2; exit 1; }
+        for t in cl dumpbin editbin cvtres nmake undname rc mt; do printf '#!/bin/sh\nexec %s/wine-msvc %s "$@"\n' $A64BIN $t > $A64BIN/$t; done
+        printf '#!/bin/sh\nexec %s/wine-msvc armasm64 "$@"\n' $A64BIN > $A64BIN/armasm
+        for t in link lib; do
+            printf '#!/bin/sh\nfor a; do shift; case $a in [-/][Mm][Aa][Cc][Hh][Ii][Nn][Ee]:[Aa][Rr][Mm]) a=-machine:arm64 ;; esac; set -- "$@" "$a"; done\nexec %s/wine-msvc %s "$@"\n' $A64BIN $t > $A64BIN/$t
+        done
+        chmod +x $A64BIN/*
+    fi
+    ls /opt/msvc/VC/Tools/MSVC/*/bin/Host*/arm64/cl.exe > /dev/null 2>&1 || { echo "msvc.sh: no Microsoft C for ARM64 (build/get-msvc-arm64.sh)" >&2; exit 1; }
+    export PATH=$A64BIN:$PATH
+fi
+export A AU MACH
+
 K=/work/RASPI/kernel B=/work/RASPI/build
 
 # The sources of the port that are NT's with ARM changes, from their edit scripts

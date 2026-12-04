@@ -9,6 +9,7 @@
 # Usage:  build/make-xpguidlibs.sh
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W":/work -v "$W/../XPSP1":/work/nt:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '

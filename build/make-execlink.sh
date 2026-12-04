@@ -9,6 +9,7 @@
 #         INSTALL=1 ./make-execlink.sh                          # also install
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 NT40="$(cd ../.. && pwd)"
 [ -f "$NT40/RASPI/obj/gen/error.h" ] || { echo "make-execlink: build the tools first (tools/make-tools.sh)"; exit 1; }
 [ -f "$NT40/RASPI/obj/gen/ksarm.h" ] && [ -f "$NT40/RASPI/obj/libcntpr.lib" ] || { echo "make-execlink: build ksarm.h and the C run-time first (make-ksarm.sh, ../crt/make-crt.sh)"; exit 1; }

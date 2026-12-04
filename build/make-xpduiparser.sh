@@ -16,6 +16,7 @@
 # Usage:  build/make-xpduiparser.sh        (on the host: needs bison and flex)
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 C=windows/advcore/duser/directui/engine/parser
 S=$W/../XPSP1/$C; G=$W/RASPI/obj/xp/gen/$C; T=$(mktemp -d)

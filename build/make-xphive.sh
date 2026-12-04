@@ -12,6 +12,7 @@
 # Needs:  tools/make-tools.sh and tools/hive/make-hives.sh (RCPP, REGINI and HIVEDMP in obj/host)
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 for t in RCPP REGINI HIVEDMP; do
     [ -f "$W/RASPI/obj/host/$t.EXE" ] || { echo "make-xphive: no obj/host/$t.EXE (tools/make-tools.sh, tools/hive/make-hives.sh)"; exit 1; }

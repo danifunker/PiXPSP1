@@ -12,6 +12,7 @@
 # Output: obj/xp/kernel/<variant>/ntoskrnl.exe (ntkrnlmp.exe), its map and import library.
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 VAR=${1:-up}
 

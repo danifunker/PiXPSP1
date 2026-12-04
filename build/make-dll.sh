@@ -17,6 +17,7 @@
 #         IMPLIB=1 ROOT=/work/private ./make-dll.sh ntos/w32/ntuser/client/daytona # the import library alone
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 NT40="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-dll.sh COMPONENT}
 

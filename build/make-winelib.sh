@@ -12,6 +12,7 @@
 #         ONLY="fdi.c" ...  those sources alone, their messages shown (of a library: ONLY="libs/xml2/xmlIO.c")
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 MOD=${1:?usage: make-winelib.sh dlls/NAME [libs/NAME...]}; shift
 # (the tree of Wine: the files of it the repository carries, third_party/wine (tools/wine-vendor.sh puts
