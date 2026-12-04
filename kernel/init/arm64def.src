@@ -1,21 +1,35 @@
     ExAcquireFastMutex
     ExReleaseFastMutex
     ExTryToAcquireFastMutex
-    ExArmInterlockedDecrementLong
-    ExArmInterlockedIncrementLong
-    ExArmInterlockedExchangeUlong
-    ExpInterlockedCompareExchange64
     ExpInterlockedFlushSList
-    ExInterlockedFlushSList
+    ExInterlockedFlushSList = ExpInterlockedFlushSList
     ExpInterlockedPopEntrySList
     ExpInterlockedPushEntrySList
-    InterlockedIncrement
-    InterlockedDecrement
-    InterlockedExchange
-    InterlockedCompareExchange
-    InterlockedExchangeAdd
-    InterlockedPopEntrySList
-    InterlockedPushEntrySList
+    InterlockedIncrement = _InterlockedIncrement
+    InterlockedDecrement = _InterlockedDecrement
+    InterlockedExchange = _InterlockedExchange
+    InterlockedCompareExchange = _InterlockedCompareExchange
+    InterlockedExchangeAdd = _InterlockedExchangeAdd
+    _InterlockedIncrement
+    _InterlockedDecrement
+    _InterlockedExchange
+    _InterlockedExchangeAdd
+    _InterlockedCompareExchange
+    _InterlockedAnd
+    _InterlockedOr
+    _InterlockedXor
+    _InterlockedIncrement64
+    _InterlockedDecrement64
+    _InterlockedExchange64
+    _InterlockedExchangeAdd64
+    _InterlockedCompareExchange64
+    _InterlockedAnd64
+    _InterlockedOr64
+    _InterlockedXor64
+    _InterlockedExchangePointer
+    _InterlockedCompareExchangePointer
+    InterlockedPopEntrySList = ExpInterlockedPopEntrySList
+    InterlockedPushEntrySList = ExpInterlockedPushEntrySList
     InterlockedPushListSList
     KeAcquireSpinLock
     KeAcquireSpinLockRaiseToDpc
@@ -38,33 +52,17 @@
     KeFlushIoBuffers
     KeIpiInterrupt
     KiIpiGenericCall
-    KiIpiSendPacket
     KiRequestSoftwareInterrupt
     KeSaveFloatingPointState
     KeRestoreFloatingPointState
-    KeNumberProcessIds CONSTANT // Data - use pointer for access
     MmLockPagableImageSection=MmLockPagableDataSection
     __C_specific_handler
-    __jump_unwind
+    _local_unwind
     RtlCaptureContext
+    RtlRestoreContext
     RtlLookupFunctionEntry
     RtlVirtualUnwind
-    RtlUnwind2
-    RtlConvertLongToLargeInteger = _RtlConvertLongToLargeInteger
-    RtlConvertUlongToLargeInteger = _RtlConvertUlongToLargeInteger
-    RtlEnlargedIntegerMultiply = _RtlEnlargedIntegerMultiply
-    RtlEnlargedUnsignedDivide = _RtlEnlargedUnsignedDivide
-    RtlEnlargedUnsignedMultiply = _RtlEnlargedUnsignedMultiply
-    RtlExtendedIntegerMultiply
-    RtlExtendedLargeIntegerDivide
-    RtlExtendedMagicDivide
-    RtlLargeIntegerAdd = _RtlLargeIntegerAdd
-    RtlLargeIntegerArithmeticShift = _RtlLargeIntegerArithmeticShift
-    RtlLargeIntegerDivide
-    RtlLargeIntegerNegate = _RtlLargeIntegerNegate
-    RtlLargeIntegerShiftLeft = _RtlLargeIntegerShiftLeft
-    RtlLargeIntegerShiftRight = _RtlLargeIntegerShiftRight
-    RtlLargeIntegerSubtract = _RtlLargeIntegerSubtract
+    RtlUnwindEx
     memcmp
     memcpy
     memmove
@@ -73,10 +71,4 @@
     strcmp
     strcpy
     strlen
-    __rt_sdiv
-    __rt_udiv
-    __rt_sdiv64
-    __rt_udiv64
-    __rt_srsh
-    __rt_ursh
     __chkstk
