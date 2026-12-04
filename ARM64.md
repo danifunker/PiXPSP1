@@ -82,8 +82,45 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    four frame shapes and exceptions through filters, termination handlers and handlers pass. Not exercised
    there: an exception inside a prologue or an epilogue, a collided unwind, a nested exception. Not written:
    long jump in `RtlRestoreContext` (with the C run-time's setjmp), the user mode trampolines
-   (`trampoln.asm`, with ntdll). Then: `ke\arm64` (start, traps, system calls, context switch, interrupts),
-   `rtl\arm64` (unwinding, exception dispatch), `mm\arm64`, the HAL; phase 1 to the session manager.
+   (`trampoln.asm`, with ntdll).
+
+   **The kernel builds and starts (2026-12-04).** All 23 components of `base\ntos` compile for ARM64 and
+   `build/make-xpkernel.sh` links ntoskrnl.exe with nothing unresolved but what it imports from the HAL,
+   kdcom and bootvid. `tools/a64krn/run.sh` boots it with the real loader under EDK2 in QEMU, with
+   stand-ins for those three that trace their calls on the serial port: the loader loads the kernel,
+   `KiSystemStartup`, `KiArm64Initialize` and `KiInitializeKernel` run, the executive's phase 0 calls
+   `HalInitSystem`, and memory management's initialization then takes a fault it cannot serve
+   (`MiInitMachineDependent`, on a page directory entry): **that is where it stops, and what is next**.
+   What is written, none of it exercised beyond that point:
+   - `ke\arm64`: start.asm; trap.asm (the vectors, trap frames, exception and interrupt dispatch, the
+     system service dispatcher, `NtContinue`, `NtRaiseException`, the exit); trapc.c (aborts to memory
+     management, breakpoints and the other exceptions by their syndrome); irql.asm (the 32-bit port's
+     IRQL in the PCR, software interrupts by request bits); ctxswc.c (the context switch, the dispatch
+     interrupt, the DPC list and the idle loop in C around `KiSwapStacks` of miscs.asm); callout.asm (the
+     callback to user mode, `KeSwitchKernelStack`); tbarm64.c; intsupc.c; lockc.c; kearm64.c; the service
+     stub and table templates; and the 32-bit port's C files brought over (initkr.c, exceptn.c, thredini.c,
+     apcuser.c, callback.c, clock.c, intobj.c, flush.c, dmpstate.c, buserror.c, queuelock.c, mpipi.c).
+     **Uniprocessor only**: ctxswc.c refuses to compile otherwise, allproc.c still has the 32-bit start
+     of the other processors.
+   - `mm\arm64`: miarm64.h (AMD64's header with the page table entry of AArch64, its comment says how:
+     software dirty and access bits the way the multiprocessor x86 kernel keeps its dirty bit, no large
+     pages, no working set index in the entry), dataarm64.c, initarm64.c (AMD64's, large pages off; **not
+     yet adapted to what the ARM64 loader hands over**, which is the stop above).
+   - `ex\arm64`, `kd64\arm64`, `ps\arm64`, `config\arm64`, `lpc\arm64`, `po\arm64`: the 32-bit port's
+     files adapted, the hot data with AMD64's widths, the checksum in C.
+   - `rtl\arm64\interlck.asm`: the compiler of this build (19.44) does not expand the interlocked
+     intrinsics in line on ARM64 but calls functions of their names; these are the functions, which the
+     kernel also exports. Every image built for ARM64 needs them from somewhere.
+   - A trap saves all the floating registers in its trap frame; the frame of a system service saves
+     none and is told by its fault status (`KI_SERVICE_FRAME`); a context set in a frame makes it a
+     full one.
+   - No address space identifiers: a change of address space flushes the translation buffer. Flushes
+     use the instructions the processors broadcast themselves, so there is no interprocessor
+     interrupt for them.
+
+   Then: memory management's start on the loader's tables, the HAL (interrupt controller, timer, serial
+   port: `tools/a64krn/stand.c` lists what the kernel imports), kdcom, bootvid; phase 1 to the session
+   manager.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.
@@ -176,10 +213,9 @@ reach the source trees as `work/..`), which leaves the fast disk to the 64-bit b
 - **A 64-bit MIDL and type libraries.** The 32-bit build takes type libraries from the x86 CD; 64-bit ones
   must be generated.
 - **The Pi's UEFI firmware on the Pi 5** and what its ACPI tables describe.
-- **The working set index in a page table entry.** `HARDWARE_PTE` (arm64.h) keeps AMD64's software field
-  in bits 59 to 62. In an entry that points at a table those bits are the hierarchical permissions of the
-  processor (ARMv8.0 cannot turn them off), and memory management writes the field in such entries too (a
-  page table page is in a working set). `mm\arm64` must keep the index elsewhere, as x86 does (the PFN
-  entry), or the header must change before the memory manager is built.
-- **Which pieces of the 32-bit port are not 64-bit clean**: the W2K winlogon, the modules from Wine, pixpd3d8,
+- **The working set index in a page table entry: settled (2026-12-04).** It is not kept there
+  (miarm64.h, as x86 without PAE): `_HARDWARE_PTE_WORKING_SET_BITS` should become 0 in arm64.h and the
+  field of `HARDWARE_PTE` reserved, which is still to be done; the memory manager's own entry
+  (`MMPTE_HARDWARE`) has no such field already.
+$1**Which pieces of the 32-bit port are not 64-bit clean**: the W2K winlogon, the modules from Wine, pixpd3d8,
   the port's own drivers.

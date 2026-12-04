@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# The first test of the ARM64 kernel: the real ntoskrnl.exe, loaded by the real loader under EDK2 in QEMU's
+# virt machine, with stand-ins for hal.dll, kdcom.dll and bootvid.dll (stand.c) that say on the serial port
+# which of their functions the kernel calls, and print what the kernel displays. It shows how far the
+# kernel's initialization gets and where it stops; it is not a pass or fail test yet.
+#   tools/a64krn/run.sh              prints the serial output after the loader
+#   A64KRN_SECONDS=60 ...            how long to let it run (default 40)
+#   A64KRN_QEMU="-d int" ...         more of QEMU's arguments (its log is in the test's directory, qemu.log)
+#   A64KRN_STANDIN_LIBS=1 ...        put the stand-ins' import libraries in the mirror over whatever is there
+# Needs what tools/a64ldr/run.sh needs, and the kernel's libraries in the ARM64 mirror (build/make-xplib.sh
+# of each, as build/make-xpkernel.sh names them). The import libraries of the three stand-ins are put in
+# the mirror's obj/xp/lib where there are none, for the kernel to link with: the real images' replace them.
+set -uo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+. "$HERE/../../build/local.conf"
+W6=$PIXP_BUILD/work64/RASPI
+T=$PIXP_BUILD/tmp/a64krn; S=$T/esp/WINDOWS/system32
+mkdir -p "$T/esp/EFI/BOOT" "$S/config" "$S/drivers" "$T/esp/WINDOWS/SYSTEM" "$T/out"
+[ -f "$W6/obj/xp/image/osloader.efi" ] || { echo "a64krn: no osloader.efi in the ARM64 mirror (build/make-xposloader.sh)"; exit 1; }
+HIVE=$PIXP_BUILD/work/RASPI/obj/xp/hives/SYSTEM
+[ -f "$HIVE" ] || { echo "a64krn: no SYSTEM hive in the 32-bit mirror (build/make-xphive.sh)"; exit 1; }
+CD=$PIXP_BUILD/xpcd/files
+for f in c_1252.nls c_437.nls l_intl.nls; do cp "$CD/$f" "$S/" || exit 1; done
+cp "$CD/vgaoem.fon" "$T/esp/WINDOWS/SYSTEM/" || exit 1
+cp "$HIVE" "$S/config/system"
+cp "$W6/obj/xp/image/osloader.efi" "$T/esp/EFI/BOOT/BOOTAA64.EFI"
+printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\r\n[operating systems]\r\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="PiXP on ARM64 (kernel test)" /fastdetect\r\n' > "$T/esp/boot.ini"
+
+mkdir -p "$W6/tools/a64krn" && cp "$HERE/stand.c" "$W6/tools/a64krn/"
+cd "$W6/build" && . ./arch.sh
+W="$(cd ../.. && pwd)"
+docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+set -u
+. ./msvc.sh > /tmp/msvc.log 2>&1
+cl -nologo -c -Zl -GS- -O2 -Fo/tmp/stand.obj /work/RASPI/tools/a64krn/stand.c > /out/stand.log 2>&1 || { cat /out/stand.log; exit 1; }
+exports() { grep -o "^STUB([A-Za-z0-9]*\|^QUIET([A-Za-z0-9]*\|^[A-Za-z0-9]* ($" /work/RASPI/tools/a64krn/stand.c | sed "s/^STUB(//; s/^QUIET(//; s/ (\$//" | grep "^$1" | sed "s/^/-export:/" | tr "\n" " "; }
+for d in "hal Hal|Ke" "kdcom Kd" "bootvid Vid"; do set -- $d
+  link -nologo -dll -machine:arm64 -subsystem:native -entry:StandEntry -nodefaultlib $(exports "\($(echo $2 | sed "s/|/\\\\|/g")\)") \
+      -out:/out/$1.dll -implib:/out/$1.lib /tmp/stand.obj > /out/$1.link.log 2>&1 || { cat /out/$1.link.log; exit 1; }
+  # (the import library of a stand-in is marked as one, and replaced by that of the next)
+  L=/work/RASPI/obj/xp/lib/$1.lib
+  if [ ! -f $L ] || [ -f $L.standin ] || [ "$FORCE" = 1 ]; then cp /out/$1.lib $L && : > $L.standin; fi
+done
+link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefaultlib \
+    -out:/out/driver.sys /tmp/stand.obj > /out/driver.link.log 2>&1 || { cat /out/driver.link.log; exit 1; }
+' < /dev/null > "$T/build.log" 2>&1 || { cat "$T/build.log"; exit 1; }
+
+(cd "$W6/build" && bash make-xpkernel.sh up) > "$T/kernel.log" 2>&1 || { tail -30 "$T/kernel.log"; exit 1; }
+cp "$W6/obj/xp/kernel/up/ntoskrnl.exe" "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
+for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
+
+rm -f "$T/ser.log"
+timeout "${A64KRN_SECONDS:-40}" qemu-system-aarch64 -M virt -cpu cortex-a72 -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \
+    -drive file=fat:rw:"$T/esp",format=raw,if=virtio -serial file:"$T/ser.log" -display none \
+    -D "$T/qemu.log" ${A64KRN_QEMU:-} > "$T/qemu.out" 2>&1
+tr -d '\r' < "$T/ser.log" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g; s/\x1b\[=3h//g' | grep -av "^\s*$" | sed -n '/BdsDxe: starting/,$p' | cut -c1-200 | tail -${A64KRN_LINES:-60}
