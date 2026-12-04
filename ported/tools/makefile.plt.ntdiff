@@ -1,10 +1,16 @@
 #ntdiff nt/tools/makefile.plt
+#crlf
 =1 1 303
 +# ARM (ARMv7-A, Thumb-2): the Raspberry Pi port
 +!IFNDEF ARM
 +ARM=0
++!ENDIF
++
++# ARM64 (AArch64): the 64-bit port, ARM64.md
++!IFNDEF ARM64
++ARM64=0
 =1 302 11
-+!IF !$(386) && !$(ARM)
++!IF !$(386) && !$(ARM) && !$(ARM64)
 =1 314 147
 +!elseif $(ARM)
 +
@@ -22,6 +28,20 @@
 +_NTTREE=$(_NTARMTREE)
 =1 373 7
 +MACHINE_TYPE=arm
++!elseif $(ARM64)
++
++# ARM64: a 64-bit machine after AMD64 in the kernel (four levels of page tables, unwinding by tables),
++# booted by EFI as IA64; Microsoft C for ARM64 and armasm64
++
++ASM_SUFFIX=asm
+=1 416 4
++TARGET_DEFINES=-DARM64 -D_ARM64_ -D_WIN64
++TARGET_DIRECTORY=arm64
+=1 393 6
++! ifdef _NTARM64TREE
++_NTTREE=$(_NTARM64TREE)
+=1 403 7
++MACHINE_TYPE=arm64
 =1 459 3
 +!error Must define the target as 386, mppc, ia64 or arm.
 =1 463 54
