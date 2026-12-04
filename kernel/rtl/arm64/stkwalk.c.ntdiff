@@ -1,0 +1,33 @@
+#ntdiff nt/base/ntos/rtl/amd64/stkwalk.c
+#crlf
+=1 1 173
++    FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 175 10
++                         ContextRecord.Pc,
+=1 186 10
++        FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 197 4
++            (ContextRecord.Sp < HighLimit)) {
+=1 202 3
++                             ContextRecord.Pc,
+=1 206 6
++            *CallersPc = (PVOID)ContextRecord.Pc;
+=1 213 6
++            FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 220 4
++                (ContextRecord.Sp < HighLimit)) {
+=1 225 3
++                                 ContextRecord.Pc,
+=1 229 6
++                *CallersCallersPc = (PVOID)ContextRecord.Pc;
+=1 236 62
++        while ((Index < Count) && (ContextRecord.Pc != 0)) {
+=1 299 6
++            FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 306 10
++                (ContextRecord.Sp < HighLimit)) {
+=1 225 3
++                                 ContextRecord.Pc,
+=1 229 6
++                Callers[Index] = (PVOID)ContextRecord.Pc;
+=1 328 21

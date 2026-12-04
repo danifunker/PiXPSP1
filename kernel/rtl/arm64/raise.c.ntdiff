@@ -1,0 +1,9 @@
+#ntdiff nt/base/ntos/rtl/amd64/raise.c
+#crlf
+=1 1 63
++    ControlPc = ContextRecord.Pc;
+=1 65 11
++        ExceptionRecord->ExceptionAddress = (PVOID)ContextRecord.Pc;
+=1 77 77
++    ExceptionRecord.ExceptionAddress = (PVOID)ContextRecord.Pc;
+=1 155 35

@@ -1,0 +1,22 @@
+!IF 0
+
+The ARM64 sources of the kernel's run-time library (rtl\up\amd64\sources): the unwinder (vunwind.c),
+exception dispatch and unwind (exdsptch.c, AMD64's), context, the C language handler.
+
+!ENDIF
+
+ARM64_SOURCES=..\byteswap.c           \
+              ..\arm64\capture.asm    \
+              ..\arm64\chandler.c     \
+              ..\arm64\chkstk.asm     \
+              ..\arm64\context.c      \
+              ..\arm64\debugstb.asm   \
+              ..\arm64\exdsptch.c     \
+              ..\lookup.c             \
+              ..\arm64\movemem.asm    \
+              ..\arm64\raise.c        \
+              ..\arm64\restore.c      \
+              ..\arm64\slist.asm      \
+              ..\arm64\stkwalk.c      \
+              ..\arm64\vunwind.c      \
+              ..\arm64\xcptmisc.asm
