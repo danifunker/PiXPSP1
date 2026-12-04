@@ -18,6 +18,7 @@
 # Usage:  build/make-xptscert.sh           # every module of the list that obj/xp/image has
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 for t in TSCRTADD.EXE TSCRTVFY.EXE imagehlp.dll msdbi60l.dll; do
     [ -f "$W/RASPI/obj/host/$t" ] || { echo "make-xptscert: no obj/host/$t (build/make-xplib.sh termsrv/tscert/tscrtadd, .../tscrtvfy, sdktools/debuggers/imagehlp/imagehlp, enduser/stuff/msdbi60l)"; exit 1; }

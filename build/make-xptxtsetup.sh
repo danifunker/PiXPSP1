@@ -13,6 +13,7 @@
 #         PIXPSETUP=1 build/make-xptxtsetup.sh   # the setup pass of the port, pixpsetup, in place of GUI setup
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 
 docker run --rm -e PIXPSETUP="${PIXPSETUP:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \

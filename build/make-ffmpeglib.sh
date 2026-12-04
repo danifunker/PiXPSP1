@@ -23,6 +23,7 @@
 #         ONLY="libavcodec/mpeg12dec.c" ...  those sources alone, their messages shown
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"; T="$(cd .. && pwd)"
 FFV=$T/third_party/ffmpeg; FF=${FFMPEG:-$FFV}
 [ -f "$FF/libavcodec/mpeg12dec.c" ] || { echo "make-ffmpeglib: no sources of FFmpeg in $FF"; exit 1; }

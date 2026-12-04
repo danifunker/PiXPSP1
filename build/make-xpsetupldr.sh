@@ -13,6 +13,7 @@
 # Needs the libraries: build/make-xplib.sh base/boot/setup/daytona, and those of make-xposloader.sh.
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 
 docker run --rm -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \

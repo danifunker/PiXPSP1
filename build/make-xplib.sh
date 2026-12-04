@@ -27,6 +27,7 @@
 #                                                        # that is not built yet, winsta of user32
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-xplib.sh COMPONENT (of the XP tree: base/ntos/rtl/up)}
 # The component by the names of the tree, whatever case the caller wrote: a sources file names its

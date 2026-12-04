@@ -18,6 +18,7 @@
 #         FORCE=1 compiles everything again
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"; T="$(cd .. && pwd)"
 MESA=${MESA:-$HOME/pixp-src/mesa/mesa-24.0.9}; MESAGEN=${MESAGEN:-$HOME/pixp-build/mesa-gen/build}
 [ -f "$MESA/src/mesa/main/context.c" ] || { echo "make-mesalib: no tree of Mesa in $MESA"; exit 1; }

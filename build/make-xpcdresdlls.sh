@@ -10,6 +10,7 @@
 #         from its I386 into pixp-build/xpcd/cdres, expanded
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 # (the CD: XPISO, else the link of the build directory, build/set-trees.sh)
 ISO=${XPISO:-$W/../xp-cd.iso}

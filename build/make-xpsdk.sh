@@ -17,6 +17,7 @@
 # Usage:  build/make-xpsdk.sh
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 docker run --rm -e TEST="${TEST:-1}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u

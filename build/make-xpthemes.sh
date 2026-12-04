@@ -13,6 +13,7 @@
 #         -> obj/xp/image/luna.mst, which the setup card takes before the file of the CD
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 R="$(cd .. && pwd)"
 W="$(cd ../.. && pwd)"
 NT=${NTROOT:-$(cd ../../.. && pwd)/scratch/ntroot}/nt

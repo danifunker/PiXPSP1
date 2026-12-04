@@ -13,6 +13,7 @@
 # Usage:  build/make-xpasms.sh [COMPONENT...]     default: those of the list below
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 # the assemblies the port builds so far
 [ $# -gt 0 ] || set -- shell/comctl32/v6/multilingual shell/comctl32/policy_6.0/xpsp1/regular \

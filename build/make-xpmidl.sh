@@ -12,6 +12,7 @@
 # Usage:  build/make-xpmidl.sh          # -> obj/host/XPMIDL.EXE, obj/host/MIDLC.EXE
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 
 docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \

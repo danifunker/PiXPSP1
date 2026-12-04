@@ -15,6 +15,7 @@
 #         NTTARGET_SKIP="obj/arm/x.exe ..." ...                   # targets the caller makes (nttarget.sh)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 NT40="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-exe.sh COMPONENT PROGRAM}
 PROG=${2:?usage: make-exe.sh COMPONENT PROGRAM}

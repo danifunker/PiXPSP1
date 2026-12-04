@@ -24,6 +24,7 @@
 #                                             or this script is newer; FORCE=1 compiles everything)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 T="$(cd .. && pwd)"
 [ -f "$T/third_party/box86/src/dynarec/dynarec_arm.c" ] || { echo "make-arm32lib: no sources of Box86 in third_party/box86"; exit 1; }
 docker image inspect pixp-clang > /dev/null 2>&1 || { echo "make-arm32lib: no image pixp-clang (see the head of this script)"; exit 1; }

@@ -10,6 +10,7 @@
 #         -> obj/xp/image/mzimeja.ime, imepad.exe, ime_setup32.exe, dict_compile.exe
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 W="$(cd ../.. && pwd)"
 MZ=${MZIMEJA:-$(readlink -f "$W/../mzimeja" 2>/dev/null)}
 [ -d "$MZ/ime" ] || { echo "make-mzimeja: no tree of mzimeja ($W/../mzimeja; build/local.conf MZIMEJA)"; exit 1; }

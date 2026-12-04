@@ -23,6 +23,7 @@
 # Needs obj/ntoskrnl.lib from make-execlink.sh and obj/hal.lib from make-hal.sh.
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 NT40="$(cd ../.. && pwd)"
 COMP=${1:?usage: make-driver.sh COMPONENT}
 [ -f "$NT40/RASPI/obj/ntoskrnl.lib" ] || { echo "run make-execlink.sh first"; exit 1; }

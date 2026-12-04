@@ -4,6 +4,7 @@
 # names of kernel32.def (and the 64-bit arithmetic of ntdll.dll: ntdll.def).   obj/xp/arm32test/NAME.exe
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. ./arch.sh
 T="$(cd .. && pwd)"
 mkdir -p "$T/obj/xp/arm32test"
 docker run --rm --user "$(id -u):$(id -g)" -v "$T":/r -w /r/ported/base/arm32/test pixp-clang bash -c '
