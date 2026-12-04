@@ -1,0 +1,36 @@
+#ntdiff private/ntos/ke/mips/xxmpipi.c private/ntos/ke/alpha/ipi.c
+=1 1 6
++    mpipi.c
+=1 8 3
++    This module implements the ARM specific MP routines (the ARM KE\MIPS\
++    XXMPIPI.C): the processor state save and restore used by bug check and
++    the debugger, and the interprocessor request service.
+=1 12 134
++    PKSPECIAL_REGISTERS Special = &ProcessorState->SpecialRegisters;
++
++    //
++    // ARM64 port: save the system control and translation registers, the
++    // state of the last exception and the thread registers (MIPS saves its
++    // TB entries).
++    //
++
++    Special->Sctlr = _ReadStatusReg(ARM64_SCTLR_EL1);
++    Special->Ttbr0 = _ReadStatusReg(ARM64_TTBR0_EL1);
++    Special->Ttbr1 = _ReadStatusReg(ARM64_TTBR1_EL1);
++    Special->Tcr = _ReadStatusReg(ARM64_TCR_EL1);
++    Special->Mair = _ReadStatusReg(ARM64_MAIR_EL1);
++    Special->Vbar = _ReadStatusReg(ARM64_VBAR_EL1);
++    Special->Elr = _ReadStatusReg(ARM64_ELR_EL1);
++    Special->Spsr = _ReadStatusReg(ARM64_SPSR_EL1);
++    Special->Esr = _ReadStatusReg(ARM64_ESR_EL1);
++    Special->Far = _ReadStatusReg(ARM64_FAR_EL1);
++    Special->SpEl0 = _ReadStatusReg(ARM64_SP_EL0);
++    Special->TpidrEl0 = _ReadStatusReg(ARM64_TPIDR_EL0);
++    Special->TpidrroEl0 = _ReadStatusReg(ARM64_TPIDRRO_EL0);
++    Special->TpidrEl1 = _ReadStatusReg(ARM64_TPIDR_EL1);
++    Special->Cpacr = _ReadStatusReg(ARM64_CPACR_EL1);
++    Special->Contextidr = _ReadStatusReg(ARM64_CONTEXTIDR_EL1);
++    return;
++}
++
+=1 158 52

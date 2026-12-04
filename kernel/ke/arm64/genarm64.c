@@ -304,6 +304,38 @@ GEN_ASSERT((sizeof(KTRAP_FRAME) & 15) == 0 && (sizeof(KEXCEPTION_FRAME) & 15) ==
     OFF(PrDirectoryTableBase, KPROCESS, DirectoryTableBase);
 
     //
+    // What the trap, system service and startup code of the kernel names
+    // (ke\arm64 trap.asm, start.asm, miscs.asm, callout.asm).
+    //
+
+    DEF(UserMode, UserMode);
+    DEF(KernelMode, KernelMode);
+    DEF(NO_USER_MODE_CONTEXT, NO_USER_MODE_CONTEXT);
+    DEF(STATUS_INVALID_SYSTEM_SERVICE, STATUS_INVALID_SYSTEM_SERVICE);
+    DEF(STATUS_NO_CALLBACK_ACTIVE, STATUS_NO_CALLBACK_ACTIVE);
+    DEF(TRAP_CAUSE_UNKNOWN, TRAP_CAUSE_UNKNOWN);
+    DEF(KI_SERVICE_FRAME_STATUS, KI_SERVICE_FRAME_STATUS);
+    OFF(LpbKernelStack, LOADER_PARAMETER_BLOCK, KernelStack);
+    OFF(LpbPrcb, LOADER_PARAMETER_BLOCK, Prcb);
+    OFF(InDispatchAddress, KINTERRUPT, DispatchAddress);
+    OFF(InDispatchCode, KINTERRUPT, DispatchCode);
+    OFF(AsProcess, KAPC_STATE, Process);
+    OFF(AsKernelApcPending, KAPC_STATE, KernelApcPending);
+    OFF(AsUserApcPending, KAPC_STATE, UserApcPending);
+    OFF(ThWaitIrql, KTHREAD, WaitIrql);
+    OFF(ThAlerted, KTHREAD, Alerted);
+    OFF(ThLargeStack, KTHREAD, LargeStack);
+    DEF(SERVICE_NUMBER_MASK, SERVICE_NUMBER_MASK);
+    DEF(SERVICE_TABLE_SHIFT, SERVICE_TABLE_SHIFT);
+    DEF(SERVICE_TABLE_MASK, SERVICE_TABLE_MASK);
+    DEF(SERVICE_TABLE_TEST, SERVICE_TABLE_TEST);
+    OFF(SdBase, KSERVICE_TABLE_DESCRIPTOR, Base);
+    OFF(SdCount, KSERVICE_TABLE_DESCRIPTOR, Count);
+    OFF(SdLimit, KSERVICE_TABLE_DESCRIPTOR, Limit);
+    OFF(SdNumber, KSERVICE_TABLE_DESCRIPTOR, Number);
+    OFF(TeGdiBatchCount, TEB, GdiBatchCount);
+
+    //
     // Singly linked list header.
     //
 

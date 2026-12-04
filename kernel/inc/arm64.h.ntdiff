@@ -429,6 +429,20 @@
 +    } u;
 +    NEON128 V[32];
 =4 2077 5
++
++//
++// The trap frame of a system service does not hold the floating registers:
++// the procedure call standard keeps none of them across the call but the
++// low halves of v8 - v15, which are in the exception frame below the trap
++// frame. Such a frame has the exception syndrome of the service call as its
++// fault status (the dispatcher stores it also for a service called in
++// kernel mode). Once the context of the thread is set in the frame it holds
++// all of them, and the exit loads them.
++//
++
++#define KI_SERVICE_FRAME_STATUS 0x54000000
++#define KI_SERVICE_FRAME(TrapFrame) (((TrapFrame)->FaultStatus >> 26) == 0x15)
++#define KI_SET_FULL_FRAME(TrapFrame) ((TrapFrame)->FaultStatus = 0)
 =3 1092 6
 +    ULONG64 D8;                     // saved floating registers d8 - d15
 +    ULONG64 D9;                     //

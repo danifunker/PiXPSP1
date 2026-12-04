@@ -1,6 +1,6 @@
 #ntdiff nt/base/ntos/ke/ki.h
 =1 1 232
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 234 833
-+#if defined(_IA64_) || defined(_ARM_)
++#if defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 1068 86

@@ -1,0 +1,30 @@
+#ntdiff private/ntos/ke/mips/apcuser.c private/ntos/ke/alpha/apcuser.c
+=1 1 11
++    a user mode APC (the ARM port of KE\MIPS\APCUSER.C).
+=1 17 5
+=1 24 3
++
+=1 28 42
++    ULONG64 UserStack;
+=2 75 22
++        UserStack = (ContextRecord.Sp & (~15)) - Length;
+=1 94 6
++        ProbeForWrite((PCHAR)UserStack, Length, 16);
++        RtlMoveMemory((PVOID)UserStack, &ContextRecord, sizeof(CONTEXT));
++
++        //
++        // Set the address of the user APC routine, the APC parameters, and
++        // the new stack pointer in the current trap frame. Set the
++        // continuation address so control will be transfered to the user APC
++        // dispatcher.
++        //
++
++        TrapFrame->Sp = UserStack;
++        TrapFrame->X0 = (ULONG64)NormalContext;
++        TrapFrame->X1 = (ULONG64)SystemArgument1;
++        TrapFrame->X2 = (ULONG64)SystemArgument2;
++        TrapFrame->X3 = (ULONG64)NormalRoutine;
++        TrapFrame->Pc = (ULONG64)KeUserApcDispatcher;
+=1 117 14
++        ExceptionRecord.ExceptionAddress = (PVOID)(TrapFrame->Pc);
+=1 132 9

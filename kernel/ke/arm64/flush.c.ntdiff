@@ -1,0 +1,44 @@
+#ntdiff private/ntos/ke/mips/flush.c
+=1 1 13
++    ARM port of KE\MIPS\FLUSH.C: a range of the instruction cache is swept
++    by virtual address on the current processor only, as on the PowerPC
++    (KE\PPC\FLUSH.C). The multiprocessing extensions broadcast cache
++    maintenance by address to every processor of the inner shareable domain,
++    where all memory is, while a target of an interprocessor request would
++    reach the address in the address space it runs, in which a user address
++    is not mapped. The whole caches are swept by set and way, which is not
++    broadcast, on every processor as on MIPS.
+=1 13 45
+=1 66 83
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 150 56
++    HalChangeColorPage(NewColor, OldColor, (ULONG_PTR)PageFrame);
+=1 207 76
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 284 128
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 413 96
+=1 511 5
++    // instruction cache, then sweep the entire instruction cache on every
++    // processor.
+=1 521 3
++        KeSweepIcache(AllProcessors);
+=1 710 4
++    // Write the range back from the data cache to the point of unification
++    // and invalidate it in the instruction cache, at the caller's IRQL: the
++    // operations reach every processor, and a fault on the range is taken
++    // where the caller expects it (NtFlushInstructionCache).
++    //
++
++    Offset = (ULONG)((ULONG_PTR)BaseAddress & PCR->IcacheAlignment);
++    HalSweepIcacheRange((PVOID)((ULONG_PTR)BaseAddress & ~(ULONG_PTR)PCR->IcacheAlignment),
+=1 559 2
+=1 643 92
++                        (PVOID)((ULONG_PTR)ReadOperation),
++                        (PVOID)((ULONG_PTR)DmaOperation));
+=1 737 18
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 756 56
++                      (BOOLEAN)((ULONG_PTR)ReadOperation),
++                      (BOOLEAN)((ULONG_PTR)DmaOperation));
+=1 638 7

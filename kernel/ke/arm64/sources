@@ -1,0 +1,30 @@
+!IF 0
+
+The ARM64 sources of the kernel (the 32-bit port's ke\arm\sources).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\allproc.c \
+              ..\arm64\apcuser.c \
+              ..\arm64\buserror.c \
+              ..\arm64\callback.c \
+              ..\arm64\clock.c \
+              ..\arm64\ctxswc.c \
+              ..\arm64\dmpstate.c \
+              ..\arm64\exceptn.c \
+              ..\arm64\flush.c \
+              ..\arm64\initkr.c \
+              ..\arm64\intobj.c \
+              ..\arm64\intsupc.c \
+              ..\arm64\irql.asm \
+              ..\arm64\kearm64.c \
+              ..\arm64\miscs.asm \
+              ..\arm64\mpipi.c \
+              ..\arm64\queuelock.c \
+              ..\arm64\start.asm \
+              ..\arm64\tbarm64.c \
+              ..\arm64\thredini.c \
+              ..\arm64\timindex.c \
+              ..\arm64\trap.asm \
+              ..\arm64\trapc.c \
+              ..\aligntrk.c
