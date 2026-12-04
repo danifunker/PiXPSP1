@@ -44,12 +44,14 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    (EDK2 of QEMU 11.1) and reports EL1.
 1. **Build system.** The switch is in (2026-12-04): `build/arch.sh`, `msvc.sh` (`A`, `AU`, `MACH`), the makefile
    scripts, `makefile.plt`/`makefile.def` with an ARM64 branch and `arm64mk.inc`; `srcmacro.sh` gives a component
-   `-D_WIN64 -D_ARM64_=1 -DARM64=1`, `TARGET_DIRECTORY=arm64`, `obj\arm64`. **Not done:** the headers
-   (`ntarm64.w`/`nxarm64.w` for winnt.h and nt.h beside `ntarm.w`, `ntos\inc\arm64.h`, the `_ARM64_` cases of
-   ntdef.h, ntrtl.h, ke.h, mi.h ...), `xpgen.sh` and `make-ksarm.sh` (ksarm64.h) for the machine, the scripts
-   that still write `arm` (make-dll.sh, make-exe.sh, make-driver.sh, make-xpkernel.sh, the loaders), and the
-   use of the assembler macros `kxarm64.h`/`kxarm64unw.h` (Windows SDK, ARM64 desktop headers: in the kits since
-   2026-12-04, by `build/get-msvc-arm64.sh`).
+   `-D_WIN64 -D_ARM64_=1 -DARM64=1`, `TARGET_DIRECTORY=arm64`, `obj\arm64`. The headers are in (2026-12-04): `ntarm64.w` and
+   `nxarm64.w` (CONTEXT, the function table and unwind types, the intrinsics, the TEB in x18) beside `ntarm.w`,
+   `ntos\inc\arm64.h` (the PCR, the frames, the page table entry, the address space of AMD64), and the ARM64
+   cases of ntdef, ntrtl, ntimage, ntpsapi, ntxcapi, mce, ex.h, hal.h, ke.h, io.h, ps.h, perf.h; the header pass
+   (`xpgen.sh`) runs in the ARM64 mirror and `ntos.h` compiles. **Not done:** `make-ksarm.sh` (ksarm64.h) for the
+   machine, the scripts that still write `arm` (make-dll.sh, make-exe.sh, make-driver.sh, make-xpkernel.sh, the
+   loaders), and the use of the assembler macros `kxarm64.h`/`kxarm64unw.h` (in the kits, by
+   `build/get-msvc-arm64.sh`).
 2. **Loader.** `base\boot\efi` for ARM64: file systems, the hive, the boot drivers, the loader block, the
    page tables, the jump.
 3. **Kernel to the first thread.** `ke\arm64` (start, traps, system calls, context switch, interrupts),
@@ -57,6 +59,21 @@ This file is the design and the state of it. Per-processor cases still go to `AR
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.
+
+## The kernel's shape
+
+Two models meet in `ntos\inc\arm64.h`, and the rule for a case in shared kernel code follows from them:
+
+- **What is the processor's follows the 32-bit port** (`_ARM_` cases get an ARM64 twin): the PCR in a system
+  register (`TPIDR_EL1`), the current thread in `TPIDRRO_EL0`, IRQL kept by the kernel with the HAL's interrupt
+  controller behind `PCR->InterruptRoutine`, exception and trap frames, cache and barrier functions.
+- **What is the 64-bit system's follows AMD64** (`_AMD64_` cases get an ARM64 twin): four levels of page
+  tables that the processor walks itself, mapped onto themselves at AMD64's addresses, the layout of the
+  address space, `KeTickCount` and the times as one 64-bit quantity, the function table and unwinding types.
+- **One top level table for both halves.** `TTBR0_EL1` is the process's top level table and `TTBR1_EL1` its
+  second half (47 bits each side), so the table is AMD64's PML4 and `mm\amd64` applies as it is.
+- **The trap frame holds all of v0-v31**: the calling standard keeps only the low halves of v8-v15 and the
+  compiler uses the registers in the kernel.
 
 ## Build
 

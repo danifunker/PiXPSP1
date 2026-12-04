@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/inc/ps.h
+#crlf
+=1 1 959
++#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 961 1135

@@ -13,6 +13,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/stamp.sh"
 export CJ=${CJ:-12}
 # the port's versions of NT files from their edit scripts first, so that their times count
+. "$(dirname "${BASH_SOURCE[0]}")/arch.sh"
 docker run --rm -v "$R/..":/work -v "$R/../../nt35":/nt35:ro -v "$R/../../XPSP1":/XPSP1:ro -v "$R/../../XPSP1":/work/nt:ro -v "$R/../../w2k":/work/w2k:ro -v "$R/../../ws03":/work/ws03:ro -v "$R/../../nt40/private":/work/private:ro -v "$R/../../nt40/public":/work/public:ro --entrypoint perl tenox7/msvc-arm32 /work/RASPI/tools/ntdiff.pl apply /work /work/RASPI
 
 # the tools (with the header pass, and the C run-time and import libraries they link when

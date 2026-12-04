@@ -1,6 +1,9 @@
 #ntdiff nt/base/published/sources
+#crlf
 =1 1 94
 +    {ntarm.w=$(SDK_INC_PATH)\ntarm.h;$(DDK_INC_PATH)\ntarm.h} \
++    {ntarm64.w=$(SDK_INC_PATH)\ntarm64.h;$(DDK_INC_PATH)\ntarm64.h} \
 =1 95 26
 +    {nxarm.w=$(SDK_INC_PATH)\nxarm.h}\
++    {nxarm64.w=$(SDK_INC_PATH)\nxarm64.h}\
 =1 121 161

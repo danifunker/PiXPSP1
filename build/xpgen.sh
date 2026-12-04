@@ -48,10 +48,10 @@ publish() { local f=$1 t; shift; for t; do mkdir -p $(dirname $(togen $t)); cp $
 #    include from base\published\$(O); made by XP's genlvl (tools/make-tools.sh) into $(O) of
 #    the view (obj\arm) in gen.
 O=$G/obj/base/published
-mkdir -p $O $G/base/published/obj/arm
-$HOST genlvl -t $G/base/published/obj/arm $V/base/published > $G/obj/genlvl.log 2>&1 &&
-    [ -s $G/base/published/obj/arm/dpfilter.h ] || { cat $G/obj/genlvl.log >&2; exit 1; }
-cp $G/base/published/obj/arm/dpfilter.h $O/
+mkdir -p $O $G/base/published/obj/${A:-arm}
+$HOST genlvl -t $G/base/published/obj/${A:-arm} $V/base/published > $G/obj/genlvl.log 2>&1 &&
+    [ -s $G/base/published/obj/${A:-arm}/dpfilter.h ] || { cat $G/obj/genlvl.log >&2; exit 1; }
+cp $G/base/published/obj/${A:-arm}/dpfilter.h $O/
 #    And the message files of its SOURCES, ntstatus.mc and winerror.mc, as build.exe compiles them
 #    there with its MC_FLAGS (-b): the resource scripts ntstatus.rc and winerror.rc and the message
 #    tables they name, ntstatus_msg00001.bin and winerror_msg00001.bin, which the resources of ntdll
@@ -62,10 +62,10 @@ for m in ntstatus winerror; do
     $HOST mc -U -h $G/obj/mc -r $G/obj/mc $V/base/published/$m.mc > $G/obj/mc.log 2>&1 &&
         [ -s $G/obj/mc/$m.rc ] || { cat $G/obj/mc.log >&2; exit 1; }
     for b in $G/obj/mc/[Mm][Ss][Gg]*.[Bb][Ii][Nn]; do
-        n=$(basename $b | tr A-Z a-z); cp $b $G/base/published/obj/arm/${m}_$n
+        n=$(basename $b | tr A-Z a-z); cp $b $G/base/published/obj/${A:-arm}/${m}_$n
         sed -i "s/$(basename $b)/${m}_$n/I" $G/obj/mc/$m.rc
     done
-    cp $G/obj/mc/$m.rc $G/base/published/obj/arm/
+    cp $G/obj/mc/$m.rc $G/base/published/obj/${A:-arm}/
 done
 
 # 1. the .w files of the port in a published directory of the tree (base\published,

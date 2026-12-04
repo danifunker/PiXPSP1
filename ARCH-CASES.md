@@ -72,3 +72,16 @@ failure (error 1711 at the first record of every installation). ARM added. `engi
 already took ARM with Alpha ("we accept anything"). For ARM64: the same two places, and the question of
 which packages to accept once x86 code runs.
 `shell\shell32\dll.cpp`: INSTALL_MSI (webfldrs.msi, x86 code of Office) is not defined for ARM.
+
+## ARM64: the headers (2026-12-04)
+
+Branch `arm64`, `ARM64.md`. The cases of the shared headers so far, each either the twin of the `_ARM_` case
+(what is the processor's) or of the `_AMD64_` case (what is the 64-bit system's):
+`base\published` ntdef.w (UNALIGNED, POINTER_64, FIRMWARE_PTR, DECLSPEC_IMPORT, the 64-bit shifts), nt.w
+(ntarm64.h, nxarm64.h), ntrtl.w (the 64-bit cases, RtlExtendedMagicDivide inline), ntimage.w (machine 0xAA64,
+IMAGE_REL_ARM64_*), ntpsapi.w (GDI_HANDLE_BUFFER_SIZE64, no WX86), ntxcapi.w (RtlUnwindEx), mce.h;
+`ntos\inc` ntos.h, ex.h (fast mutex functions, ExInterlockedCompareExchange64, SLIST region, no obsolete
+lookaside locks), ke.h (KeLowerIrql/KeRaiseIrql as functions, KeTickCount a LARGE_INTEGER, process ids),
+hal.h, io.h (no pshpack4), ps.h (PsInvertedFunctionTable), perf.h (cycle count).
+Left as AMD64's alone: KINTERRUPT.TrapFrame, KTHREAD.AlignmentEmulationFlags, KPROCESS.IopmOffset, the HAL's
+NMI/machine check/MCA interfaces, RtlCopyMemoryNonTemporal, `__stdcall` (the compiler ignores it).

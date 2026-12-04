@@ -1,6 +1,29 @@
 #ntdiff nt/base/published/ntimage.w
+#crlf
 =1 1 225
 +#define IMAGE_FILE_MACHINE_ARMNT             0x01c4  // ARM Thumb-2 Little-Endian
-=1 226 905
+=1 226 13
++#define IMAGE_FILE_MACHINE_ARM64             0xAA64  // ARM64 Little-Endian
+=1 239 726
++// ARM64 relocations types.
++//
++
++#define IMAGE_REL_ARM64_ABSOLUTE        0x0000  // No relocation required
++#define IMAGE_REL_ARM64_ADDR32          0x0001  // 32 bit address. Review! do we need it?
++#define IMAGE_REL_ARM64_ADDR32NB        0x0002  // 32 bit address w/o image base (RVA: for Data/PData/XData)
++#define IMAGE_REL_ARM64_BRANCH26        0x0003  // 26 bit offset << 2 & sign ext. for B & BL
++#define IMAGE_REL_ARM64_PAGEBASE_REL21  0x0004  // ADRP
++#define IMAGE_REL_ARM64_REL21           0x0005  // ADR
++#define IMAGE_REL_ARM64_PAGEOFFSET_12A  0x0006  // ADD/ADDS (immediate) with zero shift, for page offset
++#define IMAGE_REL_ARM64_PAGEOFFSET_12L  0x0007  // LDR (indexed, unsigned immediate), for page offset
++#define IMAGE_REL_ARM64_SECREL          0x0008  // Offset within section
++#define IMAGE_REL_ARM64_SECREL_LOW12A   0x0009  // ADD/ADDS (immediate) with zero shift, for bit 0:11 of section offset
++#define IMAGE_REL_ARM64_SECREL_HIGH12A  0x000A  // ADD/ADDS (immediate) with zero shift, for bit 12:23 of section offset
++#define IMAGE_REL_ARM64_SECREL_LOW12L   0x000B  // LDR (indexed, unsigned immediate), for bit 0:11 of section offset
++#define IMAGE_REL_ARM64_TOKEN           0x000C
++#define IMAGE_REL_ARM64_SECTION         0x000D  // Section table index
++#define IMAGE_REL_ARM64_ADDR64          0x000E  // 64 bit address
++#define IMAGE_REL_ARM64_BRANCH19        0x000F  // 19 bit offset << 2 & sign ext. for conditional B
+=1 963 168
 +#define IMAGE_REL_BASED_THUMB_MOV32           7
 =1 1131 699

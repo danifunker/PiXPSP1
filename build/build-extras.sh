@@ -16,6 +16,7 @@
 # Usage:  build/build-extras.sh [NAME]
 set -euo pipefail
 R=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+. "$(dirname "${BASH_SOURCE[0]}")/arch.sh"
 E=$R/extras O=$R/obj/extras G=$R/sdcard/root/GAMES
 recipe() { BUILD=nmake DIR=$1 NEEDS= GAME= FILES=; . $E/$1.sh; }
 

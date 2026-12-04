@@ -1,0 +1,5 @@
+#ntdiff nt/base/published/ntxcapi.w
+#crlf
+=1 1 306
++#if(defined(_AMD64_) || defined(_ARM64_))
+=1 308 58

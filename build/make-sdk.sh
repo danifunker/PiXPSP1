@@ -20,6 +20,7 @@ O=$R/obj/sdk
 rm -rf $O $R/obj/pint40sdk.zip
 mkdir -p $O
 
+. "$(dirname "${BASH_SOURCE[0]}")/arch.sh"
 docker run --rm -v "$NT40/../nt35/msvc":/opt/msvc:ro -v "$NT40/../nt35":/nt35:ro -v "$NT40/../XPSP1":/XPSP1:ro -v "$NT40/../XPSP1":/work/nt:ro -v "$NT40/../w2k":/work/w2k:ro -v "$NT40/../ws03":/work/ws03:ro -v "$NT40":/work \
     -v "$NT40/private":/work/private:ro -v "$NT40/public":/work/public:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -eu

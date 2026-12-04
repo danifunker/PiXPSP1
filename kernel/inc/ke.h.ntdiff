@@ -1,12 +1,14 @@
 #ntdiff nt/base/ntos/inc/ke.h
 =1 1 795
-+#if defined(_ALPHA_) || defined(_ARM_)
++#if defined(_ALPHA_) ||(defined(_ARM_) || defined(_ARM64_))
 =1 797 1711
-+#elif defined(_IA64_) || defined(_ARM_)
++#elif defined(_IA64_) ||(defined(_ARM_) || defined(_ARM64_))
 =1 2509 725
-+#elif defined(_ARM_)
++#elif(defined(_ARM_) || defined(_ARM64_))
 +
-+    __dmb(_ARM_BARRIER_SY);
-=1 3233 288
-+#if defined(_ALPHA_) || defined(_ARM_)
++    __dmb(0xF);
+=1 3233 274
++#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_ALPHA_) || defined(_IA64_)
+=1 3508 13
++#if defined(_ALPHA_) ||(defined(_ARM_) || defined(_ARM64_))
 =1 3522 131
