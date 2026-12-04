@@ -63,7 +63,15 @@
 +    //
 +
 +    KiInitQueuedSpinLocks(Prcb, Number);
-=1 302 18
+=1 302 12
++        //
++        // (ARM64: there is no ARC restart block; the other processors are
++        // started through the firmware's own interface, when there are
++        // any.)
++        //
++
++        Prcb->RestartBlock = NULL;
+=1 315 5
 +        if (KdInitSystem(0, LoaderBlock) == FALSE) {
 =1 321 25
 +        //

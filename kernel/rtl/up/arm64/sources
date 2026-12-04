@@ -12,6 +12,8 @@ ARM64_SOURCES=..\byteswap.c           \
               ..\arm64\context.c      \
               ..\arm64\debugstb.asm   \
               ..\arm64\exdsptch.c     \
+              ..\arm64\interlck.asm   \
+              ..\arm64\localuw.c      \
               ..\lookup.c             \
               ..\arm64\movemem.asm    \
               ..\arm64\raise.c        \

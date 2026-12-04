@@ -103,6 +103,7 @@
         EXPORT  KiSystemServiceStartAddress
         EXPORT  KiSystemServiceEndAddress
         EXPORT  KiSystemServiceExit
+        EXPORT  KiExceptionDispatch
 
 ;
 ; Build the trap frame at the stack pointer. $User is 1 for an entry from
@@ -410,11 +411,12 @@ KiArm64VectorTable
         mov     x1, sp                          ; exception record
         bl      KiSynchronousException          ; resolve the trap or describe the exception
         tst     w0, #0xff
-        bne     %F20
+        bne     KiExceptionDispatch
         add     sp, sp, #ExceptionRecordLength
         b       KiExceptionExit
 
-20      mov     x0, sp                          ; exception record
+KiExceptionDispatch
+        mov     x0, sp                          ; exception record
         add     x1, sp, #ExceptionRecordLength  ; exception frame
         add     x2, sp, #TdTrapFrame
         ldrb    w3, [x2, #TrPreviousMode]

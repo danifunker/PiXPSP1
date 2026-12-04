@@ -1,5 +1,13 @@
 #ntdiff nt/base/ntos/init/ntoskrnl.src
-=1 1 946
+=1 1 103
++#if  (!defined(_AMD64_) && !defined(_ARM64_))
+=1 105 4
++#if  (!defined(_AMD64_) && !defined(_ARM64_))
+=1 110 18
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 129 387
++#if  (!defined(_AMD64_) && !defined(_ARM64_))
+=1 517 430
 +#if !defined(_WIN64) && !defined(_ARM_)
 =1 948 39
 +#if !defined(_WIN64) && !defined(_ARM_)

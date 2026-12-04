@@ -80,55 +80,10 @@ RtlCompareMemoryDone
         ret
         LEAF_END RtlCompareMemory
 
-;++
 ;
-; SIZE_T
-; RtlCompareMemoryUlong (
-;    IN PVOID Source,
-;    IN SIZE_T Length,
-;    IN ULONG Pattern
-;    )
+; (RtlCompareMemoryUlong is the C routine of rtl\string.c, as on every machine
+; but x86 and AMD64.)
 ;
-; Routine Description:
-;
-;    This function compares a block of memory with a specified pattern
-;    32-bits at a time.
-;
-;    N.B. The low two bits of the length are assumed to be zero and are
-;         ignored.
-;
-; Arguments:
-;
-;    Source (x0) - Supplies a pointer to the block of memory to compare.
-;
-;    Length (x1) - Supplies the length, in bytes, of the memory to compare.
-;
-;    Pattern (w2) - Supplies the pattern to be compared against.
-;
-; Return Value:
-;
-;    The number of bytes that compared equal is returned as the function
-;    value. If all bytes compared equal, then the length of the orginal
-;    block of memory is returned.
-;
-;--
-
-        LEAF_ENTRY RtlCompareMemoryUlong
-        and     x1, x1, #0xfffffffffffffffc     ; whole longwords
-        mov     x8, #0                          ; number of bytes equal
-RtlCompareMemoryUlongNext
-        cmp     x8, x1
-        bhs     RtlCompareMemoryUlongDone
-        ldr     w9, [x0, x8]
-        cmp     w9, w2
-        bne     RtlCompareMemoryUlongDone
-        add     x8, x8, #4
-        b       RtlCompareMemoryUlongNext
-
-RtlCompareMemoryUlongDone
-        mov     x0, x8
-        ret
-        LEAF_END RtlCompareMemoryUlong
 
 ;++
 ;
