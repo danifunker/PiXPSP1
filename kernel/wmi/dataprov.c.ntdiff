@@ -1,6 +1,6 @@
 #ntdiff nt/base/ntos/wmi/dataprov.c
 =1 1 147
-+#if  defined(_AMD64_) || defined(_IA64_) || defined(i386) || defined(MEMPHIS) || defined(_ARM_)
++#if  defined(_AMD64_) || defined(_IA64_) || defined(i386) || defined(MEMPHIS) || defined(_ARM_) || defined(_ARM64_)
 =1 149 77
-+#if  defined(_AMD64_) || defined(_IA64_) || defined(i386) || defined(MEMPHIS) || defined(_ARM_)
++#if  defined(_AMD64_) || defined(_IA64_) || defined(i386) || defined(MEMPHIS) || defined(_ARM_) || defined(_ARM64_)
 =1 227 1538

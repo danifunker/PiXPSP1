@@ -4,4 +4,9 @@
 +
 +        SharedUserData->ImageNumberLow = IMAGE_FILE_MACHINE_ARMNT;
 +        SharedUserData->ImageNumberHigh = IMAGE_FILE_MACHINE_ARMNT;
++
++#elif defined(_ARM64_)
++
++        SharedUserData->ImageNumberLow = IMAGE_FILE_MACHINE_ARM64;
++        SharedUserData->ImageNumberHigh = IMAGE_FILE_MACHINE_ARM64;
 =1 1365 1749

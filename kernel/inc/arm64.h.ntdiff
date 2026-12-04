@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/inc/amd64.h nt/base/ntos/inc/alpha.h private/ntos/inc/mips.h nt/base/ntos/inc/ia64.h
+#crlf
 +/*++ BUILD Version: 0001    // Increment this if a change has global effects
 +
 +Copyright (c) Microsoft Corporation. All rights reserved.
@@ -248,6 +249,45 @@
 +
 +#define ARM64_MAIR_VALUE 0x004400ff00000000UI64 // (attribute 4: 0xff, 5: 0x00, 6: 0x44)
 +#define ARM64_MAIR_MASK  0xffffffff00000000UI64
++
++//
++// Define the system registers the kernel reads and writes, for
++// _ReadStatusReg and _WriteStatusReg (ARM64_SYSREG and the thread id
++// registers are in ntarm64.h).
++//
++
++#define ARM64_MIDR_EL1          ARM64_SYSREG(3,0, 0, 0,0)  // Main ID
++#define ARM64_CCSIDR_EL1        ARM64_SYSREG(3,1, 0, 0,0)  // Cache size ID
++#define ARM64_CLIDR_EL1         ARM64_SYSREG(3,1, 0, 0,1)  // Cache level ID
++#define ARM64_CSSELR_EL1        ARM64_SYSREG(3,2, 0, 0,0)  // Cache size selection
++#define ARM64_CTR_EL0           ARM64_SYSREG(3,3, 0, 0,1)  // Cache type
++#define ARM64_SCTLR_EL1         ARM64_SYSREG(3,0, 1, 0,0)  // System control
++#define ARM64_CPACR_EL1         ARM64_SYSREG(3,0, 1, 0,2)  // Architectural feature access control
++#define ARM64_TTBR0_EL1         ARM64_SYSREG(3,0, 2, 0,0)  // Translation table base 0
++#define ARM64_TTBR1_EL1         ARM64_SYSREG(3,0, 2, 0,1)  // Translation table base 1
++#define ARM64_TCR_EL1           ARM64_SYSREG(3,0, 2, 0,2)  // Translation control
++#define ARM64_SPSR_EL1          ARM64_SYSREG(3,0, 4, 0,0)  // Saved program status
++#define ARM64_ELR_EL1           ARM64_SYSREG(3,0, 4, 0,1)  // Exception link
++#define ARM64_SP_EL0            ARM64_SYSREG(3,0, 4, 1,0)  // Stack pointer of level 0
++#define ARM64_CURRENTEL         ARM64_SYSREG(3,0, 4, 2,2)  // Current exception level
++#define ARM64_DAIF              ARM64_SYSREG(3,3, 4, 2,1)  // Interrupt masks
++#define ARM64_FPCR              ARM64_SYSREG(3,3, 4, 4,0)  // Floating point control
++#define ARM64_FPSR              ARM64_SYSREG(3,3, 4, 4,1)  // Floating point status
++#define ARM64_ESR_EL1           ARM64_SYSREG(3,0, 5, 2,0)  // Exception syndrome
++#define ARM64_FAR_EL1           ARM64_SYSREG(3,0, 6, 0,0)  // Fault address
++#define ARM64_MAIR_EL1          ARM64_SYSREG(3,0,10, 2,0)  // Memory attribute indirection
++#define ARM64_VBAR_EL1          ARM64_SYSREG(3,0,12, 0,0)  // Vector base address
++#define ARM64_CONTEXTIDR_EL1    ARM64_SYSREG(3,0,13, 0,1)  // Context ID
++#define ARM64_CNTFRQ_EL0        ARM64_SYSREG(3,3,14, 0,0)  // Counter frequency
++#define ARM64_CNTVCT_EL0        ARM64_SYSREG(3,3,14, 0,2)  // Virtual count
++
++//
++// The top level page table of the address space in force: the translation
++// table base without the address space identifier.
++//
++
++#define KiArm64DirectoryTableBase() \
++    (_ReadStatusReg(ARM64_TTBR0_EL1) & 0x0000FFFFFFFFF000UI64)
 +
 +//
 +// Define macro to initialize directory table base: the physical address of
@@ -704,7 +744,10 @@
 =1 2208 11
 +#define PTI_MASK_ARM64 (PTE_PER_PAGE - 1)
 +#define PDI_MASK_ARM64 (PDE_PER_PAGE - 1)
-=1 2221 81
+=1 2221 3
++#define PTI_MASK PTI_MASK_ARM64
++#define PDI_MASK PDI_MASK_ARM64
+=1 2223 79
 +//
 +// The profile interval limits of the HAL, 100ns units.
 +//

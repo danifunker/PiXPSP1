@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntos/mm/pagfault.c
+#crlf
+=1 1 4810
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 4812 830

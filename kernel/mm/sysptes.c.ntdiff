@@ -1,6 +1,14 @@
 #ntdiff nt/base/ntos/mm/sysptes.c
-=1 1 228
+=1 1 91
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 93 125
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 219 10
 +#elif defined(_X86_) || defined(_ARM_)
-=1 230 64
+=1 230 31
++#if (defined(_AMD64_) || defined(_ARM64_))
+=1 262 32
 +#elif defined(_X86_) || defined(_ARM_)
-=1 295 2121
+=1 295 1414
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 1710 706

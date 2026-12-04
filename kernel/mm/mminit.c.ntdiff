@@ -1,0 +1,7 @@
+#ntdiff nt/base/ntos/mm/mminit.c
+#crlf
+=1 1 455
++#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 457 1664
++#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 2122 2691

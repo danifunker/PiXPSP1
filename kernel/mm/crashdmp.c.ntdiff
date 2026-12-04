@@ -1,0 +1,23 @@
+#ntdiff nt/base/ntos/mm/crashdmp.c
+#crlf
+=1 1 338
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 303 11
++#if defined(_ARM64_)
++
++    //
++    // (The top level page table: the translation table base without the
++    // address space identifier.)
++    //
++
++    DirBase.QuadPart = _ReadStatusReg (ARM64_TTBR0_EL1) & 0x0000FFFFFFFFF000UI64;
+=1 762 3
+=1 351 2
++#endif
+=1 352 73
++#if defined (_X86_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 426 138
++#if defined (_X86_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 565 281
++#elif (defined(_AMD64_) || defined(_ARM64_))
+=1 847 34

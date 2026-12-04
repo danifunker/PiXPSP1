@@ -1,4 +1,22 @@
 #ntdiff nt/base/ntos/mm/wrtfault.c
 =1 1 274
-+#if !defined(NT_UP) || defined (_IA64_) || defined (_ARM_)
-=1 276 96
++#if !defined(NT_UP) || defined (_IA64_) || defined (_ARM_) || defined (_ARM64_)
+=1 276 95
++
++#if defined(_ARM64_)
++
++VOID
++MiSetAccessedBit (
+=1 279 9
++    This routine sets the access flag in the specified PTE. The processor
++    does not set the flag itself: an entry whose flag was cleared to age the
++    page faults at the next reference to the page, and the fault comes here.
+=1 291 21
++
++    UNREFERENCED_PARAMETER (PfnHeld);
+=1 81 2
+=1 323 3
+=1 368 3
++
++#endif
++#endif

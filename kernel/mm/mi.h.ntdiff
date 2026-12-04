@@ -2,4 +2,14 @@
 =1 1 54
 +#elif defined(_ARM_)
 +#include "..\mm\arm\miarm.h"
-=1 54 7430
++
++#elif defined(_ARM64_)
++#include "..\mm\arm64\miarm64.h"
+=1 54 3868
++#if defined(_ARM64_)
++
++VOID
++MiSetAccessedBit (
+=1 3917 5
+=1 4612 3
+=1 3923 3561

@@ -6,4 +6,12 @@
 +            (TrapFrame->Pc <= (ULONG)&ExpInterlockedPopEntrySListEnd)) {
 +
 +            TrapFrame->Pc = (ULONG)&ExpInterlockedPopEntrySListResume;
++        }
++
++#elif defined(_ARM64_)
++
++        if ((TrapFrame->Pc >= (ULONG64)&ExpInterlockedPopEntrySListResume) &&
++            (TrapFrame->Pc <= (ULONG64)&ExpInterlockedPopEntrySListEnd)) {
++
++            TrapFrame->Pc = (ULONG64)&ExpInterlockedPopEntrySListResume;
 =1 134 339

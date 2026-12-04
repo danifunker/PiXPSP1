@@ -1290,3 +1290,8 @@ kernel/rtl/arm64/chandler.c
 /boot/inc/netboot.h
 /boot/tftplib/ia64/rom.c
 /boot/efi/efiutil.c
+/kernel/ke/miscc.c
+/kernel/mm/crashdmp.c
+/kernel/mm/mminit.c
+/kernel/mm/session.c
+/kernel/mm/pagfault.c
