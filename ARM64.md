@@ -87,11 +87,21 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    **The kernel builds and starts (2026-12-04).** All 23 components of `base\ntos` compile for ARM64 and
    `build/make-xpkernel.sh` links ntoskrnl.exe with nothing unresolved but what it imports from the HAL,
    kdcom and bootvid. `tools/a64krn/run.sh` boots it with the real loader under EDK2 in QEMU, with
-   stand-ins for those three that trace their calls on the serial port: the loader loads the kernel,
-   `KiSystemStartup`, `KiArm64Initialize` and `KiInitializeKernel` run, the executive's phase 0 calls
-   `HalInitSystem`, and memory management's initialization then takes a fault it cannot serve
-   (`MiInitMachineDependent`, on a page directory entry): **that is where it stops, and what is next**.
-   What is written, none of it exercised beyond that point:
+   stand-ins for those three that trace their calls on the serial port. **It runs to stop 0x7B,
+   INACCESSIBLE_BOOT_DEVICE** (`IopMarkBootPartition`, status C0000034): the loader loads the kernel;
+   `KiSystemStartup`, `KiArm64Initialize` and `KiInitializeKernel` run; phase 0 of the executive
+   completes, memory management on the loader's page tables included; the first context switch starts
+   the system thread, and phase 1 goes through the HAL's second call, the boot video driver, the object
+   manager, security, memory management, the cache manager, the registry and into the I/O manager, which
+   creates device objects, asks the HAL to translate bus addresses, and then cannot open the boot disk:
+   there is no disk driver, the test's two boot drivers are empty images. All of it without one
+   interrupt: the stand-in HAL has no interrupt controller and no clock, so nothing that waits for time
+   has run, and no user mode. Two things were found on the way: AMD64's `initamd.c` leaves the page of
+   the system process's working set list as it gets it, and a page the firmware had is not zero (it is
+   zeroed now, as x86 does); and an exception in a system thread (a divide by zero, the stand-in had not
+   set the clock's increment) was caught by the thread's filter, so exception dispatch and the unwinder
+   work over real kernel frames. A bug check's text does not reach the boot video driver yet (its screen
+   is prepared, nothing is displayed): to be looked at. What is written:
    - `ke\arm64`: start.asm; trap.asm (the vectors, trap frames, exception and interrupt dispatch, the
      system service dispatcher, `NtContinue`, `NtRaiseException`, the exit); trapc.c (aborts to memory
      management, breakpoints and the other exceptions by their syndrome); irql.asm (the 32-bit port's
@@ -104,8 +114,8 @@ This file is the design and the state of it. Per-processor cases still go to `AR
      of the other processors.
    - `mm\arm64`: miarm64.h (AMD64's header with the page table entry of AArch64, its comment says how:
      software dirty and access bits the way the multiprocessor x86 kernel keeps its dirty bit, no large
-     pages, no working set index in the entry), dataarm64.c, initarm64.c (AMD64's, large pages off; **not
-     yet adapted to what the ARM64 loader hands over**, which is the stop above).
+     pages, no working set index in the entry), dataarm64.c, initarm64.c (AMD64's, large pages off, the
+     working set list page zeroed).
    - `ex\arm64`, `kd64\arm64`, `ps\arm64`, `config\arm64`, `lpc\arm64`, `po\arm64`: the 32-bit port's
      files adapted, the hot data with AMD64's widths, the checksum in C.
    - `rtl\arm64\interlck.asm`: the compiler of this build (19.44) does not expand the interlocked
@@ -118,9 +128,8 @@ This file is the design and the state of it. Per-processor cases still go to `AR
      use the instructions the processors broadcast themselves, so there is no interprocessor
      interrupt for them.
 
-   Then: memory management's start on the loader's tables, the HAL (interrupt controller, timer, serial
-   port: `tools/a64krn/stand.c` lists what the kernel imports), kdcom, bootvid; phase 1 to the session
-   manager.
+   Then: the HAL (interrupt controller, timer, serial port: `tools/a64krn/stand.c` lists what the kernel
+   imports), kdcom, bootvid, a disk driver; phase 1 to the session manager.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

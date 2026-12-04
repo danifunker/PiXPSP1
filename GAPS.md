@@ -3020,18 +3020,19 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 
 `ARM64.md`, stage 3, has what exists. Not done, each to be done:
 
-- **It does not run past memory management's initialization yet.** `mm\arm64\initarm64.c` is AMD64's
-  file and expects what AMD64's loader leaves; the first fault it takes stops the system
-  (`tools/a64krn/run.sh`).
+- **It runs to stop 0x7B and no further**: there is no disk driver for anything QEMU's virt machine or a
+  Pi has, and no HAL, so no interrupt and no clock have been taken (`tools/a64krn/run.sh`). Nothing
+  that waits, no user mode, no system service from user mode has run.
 - **The HAL, kdcom, bootvid for ARM64**: not started. The test uses stand-ins (`tools/a64krn/stand.c`),
   whose import libraries it puts in the build mirror's `obj/xp/lib` with a `.standin` mark beside them.
 - **Multiprocessor kernel**: the context switch (ctxswc.c), the start of the other processors
   (allproc.c) and the interprocessor interrupt are uniprocessor only.
 - **Kernel stack overflow**: no check at a trap and no switch to the panic stack; an exception on a bad
   kernel stack pointer faults without end.
-- **A bug check before the boot video driver is up shows nothing**, and its break instruction is taken
-  as an unhandled exception again and again: the exception dispatch of kernel mode (the unwinder over
-  real kernel frames) has not been seen to work in the kernel yet.
+- **A bug check shows no text**: before the boot video driver is up there is nowhere to show it, and
+  after, the screen is prepared and the text does not arrive at the driver (seen with the stand-in;
+  not looked into). With no debugger its break instruction used to be taken as an unhandled exception
+  again and again in phase 0; not seen again since, not looked into either.
 - **System errors (SError) stay masked**, fast interrupts are not used, exceptions from a 32-bit state
   stop the system (WOW64 is stage 5).
 - **Address space identifiers**: none; every change of address space flushes the translation buffer.
