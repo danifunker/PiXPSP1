@@ -42,7 +42,13 @@ This file is the design and the state of it. Per-processor cases still go to `AR
 
 0. **Tools.** Done 2026-12-04: the compiler under Wine; a UEFI program built with it starts in QEMU `virt`
    (EDK2 of QEMU 11.1) and reports EL1.
-1. **Build system.** An architecture switch (see below); the headers of the tree compile for `_ARM64_`.
+1. **Build system.** The switch is in (2026-12-04): `build/arch.sh`, `msvc.sh` (`A`, `AU`, `MACH`), the makefile
+   scripts, `makefile.plt`/`makefile.def` with an ARM64 branch and `arm64mk.inc`; `srcmacro.sh` gives a component
+   `-D_WIN64 -D_ARM64_=1 -DARM64=1`, `TARGET_DIRECTORY=arm64`, `obj\arm64`. **Not done:** the headers
+   (`ntarm64.w`/`nxarm64.w` for winnt.h and nt.h beside `ntarm.w`, `ntos\inc\arm64.h`, the `_ARM64_` cases of
+   ntdef.h, ntrtl.h, ke.h, mi.h ...), `xpgen.sh` and `make-ksarm.sh` (ksarm64.h) for the machine, the scripts
+   that still write `arm` (make-dll.sh, make-exe.sh, make-driver.sh, make-xpkernel.sh, the loaders), and the
+   assembler macros `kxarm64.h`/`kxarm64unw.h` (Windows SDK, ARM64 desktop headers: not in the kits yet).
 2. **Loader.** `base\boot\efi` for ARM64: file systems, the hive, the boot drivers, the loader block, the
    page tables, the jump.
 3. **Kernel to the first thread.** `ke\arm64` (start, traps, system calls, context switch, interrupts),
@@ -55,8 +61,10 @@ This file is the design and the state of it. Per-processor cases still go to `AR
 
 The build scripts name `/work/RASPI` and `obj/xp` everywhere. The 64-bit build therefore gets its own build
 mirror of the same repository (`<build>/work64/RASPI`, mounted at the same place in the container) and its
-own `obj`; what it builds for is in `build/arch` of the mirror (`arm64`), read by `msvc.sh`. One build
-stream at a time still holds across both.
+own `obj`; what it builds for is decided by the mirror itself (`build/arch.sh`), which gives the container
+`PIXP_ARCH=arm64` and the host tools of the 32-bit mirror. Sync it as the 32-bit one, to `work64/RASPI`. One
+build stream at a time still holds across both. **Disk:** the 32-bit `obj` is 16 GB; the SSD had 7 GB free on
+2026-12-04, enough for the loader and the kernel, not for a whole system.
 
 ## Open questions
 
