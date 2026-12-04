@@ -299,6 +299,104 @@ Return Value:
 }
 
 
+static
+VOID
+BlpArm64Level1Table (
+    IN PULONGLONG Table,
+    IN ULONG Entries,
+    IN ULONG Level
+    )
+
+/*++
+
+Routine Description:
+
+    Makes one table of the firmware's translation, and the tables below it,
+    good for exception level 1 (BlArm64Level1Tables).
+
+Arguments:
+
+    Table - the table.
+
+    Entries - the number of its entries.
+
+    Level - its level: 3 is a table of pages.
+
+--*/
+
+{
+    ULONGLONG Entry;
+    ULONG i;
+
+    for (i = 0; i < Entries; i += 1) {
+        Entry = Table[i];
+        if ((Entry & 1) == 0) {
+            continue;
+        }
+        if ((Level < 3) && ((Entry & 2) != 0)) {
+            BlpArm64Level1Table((PULONGLONG)(Entry & 0x0000FFFFFFFFF000UI64), 512, Level + 1);
+        } else if ((Entry & 0x40) != 0) {
+            Table[i] = Entry & ~0x40UI64;
+        }
+    }
+}
+
+
+VOID
+BlArm64Level1Tables (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Prepares the translation of firmware that runs at exception level 2 for
+    use at level 1, before the loader takes the firmware there
+    (BlArm64LeaveLevel2).
+
+    The entries of the two levels have the same form but for the access
+    permission bit that at level 1 opens a page to level 0, user mode: level
+    2 has no user mode below it and ignores the bit, and firmware may leave
+    it set. At level 1 a page that user mode can write is one that
+    privileged code cannot execute, which would stop the firmware at its
+    next instruction. The bit is cleared in every entry; level 2 does not
+    notice.
+
+    (The bit that keeps level 2 from executing a page is, at level 1, the
+    one that keeps user mode from it: at level 1 the firmware's data is
+    executable to the firmware. Nothing depends on it.)
+
+    Only the granule of 4 KB is known here, which is what UEFI demands.
+
+--*/
+
+{
+    ULONGLONG Control = BlArm64Level2Control();
+    ULONG Bits;
+    ULONG Level;
+
+    if (((Control >> 14) & 3) != 0) {
+        return;
+    }
+
+    //
+    // The level of the first table and the number of its entries follow
+    // from the size of the address space: 12 bits of a page and 9 bits for
+    // each level.
+    //
+
+    Bits = 64 - (ULONG)(Control & 0x3f);
+    if ((Bits < 25) || (Bits > 48)) {
+        return;
+    }
+    Level = 3 - ((Bits - 13) / 9);
+    BlpArm64Level1Table((PULONGLONG)(BlArm64Level2Table() & 0x0000FFFFFFFFF000UI64),
+                        1 << (Bits - 12 - (9 * (3 - Level))),
+                        Level);
+}
+
+
 EFI_STATUS
 BlArm64TakeMemory (
     IN EFI_HANDLE ImageHandle,
@@ -335,8 +433,6 @@ Return Value:
     EFI_STATUS Status;
     ULONG Pages;
     ULONG i;
-
-    BlArm64EntryLevel = BlArm64CurrentLevel();
 
     Status = Bs->HandleProtocol(ImageHandle, &LoadedImage, &Image);
     if (EFI_ERROR(Status)) {

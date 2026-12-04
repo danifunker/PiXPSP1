@@ -100,6 +100,26 @@ BlArm64ReserveTables (
     IN ULONGLONG Size
     );
 
+VOID
+BlArm64Level1Tables (
+    VOID
+    );
+
+VOID
+BlArm64LeaveLevel2 (
+    VOID
+    );
+
+ULONGLONG
+BlArm64Level2Table (
+    VOID
+    );
+
+ULONGLONG
+BlArm64Level2Control (
+    VOID
+    );
+
 ULONG
 BlArm64CurrentLevel (
     VOID

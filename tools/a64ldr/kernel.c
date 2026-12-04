@@ -202,6 +202,7 @@ KiSystemStartup (
     //
 
     Puts("loader block:\n");
+    Line("firmware level", LoaderBlock->u.Arm64.EntryExceptionLevel);
     Line("kernel stack", LoaderBlock->KernelStack);
     Line("Prcb", LoaderBlock->Prcb);
     Line("Process", LoaderBlock->Process);
