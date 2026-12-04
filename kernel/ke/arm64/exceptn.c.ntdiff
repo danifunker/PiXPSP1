@@ -1,0 +1,160 @@
+#ntdiff private/ntos/ke/mips/exceptn.c private/ntos/ke/alpha/exceptn.c private/ntos/ke/ppc/exceptn.c
+=1 1 13
++    ARM port of KE/MIPS/EXCEPTN.C. A breakpoint exception carries the
++    breakpoint code in its first parameter (ke\trapc.c), as the MIPS break
++    code is. The misaligned references that ARMv7 does not perform in
++    hardware are emulated (ke\alignem.c), by default in user and in kernel
++    mode as on Alpha: Microsoft C for ARM moves data as the alignment of
++    its type allows. The VFPv4 unit implements IEEE arithmetic completely,
++    so there is no floating point emulation.
+=1 13 9
+=1 24 4
++
++//
++// Define the breakpoint codes.
++//
++
++#define KDDEBUG_BREAKPOINT BREAKIN_BREAKPOINT
++#define DIVIDE_BREAKPOINT DIVIDE_BY_ZERO_BREAKPOINT
++#define MULTIPLY_BREAKPOINT MULTIPLY_OVERFLOW_BREAKPOINT
++#define OVERFLOW_BREAKPOINT DIVIDE_OVERFLOW_BREAKPOINT
++
++//
++// Define external kernel breakpoint instruction value (the code of the
++// breakpoint of DbgBreakPoint, the MIPS break 0x16).
++//
++
++#define KERNEL_BREAKPOINT_INSTRUCTION DEBUG_STOP_BREAKPOINT
+=3 38 15
+=2 56 2
+=1 822 4
++    );
++
++VOID
++KiDataBusError (
+=2 35 5
++VOID
++KiInstructionBusError (
+=2 35 5
+=2 101 33
++    ULONG Index;
+=2 134 6
++        ContextFrame->Sp = TrapFrame->Sp;
++        ContextFrame->Lr = TrapFrame->Lr;
++        ContextFrame->Pc = TrapFrame->Pc;
++        ContextFrame->Cpsr = TrapFrame->Cpsr;
+=2 150 9
++        // Set integer registers x0 - x18 from the trap frame and x19 - x28
++        // from the exception frame; the frame pointer is in the trap frame.
++        //
++
++        RtlCopyMemory(&ContextFrame->X0, &TrapFrame->X0, 19 * sizeof(ULONG64));
++        RtlCopyMemory(&ContextFrame->X19, &ExceptionFrame->X19, 10 * sizeof(ULONG64));
++        ContextFrame->Fp = TrapFrame->Fp;
++    }
+=2 214 4
++        // Set the floating registers. The trap frame of a system service
++        // does not hold them (KI_SERVICE_FRAME, ki.h): the procedure call
++        // standard keeps only the low halves of v8 - v15 across the call,
++        // which are in the exception frame, and the rest read as zero.
++        //
++
++        if (KI_SERVICE_FRAME(TrapFrame)) {
++            RtlZeroMemory(ContextFrame->V, sizeof(ContextFrame->V));
++
++        } else {
++            RtlCopyMemory(ContextFrame->V, TrapFrame->V, sizeof(ContextFrame->V));
++        }
++
++        for (Index = 0; Index < 8; Index += 1) {
++            ContextFrame->V[8 + Index].Low = (&ExceptionFrame->D8)[Index];
++        }
+=2 247 2
++        ContextFrame->Fpsr = TrapFrame->Fpsr;
+=1 173 4
++
+=1 178 41
++    ULONG Index;
+=1 219 6
++        TrapFrame->Sp = ContextFrame->Sp;
++        TrapFrame->Lr = ContextFrame->Lr;
++        TrapFrame->Pc = ContextFrame->Pc;
++        TrapFrame->Cpsr = SANITIZE_PSR(ContextFrame->Cpsr, PreviousMode);
+=1 235 9
++        // Set integer registers x0 - x18 in the trap frame and x19 - x28 in
++        // the exception frame; the frame pointer is in the trap frame.
++        //
++
++        RtlCopyMemory(&TrapFrame->X0, &ContextFrame->X0, 19 * sizeof(ULONG64));
++        RtlCopyMemory(&ExceptionFrame->X19, &ContextFrame->X19, 10 * sizeof(ULONG64));
++        TrapFrame->Fp = ContextFrame->Fp;
++    }
+=1 151 4
++        // Set the floating registers in the trap frame, which holds them
++        // from now on also if it is the frame of a system service (the
++        // exit then loads them), and the low halves of v8 - v15 in the
++        // exception frame.
++        //
++
++        RtlCopyMemory(TrapFrame->V, ContextFrame->V, sizeof(TrapFrame->V));
++        for (Index = 0; Index < 8; Index += 1) {
++            (&ExceptionFrame->D8)[Index] = ContextFrame->V[8 + Index].Low;
++        }
++
++        KI_SET_FULL_FRAME(TrapFrame);
++        TrapFrame->Fpcr = SANITIZE_FPCR(ContextFrame->Fpcr, PreviousMode);
++        TrapFrame->Fpsr = ContextFrame->Fpsr;
+=1 173 4
++
+=1 312 16
++    If the exception is a bus error, the bus error processing routine is
++    called. If the previous mode is kernel, then the exception dispatcher is
++    called directly to process the exception. Otherwise the exception record,
++    exception frame, and trap frame contents are copied to the user mode
++    stack. The contents of the exception frame and trap are then modified
++    such that when control is returned, execution will commense in user mode
++    in a routine which will call the exception dispatcher.
+=1 347 22
+=3 430 4
++    ULONG64 UserStack1;
++    ULONG64 UserStack2;
+=1 398 13
+=1 428 21
+=3 436 4
+=3 444 16
+=3 465 11
+=1 489 8
++            TrapFrame->Pc += 4;
+=1 498 86
++                     (ULONG_PTR)ExceptionRecord->ExceptionAddress,
+=1 585 67
++                TrapFrame->Fpcr = SANITIZE_FPCR(TrapFrame->Fpcr, UserMode);
+=2 885 18
++                UserStack1 = (ContextFrame.Sp & (~15)) - Length;
+=1 688 6
++                ProbeForWrite((PCHAR)UserStack1, Length, 16);
+=2 911 11
+=1 706 4
++                ProbeForWrite((PCHAR)UserStack2, Length, 16);
+=1 711 7
++                TrapFrame->Sp = UserStack2;
++                ExceptionFrame->X19 = UserStack1;
++                ExceptionFrame->X20 = UserStack2;
+=1 722 6
++                TrapFrame->Fpcr = SANITIZE_FPCR(ContextFrame.Fpcr, UserMode);
+=1 729 9
++                TrapFrame->Pc = (ULONG64)KeUserExceptionDispatcher;
+=1 739 32
++            TrapFrame->Fpcr = SANITIZE_FPCR(TrapFrame->Fpcr, UserMode);
+=1 772 14
++                TrapFrame->Pc = (ULONG64)MM_SHARED_USER_DATA_VA;
++            }
++
++            TrapFrame->Fpcr = SANITIZE_FPCR(TrapFrame->Fpcr, UserMode);
+=1 790 6
++                         (ULONG_PTR)ExceptionRecord->ExceptionAddress,
+=1 797 24
++
+=1 822 72
++    TrapFrame->Pc = (ULONG64)KeRaiseUserExceptionDispatcher;
+=1 895 2

@@ -5,7 +5,7 @@
 +// (The machine of a 32-bit image: the processor's, ARM's on ARM.)
 +//
 +
-+#if defined(_ARM_)
++#if defined(_ARM_) || defined(_ARM64_)
 +#define MI_IMAGE_MACHINE_32 IMAGE_FILE_MACHINE_ARMNT
 +#else
 +#define MI_IMAGE_MACHINE_32 IMAGE_FILE_MACHINE_I386
@@ -17,7 +17,7 @@
 +// of the port then runs: ported\base\arm32, ntdll\ldrinit.c.)
 +//
 +
-+#if defined(_ARM_)
++#if defined(_ARM_) || defined(_ARM64_)
 +#define MI_IMAGE_MACHINE_X86(Hdr) || (Hdr)->FileHeader.Machine == IMAGE_FILE_MACHINE_I386
 +#else
 +#define MI_IMAGE_MACHINE_X86(Hdr)
