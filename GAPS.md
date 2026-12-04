@@ -2992,12 +2992,16 @@ Properties for 3D Pipes, which the user found dead (`sspipes.scr /c` typed by ha
 
 Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on purpose and each to be done:
 
-- **Firmware at exception level 2.** The loader keeps the kernel's mapping of memory beside the firmware's
-  (the second translation table of level 1). A firmware that runs at level 2 without the host extensions
-  has one table only; the loader says so and returns to the firmware. The Raspberry Pi's UEFI firmware
-  runs its payload at level 2. To do: drop to level 1 in `FlipToVirtual` and come back by a hypervisor
-  call in `FlipToPhysical` (the two routines exist and are called around every firmware call), or a
-  firmware setting if there is one.
+- **Firmware at exception level 2: done, not tried on a board.** The loader takes itself and the firmware
+  to level 1 at its entry (`ARM64.md`, "Firmware that runs at exception level 2"). It passes in QEMU with
+  EDK2 at level 2; a Raspberry Pi's firmware has not run it. What may differ there: the firmware's page
+  tables (the loader clears the user bit in them, which QEMU's firmware does not set), its timer and its
+  interrupt controller as seen from level 1, and whatever the firmware's run-time services do at level 1
+  after the kernel has started.
+- **The loader's disks: what was not tried.** A GUID partition table, NTFS, USB, NVMe and SCSI disks and a
+  firmware boot entry pass in QEMU. An SD card's controller could not be tried there (QEMU's EDK2 has no
+  driver for it); the Pi's firmware has its own. Compressed and sparse files on NTFS were not tried. The
+  test's hive is the one of setup, so of the file system drivers only the boot volume's is loaded.
 - **The boot debugger** (`base\boot\bd`): not ported; `BdDebuggerEnabled` is FALSE in
   `boot\efi\arm64\stubs.c`.
 - **Resume from hibernation** (`bldr\hiber.c` is built, `BlHiberRestore` is not called; the machine part,

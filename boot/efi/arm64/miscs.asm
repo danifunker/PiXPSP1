@@ -38,6 +38,144 @@
 
 ;++
 ;
+; ULONGLONG
+; BlArm64Level2Table (
+;    VOID
+;    )
+;
+; ULONGLONG
+; BlArm64Level2Control (
+;    VOID
+;    )
+;
+; Routine Description:
+;
+;    Return the translation table base and the translation control of
+;    exception level 2 (TTBR0_EL2, TCR_EL2). Only for a loader that runs
+;    there.
+;
+;--
+
+        LEAF_ENTRY BlArm64Level2Table
+        mrs     x0, TTBR0_EL2
+        ret
+        LEAF_END BlArm64Level2Table
+
+        LEAF_ENTRY BlArm64Level2Control
+        mrs     x0, TCR_EL2
+        ret
+        LEAF_END BlArm64Level2Control
+
+;++
+;
+; VOID
+; BlArm64LeaveLevel2 (
+;    VOID
+;    )
+;
+; Routine Description:
+;
+;    Takes the loader, and the firmware with it, from exception level 2 to
+;    level 1. Firmware that was started at level 2 (a Raspberry Pi's, or
+;    QEMU's with virtualization) runs there with the one translation that
+;    level has; the kernel runs at level 1 and its half of the address space
+;    exists only there. So the state the firmware runs in is copied to the
+;    registers of level 1 - its translation of the first half, the memory
+;    attributes, the vector base, the system control - level 2 is set to
+;    trap nothing and to keep no translation of its own between, and the
+;    routine returns to its caller at level 1 on the same stack, with
+;    interrupts as they were. The firmware's code tells the level it runs at
+;    wherever the registers differ, and goes on at level 1.
+;
+;    The page table entries of the two levels differ in two bits, which
+;    BlArm64Level1Tables (memory.c) sets right before this is called.
+;
+;    Level 2 is left as it is otherwise: its vector base stays the
+;    firmware's, and nothing returns there.
+;
+;--
+
+        LEAF_ENTRY BlArm64LeaveLevel2
+
+        mrs     x0, TTBR0_EL2
+        msr     TTBR0_EL1, x0
+        mrs     x0, MAIR_EL2
+        msr     MAIR_EL1, x0
+
+        mrs     x0, TCR_EL2
+        and     x1, x0, #0xffff                 ; T0SZ, IRGN0, ORGN0, SH0, TG0: the same bits
+        ubfx    x2, x0, #16, #3                 ; PS: the physical address size
+        orr     x1, x1, x2, lsl #32             ; (IPS)
+        ubfx    x2, x0, #20, #1                 ; TBI
+        orr     x1, x1, x2, lsl #37             ; (TBI0)
+        orr     x1, x1, #0x800000               ; EPD1: no second half yet
+        msr     TCR_EL1, x1
+
+        mrs     x0, VBAR_EL2
+        msr     VBAR_EL1, x0
+        mrs     x0, TPIDR_EL2
+        msr     TPIDR_EL1, x0
+        mov     x0, #0x300000                   ; FPEN: floating point not trapped
+        msr     CPACR_EL1, x0
+        mrs     x0, SCTLR_EL2
+        msr     SCTLR_EL1, x0
+
+        ;
+        ; Level 2: level 1 is AArch64 and nothing of it is trapped or
+        ; translated a second time; it reads the processor's own
+        ; identification, and has the timers.
+        ;
+
+        mov     x0, #0x80000000                 ; HCR_EL2.RW
+        msr     HCR_EL2, x0
+        mov     x0, #0x33ff
+        msr     CPTR_EL2, x0
+        mov     x0, #0
+        msr     HSTR_EL2, x0
+        mrs     x0, MIDR_EL1
+        msr     VPIDR_EL2, x0
+        mrs     x0, MPIDR_EL1
+        msr     VMPIDR_EL2, x0
+        mrs     x0, CNTHCTL_EL2
+        orr     x0, x0, #3                      ; EL1PCTEN, EL1PCEN
+        msr     CNTHCTL_EL2, x0
+        mov     x0, #0
+        msr     CNTVOFF_EL2, x0
+
+        ;
+        ; An interrupt controller with a system register interface (GICv3):
+        ; level 1 uses the interface, and there is no virtual one.
+        ;
+
+        mrs     x0, ID_AA64PFR0_EL1
+        ubfx    x0, x0, #24, #4
+        cbz     x0, %F10
+        dcd     0xd53cc9a0                      ; mrs x0, ICC_SRE_EL2 (the assembler has no names for these)
+        orr     x0, x0, #0xf                    ; Enable, DIB, DFB, SRE
+        dcd     0xd51cc9a0                      ; msr ICC_SRE_EL2, x0
+        isb
+        mov     x0, #7
+        dcd     0xd518cca0                      ; msr ICC_SRE_EL1, x0
+        dcd     0xd51ccb1f                      ; msr ICH_HCR_EL2, xzr
+10
+        isb
+        tlbi    alle1
+        dsb     nsh
+        isb
+
+        mov     x0, sp
+        msr     SP_EL1, x0
+        msr     ELR_EL2, x30
+        mrs     x0, DAIF
+        mov     x1, #5                          ; level 1, on its own stack pointer
+        orr     x0, x0, x1
+        dcd     0xd51c4000                      ; msr SPSR_EL2, x0
+        eret
+
+        LEAF_END BlArm64LeaveLevel2
+
+;++
+;
 ; VOID
 ; BlArm64EnableSystemHalf (
 ;    IN ULONGLONG RootTable

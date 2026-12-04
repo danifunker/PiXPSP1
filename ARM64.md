@@ -65,8 +65,14 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    the boot services and enters the stand-in kernel, which checks the processor's state and the loader block
    and reports on the serial port (passes). The design is in "The loader and what it hands the kernel"
    below, with what is not done. With `A64LDR_QEMU="-device ramfb"` the loader block has the firmware's frame buffer (800 by 600; nothing
-   draws on it yet). Not tried: a GPT disk, NTFS, a disk other than virtio, the firmware's own boot entries
-   with Windows' options, network boot, real firmware other than QEMU's EDK2. The 32-bit loader was
+   draws on it yet). The same test passes (2026-12-04) under firmware that runs at exception level 2
+   (`A64LDR_QEMU="-M virt,virtualization=on"`, with the interrupt controller of either kind); from a disk
+   with a GUID partition table, the loader and BOOT.INI on the EFI system partition and the system on a
+   second partition, NTFS (`A64LDR_DISK=gpt`), on a virtio, USB, NVMe or SCSI disk (`A64LDR_BUS`); and
+   started by a boot entry of the firmware that carries Windows' options, without a BOOT.INI
+   (`A64LDR_BOOT=entry`, IA64's way: `tools/a64ldr/osopts.pl` makes the entry). Not tried: an SD card's
+   controller (QEMU's EDK2 has no driver for the one QEMU offers), network boot, a compressed file on
+   NTFS, real firmware other than QEMU's EDK2: the Pi's. The 32-bit loader was
    rebuilt with the shared changes and links; it was not booted again.
 3. **Kernel to the first thread.** The run-time library is in (2026-12-04): `rtl\arm64` with the unwinder
    (`vunwind.c`, from the compiler's documentation of its unwind data: records and packed entries, prologues
@@ -131,9 +137,24 @@ level table's page, the EFI system table and the ACPI root pointer (physical), t
 map, the frame buffer of the graphics output protocol. The page tables of the HAL's range
 (`HAL_VA_START`) are in place, empty.
 
-**Not done in the loader:** firmware that runs at exception level 2 (the Pi's does by default; the loader
-says so and stops: either the firmware is set to start its payload at level 1, or the two routines that
-do nothing get to drop to level 1 and come back); the boot debugger (`base\boot\bd`); resume from
+**Firmware that runs at exception level 2** (a Raspberry Pi's by default; QEMU's with
+`virtualization=on`): level 2 has one translation table and no second half of the address space, so the
+loader cannot stay there. The first thing `main` does is to take itself and the firmware to level 1 for
+good (`BlArm64LeaveLevel2`, miscs.asm): the registers the firmware runs by are copied to their level 1
+counterparts (the translation table base, control and attributes, the vector base, the system control;
+the stack pointer and the interrupt mask stay), level 2 is set to trap nothing, to translate nothing a
+second time and to give level 1 the timers, the processor's own identification and, with a GICv3, the
+system register interface of the interrupt controller; then an exception return to the caller. The
+firmware's code reads the level it runs at wherever the registers differ (EDK2 is built that way), so its
+boot services go on working from level 1: the console, the disks, the timer's interrupt, the memory map,
+`ExitBootServices`. Before that `BlArm64Level1Tables` (memory.c) clears, in every entry of the firmware's
+page tables, the permission bit that at level 1 opens a page to user mode and that level 2 ignores: a
+page user mode can write is one privileged code cannot execute. QEMU's EDK2 does not set the bit; an
+older firmware may. The kernel finds `EntryExceptionLevel` 2 in the loader block and level 2 as the loader
+left it: `HCR_EL2` with only RW set, the firmware's vectors still in `VBAR_EL2`, nothing that returns
+there. Not tried on a board.
+
+**Not done in the loader:** the boot debugger (`base\boot\bd`); resume from
 hibernation; the floating point part of the kernel's C run-time (`base\crts\fpw32\tran\nt`, so
 libcntpr.lib is not complete and the loader links its parts); SETUPLDR.
 

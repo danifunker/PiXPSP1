@@ -123,14 +123,21 @@ Return Value:
 
     //
     // The loader keeps the kernel's mapping of memory beside the firmware's,
-    // which takes the kernel's exception level: a firmware that runs one
-    // level higher, with a single translation, cannot be served this way.
+    // which takes the kernel's exception level. Firmware that runs one level
+    // higher is taken down to level 1 with the loader, for good.
     //
+
+    BlArm64EntryLevel = BlArm64CurrentLevel();
+    if (BlArm64EntryLevel == 2) {
+        BlArm64Level1Tables();
+        BlArm64LeaveLevel2();
+    }
 
     if (BlArm64CurrentLevel() != 1) {
         SystemTable->ConOut->OutputString(
             SystemTable->ConOut,
-            L"The Windows loader needs firmware that runs at exception level 1.\r\n");
+            L"The Windows loader cannot run at this exception level.\r\n");
+
         return EFI_UNSUPPORTED;
     }
 
