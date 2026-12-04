@@ -3015,3 +3015,33 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 - **SETUPLDR** (`base\boot\setup`) for ARM64: not started; `build/make-xpsetupldr.sh` still writes `arm`.
 - **A CD as the boot device**: `efi\entry.c` names it by the ATAPI or SCSI address of IA64's device paths.
 - **`varargs.h`** (the old style of variable arguments): no ARM64 case; stdarg.h has one.
+
+## ARM64: the kernel, what is left out or not done (2026-12-04)
+
+`ARM64.md`, stage 3, has what exists. Not done, each to be done:
+
+- **It does not run past memory management's initialization yet.** `mm\arm64\initarm64.c` is AMD64's
+  file and expects what AMD64's loader leaves; the first fault it takes stops the system
+  (`tools/a64krn/run.sh`).
+- **The HAL, kdcom, bootvid for ARM64**: not started. The test uses stand-ins (`tools/a64krn/stand.c`),
+  whose import libraries it puts in the build mirror's `obj/xp/lib` with a `.standin` mark beside them.
+- **Multiprocessor kernel**: the context switch (ctxswc.c), the start of the other processors
+  (allproc.c) and the interprocessor interrupt are uniprocessor only.
+- **Kernel stack overflow**: no check at a trap and no switch to the panic stack; an exception on a bad
+  kernel stack pointer faults without end.
+- **A bug check before the boot video driver is up shows nothing**, and its break instruction is taken
+  as an unhandled exception again and again: the exception dispatch of kernel mode (the unwinder over
+  real kernel frames) has not been seen to work in the kernel yet.
+- **System errors (SError) stay masked**, fast interrupts are not used, exceptions from a 32-bit state
+  stop the system (WOW64 is stage 5).
+- **Address space identifiers**: none; every change of address space flushes the translation buffer.
+- **Large pages**: none, in the loader or the kernel.
+- **Alignment**: unaligned data is read and written by the processor; nothing is emulated or counted.
+- **The serial port of the headless terminal** (`init\port.c` has the 32-bit port's PL011 under `_ARM_`).
+- **A user-mode write to a page of its own that is executable in the kernel**: user pages are never
+  executable by the kernel (PXN), kernel pages never by user mode (UXN); nothing else of execute
+  protection is enforced.
+- **The interlocked functions for images other than the kernel**: drivers get them from the kernel's
+  exports; user-mode images need a library of them.
+- **`arm64.h` still declares a working set index in `HARDWARE_PTE`** (bits 59 to 62, which a table
+  descriptor gives the processor): nothing sets it, since memory management uses its own entry type.
