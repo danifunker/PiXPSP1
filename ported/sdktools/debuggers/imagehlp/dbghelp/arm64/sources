@@ -1,0 +1,8 @@
+!IF 0
+
+The ARM64 sources of dbghelp.dll: as on ARM (arm\sources), what it takes from the libraries of the Debug
+Interface Access SDK on the other machines (nodia.c: no program database is read).
+
+!ENDIF
+
+ARM64_SOURCES=..\nodia.c

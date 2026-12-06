@@ -1,6 +1,8 @@
 #ntdiff nt/base/ntsetup/syssetup/afpnp.c
 #crlf
 =1 1 327
++#elif defined _ARM64_
++        Attribs->ClassInstall32Section = L"ClassInstall32.NTARM64";
 +#elif defined _ARM_
 +        Attribs->ClassInstall32Section = L"ClassInstall32.NTARM";
 =1 328 1165

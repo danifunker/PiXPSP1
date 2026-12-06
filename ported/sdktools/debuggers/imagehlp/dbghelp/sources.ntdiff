@@ -2,7 +2,7 @@
 =1 1 37
 +# PiXP: on ARM without the libraries of the Debug Interface Access SDK, which exist for x86, ia64 and amd64
 +# alone (no source): ..\nodia.c (arm\sources) has what dbghelp takes from them, and no program database is read. GAPS.md
-+!IF "$(TARGET_DIRECTORY)" == "arm"
++!IF "$(TARGET_DIRECTORY)" == "arm" || "$(TARGET_DIRECTORY)" == "arm64"
 +!ELSE
 =1 38 16
 =1 53 9

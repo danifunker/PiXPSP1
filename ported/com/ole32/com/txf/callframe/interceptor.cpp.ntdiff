@@ -3,5 +3,21 @@
 =1 1 1576
 +// (ARM as AMD64: a function of variable arguments keeps r0 to r3 below its stack arguments, so the
 +// address of its first argument is that of the whole list, as 32-bit words)
-+#if defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)
-=1 1578 28
++#if defined(_AMD64_) || defined(_ARM_)
+=1 1578 12
++#if defined(_ARM64_)
++//
++// ARM64: the methods are machine code (arm64\methods.asm), which stores x0 to x7 right below the stack
++// arguments of the caller and comes here with that list: a function of variable arguments does not keep
++// its first argument beside the others.
++//
++extern "C" HRESULT InterceptorCallArm64(void** pArgs, ULONG iMethod)
++    {
++    DWORD cbArgs;
++    HRESULT hr;
++    GetInterceptor((IUnknown*)pArgs[0])->CallIndirect(&hr, iMethod, (void *)pArgs, &cbArgs);
++    return hr;
++    }
++
+=1 1593 3
+=1 1589 17

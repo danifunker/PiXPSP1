@@ -1,5 +1,7 @@
 #ntdiff nt/public/sdk/inc/winbase.h
 #crlf
-=1 1 9873
+=1 1 1056
++#elif (defined(_M_AMD64) || defined(_M_ARM64)) && !defined(RC_INVOKED)
+=1 1058 8816
 =1 9875 2
 =1 9878 355

@@ -3107,3 +3107,12 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
   exports; user-mode images need a library of them.
 - **`arm64.h` still declares a working set index in `HARDWARE_PTE`** (bits 59 to 62, which a table
   descriptor gives the processor): nothing sets it, since memory management uses its own entry type.
+
+## ARM64: the COM interceptors and floating point arguments (2026-12-06)
+
+`com\ole32\com\txf\callframe` on ARM64 carries the general registers and the stack of a call, as the
+32-bit port and AMD64 do. An interface method that takes a `float` or `double` argument (in d0 - d7)
+or returns one is not intercepted or invoked right: the frame is laid out by MIDL's stack offsets,
+one quadword for each argument, and nothing here moves a value between that layout and the floating
+point registers (the NDR engine does, with the float mask of the procedure: `ndr20\arm64\arm64args.cxx`;
+the same mask is in the interceptor's method data and IA64's code uses it). Not run at all yet.

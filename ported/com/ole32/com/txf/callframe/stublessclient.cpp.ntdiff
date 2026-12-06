@@ -1,5 +1,19 @@
 #ntdiff nt/com/ole32/com/txf/callframe/stublessclient.cpp
 #crlf
 =1 1 145
-+#if defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)
-=1 147 29
++#if defined(_AMD64_) || defined(_ARM_)
+=1 147 8
++#if defined(_ARM64_)
++//
++// ARM64: the methods are machine code (arm64\methods.asm), which comes here with the arguments of the
++// caller as one list, x0 to x7 and then its stack (interceptor.cpp says why).
++//
++extern "C" HRESULT StublessClientCallArm64(void** pArgs, ULONG iMethod)
++    {
++    DWORD cbArgs;
++    return StublessClient_OnCall(pArgs[0], iMethod, (void *)pArgs, &cbArgs);
++    }
++
++#define meth(i)                                                         \
++extern "C" HRESULT methname(i)(void* const this_, ...);
+=1 153 23

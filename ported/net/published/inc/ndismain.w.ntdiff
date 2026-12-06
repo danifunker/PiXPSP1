@@ -1,5 +1,5 @@
 #ntdiff nt/net/published/inc/ndismain.w
 #crlf
 =1 1 117
-+#if defined(_M_IX86) || defined(_M_AMD64) || defined(_M_ARM)
++#if defined(_M_IX86) || defined(_M_AMD64) || defined(_M_ARM) || defined(_M_ARM64)
 =1 119 3136

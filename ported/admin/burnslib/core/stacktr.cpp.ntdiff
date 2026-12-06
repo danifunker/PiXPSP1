@@ -1,6 +1,15 @@
 #ntdiff nt/admin/burnslib/core/stacktr.cpp
 #crlf
 =1 1 217
++#elif defined(_M_ARM64)
++   // 
++   #define MACHINE_TYPE  IMAGE_FILE_MACHINE_ARM64
++   frame.AddrPC.Offset       = context->Pc;
+=1 205 1
++   frame.AddrFrame.Offset    = context->Fp;
+=1 207 1
++   frame.AddrStack.Offset    = context->Sp;
+=1 209 2
 +#elif defined(_M_ARM)
 +   // PiXP: ARM, the port: the images are Thumb-2 code, the frame pointer R11
 +   #define MACHINE_TYPE  IMAGE_FILE_MACHINE_THUMB

@@ -210,4 +210,61 @@ RtlpExceptionHandlerExit
         EPILOG_RETURN
         NESTED_END RtlpExecuteHandlerForUnwind
 
+;++
+;
+; ULONG64
+; RtlpExecuteCHandlerFunclet (
+;    IN PVOID Argument,
+;    IN PUCHAR NonVolatileRegisters,
+;    IN PVOID Funclet
+;    )
+;
+; Routine Description:
+;
+;    This function calls an exception filter or a termination handler of a
+;    function the C compiler made (chandler.c). Such a routine is given its
+;    own argument in x0 and the frame pointer of its function in x1, and it
+;    runs with the nonvolatile registers x19 - x28 of that function.
+;
+; Arguments:
+;
+;    Argument (x0) - Supplies the first argument of the routine: the exception
+;       pointers of a filter, the abnormal termination flag of a handler.
+;
+;    NonVolatileRegisters (x1) - Supplies the record of x19 - x28 and the frame
+;       pointer of the function, of the dispatcher context.
+;
+;    Funclet (x2) - Supplies the address of the routine.
+;
+; Return Value:
+;
+;    The value the routine returns.
+;
+;--
+
+        NESTED_ENTRY RtlpExecuteCHandlerFunclet
+        PROLOG_SAVE_REG_PAIR fp, lr, #-96!
+        PROLOG_SAVE_REG_PAIR x19, x20, #16
+        PROLOG_SAVE_REG_PAIR x21, x22, #32
+        PROLOG_SAVE_REG_PAIR x23, x24, #48
+        PROLOG_SAVE_REG_PAIR x25, x26, #64
+        PROLOG_SAVE_REG_PAIR x27, x28, #80
+        mov     x9, x1
+        ldp     x19, x20, [x9]                  ; the registers of the function
+        ldp     x21, x22, [x9, #16]
+        ldp     x23, x24, [x9, #32]
+        ldp     x25, x26, [x9, #48]
+        ldp     x27, x28, [x9, #64]
+        ldr     x1, [x9, #80]                   ; its frame pointer
+        blr     x2                              ; call the routine
+        nop
+        EPILOG_RESTORE_REG_PAIR x27, x28, #80
+        EPILOG_RESTORE_REG_PAIR x25, x26, #64
+        EPILOG_RESTORE_REG_PAIR x23, x24, #48
+        EPILOG_RESTORE_REG_PAIR x21, x22, #32
+        EPILOG_RESTORE_REG_PAIR x19, x20, #16
+        EPILOG_RESTORE_REG_PAIR fp, lr, #96!
+        EPILOG_RETURN
+        NESTED_END RtlpExecuteCHandlerFunclet
+
         END

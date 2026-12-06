@@ -1452,3 +1452,4 @@ kernel/rtl/arm64/chandler.c
 /ported/com/rpc/ndr64/mulsyntx.cxx
 /ported/com/rpc/runtime/dll/sources.inc
 /ported/com/rpc/ndr20/sources.inc
+/ported/sdktools/debuggers/minidump/minidump.c

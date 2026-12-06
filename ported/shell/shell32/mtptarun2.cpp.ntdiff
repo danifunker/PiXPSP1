@@ -1,6 +1,8 @@
 #ntdiff nt/shell/shell32/mtptarun2.cpp
 #crlf
 =1 1 334
++        #elif defined(_ARM64_)
++            pszSection = TEXT("AutoRun.arm64");
 +        #elif defined(_ARM_)
 +            pszSection = TEXT("AutoRun.arm");
 =1 335 2206

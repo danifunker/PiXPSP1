@@ -38,9 +38,13 @@ mkdir -p "$T/esp/WINDOWS/SysWow64"
 HIVE=$PIXP_BUILD/work/RASPI/obj/xp/hives/SYSTEM
 [ -f "$HIVE" ] || { echo "a64krn: no SYSTEM hive in the 32-bit mirror (build/make-xphive.sh)"; exit 1; }
 CD=$PIXP_BUILD/xpcd/files
-for f in c_1252.nls c_437.nls l_intl.nls; do cp "$CD/$f" "$S/" || exit 1; done
+# (and the tables kernel32 maps when it starts: without unicode.nls no Win32 DLL loads)
+for f in c_1252.nls c_437.nls l_intl.nls unicode.nls locale.nls sortkey.nls sorttbls.nls ctype.nls; do cp "$CD/$f" "$S/" || exit 1; done
 cp "$CD/vgaoem.fon" "$T/esp/WINDOWS/SYSTEM/" || exit 1
 cp "$HIVE" "$S/config/system"
+# (the SOFTWARE hive and that of the default user, of the CD's setup INFs: mkhives.sh; the Win32 subsystem reads them)
+bash "$HERE/mkhives.sh" "$T/hives" || exit 1
+cp "$T/hives/SOFTWARE" "$S/config/software" && cp "$T/hives/DEFAULT" "$S/config/default" || exit 1
 # (the test's own registry entries: the boot-start drivers of the disk path, disk.reg)
 hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$HERE/disk.reg" || { echo "a64krn: disk.reg not merged (hivexregedit)"; exit 1; }
 cp "$W6/obj/xp/image/osloader.efi" "$T/esp/EFI/BOOT/BOOTAA64.EFI"

@@ -1,5 +1,0 @@
-#ntdiff nt/base/published/winbase.w
-#crlf
-=1 1 1096
-+#elif (defined(_M_AMD64) || defined(_M_ARM64)) && !defined(RC_INVOKED)
-=1 1098 7265

@@ -3,4 +3,6 @@
 =1 1 6333
 +            case PROCESSOR_ARCHITECTURE_ARM :   // PiXP: the port's own platform, named as an alternate one
 +                NtArchSuffix = &(pszNtArmSuffix[1]);
++            case PROCESSOR_ARCHITECTURE_ARM64 :
++                NtArchSuffix = &(pszNtArm64Suffix[1]);
 =1 6332 368

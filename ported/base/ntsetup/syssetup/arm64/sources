@@ -1,0 +1,6 @@
+#
+# The machine sources of GUI setup on ARM64: its platform initialization, that of ARM (arm\platform.c),
+# which does nothing, as on IA-64: no boot.ini and no system partition of x86 to look after.
+#
+
+ARM64_SOURCES=arm\platform.c

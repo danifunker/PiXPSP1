@@ -5,7 +5,14 @@
 +    sf.AddrStack.Offset    = pContext->Sp;
 =1 279 1
 +    sf.AddrFrame.Offset    = pContext->R11;
+=1 281 1
++#elif defined(_ARM64_)
++    sf.AddrStack.Offset    = pContext->Sp;
+=1 279 1
++    sf.AddrFrame.Offset    = pContext->Fp;
 =1 281 14
 +#elif defined(_ARM_)
 +                                                IMAGE_FILE_MACHINE_ARM,
++#elif defined(_ARM64_)
++                                                IMAGE_FILE_MACHINE_ARM64,
 =1 295 54

@@ -1,7 +1,7 @@
 #ntdiff nt/base/ntos/config/cmgquota.c
 #crlf
 =1 1 95
-+#elif defined(_ARM_)
++#elif defined(_ARM_) || defined(_ARM64_)
 +//
 +// PiXP: as x86 without /3GB: a quarter of the memory, 200 MB at most (the user, 2026-11-29: the 32 MB
 +// of the other platforms has been too little before). Whether the loader of the port

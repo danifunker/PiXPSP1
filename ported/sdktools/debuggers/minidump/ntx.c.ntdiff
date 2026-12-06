@@ -1,6 +1,8 @@
 #ntdiff nt/sdktools/debuggers/minidump/ntx.c
 #crlf
-=1 1 146
+=1 1 138
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 140 7
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
 =1 148 71
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

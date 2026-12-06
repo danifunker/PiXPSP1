@@ -1,6 +1,12 @@
 #ntdiff nt/com/ole32/common/stackwlk.cxx
 #crlf
 =1 1 215
++#elif defined(_M_ARM64)
++    dwMachineType          = IMAGE_FILE_MACHINE_ARM64;
++    frame.AddrPC.Offset    = context->Pc;       // Program Counter
++    frame.AddrStack.Offset = context->Sp;       // Stack Pointer
++    frame.AddrStack.Mode   = AddrModeFlat;
++    frame.AddrFrame.Offset = context->Fp;      // Frame Pointer
 +#elif defined(_M_ARM)
 +    dwMachineType          = IMAGE_FILE_MACHINE_ARMNT;
 +    frame.AddrPC.Offset    = context->Pc;       // Program Counter

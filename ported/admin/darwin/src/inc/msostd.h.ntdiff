@@ -1,6 +1,6 @@
 #ntdiff nt/admin/darwin/src/inc/msostd.h
 #crlf
 =1 1 37
-+        #elif defined(_ARM_)
++        #elif defined(_ARM_) || defined(_ARM64_)
 +                // ARM: nothing of its own
 =1 38 63

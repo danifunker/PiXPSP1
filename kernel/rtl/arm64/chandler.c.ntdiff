@@ -1,5 +1,28 @@
 #ntdiff nt/base/crts/crtw32/misc/amd64/chandler.c
 #crlf
-=1 1 148
+=1 1 25
++//
++// A filter or termination handler of the compiler is a part of its function that runs on a frame of
++// its own: it takes the frame pointer of the function as its second argument and uses the nonvolatile
++// registers as the body of the function left them. Both come from the nonvolatile register record of the
++// dispatcher context (x19 - x28, then the frame pointer), not from the establisher frame, which on
++// ARM64 is the stack pointer of the caller (xcptmisc.asm).
++//
++
++ULONG64
++RtlpExecuteCHandlerFunclet (
++    IN PVOID Argument,
++    IN PUCHAR NonVolatileRegisters,
++    IN PVOID Funclet
++    );
+=1 25 93
++                    Value = (LONG)RtlpExecuteCHandlerFunclet(&ExceptionPointers,
++                                                            DispatcherContext->NonVolatileRegisters,
++                                                            (PVOID)ExceptionFilter);
+=1 119 30
 +        TargetPc = DispatcherContext->TargetPc - ImageBase;
-=1 150 56
+=1 150 43
++                        RtlpExecuteCHandlerFunclet((PVOID)TRUE,
++                                                   DispatcherContext->NonVolatileRegisters,
++                                                   (PVOID)TerminationHandler);
+=1 194 12

@@ -212,6 +212,8 @@
 +	8, aafMethod, &CAutoExecute::WriteScriptRecord,       TEXT("WriteScriptRecord,opcode,params"),
 +	9, aafMethod, &CAutoExecute::CloseScript,             TEXT("CloseScript"),
 =1 3868 87
++#elif defined(_ARM64_)
++	if(m_pScript && !m_pScript->InitializeScript(PROCESSOR_ARCHITECTURE_ARM64))
 +#elif defined(_ARM_)
 +	if(m_pScript && !m_pScript->InitializeScript(PROCESSOR_ARCHITECTURE_ARM))
 =1 3955 84

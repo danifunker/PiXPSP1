@@ -1,11 +1,11 @@
 #ntdiff nt/com/ole32/com/txf/callframe/forwarder.cpp
 #crlf
 =1 1 188
-+#if defined(_ARM_)
++#if defined(_ARM_) || defined(_ARM64_)
 +
 +//
 +// ARM: the object a forwarding function calls and its method (arm\forwardarm.asm, which
-+// keeps the arguments of the caller and jumps there with the new "this").
++// keeps the arguments of the caller and jumps there with the new "this"; arm64\methods.asm on ARM64).
 +//
 +
 +extern "C" void* ForwarderProxyTargetArm(void* This, ULONG iMethod, void** ppNewThis)
