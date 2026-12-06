@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntdll/ldrp.h
+#crlf
+=1 1 117
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
+=1 119 584

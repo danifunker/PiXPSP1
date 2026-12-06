@@ -170,3 +170,11 @@ loader either (there is no TEB behind x18 there).
 - The build: the header pass uses XP's hsplit for a recipe with an extract file (`-x`, winbase.w), and
   quotes `SetStubsFile('...')` of the shfusion2 recipe for the shell. uuid.lib for ARM64 needs
   `com/published/idlole/*` built first (MIDL), then `com/published/uuid`, `mergedcomponents/uuid`.
+- `ntdll\ldrinit.c`, `ldrsnap.c`, `ldrapi.c`, `ldrp.h`: the list of dynamic function tables is
+  initialized and an image is put in and taken out of the loader's inverted function table under
+  `_AMD64_` only; ARM64 added (the first local unwind of the loader looked ntdll's own function up,
+  found no table and walked a list with no head). `RtlInitializeHistoryTable` stays AMD64's.
+  `verifier.c`: the handle mark bit of a 64-bit system.
+- Image bases (build/make-xplib.sh): ARM64 takes the tree's 64-bit table, `lib\amd64\coffbase.txt`; a
+  base it has below 4 GB is moved up by 4 GB. With one default base for all, smss.exe and ntdll.dll
+  met at 0x140000000 and the process could not be made (C0000018).

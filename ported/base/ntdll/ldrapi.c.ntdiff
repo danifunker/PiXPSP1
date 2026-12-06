@@ -15,4 +15,10 @@
 =1 451 1 -4
 +                    DbgPrint("LDR: thread local storage of %wZ failed (%x)\n", &LdrDataTableEntry->BaseDllName, st);
 =1 294 3 8
-=1 439 2425
+=1 439 623
++#if defined(_AMD64_) || defined(_ARM64_) // || defined(_IA64_)
+=1 1063 50
++#if defined(_AMD64_) || defined(_ARM64_) // || defined(_IA64_)
+=1 1114 35
++#if defined(_AMD64_) || defined(_ARM64_) // || defined(_IA64_)
+=1 1150 1714

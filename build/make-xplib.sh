@@ -1246,12 +1246,20 @@ fi
 # the native subsystem would take no DELAYLOAD)
 if [ $TT = DYNLINK ]; then DRV=; SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$].*//"); [ -n "$SUB" ] || SUB=windows; fi
 # (@file,name: the base of name in the file, coffbase.txt)
-case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1)); BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
+case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1))
+  # (ARM64: the bases of the 64-bit table the tree has, that of AMD64, lib\amd64\coffbase.txt)
+  [ "${PIXP_ARCH:-arm}" = arm64 ] && [ -f "$(dirname $cf)/amd64/coffbase.txt" ] && cf=$(dirname $cf)/amd64/coffbase.txt
+  BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
 # (its low 32 bits, of a base of fewer than eight digits too: DLLBASE=0x7A00000 of pdh.dll)
-# (ARM64: an image cannot be based below 4 GB. A base of 64 bits is kept; any other becomes one above 4 GB,
-# and the image is relocated when it is loaded.)
+# (ARM64: an image cannot be based below 4 GB. A base of the table that is above it is kept; one below it,
+# which the table has for the images that 32-bit programs of an AMD64 system see too, is moved up by 4 GB,
+# so every image keeps a base of its own (ntdll must be mapped at its base in every process); no base at
+# all becomes the default of a program.)
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
-  case $BASE in 0[xX]?????????*) BASE64=$BASE ;; *) BASE64=0x140000000 ;; esac
+  case $BASE in
+  0[xX]*) if [ $(( BASE )) -ge $(( 0x100000000 )) ]; then BASE64=$BASE; else BASE64=$(printf "0x%X" $(( BASE + 0x100000000 ))); fi ;;
+  *) BASE64=0x140000000 ;;
+  esac
 fi
 case $BASE in 0[xX]*) BASE=$(printf "0x%08X" $(( BASE & 0xFFFFFFFF ))) ;; [0-9]*) BASE=$(printf "0x%08X" $(( 0x${BASE: -8} ))) ;; *) BASE=0x10000 ;; esac
 [ "${PIXP_ARCH:-arm}" = arm64 ] && BASE=$BASE64
