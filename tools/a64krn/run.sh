@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The first test of the ARM64 kernel: the real ntoskrnl.exe, loaded by the real loader under EDK2 in QEMU's
-# virt machine, with stand-ins for hal.dll, kdcom.dll and bootvid.dll (stand.c) that say on the serial port
+# virt machine, with stand-ins for kdcom.dll and bootvid.dll, and for hal.dll until the real one is built (stand.c), that say on the serial port
 # which of their functions the kernel calls, and print what the kernel displays. It shows how far the
 # kernel's initialization gets and where it stops; it is not a pass or fail test yet.
 #   tools/a64krn/run.sh              prints the serial output after the loader
@@ -9,6 +9,9 @@
 #   A64KRN_STANDIN_LIBS=1 ...        put the stand-ins' import libraries in the mirror over whatever is there
 #   A64KRN_STANDIN_HAL=1 ...         the stand-in HAL though the real one (build/make-xplib.sh base/hals/halarm64)
 #                                    is built; the real one is used when it is there
+# The disk is one image attached twice (a virtio disk for the firmware and the loader, a SCSI disk on an LSI
+# 53C810 for the kernel), and the hive gets the entries of disk.reg: needs sfdisk, mtools and hivexregedit.
+# qemu.cmd in the test's directory is the command line, for a debugger's run of the same machine.
 # Needs what tools/a64ldr/run.sh needs, and the kernel's libraries in the ARM64 mirror (build/make-xplib.sh
 # of each, as build/make-xpkernel.sh names them). The import libraries of the three stand-ins are put in
 # the mirror's obj/xp/lib where there are none, for the kernel to link with: the real images' replace them.
@@ -25,6 +28,8 @@ CD=$PIXP_BUILD/xpcd/files
 for f in c_1252.nls c_437.nls l_intl.nls; do cp "$CD/$f" "$S/" || exit 1; done
 cp "$CD/vgaoem.fon" "$T/esp/WINDOWS/SYSTEM/" || exit 1
 cp "$HIVE" "$S/config/system"
+# (the test's own registry entries: the boot-start drivers of the disk path, disk.reg)
+hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$HERE/disk.reg" || { echo "a64krn: disk.reg not merged (hivexregedit)"; exit 1; }
 cp "$W6/obj/xp/image/osloader.efi" "$T/esp/EFI/BOOT/BOOTAA64.EFI"
 printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\r\n[operating systems]\r\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="PiXP on ARM64 (kernel test)" /fastdetect\r\n' > "$T/esp/boot.ini"
 
@@ -58,9 +63,26 @@ link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefau
 cp "$W6/obj/xp/kernel/up/ntoskrnl.exe" "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALHAL = 1 ] && cp "$W6/obj/xp/image/hal.dll" "$S/hal.dll"
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
+# (the real drivers of the disk path, those of them that are built)
+for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat; do
+    [ -f "$W6/obj/xp/image/$d.sys" ] && cp "$W6/obj/xp/image/$d.sys" "$S/drivers/"
+done
+
+# The disk: one image with a master boot record and one FAT partition, attached twice, as a virtio disk
+# (read only) for the firmware and the loader, and as a SCSI disk on an LSI 53C810, which the firmware has
+# no driver for and the kernel has (symc810). The kernel finds its boot disk by the signature and the
+# checksum of the first sector, which the loader hands it.
+D=$T/disk.img
+rm -f "$D" "$T/fat.img"
+truncate -s 128M "$D" && truncate -s 126M "$T/fat.img" || exit 1
+printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=258048, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$T/fat.img" -T 258048 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" ::/ &&
+    mcopy -i "$T/fat.img" "$T/esp/boot.ini" ::/ || exit 1
+dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 
 rm -f "$T/ser.log"
-timeout "${A64KRN_SECONDS:-40}" qemu-system-aarch64 -M virt -cpu cortex-a72 -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \
-    -drive file=fat:rw:"$T/esp",format=raw,if=virtio -serial file:"$T/ser.log" -display none \
-    -D "$T/qemu.log" ${A64KRN_QEMU:-} > "$T/qemu.out" 2>&1
+# (the command line is kept, for a debugger's run of the same machine: qemu.cmd)
+printf 'exec qemu-system-aarch64 -M virt -cpu cortex-a72 -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -serial file:%s -display none -D %s %s "$@"\n' \
+    "$D" "$D" "$T/ser.log" "$T/qemu.log" "${A64KRN_QEMU:-}" > "$T/qemu.cmd"
+timeout "${A64KRN_SECONDS:-40}" bash "$T/qemu.cmd" > "$T/qemu.out" 2>&1
 tr -d '\r' < "$T/ser.log" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g; s/\x1b\[=3h//g' | grep -av "^\s*$" | sed -n '/BdsDxe: starting/,$p' | cut -c1-200 | tail -${A64KRN_LINES:-60}

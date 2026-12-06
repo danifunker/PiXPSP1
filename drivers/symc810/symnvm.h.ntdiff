@@ -1,0 +1,9 @@
+#ntdiff private/ntos/miniport/symbios/symc810/symnvm.h
+=1 1 104
++//
++// (UINT8, UINT16 and UINT32 are those of the system's headers; UINT is not
++// among the types a miniport gets.)
++//
++
++typedef unsigned int UINT;
+=1 109 217

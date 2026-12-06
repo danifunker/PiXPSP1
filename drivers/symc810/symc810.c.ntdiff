@@ -1,0 +1,92 @@
+#ntdiff private/ntos/miniport/symbios/symc810/symc810.c
+=1 1 159
++    ULONG_PTR SavedDataPointer;                     // saved data pointer and
+=1 161 253
++//
++// The number of adapters found so far (the SCSI bus number of the next).
++//
++
++UCHAR Sym8xxAdapterCount = 0;
++
++VOID
++Sym8xxAdapterKind(
++    IN USHORT DeviceId,
++    OUT PHWInfo Info
++    )
++
+=1 1027 4
++    Describes the kind of adapter with a PCI device identifier: what the
++    driver's entry says of each kind it registers.
+=1 759 4
++    Info->hbaCount = 0;
++    Info->hbaDeviceID = DeviceId;
++    Info->hbaCapability = 0;
++
++    switch (DeviceId) {
++    case 0x01:
++        Info->hbaCapability = HBA_CAPABILITY_810_FAMILY;
++        break;
++
++    case 0x02:
++        Info->hbaCapability = HBA_CAPABILITY_WIDE | HBA_CAPABILITY_DIFFERENTIAL;
++        break;
++
++    case 0x03:
++        Info->hbaCapability = HBA_CAPABILITY_WIDE | HBA_CAPABILITY_DIFFERENTIAL |
++                              HBA_CAPABILITY_825_FAMILY;
++        break;
++
++    case 0x06:
++        Info->hbaCapability = HBA_CAPABILITY_FAST20;
++        break;
++
++    case 0x0E:
++        Info->hbaCapability = HBA_CAPABILITY_WIDE | HBA_CAPABILITY_DIFFERENTIAL |
++                              HBA_CAPABILITY_875_LARGE_FIFO | HBA_CAPABILITY_SYNC_16 |
++                              HBA_CAPABILITY_SCRIPT_RAM;
++        break;
++
++    case 0x0F:
++        Info->hbaCapability = HBA_CAPABILITY_WIDE | HBA_CAPABILITY_DIFFERENTIAL |
++                              HBA_CAPABILITY_SYNC_16 | HBA_CAPABILITY_FAST20 |
++                              HBA_CAPABILITY_875_LARGE_FIFO | HBA_CAPABILITY_875_FAMILY |
++                              HBA_CAPABILITY_SCRIPT_RAM;
++        break;
+=1 8328 4
+=1 414 2088
++    // The adapter's kind. The driver's entry hands its description of each
++    // kind as the context of a ScsiPortInitialize call, a structure on its
++    // own stack: that is good for the adapters the port driver finds during
++    // that call, and gone when the port driver starts an adapter Plug and
++    // Play enumerated, after the entry has returned. So the kind is taken
++    // from the device identifier in the adapter's configuration space.
++    //
++
++    HWInfo adapterInfo;
++    PHWInfo hwInfo = &adapterInfo;
++    PCI_COMMON_CONFIG pciConfig;
++
++    UNREFERENCED_PARAMETER(InitContext);
++
++    pciConfig.DeviceID = 0;
++    ScsiPortGetBusData(DeviceExtension,
++                       PCIConfiguration,
+=1 2545 1 -1
++                       ConfigInfo->SlotNumber,
++                       &pciConfig,
++                       PCI_COMMON_HDR_LENGTH);
++    Sym8xxAdapterKind(pciConfig.DeviceID, hwInfo);
+=1 2506 118
++      DeviceExtension->ScsiBusNumber = Sym8xxAdapterCount++;
+=1 2625 2097
++              VirtualBufferPointer = (PVOID)((PUCHAR)VirtualBufferPointer + ElementLength);
+=1 4723 2000
++      VirtualBufferPointer = (PVOID)((PUCHAR)VirtualBufferPointer + ElementLength);
+=1 6724 49
++      *patchInArea = dataInPatches[ PhysBreakCount ];
++      *patchOutArea = dataOutPatches[ PhysBreakCount ];
+=1 6775 177
++    SrbExtension->SavedDataPointer = (ULONG_PTR) Srb->DataBuffer;
+=1 6953 2214
++    ULONG_PTR chip_base=(ULONG_PTR)DeviceExtension->SIOPRegisterBase;
+=1 9168 33

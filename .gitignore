@@ -1312,3 +1312,11 @@ kernel/rtl/arm64/chandler.c
 /kernel/ke/arm64/thredini.c
 /kernel/kd64/arm64/kdcpuapi.c
 /kernel/kd64/arm64/kdtrap.c
+/hal/halarm64/jxhwsup.c
+/drivers/symc810/symc810.c
+/drivers/symc810/symc810.h
+/drivers/symc810/scrpt810.h
+/drivers/symc810/symnvm.h
+/drivers/symc810/symscam.h
+/drivers/symc810/symsiop.h
+/drivers/symc810/symc810.rc

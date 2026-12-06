@@ -110,6 +110,106 @@ extern ULONG HalpGicVersion;
 extern ULONG HalpTimerVector;
 extern BOOLEAN HalpTimerLatched;
 extern BOOLEAN HalpPsciUseHvc;
+extern CHAR HalpOemId[6];
+extern PHYSICAL_ADDRESS HalpPciEcamPhysical;
+extern ULONG HalpPciEcamFirstBus;
+extern ULONG HalpPciEcamLastBus;
+
+//
+// PCI (halpci.c).
+//
+
+extern BOOLEAN HalpPciPresent;
+extern ULONG HalpPciFirstBus;
+extern ULONG HalpPciLastBus;
+
+VOID
+HalpInitializePci (
+    VOID
+    );
+
+ULONG
+HalpPciReadConfig (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    OUT PVOID Buffer,
+    IN ULONG Offset,
+    IN ULONG Length
+    );
+
+ULONG
+HalpPciWriteConfig (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    IN PVOID Buffer,
+    IN ULONG Offset,
+    IN ULONG Length
+    );
+
+//
+// Define adapter object structure. (An adapter object is a DMA adapter of
+// NT 5 first: IoGetDmaAdapter, armdma.c.)
+//
+
+typedef struct _ADAPTER_OBJECT {
+    DMA_ADAPTER DmaHeader;
+    CSHORT Type;
+    CSHORT Size;
+    ULONG MapRegistersPerChannel;
+    PVOID MapRegisterBase;
+    ULONG NumberOfMapRegisters;
+    struct _WAIT_CONTEXT_BLOCK *CurrentWcb;
+    KDEVICE_QUEUE ChannelWaitQueue;
+    BOOLEAN MasterDevice;
+    BOOLEAN ScatterGather;
+    ULONG BusMemoryBase;
+} ADAPTER_OBJECT;
+
+extern const DMA_OPERATIONS HalpDmaOperations;
+
+ULONG
+HalGetInterruptVector (
+    IN INTERFACE_TYPE InterfaceType,
+    IN ULONG BusNumber,
+    IN ULONG BusInterruptLevel,
+    IN ULONG BusInterruptVector,
+    OUT PKIRQL Irql,
+    OUT PKAFFINITY Affinity
+    );
+
+NTSTATUS
+HaliInitPnpDriver (
+    VOID
+    );
+
+PDMA_ADAPTER
+HaliGetDmaAdapter (
+    IN PVOID PhysicalDeviceObject,
+    IN PDEVICE_DESCRIPTION DeviceDescriptor,
+    OUT PULONG NumberOfMapRegisters
+    );
+
+NTSTATUS
+HaliGetInterruptTranslator (
+    IN INTERFACE_TYPE ParentInterfaceType,
+    IN ULONG ParentBusNumber,
+    IN INTERFACE_TYPE BridgeInterfaceType,
+    IN USHORT Size,
+    IN USHORT Version,
+    OUT PTRANSLATOR_INTERFACE Translator,
+    OUT PULONG BridgeBusNumber
+    );
+
+extern PLOADER_PARAMETER_BLOCK HalpLoaderBlock;
+
+BOOLEAN
+HalpPciRootResources (
+    OUT PULONG IoLength,
+    OUT PULONG MemoryBase,
+    OUT PULONG MemoryLength
+    );
 
 //
 // The serial port of the debug output, mapped (halacpi.c), or NULL.

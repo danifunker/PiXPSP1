@@ -1,0 +1,33 @@
+Windows Registry Editor Version 5.00
+
+; What the kernel test (run.sh) merges into its copy of the SYSTEM hive, for the kernel to find its
+; boot disk on QEMU's LSI 53C810 behind the PCI bus the HAL enumerates. It is the test's fixture: on
+; an installed system text setup writes these (the boot-start bus and adapter drivers, and the
+; critical device entries that bind them before any INF is read).
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Pci]
+"Start"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\symc810]
+"Start"=dword:00000000
+
+; (not built for ARM64 yet: the loader would stop at the missing files)
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\KSecDD]
+"Start"=dword:00000004
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Mup]
+"Start"=dword:00000004
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Ndis]
+"Start"=dword:00000004
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\VolSnap]
+"Start"=dword:00000004
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\*pnp0a03]
+"Service"="pci"
+"ClassGUID"="{4D36E97D-E325-11CE-BFC1-08002BE10318}"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001]
+"Service"="symc810"
+"ClassGUID"="{4D36E97B-E325-11CE-BFC1-08002BE10318}"

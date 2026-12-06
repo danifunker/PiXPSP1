@@ -116,3 +116,28 @@ the pages the size needs.
 `base\crts\crtw32\string`: the machine's list of sources for the kernel's run-time (`nt\arm64\sources`, the
 portable C, as the 32-bit port's `dll\arm\sources`). `base\ntos\rtl\arm64\chkstk.asm`: no probing in the
 loader either (there is no TEB behind x18 there).
+
+## ARM64: PCI, the storage stack, a boot disk (2026-12-05)
+
+- `base\ntos\mm\sysload.c`: the kernel's resource section is found and made writable for the bug check
+  (`MiLocateKernelSections`, `MmMakeKernelResourceSectionWritable`) under `_X86_` only in XP; ARM64 added,
+  as Server 2003 added AMD64. ARM64's page is made dirty with it: writable and clean is read only to the
+  processor, and a bug check is no place for the fault that sets the bit.
+- `published\ntarm64.w`: the closing `#endif` of the `_ARM64_` block carries the `ntminiport` marks, or
+  the generated miniport.h has one `#if` more than `#endif`.
+- `hals\halarm64`: an interrupt requirement of a PCI device (any line, 0 to 0xFF, from pci.sys) is
+  translated to the one vector of the line the HAL routed (`HalpTranslatePciRequirements`); an x86 HAL
+  leaves the choice to the arbiter and reprograms the router, which a GIC's fixed wiring does not have.
+- `hals\halarm64`: I/O ports are memory (`HalTranslateBusAddress` returns the window with address space
+  0); DMA has no map registers (see GAPS.md).
+- The kernel exports what 64-bit drivers call and 32-bit ones had in line or from the HAL
+  (`arm64def.src`): the S-list entry points, `KeTestSpinLock`, `KeTryToAcquireSpinLockAtDpcLevel`,
+  `KeAcquireSpinLockRaiseToSynch`, `MmHighestUserAddress` and its kin as data, `RtlCopyMemory`,
+  `RtlPcToFileHeader`, `RtlPrefetchMemoryNonTemporal`.
+- `drivers\symc810` (NT 4.0's miniport): pointers kept in `ULONG` fields and casts used as lvalues
+  removed; its own `UINT8`/`UINT16`/`UINT32` dropped for the system's. Not a processor case but found
+  here: the driver passed a structure on its entry's stack as the context of `ScsiPortInitialize` and
+  read it in its find-adapter routine, which XP's port driver calls after the entry has returned for
+  an enumerated adapter; the adapter's kind is now taken from its PCI device identifier.
+- pci, scsiport, classpnp, disk, partmgr, ftdisk, mountmgr, wmilib, fastfat: built for ARM64 with no
+  change of their own.

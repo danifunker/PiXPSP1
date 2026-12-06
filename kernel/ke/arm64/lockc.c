@@ -27,6 +27,7 @@ Environment:
 #undef KeAcquireSpinLock
 #undef KiAcquireSpinLock
 #undef KiReleaseSpinLock
+#undef KeTestSpinLock
 
 #if defined(NT_UP)
 
@@ -327,16 +328,27 @@ KiTryToAcquireSpinLock (
 }
 
 
+#endif
+
+
 BOOLEAN
 KeTestSpinLock (
     IN PKSPIN_LOCK SpinLock
     )
 
+/*++
+
+Routine Description:
+
+    This function tests whether a spin lock is free, without acquiring it
+    (the kernel exports it whichever kernel it is; its own code uses the
+    macro on a uniprocessor).
+
+--*/
+
 {
     return (BOOLEAN)(*(volatile ULONG_PTR *)SpinLock == 0);
 }
-
-#endif
 
 
 BOOLEAN

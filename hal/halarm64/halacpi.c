@@ -59,6 +59,10 @@ ULONG HalpGicVersion;
 ULONG HalpTimerVector;
 BOOLEAN HalpTimerLatched;
 BOOLEAN HalpPsciUseHvc;
+CHAR HalpOemId[6];
+PHYSICAL_ADDRESS HalpPciEcamPhysical;
+ULONG HalpPciEcamFirstBus;
+ULONG HalpPciEcamLastBus;
 
 PUCHAR HalpUart;
 
@@ -299,6 +303,11 @@ Return Value:
         return FALSE;
     }
 
+    //
+    // (The name of who made the tables: the HAL knows some machines by it.)
+    //
+
+    RtlCopyMemory(HalpOemId, Table + 10, sizeof(HalpOemId));
     Count = (Length - 36) / 8;
     if (Count > 64) {
         Count = 64;
@@ -339,6 +348,21 @@ Return Value:
                  (Table[36] == SPCR_INTERFACE_SBSA_32BIT) ||
                  (Table[36] == SPCR_INTERFACE_SBSA)) && (Table[40] == 0)) {
                 HalpUartPhysical.QuadPart = *(ULONG64 UNALIGNED *)(Table + 44);
+            }
+
+        } else if ((RtlCompareMemory(Table, "MCFG", 4) == 4) && (Length >= 60) &&
+                   (HalpPciEcamPhysical.QuadPart == 0)) {
+
+            //
+            // The memory mapped configuration space of PCI: the first
+            // segment's address and buses.
+            //
+
+            if (*(USHORT UNALIGNED *)(Table + 52) == 0) {
+                HalpPciEcamFirstBus = Table[54];
+                HalpPciEcamLastBus = Table[55];
+                HalpPciEcamPhysical.QuadPart = *(ULONG64 UNALIGNED *)(Table + 44) +
+                                               ((ULONG64)HalpPciEcamFirstBus << 20);
             }
 
         } else if ((RtlCompareMemory(Table, "FACP", 4) == 4) && (Length >= 131)) {

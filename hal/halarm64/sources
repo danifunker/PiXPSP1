@@ -11,10 +11,14 @@ DLLDEF=hal.src
 
 SOURCES=
 
-ARM64_SOURCES=halacpi.c    \
+ARM64_SOURCES=armdma.c     \
+              halacpi.c    \
               halasm.asm   \
               halclock.c   \
               halint.c     \
-              halmisc.c
+              halmisc.c    \
+              halpci.c     \
+              halpnp.c     \
+              jxhwsup.c
 
 HALBASE=0xFFFFF80000700000
