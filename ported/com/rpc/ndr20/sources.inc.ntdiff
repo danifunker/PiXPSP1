@@ -1,0 +1,5 @@
+#ntdiff nt/com/rpc/ndr20/sources.inc
+#crlf
+=1 1 82
++!if $(IA64) || $(AMD64) || $(ARM64)
+=1 84 19

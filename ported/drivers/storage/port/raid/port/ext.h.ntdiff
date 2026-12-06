@@ -1,0 +1,7 @@
+#ntdiff nt/drivers/storage/port/raid/port/ext.h
+#crlf
+=1 1 24
++#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
+=1 26 320
++#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
+=1 347 2

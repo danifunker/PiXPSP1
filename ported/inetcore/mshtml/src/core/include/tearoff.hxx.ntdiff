@@ -1,7 +1,7 @@
 #ntdiff nt/inetcore/mshtml/src/core/include/tearoff.hxx
 #crlf
 =1 1 35
-+#if defined(_M_AMD64) || defined(_M_IA64) || defined(_M_ARM) // (PiXP: ARM: the thunk in the TEB, core\cdutil\arm\thunks.asm)
++#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64) || defined(_M_ARM) // (PiXP: ARM: the thunk in the TEB, core\cdutil\arm\thunks.asm)
 =1 37 13
-+#elif defined(_M_AMD64) || defined(_M_IA64) || defined(_M_ARM) || defined(UNIX)
++#elif (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64) || defined(_M_ARM) || defined(UNIX)
 =1 51 75

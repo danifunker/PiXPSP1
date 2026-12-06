@@ -1,0 +1,12 @@
+#ntdiff nt/windows/core/ntgdi/fondrv/tt/mssipotf/subset/ttfacc1/typedefs.h
+#crlf
+=1 1 144
++// (from ntdef.h)
++#ifndef     UNALIGNED
++#if defined(_M_MRX000) || (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_PPC) || defined(_M_IA64)
++#define UNALIGNED __unaligned
++#else
++#define UNALIGNED
++#endif
++#endif
+=1 153 3

@@ -160,6 +160,16 @@ GEN_ASSERT((sizeof(KTRAP_FRAME) & 15) == 0 && (sizeof(KEXCEPTION_FRAME) & 15) ==
     DEF(DispatcherContextLength, sizeof(DISPATCHER_CONTEXT));
 
     //
+    // Fiber.
+    //
+
+    OFF(FbFiberData, FIBER, FiberData);
+    OFF(FbStackBase, FIBER, StackBase);
+    OFF(FbStackLimit, FIBER, StackLimit);
+    OFF(FbDeallocationStack, FIBER, DeallocationStack);
+    OFF(FbFiberContext, FIBER, FiberContext);
+
+    //
     // Thread environment block.
     //
 

@@ -1,0 +1,9 @@
+#ntdiff nt/base/subsys/sm/sfc/postbuild/src/sfcfiles.c
+#crlf
+=1 1 155
++#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
+=1 157 23
++#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
+=1 181 96
++#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
+=1 278 24

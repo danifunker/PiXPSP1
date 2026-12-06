@@ -1,0 +1,5 @@
+#ntdiff nt/com/rpc/ndr20/interp2.h
+#crlf
+=1 1 71
++#if defined(_IA64_) || defined(_ARM64_)
+=1 73 9

@@ -1,7 +1,7 @@
 #ntdiff nt/public/sdk/inc/crt/math.h
 #crlf
 =1 1 295
-+#if defined(_M_IA64) || defined(_M_ARM)
++#if defined(_M_IA64) || defined(_M_ARM) || defined(_M_ARM64)
 =1 297 123
-+#if     !defined(_M_MRX000) && !defined(_M_ALPHA) && !defined(_M_IA64) && !defined(_M_ARM)
++#if     !defined(_M_MRX000) && !defined(_M_ALPHA) && !defined(_M_IA64) && !defined(_M_ARM) && !defined(_M_ARM64)
 =1 421 212

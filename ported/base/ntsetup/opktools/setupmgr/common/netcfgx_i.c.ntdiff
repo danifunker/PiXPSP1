@@ -1,0 +1,7 @@
+#ntdiff nt/base/ntsetup/opktools/setupmgr/common/netcfgx_i.c
+#crlf
+=1 1 33
++#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))
+=1 35 109
++#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
+=1 145 89

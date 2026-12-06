@@ -1,0 +1,17 @@
+#ntdiff nt/public/ddk/inc/ndis.h
+#crlf
+=1 1 99
++#if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
+=1 101 56
++#if !defined(_MAC) && (defined(_M_MRX000) || (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_VER >= 1100) && !(defined(MIDL_PASS) || defined(RC_INVOKED))
+=1 158 18
++#if defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 177 15
++#if (defined(_M_IX86) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))) && !defined(MIDL_PASS)
+=1 193 1445
++#if ((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && !defined(_REALLY_GET_CALLERS_CALLER_)
+=1 1639 123
++#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)
+=1 1763 3372
++#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
+=1 5136 7937

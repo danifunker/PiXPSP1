@@ -1,5 +1,5 @@
 #ntdiff nt/base/boot/setup/arcdtect.c
 #crlf
 =1 1 22
-+#if defined(_IA64_) || defined(_ARM_)
++#if defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 24 383

@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntsetup/textmode/spddlang/fe/ioaccess.h
+#crlf
+=1 1 26
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_X86_) || defined(_IA64_)
+=1 28 27

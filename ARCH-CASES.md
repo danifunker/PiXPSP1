@@ -241,3 +241,50 @@ loader either (there is no TEB behind x18 there).
   protection table and is the processor's read only bit: the pages of an image loaded after boot
   were read only and written to for ever (the first such image is win32k.sys). Not done on ARM64.
   **Any use of an `MM_PTE_*` protection mask outside the protection table is a case to look at.**
+
+## ARM64: the Win32 user mode core, first pass (2026-12-06)
+
+- **MIDL** (`build/make-xpmidl.sh`, the host tool both builds share): XP's MIDL writes the 32-bit and the
+  64-bit stubs of an interface into one file, under `#if !defined(_M_IA64) && !defined(_M_AMD64)` and
+  `#if defined(_M_IA64) || defined(_M_AMD64)`. An ARM64 compile took the 32-bit stubs, without a
+  word. The tool is built of a copy of `codegen\filecls.cxx` that names `_M_ARM64` in both. **Every
+  ARM64 component with stubs built before this was wrong.** `rpc.w` (`__RPC_WIN64__`), `rpcproxy.w`,
+  `rpcndr.w`: ARM64 beside the 64-bit machines.
+- `com\rpc\ndr20\arm64` (new): the stubless proxy methods and the call of a server routine
+  (stubless.asm), the delegation forwarders (forward.asm), the stubless client (IA64's, entered with
+  the caller's registers) and `arm64args.cxx`. The format of the 64-bit machines has every argument
+  in a quadword of a block, in order; ARM64 counts the general and the floating registers apart, so
+  the block is made of the registers and the stack by the mask of floating arguments of the
+  procedure's header (IA64's), and taken apart the same way for a server routine. The engine follows
+  IA64 where it passes that mask (`Invoke`, interp2.h, srvcall, async, asyncu), where a float through
+  `...` is a double (mulsyntx), and where the client call is split from its variadic entry (cltcall,
+  asyncu); it follows AMD64 for the register type and the argument pointer (interp.h, ndrpall.h).
+- `base\win32\client\arm64` (new): the context of a new thread, process or fiber (x0, x1 the start
+  address and the parameter), the fiber switch (x19 - x28, fp, d8 - d15; the TEB in x18), the stack
+  switch of a thread that ends. `sxs.c`: the processor architecture is ARM64's.
+- `public\sdk\inc\crt\setjmp.h` had no ARM64 jump buffer (the C run-time's own header had); a field
+  of it named `Reserved` met a macro of the console server, so it is `Spare` in both.
+- `public\sdk\inc\crt\math.h`: the float functions the compiler has as intrinsics are not defined in
+  line on ARM64 either. `ndr64types.h`: ARM64 is a platform.
+- ATL (`atl21\atlwin.h`, `atlwin21.h`, `atl30\atlbase.h`, passport's `atlbase.h`): the thunk of a
+  window procedure for ARM64 (two loads of the literals after the code and a branch).
+- Where the 32-bit port wrote `defined(_ARM_)` beside `_AMD64_` or `_IA64_` in a test, ARM64 is
+  named too (16 files of com, ds, admin, inetcore, sdktools; the negated tests get `&& !defined(_ARM64_)`).
+  Three tests that name IA64 for another reason were left as they are (`ntrtl.w`, the loader).
+- `ke\arm64\genarm64.c`: the offsets of a fiber, for kernel32's assembly.
+- **`tools/arm64sweep.pl`** (2026-12-06): ARM64 beside AMD64 in every preprocessor test of the tree
+  that names IA64 and AMD64 together ("a 64-bit machine"): 198 lines of 115 files, 109 of them
+  new versions (`ported/...`). Left out on purpose: the kernel, loader, HAL, C run-time and ntdll
+  (ported by hand), `base\published`, and the headers the header pass makes. A test of one machine
+  alone, and a chain `#if IA64 ... #elif AMD64`, are not touched: those are still found one at a
+  time (`ndrmisc.h`'s argument pointer was one).
+- Makefiles say it too: `!if $(IA64) || $(AMD64)` in `rpc\runtime\dll\sources.inc` and
+  `rpc\ndr20\sources.inc` (the NDR64 engine is part of a 64-bit rpcrt4). Seventeen such lines in the
+  tree; `!IF $(IA64)` alone is seventy more, each to be read.
+- The public RPC headers are the checked-in copies (`public\sdk\inc\rpc.h`, `rpcproxy.h`,
+  `rpcndr.h`), not made of `com\published\inc\*.w` by this build.
+- The jump buffer's registers x19 - x28 are one array (`Saved19To28`): `kbd.h` has scan code macros
+  named X19 to X28, and the console server includes it before `setjmp.h`. For the same reason
+  `ntcon\server\precomp.h` undefines them before `ntosp.h` on ARM64 (the structures of the kernel
+  have the registers by name).
+- `com\rpc\ndr64`: the same three `Invoke` calls and float promotion as ndr20.

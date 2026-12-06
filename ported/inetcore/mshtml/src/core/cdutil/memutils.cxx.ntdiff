@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/mshtml/src/core/cdutil/memutils.cxx
+#crlf
+=1 1 54
++#if !defined(UNIX) && !defined(_MAC) && (!defined(_M_AMD64) && !defined(_M_ARM64)) && !defined(_M_IA64) && !defined(SLOWALLOC)
+=1 56 1185

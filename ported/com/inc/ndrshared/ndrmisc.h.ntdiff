@@ -1,0 +1,7 @@
+#ntdiff nt/com/inc/ndrshared/ndrmisc.h
+#crlf
+=1 1 241
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 243 23
++#elif defined(_AMD64_) || defined(_ARM64_)
+=1 267 70

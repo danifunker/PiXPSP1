@@ -1,0 +1,5 @@
+#ntdiff nt/drivers/video/ms/cirrus/disp/driver.h
+#crlf
+=1 1 817
++#if defined(_X86_) || defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 819 494

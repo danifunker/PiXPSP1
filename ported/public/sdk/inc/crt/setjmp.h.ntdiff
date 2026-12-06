@@ -26,4 +26,26 @@
 +    unsigned long Fpscr;
 +    unsigned __int64 D[8];
 +} _JUMP_BUFFER;
-=1 241 218
+=1 241 188
++#elif defined(_M_ARM64)
++
++/*
++ * ARM64: the frame of the set jump (zero for one that is not unwound to),
++ * the registers a function preserves, and the floating point control.
++ * The compiler passes the frame as a second argument it adds itself.
+=1 67 3
++#define setjmp  _setjmpex
++#endif
++
++#define _JBLEN  24
++#define _JBTYPE unsigned __int64
+=1 109 3
+=1 122 1
++    unsigned __int64 Saved19To28[10];  /* x19 - x28 (not by their names: kbd.h has macros of them) */
++    unsigned __int64 Fp;
++    unsigned __int64 Lr;
++    unsigned __int64 Sp;
++    unsigned long Fpcr;
++    unsigned long Fpsr;
++    double D[8];
+=1 427 32

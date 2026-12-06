@@ -1,0 +1,9 @@
+#ntdiff nt/base/ntsetup/hwlog/hwlog.c
+#crlf
+=1 1 97
++#if !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IX86)
+=1 99 3
++#if !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && (defined(_M_AMD64) || defined(_M_ARM64))
+=1 103 3
++#if !defined(_IA64_) && !defined(_X86_) && !defined(_M_IX86) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IA64)
+=1 107 1859

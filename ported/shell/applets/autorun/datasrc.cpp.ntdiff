@@ -1,0 +1,5 @@
+#ntdiff nt/shell/applets/autorun/datasrc.cpp
+#crlf
+=1 1 92
++#if !(defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_))
+=1 94 232

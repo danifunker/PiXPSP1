@@ -1,11 +1,11 @@
 #ntdiff nt/com/rpc/ndr20/factory.cxx
 #crlf
 =1 1 468
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 470 605
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 1076 276
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 1353 74
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 1428 1067

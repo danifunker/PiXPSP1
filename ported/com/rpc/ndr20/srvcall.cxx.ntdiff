@@ -50,6 +50,8 @@
 +            }
 +#else
 +            returnValue = Invoke( pFunc,
-=1 1375 6
+=1 1375 1
++                          #if defined(_IA64_) || defined(_ARM64_)
+=1 1377 4
 +#endif
 =1 1381 236

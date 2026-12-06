@@ -67,6 +67,12 @@ cc() {   # cc DIR SOURCE [DEFINES]
     done
     echo "   CC FAIL $d/$s: $(grep -m1 -E "error|fatal" $o.err)"; fail=1
 }
+# (MIDL writes its 64-bit and its 32-bit stubs into one file, each under a test of the machine, and the
+# 64-bit machines it names are IA64 and AMD64: ARM64 beside them, in a copy of the source. Without it an
+# ARM64 build compiles the 32-bit stubs.)
+mkdir -p $T/codegen
+sed "s/defined(_M_IA64) || defined(_M_AMD64)/defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM64)/; s/!defined(_M_IA64) \&\& !defined(_M_AMD64)/!defined(_M_IA64) \&\& !defined(_M_AMD64) \&\& !defined(_M_ARM64)/" $M/codegen/filecls.cxx > $T/codegen/filecls.cxx
+grep -c "_M_ARM64" $T/codegen/filecls.cxx | sed "s/^/   filecls.cxx: lines that name ARM64: /"
 for d in common analysis codegen expr support typelib; do
     mkdir -p $T/$d
     for s in $(srcs $d); do cc $d $s; done

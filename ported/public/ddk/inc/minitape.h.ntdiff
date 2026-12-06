@@ -1,0 +1,11 @@
+#ntdiff nt/public/ddk/inc/minitape.h
+#crlf
+=1 1 65
++#if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
+=1 67 56
++#if !defined(_MAC) && (defined(_M_MRX000) || (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_VER >= 1100) && !(defined(MIDL_PASS) || defined(RC_INVOKED))
+=1 124 18
++#if defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 143 15
++#if (defined(_M_IX86) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))) && !defined(MIDL_PASS)
+=1 159 4589

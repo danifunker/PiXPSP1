@@ -1,5 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/ndrpall.h
 #crlf
 =1 1 147
-+#elif defined(_AMD64_) || defined(_ARM_)
++#elif defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)
 =1 149 84

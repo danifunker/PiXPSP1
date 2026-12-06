@@ -1,0 +1,5 @@
+#ntdiff nt/windows/core/w32inc/w32wow64.h
+#crlf
+=1 1 71
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_X86_) || defined(_IA64_)
+=1 73 111

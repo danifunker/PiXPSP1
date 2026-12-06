@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntsetup/opktools/autorun/autorun.cpp
+#crlf
+=1 1 400
++#if !((defined(_AMD64_) || defined(_ARM64_)) || defined(_X86_) || defined(_IA64_))
+=1 402 327

@@ -1,0 +1,7 @@
+#ntdiff nt/inetcore/outlookexpress/wabw/wabapi/valcopy.c
+#crlf
+=1 1 24
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)
+=1 26 1161
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 1188 575

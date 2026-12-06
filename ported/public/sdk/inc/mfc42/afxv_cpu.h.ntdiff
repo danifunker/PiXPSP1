@@ -1,8 +1,10 @@
 #ntdiff nt/public/sdk/inc/mfc42/afxv_cpu.h
 #crlf
 =1 1 12
-+#if !defined(_M_IA64) && !defined(_M_AMD64) && !defined(_M_ARM)
-=1 14 12
++#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64)) && !defined(_M_ARM)
+=1 14 7
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 22 4
 +
 +#if defined(_ARM_) || defined(_M_ARM)
 +// ARM: 8-byte alignment of doubles and 64-bit integers in structures and on the stack
