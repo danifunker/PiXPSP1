@@ -7,8 +7,59 @@
 +void _MoveToCoprocessor(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 +__int64 _MoveFromCoprocessor64(unsigned int, unsigned int, unsigned int);
 +#pragma intrinsic(_MoveFromCoprocessor, _MoveToCoprocessor, _MoveFromCoprocessor64)
++#endif
++
++#if defined(_ARM64_)
++// PiXP: the access of the compiler to the system registers (see GatherCPUSpecificCountersPrivileged)
++__int64 _ReadStatusReg(int);
++void _WriteStatusReg(int, __int64);
++#pragma intrinsic(_ReadStatusReg, _WriteStatusReg)
++#define RNG_SYSREG(op0, op1, crn, crm, op2) \
++    ((((op0) & 1) << 14) | (((op1) & 7) << 11) | (((crn) & 15) << 7) | (((crm) & 15) << 3) | ((op2) & 7))
++#define RNG_PMCR_EL0        RNG_SYSREG(3, 3, 9, 12, 0)
++#define RNG_PMCNTENSET_EL0  RNG_SYSREG(3, 3, 9, 12, 1)
++#define RNG_PMCCNTR_EL0     RNG_SYSREG(3, 3, 9, 13, 0)
++#define RNG_CNTVCT_EL0      RNG_SYSREG(3, 3, 14, 0, 2)
 =1 492 3
 =1 36 198
++#elif defined(_ARM64_)
++
++    //
++    // PiXP: the counters of ARM64, the same two as on ARM (below): PMCCNTR_EL0, the cycle counter of the
++    // performance monitors, enabled here for the processor this runs on, and CNTVCT_EL0, the counter of
++    // the generic timer. Kernel mode only; each in a try of its own.
++    //
++
++    {
++        LARGE_INTEGER Counter;
++        unsigned long cbGathered = 0;
++
++        if( *pcbCounterState < 2 * sizeof( LARGE_INTEGER ) ) {
++            *pcbCounterState = 2 * sizeof( LARGE_INTEGER );
+=1 162 3 4
++#ifdef KMODE_RNG
++        __try {
++            __int64 Control = _ReadStatusReg( RNG_PMCR_EL0 );
++            if( (Control & 1) == 0 ) {
++                _WriteStatusReg( RNG_PMCR_EL0, Control | 1 );               // PMCR_EL0.E
++            }
++            _WriteStatusReg( RNG_PMCNTENSET_EL0, 0x80000000 );              // PMCNTENSET_EL0.C
++            Counter.QuadPart = _ReadStatusReg( RNG_PMCCNTR_EL0 );
++            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
++            cbGathered += sizeof( Counter );
+=1 207 3
++
++        __try {
++            Counter.QuadPart = _ReadStatusReg( RNG_CNTVCT_EL0 );
++            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
++            cbGathered += sizeof( Counter );
+=1 207 3
++#endif  // KMODE_RNG
++
++        *pcbCounterState = cbGathered;
++        return (cbGathered != 0);
++    }
++
 +#elif defined(_ARM_)
 +
 +    //

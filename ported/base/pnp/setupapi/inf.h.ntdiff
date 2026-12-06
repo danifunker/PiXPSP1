@@ -4,10 +4,17 @@
 +// (ARM, the port: the decoration of a section of an INF, .NTARM, and the suffix of its source disks)
 +#define DISTR_INF_NTARM_SUFFIX             (TEXT(".NTARM"))
 +#define DISTR_INF_SRCDISK_SUFFIX_ARM    (TEXT("arm"))
++#define DISTR_INF_NTARM64_SUFFIX           (TEXT(".NTARM64"))
++#define DISTR_INF_SRCDISK_SUFFIX_ARM64  (TEXT("arm64"))
 =1 501 30
 +extern CONST TCHAR pszNtArmSuffix[SIZECHARS(DISTR_INF_NTARM_SUFFIX)],
 +                   pszArmSrcDiskSuffix[SIZECHARS(DISTR_INF_SRCDISK_SUFFIX_ARM)];
++extern CONST TCHAR pszNtArm64Suffix[SIZECHARS(DISTR_INF_NTARM64_SUFFIX)],
++                   pszArm64SrcDiskSuffix[SIZECHARS(DISTR_INF_SRCDISK_SUFFIX_ARM64)];
 =1 531 19
++#elif defined(_ARM64_)
++#define pszNtPlatformSuffix       pszNtArm64Suffix
++#define pszPlatformSrcDiskSuffix  pszArm64SrcDiskSuffix
 +#elif defined(_ARM_)
 +#define pszNtPlatformSuffix       pszNtArmSuffix
 +#define pszPlatformSrcDiskSuffix  pszArmSrcDiskSuffix

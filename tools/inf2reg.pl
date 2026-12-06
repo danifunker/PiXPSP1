@@ -11,10 +11,14 @@
 # (0x80001 REG_RESOURCE_LIST). NOCLOBBER is not kept: the values are added to a new hive.
 #
 # Usage: perl tools/inf2reg.pl HIVESYS.INF > hivesys.reg
+#        perl tools/inf2reg.pl -software HIVESFT.INF > hivesft.reg    the keys of HKLM,"SOFTWARE\..." and those of
+#               HKCR (HIVECLS.INF), which are SOFTWARE\Classes, under HKEY_LOCAL_MACHINE\SOFTWARE
+#        perl tools/inf2reg.pl -default HIVEDEF.INF > hivedef.reg     the keys of HKCU, under HKEY_USERS\.DEFAULT
 use strict;
 use warnings;
 
-my $inf = shift or die "usage: inf2reg.pl FILE.INF\n";
+my $hive = 'SYSTEM'; if (@ARGV && $ARGV[0] =~ /^-(software|default)$/) { $hive = uc $1; shift }
+my $inf = shift or die "usage: inf2reg.pl [-software|-default] FILE.INF\n";
 open(my $fh, '<:raw', $inf) or die "inf2reg: $inf: $!\n";
 my $text = do { local $/; <$fh> };
 close $fh;
@@ -183,6 +187,19 @@ sub expand {
 
 sub regkey {
     my ($root, $path) = @_;
+    if ($hive eq 'SOFTWARE') {
+        return undef unless defined $root && defined $path;
+        $path = expand($path);
+        if (uc($root) eq 'HKCR') { $path = "SOFTWARE\\Classes" . ($path ne '' ? "\\$path" : '') }
+        elsif (uc($root) ne 'HKLM') { return undef }
+        return undef unless $path =~ s/^SOFTWARE(\\|$)//i;
+        return "HKEY_LOCAL_MACHINE\\SOFTWARE" . ($path ne '' ? "\\$path" : '');
+    }
+    if ($hive eq 'DEFAULT') {
+        return undef unless defined $root && uc($root) eq 'HKCU' && defined $path;
+        $path = expand($path);
+        return "HKEY_USERS\\.DEFAULT" . ($path ne '' ? "\\$path" : '');
+    }
     return undef unless defined $root && uc($root) eq 'HKLM' && defined $path;
     $path = expand($path);
     return undef unless $path =~ s/^SYSTEM(\\|$)//i;

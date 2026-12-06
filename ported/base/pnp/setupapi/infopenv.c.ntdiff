@@ -2,8 +2,11 @@
 #crlf
 =1 1 872
 +               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_AMD64) &&
-+               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_ARM)) {
++               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_ARM) &&
++               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_ARM64)) {
 =1 874 2049
 +            case PROCESSOR_ARCHITECTURE_ARM:   // PiXP: the port's own platform, named as an alternate one
 +                NtPlatformSuffixToUse = pszNtArmSuffix;
++            case PROCESSOR_ARCHITECTURE_ARM64:
++                NtPlatformSuffixToUse = pszNtArm64Suffix;
 =1 2921 84

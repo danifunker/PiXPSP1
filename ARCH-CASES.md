@@ -288,3 +288,83 @@ loader either (there is no TEB behind x18 there).
   `ntcon\server\precomp.h` undefines them before `ntosp.h` on ARM64 (the structures of the kernel
   have the registers by name).
 - `com\rpc\ndr64`: the same three `Invoke` calls and float promotion as ndr20.
+
+## ARM64: the cases the 32-bit port added for ARM alone (2026-12-06)
+
+The 32-bit port wrote about 230 tests of `_ARM_` (or `_M_ARM`) into 142 files of the tree. On ARM64
+none of them is true, so each falls into the `#else` of its chain: an `#error` where there is one,
+silently the wrong case where there is none. They were read one at a time; `tools/arm64chain.pl`
+writes the ARM64 branch of a chain where it is the ARM one under the other name.
+
+- **The names of the platform** are those Windows has for ARM64: the INF decoration `.NTARM64` and
+  the source disk suffix `arm64` (setupapi: `inf.h`, `infload.c`, and every switch over an alternate
+  platform), the platform directory `arm64` (syssetup `dynupdt.c`, `registry.c`; sfc `sfcp.h`;
+  ocmanage `.arm64`), `ClassInstall32.NTARM64` (`afpnp.c`), `AutoRun.Arm64` (shell hardware
+  detection), `PROCESSOR_ARCHITECTURE_ARM64` and `IMAGE_FILE_MACHINE_ARM64` wherever the ARM case
+  had the ARM constants (setupapi, fusion's default architecture, the Windows Installer's script
+  header, the dump header and default machine of dbghelp, the stack walks of ole32, burnslib, DirectUser,
+  MFC and IIS). comctl32's side-by-side directory is `arm64_comctl32_6.0.0.0_0000`.
+- **Decisions of the port, not of the machine**, which were written as `_ARM_`: no product activation
+  (`syssetup\utils.cpp`), the Welcome screen as the default (`shgina\dllreg.cpp`), the Home Edition
+  features in Control Panel (`cpnamespc.cpp`), the bad application manager service built
+  (`shell\services`, fourteen files and its `sources`), no Web Folders package (`shell32\dll.cpp`),
+  no Wireless Zero Configuration (`netsetup\edc.cpp`), the time peer polled at each start
+  (`ntpprov.cpp`), the hive limit (`cmgquota.c`), the Windows Installer accepting any package
+  platform and its allocator's alignment of 8. All of them hold for ARM64 as well.
+- **Not taken over**: everything of arm!32, the 32-bit port's layer for x86 programs (`ldrinit.c`,
+  `srvtask.c`, `vdm.c`, `hooks.c`, `queue.c`, kernel32's two private exports): ARM64 gets WOW64 as XP
+  has it for its 64-bit machines. `rtl\message.c`: a 64-bit insert is two list entries on ARM64 as on
+  AMD64 and IA64. The alignment tests `_X86_ || _ARM_` of the first sweep: ARM64 takes the Win64 case,
+  but for `stralign.h` and `uastrfnc.h`, where ARM64 is with the machines that need no aligned
+  string functions (as today's SDK has it).
+- **kernel32.def**: the forwarders to ntdll's unwinder are AMD64's set, and `BaseProcessStart` and
+  `BaseThreadStart` are exported without thunks, as on AMD64.
+- **`ds\win32\ntcrypto\randlib\cpu.c`**: the counters the random number generator gathers in kernel
+  mode are PMCCNTR_EL0 and CNTVCT_EL0, read with the compiler's `_ReadStatusReg`.
+- **Machine directories**: `arm64\sources` beside each `arm\sources` the port added, in syssetup
+  (the ARM platform file: nothing to do), imagehlp (the checksum in C), dbghelp (no Debug Interface
+  Access libraries) and the COM call frames (below). Fifteen more are open: the C run-time DLL's
+  directories, mshtml, IIS's spud, Direct3D's rasterizer setup, OpenGL.
+- **The COM interceptors** (`com\ole32\com\txf\callframe\arm64`): the methods of the four vtables
+  are assembly on ARM64. The 32-bit port, like AMD64, has them as C++ functions of variable
+  arguments that take the address of `this` as the argument list; the ARM64 compiler keeps x0 away
+  from x1 - x7 in such a function, so the list would be broken. The assembly stores x0 - x7 right
+  below the caller's stack arguments and hands that list on. `Invoke` loads x0 - x7 and the stack
+  from such a list. Floating point arguments (d0 - d7) are not carried: GAPS.md.
+- **A minidump** (`minidump\platform.h`, `minidump.c`): the program counter and stack pointer of the
+  ARM64 context, and its 33 registers scanned for module references.
+- **ATL** (`atl30\atlcom.h`): the thunk of a method called through `__stdcall` is ARM64's too.
+- Makefile conditions that named ARM alone: `shell\services\dll\sources`, pchealth's binary release,
+  the export list rule of `netui\common\src\dll3`, dbghelp's `sources`.
+- **The build**: a component's generated headers (MIDL, the message compiler) are made by the `idl`
+  directory beside it, which the 32-bit build made once by hand. `scratch/a64/pass0.pl` finds them
+  from the `$(O)` directories the INCLUDES of a component name.
+
+Open from this reading: text setup (`sppart3.c`, `spsetup.c`, `bootsect.c`: the disk layout and boot
+entries of a UEFI machine), the spooler's platform (`splsetup\util.c`: an environment name for ARM64
+drivers), MFC's dispatch call (`oledisp1.cpp`, `dispimpl.h`, `afxv_cpu.h`), Direct Animation's
+export list, the side-by-side store's name for the architecture.
+
+## ARM64: the filters and termination handlers of the C compiler (2026-12-06)
+
+- **`rtl\arm64\chandler.c`, `xcptmisc.asm`, `exdsptch.c`**: on ARM64 an exception filter or a `__finally`
+  block is a routine of its own that takes the frame pointer (x29) of its function as its second
+  argument and runs with that function's x19 - x28. Both are in the nonvolatile register record of the
+  dispatcher context; the establisher frame the unwinder returns is the stack pointer of the caller and
+  is of no use to it. The handler passed the establisher frame, as AMD64's does, and the dispatcher
+  pointed the record at the context it had already unwound. A `__finally` of ntdll's loader then
+  addressed its locals 16 bytes off (the first process that loaded a DLL, csrss, ended with
+  STATUS_SXS_INVALID_DEACTIVATION). `RtlpExecuteCHandlerFunclet` loads the registers and calls the
+  routine; the dispatcher keeps the registers of a function before it unwinds it. Kernel and ntdll both.
+- **`tools/xpimports.pl`**: reads 64-bit images (the wider optional header, 8-byte thunks).
+- **`build/make-xplib.sh`**: a target of NTTARGETFILE0 in another directory's `$(O)` named by a full path
+  (`$(PROJECT_ROOT)\inc\$(O)\brdispp.h`) had only one of its two path changes applied, so its rule was
+  never found; and a run for a program of UMAPPL no longer empties `$(O)` (the message header of the
+  library was gone before the directory beside it was built).
+- **`winbase.h`**: the ARM64 change is in the checked-in public copy, not in `winbase.w`: making the
+  header anew replaced the copy the 32-bit port keeps, which has two repeated typedefs taken out for MIDL.
+- **`ntarm.w`**: the prototype of `NtCurrentTeb` in the ARM part is for ARM alone (MIDL takes a second
+  prototype for an error; every other machine read it too).
+- **The test disk** (`tools/a64krn`): SOFTWARE and DEFAULT hives made of the CD's `hivesft.inf`,
+  `hivecls.inf` and `hivedef.inf` (`mkhives.sh`, `tools/inf2reg.pl -software | -default`), and the
+  language tables kernel32 maps.

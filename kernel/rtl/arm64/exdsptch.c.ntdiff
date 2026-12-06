@@ -25,15 +25,30 @@
 =1 873 1
 +    IN ULONG64 ImageBase
 +    );
-=1 105 88
+=1 105 52
++    ULONG64 NonVolatileRegisters[NONVOL_INT_NUMREG_ARM64];
+=1 157 36
 +    ControlPc = CONTROL_PC(&ContextRecord1);
-=1 194 103
+=1 194 38
++
++            //
++            // Keep the nonvolatile registers of the routine, x19 - x28 and the
++            // frame pointer, as they are in its body: a filter of the routine
++            // is called with them (the virtual unwind replaces them with those
++            // of its caller).
++            //
++
++            RtlCopyMemory(NonVolatileRegisters,
++                          &ContextRecord1.X19,
++                          sizeof(NonVolatileRegisters));
++
+=1 232 65
 +                    DispatcherContext.ScopeIndex = 0;
 +                    DispatcherContext.ControlPcIsUnwound =
 +                        (BOOLEAN)(ControlPc != ContextRecord1.Pc);
 +
 +                    DispatcherContext.NonVolatileRegisters =
-+                        (PUCHAR)&ContextRecord1.X19;
++                        (PUCHAR)NonVolatileRegisters;
 +
 =1 297 115
 +            // obtaining the return address from the link register: a

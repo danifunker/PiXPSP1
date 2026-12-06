@@ -1,0 +1,7 @@
+!IF 0
+
+The ARM64 sources of imagehlp.dll: the checksum of an image in C, that of ARM (arm\chksum.c).
+
+!ENDIF
+
+ARM64_SOURCES=..\arm\chksum.c

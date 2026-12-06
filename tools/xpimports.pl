@@ -16,7 +16,8 @@ sub pe {
     my ($f) = @_; open(my $h, "<:raw", $f) or return; local $/; my $d = <$h>;
     return unless substr($d, 0, 2) eq "MZ"; my $o = unpack("V", substr($d, 0x3c, 4));
     my ($nsec, $optsz) = (unpack("v", substr($d, $o + 6, 2)), unpack("v", substr($d, $o + 20, 2)));
-    my $opt = $o + 24; my $dd = $opt + 96; my @sec;
+    my $opt = $o + 24; my $p64 = unpack("v", substr($d, $opt, 2)) == 0x20b;   # PE32+: wider header and thunks
+    my $dd = $opt + ($p64 ? 112 : 96); my @sec;
     for my $i (0 .. $nsec - 1) { my $s = $opt + $optsz + 40 * $i; my ($vs, $va, $rs, $ro) = unpack("VVVV", substr($d, $s + 8, 16)); push @sec, [$va, $vs > $rs ? $vs : $rs, $ro] }
     my $off = sub { for (@sec) { return $_[0] - $_->[0] + $_->[2] if $_[0] >= $_->[0] && $_[0] < $_->[0] + $_->[1] } undef };
     my $str = sub { my $p = $off->($_[0]); return "" unless defined $p; substr($d, $p, index($d, "\0", $p) - $p) };
@@ -34,7 +35,7 @@ sub pe {
             my $nrva = unpack("V", substr($d, $p + $nameo, 4)); last unless $nrva;
             my $dll = lc $str->($nrva); my $t = unpack("V", substr($d, $p + $into, 4)) || unpack("V", substr($d, $p + $iato, 4));
             my $q = $off->($t); $imp{$dll} ||= {}; next unless defined $q;
-            for (;; $q += 4) { my $x = unpack("V", substr($d, $q, 4)); last unless $x; $imp{$dll}{$x & 0x80000000 ? "#" . ($x & 0xffff) : $str->($x + 2)} = 1 }
+            for (;; $q += ($p64 ? 8 : 4)) { my ($x, $xh) = unpack("VV", substr($d, $q, 8)); $xh = 0 unless $p64; last unless $x || $xh; $imp{$dll}{($p64 ? $xh : $x) & 0x80000000 ? "#" . ($x & 0xffff) : $str->($x + 2)} = 1 }
         }
     }
     return (\%exp, \%imp);

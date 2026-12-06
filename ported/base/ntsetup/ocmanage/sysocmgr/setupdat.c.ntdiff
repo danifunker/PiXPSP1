@@ -1,6 +1,9 @@
 #ntdiff nt/base/ntsetup/ocmanage/sysocmgr/setupdat.c
 #crlf
 =1 1 155
++#elif defined(_ARM64_)
++    // (the port) the files of the medium are those of ARM: the bit of syssetup\ocm.c, which says why
++    SetupData->OperationFlags |= SETUPOP_OBSOLETE1_FILES_AVAIL;
 +#elif defined(_ARM_)
 +    // (the port) the files of the medium are those of ARM: the bit of syssetup\ocm.c, which says why
 +    SetupData->OperationFlags |= SETUPOP_OBSOLETE1_FILES_AVAIL;

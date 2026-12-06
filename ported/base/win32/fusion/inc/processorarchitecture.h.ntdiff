@@ -1,6 +1,8 @@
 #ntdiff nt/base/win32/fusion/inc/processorarchitecture.h
 #crlf
 =1 1 12
++#elif defined(_ARM64_)
++#define DEFAULT_ARCHITECTURE PROCESSOR_ARCHITECTURE_ARM64
 +#elif defined(_ARM_)
 +#define DEFAULT_ARCHITECTURE PROCESSOR_ARCHITECTURE_ARM
 =1 13 3

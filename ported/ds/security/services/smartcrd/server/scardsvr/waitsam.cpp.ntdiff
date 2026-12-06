@@ -1,5 +1,5 @@
 #ntdiff nt/ds/security/services/smartcrd/server/scardsvr/waitsam.cpp
 =1 1 26
 +// PiXP: nor where the machine is ARM
-+#if !defined(_X86_) && !defined(_ALPHA_) && !defined(_ARM_)
++#if !defined(_X86_) && !defined(_ALPHA_) && !defined(_ARM_) && !defined(_ARM64_)
 =1 28 151

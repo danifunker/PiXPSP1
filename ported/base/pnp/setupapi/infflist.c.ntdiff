@@ -3,7 +3,11 @@
 =1 1 175
 +            case PROCESSOR_ARCHITECTURE_ARM :   // PiXP: the port's own platform, named as an alternate one
 +                PlatformName = pszArmSrcDiskSuffix;
++            case PROCESSOR_ARCHITECTURE_ARM64 :
++                PlatformName = pszArm64SrcDiskSuffix;
 =1 174 563
 +                case PROCESSOR_ARCHITECTURE_ARM :   // PiXP: the port's own platform, named as an alternate one
 +                    PlatformName = pszArmSrcDiskSuffix;
++                case PROCESSOR_ARCHITECTURE_ARM64 :
++                    PlatformName = pszArm64SrcDiskSuffix;
 =1 735 1758

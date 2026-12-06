@@ -1,7 +1,7 @@
 #ntdiff nt/ds/security/services/w32time/w32time/ntpprov.cpp
 #crlf
 =1 1 5038
-+#if defined(_ARM_) || defined(_M_ARM)
++#if defined(_ARM_) || defined(_M_ARM) || defined(_ARM64_)
 +                    //
 +                    // A Raspberry Pi has no clock that runs while it is off: each start begins at
 +                    // the same time of day (the HAL), so the time since the last synchronization

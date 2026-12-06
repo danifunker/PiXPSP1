@@ -1,6 +1,8 @@
 #ntdiff nt/base/win32/client/kernel32.src
 #crlf
-=1 1 946
+=1 1 918
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 920 27
 +#elif defined(_ARM_)
 +
 +    ; (as the RISC kernel32 of NT 4.0 and of Alpha: the unwinder of ntdll, for the C run-time)
@@ -14,4 +16,6 @@
 +; (arm!32 of the port: ntdll.dll enters a thread that an x86 process created through these, ldrinit.c)
 =1 962 3
 +#endif
-=1 957 71
+=1 957 3
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 961 67

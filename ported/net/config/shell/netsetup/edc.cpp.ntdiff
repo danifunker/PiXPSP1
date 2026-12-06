@@ -1,7 +1,7 @@
 #ntdiff nt/net/config/shell/netsetup/edc.cpp
 #crlf
 =1 1 108
-+#if !defined(_ARM_)
++#if !defined(_ARM_) && !defined(_ARM64_)
 +    // PiXP: no Wireless Zero Configuration (nor NDISUIO, its user-mode I/O protocol) on ARM: the Pi's
 +    // wireless is set up by its firmware (config.txt) and shown to XP as an Ethernet adapter
 =1 109 13

@@ -1,0 +1,8 @@
+#ntdiff nt/sdktools/debuggers/minidump/minidump.c
+#crlf
+=1 1 1777
++#elif defined(_ARM64_)
++    // PiXP: X0 to X28, Fp, Lr, Sp and Pc, one after the other in the context
++    Reg = (PULONG_PTR)&Thread->Context.X0;
++    NumReg = 33;
+=1 1778 2101

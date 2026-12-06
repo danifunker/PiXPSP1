@@ -1,6 +1,14 @@
 #ntdiff nt/base/ntsetup/syssetup/ocm.c
 #crlf
 =1 1 249
++#elif defined(_ARM64_)
++    //
++    // (the port) The files of the medium are those of ARM. No bit says so: the one a RISC machine of NT
++    // had, now SETUPOP_OBSOLETE1_FILES_AVAIL, does. With no bit at all the flags are zero in an attended
++    // new installation, and a component that shows a page in every mode (ntoc.dll: Date and Time
++    // Settings, its modes -1) tests them against its modes and shows none.
++    //
++    SetupData->OperationFlags |= SETUPOP_OBSOLETE1_FILES_AVAIL;
 +#elif defined(_ARM_)
 +    //
 +    // (the port) The files of the medium are those of ARM. No bit says so: the one a RISC machine of NT

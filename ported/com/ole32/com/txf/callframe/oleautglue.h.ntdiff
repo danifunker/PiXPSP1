@@ -1,7 +1,7 @@
 #ntdiff nt/com/ole32/com/txf/callframe/oleautglue.h
 #crlf
 =1 1 250
-+#elif defined(_ARM_)
++#elif defined(_ARM_) || defined(_ARM64_)
 +                    // (the import thunk of ARM is not looked into: as IA64)
 +                    return FALSE;
 =1 251 285

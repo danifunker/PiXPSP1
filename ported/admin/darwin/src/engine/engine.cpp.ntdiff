@@ -3,5 +3,5 @@
 =1 1 3095
 +		const ICHAR* pchCmdLine = szCommandLine;
 =1 3097 1006
-+#if defined(_ALPHA_) || defined(_ARM_)  // ARM: as on Alpha
++#if defined(_ALPHA_) || defined(_ARM_) || defined(_ARM64_)  // ARM and ARM64: as on Alpha
 =1 4104 14657

@@ -7,6 +7,15 @@
 =1 80 15
 +	memset(&siSymbol, 0, sizeof(_AFX_SYMBOL_INFO));
 =1 96 228
++#elif defined(_M_ARM64)
++			// 
++			dwMachType                  = IMAGE_FILE_MACHINE_ARM64;
+=1 305 2
++			stackFrame.AddrPC.Offset    = threadContext.Pc;
++			stackFrame.AddrStack.Offset = threadContext.Sp;
+=1 309 1
++			stackFrame.AddrFrame.Offset = threadContext.Fp;
+=1 311 1
 +#elif defined(_M_ARM)
 +			// (ARM, the port: the images are Thumb-2 code)
 +			dwMachType                  = IMAGE_FILE_MACHINE_THUMB;

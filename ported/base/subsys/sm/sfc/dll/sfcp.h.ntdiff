@@ -1,6 +1,9 @@
 #ntdiff nt/base/subsys/sm/sfc/dll/sfcp.h
 #crlf
 =1 1 142
++#elif defined(_ARM64_)
++#define PLATFORM_DIR L"\\arm64"
++#define PLATFORM_NAME L"arm64"
 +#elif defined(_ARM_)
 +#define PLATFORM_DIR L"\\arm"
 +#define PLATFORM_NAME L"arm"

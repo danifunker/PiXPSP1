@@ -2,7 +2,7 @@
 =1 1 21
 +// ARM: webfldrs.msi is the Web Folders of Office, x86 code with no source in any tree. It is not
 +// installed until the system can run x86 code (GAPS.md).
-+#if !defined(_ARM_)
++#if !defined(_ARM_) && !defined(_ARM64_)
 +#define INSTALL_MSI 1
 +#endif
 =1 23 1908

@@ -1,9 +1,5 @@
 #ntdiff nt/sdktools/debuggers/minidump/gen.c
 #crlf
 =1 1 1340
-+#if !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_))
-=1 1342 6
-+#if defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
-=1 1349 40
-+#if defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
-=1 1390 810
++#if !defined(_IA64_) && !defined(_AMD64_)     // (ARM64 as ARM: its tables are not scanned, platform.h)
+=1 1342 858

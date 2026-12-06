@@ -333,7 +333,10 @@ MK=$(ls $VD 2>/dev/null | grep -ix makefile.inc | head -1)
   O=$VD/obj/$A W=$DIR/nmk
   # (made anew each build, but for what another component put there for this one, the stubs MIDL makes
   # of the interfaces of oleprx32\idl in the $(O) of oleprx32\proxy: their names are in .foreign)
-  if [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
+  # (not for a program of UMAPPL, a run of its own after that of the library: the header the message compiler
+  # made there for the library is the one the program includes, dhcpmsg.h of net\\dhcp\\client\\nt, and the
+  # components beside it take it from there too)
+  if [ -n "${UMAPP:-}" ]; then :; elif [ -s $O/.foreign ]; then (cd $O && ls -A | grep -vxF -f .foreign | grep -vxF .foreign | xargs -r -d "\n" rm -rf); else rm -rf $O; fi
   mkdir -p $O $W
   # (the trace headers of a component with RUN_WPP, made on the host: build/make-xpwpp.sh)
   if [ -d /work/RASPI/obj/xp/wpp/$COMP ]; then mkdir -p $O; cp /work/RASPI/obj/xp/wpp/$COMP/*.tmh $O/ 2>/dev/null; fi
@@ -545,8 +548,10 @@ if [ -n "$MK" ]; then
         fi ;; esac ;;
       # (and one outside $(O), by its path from the component: ..\..\inc\rtmsg.h of ulib\src)
       # (one of the tree by its full path keeps the obj\\arm of its own directory: $(SDKDIR)\\danim.tlb of danim, $(ROOT)\\lib\\$(O))
+      # (that directory in the case the tree has it, not the case of the macro: $(PROJECT_ROOT) of the shell is Shell, and a
+      # second directory of that name hid the first from the rules that copy there)
       # (its directory made, as build.exe makes that of a TARGETPATH: danim\\lib\\obj\\arm)
-      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$t")" ;; */obj/$A/*) t=${t%/obj/$A/*}/$O/${t##*/obj/$A/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
+      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$(case_path "$t")")" ;; esac; case $t in */obj/$A/*) t=${t%/obj/$A/*}/$O/${t##*/obj/$A/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; echo "      last: $(grep -v "^+\| || exit 1$" $W/pseudo.err | tail -3 | tr "\n" "|" | tr -s " " | cut -c1-200)"; fi ;;
     esac

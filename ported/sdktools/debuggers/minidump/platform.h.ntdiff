@@ -4,4 +4,10 @@
 +// DYNAMIC_FUNCTION_TABLE of ntarm.h (the ARM of XP's source here is Windows CE's, which has none, and
 +// placeholder types stood here). A minidump does not carry the dynamic function tables of an ARM process:
 +// gen.c collects them for IA64 and AMD64 only.
-=1 168 19
+=1 69 5
++#elif defined(_ARM64_)
++
++// PiXP: ARM64. As for ARM of the port, the function entries and dynamic function tables are those of
++// ntarm64.h, and a minidump does not carry the dynamic function tables of the process.
+=1 146 7
+=1 169 18

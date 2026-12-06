@@ -2,5 +2,5 @@
 #crlf
 =1 1 33
 +// (ARM as x86: the processors the port is for read and write unaligned words)
-+#if !defined(_X86_) && !defined(_ARM_)
++#if !defined(_X86_) && !defined(_ARM_) && !defined(_ARM64_)
 =1 35 58

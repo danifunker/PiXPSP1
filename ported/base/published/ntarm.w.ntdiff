@@ -78,7 +78,9 @@
 +#pragma intrinsic(_MoveFromCoprocessor)
 +
 +#define NtCurrentTeb() ((struct _TEB *)_MoveFromCoprocessor(15, 0, 13, 0, 2))
-=1 131 3
++
++#elif defined(_ARM_)     // (not once more where another machine reads this far: MIDL takes a second prototype for an error)
++
 =1 187 2
 =1 135 4
 =1 192 4

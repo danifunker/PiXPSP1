@@ -1,0 +1,8 @@
+#
+# The machine sources of the call frames of the COM interceptors on ARM64: the methods of the vtables
+# of forwarding proxies and stubs, interceptors and stubless clients (methods.asm), and the call of a
+# function with an argument list (stubless.asm: Invoke).
+#
+
+ARM64_SOURCES=..\arm64\methods.asm \
+              ..\arm64\stubless.asm

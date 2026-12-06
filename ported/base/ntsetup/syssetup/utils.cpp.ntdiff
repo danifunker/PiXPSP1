@@ -1,11 +1,11 @@
 #ntdiff nt/base/ntsetup/syssetup/utils.cpp
 #crlf
 +#include "setupp.h"
-+#if !defined(_ARM_)
++#if !defined(_ARM_) && !defined(_ARM64_)
 =1 2 3
 +#endif
 =1 5 3
-+#if defined(_ARM_)
++#if defined(_ARM_) || defined(_ARM64_)
 +
 +//
 +// No product activation in the port (README, Decisions): none is ever required.

@@ -16,6 +16,8 @@
 =1 4177 3
 =1 4264 2 -4
 =1 4267 1228
++#elif defined(_ARM64_)
++                                PROCESSOR_ARCHITECTURE_ARM64;
 +#elif defined(_ARM_)
 +                                PROCESSOR_ARCHITECTURE_ARM;
 =1 5495 83

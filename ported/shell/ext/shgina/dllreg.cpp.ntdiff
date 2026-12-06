@@ -3,5 +3,5 @@
 =1 1 503
 +// (the port: the Welcome screen is the default of a workstation in a workgroup on ARM as on x86;
 +// XP leaves it out for its other machine, IA64)
-+#if     defined(_X86_) || defined(_ARM_)
++#if     defined(_X86_) || defined(_ARM_) || defined(_ARM64_)
 =1 505 6

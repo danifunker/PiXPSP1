@@ -1,5 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/msomem.h
 #crlf
 =1 1 222
-+#if defined(PPCNT) || defined(MIPS) || defined(_ALPHA_) || defined(_ARM_)
++#if defined(PPCNT) || defined(MIPS) || defined(_ALPHA_) || defined(_ARM_) || defined(_ARM64_)
 =1 224 25

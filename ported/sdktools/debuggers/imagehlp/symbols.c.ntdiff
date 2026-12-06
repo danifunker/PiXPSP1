@@ -3,4 +3,6 @@
 +#elif defined(_M_ARM)
 +                // PiXP: the machine of the images of this port, Thumb-2
 +                MachineType = IMAGE_FILE_MACHINE_ARMNT;
++#elif defined(_M_ARM64)
++                MachineType = IMAGE_FILE_MACHINE_ARM64;
 =1 2684 1506

@@ -1,7 +1,7 @@
 #ntdiff nt/base/wmi/dll/tracelib.h
 #crlf
 =1 1 91
-+#elif defined(_ARM_)
++#elif defined(_ARM_) || defined(_ARM64_)
 +// (ARM: the performance counter, the cycle counter of the processor is not one user mode reads)
 =1 79 5
 +    LARGE_INTEGER Count;
