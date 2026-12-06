@@ -313,6 +313,11 @@ Routine Description:
     WCHAR Buffer[16];
     ULONG Disposition;
     ULONG Number;
+    ULONG ResultLength;
+    struct {
+        KEY_VALUE_PARTIAL_INFORMATION Information;
+        UCHAR Data[32];
+    } ValueBuffer;
     NTSTATUS Status;
     struct {
         ULONG InterfaceType;
@@ -359,32 +364,60 @@ Routine Description:
     // The first number no adapter has yet.
     //
 
+    //
+    // The controller goes on the first internal bus the description has: the
+    // video port driver numbers the display controllers it asks for across the
+    // buses of one type, so the first controller has to be on the first bus
+    // (the loader describes one, the ACPI BIOS). A bus of its own is made
+    // where there is none.
+    //
+
+    BusHandle = NULL;
     for (Number = 0; Number < 32; Number += 1) {
         swprintf(Buffer, L"%u", Number);
         RtlInitUnicodeString(&Name, Buffer);
         InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, ParentHandle, NULL);
-        Status = NtOpenKey(&KeyHandle, KEY_READ, &ObjectAttributes);
+        Status = NtOpenKey(&KeyHandle, KEY_READ | KEY_WRITE, &ObjectAttributes);
         if (!NT_SUCCESS(Status)) {
+            break;
+        }
+
+        RtlInitUnicodeString(&Name, L"Configuration Data");
+        Status = NtQueryValueKey(KeyHandle,
+                                 &Name,
+                                 KeyValuePartialInformation,
+                                 &ValueBuffer,
+                                 sizeof(ValueBuffer),
+                                 &ResultLength);
+
+        if ((NT_SUCCESS(Status) || (Status == STATUS_BUFFER_OVERFLOW)) &&
+            (ValueBuffer.Information.DataLength >= 2 * sizeof(ULONG)) &&
+            (*(PULONG)ValueBuffer.Information.Data == (ULONG)Internal)) {
+            BusHandle = KeyHandle;
             break;
         }
 
         NtClose(KeyHandle);
     }
 
-    RtlZeroMemory(&BusData, sizeof(BusData));
-    BusData.InterfaceType = Internal;
-    BusData.BusNumber = 0;
-    Status = CmpCreateComponentKey(ParentHandle,
-                                   Buffer,
-                                   EFI_VIDEO_BUS_IDENTIFIER,
-                                   &BusData,
-                                   FIELD_OFFSET(CM_FULL_RESOURCE_DESCRIPTOR, PartialResourceList.PartialDescriptors),
-                                   &BusHandle);
+    if (BusHandle == NULL) {
+        RtlZeroMemory(&BusData, sizeof(BusData));
+        BusData.InterfaceType = Internal;
+        BusData.BusNumber = 0;
+        Status = CmpCreateComponentKey(ParentHandle,
+                                       Buffer,
+                                       EFI_VIDEO_BUS_IDENTIFIER,
+                                       &BusData,
+                                       FIELD_OFFSET(CM_FULL_RESOURCE_DESCRIPTOR, PartialResourceList.PartialDescriptors),
+                                       &BusHandle);
+
+        if (!NT_SUCCESS(Status)) {
+            NtClose(ParentHandle);
+            return;
+        }
+    }
 
     NtClose(ParentHandle);
-    if (!NT_SUCCESS(Status)) {
-        return;
-    }
 
     RtlInitUnicodeString(&Name, L"DisplayController");
     InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, BusHandle, NULL);
