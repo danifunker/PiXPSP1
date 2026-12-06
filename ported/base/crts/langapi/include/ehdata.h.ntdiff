@@ -1,16 +1,24 @@
 #ntdiff private/sdktools/vctools/langapi/include/ehdata.h
-=1 1 99
-+#if defined(_M_ARM)
+=1 1 74
++// (ARM64: the structures that hold pointers, the type descriptor and the exception record, are aligned
++// as the compiler and the system have them; the tables of the compiler are 32-bit fields throughout)
++#if defined(_M_ARM64)
++#pragma pack(push, ehdata, 8)
++#else
+=1 75 1
++#endif
+=1 76 24
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define EH_MAGIC_NUMBER2	0x19930521		// The later versions the compiler for ARM writes:
 +#define EH_MAGIC_NUMBER3	0x19930522		// an exception specification, then flags (FI_)
 +#endif
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define EH_EXCEPTION_PARAMETERS 4			// Number of parameters in exception record
 +#else
 =1 100 1
 +#endif
 +
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +//
 +// On ARM the compiler describes the thrown object and the function with
 +// offsets from the base of their image: that of the image that threw, which
@@ -19,45 +27,65 @@
 +// below.
 +//
 =1 806 3
-+ULONG __cdecl _GetImageBase(void);
-+void __cdecl _SetImageBase(ULONG);
-+ULONG __cdecl _GetThrowImageBase(void);
-+void __cdecl _SetThrowImageBase(ULONG);
++//
++// An address of the machine as a number: 64 bits on ARM64, where the offsets of the tables
++// stay 32 bits (ARM64 has the tables of ARM, with a displacement of the frame of a catch
++// funclet added to a handler).
++//
++#if defined(_M_ARM64)
++typedef unsigned __int64 EHADDRESS;
++#else
++typedef ULONG EHADDRESS;
++#endif
++EHADDRESS __cdecl _GetImageBase(void);
++void __cdecl _SetImageBase(EHADDRESS);
++EHADDRESS __cdecl _GetThrowImageBase(void);
++void __cdecl _SetThrowImageBase(EHADDRESS);
 =1 848 3
 +#define _RVA_TO_PTR(base, rva)	((void *)((base) + (rva)))
 +#endif
-=1 101 83
-+#if defined(_M_ARM)
+=1 101 11
++#if defined(_M_ARM64)
++	int		mdisp;		// Offset of intended data within base
++	int		pdisp;		// Displacement to virtual base pointer
++	int		vdisp;		// Index within vbTable to offset of base
++#else
+=1 112 3
++#endif
+=1 115 24
++#if _RTTI || defined(_M_ARM64)
+=1 140 44
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				pType;					// Image offset of the type descriptor for this type
 +#else
 =1 184 1
 +#endif
 =1 185 4
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				copyFunction;			// Image offset of copy constructor or CC-closure
 +#else
 =1 189 1
 +#endif
 =1 190 7
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define CT_PTD(ct)			((TypeDescriptor *)_RVA_TO_PTR(_GetThrowImageBase(), (ct).pType))
 +#else
 =1 197 1
 +#endif
 =1 198 2
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define CT_COPYFUNC(ct)		((ct).copyFunction ? (PMFN)_RVA_TO_PTR(_GetThrowImageBase(), (ct).copyFunction) : (PMFN)NULL)
 +#else
 =1 200 1
 +#endif
 =1 201 18
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				arrayOfCatchableTypes[];	// Image offsets of the catchable types
 +#else
 =1 219 1
 +#endif
 =1 220 23
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				pmfnUnwind;			// Image offset of the destructor to call
 +										// when exception has been handled or aborted.
 +
@@ -68,7 +96,7 @@
 =1 243 6
 +#endif
 =1 249 7
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define THROW_UNWINDFUNC(t)		((t).pmfnUnwind ? (PMFN)_RVA_TO_PTR(_GetThrowImageBase(), (t).pmfnUnwind) : (PMFN)NULL)
 +#define THROW_FORWARDCOMPAT(t)	((t).pForwardCompat ? (int (__cdecl *)(...))_RVA_TO_PTR(_GetThrowImageBase(), (t).pForwardCompat) : (int (__cdecl *)(...))NULL)
 +#define THROW_PCTARRAY(t)		((CatchableTypeArray *)_RVA_TO_PTR(_GetThrowImageBase(), (t).pCatchableTypeArray))
@@ -80,107 +108,150 @@
 =1 256 7
 +#endif
 =1 263 49
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				pType;				// Image offset of the corresponding type descriptor
 +#else
 =1 312 1
 +#endif
-=1 313 5
-+#if defined(_M_ARM)
++#if defined(_M_ARM64)
++	int				dispCatchObj;		// Displacement of catch object from the establisher frame
++#else
+=1 313 1
++#endif
+=1 314 4
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				addressOfHandler;	// Image offset of 'catch' code
 +#else
 =1 318 1
 +#endif
++#if defined(_M_ARM64)
++	int				dispFrame;			// Displacement, in the frame of the catch funclet, of the frame of its function
++#endif
 =1 319 9
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define HT_PTD(ht)				((ht).pType ? (TypeDescriptor *)_RVA_TO_PTR(_GetImageBase(), (ht).pType) : (TypeDescriptor *)NULL)
 +#else
 =1 328 1
 +#endif
 =1 329 4
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define HT_HANDLER(ht)			(_RVA_TO_PTR(_GetImageBase(), (ht).addressOfHandler))
 +#else
 =1 333 1
 +#endif
 =1 334 28
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int			pHandlerArray;		// Image offset of list of handlers for this try
 +#else
 =1 362 1
 +#endif
 =1 363 6
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define TBME_PLIST(hm)		((HandlerType *)_RVA_TO_PTR(_GetImageBase(), (hm).pHandlerArray))
 +#else
 =1 369 1
 +#endif
 =1 370 25
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int				action;				// Image offset of funclet to call to effect state change
 +#else
 =1 395 1
 +#endif
 =1 396 3
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define UWE_ACTION(uwe)		((uwe).action ? (void (*)(void))_RVA_TO_PTR(_GetImageBase(), (uwe).action) : (void (*)(void))NULL)
 +#else
 =1 399 1
 +#endif
 +
-+#if _M_MRX000 >= 4000 || defined(_M_MPPC) || defined(_M_PPC) || defined(_M_ARM)	 /*IFSTRIP=IGN*/
++#if _M_MRX000 >= 4000 || defined(_M_MPPC) || defined(_M_PPC) || (defined(_M_ARM) || defined(_M_ARM64))	 /*IFSTRIP=IGN*/
 =1 402 16
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int					pUnwindMap;			// Image offset of the unwind map
 +#else
 =1 418 1
 +#endif
 =1 419 1
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	int					pTryBlockMap;		// Image offset of the handler map
 +#else
 =1 420 1
 +#endif
 =1 421 9
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +	int					pIPtoStateMap;		// Image offset of the IP to state map
++#if defined(_M_ARM64)
++	int					dispUnwindHelp;		// Displacement of the state of the frame
++#else
 +	ptrdiff_t			dispUnwindHelp;		// Displacement of the state of the frame
++#endif
 +											// from its establisher frame
 +	int					dispESTypeList;		// Image offset of the exception specification (reserved)
 +	int					EHFlags;			// Flags of the function (FI_, EH_MAGIC_NUMBER3)
 =1 430 11
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define FUNC_PUNWINDMAP(fi)		((UnwindMapEntry *)_RVA_TO_PTR(_GetImageBase(), (fi).pUnwindMap))
 +#define FUNC_PHANDLERMAP(fi)	((TryBlockMapEntry *)_RVA_TO_PTR(_GetImageBase(), (fi).pTryBlockMap))
 +#else
 =1 441 2
 +#endif
 =1 443 3
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define FUNC_IPMAP(fi)			((IptoStateMapEntry *)_RVA_TO_PTR(_GetImageBase(), (fi).pIPtoStateMap))
 +#define FUNC_UNWIND(fi, st)		(FUNC_PUNWINDMAP(fi)[st])
 +#else
 =1 446 2
 +#endif
 =1 448 1
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define FUNC_TRYBLOCK(fi,n)		(FUNC_PHANDLERMAP(fi)[n])
 +#else
 =1 449 1
 +#endif
 =1 450 7
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +#define FUNC_IPTOSTATE(fi,n)	(FUNC_IPMAP(fi)[n])
 =1 453 2
 +#define FUNC_FLAGS(fi)			((fi).EHFlags)
 +#define FI_EHS_FLAG				0x00000001		// Compiled -EHs: exceptions of C++ only
 +#define FI_EHNOEXCEPT_FLAG		0x00000004		// noexcept: no exception may leave it
 =1 457 261
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +//
 +// On ARM we don't have a registration node, just a pointer to the stack
 +// frame base (the stack pointer at the entry of the function)
-=1 690 14
++//
++typedef EHADDRESS EHRegistrationNode;
+=1 692 9
++#if defined(_M_ARM64)
++//
++// ARM64: the function entry and the dispatcher context of the system (ntarm64.h), and the
++// record of the nonvolatile registers the dispatcher context points to: x19 - x28, the
++// frame pointer, then d8 - d15.
++//
+=1 701 3
++    ULONG UnwindData;
+=1 636 2
++typedef struct _NONVOLATILE_REGISTERS {
++    unsigned __int64 X[11];
++    double D[8];
++} NONVOLATILE_REGISTERS, *PNONVOLATILE_REGISTERS;
+=1 545 3
++    EHADDRESS ControlPc;
++    EHADDRESS ImageBase;
+=1 549 1
++    EHADDRESS EstablisherFrame;
++    EHADDRESS TargetPc;
+=1 551 1
++    PVOID LanguageHandler;
++    PVOID HandlerData;
++    PVOID HistoryTable;
++    ULONG ScopeIndex;
++    BOOLEAN ControlPcIsUnwound;
++    PNONVOLATILE_REGISTERS NonVolatileRegisters;
++} DispatcherContext;
++#else
+=1 537 3
 +    ULONG UnwindData;
 =1 636 2
 +typedef struct _NONVOLATILE_REGISTERS {
@@ -195,21 +266,29 @@
 +    PVOID LanguageHandler;
 +    PVOID HandlerData;
 +    PNONVOLATILE_REGISTERS NonVolatileRegisters;
-=1 716 26
-+#if defined(_M_ARM)
++} DispatcherContext;
++#endif
+=1 717 25
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +		void *		pThrowImageBase;	// Base of the image of the description
 +#endif
 =1 742 11
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define PER_PTHROWIB(per)	((per)->params.pThrowImageBase)
 +#endif
 =1 753 95
-+#if defined(_M_ARM) && !defined(_NTSUBSET_)
++#if (defined(_M_ARM) || defined(_M_ARM64)) && !defined(_NTSUBSET_)
++#if defined(_M_ARM64)
+=1 842 2
++    IN EHADDRESS ControlPc,
++    OUT EHADDRESS *ImageBase,
++    IN OUT PVOID HistoryTable OPTIONAL
++    );
++#else
 =1 842 2
 +    IN ULONG ControlPc,
 +    OUT PULONG ImageBase
-+    );
-+
+=1 827 3
 +VOID
 +RtlCaptureContext (
 +    OUT PCONTEXT ContextRecord

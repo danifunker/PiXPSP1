@@ -1,8 +1,13 @@
 #ntdiff nt/base/crts/crtw32/h/mtdll.h
 =1 1 399
-+#elif defined(_M_ARM)
++#elif defined(_M_ARM) || defined(_M_ARM64)
 +        /* PiXP: as the port of NT 4.0 to ARM has them (the frame handler of eh\arm) */
 =1 396 3
++#if defined(_M_ARM64)
++        unsigned __int64 _ImageBase;
++        unsigned __int64 _ThrowImageBase;
++#else
 +        unsigned long _ImageBase;   /* image of the function examined */
 +        unsigned long _ThrowImageBase; /* image of the thrown object */
++#endif
 =1 400 153

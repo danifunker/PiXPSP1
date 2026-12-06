@@ -3,33 +3,33 @@
 +#define FunctionImageBase	(_getptd()->_ImageBase)
 +#define ThrowImageBase	(_getptd()->_ThrowImageBase)
 =1 40 4
-+static ULONG FunctionImageBase;		// Image of the function examined
-+static ULONG ThrowImageBase;		// Image of the type of the object thrown
++static EHADDRESS FunctionImageBase;		// Image of the function examined
++static EHADDRESS ThrowImageBase;		// Image of the type of the object thrown
 =1 44 4
 +
 +// The image bases the offsets of the function information and of the
 +// information of the object thrown are from.
 +
-+extern "C" ULONG __cdecl _GetImageBase(
++extern "C" EHADDRESS __cdecl _GetImageBase(
 +    void
 +) {
 +    return FunctionImageBase;
 +}
 +
 +extern "C" void __cdecl _SetImageBase(
-+    ULONG ImageBase
++    EHADDRESS ImageBase
 +) {
 +    FunctionImageBase = ImageBase;
 +}
 +
-+extern "C" ULONG __cdecl _GetThrowImageBase(
++extern "C" EHADDRESS __cdecl _GetThrowImageBase(
 +    void
 +) {
 +    return ThrowImageBase;
 +}
 +
 +extern "C" void __cdecl _SetThrowImageBase(
-+    ULONG ImageBase
++    EHADDRESS ImageBase
 +) {
 +    ThrowImageBase = ImageBase;
 =1 57 3
@@ -49,7 +49,7 @@
 +
 +static FRAMEINFO *_CatchFrameInfo(
 =1 195 4
-+    ULONG BeginAddress = pDC->FunctionEntry->BeginAddress & ~1;
++    EHADDRESS BeginAddress = pDC->FunctionEntry->BeginAddress & ~1;
 =1 176 1
 +    HandlerType *pCatch;
 +    unsigned index;
@@ -59,16 +59,21 @@
 +	pEntry = FUNC_PTRYBLOCK(*pFuncInfo, index);
 +	pCatch = TBME_PLIST(*pEntry);
 +	for (catches = TBME_NCATCHES(*pEntry); catches > 0; catches--, pCatch++) {
-+	    if (((ULONG)pCatch->addressOfHandler & ~1) == BeginAddress) {
++	    if (((EHADDRESS)(ULONG)pCatch->addressOfHandler & ~(EHADDRESS)1) == BeginAddress) {
 +		return *(FRAMEINFO **)pRN;
 +	    }
 =1 87 11
 +// for the frame that corresponds to the continuation point.  The state of that
 +// frame is again that of its address.
 =1 99 5
-+    ULONG ImageBase;
++    EHADDRESS ImageBase;
++#if defined(_M_ARM64)
++    PRUNTIME_FUNCTION pFunctionEntry =
++      RtlLookupFunctionEntry((EHADDRESS)pContinuation, &ImageBase, NULL);
++#else
 +    PRUNTIME_FUNCTION pFunctionEntry =
 +      RtlLookupFunctionEntry((ULONG)pContinuation & ~1, &ImageBase);
++#endif
 =1 108 2
 +    for (; pFrameInfo != NULL; pFrameInfo = pFrameInfo->pNext) {
 +	if (pFunctionEntry == pFrameInfo->pFunctionEntry) {
@@ -80,7 +85,9 @@
 =1 90 4
 =1 115 3
 +FRAMEINFO * _CreateFrameInfo(
-=1 119 4
+=1 119 2
++    EHADDRESS *pEstablisherFrame,
+=1 122 1
 +    __ehstate_t *pState,
 +    TryBlockMapEntry *pEntry,
 +    int CatchDepth
@@ -117,7 +124,7 @@
 +VOID __FrameUnwindToTargetState(
 =1 195 4
 +    __FrameUnwindToState(pRN, pDC, pFuncInfo,
-+      _StateFromControlPc(pFuncInfo, pDC, pDC->TargetPc & ~1));
++      _StateFromControlPc(pFuncInfo, pDC, pDC->TargetPc & ~(EHADDRESS)1));
 +    SetState(pRN, pDC, pFuncInfo, EH_STATE_FROM_PC);
 =1 57 3
 +// This function finds the establisher frame of the function of the frame:

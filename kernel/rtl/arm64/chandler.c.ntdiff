@@ -21,7 +21,15 @@
 +                                                            (PVOID)ExceptionFilter);
 =1 119 30
 +        TargetPc = DispatcherContext->TargetPc - ImageBase;
-=1 150 43
+=1 150 10
++                // N.B. A target PC at the end of the scope is outside it: the compiler
++                //      of ARM64 puts the continuation of a return out of a try body
++                //      there, after the call of the termination handler in line, and
++                //      the handler has to be called for it (AMD64 takes that address
++                //      for a leave within the scope).
+=1 162 4
++                   (TargetPc < ScopeTable->ScopeRecord[Index].EndAddress)) {
+=1 167 26
 +                        RtlpExecuteCHandlerFunclet((PVOID)TRUE,
 +                                                   DispatcherContext->NonVolatileRegisters,
 +                                                   (PVOID)TerminationHandler);

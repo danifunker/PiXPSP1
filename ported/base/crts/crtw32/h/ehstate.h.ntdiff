@@ -3,7 +3,7 @@
 +extern __ehstate_t GetCurrentState(EHRegistrationNode *, DispatcherContext *, FuncInfo *);
 +extern __ehstate_t GetUnwindState(EHRegistrationNode *, DispatcherContext *, FuncInfo *);
 =1 86 2
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +//
 +// These are function calls on ARM, defined in 'ehstate.cpp': the state is that
 +// of the address in the function, unless its frame holds another.

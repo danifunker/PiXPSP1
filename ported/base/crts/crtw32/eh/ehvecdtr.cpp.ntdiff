@@ -1,12 +1,22 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/ehvecdtr.cpp
-=1 1 64
-+#if defined(_M_ARM)
-+	unsigned 	elements,			// Number of elements in the array
+=1 1 45
++// (ARM64: the compiler calls the iterators with the size and the count as size_t)
++#if defined(_M_ARM64)
++#define EHVEC_SIZE size_t
 +#else
-=1 65 1
++#define EHVEC_SIZE unsigned
++#endif
+=1 45 19
++	EHVEC_SIZE 	size,				// Size of each element (including padding)
++#if (defined(_M_ARM) || defined(_M_ARM64))
++	EHVEC_SIZE 	elements,			// Number of elements in the array
++#else
+=1 57 1
 +#endif
 =1 66 3
-+#if defined(_M_ARM)
-+        int count = elements;
++#if (defined(_M_ARM) || defined(_M_ARM64))
++        int count = (int)elements;
 +#endif
-=1 69 103
+=1 69 64
++	EHVEC_SIZE 	size,				// Size of each element (including padding)
+=1 134 38

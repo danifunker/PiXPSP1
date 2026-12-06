@@ -1,0 +1,5 @@
+#
+# The ARM64 sources of this directory of the C run-time DLL (as arm\sources).
+#
+
+ARM64_SOURCES=..\arm64\dllsupp.asm

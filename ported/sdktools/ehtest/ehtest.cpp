@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <io.h>
 
 static int Destroyed;
 static FILE *Out;
@@ -118,6 +119,9 @@ int __cdecl main(int argc, char **argv)
     Say("the __finally block", Destroyed == 8);
 
     if (Out != NULL) {
+        // (to the disk now: run as the initial command of the session manager, the system stops when this ends)
+        fflush(Out);
+        _commit(_fileno(Out));
         fclose(Out);
     }
     return 0;
