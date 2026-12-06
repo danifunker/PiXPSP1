@@ -92,7 +92,7 @@ cp "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 for f in ntdll.dll smss.exe win32k.sys framebuf.dll csrss.exe csrsrv.dll basesrv.dll winsrv.dll kernel32.dll user32.dll gdi32.dll advapi32.dll rpcrt4.dll; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 # (the real drivers of the disk path, those of them that are built)
-for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat watchdog dxapi videoprt efifb; do
+for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat watchdog dxapi dxg dxgthk videoprt efifb; do
     [ -f "$W6/obj/xp/image/$d.sys" ] && cp "$W6/obj/xp/image/$d.sys" "$S/drivers/"
 done
 

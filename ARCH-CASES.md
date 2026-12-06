@@ -368,3 +368,10 @@ export list, the side-by-side store's name for the architecture.
 - **The test disk** (`tools/a64krn`): SOFTWARE and DEFAULT hives made of the CD's `hivesft.inf`,
   `hivecls.inf` and `hivedef.inf` (`mkhives.sh`, `tools/inf2reg.pl -software | -default`), and the
   language tables kernel32 maps.
+- **The display in the hardware description** (`config\arm64\initarm64.c`): the frame buffer's
+  controller is entered under the first internal bus the description has (the loader's "ACPI BIOS"
+  adapter), not under an adapter of its own. The video port driver counts the display controllers it
+  asks for across all buses of a type, so controller 0 of a second internal bus is never asked for;
+  the miniport was unloaded and win32k stopped with 0xB4. With this, `efifb.sys` and XP's `framebuf.dll`
+  put win32k in graphics mode on the firmware's frame buffer (QEMU, 800 x 600).
+- `dxg.sys` and `dxgthk.sys` build as they are and are on the test disk.
