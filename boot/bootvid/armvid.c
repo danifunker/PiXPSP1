@@ -21,6 +21,11 @@ Abstract:
     frame base, line pitch, pixel size and component order) and its monitor
     (the resolution). VidInitialize reads it through the loader block.
 
+    On ARM64 the frame buffer is the one the firmware's graphics output
+    protocol left: the loader block describes it (32 bits a pixel, with
+    masks that say where a pixel keeps each colour), and the HAL has mapped
+    it at its place in the HAL's range of addresses.
+
 Environment:
 
     Kernel mode, during boot.
@@ -104,6 +109,44 @@ static ULONG OriginX;
 static ULONG OriginY;
 static ULONG Palette[16];
 
+#if defined(_ARM64_)
+
+static ULONG FrameMasks[3];
+
+static ULONG
+MaskValue (
+    ULONG Mask,
+    ULONG Value
+    )
+
+/*++
+
+Routine Description:
+
+    This function returns a colour component (8 bits) where a pixel keeps
+    it, which the mask says.
+
+--*/
+
+{
+    ULONG Shift;
+    ULONG Bits;
+
+    if (Mask == 0) {
+        return 0;
+    }
+
+    for (Shift = 0; ((Mask >> Shift) & 1) == 0; Shift += 1) {
+    }
+
+    for (Bits = 0; (Bits < 8) && (((Mask >> (Shift + Bits)) & 1) != 0); Bits += 1) {
+    }
+
+    return ((Value >> (8 - Bits)) << Shift) & Mask;
+}
+
+#endif
+
 static ULONG
 PixelValue (
     ULONG Red,
@@ -121,6 +164,14 @@ Routine Description:
 --*/
 
 {
+#if defined(_ARM64_)
+
+    return MaskValue(FrameMasks[0], Red) |
+           MaskValue(FrameMasks[1], Green) |
+           MaskValue(FrameMasks[2], Blue);
+
+#else
+
     if (FrameBpp == 16) {
         return ((Red >> 3) << 11) | ((Green >> 2) << 5) | (Blue >> 3);
     }
@@ -130,6 +181,8 @@ Routine Description:
     }
 
     return 0xFF000000 | (Red << 16) | (Green << 8) | Blue;
+
+#endif
 }
 
 static VOID
@@ -338,11 +391,58 @@ Return Value:
 --*/
 
 {
+#if defined(_ARM64_)
+    PARM64_LOADER_BLOCK Block;
+#else
     PCONFIGURATION_COMPONENT_DATA Controller;
     PCONFIGURATION_COMPONENT_DATA Monitor;
     PBCM_VIDEO_CONFIGURATION_DATA VideoData;
     PMONITOR_CONFIGURATION_DATA MonitorData;
+#endif
     ULONG ScaleX, ScaleY;
+
+#if defined(_ARM64_)
+
+    if (FrameBuffer == NULL) {
+        if (BvLoaderBlock == NULL) {
+            return FALSE;
+        }
+
+        Block = &BvLoaderBlock->u.Arm64;
+        if ((Block->FrameBufferBase == 0) ||
+            (Block->FrameBufferWidth < SCREEN_WIDTH) ||
+            (Block->FrameBufferHeight < SCREEN_HEIGHT) ||
+            (Block->FrameBufferPixelsPerScanLine < Block->FrameBufferWidth) ||
+            (((ULONG64)Block->FrameBufferPixelsPerScanLine * Block->FrameBufferHeight * 4) >
+                Block->FrameBufferSize) ||
+            ((Block->FrameBufferSize + (Block->FrameBufferBase & (PAGE_SIZE - 1))) >
+                HAL_FRAME_BUFFER_MAXIMUM)) {
+
+            return FALSE;
+        }
+
+        FramePitch = Block->FrameBufferPixelsPerScanLine * 4;
+        FrameBpp = 32;
+        FrameMasks[0] = Block->FrameBufferRedMask;
+        FrameMasks[1] = Block->FrameBufferGreenMask;
+        FrameMasks[2] = Block->FrameBufferBlueMask;
+        FrameWidth = Block->FrameBufferWidth;
+        FrameHeight = Block->FrameBufferHeight;
+        ScaleX = FrameWidth / SCREEN_WIDTH;
+        ScaleY = FrameHeight / SCREEN_HEIGHT;
+        Scale = (ScaleX < ScaleY) ? ScaleX : ScaleY;
+        OriginX = (FrameWidth - SCREEN_WIDTH * Scale) / 2;
+        OriginY = (FrameHeight - SCREEN_HEIGHT * Scale) / 2;
+
+        //
+        // The HAL mapped the frame buffer in its range when it initialized
+        // its own display output, which was before this.
+        //
+
+        FrameBuffer = (PUCHAR)(HAL_FRAME_BUFFER_VA + (Block->FrameBufferBase & (PAGE_SIZE - 1)));
+    }
+
+#else
 
     if (FrameBuffer == NULL) {
         if ((BvLoaderBlock == NULL) || (BvLoaderBlock->ConfigurationRoot == NULL)) {
@@ -389,6 +489,8 @@ Return Value:
 
         FrameBuffer = (PUCHAR)(KSEG0_BASE | VideoData->FrameBase);
     }
+
+#endif
 
     if (SetMode) {
         curr_x = curr_y = 0;

@@ -75,7 +75,7 @@ HalpMapPages (
     IN ULONG_PTR VirtualAddress,
     IN ULONG64 PageFrame,
     IN ULONG Pages,
-    IN BOOLEAN Device
+    IN ULONG CachePolicy
     )
 
 /*++
@@ -92,8 +92,8 @@ Arguments:
 
     Pages - Supplies the number of pages.
 
-    Device - Supplies whether the pages are device registers (not cached)
-        or memory.
+    CachePolicy - Supplies how the pages are cached: device registers, memory,
+        or memory that is not cached (a frame buffer).
 
 --*/
 
@@ -109,7 +109,7 @@ Arguments:
         *(PULONG64)&Entry = 0;
         Entry.Valid = 1;
         Entry.Table = 1;
-        Entry.CachePolicy = (Device != FALSE) ? UNCACHED_POLICY : CACHED_POLICY;
+        Entry.CachePolicy = CachePolicy;
         Entry.Shared = 3;
         Entry.Accessed = 1;
         Entry.PageFrameNumber = PageFrame;
@@ -161,14 +161,55 @@ Return Value:
     ULONG Pages = (Offset + NumberOfBytes + PAGE_SIZE - 1) >> PAGE_SHIFT;
     ULONG_PTR Va;
 
-    if ((HalpEarlyPages + Pages) > ((HAL_VA_SIZE >> PAGE_SHIFT) - HAL_WINDOW_PAGES)) {
+    if ((HalpEarlyPages + Pages) > ((HAL_FRAME_BUFFER_VA - HAL_VA_START) >> PAGE_SHIFT)) {
         return NULL;
     }
 
     Va = HAL_VA_START + ((ULONG_PTR)HalpEarlyPages << PAGE_SHIFT);
     HalpEarlyPages += Pages;
-    HalpMapPages(Va, (ULONG64)PhysicalAddress.QuadPart >> PAGE_SHIFT, Pages, Device);
+    HalpMapPages(Va,
+                 (ULONG64)PhysicalAddress.QuadPart >> PAGE_SHIFT,
+                 Pages,
+                 (Device != FALSE) ? UNCACHED_POLICY : CACHED_POLICY);
+
     return (PVOID)(Va + Offset);
+}
+
+
+PVOID
+HalpMapFrameBuffer (
+    IN ULONG64 PhysicalAddress,
+    IN ULONG64 NumberOfBytes
+    )
+
+/*++
+
+Routine Description:
+
+    Maps the frame buffer of the firmware's display at its place in the
+    HAL's range (HAL_FRAME_BUFFER_VA), as memory that is not cached.
+
+Return Value:
+
+    The virtual address, or NULL if the frame buffer is larger than its
+    place.
+
+--*/
+
+{
+
+    ULONG Offset = (ULONG)PhysicalAddress & (PAGE_SIZE - 1);
+
+    if ((NumberOfBytes == 0) || ((NumberOfBytes + Offset) > HAL_FRAME_BUFFER_MAXIMUM)) {
+        return NULL;
+    }
+
+    HalpMapPages(HAL_FRAME_BUFFER_VA,
+                 PhysicalAddress >> PAGE_SHIFT,
+                 (ULONG)((Offset + NumberOfBytes + PAGE_SIZE - 1) >> PAGE_SHIFT),
+                 WRITECOMBINED_POLICY);
+
+    return (PVOID)(HAL_FRAME_BUFFER_VA + Offset);
 }
 
 
@@ -192,7 +233,7 @@ Return Value:
 --*/
 
 {
-    HalpMapPages(HAL_WINDOW, PhysicalAddress >> PAGE_SHIFT, HAL_WINDOW_PAGES, FALSE);
+    HalpMapPages(HAL_WINDOW, PhysicalAddress >> PAGE_SHIFT, HAL_WINDOW_PAGES, CACHED_POLICY);
     return (PUCHAR)(HAL_WINDOW + (PhysicalAddress & (PAGE_SIZE - 1)));
 }
 

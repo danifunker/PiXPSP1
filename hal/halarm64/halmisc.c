@@ -90,6 +90,12 @@ Return Value:
 {
 
     if (Phase == 0) {
+
+        //
+        // The display first, for what is said from here on to be seen.
+        //
+
+        HalpInitializeDisplay0(LoaderBlock);
         if (HalpTablesRead == FALSE) {
             HalpSerialOutput("HAL: the firmware's tables name no interrupt controller or timer this HAL knows\n");
             return FALSE;
@@ -116,6 +122,7 @@ Return Value:
         //
 
         HalpInitializePci();
+        HalpInitializeDisplay1(LoaderBlock);
     }
 
     return TRUE;
@@ -207,25 +214,6 @@ Arguments:
     HalpPsciCall(PSCI_SYSTEM_RESET, 0, 0, HalpPsciUseHvc);
     for (;;) {
     }
-}
-
-
-VOID
-HalDisplayString (
-    IN PUCHAR String
-    )
-
-/*++
-
-Routine Description:
-
-    This routine displays a character string: on the serial port, there
-    being no display of the HAL's own yet.
-
---*/
-
-{
-    HalpSerialOutput((PCHAR)String);
 }
 
 

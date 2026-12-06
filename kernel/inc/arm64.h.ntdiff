@@ -761,7 +761,22 @@
 =1 2221 3
 +#define PTI_MASK PTI_MASK_ARM64
 +#define PDI_MASK PDI_MASK_ARM64
-=1 2223 79
+=1 2223 39
++// 128MB at the top of VA space are reserved for the HAL's use.
++//
++
++#define HAL_VA_START 0xFFFFFFFFF8000000UI64
++#define HAL_VA_SIZE  (128 * 1024 * 1024)
++
++//
++// The frame buffer of the firmware's display, which the HAL maps in the upper
++// half of its range (the boot video driver draws on it there), and the most
++// of it that is mapped.
++//
++
++#define HAL_FRAME_BUFFER_VA (HAL_VA_START + 64 * 1024 * 1024)
++#define HAL_FRAME_BUFFER_MAXIMUM (60 * 1024 * 1024)
+=1 2267 35
 +//
 +// The profile interval limits of the HAL, 100ns units.
 +//

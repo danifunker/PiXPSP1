@@ -41,7 +41,7 @@ typedef unsigned __int64 ULONG64;
 typedef long NTSTATUS;
 
 #define UART_PHYSICAL   0x09000000UI64          // the PL011 of QEMU's virt machine
-#define UART_VIRTUAL    0xFFFFFFFFFFC00000UI64  // HAL_VA_START: a page of the HAL's range
+#define UART_VIRTUAL    0xFFFFFFFFF8000000UI64  // HAL_VA_START: a page of the HAL's range
 #define PTE_BASE        0xFFFFF68000000000UI64
 
 #define ARM64_SYSREG(op0, op1, crn, crm, op2) \

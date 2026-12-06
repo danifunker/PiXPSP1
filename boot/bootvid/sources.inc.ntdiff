@@ -1,6 +1,6 @@
 #ntdiff nt/base/boot/bootvid/sources.inc
 =1 1 15
-+!IF $(ARM)
++!IF $(ARM) || $(ARM64)
 =1 16 1
 +        ..\bootdata.c    \
 +        ..\armvid.c
