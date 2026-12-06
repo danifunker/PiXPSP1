@@ -1,0 +1,10 @@
+#
+# The machine sources of win32k on ARM64: the system service table that the makefile.inc of
+# kmode makes with GENSRV (of table.stb), and the base of the image in the session space
+# (AMD64's, as memory management's layout is AMD64's: mm\arm64\miarm64.h), where memory
+# management relocates it to the session image space.
+#
+
+DRIVERBASE=0xFFFFF97FFF000000
+
+ARM64_SOURCES=$(O)\systable.asm

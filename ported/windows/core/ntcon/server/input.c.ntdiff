@@ -1,5 +1,5 @@
 #ntdiff nt/windows/core/ntcon/server/input.c
 #crlf
 =1 1 4140
-+#if defined(_X86_) || defined(_AMD64_) || defined(_ARM_)
++#if defined(_X86_) || defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)
 =1 4142 99

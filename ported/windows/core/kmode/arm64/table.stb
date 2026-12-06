@@ -1,0 +1,84 @@
+8 // This is the number of in register arguments
+//++
+//
+// Module Name:
+//
+//    systable.asm
+//
+// Abstract:
+//
+//    The system service dispatch table of win32k on ARM64 (KMODE\I386\TABLE.STB,
+//    as the table of the kernel, ke\arm64\table.stb): the table of the services,
+//    the number of services and the table of the bytes of arguments in memory
+//    of each service, which the kernel adds as its second table
+//    (KeAddSystemServiceTable of w32init.c), and the number of services and
+//    of arguments of the table (gDispatchTableValues), which user32 checks at
+//    its connection. The error table that follows the services (-R) is the
+//    values a service returns when the thread cannot be converted to a GUI
+//    thread, which the kernel of ARM64 does not take: there it completes with
+//    STATUS_INVALID_SYSTEM_SERVICE.
+//
+//--
+
+#include "kxarm64.h"
+
+#define TABLE_BEGIN1( t )
+#define TABLE_BEGIN2( t )
+#define TABLE_BEGIN3( t )
+#define TABLE_BEGIN4( t )
+#define TABLE_BEGIN5( t )
+#define TABLE_BEGIN6( t )
+#define TABLE_BEGIN7( t )
+#define TABLE_BEGIN8( t )
+#define TABLE_ENTRY( l,bias,numargs ) TENTRY Nt##l
+#define TABLE_END( n ) TEND n
+#define ARGTBL_BEGIN ABEGIN
+#define ARGTBL_ENTRY( e0,e1,e2,e3,e4,e5,e6,e7 ) DCB e0*2,e1*2,e2*2,e3*2,e4*2,e5*2,e6*2,e7*2
+#define ARGTBL_END END
+#define ERRTBL_BEGIN
+#define ERRTBL_ENTRY( e0,e1,e2,e3,e4,e5,e6,e7 ) DCB e0,e1,e2,e3,e4,e5,e6,e7
+#define ERRTBL_END
+#define DECLARE_DISPATCH_COUNT( ServiceCount, ArgsCount ) DCOUNT ServiceCount, ArgsCount
+
+        MACRO
+        TENTRY $Name
+        IMPORT  $Name
+        DCQ     $Name
+        MEND
+
+        MACRO
+        DCOUNT $Services, $Args
+        AREA    |.data|, DATA, READWRITE, ALIGN=3
+        EXPORT  gDispatchTableValues
+gDispatchTableValues
+        DCW     $Services
+        DCW     $Args
+        MEND
+
+        MACRO
+        TEND $Last
+        AREA    |.data|, DATA, READWRITE, ALIGN=3
+        EXPORT  W32pServiceLimit
+W32pServiceLimit
+        DCD     $Last + 1
+        MEND
+
+        MACRO
+        ABEGIN
+        AREA    |.rdata|, DATA, READONLY, ALIGN=3
+        EXPORT  W32pArgumentTable
+W32pArgumentTable
+        MEND
+
+        AREA    |.rdata|, DATA, READONLY, ALIGN=3
+        EXPORT  W32pServiceTable
+W32pServiceTable
+
+        TABLE_BEGIN1( "System Service Dispatch Table" )
+        TABLE_BEGIN2( "System Service Dispatch Table" )
+        TABLE_BEGIN3( "System Service Dispatch Table" )
+        TABLE_BEGIN4( "System Service Dispatch Table" )
+        TABLE_BEGIN5( "System Service Dispatch Table" )
+        TABLE_BEGIN6( "System Service Dispatch Table" )
+        TABLE_BEGIN7( "System Service Dispatch Table" )
+        TABLE_BEGIN8( "System Service Dispatch Table" )

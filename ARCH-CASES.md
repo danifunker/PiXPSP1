@@ -219,3 +219,25 @@ loader either (there is no TEB behind x18 there).
   processor's own interrupts; QEMU's does so in the last three of them only.
 - `hals\halarm64` is built `NT_UP=0` and takes its spin locks by the functions both kernels export
   (`KeAcquireSpinLockAtDpcLevel`): the uniprocessor kernel does not export `KiAcquireSpinLock`.
+
+## ARM64: win32k (2026-12-06)
+
+- Machine directories, each the 32-bit port's with AMD64's choices: `windows\core\kmode\arm64` (the
+  service table and stubs: eight register arguments, quadword entries, the number in x16; the image
+  base in the session space is AMD64's), `ntgdi\gre\arm64` (the C tiler, no assembly offsets),
+  `ntgdi\math\daytona\arm64` (the IEEE float library), `umode\arm64`, `drivers\video\ms\port\arm64`
+  (the 32-bit port's portarm.c: no video BIOS).
+- Every place the 32-bit port wrote `defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)` (GDI's
+  floats are the processor's: `ntgdistr.h`, gre, the font drivers, gdi32's csxobj) now names
+  `_ARM64_` too; `engine.hxx` and `csxobj.hxx` take AMD64's efloat.hxx. The x86 form of the
+  transforms in `DC_ATTR` (hmgshare.h, for the x86 programs of arm!32) is **not** taken on ARM64:
+  its 32-bit side is WOW64's (stage 5).
+- `kmode\win32k.src`: an ARM64 section of the kernel's routines a display driver takes through
+  win32k (AMD64's list, and the interlocked functions the compiler calls by name).
+- `ntcon\server\input.c`: the recursion count of a critical section that is held once is 1 (x86,
+  AMD64, ARM, ARM64; IA64's is 0).
+- `mm\session.c`, `mm\sysload.c`: `TempPte.u.Long |= MM_PTE_EXECUTE` makes an entry of a loaded
+  image executable on the machines that have such a bit. ARM64's `MM_PTE_EXECUTE` is an entry of the
+  protection table and is the processor's read only bit: the pages of an image loaded after boot
+  were read only and written to for ever (the first such image is win32k.sys). Not done on ARM64.
+  **Any use of an `MM_PTE_*` protection mask outside the protection table is a case to look at.**

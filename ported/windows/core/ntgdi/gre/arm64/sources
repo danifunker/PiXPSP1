@@ -1,0 +1,9 @@
+#
+# The machine sources of gre on ARM64: the tiler of C of AMD64 and IA64 (tiler.cxx), and none
+# of assembly, so no structure offsets for it (none of gdiarm64.inc, which daytona\sources
+# makes of geninc.m4 for the assembly of the machine), as on ARM.
+#
+
+ARM64_SOURCES=..\amd64\tiler.cxx
+
+NTTARGETFILE0=

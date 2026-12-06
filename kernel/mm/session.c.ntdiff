@@ -18,4 +18,15 @@
 +#elif (defined(_AMD64_) || defined(_ARM64_))
 =1 2169 507
 +#elif (defined(_AMD64_) || defined(_ARM64_))
-=1 2677 1645
+=1 2677 205
++
++#if !defined(_ARM64_)
++
++    //
++    // (ARM64: the mask is the read only bit of the processor there, what an
++    // entry of the protection table starts with; an entry of the kernel is
++    // executable as it is.)
++    //
+=1 2881 3
+=1 256 3
+=1 2885 1437

@@ -1,0 +1,9 @@
+!IF 0
+
+The ARM64 sources of the floating point library of GDI (efloat.lib): AMD64's (amd64\sources), C++ on
+the IEEE floats of the processor.
+
+!ENDIF
+
+ARM64_SOURCES=amd64\math.cxx \
+              amd64\xformer.cxx
