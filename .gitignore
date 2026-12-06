@@ -1323,3 +1323,6 @@ kernel/rtl/arm64/chandler.c
 /ported/base/ntdll/arm64/ldrctx.c
 /ported/base/published/winbase.w
 /ported/base/crts/crtw32/h/setjmp.h
+/ported/base/ntdll/ldrsnap.c
+/ported/base/ntdll/ldrp.h
+/ported/base/ntdll/verifier.c

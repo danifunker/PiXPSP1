@@ -158,9 +158,14 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    **ntdll (2026-12-05).** Built and linked for ARM64 with the user mode run-time library (the
    dispatchers the kernel enters user mode at, `rtl\arm64\trampoln.asm`), the C run-time's math and
    set jump for ARM64, and uuid.lib. The kernel maps it and finds its entry points; the stop is now
-   0x6F (C0000034): no `smss.exe`. No instruction of user mode has run yet.
+   0x6F (C0000034): no `smss.exe`.
 
-   Then: the session manager; kdcom and bootvid (still stand-ins), the rest of the HAL.
+   **User mode runs (2026-12-06).** With smss.exe built (base\urtl, sm\client, sm\server: no change
+   of their own) the kernel makes the first process, the loader in ntdll initializes it, and the
+   session manager runs and makes system calls. It ends its own initialization with C0000033, which
+   the kernel reports as the fatal error C000021A: the next thing to look into.
+
+   Then: the session manager's initialization, csrss; kdcom and bootvid (still stand-ins), the rest of the HAL.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

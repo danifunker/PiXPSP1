@@ -96,7 +96,9 @@
 =1 1019 3
 =1 665 307
 +#if defined(_WIN64) || defined(_ARM_)
-=1 973 330
+=1 973 312
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
+=1 1286 17
 +#if defined(_ARM_)
 +    if (UseWOW64) {
 +
@@ -106,7 +108,9 @@
 +        //
 =1 1327 3
 =1 1313 7
-=1 1303 461
+=1 1303 334
++#if defined(_AMD64_) // || defined(_IA64_)  (nor ARM64: its dispatcher keeps a history table of its own, rtl\arm64\exdsptch.c)
+=1 1638 126
 +#if defined(_ARM_)
 +
 +    //
