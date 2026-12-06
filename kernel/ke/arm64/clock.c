@@ -34,7 +34,7 @@ Environment:
 #if defined(NT_UP)
 #define KiOrderStores()
 #else
-#define KiOrderStores() __dmb(_ARM_BARRIER_SY)
+#define KiOrderStores() __dmb(_ARM64_BARRIER_SY)
 #endif
 
 //

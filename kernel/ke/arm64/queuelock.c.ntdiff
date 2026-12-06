@@ -29,7 +29,7 @@
 +            // dead in GUI setup, 2026-11-25; in QEMU the wait returns at once).
 +            //
 +
-+            __dsb(_ARM_BARRIER_SY);
++            __dsb(_ARM64_BARRIER_SY);
 +            __sev();
 =1 165 7
 +    ASSERT(((ULONG_PTR)NextQueue->Lock & LOCK_QUEUE_WAIT) != 0);
@@ -43,6 +43,6 @@
 +    //
 +
 +    LockQueue->Next = NULL;
-+    __dsb(_ARM_BARRIER_SY);
++    __dsb(_ARM64_BARRIER_SY);
 +    __sev();
 =1 175 492

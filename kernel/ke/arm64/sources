@@ -17,6 +17,7 @@ ARM64_SOURCES=..\arm64\allproc.c \
               ..\arm64\initkr.c \
               ..\arm64\intobj.c \
               ..\arm64\intsupc.c \
+              ..\arm64\ipic.c \
               ..\arm64\irql.asm \
               ..\arm64\kearm64.c \
               ..\arm64\lockc.c \

@@ -18,6 +18,10 @@
 +    // affinity of the node of its ideal processor).
 +    //
 +
++    if (KeNodeBlock[0] == NULL) {
++        KeNodeBlock[0] = &KiNode0;
++    }
++
 +    Prcb->ParentNode = KeNodeBlock[0];
 +    KeNodeBlock[0]->ProcessorMask |= Prcb->SetMember;
 +    Prcb->PcrPage = (ULONG)LoaderBlock->u.Arm64.PcrPage;

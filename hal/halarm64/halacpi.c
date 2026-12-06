@@ -66,6 +66,9 @@ ULONG HalpPciEcamLastBus;
 
 PUCHAR HalpUart;
 
+ULONG HalpProcessorCount;
+ULONG64 HalpProcessorMpidr[MAXIMUM_PROCESSORS];
+
 static ULONG HalpEarlyPages;
 
 
@@ -263,6 +266,18 @@ Routine Description:
         Entry = Table + Offset;
         if (Entry[1] < 2) {
             break;
+        }
+
+        if ((Entry[0] == 0x0b) && (Entry[1] >= 76) &&
+            ((*(ULONG UNALIGNED *)(Entry + 12) & 1) != 0) &&
+            (HalpProcessorCount < MAXIMUM_PROCESSORS)) {
+
+            //
+            // A processor that is enabled: its affinity.
+            //
+
+            HalpProcessorMpidr[HalpProcessorCount] = *(ULONG64 UNALIGNED *)(Entry + 68);
+            HalpProcessorCount += 1;
         }
 
         if ((Entry[0] == 0x0b) && (Entry[1] >= 40) &&

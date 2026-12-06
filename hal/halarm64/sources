@@ -2,8 +2,8 @@ TARGETNAME=hal
 TARGETPATH=obj
 TARGETTYPE=HAL
 
-# the first cut of the ARM64 HAL (ARM64.md): one processor
-NT_UP=1
+# one HAL for the uniprocessor and the multiprocessor kernel (as the 32-bit port has it)
+NT_UP=0
 
 INCLUDES=.;$(INCLUDES);..\inc;$(DDK_INC_PATH);$(HALKIT_INC_PATH);$(WDM_INC_PATH)
 
@@ -16,8 +16,10 @@ ARM64_SOURCES=armdma.c     \
               halasm.asm   \
               halclock.c   \
               haldisp.c    \
+              halfw.c      \
               halint.c     \
               halmisc.c    \
+              halmp.c      \
               halpci.c     \
               halpnp.c     \
               jxhwsup.c

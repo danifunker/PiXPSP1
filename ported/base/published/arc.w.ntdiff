@@ -100,7 +100,15 @@
 +    ULONG FrameBufferRedMask;
 +    ULONG FrameBufferGreenMask;
 +    ULONG FrameBufferBlueMask;
-+    ULONG_PTR Reserved[8];
++
++    //
++    // The address of the processor control region of a processor the kernel
++    // starts (KeStartAllProcessors); zero for the first processor, whose
++    // region is the page the loader allocated (PcrPage).
++    //
++
++    ULONG_PTR PcrAddress;
++    ULONG_PTR Reserved[7];
 =1 993 7
 +} ARM64_LOADER_BLOCK, *PARM64_LOADER_BLOCK;
 +

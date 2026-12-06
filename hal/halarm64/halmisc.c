@@ -89,6 +89,21 @@ Return Value:
 
 {
 
+
+#if !defined(NT_UP)
+
+    //
+    // A processor other than the first: its interrupts and its clock. (The
+    // phase is the one the system is in when the processor is started.)
+    //
+
+    if (PCR->Number != 0) {
+        HalpInitializeProcessorInterrupts();
+        return TRUE;
+    }
+
+#endif
+
     if (Phase == 0) {
 
         //
@@ -123,47 +138,13 @@ Return Value:
 
         HalpInitializePci();
         HalpInitializeDisplay1(LoaderBlock);
+        HalpInitializeFirmwareCalls(LoaderBlock);
     }
 
     return TRUE;
 }
 
 
-BOOLEAN
-HalAllProcessorsStarted (
-    VOID
-    )
-
-{
-    return TRUE;
-}
-
-
-BOOLEAN
-HalStartNextProcessor (
-    IN PLOADER_PARAMETER_BLOCK LoaderBlock,
-    IN PKPROCESSOR_STATE ProcessorState
-    )
-
-/*++
-
-Routine Description:
-
-    This function is called to start the next processor: none is started
-    yet (GAPS.md).
-
-Return Value:
-
-    FALSE: there is no other processor to start.
-
---*/
-
-{
-    UNREFERENCED_PARAMETER(LoaderBlock);
-    UNREFERENCED_PARAMETER(ProcessorState);
-
-    return FALSE;
-}
 
 
 VOID
@@ -208,50 +189,15 @@ Arguments:
 
     HalpDisableInterrupts();
     if (Routine == HalPowerDownRoutine) {
-        HalpPsciCall(PSCI_SYSTEM_OFF, 0, 0, HalpPsciUseHvc);
+        HalpPsciCall(PSCI_SYSTEM_OFF, 0, 0, 0, HalpPsciUseHvc);
     }
 
-    HalpPsciCall(PSCI_SYSTEM_RESET, 0, 0, HalpPsciUseHvc);
+    HalpPsciCall(PSCI_SYSTEM_RESET, 0, 0, 0, HalpPsciUseHvc);
     for (;;) {
     }
 }
 
 
-BOOLEAN
-HalQueryRealTimeClock (
-    OUT PTIME_FIELDS TimeFields
-    )
-
-/*++
-
-Routine Description:
-
-    This routine queries the realtime clock. Not done (GAPS.md): the time of
-    day is the firmware's to tell, through its run-time services.
-
-Return Value:
-
-    FALSE: the time is not known.
-
---*/
-
-{
-    UNREFERENCED_PARAMETER(TimeFields);
-
-    return FALSE;
-}
-
-
-BOOLEAN
-HalSetRealTimeClock (
-    IN PTIME_FIELDS TimeFields
-    )
-
-{
-    UNREFERENCED_PARAMETER(TimeFields);
-
-    return FALSE;
-}
 
 
 ARC_STATUS

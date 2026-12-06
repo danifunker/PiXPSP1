@@ -19,7 +19,14 @@ Abstract:
     HalpUnmaskInterrupts when IRQL drops below that level, which unmasks the
     source so that it interrupts again.
 
-    One processor only so far: every interrupt is routed to the first.
+    On a multiprocessor every device interrupt (a shared interrupt of the
+    GIC) is routed to the first processor. The interrupts below 32 are each
+    processor's own (the timer; the software interrupts, of which the first
+    is the interprocessor interrupt), with their enable bits in each
+    processor's view of the distributor: what is masked and requested of
+    them is kept for each processor. A software interrupt cannot be
+    disabled: one that comes at or above its level is recorded, and sent
+    again to the processor itself when IRQL drops.
 
 Environment:
 
@@ -44,6 +51,18 @@ static KIRQL HalpVectorIrql[HAL_MAXIMUM_GIC_VECTOR + 1];
 static ULONG HalpEnabled[HAL_VECTOR_BANKS];
 static ULONG HalpMasked[HAL_VECTOR_BANKS];
 static ULONG HalpRequested[HAL_VECTOR_BANKS];
+static ULONG HalpMaskedPrivate[MAXIMUM_PROCESSORS];
+static ULONG HalpRequestedPrivate[MAXIMUM_PROCESSORS];
+
+//
+// The bit of each processor in the GIC's sets of processors (a shared
+// interrupt's targets, the targets of a software interrupt).
+//
+
+static UCHAR HalpGicProcessor[MAXIMUM_PROCESSORS];
+
+#define HAL_GIC_SOFTWARE_VECTORS 0x0000FFFF     // of the first bank
+#define HAL_IPI_VECTOR 0                        // the software interrupt of the IPI
 static ULONG HalpLevelSources[HIGH_LEVEL + 1][HAL_VECTOR_BANKS];
 
 //
@@ -75,6 +94,39 @@ HalpComputeLevelSources (
             HalpLevelSources[Irql][Vector / 32] |= 1 << HAL_VECTOR_BIT(Vector);
         }
     }
+}
+
+
+static
+UCHAR
+HalpGicCurrentProcessor (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Returns the bit of the current processor in the GIC's sets of
+    processors: what the target fields of the processor's own interrupts
+    read as. (Not every implementation gives it in each of them: QEMU's in
+    the last three only.)
+
+--*/
+
+{
+
+    ULONG Vector;
+    UCHAR Targets;
+
+    for (Vector = 0; Vector < HAL_GIC_FIRST_SPI; Vector += 1) {
+        Targets = HAL_REG8(HAL_GICD_ITARGETSR(Vector));
+        if (Targets != 0) {
+            return Targets;
+        }
+    }
+
+    return 0;
 }
 
 
@@ -129,9 +181,19 @@ Arguments:
         //
 
         KiAcquireSpinLock(&HalpSystemInterruptLock);
-        HalpMasked[Vector / 32] |= Bit;
-        HalpRequested[Vector / 32] |= Bit;
-        HAL_REG(HAL_GICD_ICENABLER(Vector / 32)) = Bit;
+        if (Vector < HAL_GIC_FIRST_SPI) {
+            HalpMaskedPrivate[PCR->Number] |= Bit;
+            HalpRequestedPrivate[PCR->Number] |= Bit;
+
+        } else {
+            HalpMasked[Vector / 32] |= Bit;
+            HalpRequested[Vector / 32] |= Bit;
+        }
+
+        if (Vector >= 16) {
+            HAL_REG(HAL_GICD_ICENABLER(Vector / 32)) = Bit;
+        }
+
         PCR->InterruptRequest |= 1 << Irql;
         KiReleaseSpinLock(&HalpSystemInterruptLock);
         HAL_REG(HAL_GICC_EOIR) = Acknowledge;
@@ -167,14 +229,40 @@ Routine Description:
 {
 
     KIRQL Irql = PCR->CurrentIrql;
+    ULONG Number = PCR->Number;
     ULONG Unmask;
     ULONG Bank;
+    ULONG Vector;
 
     UNREFERENCED_PARAMETER(Routine);
     UNREFERENCED_PARAMETER(TrapFrame);
 
     KiAcquireSpinLock(&HalpSystemInterruptLock);
-    for (Bank = 0; Bank < HAL_VECTOR_BANKS; Bank += 1) {
+
+    //
+    // The processor's own interrupts: a software interrupt is sent again
+    // to the processor itself.
+    //
+
+    Unmask = HalpRequestedPrivate[Number] & ~HalpLevelSources[Irql][0];
+    HalpRequestedPrivate[Number] &= ~Unmask;
+    HalpMaskedPrivate[Number] &= ~Unmask;
+    Unmask &= HalpEnabled[0];
+    if ((Unmask & ~HAL_GIC_SOFTWARE_VECTORS) != 0) {
+        HAL_REG(HAL_GICD_ISENABLER(0)) = Unmask & ~HAL_GIC_SOFTWARE_VECTORS;
+    }
+
+    for (Vector = 0; Vector < 16; Vector += 1) {
+        if ((Unmask & (1 << Vector)) != 0) {
+            HAL_REG(HAL_GICD_SGIR) = (2 << 24) | Vector;
+        }
+    }
+
+    //
+    // The shared interrupts, which all go to the first processor.
+    //
+
+    for (Bank = 1; (Number == 0) && (Bank < HAL_VECTOR_BANKS); Bank += 1) {
         Unmask = HalpRequested[Bank] & ~HalpLevelSources[Irql][Bank];
         HalpRequested[Bank] &= ~Unmask;
         HalpMasked[Bank] &= ~Unmask;
@@ -241,9 +329,114 @@ Return Value:
         Pcr->ReservedVectors |= (1 << Irql);
     }
 
+    HalpGicProcessor[0] = HalpGicCurrentProcessor();
+    if (HalpGicProcessor[0] == 0) {
+        HalpGicProcessor[0] = 1;
+    }
+
+#if !defined(NT_UP)
+
+    //
+    // The interprocessor interrupt: a software interrupt of the GIC.
+    //
+
+    HalpVectorIrql[HAL_IPI_VECTOR] = IPI_LEVEL;
+    HalpEnabled[0] |= 1 << HAL_IPI_VECTOR;
+    HAL_REG8(HAL_GICD_IPRIORITYR(HAL_IPI_VECTOR)) = HalpGicPriority(IPI_LEVEL);
+    HalpComputeLevelSources();
+    Pcr->InterruptRoutine[DEVICE_VECTORS + HAL_IPI_VECTOR] = (PKINTERRUPT_ROUTINE)HalpIpiInterrupt;
+
+#endif
+
     HalpStartClock();
     return TRUE;
 }
+
+
+#if !defined(NT_UP)
+
+
+VOID
+HalpIpiInterrupt (
+    IN PVOID Routine,
+    IN PKTRAP_FRAME TrapFrame
+    )
+
+/*++
+
+Routine Description:
+
+    The interprocessor interrupt, at IPI_LEVEL: the kernel's.
+
+--*/
+
+{
+    UNREFERENCED_PARAMETER(Routine);
+
+    KeIpiInterrupt(TrapFrame);
+}
+
+
+VOID
+HalpInitializeProcessorInterrupts (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Initializes the interrupts of a processor other than the first, on that
+    processor: its interface of the GIC, the HAL's interrupt routines in its
+    PCR, its own interrupts as they are enabled on the first processor (the
+    interprocessor interrupt, the timer), and its clock.
+
+--*/
+
+{
+
+    PKPCR Pcr = PCR;
+    ULONG Number = Pcr->Number;
+    ULONG Vector;
+    ULONG Irql;
+    ULONG64 Psr;
+
+    Psr = HalpDisableInterrupts();
+    KiAcquireSpinLock(&HalpSystemInterruptLock);
+    HAL_REG(HAL_GICD_ICENABLER(0)) = 0xFFFFFFFF;
+    HalpGicProcessor[Number] = HalpGicCurrentProcessor();
+    if (HalpGicProcessor[Number] == 0) {
+        HalpGicProcessor[Number] = (UCHAR)(1 << Number);
+    }
+    HalpMaskedPrivate[Number] = 0;
+    HalpRequestedPrivate[Number] = 0;
+    for (Vector = 0; Vector < HAL_GIC_FIRST_SPI; Vector += 1) {
+        if ((HalpEnabled[0] & (1 << Vector)) != 0) {
+            HAL_REG8(HAL_GICD_IPRIORITYR(Vector)) = HalpGicPriority(HalpVectorIrql[Vector]);
+        }
+    }
+
+    HAL_REG(HAL_GICC_PMR) = 0xF0;
+    HAL_REG(HAL_GICC_BPR) = 0;
+    HAL_REG(HAL_GICC_CTLR) = 1;
+    Pcr->InterruptRoutine[IRQ_VECTOR] = (PKINTERRUPT_ROUTINE)HalpGicInterruptDispatch;
+    Pcr->ReservedVectors |= (1 << IRQ_VECTOR);
+    for (Irql = DISPATCH_LEVEL + 1; Irql <= HIGH_LEVEL; Irql += 1) {
+        Pcr->InterruptRoutine[Irql] = (PKINTERRUPT_ROUTINE)HalpUnmaskInterrupts;
+        Pcr->ReservedVectors |= (1 << Irql);
+    }
+
+    Pcr->InterruptRoutine[DEVICE_VECTORS + HAL_IPI_VECTOR] = (PKINTERRUPT_ROUTINE)HalpIpiInterrupt;
+    HalpStartProcessorClock();
+    if ((HalpEnabled[0] & ~HAL_GIC_SOFTWARE_VECTORS) != 0) {
+        HAL_REG(HAL_GICD_ISENABLER(0)) = HalpEnabled[0] & ~HAL_GIC_SOFTWARE_VECTORS;
+    }
+
+    KiReleaseSpinLock(&HalpSystemInterruptLock);
+    HalpRestoreInterrupts(Psr);
+}
+
+#endif
 
 
 VOID
@@ -282,8 +475,14 @@ Arguments:
     Psr = HalpDisableInterrupts();
     KiAcquireSpinLock(&HalpSystemInterruptLock);
     HalpEnabled[Irq / 32] &= ~Bit;
-    HalpMasked[Irq / 32] &= ~Bit;
-    HalpRequested[Irq / 32] &= ~Bit;
+    if (Irq < HAL_GIC_FIRST_SPI) {
+        HalpMaskedPrivate[PCR->Number] &= ~Bit;
+        HalpRequestedPrivate[PCR->Number] &= ~Bit;
+
+    } else {
+        HalpMasked[Irq / 32] &= ~Bit;
+        HalpRequested[Irq / 32] &= ~Bit;
+    }
     HAL_REG(HAL_GICD_ICENABLER(Irq / 32)) = Bit;
     HalpComputeLevelSources();
     KiReleaseSpinLock(&HalpSystemInterruptLock);
@@ -338,7 +537,7 @@ Return Value:
     HalpEnabled[Irq / 32] |= Bit;
     HAL_REG8(HAL_GICD_IPRIORITYR(Irq)) = HalpGicPriority(Irql);
     if (Irq >= HAL_GIC_FIRST_SPI) {
-        HAL_REG8(HAL_GICD_ITARGETSR(Irq)) = 1;
+        HAL_REG8(HAL_GICD_ITARGETSR(Irq)) = HalpGicProcessor[0];
         Configuration = HAL_REG(HAL_GICD_ICFGR(Irq / 16)) & ~(2 << ((Irq % 16) * 2));
         if (InterruptMode == Latched) {
             Configuration |= 2 << ((Irq % 16) * 2);
@@ -347,7 +546,9 @@ Return Value:
         HAL_REG(HAL_GICD_ICFGR(Irq / 16)) = Configuration;
     }
 
-    if ((HalpMasked[Irq / 32] & Bit) == 0) {
+    if (((Irq < HAL_GIC_FIRST_SPI) ?
+            (HalpMaskedPrivate[PCR->Number] & Bit) : (HalpMasked[Irq / 32] & Bit)) == 0) {
+
         HAL_REG(HAL_GICD_ISENABLER(Irq / 32)) = Bit;
     }
 
@@ -411,10 +612,27 @@ HalRequestIpi (
 
 Routine Description:
 
-    Requests an interprocessor interrupt: there is one processor.
+    Requests an interprocessor interrupt on a set of processors: a software
+    interrupt of the GIC.
+
+Arguments:
+
+    Mask - Supplies the set of processors.
 
 --*/
 
 {
-    UNREFERENCED_PARAMETER(Mask);
+
+    ULONG Targets = 0;
+    ULONG Number;
+
+    for (Number = 0; (Number < MAXIMUM_PROCESSORS) && (Mask != 0); Number += 1, Mask >>= 1) {
+        if ((Mask & 1) != 0) {
+            Targets |= HalpGicProcessor[Number];
+        }
+    }
+
+    if (Targets != 0) {
+        HAL_REG(HAL_GICD_SGIR) = (Targets << 16) | HAL_IPI_VECTOR;
+    }
 }
