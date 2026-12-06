@@ -66,6 +66,21 @@ ULONG HalpPciEcamLastBus;
 
 PUCHAR HalpUart;
 
+//
+// The port the kernel debugger uses, which its port driver sets (kdcom), or
+// NULL.
+//
+
+PUCHAR KdComPortInUse = NULL;
+
+//
+// The serial port console redirection table of the firmware, which has the
+// layout of the debug port table the kernel debugger's port driver reads.
+//
+
+static UCHAR HalpSerialPortTable[80];
+static BOOLEAN HalpSerialPortTablePresent;
+
 ULONG HalpProcessorCount;
 ULONG64 HalpProcessorMpidr[MAXIMUM_PROCESSORS];
 
@@ -404,6 +419,19 @@ Return Value:
                  (Table[36] == SPCR_INTERFACE_SBSA_32BIT) ||
                  (Table[36] == SPCR_INTERFACE_SBSA)) && (Table[40] == 0)) {
                 HalpUartPhysical.QuadPart = *(ULONG64 UNALIGNED *)(Table + 44);
+
+                //
+                // The table is kept for the kernel debugger's port driver
+                // (HalpKdGetAcpiTablePhase0).
+                //
+
+                RtlZeroMemory(HalpSerialPortTable, sizeof(HalpSerialPortTable));
+                RtlCopyMemory(HalpSerialPortTable,
+                              Table,
+                              (Length < sizeof(HalpSerialPortTable)) ?
+                                  Length : sizeof(HalpSerialPortTable));
+
+                HalpSerialPortTablePresent = TRUE;
             }
 
         } else if ((RtlCompareMemory(Table, "MCFG", 4) == 4) && (Length >= 60) &&
@@ -440,6 +468,76 @@ Return Value:
                      (HalpGicInterfacePhysical.QuadPart != 0) &&
                      (HalpGicVersion <= 2) &&
                      (HalpTimerVector != 0));
+}
+
+
+PVOID
+HalpKdGetAcpiTablePhase0 (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock,
+    IN ULONG Signature
+    )
+
+/*++
+
+Routine Description:
+
+    Gives the kernel debugger's port driver (kdcom, which runs before the
+    HAL is initialized) the table that names its port. It asks for the
+    debug port table ("DBGP"); the firmware of these machines has the
+    serial port console redirection table ("SPCR") instead, of the same
+    layout up to the fields kdcom reads (the interface type, the address
+    of the registers), and that is what it gets: the port of the firmware's
+    console.
+
+Arguments:
+
+    LoaderBlock - Supplies a pointer to the loader parameter block.
+
+    Signature - Supplies the signature of the table.
+
+Return Value:
+
+    The table, or NULL.
+
+--*/
+
+{
+    UNREFERENCED_PARAMETER(LoaderBlock);
+
+    if (((Signature == 0x50474244) || (Signature == 0x52435053)) &&
+        (HalpSerialPortTablePresent != FALSE)) {
+
+        return HalpSerialPortTable;
+    }
+
+    return NULL;
+}
+
+
+PVOID
+HalpKdMapPhysicalMemory64 (
+    IN PHYSICAL_ADDRESS PhysicalAddress,
+    IN ULONG NumberPages
+    )
+
+/*++
+
+Routine Description:
+
+    Maps device registers for the kernel debugger's port driver, for good:
+    the serial port the HAL itself writes to is mapped once.
+
+--*/
+
+{
+    if ((HalpUart != NULL) && (NumberPages == 1) &&
+        ((PhysicalAddress.QuadPart >> PAGE_SHIFT) == (HalpUartPhysical.QuadPart >> PAGE_SHIFT))) {
+
+        return HalpUart - ((ULONG_PTR)HalpUart & (PAGE_SIZE - 1)) +
+               ((ULONG)PhysicalAddress.QuadPart & (PAGE_SIZE - 1));
+    }
+
+    return HalpMapEarly(PhysicalAddress, NumberPages * PAGE_SIZE, TRUE);
 }
 
 

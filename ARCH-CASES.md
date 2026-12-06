@@ -185,3 +185,37 @@ loader either (there is no TEB behind x18 there).
 - `sm\server\sminit.c`: PROCESSOR_ARCHITECTURE is "ARM64". A 64-bit session manager needs
   `KnownDLLs\DllDirectory32` in the hive and the directory it names (tools/a64krn/disk.reg, SysWow64 on
   the test disk): the hive of the ARM64 system has to carry it (GAPS.md).
+
+## ARM64: the screen, the other processors, the clock, kdcom (2026-12-06)
+
+- `boot\bootvid\sources.inc`, `boot\kdcom\sources`: the test was `$(ARM)` alone, so ARM64 compiled
+  XP's VGA code (it wrote to I/O ports that are not there, and showed nothing) and would have taken
+  the 16550 package. `$(ARM) || $(ARM64)` now. **A sources file that tests `$(ARM)` is a case to look
+  at for ARM64.**
+- `boot\bootvid\armvid.c`: on ARM64 the frame buffer is the loader block's (`u.Arm64`), a pixel is
+  made of the firmware's colour masks, and the address is the HAL's (`HAL_FRAME_BUFFER_VA`), not
+  KSEG0 (memory is not all mapped there).
+- `ntos\inc\arm64.h`: the HAL's range of addresses is 128 MB (4 MB, AMD64's, does not hold a frame
+  buffer); the loader keeps page tables for it (`boot\efi\arm64\memory.c`).
+- `boot\kdcom\armkdcom.c`: `PORT_SAVED` is set while the debugger has the port; the package took it
+  for the opposite and sent and received nothing then (**both architectures**: the 32-bit kdcom never
+  met a debugger). On ARM64 the port's address is the HAL's mapping and the line's rate is left as
+  the firmware set it (the generic UART of the server base architecture has no divisors).
+- `hals\halarm64`: `KdComPortInUse` is the HAL's to export; `KdGetAcpiTablePhase0` and
+  `KdMapPhysicalMemory64` of the private dispatch table are set in `HalInitializeProcessor`, before
+  the debugger initializes.
+- `ke\arm64\initkr.c`: the multiprocessor kernel has an array of nodes that nothing fills (the
+  uniprocessor one has `KiNode0` in it by its initializer; x86 fills it in kernlini.c): the first
+  entry is set when the first processor initializes. `ke\arm64\allproc.c` has `KiQueryProcessorNode`
+  (x86 has it in its allproc.c).
+- `ke\arm64\ctxswc.c`: a flag another processor clears is read through a volatile pointer in a wait
+  loop (`KiBarrierWait`): the compiler read it once and looped for good.
+- `init\init.c` calls `HalInitSystem` on a processor that is started with the phase the system is in
+  (1), not 0: the HAL tells such a call by the processor's number.
+- `mm\sysload.c`: the multiprocessor x86 kernel's `Writable` bit of a page table entry is not
+  ARM64's (which has the software dirty bit on both kernels).
+- `rtl\mp\arm64\sources`: the machine sources are named for each variant directory (`up`, `mp`).
+- `hals\halarm64\halint.c`: a GIC tells a processor its own bit in the target fields of the
+  processor's own interrupts; QEMU's does so in the last three of them only.
+- `hals\halarm64` is built `NT_UP=0` and takes its spin locks by the functions both kernels export
+  (`KeAcquireSpinLockAtDpcLevel`): the uniprocessor kernel does not export `KiAcquireSpinLock`.

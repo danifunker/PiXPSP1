@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# The first test of the ARM64 kernel: the real ntoskrnl.exe, loaded by the real loader under EDK2 in QEMU's
-# virt machine, with stand-ins for kdcom.dll and bootvid.dll, and for hal.dll until the real one is built (stand.c), that say on the serial port
-# which of their functions the kernel calls, and print what the kernel displays. It shows how far the
-# kernel's initialization gets and where it stops; it is not a pass or fail test yet.
+# The test of the ARM64 kernel: the real ntoskrnl.exe (or ntkrnlmp.exe), loaded by the real loader under EDK2
+# in QEMU's virt machine, with the HAL, kdcom and bootvid that are built. It shows how far the system gets and
+# where it stops (the picture of the screen at the end has the stop); it is not a pass or fail test yet.
+# For each of the three there is a stand-in (stand.c) that says on the serial port which of its functions
+# the kernel calls and prints what the kernel displays; it is used where the real image is not built, or
+# when asked for (A64KRN_STANDIN_VID=1 puts the text of the boot and of a bug check on the serial port).
 #   tools/a64krn/run.sh              prints the serial output after the loader
 #   A64KRN_SECONDS=60 ...            how long to let it run (default 40)
 #   A64KRN_QEMU="-d int" ...         more of QEMU's arguments (its log is in the test's directory, qemu.log)
@@ -12,6 +14,8 @@
 #   A64KRN_MACHINE=,virtualization=on   more of the machine's properties (here: the firmware runs at exception level 2)
 #   A64KRN_MP=4 ...                  the multiprocessor kernel (ntkrnlmp.exe, as the system's ntoskrnl.exe) on a machine of
 #                                    that many processors
+#   A64KRN_STANDIN_KD=1 ...          the stand-in kdcom though the real one (build/make-xplib.sh base/boot/kdcom) is built
+#   A64KRN_OPTIONS="/DEBUG" ...      more load options of the system (boot.ini)
 #   A64KRN_STANDIN_VID=1 ...         the stand-in boot video driver (it prints what the kernel displays on the serial port)
 #                                    though the real one (build/make-xplib.sh base/boot/bootvid/daytona) is built
 # The machine has a display (QEMU's ramfb, which the firmware drives as a frame buffer): a picture of the
@@ -40,14 +44,15 @@ cp "$HIVE" "$S/config/system"
 # (the test's own registry entries: the boot-start drivers of the disk path, disk.reg)
 hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$HERE/disk.reg" || { echo "a64krn: disk.reg not merged (hivexregedit)"; exit 1; }
 cp "$W6/obj/xp/image/osloader.efi" "$T/esp/EFI/BOOT/BOOTAA64.EFI"
-printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\r\n[operating systems]\r\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="PiXP on ARM64 (kernel test)" /fastdetect\r\n' > "$T/esp/boot.ini"
+printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\r\n[operating systems]\r\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="PiXP on ARM64 (kernel test)" /fastdetect %s\r\n' "${A64KRN_OPTIONS:-}" > "$T/esp/boot.ini"
 
 mkdir -p "$W6/tools/a64krn" && cp "$HERE/stand.c" "$W6/tools/a64krn/"
 cd "$W6/build" && . ./arch.sh
 W="$(cd ../.. && pwd)"
 REALHAL=0; [ -f "$W6/obj/xp/image/hal.dll" ] && [ "${A64KRN_STANDIN_HAL:-0}" != 1 ] && REALHAL=1
 REALVID=0; [ -f "$W6/obj/xp/image/bootvid.dll" ] && [ "${A64KRN_STANDIN_VID:-0}" != 1 ] && REALVID=1
-docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -e REALHAL=$REALHAL -e REALVID=$REALVID -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+REALKD=0; [ -f "$W6/obj/xp/image/kdcom.dll" ] && [ "${A64KRN_STANDIN_KD:-0}" != 1 ] && REALKD=1
+docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -e REALHAL=$REALHAL -e REALVID=$REALVID -e REALKD=$REALKD -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh > /tmp/msvc.log 2>&1
 cl -nologo -c -Zl -GS- -O2 -Fo/tmp/stand.obj /work/RASPI/tools/a64krn/stand.c > /out/stand.log 2>&1 || { cat /out/stand.log; exit 1; }
@@ -64,6 +69,7 @@ for d in "hal Hal|Ke" "kdcom Kd" "bootvid Vid"; do set -- $d
   # (the real HAL, when it is built and not put aside: its own import library stays)
   if [ $1 = hal ] && [ "$REALHAL" = 1 ]; then rm -f /work/RASPI/obj/xp/lib/hal.lib.standin; continue; fi
   if [ $1 = bootvid ] && [ "$REALVID" = 1 ]; then rm -f /work/RASPI/obj/xp/lib/bootvid.lib.standin; continue; fi
+  if [ $1 = kdcom ] && [ "$REALKD" = 1 ]; then rm -f /work/RASPI/obj/xp/lib/kdcom.lib.standin; continue; fi
   if [ ! -f $L ] || [ -f $L.standin ] || [ "$FORCE" = 1 ]; then cp /out/$1.lib $L && : > $L.standin; fi
 done
 link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefaultlib \
@@ -77,6 +83,7 @@ cp "$W6/obj/xp/kernel/$KVAR/$KNAME.exe" "$S/ntoskrnl.exe"
 cp "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALHAL = 1 ] && cp "$W6/obj/xp/image/hal.dll" "$S/hal.dll"
 [ $REALVID = 1 ] && cp "$W6/obj/xp/image/bootvid.dll" "$S/bootvid.dll"
+[ $REALKD = 1 ] && cp "$W6/obj/xp/image/kdcom.dll" "$S/kdcom.dll"
 # (and of user mode what is built: ntdll, which the kernel maps in phase 1; the session manager)
 for f in ntdll.dll smss.exe; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done

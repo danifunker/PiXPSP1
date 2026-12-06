@@ -284,6 +284,18 @@ HalpCleanDcacheRange (
     IN ULONG Length
     );
 
+PVOID
+HalpKdGetAcpiTablePhase0 (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock,
+    IN ULONG Signature
+    );
+
+PVOID
+HalpKdMapPhysicalMemory64 (
+    IN PHYSICAL_ADDRESS PhysicalAddress,
+    IN ULONG NumberPages
+    );
+
 BOOLEAN
 HalpReadFirmwareTables (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock

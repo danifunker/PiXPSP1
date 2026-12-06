@@ -58,6 +58,14 @@ Arguments:
 
     if (Number == 0) {
         HalpTablesRead = HalpReadFirmwareTables(LoaderBlock);
+
+        //
+        // What the kernel debugger's port driver asks the HAL, before the
+        // HAL is initialized.
+        //
+
+        KdGetAcpiTablePhase0 = HalpKdGetAcpiTablePhase0;
+        KdMapPhysicalMemory64 = HalpKdMapPhysicalMemory64;
     }
 }
 

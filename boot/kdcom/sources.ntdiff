@@ -2,7 +2,7 @@
 =1 1 20
 +        xxkdsup.c
 +
-+!IF $(ARM)
++!IF $(ARM) || $(ARM64)
 +SOURCES=$(SOURCES) armkdcom.c
 +!ELSE
 +SOURCES=$(SOURCES) ixkdcom.c
