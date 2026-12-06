@@ -1,0 +1,13 @@
+#ntdiff nt/multimedia/dshow/vidctl/atl/atlconv.h
+#crlf
+=1 1 45
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IX86)
+=1 47 3
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && (defined(_M_AMD64) || defined(_M_ARM64))
+=1 51 3
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_M68K)
+=1 55 3
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_MPPC)
+=1 59 3
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_M_IX86) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IA64)
+=1 63 656

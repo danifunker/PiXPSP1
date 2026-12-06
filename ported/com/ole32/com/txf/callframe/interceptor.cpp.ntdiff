@@ -3,5 +3,5 @@
 =1 1 1576
 +// (ARM as AMD64: a function of variable arguments keeps r0 to r3 below its stack arguments, so the
 +// address of its first argument is that of the whole list, as 32-bit words)
-+#if defined(_AMD64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)
 =1 1578 28

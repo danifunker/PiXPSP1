@@ -1,0 +1,5 @@
+#ntdiff nt/public/sdk/inc/esent.h
+#crlf
+=1 1 21
++#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)
+=1 23 2866

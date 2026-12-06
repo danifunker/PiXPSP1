@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/setup/ieak5/ieakeng/utils.h
+#crlf
+=1 1 8
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)
+=1 10 63

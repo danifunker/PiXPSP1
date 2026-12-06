@@ -1,0 +1,5 @@
+#ntdiff nt/net/netbt/inc/nbtnt.h
+#crlf
+=1 1 269
++#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))
+=1 271 18

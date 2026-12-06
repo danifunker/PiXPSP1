@@ -1,0 +1,5 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/fondrv/tt/ttfd/fd.h
+#crlf
+=1 1 43
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 45 153

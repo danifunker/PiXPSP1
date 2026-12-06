@@ -1,0 +1,7 @@
+#ntdiff nt/public/sdk/inc/rpcproxy.h
+#crlf
+=1 1 58
++#if defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM64)
+=1 60 572
++#if defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM64)
+=1 633 5

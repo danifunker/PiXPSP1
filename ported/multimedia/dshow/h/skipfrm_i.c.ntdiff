@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/dshow/h/skipfrm_i.c
+#crlf
+=1 1 19
++#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))
+=1 21 78
++#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
+=1 100 59

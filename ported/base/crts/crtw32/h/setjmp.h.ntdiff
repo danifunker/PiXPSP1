@@ -14,17 +14,8 @@
 +#define _JBLEN  24
 +#define _JBTYPE unsigned __int64
 =1 488 3
-+    unsigned __int64 Reserved;
-+    unsigned __int64 X19;
-+    unsigned __int64 X20;
-+    unsigned __int64 X21;
-+    unsigned __int64 X22;
-+    unsigned __int64 X23;
-+    unsigned __int64 X24;
-+    unsigned __int64 X25;
-+    unsigned __int64 X26;
-+    unsigned __int64 X27;
-+    unsigned __int64 X28;
+=1 501 1
++    unsigned __int64 Saved19To28[10];  /* x19 - x28 (not by their names: kbd.h has macros of them) */
 +    unsigned __int64 Fp;
 +    unsigned __int64 Lr;
 +    unsigned __int64 Sp;

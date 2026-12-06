@@ -1,0 +1,9 @@
+#ntdiff nt/com/rpc/ndr20/mulsyntx.cxx
+#crlf
+=1 1 312
++#if defined(_IA64_) || defined(_ARM64_)
+=1 314 1092
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
+=1 1407 31
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
+=1 1439 36

@@ -1,0 +1,7 @@
+#ntdiff nt/com/rpc/ndr20/cltcall.cxx
+#crlf
+=1 1 859
++#if defined(_IA64_) || defined(_ARM64_)
+=1 861 37
++#if !defined(_IA64_) && !defined(_ARM64_)
+=1 899 227

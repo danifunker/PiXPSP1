@@ -1,5 +1,5 @@
 #ntdiff nt/base/win32/client/lcompat.c
 #crlf
 =1 1 213
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
 =1 215 472

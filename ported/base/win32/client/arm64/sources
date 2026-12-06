@@ -1,0 +1,11 @@
+!IF 0
+
+The ARM64 sources of kernel32: the context of a new thread, process or fiber, and the fiber switch
+and the stack switch of a terminating thread (the 32-bit port's, base\win32\client\arm). The
+interlocked operations are functions the compiler calls by name, which ntdll has; the critical
+sections are ntdll's, as on AMD64.
+
+!ENDIF
+
+ARM64_SOURCES=..\arm64\context.c \
+              ..\arm64\thunk.asm

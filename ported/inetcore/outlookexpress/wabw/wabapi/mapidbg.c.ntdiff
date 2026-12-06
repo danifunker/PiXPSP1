@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/outlookexpress/wabw/wabapi/mapidbg.c
+#crlf
+=1 1 1823
++#if defined(MAC) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 1825 624

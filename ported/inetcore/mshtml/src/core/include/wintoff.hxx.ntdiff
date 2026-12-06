@@ -1,7 +1,7 @@
 #ntdiff nt/inetcore/mshtml/src/core/include/wintoff.hxx
 #crlf
 =1 1 19
-+#if defined(_M_AMD64) || defined(_M_IA64) || defined(_M_ARM) // (PiXP: ARM: core\cdutil\arm\thunks.asm)
++#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64) || defined(_M_ARM) // (PiXP: ARM: core\cdutil\arm\thunks.asm)
 =1 21 177
-+#elif !defined(UNIX) && (defined(_M_AMD64) || defined(_M_IA64) || defined(_M_ARM))
++#elif !defined(UNIX) && ((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64) || defined(_M_ARM))
 =1 199 26

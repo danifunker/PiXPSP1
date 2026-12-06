@@ -42,3 +42,15 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager]
 "RegisteredProcessors"=dword:00000004
 "LicensedProcessors"=dword:00000004
+
+; (the display: the miniport of the firmware's frame buffer and XP's frame buffer display driver; on an
+; installed system the INF of the display writes these)
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\efifb]
+"Type"=dword:00000001
+"Start"=dword:00000001
+"ErrorControl"=dword:00000000
+"Group"="Video"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\efifb\Device0]
+"InstalledDisplayDrivers"=hex(7):66,00,72,00,61,00,6d,00,65,00,62,00,75,00,66,00,00,00,00,00
+"VgaCompatible"=dword:00000000

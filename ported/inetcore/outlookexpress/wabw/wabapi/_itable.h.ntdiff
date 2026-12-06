@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/outlookexpress/wabw/wabapi/_itable.h
+#crlf
+=1 1 45
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)
+=1 47 590

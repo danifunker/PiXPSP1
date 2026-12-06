@@ -1,0 +1,5 @@
+#ntdiff nt/com/rpc/midl/codegen/frmtstr.hxx
+#crlf
+=1 1 37
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)     // winnt
+=1 39 797

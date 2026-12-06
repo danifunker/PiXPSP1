@@ -1,0 +1,5 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/text/otls/common.h
+#crlf
+=1 1 27
++#if defined(_M_MRX000) || (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_PPC) || defined(_M_IA64)
+=1 29 70

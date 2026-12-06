@@ -1,0 +1,5 @@
+#ntdiff nt/com/rpc/ndr20/async.cxx
+#crlf
+=1 1 639
++                            #if defined(_IA64_) || defined(_ARM64_)
+=1 641 860

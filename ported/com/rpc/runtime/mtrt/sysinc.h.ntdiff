@@ -1,0 +1,7 @@
+#ntdiff nt/com/rpc/runtime/mtrt/sysinc.h
+#crlf
+=1 1 334
++#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
+=1 336 12
++#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
+=1 349 162

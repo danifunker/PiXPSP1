@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/outlookexpress/inetcomm/mimeole/binhex.h
+#crlf
+=1 1 89
++#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 91 167

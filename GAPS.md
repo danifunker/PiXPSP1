@@ -3059,6 +3059,14 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
   ordering of real processors, where the 32-bit port's multiprocessor faults all were; it has run
   as far as the session manager only, so with little load; the test's registry gives it the
   processor counts GUI setup writes (`RegisteredProcessors`, `LicensedProcessors`).
+- **RPC on ARM64 is written and not run** (2026-12-06, `com\rpc\ndr20\arm64`): no interface has been
+  called through it. Not done in it: a structure of more than sixteen bytes passed by value (ARM64
+  passes a pointer, the stub format has the structure in place: `VARIANT` by value is one), a
+  structure of floats by value, a float or double after the eighth argument, a float or double as
+  the return value of a server routine.
+- **No display driver has run on ARM64**: the miniport of the firmware's frame buffer (`drivers/efifb`,
+  one mode, for XP's framebuf) and the kernel's description of the frame buffer in the hardware
+  registry are written; the test's registry does not install them yet.
 - **The version stamp of an ARM64 image**: the tool that sets it (pe2img) does not know the 64-bit image
   format; images are linked without the stamp.
 - **Kernel stack overflow**: no check at a trap and no switch to the panic stack; an exception on a bad

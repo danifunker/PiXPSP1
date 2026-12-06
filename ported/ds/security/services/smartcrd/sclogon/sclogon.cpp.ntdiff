@@ -1,5 +1,5 @@
 #ntdiff nt/ds/security/services/smartcrd/sclogon/sclogon.cpp
 =1 1 33
 +// PiXP: nor where the machine is ARM
-+#if !defined(_AMD64_) && !defined(_X86_) && !defined(_IA64_) && !defined(_ARM_)
++#if !defined(_AMD64_) && !defined(_X86_) && !defined(_IA64_) && !defined(_ARM_) && !defined(_ARM64_)
 =1 35 3117

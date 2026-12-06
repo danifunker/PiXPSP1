@@ -3,4 +3,30 @@
 =1 1 172
 +	__declspec(property(get=__GetOuter)) typename T::_ContainingClass* outer;
 +	typename T::_ContainingClass* __GetOuter()
-=1 175 10525
+=1 175 310
++#elif defined(_M_ARM64)
++// ARM64: two loads of what follows the code (pThis in place of the first argument, the procedure) and a
++// branch to the procedure
++#pragma pack(push,4)
+=1 410 2
++        DWORD   m_ldr_x0;       // ldr x0, [pc, #16]    (pThis)
++        DWORD   m_ldr_x16;      // ldr x16, [pc, #20]   (proc)
++        DWORD   m_br_x16;       // br x16
++        DWORD   m_pad;
++        ULONG64 m_pThis;
++        ULONG64 m_pFunc;
++        void Init(DWORD_PTR proc, void* pThis)
++        {
++                m_ldr_x0 = 0x58000080;
++                m_ldr_x16 = 0x580000B0;
++                m_br_x16 = 0xD61F0200;
++                m_pad = 0;
++                m_pThis = (ULONG64)pThis;
++                m_pFunc = (ULONG64)proc;
+=1 449 1 8
++        }
++        void* GetCodeAddress()
++        {
++                return this;
++        }
+=1 483 10217

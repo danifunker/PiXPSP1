@@ -1,6 +1,8 @@
 #ntdiff nt/base/pnp/setupapi/infinst.c
 #crlf
-=1 1 3943
+=1 1 3939
++    #elif defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
+=1 3941 3
 +    #elif defined(_ARM_)
 +                // (ARM has no other machine whose images run on it)
 =1 3944 5321

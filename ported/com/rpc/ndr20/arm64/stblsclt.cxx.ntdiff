@@ -1,0 +1,61 @@
+#ntdiff nt/com/rpc/ndr20/ia64/stblsclt.cxx
+#crlf
+=1 1 39
++//
++// ARM64: the stubless client is IA64's (ia64\stblsclt.cxx), entered with the argument registers of the
++// caller and its stack (arm64\stubless.asm) and working on a block of the arguments in the layout of
++// the procedure format (arm64\arm64args.cxx).
++//
+=1 39 3
++    REGISTER_TYPE * GeneralRegisters,
++    REGISTER_TYPE * FloatRegisters,
++    REGISTER_TYPE * StackArguments,
++    long            Method
+=1 58 3
++NdrpArm64ClientArgs(
++    REGISTER_TYPE * Block,
++    ulong           cArguments,
++    ulong           FloatArgMask,
++    REGISTER_TYPE * GeneralRegisters,
++    REGISTER_TYPE * FloatRegisters,
++    REGISTER_TYPE * StackArguments
++    );
++
++#define ARM64_MAXIMUM_ARGUMENTS 256
+=1 45 15
+=1 65 2060
++    REGISTER_TYPE * GeneralRegisters,
++    REGISTER_TYPE * FloatRegisters,
++    REGISTER_TYPE * StackArguments,
++    long            Method
++    )
++{
++    REGISTER_TYPE               Block[ARM64_MAXIMUM_ARGUMENTS];
++    void *                      ParamAddress = Block;
++    ULONG                       cArguments;
+=1 2129 7
++    This = (void *)GeneralRegisters[0];
++    Block[0] = GeneralRegisters[0];
+=1 2137 17
++        cArguments = ProcContext.StackSize / sizeof(REGISTER_TYPE);
++        if ( cArguments > ARM64_MAXIMUM_ARGUMENTS )
++            RpcRaiseException( RPC_X_BAD_STUB_DATA );
++
++        NdrpArm64ClientArgs( Block,
++                             cArguments,
++                             ProcContext.FloatDoubleMask,
++                             GeneralRegisters,
++                             FloatRegisters,
++                             StackArguments );
+=1 2156 57
++            cArguments = ((PNDR_DCOM_OI2_PROC_HEADER) ProcFormat)->StackSize / sizeof(REGISTER_TYPE);
++            if ( cArguments > ARM64_MAXIMUM_ARGUMENTS )
++                RpcRaiseException( RPC_X_BAD_STUB_DATA );
++
++            NdrpArm64ClientArgs( Block,
++                                 cArguments,
++                                 FloatArgMask,
++                                 GeneralRegisters,
++                                 FloatRegisters,
++                                 StackArguments );
+=1 2215 25

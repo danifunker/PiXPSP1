@@ -1,6 +1,25 @@
 #ntdiff nt/public/sdk/inc/atl30/atlbase.h
 #crlf
 =1 1 327
++#elif defined(_M_ARM64)
++// ARM64: two loads of what follows the code (pThis in place of the first argument, the procedure) and a
++// branch to the procedure
++#pragma pack(push,4)
+=1 264 2
++        DWORD   m_ldr_x0;       // ldr x0, [pc, #16]    (pThis)
++        DWORD   m_ldr_x16;      // ldr x16, [pc, #20]   (proc)
++        DWORD   m_br_x16;       // br x16
++        DWORD   m_pad;
++        ULONG64 m_pThis;
++        ULONG64 m_pFunc;
+=1 270 2
++                m_ldr_x0 = 0x58000080;
++                m_ldr_x16 = 0x580000B0;
++                m_br_x16 = 0xD61F0200;
++                m_pad = 0;
++                m_pThis = (ULONG64)pThis;
++                m_pFunc = (ULONG64)proc;
+=1 278 4
 +#elif defined(_M_ARM)
 +// ARM: two instructions of ARM (not Thumb) code, which a call through a pointer enters as it is
 +// (the address of the thunk has no Thumb bit), and the two words they load

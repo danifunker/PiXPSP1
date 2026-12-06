@@ -1,5 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/other/htmlapp/site.cxx
 #crlf
 =1 1 1152
-+#if !defined(_AMD64_) && !defined(_IA64_) && !defined(_ARM_) // PiXP: the wrapper of shlwapi on ARM too, as on the 64-bit machines (w95wraps.h maps DragQueryFileW to it for x86 alone)
++#if !defined(_AMD64_) && !defined(_IA64_) && !defined(_ARM_) && !defined(_ARM64_) // PiXP: the wrapper of shlwapi on ARM too, as on the 64-bit machines (w95wraps.h maps DragQueryFileW to it for x86 alone)
 =1 1154 154

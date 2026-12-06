@@ -1,0 +1,25 @@
+#ntdiff nt/windows/core/ntcon/server/precomp.h
+#crlf
+=1 1 54
++#if defined(_ARM64_)
++
++//
++// (ARM64: kbd.h, which the headers above bring in, has macros of the scan codes that are
++// named as the registers x19 to x28 are in the structures of ntosp.h. The console does not use
++// those macros.)
++//
++
++#undef X19
++#undef X20
++#undef X21
++#undef X22
++#undef X23
++#undef X24
++#undef X25
++#undef X26
++#undef X27
++#undef X28
++
++#endif
++
+=1 55 2

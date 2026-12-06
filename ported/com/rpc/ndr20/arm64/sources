@@ -1,0 +1,11 @@
+#
+# The machine sources of the NDR engine on ARM64: the methods of the stubless proxies and the call of
+# a routine (stubless.asm), the forwarding functions of delegation (forward.asm), the stubless client
+# with its vtable (stblsclt.cxx, AMD64's) and the arguments of a call between the layout of the
+# procedure format and that of the ARM64 calling convention (arm64args.cxx).
+#
+
+ARM64_SOURCES=..\arm64\stblsclt.cxx  \
+              ..\arm64\arm64args.cxx \
+              ..\arm64\forward.asm \
+              ..\arm64\stubless.asm

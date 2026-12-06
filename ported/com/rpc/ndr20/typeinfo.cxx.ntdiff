@@ -1,0 +1,11 @@
+#ntdiff nt/com/rpc/ndr20/typeinfo.cxx
+#crlf
+=1 1 1873
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 1875 27
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 1903 62
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 1966 411
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 2378 3116

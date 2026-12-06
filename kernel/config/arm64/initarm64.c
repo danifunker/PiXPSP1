@@ -187,6 +187,246 @@ CmpDescribeProcessors (
     NtClose(ParentHandle);
 }
 
+//
+// The display controller of a machine with UEFI firmware: the frame buffer
+// the firmware's graphics output protocol left, which the loader hands over
+// in the loader block. It is entered in the hardware description as the
+// firmware of a RISC machine describes its display controller, under a bus
+// of its own, for the video miniport driver that takes it there (efifb,
+// whose efivdeo.h has this structure: the two are kept alike by hand).
+//
+
+#define EFI_VIDEO_IDENTIFIER L"UEFI Frame Buffer"
+#define EFI_VIDEO_BUS_IDENTIFIER L"UEFI-Internal Bus"
+
+typedef struct _EFI_VIDEO_CONFIGURATION_DATA {
+    USHORT Version;
+    USHORT Revision;
+    ULONG Width;
+    ULONG Height;
+    ULONG PixelsPerScanLine;
+    ULONG RedMask;
+    ULONG GreenMask;
+    ULONG BlueMask;
+    ULONG Reserved;
+    ULONGLONG FrameBase;
+    ULONGLONG FrameSize;
+} EFI_VIDEO_CONFIGURATION_DATA, *PEFI_VIDEO_CONFIGURATION_DATA;
+
+static
+NTSTATUS
+CmpCreateComponentKey (
+    IN HANDLE ParentHandle,
+    IN PWSTR Name,
+    IN PWSTR Identifier,
+    IN PVOID ConfigurationData,
+    IN ULONG ConfigurationDataLength,
+    OUT PHANDLE KeyHandle
+    )
+
+/*++
+
+Routine Description:
+
+    Makes the key of a component of the hardware description with the three
+    values a component has: its information, its identifier and its
+    configuration data (which begins with the interface type and the number
+    of the bus, as that of a component the firmware describes).
+
+--*/
+
+{
+    OBJECT_ATTRIBUTES ObjectAttributes;
+    UNICODE_STRING String;
+    CONFIGURATION_COMPONENT Component;
+    ULONG Disposition;
+    NTSTATUS Status;
+
+    RtlInitUnicodeString(&String, Name);
+    InitializeObjectAttributes(&ObjectAttributes, &String, OBJ_CASE_INSENSITIVE, ParentHandle, NULL);
+    Status = NtCreateKey(KeyHandle,
+                         KEY_READ | KEY_WRITE,
+                         &ObjectAttributes,
+                         TITLE_INDEX_VALUE,
+                         NULL,
+                         REG_OPTION_VOLATILE,
+                         &Disposition);
+
+    if (!NT_SUCCESS(Status)) {
+        return Status;
+    }
+
+    RtlZeroMemory(&Component, sizeof(Component));
+    Component.AffinityMask = 0xffffffff;
+    RtlInitUnicodeString(&String, L"Component Information");
+    NtSetValueKey(*KeyHandle,
+                  &String,
+                  TITLE_INDEX_VALUE,
+                  REG_BINARY,
+                  &Component.Flags,
+                  FIELD_OFFSET(CONFIGURATION_COMPONENT, ConfigurationDataLength) -
+                      FIELD_OFFSET(CONFIGURATION_COMPONENT, Flags));
+
+    RtlInitUnicodeString(&String, L"Identifier");
+    NtSetValueKey(*KeyHandle,
+                  &String,
+                  TITLE_INDEX_VALUE,
+                  REG_SZ,
+                  Identifier,
+                  (ULONG)(wcslen(Identifier) + 1) * sizeof(WCHAR));
+
+    RtlInitUnicodeString(&String, L"Configuration Data");
+    NtSetValueKey(*KeyHandle,
+                  &String,
+                  TITLE_INDEX_VALUE,
+                  REG_FULL_RESOURCE_DESCRIPTOR,
+                  ConfigurationData,
+                  ConfigurationDataLength);
+
+    return STATUS_SUCCESS;
+}
+
+VOID
+CmpDescribeDisplay (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    )
+
+/*++
+
+Routine Description:
+
+    Enters the firmware's frame buffer in the hardware description, if the
+    loader found one: a multifunction adapter (an internal bus) and the
+    display controller on it.
+
+--*/
+
+{
+    PARM64_LOADER_BLOCK Block = &LoaderBlock->u.Arm64;
+    OBJECT_ATTRIBUTES ObjectAttributes;
+    UNICODE_STRING Name;
+    HANDLE SystemHandle;
+    HANDLE ParentHandle;
+    HANDLE BusHandle;
+    HANDLE ControllerHandle;
+    HANDLE KeyHandle;
+    WCHAR Buffer[16];
+    ULONG Disposition;
+    ULONG Number;
+    NTSTATUS Status;
+    struct {
+        ULONG InterfaceType;
+        ULONG BusNumber;
+        CM_PARTIAL_RESOURCE_LIST List;
+    } BusData;
+    struct {
+        ULONG InterfaceType;
+        ULONG BusNumber;
+        EFI_VIDEO_CONFIGURATION_DATA Video;
+    } VideoData;
+
+    if (Block->FrameBufferBase == 0) {
+        return;
+    }
+
+    InitializeObjectAttributes(&ObjectAttributes,
+                               &CmRegistryMachineHardwareDescriptionSystemName,
+                               OBJ_CASE_INSENSITIVE,
+                               NULL,
+                               NULL);
+
+    Status = NtOpenKey(&SystemHandle, KEY_READ | KEY_WRITE, &ObjectAttributes);
+    if (!NT_SUCCESS(Status)) {
+        return;
+    }
+
+    RtlInitUnicodeString(&Name, L"MultifunctionAdapter");
+    InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, SystemHandle, NULL);
+    Status = NtCreateKey(&ParentHandle,
+                         KEY_READ | KEY_WRITE,
+                         &ObjectAttributes,
+                         TITLE_INDEX_VALUE,
+                         NULL,
+                         REG_OPTION_VOLATILE,
+                         &Disposition);
+
+    NtClose(SystemHandle);
+    if (!NT_SUCCESS(Status)) {
+        return;
+    }
+
+    //
+    // The first number no adapter has yet.
+    //
+
+    for (Number = 0; Number < 32; Number += 1) {
+        swprintf(Buffer, L"%u", Number);
+        RtlInitUnicodeString(&Name, Buffer);
+        InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, ParentHandle, NULL);
+        Status = NtOpenKey(&KeyHandle, KEY_READ, &ObjectAttributes);
+        if (!NT_SUCCESS(Status)) {
+            break;
+        }
+
+        NtClose(KeyHandle);
+    }
+
+    RtlZeroMemory(&BusData, sizeof(BusData));
+    BusData.InterfaceType = Internal;
+    BusData.BusNumber = 0;
+    Status = CmpCreateComponentKey(ParentHandle,
+                                   Buffer,
+                                   EFI_VIDEO_BUS_IDENTIFIER,
+                                   &BusData,
+                                   FIELD_OFFSET(CM_FULL_RESOURCE_DESCRIPTOR, PartialResourceList.PartialDescriptors),
+                                   &BusHandle);
+
+    NtClose(ParentHandle);
+    if (!NT_SUCCESS(Status)) {
+        return;
+    }
+
+    RtlInitUnicodeString(&Name, L"DisplayController");
+    InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, BusHandle, NULL);
+    Status = NtCreateKey(&ControllerHandle,
+                         KEY_READ | KEY_WRITE,
+                         &ObjectAttributes,
+                         TITLE_INDEX_VALUE,
+                         NULL,
+                         REG_OPTION_VOLATILE,
+                         &Disposition);
+
+    NtClose(BusHandle);
+    if (!NT_SUCCESS(Status)) {
+        return;
+    }
+
+    RtlZeroMemory(&VideoData, sizeof(VideoData));
+    VideoData.InterfaceType = Internal;
+    VideoData.BusNumber = 0;
+    VideoData.Video.Version = 1;
+    VideoData.Video.Revision = 0;
+    VideoData.Video.Width = Block->FrameBufferWidth;
+    VideoData.Video.Height = Block->FrameBufferHeight;
+    VideoData.Video.PixelsPerScanLine = Block->FrameBufferPixelsPerScanLine;
+    VideoData.Video.RedMask = Block->FrameBufferRedMask;
+    VideoData.Video.GreenMask = Block->FrameBufferGreenMask;
+    VideoData.Video.BlueMask = Block->FrameBufferBlueMask;
+    VideoData.Video.FrameBase = Block->FrameBufferBase;
+    VideoData.Video.FrameSize = Block->FrameBufferSize;
+    Status = CmpCreateComponentKey(ControllerHandle,
+                                   L"0",
+                                   EFI_VIDEO_IDENTIFIER,
+                                   &VideoData,
+                                   sizeof(VideoData),
+                                   &KeyHandle);
+
+    NtClose(ControllerHandle);
+    if (NT_SUCCESS(Status)) {
+        NtClose(KeyHandle);
+    }
+}
+
 NTSTATUS
 CmpInitializeMachineDependentConfiguration (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock
@@ -219,6 +459,7 @@ Returns:
     NTSTATUS Status;
 
     CmpDescribeProcessors();
+    CmpDescribeDisplay(LoaderBlock);
 
     if (SystemEntry == NULL || SystemEntry->ConfigurationData == NULL ||
         SystemEntry->ComponentEntry.ConfigurationDataLength <

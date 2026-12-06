@@ -1,0 +1,7 @@
+#ntdiff nt/admin/wmi/wbem/providers/wdmprovider/wmiprov.cpp
+#crlf
+=1 1 247
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 249 79
++#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
+=1 329 351
