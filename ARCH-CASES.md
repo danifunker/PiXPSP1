@@ -178,3 +178,10 @@ loader either (there is no TEB behind x18 there).
 - Image bases (build/make-xplib.sh): ARM64 takes the tree's 64-bit table, `lib\amd64\coffbase.txt`; a
   base it has below 4 GB is moved up by 4 GB. With one default base for all, smss.exe and ntdll.dll
   met at 0x140000000 and the process could not be made (C0000018).
+- `config\arm64\initarm64.c`: the kernel enters the processors in the hardware description
+  (`CentralProcessor\<n>`: Identifier, VendorIdentifier, from the main identification register), as the
+  x86 and IA64 kernels do; the 32-bit port has them from the ARC firmware's tree, and the EFI loader's
+  tree has none. The session manager does not start without the identifier.
+- `sm\server\sminit.c`: PROCESSOR_ARCHITECTURE is "ARM64". A 64-bit session manager needs
+  `KnownDLLs\DllDirectory32` in the hive and the directory it names (tools/a64krn/disk.reg, SysWow64 on
+  the test disk): the hive of the ARM64 system has to carry it (GAPS.md).

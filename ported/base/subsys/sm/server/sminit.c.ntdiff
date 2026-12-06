@@ -3,4 +3,8 @@
 =1 1 1566
 +    case PROCESSOR_ARCHITECTURE_ARM:        // PiXP: was "Unknown" for every process
 +        ValueData = L"ARM";
++        break;
++
++    case PROCESSOR_ARCHITECTURE_ARM64:
++        ValueData = L"ARM64";
 =1 1565 5511

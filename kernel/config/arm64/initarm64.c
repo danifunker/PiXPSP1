@@ -77,6 +77,116 @@ CmpSetFirmwareValue (
     ExFreePool(Buffer);
 }
 
+//
+// Enter the processors in the hardware description: the key
+// CentralProcessor\<number> of each with its identifier and its vendor's, as
+// the x86 and IA64 kernels make them from what the processor says of itself.
+// (A system loaded from ARC firmware has them from the firmware's
+// configuration tree; the EFI loader's tree has no processors.) The session
+// manager makes PROCESSOR_IDENTIFIER of them and does not start without.
+//
+
+VOID
+CmpDescribeProcessors (
+    VOID
+    )
+{
+    OBJECT_ATTRIBUTES ObjectAttributes;
+    UNICODE_STRING Name;
+    HANDLE SystemHandle;
+    HANDLE ParentHandle;
+    HANDLE KeyHandle;
+    WCHAR Buffer[80];
+    PWSTR Vendor;
+    ULONG Disposition;
+    ULONG Number;
+    ULONG Id;
+    NTSTATUS Status;
+
+    InitializeObjectAttributes(&ObjectAttributes,
+                               &CmRegistryMachineHardwareDescriptionSystemName,
+                               OBJ_CASE_INSENSITIVE,
+                               NULL,
+                               NULL);
+    Status = NtOpenKey(&SystemHandle, KEY_READ | KEY_WRITE, &ObjectAttributes);
+    if (!NT_SUCCESS(Status)) {
+        return;
+    }
+
+    RtlInitUnicodeString(&Name, L"CentralProcessor");
+    InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, SystemHandle, NULL);
+    Status = NtCreateKey(&ParentHandle,
+                         KEY_READ | KEY_WRITE,
+                         &ObjectAttributes,
+                         TITLE_INDEX_VALUE,
+                         NULL,
+                         REG_OPTION_VOLATILE,
+                         &Disposition);
+    NtClose(SystemHandle);
+    if (!NT_SUCCESS(Status)) {
+        return;
+    }
+
+    for (Number = 0; Number < (ULONG)KeNumberProcessors; Number += 1) {
+        swprintf(Buffer, L"%u", Number);
+        RtlInitUnicodeString(&Name, Buffer);
+        InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, ParentHandle, NULL);
+        Status = NtCreateKey(&KeyHandle,
+                             KEY_READ | KEY_WRITE,
+                             &ObjectAttributes,
+                             TITLE_INDEX_VALUE,
+                             NULL,
+                             REG_OPTION_VOLATILE,
+                             &Disposition);
+        if (!NT_SUCCESS(Status)) {
+            break;
+        }
+
+        //
+        // The main identification register: the implementer in its top
+        // byte, the part number, the variant and the revision (the level and
+        // the revision of the system, ke\arm64\initkr.c). The processors of
+        // a system are taken to be alike.
+        //
+
+        Id = PCR->ProcessorId;
+        if (Disposition == REG_CREATED_NEW_KEY) {
+            swprintf(Buffer,
+                     L"ARMv8 (64-bit) Family 8 Model %X Revision %X",
+                     (Id >> 4) & 0xfff,
+                     ((Id >> 12) & 0xf00) | (Id & 0xf));
+            RtlInitUnicodeString(&Name, L"Identifier");
+            NtSetValueKey(KeyHandle,
+                          &Name,
+                          TITLE_INDEX_VALUE,
+                          REG_SZ,
+                          Buffer,
+                          (ULONG)((wcslen(Buffer) + 1) * sizeof(WCHAR)));
+
+            switch (Id >> 24) {
+            case 0x41: Vendor = L"ARM Limited"; break;
+            case 0x42: Vendor = L"Broadcom Corporation"; break;
+            case 0x43: Vendor = L"Cavium Inc."; break;
+            case 0x4e: Vendor = L"NVIDIA Corporation"; break;
+            case 0x51: Vendor = L"Qualcomm Technologies Inc"; break;
+            case 0x53: Vendor = L"Samsung Electronics Co., Ltd."; break;
+            case 0x61: Vendor = L"Apple Inc."; break;
+            case 0xc0: Vendor = L"Ampere Computing"; break;
+            default: Vendor = L"Unknown"; break;
+            }
+            RtlInitUnicodeString(&Name, L"VendorIdentifier");
+            NtSetValueKey(KeyHandle,
+                          &Name,
+                          TITLE_INDEX_VALUE,
+                          REG_SZ,
+                          Vendor,
+                          (ULONG)((wcslen(Vendor) + 1) * sizeof(WCHAR)));
+        }
+        NtClose(KeyHandle);
+    }
+    NtClose(ParentHandle);
+}
+
 NTSTATUS
 CmpInitializeMachineDependentConfiguration (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock
@@ -107,6 +217,8 @@ Returns:
     OBJECT_ATTRIBUTES ObjectAttributes;
     HANDLE KeyHandle;
     NTSTATUS Status;
+
+    CmpDescribeProcessors();
 
     if (SystemEntry == NULL || SystemEntry->ConfigurationData == NULL ||
         SystemEntry->ComponentEntry.ConfigurationDataLength <
