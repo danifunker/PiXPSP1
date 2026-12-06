@@ -37,3 +37,8 @@ Windows Registry Editor Version 5.00
 ; 32-bit hive the test starts from has not; without it the session manager ends with C0000033)
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager\KnownDLLs]
 "DllDirectory32"=hex(2):25,00,53,00,79,00,73,00,74,00,65,00,6d,00,52,00,6f,00,6f,00,74,00,25,00,5c,00,53,00,79,00,73,00,57,00,6f,00,77,00,36,00,34,00,00,00
+
+; (the processors the multiprocessor kernel may start: GUI setup writes these on an installed system)
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager]
+"RegisteredProcessors"=dword:00000004
+"LicensedProcessors"=dword:00000004

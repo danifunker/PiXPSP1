@@ -37,11 +37,19 @@ Abstract:
     procedure call standard keeps (KiSwapStacks), so the dispatch interrupt
     saves no floating state itself.
 
-    This is the uniprocessor kernel's context switch. What a multiprocessor
-    needs beside it (the context swap lock taken before the dispatcher lock
-    is released, the block of a swap from idle while a thread leaves another
-    processor, the order of the stores the idle loop reads) is in the 32-bit
-    port's ctxsw.asm and armstart.asm and is not written here yet.
+    On a multiprocessor (the 32-bit port's ctxsw.asm and armstart.asm say
+    why, with what was seen on boards): the context swap lock is taken
+    before the dispatcher database lock is released and is held until the
+    stack of the previous thread is left; a thread that is readied before
+    its processor has the context swap lock is not swapped to from idle
+    until then (IdleSwapBlock); the idle loop takes a thread under the
+    context swap lock, only once it sees it in the standby state, and sets
+    its current thread before it clears its next thread, with a barrier
+    between the two stores. A thread that is switched from may run again on
+    another processor: after KiSwapStacks nothing of the processor that was
+    read before it is used, and KiSwapStacks returns the thread that this
+    processor ran before, whose stack is free from then on
+    (KiSwapContextComplete; a new thread calls it from KiThreadStartup).
 
 Environment:
 
@@ -52,10 +60,18 @@ Environment:
 #include "ki.h"
 
 #if !defined(NT_UP)
-#error "the ARM64 context switch is written for the uniprocessor kernel only"
+
+extern ULONG KiBarrierWait;
+
+ULONG
+KiPixpCheckIdleNext (
+    IN PKTHREAD Thread,
+    IN ULONG StateRead
+    );
+
 #endif
 
-VOID
+PKTHREAD
 KiSwapStacks (
     IN PKTHREAD OldThread,
     IN PKTHREAD NewThread
@@ -134,7 +150,27 @@ Return Value:
 
     BOOLEAN Enable;
 
+#if !defined(NT_UP)
+
+    //
+    // The processor moves from the active processor set of the old process
+    // to that of the new one, under the context swap lock as in a context
+    // switch.
+    //
+
+    PKPRCB Prcb = KeGetCurrentPrcb();
+    KAFFINITY SetMember = Prcb->SetMember;
+
+    KeAcquireQueuedSpinLockAtDpcLevel(&Prcb->LockQueue[LockQueueContextSwapLock]);
+    OldProcess->ActiveProcessors &= ~SetMember;
+    NewProcess->ActiveProcessors |= SetMember;
+    KeReleaseQueuedSpinLockFromDpcLevel(&Prcb->LockQueue[LockQueueContextSwapLock]);
+
+#else
+
     UNREFERENCED_PARAMETER(OldProcess);
+
+#endif
 
     Enable = KiDisableInterrupts();
     KiSwapAddressSpace(NewProcess);
@@ -143,12 +179,53 @@ Return Value:
 }
 
 
+VOID
+KiSwapContextComplete (
+    IN PKTHREAD PreviousThread
+    )
+
+/*++
+
+Routine Description:
+
+    This function ends a context switch on the stack of the next thread,
+    with interrupts disabled: the stack of the previous thread of this
+    processor is left, so the thread may be swapped to from idle, and the
+    context swap lock this processor took for the switch is released. On a
+    uniprocessor there is nothing to do.
+
+Arguments:
+
+    PreviousThread - Supplies a pointer to the thread this processor ran
+        before (what KiSwapStacks returns).
+
+--*/
+
+{
+
+#if !defined(NT_UP)
+
+    PKPRCB Prcb = KeGetCurrentPrcb();
+
+    PreviousThread->IdleSwapBlock = FALSE;
+    KeReleaseQueuedSpinLockFromDpcLevel(&Prcb->LockQueue[LockQueueContextSwapLock]);
+
+#else
+
+    UNREFERENCED_PARAMETER(PreviousThread);
+
+#endif
+
+}
+
+
 static
 VOID
 KiSwapContextInternal (
     IN PKPRCB Prcb,
     IN PKTHREAD OldThread,
-    IN PKTHREAD NewThread
+    IN PKTHREAD NewThread,
+    IN BOOLEAN FromIdle
     )
 
 /*++
@@ -162,6 +239,12 @@ Routine Description:
     previous thread, the caller, runs again, at SYNCH_LEVEL with the
     dispatcher database unlocked.
 
+    On a multiprocessor the context swap lock is acquired and then the
+    dispatcher database lock released; the context swap lock is released
+    when the stack of the previous thread is left. The idle loop enters with
+    the context swap lock held and the dispatcher database not locked.
+    The previous thread may run again on another processor.
+
     If the next thread has a kernel mode APC pending, an APC interrupt is
     requested for it. A context switch from a DPC routine is a bug check.
 
@@ -174,16 +257,30 @@ Arguments:
     NewThread - Supplies a pointer to the next thread, already the current
         thread of the processor block.
 
+    FromIdle - Supplies whether the idle loop switches (see above).
+
 --*/
 
 {
 
     BOOLEAN Enable;
     PKPROCESS NewProcess;
+    PKPROCESS OldProcess;
     PKPCR Pcr;
+    PKTHREAD PreviousThread;
 
     NewThread->State = Running;
-    if (Prcb->DpcRoutineActive != 0) {
+
+#if !defined(NT_UP)
+
+    if (FromIdle == FALSE) {
+        KeAcquireQueuedSpinLockAtDpcLevel(&Prcb->LockQueue[LockQueueContextSwapLock]);
+        KeReleaseQueuedSpinLockFromDpcLevel(&Prcb->LockQueue[LockQueueDispatcherLock]);
+    }
+
+#endif
+
+    if ((FromIdle == FALSE) && (Prcb->DpcRoutineActive != 0)) {
         KeBugCheck(ATTEMPTED_SWITCH_FROM_DPC);
     }
 
@@ -203,7 +300,21 @@ Arguments:
     KiSetCurrentTeb(NewThread->Teb);
 
     NewProcess = NewThread->ApcState.Process;
-    if (NewProcess != OldThread->ApcState.Process) {
+    OldProcess = OldThread->ApcState.Process;
+    if (NewProcess != OldProcess) {
+
+#if !defined(NT_UP)
+
+        //
+        // This processor runs the new process and no longer the old one
+        // (under the context swap lock).
+        //
+
+        NewProcess->ActiveProcessors |= Prcb->SetMember;
+        OldProcess->ActiveProcessors &= ~Prcb->SetMember;
+
+#endif
+
         KiSwapAddressSpace(NewProcess);
     }
 
@@ -219,13 +330,15 @@ Arguments:
         KiRequestSoftwareInterrupt(APC_LEVEL);
     }
 
-    KiSwapStacks(OldThread, NewThread);
+    PreviousThread = KiSwapStacks(OldThread, NewThread);
 
     //
-    // The caller's thread runs again. (The arguments and Pcr are what they
-    // were when it was switched from.)
+    // The caller's thread runs again, maybe on another processor. (The
+    // arguments and Pcr are what they were when it was switched from: they
+    // are not used.) The switch that led here is ended.
     //
 
+    KiSwapContextComplete(PreviousThread);
     KiRestoreInterrupts(Enable);
 }
 
@@ -290,8 +403,7 @@ Return Value:
     PKTHREAD OldThread = Prcb->CurrentThread;
 
     Prcb->CurrentThread = Thread;
-    KiSwapContextInternal(Prcb, OldThread, Thread);
-
+    KiSwapContextInternal(Prcb, OldThread, Thread, FALSE);
     if ((OldThread->ApcState.KernelApcPending != FALSE) &&
         (OldThread->WaitIrql == PASSIVE_LEVEL)) {
         KiCancelApcInterrupt();
@@ -348,22 +460,53 @@ Arguments:
             OldThread->WaitIrql = OldIrql;
             Prcb->NextThread = NULL;
             Prcb->CurrentThread = NewThread;
+
+#if !defined(NT_UP)
+
+            //
+            // Block a swap to the thread from idle until this processor has
+            // left its stack: seen by an idle processor before the thread
+            // is.
+            //
+
+            OldThread->IdleSwapBlock = TRUE;
+            __dmb(_ARM64_BARRIER_SY);
+
+#endif
+
             KiReadyThread(OldThread);
-            KiSwapContextInternal(Prcb, OldThread, NewThread);
+            KiSwapContextInternal(Prcb, OldThread, NewThread, FALSE);
             OldIrql = OldThread->WaitIrql;
             if ((OldThread->ApcState.KernelApcPending != FALSE) &&
                 (OldIrql == PASSIVE_LEVEL)) {
+
                 KiCancelApcInterrupt();
                 KeLowerIrql(APC_LEVEL);
                 KiDeliverApc(KernelMode, NULL, NULL);
             }
+
+            //
+            // (The context switch released the dispatcher database lock.)
+            //
+
+            KeLowerIrql(OldIrql);
+            return;
 
         } else if (Prcb->DpcRoutineActive == 0) {
             KiRequestSoftwareInterrupt(DISPATCH_LEVEL);
         }
     }
 
+#if !defined(NT_UP)
+
+    KeReleaseQueuedSpinLock(LockQueueDispatcherLock, OldIrql);
+
+#else
+
     KeLowerIrql(OldIrql);
+
+#endif
+
 }
 
 
@@ -410,6 +553,22 @@ Arguments:
         Prcb->DpcRoutineActive = 1;
         Pcr->DpcRoutineActive = 1;
         while (ListHead->Flink != ListHead) {
+
+#if !defined(NT_UP)
+
+            //
+            // Another processor may queue a DPC here: the list is changed
+            // under its lock.
+            //
+
+            KiAcquireSpinLock(&Prcb->DpcLock);
+            if (ListHead->Flink == ListHead) {
+                KiReleaseSpinLock(&Prcb->DpcLock);
+                break;
+            }
+
+#endif
+
             Entry = ListHead->Flink;
             RemoveEntryList(Entry);
             Dpc = CONTAINING_RECORD(Entry, KDPC, DpcListEntry);
@@ -419,6 +578,13 @@ Arguments:
             SystemArgument2 = Dpc->SystemArgument2;
             Dpc->Lock = NULL;
             Prcb->DpcQueueDepth -= 1;
+
+#if !defined(NT_UP)
+
+            KiReleaseSpinLock(&Prcb->DpcLock);
+
+#endif
+
             if (Enable != 0) {
                 _enable();
             }
@@ -430,6 +596,7 @@ Arguments:
         Prcb->DpcRoutineActive = 0;
         Pcr->DpcRoutineActive = 0;
         Prcb->DpcInterruptRequested = 0;
+        __dmb(_ARM64_BARRIER_SY);
     } while (ListHead->Flink != ListHead);
 }
 
@@ -464,46 +631,51 @@ Routine Description:
     // whose bounds become those of the processor meanwhile.
     //
 
-    Enable = KiDisableInterrupts();
-    Pcr->InterruptRequest &= ~(1 << DISPATCH_LEVEL);
-    Prcb->DpcInterruptRequested = 0;
-    if (Prcb->DpcListHead.Flink != &Prcb->DpcListHead) {
-        if (Pcr->OnInterruptStack == 0) {
-            Pcr->InitialStack = Pcr->InterruptStack;
-            Pcr->StackLimit = (PVOID)((ULONG_PTR)Pcr->InterruptStack - KERNEL_STACK_SIZE);
-            Pcr->OnInterruptStack = 1;
-            KiCallOnStack((PVOID)(ULONG_PTR)KiRetireDpcList,
-                          Enable,
-                          Pcr->InterruptStack);
+    for (;;) {
+        Enable = KiDisableInterrupts();
+        Pcr->InterruptRequest &= ~(1 << DISPATCH_LEVEL);
+        Prcb->DpcInterruptRequested = 0;
+        if (Prcb->DpcListHead.Flink != &Prcb->DpcListHead) {
+            if (Pcr->OnInterruptStack == 0) {
+                Pcr->InitialStack = Pcr->InterruptStack;
+                Pcr->StackLimit = (PVOID)((ULONG_PTR)Pcr->InterruptStack - KERNEL_STACK_SIZE);
+                Pcr->OnInterruptStack = 1;
+                KiCallOnStack((PVOID)(ULONG_PTR)KiRetireDpcList,
+                              Enable,
+                              Pcr->InterruptStack);
 
-            Pcr->InitialStack = Pcr->CurrentThread->InitialStack;
-            Pcr->StackLimit = Pcr->CurrentThread->StackLimit;
-            Pcr->OnInterruptStack = 0;
+                Pcr->InitialStack = Pcr->CurrentThread->InitialStack;
+                Pcr->StackLimit = Pcr->CurrentThread->StackLimit;
+                Pcr->OnInterruptStack = 0;
 
-        } else {
-            KiRetireDpcList(Enable);
-        }
-    }
-
-    KiRestoreInterrupts(Enable);
-
-    //
-    // Process a quantum end: KiQuantumEnd returns the thread selected to
-    // run with the dispatcher database locked, or NULL with it unlocked.
-    //
-
-    if (Prcb->QuantumEnd != 0) {
-        Prcb->QuantumEnd = 0;
-        NewThread = KiQuantumEnd();
-        if (NewThread == NULL) {
-            return;
+            } else {
+                KiRetireDpcList(Enable);
+            }
         }
 
-    } else {
+        KiRestoreInterrupts(Enable);
+
+        //
+        // Process a quantum end: KiQuantumEnd returns the thread selected
+        // to run with the dispatcher database locked, or NULL with it
+        // unlocked.
+        //
+
+        if (Prcb->QuantumEnd != 0) {
+            Prcb->QuantumEnd = 0;
+            NewThread = KiQuantumEnd();
+            if (NewThread == NULL) {
+                return;
+            }
+
+            break;
+        }
 
         //
         // Switch to the thread selected to run: lock the dispatcher
-        // database and raise IRQL to SYNCH_LEVEL.
+        // database, with interrupts disabled, and raise IRQL to
+        // SYNCH_LEVEL. On a multiprocessor, if the database is owned the
+        // DPC list is processed again rather than spinning on it.
         //
 
         if (Prcb->NextThread == NULL) {
@@ -511,16 +683,50 @@ Routine Description:
         }
 
         Enable = KiDisableInterrupts();
+
+#if !defined(NT_UP)
+
+        if (KeTryToAcquireQueuedSpinLockAtRaisedIrql(&Prcb->LockQueue[LockQueueDispatcherLock]) == FALSE) {
+            KiRestoreInterrupts(Enable);
+            continue;
+        }
+
+#endif
+
         Pcr->CurrentIrql = SYNCH_LEVEL;
         KiRestoreInterrupts(Enable);
+        break;
     }
 
     OldThread = Prcb->CurrentThread;
     NewThread = Prcb->NextThread;
+
+#if !defined(NT_UP)
+
+    if (NewThread == NULL) {
+        KeReleaseQueuedSpinLock(LockQueueDispatcherLock, DISPATCH_LEVEL);
+        return;
+    }
+
+#endif
+
     Prcb->NextThread = NULL;
     Prcb->CurrentThread = NewThread;
+
+#if !defined(NT_UP)
+
+    //
+    // Block a swap to the thread from idle until this processor has left
+    // its stack.
+    //
+
+    OldThread->IdleSwapBlock = TRUE;
+    __dmb(_ARM64_BARRIER_SY);
+
+#endif
+
     KiReadyThread(OldThread);
-    KiSwapContextInternal(Prcb, OldThread, NewThread);
+    KiSwapContextInternal(Prcb, OldThread, NewThread, FALSE);
 }
 
 
@@ -554,6 +760,27 @@ Return Value:
     PKTHREAD NewThread;
 
     IdleThread->WaitIrql = DISPATCH_LEVEL;
+
+#if !defined(NT_UP)
+
+    //
+    // A processor that starts does not enter the idle loop until all have
+    // been started; then each but the boot processor performs the platform
+    // specific operations of a started processor.
+    //
+
+    KeLowerIrql(DISPATCH_LEVEL);
+    _enable();
+    while (*(volatile ULONG *)&KiBarrierWait != 0) {
+        KeYieldProcessor();
+    }
+
+    __dmb(_ARM64_BARRIER_SY);
+    if ((Prcb->Number != 0) && (HalAllProcessorsStarted() == FALSE)) {
+        KeBugCheck(HAL1_INITIALIZATION_FAILED);
+    }
+
+#endif
     for (;;) {
 
         //
@@ -594,8 +821,75 @@ Return Value:
         }
 
         //
-        // Switch to the thread selected to run on this processor. The
-        // current thread is set before the next thread is cleared, as
+        // Switch to the thread selected to run on this processor.
+        //
+
+#if !defined(NT_UP)
+
+        //
+        // The context swap lock is acquired and the thread read again, as
+        // it may have changed; while the thread is still leaving another
+        // processor (its swap from idle is blocked) the loop goes on.
+        //
+
+        _enable();
+        KeAcquireQueuedSpinLockRaiseToSynch(LockQueueContextSwapLock);
+        NewThread = Prcb->NextThread;
+        if ((NewThread == NULL) || (NewThread->IdleSwapBlock != FALSE)) {
+            KeReleaseQueuedSpinLock(LockQueueContextSwapLock, DISPATCH_LEVEL);
+            continue;
+        }
+
+        if (NewThread == IdleThread) {
+
+            //
+            // The idle thread was selected again (a thread scheduled here
+            // was made unable to run here by a change of its affinity): the
+            // next thread is cleared under the dispatcher database lock,
+            // unless another thread was selected meanwhile.
+            //
+
+            KeReleaseQueuedSpinLockFromDpcLevel(&Prcb->LockQueue[LockQueueContextSwapLock]);
+            KeAcquireQueuedSpinLockAtDpcLevel(&Prcb->LockQueue[LockQueueDispatcherLock]);
+            if (Prcb->NextThread == NewThread) {
+                Prcb->NextThread = NULL;
+            }
+
+            KeReleaseQueuedSpinLock(LockQueueDispatcherLock, DISPATCH_LEVEL);
+            continue;
+        }
+
+        //
+        // The thread is taken only once it is seen in the standby state:
+        // the processor that selected it stored that state and then the
+        // next thread, under the dispatcher database lock, which is not
+        // held here, and the two stores can reach this processor in the
+        // other order (the 32-bit port's armstart.asm tells what that did
+        // on a board). Until it is seen the loop goes on.
+        //
+
+        if (KiPixpCheckIdleNext(NewThread, NewThread->State) == FALSE) {
+            KeReleaseQueuedSpinLock(LockQueueContextSwapLock, DISPATCH_LEVEL);
+            continue;
+        }
+
+        //
+        // The current thread is set before the next thread is cleared, as
+        // KiIdleLoop of x86 does it, with a barrier between the two: other
+        // processors look at these two fields of this processor under the
+        // dispatcher database lock, the next thread first.
+        //
+
+        Prcb->CurrentThread = NewThread;
+        NewThread->State = Running;
+        __dmb(_ARM64_BARRIER_SY);
+        Prcb->NextThread = NULL;
+        KiSwapContextInternal(Prcb, IdleThread, NewThread, TRUE);
+
+#else
+
+        //
+        // The current thread is set before the next thread is cleared, as
         // KiIdleLoop of x86 does it.
         //
 
@@ -603,6 +897,9 @@ Return Value:
         _enable();
         Prcb->CurrentThread = NewThread;
         Prcb->NextThread = NULL;
-        KiSwapContextInternal(Prcb, IdleThread, NewThread);
+        KiSwapContextInternal(Prcb, IdleThread, NewThread, TRUE);
+
+#endif
+
     }
 }

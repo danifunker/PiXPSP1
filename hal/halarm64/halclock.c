@@ -61,7 +61,18 @@ Routine Description:
     }
 
     _WriteStatusReg(HAL_CNTV_CVAL_EL0, Next);
-    KeUpdateSystemTime(TrapFrame, HAL_CLOCK_INCREMENT);
+
+    //
+    // The first processor keeps the time of the system; each keeps the run
+    // time of its thread.
+    //
+
+    if (PCR->Number == 0) {
+        KeUpdateSystemTime(TrapFrame, HAL_CLOCK_INCREMENT);
+
+    } else {
+        KeUpdateRunTime(TrapFrame);
+    }
 }
 
 
@@ -83,13 +94,32 @@ Routine Description:
     HalpCounterFrequency = _ReadStatusReg(HAL_CNTFRQ_EL0);
     HalpClockInterval = HalpCounterFrequency / 100;
     HalpClockVector = HalpTimerVector;
-
-    PCR->InterruptRoutine[DEVICE_VECTORS + HalpClockVector] = (PKINTERRUPT_ROUTINE)HalpClockInterrupt;
-    _WriteStatusReg(HAL_CNTV_CVAL_EL0, _ReadStatusReg(HAL_CNTVCT_EL0) + HalpClockInterval);
-    _WriteStatusReg(HAL_CNTV_CTL_EL0, 1);
+    HalpStartProcessorClock();
     HalEnableSystemInterrupt(DEVICE_VECTORS + HalpClockVector,
                              CLOCK2_LEVEL,
                              (HalpTimerLatched != FALSE) ? Latched : LevelSensitive);
+}
+
+
+VOID
+HalpStartProcessorClock (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Starts the interval clock of the current processor: its routine in the
+    processor's PCR, and the processor's timer. (Its interrupt is enabled
+    by the caller.)
+
+--*/
+
+{
+    PCR->InterruptRoutine[DEVICE_VECTORS + HalpClockVector] = (PKINTERRUPT_ROUTINE)HalpClockInterrupt;
+    _WriteStatusReg(HAL_CNTV_CVAL_EL0, _ReadStatusReg(HAL_CNTVCT_EL0) + HalpClockInterval);
+    _WriteStatusReg(HAL_CNTV_CTL_EL0, 1);
 }
 
 

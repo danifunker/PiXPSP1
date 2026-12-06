@@ -1,54 +1,71 @@
 #ntdiff private/ntos/ke/mips/allproc.c
 =1 1 28
 +#include <stdio.h>
-=1 29 47
-+#if !defined(NT_UP)
+=1 29 23
++//
++// The node of a processor, which the HAL tells on a NUMA system (kiinit.c
++// takes the HAL's routine then). This machine is not one: every processor
++// is of node zero, as KiInitializeKernel has it.
++//
 +
 +static
-+VOID
-+KiReportProcessorBlock (
-+    IN ULONG Number,
-+    IN ULONG Block
-=1 79 6
-+    This function names on the display a processor that is not started
-+    because the memory of its stacks, PCR and processor block is not in
-+    KSEG0 (the processor enters the kernel on the translation of the
-+    firmware, which has no other) or is not there.
-=1 95 4
-+    CHAR Text[96];
++NTSTATUS
++KiNotNumaQueryProcessorNode (
++    IN ULONG ProcessorNumber,
++    OUT PUSHORT Identifier,
++    OUT PUCHAR Node
++    )
 +
-+    sprintf(Text,
-+            "KE: processor %lu is not started: its memory is at %08lx, not in KSEG0\n",
-+            Number,
-+            Block);
-+
-+    HalDisplayString(Text);
++{
++    *Identifier = (USHORT)ProcessorNumber;
++    *Node = 0;
++    return STATUS_SUCCESS;
 +}
-=1 33 3
-=1 76 61
-+    ProcessorState.ContextFrame.R0 = (ULONG)KeLoaderBlock;
-+    ProcessorState.ContextFrame.Pc = (ULONG)KiInitializeSystem & ~1;
-+    ProcessorState.ContextFrame.Cpsr = PSR_THUMB | 0x1D3;
-=1 139 12
-+            KiReportProcessorBlock(Number, MemoryBlock1);
-=1 151 10
-+            KiReportProcessorBlock(Number, MemoryBlock2);
-=1 161 19
-+        KeLoaderBlock->u.Arm.InterruptStack = MemoryBlock1 + (1 * KERNEL_STACK_SIZE);
++
++PHALNUMAQUERYPROCESSORNODE KiQueryProcessorNode = KiNotNumaQueryProcessorNode;
+=1 51 21
++KiSystemStartup (
++    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+=1 74 26
++    ULONG_PTR MemoryBlock1;
++    ULONG_PTR MemoryBlock2;
++    ULONG Number;
++    ULONG_PTR PcrAddress;
+=1 105 32
++    ProcessorState.ContextFrame.X0 = (ULONG64)KeLoaderBlock;
++    ProcessorState.ContextFrame.Pc = (ULONG64)KiSystemStartup;
++    ProcessorState.ContextFrame.Cpsr = 0x3c5;
+=1 139 5
++        // object. If the allocation fails, then stop starting processors.
++        // (The processor enters the kernel on the kernel's own translation:
++        // the HAL sees to that, and the memory may be anywhere in nonpaged
++        // pool.)
++        //
++
++        MemoryBlock1 = (ULONG_PTR)ExAllocatePool(NonPagedPool, BLOCK1_SIZE);
++        if ((PVOID)MemoryBlock1 == NULL) {
+=1 155 3
++        MemoryBlock2 = (ULONG_PTR)ExAllocatePool(NonPagedPool, BLOCK2_SIZE);
++        if ((PVOID)MemoryBlock2 == NULL) {
+=1 161 1
+=1 166 14
++        KeLoaderBlock->u.Arm64.InterruptStack = MemoryBlock1 + (1 * KERNEL_STACK_SIZE);
 =1 181 6
 +        ProcessorState.ContextFrame.Sp = KeLoaderBlock->KernelStack;
 =1 187 5
-+        KeLoaderBlock->u.Arm.PanicStack = MemoryBlock1 + (3 * KERNEL_STACK_SIZE);
++        KeLoaderBlock->u.Arm64.PanicStack = MemoryBlock1 + (3 * KERNEL_STACK_SIZE);
 +
 +        //
-+        // Set the page frame of the PCR page in the loader parameter block.
-+        // The PCR is reached through the privileged thread id register of
-+        // the processor, not at a fixed address, so it needs no page color.
-=1 197 4
-+        KeLoaderBlock->u.Arm.PcrPage = PcrPage;
++        // Set the address of the PCR page in the loader parameter block,
++        // and its page frame. The PCR is reached through the privileged
++        // thread register of the processor, not at a fixed address.
+=1 197 3
++        KeLoaderBlock->u.Arm64.PcrAddress = PcrAddress;
++        KeLoaderBlock->u.Arm64.PcrPage =
++            (ULONG_PTR)(MmGetPhysicalAddress((PVOID)PcrAddress).QuadPart >> PAGE_SHIFT);
 =1 203 17
 =1 221 16
-+                __dmb(_ARM_BARRIER_SY);
++                __dmb(_ARM64_BARRIER_SY);
 =1 237 85
 +    HalCalibratePerformanceCounter((volatile PLONG)&Count, 0);
 =1 323 9

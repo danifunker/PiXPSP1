@@ -167,7 +167,9 @@ Arguments:
 
 {
 
-    PKPCR Pcr = (PKPCR)KSEG_ADDRESS(LoaderBlock->u.Arm64.PcrPage);
+    PKPCR Pcr = (LoaderBlock->u.Arm64.PcrAddress != 0) ?
+                    (PKPCR)LoaderBlock->u.Arm64.PcrAddress :
+                    (PKPCR)KSEG_ADDRESS(LoaderBlock->u.Arm64.PcrPage);
     CCHAR Number = ((PKPRCB)LoaderBlock->Prcb)->Number;
     ULONG64 Ctr;
 

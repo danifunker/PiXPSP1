@@ -21,7 +21,11 @@
 +#if defined (_X86_) || defined (_ARM64_)
 =1 7015 68
 +#if defined (_X86_) || defined (_ARM64_)
-=1 7084 39
+=1 7084 26
++#if defined(NT_UP) || defined(_ARM64_)
+=1 7111 9
++#if !defined(NT_UP) && !defined(_ARM64_)
+=1 7121 2
 +#if defined (_ARM64_)
 +
 +            //

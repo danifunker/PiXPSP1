@@ -9,6 +9,9 @@
 #   A64KRN_STANDIN_LIBS=1 ...        put the stand-ins' import libraries in the mirror over whatever is there
 #   A64KRN_STANDIN_HAL=1 ...         the stand-in HAL though the real one (build/make-xplib.sh base/hals/halarm64)
 #                                    is built; the real one is used when it is there
+#   A64KRN_MACHINE=,virtualization=on   more of the machine's properties (here: the firmware runs at exception level 2)
+#   A64KRN_MP=4 ...                  the multiprocessor kernel (ntkrnlmp.exe, as the system's ntoskrnl.exe) on a machine of
+#                                    that many processors
 #   A64KRN_STANDIN_VID=1 ...         the stand-in boot video driver (it prints what the kernel displays on the serial port)
 #                                    though the real one (build/make-xplib.sh base/boot/bootvid/daytona) is built
 # The machine has a display (QEMU's ramfb, which the firmware drives as a frame buffer): a picture of the
@@ -67,8 +70,11 @@ link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefau
     -out:/out/driver.sys /tmp/stand.obj > /out/driver.link.log 2>&1 || { cat /out/driver.link.log; exit 1; }
 ' < /dev/null > "$T/build.log" 2>&1 || { cat "$T/build.log"; exit 1; }
 
-(cd "$W6/build" && bash make-xpkernel.sh up) > "$T/kernel.log" 2>&1 || { tail -30 "$T/kernel.log"; exit 1; }
-cp "$W6/obj/xp/kernel/up/ntoskrnl.exe" "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
+KVAR=up; KNAME=ntoskrnl; SMP=
+if [ "${A64KRN_MP:-0}" -gt 1 ]; then KVAR=mp; KNAME=ntkrnlmp; SMP="-smp $A64KRN_MP"; fi
+(cd "$W6/build" && bash make-xpkernel.sh $KVAR) > "$T/kernel.log" 2>&1 || { tail -30 "$T/kernel.log"; exit 1; }
+cp "$W6/obj/xp/kernel/$KVAR/$KNAME.exe" "$S/ntoskrnl.exe"
+cp "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALHAL = 1 ] && cp "$W6/obj/xp/image/hal.dll" "$S/hal.dll"
 [ $REALVID = 1 ] && cp "$W6/obj/xp/image/bootvid.dll" "$S/bootvid.dll"
 # (and of user mode what is built: ntdll, which the kernel maps in phase 1; the session manager)
@@ -93,8 +99,8 @@ dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 
 rm -f "$T/ser.log"
 # (the command line is kept, for a debugger's run of the same machine: qemu.cmd)
-printf 'exec qemu-system-aarch64 -M virt -cpu cortex-a72 -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -device ramfb -monitor unix:%s,server,nowait -serial file:%s -display none -D %s %s "$@"\n' \
-    "$D" "$D" "$T/mon.sock" "$T/ser.log" "$T/qemu.log" "${A64KRN_QEMU:-}" > "$T/qemu.cmd"
+printf 'exec qemu-system-aarch64 -M virt%s -cpu cortex-a72 %s -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -device ramfb -monitor unix:%s,server,nowait -serial file:%s -display none -D %s %s "$@"\n' \
+    "${A64KRN_MACHINE:-}" "$SMP" "$D" "$D" "$T/mon.sock" "$T/ser.log" "$T/qemu.log" "${A64KRN_QEMU:-}" > "$T/qemu.cmd"
 rm -f "$T/screen.ppm" "$T/screen.png" "$T/mon.sock"
 bash "$T/qemu.cmd" > "$T/qemu.out" 2>&1 &
 QPID=$!

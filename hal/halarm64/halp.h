@@ -27,6 +27,17 @@ Abstract:
 #include "hal.h"
 
 //
+// The HAL is one for the uniprocessor and the multiprocessor kernel: its
+// spin locks are taken by the functions both kernels export (in the
+// uniprocessor kernel they do nothing).
+//
+
+#undef KiAcquireSpinLock
+#undef KiReleaseSpinLock
+#define KiAcquireSpinLock(SpinLock) KeAcquireSpinLockAtDpcLevel(SpinLock)
+#define KiReleaseSpinLock(SpinLock) KeReleaseSpinLockFromDpcLevel(SpinLock)
+
+//
 // Device registers.
 //
 
@@ -48,6 +59,7 @@ extern PUCHAR HalpGicInterface;
 #define HAL_GICD_IPRIORITYR(i)  (HalpGicDistributor + 0x400 + (i))
 #define HAL_GICD_ITARGETSR(i)   (HalpGicDistributor + 0x800 + (i))
 #define HAL_GICD_ICFGR(n)       (HalpGicDistributor + 0xC00 + 4 * (n))
+#define HAL_GICD_SGIR           (HalpGicDistributor + 0xF00)
 
 #define HAL_GICC_CTLR           (HalpGicInterface + 0x00)
 #define HAL_GICC_PMR            (HalpGicInterface + 0x04)
@@ -243,6 +255,35 @@ HalpInitializeDisplay1 (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock
     );
 
+VOID
+HalpInitializeFirmwareCalls (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    );
+
+ULONG64
+HalpCreateIdentityTable (
+    VOID
+    );
+
+BOOLEAN
+HalpIdentityMap (
+    IN ULONG64 Table,
+    IN ULONG64 Physical,
+    IN ULONG64 Length,
+    IN BOOLEAN Device
+    );
+
+VOID
+HalpCleanIdentityTables (
+    VOID
+    );
+
+VOID
+HalpCleanDcacheRange (
+    IN PVOID BaseAddress,
+    IN ULONG Length
+    );
+
 BOOLEAN
 HalpReadFirmwareTables (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock
@@ -257,6 +298,31 @@ BOOLEAN
 HalpInitializeInterrupts (
     VOID
     );
+
+VOID
+HalpInitializeProcessorInterrupts (
+    VOID
+    );
+
+VOID
+HalpIpiInterrupt (
+    IN PVOID Routine,
+    IN PKTRAP_FRAME TrapFrame
+    );
+
+VOID
+HalpStartProcessorClock (
+    VOID
+    );
+
+//
+// The processors the firmware's tables name (halacpi.c): how many, and the
+// affinity each has in its own register (MPIDR), by which the firmware
+// starts it.
+//
+
+extern ULONG HalpProcessorCount;
+extern ULONG64 HalpProcessorMpidr[MAXIMUM_PROCESSORS];
 
 VOID
 HalpStartClock (
@@ -289,6 +355,7 @@ HalpPsciCall (
     IN ULONG64 Function,
     IN ULONG64 Argument1,
     IN ULONG64 Argument2,
+    IN ULONG64 Argument3,
     IN BOOLEAN UseHvc
     );
 

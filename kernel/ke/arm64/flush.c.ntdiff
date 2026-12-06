@@ -9,7 +9,9 @@
 +    is not mapped. The whole caches are swept by set and way, which is not
 +    broadcast, on every processor as on MIPS.
 =1 13 45
-=1 66 83
+=1 66 64
++                        (PVOID)(ULONG_PTR)PageFrame);
+=1 131 18
 +        KiIpiStallOnPacketTargets(TargetProcessors);
 =1 150 56
 +    HalChangeColorPage(NewColor, OldColor, (ULONG_PTR)PageFrame);

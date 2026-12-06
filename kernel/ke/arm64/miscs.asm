@@ -25,6 +25,7 @@
 
         IMPORT  KeLowerIrql
         IMPORT  KeBugCheck
+        IMPORT  KiSwapContextComplete
         IMPORT  KiExceptionExit
         IMPORT  KiArm64ChainedDispatch
         IMPORT  KiArm64InterruptDispatchRaise
@@ -34,7 +35,7 @@
 
 ;++
 ;
-; VOID
+; PKTHREAD
 ; KiSwapStacks (
 ;    IN PKTHREAD OldThread,
 ;    IN PKTHREAD NewThread
@@ -60,6 +61,12 @@
 ;    OldThread (x0) - the thread whose stack is left.
 ;
 ;    NewThread (x1) - the thread whose stack is taken.
+;
+; Return Value:
+;
+;    The thread whose stack was left to come here (x0 is not touched): for
+;    the caller, when its thread runs again, the thread that the processor
+;    it now runs on ran before.
 ;
 ;--
 
@@ -102,6 +109,65 @@
 
         NESTED_END KiSwapStacks
 
+#if !defined(NT_UP)
+
+        IMPORT  KiIpiServiceRoutine
+
+;++
+;
+; VOID
+; KeIpiInterrupt (
+;    IN PKTRAP_FRAME TrapFrame
+;    )
+;
+; Routine Description:
+;
+;    The interprocessor interrupt, called by the HAL at IPI_LEVEL: the
+;    requests of this processor are processed, and if a freeze is requested
+;    the execution of the processor is frozen with its state in the trap
+;    frame and in an exception frame, which is built here (the nonvolatile
+;    registers, which are put back from it afterwards).
+;
+; Arguments:
+;
+;    TrapFrame (x0) - the trap frame of the interrupt.
+;
+;--
+
+        NESTED_ENTRY KeIpiInterrupt
+
+        PROLOG_STACK_ALLOC ExceptionFrameLength
+        PROLOG_SAVE_REG_PAIR_NO_FP fp, lr, #ExFp
+        PROLOG_SAVE_REG_PAIR x19, x20, #ExX19
+        PROLOG_SAVE_REG_PAIR x21, x22, #ExX19 + 16
+        PROLOG_SAVE_REG_PAIR x23, x24, #ExX19 + 32
+        PROLOG_SAVE_REG_PAIR x25, x26, #ExX19 + 48
+        PROLOG_SAVE_REG_PAIR x27, x28, #ExX19 + 64
+        PROLOG_SAVE_REG_PAIR d8, d9, #ExD8
+        PROLOG_SAVE_REG_PAIR d10, d11, #ExD8 + 16
+        PROLOG_SAVE_REG_PAIR d12, d13, #ExD8 + 32
+        PROLOG_SAVE_REG_PAIR d14, d15, #ExD8 + 48
+
+        mov     x1, sp                          ; exception frame
+        bl      KiIpiServiceRoutine
+
+        EPILOG_RESTORE_REG_PAIR d14, d15, #ExD8 + 48
+        EPILOG_RESTORE_REG_PAIR d12, d13, #ExD8 + 32
+        EPILOG_RESTORE_REG_PAIR d10, d11, #ExD8 + 16
+        EPILOG_RESTORE_REG_PAIR d8, d9, #ExD8
+        EPILOG_RESTORE_REG_PAIR x27, x28, #ExX19 + 64
+        EPILOG_RESTORE_REG_PAIR x25, x26, #ExX19 + 48
+        EPILOG_RESTORE_REG_PAIR x23, x24, #ExX19 + 32
+        EPILOG_RESTORE_REG_PAIR x21, x22, #ExX19 + 16
+        EPILOG_RESTORE_REG_PAIR x19, x20, #ExX19
+        EPILOG_RESTORE_REG_PAIR fp, lr, #ExFp
+        EPILOG_STACK_FREE ExceptionFrameLength
+        EPILOG_RETURN
+
+        NESTED_END KeIpiInterrupt
+
+#endif
+
 ;++
 ;
 ; KiThreadStartup
@@ -119,6 +185,9 @@
 ;       x23 - the trap frame of a user thread (below it the exception
 ;             frame, which the stack pointer is at)
 ;
+;    x0 is the thread the processor ran before: the context switch is ended
+;    first (the context swap lock of a multiprocessor released).
+;
 ;    Interrupts are enabled, IRQL is lowered to APC_LEVEL and the system
 ;    routine called. If it returns, a user thread exits to user mode through
 ;    its trap frame; a system thread bug checks.
@@ -127,6 +196,7 @@
 
         LEAF_ENTRY KiThreadStartup
 
+        bl      KiSwapContextComplete           ; end the context switch
         msr     FPSR, xzr                       ; clear floating status
         msr     DAIFClr, #2
         mov     w0, #APC_LEVEL

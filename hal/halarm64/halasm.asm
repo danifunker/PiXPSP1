@@ -196,6 +196,7 @@
 ;    IN ULONG64 Function,
 ;    IN ULONG64 Argument1,
 ;    IN ULONG64 Argument2,
+;    IN ULONG64 Argument3,
 ;    IN BOOLEAN UseHvc
 ;    )
 ;
@@ -207,11 +208,232 @@
 ;--
 
         LEAF_ENTRY HalpPsciCall
-        cbz     w3, %F10
+
+        cbz     w4, %F10
         hvc     #0
         ret
 10      smc     #0
         ret
+
         LEAF_END HalpPsciCall
+
+;++
+;
+; VOID
+; HalpCleanDcacheRange (
+;    IN PVOID BaseAddress,
+;    IN ULONG Length
+;    )
+;
+; Routine Description:
+;
+;    Writes a range of memory back from the data cache: what a processor
+;    reads before its caches are on.
+;
+;--
+
+        LEAF_ENTRY HalpCleanDcacheRange
+
+        mov     w1, w1
+        cbz     x1, %F20
+        add     x1, x0, x1                      ; end
+        mrs     x2, CTR_EL0
+        mov     x4, #4
+        ubfx    x3, x2, #16, #4                 ; log2 of the words of a data cache line
+        lsl     x3, x4, x3
+        sub     x6, x3, #1
+        bic     x7, x0, x6
+10      dc      cvac, x7
+        add     x7, x7, x3
+        cmp     x7, x1
+        blo     %B10
+        dsb     sy
+20      ret
+
+        LEAF_END HalpCleanDcacheRange
+
+;++
+;
+; ULONG64
+; HalpSwitchUserTable (
+;    IN ULONG64 Table
+;    )
+;
+; Routine Description:
+;
+;    Makes a translation table the one of the user half of the address space
+;    on this processor and returns the one that was (halfw.c). Called with
+;    interrupts disabled.
+;
+;--
+
+        LEAF_ENTRY HalpSwitchUserTable
+
+        mrs     x1, TTBR0_EL1
+        msr     TTBR0_EL1, x0
+        isb
+        tlbi    vmalle1
+        dsb     nsh
+        isb
+        mov     x0, x1
+        ret
+
+        LEAF_END HalpSwitchUserTable
+
+;++
+;
+; ULONG64
+; HalpCallFirmware (
+;    IN ULONG64 Function,
+;    IN ULONG64 Argument1,
+;    IN ULONG64 Argument2
+;    )
+;
+; Routine Description:
+;
+;    Calls a function of the firmware with two arguments. The firmware
+;    follows the procedure call standard but may use the platform register,
+;    which is the kernel's: it is kept.
+;
+;--
+
+        NESTED_ENTRY HalpCallFirmware
+
+        PROLOG_SAVE_REG_PAIR fp, lr, #-32!
+        str     x18, [sp, #16]
+        mov     x9, x0
+        mov     x0, x1
+        mov     x1, x2
+        blr     x9
+        ldr     x18, [sp, #16]
+        EPILOG_RESTORE_REG_PAIR fp, lr, #32!
+        EPILOG_RETURN
+
+        NESTED_END HalpCallFirmware
+
+#if !defined(NT_UP)
+
+;++
+;
+; HalpProcessorStart
+;
+; Routine Description:
+;
+;    Where the firmware enters a processor that is started (halmp.c): at
+;    this routine's physical address, with the translation off, at exception
+;    level 1 or 2, x0 the physical address of the start block. The code is
+;    position independent and reads nothing but the block.
+;
+;    From level 2 the processor goes to level 1 as the loader takes the
+;    first processor there: level 1 is 64-bit, its timers and its floating
+;    point are not trapped. Then the translation of the first processor is
+;    set, with the table that maps this code at its physical address for the
+;    user half, and the routine goes on at its mapped continuation.
+;
+;    The offsets of the start block (HALP_PROCESSOR_START):
+;
+;--
+
+#define PsIdentityTable 0
+#define PsSystemTable 8
+#define PsTranslationControl 16
+#define PsMemoryAttributes 24
+#define PsSystemControl 32
+#define PsContinue 40
+#define PsKernelTable 48
+#define PsLoaderBlock 56
+#define PsEntry 64
+
+        LEAF_ENTRY HalpProcessorStart
+
+        msr     DAIFSet, #0xf
+        mrs     x9, CurrentEL
+        cmp     x9, #8
+        bne     %F10
+
+;
+; Exception level 2: leave it for level 1.
+;
+
+        mov     x9, #0x80000000                 ; HCR_EL2.RW: level 1 is 64-bit
+        msr     HCR_EL2, x9
+        mrs     x9, CNTHCTL_EL2
+        orr     x9, x9, #3                      ; the counter and the timers of level 1
+        msr     CNTHCTL_EL2, x9
+        msr     CNTVOFF_EL2, xzr
+        mov     x9, #0x33ff                     ; CPTR_EL2: nothing trapped
+        msr     CPTR_EL2, x9
+        mrs     x9, MIDR_EL1
+        msr     VPIDR_EL2, x9
+        mrs     x9, MPIDR_EL1
+        msr     VMPIDR_EL2, x9
+        mov     x9, #0x0800                     ; SCTLR_EL1: its reset value, translation off
+        movk    x9, #0x30d0, lsl #16
+        msr     SCTLR_EL1, x9
+        mov     x9, #0x3c5                      ; level 1 on its own stack, interrupts masked
+        msr     SPSR_EL2, x9
+        adr     x9, %F10
+        msr     ELR_EL2, x9
+        eret
+
+10      ldr     x9, [x0, #PsMemoryAttributes]
+        msr     MAIR_EL1, x9
+        ldr     x9, [x0, #PsTranslationControl]
+        msr     TCR_EL1, x9
+        ldr     x9, [x0, #PsIdentityTable]
+        msr     TTBR0_EL1, x9
+        ldr     x9, [x0, #PsSystemTable]
+        msr     TTBR1_EL1, x9
+        isb
+        tlbi    vmalle1
+        ic      iallu
+        dsb     nsh
+        isb
+        ldr     x10, [x0, #PsContinue]
+        ldr     x11, [x0, #PsKernelTable]
+        ldr     x12, [x0, #PsLoaderBlock]
+        ldr     x13, [x0, #PsEntry]
+        ldr     x9, [x0, #PsSystemControl]
+        msr     SCTLR_EL1, x9                   ; translation and caches on
+        isb
+        br      x10
+
+        LEAF_END HalpProcessorStart
+
+        LEAF_ENTRY HalpProcessorStartEnd
+        ret
+        LEAF_END HalpProcessorStartEnd
+
+;++
+;
+; HalpProcessorStartMapped
+;
+; Routine Description:
+;
+;    The continuation of HalpProcessorStart at its address in the system:
+;    the kernel's table takes the place of the temporary one, and the
+;    processor enters the kernel.
+;
+;       x11 - the kernel's translation table
+;       x12 - the loader block
+;       x13 - the entry of the kernel
+;
+;--
+
+        LEAF_ENTRY HalpProcessorStartMapped
+
+        msr     TTBR0_EL1, x11
+        isb
+        tlbi    vmalle1
+        dsb     nsh
+        isb
+        mov     x0, x12
+        mov     x29, #0
+        mov     x30, #0
+        br      x13
+
+        LEAF_END HalpProcessorStartMapped
+
+#endif
 
         END
