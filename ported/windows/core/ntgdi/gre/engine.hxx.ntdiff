@@ -1,6 +1,6 @@
 #ntdiff nt/windows/core/ntgdi/gre/engine.hxx
 #crlf
 =1 1 10
-+#elif defined(_ARM_)
++#elif defined(_ARM_) || defined(_ARM64_)
 =1 8 1
 =1 11 714

@@ -3020,8 +3020,10 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 
 `ARM64.md`, stage 3, has what exists. Not done, each to be done:
 
-- **It runs to the load of the Win32 subsystem and no further** (`tools/a64krn/run.sh`): smss.exe runs
-  in user mode; there is no win32k.sys (stage 4).
+- **It runs to the start of csrss.exe and no further** (`tools/a64krn/run.sh`): smss.exe runs in user
+  mode and loads win32k.sys (built 2026-12-06, with watchdog.sys, dxapi.sys and videoprt.sys), whose
+  initialization returns; csrss.exe and what it loads (winsrv and the Win32 DLLs under it) are not
+  on the test disk. Nothing of win32k has been called from user mode, and it has no display driver.
 - **kdcom has not talked to a debugger.** The real kdcom is built (2026-12-06) and with `/DEBUG` its
   packets are on the serial port (the load-symbols state changes of the boot); nothing has answered
   them: there is no host debugger here, so the receive side, break-in and the protocol as a whole are

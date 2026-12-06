@@ -213,7 +213,12 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    table, which has that layout, and with its own mapping of the port. With `/DEBUG` the debugger's
    packets are on the serial port. No debugger has answered them (GAPS.md).
 
-   Then: stage 4.
+   **win32k.sys (2026-12-06)** is built for ARM64 (the GDI engine, USER, the font drivers, halftone;
+   ARCH-CASES.md has what it took) with watchdog.sys, dxapi.sys and the video port. The session
+   manager loads it into session space and its initialization returns; the stop is now the missing
+   csrss.exe (C0000034).
+
+   Then: the rest of stage 4.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

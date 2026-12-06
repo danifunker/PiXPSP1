@@ -1,6 +1,21 @@
 #ntdiff nt/windows/core/kmode/win32k.src
 #crlf
 =1 1 310
++#if defined(_ARM64_)
++
++; (ARM64: what a display driver takes of the kernel through win32k, as AMD64 above, and the
++; interlocked functions, which the compiler of this build calls by name)
+=1 284 3
+=1 288 21
++    _InterlockedCompareExchange   = NTOSKRNL._InterlockedCompareExchange
++    _InterlockedCompareExchange64 = NTOSKRNL._InterlockedCompareExchange64
++    _InterlockedCompareExchangePointer = NTOSKRNL._InterlockedCompareExchangePointer
++    _InterlockedDecrement         = NTOSKRNL._InterlockedDecrement
++    _InterlockedExchange          = NTOSKRNL._InterlockedExchange
++    _InterlockedExchangeAdd       = NTOSKRNL._InterlockedExchangeAdd
++    _InterlockedExchangePointer   = NTOSKRNL._InterlockedExchangePointer
++    _InterlockedIncrement         = NTOSKRNL._InterlockedIncrement
+=1 280 3
 +#if defined(_ARM_)
 +
 +; (ARM: what a display driver takes of the kernel through win32k, as the 64-bit machines above: the

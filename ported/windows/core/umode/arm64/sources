@@ -1,0 +1,6 @@
+#
+# The user mode stubs of the services of win32k on ARM64 (w32umode.lib of user32 and gdi32),
+# that the makefile.inc of umode makes with GENSRV of kmode\arm64\services.stb.
+#
+
+ARM64_SOURCES=$(O)\usrstubs.asm

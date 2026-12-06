@@ -3,7 +3,19 @@
 +#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
 =1 303 10
 +#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
-=1 314 6314
+=1 314 1688
++
++#if !defined(_ARM64_)
++
++    //
++    // (ARM64: the mask is the read only bit of the processor there, what an
++    // entry of the protection table starts with; an entry of the kernel is
++    // executable as it is.)
++    //
++
+=1 2002 2
++#endif
+=1 2003 4625
 +#if defined(_ARM_)
 +
 +        //

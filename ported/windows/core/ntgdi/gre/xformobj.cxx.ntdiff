@@ -1,5 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/gre/xformobj.cxx
 #crlf
 =1 1 17
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(BUILD_WOW6432)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_) || defined(BUILD_WOW6432)
 =1 19 1240
