@@ -16,6 +16,8 @@
 #                                    that many processors
 #   A64KRN_STANDIN_KD=1 ...          the stand-in kdcom though the real one (build/make-xplib.sh base/boot/kdcom) is built
 #   A64KRN_OPTIONS="/DEBUG" ...      more load options of the system (boot.ini)
+#   A64KRN_INITIAL=ehtest.exe ...   a test program in the place of winlogon.exe, the initial command of the session manager
+#                                    (a fixture of the test: the system stops when the program ends; its files stay on the disk)
 #   A64KRN_STANDIN_VID=1 ...         the stand-in boot video driver (it prints what the kernel displays on the serial port)
 #                                    though the real one (build/make-xplib.sh base/boot/bootvid/daytona) is built
 # The machine has a display (QEMU's ramfb, which the firmware drives as a frame buffer): a picture of the
@@ -89,9 +91,16 @@ cp "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALVID = 1 ] && cp "$W6/obj/xp/image/bootvid.dll" "$S/bootvid.dll"
 [ $REALKD = 1 ] && cp "$W6/obj/xp/image/kdcom.dll" "$S/kdcom.dll"
 # (and of user mode what is built: ntdll, which the kernel maps in phase 1; the session manager)
-for f in ntdll.dll smss.exe win32k.sys framebuf.dll csrss.exe csrsrv.dll basesrv.dll winsrv.dll kernel32.dll user32.dll gdi32.dll advapi32.dll rpcrt4.dll; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
+for f in ntdll.dll smss.exe win32k.sys framebuf.dll csrss.exe csrsrv.dll basesrv.dll winsrv.dll kernel32.dll user32.dll gdi32.dll advapi32.dll rpcrt4.dll msvcrt.dll; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 # (the real drivers of the disk path, those of them that are built)
+# (a test program as the initial command: A64KRN_INITIAL)
+# (the session manager starts an image of the Windows GUI subsystem only: the copy is marked as one, so a
+# console program runs without a console and is of use for what it writes to a file)
+if [ -n "${A64KRN_INITIAL:-}" ]; then
+    cp "$W6/obj/xp/image/$A64KRN_INITIAL" "$S/winlogon.exe" || exit 1
+    perl -e 'open my $h, "+<:raw", $ARGV[0] or die; read $h, my $d, 0x40; my $o = unpack("V", substr($d, 0x3c, 4)); seek $h, $o + 24 + 68, 0; print $h pack("v", 2)' "$S/winlogon.exe" || exit 1
+fi
 for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat watchdog dxapi dxg dxgthk videoprt efifb; do
     [ -f "$W6/obj/xp/image/$d.sys" ] && cp "$W6/obj/xp/image/$d.sys" "$S/drivers/"
 done

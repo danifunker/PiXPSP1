@@ -1,0 +1,6 @@
+#
+# The ARM64 sources of the compiler helpers: none. The processor divides and shifts 64-bit integers and
+# converts them itself; the routines of arm\sources are for the 32-bit machine.
+#
+
+ARM64_SOURCES=

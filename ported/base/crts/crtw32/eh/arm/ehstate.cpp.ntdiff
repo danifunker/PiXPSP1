@@ -27,8 +27,9 @@
 +extern __ehstate_t _StateFromControlPc(
 +    FuncInfo *pFuncInfo,
 =1 43 1
-=1 119 4
-+    ULONG Ip;				// image offset, without the Thumb bit
++    EHADDRESS ControlPc
+=1 120 3
++    EHADDRESS Ip;				// image offset, without the Thumb bit
 =1 124 7
 +    ControlPc -= pDC->ImageBase;
 =1 131 1

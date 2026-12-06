@@ -1,16 +1,16 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/frame.cpp
 =1 1 72
-+#if defined(_M_ARM) && !defined(STATUS_LONGJUMP)
++#if (defined(_M_ARM) || defined(_M_ARM64)) && !defined(STATUS_LONGJUMP)
 +#define STATUS_LONGJUMP 0x80000026      // The exception code of the unwind of a long jump
 =1 1637 3
 =1 74 7
-+#if defined(_M_IX86) || (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
++#if defined(_M_IX86) || (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
 =1 82 30
-+#if defined(_M_IX86) || (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
++#if defined(_M_IX86) || (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
 =1 113 5
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 119 20
-+#if !defined(_M_IX86) && !(defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_PPC) && !defined(_M_ALPHA) /*IFSTRIP=IGN*/
++#if !defined(_M_IX86) && !(defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !defined(_M_PPC) && !defined(_M_ALPHA) /*IFSTRIP=IGN*/
 =1 140 21
 +// PiXP: XP's msvcrt.dll tells a program whether an exception is being unwound (__uncaught_exception, for
 +// uncaught_exception of the C++ library): the count of its frame.cpp, kept here around the unwind of a frame,
@@ -26,11 +26,11 @@
 +      __try { call; } \
 +      __finally { if (XP_PROCESSING_THROW > 0) XP_PROCESSING_THROW--; } }
 =1 158 21
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 =1 192 5
-+#elif (defined(_M_MRX000) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#elif (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 180 71
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +    //
 +    // The compiler for ARM writes the tables of the later versions.  A function
 +    // compiled -EHs takes no part in an exception other than one of C++ or the
@@ -49,24 +49,26 @@
 =1 251 1
 +#endif
 +
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 254 48
 +            XP_UNWINDING( __FrameUnwindToState(pRN, pDC, pFuncInfo, target_state) );
 =1 303 15
-+#if defined(_M_PPC) || defined(_M_ARM)
++#if defined(_M_PPC) || (defined(_M_ARM) || defined(_M_ARM64))
 =1 319 9
-+#if (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 329 8
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +                        if( (_GetUnwindContext() != NULL) && IS_TARGET_UNWIND(PER_FLAGS(pExcept))
 +                          && (pDC->TargetPc & ~1) == _GetUnwindContext()->Pc ) {
 +#else
 =1 337 1
 +#endif
-=1 338 29
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
+=1 338 10
++                                EHADDRESS EstablisherFrame;
+=1 349 18
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 368 15
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +                        //
 +                        // The target of any other unwind (a long jump) goes on at the
 +                        // target address: unwind the frame to the state of that address.
@@ -74,19 +76,19 @@
 +                        if (IS_TARGET_UNWIND(PER_FLAGS(pExcept))) {
 +                                __FrameUnwindToTargetState(pRN, pDC, pFuncInfo);
 =1 380 3
-+#if defined(_M_PPC) || defined(_M_ARM)
++#if defined(_M_PPC) || (defined(_M_ARM) || defined(_M_ARM64))
 =1 384 2
 +            XP_UNWINDING( __FrameUnwindToState(pRN, pDC, pFuncInfo, EH_EMPTY_STATE) );
 =1 387 12
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 =1 399 1
 +          && (PER_MAGICNUM(pExcept) > EH_MAGIC_NUMBER1) )
 +            {
-+            _SetThrowImageBase( (ULONG)PER_PTHROWIB(pExcept) );
++            _SetThrowImageBase( (EHADDRESS)PER_PTHROWIB(pExcept) );
 +            }
 +#endif
 =1 399 39
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +    //
 +    // No exception of C++ may leave a function that is noexcept: the frame of
 +    // the function itself ends the program (that of one of its catch blocks
@@ -100,19 +102,19 @@
 +        terminate();
 =1 308 3
 =1 438 107
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +        //
 +        // The images of the function and of the thrown object, for after a
 +        // catch that rethrew.
 +        //
-+        ULONG ImageBase = _GetImageBase();
-+        ULONG ThrowImageBase = (ULONG)PER_PTHROWIB(pExcept);
++        EHADDRESS ImageBase = _GetImageBase();
++        EHADDRESS ThrowImageBase = (EHADDRESS)PER_PTHROWIB(pExcept);
 +        _SetThrowImageBase(ThrowImageBase);
 +#endif
 +
-+#if _WIN32 && (!(defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#if _WIN32 && (!(defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 546 24
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +                    const int *ppCatchable = THROW_CTLIST(*PER_PTHROW(pExcept));
 +#define CATCHABLE(pp)   ((CatchableType *)_RVA_TO_PTR(_GetThrowImageBase(), *(pp)))
 +#else
@@ -122,45 +124,49 @@
 =1 571 3
 +                        if (TypeMatch( pCatch, CATCHABLE(ppCatchable), PER_PTHROW(pExcept)) )
 =1 575 21
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 597 9
 +											 pCatch, CATCHABLE(ppCatchable), pEntry,
 =1 607 1
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +								_SetImageBase(ImageBase);
 +								_SetThrowImageBase(ThrowImageBase);
 +#endif
 =1 608 13
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 622 94
-+#if defined(_M_ARM)
-+    ULONG ImageBase = _GetImageBase();  // The image of the function, for after the callouts
++#if (defined(_M_ARM) || defined(_M_ARM64))
++    EHADDRESS ImageBase = _GetImageBase();  // The image of the function, for after the callouts
 +#endif
 +
 =1 716 8
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 725 14
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +                _SetImageBase(ImageBase);
 =1 738 12
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 751 22
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 774 11
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +            _SetImageBase(ImageBase);
 +#endif
 =1 785 25
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
-=1 811 239
-+#if (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_ALPHA) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
+=1 811 181
++                // (the end of the map first: on a 64-bit machine the entry before the map is not near it)
++                if ( (start == -1)
++                        || TBME_HIGH(pEntry[start]) < curState && curState <= TBME_CATCHHIGH(pEntry[start])
+=1 994 56
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_ALPHA) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1051 71
-+#if defined(_M_ARM)
-+    ULONG ImageBase = _GetImageBase();  // The image of the function, for after the actions
++#if (defined(_M_ARM) || defined(_M_ARM64))
++    EHADDRESS ImageBase = _GetImageBase();  // The image of the function, for after the actions
 =1 157 3
-+#if (defined(_M_MRX000) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 1125 9
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +            //
 +            // The frame is in the state the action takes it to while the action
 +            // runs: an unwind of the frame from within the action does not run it
@@ -169,31 +175,31 @@
 +            SetState( pRN, pDC, pFuncInfo, UWE_TOSTATE(FUNC_UNWIND(*pFuncInfo, curState)) );
 =1 1637 3
 =1 1135 5
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 1141 16
-+#if !defined(_M_IX86) && !(defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_PPC) /*IFSTRIP=IGN*/
++#if !defined(_M_IX86) && !(defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1158 7
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +                _CallSettingFrame( UWE_ACTION(FUNC_UNWIND(*pFuncInfo, curState)), pRN, pDC->NonVolatileRegisters, 0x103 );
 +                _SetImageBase(ImageBase);
-+#elif defined(_M_IX86) || (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#elif defined(_M_IX86) || (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1166 26
-+#if (defined(_M_MRX000) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 1193 58
-+#if (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1252 3
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +    CONTEXT             *pSaveExitContext;
 +    FRAMEINFO           *pCatchFrameInfo;   // Frame info of the frame if a catch funclet
 +    EHRegistrationNode  *pEstablisher = _GetEstablisherFrame(pRN, pDC, pFuncInfo, &pCatchFrameInfo);
-+    ULONG               ImageBase = _GetImageBase();    // For after the callouts
++    EHADDRESS               ImageBase = _GetImageBase();    // For after the callouts
 =1 1254 25
-+#elif defined(_M_PPC) || defined(_M_ARM)
++#elif defined(_M_PPC) || (defined(_M_ARM) || defined(_M_ARM64))
 =1 1280 4
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +        _SetImageBase(ImageBase);
 =1 1283 6
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +        //
 +        // The context the unwind leaves for the frame that caught is the context
 +        // to continue in after the catch; an unwind within the unwind (a catch in
@@ -205,15 +211,15 @@
 +        pExitContext = pSaveExitContext;
 +        _SetImageBase(ImageBase);
 +
-+#elif (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#elif (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1290 44
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +	pFrameInfo = _CreateFrameInfo(&FrameInfo, pDC, pEstablisher, &ExitContext,
 +	  _GetStateOfFrame(pRN, pDC, pFuncInfo), pEntry, CatchDepth + 1);
 =1 1345 1
-+#elif (defined(_M_MRX000) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#elif (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 1335 24
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +    //
 +    // The frame of the catch funclet is its frame info; leaving the catch, by a
 +    // return, a rethrow or an exception, unlinks it.
@@ -224,44 +230,45 @@
 +    __finally {
 +        _UnlinkFrame(pFrameInfo);
 +        }
-+#elif defined(_M_IX86) || (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
++#elif defined(_M_IX86) || (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
 =1 1360 15
-+#if (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1376 43
-+#if !defined(_M_ARM)
++#if !(defined(_M_ARM) || defined(_M_ARM64))
 +        pExitContext = NULL;
 +#endif
-=1 1420 34
-+#if defined(_M_IX86) || (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
++        _JumpToContinuation( (EHADDRESS)continuationAddress, _FindAndUnlinkFrame(continuationAddress, pFrameInfo) );
+=1 1421 33
++#if defined(_M_IX86) || (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) || defined(_M_ALPHA) /*IFSTRIP=IGN*/
 =1 1455 11
-+#if (defined(_M_MRX000) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 1467 28
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +                        continuationAddress = _CallSettingFrame( handlerAddress, pRN, ((FRAMEINFO *)pRN)->pNonVolatileRegisters, NLGCode );
-+#elif (defined(_M_MRX000) || defined(_M_ARM)) || defined(_M_PPC) /*IFSTRIP=IGN*/
++#elif (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) || defined(_M_PPC) /*IFSTRIP=IGN*/
 =1 1496 40
-+#if (defined(_M_MRX000) || defined(_M_ARM)) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) /*IFSTRIP=IGN*/
 =1 1537 88
-+#if defined(_M_ARM)
-+    _SetThrowImageBase( (ULONG)PER_PTHROWIB(pExcept) );
++#if (defined(_M_ARM) || defined(_M_ARM64))
++    _SetThrowImageBase( (EHADDRESS)PER_PTHROWIB(pExcept) );
 +#endif
 +
 =1 1625 8
-+#if (defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_ARM) /*IFSTRIP=IGN*/
++#if (defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !(defined(_M_ARM) || defined(_M_ARM64)) /*IFSTRIP=IGN*/
 =1 1634 204
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +    if ( (pExcept)!=NULL ) {
-+        _SetThrowImageBase( (ULONG)PER_PTHROWIB(pExcept) );
++        _SetThrowImageBase( (EHADDRESS)PER_PTHROWIB(pExcept) );
 +        }
 +#endif
 =1 1838 67
-+#if !defined(_M_IX86) && !(defined(_M_MRX000) || defined(_M_ARM)) && !defined(_M_PPC) && !defined(_M_ALPHA) /*IFSTRIP=IGN*/
++#if !defined(_M_IX86) && !(defined(_M_MRX000) || (defined(_M_ARM) || defined(_M_ARM64))) && !defined(_M_PPC) && !defined(_M_ALPHA) /*IFSTRIP=IGN*/
 =1 1906 56
 +
 +//
 +// PiXP: the entries XP's msvcrt.dll exports of its frame handler that the one of NT 4.0 does not have.
 +//
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +extern "C" void __cdecl __DestructExceptionObject(
 +    EHExceptionRecord  *pExcept,            // The original exception record
 =1 1834 2

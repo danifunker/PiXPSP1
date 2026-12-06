@@ -375,3 +375,38 @@ export list, the side-by-side store's name for the architecture.
   the miniport was unloaded and win32k stopped with 0xB4. With this, `efifb.sys` and XP's `framebuf.dll`
   put win32k in graphics mode on the firmware's frame buffer (QEMU, 800 x 600).
 - `dxg.sys` and `dxgthk.sys` build as they are and are on the test disk.
+
+## ARM64: the C run-time DLL and C++ exception handling (2026-12-06)
+
+- **msvcrt.dll** builds for ARM64 (the 32 components of `base\crts` for the DLL) and links with nothing
+  unresolved. New machine files: the stack probe (`startup\arm64\chkstk.asm`), `_fltused`
+  (`dllstuff\arm64\dllsupp.asm`), the routines of structured exception handling and nonlocal gotos
+  (`misc\arm64\jmpuwind.asm`), and `arm64\sources` in nine directories. The compiler helpers of the
+  32-bit machine (division, shifts, 64-bit conversions) have no ARM64 counterpart: the processor does them.
+- **`libw32\msvcrt.src`**: the C++ names of the exports are the ARM64 compiler's (64-bit pointers,
+  `size_t`): a section of their own, made from the 32-bit list and the names the objects define. XP's
+  AMD64 section has the names of an early compiler and is of no use. `_setjmp` for `setjmp`, no `_dtoul`.
+- **C++ exception handling** (`crtw32\eh`): the frame handler of the 32-bit port serves ARM64 too. The
+  compiler's tables are the same (image offsets, the state in the frame at `dispUnwindHelp` from the
+  establisher frame) with one field more in a handler, `dispFrame`. What differs:
+  - `langapi\include\ehdata.h`: addresses are 64 bits (`EHADDRESS`), a pointer-to-member displacement and
+    the displacements of a handler are `int`, the dispatcher context is ARM64's, and the header packs its
+    structures to 8 on ARM64. With the packing of 4 it has for every other machine the type descriptor
+    and the exception record, which hold pointers, were read 4 bytes off: a catch block was entered but
+    its object was never stored.
+  - `eh\arm64\handlers.asm`: a catch block or unwind action is called with x19 - x28 and x29 of its
+    function loaded (it is not handed the frame as an argument, unlike a filter of C). The routine must
+    not have a frame pointer of its own in its unwind codes (`PROLOG_SAVE_REG_PAIR_NO_FP`): x29 is the
+    funclet's function's while it runs, and an exception rethrown from a catch block is dispatched
+    through this frame.
+  - `frame.cpp`: the search of the try blocks tested the entry before the map before it tested for the
+    end of the map; on a 64-bit machine that entry is at an address 80 GB away. `throw.cpp`: the
+    parameters of the exception are `ULONG_PTR`. The vector constructor and destructor iterators take
+    `size_t`.
+- **`rtl\arm64\chandler.c`**: a target of an unwind at the end address of a scope is outside the scope.
+  The ARM64 compiler puts the continuation of a `return` out of a `__try` body there, after the call of
+  the `__finally` block in line, and expects the handler to call the block; AMD64's handler, which this
+  one was made from, takes that address for a leave within the scope. ntdll's `LdrpLoadDll` left the
+  loader lock held that way and the second thread of csrss waited for it for ever.
+- **The test** (`sdktools\ehtest`, run as the initial command of the session manager: `A64KRN_INITIAL=ehtest.exe`):
+  eight of eight, the first Win32 program of the ARM64 build to run to its end.
