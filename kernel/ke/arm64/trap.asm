@@ -526,6 +526,9 @@ KiExceptionDispatch
         ldp     x21, x22, [sp, #TxExceptionFrame + ExX19 + 16]
         ldp     x19, x20, [sp, #TxExceptionFrame + ExX19]
         add     sp, sp, #TxTrapFrame
+        mrs     x9, TPIDR_EL1                   ; in user mode x18 is the TEB, whatever the
+        ldr     x9, [x9, #PcTeb]                ; context that is resumed says (a new thread's
+        str     x9, [sp, #TrX18]                ; says zero)
         ldr     x9, [sp, #TrSp]
         msr     SP_EL0, x9
         add     x0, sp, #TrapFrameLength        ; the kernel stack is left empty

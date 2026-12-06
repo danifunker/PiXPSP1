@@ -52,9 +52,10 @@
         ldr     x16, [x18, #TeStackLimit]       ; lowest page of the stack that is there
         cmp     x17, x16
         bhs     ChkstkDone                      ; the frame is within the stack
-        and     x17, x17, #0xfffffffffffff000   ; page of the new stack pointer
+        lsr     x17, x17, #12                   ; page of the new stack pointer (PAGE_SIZE)
+        lsl     x17, x17, #12
 ChkstkNext
-        sub     x16, x16, #PAGE_SIZE            ; next page down
+        sub     x16, x16, #1, lsl #12           ; next page down (PAGE_SIZE)
         ldrb    wzr, [x16]                      ; touch it
         cmp     x16, x17
         bhi     ChkstkNext

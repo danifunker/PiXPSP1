@@ -333,7 +333,9 @@ nmk_hsplit() {
         esac
     done
     # (that of XP where the tools have it: the .w files of the shell)
-    local t=hsplit; [ -f /work/RASPI/obj/host/XPHSPLIT.EXE ] && [ -z "${NMK_NT4_HSPLIT:-}" ] && t=xphsplit
+    local t=hsplit x; [ -f /work/RASPI/obj/host/XPHSPLIT.EXE ] && [ -z "${NMK_NT4_HSPLIT:-}" ] && t=xphsplit
+    # (and for a recipe with an extract file, -x, which the hsplit of NT 4.0 does not have: winbase.w)
+    for x in "${a[@]}"; do case $x in -[Xx]|-[Xx][Aa]) [ -f /work/RASPI/obj/host/XPHSPLIT.EXE ] && t=xphsplit ;; esac; done
     $HOST $t "${a[@]}" > $W/hsplit.log 2>&1 || { cat $W/hsplit.log >&2; return 1; }
 }
 # IF EXIST name: the file there, by its name in any case (what MIDL wrote)

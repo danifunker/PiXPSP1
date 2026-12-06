@@ -1,0 +1,25 @@
+!IF 0
+
+The ARM64 sources of the user mode run-time library of ntdll (rtl\user\amd64\sources): the kernel's
+(rtl\up\arm64\sources) and the dispatchers the kernel enters user mode at (trampoln.asm).
+
+!ENDIF
+
+ARM64_SOURCES=..\byteswap.c           \
+              ..\arm64\capture.asm    \
+              ..\arm64\chandler.c     \
+              ..\arm64\chkstk.asm     \
+              ..\arm64\context.c      \
+              ..\arm64\debugstb.asm   \
+              ..\arm64\exdsptch.c     \
+              ..\arm64\interlck.asm   \
+              ..\arm64\localuw.c      \
+              ..\lookup.c             \
+              ..\arm64\movemem.asm    \
+              ..\arm64\raise.c        \
+              ..\arm64\restore.c      \
+              ..\arm64\slist.asm      \
+              ..\arm64\stkwalk.c      \
+              ..\arm64\trampoln.asm   \
+              ..\arm64\vunwind.c      \
+              ..\arm64\xcptmisc.asm

@@ -1,6 +1,8 @@
 #ntdiff nt/base/ntos/rtl/heappage.c
 #crlf
-=1 1 69
+=1 1 63
++#elif defined(_AMD64_) || defined(_ARM64_)
+=1 65 5
 +#elif defined(_ARM_)
 =1 53 5
 =1 70 6692

@@ -1,6 +1,10 @@
 #ntdiff nt/base/ntos/rtl/amd64/exdsptch.c
 #crlf
-=1 1 76
+=1 1 60
++KiUserExceptionDispatcher (
+=1 45 4
++    &KiUserExceptionDispatcher,
+=1 67 10
 +// Define the point at which control left a function, for the lookup of its
 +// function table entry: the program counter of the context, or, when the
 +// context was unwound to a call, the call instruction before it (a call
