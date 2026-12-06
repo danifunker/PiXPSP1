@@ -162,10 +162,11 @@ This file is the design and the state of it. Per-processor cases still go to `AR
 
    **User mode runs (2026-12-06).** With smss.exe built (base\urtl, sm\client, sm\server: no change
    of their own) the kernel makes the first process, the loader in ntdll initializes it, and the
-   session manager runs and makes system calls. It ends its own initialization with C0000033, which
-   the kernel reports as the fatal error C000021A: the next thing to look into.
+   session manager runs and makes system calls: it makes the known DLL directories, the page file
+   and the environment, loads the other hives, and stops where it loads the Win32 subsystem, for
+   which there is no `win32k.sys` yet (C0000034, reported as the fatal error C000021A).
 
-   Then: the session manager's initialization, csrss; kdcom and bootvid (still stand-ins), the rest of the HAL.
+   Then: stage 4; kdcom and bootvid (still stand-ins), the rest of the HAL.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

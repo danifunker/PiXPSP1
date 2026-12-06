@@ -21,6 +21,8 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 W6=$PIXP_BUILD/work64/RASPI
 T=$PIXP_BUILD/tmp/a64krn; S=$T/esp/WINDOWS/system32
 mkdir -p "$T/esp/EFI/BOOT" "$S/config" "$S/drivers" "$T/esp/WINDOWS/SYSTEM" "$T/out"
+# (the directory of the 32-bit system files of a 64-bit system, which the session manager opens: disk.reg)
+mkdir -p "$T/esp/WINDOWS/SysWow64"
 [ -f "$W6/obj/xp/image/osloader.efi" ] || { echo "a64krn: no osloader.efi in the ARM64 mirror (build/make-xposloader.sh)"; exit 1; }
 HIVE=$PIXP_BUILD/work/RASPI/obj/xp/hives/SYSTEM
 [ -f "$HIVE" ] || { echo "a64krn: no SYSTEM hive in the 32-bit mirror (build/make-xphive.sh)"; exit 1; }

@@ -3050,6 +3050,9 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 - **The SCSI miniport of the kernel test is NT 4.0's `symc810`** (drivers/symc810), for QEMU's
   `lsi53c810`: XP's tree has no source for its Symbios miniports. Not an inbox driver of the port yet
   (no INF, not on the card); tried with one disk, reads at boot only.
+- **The hive of the ARM64 system** is the 32-bit one so far: what hivesys.inf has for a 64-bit system
+  only (the 32-bit known DLL directory `DllDirectory32`, which a 64-bit session manager requires) is
+  added by the kernel test's registry file, not by the hive's build.
 - **The kernel test's registry** (tools/a64krn/disk.reg) makes pci and symc810 boot drivers and binds
   them in the critical device database, as text setup would; KSecDD, Mup, Ndis and VolSnap are turned
   off there because they are not built for ARM64 yet.

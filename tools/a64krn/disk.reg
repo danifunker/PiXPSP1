@@ -31,3 +31,9 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001]
 "Service"="symc810"
 "ClassGUID"="{4D36E97B-E325-11CE-BFC1-08002BE10318}"
+
+; (a 64-bit session manager makes a second directory of known DLLs, for the 32-bit programs of WOW64,
+; from this value, which the hive of a 64-bit system has (hivesys.inf, its lines for Win64) and the
+; 32-bit hive the test starts from has not; without it the session manager ends with C0000033)
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager\KnownDLLs]
+"DllDirectory32"=hex(2):25,00,53,00,79,00,73,00,74,00,65,00,6d,00,52,00,6f,00,6f,00,74,00,25,00,5c,00,53,00,79,00,73,00,57,00,6f,00,77,00,36,00,34,00,00,00
