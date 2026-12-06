@@ -18,7 +18,12 @@
 =1 103 7
 +    _set_fpscr(newCw);
 =1 111 31
++#if defined(_M_ARM64)
++	excptrs->ContextRecord->Fpcr = _get_fpscr() & 0x07f79f00; //use current FZ bit
++	excptrs->ContextRecord->Fpsr = _get_fpscr() & ~0x07f79f00;
++#else
 +	excptrs->ContextRecord->Fpscr = _get_fpscr(); //use current FZ bit
++#endif
 =1 143 66
 +    if (cw & FZ) {
 =1 210 71

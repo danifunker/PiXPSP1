@@ -1,11 +1,11 @@
 #ntdiff nt/base/crts/fpw32/include/trans.h
 =1 1 131
-+#if defined(_M_ARM)
++#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define D_IND_HI 0x7ff80000
 +#define D_IND_LO 0x0
 =1 270 1
 =1 133 137
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +
 +
 +//

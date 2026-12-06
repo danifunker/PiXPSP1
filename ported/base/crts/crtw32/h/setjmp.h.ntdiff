@@ -1,0 +1,34 @@
+#ntdiff nt/base/crts/crtw32/h/setjmp.h
+#crlf
+=1 1 514
++#elif defined(_M_ARM64)
++
++/*
++ * ARM64: the frame of the set jump (zero for one that is not unwound to),
++ * the registers a function preserves, and the floating point control.
++ * The compiler passes the frame as a second argument it adds itself.
+=1 152 3
++#define setjmp  _setjmpex
++#endif
++
++#define _JBLEN  24
++#define _JBTYPE unsigned __int64
+=1 488 3
++    unsigned __int64 Reserved;
++    unsigned __int64 X19;
++    unsigned __int64 X20;
++    unsigned __int64 X21;
++    unsigned __int64 X22;
++    unsigned __int64 X23;
++    unsigned __int64 X24;
++    unsigned __int64 X25;
++    unsigned __int64 X26;
++    unsigned __int64 X27;
++    unsigned __int64 X28;
++    unsigned __int64 Fp;
++    unsigned __int64 Lr;
++    unsigned __int64 Sp;
++    unsigned long Fpcr;
++    unsigned long Fpsr;
++    double D[8];
+=1 513 32

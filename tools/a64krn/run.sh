@@ -62,6 +62,8 @@ link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefau
 (cd "$W6/build" && bash make-xpkernel.sh up) > "$T/kernel.log" 2>&1 || { tail -30 "$T/kernel.log"; exit 1; }
 cp "$W6/obj/xp/kernel/up/ntoskrnl.exe" "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALHAL = 1 ] && cp "$W6/obj/xp/image/hal.dll" "$S/hal.dll"
+# (and of user mode what is built: ntdll, which the kernel maps in phase 1; the session manager)
+for f in ntdll.dll smss.exe; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 # (the real drivers of the disk path, those of them that are built)
 for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat; do

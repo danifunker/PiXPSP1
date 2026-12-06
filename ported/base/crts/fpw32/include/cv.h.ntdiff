@@ -1,14 +1,14 @@
 #ntdiff nt/base/crts/fpw32/include/cv.h
 =1 1 52
-+#if     defined(_M_IX86) || defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM)
++#if     defined(_M_IX86) || defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_AMD64) || (defined(_M_ARM) || defined(_M_ARM64))
 =1 54 140
-+#elif defined(_M_ARM)
++#elif (defined(_M_ARM) || defined(_M_ARM64))
 +/* ARM: the quiet NaN of i386; the default NaN of the VFP is positive */
 =1 183 1
 +        (!(signbit) && (manhi)==0xc0000000 && (manlo)==0)
 =1 185 8
 =1 194 14
-+#if     defined (L_END) && !( defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_ARM) )
++#if     defined (L_END) && !( defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || (defined(_M_ARM) || defined(_M_ARM64)) )
 =1 209 107
-+#if     defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_ARM)
++#if     defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || (defined(_M_ARM) || defined(_M_ARM64))
 =1 317 137

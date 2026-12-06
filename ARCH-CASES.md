@@ -141,3 +141,32 @@ loader either (there is no TEB behind x18 there).
   an enumerated adapter; the adapter's kind is now taken from its PCI device identifier.
 - pci, scsiport, classpnp, disk, partmgr, ftdisk, mountmgr, wmilib, fastfat: built for ARM64 with no
   change of their own.
+
+## ARM64: ntdll and what it links (2026-12-05)
+
+- `rtl\arm64\trampoln.asm`: the user mode dispatchers, entered with what ke\arm64 sets up: the context
+  at the stack pointer for an APC (arguments in x0-x2, the routine in x3) and for an exception (the
+  record in x19, the context in x20); a callout frame for a callback, the function taken from the
+  PEB's table by the TEB in x18. `ntdll\arm64\ldrthunk.asm` hands the APC's context to the loader.
+- `ke\arm64\trap.asm`: x18 is made the TEB on every return to user mode (a new thread's context has
+  zero there, and a context set by a debugger may have anything).
+- `ntdll\arm64\ldrctx.c`: the start address a relocated program's context carries is in x0.
+- `ntdll\arm64def.src`: AMD64's list, and the interlocked functions the compiler calls by name.
+- `published\winbase.w`: the interlocked functions are the intrinsics on ARM64 as on AMD64 (the x86
+  branch made `InterlockedExchangePointer` a 32-bit exchange).
+- `rtl\heappage.c`, `wmi\ntdll\tracelib.h`: ARM64 beside AMD64 (page size, alignment) and beside ARM
+  (no cycle counter in user mode: the interrupt time).
+- `rtl\arm64\exdsptch.c`: the user mode function table of the unwinder named AMD64's
+  `KiUserExceptionDispatch`; ARM64's is `KiUserExceptionDispatcher`.
+- `rtl\arm64\chkstk.asm`: the user mode probe did not assemble (a 64-bit mask and a page-sized
+  immediate the assembler would not encode); shifts instead.
+- `crts\fpw32\tran`: the portable C transcendentals as AMD64 takes them; `arm64\fpctrl.asm` gives the
+  32-bit port's C (`arm\filter.c`, `arm\ieee.c`) the one word it works on, the FPSCR layout, from the
+  two registers AArch64 keeps it in; `_frnd` is one instruction; `trans.h`, `cv.h` with ARM64 beside ARM.
+- `crts\crtw32\misc\arm64`: `_setjmp`, `_setjmpex`, `longjmp`; `h\setjmp.h` has the jump buffer (24
+  quadwords: frame, x19-x28, fp, lr, sp, FPCR/FPSR, d8-d15) and maps `setjmp` to `_setjmpex`;
+  `rtl\arm64\restore.c` takes the registers of the buffer at the end of a long jump's unwind.
+- `mm\creasect.c`: a 64-bit image may be ARM64's (the check named IA64 and AMD64).
+- The build: the header pass uses XP's hsplit for a recipe with an extract file (`-x`, winbase.w), and
+  quotes `SetStubsFile('...')` of the shfusion2 recipe for the shell. uuid.lib for ARM64 needs
+  `com/published/idlole/*` built first (MIDL), then `com/published/uuid`, `mergedcomponents/uuid`.
