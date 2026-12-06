@@ -408,6 +408,14 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
   if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$(basename $f)" $O || { fail0 "$s"; }; [ -f "$VD/$(basename $f)" ] && f=$VD/$(basename $f); [ -f "$f" ] || { [ -f "$O/$(basename $f)" ] && f=$O/$(basename $f); }; fi
   # (or one its makefile.inc makes under the name of SOURCES or NTTARGETFILE0: $(O)\notify.idl of syncmgr\lib)
   if [ ! -f "$f" ] && [ -n "${MK:-}" ] && NMK_RULE=1 nmk ${COMP} $MK "$O/$(basename $f)" $O > /dev/null 2>&1; then run ${COMP} $MK "$O/$(basename $f)" $O || { fail0 "$s"; }; [ -f "$f" ] || { [ -f "$O/$(basename $f)" ] && f=$O/$(basename $f); }; fi
+  # (or one a rule of the makefile.inc copies into the $(O) of another directory of the project, named by its full path:
+  # $(PROJECT_ROOT)\\inc\\$(O)\\iaspolcy.idl of net\\published\\idlole, of the iaspolcy.idl beside the sources; the rule is found
+  # by the name the makefile gives the target, as for the other targets of NTTARGETFILE0 below)
+  if [ ! -f "$f" ] && [ -n "${MK:-}" ]; then
+    t=$(echo $s | tr "\\\\" /); case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$(case_path "$t")")" ;; esac
+    case $t in */obj/$A/*) t=${t%/obj/$A/*}/$O/${t##*/obj/$A/}
+      if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null 2>&1; then run ${COMP} $MK "$t" $O || { fail0 "$s"; }; f=$(case_path "$f"); fi ;; esac
+  fi
   # (or one an inference rule of the makefile.inc copies there of the SDK: {$(SDK_INC_PATH)}.idl{$(O)}.idl of
   # syncmgr\types\idl, mobsync.idl)
   if [ ! -f "$f" ] && [ -n "${MK:-}" ] && grep -qiF "{\$(SDK_INC_PATH)}.idl{\$(O)}.idl" $VD/$MK 2>/dev/null; then
