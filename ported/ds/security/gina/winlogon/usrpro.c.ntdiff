@@ -1,3 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/usrpro.c
 #crlf
-=1 1 2135
+=1 1 338
++        ArgArray[0] = (PWSTR) (ULONG_PTR) Error;
+=1 340 1796

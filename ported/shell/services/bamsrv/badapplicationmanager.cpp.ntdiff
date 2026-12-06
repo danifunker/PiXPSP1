@@ -2,4 +2,7 @@
 #crlf
 =1 1 10
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too
-=1 12 1231
+=1 12 1106
++    winStationUserToken.ProcessId = reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(GetCurrentProcessId()));
++    winStationUserToken.ThreadId = reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(GetCurrentThreadId()));
+=1 1120 123
