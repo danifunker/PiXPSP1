@@ -1,0 +1,29 @@
+#
+# The transcendentals in the portable C of the run-time (as AMD64 takes them), the floating point control
+# of ARM64, and the C of the 32-bit port over it (tran\dll\arm\sources).
+#
+
+ARM64_SOURCES=..\asincos.c \
+              ..\atan.c \
+              ..\ceil.c \
+              ..\exp.c \
+              ..\fabs.c \
+              ..\floor.c \
+              ..\fmod.c \
+              ..\hypot.c \
+              ..\ldexp.c \
+              ..\log.c \
+              ..\modf.c \
+              ..\pow.c \
+              ..\powhlp.c \
+              ..\sincos.c \
+              ..\sincosh.c \
+              ..\sqrt.c \
+              ..\tan.c \
+              ..\tanh.c \
+              ..\arm\filter.c \
+              ..\arm64\fpctrl.asm \
+              ..\arm64\frnd.asm \
+              ..\arm64\huge.asm \
+              ..\arm\ieee.c \
+              ..\arm\fltmath.c

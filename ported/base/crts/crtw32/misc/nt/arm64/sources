@@ -1,0 +1,8 @@
+#
+# The set jump and the long jump of ARM64 (the AMD64_SOURCES of misc\nt\sources but the C handler and the
+# local unwind, which the run-time library of the system has: rtl\arm64).
+#
+
+ARM64_SOURCES=..\arm64\longjmp.asm  \
+              ..\arm64\setjmp.asm   \
+              ..\arm64\setjmpex.asm

@@ -155,7 +155,12 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    no `ntdll.dll` to map yet. A bug check's text is shown now (the kernel's message resource was read
    only when the text was trimmed in place, as on AMD64 in Server 2003).
 
-   Then: kdcom and bootvid (still stand-ins), the rest of the HAL; ntdll and the session manager.
+   **ntdll (2026-12-05).** Built and linked for ARM64 with the user mode run-time library (the
+   dispatchers the kernel enters user mode at, `rtl\arm64\trampoln.asm`), the C run-time's math and
+   set jump for ARM64, and uuid.lib. The kernel maps it and finds its entry points; the stop is now
+   0x6F (C0000034): no `smss.exe`. No instruction of user mode has run yet.
+
+   Then: the session manager; kdcom and bootvid (still stand-ins), the rest of the HAL.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.
