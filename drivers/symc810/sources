@@ -1,0 +1,13 @@
+MAJORCOMP=ntos
+MINORCOMP=miniport
+
+TARGETNAME=symc810
+TARGETPATH=\nt\public\sdk\lib
+TARGETTYPE=DRIVER
+
+INCLUDES=..\..\inc
+
+TARGETLIBS=\nt\public\sdk\lib\*\scsiport.lib
+
+SOURCES=symc810.c \
+        symc810.rc

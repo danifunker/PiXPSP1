@@ -140,8 +140,22 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    of paged pool are served, and the debug print's break instruction returns. Not in the HAL yet:
    GAPS.md.
 
-   Then: kdcom and bootvid (still stand-ins), a disk driver, the rest of the HAL; phase 1 to the session
-   manager.
+   **A boot disk (2026-12-05): PCI in the HAL, and an LSI 53C810.** The HAL reads the PCI configuration
+   space through the window the ACPI MCFG table names, enumerates a PCI root (`PCI_HAL\PNP0A03`) for
+   XP's own `pci.sys`, with the bus's I/O and memory windows and the interrupt of each slot from a
+   table of machines keyed by the ACPI OEM identifier (there is no AML interpreter to ask `_CRS` and
+   `_PRT`; the one entry is QEMU's virt machine), translates I/O ports to the memory window they are
+   mapped in, and does DMA with the bus address equal to the physical one. The storage stack is XP's,
+   built for ARM64 unchanged: pci, scsiport, classpnp, disk, partmgr, ftdisk, mountmgr, fastfat. The
+   SCSI miniport is NT 4.0's `symc810` (XP's source tree has no miniport for the Symbios adapters, only
+   the binary on its CD), made clean for 64 bits. `tools/a64krn/run.sh` attaches one disk image twice,
+   as a virtio disk for the firmware and the loader and as a SCSI disk on the 53C810 for the kernel,
+   which finds its boot disk by the signature the loader hands it. The kernel now mounts the boot
+   volume, finishes the I/O system's initialization and stops with 0x6B (C0000034, phase 2): there is
+   no `ntdll.dll` to map yet. A bug check's text is shown now (the kernel's message resource was read
+   only when the text was trimmed in place, as on AMD64 in Server 2003).
+
+   Then: kdcom and bootvid (still stand-ins), the rest of the HAL; ntdll and the session manager.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

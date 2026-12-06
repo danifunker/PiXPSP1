@@ -364,8 +364,10 @@
 +#define NONVOL_INT_SIZE_ARM64 (NONVOL_INT_NUMREG_ARM64 * sizeof(ULONG64))
 +#define NONVOL_FP_SIZE_ARM64  (NONVOL_FP_NUMREG_ARM64 * sizeof(double))
 =1 731 86
-=1 546 2
++// begin_winnt begin_ntddk begin_wdm begin_nthal begin_ntminiport
++
 +#endif // _ARM64_
-=1 549 3
-=1 817 4
++
++// end_winnt end_ntddk end_wdm end_nthal end_ntminiport
+=1 816 5
 +#endif // _NTARM64_

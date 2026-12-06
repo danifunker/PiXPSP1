@@ -15,7 +15,23 @@
 +        if (MI_IS_PHYSICAL_ADDRESS (DataTableEntry->DllBase)) {
 =1 3763 3
 +#endif
-=1 6627 525
+=1 6627 326
++#if defined (_X86_) || defined (_ARM64_)
+=1 6954 60
++#if defined (_X86_) || defined (_ARM64_)
+=1 7015 68
++#if defined (_X86_) || defined (_ARM64_)
+=1 7084 39
++#if defined (_ARM64_)
++
++            //
++            // (the page is made dirty with it: a page that is writable and
++            // clean is read only to the processor, and the fault that
++            // would set the bit is not one to take in a bug check)
++            //
++
+=1 6771 1 -4
+=1 7122 30
 +#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
 =1 7153 138
 +#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)

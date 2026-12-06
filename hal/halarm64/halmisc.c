@@ -89,8 +89,6 @@ Return Value:
 
 {
 
-    UNREFERENCED_PARAMETER(LoaderBlock);
-
     if (Phase == 0) {
         if (HalpTablesRead == FALSE) {
             HalpSerialOutput("HAL: the firmware's tables name no interrupt controller or timer this HAL knows\n");
@@ -103,9 +101,21 @@ Return Value:
         //
 
         KeSetTimeIncrement(100000, 100000);
+        HalInitPnpDriver = HaliInitPnpDriver;
+        HalGetDmaAdapter = HaliGetDmaAdapter;
+        HalGetInterruptTranslator = HaliGetInterruptTranslator;
+        HalpLoaderBlock = LoaderBlock;
         if (HalpInitializeInterrupts() == FALSE) {
             return FALSE;
         }
+
+    } else {
+
+        //
+        // Phase 1: memory management is up, the PCI bus can be mapped.
+        //
+
+        HalpInitializePci();
     }
 
     return TRUE;
@@ -296,116 +306,12 @@ HalSetEnvironmentVariable (
 
 
 ULONG
-HalGetBusDataByOffset (
-    IN BUS_DATA_TYPE BusDataType,
-    IN ULONG BusNumber,
-    IN ULONG SlotNumber,
-    IN PVOID Buffer,
-    IN ULONG Offset,
-    IN ULONG Length
-    )
-
-/*++
-
-Routine Description:
-
-    This function returns the bus data for a slot or address. Not done
-    (GAPS.md): there is no bus with configuration data yet.
-
-Return Value:
-
-    Zero: no data.
-
---*/
-
-{
-    UNREFERENCED_PARAMETER(BusDataType);
-    UNREFERENCED_PARAMETER(BusNumber);
-    UNREFERENCED_PARAMETER(SlotNumber);
-    UNREFERENCED_PARAMETER(Buffer);
-    UNREFERENCED_PARAMETER(Offset);
-    UNREFERENCED_PARAMETER(Length);
-
-    return 0;
-}
-
-
-ULONG
-HalSetBusDataByOffset (
-    IN BUS_DATA_TYPE BusDataType,
-    IN ULONG BusNumber,
-    IN ULONG SlotNumber,
-    IN PVOID Buffer,
-    IN ULONG Offset,
-    IN ULONG Length
-    )
-
-{
-    UNREFERENCED_PARAMETER(BusDataType);
-    UNREFERENCED_PARAMETER(BusNumber);
-    UNREFERENCED_PARAMETER(SlotNumber);
-    UNREFERENCED_PARAMETER(Buffer);
-    UNREFERENCED_PARAMETER(Offset);
-    UNREFERENCED_PARAMETER(Length);
-
-    return 0;
-}
-
-
-BOOLEAN
-HalTranslateBusAddress (
-    IN INTERFACE_TYPE InterfaceType,
-    IN ULONG BusNumber,
-    IN PHYSICAL_ADDRESS BusAddress,
-    IN OUT PULONG AddressSpace,
-    OUT PPHYSICAL_ADDRESS TranslatedAddress
-    )
-
-/*++
-
-Routine Description:
-
-    This function translates a bus-relative address into a system physical
-    address. Every device of this machine is in memory, at the address its
-    bus names.
-
-Return Value:
-
-    TRUE.
-
---*/
-
-{
-    UNREFERENCED_PARAMETER(InterfaceType);
-    UNREFERENCED_PARAMETER(BusNumber);
-
-    *TranslatedAddress = BusAddress;
-    *AddressSpace = 0;
-    return TRUE;
-}
-
-
-ULONG
 HalGetDmaAlignmentRequirement (
     VOID
     )
 
 {
     return PCR->DcacheFillSize;
-}
-
-
-PVOID
-HalAllocateCrashDumpRegisters (
-    IN PADAPTER_OBJECT AdapterObject,
-    IN PULONG NumberOfMapRegisters
-    )
-
-{
-    UNREFERENCED_PARAMETER(AdapterObject);
-    UNREFERENCED_PARAMETER(NumberOfMapRegisters);
-
-    return NULL;
 }
 
 
@@ -472,4 +378,63 @@ Routine Description:
 
 {
     return;
+}
+
+
+NTSTATUS
+HalAdjustResourceList (
+    IN OUT PIO_RESOURCE_REQUIREMENTS_LIST *pResourceList
+    )
+
+/*++
+
+Routine Description:
+
+    Takes the pResourceList and limits any requested resource to its
+    corresponding bus requirements: the buses of this machine put no limit
+    of their own on a request.
+
+--*/
+
+{
+    UNREFERENCED_PARAMETER(pResourceList);
+
+    return STATUS_SUCCESS;
+}
+
+
+NTSTATUS
+HalAssignSlotResources (
+    IN PUNICODE_STRING RegistryPath,
+    IN PUNICODE_STRING DriverClassName OPTIONAL,
+    IN PDRIVER_OBJECT DriverObject,
+    IN PDEVICE_OBJECT DeviceObject,
+    IN INTERFACE_TYPE BusType,
+    IN ULONG BusNumber,
+    IN ULONG SlotNumber,
+    IN OUT PCM_RESOURCE_LIST *AllocatedResources
+    )
+
+/*++
+
+Routine Description:
+
+    Reads the targeted device to determine its required resources and
+    assigns them: the PCI driver does this for the devices of the PCI bus
+    (it takes the entry of the HAL's dispatch table for it); the HAL itself
+    has no slot to assign resources to.
+
+--*/
+
+{
+    UNREFERENCED_PARAMETER(RegistryPath);
+    UNREFERENCED_PARAMETER(DriverClassName);
+    UNREFERENCED_PARAMETER(DriverObject);
+    UNREFERENCED_PARAMETER(DeviceObject);
+    UNREFERENCED_PARAMETER(BusType);
+    UNREFERENCED_PARAMETER(BusNumber);
+    UNREFERENCED_PARAMETER(SlotNumber);
+    UNREFERENCED_PARAMETER(AllocatedResources);
+
+    return STATUS_NOT_SUPPORTED;
 }

@@ -3027,8 +3027,7 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 - **The HAL (`hals\halarm64`) is a first cut.** It has the interrupt controller (GIC version 2 only, one
   processor), the clock, the stall, the performance counter, the caches, idle, and power off and reset
   through PSCI. Missing, each returning "nothing" until written: the real time clock (the system starts
-  with no time of day), the firmware's environment variables, bus handlers and bus data, PCI, DMA
-  (`HalGetAdapter` and the rest are not exported at all), the flush of I/O buffers for a device that
+  with no time of day), the firmware's environment variables, the flush of I/O buffers for a device that
   does not see the processor's cache, the report of the HAL's resources, the profile interrupt, the
   other processors, a display (its strings go to the serial port), a GIC of version 3, and everything
   the 32-bit HAL has for the Pi's own devices. Tried in QEMU's virt machine only.
@@ -3038,10 +3037,25 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
   (allproc.c) and the interprocessor interrupt are uniprocessor only.
 - **Kernel stack overflow**: no check at a trap and no switch to the panic stack; an exception on a bad
   kernel stack pointer faults without end.
-- **A bug check shows no text**: before the boot video driver is up there is nowhere to show it, and
-  after, the screen is prepared and the text does not arrive at the driver (seen with the stand-in;
-  not looked into). With no debugger its break instruction used to be taken as an unhandled exception
-  again and again in phase 0; not seen again since, not looked into either.
+- **PCI in the ARM64 HAL knows one machine.** The windows of the root bus and the interrupt of each
+  slot come from a table keyed by the ACPI OEM identifier, with QEMU's virt machine its only entry: the
+  truth is in the firmware's AML (`_CRS`, `_PRT`), and there is no interpreter for it (acpi.sys is not
+  built for ARM64). Another machine has no PCI until it has an entry. Only the first sixteen buses of
+  the configuration window are mapped, there is no memory window above 4 GB, no MSI, and interrupt
+  lines are fixed (the arbiter cannot move a device).
+- **DMA in the ARM64 HAL has no map registers**: the bus address is the physical address. A device
+  that addresses 32 bits (the 53C810) is right only while memory ends below 4 GB (QEMU's virt machine
+  up to 3 GB of RAM); beyond that it needs bounce buffers, which are not written. Common buffers are
+  cached memory below 4 GB, right for a device that sees the processor's caches only.
+- **The SCSI miniport of the kernel test is NT 4.0's `symc810`** (drivers/symc810), for QEMU's
+  `lsi53c810`: XP's tree has no source for its Symbios miniports. Not an inbox driver of the port yet
+  (no INF, not on the card); tried with one disk, reads at boot only.
+- **The kernel test's registry** (tools/a64krn/disk.reg) makes pci and symc810 boot drivers and binds
+  them in the critical device database, as text setup would; KSecDD, Mup, Ndis and VolSnap are turned
+  off there because they are not built for ARM64 yet.
+- **A bug check before the boot video driver is up shows no text**: there is nowhere to show it. With
+  no debugger its break instruction used to be taken as an unhandled exception again and again in
+  phase 0; not seen again since, not looked into either.
 - **System errors (SError) stay masked**, fast interrupts are not used, exceptions from a 32-bit state
   stop the system (WOW64 is stage 5).
 - **Address space identifiers**: none; every change of address space flushes the translation buffer.

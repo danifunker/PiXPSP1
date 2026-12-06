@@ -36,3 +36,17 @@ EXPORTS
     KeFlushWriteBuffer
     KeQueryPerformanceCounter
     KeStallExecutionProcessor
+    HalAdjustResourceList
+    HalAssignSlotResources
+    HalGetAdapter
+    HalGetBusData
+    HalSetBusData
+    HalAllocateAdapterChannel
+    HalAllocateCommonBuffer
+    HalFlushCommonBuffer
+    HalFreeCommonBuffer
+    HalReadDmaCounter
+    IoFlushAdapterBuffers
+    IoFreeAdapterChannel
+    IoFreeMapRegisters
+    IoMapTransfer

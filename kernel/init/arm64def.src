@@ -72,3 +72,17 @@
     strcpy
     strlen
     __chkstk
+    InitializeSListHead
+    ExQueryDepthSList
+    MmHighestUserAddress CONSTANT       // data - use pointer for access
+    MmSystemRangeStart CONSTANT         // data - use pointer for access
+    MmUserProbeAddress CONSTANT         // data - use pointer for access
+    RtlCopyMemory
+    RtlPcToFileHeader
+    RtlPrefetchMemoryNonTemporal
+    KeTestSpinLock
+    KeTryToAcquireSpinLockAtDpcLevel
+    KeAcquireSpinLockRaiseToSynch
+    KiDeliverApc
+    KiDispatchInterrupt
+    KiUnexpectedInterrupt
