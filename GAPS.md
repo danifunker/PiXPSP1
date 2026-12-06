@@ -3020,21 +3020,45 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 
 `ARM64.md`, stage 3, has what exists. Not done, each to be done:
 
-- **It runs to stop 0x7B and no further**: there is no disk driver for anything QEMU's virt machine or a
-  Pi has (`tools/a64krn/run.sh`). No user mode and no system service from user mode has run.
-- **kdcom and bootvid for ARM64**: not started. The test uses stand-ins (`tools/a64krn/stand.c`), whose
-  import libraries it puts in the build mirror's `obj/xp/lib` with a `.standin` mark beside them.
-- **The HAL (`hals\halarm64`) is a first cut.** It has the interrupt controller (GIC version 2 only, one
-  processor), the clock, the stall, the performance counter, the caches, idle, and power off and reset
-  through PSCI. Missing, each returning "nothing" until written: the real time clock (the system starts
-  with no time of day), the firmware's environment variables, the flush of I/O buffers for a device that
-  does not see the processor's cache, the report of the HAL's resources, the profile interrupt, the
-  other processors, a display (its strings go to the serial port), a GIC of version 3, and everything
-  the 32-bit HAL has for the Pi's own devices. Tried in QEMU's virt machine only.
+- **It runs to the load of the Win32 subsystem and no further** (`tools/a64krn/run.sh`): smss.exe runs
+  in user mode; there is no win32k.sys (stage 4).
+- **kdcom has not talked to a debugger.** The real kdcom is built (2026-12-06) and with `/DEBUG` its
+  packets are on the serial port (the load-symbols state changes of the boot); nothing has answered
+  them: there is no host debugger here, so the receive side, break-in and the protocol as a whole are
+  not tried. The 32-bit port's kdcom has the same PL011 package and was not tried either; a fault of
+  it found now (it sent nothing while the debugger had the port, `PORT_SAVED` read backwards) is
+  corrected for both. The rate of the line is the firmware's (`/BAUDRATE` does nothing on ARM64).
+  The stand-ins (`tools/a64krn/stand.c`) stay for a trace on the serial port: `A64KRN_STANDIN_KD`,
+  `A64KRN_STANDIN_VID`, `A64KRN_STANDIN_HAL`.
+- **The display is the firmware's frame buffer as the firmware left it** (2026-12-06): the HAL's text
+  and bootvid draw on it; a machine whose firmware gives no frame buffer (QEMU's virtio-gpu: its
+  graphics output protocol only copies) has the serial port alone. Frame buffers above 60 MB are not
+  mapped. There is no display driver for win32k yet (stage 4). With the real bootvid nothing of the
+  boot screen or of a bug check is on the serial port (the headless terminal is not ported, below).
+- **The HAL (`hals\halarm64`)**: it has the interrupt controller (GIC version 2), the clock, the stall,
+  the performance counter, the caches, idle, power off and reset through PSCI, the display, the other
+  processors, and the real time clock. Missing, each returning "nothing" until written: the firmware's
+  environment variables, the flush of I/O buffers for a device that does not see the processor's
+  cache, the report of the HAL's resources, the profile interrupt, a GIC of version 3 (QEMU's virt
+  machine with `gic-version=3`, VMware Fusion, the Qualcomm machines: the Pi 4 and 5 have version 2),
+  and everything the 32-bit HAL has for the Pi's own devices. Tried in QEMU's virt machine only.
+- **The real time clock is the firmware's GetTime and SetTime** (2026-12-06), called at the firmware's
+  physical addresses on a table of the HAL's own, with interrupts disabled for the time of the call.
+  It reads right in QEMU (the boot time of the kernel was the time of day). Not tried: SetTime; a
+  firmware that was left at exception level 2 (the loader goes to level 1; EDK2's services ran so);
+  a firmware whose services need the virtual address map set. The time the firmware tells is taken
+  as the registry says (`RealTimeIsUniversal`): QEMU's and a Pi's clock are universal time, and the
+  hive does not say so yet.
+- **Multiprocessor** (2026-12-06): ntkrnlmp.exe starts the four processors of QEMU's virt machine and
+  reaches the same stop as the uniprocessor kernel, with the firmware at exception level 1 and at
+  level 2 (`A64KRN_MP=4`, `A64KRN_MACHINE=,virtualization=on`). Not done or not tried: every device
+  interrupt goes to the first processor; the processors are started by PSCI only (no parking
+  protocol); **nothing has run on a board**, and QEMU does not model the caches or the memory
+  ordering of real processors, where the 32-bit port's multiprocessor faults all were; it has run
+  as far as the session manager only, so with little load; the test's registry gives it the
+  processor counts GUI setup writes (`RegisteredProcessors`, `LicensedProcessors`).
 - **The version stamp of an ARM64 image**: the tool that sets it (pe2img) does not know the 64-bit image
   format; images are linked without the stamp.
-- **Multiprocessor kernel**: the context switch (ctxswc.c), the start of the other processors
-  (allproc.c) and the interprocessor interrupt are uniprocessor only.
 - **Kernel stack overflow**: no check at a trap and no switch to the panic stack; an exception on a bad
   kernel stack pointer faults without end.
 - **PCI in the ARM64 HAL knows one machine.** The windows of the root bus and the interrupt of each
@@ -3056,9 +3080,10 @@ Branch `arm64`; `ARM64.md` has the design. Skipped in the ARM64 loader, each on 
 - **The kernel test's registry** (tools/a64krn/disk.reg) makes pci and symc810 boot drivers and binds
   them in the critical device database, as text setup would; KSecDD, Mup, Ndis and VolSnap are turned
   off there because they are not built for ARM64 yet.
-- **A bug check before the boot video driver is up shows no text**: there is nowhere to show it. With
-  no debugger its break instruction used to be taken as an unhandled exception again and again in
-  phase 0; not seen again since, not looked into either.
+- **A bug check before the boot video driver is up** is written by the HAL (its own text on the frame
+  buffer, and the serial port) from the HAL's phase 0 on; before that there is nowhere to show it.
+  With no debugger its break instruction used to be taken as an unhandled exception again and again
+  in phase 0; not seen again since, not looked into either.
 - **System errors (SError) stay masked**, fast interrupts are not used, exceptions from a 32-bit state
   stop the system (WOW64 is stage 5).
 - **Address space identifiers**: none; every change of address space flushes the translation buffer.

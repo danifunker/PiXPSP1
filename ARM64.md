@@ -110,8 +110,7 @@ This file is the design and the state of it. Per-processor cases still go to `AR
      callback to user mode, `KeSwitchKernelStack`); tbarm64.c; intsupc.c; lockc.c; kearm64.c; the service
      stub and table templates; and the 32-bit port's C files brought over (initkr.c, exceptn.c, thredini.c,
      apcuser.c, callback.c, clock.c, intobj.c, flush.c, dmpstate.c, buserror.c, queuelock.c, mpipi.c).
-     **Uniprocessor only**: ctxswc.c refuses to compile otherwise, allproc.c still has the 32-bit start
-     of the other processors.
+     (Multiprocessor since 2026-12-06: below.)
    - `mm\arm64`: miarm64.h (AMD64's header with the page table entry of AArch64, its comment says how:
      software dirty and access bits the way the multiprocessor x86 kernel keeps its dirty bit, no large
      pages, no working set index in the entry), dataarm64.c, initarm64.c (AMD64's, large pages off, the
@@ -166,7 +165,55 @@ This file is the design and the state of it. Per-processor cases still go to `AR
    and the environment, loads the other hives, and stops where it loads the Win32 subsystem, for
    which there is no `win32k.sys` yet (C0000034, reported as the fatal error C000021A).
 
-   Then: stage 4; kdcom and bootvid (still stand-ins), the rest of the HAL.
+   **The screen (2026-12-06).** The loader hands the kernel the frame buffer of the firmware's
+   graphics output protocol. The HAL maps it at a fixed place in its range of addresses, which is 128
+   MB now (`HAL_FRAME_BUFFER_VA`, the upper half; not cached), and writes its own text on it with the
+   OEM font (`haldisp.c`, the 32-bit port's `jxdisp.c`). bootvid is the 32-bit port's frame buffer
+   driver (`armvid.c`: XP's 640x480 VGA screen kept as palette indices and drawn enlarged in the
+   middle), with the pixel made of the masks the firmware gives; it draws at the same address. The
+   boot screen and a bug check are on the display. `tools/a64krn/run.sh` gives QEMU a display the
+   firmware drives as a frame buffer (`ramfb`) and keeps a picture of the screen at the end
+   (`screen.png` in the test's directory).
+
+   **Multiprocessor (2026-12-06).** `ntkrnlmp.exe` and one HAL for both kernels.
+   - The kernel (`ke\arm64`): the context switch, the dispatch interrupt and the idle loop of
+     ctxswc.c with what the 32-bit port's assembly does on a multiprocessor and found out on boards
+     (the context swap lock taken before the dispatcher lock is released and held until the stack is
+     left; `IdleSwapBlock`; the idle loop takes a thread under the context swap lock and only in the
+     standby state, and orders its two stores). A context switch is still a call: `KiSwapStacks`
+     returns the thread the processor ran before, and `KiSwapContextComplete` ends the switch on the
+     new stack (a new thread calls it from `KiThreadStartup`). Nothing read of the processor before
+     the call is used after it: the thread may be on another processor. The interprocessor requests
+     are C (`ipic.c`); `KeIpiInterrupt` builds the exception frame a freeze needs. A processor that
+     is started gets its PCR by address (`PcrAddress` of the loader block: nonpaged pool is not in
+     KSEG0 here).
+   - The HAL: the processors are those the MADT names; each is started through PSCI (`CPU_ON`) at
+     `HalpProcessorStart`, which the firmware enters at its physical address with the translation
+     off, at exception level 1 or 2 (from 2 it goes to 1 as the loader does). It turns the
+     translation on with the first processor's control values and a table of the HAL's that maps
+     the stub where it is (`halfw.c` makes such tables), goes on at its address in the system, puts
+     the kernel's table in place and enters `KiSystemStartup`. Each processor has its own interface
+     of the GIC, its own timer (the first keeps the system's time, the others their run time), and
+     the interprocessor interrupt, a software interrupt of the GIC; what is masked and requested of
+     a processor's own interrupts for the lazy IRQL is kept for each processor, and a software
+     interrupt that comes at too high a level is sent again to the processor itself when IRQL drops.
+     Device interrupts all go to the first processor.
+   - In QEMU: four processors, firmware at level 1 and at level 2, to the same stop as the
+     uniprocessor kernel (`KeNumberProcessors` 4, `KeActiveProcessors` 0xF).
+
+   **The real time clock (2026-12-06)** is the firmware's `GetTime` and `SetTime`. The loader does
+   not set a virtual address map, so the services run where the firmware runs them: the HAL makes a
+   table that maps what the firmware's memory map marks as run-time at its physical addresses, and
+   for a call puts it in place of the user half's table on the calling processor, interrupts
+   disabled, one call at a time (`halfw.c`). The kernel's boot time in QEMU is the time of day.
+
+   **kdcom (2026-12-06)** is XP's, with the 32-bit port's PL011 package. XP's setup code asks the
+   HAL for the debug port table and for a mapping, through the HAL's private dispatch table, before
+   the HAL is initialized; the HAL answers with the firmware's serial port console redirection
+   table, which has that layout, and with its own mapping of the port. With `/DEBUG` the debugger's
+   packets are on the serial port. No debugger has answered them (GAPS.md).
+
+   Then: stage 4.
 4. **User mode to a desktop.** ntdll, csrss, win32k, winlogon, the shell; text setup and GUI setup.
 5. **WOW64 for ARM32**, then **x86** through the translator interface.
 6. **Platforms.** The Pi 4 and 5 on UEFI; Fusion; later Qualcomm.

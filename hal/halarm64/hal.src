@@ -39,6 +39,7 @@ EXPORTS
     KeFlushWriteBuffer
     KeQueryPerformanceCounter
     KeStallExecutionProcessor
+    KdComPortInUse CONSTANT
     HalAdjustResourceList
     HalAssignSlotResources
     HalGetAdapter

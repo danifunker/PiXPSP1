@@ -17,6 +17,12 @@ Abstract:
     ACPI debug port table, the configuration tree); it is taken through the
     device window, which maps the peripherals at their offset.
 
+    On ARM64 the port is the one the firmware's tables name (the serial port
+    console redirection table, which the HAL hands kdcom as its debug port
+    table), mapped by the HAL: a PL011 or the generic UART of the server
+    base system architecture, which has no divisor registers. The firmware
+    set the rate of the line and it is left as it is.
+
 Environment:
 
     Kernel mode, at the highest IRQL while the debugger owns the port.
@@ -87,6 +93,16 @@ Routine Description:
 --*/
 
 {
+#if defined(_ARM64_)
+
+    //
+    // The HAL mapped the port: its address is in the HAL's range.
+    //
+
+    return Address;
+
+#else
+
     ULONG_PTR Value = (ULONG_PTR)Address;
 
     if ((Value >= PERIPHERAL_VIRTUAL) &&
@@ -95,6 +111,8 @@ Routine Description:
     }
 
     return (PUCHAR)(PERIPHERAL_VIRTUAL + (Value & (PERIPHERAL_WINDOW_SIZE - 1)));
+
+#endif
 }
 
 VOID
@@ -157,6 +175,20 @@ Arguments:
         Rate = BD_19200;
     }
 
+#if defined(_ARM64_)
+
+    //
+    // The line is the firmware's: transmit and receive on, nothing else
+    // changed.
+    //
+
+    UNREFERENCED_PARAMETER(Divisor);
+
+    REG(Port, UART_CR) = REG(Port, UART_CR) | CR_UARTEN | CR_TXE | CR_RXE;
+    Port->Baud = Rate;
+
+#else
+
     //
     // The divisor in 64ths: UART_CLOCK / (16 * Rate), rounded.
     //
@@ -173,6 +205,8 @@ Arguments:
     REG(Port, UART_LCRH) = LCRH_WLEN8 | LCRH_FEN;
     REG(Port, UART_CR) = CR_UARTEN | CR_TXE | CR_RXE;
     Port->Baud = Rate;
+
+#endif
 }
 
 USHORT
@@ -215,9 +249,11 @@ Arguments:
 {
     ULONG Count = TIMEOUT_COUNT;
 
-    if ((Port->Flags & PORT_SAVED) != 0) {
-        return;
-    }
+    //
+    // (PORT_SAVED is set while the debugger has the port: xxkdsup.c, KdCompSave.
+    // This package took it for a port the debugger must leave alone and sent
+    // nothing then, which was whenever the debugger had something to send.)
+    //
 
     while (((REG(Port, UART_FR) & FR_TXFF) != 0) && (--Count != 0)) {
         NOTHING;
@@ -259,7 +295,7 @@ Return Value:
     ULONG Count;
     ULONG Data;
 
-    if ((Port->Address == NULL) || ((Port->Flags & PORT_SAVED) != 0)) {
+    if (Port->Address == NULL) {
         return CP_GET_NODATA;
     }
 
@@ -295,7 +331,15 @@ Routine Description:
 --*/
 
 {
+#if defined(_ARM64_)
+
+    return (BOOLEAN)((ULONG_PTR)Address >= HAL_VA_START);
+
+#else
+
     return (BOOLEAN)(CpWindowAddress(Address) == (PUCHAR)COM1_PORT);
+
+#endif
 }
 
 //
