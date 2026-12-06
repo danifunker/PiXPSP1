@@ -86,7 +86,7 @@ WCHAR DebugBuffer[512];
 
 static const ULONG BlArm64ArenaSizes[] = { 256, 128, 96, 64, 48 };
 
-#define ARENA_EXTRA_TABLES 64
+#define ARENA_EXTRA_TABLES (64 + (ULONG)(HAL_VA_SIZE >> PDI_SHIFT))
 
 #define EFI_PAGE_SHIFT_4K 12
 

@@ -227,6 +227,22 @@ HalpMapEarly (
     IN BOOLEAN Device
     );
 
+PVOID
+HalpMapFrameBuffer (
+    IN ULONG64 PhysicalAddress,
+    IN ULONG64 NumberOfBytes
+    );
+
+BOOLEAN
+HalpInitializeDisplay0 (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    );
+
+BOOLEAN
+HalpInitializeDisplay1 (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    );
+
 BOOLEAN
 HalpReadFirmwareTables (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock

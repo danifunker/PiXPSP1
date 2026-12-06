@@ -2,6 +2,7 @@ LIBRARY HAL
 
 EXPORTS
 
+    HalAcquireDisplayOwnership
     HalAllocateCrashDumpRegisters
     HalAllProcessorsStarted
     HalCalibratePerformanceCounter
@@ -17,11 +18,13 @@ EXPORTS
     HalInitializeProcessor
     HalInitSystem
     HalProcessorIdle
+    HalQueryDisplayParameters
     HalQueryRealTimeClock
     HalReportResourceUsage
     HalRequestIpi
     HalReturnToFirmware
     HalSetBusDataByOffset
+    HalSetDisplayParameters
     HalSetEnvironmentVariable
     HalSetProfileInterval
     HalSetRealTimeClock

@@ -9,6 +9,10 @@
 #   A64KRN_STANDIN_LIBS=1 ...        put the stand-ins' import libraries in the mirror over whatever is there
 #   A64KRN_STANDIN_HAL=1 ...         the stand-in HAL though the real one (build/make-xplib.sh base/hals/halarm64)
 #                                    is built; the real one is used when it is there
+#   A64KRN_STANDIN_VID=1 ...         the stand-in boot video driver (it prints what the kernel displays on the serial port)
+#                                    though the real one (build/make-xplib.sh base/boot/bootvid/daytona) is built
+# The machine has a display (QEMU's ramfb, which the firmware drives as a frame buffer): a picture of the
+# screen at the end of the run is in the test's directory, screen.png (screen.ppm if there is no pnmtopng).
 # The disk is one image attached twice (a virtio disk for the firmware and the loader, a SCSI disk on an LSI
 # 53C810 for the kernel), and the hive gets the entries of disk.reg: needs sfdisk, mtools and hivexregedit.
 # qemu.cmd in the test's directory is the command line, for a debugger's run of the same machine.
@@ -39,7 +43,8 @@ mkdir -p "$W6/tools/a64krn" && cp "$HERE/stand.c" "$W6/tools/a64krn/"
 cd "$W6/build" && . ./arch.sh
 W="$(cd ../.. && pwd)"
 REALHAL=0; [ -f "$W6/obj/xp/image/hal.dll" ] && [ "${A64KRN_STANDIN_HAL:-0}" != 1 ] && REALHAL=1
-docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -e REALHAL=$REALHAL -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+REALVID=0; [ -f "$W6/obj/xp/image/bootvid.dll" ] && [ "${A64KRN_STANDIN_VID:-0}" != 1 ] && REALVID=1
+docker run --rm -e FORCE="${A64KRN_STANDIN_LIBS:-0}" -e REALHAL=$REALHAL -e REALVID=$REALVID -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -v "$T/out":/out -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh > /tmp/msvc.log 2>&1
 cl -nologo -c -Zl -GS- -O2 -Fo/tmp/stand.obj /work/RASPI/tools/a64krn/stand.c > /out/stand.log 2>&1 || { cat /out/stand.log; exit 1; }
@@ -55,6 +60,7 @@ for d in "hal Hal|Ke" "kdcom Kd" "bootvid Vid"; do set -- $d
   L=/work/RASPI/obj/xp/lib/$1.lib
   # (the real HAL, when it is built and not put aside: its own import library stays)
   if [ $1 = hal ] && [ "$REALHAL" = 1 ]; then rm -f /work/RASPI/obj/xp/lib/hal.lib.standin; continue; fi
+  if [ $1 = bootvid ] && [ "$REALVID" = 1 ]; then rm -f /work/RASPI/obj/xp/lib/bootvid.lib.standin; continue; fi
   if [ ! -f $L ] || [ -f $L.standin ] || [ "$FORCE" = 1 ]; then cp /out/$1.lib $L && : > $L.standin; fi
 done
 link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefaultlib \
@@ -64,6 +70,7 @@ link -nologo -driver -machine:arm64 -subsystem:native -entry:StandEntry -nodefau
 (cd "$W6/build" && bash make-xpkernel.sh up) > "$T/kernel.log" 2>&1 || { tail -30 "$T/kernel.log"; exit 1; }
 cp "$W6/obj/xp/kernel/up/ntoskrnl.exe" "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALHAL = 1 ] && cp "$W6/obj/xp/image/hal.dll" "$S/hal.dll"
+[ $REALVID = 1 ] && cp "$W6/obj/xp/image/bootvid.dll" "$S/bootvid.dll"
 # (and of user mode what is built: ntdll, which the kernel maps in phase 1; the session manager)
 for f in ntdll.dll smss.exe; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
@@ -86,7 +93,14 @@ dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 
 rm -f "$T/ser.log"
 # (the command line is kept, for a debugger's run of the same machine: qemu.cmd)
-printf 'exec qemu-system-aarch64 -M virt -cpu cortex-a72 -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -serial file:%s -display none -D %s %s "$@"\n' \
-    "$D" "$D" "$T/ser.log" "$T/qemu.log" "${A64KRN_QEMU:-}" > "$T/qemu.cmd"
-timeout "${A64KRN_SECONDS:-40}" bash "$T/qemu.cmd" > "$T/qemu.out" 2>&1
+printf 'exec qemu-system-aarch64 -M virt -cpu cortex-a72 -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -device ramfb -monitor unix:%s,server,nowait -serial file:%s -display none -D %s %s "$@"\n' \
+    "$D" "$D" "$T/mon.sock" "$T/ser.log" "$T/qemu.log" "${A64KRN_QEMU:-}" > "$T/qemu.cmd"
+rm -f "$T/screen.ppm" "$T/screen.png" "$T/mon.sock"
+bash "$T/qemu.cmd" > "$T/qemu.out" 2>&1 &
+QPID=$!
+sleep "${A64KRN_SECONDS:-40}"
+# (the picture of the screen, then the end of the machine: by its monitor)
+perl -MIO::Socket::UNIX -e '$s = IO::Socket::UNIX->new(Peer => $ARGV[0]) or exit 1; print $s "screendump $ARGV[1]\n"; sleep 2; print $s "quit\n"; sleep 1' "$T/mon.sock" "$T/screen.ppm" > /dev/null 2>&1
+sleep 1; kill $QPID 2> /dev/null; wait $QPID 2> /dev/null
+[ -f "$T/screen.ppm" ] && command -v pnmtopng > /dev/null && pnmtopng "$T/screen.ppm" > "$T/screen.png" 2> /dev/null
 tr -d '\r' < "$T/ser.log" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g; s/\x1b\[=3h//g' | grep -av "^\s*$" | sed -n '/BdsDxe: starting/,$p' | cut -c1-200 | tail -${A64KRN_LINES:-60}
