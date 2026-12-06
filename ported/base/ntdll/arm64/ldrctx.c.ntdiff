@@ -1,0 +1,13 @@
+#ntdiff nt/base/ntdll/amd64/ldrctx.c
+#crlf
+=1 1 52
++    //
++    // (the start address a new thread is made with is in x0, for the thunk
++    // of the base DLL at its program counter: base\client\arm64)
++    //
++
++    Context->X0 += Diff;
+=1 54 22
++    Context->X0 = (ULONG64)CorExeMain;
++}
++

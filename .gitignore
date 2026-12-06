@@ -1320,3 +1320,5 @@ kernel/rtl/arm64/chandler.c
 /drivers/symc810/symscam.h
 /drivers/symc810/symsiop.h
 /drivers/symc810/symc810.rc
+/ported/base/ntdll/arm64/ldrctx.c
+/ported/base/published/winbase.w

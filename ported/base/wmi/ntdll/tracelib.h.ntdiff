@@ -1,7 +1,7 @@
 #ntdiff nt/base/wmi/ntdll/tracelib.h
 #crlf
 =1 1 72
-+#elif defined(_ARM_)
++#elif defined(_ARM_) || defined(_ARM64_)
 +//
 +// ARM user mode has no cycle counter of its own (the PMU's is the kernel's):
 +// the interrupt time of the shared user data, which counts 100ns units and

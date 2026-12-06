@@ -260,8 +260,13 @@ function command(cmd,    a, n, f, i) {
     # (also by the path of the copy a component keeps: $(UTILDIR)\perl of multimedia\danim\makefil0)
     if (tolower(a[1]) ~ /(^|\/)perl(\.exe)?$/)
         return "PERLIO=:crlf perl " substr(cmd, length(a[1]) + 2)
-    if (a[1] == "shfusion2")
-        return "nmk_shfusion2 " substr(cmd, 11)
+    if (a[1] == "shfusion2") {
+        # (an option of the script after the redirection, SetStubsFile('file') of winbase.h: one word
+        # to the shell)
+        cmd = substr(cmd, 11)
+        gsub(/[A-Za-z_]+\('[^']*'\)/, "\"&\"", cmd)
+        return "nmk_shfusion2 " cmd
+    }
     if (a[1] == "hsplit")
         return "nmk_hsplit " substr(cmd, 8)
     if (tolower(a[1]) ~ /\.bat$/)

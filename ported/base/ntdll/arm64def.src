@@ -1,0 +1,42 @@
+;
+; The exports of ntdll for ARM64 (ntdll\amd64def.src): the run-time library parts of the machine (the
+; unwinder, exception dispatch, the function tables, the context capture and restore), the C run-time
+; entries of the compiler, and the interlocked functions, which the compiler of this build calls by
+; name where older ones expanded them in line.
+;
+    RtlCopyMemory
+    RtlPcToFileHeader
+    RtlRestoreContext
+    RtlLookupFunctionEntry
+    RtlVirtualUnwind
+    RtlUnwindEx
+    __C_specific_handler
+    _local_unwind
+
+    RtlAddFunctionTable
+    RtlInstallFunctionTableCallback
+    RtlDeleteFunctionTable
+    RtlGetFunctionTableListHead
+
+    __chkstk
+    _setjmp
+    _setjmpex
+    longjmp
+    _InterlockedIncrement
+    _InterlockedDecrement
+    _InterlockedExchange
+    _InterlockedExchangeAdd
+    _InterlockedCompareExchange
+    _InterlockedAnd
+    _InterlockedOr
+    _InterlockedXor
+    _InterlockedIncrement64
+    _InterlockedDecrement64
+    _InterlockedExchange64
+    _InterlockedExchangeAdd64
+    _InterlockedCompareExchange64
+    _InterlockedAnd64
+    _InterlockedOr64
+    _InterlockedXor64
+    _InterlockedExchangePointer
+    _InterlockedCompareExchangePointer
