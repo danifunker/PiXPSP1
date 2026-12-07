@@ -17,6 +17,8 @@
 #   A64KRN_STANDIN_KD=1 ...          the stand-in kdcom though the real one (build/make-xplib.sh base/boot/kdcom) is built
 #   A64KRN_OPTIONS="/DEBUG" ...      more load options of the system (boot.ini)
 #   A64KRN_INITIAL=ehtest.exe ...   a test program in the place of winlogon.exe, the initial command of the session manager
+#   A64KRN_SETUP="pixpsetup.exe User"   a boot with setup in progress: the LSA and SAM make their databases, and winlogon
+#                                    runs this as the setup command (the hive's own is that of GUI setup, "setup -newsetup")
 #                                    (a fixture of the test: the system stops when the program ends; its files stay on the disk)
 #   A64KRN_STANDIN_VID=1 ...         the stand-in boot video driver (it prints what the kernel displays on the serial port)
 #                                    though the real one (build/make-xplib.sh base/boot/bootvid/daytona) is built
@@ -52,6 +54,10 @@ bash "$HERE/mkhives.sh" "$T/hives" || exit 1
 cp "$T/hives/SOFTWARE" "$S/config/software" && cp "$T/hives/DEFAULT" "$S/config/default" || exit 1
 # (the test's own registry entries: the boot-start drivers of the disk path, disk.reg)
 hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$HERE/disk.reg" || { echo "a64krn: disk.reg not merged (hivexregedit)"; exit 1; }
+if [ -n "${A64KRN_SETUP:-}" ]; then
+    printf 'Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\Setup]\r\n"SetupType"=dword:00000001\r\n"SystemSetupInProgress"=dword:00000001\r\n"CmdLine"="%s"\r\n' "$A64KRN_SETUP" > "$T/setup.reg"
+    hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$T/setup.reg" || { echo "a64krn: the setup state not merged (hivexregedit)"; exit 1; }
+fi
 cp "$W6/obj/xp/image/osloader.efi" "$T/esp/EFI/BOOT/BOOTAA64.EFI"
 printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\r\n[operating systems]\r\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="PiXP on ARM64 (kernel test)" /fastdetect %s\r\n' "${A64KRN_OPTIONS:-}" > "$T/esp/boot.ini"
 
@@ -112,7 +118,7 @@ if [ -n "${A64KRN_INITIAL:-}" ]; then
     cp "$W6/obj/xp/image/$A64KRN_INITIAL" "$S/winlogon.exe" || exit 1
     perl -e 'open my $h, "+<:raw", $ARGV[0] or die; read $h, my $d, 0x40; my $o = unpack("V", substr($d, 0x3c, 4)); seek $h, $o + 24 + 68, 0; print $h pack("v", 2)' "$S/winlogon.exe" || exit 1
 fi
-for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat watchdog dxapi dxg dxgthk videoprt efifb; do
+for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat watchdog dxapi dxg dxgthk videoprt efifb ksecdd npfs null; do
     [ -f "$W6/obj/xp/image/$d.sys" ] && cp "$W6/obj/xp/image/$d.sys" "$S/drivers/"
 done
 

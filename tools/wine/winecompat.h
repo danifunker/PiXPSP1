@@ -22,6 +22,44 @@ void __cdecl __va_start(char **, ...);
 #define _crt_va_end(ap)      ((void)(ap = (char *)0))
 #define _crt_va_copy(d, s)   ((void)((d) = (s)))
 
+#if defined(_MSC_VER) && defined(_M_ARM64) && !defined(RC_INVOKED)
+
+/* (the same for ARM64: slots of eight bytes, and an argument larger than sixteen bytes is passed
+   by reference) */
+
+void __cdecl __va_start(char **, ...);
+
+#define _WC_SLOTSIZEOF(t)   ((sizeof(t) + 7) & ~7)
+#define _WC_APALIGN(t, ap)  (((char *)0 - (ap)) & (__alignof(t) - 1))
+
+#define _crt_va_start(ap, v) ((void)(__va_start(&ap, &(v), _WC_SLOTSIZEOF(v), __alignof(v), &(v))))
+#define _crt_va_arg(ap, t)   ((sizeof(t) > (2 * sizeof(__int64))) \
+                                  ? **(t **)((ap += sizeof(__int64)) - sizeof(__int64)) \
+                                  : *(t *)((ap += _WC_SLOTSIZEOF(t) + _WC_APALIGN(t, ap)) - _WC_SLOTSIZEOF(t)))
+#define _crt_va_end(ap)      ((void)(ap = (char *)0))
+#define _crt_va_copy(d, s)   ((void)((d) = (s)))
+
+#endif
+
+#endif
+
+#if defined(_MSC_VER) && defined(_M_ARM64) && !defined(RC_INVOKED)
+
+/* (the same for ARM64: slots of eight bytes, and an argument larger than sixteen bytes is passed
+   by reference) */
+
+void __cdecl __va_start(char **, ...);
+
+#define _WC_SLOTSIZEOF(t)   ((sizeof(t) + 7) & ~7)
+#define _WC_APALIGN(t, ap)  (((char *)0 - (ap)) & (__alignof(t) - 1))
+
+#define _crt_va_start(ap, v) ((void)(__va_start(&ap, &(v), _WC_SLOTSIZEOF(v), __alignof(v), &(v))))
+#define _crt_va_arg(ap, t)   ((sizeof(t) > (2 * sizeof(__int64))) \
+                                  ? **(t **)((ap += sizeof(__int64)) - sizeof(__int64)) \
+                                  : *(t *)((ap += _WC_SLOTSIZEOF(t) + _WC_APALIGN(t, ap)) - _WC_SLOTSIZEOF(t)))
+#define _crt_va_end(ap)      ((void)(ap = (char *)0))
+#define _crt_va_copy(d, s)   ((void)((d) = (s)))
+
 #endif
 
 #endif

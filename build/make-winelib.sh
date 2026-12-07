@@ -91,12 +91,16 @@ MODULE=$(mkvar MODULE | tr -d " "); NAME=${MODULE%.*}; EXT=${MODULE##*.}
 SOURCES=$(mkvar SOURCES); [ -n "$SOURCES" ] || SOURCES=$(mkvar C_SRCS)
 IMPORTS="$(mkvar IMPORTS) $(mkvar DELAYIMPORTS)"
 echo ">> $MOD ($MODULE of Wine $(cat $WS/VERSION | sed "s/.* //"))"
+# (the machine: its defines, and the C run-time libraries an image links, the import library of msvcrt.dll
+# and the C run-time of ntdll for what that lacks; the ARM64 build has both among the libraries of the port)
+ADEF="-D_ARM_ -D__arm__" UCRT=/work/RASPI/obj/um/msvcrt.lib KCRT=/work/RASPI/obj/libcntpr.lib
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then ADEF="-D_ARM64_ -D__aarch64__" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
 # the options: as the images of the port (no default libraries, Thumb-2), the headers of Wine, its
 # sources marked as such, no trace and debug messages (errors and fixmes stay: winecrt0 prints them)
 GM=/work/winegen/mod/$MOD
 INC="-I$D -I$GM -I$WS/include -I/work/winegen/include -I$WS/include/msvcrt"
 for l in $XLIBS; do INC="$INC -I$WS/$l"; done
-DEFS="-D__WINESRC__ -D_ARM_ -D__arm__ -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
+DEFS="-D__WINESRC__ $ADEF -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
 # (what the configure of Wine gives the users of one of its libraries: ZLIB_PE_CFLAGS)
 for l in $XLIBS; do case $l in libs/zlib) DEFS="$DEFS -DFAR= -DZ_SOLO" ;; esac; done
 # (TOMCRYPT_PE_CFLAGS, and the EXTRADEFS of the library itself: its sources and those of rsaenh; the
@@ -168,7 +172,7 @@ if [ -f $D/$NAME.spec ]; then
     # MSXML, enduser\stuff\msxml2, and nothing imports the DLL by name. The import library stood in its place
     # on 2026-11-26 and wmic.exe was left without CLSID_DOMDocument2)
     ILO=$IL; case $NAME in msxml2) ILO=$T ;; esac
-    lib -nologo -machine:arm -def:$T/$NAME.def -name:$MODULE -out:$ILO/$NAME.lib > $T/implib.err 2>&1 || { cat $T/implib.err; exit 1; }
+    lib -nologo -machine:$MACH -def:$T/$NAME.def -name:$MODULE -out:$ILO/$NAME.lib > $T/implib.err 2>&1 || { cat $T/implib.err; exit 1; }
     [ $ILO != $IL ] || echo "   wrote obj/xp/lib/$NAME.lib (import library)"
     DEFA=-def:$T/$NAME.def
 fi
@@ -178,7 +182,7 @@ fi
 FWDL=
 for d in $(sed -n "s/^ *[A-Za-z_0-9@?]*=\([A-Za-z_0-9]*\)\.[A-Za-z_0-9@?]*.*/\1/p" $T/$NAME.def 2>/dev/null | sort -u); do
     { echo "LIBRARY $d"; echo "EXPORTS"; sed -n "s/^ *[A-Za-z_0-9@?]*=$d\.\([A-Za-z_0-9@?]*\).*/    \1/p" $T/$NAME.def | sort -u; } > $T/fwd_$d.def
-    lib -nologo -machine:arm -def:$T/fwd_$d.def -name:$d.dll -out:$T/fwd_$d.lib > $T/fwd_$d.err 2>&1 && FWDL="$FWDL $T/fwd_$d.lib"
+    lib -nologo -machine:$MACH -def:$T/fwd_$d.def -name:$d.dll -out:$T/fwd_$d.lib > $T/fwd_$d.err 2>&1 && FWDL="$FWDL $T/fwd_$d.lib"
 done
 # the import libraries of the port for what it imports, and the C run-time
 LIBS=
@@ -192,7 +196,7 @@ done
 # own import library: GetErrorInfo of ole32, PRIVATE in its .def)
 for d in $(awk -v m=$NAME "tolower(\$1) == tolower(m) { print \$3 }" /work/RASPI/tools/wine/imports.txt | sort -u); do
     { echo "LIBRARY $d"; echo "EXPORTS"; awk -v m=$NAME -v d=$d "tolower(\$1) == tolower(m) && \$3 == d { print \"    \" \$2 }" /work/RASPI/tools/wine/imports.txt; } > $T/imports_$d.def
-    lib -nologo -machine:arm -def:$T/imports_$d.def -name:$d.dll -out:$T/imports_$d.lib > $T/imports_$d.err 2>&1 && LIBS="$LIBS $T/imports_$d.lib"
+    lib -nologo -machine:$MACH -def:$T/imports_$d.def -name:$d.dll -out:$T/imports_$d.lib > $T/imports_$d.err 2>&1 && LIBS="$LIBS $T/imports_$d.lib"
 done
 # (the DLLs of DELAYIMPORTS loaded when first called, as Wine links them: -delayload of each the port has
 # an import library of, with the helper of the port, base\delayload, ahead of the one in winecrt0)
@@ -200,9 +204,9 @@ DLF=; DLH=
 for i in $(mkvar DELAYIMPORTS); do f=$(find $IL -maxdepth 1 -iname "$i.lib" | head -1); [ -z "$f" ] || DLF="$DLF -delayload:$i.dll"; done
 [ -z "$DLF" ] || DLH=$(find $IL -maxdepth 1 -iname delayload.lib | head -1)
 case $EXT in exe) KIND="-entry:__wine_spec_exe_entry -subsystem:console" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
-link -nologo -machine:arm -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
+link -nologo -machine:$MACH -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
      $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $XL $T/winecrt0.lib $RES $LIBS $FWDL \
-     /work/RASPI/obj/um/msvcrt.lib /work/RASPI/obj/libcntpr.lib > $T/link.err 2>&1
+     $UCRT $KCRT > $T/link.err 2>&1
 cp $T/link.err $IMG/$NAME.link.err
 tr -d "\r" < $T/link.err | grep -E "LNK2001|LNK2019" | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved
 [ -s $IMG/$NAME.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/$NAME.unresolved | cut -c1-900)"

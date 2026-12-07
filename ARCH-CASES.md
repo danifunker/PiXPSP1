@@ -433,3 +433,28 @@ export list, the side-by-side store's name for the architecture.
 - **The test disk** is an installed system (`disk.reg`: no setup in progress, product type `WinNT`), has
   every image that links with nothing unresolved, and the fonts. On it the session manager starts csrss
   and winlogon, and winlogon runs; it cannot start a process yet (`sxs.dll` is not built).
+- **The frame buffer is not device memory**: `drivers/efifb` mapped the firmware's frame buffer with
+  MmNonCached, which on ARM64 is device memory (MAIR attribute 5), and there a store that is not aligned
+  is an alignment fault: the first text the display driver drew stopped the system, 0x1E with 80000002 in
+  RtlMoveMemory. It asks for VIDEO_MEMORY_SPACE_P6CACHE now (MmWriteCombined: normal memory, not cached).
+  Any driver that copies to a mapping of MmMapIoSpace(MmNonCached) with RtlCopyMemory has the same fault
+  waiting; registers are read and written with the HAL's aligned accessors and are not affected.
+- **The version stamp of an image** (`ntver` of `build/msvc.sh`, `tools/pe2img -version -misc`) took PE32
+  alone and failed, unseen, on every ARM64 image: all kept the linker's subsystem version 6.02, and the
+  kernel, which reports its own image's as the version of NT, said 6.2. `pe2img` takes PE32+ for these two
+  options now (the data directories are 16 bytes further on); `scratch/a64/restamp.sh` stamped the images
+  linked before. A mix of stamped and unstamped images shows as error 193 from CreateProcess.
+- **Modules of Wine** (`build/make-winelib.sh`): the machine of the link and of the import libraries is
+  msvc.sh's, the defines are `_ARM64_`/`__aarch64__`, the C run-time libraries those of `obj/xp/lib`;
+  `tools/wine/winecompat.h` has Microsoft C's variable arguments for ARM64 (slots of 8 bytes, an argument
+  over 16 bytes by reference); Wine's `winnt.h` wrote its 128-bit shift and multiply with `__int128`,
+  which Microsoft C has not (`third_party/wine/patches/winnt-msvc-arm64-128.patch`: `__umulh`).
+  `cabinet.dll` is the first one built.
+- **setupapi**: the suffixes of ARM64 for INF sections and source disks (`pszNtArm64Suffix`,
+  `pszArm64SrcDiskSuffix`) were declared and used but not defined (infload.c).
+- **The test disk, 2026-12-06**: `ksecdd.sys` (the LSA takes its random numbers of it), `npfs.sys` (the
+  endpoints of RPC over named pipes) and `null.sys` are on it. services.exe and lsass.exe start. An
+  installed system needs the databases of the LSA and SAM, which a boot with setup in progress makes:
+  `A64KRN_SETUP="pixpsetup.exe User"` of `tools/a64krn/run.sh` is such a boot, and pixpsetup runs to its
+  end in it; the profiles, the accounts and the logon wait for the shell's DLLs (comctl32, shlwapi,
+  shell32), which msgina.dll and userenv's InitializeProfiles load.

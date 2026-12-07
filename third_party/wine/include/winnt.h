@@ -7672,8 +7672,22 @@ DWORD64 _umul128(DWORD64,DWORD64,DWORD64*);
 # endif
 #endif
 
-#if (defined(__x86_64__) && !defined(_MSC_VER)) || defined(__aarch64__) || defined(__arm64ec__)
+#if defined(__aarch64__) && defined(_MSC_VER)
+unsigned __int64 __umulh(unsigned __int64,unsigned __int64);
+#pragma intrinsic(__umulh)
 static FORCEINLINE DWORD64 ShiftRight128( DWORD64 lo, DWORD64 hi, BYTE shift )
+{
+    return shift ? (lo >> shift) | (hi << (64 - shift)) : lo;
+}
+
+static FORCEINLINE DWORD64 UnsignedMultiply128( DWORD64 a, DWORD64 b, DWORD64 *hi )
+{
+    *hi = __umulh( a, b );
+    return a * b;
+}
+#elif (defined(__x86_64__) && !defined(_MSC_VER)) || defined(__aarch64__) || defined(__arm64ec__)
+static FORCEINLINE DWORD64 ShiftRight128(
+ DWORD64 lo, DWORD64 hi, BYTE shift )
 {
     return ((unsigned __int128)hi << 64 | lo) >> shift;
 }

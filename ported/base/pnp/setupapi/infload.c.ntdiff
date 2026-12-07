@@ -3,4 +3,7 @@
 =1 1 185
 +CONST TCHAR pszNtArmSuffix[]                    = DISTR_INF_NTARM_SUFFIX,
 +            pszArmSrcDiskSuffix[]               = DISTR_INF_SRCDISK_SUFFIX_ARM;
++
++CONST TCHAR pszNtArm64Suffix[]                  = DISTR_INF_NTARM64_SUFFIX,
++            pszArm64SrcDiskSuffix[]             = DISTR_INF_SRCDISK_SUFFIX_ARM64;
 =1 185 5962
