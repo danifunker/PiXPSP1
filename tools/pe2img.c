@@ -43,6 +43,11 @@ static long pesize;
 static uint8_t *nt, *opt, *sec;
 static uint32_t nsec, imagebase;
 
+/* The data directories: at 96 in the optional header of PE32, at 112 in that of PE32+ (an image of ARM64),
+   which -version and -misc take as well: the fields they set before the directories are at the same places. */
+static uint32_t dd = 96;
+static int plus;
+
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static uint16_t rd16(const uint8_t *p) { return p[0] | p[1] << 8; }
 static void wr32(uint8_t *p, uint32_t v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
@@ -65,7 +70,8 @@ static void readpe(const char *name)
     if (rd32(nt) != 0x4550) die("not a PE image");
     nsec = rd16(nt + 6);
     opt = nt + 24;
-    if (rd16(opt) != 0x10b) die("not a PE32 image");
+    if (rd16(opt) == 0x20b && plus) dd = 112;
+    else if (rd16(opt) != 0x10b) die("not a PE32 image");
     imagebase = rd32(opt + 28);
     sec = opt + rd16(nt + 20);
 }
@@ -206,11 +212,11 @@ static void miscname(uint8_t *m, const char *name)
 
 static void misc(const char *name)
 {
-    uint32_t dbg = rd32(opt + 96 + 6 * 8), n = rd32(opt + 96 + 6 * 8 + 4) / 28, i, k = 0, cv = 0;
+    uint32_t dbg = rd32(opt + dd + 6 * 8), n = rd32(opt + dd + 6 * 8 + 4) / 28, i, k = 0, cv = 0;
     long o = nt - pe;
     uint8_t *d = 0, *s, *m;
 
-    if (rd32(opt + 96 + 4 * 8 + 4)) die("the image has a certificate");
+    if (rd32(opt + dd + 4 * 8 + 4)) die("the image has a certificate");
     if (!(pe = realloc(pe, pesize + MISC_SIZE))) die("out of memory");
     nt = pe + o;
     opt = nt + 24;
@@ -238,7 +244,7 @@ static void misc(const char *name)
     wr32(m + 12, 4);                            /* IMAGE_DEBUG_TYPE_MISC */
     wr32(m + 16, MISC_SIZE);
     wr32(m + 24, pesize);
-    wr32(opt + 96 + 6 * 8 + 4, k * 28);
+    wr32(opt + dd + 6 * 8 + 4, k * 28);
     m = pe + pesize;
     memset(m, 0, MISC_SIZE);
     wr32(m, 1);                                 /* IMAGE_DEBUG_MISC_EXENAME */
@@ -257,6 +263,7 @@ static int fixup(int argc, char **argv)
         if (!strcmp(argv[i], "-version") && i + 2 < argc) v = argv[++i];
         else if (!strcmp(argv[i], "-misc")) m = 1;
         else die(USAGE);
+    plus = 1;
     readpe(name);
     if (v) {
         if (sscanf(v, "%u.%u", &major, &minor) != 2) die("the version is major.minor");
