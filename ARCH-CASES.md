@@ -410,3 +410,26 @@ export list, the side-by-side store's name for the architecture.
   loader lock held that way and the second thread of csrss waited for it for ever.
 - **The test** (`sdktools\ehtest`, run as the initial command of the session manager: `A64KRN_INITIAL=ehtest.exe`):
   eight of eight, the first Win32 program of the ARM64 build to run to its end.
+
+## ARM64: winlogon starts (2026-12-06)
+
+- **`rtl\arm64\trampoln.asm`, KiUserCallbackDispatcher**: the two prologue lines that describe the callout
+  frame to the unwinder are before the entry point now (`KiUserCallbackDispatch`, with
+  `KiUserCallbackDispatcher` as an alternate entry after them). The stack allocation among them is an
+  instruction on ARM64, and the routine, entered at its first line, read the frame sixteen bytes low: the
+  first callback win32k ever made (into user32, while winlogon loaded it) called a function of the table by
+  a number that was text.
+- **kernel32 `process.c`, `vdm.c`; basesrv `srvsxs.c`**: an image of machine ARM64 is of processor
+  architecture ARM64 (CreateProcess ended the new process with "No mapping for ImageInformation.Machine"),
+  a 64-bit binary, and has a default activation context named `arm64`.
+- **Link maps have 64-bit addresses**: `tools/xpdefdeco.pl` (the C++ names of a DLL's exports, and its jump
+  is ARM64's), `xpownfirst.pl` (the operators new and delete of the component before msvcrt's, by their
+  64-bit names too) and `xpsrcorder.pl` (the order of the initializers) read eight hex digits and found
+  nothing. Images linked before this may have the C run-time's operator new where the CD's has the
+  component's own, and their static initializers in another order: a relink of the whole set is due.
+- **`build/make-xplib.sh`**: `-Zc:tlsGuards-` (as the kernel's options have it); a library of a published
+  directory named in OBJLIBFILES is the one at the top of the libraries (`svcguid.lib` of
+  `make-xpguidlibs.sh`, which has GUID_FinalizerCID, before the smaller one of `enduser\stuff\svcguid`).
+- **The test disk** is an installed system (`disk.reg`: no setup in progress, product type `WinNT`), has
+  every image that links with nothing unresolved, and the fonts. On it the session manager starts csrss
+  and winlogon, and winlogon runs; it cannot start a process yet (`sxs.dll` is not built).

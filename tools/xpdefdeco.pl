@@ -14,7 +14,7 @@ my ($map, $def, $asm) = @ARGV;
 my (%pub, %deco);
 open(my $m, '<', $map) or exit 0;
 while (<$m>) {
-    next unless /^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+[0-9a-f]{8}\s/;
+    next unless /^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+[0-9a-f]{8}(?:[0-9a-f]{8})?\s/;
     my $s = $1; $pub{$s} = 1;
     push @{$deco{$1}}, $s if $s =~ /^\?([A-Za-z_]\w*)\@\@Y/;
 }
@@ -40,7 +40,9 @@ if (defined $asm && @thunk) {
     print $a "; the C++ names of exports by name, for the import library (tools/xpdefdeco.pl)\n";
     for (@thunk) {
         my ($dn, $name) = @$_;
-        print $a "        AREA    |.text|, CODE, READONLY, THUMB\n        EXPORT  |$dn|\n        IMPORT  $name\n|$dn| PROC\n        b.w     $name\n        ENDP\n\n";
+        # (ARM64, the A of the build: no Thumb attribute, and the branch of the machine)
+        if (($ENV{A} // "") eq "arm64") { print $a "        AREA    |.text|, CODE, READONLY\n        EXPORT  |$dn|\n        IMPORT  $name\n|$dn| PROC\n        b       $name\n        ENDP\n\n"; }
+        else { print $a "        AREA    |.text|, CODE, READONLY, THUMB\n        EXPORT  |$dn|\n        IMPORT  $name\n|$dn| PROC\n        b.w     $name\n        ENDP\n\n"; }
     }
     print $a "        END\n";
 }

@@ -54,3 +54,14 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\efifb\Device0]
 "InstalledDisplayDrivers"=hex(7):66,00,72,00,61,00,6d,00,65,00,62,00,75,00,66,00,00,00,00,00
 "VgaCompatible"=dword:00000000
+
+; (the test disk is an installed system, not one in GUI setup: with the hive's SetupType winlogon runs the
+; setup command, which is not there, and restarts. Out of setup the kernel checks the product type against
+; the license data, and compares the name by case: WinNT, as setup leaves it)
+[HKEY_LOCAL_MACHINE\SYSTEM\Setup]
+"SetupType"=dword:00000000
+"SystemSetupInProgress"=dword:00000000
+"CmdLine"=""
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\ProductOptions]
+"ProductType"="WinNT"

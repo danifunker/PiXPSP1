@@ -24,7 +24,7 @@ my (%want, @other);
 opendir(my $d, $img) or die "xpsrcorder: $img: $!\n";
 for my $m (sort grep { /\.map$/i } readdir $d) {
     open(my $h, "<", "$img/$m") or next; my %objs;
-    while (<$h>) { $objs{$1} = 1 if /\$initializer\$\S*\s+[0-9a-f]{8}\s+(?:f\s+)?(?:i\s+)?objs:(\S+)/i }
+    while (<$h>) { $objs{$1} = 1 if /\$initializer\$\S*\s+[0-9a-f]{8}(?:[0-9a-f]{8})?\s+(?:f\s+)?(?:i\s+)?objs:(\S+)/i }
     next unless keys %objs >= 2;
     (my $stem = lc $m) =~ s/\.map$//;
     my $c = $owner{$stem};

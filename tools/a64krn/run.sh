@@ -43,6 +43,9 @@ CD=$PIXP_BUILD/xpcd/files
 # (and the tables kernel32 maps when it starts: without unicode.nls no Win32 DLL loads)
 for f in c_1252.nls c_437.nls l_intl.nls unicode.nls locale.nls sortkey.nls sorttbls.nls ctype.nls; do cp "$CD/$f" "$S/" || exit 1; done
 cp "$CD/vgaoem.fon" "$T/esp/WINDOWS/SYSTEM/" || exit 1
+# (the fonts of the CD, which the SOFTWARE hive names: win32k loads them when the Win32 subsystem starts)
+mkdir -p "$T/esp/WINDOWS/Fonts"
+for f in "$CD"/*.[Ff][Oo][Nn] "$CD"/*.[Tt][Tt][Ff]; do [ -f "$f" ] && cp "$f" "$T/esp/WINDOWS/Fonts/"; done
 cp "$HIVE" "$S/config/system"
 # (the SOFTWARE hive and that of the default user, of the CD's setup INFs: mkhives.sh; the Win32 subsystem reads them)
 bash "$HERE/mkhives.sh" "$T/hives" || exit 1
@@ -92,6 +95,14 @@ cp "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 [ $REALKD = 1 ] && cp "$W6/obj/xp/image/kdcom.dll" "$S/kdcom.dll"
 # (and of user mode what is built: ntdll, which the kernel maps in phase 1; the session manager)
 for f in ntdll.dll smss.exe win32k.sys framebuf.dll csrss.exe csrsrv.dll basesrv.dll winsrv.dll kernel32.dll user32.dll gdi32.dll advapi32.dll rpcrt4.dll msvcrt.dll; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
+# (and every other DLL and program of user mode that is built and linked with nothing unresolved: an image with
+# unresolved names has address zero for each and is never put on the disk)
+for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W6"/obj/xp/image/*.[Cc][Pp][Ll]; do
+    [ -f "$f" ] || continue; b=${f%.*}; n=$(basename "$f")
+    case $(echo "$n" | tr A-Z a-z) in ntoskrnl.exe|ntkrnlmp.exe|hal.dll|kdcom.dll|bootvid.dll|ehtest.exe) continue ;; esac
+    [ -s "$b.unresolved" ] && continue
+    cp "$f" "$S/$n"
+done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 # (the real drivers of the disk path, those of them that are built)
 # (a test program as the initial command: A64KRN_INITIAL)

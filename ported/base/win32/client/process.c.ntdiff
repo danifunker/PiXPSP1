@@ -9,4 +9,8 @@
 +        case IMAGE_FILE_MACHINE_THUMB:
 +        case IMAGE_FILE_MACHINE_ARMNT:
 +            a->ProcessorArchitecture = PROCESSOR_ARCHITECTURE_ARM;
++            break;
++
++        case IMAGE_FILE_MACHINE_ARM64:
++            a->ProcessorArchitecture = PROCESSOR_ARCHITECTURE_ARM64;
 =1 4009 4883
