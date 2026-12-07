@@ -34,33 +34,35 @@ PE32 only; the kernel reported NT 6.2), Wine modules for ARM64 (`build/make-wine
   (`-no-reboot`): the disk it leaves is the installed system to boot next (do not rebuild it with run.sh
   in between; boot it with `shot.sh` or `kbrk.sh`).
 
-**The current blocker:** the shell's DLLs. `msgina.dll` (winlogon: "User Interface Failure"), userenv's
-InitializeProfiles (pixpsetup: error 126, which skips the account domain and the user account) need
-`comctl32.dll`, `shlwapi.dll` and `shell32.dll`. Built on 2026-12-06: `comctl32.dll` (v5,
-`shell/comctl32/v5/multilingual`), `comctlv5.dll`, `shlwapi.dll`, `shguid.lib`/`shguidp.lib`/`ieguidp.lib`
-(`shell/lib/shguid`, `shell/lib/ieguid`: not in `build/xp-components.lst`; `out/round17.lst`). `shell32.dll`
-was building (`out/round18.lst`: tngen, sdspatch, menuband, unicpp/ntcpp, ntcpp, winnt; results in
-`out/round18.res`).
+**Reached on 2026-12-06, late:** the setup boot completes (profiles, account domain, user "User", "done"),
+and the disk it leaves boots to the **"Log On to Windows" dialog** (msgina's classic dialog). A copy of that
+disk is `tmp/a64krn/disk.installed.img`. Two general faults were fixed on the way: no C++ global object was
+constructed in images linked with msvcrt.lib (`sect_attribs.h`, see ARCH-CASES.md; check: `.CRT$XCA` and
+`.CRT$XCU` in the same section of an image's map), and the shell's DLLs (comctl32 v5, shlwapi, shell32,
+Wine's oleaut32 and usp10) are built.
+
+**The current blocker:** logging on has not been tried. Typing into the guest needs the monitor's `sendkey`
+(shot.sh only takes a picture) and a keyboard: check which input devices the ARM64 test machine has
+(`qemu.cmd` has none; the 32-bit QEMU slots use USB or PS/2) and that their drivers are built (i8042prt or
+the USB HID stack, kbdclass, mouclass).
 
 ## Next steps, in order
 
-1. Finish `shell32.dll` (resolve what `shell32.unresolved` names), then check the load-time closure:
-   `perl tools/xpimports.pl -r -s IMAGEDIR msgina.dll pixpsetup.exe` (IMAGEDIR = `work64/RASPI/obj/xp/image`),
-   and that no image of the closure has a non-empty `.unresolved`.
-2. A setup boot (`A64KRN_SETUP`), read `pixpsetup.log`: the profiles, "account domain ...", "user User,
-   member of Users". Its other errors name what is still missing (`ws2_32`/`mswsock`, `scecli`, the INF
-   files of the installation, `wininet`).
-3. Boot the disk that setup left: lsass should now pass, winlogon load msgina and show the logon. The Welcome
-   screen needs `logonui.exe` (not built); `kerberos.dll` is not built either.
-4. The v6 common controls and GDI+ assemblies (`build/make-xpasms.sh`), which pixpsetup installs through sxs.dll.
-5. A full relink of everything (`out/round8.lst` plus the later round lists, `NOCACHE=1`): three tools that
-   read link maps did nothing on ARM64 until `b6af793`. (The version stamp no longer needs it: restamp.sh.)
-6. The other Wine modules for ARM64 as they are needed (jscript, vbscript, usp10, rsaenh, msxml3: build once
-   from the whole tree, `WINE=/home/dani/pixp-src/wine bash make-winelib.sh dlls/NAME ...` in the ARM64
-   mirror, and copy `pixp-src/wine-gen/mod64/dlls/NAME` to `third_party/wine/gen/mod64/`).
-7. Commit and push `arm64` at each milestone (standing permission; never force, never other branches).
-8. Later, as the user set: reach a desktop, then the real GUI setup on ARM64, WOW64, GICv3, a board, and only
-   then re-verify the 32-bit build (shared files were changed: `ehdata.h`, `frame.cpp`, `trnsctrl.h`,
+1. Input: a keyboard and mouse for the test machine, and their drivers; then log on as "User" (blank
+   password) by `sendkey`, and follow userinit and explorer (`explorer.exe` links with two symbols
+   unresolved, DesktopV2_Build and DesktopV2_Create; `browseui.dll` and `shdocvw.dll` have unresolved symbols).
+2. The Welcome screen (a must-have): `logonui.exe` needs `duser.dll`, which needs GDI+ (not built for ARM64
+   at all: `windows/advcore/gdiplus/...`) and FirstEntrySList for ARM64 (duser `engine/base/list.inl`).
+   Then the v6 common controls and GDI+ assemblies (`build/make-xpasms.sh`), which setup installs via sxs.dll.
+3. What pixpsetup.log still names: `mswsock.dll`, `scecli.dll` (8 unresolved), `wininet.dll`, the INF files
+   of an installation (syssetup.inf). Compile failures: `ddraw` (38 files), `sclogon2` (sclgnrpc.h).
+4. A full relink of everything (`NOCACHE=1`) for the map-tool fixes of `b6af793`.
+5. The other Wine modules for ARM64 as needed (jscript, vbscript, rsaenh, msxml3: build once from the whole
+   tree, `WINE=/home/dani/pixp-src/wine bash make-winelib.sh dlls/NAME ...` in the ARM64 mirror, and copy
+   `pixp-src/wine-gen/mod64/dlls/NAME` to `third_party/wine/gen/mod64/`).
+6. Commit and push `arm64` at each milestone (standing permission; never force, never other branches).
+7. Later, as the user set: a desktop, then the real GUI setup on ARM64, WOW64, GICv3, a board, and only then
+   re-verify the 32-bit build (shared files changed: `ehdata.h`, `frame.cpp`, `trnsctrl.h`, `sect_attribs.h`,
    `make-xplib.sh`, `make-winelib.sh`, `pe2img.c`, `winecompat.h`, Wine's `winnt.h`, `ntarm.w`, the
    `winbase.h` copy, `efifb.c`).
 
