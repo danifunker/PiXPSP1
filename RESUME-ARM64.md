@@ -11,37 +11,58 @@ end, which is the log of everything below.
 
 ## Where it stands
 
-Last pushed commit: `9b7e3cb` "ARM64: the static multithread C run-time and sxs.dll". The working tree is clean
-(this file is excluded from commits in `.git/info/exclude`).
+See `git log` on `arm64` for the last pushed commit (2026-12-06 evening: "ARM64: lsass and services start; a
+setup boot runs to its end", and what followed it).
 
 In QEMU (uniprocessor and four processors): loader, kernel, HAL, the disk stack, smss, win32k in graphics mode
-on the firmware frame buffer (`efifb.sys` + XP's `framebuf.dll`), csrss fully initialized, `msvcrt.dll` and
-`libcmt.lib` with C++ exception handling (test `sdktools/ehtest` passes 8 of 8), `sxs.dll`, and the real
-**winlogon.exe starts and creates two processes** (services.exe and lsass.exe by the order of its code; not
-confirmed by name).
+on the firmware frame buffer (`efifb.sys` + XP's `framebuf.dll`), csrss fully initialized and drawing windows
+(the hard error popups are the first real windows of the ARM64 build), `msvcrt.dll`, `libcmt.lib`, C++
+exception handling, `sxs.dll`, and the real **winlogon.exe, services.exe and lsass.exe run** (confirmed by
+name). `ksecdd.sys`, `npfs.sys` and `null.sys` are on the test disk.
 
-**The current blocker:** right after those two processes are created the kernel stops with
-`0x1E KMODE_EXCEPTION_NOT_HANDLED`, exception `80000002` (datatype misalignment), at `RtlMoveMemory+0x20`
-(UP kernel, map address `fffff800008031b0`; parameter 4 is 1). Not investigated yet. First questions: who
-calls RtlMoveMemory there (dump the kernel stack at `KeBugCheck2` and name the words with the kernel map),
-whether the fault is a real alignment fault of the processor (stack pointer or SCTLR alignment checking) or
-a status raised by a probe of a user buffer, and whether `kernel/rtl/arm64/movemem.asm` is at fault or its
-caller's arguments.
+Solved on 2026-12-06 (details in ARCH-CASES.md, the last entries): the 0x1E stop (frame buffer mapped as
+device memory; unaligned stores fault there), the version stamp (no ARM64 image was stamped: `pe2img` took
+PE32 only; the kernel reported NT 6.2), Wine modules for ARM64 (`build/make-winelib.sh`; `cabinet.dll` and
+`oleaut32.dll` built, generated files of ARM64 in `third_party/wine/gen/mod64`).
+
+**Two kinds of test boot** (`tools/a64krn/run.sh`):
+- plain: the disk is an installed system. lsass then fails (`LsapDbInitializeServer` pass 2, C000000D)
+  because the SECURITY hive has no account domain: only a setup boot makes the LSA and SAM databases.
+- `A64KRN_SETUP="pixpsetup.exe User"`: a boot with setup in progress. LSA and SAM make their databases,
+  winlogon runs the setup command, and pixpsetup (the named fallback of the 32-bit bring-up) runs to its end;
+  its log is `\WINDOWS\pixpsetup.log` on the disk. winlogon then restarts the system, and QEMU exits
+  (`-no-reboot`): the disk it leaves is the installed system to boot next (do not rebuild it with run.sh
+  in between; boot it with `shot.sh` or `kbrk.sh`).
+
+**The current blocker:** the shell's DLLs. `msgina.dll` (winlogon: "User Interface Failure"), userenv's
+InitializeProfiles (pixpsetup: error 126, which skips the account domain and the user account) need
+`comctl32.dll`, `shlwapi.dll` and `shell32.dll`. Built on 2026-12-06: `comctl32.dll` (v5,
+`shell/comctl32/v5/multilingual`), `comctlv5.dll`, `shlwapi.dll`, `shguid.lib`/`shguidp.lib`/`ieguidp.lib`
+(`shell/lib/shguid`, `shell/lib/ieguid`: not in `build/xp-components.lst`; `out/round17.lst`). `shell32.dll`
+was building (`out/round18.lst`: tngen, sdspatch, menuband, unicpp/ntcpp, ntcpp, winnt; results in
+`out/round18.res`).
 
 ## Next steps, in order
 
-1. Find and fix the 0x1E stop above.
-2. Boot and trace (see "How to trace" below): confirm services.exe and lsass.exe by name and follow them.
-   The SAM and SECURITY hives are not prepared: the kernel should create them empty; whether lsass
-   initializes them outside setup is not known. Then msgina / the logon screen (the Welcome screen needs
-   `logonui.exe`, not built yet; `kerberos.dll` is not built either).
-3. A full relink of everything (`out/round8.lst` plus the later round lists, `NOCACHE=1`): three tools that
-   read link maps (`xpdefdeco.pl`, `xpownfirst.pl`, `xpsrcorder.pl`) did nothing on ARM64 until `b6af793`, so
-   older images may bind msvcrt's operator new instead of their own and order static initializers differently.
-4. Commit and push `arm64` at each milestone (standing permission; never force, never other branches).
-5. Later, as the user set: reach a desktop, then WOW64, GICv3, a board, and only then re-verify the 32-bit
-   build (shared files were changed: `ehdata.h`, `frame.cpp`, `trnsctrl.h`, `make-xplib.sh`, `ntarm.w`,
-   the `winbase.h` copy; `chandler.c` is ARM64-only).
+1. Finish `shell32.dll` (resolve what `shell32.unresolved` names), then check the load-time closure:
+   `perl tools/xpimports.pl -r -s IMAGEDIR msgina.dll pixpsetup.exe` (IMAGEDIR = `work64/RASPI/obj/xp/image`),
+   and that no image of the closure has a non-empty `.unresolved`.
+2. A setup boot (`A64KRN_SETUP`), read `pixpsetup.log`: the profiles, "account domain ...", "user User,
+   member of Users". Its other errors name what is still missing (`ws2_32`/`mswsock`, `scecli`, the INF
+   files of the installation, `wininet`).
+3. Boot the disk that setup left: lsass should now pass, winlogon load msgina and show the logon. The Welcome
+   screen needs `logonui.exe` (not built); `kerberos.dll` is not built either.
+4. The v6 common controls and GDI+ assemblies (`build/make-xpasms.sh`), which pixpsetup installs through sxs.dll.
+5. A full relink of everything (`out/round8.lst` plus the later round lists, `NOCACHE=1`): three tools that
+   read link maps did nothing on ARM64 until `b6af793`. (The version stamp no longer needs it: restamp.sh.)
+6. The other Wine modules for ARM64 as they are needed (jscript, vbscript, usp10, rsaenh, msxml3: build once
+   from the whole tree, `WINE=/home/dani/pixp-src/wine bash make-winelib.sh dlls/NAME ...` in the ARM64
+   mirror, and copy `pixp-src/wine-gen/mod64/dlls/NAME` to `third_party/wine/gen/mod64/`).
+7. Commit and push `arm64` at each milestone (standing permission; never force, never other branches).
+8. Later, as the user set: reach a desktop, then the real GUI setup on ARM64, WOW64, GICv3, a board, and only
+   then re-verify the 32-bit build (shared files were changed: `ehdata.h`, `frame.cpp`, `trnsctrl.h`,
+   `make-xplib.sh`, `make-winelib.sh`, `pe2img.c`, `winecompat.h`, Wine's `winnt.h`, `ntarm.w`, the
+   `winbase.h` copy, `efifb.c`).
 
 ## Open items already known
 
@@ -77,6 +98,9 @@ caller's arguments.
   `mtype -i tmp/a64krn/disk.img@@1M ::/name`.
 - UP kernel displacement is `0x6bee2000` (pass `KBRK_DELTA=`/`OB_DELTA=` to skip the measuring boot).
   `kbrk.sh SYMBOL...` with `KBRK_EXTRA=file.gdb`; set `KGDB_LINES=3000` or the output is cut to 60 lines.
+- `scratch/a64/ubrk-mk.sh OUT ADDR...` writes a KBRK_EXTRA file that reports w0 at user addresses (the
+  return addresses after each call of a function: `bls.pl IMAGE MAP START END` lists its calls); this is how
+  the failing step of lsass was found, level by level. `restamp.sh` stamps all images again.
 - User mode: `hbreak *0xADDR` from the DLL's map (DLLs load at their preferred bases), set inside the
   commands of a breakpoint on `NtCreateProcessEx`. `ures.pl DUMP MAP...` names the words of a stack dump.
   A breakpoint on `ntdll!DbgPrint` / `DbgPrintEx` printing the format string found two of today's bugs at once.

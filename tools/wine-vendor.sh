@@ -42,6 +42,11 @@ grep -v '^#' "$DEST/MODULES" | grep . | while read -r mod libs; do
     if [ -d "$GEN/mod/$mod" ]; then
         ( cd "$GEN" && find mod/$mod -type f -not -name '*.err' ) | while read -r f; do copy "$GEN/$f" "$DEST/gen/$f"; done
     fi
+    # (and what widl made of it for ARM64, when the module was built in that mirror from the whole tree: its
+    # proxies and type libraries differ, gen/mod64)
+    if [ -d "$GEN/mod64/$mod" ]; then
+        ( cd "$GEN" && find mod64/$mod -type f -not -name '*.err' ) | while read -r f; do copy "$GEN/$f" "$DEST/gen/$f"; done
+    fi
 done
 for f in LICENSE COPYING.LIB AUTHORS VERSION; do cp -p "$WINE/$f" "$DEST/$f"; done
 chmod -R u+w "$DEST"
