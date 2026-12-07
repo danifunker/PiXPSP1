@@ -403,12 +403,17 @@ Return Value:
     // Map the frame buffer into the system virtual address space so we
     // can clear it out.
     //
+    // The frame buffer is memory, not registers: it is mapped write
+    // combined. On ARM64 that is normal memory that is not cached, and the
+    // other choice is device memory, where a store that is not aligned
+    // (the display driver makes them) is an alignment fault.
+    //
 
     if ((hwDeviceExtension->FrameAddress =
          VideoPortGetDeviceBase(hwDeviceExtension,
                                 accessRange.RangeStart,
                                 accessRange.RangeLength,
-                                FALSE)) == NULL) {
+                                VIDEO_MEMORY_SPACE_P6CACHE)) == NULL) {
 
         return ERROR_INVALID_PARAMETER;
     }
@@ -577,7 +582,7 @@ Return Value:
                 (RequestPacket->InputBuffer))->RequestedVirtualAddress;
 
         memoryInformation->VideoRamLength = hwDeviceExtension->FrameLength;
-        inIoSpace = 0;
+        inIoSpace = VIDEO_MEMORY_SPACE_P6CACHE;
         status = VideoPortMapMemory(hwDeviceExtension,
                                     hwDeviceExtension->PhysicalFrameAddress,
                                     &(memoryInformation->VideoRamLength),
