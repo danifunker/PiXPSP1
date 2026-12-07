@@ -7,6 +7,8 @@
 + * were writable: the linker kept the two apart (LNK4078), __xc_a and __xc_z stood side by
 + * side in a section of their own, and no global object of an image linked with msvcrt.lib
 + * was ever constructed (the snap-in of IIS: CWinApp never made, 2026-11-29; msvcp60).
++ * ARM64 the same (2026-12-06: shell32.dll used a global object in DllMain that was never
++ * constructed, CMountPoint::_rsMtPtsLocalDL).
 + */
-+#if     defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM) || defined(_ARM_)
++#if     defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM) || defined(_ARM_) || defined(_M_ARM64)
 =1 14 31

@@ -458,3 +458,13 @@ export list, the side-by-side store's name for the architecture.
   `A64KRN_SETUP="pixpsetup.exe User"` of `tools/a64krn/run.sh` is such a boot, and pixpsetup runs to its
   end in it; the profiles, the accounts and the logon wait for the shell's DLLs (comctl32, shlwapi,
   shell32), which msgina.dll and userenv's InitializeProfiles load.
+- **The initializers of C++ objects** (`crtw32/h/sect_attribs.h`): the case the 32-bit port found on
+  2026-11-29 (the run-time's `.CRT$XCA`/`XCZ` writable, the compiler's `.CRT$XCU` read-only, the linker keeps
+  them apart and `__xc_a`..`__xc_z` is empty) held for ARM64, whose compiler defines neither `_M_ARM` nor
+  `_ARM_`: no global object of an image linked with msvcrt.lib was constructed. shell32.dll used one in
+  DllMain (CMountPoint::_rsMtPtsLocalDL, a null vtable) and services.exe entered a lock of NCObjAPI.dll that
+  was never initialized. `_M_ARM64` is in the condition now; the run-time was rebuilt and the 26 components
+  whose map showed the two in different sections relinked (`scratch/a64/out/round25.lst`). The check: in an
+  image's map, `.CRT$XCA` and `.CRT$XCU` must be in the same section.
+- **Wine's usp10** builds for ARM64 as it is. DirectUI's parser sources are made by
+  `build/make-xpduiparser.sh` in the ARM64 mirror as in the 32-bit one.
