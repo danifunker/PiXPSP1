@@ -34,12 +34,15 @@ WINEGEN=${WINEGEN:-$(dirname "$WINE")/wine-gen}
 # (its header always; _r.res its registration, _t.res and _l.res its type library, _i.c, _p.c, _c.c, _s.c),
 # by the widl of the native build of Wine (build/get-wine.sh); of a .y its parser, by bison.
 WIDL=${WIDL:-$(dirname "$WINE")/wine-build/tools/widl/widl}
-GENM=$WINEGEN/mod/$MOD
+# (what widl makes depends on the machine: the proxies and stubs, the type libraries. Those of ARM64 are in
+# mod64 and tlb64 beside mod and tlb; the headers, wine-gen/include, are the same for both)
+case $PIXP_ARCH in arm64) WTGT=aarch64-windows GSUF=64 ;; *) WTGT=arm-windows GSUF= ;; esac
+GENM=$WINEGEN/mod$GSUF/$MOD
 if [ -z "$VENDORED" ]; then
-rm -rf "$GENM"; mkdir -p "$GENM" "$WINEGEN/tlb"
-widl() { "$WIDL" -b arm-windows -I"$WINE/$MOD" -I"$GENM" -I"$WINE/include" -I"$WINEGEN/include" -L"$WINEGEN/tlb" -D__WINESRC__ "$@"; }
+rm -rf "$GENM"; mkdir -p "$GENM" "$WINEGEN/tlb$GSUF"
+widl() { "$WIDL" -b $WTGT -I"$WINE/$MOD" -I"$GENM" -I"$WINE/include" -I"$WINEGEN/include" -L"$WINEGEN/tlb$GSUF" -D__WINESRC__ "$@"; }
 # (the type library the others import: stdole2.tlb)
-[ -s "$WINEGEN/tlb/stdole2.tlb" ] || "$WIDL" -b arm-windows -I"$WINE/include" -I"$WINEGEN/include" -D__WINESRC__ -t -o "$WINEGEN/tlb/stdole2.tlb" "$WINE/dlls/stdole2.tlb/stdole2.idl" 2> /dev/null || true
+[ -s "$WINEGEN/tlb$GSUF/stdole2.tlb" ] || "$WIDL" -b $WTGT -I"$WINE/include" -I"$WINEGEN/include" -D__WINESRC__ -t -o "$WINEGEN/tlb$GSUF/stdole2.tlb" "$WINE/dlls/stdole2.tlb/stdole2.idl" 2> /dev/null || true
 SRCS=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$WINE/$MOD/Makefile.in" | sed -n 's/^\(SOURCES\|C_SRCS\|IDL_SRCS\|BISON_SRCS\)[ \t]*=[ \t]*//p' | tr -s ' \t\n' ' ')
 for s in $SRCS; do
     b=${s%.*}; mkdir -p "$(dirname "$GENM/$s")"
@@ -97,7 +100,7 @@ ADEF="-D_ARM_ -D__arm__" UCRT=/work/RASPI/obj/um/msvcrt.lib KCRT=/work/RASPI/obj
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then ADEF="-D_ARM64_ -D__aarch64__" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
 # the options: as the images of the port (no default libraries, Thumb-2), the headers of Wine, its
 # sources marked as such, no trace and debug messages (errors and fixmes stay: winecrt0 prints them)
-GM=/work/winegen/mod/$MOD
+GM=/work/winegen/mod/$MOD; [ "${PIXP_ARCH:-arm}" = arm64 ] && GM=/work/winegen/mod64/$MOD
 INC="-I$D -I$GM -I$WS/include -I/work/winegen/include -I$WS/include/msvcrt"
 for l in $XLIBS; do INC="$INC -I$WS/$l"; done
 DEFS="-D__WINESRC__ $ADEF -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
@@ -122,6 +125,8 @@ for s in $SOURCES; do
     # (a source that is assembly written for GNU C inside C: the same for the assembler of Microsoft,
     # tools/wine/asm/MODULE/SOURCE.asm, in its place: thunks.c of oleaut32)
     a=/work/RASPI/tools/wine/asm/$NAME/$(basename ${s%.c}).asm
+    # (that of the machine, when it is not 32-bit ARM: tools/wine/asm/MODULE/arm64/SOURCE.asm)
+    [ "$A" = arm ] || a=/work/RASPI/tools/wine/asm/$NAME/$A/$(basename ${s%.c}).asm
     if [ -f $a ]; then ntas $T/$(basename ${s%.c}).obj $a && n=$((n + 1)) || fail=$((fail + 1)); continue; fi
     cc $D/$s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1))
 done
