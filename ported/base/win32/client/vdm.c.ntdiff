@@ -6,4 +6,6 @@
 +        case IMAGE_FILE_MACHINE_THUMB:
 +        case IMAGE_FILE_MACHINE_ARMNT:
 +#endif
-=1 277 3731
+=1 277 11
++        case IMAGE_FILE_MACHINE_ARM64:
+=1 288 3720

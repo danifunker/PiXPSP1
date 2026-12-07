@@ -121,11 +121,19 @@
 ;    function in the table of the PEB, and the stack pointer and return
 ;    address of the system service the thread is in, for the unwinder.
 ;
+;    N.B. The two prologue lines describe the callout frame to the unwinder and
+;         are never executed: the stack allocation is an instruction on ARM64,
+;         and the kernel enters at KiUserCallbackDispatcher, after it. (Entered
+;         at the first of them the routine read its frame sixteen bytes low and
+;         called a function of the table by a number that was not one.)
+;
 ;--
 
-        NESTED_ENTRY KiUserCallbackDispatcher
+        NESTED_ENTRY KiUserCallbackDispatch
         PROLOG_PUSH_MACHINE_FRAME
         PROLOG_STACK_ALLOC CkSp
+
+        ALTERNATE_ENTRY KiUserCallbackDispatcher
 
         ldr     x0, [sp, #CkBuffer]             ; input buffer
         ldr     w1, [sp, #CkLength]             ; input length
@@ -145,7 +153,7 @@
         bl      RtlRaiseStatus
         b       %B10
 
-        NESTED_END KiUserCallbackDispatcher
+        NESTED_END KiUserCallbackDispatch
 
 ;++
 ;

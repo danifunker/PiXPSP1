@@ -38,7 +38,7 @@ print "X $_\n" for sort keys %x;
 # operator new and delete, scalar and array, that the map binds to the run-time DLL
 my %want;
 if (open my $h, "<", $map) {
-    while (<$h>) { $want{$1} = 1 if /^\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\?\?(?:2|3|_U|_V)\@YA(?:PAXI|XPAX)\@Z)\s+[0-9a-f]{8}\s+f?\s*msvcrt\w*:msvcrt\.dll/i }
+    while (<$h>) { $want{$1} = 1 if /^\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\?\?(?:2|3|_U|_V)\@YA(?:PAXI|XPAX|PEAX_K|XPEAX)\@Z)\s+[0-9a-f]{8}(?:[0-9a-f]{8})?\s+f?\s*msvcrt\w*:msvcrt\.dll/i }
 }
 delete $want{$_} for keys %lost;
 exit 0 unless %want;

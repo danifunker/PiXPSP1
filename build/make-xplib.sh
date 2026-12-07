@@ -305,7 +305,7 @@ ADEFS="$(macro ASM_DEFINES)"
 # (implicit int too, as VC7 takes it: extern "C" gbJpn98FixPitch of gre, and the names of templates looked up
 # as VC7 looks them up, without typename: the STL of public\sdk\inc\crt; and a pointer to a member named
 # without its &, as VC7 takes it: the tearoff tables of inetcore\mshtml, some 500 of them, and those its pdlparse writes)
-CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:twoPhase- -wd4430 -wd4839 -wd4867 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
+CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:tlsGuards- -Zc:twoPhase- -wd4430 -wd4839 -wd4867 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
 
 # (the C run-time defines the functions the compiler has as intrinsics, memmove, wcslen, sqrt: none taken as
 # intrinsic there, as its own makefiles of NT 4.0 compile it for a RISC machine)
@@ -784,6 +784,10 @@ for l in $(macro OBJLIBFILES); do
   # links appmgmt.lib, was left without CEventsBase)
   f=; case $p in /work/nt/*) ;; */obj/$A/*|*/obj/*) rc=$(realpath -m "/$COMP/${p//\$(O)/obj/$A}"); rc=${rc#/}; rc=${rc%%/obj/*}; f=$(find /work/RASPI/obj/xp/lib/$rc -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] && c=${c:-$rc} ;; esac
   [ -n "$c" ] && [ -z "$f" ] && f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
+  # (one of the published library directories, $(SDK_LIB_PATH)\\svcguid.lib, is the one at the top of the libraries before one
+  # of that name in a directory of a component: svcguid.lib of make-xpguidlibs.sh has the identifiers of the x86 library,
+  # that of enduser\\stuff\\svcguid fewer, and uuid.lib without GUID_FinalizerCID left ole32 unresolved)
+  [ -n "$f" ] || case $(echo $p | tr A-Z a-z) in /work/nt/public/*) f=$(find /work/RASPI/obj/xp/lib -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
   [ -n "$f" ] || f=$(find /work/RASPI/obj/xp/lib -iname "$b" 2>/dev/null | grep -vi "/amd64/\|/ia64/" | head -1)
   # (an object its makefile.inc takes out of the C run-time library, MAIN_CRT_LIB: the XML parser, which
   # links its own selection of libcmt.lib and no run-time DLL: out of that library of the NT 4.0 build)
