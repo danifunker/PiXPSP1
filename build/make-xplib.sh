@@ -1413,7 +1413,9 @@ WI=$(find $IMG -maxdepth 1 -iname "$NAME.$EXT" -size +0 2>/dev/null | head -1)
 case $COMP in ds/win32/ntcrypto/fips/driver) if [ -n "$WI" ] && [ $st -eq 0 ]; then perl /work/RASPI/tools/xpfipsmac.pl "$WI" || echo ">> xpfipsmac FAILED"; fi ;; esac
 # (spcmdcon.sys, the Recovery Console: its sources end the build with "link -edit -section:.rsrc,!d", the messages
 # it reads from its resources all the time it runs; without it the first message is a page fault, STOP 0x50)
-case $COMP in base/ntsetup/textmode/cmdcons) if [ -n "$WI" ] && [ $st -eq 0 ]; then perl /work/RASPI/tools/pekeepsection.pl "$WI" .rsrc || echo ">> pekeepsection FAILED"; fi ;; esac
+# (so does every driver whose sources say so: pci.sys takes the description of a device no INF describes from its
+# message table, PciGetDescriptionMessage, long after its discardable sections are freed; pciide and intelide too)
+if [ -n "$WI" ] && [ $st -eq 0 ] && grep -qi "^POST_BUILD_CMD.*-section:\.rsrc,!d" $D/sources 2>/dev/null; then perl /work/RASPI/tools/pekeepsection.pl "$WI" .rsrc || echo ">> pekeepsection FAILED"; fi
 # (HOSTIMG: an image that is also a host tool, run on the ARM Wine of the build image by tools/host.sh: mofcomp.exe
 # of WMI, which the recipes of the .mof files run (-amendment, the MOF split into its neutral part and the
 # localized .mfl), with mofd.dll and wbemcomn.dll beside it in obj/host. Linked once more, there, with

@@ -492,3 +492,10 @@ export list, the side-by-side store's name for the architecture.
 - **Fonts of the ARM64 test disk**: its SOFTWARE hive comes from the hive INFs, which name Tahoma Bold
   only; text setup adds Tahoma, Microsoft Sans Serif and the MS bitmap fonts (`[FontListE]` of
   TXTSETUP.SIF). `tools/a64krn/mkhives.sh` merges that list too. Not a processor case, but it looked like one.
+- **pci.sys and its message table** (2026-12-09; not a processor case, found on ARM64): XP's sources of
+  pci.sys, pciide.sys and intelide.sys end with `link -edit -section:.rsrc,!d`, as spcmdcon.sys's do: the
+  resources of a driver are discardable and are freed with INIT once it has initialized, and pci.sys reads a
+  device's description from its message table whenever no INF names the device (`PciGetDescriptionMessage`).
+  The build did this for spcmdcon alone. In the ARM64 setup boot the first device without a description was
+  STOP 0x50 in `LdrpSearchResourceSection_U`. `make-xplib.sh` now keeps `.rsrc` for every component whose
+  sources ask for it. The 32-bit pci.sys had the same fault waiting.
