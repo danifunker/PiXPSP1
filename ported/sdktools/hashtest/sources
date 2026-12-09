@@ -1,0 +1,9 @@
+# A test of the port, not of XP: do the hashes of the cryptographic provider (CryptoAPI, rsaenh.dll) come out
+# right (2026-12-09: on ARM64 sxs.dll found the files of an assembly not to match the hashes of its manifest).
+TARGETNAME=hashtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+USE_MSVCRT=1
+SOURCES=hashtest.c
+TARGETLIBS=$(SDK_LIB_PATH)\advapi32.lib

@@ -508,3 +508,12 @@ export list, the side-by-side store's name for the architecture.
   Without the common controls 6.0 assembly syssetup.dll does not load (error 14001) and every class
   installer of setup fails with a message box. GDI+ builds as it is (its `pdrivers` directory must not
   exist twice in the tree in two cases).
+- **The hash of an image in a side by side manifest** (2026-12-09): the installer checks a DLL of an
+  assembly not by the SHA-1 of its bytes but of imagehlp's digest stream, and `tools/xpsxsman.pl` made that
+  stream for PE32 images only: an ARM64 DLL got the hash of its bytes, and SxsInstallW failed with 14028
+  (the file does not match its manifest). The stream of a PE32+ image is the same but for the longer NT
+  headers (264 bytes) and the place of the data directories; the tool makes both now.
+  On the way: `sdktools/hashtest` (a test fixture: the provider's SHA-1 and MD5, and the steps of
+  CryptAcquireContext by hand) showed the provider and its hashes right on ARM64; Wine's rsaenh asks for the
+  name of the user when a context is acquired, which fails with RPC_S_SERVER_UNAVAILABLE in the first two
+  seconds after the SAM's event, so pixpsetup waits for the LSA to answer before it installs assemblies.

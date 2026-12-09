@@ -18,7 +18,7 @@ use strict; use warnings;
 # at the level CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO: resources and debug information left out), of
 # any other file its bytes. The stream of an image, as that routine emits it:
 #   - the file up to its NT headers;
-#   - the NT headers (248 bytes, those of a 32-bit image) with the checksum, the security directory,
+#   - the NT headers (248 bytes of a 32-bit image, 264 of a 64-bit one: IMAGE_NT_HEADERS64) with the checksum, the security directory,
 #     the resource directory, SizeOfImage and SizeOfInitializedData zero, and the address of the
 #     relocation directory zero when the resources come before it;
 #   - the section headers, those of the resource section and of a section named .debug with their
@@ -29,17 +29,21 @@ sub image_digest_stream {
     my $d = shift;
     return undef unless length($d) >= 0x40 && substr($d, 0, 2) eq 'MZ';
     my $nt = unpack 'V', substr($d, 0x3c, 4);
-    return undef unless $nt + 248 <= length($d) && substr($d, $nt, 4) eq "PE\0\0";
+    return undef unless $nt + 264 <= length($d) && substr($d, $nt, 4) eq "PE\0\0";
     my ($nsec, $optsize) = (unpack('v', substr($d, $nt + 6, 2)), unpack('v', substr($d, $nt + 20, 2)));
     my $opt = $nt + 24;
-    return undef unless unpack('v', substr($d, $opt, 2)) == 0x10b;      # (32-bit images: the port's)
-    my $dir = $opt + 96;
+    # (PE32, or PE32+ of a 64-bit image, as dice.cxx takes both: the data directories are 16 bytes further on
+    # in the longer optional header, the other members used here are at the same places)
+    my $magic = unpack('v', substr($d, $opt, 2));
+    return undef unless $magic == 0x10b || $magic == 0x20b;
+    my ($dd, $hlen) = $magic == 0x20b ? (112, 264) : (96, 248);
+    my $dir = $opt + $dd;
     my ($resva, $ressize) = unpack 'VV', substr($d, $dir + 8 * 2, 8);
     my ($relva, $relsize) = unpack 'VV', substr($d, $dir + 8 * 5, 8);
-    my $hdr = substr($d, $nt, 248);
+    my $hdr = substr($d, $nt, $hlen);
     my $o = 24;     # (the optional header within the copy)
     substr($hdr, $o + 64, 4) = "\0" x 4;                # CheckSum
-    substr($hdr, $o + 96 + 8 * 4, 8) = "\0" x 8;        # the security directory
+    substr($hdr, $o + $dd + 8 * 4, 8) = "\0" x 8;        # the security directory
     my $sh = $opt + $optsize;
     my @sec = map { [unpack 'a8VVVV', substr($d, $sh + 40 * $_, 24)] } 0 .. $nsec - 1;   # name, vsize, va, rawsize, rawptr
     my @copy = map { substr($d, $sh + 40 * $_, 40) } 0 .. $nsec - 1;
@@ -56,12 +60,12 @@ sub image_digest_stream {
         }
     }
     my $relzero = sub {
-        substr($hdr, $o + 96 + 8 * 5, 4) = "\0" x 4;
+        substr($hdr, $o + $dd + 8 * 5, 4) = "\0" x 4;
         substr($copy[$relhdr], 20, 4) = "\0" x 4; substr($copy[$relhdr], 12, 4) = "\0" x 4;
     };
     # (the resources are not in the digest)
     $relzero->() if $resva < $relva && $relhdr != -1;
-    substr($hdr, $o + 96 + 8 * 2, 8) = "\0" x 8;
+    substr($hdr, $o + $dd + 8 * 2, 8) = "\0" x 8;
     substr($hdr, $o + 56, 4) = "\0" x 4; substr($hdr, $o + 8, 4) = "\0" x 4;      # SizeOfImage, SizeOfInitializedData
     {   # (the resource directory by its place in the file: ImageRvaToVa)
         my ($s) = grep { $resva >= $_->[2] && $resva < $_->[2] + ($_->[1] > $_->[3] ? $_->[1] : $_->[3]) } @sec;
