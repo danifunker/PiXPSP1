@@ -136,8 +136,14 @@ if [ -n "${A64KRN_INITIAL:-}" ]; then
     cp "$W6/obj/xp/image/$A64KRN_INITIAL" "$S/winlogon.exe" || exit 1
     perl -e 'open my $h, "+<:raw", $ARGV[0] or die; read $h, my $d, 0x40; my $o = unpack("V", substr($d, 0x3c, 4)); seek $h, $o + 24 + 68, 0; print $h pack("v", 2)' "$S/winlogon.exe" || exit 1
 fi
-for d in pci scsiport symc810 disk classpnp partmgr ftdisk mountmgr wmilib fastfat watchdog dxapi dxg dxgthk videoprt efifb ksecdd npfs null usbport usbohci usbehci usbhub usbd hidclass hidparse hidusb kbdhid mouhid kbdclass mouclass; do
-    [ -f "$W6/obj/xp/image/$d.sys" ] && cp "$W6/obj/xp/image/$d.sys" "$S/drivers/"
+# (every driver that is built and linked with nothing unresolved, as an installation has them: setup installs the
+# devices by their INFs, and a filter an INF names must be there, or the device does not start. volsnap.sys is
+# the upper filter of the Volume class: without it the installed disk stops with 0x7B.)
+for f in "$W6"/obj/xp/image/*.[Ss][Yy][Ss]; do
+    [ -f "$f" ] || continue; n=$(basename "$f")
+    case $(echo "$n" | tr A-Z a-z) in win32k.sys) continue ;; esac
+    [ -s "${f%.*}.unresolved" ] && continue
+    cp "$f" "$S/drivers/$n"
 done
 
 # The disk: one image with a master boot record and one FAT partition, attached twice, as a virtio disk
