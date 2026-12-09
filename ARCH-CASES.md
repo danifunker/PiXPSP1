@@ -468,3 +468,16 @@ export list, the side-by-side store's name for the architecture.
   image's map, `.CRT$XCA` and `.CRT$XCU` must be in the same section.
 - **Wine's usp10** builds for ARM64 as it is. DirectUI's parser sources are made by
   `build/make-xpduiparser.sh` in the ARM64 mirror as in the 32-bit one.
+- **x18 in kernel mode** (2026-12-09): NtCurrentTeb reads x18 in kernel mode as in user mode
+  (`nxarm64.w`), and the context switch loaded TPIDR_EL0 and the PCR with the new thread's TEB but not x18:
+  after a switch inside the kernel a thread ran on with the TEB of the thread before it, or none. win32k
+  wrote through a null TEB (xxxCreateThreadInfo, 0x1E), services.exe failed to initialize now and then. It
+  showed when USB interrupts made switches frequent. `KiSwapStacks` loads x18 from the new thread
+  (`ke/arm64/miscs.asm`).
+- **Input on the ARM64 test machine**: XP's own USB and HID drivers (usbport, usbohci, usbehci, usbhub,
+  usbd, hidclass, hidparse, hidusb, kbdhid, mouhid, kbdclass, mouclass) build as they are but for two
+  things: `KeGetCurrentThread` was not in wdm.h (`arm64.h`, the wdm tags), and usbport's power.c defines
+  InterlockedOr itself for Win64, which the ARM64 compiler has as an intrinsic. The machine has a PCI OHCI
+  controller with a keyboard and a tablet; `disk.reg` has their services and critical device database
+  entries (no INFs on the test disk). Selective suspend of HID devices stops the system (GAPS.md).
+  `scratch/a64/keys.sh` types into the guest. A user logs on with the keyboard.

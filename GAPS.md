@@ -3116,3 +3116,18 @@ or returns one is not intercepted or invoked right: the frame is laid out by MID
 one quadword for each argument, and nothing here moves a value between that layout and the floating
 point registers (the NDR engine does, with the float mask of the procedure: `ndr20\arm64\arm64args.cxx`;
 the same mask is in the interceptor's method data and IA64's code uses it). Not run at all yet.
+
+## ARM64: selective suspend of USB HID devices stops the system (2026-12-09)
+
+With XP's own USB stack on ARM64 (usbport, usbohci, usbhub, hidusb, hidclass) a HID device whose device key
+has `SelectiveSuspendEnabled` = 1 brings the system down within minutes: stop 0xA in KeInsertQueueApc, from
+`USBH_HubCompletePortIdleIrps` (usbhub) completing an idle notification request a second time. QEMU's
+`usb-kbd` and `usb-tablet` ask for it themselves (a Microsoft OS descriptor, which usbhub writes to the device
+key). What was traced: hidclass cancels its idle request (`HidpIdleNotificationCallback`, cancelling), the
+hub's cancel routine does not complete it at once because the hub is not in D0 (it queues
+`USBH_IdleCancelPowerHubWorker`), and hidclass, which went back to `IdleWaiting` when it called IoCancelIrp,
+initializes and sends the same IRP again before that completion arrives. On x86 the same code runs; whether
+the order differs there because the hub comes back to D0 at once (and here something only ends on a
+timeout: a root hub resume, a power IRP) is not known. Not fixed. The kernel test's devices have
+`msos-desc=off` (`tools/a64krn/run.sh`), as most real HID devices have no such value; a real machine with a
+device whose INF sets it would stop the same way.

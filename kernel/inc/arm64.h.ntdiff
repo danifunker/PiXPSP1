@@ -555,7 +555,9 @@
 +//
 =1 2614 4
 =1 2685 5
-=4 846 15
+=4 846 14
++// begin_wdm
++//
 +// Get address of current kernel thread object: the user read only thread id
 +// register, which the context switch loads with the thread, as the 32-bit
 +// port does, so that one instruction reads it on any processor (the Alpha
@@ -563,7 +565,8 @@
 +//
 +
 +#define KeGetCurrentThread() ((struct _KTHREAD *)_ReadStatusReg(ARM64_TPIDRRO_EL0))
-=2 1781 5
+=1 2316 4
+=2 1783 3
 +#define KeGetCurrentProcessorNumber() ((ULONG)PCR->Number)
 =3 310 7
 =2 2063 3
