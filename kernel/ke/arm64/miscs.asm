@@ -94,6 +94,14 @@
         ldr     w9, [sp, #ExFpcr]
         msr     FPCR, x9
 
+;
+; x18 is the TEB of the thread that runs, in kernel mode as in user mode: NtCurrentTeb
+; reads it there too (win32k and the executive call it after waits), and no code of
+; the kernel changes it otherwise. A system thread has none: zero.
+;
+
+        ldr     x18, [x1, #ThTeb]
+
         EPILOG_RESTORE_REG_PAIR d14, d15, #ExD8 + 48
         EPILOG_RESTORE_REG_PAIR d12, d13, #ExD8 + 32
         EPILOG_RESTORE_REG_PAIR d10, d11, #ExD8 + 16

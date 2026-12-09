@@ -1,0 +1,6 @@
+#ntdiff nt/drivers/wdm/usb/hcd/usbport/power.c
+#crlf
+=1 1 2620
++// (ARM64: the compiler has InterlockedOr as an intrinsic function, like x86)
++#if defined(_WIN64) && !defined(_ARM64_)
+=1 2622 264
