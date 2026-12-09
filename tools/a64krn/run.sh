@@ -119,6 +119,14 @@ for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W
     case $(echo "$n" | tr A-Z a-z) in explorer.exe|regedit.exe|notepad.exe|hh.exe|winhlp32.exe|winhelp.exe|taskman.exe) cp "$f" "$T/esp/WINDOWS/$n"; continue ;; esac
     cp "$f" "$S/$n"
 done
+# (the installation source of a setup boot, as text setup leaves it on a card: the side by side assemblies the build
+# made (build/make-xpasms.sh), in the directory of the platform, and where it is, the one line of $winnt$.inf setup
+# reads for that. This $winnt$.inf is written here and has nothing else in it: no answer file is copied.)
+rm -rf "$T/esp/arm64"; mkdir -p "$T/esp/arm64"
+if [ -d "$W6/obj/xp/asms" ]; then
+    cp -r "$W6/obj/xp/asms" "$T/esp/arm64/asms"
+    printf '[data]\r\nsourcepath="\\device\\harddisk0\\partition1"\r\n' > "$S/\$winnt\$.inf"
+fi
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 # (the real drivers of the disk path, those of them that are built)
 # (a test program as the initial command: A64KRN_INITIAL)
@@ -140,7 +148,7 @@ D=$T/disk.img
 rm -f "$D" "$T/fat.img"
 truncate -s 192M "$D" && truncate -s 190M "$T/fat.img" || exit 1
 printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=389120, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$T/fat.img" -T 389120 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" ::/ &&
+mformat -i "$T/fat.img" -T 389120 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
     mcopy -i "$T/fat.img" "$T/esp/boot.ini" ::/ || exit 1
 dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 

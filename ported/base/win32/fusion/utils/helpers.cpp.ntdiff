@@ -1,0 +1,5 @@
+#ntdiff nt/base/win32/fusion/utils/helpers.cpp
+#crlf
+=1 1 27
++    { PROCESSOR_ARCHITECTURE_ARM64, STRING_AND_LENGTH(L"ARM64") },
+=1 28 418

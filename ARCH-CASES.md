@@ -499,3 +499,12 @@ export list, the side-by-side store's name for the architecture.
   The build did this for spcmdcon alone. In the ARM64 setup boot the first device without a description was
   STOP 0x50 in `LdrpSearchResourceSection_U`. `make-xplib.sh` now keeps `.rsrc` for every component whose
   sources ask for it. The 32-bit pci.sys had the same fault waiting.
+- **Side by side assemblies on ARM64** (2026-12-09): the name of the processor in a manifest is "arm64"
+  (the build's SXS_PROCESSOR_ARCHITECTURE of an ARM64 image), and XP's table of names
+  (`fusion/utils/helpers.cpp`) had ARM but no ARM64: one entry added. `make-xpasms.sh` evaluated the
+  manifest macros without the processor and wrote "arm" into the ARM64 assemblies; it passes it now.
+  pixpsetup takes the assemblies from `\arm64\asms` of the source on ARM64 (`\arm\asms` on the 32-bit
+  port), and the test rig puts them there with a one-line `$winnt$.inf` of its own that names the source.
+  Without the common controls 6.0 assembly syssetup.dll does not load (error 14001) and every class
+  installer of setup fails with a message box. GDI+ builds as it is (its `pdrivers` directory must not
+  exist twice in the tree in two cases).
