@@ -3362,6 +3362,34 @@ WinMain (
 
     Result = WaitForSam();
     Log("the SAM service has started");
+
+    //
+    // The event of the SAM is set before the LSA answers lookups over its
+    // pipe. The cryptographic provider asks for the name of the user when a
+    // context is acquired, and the side by side installer hashes the files of
+    // an assembly through it: too early, the lookup is RPC_S_SERVER_UNAVAILABLE
+    // and every assembly "does not match its manifest" (seen on ARM64, where
+    // this point is reached sooner). So the name is asked for until it is given.
+    //
+
+    {
+        WCHAR UserName[MAX_PATH];
+        ULONG NameLength;
+        ULONG Tries;
+
+        for (Tries = 0; Tries < 120; Tries += 1) {
+            NameLength = MAX_PATH;
+            if (GetUserNameW(UserName, &NameLength)) {
+                break;
+            }
+
+            Sleep(500);
+        }
+
+        if (Tries != 0) {
+            Log("the LSA answered lookups after %lu ms%s", Tries * 500, Tries == 120 ? " (it did not: given up)" : "");
+        }
+    }
     StatusBegin(L"Installing the shared assemblies", 1, 1, 0);
     InstallAssemblies();
     CreateSetupContext();

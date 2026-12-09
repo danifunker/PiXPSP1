@@ -146,9 +146,9 @@ done
 # checksum of the first sector, which the loader hands it.
 D=$T/disk.img
 rm -f "$D" "$T/fat.img"
-truncate -s 192M "$D" && truncate -s 190M "$T/fat.img" || exit 1
-printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=389120, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$T/fat.img" -T 389120 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
+truncate -s 512M "$D" && truncate -s 510M "$T/fat.img" || exit 1
+printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=1044480, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$T/fat.img" -T 1044480 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
     mcopy -i "$T/fat.img" "$T/esp/boot.ini" ::/ || exit 1
 dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 
