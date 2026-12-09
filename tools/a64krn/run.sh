@@ -103,7 +103,7 @@ cp "$T/out/hal.dll" "$T/out/kdcom.dll" "$T/out/bootvid.dll" "$S/"
 for f in ntdll.dll smss.exe win32k.sys framebuf.dll csrss.exe csrsrv.dll basesrv.dll winsrv.dll kernel32.dll user32.dll gdi32.dll advapi32.dll rpcrt4.dll msvcrt.dll; do [ -f "$W6/obj/xp/image/$f" ] && cp "$W6/obj/xp/image/$f" "$S/"; done
 # (and every other DLL and program of user mode that is built and linked with nothing unresolved: an image with
 # unresolved names has address zero for each and is never put on the disk)
-for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W6"/obj/xp/image/*.[Cc][Pp][Ll]; do
+for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W6"/obj/xp/image/*.[Cc][Pp][Ll] "$W6"/obj/xp/image/*.[Dd][Rr][Vv] "$W6"/obj/xp/image/*.[Oo][Cc][Xx] "$W6"/obj/xp/image/*.[Aa][Xx] "$W6"/obj/xp/image/*.[Aa][Cc][Mm]; do
     [ -f "$f" ] || continue; b=${f%.*}; n=$(basename "$f")
     case $(echo "$n" | tr A-Z a-z) in ntoskrnl.exe|ntkrnlmp.exe|hal.dll|kdcom.dll|bootvid.dll|ehtest.exe) continue ;; esac
     [ -s "$b.unresolved" ] && continue
