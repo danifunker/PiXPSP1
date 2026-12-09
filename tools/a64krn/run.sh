@@ -48,6 +48,14 @@ cp "$CD/vgaoem.fon" "$T/esp/WINDOWS/SYSTEM/" || exit 1
 # (the fonts of the CD, which the SOFTWARE hive names: win32k loads them when the Win32 subsystem starts)
 mkdir -p "$T/esp/WINDOWS/Fonts"
 for f in "$CD"/*.[Ff][Oo][Nn] "$CD"/*.[Tt][Tt][Ff]; do [ -f "$f" ] && cp "$f" "$T/esp/WINDOWS/Fonts/"; done
+# (the INF files of an installation: the CD's, and over them the port's own of the 32-bit mirror (syssetup.inf names
+# the DLLs setup registers: without it no shell class is registered and Explorer ends at once). Never the answer
+# files of a setup, which carry the product key.)
+mkdir -p "$T/esp/WINDOWS/inf"
+for f in "$CD"/*.[Ii][Nn][Ff] "$PIXP_BUILD"/work/RASPI/obj/xp/setup/*.[Ii][Nn][Ff]; do
+    [ -f "$f" ] || continue; case $(basename "$f" | tr A-Z a-z) in *winnt*) continue ;; esac
+    cp "$f" "$T/esp/WINDOWS/inf/"
+done
 cp "$HIVE" "$S/config/system"
 # (the SOFTWARE hive and that of the default user, of the CD's setup INFs: mkhives.sh; the Win32 subsystem reads them)
 bash "$HERE/mkhives.sh" "$T/hives" || exit 1
@@ -130,9 +138,9 @@ done
 # checksum of the first sector, which the loader hands it.
 D=$T/disk.img
 rm -f "$D" "$T/fat.img"
-truncate -s 128M "$D" && truncate -s 126M "$T/fat.img" || exit 1
-printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=258048, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$T/fat.img" -T 258048 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" ::/ &&
+truncate -s 192M "$D" && truncate -s 190M "$T/fat.img" || exit 1
+printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=389120, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$T/fat.img" -T 389120 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" ::/ &&
     mcopy -i "$T/fat.img" "$T/esp/boot.ini" ::/ || exit 1
 dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 
