@@ -1455,3 +1455,4 @@ kernel/rtl/arm64/chandler.c
 /ported/sdktools/debuggers/minidump/minidump.c
 /ported/shell/services/bamsrv/contextactivation.h
 /ported/drivers/wdm/usb/hcd/usbport/power.c
+/ported/base/win32/fusion/utils/helpers.cpp
