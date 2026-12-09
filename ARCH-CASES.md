@@ -481,3 +481,14 @@ export list, the side-by-side store's name for the architecture.
   controller with a keyboard and a tablet; `disk.reg` has their services and critical device database
   entries (no INFs on the test disk). Selective suspend of HID devices stops the system (GAPS.md).
   `scratch/a64/keys.sh` types into the guest. A user logs on with the keyboard.
+- **What lpk.dll reads inside a Uniscribe string analysis** (2026-12-09): XP's language pack takes the
+  width of a line straight from the analysis (`psa->size.cx`), and Wine's usp10 put the members it reads at
+  their 32-bit offsets with byte arrays as room between them. On ARM64 the width was read from the wrong
+  place and came back 0: DrawText with DT_CALCRECT and DT_WORDBREAK gave no width and broke no line, so a
+  message box was as wide as its caption and clipped its text. The head of Wine's analysis is now XP's
+  `STRING_ANALYSIS` member for member (`usp10p.h`), right for both pointer sizes, with the offsets of each
+  checked (`third_party/wine/patches/usp10-standalone.patch`). Build: `make-winelib.sh dlls/usp10
+  dlls/gdi32/uniscribe`.
+- **Fonts of the ARM64 test disk**: its SOFTWARE hive comes from the hive INFs, which name Tahoma Bold
+  only; text setup adds Tahoma, Microsoft Sans Serif and the MS bitmap fonts (`[FontListE]` of
+  TXTSETUP.SIF). `tools/a64krn/mkhives.sh` merges that list too. Not a processor case, but it looked like one.

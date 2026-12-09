@@ -624,25 +624,28 @@ enum stringanalysis_flags
 
 /* PiXP: what the language pack of Windows XP (lpk.dll) reads of a string analysis. That DLL does not
    only use the ScriptString calls: it looks into the analysis itself, so the analysis of this Uniscribe
-   starts with the members it looks at, at the places where it expects them (32-bit: the offsets are
-   checked below). The members between them are of no interest to it and are left as room. Written for
-   this port from what lpk.dll does with each member. */
+   starts with the analysis of XP's, member for member as XP's tree declares it (STRING_ANALYSIS,
+   public/internal/windows/inc/usp10p.h), which puts each at its place for a 32-bit and for a 64-bit
+   language pack alike (the offsets are checked below). The members without a remark are not used. */
 struct xp_string_analysis
 {
-    HDC             hdc;             /*   0 */
+    HDC             hdc;             /*   0  (the offsets here: 32-bit) */
     DWORD           flags;           /*   4  the SSA_ flags of the call */
-    BYTE            room1[32];
+    CHARSETINFO     csi;
     WCHAR          *in_chars;        /*  40  the string analysed, in Unicode, without the hotkey mark */
     int             in_count;        /*  44 */
     int             hotkey_pos;      /*  48  -1: none */
     int             max_extent;      /*  52 */
     const int      *dx;              /*  56 */
-    BYTE            room2[12];
+    SCRIPT_CONTROL  control;
+    SCRIPT_STATE    state;
+    SCRIPT_TABDEF  *tabdef;
     int             max_items;       /*  72 */
     SCRIPT_ITEM    *items;           /*  76 */
     BYTE           *levels;          /*  80 */
     int            *vis_to_log;      /*  84  the item at each place, left to right */
-    BYTE            room3[8];
+    WORD           *left_glyph;
+    WORD           *glyph_count;
     SCRIPT_LOGATTR *log_attr;        /*  96  with SSA_BREAK, else none */
     int             max_glyphs;      /* 100 */
     WORD           *glyphs;          /* 104  all glyphs of the line, left to right */
@@ -651,7 +654,12 @@ struct xp_string_analysis
     int            *advance;         /* 116 */
     int            *justify;         /* 120  none: this Uniscribe does not justify a line */
     GOFFSET        *goffset;         /* 124 */
-    BYTE            room4[128];
+    DWORD           fallbacks_used;
+    BYTE           *font_of_item;
+    SCRIPT_CACHE    old_cache[7];
+    HFONT           old_font[7];
+    int             cur_font;
+    LOGFONTA        lf;
     int             item_count;      /* 256 */
     int             out_glyphs;      /* 260 */
     int             out_chars;       /* 264  the characters that fit, with SSA_CLIP */
@@ -669,6 +677,14 @@ C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, item_count) == 256);
 C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, size) == 280);
 C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, cache) == 292);
 C_ASSERT(sizeof(struct xp_string_analysis) == 524);
+#else
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, in_chars) == 48);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, items) == 104);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, log_attr) == 144);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, item_count) == 400);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, size) == 424);
+C_ASSERT(FIELD_OFFSET(struct xp_string_analysis, cache) == 440);
+C_ASSERT(sizeof(struct xp_string_analysis) == 904);
 #endif
 
 /* PiXP: flags of ScriptStringAnalyse that only the language pack passes */
