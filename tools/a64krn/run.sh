@@ -107,6 +107,8 @@ for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W
     [ -f "$f" ] || continue; b=${f%.*}; n=$(basename "$f")
     case $(echo "$n" | tr A-Z a-z) in ntoskrnl.exe|ntkrnlmp.exe|hal.dll|kdcom.dll|bootvid.dll|ehtest.exe) continue ;; esac
     [ -s "$b.unresolved" ] && continue
+    # (the programs XP keeps in the Windows directory itself: userinit starts the shell as %SystemRoot%\Explorer.EXE)
+    case $(echo "$n" | tr A-Z a-z) in explorer.exe|regedit.exe|notepad.exe|hh.exe|winhlp32.exe|winhelp.exe|taskman.exe) cp "$f" "$T/esp/WINDOWS/$n"; continue ;; esac
     cp "$f" "$S/$n"
 done
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
