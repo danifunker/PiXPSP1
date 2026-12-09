@@ -1,0 +1,9 @@
+# A test of the port, not of XP: does the type library of a DLL load and register (oleaut32 is Wine's;
+# 2026-12-09: on ARM64 DllRegisterServer of browseui.dll and shdocvw.dll failed in SHRegisterTypeLib).
+TARGETNAME=tlbtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+USE_MSVCRT=1
+SOURCES=tlbtest.c
+TARGETLIBS=$(SDK_LIB_PATH)\ole32.lib $(SDK_LIB_PATH)\oleaut32.lib
