@@ -1,4 +1,4 @@
-# Resume prompt: PiXPSP1, ARM64 port (written 2026-12-06)
+# Resume prompt: PiXPSP1, ARM64 port (written 2026-12-06, updated 2026-12-09)
 
 Paste the text below into a new session in `/home/dani/repos/PiXPSP1` (branch `arm64`).
 
@@ -41,16 +41,30 @@ constructed in images linked with msvcrt.lib (`sect_attribs.h`, see ARCH-CASES.m
 `.CRT$XCU` in the same section of an image's map), and the shell's DLLs (comctl32 v5, shlwapi, shell32,
 Wine's oleaut32 and usp10) are built.
 
-**The current blocker:** logging on has not been tried. Typing into the guest needs the monitor's `sendkey`
-(shot.sh only takes a picture) and a keyboard: check which input devices the ARM64 test machine has
-(`qemu.cmd` has none; the 32-bit QEMU slots use USB or PS/2) and that their drivers are built (i8042prt or
-the USB HID stack, kbdclass, mouclass).
+**Reached on 2026-12-09:** XP's own USB and HID drivers give the test machine a keyboard and a tablet (OHCI);
+"User" **logs on** by typed keys (`scratch/a64/keys.sh WAIT1 WAIT2 OUT.png shift-u s e r ret`), userinit runs,
+shows its "Limited Virtual Memory" notice (no paging file on the test disk) and starts
+`C:\WINDOWS\Explorer.EXE`. The shell images link with nothing unresolved (explorer, browseui, shdocvw,
+shell32, winspool.drv, comdlg32, certcli, WinSCard). Fixed on the way: x18 was not reloaded on a context
+switch; dialogs were all in bold (the test hive lacked text setup's font list); message boxes had no width
+(what lpk.dll reads inside Wine's Uniscribe analysis, 64-bit layout). All in ARCH-CASES.md.
+
+**The current blocker:** `Explorer.EXE` starts and ends by itself with exit code 1 (the normal end of
+ExplorerWinMain, `shell/explorer/initcab.cpp`: _Module.Init failed, or it found it is not the shell, or
+CreateDesktopAndTray gave no desktop). No exception, no hard error. `tmp/a64krn/disk.auto.img` is the
+installed disk with automatic logon (AutoAdminLogon), for traces without typed keys: injecting keys through
+the monitor disturbs a gdb session. `tmp/a64krn/ex4.gdb` traces the files and keys Explorer opens;
+`px.gdb` reports exceptions, hard errors and exits by process name (image name at EPROCESS+0x2a0, current
+process at thread+120).
+
+Test-rig traps met on 2026-12-09: a sweep list must keep `IMPLIB=1` on `enduser/stuff/oleaut32` (else XP's
+stub replaces Wine's oleaut32.dll; rebuild with `make-winelib.sh dlls/oleaut32`); usp10 is
+`make-winelib.sh dlls/usp10 dlls/gdi32/uniscribe`; `kgdb.sh` keeps only the last KGDB_LINES (60) lines;
+QEMU's MS OS descriptor turns on selective suspend, which stops the system (GAPS.md; `msos-desc=off`).
 
 ## Next steps, in order
 
-1. Input: a keyboard and mouse for the test machine, and their drivers; then log on as "User" (blank
-   password) by `sendkey`, and follow userinit and explorer (`explorer.exe` links with two symbols
-   unresolved, DesktopV2_Build and DesktopV2_Create; `browseui.dll` and `shdocvw.dll` have unresolved symbols).
+1. Why Explorer.EXE ends at once (above); then the desktop and the taskbar.
 2. The Welcome screen (a must-have): `logonui.exe` needs `duser.dll`, which needs GDI+ (not built for ARM64
    at all: `windows/advcore/gdiplus/...`) and FirstEntrySList for ARM64 (duser `engine/base/list.inl`).
    Then the v6 common controls and GDI+ assemblies (`build/make-xpasms.sh`), which setup installs via sxs.dll.
