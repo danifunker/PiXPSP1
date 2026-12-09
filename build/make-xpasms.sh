@@ -24,7 +24,8 @@ V=$(bash xptree.sh) || exit 1
 IMG=/work/RASPI/obj/xp/image A=/work/RASPI/obj/xp/asms
 for c in $COMPS; do
     s=$(ls $V/$c | grep -ix sources | head -1); [ -n "$s" ] || { echo "   no sources file: $c"; exit 1; }
-    macro() { bash srcmacro.sh /work/nt/$c/$s $1 2>/dev/null; }
+    # (srcmacro.sh takes the processor from A, as make-xplib.sh sets it: the manifest of an ARM64 assembly says arm64)
+    macro() { A=${PIXP_ARCH:-arm} bash srcmacro.sh /work/nt/$c/$s $1 2>/dev/null; }
     man=$(macro SXS_MANIFEST | tr -d " " | tr "\\\\" /); d3=$(macro SXS_BINPLACE_DIR3 | tr -d " " | tr "\\\\" /)
     [ -n "$man" ] && [ -n "$d3" ] || { echo "   not a side by side assembly: $c"; exit 1; }
     # (the source by its name in any case: from the directory of the component, or of those above

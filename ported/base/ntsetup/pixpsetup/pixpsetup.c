@@ -61,6 +61,18 @@ Abstract:
 #include <stdarg.h>
 #include <string.h>
 
+//
+// The directory of the platform in the installation source (I386 on a CD of
+// XP for x86): arm on a card of the 32-bit port, arm64 of the 64-bit one, the
+// name setupapi gives the source disks of ARM64 (DISTR_INF_SRCDISK_SUFFIX_ARM64).
+//
+
+#if defined(_ARM64_)
+#define PLATFORM_DIRECTORY L"arm64"
+#else
+#define PLATFORM_DIRECTORY L"arm"
+#endif
+
 static HANDLE LogFile = INVALID_HANDLE_VALUE;
 
 static
@@ -707,7 +719,7 @@ Routine Description:
         return;
     }
 
-    wcscat(Root, L"\\arm\\asms");
+    wcscat(Root, L"\\" PLATFORM_DIRECTORY L"\\asms");
     if (GetFileAttributesW(Root) == INVALID_FILE_ATTRIBUTES) {
         Log("no assemblies to install: no %ls", Root);
         return;
@@ -2900,7 +2912,7 @@ Routine Description:
         return;
     }
 
-    wcscat(Directory, L"\\arm\\$OEM$");
+    wcscat(Directory, L"\\" PLATFORM_DIRECTORY L"\\$OEM$");
     wcscpy(FileName, Directory);
     wcscat(FileName, L"\\CMDLINES.TXT");
     if (GetFileAttributesW(FileName) == INVALID_FILE_ATTRIBUTES) {
