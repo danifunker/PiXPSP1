@@ -99,5 +99,10 @@ if [ "$ALLOW_UNRESOLVED" = 1 ]; then
 fi
 [ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/kernel/$VAR/$NAME.link.err)"; grep -E "error|unresolved" $DIR/link.err | head -40; exit 1; }
 ntver $OUT/$NAME.exe 5.01 > /dev/null
+# (the resources stay after initialization, as the POST_BUILD_CMD of init\up\sources.cmn has it, "link -edit
+# -section:.rsrc,!d": the linker marks the .rsrc of a -driver image discardable, the kernel frees every
+# discardable section that follows INIT, and KeGetBugMessageText then faults in the middle of a bug check,
+# whose screen stays blue and empty. Left out until 2026-12-10)
+perl /work/RASPI/tools/pekeepsection.pl $OUT/$NAME.exe .rsrc || { echo ">> pekeepsection FAILED"; exit 1; }
 echo "   wrote obj/xp/kernel/$VAR/$NAME.exe"
 '
