@@ -3172,3 +3172,15 @@ brought to the 64-bit declarations of the tree's headers. What that leaves:
   emulation would use the x86 DLL.
 - **tsbvcap.sys** (the capture driver of the Toshiba Tecra 750's video chip): register addresses kept in
   `ULONG` throughout; hardware no ARM64 machine has. Left out.
+
+## ARM64: a stop in the cache manager's mapping of a registry hive (2026-12-10, open)
+
+During "Installing Devices" of XP's GUI setup, on the first run whose setup source had every driver of the
+build (108): STOP 0xA (0x24, 2, 0, ntoskrnl!MmMapViewInSystemCache+0x130), a read at 0x24 of a null pointer
+at DISPATCH_LEVEL. The stack below it is the registry writing a key (CmpAddToLeaf, HvpFindFreeCellInThisViewWindow,
+CmpMapCmView, CcMapData, CcGetVirtualAddress, CcGetVacbMiss), so the view asked for is of a hive file; the
+likely reading, not checked against the source yet, is a view past the last subsection of the hive's
+section after the file grew. Seen once; four earlier runs of the same stage with fewer drivers did not
+stop. The named stack is in `scratch/a64/out/stop-cm-2026-12-10.txt` (build machine). A second stop follows
+inside the first: 0xBE, the crash dump copy of the SCSI miniport (dump_symc810.sys) writing to memory
+mapped read only, while `IoWriteCrashDump` runs; so no dump is written either. Neither is fixed.
