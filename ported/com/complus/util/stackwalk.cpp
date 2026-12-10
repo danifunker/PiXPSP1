@@ -15,13 +15,13 @@
 #include "svcmem.h"
 #include "stackwalk.h"
 
-BOOL (__stdcall *StackWalker::_SymGetModuleInfo)(HANDLE, DWORD, PIMAGEHLP_MODULE);
-BOOL (__stdcall *StackWalker::_SymGetSymFromAddr)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL);
-DWORD (__stdcall *StackWalker::_SymLoadModule)(HANDLE, HANDLE, PSTR, PSTR, DWORD, DWORD);
+BOOL (__stdcall *StackWalker::_SymGetModuleInfo)(HANDLE, SWADDR, PIMAGEHLP_MODULE);
+BOOL (__stdcall *StackWalker::_SymGetSymFromAddr)(HANDLE, SWADDR, SWADDR *, PIMAGEHLP_SYMBOL);
+SWADDR (__stdcall *StackWalker::_SymLoadModule)(HANDLE, HANDLE, PSTR, PSTR, SWADDR, DWORD);
 BOOL (__stdcall *StackWalker::_StackWalk)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE,
                                           PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE, PTRANSLATE_ADDRESS_ROUTINE);
 DWORD (__stdcall *StackWalker::_UndecorateSymbolName)(PCSTR, PSTR, DWORD, DWORD);
-PVOID (__stdcall *StackWalker::_SymFunctionTableAccess)(HANDLE, DWORD);
+PVOID (__stdcall *StackWalker::_SymFunctionTableAccess)(HANDLE, SWADDR);
 
 static char *mystrdup(const char *sz)
 {
@@ -33,7 +33,7 @@ static char *mystrdup(const char *sz)
     return p;
 }
 
-Symbol::Symbol(const char *moduleName, const char *symbolName, DWORD displacement)
+Symbol::Symbol(const char *moduleName, const char *symbolName, SWADDR displacement)
 {
     _moduleName = NULL;
     _symbolName = NULL;
@@ -63,7 +63,7 @@ void Symbol::AppendDisplacement(char *sz)
 {
     char szDisp[16];
 
-    wsprintfA(szDisp, " + 0x%X", _displacement);
+    wsprintfA(szDisp, " + 0x%X", (DWORD)_displacement);
     lstrcatA(sz, szDisp);
 }
 
@@ -79,12 +79,12 @@ StackWalker::StackWalker(HANDLE hProcess)
     if (_StackWalk == NULL) {
         if ((_StackWalk = (BOOL (__stdcall *)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE,
                                               PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE,
-                                              PTRANSLATE_ADDRESS_ROUTINE))GetProcAddress(_imageHlpDLL, "StackWalk")) == NULL ||
-            (_SymGetModuleInfo = (BOOL (__stdcall *)(HANDLE, DWORD, PIMAGEHLP_MODULE))GetProcAddress(_imageHlpDLL, "SymGetModuleInfo")) == NULL ||
-            (_SymGetSymFromAddr = (BOOL (__stdcall *)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL))GetProcAddress(_imageHlpDLL, "SymGetSymFromAddr")) == NULL ||
-            (_SymLoadModule = (DWORD (__stdcall *)(HANDLE, HANDLE, PSTR, PSTR, DWORD, DWORD))GetProcAddress(_imageHlpDLL, "SymLoadModule")) == NULL ||
+                                              PTRANSLATE_ADDRESS_ROUTINE))GetProcAddress(_imageHlpDLL, SWENTRY("StackWalk"))) == NULL ||
+            (_SymGetModuleInfo = (BOOL (__stdcall *)(HANDLE, SWADDR, PIMAGEHLP_MODULE))GetProcAddress(_imageHlpDLL, SWENTRY("SymGetModuleInfo"))) == NULL ||
+            (_SymGetSymFromAddr = (BOOL (__stdcall *)(HANDLE, SWADDR, SWADDR *, PIMAGEHLP_SYMBOL))GetProcAddress(_imageHlpDLL, SWENTRY("SymGetSymFromAddr"))) == NULL ||
+            (_SymLoadModule = (SWADDR (__stdcall *)(HANDLE, HANDLE, PSTR, PSTR, SWADDR, DWORD))GetProcAddress(_imageHlpDLL, SWENTRY("SymLoadModule"))) == NULL ||
             (_UndecorateSymbolName = (DWORD (__stdcall *)(PCSTR, PSTR, DWORD, DWORD))GetProcAddress(_imageHlpDLL, "UnDecorateSymbolName")) == NULL ||
-            (_SymFunctionTableAccess = (PVOID (__stdcall *)(HANDLE, DWORD))GetProcAddress(_imageHlpDLL, "SymFunctionTableAccess")) == NULL) {
+            (_SymFunctionTableAccess = (PVOID (__stdcall *)(HANDLE, SWADDR))GetProcAddress(_imageHlpDLL, SWENTRY("SymFunctionTableAccess"))) == NULL) {
 
             return;
         }
@@ -118,7 +118,7 @@ StackWalker::~StackWalker()
     }
 }
 
-DWORD __stdcall StackWalker::LoadModule(HANDLE hProcess, DWORD address)
+SWADDR __stdcall StackWalker::LoadModule(HANDLE hProcess, SWADDR address)
 {
     MEMORY_BASIC_INFORMATION mbi;
     char module[MAX_PATH];
@@ -128,11 +128,11 @@ DWORD __stdcall StackWalker::LoadModule(HANDLE hProcess, DWORD address)
     }
 
     DWORD cch = GetModuleFileNameA((HMODULE)mbi.AllocationBase, module, MAX_PATH);
-    _SymLoadModule(hProcess, NULL, cch != 0 ? module : NULL, NULL, (DWORD)(ULONG_PTR)mbi.AllocationBase, 0);
-    return (DWORD)(ULONG_PTR)mbi.AllocationBase;
+    _SymLoadModule(hProcess, NULL, cch != 0 ? module : NULL, NULL, (SWADDR)(ULONG_PTR)mbi.AllocationBase, 0);
+    return (SWADDR)(ULONG_PTR)mbi.AllocationBase;
 }
 
-DWORD __stdcall StackWalker::GetModuleBase(HANDLE hProcess, DWORD address)
+SWADDR __stdcall StackWalker::GetModuleBase(HANDLE hProcess, SWADDR address)
 {
     IMAGEHLP_MODULE moduleInfo;
 
@@ -156,12 +156,12 @@ int StackWalker::GetCallStackSize(Symbol *symbol)
     return cch;
 }
 
-Symbol *StackWalker::ResolveAddress(DWORD addr)
+Symbol *StackWalker::ResolveAddress(SWADDR addr)
 {
     IMAGEHLP_MODULE moduleInfo;
     char undecoratedName[512];
     char *symbolName;
-    DWORD displacement;
+    SWADDR displacement;
     char *module = NULL;
 
     if (_imageHlpDLL == NULL) {
@@ -208,7 +208,7 @@ Symbol *StackWalker::CreateStackTrace(const CONTEXT *context, HANDLE hThread)
     CONTEXT ctx;
     Symbol *head = NULL;
     Symbol *tail = NULL;
-    DWORD lastPC = 0;
+    SWADDR lastPC = 0;
     DWORD lastMode = 0;
     int nSame = 0;
     DWORD machine;
@@ -234,6 +234,11 @@ Symbol *StackWalker::CreateStackTrace(const CONTEXT *context, HANDLE hThread)
     stackFrame.AddrPC.Offset = ctx.Pc;
     stackFrame.AddrStack.Offset = ctx.Sp;
     stackFrame.AddrFrame.Offset = ctx.R11;
+#elif defined(_ARM64_)
+    machine = IMAGE_FILE_MACHINE_ARM64;
+    stackFrame.AddrPC.Offset = ctx.Pc;
+    stackFrame.AddrStack.Offset = ctx.Sp;
+    stackFrame.AddrFrame.Offset = ctx.Fp;
 #else
 #error the registers the walk starts from
 #endif

@@ -1,0 +1,5 @@
+#
+# The machine sources of cdutil on ARM64: the tearoff thunks (thunks.asm, as arm\thunks.asm).
+#
+
+ARM64_SOURCES=arm64\thunks.asm

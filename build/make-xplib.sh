@@ -565,7 +565,11 @@ if [ -n "$MK" ]; then
       # (that directory in the case the tree has it, not the case of the macro: $(PROJECT_ROOT) of the shell is Shell, and a
       # second directory of that name hid the first from the rules that copy there)
       # (its directory made, as build.exe makes that of a TARGETPATH: danim\\lib\\obj\\arm)
-      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$(case_path "$t")")" ;; esac; case $t in */obj/$A/*) t=${t%/obj/$A/*}/$O/${t##*/obj/$A/} ;; esac; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; else echo "   pass 0: no rule makes $t"; fi ;;
+      # (the rule is looked for under both names of such a target: with the $(O) of the component after the
+      # directory, as the makefile interpreter expands a $(O) in its head, and as written, which is what a macro
+      # of the tree gives that was expanded before, SDKDIR of danim: only the first was tried until 2026-12-10,
+      # and danim.tlb was not copied to danim\\lib, where daxpress.idl imports it)
+      */*) case $t in /work/nt/*) t=$V/${t#/work/nt/}; mkdir -p "$(dirname "$(case_path "$t")")" ;; esac; tf=$t; case $t in */obj/$A/*) t=${t%/obj/$A/*}/$O/${t##*/obj/$A/} ;; esac; NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null || t=$tf; if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then run ${COMP} $MK "$t" $O 2> $W/out.err && echo "   pass 0: ${t##*/}" || { case $t in *.tlb) echo "   pass 0: ${t##*/} not made (no type library on this host)" ;; *) cat $W/out.err; echo "   pass 0 failed: $t"; exit 1 ;; esac; }; else echo "   pass 0: no rule makes $t"; fi ;;
       # (and a target that names no file, allidl of rpc\runtime\rtifs: its dependents, each by its rule)
       *) if NMK_RULE=1 nmk ${COMP} $MK "$t" $O > /dev/null; then RUN_ALL=1 run ${COMP} $MK "$t" $O 2> $W/pseudo.err && echo "   pass 0: $t" || echo "   pass 0: $t not made ($(grep -m1 "nmk_\|unsupported" $W/pseudo.err | tr -s " " | cut -c1-90))"; echo "      last: $(grep -v "^+\| || exit 1$" $W/pseudo.err | tail -3 | tr "\n" "|" | tr -s " " | cut -c1-200)"; fi ;;
     esac
