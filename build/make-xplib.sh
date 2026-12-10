@@ -291,6 +291,17 @@ if [ -n "$PCHI" ]; then
   if [ "$nsys" -gt 0 ] && [ $n -ge 2 ]; then INCS="${IA[*]:0:$n} $PCHI ${IA[*]:$n}"
   else INCS=$(echo "$INCS" | sed "s|^-I$VD/$A -I$VD|-I$VD/$A -I$VD $PCHI|"); fi
 fi
+# (and where the include path, as it now stands, finds another header of that name first: xml\include\core.hxx
+# for msxml.cxx of the XML parser, whose /Yucore.hxx means include\core.hxx, compiled there, with ORD_MSXML.
+# The order above depends on how many system directories the machine has, and ARM64 found the wrong one)
+if [ -z "$PCHFI" ] && [ -n "$PCHI" ]; then
+  ph=$(macro PRECOMPILED_OPTION | tr " " "\n" | sed -n "s|^[-/]Yu||p" | head -1); pd=$(echo $PCHI | sed "s|^-I||; s| .*||")
+  if [ -n "$ph" ] && [ -f "$pd/$ph" ] && [ ! -f "$VD/$ph" ]; then
+    for i in $INCS; do i=${i#-I}; [ -f "$i/$ph" ] || continue
+      [ "$(realpath -m "$i/$ph")" = "$(realpath -m "$pd/$ph")" ] || PCHFI="-FI$pd/$ph"; break
+    done
+  fi
+fi
 # (a precompiled header that is not stdafx.h: the lines before its include, which /Yu skips, may name
 # stdafx.h; build/pchskip has an empty one, found last)
 case $(macro PRECOMPILED_INCLUDE | tr A-Z a-z | tr -d " ") in ""|stdafx.h|*[/\\]stdafx.h) ;; *) INCS="$INCS -I/work/RASPI/build/pchskip" ;; esac
