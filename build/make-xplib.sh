@@ -1403,6 +1403,9 @@ if [ -z "$MORE" ] && [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib
 fi
 if [ -s $DIR/$NAME.implib.lib ] && { { [ -z "$DEFA" ] && [ "$TT" = DYNLINK ]; } || { [ -n "$DEFA" ] && ! sed "1,/^[[:space:]]*EXPORTS/Id" $DIR/$NAME.def | tr -d "\r" | grep -qE "^[[:space:]]*[A-Za-z_?@]"; } || [ -n "$MORE" ]; }; then
   cp $DIR/$NAME.implib.lib $ILN/$NAME.lib && echo "   wrote obj/xp/lib/$NAME.lib (import library, of the exports the objects mark)"
+  # (with the C++ names of its exports by name again, which the library this one replaces had been given
+  # above: iisrtl.lib lost RemoveWorkItem under its decorated name this way, and isatq did not link)
+  [ ! -s $DIR/cppnames_asm.obj ] || lib -nologo -out:$ILN/$NAME.lib $ILN/$NAME.lib $DIR/cppnames_asm.obj > $DIR/implibc2.err 2>&1 || cat $DIR/implibc2.err
   for p in $(macro PASS1_PUBLISH | tr -d "{}" | tr ";" " "); do
     o=$(basename "$(echo ${p%%=*} | tr "\\\\" /)"); l=$(basename "$(echo ${p#*=} | tr "\\\\" /)")
     [ "$(echo $o | tr A-Z a-z)" = "$(echo $NAME.lib | tr A-Z a-z)" ] && [ "$o" != "$l" ] && cp $DIR/$NAME.implib.lib $IL/$l && echo "   wrote obj/xp/lib/$l"
