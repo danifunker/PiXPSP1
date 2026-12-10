@@ -67,4 +67,6 @@
 +	DWORD_PTR dwContext)
 =1 2496 199
 +#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)
-=1 2696 184
+=1 2696 45
++void AFXAPI AfxThrowInternetException(DWORD_PTR dwContext, DWORD dwError /* = 0 */)
+=1 2742 138

@@ -1,3 +1,7 @@
 #ntdiff vc6/VC98/MFC/SRC/STRCORE.CPP
 #crlf
-=1 1 678
+=1 1 625
++int AFX_CDECL _wcstombsz(char* mbstr, const wchar_t* wcstr, UINT count)
+=1 627 12
++int AFX_CDECL _mbstowcsz(wchar_t* wcstr, const char* mbstr, UINT count)
+=1 640 39
