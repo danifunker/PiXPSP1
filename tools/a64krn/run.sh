@@ -177,6 +177,12 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
     else
         echo "a64krn: no signing key in $K (build/make-xpsetupcard.sh makes it): GUI setup will ask for testroot.cer"
     fi
+    # (the product id of the media, which text setup reads from SETUPP.INI of its source and leaves in the SYSTEM
+    # hive, Setup\Pid (spconfig.c): GUI setup stops without it, "unable to retrieve the Product Id")
+    PIDV=$(tr -d '\r' < "$C/SETUPP.INI" | sed -n 's/^Pid=//p' | head -1)
+    [ -n "$PIDV" ] || { echo "a64krn: no Pid in $C/SETUPP.INI"; exit 1; }
+    printf 'Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\Pid]\r\n"Pid"="%s"\r\n' "$PIDV" > "$T/pid.reg"
+    hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$T/pid.reg" || { echo "a64krn: the product id not merged (hivexregedit)"; exit 1; }
     KEYFILE=${PRODUCTKEY_FILE:-$PIXP_BUILD/productkey.txt}
     if [ -f "$KEYFILE" ]; then
         PK=$(tr -d ' \t\r\n' < "$KEYFILE" | tr a-z A-Z)
