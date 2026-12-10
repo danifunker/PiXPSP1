@@ -18,7 +18,9 @@
 +				SQL_C_CHAR, pvData, cbColumn+1, (SQLLEN*)plLength));
 =1 476 4
 +			pFX->m_prs->m_mapFieldIndex.SetAt(value, (void*)(UINT_PTR)nField);
-=1 481 270
+=1 481 117
++					pODBCInfo->m_nScale, lpszData, 0, (SQLLEN*)plLength));
+=1 599 152
 +				 nMaxLength, nScale, pvParam, nMaxLength, (SQLLEN*)plLength));
 =1 752 7
 +			pFX->m_prs->m_mapParamIndex.SetAt(&value, (void*)(UINT_PTR)nField);
@@ -26,7 +28,9 @@
 +				SQL_C_CHAR, pvData, cbColumn+1, (SQLLEN*)plLength));
 =1 860 5
 +			pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
-=1 866 677
+=1 866 121
++					pODBCInfo->m_nScale, lpszData, 0, (SQLLEN*)plLength));
+=1 988 555
 +				SQL_C_BINARY, &value[0], (LONG)cbColumn, (SQLLEN*)plLength));
 =1 476 4
 +			pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
