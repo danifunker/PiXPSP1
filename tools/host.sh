@@ -17,4 +17,11 @@ for a; do
     esac
     set -- "$@" "$a"
 done
-exec /usr/lib/wine/wine $H/$(echo $t | tr a-z A-Z).EXE "$@"
+# (the emulator the ARM Wine runs on aborts now and then on an assertion of its own, "thumb_tr_translate_insn",
+# before the tool has done anything: status 134. The tool is then run again, five times at most; any other
+# status is the tool's own and is handed on. The tools read files, not standard input, so a second run is safe.)
+for try in 1 2 3 4 5; do
+    /usr/lib/wine/wine $H/$(echo $t | tr a-z A-Z).EXE "$@"; st=$?
+    [ $st -eq 134 ] || exit $st
+done
+exit $st

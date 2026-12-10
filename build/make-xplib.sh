@@ -41,7 +41,10 @@ canon() {
     for c in "${parts[@]}"; do
         [ -n "$c" ] || continue
         n=$(ls -a "$W/../XPSP1/$o" 2>/dev/null | grep -ixF -- "$c" | head -1)
-        [ -n "$n" ] || n=$(ls -a "$W/ported/$o" 2>/dev/null | grep -ixF -- "$c" | head -1)
+        # (or of the port, which has directories the tree lacks: pdrivers of GDI+. The port is beside this script, not
+        # in the directory of the mirrors: looked for there until 2026-12-09, a "PDrivers" passed through as
+        # written and made a second, empty directory in the view, and GDI+ no longer compiled)
+        [ -n "$n" ] || n=$(ls -a "$W/RASPI/ported/$o" 2>/dev/null | grep -ixF -- "$c" | head -1)
         o=$o${o:+/}${n:-$c}
     done
     echo "$o"
