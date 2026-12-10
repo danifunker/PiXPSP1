@@ -1475,3 +1475,4 @@ kernel/rtl/arm64/chandler.c
 /ported/windows/advcore/ctf/sapilayr/sapilayr.cpp
 /ported/shell/ext/hnw/wizard/ntwiz.cpp
 /ported/admin/wmi/wbem/setup/bin/wbemupgradedll/wbemupgd.src
+/ported/base/ntsetup/syssetup/external.c

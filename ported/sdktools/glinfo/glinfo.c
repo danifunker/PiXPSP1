@@ -37,8 +37,13 @@ static LONG WINAPI Fault(EXCEPTION_POINTERS *Info)
     ULONG_PTR Base = (ULONG_PTR)GetModuleHandleA("pixpgl.dll");
     ULONG_PTR Gl = (ULONG_PTR)GetModuleHandleA("opengl32.dll");
     ULONG_PTR End = Base;
+#if defined(_M_ARM64)
+    ULONG_PTR *Stack = (ULONG_PTR *)Context->Sp;
+    ULONG_PTR *Registers = (ULONG_PTR *)&Context->X0;
+#else
     ULONG *Stack = (ULONG *)Context->Sp;
     ULONG *Registers = (ULONG *)&Context->R0;
+#endif
     int i, n = 0;
 
     while (VirtualQuery((void *)End, &Memory, sizeof(Memory)) && (ULONG_PTR)Memory.AllocationBase == Base) {
@@ -52,27 +57,34 @@ static LONG WINAPI Fault(EXCEPTION_POINTERS *Info)
     }
 
     printf("\npixpgl.dll %08lx to %08lx, opengl32.dll %08lx\n", (ULONG)Base, (ULONG)End, (ULONG)Gl);
+#if defined(_M_ARM64)
+    printf("pc %p lr %p sp %p psr %08lx\n", (void *)Context->Pc, (void *)Context->Lr, (void *)Context->Sp, Context->Cpsr);
+    for (i = 0; i < 29; i += 1) {
+        printf("x%d %p%s", i, (void *)Registers[i], i % 4 == 3 || i == 28 ? "\n" : "  ");
+    }
+#else
     printf("pc %08lx lr %08lx sp %08lx psr %08lx\n", Context->Pc, Context->Lr, Context->Sp, Context->Cpsr);
     for (i = 0; i < 13; i += 1) {
         printf("r%d %08lx%s", i, Registers[i], i % 4 == 3 || i == 12 ? "\n" : "  ");
     }
+#endif
 
     if ((ULONG_PTR)Context->Pc >= Base && (ULONG_PTR)Context->Pc < End) {
-        printf("pc is pixpgl+%08lx\n", Context->Pc - (ULONG)Base);
+        printf("pc is pixpgl+%08lx\n", (ULONG)((ULONG_PTR)Context->Pc - Base));
     }
 
     if ((ULONG_PTR)Context->Lr >= Base && (ULONG_PTR)Context->Lr < End) {
-        printf("lr is pixpgl+%08lx\n", Context->Lr - (ULONG)Base);
+        printf("lr is pixpgl+%08lx\n", (ULONG)((ULONG_PTR)Context->Lr - Base));
     }
 
     printf("on the stack, into pixpgl.dll:\n");
     for (i = 0; i < 2048 && n < 48; i += 1) {
-        if (IsBadReadPtr(&Stack[i], sizeof(ULONG))) {
+        if (IsBadReadPtr(&Stack[i], sizeof(Stack[i]))) {
             break;
         }
 
         if (Stack[i] >= Base && Stack[i] < End) {
-            printf("  sp+%04x pixpgl+%08lx\n", i * 4, Stack[i] - (ULONG)Base);
+            printf("  sp+%04x pixpgl+%08lx\n", (int)(i * sizeof(Stack[i])), (ULONG)(Stack[i] - Base));
             n += 1;
         }
     }

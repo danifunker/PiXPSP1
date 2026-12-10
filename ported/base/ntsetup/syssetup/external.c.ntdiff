@@ -1,0 +1,20 @@
+#ntdiff nt/base/ntsetup/syssetup/external.c
+#crlf
+=1 1 129
++        //
++        // (where there is one: a 64-bit system without the 32-bit layer, as ARM64 of
++        // the port is, has no SysWOW64\RUNONCE.EXE, and setup logged the failed start
++        // as an error on every installation)
++        //
++        {
++            WCHAR Program[MAX_PATH];
++
+=1 125 1 4
++                        L"%systemroot%\\SysWOW64\\RUNONCE.EXE",
++                        Program,
++                        sizeof(Program)/sizeof(WCHAR));
++
++            if (GetFileAttributes(Program) != 0xFFFFFFFF) {
+=1 130 1 8
+=1 293 3 -12
+=1 132 444

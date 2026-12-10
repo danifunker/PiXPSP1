@@ -100,6 +100,10 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         sed -i -e "s/^\[SourceDisksNames\.arm\]/[SourceDisksNames.arm64]/" -e "s/^\[SourceDisksFiles\.arm\]/[SourceDisksFiles.arm64]/" \
             -e "/^[0-9][0-9]* *= *%[a-z]*%,/s/,\\\\arm\(,\|\r\|\$\)/,\\\\arm64\1/" $O/$f
     done
+    # (and without the optional component arm!32, x86 programs on the 32-bit port: its processor is Box86,
+    # which runs on 32-bit ARM only, and the ARM64 port has no 32-bit layer yet. GUI setup logged "unable to
+    # open information file arm32.inf" on every installation. GAPS.md.)
+    sed -i -e "/^arm32 *=.*arm32\.inf/d" -e "/^;PiXP: arm!32, x86 programs/d" $O/sysoc.inf
 fi
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc

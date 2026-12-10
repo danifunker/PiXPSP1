@@ -190,6 +190,10 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
     # root of the port's test signatures and the catalogs GUI setup installs and checks its files against, as
     # build/make-xpsetupcard.sh makes them for a card, signed with the same key of the build machine)
     XPINF_ARCH=arm64 perl "$HERE/../xpinfarm.pl" "$T/esp/arm64"/*.inf "$T/esp/WINDOWS/inf"/*.inf > /dev/null 2>&1
+    # (and the files text setup copies from its source into the Windows directory, by the lists of TXTSETUP.SIF:
+    # ieuinit.inf, the help, the cursors and whatever else is no image. Until 2026-12-10 only what the rig named
+    # itself was there, and the first logon asked for system32\ieuinit.inf)
+    perl "$HERE/txtcopy.pl" "$T/esp/arm64/txtsetup.sif" "$T/esp/arm64" "$T/esp/WINDOWS" arm64 > "$T/txtcopy.log" || { cat "$T/txtcopy.log"; echo "a64krn: text setup's copy not done (tools/a64krn/txtcopy.pl)"; exit 1; }
     K=$PIXP_BUILD/work/RASPI/obj/xp/sign
     if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ]; then
         cp "$K/testroot.cer" "$T/esp/arm64/"

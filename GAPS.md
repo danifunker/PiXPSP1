@@ -3173,7 +3173,7 @@ brought to the 64-bit declarations of the tree's headers. What that leaves:
 - **tsbvcap.sys** (the capture driver of the Toshiba Tecra 750's video chip): register addresses kept in
   `ULONG` throughout; hardware no ARM64 machine has. Left out.
 
-## ARM64: a stop in the cache manager's mapping of a registry hive (2026-12-10, open)
+## ARM64: a stop in the cache manager under the registry (2026-12-10; the cause found and removed the same day)
 
 During "Installing Devices" of XP's GUI setup, on the first run whose setup source had every driver of the
 build (108): STOP 0xA (0x24, 2, 0, ntoskrnl!MmMapViewInSystemCache+0x130), a read at 0x24 of a null pointer
@@ -3193,3 +3193,36 @@ entry for (a null VACB, a null subsection). Where to look first: what the regist
 file grows (CmpFileSetSize, CcSetFileSizes) and the extension of the VACB array (cache\vacbsup.c), on the
 FAT volume the test disk has. Setup cannot be run to its end on ARM64 until this is found; it did not
 show while the setup source lacked most drivers, which kept the hives smaller.
+
+**The cause (2026-12-10), not in the kernel**: the hives of the test rig were version 1.3 hives (REGINI makes
+them so) edited by hivexregedit, which writes every subkey list as an "lh" leaf (cell and name hash), the form
+of version 1.5. The kernel goes by the version of the hive (`UseHashIndex`): when such a leaf filled up,
+CmpSplitLeaf split it as an "lf" leaf, by the four characters of the name each entry would hold, read hashes
+as names, and left an index whose count did not match its cells; the next walk took a cell number out of it
+that lay far past the end of the hive (a view at 0x91e00000 of a 4 MB SOFTWARE hive), and the cache manager
+stopped on the missing VACB or subsection. Found with two temporary checks in the registry (removed again).
+`tools/hivelf.pl` rewrites the "lh" leaves of a version 1.3 hive as "lf" in place, sorted as the kernel sorts
+them; the rig runs it over its hives, and build/make-xphive.sh and build/make-xpcard.sh over those of a card,
+which were edited the same way (not run on the 32-bit build yet: its hives never grew a leaf that far, or
+it would have shown). With that, XP's GUI setup runs to "GUI mode Setup has finished" on ARM64. Still open
+of this entry: the crash dump driver's own fault (0xBE in dump_symc810.sys).
+
+## ARM64: no 32-bit layer; the component arm!32 is not offered (2026-12-10)
+
+arm!32 of the 32-bit port runs x86 programs with Box86, which is written for a 32-bit ARM host. The ARM64
+port has neither it nor a WOW64 for 32-bit ARM programs: `sysoc.inf` of ARM64 does not name `arm32.inf`
+(build/make-xptxtsetup.sh takes the line out; setup logged that it could not open the INF), and GUI setup
+starts `SysWOW64\RUNONCE.EXE -r` only where that file exists (base\ntsetup\syssetup\external.c; XP starts
+it on every 64-bit system). What it would take: the WOW64 of the tree for a 32-bit ARM guest (wow64.dll,
+wow64win.dll and a wow64cpu that switches to AArch32, which the Pi's cores still have at EL0), and then
+arm!32 inside that, or Box64 in place of Box86.
+
+## ARM64: the test rig does text setup's work (2026-12-10)
+
+Text-mode setup does not run on ARM64 yet. `tools/a64krn/run.sh` makes the disk, the hives and the answer
+file itself and starts GUI setup; since 2026-12-10 it places the files of the source by the lists of
+TXTSETUP.SIF as text setup would (`tools/a64krn/txtcopy.pl`: wbem, ime, Help, the INFs of system32).
+Of the files TXTSETUP.SIF of ARM64 lists, some 600 are not in the source: about 70 that the 32-bit card
+has (the Pi's own drivers and firmware, pixpgl.dll, the images still unresolved) and about 530 that the
+32-bit card lacks as well and that its text setup evidently passes over. A strict run (no
+SkipMissingFiles) will name each.
