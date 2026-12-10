@@ -293,12 +293,14 @@ if [ -n "$PCHI" ]; then
 fi
 # (and where the include path, as it now stands, finds another header of that name first: xml\include\core.hxx
 # for msxml.cxx of the XML parser, whose /Yucore.hxx means include\core.hxx, compiled there, with ORD_MSXML.
-# The order above depends on how many system directories the machine has, and ARM64 found the wrong one)
+# The order above depends on how many system directories the machine has, and ARM64 found the wrong one.
+# For the C++ sources only, as PRECOMPILED_CXX has it: dllcrt0.c of the same directory is C)
+PCHFX=
 if [ -z "$PCHFI" ] && [ -n "$PCHI" ]; then
   ph=$(macro PRECOMPILED_OPTION | tr " " "\n" | sed -n "s|^[-/]Yu||p" | head -1); pd=$(echo $PCHI | sed "s|^-I||; s| .*||")
   if [ -n "$ph" ] && [ -f "$pd/$ph" ] && [ ! -f "$VD/$ph" ]; then
     for i in $INCS; do i=${i#-I}; [ -f "$i/$ph" ] || continue
-      [ "$(realpath -m "$i/$ph")" = "$(realpath -m "$pd/$ph")" ] || PCHFI="-FI$pd/$ph"; break
+      [ "$(realpath -m "$i/$ph")" = "$(realpath -m "$pd/$ph")" ] || PCHFX="-FI$pd/$ph"; break
     done
   fi
 fi
@@ -660,6 +662,7 @@ echo ">> compiling $COMP ($NAME.lib)"
 YUFI=; if [ -n "$(macro PRECOMPILED_CXX | tr -d " ")" ] && macro PRECOMPILED_OPTION | tr " " "\n" | grep -qixE "[-/]Yu"; then
   ph=$(macro PRECOMPILED_INCLUDE | tr -d " " | tr "\\\\" /); [ -z "$ph" ] || { ph=$(inview $ph); for i in $INCS; do i=${i#-I}; [ ! -f "$i/$(basename $ph)" ] || { ph=$i/$(basename $ph); break; }; done; [ ! -f "$ph" ] || YUFI="-FI$ph"; }
 fi
+[ -n "$YUFI" ] || YUFI=$PCHFX
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)
   case $f in

@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/danim/src/appel/privinc/server.h
+#crlf
+=1 1 90
++                 DWORD_PTR x, DWORD_PTR y,
+=1 92 12
++    DWORD_PTR x;      // (a behavior for AXAE_APP_TRIGGER: of the size of a pointer)
++    DWORD_PTR y;
+=1 106 126
