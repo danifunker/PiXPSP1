@@ -106,6 +106,28 @@ by `a64lib.sh` and were copied by hand; an image named by two directories is ref
 (`obj/xp/cache/owner`), which was seeded from the 32-bit one; a "failure" whose only failing source is the
 directory's test program (ftpadmin.cxx) fails on the 32-bit build as well and is not a gap.
 
+**Later on 2026-12-10:** setup goes through its first three wizard pages (regional, name, computer name; the
+product key of the answer file is accepted without a page) into "Installing Network". Fixed on the way:
+usbui.dll and ntprint.dll built; hid.dll and three more DLLs needed a real single-thread libc.lib (it had
+been made of the multithread parts); NDIS was still disabled in `tools/a64krn/disk.reg` (stop 0xA in
+ndis.sys when tcpip.sys loaded); the kernel's `.rsrc` was discardable, so a bug check showed an empty blue
+screen (`make-xpkernel.sh` keeps it now; the 32-bit kernel needs the same relink). Open at the end of the
+day: in "Installing Network" netcfgx.dll calls `MprAdminServerConnect` through a delay load that fails
+(mprapi.dll imports activeds.dll, which was linked with 35 names unresolved and is not on the disk), a
+null call that kills setup's network thread: the stage then hangs. `scratch/a64/out/fix10.lst` (made by
+`chain11.sh` from the parity count) rebuilds it and the rest of the list.
+
+Aids written that day (all in `scratch/a64`): `wiz64.sh OUT.png` drives the first three pages and stops at the
+next dialog or a blue screen (`WIZ_HOOK=script` runs after the third page: a gdb attach through the monitor's
+`gdbserver tcp:127.0.0.1:12451`); `stkname.pl GDBOUT KERNELMAP IMAGEDIR` names a kernel stack dump by the
+loaded module list, `uname.pl DUMP IMAGEDIR` a user mode one by the images' preferred bases;
+`depcheck.sh DISKLIST IMAGE...` follows an image's imports (delay-loaded too) for DLLs missing from a test
+disk; `parity.sh` counts images against the 32-bit build; `c4312.pl` and `argcast.pl` apply the two
+commonest 64-bit fixes from a build log; `ov.sh begin|end REL` makes an overlay of a tree file;
+`out/arm-only-overlays.txt` lists overlays with an ARM case and no ARM64 one, still to be read.
+The rig keeps no staged image of an earlier run any more: a stale ole32.dll in `tmp/a64krn/esp` had hidden
+for a day that the build had lost its own to a clobbering directory.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
