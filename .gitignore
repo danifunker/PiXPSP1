@@ -1489,3 +1489,5 @@ kernel/rtl/arm64/chandler.c
 /ported/shell/services/themesrv/themeservice.cpp
 /ported/shell/themes/themeui/dllreg.cpp
 /ported/shell/themes/themeui/priv.h
+/ported/windows/core/ntuser/client/extract.c
+/ported/windows/core/ntuser/kernel/kbdlyout.c
