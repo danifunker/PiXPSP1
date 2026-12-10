@@ -1486,3 +1486,6 @@ kernel/rtl/arm64/chandler.c
 /ported/multimedia/danim/src/appel/server/cview.cpp
 /ported/multimedia/danim/src/appel/control/ctrl.cpp
 /ported/multimedia/danim/src/appel/control/dxactrl.h
+/ported/shell/services/themesrv/themeservice.cpp
+/ported/shell/themes/themeui/dllreg.cpp
+/ported/shell/themes/themeui/priv.h

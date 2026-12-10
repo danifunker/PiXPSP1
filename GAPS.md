@@ -3260,3 +3260,24 @@ functions those DLLs import that XP's ntdll lacks. FEX and Box64 are MIT license
 source of the port yet. (3) A 32-bit ARM guest (the port's own 32-bit programs, NT 4.0 ARM programs)
 wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and kernel support for it
 (trap frames, system calls and exceptions from AArch32); Wine has nothing to take there.
+
+## ARM64: visual styles, and what the first installed system lacks (2026-12-10)
+
+- **Luna.** XP's source leaves visual styles out of every 64-bit build, for IA64 ("they aren't supported on
+  ia64 (yet)", themeui\priv.h): shsvcs.dll removes the Themes service when it registers (`#ifdef _WIN64`,
+  shell\services\themesrv\themeservice.cpp, which also takes it out of the netsvcs list), and themeui.dll
+  sets up no theme (`#ifndef _WIN64`, dllreg.cpp). The three places are now for IA64 alone; with them, on the
+  installed disk, the service installs and runs. **Not done**: no theme is applied yet (`regsvr32 /n
+  /i:/UserInstall themeui.dll` leaves no ThemeManager key), not looked into; not seen through a fresh install.
+- **Restart.** `shutdown -r` from the desktop ends at a black screen with the pointer and does not come
+  back (twice, 2026-12-10); a cold start of the same disk reaches the desktop. Not looked into.
+- **WMI.** The repository is never created: IWmiDbController::Logon of the repository driver (repdrvfs.dll)
+  returns 0x80041006 on its first call, so every MOF of setup fails (wbem\Logs\setup.log), userenv.dll
+  cannot load its RSoP schema, and WMI answers nothing. Traced as far as that call with temporary trace
+  lines (removed); the next level, CRepository::Initialize of xfiles\creposit.cpp, printed nothing, which
+  is itself unexplained.
+- **No Welcome screen, no first-run (OOBE).** system32\oobe has no files on the installed disk; with only
+  Administrator and a blank password the system logs on by itself. Not looked into.
+- **Icons of the Start menu.** Internet and E-mail show the plain program icon and the right column has
+  none; iexplore.exe has its resources and is registered. Outlook Express is built on neither port. Cause
+  not found.
