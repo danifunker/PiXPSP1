@@ -1,0 +1,5 @@
+#ntdiff nt/shell/themes/themeui/priv.h
+#crlf
+=1 1 285
++#if !defined(_WIN64) || defined(_M_ARM64)     // (the port: ARM64 has visual styles)
+=1 287 50
