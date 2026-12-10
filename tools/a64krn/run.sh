@@ -140,6 +140,9 @@ fi
 # key goes from that file into the disk image and is never printed.)
 if [ -n "${A64KRN_GUISETUP:-}" ]; then
     printf '[Data]\r\nMsDosInitiated = "0"\r\nfloppyless = "1"\r\nproducttype = "winnt"\r\nwin31upgrade = "no"\r\nwin9xupgrade = "no"\r\nwinntupgrade = "no"\r\nstandardserverupgrade = "no"\r\nsourcepath = "\\device\\harddisk0\\partition1"\r\nunattendedinstall = "no"\r\neulacomplete = "1"\r\n\r\n[SetupParams]\r\nDriverSigningPolicy = Ignore\r\n' > "$S/\$winnt\$.inf"
+    # (A64KRN_SKIPMISSING=1: setup goes on past a file its source lacks and names it in setuperr.log, instead of asking
+    # for it: for a trace in the emulator that is to list everything missing in one run, never for a card)
+    [ -z "${A64KRN_SKIPMISSING:-}" ] || printf 'SkipMissingFiles = "1"\r\n' >> "$S/\$winnt\$.inf"
     # (and the source itself, as a card has it: the tag files of the CD at its root, and in the directory of the
     # platform every file of the system once more, flat, with the setup INFs and the CD's data files GUI setup reads
     # (EULA.TXT, SETUPP.INI): GUI setup copies the files of its INFs from there)
@@ -147,11 +150,33 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
     for f in EULA.TXT SETUPP.INI WIN51IP WIN51IP.SP1; do [ -f "$C/$f" ] || { echo "a64krn: no $C/$f (7z e of the CD's ISO)"; exit 1; }; done
     cp "$C/WIN51IP" "$T/esp/win51ip"; cp "$C/WIN51IP.SP1" "$T/esp/win51ip.sp1"
     cp "$C/EULA.TXT" "$T/esp/arm64/eula.txt"; cp "$C/SETUPP.INI" "$T/esp/arm64/setupp.ini"
+    # (first the data files of the CD the card carries, pixp-build/xpcd/files: INFs, catalogs, fonts, help; never its
+    # code, and never an answer file. What the build made goes over them.)
+    for f in "$CD"/*; do
+        [ -f "$f" ] || continue
+        case $(basename "$f" | tr A-Z a-z) in *winnt*) continue ;; esac
+        cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
+    done
     for f in "$S"/* "$S"/drivers/* "$T/esp/WINDOWS/inf"/* "$T/esp/WINDOWS"/*.exe "$T/esp/WINDOWS/Fonts"/*; do
         [ -f "$f" ] || continue
         case $(basename "$f") in '$winnt$.inf'|system|software|default) continue ;; esac
         cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
     done
+    # (the CD's INFs that name their source disks for x86 only get them for ARM64, tools/xpinfarm.pl; then the
+    # root of the port's test signatures and the catalogs GUI setup installs and checks its files against, as
+    # build/make-xpsetupcard.sh makes them for a card, signed with the same key of the build machine)
+    XPINF_ARCH=arm64 perl "$HERE/../xpinfarm.pl" "$T/esp/arm64"/*.inf "$T/esp/WINDOWS/inf"/*.inf > /dev/null 2>&1
+    K=$PIXP_BUILD/work/RASPI/obj/xp/sign
+    if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ]; then
+        cp "$K/testroot.cer" "$T/esp/arm64/"
+        find "$T/esp/arm64" -maxdepth 1 -type f -iname "*.inf" | sort > "$T/cat.infs"
+        find "$T/esp/arm64" -maxdepth 1 -type f ! -iname "*.cat" | sort > "$T/cat.files"
+        perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$T/esp/arm64/nt5inf.cat" $(cat "$T/cat.infs") &&
+        perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$T/esp/arm64/nt5.cat" $(cat "$T/cat.files") || { echo "a64krn: the catalogs were not made (tools/xpmakecat.pl)"; exit 1; }
+        cp "$T/esp/arm64/nt5.cat" "$T/esp/arm64/ntprint.cat"; cp "$T/esp/arm64/nt5.cat" "$T/esp/arm64/nt5iis.cat"
+    else
+        echo "a64krn: no signing key in $K (build/make-xpsetupcard.sh makes it): GUI setup will ask for testroot.cer"
+    fi
     KEYFILE=${PRODUCTKEY_FILE:-$PIXP_BUILD/productkey.txt}
     if [ -f "$KEYFILE" ]; then
         PK=$(tr -d ' \t\r\n' < "$KEYFILE" | tr a-z A-Z)
@@ -187,9 +212,9 @@ D=$T/disk.img
 rm -f "$D" "$T/fat.img"
 # (the volume is made in the image itself, at its place in the partition: no second image beside it. Only two
 # test images are kept on this drive, the one run and the installed one: RESUME-ARM64.md)
-truncate -s 2042M "$D" || exit 1
-printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=4177920, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$D@@1M" -T 4177920 -c 64 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
+truncate -s 4098M "$D" || exit 1
+printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=8388608, type=c, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$D@@1M" -F -T 8388608 -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
     mcopy -i "$D@@1M" "$T/esp/boot.ini" ::/ || exit 1
 for f in win51ip win51ip.sp1; do [ ! -f "$T/esp/$f" ] || mcopy -i "$D@@1M" "$T/esp/$f" ::/ || exit 1; done
 
