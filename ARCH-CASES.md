@@ -551,3 +551,10 @@ export list, the side-by-side store's name for the architecture.
   setup DLL's platform table (`PlatformARM64`, "Windows ARM64", "arm64") had no ARM64 case and stopped at
   `#error "No Target Architecture"`; the billboard of setup showed the texts of the 64-Bit Edition, which
   speak of the Itanium processor: ARM64 takes the 32-bit texts as ARM does.
+- **The single-thread C library of ARM64 was the multithread one** (2026-12-10): `base/crts/libw32/lib/st`
+  wrote a libc.lib, but none of the seventeen `st` directories it is made of had been built for ARM64 (six
+  of them had no `st\arm64\sources`), and make-xplib.sh took the libraries of the same names that the `mt`
+  directories had made. A DLL with an entry of its own that uses a locale function (modemui, hid, sfmapi,
+  wzcsapi: strftime) then pulled the lock table, with it `_amsg_exit`, and with that the start-up object of
+  a program: "unresolved wWinMain" in a DLL. The 32-bit port links NT 4.0's libc.lib there and never met
+  it. The `st` directories have their ARM64 sources now (the same as `mt`) and are built before the library.

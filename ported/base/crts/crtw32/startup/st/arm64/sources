@@ -1,0 +1,5 @@
+#
+# The ARM64 sources of this directory of the static multithread C run-time (libcmt.lib), as for the DLL: the stack probe (as arm\sources).
+#
+
+ARM64_SOURCES=..\arm64\chkstk.asm
