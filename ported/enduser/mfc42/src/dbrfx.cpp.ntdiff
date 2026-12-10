@@ -1,3 +1,67 @@
 #ntdiff vc6/VC98/MFC/SRC/DBRFX.CPP
 #crlf
-=1 1 3459
+=1 1 115
++			pv, 0, (SQLLEN*)plLength));
+=1 117 4
++		m_prs->m_mapParamIndex.SetAt(pv, (void*)(UINT_PTR)nField);
+=1 122 29
++			pv, cbValue, (SQLLEN*)plLength));
+=1 152 4
++		m_prs->m_mapFieldIndex.SetAt(pv, (void*)(UINT_PTR)nField);
+=1 157 45
++					pv, 0, (SQLLEN*)plLength));
+=1 203 166
++				 nMaxLength, nScale, pvParam, nMaxLength, (SQLLEN*)plLength));
+=1 370 5
++			pFX->m_prs->m_mapParamIndex.SetAt(value, (void*)(UINT_PTR)nField);
+=1 376 99
++				SQL_C_CHAR, pvData, cbColumn+1, (SQLLEN*)plLength));
+=1 476 4
++			pFX->m_prs->m_mapFieldIndex.SetAt(value, (void*)(UINT_PTR)nField);
+=1 481 270
++				 nMaxLength, nScale, pvParam, nMaxLength, (SQLLEN*)plLength));
+=1 752 7
++			pFX->m_prs->m_mapParamIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 760 99
++				SQL_C_CHAR, pvData, cbColumn+1, (SQLLEN*)plLength));
+=1 860 5
++			pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 866 677
++				SQL_C_BINARY, &value[0], (LONG)cbColumn, (SQLLEN*)plLength));
+=1 476 4
++			pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 1549 144
++				TIMESTAMP_PRECISION, 0, pts, 0, (SQLLEN*)plLength));
+=1 371 4
++			pFX->m_prs->m_mapParamIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 1699 56
++				sizeof(TIMESTAMP_STRUCT), (SQLLEN*)plLength));
+=1 476 4
++			pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 1761 97
++					TIMESTAMP_PRECISION, 0, pts, 0, (SQLLEN*)plLength));
+=1 1859 296
++				TIMESTAMP_PRECISION, 0, pts, 0, (SQLLEN*)plLength));
+=1 371 4
++			pFX->m_prs->m_mapParamIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 1812 46
++					TIMESTAMP_PRECISION, 0, pts, 0, (SQLLEN*)plLength));
+=1 2208 117
++				sizeof(TIMESTAMP_STRUCT), (SQLLEN*)plLength));
+=1 476 4
++			pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 2331 110
++				&value, 0, (SQLLEN*)plLength));
+=1 2442 5
++		pFX->m_prs->m_mapFieldIndex.SetAt(&value, (void*)(UINT_PTR)nField);
+=1 2448 84
++					value.m_dwDataLength, 0, &value, 0, (SQLLEN*)plLength));
+=1 2533 88
++	SQLLEN lSize;
+=1 2622 3
++		(UWORD)nField, SQL_C_DEFAULT, &nDummy, 0, (SQLLEN*)&lSize));
+=1 2626 67
++			SQL_C_BINARY, (UCHAR*)lpLongBinary, lChunkDataSize, (SQLLEN*)&lActualDataSize));
+=1 2694 741
++			(UWORD)pFX->m_nFields, (SWORD)nCType, pv, cbValue, (SQLLEN*)rgLengths));
+=1 3436 24

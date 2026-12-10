@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINMINI.CPP
 #crlf
-=1 1 796
+=1 1 140
++		rect.bottom - rect.top, pParentWnd->GetSafeHwnd(), (HMENU)(UINT_PTR)nID);
+=1 142 655

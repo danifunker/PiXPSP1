@@ -1,3 +1,11 @@
 #ntdiff vc6/VC98/MFC/SRC/DOCKSTAT.CPP
 #crlf
-=1 1 714
+=1 1 203
++		m_arrBarID.Add((void*)(UINT_PTR)pApp->GetProfileInt(szSection, buf, 0));
+=1 205 406
++			void* pRememberedID = (void *)(UINT_PTR)MAKELONG(w, 1);
+=1 612 5
++				0 : (void*)(UINT_PTR)_AfxGetDlgCtrlID(pBar->m_hWnd));
+=1 618 74
++			pBar = (CControlBar*)(UINT_PTR)(MAKELONG(w, 0));
+=1 693 22

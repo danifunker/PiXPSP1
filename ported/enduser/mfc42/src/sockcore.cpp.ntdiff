@@ -1,3 +1,7 @@
 #ntdiff vc6/VC98/MFC/SRC/SOCKCORE.CPP
 #crlf
-=1 1 1173
+=1 1 434
++		pState->m_pmapDeadSockets->SetAt((void*)hSocket, (void*)(INT_PTR)nCount);
+=1 436 39
++				pState->m_pmapDeadSockets->SetAt((void*)hSocket, (void*)(INT_PTR)nCount);
+=1 476 698

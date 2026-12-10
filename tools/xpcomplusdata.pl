@@ -143,7 +143,7 @@ sub fixedmeta {
     push @rows, sprintf "static const void* const g_rows_%08x[] =\n{\n", $pdata;
     for my $r (0 .. $crow - 1) { my @cells;
       for my $c (0 .. $ccol - 1) { my $v = dw($pdata + 4 * ($r * $ccol + $c)); my $t = $types[$c];
-        if ($t == 0x13) { push @cells, sprintf "(const void*) 0x%x", $v }
+        if ($t == 0x13) { push @cells, sprintf "(const void*)(ULONG_PTR) 0x%x", $v }
         elsif (!$v) { push @cells, 'NULL' }
         elsif ($t == 0x82) { push @cells, cstr(wstr($v)) }
         elsif ($t == 0x48) { push @cells, $gname->($v) }

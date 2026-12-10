@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/VIEWEDIT.CPP
 #crlf
-=1 1 1321
+=1 1 268
++	GetEditCtrl().SetHandle((HLOCAL)hText);
+=1 270 1052

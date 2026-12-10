@@ -1,3 +1,13 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEIMPL2.H
 #crlf
-=1 1 325
+=1 1 321
++// (the port) The dialogs of oledlg.dll name a link or an object by a DWORD, which here was the address
++// of the COleClientItem. A 64-bit address does not fit: there the items are numbered (oledlgs1.cpp).
++#ifdef _WIN64
++DWORD AFXAPI _AfxOleItemToCookie(COleClientItem* pItem);
++COleClientItem* AFXAPI _AfxOleCookieToItem(DWORD dwCookie);
++#else
++#define _AfxOleItemToCookie(pItem)      ((DWORD)(void*)(pItem))
++#define _AfxOleCookieToItem(dwCookie)   ((COleClientItem*)(dwCookie))
++#endif
+=1 321 5

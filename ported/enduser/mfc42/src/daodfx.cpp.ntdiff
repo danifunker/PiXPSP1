@@ -1,3 +1,11 @@
 #ntdiff vc6/VC98/MFC/SRC/DAODFX.CPP
 #crlf
-=1 1 1508
+=1 1 647
++			m_prs->m_pMapFieldIndex->SetAt(pv, (void*)(UINT_PTR)m_nField);
+=1 649 729
++	CString* pstr = (CString*)(DWORD_PTR)pData;
+=1 1379 27
++	CByteArray* pByteArray = (CByteArray*)(DWORD_PTR)pData;
+=1 1407 21
++	CLongBinary* pLongBinary = (CLongBinary*)(DWORD_PTR)pData;
+=1 1429 80

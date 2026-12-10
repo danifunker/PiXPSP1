@@ -2,4 +2,12 @@
 #crlf
 =1 1 1014
 +void CFrameWnd::OnSysCommand(UINT nID, LPARAM lParam)
-=1 1016 1161
+=1 1016 110
++	UINT_PTR unused;
++	HGLOBAL hData;
++	VERIFY(UnpackDDElParam(WM_DDE_EXECUTE, lParam, &unused, (UINT_PTR*)&hData));
+=1 1129 526
++	UINT_PTR nID = pNMHDR->idFrom;
+=1 1656 10
++		if (AfxLoadString((UINT)nID, szFullText) == 0)
+=1 1667 510

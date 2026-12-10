@@ -1,3 +1,9 @@
 #ntdiff vc6/VC98/MFC/SRC/STREX.CPP
 #crlf
-=1 1 972
+=1 1 905
++template<> void AFXAPI ConstructElements<CString> (CString* pElements, INT_PTR nCount)
+=1 907 12
++template<> void AFXAPI DestructElements<CString> (CString* pElements, INT_PTR nCount)
+=1 920 12
++template<> void AFXAPI CopyElements<CString> (CString* pDest, const CString* pSrc, INT_PTR nCount)
+=1 933 40

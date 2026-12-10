@@ -2,7 +2,44 @@
 #crlf
 =1 1 557
 +			if (*pbParams == VT_R8 || *pbParams == VT_DATE || *pbParams == VT_CY)   // (ARM: a date is a double, a CY a 64-bit integer)
-=1 559 36
+=1 559 13
++#ifdef _ARM64_
++	// ARM64: an argument goes on the stack when the registers of its kind are used up, be there
++	// free ones of the other kind: room for all of them after the image of x0-x7
++	nCount += _STACK_MIN;
+=1 571 24
++#ifdef _ARM64_
++	// ARM64: integer and pointer arguments in x0-x7 and then on the stack, floating point ones in
++	// d0-d7 and then on the stack, each kind counted by itself. pStack walks the image of x0-x7
++	// and goes on, when it leaves it, after what floating point arguments have put on the stack
++	// by then (pArm64Next); from then on those are pushed at pStack as well.
++	BYTE* pArm64Regs = pStack + _STACK_MIN;     // the end of the image of x0-x7; NULL once left
++	BYTE* pArm64Next = pArm64Regs;              // the next free slot of the stack until then
++	double* pArm64Doubles = (double*)(pStack + nSizeArgs);
++	UINT nArm64Doubles = 0;
++	memset(pArm64Doubles, 0, _SCRATCH_SIZE);
++#define _ARM64_PUSH_FLOATING(type, value) \
++	if (nArm64Doubles < _ARM64_FLOATS) \
++		*(type*)&pArm64Doubles[nArm64Doubles++] = (value); \
++	else if (pStack < pArm64Regs) \
++	{ \
++		*(__int64*)pArm64Next = 0; \
++		*(type*)pArm64Next = (value); \
++		pArm64Next += sizeof(__int64); \
++	} \
++	else \
++	{ \
++		*(__int64*)pStack = 0; \
++		*(type*)pStack = (value); \
++		pStack += sizeof(__int64); \
++	}
++#define _ARM64_NEXT() \
++	if (pStack == pArm64Regs) \
++	{ \
++		pStack = pArm64Next; \
++		pArm64Regs = NULL; \
++	}
++#endif
 +#ifdef _ARM_
 +	// ARM: floating point arguments are passed in the registers of the VFP while there are any,
 +	// independently of the integer ones: s0-s15, a double in two of them from an even one, a
@@ -23,12 +60,35 @@
 +	else \
 +	{ \
 +		nArmNext = nArmFill = 16; \
-+		pStack = (BYTE*)(((DWORD)pStack + _ALIGN_DOUBLES-1) & ~(_ALIGN_DOUBLES-1)); \
++		pStack = (BYTE*)(((DWORD_PTR)pStack + _ALIGN_DOUBLES-1) & ~(_ALIGN_DOUBLES-1)); \
 +		*(_STACK_DOUBLE*)pStack = (_STACK_DOUBLE)(value); \
 +		pStack += sizeof(_STACK_DOUBLE); \
 +	}
-=1 594 164
-+#ifdef _ARM_
+=1 594 19
++		ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
+=1 614 4
++		ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
+=1 619 6
++	ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
+=1 626 4
++	ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
+=1 631 5
++#ifdef _ARM64_
++	if (vtResult == VT_VARIANT)
++		*(void**)&pArm64Doubles[_ARM64_FLOATS] = pResult;   // x8
++	if (vtResult == VT_CY)
++#else
+=1 636 1
++#endif
++	{
++#ifdef _ALIGN_STACK
++		ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
+=1 614 4
++		ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
+=1 645 113
++#if defined(_ARM64_)
++			_ARM64_PUSH_FLOATING(float, pArg->fltVal)
++#elif defined(_ARM_)
 +			if (nArmFill < 16)
 +			{
 +				pArmSingles[nArmFill] = pArg->fltVal;
@@ -44,18 +104,39 @@
 +#else
 =1 758 17
 =1 774 3
-+#ifdef _ARM_
++#if defined(_ARM64_)
++			_ARM64_PUSH_FLOATING(double, pArg->dblVal)
++#elif defined(_ARM_)
 +			_ARM_PUSH_DOUBLE(pArg->dblVal)
 +#else
-=1 777 11
+=1 777 2
++			pStack = (BYTE*)(((DWORD_PTR)pStack + _ALIGN_DOUBLES-1) &
+=1 780 8
 =1 787 3
-+#ifdef _ARM_
++#if defined(_ARM64_)
++			_ARM64_PUSH_FLOATING(double, pArg->date)
++#elif defined(_ARM_)
 +			_ARM_PUSH_DOUBLE(pArg->date)
 +#else
-=1 790 11
+=1 790 2
++			pStack = (BYTE*)(((DWORD_PTR)pStack + _ALIGN_DOUBLES-1) &
+=1 793 8
 =1 800 3
 +#ifdef _ARM_
 +			// (a 64-bit integer: in two registers from an even one, or 8 bytes aligned on the stack)
-+			pStack = (BYTE*)(((DWORD)pStack + _ALIGN_DOUBLES-1) & ~(_ALIGN_DOUBLES-1));
++			pStack = (BYTE*)(((DWORD_PTR)pStack + _ALIGN_DOUBLES-1) & ~(_ALIGN_DOUBLES-1));
 +#endif
-=1 803 806
+=1 803 82
++		pStack = (BYTE*)(((DWORD_PTR)pStack + (_ALIGN_STACK-1)) &
++			~(_ALIGN_STACK-1));
++		ASSERT(((DWORD_PTR)pStack & (_ALIGN_STACK-1)) == 0);
++#endif
++#ifdef _ARM64_
++		_ARM64_NEXT()
+=1 888 20
++extern "C" DWORD_PTR AFXAPI
+=1 909 91
++	DWORD_PTR dwResult = 0;     // (a BSTR or an interface for some result types)
+=1 1001 5
++			DWORD_PTR (AFXAPI *pfnDispatch)(AFX_PMSG, void*, UINT) =
+=1 1007 602

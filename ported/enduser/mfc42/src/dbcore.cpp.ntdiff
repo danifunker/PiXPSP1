@@ -1,3 +1,25 @@
 #ntdiff vc6/VC98/MFC/SRC/DBCORE.CPP
 #crlf
-=1 1 4682
+=1 1 1493
++	SQLLEN nActualSize;
+=1 1495 3
++		&varBookmark.m_lVal, sizeof(varBookmark.m_lVal), (SQLLEN*)&nActualSize));
+=1 1499 1137
++			(SQLULEN*)&m_rgODBCFieldInfos[n - 1].m_nPrecision,
+=1 2637 412
++			nRow, (SQLULEN*)pdwRowsFetched, m_rgRowStatus));
+=1 3050 512
++	SQLLEN lRowsAffected = 0;
++
++	AFX_SQL_SYNC(::SQLRowCount(m_hstmtUpdate, (SQLLEN*)&lRowsAffected));
+=1 3565 12
++					(long)lRowsAffected);
+=1 3578 837
++	SQLLEN nActualSize;
+=1 4416 4
++		nFieldType, pvData, nLen, (SQLLEN*)&nActualSize));
+=1 4421 67
++			SQL_C_CHAR, *ppvData, nLen, (SQLLEN*)&nActualSize));
+=1 4489 56
++			SQL_C_BINARY, *ppvData, nLen, (SQLLEN*)&nActualSize));
+=1 4546 137

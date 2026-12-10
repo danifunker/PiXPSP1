@@ -8,7 +8,9 @@
 +CArchive& CArchive::operator>>(ULONGLONG& f)
 =1 127 13
 +CArchive& CArchive::operator>>(float& d)
-=1 141 597
+=1 141 145
++template <> void AFXAPI SerializeElements<CString> (CArchive& ar, CString* pElements, INT_PTR nCount)
+=1 287 451
 +void CArchive::WriteCount(DWORD_PTR dwCount)
 =1 739 10
 +DWORD_PTR CArchive::ReadCount()

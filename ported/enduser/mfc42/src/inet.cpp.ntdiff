@@ -1,6 +1,10 @@
 #ntdiff vc6/VC98/MFC/SRC/INET.CPP
 #crlf
-=1 1 412
+=1 1 298
++	DWORD_PTR dwContext, DWORD dwInternetStatus, LPVOID lpvStatusInformation,
+=1 300 80
++void AFXAPI AfxInternetStatusCallback(HINTERNET hInternet, DWORD_PTR dwContext,
+=1 381 32
 +	DWORD_PTR dwContext /* = 1 */,
 =1 414 82
 +	DWORD_PTR dwContext /* = 0 */, DWORD dwFlags /* = INTERNET_FLAG_TRANSFER_BINARY */,
