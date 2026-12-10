@@ -159,11 +159,12 @@ done
 # checksum of the first sector, which the loader hands it.
 D=$T/disk.img
 rm -f "$D" "$T/fat.img"
-truncate -s 2042M "$D" && truncate -s 2040M "$T/fat.img" || exit 1
+# (the volume is made in the image itself, at its place in the partition: no second image beside it. Only two
+# test images are kept on this drive, the one run and the installed one: RESUME-ARM64.md)
+truncate -s 2042M "$D" || exit 1
 printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=4177920, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$T/fat.img" -T 4177920 -c 64 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
-    mcopy -i "$T/fat.img" "$T/esp/boot.ini" ::/ || exit 1
-dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
+mformat -i "$D@@1M" -T 4177920 -c 64 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
+    mcopy -i "$D@@1M" "$T/esp/boot.ini" ::/ || exit 1
 
 rm -f "$T/ser.log"
 # (the command line is kept, for a debugger's run of the same machine: qemu.cmd)
