@@ -1,7 +1,7 @@
 #ntdiff nt/multimedia/danim/src/daxctl/util/mmutilse.src
 #crlf
 =1 1 2
-+#elif defined(_ARM_)
++#elif defined(_ARM_) || defined(_ARM64_)
 +// PiXP: ARM, as Alpha, takes the run-time of the DAX controls from MSVCRT through these forwarders,
 +// without the Alpha compiler helpers (_Ots*); the ARM ones are the compiler's own
 +EXPORTS
