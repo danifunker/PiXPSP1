@@ -128,6 +128,18 @@ commonest 64-bit fixes from a build log; `ov.sh begin|end REL` makes an overlay 
 The rig keeps no staged image of an earlier run any more: a stale ole32.dll in `tmp/a64krn/esp` had hidden
 for a day that the build had lost its own to a clobbering directory.
 
+**End of 2026-12-10:** setup got through "Installing Network" (activeds.dll linked, the rig's setup source
+has this build's drivers) and into "Registering components", where it stops moving after msutb.dll (next
+in syssetup.inf is msimtf.dll); most registrations that fail are DLLs not on that disk yet. MFC links with
+nothing unresolved (mfc42.dll, mfc42u.dll, the export lists made again by `tools/mfcdef64.pl` from kept
+objects: `KEEP=1`). Parity: 2 missing (dx7vb.dll and tsbvcap.sys, recorded in GAPS.md as not ported) and
+31 unresolved. Many of the 31 want a C++ function that another DLL exports under its plain name: the
+decorated name gets into that DLL's import library only on its second build (`tools/xpdefdeco.pl` reads
+the map of the build before), and 85 such DLLs had been built once. `scratch/a64/chain14.sh` rebuilds
+them (`out/fix14.lst`) and then the parity list twice; `out/parity-after14.txt` has the count after it.
+Then: a fresh setup run (`wiz64.sh`), and `tools/xpdef64.pl` (32-bit decorated names in export lists) has
+no confirmed case yet.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
