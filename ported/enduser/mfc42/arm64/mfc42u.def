@@ -299,7 +299,7 @@ EXPORTS
  ??0COleVariant@@QEAA@FG@Z @ 537 NONAME
  ??0COleVariant@@QEAA@JG@Z @ 538 NONAME
  ??0COleVariant@@QEAA@PEBGG@Z @ 539 NONAME
- zzzyyyxxx=??0COleVariant@@QAA@PBGG@Z @ 540 NONAME
+ zzzyyyxxx=??0COleVariant@@QEAA@PEBGG@Z @ 540 NONAME
  ??0COleVariant@@QEAA@PEBUtagVARIANT@@@Z @ 541 NONAME
  ??0COleVariant@@QEAA@XZ @ 542 NONAME
  ??0CPageSetupDialog@@QEAA@KPEAVCWnd@@@Z @ 543 NONAME
@@ -1095,8 +1095,8 @@ EXPORTS
  ?_AfxAbortProc@@YAHPEAUHDC__@@H@Z @ 1339 NONAME
  ?_afxAmbientCache@@3V?$CThreadLocal@V_AFXCTL_AMBIENT_CACHE@@@@A @ 1341 NONAME
  ?_afxRichEditState@@3V?$CProcessLocal@V_AFX_RICHEDIT_STATE@@@@A @ 1346 NONAME
- ?_mbstowcsz@@YAHPEAGPEBD_K@Z @ 1351 NONAME
- ?_wcstombsz@@YAHPEADPEBG_K@Z @ 1352 NONAME
+ ?_mbstowcsz@@YAHPEAGPEBDI@Z @ 1351 NONAME
+ ?_wcstombsz@@YAHPEADPEBGI@Z @ 1352 NONAME
  ?Abort@CArchive@@QEAAXXZ @ 1353 NONAME
  ?Abort@CFile@@UEAAXXZ @ 1354 NONAME
  ?Abort@CInternetFile@@UEAAXXZ @ 1355 NONAME
@@ -1424,7 +1424,7 @@ EXPORTS
  ?AfxThrowDaoException@@YAXHJ@Z @ 1681 NONAME
  ?AfxThrowDBException@@YAXFPEAVCDatabase@@PEAX@Z @ 1682 NONAME
  ?AfxThrowFileException@@YAXHJPEBG@Z @ 1683 NONAME
- ?AfxThrowInternetException@@YAXKK@Z @ 1684 NONAME
+ ?AfxThrowInternetException@@YAX_KK@Z @ 1684 NONAME
  ?AfxThrowLastCleanup@@YAXXZ @ 1685 NONAME
  ?AfxThrowMemoryException@@YAXXZ @ 1686 NONAME
  ?AfxThrowNotSupportedException@@YAXXZ @ 1687 NONAME

@@ -33,9 +33,16 @@ my $u64 = undname(@s64); my (%by1, %by2);
 for my $m (@s64) { my $d = $u64->{$m} or next; push @{ $by1{ k1($d) } }, $m; push @{ $by2{ k2($d) } }, $m }
 
 open my $d, "<", $def or die "$def: $!"; my @lines = <$d>; close $d;
-my @n32 = map { /^\s+(\?\S+)/ ? $1 : () } @lines; my $u32 = undname(@n32);
+my @n32 = map { /^\s+(?:\w+=)?(\?\S+)/ ? $1 : () } @lines; my $u32 = undname(@n32);
 my ($same, $exact, $loose, $gone) = (0, 0, 0, 0); my %used;
 for (@lines) {
+    # (a plain name given to a decorated one, "xxxyyyzzz=??0COleVariant@@QAA@PBDG@Z @ 540 NONAME": the
+    # decorated one by its exact text, or the entry is left out)
+    if (/^(\s+\w+=)(\?\S+)(.*)$/s) {
+        my ($l, $n, $r) = ($1, $2, $3); my $t = $u32->{$n}; my $c = defined $t ? $by1{ k1($t) } : undef;
+        if ($seen{$n}) { print } elsif ($c && @$c == 1) { print "$l$c->[0]$r"; $exact++ } else { $gone++; print STDERR "left out: $l$n\n" }
+        next;
+    }
     unless (/^(\s+)(\?\S+)(.*)$/s) { print; next }
     my ($lead, $name, $rest) = ($1, $2, $3); my $t = $u32->{$name};
     my $to;
