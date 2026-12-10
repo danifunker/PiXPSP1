@@ -1,0 +1,7 @@
+#ntdiff nt/admin/pchealth/sr/kernel/filelist.c
+#crlf
+=1 1 2747
++    WorkItem.Parameter2 = (PVOID)(ULONG_PTR) SecurityInformation;
+=1 2749 35
++    SecurityInformation = (SECURITY_INFORMATION)(ULONG_PTR) pWorkItem->Parameter2;
+=1 2785 172

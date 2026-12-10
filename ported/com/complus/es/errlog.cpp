@@ -400,7 +400,7 @@ static LPWSTR GetStackText(const CONTEXT* pContext)
             if (p->symbolName() != NULL)
                 lstrcatA(pszText, p->symbolName());
             char szOffset[16];
-            wsprintfA(szOffset, "+0x%x\n", p->displacement());
+            wsprintfA(szOffset, "+0x%x\n", (DWORD)p->displacement());
             lstrcatA(pszText, szOffset);
             Symbol* pNext = p->next();
             delete p;
