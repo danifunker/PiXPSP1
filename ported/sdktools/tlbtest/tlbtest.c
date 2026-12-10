@@ -54,7 +54,7 @@ static void Try(const WCHAR *Path)
     ITypeLib_Release(Library);
 }
 
-int __cdecl wmain(int argc, WCHAR **argv)
+int __cdecl main(int argc, char **argv)
 {
     WCHAR Path[MAX_PATH];
     char Line[200];
@@ -67,7 +67,8 @@ int __cdecl wmain(int argc, WCHAR **argv)
     Say(Line);
     if (argc > 1) {
         for (Index = 1; Index < argc; Index += 1) {
-            Try(argv[Index]);
+            MultiByteToWideChar(CP_ACP, 0, argv[Index], -1, Path, MAX_PATH);
+            Try(Path);
         }
     } else {
         GetSystemDirectoryW(Path, MAX_PATH);
