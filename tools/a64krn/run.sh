@@ -36,6 +36,10 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 W6=$PIXP_BUILD/work64/RASPI
 T=$PIXP_BUILD/tmp/a64krn; S=$T/esp/WINDOWS/system32
 mkdir -p "$T/esp/EFI/BOOT" "$S/config" "$S/drivers" "$T/esp/WINDOWS/SYSTEM" "$T/out"
+# (the images an earlier run staged go first: one the build no longer has, or has since linked with names
+# unresolved, must not stay on the disk. ole32.dll was gone from the build for a day and the disk still had it)
+find "$S" "$S/drivers" "$T/esp/WINDOWS" -maxdepth 1 -type f \( -iname "*.dll" -o -iname "*.exe" -o -iname "*.sys" -o -iname "*.cpl" -o -iname "*.drv" \
+    -o -iname "*.ocx" -o -iname "*.ax" -o -iname "*.acm" -o -iname "*.com" -o -iname "*.scr" -o -iname "*.ime" -o -iname "*.tsp" -o -iname "*.mst" \) -delete 2> /dev/null
 # (the directory of the 32-bit system files of a 64-bit system, which the session manager opens: disk.reg)
 mkdir -p "$T/esp/WINDOWS/SysWow64"
 [ -f "$W6/obj/xp/image/osloader.efi" ] || { echo "a64krn: no osloader.efi in the ARM64 mirror (build/make-xposloader.sh)"; exit 1; }
