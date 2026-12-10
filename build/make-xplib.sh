@@ -990,6 +990,9 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   # (an export by ordinal of a C++ function, by the decorated name the map of the last link of the image
   # has for it, as the librarian of XP finds it in the objects: tools/xpdefdeco.pl)
   [ ! -f $IMG/$SB.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$SB.map $DIR/$NAME.pp $DIR/cppnames.asm
+  # (and on a 64-bit machine an export the list names by the decorated name of a 32-bit compiler, by the name the
+  # image has for it: tools/xpdef64.pl. The class exports of framedyn.def, netui, danim)
+  [ "$A" != arm64 ] || [ ! -f $IMG/$SB.map ] || perl /work/RASPI/tools/xpdef64.pl $IMG/$SB.map $DIR/$NAME.pp || true
   # (what it includes found from its own directory: ..\\query.org of query.def)
   # (and from the include path of the component: rxovride.h of rdbss.src, in rdbss\inc)
   if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
