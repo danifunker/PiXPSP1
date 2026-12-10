@@ -322,6 +322,10 @@ ADEFS="$(macro ASM_DEFINES)"
 # as VC7 looks them up, without typename: the STL of public\sdk\inc\crt; and a pointer to a member named
 # without its &, as VC7 takes it: the tearoff tables of inetcore\mshtml, some 500 of them, and those its pdlparse writes)
 CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3 -GR- -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:tlsGuards- -Zc:twoPhase- -wd4430 -wd4839 -wd4867 $(macro STRING_POOLING) $(macro USECXX_FLAG | tr / -)"
+# (the Standard C++ Library of the run-time, crtw32\stdcpp: its own makefile compiles it with the native wchar_t and
+# the for scope of the standard (CC_OPTS_BASE ... -Zc:wchar_t -Zc:forScope, base\crts\makefile), and yvals.h stops
+# without: "Native wchar_t must be defined". libcp.lib and libcpmt.lib, which compatui.dll links.)
+case $COMP in base/crts/crtw32/stdcpp/*) CLOPTS=$(echo "$CLOPTS" | sed "s/-Zc:wchar_t- -Zc:forScope-/-Zc:wchar_t -Zc:forScope/") ;; esac
 
 # (the C run-time defines the functions the compiler has as intrinsics, memmove, wcslen, sqrt: none taken as
 # intrinsic there, as its own makefiles of NT 4.0 compile it for a RISC machine)
