@@ -168,8 +168,11 @@ mformat -i "$D@@1M" -T 4177920 -c 64 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy 
 
 rm -f "$T/ser.log"
 # (the command line is kept, for a debugger's run of the same machine: qemu.cmd)
-printf 'exec qemu-system-aarch64 -M virt%s -cpu cortex-a72 %s -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -device ramfb -device pci-ohci,id=usb0 -device usb-kbd,bus=usb0.0,msos-desc=off -device usb-tablet,bus=usb0.0,msos-desc=off -monitor unix:%s,server,nowait -serial file:%s -display none -D %s %s "$@"\n' \
+printf 'exec qemu-system-aarch64 -M virt%s -cpu cortex-a72 %s -m 1024 -bios /usr/local/share/qemu/edk2-aarch64-code.fd -no-reboot \\\n    -drive if=none,id=d0,file=%s,format=raw,file.locking=off,readonly=on -device virtio-blk-pci,drive=d0 \\\n    -drive if=none,id=d1,file=%s,format=raw,file.locking=off -device lsi53c810,id=scsi0 -device scsi-hd,drive=d1,bus=scsi0.0 \\\n    -device ramfb -device pci-ohci,id=usb0 -device usb-kbd,bus=usb0.0MSOSDESC -device usb-tablet,bus=usb0.0MSOSDESC -monitor unix:%s,server,nowait -serial file:%s -display none -D %s %s "$@"\n' \
     "${A64KRN_MACHINE:-}" "$SMP" "$D" "$D" "$T/mon.sock" "$T/ser.log" "$T/qemu.log" "${A64KRN_QEMU:-}" > "$T/qemu.cmd"
+# (QEMU's HID devices carry a Microsoft OS descriptor that turns selective suspend on when XP installs them; it is
+# left out unless A64KRN_MSOS=1 asks for it: GAPS.md, the selective suspend of USB HID devices)
+if [ -n "${A64KRN_MSOS:-}" ]; then sed -i "s/MSOSDESC//g" "$T/qemu.cmd"; else sed -i "s/MSOSDESC/,msos-desc=off/g" "$T/qemu.cmd"; fi
 rm -f "$T/screen.ppm" "$T/screen.png" "$T/mon.sock"
 bash "$T/qemu.cmd" > "$T/qemu.out" 2>&1 &
 QPID=$!

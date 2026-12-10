@@ -1,3 +1,7 @@
 #ntdiff w2k/private/inet/xml/core/com/_unknown.hxx
 #crlf
-=1 1 153
+=1 1 52
++public: ULONG Refs() { return _lRefs; }
++
++public: ULONG RefCount() { return _lRefs >> REF_SHIFT; }
+=1 56 98
