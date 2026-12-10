@@ -167,6 +167,13 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
         case $(basename "$f") in '$winnt$.inf'|system|software|default) continue ;; esac
         cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
     done
+    # (and the drivers, which are staged further down, after this: until the staged images of earlier runs
+    # were removed first, the source had those of the run before and nobody saw it)
+    for f in "$W6"/obj/xp/image/*.[Ss][Yy][Ss]; do
+        [ -f "$f" ] || continue
+        case $(basename "$f" | tr A-Z a-z) in win32k.sys) ;; *) [ -s "${f%.*}.unresolved" ] && continue ;; esac
+        cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
+    done
     # (the CD's INFs that name their source disks for x86 only get them for ARM64, tools/xpinfarm.pl; then the
     # root of the port's test signatures and the catalogs GUI setup installs and checks its files against, as
     # build/make-xpsetupcard.sh makes them for a card, signed with the same key of the build machine)
