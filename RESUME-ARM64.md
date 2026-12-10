@@ -149,6 +149,24 @@ msvcrt.lib now. **Setup is blocked by a kernel stop** that repeats once the setu
 0xA under CmpMapCmView / CcMapData (GAPS.md, "a stop in the cache manager's mapping of a registry hive").
 That is the next thing to find; stop screens show their text now, and `stop4.gdb`-style dumps through the
 monitor's gdbserver with `stkname.pl` name the stack.
+**2026-12-10, later: the stop was the rig's hives, and setup runs to its end.** The registry stop was not a
+kernel fault: version 1.3 hives with version 1.5 subkey lists, written by hivexregedit (GAPS.md has the
+whole of it; `tools/hivelf.pl` corrects them, in the rig and in the card scripts). On corrected hives XP's
+GUI setup ran to "GUI mode Setup has finished" in 28 minutes and the machine restarted; the installed disk
+is `tmp/a64krn/disk.installed.img`. That run was not clean: `SkipMissingFiles`, signing policy Ignore, an
+armed Esc for a "Files Needed" box, and 101 "could not register" lines in setuperr.log (66 DLLs not built,
+17 built with names unresolved, 17 built that failed). The user's order (2026-12-10): **fix everything
+first, the strict run afterwards.** Done since: the rig places files as text setup does
+(`tools/a64krn/txtcopy.pl`: wbem, ime, ieuinit.inf, the type libraries) which accounts for most of the 17;
+stale uuid.lib/strmbase.lib rebuilt (devenum, qedit, mstime, mmcndmgr, g711codc link); the nothrow operator
+delete (three IAS DLLs); `build/make-xpvfw32.sh`; the IIS admin DLLs (iisrsta.h was not made);
+`sysoc.inf` without arm32, no SysWOW64 runonce. In hand when this was written: DirectAnimation
+(message parameters of pointer size), the W2K msxml.dll (nine of its libraries do not compile for 64 bits
+yet), the DLLs whose export lists hold 32-bit decorated names (`tools/xpdef64.pl` works from the map of the
+link before: they need a second build; lists `scratch/a64/out/fix23.lst` to `fix25.lst`).
+Not looked at: iasrecst.dll throws a C++ exception in DllRegisterServer; the first boot after setup shows
+"ieuinit.inf is not found" (the file is placed now, not seen again yet); why a run stalled after msutb.dll
+once and not again.
 
 ## Next steps, in order
 

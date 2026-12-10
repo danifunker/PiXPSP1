@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/danim/src/appel/server/import.h
+#crlf
+=1 1 41
++                            DWORD_PTR dwParams[]);
+=1 43 577

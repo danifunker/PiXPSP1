@@ -1,0 +1,14 @@
+#ntdiff nt/multimedia/danim/src/appel/privinc/ipc.h
+#crlf
+=1 1 89
++            DWORD size = (DWORD)(s + (sizeof(DWORD_PTR) * dwNumParams));
+=1 91 18
++        DWORD_PTR * GetParams() { return _dwParams; }
++        DWORD_PTR & GetParam(int i) { Assert (i < _dwNum); return _dwParams[i]; }
++
++        DWORD_PTR & operator[](int i) { return GetParam(i); }
+=1 113 6
++        DWORD_PTR  _dwParams[];  // The parameter array
+=1 120 17
++                            DWORD_PTR dwParams[]) {}
+=1 138 78

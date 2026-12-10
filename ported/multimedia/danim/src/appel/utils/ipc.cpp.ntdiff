@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/danim/src/appel/utils/ipc.cpp
+#crlf
+=1 1 132
++    DWORD_PTR * p = packet->GetParams();
+=1 134 2
++        p[i] = va_arg(args, DWORD_PTR);
+=1 137 397

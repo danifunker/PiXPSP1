@@ -1,0 +1,11 @@
+#ntdiff nt/multimedia/danim/src/appel/backend/gcthread.cpp
+#crlf
+=1 1 220
++                            DWORD_PTR dwParams[]);
+=1 222 30
++                bRet = SendSyncMsg(MSG_GC, dwMill, 1, (DWORD_PTR) force);
++            else
++                bRet = SendAsyncMsg(MSG_GC, 1, (DWORD_PTR) force);
+=1 255 41
++                             DWORD_PTR dwParams[])
+=1 297 115

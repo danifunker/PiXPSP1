@@ -1,0 +1,5 @@
+#ntdiff nt/multimedia/danim/src/appel/server/cview.cpp
+#crlf
+=1 1 397
++    if (CRSetWindow(_view,(HWND)(LONG_PTR)hwnd))
+=1 399 565

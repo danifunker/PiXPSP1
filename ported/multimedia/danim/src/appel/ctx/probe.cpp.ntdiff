@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/danim/src/appel/ctx/probe.cpp
+#crlf
+=1 1 757
++                // (the application data of Direct3D RM is 32 bits wide: what meshmaker.cpp
++                // stored of the address. The port has no d3drm.dll on either machine.)
++                Geometry *hitSubgeo = (Geometry *)(DWORD_PTR)address;
+=1 759 256

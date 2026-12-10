@@ -1476,3 +1476,11 @@ kernel/rtl/arm64/chandler.c
 /ported/shell/ext/hnw/wizard/ntwiz.cpp
 /ported/admin/wmi/wbem/setup/bin/wbemupgradedll/wbemupgd.src
 /ported/base/ntsetup/syssetup/external.c
+/ported/multimedia/danim/src/appel/privinc/ipc.h
+/ported/multimedia/danim/src/appel/utils/ipc.cpp
+/ported/multimedia/danim/src/appel/backend/gcthread.cpp
+/ported/multimedia/danim/src/appel/server/import.cpp
+/ported/multimedia/danim/src/appel/server/import.h
+/ported/multimedia/danim/src/appel/privinc/server.h
+/ported/multimedia/danim/src/appel/ctx/probe.cpp
+/ported/multimedia/danim/src/appel/server/cview.cpp
