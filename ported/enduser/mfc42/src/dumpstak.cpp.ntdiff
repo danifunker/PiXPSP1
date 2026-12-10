@@ -1,12 +1,31 @@
 #ntdiff vc6/VC98/MFC/SRC/DUMPSTAK.CPP
 #crlf
-=1 1 28
+=1 1 22
++static LPVOID __stdcall FunctionTableAccess(HANDLE hProcess, DWORD_PTR dwPCAddress);
++static DWORD_PTR __stdcall GetModuleBase(HANDLE hProcess, DWORD_PTR dwReturnAddress);
+=1 25 4
 +struct _AFX_SYMBOL_INFO
-=1 30 49
++{
++	DWORD_PTR dwAddress;
++	DWORD_PTR dwOffset;
+=1 33 4
++static LPVOID __stdcall FunctionTableAccess(HANDLE hProcess, DWORD_PTR dwPCAddress)
+=1 38 4
++static DWORD_PTR __stdcall GetModuleBase(HANDLE hProcess, DWORD_PTR dwReturnAddress)
+=1 43 21
++			   NULL, (DWORD_PTR) memoryBasicInfo.AllocationBase, 0))
+=1 65 4
++		 return (DWORD_PTR) memoryBasicInfo.AllocationBase;
+=1 70 8
++static BOOL ResolveSymbol(HANDLE hProcess, DWORD_PTR dwAddress,
 +	_AFX_SYMBOL_INFO &siSymbol)
 =1 80 15
 +	memset(&siSymbol, 0, sizeof(_AFX_SYMBOL_INFO));
-=1 96 228
+=1 96 38
++				wsprintfA(szWithOffset, "%s + %d bytes", pszSymbol, (DWORD)siSymbol.dwOffset);
+=1 135 146
++	CPtrArray adwAddress;          // (addresses: of the size of a pointer)
+=1 282 42
 +#elif defined(_M_ARM64)
 +			// 
 +			dwMachType                  = IMAGE_FILE_MACHINE_ARM64;
@@ -26,6 +45,18 @@
 +			stackFrame.AddrFrame.Offset = threadContext.R11;
 =1 311 1
 +#else
-=1 325 34
+=1 325 15
++				adwAddress.SetAtGrow(nFrame, (void*)(DWORD_PTR)stackFrame.AddrPC.Offset);
+=1 341 15
++	int cAddresses = (int)adwAddress.GetSize();
+=1 357 2
 +		_AFX_SYMBOL_INFO info;
-=1 360 18
++		DWORD_PTR dwAddress = (DWORD_PTR)adwAddress[nAddress];
++
++		char sz[24];
++		#ifdef _WIN64
++		wsprintfA(sz, "%p: ", (void*)dwAddress);
++#else
+=1 363 1
++#endif
+=1 364 14
