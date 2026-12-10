@@ -1,0 +1,8 @@
+#ntdiff nt/windows/core/ntuser/kernel/kbdlyout.c
+#crlf
+=1 1 172
++                   (NtHeader32->FileHeader.Machine == IMAGE_FILE_MACHINE_AMD64) ||
++                   // (the port: and of any other 64-bit machine, ARM64: its layout DLLs were read
++                   // with the 32-bit header)
++                   (NtHeader32->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC);
+=1 174 1792

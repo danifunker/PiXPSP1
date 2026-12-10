@@ -1,0 +1,8 @@
+#ntdiff nt/windows/core/ntuser/client/extract.c
+#crlf
+=1 1 145
++    // (the port: by the magic of the optional header, which says it for every machine;
++    // an ARM64 image was read as a 32-bit one, and no icon came out of any program file)
++    if (ppe->FileHeader.Machine == IMAGE_FILE_MACHINE_IA64 ||
++        ppe->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
+=1 147 1003

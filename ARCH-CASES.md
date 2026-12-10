@@ -579,3 +579,12 @@ export list, the side-by-side store's name for the architecture.
   signature "li", count 507, contents 253 pairs. `tools/hivelf.pl` rewrites the lh lists of a 1.3 hive as lf,
   in the order of the upper-case names, and the rig runs it over its hives. Any other place that edits a
   hive with hivex needs the same (the 32-bit scripts that do are listed by `grep -l hivex build tools`).
+
+## 64-bit images told by the machine, not by the header (2026-12-10)
+
+XP tests `FileHeader.Machine == IMAGE_FILE_MACHINE_IA64` (sometimes with AMD64) where it means "this image
+has the 64-bit optional header". Found so far, and changed to the magic of the optional header:
+`windows\core\ntuser\client\extract.c` (GetResourceTablePE: icons out of program files; none came out of an
+ARM64 image) and `windows\core\ntuser\kernel\kbdlyout.c` (ReadLayoutFile: keyboard layout DLLs). The tree has
+not been swept for the rest. Likewise `_WIN64` standing for "IA64" where a feature was left out for that
+machine: the visual styles (themesrv\themeservice.cpp, themeui\dllreg.cpp and priv.h).

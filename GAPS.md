@@ -3267,8 +3267,9 @@ wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and k
   ia64 (yet)", themeui\priv.h): shsvcs.dll removes the Themes service when it registers (`#ifdef _WIN64`,
   shell\services\themesrv\themeservice.cpp, which also takes it out of the netsvcs list), and themeui.dll
   sets up no theme (`#ifndef _WIN64`, dllreg.cpp). The three places are now for IA64 alone; with them, on the
-  installed disk, the service installs and runs. **Not done**: no theme is applied yet (`regsvr32 /n
-  /i:/UserInstall themeui.dll` leaves no ThemeManager key), not looked into; not seen through a fresh install.
+  installed disk, the service installs and runs, `regsvr32 /n /i themeui.dll` (what setup runs) names Luna for
+  the machine and the per-user step applies it: seen 2026-12-10, wallpaper, task bar and Start panel. Not yet
+  seen through a fresh install.
 - **Restart.** `shutdown -r` from the desktop ends at a black screen with the pointer and does not come
   back (twice, 2026-12-10); a cold start of the same disk reaches the desktop. Not looked into.
 - **WMI.** The repository is never created: IWmiDbController::Logon of the repository driver (repdrvfs.dll)
@@ -3278,6 +3279,9 @@ wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and k
   is itself unexplained.
 - **No Welcome screen, no first-run (OOBE).** system32\oobe has no files on the installed disk; with only
   Administrator and a blank password the system logs on by itself. Not looked into.
-- **Icons of the Start menu.** Internet and E-mail show the plain program icon and the right column has
-  none; iexplore.exe has its resources and is registered. Outlook Express is built on neither port. Cause
-  not found.
+- **Icons of the Start menu** (fixed 2026-12-10). user32 reads icons out of a program file by its headers
+  itself and took only an IA64 image for a 64-bit one ("if we have more 64-bit platforms, we need to check
+  for their image types here", ntuser\client\extract.c): the resources of every ARM64 image were looked for
+  at the 32-bit place, and no icon came out of any program. Now by the magic of the optional header. The
+  same test in win32k for keyboard layout DLLs (ntuser\kernel\kbdlyout.c, IA64 and AMD64 only), which is
+  probably why setup showed the keyboard as "<unknown>": changed the same way, not verified yet.
