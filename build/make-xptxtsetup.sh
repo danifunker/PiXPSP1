@@ -90,6 +90,18 @@ for c in games communic wbemoc; do
     filt $T/$c.tmp2 $O/$c.inf w
 done
 
+# The ARM64 mirror: the same INFs, with the sections of the source disks under the name setupapi looks them up by
+# on ARM64 (.arm64, DISTR_INF_SRCDISK_SUFFIX_ARM64) and the source in \arm64. GUI setup asks layout.inf where
+# shell32.dll comes from before it installs the side by side assemblies, and stops when no section answers.
+# (The lines of the Pi stay as they are for now: the machine, its HAL and its devices are those of text setup,
+# which the ARM64 port does not run yet. ARCH-CASES.md.)
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+    for f in layout.inf txtsetup.sif; do
+        sed -i -e "s/^\[SourceDisksNames\.arm\]/[SourceDisksNames.arm64]/" -e "s/^\[SourceDisksFiles\.arm\]/[SourceDisksFiles.arm64]/" \
+            -e "/^[0-9][0-9]* *= *%[a-z]*%,/s/,\\\\arm\(,\|\r\|\$\)/,\\\\arm64\1/" $O/$f
+    done
+fi
+
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
 # of setupinfs: the INX and the strings of the language, by product then platform; the tokens of
 # hivesft.inx, token.per, are the build and version numbers of ntverp.h)
