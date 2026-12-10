@@ -3184,3 +3184,12 @@ section after the file grew. Seen once; four earlier runs of the same stage with
 stop. The named stack is in `scratch/a64/out/stop-cm-2026-12-10.txt` (build machine). A second stop follows
 inside the first: 0xBE, the crash dump copy of the SCSI miniport (dump_symc810.sys) writing to memory
 mapped read only, while `IoWriteCrashDump` runs; so no dump is written either. Neither is fixed.
+
+The run after it stopped the same way at another minute (28 instead of 11): STOP 0xA (8, 2, 1,
+ntoskrnl!CcGetVirtualAddress+0x124), a write at 8 of a null pointer, again under CmpMapCmView and
+CcMapData while the registry looks for a free cell (`scratch/a64/out/stop-b-2026-12-10.txt`). So it
+repeats, in two forms that both look like a view of a hive at an offset the cache map of the file has no
+entry for (a null VACB, a null subsection). Where to look first: what the registry does when a mapped hive
+file grows (CmpFileSetSize, CcSetFileSizes) and the extension of the VACB array (cache\vacbsup.c), on the
+FAT volume the test disk has. Setup cannot be run to its end on ARM64 until this is found; it did not
+show while the setup source lacked most drivers, which kept the hives smaller.
