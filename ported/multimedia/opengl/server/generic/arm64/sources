@@ -1,0 +1,8 @@
+!IF 0
+
+The ARM64 sources of the generic OpenGL server: none; i386 has its transforms, spans and
+primitives in assembler, ARM64 the C of the tree, as ARM. The port's.
+
+!ENDIF
+
+ARM64_SOURCES=
