@@ -1,0 +1,5 @@
+#ntdiff nt/net/rras/ras/rasman/rasman/request.c
+#crlf
+=1 1 1137
++    REQFUNCTHUNK pfn;         // (the port) the thunk, of three arguments: an error for a 64-bit compiler
+=1 1139 13671

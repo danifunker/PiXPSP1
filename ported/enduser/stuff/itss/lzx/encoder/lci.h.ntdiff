@@ -1,0 +1,5 @@
+#ntdiff nt/enduser/stuff/itss/lzx/encoder/lci.h
+#crlf
+=1 1 69
++#if defined(_AMD64_) || defined(IA64) || defined(_WIN64)
+=1 71 203

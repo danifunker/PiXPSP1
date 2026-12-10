@@ -543,3 +543,11 @@ export list, the side-by-side store's name for the architecture.
 - **The checksum of TCP/IP** (2026-12-10): `tcpxsum` is in assembly for every processor of the tree; the
   port's C routine (`tcp/nt/arm/xsum.c`) reads unaligned 32-bit words and has nothing of ARM in it, so
   `ARM64_SOURCES` names the same file. tcpip.sys had linked with the symbol unresolved.
+- **Smaller 64-bit cases of 2026-12-10**: itss's `MHANDLE` (the LZX contexts handed out as handles) was
+  pointer-sized for IA64 and AMD64 by name only, now for `_WIN64`; rasman's `ServiceRequest` called its
+  three-argument thunk through the two-argument pointer type (a warning for a 32-bit compiler, C2197 for a
+  64-bit one); the stub odbc32 defined `SQLColAttributeW/A` with the 32-bit last parameter against the
+  header's `SQLLEN *`; text setup's `PlatformExtension` (".arm64") and its netcard request, and the printer
+  setup DLL's platform table (`PlatformARM64`, "Windows ARM64", "arm64") had no ARM64 case and stopped at
+  `#error "No Target Architecture"`; the billboard of setup showed the texts of the 64-Bit Edition, which
+  speak of the Itanium processor: ARM64 takes the 32-bit texts as ARM does.
