@@ -175,7 +175,7 @@ if [ "${PRIME:-0}" = 1 ]; then
     echo ">> $COMP: primed (${pout#$T/})"; exit 0
 fi
 
-[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e CC_ERRS="${CC_ERRS:-1}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e LIBSHOW="${LIBSHOW:-}" -e CC_ERRS="${CC_ERRS:-1}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro -v "$W/../xpcd/asmsx":/work/xpcdasms:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -1006,7 +1006,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   [ ! -f $IMG/$SB.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$SB.map $DIR/$NAME.pp $DIR/cppnames.asm
   # (and on a 64-bit machine an export the list names by the decorated name of a 32-bit compiler, by the name the
   # image has for it: tools/xpdef64.pl. The class exports of framedyn.def, netui, danim)
-  [ "$A" != arm64 ] || [ ! -f $IMG/$SB.map ] || perl /work/RASPI/tools/xpdef64.pl $IMG/$SB.map $DIR/$NAME.pp || true
+  [ "$A" != arm64 ] || perl /work/RASPI/tools/xpdef64.pl $IMG/$SB.map $DIR/$NAME.pp $DIR/*.obj || true
   # (what it includes found from its own directory: ..\\query.org of query.def)
   # (and from the include path of the component: rxovride.h of rdbss.src, in rdbss\inc)
   if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
@@ -1137,6 +1137,11 @@ for l in $LORDER; do
       [ -n "$m" ] && lib -nologo -extract:$m -out:$DIR/x_$b $xl > /dev/null 2>&1 && { f=$DIR/x_$b; break; }
     done; fi ;; esac
   case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/$A/*) pd=$(dirname "$(echo $p | tr A-Z a-z)"); pd=${pd#/work/nt}; pd=${pd%/$A}; [ -n "$f" ] || f=$(find $IL$pd -maxdepth 1 -iname "$b" 2>/dev/null | head -1) ;; esac
+  # (or a directory of libraries of a project by its path with the machine, the star of $(PROJECT_ROOT)\lib\*\perflib.lib
+  # of spoolss.dll as the macros have it by now: the library of that directory, obj/xp/lib/PrintScan/lib, before one of
+  # the name anywhere. Found by its name alone until 2026-12-10, which was the perflib.lib of base\screg once
+  # that was built and published, and the router lacked its trace functions)
+  case $p in /work/nt/*/$A/*) if [ -z "$f" ]; then pd=$(dirname "$p"); pd=${pd#/work/nt/}; pd=${pd%/$A}; f=$(find $IL -ipath "$IL/$pd/$b" 2>/dev/null | head -1); fi ;; esac
   [ -n "$f" ] || f=$(find $IL /work/RASPI/obj/xp/kernel/up -maxdepth 1 -iname "$b" 2>/dev/null | head -1)
   # (or one of the XP build by its name: nt.lib of base\urtl, rsa32.lib the port makes; else one of the
   # NT 4.0 build, the C run-time, uuid.lib: those of XP before those of NT 4.0 of the same name, gre.lib)
@@ -1159,6 +1164,7 @@ for l in $LORDER; do
   # the C++ library alone and mmc and ias take without naming it; what the run-time DLL has itself is found
   # there first)
   if [ -n "$f" ] && [ -z "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then CRTSUP64=$IL/base/crtsup/msvcrtxp.lib; fi
+  [ -z "${LIBSHOW:-}" ] || echo "   library asked: $l as $p of ${c:-no component}"
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 # the DLLs it loads when first called (DELAYLOAD, as makefile.def links it: -delayload of each,
@@ -1277,6 +1283,8 @@ DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE
 # -entry:-noentry: a DLL of forwarded exports alone, msafd.dll and rnr20.dll of XP, that is no
 # RESOURCE_ONLY_DLL, since that takes no libraries and the linker wants the one it forwards to)
 LIBS="$LIBS $CRTSUP64"
+# (LIBSHOW=1: the libraries of the link as they were found, one a line, for a link that lacks one)
+[ -z "${LIBSHOW:-}" ] || printf "   library: %s\n" $LIBS
 case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; GDI_DRIVER) DLL=-dll; BASE=$(macro DRIVERBASE | tr -d " "); LIBS="$LIBS $IL/win32k.lib" ;; *) DLL=; BASE=0x10000 ;; esac
 [ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
 # a program: the entry and subsystem of its UMTYPE (ntss: NtProcessStartup, native), at the base
