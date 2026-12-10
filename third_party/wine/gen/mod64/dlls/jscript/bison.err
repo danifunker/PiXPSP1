@@ -1,0 +1,3 @@
+/home/dani/pixp-src/wine/dlls/jscript/parser.y: warning: 1 shift/reduce conflict [-Wconflicts-sr]
+/home/dani/pixp-src/wine/dlls/jscript/parser.y: warning: 18 reduce/reduce conflicts [-Wconflicts-rr]
+/home/dani/pixp-src/wine/dlls/jscript/parser.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
