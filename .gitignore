@@ -1463,3 +1463,5 @@ kernel/rtl/arm64/chandler.c
 /ported/net/rras/ras/rasman/rasman/request.c
 /ported/enduser/stuff/odbc32/odbc32.cpp
 /ported/admin/pchealth/sr/kernel/filelist.c
+/ported/admin/pchealth/sr/rstrcore/progress.cpp
+/ported/admin/pchealth/sr/rstrcore/syscfg.cpp

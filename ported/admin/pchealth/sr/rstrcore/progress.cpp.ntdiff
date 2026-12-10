@@ -1,0 +1,11 @@
+#ntdiff nt/admin/pchealth/sr/rstrcore/progress.cpp
+#crlf
+=1 1 403
++        ::SetWindowLongPtr( hDlg, DWLP_USER, (LONG_PTR)lParam );
+=1 405 4
++        pProgWnd = (CRestoreProgressWindow*)::GetWindowLongPtr( hDlg, DWLP_USER );
+=1 410 61
++        ::SetWindowLongPtr( hDlg, DWLP_MSGRESULT, 1 );
+=1 472 3
++        uID = ::GetWindowLongPtr( (HWND)lParam, GWLP_ID );
+=1 476 71
