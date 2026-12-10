@@ -1068,7 +1068,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   fi
 fi
 [ "$IMPLIB" = 1 ] && exit 0
-LIBS=
+LIBS=; CRTSUP64=
 # the libraries makefile.def gives the type (TARGETLIB: a driver ntoskrnl, hal and wmilib), but the
 # image s own, and those of the component
 # (in the link pass of XP, MAKEDLL: an EXPORT_DRIVER has none before)
@@ -1141,6 +1141,10 @@ for l in $LORDER; do
   # underscore, which the import library of the tree carries in itself and this one does not: oldnames.lib of
   # build/make-xpoldnames.sh. counters.dll of iis calls wcsicmp)
   if [ -n "$f" ] && [ -z "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/oldnames.lib ]; then case " $LIBS " in *" $IL/oldnames.lib "*) ;; *) LIBS="$LIBS $IL/oldnames.lib" ;; esac; fi
+  # (and the port's supplement, base\crtsup, last: operator new and delete with nothrow, which the tree has in
+  # the C++ library alone and mmc and ias take without naming it; what the run-time DLL has itself is found
+  # there first)
+  if [ -n "$f" ] && [ -z "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then CRTSUP64=$IL/base/crtsup/msvcrtxp.lib; fi
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 # the DLLs it loads when first called (DELAYLOAD, as makefile.def links it: -delayload of each,
@@ -1258,6 +1262,7 @@ DE=; case $TT in HAL|DYNLINK) DE=$(macro DLLENTRY | tr -d " ") ;; esac; case $DE
 # (DLLENTRY=-noentry in a sources file of the port, which the makefile.def read above turns into
 # -entry:-noentry: a DLL of forwarded exports alone, msafd.dll and rnr20.dll of XP, that is no
 # RESOURCE_ONLY_DLL, since that takes no libraries and the linker wants the one it forwards to)
+LIBS="$LIBS $CRTSUP64"
 case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; GDI_DRIVER) DLL=-dll; BASE=$(macro DRIVERBASE | tr -d " "); LIBS="$LIBS $IL/win32k.lib" ;; *) DLL=; BASE=0x10000 ;; esac
 [ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
 # a program: the entry and subsystem of its UMTYPE (ntss: NtProcessStartup, native), at the base
