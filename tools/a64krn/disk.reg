@@ -11,10 +11,6 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\symc810]
 "Start"=dword:00000000
 
-; (not built for ARM64 yet: the loader would stop at the missing files)
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Ndis]
-"Start"=dword:00000004
-
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\*pnp0a03]
 "Service"="pci"
 "ClassGUID"="{4D36E97D-E325-11CE-BFC1-08002BE10318}"
