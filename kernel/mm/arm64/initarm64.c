@@ -566,6 +566,18 @@ Environment:
         if (StartPde->u.Hard.Valid == 0) {
             TempPte.u.Hard.PageFrameNumber = MxGetNextPage (1);
             *StartPde = TempPte;
+
+            //
+            // (the port) A new page table page starts empty. The AMD64 original this
+            // file follows leaves it as the memory was, and the code further down
+            // asks each PTE of it whether it is valid before it maps a page there
+            // (the colored page lists, the PFN database): right only while memory
+            // is all zero at boot, as in an emulator started cold. After a restart,
+            // and on a board, it holds what was there: STOP 0x50 in phase 0.
+            //
+
+            RtlZeroMemory (MiGetVirtualAddressMappedByPte (StartPde),
+                           PAGE_SIZE);
         }
         StartPde += 1;
     }

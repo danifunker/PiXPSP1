@@ -266,6 +266,17 @@ printf 'exec qemu-system-aarch64 -M virt%s -cpu cortex-a72 %s -m 1024 -bios /usr
 # (QEMU's HID devices carry a Microsoft OS descriptor that turns selective suspend on when XP installs them; it is
 # left out unless A64KRN_MSOS=1 asks for it: GAPS.md, the selective suspend of USB HID devices)
 if [ -n "${A64KRN_MSOS:-}" ]; then sed -i "s/MSOSDESC//g" "$T/qemu.cmd"; else sed -i "s/MSOSDESC/,msos-desc=off/g" "$T/qemu.cmd"; fi
+# (A64KRN_RAMFILL=1: the machine starts with its memory full of a pattern instead of zeros, as a board has it and
+# as it is after a restart: whatever in the loader or the kernel takes fresh memory for empty stops at once. Found
+# 2026-12-10, when a restart from the desktop never came back: a page table page of MiInitMachineDependent.
+# The file is as large as the memory and is made again for each run.)
+if [ -n "${A64KRN_RAMFILL:-}" ]; then
+    MEM=$(grep -o -- "-m [0-9]*" "$T/qemu.cmd" | head -1 | cut -d" " -f2)
+    perl -e 'my ($f, $mb) = @ARGV; open my $o, ">:raw", $f or die; my $blk = pack("Q*", map { 0xA5A5A5A5DEADBEEF } 1 .. 131072); print $o $blk for 1 .. $mb' "$T/ram.fill" "$MEM"
+    sed -i "s| -M virt | -M virt,memory-backend=fillram -object memory-backend-file,id=fillram,size=${MEM}M,mem-path=$T/ram.fill,share=off |" "$T/qemu.cmd"
+else
+    rm -f "$T/ram.fill"
+fi
 rm -f "$T/screen.ppm" "$T/screen.png" "$T/mon.sock"
 bash "$T/qemu.cmd" > "$T/qemu.out" 2>&1 &
 QPID=$!
