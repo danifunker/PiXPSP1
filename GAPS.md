@@ -3239,3 +3239,24 @@ Of the files TXTSETUP.SIF of ARM64 lists, some 600 are not in the source: about 
 has (the Pi's own drivers and firmware, pixpgl.dll, the images still unresolved) and about 530 that the
 32-bit card lacks as well and that its text setup evidently passes over. A strict run (no
 SkipMissingFiles) will name each.
+
+**How Wine does it (looked at 2026-12-10, Wine 11.0 in BigDisk src/wine; the user asked).** Wine's "new
+WoW64", complete in 11.0, is the shape of Windows' own: the 32-bit program runs with 32-bit PE DLLs and a
+32-bit ntdll whose system calls go to a 64-bit `wow64.dll` (converts the arguments and structures,
+dlls/wow64, 28 exports) and `wow64win.dll` (the win32k calls), and the processor is a separate DLL behind
+a fixed interface, the `BTCpu*` functions (BTCpuProcessInit, BTCpuThreadInit, BTCpuSimulate,
+BTCpuGetContext/SetContext, BTCpuGetBopCode, the BTCpuNotify* calls for memory and mapped images). Which
+DLL is read from the default value of `HKLM\Software\Microsoft\Wow64\x86` (else `xtajit.dll` on ARM64,
+`wow64cpu.dll` on x64) and of `...\Wow64\arm` (else `wowarmhw.dll`) for a 32-bit ARM guest. Wine ships no
+x86 processor for ARM64: FEX-Emu builds one as `libwow64fex.dll` and Box64 one as `wowbox64.dll`, both
+ARM64 PE DLLs made for exactly this interface (the Hangover project packages them); Wine's own
+`xtajit64` is a stub. What that means here: (1) Wine's wow64.dll itself is not usable, it converts Wine's
+system call table and reaches Wine's Unix side; XP's tree has its own (base\wow64: wow64, wow64win, the
+generated whnt32 thunks, wow64cpu for IA64 and AMD64, with `CpuSimulate` and friends, the same interface
+under its older names), which matches XP's system calls. (2) The reusable part is the processor DLL: if
+the port's wow64 offers the BTCpu interface and the registry key, Box64's or FEX's DLL could be the x86
+processor instead of a port of Box86, and it is maintained by others. Unknown until tried: which ntdll
+functions those DLLs import that XP's ntdll lacks. FEX and Box64 are MIT licensed; neither is an approved
+source of the port yet. (3) A 32-bit ARM guest (the port's own 32-bit programs, NT 4.0 ARM programs)
+wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and kernel support for it
+(trap frames, system calls and exceptions from AArch32); Wine has nothing to take there.
