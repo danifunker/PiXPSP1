@@ -1470,3 +1470,8 @@ kernel/rtl/arm64/chandler.c
 /ported/base/mvdm/vdmdbg/brkpt.c
 /ported/base/mvdm/vdmdbg/segment.c
 /ported/base/mvdm/vdmdbg/util.c
+/ported/enduser/troubleshoot/launcher/client/tslauncher.cpp
+/ported/ds/nw/install/setupdll/setvalue.c
+/ported/windows/advcore/ctf/sapilayr/sapilayr.cpp
+/ported/shell/ext/hnw/wizard/ntwiz.cpp
+/ported/admin/wmi/wbem/setup/bin/wbemupgradedll/wbemupgd.src

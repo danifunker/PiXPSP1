@@ -3162,3 +3162,13 @@ brought to the 64-bit declarations of the tree's headers. What that leaves:
   7,716 entries have no counterpart: the CTL3D support and `GetLength64`, which the headers omit on a
   64-bit machine, and the aliases kept for binaries of older x86 releases. Members the headers declare for
   64-bit only (`CFileFind::GetLength` as a 64-bit value) are not exported until a program needs them.
+
+## ARM64: two images of the 32-bit list that are not ported (2026-12-10)
+
+- **dx7vb.dll** (DirectX 7 for Visual Basic): its interfaces hand window handles, device contexts and
+  interface pointers to Visual Basic 6 as `long`, which is the definition of the type library, not a
+  slip of the source: 60 pointer casts fail on ARM64. There is no 64-bit Visual Basic 6 run-time (the
+  port reimplements none), so nothing on ARM64 could call it; it is left out there. An x86 program under
+  emulation would use the x86 DLL.
+- **tsbvcap.sys** (the capture driver of the Toshiba Tecra 750's video chip): register addresses kept in
+  `ULONG` throughout; hardware no ARM64 machine has. Left out.
