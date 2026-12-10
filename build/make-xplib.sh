@@ -175,7 +175,7 @@ if [ "${PRIME:-0}" = 1 ]; then
     echo ">> $COMP: primed (${pout#$T/})"; exit 0
 fi
 
-[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e CC_ERRS="${CC_ERRS:-1}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro -v "$W/../xpcd/asmsx":/work/xpcdasms:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -456,7 +456,10 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     # the public tree it names, lib\\$(TARGET_DIRECTORY), which the tree has for its own machines only; a
     # type library is the same for every 32-bit one, so that of i386: rdshost.tlb and msxml.tlb, which
     # HelpServiceTypeLib.idl of pchealth imports)
-    for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; [ -d "$i" ] || [ ! -d "${i%/$A}/i386" ] || case " $MI " in *" -I${i%/$A}/i386 "*) ;; *) MI="$MI -I${i%/$A}/i386" ;; esac ;; esac; done
+    # (for a 64-bit machine that of ia64, and also when the machine has a library directory of its own: the
+    # build writes some type libraries there, danim.tlb, and the directory then lacks the rest)
+    TLBA=i386; [ "$A" != arm64 ] || TLBA=ia64
+    for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; { [ -d "$i" ] && [ "$A" != arm64 ]; } || [ ! -d "${i%/$A}/$TLBA" ] || case " $MI " in *" -I${i%/$A}/$TLBA "*) ;; *) MI="$MI -I${i%/$A}/$TLBA" ;; esac ;; esac; done
     # (and the type library, where it writes one, in MIDL_TLBDIR, as makefile.def has it (/tlb): where the
     # importlib of another interface of the project finds it, safrdm.tlb of pchealth in helpctr\\target)
     TLBO=; [ -n "$tlb" ] || [ -z "$(macro MIDL_TLBDIR | tr -d " ")" ] || { TLBO="-tlb $(pdir MIDL_TLBDIR .)/$b.tlb"; mkdir -p $(pdir MIDL_TLBDIR .); }

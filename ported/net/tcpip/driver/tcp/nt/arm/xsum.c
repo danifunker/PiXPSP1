@@ -7,7 +7,7 @@ Module Name:
 Abstract:
 
     This module implements the checksum function of the TCP/IP driver for
-    ARM, which every other processor has in assembly (i386\xsum.asm,
+    ARM and ARM64, which every other processor has in assembly (i386\xsum.asm,
     ia64\xsum.s, alpha\xsum.s, amd64\xsum.asm).
 
 Environment:

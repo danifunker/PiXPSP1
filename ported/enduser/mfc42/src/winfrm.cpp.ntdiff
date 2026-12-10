@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINFRM.CPP
 #crlf
-=1 1 2176
+=1 1 1014
++void CFrameWnd::OnSysCommand(UINT nID, LPARAM lParam)
+=1 1016 1161

@@ -1,3 +1,7 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS3.CPP
 #crlf
-=1 1 430
+=1 1 77
++INT_PTR COlePropertiesDialog::DoModal()
+=1 79 285
++INT_PTR COleChangeSourceDialog::DoModal()
+=1 365 66

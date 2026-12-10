@@ -1,3 +1,7 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGPRNT.CPP
 #crlf
-=1 1 397
+=1 1 40
++INT_PTR CPageSetupDialog::DoModal()
+=1 42 214
++INT_PTR CPrintDialog::DoModal()
+=1 257 141

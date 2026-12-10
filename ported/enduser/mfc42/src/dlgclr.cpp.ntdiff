@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGCLR.CPP
 #crlf
-=1 1 148
+=1 1 69
++INT_PTR CColorDialog::DoModal()
+=1 71 78

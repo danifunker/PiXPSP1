@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/LIST_S.CPP
 #crlf
-=1 1 464
+=1 1 350
++POSITION CStringList::FindIndex(INT_PTR nIndex) const
+=1 352 113

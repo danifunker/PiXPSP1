@@ -1,3 +1,21 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_S.CPP
 #crlf
-=1 1 411
+=1 1 89
++void CStringArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)
+=1 91 83
++INT_PTR CStringArray::Append(const CStringArray& src)
+=1 175 50
++void CStringArray::SetAtGrow(INT_PTR nIndex, LPCTSTR newElement)
+=1 226 10
++void CStringArray::SetAtGrow(INT_PTR nIndex, const CString& newElement)
+=1 237 11
++void CStringArray::InsertEmpty(INT_PTR nIndex, INT_PTR nCount)
+=1 249 30
++void CStringArray::InsertAt(INT_PTR nIndex, LPCTSTR newElement, INT_PTR nCount)
+=1 280 15
++void CStringArray::InsertAt(INT_PTR nIndex, const CString& newElement, INT_PTR nCount)
+=1 296 10
++void CStringArray::RemoveAt(INT_PTR nIndex, INT_PTR nCount)
+=1 307 17
++void CStringArray::InsertAt(INT_PTR nStartIndex, CStringArray* pNewArray)
+=1 325 87

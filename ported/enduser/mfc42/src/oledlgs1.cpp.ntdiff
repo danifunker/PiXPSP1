@@ -1,3 +1,17 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS1.CPP
 #crlf
-=1 1 1471
+=1 1 550
++INT_PTR COleInsertDialog::DoModal(DWORD dwFlags)
+=1 552 116
++INT_PTR COleInsertDialog::DoModal()
+=1 669 173
++INT_PTR COleConvertDialog::DoModal()
+=1 843 138
++INT_PTR COleChangeIconDialog::DoModal()
+=1 982 85
++INT_PTR COleLinksDialog::DoModal()
+=1 1068 63
++INT_PTR COleUpdateDialog::DoModal()
+=1 1132 82
++INT_PTR COlePasteSpecialDialog::DoModal()
+=1 1215 257

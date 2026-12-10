@@ -1,6 +1,12 @@
 #ntdiff vc6/VC98/MFC/SRC/INET.CPP
 #crlf
-=1 1 674
+=1 1 412
++	DWORD_PTR dwContext /* = 1 */,
+=1 414 82
++	DWORD_PTR dwContext /* = 0 */, DWORD dwFlags /* = INTERNET_FLAG_TRANSFER_BINARY */,
+=1 497 126
++void CInternetSession::OnStatusCallback(DWORD_PTR dwContext,
+=1 624 51
 +BOOL CInternetSession::SetCookie(LPCTSTR pstrUrl,   // (LPCTSTR, as the header of the XP tree declares it)
 +	 LPCTSTR pstrCookieName, LPCTSTR pstrCookieData)
 =1 676 6
@@ -9,8 +15,52 @@
 +DWORD CInternetSession::GetCookieLength(LPCTSTR pstrUrl, LPCTSTR pstrCookieName)
 =1 691 10
 +BOOL CInternetSession::GetCookie(LPCTSTR pstrUrl, LPCTSTR pstrCookieName, CString& strCookieData)
-=1 702 885
+=1 702 29
++	LPCTSTR pstrFileName, LPCTSTR pstrServer, DWORD_PTR dwContext, BOOL bReadMode)
+=1 732 611
++	DWORD_PTR dwContext /* = 1 */)
+=1 1344 104
++	HINTERNET hConnected, LPCTSTR pstrServer, DWORD_PTR dwContext)
+=1 1449 23
++	LPCTSTR pstrPassword /* = NULL */, DWORD_PTR dwContext /* = 0 */,
+=1 1473 114
 +		lstrcpyn(pstrName, (LPCTSTR) strTemp, (int)(*lpdwLen -1));   // (max(0, unsigned): the unsigned itself; an error to newer compilers)
-=1 1588 1107
+=1 1588 24
++	DWORD_PTR dwContext /* = 1 */)
+=1 1613 23
++	DWORD_PTR dwContext /* = 1 */)
+=1 1637 17
++	DWORD dwFlags /* = FTP_TRANSFER_TYPE_BINARY */, DWORD_PTR dwContext /* = 1 */)
+=1 1655 43
++	LPCTSTR pstrPassword /* = NULL */, DWORD_PTR dwContext /* = 0 */,
+=1 1699 18
++	HINTERNET hConnected, LPCTSTR pstrServer, DWORD_PTR dwContext)
+=1 1718 88
++	DWORD_PTR dwContext /* = 1 */)
+=1 1807 50
++	HINTERNET hConnected, LPCTSTR pstrServer, DWORD_PTR dwContext /* = 0 */)
+=1 1858 23
++	LPCTSTR pstrPassword /* = NULL */, DWORD_PTR dwContext /* = 1 */)
+=1 1882 21
++	DWORD_PTR dwContext /* = 1 */)
+=1 1904 23
++	LPCTSTR pstrObjectName, LPCTSTR pstrReferer, DWORD_PTR dwContext,
+=1 1928 22
++	LPCTSTR pstrObjectName, LPCTSTR pstrReferer /* = NULL */, DWORD_PTR dwContext,
+=1 1951 43
++	LPCTSTR pstrServer, LPCTSTR pstrVerb, DWORD_PTR dwContext)
+=1 1995 136
++	LPINTERNET_BUFFERS lpBuffIn /* = NULL */, DWORD_PTR dwContext /* = 1 */)
+=1 2132 15
++	DWORD dwFlags /* = HSR_INITIATE */, DWORD_PTR dwContext /* = 1 */)
+=1 2148 16
++	DWORD_PTR dwContext /* = 1 */)
+=1 2165 132
++	LPCTSTR pstrLocator, DWORD dwLocLen, DWORD_PTR dwContext)
+=1 2298 47
++CFtpFileFind::CFtpFileFind(CFtpConnection* pConnection, DWORD_PTR dwContext)
+=1 2346 149
++	DWORD_PTR dwContext)
+=1 2496 199
 +#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)
 =1 2696 184

@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS2.CPP
 #crlf
-=1 1 172
+=1 1 101
++INT_PTR COleBusyDialog::DoModal()
+=1 103 70

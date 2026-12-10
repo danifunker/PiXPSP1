@@ -1,6 +1,8 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGFILE.CPP
 #crlf
-=1 1 107
+=1 1 72
++INT_PTR CFileDialog::DoModal()
+=1 74 34
 +		nResult = ::GetOpenFileName((LPOPENFILENAME)&m_ofn);
 +	else
 +		nResult = ::GetSaveFileName((LPOPENFILENAME)&m_ofn);

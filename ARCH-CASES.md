@@ -530,3 +530,16 @@ export list, the side-by-side store's name for the architecture.
   rpcrt4.dll, winlogon.exe and five more over the right ones; lsass no longer initialized. The ARM64 mirror's
   table of owners (`obj/xp/cache/owner`) had a third of the entries; it is seeded from the 32-bit one, and
   make-xplib.sh refuses the others.
+- **MSXML's page arithmetic** (2026-12-10): `VMManager::SIZET` (`inetcore/xml/core/base/vmm.hxx`) is the
+  integer a page address is masked in, 64 bits for `_ALPHA_` alone and 32 otherwise: the compiler refuses the
+  cast back to a pointer on ARM64 (C4312), in every source that includes the header, 174 of msxml.dll. It is
+  64 bits for `_WIN64` now.
+- **The type libraries an importlib names** (2026-12-10): MIDL looks for them on the include path, and the
+  tree has them per machine in `public\sdk\lib\<machine>` for its own machines only. The 32-bit port falls
+  back to those of i386 when its own directory is missing; on ARM64 the directory exists (the build writes
+  danim.tlb and a few more there) and lacks the rest, so `HelpServiceTypeLib.idl` of pchealth did not find
+  msxml.tlb ("expecting a type specification near IXMLDOMNode") and 146 sources of the Help Center had no
+  header. `make-xplib.sh` adds the directory of ia64 (the 64-bit type libraries) after the machine's own.
+- **The checksum of TCP/IP** (2026-12-10): `tcpxsum` is in assembly for every processor of the tree; the
+  port's C routine (`tcp/nt/arm/xsum.c`) reads unaligned 32-bit words and has nothing of ARM in it, so
+  `ARM64_SOURCES` names the same file. tcpip.sys had linked with the symbol unresolved.
