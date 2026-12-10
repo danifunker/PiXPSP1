@@ -1466,3 +1466,4 @@ kernel/rtl/arm64/chandler.c
 /ported/admin/pchealth/sr/rstrcore/progress.cpp
 /ported/admin/pchealth/sr/rstrcore/syscfg.cpp
 /ported/admin/pchealth/sr/shell/htmlui.cpp
+/ported/base/ntsetup/oobe/msobcomm/refdial.cpp
