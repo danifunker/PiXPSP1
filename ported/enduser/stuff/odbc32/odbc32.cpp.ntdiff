@@ -6,10 +6,102 @@
 +#else
 +	SQLPOINTER		pNumAttr)
 +#endif
-=1 34 412
+=1 34 4
++#ifdef _WIN64
++	 SQLHSTMT hstmt,
++	SQLUSMALLINT icol,
++	SQLUSMALLINT fDescType,
++	SQLPOINTER rgbDesc,
++	SQLSMALLINT cbDescMax,
++	SQLSMALLINT *pcbDesc,
++	SQLLEN *pfDesc
++#else
+=1 38 6
++    SQLLEN         *pfDesc
++#endif
++)
+=1 45 15
++#ifdef _WIN64
++	 SQLHSTMT hstmt,
++	SQLUSMALLINT icol,
++	SQLWCHAR *szColName,
++	SQLSMALLINT cbColNameMax,
++	SQLSMALLINT *pcbColName,
++	SQLSMALLINT *pfSqlType,
++	SQLULEN *pcbColDef,
++	SQLSMALLINT *pibScale,
++	SQLSMALLINT *pfNullable
++#else
+=1 60 8
++    SQLSMALLINT    *pfNullable
++#endif
++)
+=1 69 68
++#ifdef _WIN64
++	 SQLHDESC hdesc,
++	SQLSMALLINT iRecord,
++	SQLWCHAR *szName,
++	SQLSMALLINT cbNameMax,
++	SQLSMALLINT *pcbName,
++	SQLSMALLINT *pfType,
++	SQLSMALLINT *pfSubType,
++	SQLLEN *pLength,
++	SQLSMALLINT *pPrecision,
++	SQLSMALLINT *pScale,
++	SQLSMALLINT *pNullable
++#else
+=1 137 10
++    SQLSMALLINT    *pNullable
++#endif
++)
+=1 148 86
++#ifdef _WIN64
++	 SQLHDBC hdbc,
++	SQLUSMALLINT fOption,
++	SQLULEN vParam
++#else
+=1 234 2
++    SQLULEN            vParam
++#endif
++)
+=1 237 209
 +#ifdef _WIN64
 +	SQLLEN			*pNumAttr)
 +#else
 +	SQLPOINTER		pNumAttr)
 +#endif
-=1 447 449
+=1 447 4
++#ifdef _WIN64
++	 SQLHSTMT hstmt,
++	SQLUSMALLINT icol,
++	SQLUSMALLINT fDescType,
++	SQLPOINTER rgbDesc,
++	SQLSMALLINT cbDescMax,
++	SQLSMALLINT *pcbDesc,
++	SQLLEN *pfDesc
++#else
+=1 451 6
++    SQLINTEGER     *pfDesc
++#endif
++)
+=1 458 189
++#ifdef _WIN64
++	 SQLHDBC hdbc,
++	SQLUSMALLINT fOption,
++	SQLULEN vParam
++#else
+=1 647 2
++    SQLULEN            vParam
++#endif
++)
+=1 650 4
++#ifdef _WIN64
++	 SQLHSTMT hstmt,
++	SQLUSMALLINT fOption,
++	SQLULEN vParam
++#else
+=1 654 2
++    SQLULEN            vParam
++#endif
++)
+=1 657 239
