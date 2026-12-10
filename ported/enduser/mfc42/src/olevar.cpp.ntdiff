@@ -1,3 +1,13 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEVAR.CPP
 #crlf
-=1 1 3025
+=1 1 911
++template <> void AFXAPI ConstructElements<COleVariant> (COleVariant* pElements, INT_PTR nCount)
+=1 913 12
++template <> void AFXAPI DestructElements<COleVariant> (COleVariant* pElements, INT_PTR nCount)
+=1 926 12
++template <> void AFXAPI CopyElements<COleVariant> (COleVariant* pDest, const COleVariant* pSrc, INT_PTR nCount)
+=1 939 14
++template <> void AFXAPI SerializeElements<COleVariant> (CArchive& ar, COleVariant* pElements, INT_PTR nCount)
+=1 954 21
++template <> void AFXAPI DumpElements<COleVariant> (CDumpContext& dc, const COleVariant* pElements, INT_PTR nCount)
+=1 976 2050

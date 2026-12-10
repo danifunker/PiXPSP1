@@ -27,4 +27,4 @@ const _AFX_ARM_INLINES::PMOUSE _AFX_ARM_INLINES::rgMouse[] =
 };
 
 extern BOOL (CWnd::* const _afxArmKillTimer)(UINT_PTR) = &CWnd::KillTimer;
-extern void (CStringArray::* const _afxArmSetAt)(int, LPCTSTR) = &CStringArray::SetAt;
+extern void (CStringArray::* const _afxArmSetAt)(INT_PTR, LPCTSTR) = &CStringArray::SetAt;

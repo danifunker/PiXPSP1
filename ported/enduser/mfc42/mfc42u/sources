@@ -263,6 +263,7 @@ SOURCES= \
         ..\src\mfcdll.rc
 
 ARM_SOURCES=..\arm\olecall_.asm ..\arm\daouuid.c ..\arm\arminl.cpp
+ARM64_SOURCES=..\arm64\olecall_.asm ..\arm\daouuid.c ..\arm\arminl.cpp
 
 TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
            $(SDK_LIB_PATH)\gdi32.lib \

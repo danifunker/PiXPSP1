@@ -13,5 +13,22 @@
 +#endif
 =1 58 2
 +#define _STACK_MIN      16      // 4 32-bit registers
++#endif
++
++#ifdef _ARM64_
++// ARM64 (the port's): the arguments as the function takes them in slots of 8 bytes, the first 64
++// bytes its x0-x7, the rest its stack; floating point arguments not among them while there are
++// registers for them but in the image of d0-d7 after the arguments (the shadow area), from which
++// _AfxDispatchCall (arm64\olecall_.asm) loads them, followed by the image of x8. The pointer of
++// a returned CY follows the this pointer (x1); that of a returned VARIANT, an aggregate of more
++// than 16 bytes, is x8.
+=1 38 5
+=1 19 1
++#define _ARM64_FLOATS   8
++#ifndef _SHADOW_DOUBLES
++#define _SHADOW_DOUBLES (_ARM64_FLOATS+1)
++#endif
+=1 58 2
++#define _STACK_MIN      64      // 8 64-bit registers
 =1 48 17
 #noeol

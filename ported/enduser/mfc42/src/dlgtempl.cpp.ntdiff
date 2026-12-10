@@ -1,3 +1,8 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGTEMPL.CPP
 #crlf
-=1 1 403
+=1 1 226
++		pb = (BYTE*)(((DWORD_PTR)pb + 3) & ~3); // DWORD align
+=1 228 86
++	BYTE* pOldControls = (BYTE*)(((DWORD_PTR)pb + cbOld + 3) & ~3);
++	BYTE* pNewControls = (BYTE*)(((DWORD_PTR)pb + cbNew + 3) & ~3);
+=1 316 88

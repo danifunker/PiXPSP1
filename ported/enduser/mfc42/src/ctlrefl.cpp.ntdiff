@@ -1,3 +1,11 @@
 #ntdiff vc6/VC98/MFC/SRC/CTLREFL.CPP
 #crlf
-=1 1 157
+=1 1 115
++		m_idMap.Lookup((void*)(DWORD_PTR)(DWORD)HIWORD(wParam), (void*&)hWndSource);
+=1 117 14
++			m_idMap.SetAt((void*)(DWORD_PTR)(DWORD)HIWORD(wParam), (HWND)lParam);
+=1 132 4
++			m_idMap.RemoveKey((void*)(DWORD_PTR)(DWORD)HIWORD(wParam));
+=1 137 4
++			m_idMap.Lookup((void*)(DWORD_PTR)(DWORD)HIWORD(wParam), (void*&)hWndSource);
+=1 142 16

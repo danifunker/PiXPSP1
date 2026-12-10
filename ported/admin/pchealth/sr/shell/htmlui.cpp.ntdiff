@@ -1,0 +1,5 @@
+#ntdiff nt/admin/pchealth/sr/shell/htmlui.cpp
+#crlf
+=1 1 947
++    if ( !g_pRstrMgr->Restore( (HWND)(LONG_PTR)hwndProgress ) )
+=1 949 345

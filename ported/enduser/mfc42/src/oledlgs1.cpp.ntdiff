@@ -1,6 +1,72 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS1.CPP
 #crlf
-=1 1 550
+=1 1 108
++#ifdef _WIN64
++// The numbers of the items the OLE dialogs have been told of: the item at index n is number n + 1.
++// An item keeps its number; one deleted leaves its entry, as its address was a stale DWORD before.
++AFX_STATIC_DATA CPtrArray* _afxOleItemCookies = NULL;
++
++DWORD AFXAPI _AfxOleItemToCookie(COleClientItem* pItem)
++{
++	if (pItem == NULL)
++		return 0;
++	DWORD dwCookie = 0;
++	AfxLockGlobals(CRIT_DYNLINKLIST);
++	TRY
++	{
++		if (_afxOleItemCookies == NULL)
++			_afxOleItemCookies = new CPtrArray;
++		INT_PTR n = _afxOleItemCookies->GetSize();
++		INT_PTR i;
++		for (i = 0; i < n; i++)
++		{
++			if (_afxOleItemCookies->GetAt(i) == pItem)
++				break;
++		}
++		if (i == n)
++			_afxOleItemCookies->Add(pItem);
++		dwCookie = (DWORD)(i + 1);
+=1 168 3
++		AfxUnlockGlobals(CRIT_DYNLINKLIST);
++		THROW_LAST();
++	}
++	END_CATCH_ALL
++	AfxUnlockGlobals(CRIT_DYNLINKLIST);
++	return dwCookie;
++}
++
++COleClientItem* AFXAPI _AfxOleCookieToItem(DWORD dwCookie)
++{
++	COleClientItem* pItem = NULL;
++	AfxLockGlobals(CRIT_DYNLINKLIST);
++	if (_afxOleItemCookies != NULL && dwCookie != 0 &&
++		(INT_PTR)dwCookie <= _afxOleItemCookies->GetSize())
++		pItem = (COleClientItem*)_afxOleItemCookies->GetAt(dwCookie - 1);
++	AfxUnlockGlobals(CRIT_DYNLINKLIST);
++	return pItem;
++}
++#endif //_WIN64
+=1 108 34
++			return _AfxOleItemToCookie(pItem);
+=1 143 5
++			return _AfxOleItemToCookie(pItem);
+=1 149 8
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 158 24
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 183 28
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 212 118
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 331 75
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 407 24
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 432 26
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 459 26
++	COleClientItem* pItem = _AfxOleCookieToItem(dwLink);
+=1 486 65
 +INT_PTR COleInsertDialog::DoModal(DWORD dwFlags)
 =1 552 116
 +INT_PTR COleInsertDialog::DoModal()

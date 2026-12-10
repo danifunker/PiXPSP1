@@ -1,3 +1,6 @@
 #ntdiff vc6/VC98/MFC/SRC/OCCIMPL.H
 #crlf
-=1 1 489
+=1 1 427
++		STDMETHOD(OnFieldChange)(IRowset* pRowset, HROW hRow, DBORDINAL cColumns, DBORDINAL rgColumns[], DBREASON eReason, DBEVENTPHASE ePhase, BOOL fCantDeny);
++		STDMETHOD(OnRowChange)(IRowset* pRowset, DBCOUNTITEM cRows, const HROW rghRows[], DBREASON eReason, DBEVENTPHASE ePhase, BOOL fCantDeny);
+=1 430 60

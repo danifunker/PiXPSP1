@@ -1,3 +1,11 @@
 #ntdiff vc6/VC98/MFC/SRC/ARCOBJ.CPP
 #crlf
-=1 1 379
+=1 1 105
++		(*m_pStoreMap)[(void*)pOb] = (void*)(DWORD_PTR)m_nMapCount++;
+=1 107 88
++			(*m_pStoreMap)[(void*)pOb] = (void*)(DWORD_PTR)m_nMapCount++;
+=1 196 60
++		(*m_pStoreMap)[(void*)pClassRef] = (void*)(DWORD_PTR)m_nMapCount++;
+=1 257 62
++				m_pSchemaMap->SetAt(pClassRef, (void*)(DWORD_PTR)nSchema);
+=1 320 60

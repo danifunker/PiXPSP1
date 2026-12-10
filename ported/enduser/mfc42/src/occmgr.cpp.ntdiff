@@ -1,3 +1,7 @@
 #ntdiff vc6/VC98/MFC/SRC/OCCMGR.CPP
 #crlf
-=1 1 721
+=1 1 102
++	return (DLGITEMTEMPLATE*)(((DWORD_PTR)pw + 3) & ~3);
+=1 104 24
++	return (DLGITEMTEMPLATE*)(((DWORD_PTR)pw + cbExtra + 3) & ~3);
+=1 129 593

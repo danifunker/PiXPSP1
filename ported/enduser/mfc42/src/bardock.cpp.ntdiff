@@ -1,3 +1,9 @@
 #ntdiff vc6/VC98/MFC/SRC/BARDOCK.CPP
 #crlf
-=1 1 910
+=1 1 248
++	int nPos = FindBar((CControlBar*)(UINT_PTR)_AfxGetDlgCtrlID(pBar->m_hWnd));
+=1 250 48
++		pBar = (CControlBar*)(UINT_PTR)_AfxGetDlgCtrlID(pBar->m_hWnd);
+=1 299 21
++		m_arrBars[nPos] = (void*)(UINT_PTR)_AfxGetDlgCtrlID(pBar->m_hWnd);
+=1 321 590
