@@ -1,0 +1,9 @@
+#
+# The user mode stubs of the services of spud.sys on ARM64 (uspud.lib of isatq.dll), that the
+# makefile.inc of spud makes with GENSRV of spuddrv\arm64\services.stb. The table of the services it reads, services.tab through
+# the C preprocessor, is of pass 0 of spuddrv\daytona, which the DIRS of infocomm builds first:
+#     ONLY=none build/make-xplib.sh inetsrv/iis/svcs/infocomm/spuddrv/daytona
+#
+
+ARM64_SOURCES=$(O)\usrstubs.asm
+

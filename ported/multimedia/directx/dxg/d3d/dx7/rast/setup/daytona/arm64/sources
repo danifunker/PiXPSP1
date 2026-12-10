@@ -1,0 +1,13 @@
+!IF 0
+
+PiXP: the ARM64 sources of the D3D 7 primitive setup, as amd64\sources and ia64\sources have them: the C
+attribute and triangle-setup routines m4 makes of attrscpp.mcp and tstpcpp.mcp, and the C span walk
+(walkcpp.cpp), in place of the x86 assembler of i386src.inc.
+
+!ENDIF
+
+!include ..\cppsrc.inc
+
+# (cppsrc.inc names them by $(TARGET_DIRECTORY)_SOURCES, a macro in the name of a definition, which the port's
+# srcmacro.sh does not expand; its NTTARGETFILE0 and O_FILES are taken from it)
+ARM64_SOURCES=$(O_FILES) ..\walkcpp.cpp
