@@ -1,4 +1,4 @@
-# Resume prompt: PiXPSP1, ARM64 port (written 2026-12-06, updated 2026-12-09)
+# Resume prompt: PiXPSP1, ARM64 port (written 2026-12-06, updated 2026-12-10)
 
 Paste the text below into a new session in `/home/dani/repos/PiXPSP1` (branch `arm64`).
 
@@ -78,33 +78,58 @@ stub replaces Wine's oleaut32.dll; rebuild with `make-winelib.sh dlls/oleaut32`)
 `make-winelib.sh dlls/usp10 dlls/gdi32/uniscribe`; `kgdb.sh` keeps only the last KGDB_LINES (60) lines;
 QEMU's MS OS descriptor turns on selective suspend, which stops the system (GAPS.md; `msos-desc=off`).
 
+**Reached on 2026-12-10: XP's own GUI setup** (`setup.exe -newsetup`) runs on ARM64 in place of pixpsetup:
+billboard, assemblies, catalogs, file copy, "Installing Devices", and the wizard's first page (Regional and
+Language Options). How to run and watch it:
+`A64KRN_SKIPMISSING=1 A64KRN_GUISETUP=1 A64KRN_QEMU="-no-shutdown" A64KRN_SETUP="setup.exe -newsetup"
+A64KRN_SECONDS=3 bash tools/a64krn/run.sh` builds the disk (4 GB, one FAT32 partition, the setup source in
+`\arm64`, a `$winnt$.inf` the rig writes: never print it), then `scratch/a64/qrun.sh start`, `qrun.sh shot
+OUT.png`, `qrun.sh key ret`, `qrun.sh stop` drive a QEMU that keeps running across calls. Setup's logs after
+a stop: `MTOOLS_SKIP_CHECK=1 mcopy -i tmp/a64krn/disk.img@@1M ::/WINDOWS/setupapi.log .` (also setuperr.log,
+setupact.log). A missing file shows as a "Files Needed" box (Esc skips it, but a skipped file of a device
+fails that device: skipping usbui.dll left the OHCI controller without a driver and the keyboard dead on the
+first wizard page). Keep only `disk.img` and `disk.installed.img` in `tmp/a64krn` (user's rule).
+
+The measure of parity is `scratch/a64/parity.sh`: every image the 32-bit build has "ok" (BUILD-STATUS.txt)
+against the ARM64 mirror. 2026-12-10 morning: 21 missing, 83 linked with names unresolved, of 1,074. Most
+of the 83 wait for MFC: mfc42.dll is the VC6 source against the tree's 64-bit-ready MFC 4.2 headers, and
+the sources need the 64-bit port the headers already have (`scratch/a64/mfcsync.pl OLDINC NEWINC SRCDIR`
+rewrote 120 definitions to the declarations; the rest is compile-driven, `CC_ERRS=40` shows 40 errors of a
+failing source). What is left otherwise is in the components 64-bit XP never shipped (System Restore,
+DirectAnimation, dx7vb, NetWare, the Help Center): each needs its own pointer-size fixes.
+
+Traps met on 2026-12-10: the port's generator scripts must be run in the ARM64 mirror too
+(`cd work64/RASPI/build && bash make-xpduiparser.sh`, `make-xpthemes.sh` done; `make-mesalib.sh`,
+`make-mzimeja.sh`, `make-ffmpeglib.sh`, `make-xptscert.sh` not yet); ignored generated sources of the
+repository (COM+ catalog data: schemablobs.cpp, sdtfxd_data.cpp, stwiring.cpp) are not carried to the mirror
+by `a64lib.sh` and were copied by hand; an image named by two directories is refused by the owner table
+(`obj/xp/cache/owner`), which was seeded from the 32-bit one; a "failure" whose only failing source is the
+directory's test program (ftpadmin.cxx) fails on the 32-bit build as well and is not a gap.
+
 ## Next steps, in order
 
-1. The programs of the desktop (the 8 priority programs), the rest of the sweep's failures, then XP's own GUI setup (setup.exe -newsetup) in place of pixpsetup.
-2. The Welcome screen (a must-have): `logonui.exe` needs `duser.dll`, which needs GDI+ (not built for ARM64
-   at all: `windows/advcore/gdiplus/...`) and FirstEntrySList for ARM64 (duser `engine/base/list.inl`).
-   Then the v6 common controls and GDI+ assemblies (`build/make-xpasms.sh`), which setup installs via sxs.dll.
-3. What pixpsetup.log still names: `mswsock.dll`, `scecli.dll` (8 unresolved), `wininet.dll`, the INF files
-   of an installation (syssetup.inf). Compile failures: `ddraw` (38 files), `sclogon2` (sclgnrpc.h).
-4. A full relink of everything (`NOCACHE=1`) for the map-tool fixes of `b6af793`.
-5. The other Wine modules for ARM64 as needed (jscript, vbscript, rsaenh, msxml3: build once from the whole
-   tree, `WINE=/home/dani/pixp-src/wine bash make-winelib.sh dlls/NAME ...` in the ARM64 mirror, and copy
-   `pixp-src/wine-gen/mod64/dlls/NAME` to `third_party/wine/gen/mod64/`).
+1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
+   Esc: each "Files Needed" name and each line of setuperr.log is a component to build or fix.
+2. MFC 4.2 for ARM64 (see above), then relink what waits for it (mmc, wordpad, mspaint, the snap-ins).
+3. `parity.sh` down to zero; the Wine modules ARM64 lacks (jscript, vbscript, msxml3, msxml2, mciqtz32:
+   `scratch/a64/chain7.sh` runs them); Mesa, the Japanese IME, the FFmpeg filters, the Terminal Services
+   signatures.
+4. Text-mode setup for ARM64 (setup loader, setupdd.sys, the machine lines of txtsetup.sif and layout.inf,
+   which are still the Pi's), then a card image and a board.
+5. Re-verify the 32-bit build: shared files changed (`make-xplib.sh`, `msvc.sh`, `host.sh`, `xpsxsman.pl`,
+   `xpinfarm.pl`, `make-xpasms.sh`, `make-xptxtsetup.sh`, `make-xpthemes.sh`, `pixpsetup.c`, the usp10 patch,
+   `sect_attribs.h`, the EH headers); pci.sys needs a rebuild there for its .rsrc; danim.tlb was not copied
+   to danim\lib on either port (fixed in make-xplib.sh on 2026-12-10, not rebuilt for 32-bit).
 6. Commit and push `arm64` at each milestone (standing permission; never force, never other branches).
-7. Later, as the user set: a desktop, then the real GUI setup on ARM64, WOW64, GICv3, a board, and only then
-   re-verify the 32-bit build (shared files changed: `ehdata.h`, `frame.cpp`, `trnsctrl.h`, `sect_attribs.h`,
-   `make-xplib.sh`, `make-winelib.sh`, `pe2img.c`, `winecompat.h`, Wine's `winnt.h`, `ntarm.w`, the
-   `winbase.h` copy, `efifb.c`).
 
 ## Open items already known
 
-- `odbc32` and `windows/netdde/src/toolkit` fail to compile; three uuid directories fail to generate
-  (two cluster ones, `windows/advcore/ctf/uuid`). None is on the logon path.
+- hlink.dll has no DllRegisterServer (a 32-bit gap as well); userenv.dll's DllInstall fails under pixpsetup.
 - COM interceptors and NDR on ARM64 do not carry floating point arguments (GAPS.md).
-- Text-mode setup, the spooler's platform name, MFC's dispatch call and the side-by-side store's architecture
-  name have no ARM64 case yet (end of "the cases the 32-bit port added for ARM alone" in ARCH-CASES.md).
-- The test disk is marked as an installed system in `tools/a64krn/disk.reg`; the real GUI setup on ARM64 is a
-  later stage.
+- The spooler's own environment name is "Windows NT x86" on both ports (splcom.h has no ARM case) while the
+  printer setup DLL says "Windows ARM" / "Windows ARM64": not looked at.
+- Selective suspend (QEMU's MS OS descriptor) stopped the system once and was not reproduced (GAPS.md).
+- A host tool run under qemu-arm sometimes ends with an assertion; `tools/host.sh` retries it.
 
 ## How to build
 
