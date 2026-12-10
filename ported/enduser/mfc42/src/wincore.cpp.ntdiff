@@ -1,5 +1,32 @@
 #ntdiff vc6/VC98/MFC/SRC/WINCORE.CPP
 #crlf
-=1 1 1419
+=1 1 419
++			SetWindowLongPtr(hWnd, GWLP_WNDPROC, (LONG_PTR)oldWndProc);
+=1 421 130
++					GetWindowLongPtr(hWnd, GWLP_WNDPROC) == afxWndProc);
+=1 552 7
++					oldWndProc = (WNDPROC)SetWindowLongPtr(hWnd, GWLP_WNDPROC,
++						(LONG_PTR)afxWndProc);
+=1 561 9
++				oldWndProc = (WNDPROC)SetWindowLongPtr(hWnd, GWLP_WNDPROC,
++					(LONG_PTR)afxWndProc);
+=1 572 11
++			oldWndProc = (WNDPROC)GetWindowLongPtr(hWnd, GWLP_WNDPROC);
+=1 584 6
++					SetWindowLongPtr(hWnd, GWLP_WNDPROC,
+=1 591 239
++	LONG_PTR pfnWndProc = GetWindowLongPtr(m_hWnd, GWLP_WNDPROC);
++	Default();
++	if (GetWindowLongPtr(m_hWnd, GWLP_WNDPROC) == pfnWndProc)
+=1 833 3
++			SetWindowLongPtr(m_hWnd, GWLP_WNDPROC, (LONG_PTR)pfnSuper);
+=1 837 583
 +void CWnd::WinHelp(DWORD_PTR dwData, UINT nCmd)
-=1 1421 2527
+=1 1421 2432
++	WNDPROC oldWndProc = (WNDPROC)::SetWindowLongPtr(hWnd, GWLP_WNDPROC,
++		(LONG_PTR)AfxGetAfxWndProc());
+=1 3855 13
++		::SetWindowLongPtr(hWnd, GWLP_WNDPROC, (LONG_PTR)oldWndProc);
+=1 3869 47
++	SetWindowLongPtr(m_hWnd, GWLP_WNDPROC, (LONG_PTR)*lplpfn);
+=1 3917 31

@@ -2,5 +2,6 @@
 #crlf
 =1 1 39
 +    PlatformAlpha64,
-+    PlatformARM
++    PlatformARM,
++    PlatformARM64
 =1 41 640
