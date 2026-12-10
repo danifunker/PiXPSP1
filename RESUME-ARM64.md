@@ -140,6 +140,16 @@ them (`out/fix14.lst`) and then the parity list twice; `out/parity-after14.txt` 
 Then: a fresh setup run (`wiz64.sh`), and `tools/xpdef64.pl` (32-bit decorated names in export lists) has
 no confirmed case yet.
 
+**Night of 2026-12-10, last state:** parity 2 missing (both recorded as not ported) and 19 unresolved
+(`scratch/a64/out/parity.txt`: danim, datime, g711codc, three ias DLLs, input, mmcndmgr, mstime, netid,
+netui2, ntlanman, qedit, shmedia, spoolss, wbemupgd, wiasf, wmiadap, wmisvc). MFC, mmc.exe and the IIS DLLs
+link. Two build-script faults found on the way: an import library rewritten after the link lost the C++
+names of its exports (fixed), and the nothrow operators come from the port's `base\crtsup` beside XP's
+msvcrt.lib now. **Setup is blocked by a kernel stop** that repeats once the setup source has all drivers:
+0xA under CmpMapCmView / CcMapData (GAPS.md, "a stop in the cache manager's mapping of a registry hive").
+That is the next thing to find; stop screens show their text now, and `stop4.gdb`-style dumps through the
+monitor's gdbserver with `stkname.pl` name the stack.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
