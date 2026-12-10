@@ -51,5 +51,8 @@ chmod u+w $D/SYSTEM
 hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $D/SYSTEM $D/hivesys.reg
 hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $D/SYSTEM $W/RASPI/build/xphive-setup.reg
 hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $D/SETUPREG.HIV $W/RASPI/build/xpsetupreg.reg
+# (hivexregedit writes the subkey lists of a version 1.5 hive into these version 1.3 ones, which the kernel
+# then splits wrongly when one is full: tools/hivelf.pl makes them the lists of the hive's own version)
+perl $W/RASPI/tools/hivelf.pl $D/SYSTEM $D/SETUPREG.HIV
 echo "   obj/xp/hives/SETUPREG.HIV, the hive of text setup, with xpsetupreg.reg: $(stat -c %s $D/SETUPREG.HIV) bytes"
 echo "   obj/xp/hives/SYSTEM with HIVESYS.INF and xphive-setup.reg: $(stat -c %s $D/SYSTEM) bytes"
