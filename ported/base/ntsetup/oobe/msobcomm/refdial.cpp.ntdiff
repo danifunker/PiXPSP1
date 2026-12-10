@@ -1,0 +1,12 @@
+#ntdiff nt/base/ntsetup/oobe/msobcomm/refdial.cpp
+#crlf
+=1 1 4082
++        DWORD_PTR dwConnection = 0;     // (the port) the connection is a DWORD_PTR in wininet.h
+=1 4083 5
++                &dwConnection,
++                0
++                );
++        dwValue = (DWORD)dwConnection;
++        if (dwConnection != 0 && dwValue == 0)
++            dwValue = 1;                // (tested for zero below)
+=1 4091 83
