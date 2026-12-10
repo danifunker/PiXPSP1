@@ -1,0 +1,5 @@
+#ntdiff nt/base/mvdm/vdmdbg/segment.c
+#crlf
+=1 1 326
++                          (LPVOID)(DWORD_PTR)lpdw[2],
+=1 328 183

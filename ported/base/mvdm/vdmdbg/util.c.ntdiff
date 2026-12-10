@@ -1,0 +1,11 @@
+#ntdiff nt/base/mvdm/vdmdbg/util.c
+#crlf
+=1 1 71
++                    (LPVOID)(DWORD_PTR)(dwLdtBase+((wSelector&~7))),
+=1 73 92
++    lp = (LPVOID)(ULONG_PTR)InternalGetPointer(
+=1 166 41
++    lp = (LPVOID)(ULONG_PTR)InternalGetPointer(
+=1 208 198
++                          (LPVOID)(DWORD_PTR)lpdw[3],
+=1 407 183

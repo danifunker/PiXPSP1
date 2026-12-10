@@ -1,0 +1,7 @@
+#ntdiff nt/base/mvdm/vdmdbg/brkpt.c
+#crlf
+=1 1 58
++    ClientId.UniqueThread = (HANDLE)(DWORD_PTR)lpDebugEvent->dwThreadId;
+=1 60 50
++            lpInst = (PVOID)(ULONG_PTR)InternalGetPointer(hProcess,
+=1 111 30
