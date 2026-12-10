@@ -1,0 +1,15 @@
+#ntdiff nt/enduser/stuff/odbc32/odbc32.cpp
+#crlf
+=1 1 32
++#ifdef _WIN64
++	SQLLEN			*pNumAttr)	// (the port) as sqlucode.h declares it for a 64-bit machine
++#else
++	SQLPOINTER		pNumAttr)
++#endif
+=1 34 412
++#ifdef _WIN64
++	SQLLEN			*pNumAttr)
++#else
++	SQLPOINTER		pNumAttr)
++#endif
+=1 447 449

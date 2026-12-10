@@ -1456,3 +1456,9 @@ kernel/rtl/arm64/chandler.c
 /ported/shell/services/bamsrv/contextactivation.h
 /ported/drivers/wdm/usb/hcd/usbport/power.c
 /ported/base/win32/fusion/utils/helpers.cpp
+/ported/enduser/stuff/itss/ldi.h
+/ported/enduser/stuff/itss/lci.h
+/ported/enduser/stuff/itss/lzx/decoder/ldi.h
+/ported/enduser/stuff/itss/lzx/encoder/lci.h
+/ported/net/rras/ras/rasman/rasman/request.c
+/ported/enduser/stuff/odbc32/odbc32.cpp

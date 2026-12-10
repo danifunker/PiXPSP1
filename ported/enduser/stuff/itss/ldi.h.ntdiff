@@ -1,0 +1,6 @@
+#ntdiff nt/enduser/stuff/itss/ldi.h
+#crlf
+=1 1 78
++#if defined(IA64) || defined(_WIN64)
+=1 80 340
+#noeol
