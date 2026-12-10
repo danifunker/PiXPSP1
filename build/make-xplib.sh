@@ -1141,7 +1141,7 @@ for l in $LORDER; do
   # underscore, which the import library of the tree carries in itself and this one does not: oldnames.lib of
   # build/make-xpoldnames.sh. counters.dll of iis calls wcsicmp)
   if [ -n "$f" ] && [ -z "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/oldnames.lib ]; then case " $LIBS " in *" $IL/oldnames.lib "*) ;; *) LIBS="$LIBS $IL/oldnames.lib" ;; esac; fi
-  # (and the port's supplement, base\crtsup, last: operator new and delete with nothrow, which the tree has in
+  # (and the supplement of the port, base\\crtsup, last: operator new and delete with nothrow, which the tree has in
   # the C++ library alone and mmc and ias take without naming it; what the run-time DLL has itself is found
   # there first)
   if [ -n "$f" ] && [ -z "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then CRTSUP64=$IL/base/crtsup/msvcrtxp.lib; fi
