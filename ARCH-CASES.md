@@ -567,3 +567,15 @@ export list, the side-by-side store's name for the architecture.
   had an uninitialized packet pool list). The script keeps the section now; the 32-bit kernel has the same
   fault until it is linked again. How the stop was read without a breakpoint: `gdbserver` through QEMU's
   monitor on the stopped machine, the stack named by `scratch/a64/stkname.pl`.
+- **Not a processor case: hash leaves in version 1.3 hives** (2026-12-10). The stop that blocked GUI setup on
+  ARM64 (0xA in MmMapViewInSystemCache or CcGetVirtualAddress under CmpMapCmView, intermittent in time but
+  always the same value) was the test rig's hives: REGINI makes them as version 1.3, hivexregedit then
+  adds keys with "lh" subkey lists, which belong to version 1.5. The kernel reads both kinds, but
+  CmpSplitLeaf goes by the hive's version when a list is full and copied half of an lh list as four-byte
+  entries into an "li" list; the next lookup took a name hash for a cell number and asked for a view 2.4 GB
+  into a 4 MB file. It showed only once the setup source had every driver, because only then did a list
+  (the device classes' keys) fill up. Found with two throwaway checks in the kernel that stopped at the first
+  bad value (a bin header: not it; a leaf entry out of range: it), then the leaf read from the stopped guest:
+  signature "li", count 507, contents 253 pairs. `tools/hivelf.pl` rewrites the lh lists of a 1.3 hive as lf,
+  in the order of the upper-case names, and the rig runs it over its hives. Any other place that edits a
+  hive with hivex needs the same (the 32-bit scripts that do are listed by `grep -l hivex build tools`).
