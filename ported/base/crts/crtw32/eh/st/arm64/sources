@@ -1,0 +1,9 @@
+#
+# The ARM64 sources of the C++ exception handling of the static multithread C run-time (libcmt.lib), as for the DLL: the frame handler of the 32-bit
+# port (arm\ehstate.cpp, arm\trnsctrl.cpp, which serve both machines) and the ARM64 machine code.
+#
+
+ARM64_SOURCES=..\frame.cpp \
+              ..\arm\ehstate.cpp \
+              ..\arm64\handlers.asm \
+              ..\arm\trnsctrl.cpp

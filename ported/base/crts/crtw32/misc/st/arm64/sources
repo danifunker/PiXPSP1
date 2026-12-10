@@ -1,0 +1,9 @@
+#
+# The ARM64 sources of this directory of the static multithread C run-time (libcmt.lib), as for the DLL: setjmp and longjmp, and the routines of
+# structured exception handling (as arm\sources).
+#
+
+ARM64_SOURCES=..\arm64\jmpuwind.asm \
+              ..\arm64\longjmp.asm  \
+              ..\arm64\setjmp.asm   \
+              ..\arm64\setjmpex.asm
