@@ -517,3 +517,16 @@ export list, the side-by-side store's name for the architecture.
   CryptAcquireContext by hand) showed the provider and its hashes right on ARM64; Wine's rsaenh asks for the
   name of the user when a context is acquired, which fails with RPC_S_SERVER_UNAVAILABLE in the first two
   seconds after the SAM's event, so pixpsetup waits for the LSA to answer before it installs assemblies.
+- **XP's own GUI setup on ARM64, first steps** (2026-12-09, late): `setup.exe -newsetup` runs on the test
+  disk (`A64KRN_GUISETUP=1 A64KRN_SETUP="setup.exe -newsetup" tools/a64krn/run.sh`; the rig writes the
+  `$winnt$.inf` text setup would leave: every parameter syssetup's phase 0 reads, the source, the product
+  key from the builder's own file). What it needed so far: the setup INFs made in the ARM64 mirror with
+  `[SourceDisksNames.arm64]`, `[SourceDisksFiles.arm64]` and the source in `\arm64`
+  (`make-xptxtsetup.sh`: the ARM lines of the port under the name setupapi looks up on ARM64; the lines of
+  the Pi are still in them); `ie.inx` knows `_M_ARM64`; syssetup's `SetUpProcessorNaming` had no case for
+  ARM64, so the platform directory was empty and setup asked for "asms" in `C:\`.
+- **Images of the same name from two directories** (2026-12-09; not a processor case): a pass over the
+  directories the 32-bit tree had built by hand built `dll/chicago`, `sunlogon` and the like, which wrote
+  rpcrt4.dll, winlogon.exe and five more over the right ones; lsass no longer initialized. The ARM64 mirror's
+  table of owners (`obj/xp/cache/owner`) had a third of the entries; it is seeded from the 32-bit one, and
+  make-xplib.sh refuses the others.

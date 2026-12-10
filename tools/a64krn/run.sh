@@ -52,7 +52,7 @@ for f in "$CD"/*.[Ff][Oo][Nn] "$CD"/*.[Tt][Tt][Ff]; do [ -f "$f" ] && cp "$f" "$
 # the DLLs setup registers: without it no shell class is registered and Explorer ends at once). Never the answer
 # files of a setup, which carry the product key.)
 mkdir -p "$T/esp/WINDOWS/inf"
-for f in "$CD"/*.[Ii][Nn][Ff] "$PIXP_BUILD"/work/RASPI/obj/xp/setup/*.[Ii][Nn][Ff]; do
+for f in "$CD"/*.[Ii][Nn][Ff] "$PIXP_BUILD"/work/RASPI/obj/xp/setup/*.[Ii][Nn][Ff] "$W6"/obj/xp/setup/*.[Ii][Nn][Ff] "$W6"/obj/xp/setup/*.[Ss][Ii][Ff]; do
     [ -f "$f" ] || continue; case $(basename "$f" | tr A-Z a-z) in *winnt*) continue ;; esac
     cp "$f" "$T/esp/WINDOWS/inf/"
 done
@@ -134,6 +134,32 @@ if [ -d "$W6/obj/xp/asms" ]; then
     cp -r "$W6/obj/xp/asms" "$T/esp/arm64/asms"
     printf '[data]\r\nsourcepath="\\device\\harddisk0\\partition1"\r\n' > "$S/\$winnt\$.inf"
 fi
+# (A64KRN_GUISETUP=1: what text setup leaves for XP's own GUI setup, "setup -newsetup", to start from, as
+# build/make-xpsetupcard.sh writes the card's winnt.sif: a setup started from its own medium, attended, the policy
+# for unsigned drivers Ignore, and the product key of whoever builds, if pixp-build/productkey.txt holds one. The
+# key goes from that file into the disk image and is never printed.)
+if [ -n "${A64KRN_GUISETUP:-}" ]; then
+    printf '[Data]\r\nMsDosInitiated = "0"\r\nfloppyless = "1"\r\nproducttype = "winnt"\r\nwin31upgrade = "no"\r\nwin9xupgrade = "no"\r\nwinntupgrade = "no"\r\nstandardserverupgrade = "no"\r\nsourcepath = "\\device\\harddisk0\\partition1"\r\nunattendedinstall = "no"\r\neulacomplete = "1"\r\n\r\n[SetupParams]\r\nDriverSigningPolicy = Ignore\r\n' > "$S/\$winnt\$.inf"
+    # (and the source itself, as a card has it: the tag files of the CD at its root, and in the directory of the
+    # platform every file of the system once more, flat, with the setup INFs and the CD's data files GUI setup reads
+    # (EULA.TXT, SETUPP.INI): GUI setup copies the files of its INFs from there)
+    C=$PIXP_BUILD/xpcd/setup
+    for f in EULA.TXT SETUPP.INI WIN51IP WIN51IP.SP1; do [ -f "$C/$f" ] || { echo "a64krn: no $C/$f (7z e of the CD's ISO)"; exit 1; }; done
+    cp "$C/WIN51IP" "$T/esp/win51ip"; cp "$C/WIN51IP.SP1" "$T/esp/win51ip.sp1"
+    cp "$C/EULA.TXT" "$T/esp/arm64/eula.txt"; cp "$C/SETUPP.INI" "$T/esp/arm64/setupp.ini"
+    for f in "$S"/* "$S"/drivers/* "$T/esp/WINDOWS/inf"/* "$T/esp/WINDOWS"/*.exe "$T/esp/WINDOWS/Fonts"/*; do
+        [ -f "$f" ] || continue
+        case $(basename "$f") in '$winnt$.inf'|system|software|default) continue ;; esac
+        cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
+    done
+    KEYFILE=${PRODUCTKEY_FILE:-$PIXP_BUILD/productkey.txt}
+    if [ -f "$KEYFILE" ]; then
+        PK=$(tr -d ' \t\r\n' < "$KEYFILE" | tr a-z A-Z)
+        [[ $PK =~ ^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$ ]] || { echo "a64krn: $KEYFILE does not hold a key of the form XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"; exit 1; }
+        printf '\r\n[UserData]\r\nProductKey = "%s"\r\n' "$PK" >> "$S/\$winnt\$.inf"
+        unset PK
+    fi
+fi
 for d in fastfat setupdd; do cp "$T/out/driver.sys" "$S/drivers/$d.sys"; done
 # (the real drivers of the disk path, those of them that are built)
 # (a test program as the initial command: A64KRN_INITIAL)
@@ -165,6 +191,7 @@ truncate -s 2042M "$D" || exit 1
 printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=4177920, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
 mformat -i "$D@@1M" -T 4177920 -c 64 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
     mcopy -i "$D@@1M" "$T/esp/boot.ini" ::/ || exit 1
+for f in win51ip win51ip.sp1; do [ ! -f "$T/esp/$f" ] || mcopy -i "$D@@1M" "$T/esp/$f" ::/ || exit 1; done
 
 rm -f "$T/ser.log"
 # (the command line is kept, for a debugger's run of the same machine: qemu.cmd)

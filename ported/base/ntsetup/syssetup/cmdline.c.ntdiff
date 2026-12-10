@@ -7,4 +7,11 @@
 +        ProcessorName = L"ARM";
 +        PlatformName = L"arm";
 +        PrinterPlatform = L"w32arm";
++        break;
++
++    case PROCESSOR_ARCHITECTURE_ARM64:
++        // ARM64: the source in its arm64 directory, the assemblies in arm64\asms
++        ProcessorName = L"ARM64";
++        PlatformName = L"arm64";
++        PrinterPlatform = L"w32arm64";
 =1 1620 1955
