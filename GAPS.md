@@ -3272,11 +3272,15 @@ wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and k
   seen through a fresh install.
 - **Restart.** `shutdown -r` from the desktop ends at a black screen with the pointer and does not come
   back (twice, 2026-12-10); a cold start of the same disk reaches the desktop. Not looked into.
-- **WMI.** The repository is never created: IWmiDbController::Logon of the repository driver (repdrvfs.dll)
-  returns 0x80041006 on its first call, so every MOF of setup fails (wbem\Logs\setup.log), userenv.dll
-  cannot load its RSoP schema, and WMI answers nothing. Traced as far as that call with temporary trace
-  lines (removed); the next level, CRepository::Initialize of xfiles\creposit.cpp, printed nothing, which
-  is itself unexplained.
+- **WMI** (the cause found 2026-12-10: the test rig, not WMI). The repository was never created and every MOF
+  of setup failed with 0x80041006. The rig staged every image flat in system32 and then placed the files of
+  wbem a second time by TXTSETUP.SIF; wbemcore.dll imports fastprox.dll by name and got the copy of system32,
+  while COM loaded and initialized the registered one of system32\wbem: the first object of the unprepared
+  copy read a null pointer (ObjectCreated, g_pLifeControl), and the catch (...) of
+  CCoreServices::GetSystemObjects reports any exception as "out of memory". Found with temporary trace lines
+  (removed) and the debugger attached from the boot. With the duplicates gone the repository is made (3 MB)
+  and rsop.mof compiles; `tools/a64krn/txtcopy.pl` now takes a file it places elsewhere out of system32.
+  Not yet seen through a fresh install (the MOFs of setup, userenv.dll).
 - **No Welcome screen, no first-run (OOBE).** system32\oobe has no files on the installed disk; with only
   Administrator and a blank password the system logs on by itself. Not looked into.
 - **Icons of the Start menu** (fixed 2026-12-10). user32 reads icons out of a program file by its headers
