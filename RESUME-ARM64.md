@@ -167,6 +167,17 @@ link before: they need a second build; lists `scratch/a64/out/fix23.lst` to `fix
 Not looked at: iasrecst.dll throws a C++ exception in DllRegisterServer; the first boot after setup shows
 "ieuinit.inf is not found" (the file is placed now, not seen again yet); why a run stalled after msutb.dll
 once and not again.
+**2026-12-10, afternoon: second finished setup run, and the first logon.** After the fixes above (parity by
+`parity.sh`: 2 missing, both recorded, 0 unresolved) setup ran to its end in 16 minutes with 74 "could not
+register" lines instead of 101, no failed program start, no arm32.inf. Of the 74, five are files the 32-bit
+card has: mpgcodec.ax (the FFmpeg filters are not built for ARM64), activeds.dll (0x80040154), userenv.dll
+(DllInstall 0x80041006, the RSoP MOF), eventcls.dll and swprv.dll (0x8000ffff; both failed on the 32-bit
+port too on 2026-11-27). Six more are built and do not load (qasf, diactfrm, compatui, dsdmo, dxtmsft,
+dpvacm: a dependency missing, not on the 32-bit card either). The installed disk (`disk.installed.img`)
+boots to the desktop as Administrator with no error box; classic look, no Welcome screen, no OOBE: not
+looked into. The run still had SkipMissingFiles and signing policy Ignore. **The user (2026-12-10): no
+further full install for a couple of hours unless everything else is fixed; work from the logs
+(scratchpad logs5, copy them out of the disk again if gone) and patch the installed disk.**
 
 ## Next steps, in order
 
