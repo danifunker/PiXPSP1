@@ -1,0 +1,5 @@
+#ntdiff nt/enduser/troubleshoot/launcher/client/tslauncher.cpp
+#crlf
+=1 1 69
++	HANDLE hResult = (HANDLE)(INT_PTR) g_NextHandle;
+=1 71 350

@@ -1,0 +1,5 @@
+#ntdiff nt/shell/ext/hnw/wizard/ntwiz.cpp
+#crlf
+=1 1 3331
++                    Animate_Open(hwndAnimate, MAKEINTRESOURCE(g_fRunningOnNT ? IDA_CONFIG : IDA_LOWCOLORCONFIG));
+=1 3333 2284
