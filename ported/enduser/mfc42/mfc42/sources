@@ -11,7 +11,12 @@ TARGETNAME=mfc42
 TARGETPATH=obj
 TARGETTYPE=DYNLINK
 
+!if $(ARM64)
+# (the names of a 64-bit compiler: tools\mfcdef64.pl over the list below and the objects)
+DLLDEF=..\arm64\mfc42.def
+!else
 DLLDEF=..\src\mfc42.def
+!endif
 DLLENTRY=_DllMainCRTStartup
 DLLBASE=0x5F400000
 
