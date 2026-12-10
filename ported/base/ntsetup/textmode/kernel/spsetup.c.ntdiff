@@ -8,4 +8,6 @@
 =1 332 3897
 +#elif defined(_ARM_)
 +                    Architecture = L"arm";
++#elif defined(_ARM64_)
++                    Architecture = L"arm64";
 =1 4229 4233
