@@ -3300,3 +3300,16 @@ wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and k
   at the 32-bit place, and no icon came out of any program. Now by the magic of the optional header. The
   same test in win32k for keyboard layout DLLs (ntuser\kernel\kbdlyout.c, IA64 and AMD64 only), which is
   probably why setup showed the keyboard as "<unknown>": changed the same way, not verified yet.
+
+## ARM64: the DLLs setup registers that neither port had (2026-12-10)
+
+Of the six the second setup run named as built and not loading: **qasf.dll** links (the DMO wrapper library was
+not built); **compatui.dll** links with a static single-thread C++ library made of the sources of msvcp60.dll
+(`base\crts\crtw32\stdcpp64\st`, libcp.lib; the newer library of crtw32\stdcpp does not compile with this
+compiler). Not to be had from source:
+- **dxtrans.dll** (DirectX Transform core): dxtrans.cpp includes TranFact.h of `dxt\core\src`, a directory
+  neither XP's nor Server 2003's tree has. **dxtmsft.dll**, the transforms themselves, is of no use without it.
+- **dsdmo.dll**: links eaxreverb.lib of Creative (`multimedia\oem\binary_release`), a binary for x86 only.
+- **diactfrm.dll** (DirectInput's mapper dialog): links D3DX, of which the tree has only x86 libraries.
+- **dpvacm.dll** (DirectPlay Voice over ACM): its identifiers come from a library that includes the header
+  of the Voxware codec, which is not in the tree.

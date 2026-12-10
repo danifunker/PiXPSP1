@@ -1,0 +1,67 @@
+!IF 0
+libcp.lib, the Standard C++ Library as a static library for a single thread, of the same sources as
+msvcp60.dll (..\sources): what a component links that sets USE_STL without the run-time DLL,
+compatui.dll. The tree makes it with the makefile of the run-time (sources.nt); the newer library of
+crtw32\stdcpp does not compile with this compiler. Without the files that give the DLL the
+private functions of the C run-time (crtstate, crtstr, crtmap, crttime): libc.lib has them.
+!ENDIF
+
+TARGETNAME=libcp
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_NATIVE_EH=1
+INCLUDES=..\..\stdhpp64;..\..\h
+C_DEFINES=$(C_DEFINES) -D_CRTBLD
+PASS1_PUBLISH={$(O)\libcp.lib=$(SDK_LIB_PATH)\libcp.lib}
+
+SOURCES=        ..\delop.cpp \
+        ..\fiopen.cpp \
+        ..\iomanip.cpp \
+        ..\ios.cpp \
+        ..\iostream.cpp \
+        ..\locale.cpp \
+        ..\locale0.cpp \
+        ..\newop.cpp \
+        ..\newop2.cpp \
+        ..\nomemory.cpp \
+        ..\string.cpp \
+        ..\strstrea.cpp \
+        ..\uncaught.cpp \
+        ..\wiostrea.cpp \
+        ..\wctrans.c \
+        ..\wctype.c \
+        ..\wlocale.cpp \
+        ..\xcosh.c \
+        ..\xdnorm.c \
+        ..\xdscale.c \
+        ..\xdtest.c \
+        ..\xexp.c \
+        ..\xfcosh.c \
+        ..\xfdnorm.c \
+        ..\xfdscale.c \
+        ..\xfdtest.c \
+        ..\xfexp.c \
+        ..\xfsinh.c \
+        ..\xfvalues.c \
+        ..\xlcosh.c \
+        ..\xldnorm.c \
+        ..\xldscale.c \
+        ..\xldtest.c \
+        ..\xlexp.c \
+        ..\xlocale.cpp \
+        ..\xlock.cpp \
+        ..\xlpoly.c \
+        ..\xlsinh.c \
+        ..\xlvalues.c \
+        ..\xmbtowc.c \
+        ..\xpoly.c \
+        ..\xsinh.c \
+        ..\xstod.c \
+        ..\xstrcoll.c \
+        ..\xstrxfrm.c \
+        ..\_tolower.c \
+        ..\_toupper.c \
+        ..\xvalues.c \
+        ..\xwcscoll.c \
+        ..\xwcsxfrm.c \
+        ..\xwctomb.c
