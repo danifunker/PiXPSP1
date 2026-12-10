@@ -178,6 +178,26 @@ boots to the desktop as Administrator with no error box; classic look, no Welcom
 looked into. The run still had SkipMissingFiles and signing policy Ignore. **The user (2026-12-10): no
 further full install for a couple of hours unless everything else is fixed; work from the logs
 (scratchpad logs5, copy them out of the disk again if gone) and patch the installed disk.**
+**2026-12-10, evening. The user's order of work: 1) themes and icons, 2) WMI, 3) Welcome screen,
+4) restart, 5) the additional DLLs, compressed folders among them, 6) Box64 (approved as a source the same
+day: its WoW64 processor DLL behind XP's own base\wow64; nothing started).** Done on the installed disk,
+without a new install (the user asked for none for some hours): 1) Luna and every icon (visual styles were
+off for all 64-bit builds; user32 took only IA64 images for 64-bit ones); 2) WMI (the rig left a second
+fastprox.dll in system32); 3) the Welcome screen and a logon of a limited user from it (OOBE runs on neither
+port, msobmain.cpp is missing); 4) restart (an uncleared page table page in kernel\mm\arm64\initarm64.c:
+`A64KRN_RAMFILL=1` is the test, and it matters on a board); 5) compressed folders open a zip in Explorer;
+qasf.dll links. Left of 5): compatui.dll (the single-thread C++ library, base\crts\crtw32\stdcpp\stp: "Native
+wchar_t must be defined", 27 files), dxtmsft.dll (dxtrans.dll: TranFact.h not made; msftsrc.lib: f3debug.h
+not found), dsdmo.dll (eaxreverb.lib of Creative is a binary no tree has for ARM), diactfrm.dll (D3DX,
+binary only), dpvacm.dll (the Voxware header is missing). None of them is on the 32-bit card.
+How things were found, worth keeping: a batch file on the disk started from the Run box
+(`qrun.sh key meta_l-r ... c shift-semicolon backslash t dot c m d ret`) with its output read back by mcopy;
+temporary trace lines that append to c:\tt.log (ERRORTRACE reached no log from repdrvfs); the debugger
+attached from the start with hbreak on msvcrt!_CxxThrowException and KiDispatchException; module bases
+worked out from return addresses that must follow a call. `a64lib.sh` runs `nd.sh sync`, which writes a
+changed working file back into its .ntdiff: restore the .ntdiff after temporary edits of such a file.
+The disk in `tmp/a64krn/disk.img` is the patched installed one (accounts User and Second added);
+`disk.installed.img` is the state right after setup.
 
 ## Next steps, in order
 
