@@ -23,7 +23,7 @@ while (<$f>) {
 }
 close $f;
 my %have; opendir my $d, $src or die "$src: $!\n"; $have{lc $_} = $_ for readdir $d; closedir $d;
-my ($n, $kept, $absent, @absent) = (0, 0, 0);
+my ($n, $kept, $absent, $moved, @absent) = (0, 0, 0, 0);
 for my $name (sort keys %line) {
     my @v = map { s/^\s+|\s+$//g; s/"//g; $_ } split /,/, $line{$name}, -1;
     my ($code, $inst, $new) = ($v[7] // '', $v[9] // '', $v[10] // '');
@@ -32,6 +32,13 @@ for my $name (sort keys %line) {
     (my $sub = $dir{$code}) =~ tr#\\#/#; $sub =~ s#^/+##;
     my $to = $sub eq '' ? $win : "$win/$sub"; make_path($to) unless -d $to;
     my $as = $new ne '' ? $new : $name;
+    # (and not in system32 as well, where the rig stages every image flat before this: a second fastprox.dll
+    # there was the one wbemcore.dll loaded by name, while COM loaded and initialized that of system32\wbem,
+    # and WMI made no repository (GAPS.md, 2026-12-10). Text setup puts a file in one place.)
+    if (lc $sub ne "system32" && $sub ne "" && opendir my $t2, "$win/system32") {
+        for (grep { lc $_ eq lc $as } readdir $t2) { unlink "$win/system32/$_"; $moved++ }
+        closedir $t2;
+    }
     # (one in place under that name in any case is replaced when the source differs in size or is newer: the
     # directories of the rig outlive a run, and a DLL built again was not to stay the old one in wbem or ime)
     my ($there) = (); if (opendir my $t, $to) { ($there) = grep { lc $_ eq lc $as } readdir $t; closedir $t }
@@ -42,5 +49,5 @@ for my $name (sort keys %line) {
     }
     copy("$src/$have{$name}", "$to/$as") or die "$to/$as: $!\n"; $n++;
 }
-print "txtcopy: $n files placed, $kept in place already, $absent not in the source\n";
+print "txtcopy: $n files placed, $kept in place already, $absent not in the source, $moved taken out of system32\n";
 print "absent: $_\n" for @absent;
