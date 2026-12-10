@@ -3131,3 +3131,12 @@ the order differs there because the hub comes back to D0 at once (and here somet
 timeout: a root hub resume, a power IRP) is not known. Not fixed. The kernel test's devices have
 `msos-desc=off` (`tools/a64krn/run.sh`), as most real HID devices have no such value; a real machine with a
 device whose INF sets it would stop the same way.
+
+Looked for again on 2026-12-09, late, on the disk real setup installs (devices installed by their INFs, the
+kernel and the USB drivers built again in the sweep of that day): not reproduced. Setup run with QEMU's
+descriptor left on (`A64KRN_MSOS=1 tools/a64krn/run.sh`) did not write `SelectiveSuspendEnabled` this time
+(only `ExtPropDescSemaphore`); with the value set by hand (a DWORD 1 in both device keys) the system ran 20
+minutes idle and 4 minutes with a key every 12 seconds, a debugger on KeBugCheck2, and did not stop. Whether
+the idle request was sent at all in those runs was not checked (the value may have to be the REG_BINARY an
+INF writes), so this is not a fix and the fault above stands as described; the rig's devices keep
+`msos-desc=off` unless A64KRN_MSOS is set.
