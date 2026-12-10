@@ -3270,8 +3270,16 @@ wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and k
   installed disk, the service installs and runs, `regsvr32 /n /i themeui.dll` (what setup runs) names Luna for
   the machine and the per-user step applies it: seen 2026-12-10, wallpaper, task bar and Start panel. Not yet
   seen through a fresh install.
-- **Restart.** `shutdown -r` from the desktop ends at a black screen with the pointer and does not come
-  back (twice, 2026-12-10); a cold start of the same disk reaches the desktop. Not looked into.
+- **Restart** (fixed 2026-12-10). A restart from the desktop never came back. Two things: the rig starts QEMU
+  with -no-reboot, so the reset request only paused the machine (the black screen); and without that
+  option the system came up to the loader, started the kernel and stopped in phase 0, again and again:
+  STOP 0x50 / 0x1E under MiInitMachineDependent. Cause: MxPopulatePageDirectories (kernel\mm\arm64\
+  initarm64.c, as the AMD64 original of the tree) does not clear a new page table page, and the code after
+  it asks each PTE of such a page whether it is valid before mapping one. Memory is all zero in an emulator
+  started cold and is not after a restart, **nor on a board**. Shown by a cold start on memory filled with
+  a pattern (`A64KRN_RAMFILL=1` of the rig, new): the same stop; with the page cleared it reaches the
+  Welcome screen, and a restart from the Start menu is back there in 57 seconds. The loader and the rest
+  of the kernel have not been read for the same assumption; the pattern start is the test for it.
 - **WMI** (the cause found 2026-12-10: the test rig, not WMI). The repository was never created and every MOF
   of setup failed with 0x80041006. The rig staged every image flat in system32 and then placed the files of
   wbem a second time by TXTSETUP.SIF; wbemcore.dll imports fastprox.dll by name and got the copy of system32,
@@ -3281,8 +3289,11 @@ wants no translator but a `wowarmhw`-style DLL that enters AArch32 at EL0, and k
   (removed) and the debugger attached from the boot. With the duplicates gone the repository is made (3 MB)
   and rsop.mof compiles; `tools/a64krn/txtcopy.pl` now takes a file it places elsewhere out of system32.
   Not yet seen through a fresh install (the MOFs of setup, userenv.dll).
-- **No Welcome screen, no first-run (OOBE).** system32\oobe has no files on the installed disk; with only
-  Administrator and a blank password the system logs on by itself. Not looked into.
+- **Welcome screen** (seen 2026-12-10): with two more accounts made (`net user`) a cold start shows XP's
+  Welcome screen with the three tiles, a logon from it as the limited User reaches the desktop, and the new
+  profile gets Luna by itself. With Administrator alone and a blank password XP logs on without showing it,
+  as on any XP. **OOBE is not run on either port** (msobmain.cpp is in no tree, see above), so setup leaves
+  no account but Administrator; the 32-bit test images got their User by hand as well.
 - **Icons of the Start menu** (fixed 2026-12-10). user32 reads icons out of a program file by its headers
   itself and took only an IA64 image for a 64-bit one ("if we have more 64-bit platforms, we need to check
   for their image types here", ntuser\client\extract.c): the resources of every ARM64 image were looked for
