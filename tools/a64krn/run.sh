@@ -134,7 +134,7 @@ for f in "$W6"/obj/xp/image/*; do
     *.map|*.pdb|*.unresolved|*.err|*.def|*.lib|*.exp|*.obj|*.res|*.log|*.sld|*.idl|*.odl|*.c|*.hxx|*.inc|*.wine-files|*.efi) continue ;;
     *.dll|*.exe|*.cpl|*.drv|*.ocx|*.ax|*.acm|*.com|*.scr|*.ime|*.tsp|*.mst|*.sys) continue ;;
     esac
-    cp "$f" "$S/$n"
+    cp -f "$f" "$S/$n"      # (-f: some are read only in the build, and so is the copy of the run before)
 done
 # (the directories text setup makes in the Windows directory, [WinntDirectories] of TXTSETUP.SIF: Temp among them,
 # where advpack writes the INF a DLL registers itself by while no profile exists yet; without it DllRegisterServer of
