@@ -1,0 +1,23 @@
+#ntdiff nt/admin/pchealth/sr/rstrcore/syscfg.cpp
+#crlf
+=1 1 134
++        ::SetWindowLongPtr( hDlg, DWLP_USER, (LONG_PTR)lParam );
+=1 136 4
++        pRDI = (CRstrDriveInfo*)::GetWindowLongPtr( hDlg, DWLP_USER );
+=1 141 206
++        ::SetWindowLongPtr( hDlg, DWLP_USER, (LONG_PTR)paryDrv );
+=1 137 3
++        paryDrv = (CRDIArray*)::GetWindowLongPtr( hDlg, DWLP_USER );
+=1 352 176
++            ::SetWindowLongPtr( hDlg, DWLP_MSGRESULT, lRet );
+=1 529 41
++        ::SetWindowLongPtr( hDlg, DWLP_USER, NULL );
+=1 571 43
++        ::SetWindowLongPtr( hDlg, DWLP_USER, (LONG_PTR)pRDI );
+=1 137 3
++        pRDI = (CRstrDriveInfo*)::GetWindowLongPtr( hDlg, DWLP_USER );
+=1 619 147
++            ::SetWindowLongPtr( hDlg, DWLP_MSGRESULT, lRet );
+=1 767 56
++        ::SetWindowLongPtr( hDlg, DWLP_USER, NULL );
+=1 824 136

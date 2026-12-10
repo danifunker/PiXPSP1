@@ -22,7 +22,8 @@ for f in packthem.exe rc.exe rcdll.dll; do [ -f $X/$f ] || { echo "make-xpthemes
 command -v wine > /dev/null || { echo "make-xpthemes: no wine on this host"; exit 1; }
 export WINEDEBUG=-all
 O=$R/obj/xp/themes
-rm -rf $O; mkdir -p $O/luna
+# (emptied, not removed: in the ARM64 mirror obj/xp belongs to the build container and the directory is made for the user once)
+mkdir -p $O; find $O -mindepth 1 -delete; mkdir -p $O/luna
 cp -r $NT/shell/themes/themedir/luna/. $O/luna/; chmod -R u+w $O/luna; mkdir -p $O/luna/out
 # the resource script and the compiled resources (kept: /k); its own link fails, there being no
 # link.exe it can run, which is not an error here
