@@ -558,3 +558,12 @@ export list, the side-by-side store's name for the architecture.
   wzcsapi: strftime) then pulled the lock table, with it `_amsg_exit`, and with that the start-up object of
   a program: "unresolved wWinMain" in a DLL. The 32-bit port links NT 4.0's libc.lib there and never met
   it. The `st` directories have their ARM64 sources now (the same as `mt`) and are built before the library.
+- **The kernel's resources were discardable** (2026-12-10; both ports): XP's build ends the link of the
+  kernel with `link -edit -section:.rsrc,!d` (`init\up\sources.cmn`); `make-xpkernel.sh` did not. The
+  linker marks the `.rsrc` of a `-driver` image discardable, the kernel frees it with INIT, and the first
+  bug check faults in `KeGetBugMessageText` reading the message table: a second stop (0xA) replaces the
+  data of the first, and the screen stays blue and empty. Met on ARM64 when setup's network stage
+  stopped (ndis.sys, loaded as an import of tcpip.sys while the test rig still had its service disabled,
+  had an uninitialized packet pool list). The script keeps the section now; the 32-bit kernel has the same
+  fault until it is linked again. How the stop was read without a breakpoint: `gdbserver` through QEMU's
+  monitor on the stopped machine, the stack named by `scratch/a64/stkname.pl`.
