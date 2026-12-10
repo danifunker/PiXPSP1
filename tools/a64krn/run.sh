@@ -222,6 +222,13 @@ for f in "$W6"/obj/xp/image/*.[Ss][Yy][Ss]; do
     cp "$f" "$S/drivers/$n"
 done
 
+# (the hives as their version has them: hivexregedit, which put the .reg files above into them, writes the
+# subkey lists of a version 1.5 hive into these version 1.3 ones, and the kernel then splits a full list
+# wrongly: tools/hivelf.pl)
+for f in "$S/config"/*; do
+    [ -f "$f" ] && [ "$(head -c 4 "$f")" = regf ] && perl "$HERE/../hivelf.pl" "$f" >> "$T/hivelf.log"
+done
+
 # The disk: one image with a master boot record and one FAT partition, attached twice, as a virtio disk
 # (read only) for the firmware and the loader, and as a SCSI disk on an LSI 53C810, which the firmware has
 # no driver for and the kernel has (symc810). The kernel finds its boot disk by the signature and the
