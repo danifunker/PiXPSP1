@@ -10,6 +10,9 @@
 # file (tools/xpinfaudit.pl lists them), not as an INF without a source.
 #   xpinfarm.pl INF...       each INF that needs it is rewritten in place (its encoding kept); says which
 use strict; use warnings;
+# (XPINF_ARCH=arm64: the same for the ARM64 port, whose setupapi reads the sections named .arm64 and whose source
+# is in \arm64)
+my $A = $ENV{XPINF_ARCH} || "arm";
 for my $f (@ARGV) {
     open(my $h, "<:raw", $f) or next; local $/; my $t = <$h>; close $h;
     my $u16 = $t =~ /^\xff\xfe/;
@@ -20,8 +23,8 @@ for my $f (@ARGV) {
         push @{ $sec{$cur} }, $l if defined $cur && $l !~ /^\s*(;|$)/;
     }
     my $add = "";
-    if ($sec{"sourcedisksnames.x86"} && !$sec{"sourcedisksnames"} && !$sec{"sourcedisksnames.arm"}) {
-        $add .= "\r\n; (PiXP, tools/xpinfarm.pl: the disks of the x86 section, their files loose in \\arm of the card)\r\n[SourceDisksNames.arm]\r\n";
+    if ($sec{"sourcedisksnames.x86"} && !$sec{"sourcedisksnames"} && !$sec{"sourcedisksnames.$A"}) {
+        $add .= "\r\n; (PiXP, tools/xpinfarm.pl: the disks of the x86 section, their files loose in \\$A of the card)\r\n[SourceDisksNames.$A]\r\n";
         for my $l (@{ $sec{"sourcedisksnames.x86"} }) {
             next unless $l =~ /^\s*([^=\s]+)\s*=\s*([^,]*)/;
             my ($id, $desc) = ($1, $2); $desc =~ s/\s+$//;
@@ -30,11 +33,11 @@ for my $f (@ARGV) {
             # IIS_adsutil.vbs" on a Pi, 2026-11-29, when its 2,564 files were looked for loose)
             my $cab = $l =~ /^[^=]+=\s*[^,]*,\s*"?([^",\s]+\.cab)"?\s*,/i ? $1 : "";
             if ($cab ne "") { (my $dir = $f) =~ s{[^/]*$}{}; $dir = "." if $dir eq ""; opendir(my $dh, $dir); my ($have) = grep { lc $_ eq lc $cab } readdir $dh; closedir $dh; $cab = "" unless $have }
-            $add .= $cab ne "" ? "$id = $desc,\"$cab\",,\\arm\r\n" : "$id = $desc,,,\\arm\r\n";
+            $add .= $cab ne "" ? "$id = $desc,\"$cab\",,\\$A\r\n" : "$id = $desc,,,\\$A\r\n";
         }
     }
-    if ($sec{"sourcedisksfiles.x86"} && !$sec{"sourcedisksfiles"} && !$sec{"sourcedisksfiles.arm"}) {
-        $add .= "\r\n; (PiXP, tools/xpinfarm.pl: the files of the x86 section)\r\n[SourceDisksFiles.arm]\r\n" . join("", map { "$_\r\n" } @{ $sec{"sourcedisksfiles.x86"} });
+    if ($sec{"sourcedisksfiles.x86"} && !$sec{"sourcedisksfiles"} && !$sec{"sourcedisksfiles.$A"}) {
+        $add .= "\r\n; (PiXP, tools/xpinfarm.pl: the files of the x86 section)\r\n[SourceDisksFiles.$A]\r\n" . join("", map { "$_\r\n" } @{ $sec{"sourcedisksfiles.x86"} });
     }
     next unless length $add;
     $t .= "\r\n" unless $t =~ /\n$/; $t .= $add;
