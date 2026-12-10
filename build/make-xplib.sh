@@ -1134,6 +1134,10 @@ for l in $LORDER; do
   # (or with its static libraries, libc.lib and libcmt.lib: gdiplus.dll links the run-time into itself, and
   # takes cosf and sinf of it)
   if [ -n "$f" ] && [ -n "$n4" ] && case $(echo $b | tr A-Z a-z) in msvcrt.lib|libc.lib|libcmt.lib) true ;; *) false ;; esac && [ -f $IL/base/crtsup/msvcrtxp.lib ]; then LIBS="$LIBS $IL/base/crtsup/msvcrtxp.lib"; fi
+  # (and with the run-time DLL of XP, where the build has made it (ARM64), the aliases of the names without the
+  # underscore, which the import library of the tree carries in itself and this one does not: oldnames.lib of
+  # build/make-xpoldnames.sh. counters.dll of iis calls wcsicmp)
+  if [ -n "$f" ] && [ -z "$n4" ] && [ "$(echo $b | tr A-Z a-z)" = msvcrt.lib ] && [ -f $IL/oldnames.lib ]; then case " $LIBS " in *" $IL/oldnames.lib "*) ;; *) LIBS="$LIBS $IL/oldnames.lib" ;; esac; fi
   [ -n "$f" ] && LIBS="$LIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 # the DLLs it loads when first called (DELAYLOAD, as makefile.def links it: -delayload of each,
