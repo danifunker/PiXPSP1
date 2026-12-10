@@ -1484,3 +1484,5 @@ kernel/rtl/arm64/chandler.c
 /ported/multimedia/danim/src/appel/privinc/server.h
 /ported/multimedia/danim/src/appel/ctx/probe.cpp
 /ported/multimedia/danim/src/appel/server/cview.cpp
+/ported/multimedia/danim/src/appel/control/ctrl.cpp
+/ported/multimedia/danim/src/appel/control/dxactrl.h

@@ -3163,7 +3163,7 @@ brought to the 64-bit declarations of the tree's headers. What that leaves:
   64-bit machine, and the aliases kept for binaries of older x86 releases. Members the headers declare for
   64-bit only (`CFileFind::GetLength` as a 64-bit value) are not exported until a program needs them.
 
-## ARM64: two images of the 32-bit list that are not ported (2026-12-10)
+## ARM64: four images of the 32-bit list that are not ported (2026-12-10)
 
 - **dx7vb.dll** (DirectX 7 for Visual Basic): its interfaces hand window handles, device contexts and
   interface pointers to Visual Basic 6 as `long`, which is the definition of the type library, not a
@@ -3172,6 +3172,19 @@ brought to the 64-bit declarations of the tree's headers. What that leaves:
   emulation would use the x86 DLL.
 - **tsbvcap.sys** (the capture driver of the Toshiba Tecra 750's video chip): register addresses kept in
   `ULONG` throughout; hardware no ARM64 machine has. Left out.
+- **msxml.dll** (2026-12-10; the first XML parser, built from the Windows 2000 tree): XP marks it for its
+  32-bit platforms only (`@@:@3:` in layout.inx), and its own 64-bit editions do without it. The source
+  shows why: its own small block heap keeps page addresses in 32-bit numbers (core\crt\sbheap.cxx), the
+  script site and script engine classes lack the 64-bit methods of activscp.h, and more of the kind. On
+  ARM64 it is not built into the system; `msxml3.dll` (Wine) has the classes (DOMDocument, XMLDocument).
+  **Not verified yet**: that MMC opens its console files through msxml3 on ARM64; on the 32-bit port MMC
+  reads them with this msxml.dll.
+- **iasrecst.dll** (2026-12-10; the record set of IAS over Jet): "32 bits only" in layout.inx. The ARM64
+  build of it throws a C++ exception in DllRegisterServer; not looked into, left out as XP's 64-bit
+  editions leave it out.
+
+All four are taken out of layout.inf, txtsetup.sif and the registrations of syssetup.inf for ARM64
+(build/make-xptxtsetup.sh), so setup neither asks for them nor logs them.
 
 ## ARM64: a stop in the cache manager under the registry (2026-12-10; the cause found and removed the same day)
 

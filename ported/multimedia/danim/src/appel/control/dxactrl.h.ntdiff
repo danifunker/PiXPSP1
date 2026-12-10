@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/danim/src/appel/control/dxactrl.h
+#crlf
+=1 1 31
++                                 DWORD_PTR dwData);
+=1 33 3
++                    DWORD_PTR dwData);
+=1 37 896

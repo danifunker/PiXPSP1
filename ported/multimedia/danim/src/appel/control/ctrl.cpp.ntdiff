@@ -1,0 +1,15 @@
+#ntdiff nt/multimedia/danim/src/appel/control/ctrl.cpp
+#crlf
+=1 1 29
++                 DWORD_PTR dwData = 0,
+=1 31 8
++    DWORD_PTR _data;
+=1 40 38
++                      DWORD_PTR dwData);
+=1 79 87
++                        DWORD_PTR dwData)
+=1 167 80
++              DWORD_PTR dwData)
+=1 248 47
++WMTimerCB(DWORD id, DWORD_PTR dwData)
+=1 296 2245
