@@ -49,13 +49,29 @@ shell32, winspool.drv, comdlg32, certcli, WinSCard). Fixed on the way: x18 was n
 switch; dialogs were all in bold (the test hive lacked text setup's font list); message boxes had no width
 (what lpk.dll reads inside Wine's Uniscribe analysis, 64-bit layout). All in ARCH-CASES.md.
 
-**The current blocker:** `Explorer.EXE` starts and ends by itself with exit code 1 (the normal end of
-ExplorerWinMain, `shell/explorer/initcab.cpp`: _Module.Init failed, or it found it is not the shell, or
-CreateDesktopAndTray gave no desktop). No exception, no hard error. `tmp/a64krn/disk.auto.img` is the
-installed disk with automatic logon (AutoAdminLogon), for traces without typed keys: injecting keys through
-the monitor disturbs a gdb session. `tmp/a64krn/ex4.gdb` traces the files and keys Explorer opens;
-`px.gdb` reports exceptions, hard errors and exits by process name (image name at EPROCESS+0x2a0, current
-process at thread+120).
+**Reached on 2026-12-09, evening: the desktop.** The test disk now goes through XP's real setup path
+(`A64KRN_SETUP="pixpsetup.exe User"`, about six minutes): side by side assemblies installed by sxs.dll
+(common controls 6.0, GDI+), DLLs registered from syssetup.inf, device classes and devices installed from
+the INFs, paging file made. The disk it leaves boots to the **Welcome screen** (logonui, duser, GDI+);
+`keys.sh 110 90 OUT.png down down ret` selects "User" and logs on; **Explorer runs: taskbar, Start menu,
+Recycle Bin**. Found New Hardware comes up for QEMU's virtio devices (no driver: expected).
+
+What it took (all in ARCH-CASES.md, the entries of 2026-12-09): INF files, text setup's directories, every
+built driver and a 2 GB disk for the test rig (setup makes a 1.5 GB paging file; on a smaller disk it fills
+the disk and registry writes fail, which looked like DllRegisterServer failures); pci.sys keeps its .rsrc;
+the name ARM64 in sxs and in the manifests; the image digest of PE32+ DLLs in `tools/xpsxsman.pl`;
+`\arm64\asms` as the source of assemblies; Wine's rsaenh built (`make-winelib.sh dlls/rsaenh libs/tomcrypt`).
+
+A sweep of every component of the 32-bit list ran (`scratch/a64/out/full1.lst`, then full2, full3 with the
+header-generating directories `pass0.pl` finds): about 1,700 of 1,916 build; what is left is mostly
+generated headers still missing (mshtml's types.hdl first) and about 220 pointer-size casts (C4312).
+`windows/advcore/gdiplus/engine/pdrivers` must be named in lower case: "PDrivers" makes a second, empty
+directory in the tree and GDI+ stops compiling (make-xplib.sh should refuse that; not fixed).
+
+Open: `modemui.dll` missing (a rundll32 box during setup that pixpsetup waits three minutes for);
+hlink.dll and userenv.dll do not register; 196 of the 277 files setup registers are not built or do not load;
+a host tool run under qemu-arm ends with an assertion in about 25 component logs (not identified);
+the selective-suspend stop (GAPS.md); the 32-bit build is not re-verified (pci.sys needs a rebuild there too).
 
 Test-rig traps met on 2026-12-09: a sweep list must keep `IMPLIB=1` on `enduser/stuff/oleaut32` (else XP's
 stub replaces Wine's oleaut32.dll; rebuild with `make-winelib.sh dlls/oleaut32`); usp10 is
@@ -64,7 +80,7 @@ QEMU's MS OS descriptor turns on selective suspend, which stops the system (GAPS
 
 ## Next steps, in order
 
-1. Why Explorer.EXE ends at once (above); then the desktop and the taskbar.
+1. The programs of the desktop (the 8 priority programs), the rest of the sweep's failures, then XP's own GUI setup (setup.exe -newsetup) in place of pixpsetup.
 2. The Welcome screen (a must-have): `logonui.exe` needs `duser.dll`, which needs GDI+ (not built for ARM64
    at all: `windows/advcore/gdiplus/...`) and FirstEntrySList for ARM64 (duser `engine/base/list.inl`).
    Then the v6 common controls and GDI+ assemblies (`build/make-xpasms.sh`), which setup installs via sxs.dll.

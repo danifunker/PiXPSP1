@@ -119,6 +119,13 @@ for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W
     case $(echo "$n" | tr A-Z a-z) in explorer.exe|regedit.exe|notepad.exe|hh.exe|winhlp32.exe|winhelp.exe|taskman.exe) cp "$f" "$T/esp/WINDOWS/$n"; continue ;; esac
     cp "$f" "$S/$n"
 done
+# (the directories text setup makes in the Windows directory, [WinntDirectories] of TXTSETUP.SIF: Temp among them,
+# where advpack writes the INF a DLL registers itself by while no profile exists yet; without it DllRegisterServer of
+# browseui.dll and shdocvw.dll fails during setup, their DllInstall is not called, and Explorer finds no class)
+tr -d '\r' < "$CD/txtsetup.sif" | awk '/^\[WinntDirectories\]/ { f = 1; next } /^\[/ { f = 0 } f' | sed -n 's/^[0-9]* *= *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' | while read -r d; do
+    case $d in ''|'\') continue ;; esac
+    mkdir -p "$T/esp/WINDOWS/$(printf '%s' "$d" | tr '\\' /)"
+done
 # (the installation source of a setup boot, as text setup leaves it on a card: the side by side assemblies the build
 # made (build/make-xpasms.sh), in the directory of the platform, and where it is, the one line of $winnt$.inf setup
 # reads for that. This $winnt$.inf is written here and has nothing else in it: no answer file is copied.)
@@ -152,9 +159,9 @@ done
 # checksum of the first sector, which the loader hands it.
 D=$T/disk.img
 rm -f "$D" "$T/fat.img"
-truncate -s 512M "$D" && truncate -s 510M "$T/fat.img" || exit 1
-printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=1044480, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$T/fat.img" -T 1044480 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
+truncate -s 2042M "$D" && truncate -s 2040M "$T/fat.img" || exit 1
+printf 'label: dos\nlabel-id: 0x50695850\nstart=2048, size=4177920, type=6, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$T/fat.img" -T 4177920 -c 64 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$T/fat.img" -s "$T/esp/EFI" "$T/esp/WINDOWS" "$T/esp/arm64" ::/ &&
     mcopy -i "$T/fat.img" "$T/esp/boot.ini" ::/ || exit 1
 dd if="$T/fat.img" of="$D" bs=1M seek=1 conv=notrunc status=none || exit 1
 
