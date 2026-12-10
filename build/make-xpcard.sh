@@ -50,6 +50,8 @@ cp $X/windows/core/ntgdi/fonts/vgaoem.fon $T/WINDOWS/Fonts/
 cp $O/xp/hives/SYSTEM $T/WINDOWS/system32/config/system
 chmod u+w $T/WINDOWS/system32/config/system
 hivexregedit --merge --prefix "HKEY_LOCAL_MACHINE\\SYSTEM" $T/WINDOWS/system32/config/system $R/build/xpcard.reg
+# (and its subkey lists again those of a version 1.3 hive: tools/hivelf.pl)
+perl $R/tools/hivelf.pl $T/WINDOWS/system32/config/system
 mkdir -p $T/WINDOWS/system32/drivers
 cp $DRV $T/WINDOWS/system32/drivers/
 cp $KDRV $T/WINDOWS/system32/drivers/
