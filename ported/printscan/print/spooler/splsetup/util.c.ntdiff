@@ -2,14 +2,19 @@
 #crlf
 =1 1 70
 +    { TEXT("Windows Alpha_AXP64") },
-+    { TEXT("Windows ARM") }
++    { TEXT("Windows ARM") },
++    { TEXT("Windows ARM64") }
 =1 72 14
 +    { TEXT("axp64") },
-+    { TEXT("arm") }
++    { TEXT("arm") },
++    { TEXT("arm64") }
 =1 87 10
 +   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ALPHA64 },
-+   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ARM }
++   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ARM },
++   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ARM64 }
 =1 98 17
 +#elif   defined(_ARM_)
 +        PlatformARM;
++#elif   defined(_ARM64_)
++        PlatformARM64;
 =1 115 4828

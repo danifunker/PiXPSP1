@@ -3,6 +3,8 @@
 =1 1 331
 +#elif defined(_ARM_)
 +PWSTR PlatformExtension = L".arm";
++#elif defined(_ARM64_)
++PWSTR PlatformExtension = L".arm64";
 =1 332 3897
 +#elif defined(_ARM_)
 +                    Architecture = L"arm";

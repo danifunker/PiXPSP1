@@ -1,3 +1,8 @@
 #ntdiff vc6/VC98/MFC/SRC/AFXIMPL.H
 #crlf
-=1 1 621
+=1 1 267
++INT_PTR CALLBACK AfxDlgProc(HWND, UINT, WPARAM, LPARAM);
++UINT_PTR CALLBACK _AfxCommDlgProc(HWND hWnd, UINT, WPARAM, LPARAM);
+=1 270 147
++#define _AfxSetDlgCtrlID(hWnd, nID)     SetWindowLongPtr(hWnd, GWLP_ID, nID)
+=1 418 204

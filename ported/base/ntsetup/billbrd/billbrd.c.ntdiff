@@ -1,5 +1,6 @@
 #ntdiff nt/base/ntsetup/billbrd/billbrd.c
 #crlf
 =1 1 292
-+#ifndef _WIN64                                          // (the port) the texts of the 32-bit editions for ARM too
++#if !defined(_WIN64) || defined(_M_ARM64)  // (the port) the texts of the 32-bit editions for ARM and ARM64 too:
++                                            // those of the 64-bit edition speak of the Itanium processor
 =1 294 2304
