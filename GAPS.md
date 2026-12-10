@@ -3140,3 +3140,25 @@ minutes idle and 4 minutes with a key every 12 seconds, a debugger on KeBugCheck
 the idle request was sent at all in those runs was not checked (the value may have to be the REG_BINARY an
 INF writes), so this is not a fix and the fault above stands as described; the rig's devices keep
 `msos-desc=off` unless A64KRN_MSOS is set.
+
+## ARM64: MFC 4.2 (2026-12-10)
+
+mfc42.dll and mfc42u.dll are built for ARM64 from the same Visual C++ 6.0 sources as on the 32-bit port,
+brought to the 64-bit declarations of the tree's headers. What that leaves:
+
+- **The ODBC classes** (`CDatabase`, `CRecordset`, the RFX functions) keep their lengths in `LONG`, as the
+  tree's `afxdb.h` declares them for every machine, and hand them to ODBC as `SQLLEN *`. With a real ODBC
+  driver a length written there would be eight bytes into four. The port has only the stub odbc32.dll of
+  the tree (MDAC is deferred), so nothing writes them; when MDAC comes the header and the classes need the
+  64-bit lengths.
+- **The DAO classes** compile and cannot work, as on the 32-bit port (no Jet engine); their callbacks carry
+  a pointer in a `DWORD` of DAO's own interface.
+- **Automation calls** (`_AfxDispatchCall`, `PushStackArgs` for ARM64: `arm64\olecall_.asm`, `oledisp1.cpp`)
+  are written to the ARM64 calling convention (x0-x7, d0-d7 counted separately, a returned `CY` by x1, a
+  returned `VARIANT` by x8) and are compiled, not exercised: nothing has called an MFC automation object.
+- **The OLE dialogs** name an item by a number on a 64-bit machine (`_AfxOleItemToCookie`); the table of
+  numbers only grows.
+- **The export list** is the ARM list with the names the ARM64 compiler gives (`tools/mfcdef64.pl`); 39 of
+  7,716 entries have no counterpart: the CTL3D support and `GetLength64`, which the headers omit on a
+  64-bit machine, and the aliases kept for binaries of older x86 releases. Members the headers declare for
+  64-bit only (`CFileFind::GetLength` as a 64-bit value) are not exported until a program needs them.
