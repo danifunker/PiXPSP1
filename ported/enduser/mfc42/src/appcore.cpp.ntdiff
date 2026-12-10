@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/APPCORE.CPP
 #crlf
-=1 1 613
+=1 1 422
++void CWinApp::WinHelp(DWORD_PTR dwData, UINT nCmd)
+=1 424 190

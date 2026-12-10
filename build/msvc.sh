@@ -171,7 +171,7 @@ ntcc() {
         # an exception passes)
         elif grep -q "error C2712" $o.err && cl ${CLOPTS//-EHa/} $st $COMPILER_WARNINGS "${b[@]}" -Fo$o "$s" > $o.err 2>&1; then
             echo "   $(basename $s): no unwinding (__try beside objects with destructors, C2712)"
-        else echo "   CC FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; fi
+        else echo "   CC FAIL $(basename $s): $(grep -m${CC_ERRS:-1} -E "error|fatal" $o.err)"; return 1; fi
     fi
     grep -h C4715 $o.err >> /work/RASPI/obj/c4715.log || true
 }

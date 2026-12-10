@@ -1,3 +1,15 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_W.CPP
 #crlf
-=1 1 353
+=1 1 49
++void CWordArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)
+=1 51 78
++INT_PTR CWordArray::Append(const CWordArray& src)
+=1 130 50
++void CWordArray::SetAtGrow(INT_PTR nIndex, WORD newElement)
+=1 181 13
++void CWordArray::InsertAt(INT_PTR nIndex, WORD newElement, INT_PTR nCount)
+=1 195 39
++void CWordArray::RemoveAt(INT_PTR nIndex, INT_PTR nCount)
+=1 235 15
++void CWordArray::InsertAt(INT_PTR nStartIndex, CWordArray* pNewArray)
+=1 251 103

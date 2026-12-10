@@ -1,3 +1,5 @@
 #ntdiff w2k/private/inet/xml/core/base/vmm.hxx
 #crlf
-=1 1 118
+=1 1 46
++#if defined(_ALPHA_) || defined(_WIN64)
+=1 48 71

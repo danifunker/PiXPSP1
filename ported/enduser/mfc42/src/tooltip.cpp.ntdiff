@@ -2,4 +2,22 @@
 #crlf
 =1 1 86
 +		VERIFY(m_mapString.LookupKey(ti.lpszText, (LPCTSTR&)ti.lpszText));
-=1 88 430
+=1 88 41
++	_TTC_ID nIDTool)
+=1 130 17
++	_TTC_ID nIDTool)
+=1 148 19
++void CToolTipCtrl::DelTool(CWnd* pWnd, _TTC_ID nIDTool)
+=1 168 9
++void CToolTipCtrl::GetText(CString& str, CWnd* pWnd, _TTC_ID nIDTool) const
+=1 178 12
++	_TTC_ID nIDTool) const
+=1 191 29
++void CToolTipCtrl::SetToolRect(CWnd* pWnd, _TTC_ID nIDTool, LPCRECT lpRect)
+=1 221 11
++void CToolTipCtrl::UpdateTipText(LPCTSTR lpszText, CWnd* pWnd, _TTC_ID nIDTool)
+=1 233 10
++void CToolTipCtrl::UpdateTipText(UINT nIDText, CWnd* pWnd, _TTC_ID nIDTool)
+=1 244 11
++void CToolTipCtrl::FillInToolInfo(TOOLINFO& ti, CWnd* pWnd, UINT_PTR nIDTool) const
+=1 256 262
