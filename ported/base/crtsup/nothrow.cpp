@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    operator new that does not throw, which the C run-time DLL of XP
+    operator new that does not throw (and its operator delete), which the C run-time DLL of XP
     exports and that of NT 4.0 lacks (new(std::nothrow) of the console of
     MMC): the memory of malloc, the new handler called while there is none,
     as the run-time's own.
@@ -37,4 +37,16 @@ void * __cdecl operator new (size_t cb, const std::nothrow_t&) throw()
     }
 
     return p;
+}
+
+//
+// The operator delete of the same form: what the compiler calls when a
+// constructor throws inside new(std::nothrow). The C++ library of the tree
+// has it (stdcpp\delop2.cpp); the 64-bit compiler refers to it where the
+// 32-bit one found none to call, so the IAS DLLs did not link without it.
+//
+
+void __cdecl operator delete (void *p, const std::nothrow_t&) throw()
+{
+    free(p);
 }

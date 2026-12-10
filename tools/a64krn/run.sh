@@ -124,6 +124,18 @@ for f in "$W6"/obj/xp/image/*.[Dd][Ll][Ll] "$W6"/obj/xp/image/*.[Ee][Xx][Ee] "$W
     case $(echo "$n" | tr A-Z a-z) in explorer.exe|regedit.exe|notepad.exe|hh.exe|winhlp32.exe|winhelp.exe|taskman.exe) cp "$f" "$T/esp/WINDOWS/$n"; continue ;; esac
     cp "$f" "$S/$n"
 done
+# (and what the build makes that is no program: type libraries, colour profiles, the counter names of the
+# performance DLLs, luna.mst. Everything of the image directory but what a link leaves beside an image; until
+# 2026-12-10 only the kinds of program files named above were taken, and mshtml.dll and activeds.dll could not
+# register for want of their .tlb)
+for f in "$W6"/obj/xp/image/*; do
+    [ -f "$f" ] || continue; n=$(basename "$f")
+    case $(echo "$n" | tr A-Z a-z) in
+    *.map|*.pdb|*.unresolved|*.err|*.def|*.lib|*.exp|*.obj|*.res|*.log|*.sld|*.idl|*.odl|*.c|*.hxx|*.inc|*.wine-files|*.efi) continue ;;
+    *.dll|*.exe|*.cpl|*.drv|*.ocx|*.ax|*.acm|*.com|*.scr|*.ime|*.tsp|*.mst|*.sys) continue ;;
+    esac
+    cp "$f" "$S/$n"
+done
 # (the directories text setup makes in the Windows directory, [WinntDirectories] of TXTSETUP.SIF: Temp among them,
 # where advpack writes the INF a DLL registers itself by while no profile exists yet; without it DllRegisterServer of
 # browseui.dll and shdocvw.dll fails during setup, their DllInstall is not called, and Explorer finds no class)
