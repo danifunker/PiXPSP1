@@ -19,11 +19,17 @@ Abstract:
     usbstor.sys loads above it unchanged, with usbd.sys for its helper calls.
     No usbport, no miniport, no usbhub.
 
-    What is not there yet: interrupt and isochronous transfers (a game
-    controller, a camera, sound), the cancelling of a request, a device
-    behind a transaction translator or on the xHCI of the Pi 4 (the host
-    has bulk pipes on the DesignWare core alone), composite devices past
-    their identifier (usbccgp.sys is not built), power management.
+    Isochronous endpoints (sound): on the DesignWare core, a packet a frame
+    from the interrupt of the host, which this file connects for them alone
+    (the section "Isochronous transfers" below); a composite device gets
+    usbccgp.sys of XP as its driver, which sends its requests here as any
+    client does; and the bus interface a client asks for the time of the bus
+    (USB_BUS_INTERFACE_USBDI, the frame number).
+
+    What is not there yet: isochronous endpoints of a device behind a
+    transaction translator (a full speed device on the hub of a Pi 2 or 3)
+    or on the xHCI of the Pi 4, writing to an interrupt endpoint, power
+    management.
 
     The parent of the children is the keyboard controller of the hardware
     description (ARC\KeyboardController, which the HAL enumerates and
@@ -44,6 +50,7 @@ Environment:
 --*/
 
 #include "ntddk.h"
+#include "..\bcmsound\piarm64.h"
 #include "usbdi.h"
 #include "usbioctl.h"
 #include "bcmusb.h"
@@ -95,6 +102,9 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_REPORT_SIZE         1024            // the most an interrupt endpoint gives at once
 #define BUS_POLL_MS             8               // how often the interrupt endpoints with a read waiting are read
 #define BUS_READ_FAILURES       100             // reads that fail in a row before the waiting read is given the error
+#define BUS_ISO_PIPES           4               // isochronous pipes open at once, of all the children
+#define BUS_ISO_RING            4               // requests of a pipe the interrupt has at once
+#define BUS_ISO_BUFFER          1024            // a packet: 1023 bytes at most at full speed
 
 #define USB_VENDOR_SMSC         0x0424          // the Ethernet functions bcmeth.sys takes (chip.c)
 #define USB_PRODUCT_LAN9500     0xEC00
@@ -114,6 +124,8 @@ typedef struct _BUS_PIPE {
     BOOLEAN HeldValid;                          // a report read and not yet asked for
     ULONG HeldLength;
     PUCHAR Held;
+    UCHAR Interface;                            // the interface the endpoint is of
+    struct _BUS_ISO *Iso;                       // an isochronous endpoint that is open
     USB_PIPE Pipe;
 } BUS_PIPE, *PBUS_PIPE;
 
@@ -145,6 +157,54 @@ typedef struct _BUS_CHILD {
     PVOID ThreadObject;
 } BUS_CHILD, *PBUS_CHILD;
 
+//
+// An isochronous pipe that is open. Its requests wait in a list, from which a deferred routine hands
+// up to BUS_ISO_RING of them to the interrupt service routine (the ring: Reap <= Head <= Limit <= Tail,
+// counted on and on): the routine sends or takes the packets of the request at Head, one a frame, and
+// moves Head on; the deferred routine completes what is behind Head.
+//
+
+typedef struct _BUS_ISO_REQUEST {
+    PIRP Irp;
+    PURB Urb;
+    PUCHAR Data;
+    ULONG Packet;                               // the packet that goes next
+    ULONG Errors;
+    BOOLEAN Cancelled;
+} BUS_ISO_REQUEST, *PBUS_ISO_REQUEST;
+
+typedef struct _BUS_ISO {
+    BOOLEAN Used;
+    BOOLEAN Closing;                            // under Lock: the deferred routine leaves the ring alone
+    BOOLEAN Running;                            // of the interrupt: packets may be started
+    BOOLEAN Busy;                               // of the interrupt: a packet is on the channel
+    struct _BUS_CHILD *Child;
+    PBUS_PIPE Pipe;
+    ULONG Period;                               // frames of the core from one packet to the next
+    ULONG LastFrame;                            // the frame the last packet was started for
+    ULONG PacketLength;                         // of the packet on the channel
+    ULONG Head;                                 // of the interrupt
+    ULONG Limit;                                // of the interrupt: the ring is filled up to here
+    ULONG Tail;                                 // under Lock
+    ULONG Reap;                                 // under Lock
+    BUS_ISO_REQUEST Ring[BUS_ISO_RING];
+    KSPIN_LOCK Lock;
+    LIST_ENTRY Pending;                         // under Lock: the requests that wait, which can be cancelled
+    KDPC Dpc;
+    PUCHAR Buffer;
+    PHYSICAL_ADDRESS BufferLogical;
+} BUS_ISO, *PBUS_ISO;
+
+static BUS_ISO BusIso[BUS_ISO_PIPES];
+static PKINTERRUPT BusInterrupt;
+static BOOLEAN BusInterruptTried;
+static KSPIN_LOCK BusInterruptLock;
+static ULONG BusFrame;                          // the frames of the core, counted on past its 14 bits
+static ULONG BusFrameRaw;
+static ULONG BusFrameShift;                     // 3 on a high speed root port: the core counts microframes
+
+BOOLEAN UsbFunctionHostInterrupt (OUT PINTERFACE_TYPE Interface, OUT PULONG BusNumber, OUT PULONG Level, OUT PULONG Vector);
+
 static PDRIVER_OBJECT BusDriver;
 static PADAPTER_OBJECT BusAdapter;
 static PDEVICE_OBJECT BusParent;
@@ -161,6 +221,7 @@ UsbBusInitialize (
     BusDriver = DriverObject;
     BusAdapter = Adapter;
     ExInitializeFastMutex(&BusLock);
+    KeInitializeSpinLock(&BusInterruptLock);
     BusReady = TRUE;
 }
 
@@ -362,6 +423,11 @@ BusFindInterface (
 }
 
 static VOID BusEndReads (IN struct _BUS_CHILD *Child, IN struct _BUS_PIPE *Pipe, IN NTSTATUS Status, IN ULONG UsbdStatus);
+static VOID BusCloseIso (IN struct _BUS_CHILD *Child, IN struct _BUS_PIPE *Pipe);
+static VOID BusOpenIso (IN struct _BUS_CHILD *Child, IN struct _BUS_PIPE *Pipe);
+static VOID BusFlushIso (IN struct _BUS_PIPE *Pipe);
+static NTSTATUS BusQueueIso (IN struct _BUS_CHILD *Child, IN PIRP Irp);
+static ULONG BusCurrentFrame (VOID);
 
 static VOID
 BusClosePipes (
@@ -376,6 +442,7 @@ BusClosePipes (
 
     BusEndReads(Child, NULL, STATUS_CANCELLED, USBD_STATUS_CANCELED);
     for (Index = 0; Index < BUS_MAXIMUM_PIPES; Index += 1) {
+        BusCloseIso(Child, &Child->Pipes[Index]);
         if (Child->Pipes[Index].Opened && !Child->Pipes[Index].Xhci) {
             UsbFunctionClosePipe(&Child->Pipes[Index].Pipe);
         }
@@ -468,6 +535,20 @@ Routine Description:
         return STATUS_BUFFER_TOO_SMALL;
     }
 
+    //
+    // The isochronous endpoints of the setting the interface had are closed, and their slots free:
+    // the setting without endpoints is how a client stops a stream, and another setting may have
+    // the same endpoint with another packet size.
+    //
+
+    for (Slot = 0; Slot < BUS_MAXIMUM_PIPES; Slot += 1) {
+        Pipe = &Child->Pipes[Slot];
+        if (Pipe->Used && Pipe->Type == UsbdPipeTypeIsochronous && Pipe->Interface == Information->InterfaceNumber) {
+            BusCloseIso(Child, Pipe);
+            RtlZeroMemory(Pipe, sizeof(BUS_PIPE));
+        }
+    }
+
     Information->Class = Interface->bInterfaceClass;
     Information->SubClass = Interface->bInterfaceSubClass;
     Information->Protocol = Interface->bInterfaceProtocol;
@@ -500,6 +581,7 @@ Routine Description:
                 Pipe->Type = (UCHAR)(Endpoint->bmAttributes & 3);
                 Pipe->MaximumPacket = (USHORT)(Endpoint->wMaxPacketSize & 0x7FF);
                 Pipe->Interval = Endpoint->bInterval;
+                Pipe->Interface = Information->InterfaceNumber;
             }
 
             Information->Pipes[Count].MaximumPacketSize = Pipe->MaximumPacket;
@@ -513,12 +595,29 @@ Routine Description:
         At += At[0];
     }
 
+    //
+    // The setting is told to the device when it is not the first one, or when the interface has
+    // others (back to the setting without endpoints, which ends a stream).
+    //
+
     Information->NumberOfPipes = Count;
-    if (Information->AlternateSetting != 0 &&
+    if ((Information->AlternateSetting != 0 || BusFindInterface(Child, Information->InterfaceNumber, 1) != NULL) &&
         BusControl(Child, 0x01, USB_REQUEST_SET_INTERFACE, Information->AlternateSetting, Information->InterfaceNumber, NULL,
                    0) < 0) {
 
         return STATUS_UNSUCCESSFUL;
+    }
+
+    //
+    // Its isochronous endpoints get their channels now, in the thread of the child: their requests
+    // come at any level.
+    //
+
+    for (Slot = 0; Slot < BUS_MAXIMUM_PIPES; Slot += 1) {
+        Pipe = &Child->Pipes[Slot];
+        if (Pipe->Used && Pipe->Type == UsbdPipeTypeIsochronous && Pipe->Interface == Information->InterfaceNumber) {
+            BusOpenIso(Child, Pipe);
+        }
     }
 
     return STATUS_SUCCESS;
@@ -1051,6 +1150,11 @@ Routine Description:
             BusControl(Child, 0x02, USB_REQUEST_CLEAR_FEATURE, 0, Pipe->EndpointAddress, NULL, 0);
         }
 
+        if (Pipe->Type == UsbdPipeTypeIsochronous) {
+            BusFlushIso(Pipe);
+            break;
+        }
+
         if (Urb->UrbHeader.Function != URB_FUNCTION_SYNC_CLEAR_STALL && Pipe->Opened && !Pipe->Xhci) {
             UsbFunctionClosePipe(&Pipe->Pipe);
             Pipe->Opened = FALSE;
@@ -1068,12 +1172,13 @@ Routine Description:
         Pipe = (PBUS_PIPE)Urb->UrbPipeRequest.PipeHandle;
         if (Pipe >= &Child->Pipes[0] && Pipe < &Child->Pipes[BUS_MAXIMUM_PIPES]) {
             BusEndReads(Child, Pipe, STATUS_CANCELLED, USBD_STATUS_CANCELED);
+            BusFlushIso(Pipe);
         }
 
         break;
 
     case URB_FUNCTION_GET_CURRENT_FRAME_NUMBER:
-        Urb->UrbGetCurrentFrameNumber.FrameNumber = 0;
+        Urb->UrbGetCurrentFrameNumber.FrameNumber = BusCurrentFrame();
         break;
 
     default:
@@ -1393,6 +1498,938 @@ BusChildThread (
 }
 
 //
+// Isochronous transfers.
+//
+// A client (usbaudio.sys) sends requests of some packets each, a packet for a frame, ahead of the time
+// they go out, at any level up to that of deferred routines, and expects them back one after the other
+// as their frames pass. The core moves one packet when its channel is started for a frame; so the
+// packets are started from the interrupt of the host, which this driver has no other use for: the halt
+// of the channel, at which the next packet is started for the next frame, and the start of every frame
+// while a pipe is open, for the packet that could not be started at a halt (no request was there, or
+// the frame of the last packet is not over: the core of QEMU moves a packet the moment its channel is
+// started, whatever the frame). The frame a packet goes in is not chosen by the client: its requests go
+// out in their order, as soon as possible, which is all XP's audio driver asks for
+// (USBD_START_ISO_TRANSFER_ASAP), and the frame of the first packet is written back to the request.
+//
+
+#ifndef USBD_STATUS_ISOCH_REQUEST_FAILED
+#define USBD_STATUS_ISOCH_REQUEST_FAILED    ((USBD_STATUS)0xC0000B00L)
+#endif
+#ifndef USBD_STATUS_NOT_ACCESSED
+#define USBD_STATUS_NOT_ACCESSED            ((USBD_STATUS)0xC000000FL)
+#endif
+
+static VOID
+BusFrameUpdate (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    The frames of the core counted on: it has 14 bits of them. At the level
+    of the interrupt, or with its lock.
+
+--*/
+
+{
+    ULONG Raw = UsbFunctionFrameNumber();
+
+    BusFrame += (Raw - BusFrameRaw) & 0x3FFF;
+    BusFrameRaw = Raw;
+}
+
+static BOOLEAN
+BusFrameSynchronized (
+    IN PVOID Context
+    )
+{
+    BusFrameUpdate();
+    *(PULONG)Context = BusFrame >> BusFrameShift;
+    return TRUE;
+}
+
+static ULONG
+BusCurrentFrame (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    The frame of the bus as a client counts it: a millisecond each, 32 bits.
+
+--*/
+
+{
+    ULONG Frame = 0;
+    KIRQL Irql;
+
+    if (BusInterrupt != NULL) {
+        KeSynchronizeExecution(BusInterrupt, BusFrameSynchronized, &Frame);
+
+    } else {
+        KeAcquireSpinLock(&BusInterruptLock, &Irql);
+        BusFrameShift = UsbFunctionRootIsHighSpeed() ? 3 : 0;
+        BusFrameSynchronized(&Frame);
+        KeReleaseSpinLock(&BusInterruptLock, Irql);
+    }
+
+    return Frame;
+}
+
+static ULONG
+BusIsoPacketLength (
+    IN PURB Urb,
+    IN ULONG Packet
+    )
+{
+    ULONG Offset = Urb->UrbIsochronousTransfer.IsoPacket[Packet].Offset;
+    ULONG End = Packet + 1 < Urb->UrbIsochronousTransfer.NumberOfPackets ?
+                Urb->UrbIsochronousTransfer.IsoPacket[Packet + 1].Offset :
+                Urb->UrbIsochronousTransfer.TransferBufferLength;
+
+    if (End > Urb->UrbIsochronousTransfer.TransferBufferLength) {
+        End = Urb->UrbIsochronousTransfer.TransferBufferLength;
+    }
+
+    return End > Offset ? End - Offset : 0;
+}
+
+static VOID
+BusIsoNext (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    The next packet of a pipe started, if a request has one and the frame of
+    the last packet is over. At the level of the interrupt.
+
+--*/
+
+{
+    PBUS_ISO_REQUEST Request;
+    ULONG Target;
+    ULONG Length;
+    PURB Urb;
+
+    if (!Iso->Running || Iso->Busy || Iso->Head == Iso->Limit) {
+        return;
+    }
+
+    Target = BusFrame + 1;
+    if ((LONG)(Target - (Iso->LastFrame + Iso->Period)) < 0) {
+        return;
+    }
+
+    Request = &Iso->Ring[Iso->Head % BUS_ISO_RING];
+    Urb = Request->Urb;
+    if (Request->Packet == 0) {
+        Urb->UrbIsochronousTransfer.StartFrame = Target >> BusFrameShift;
+    }
+
+    Length = BusIsoPacketLength(Urb, Request->Packet);
+    if (Length > Iso->Pipe->MaximumPacket) {
+        Length = Iso->Pipe->MaximumPacket;
+    }
+
+    if (Length > BUS_ISO_BUFFER) {
+        Length = BUS_ISO_BUFFER;
+    }
+
+    if ((Iso->Pipe->EndpointAddress & 0x80) == 0 && Length != 0) {
+        RtlCopyMemory(Iso->Buffer, Request->Data + Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet].Offset, Length);
+    }
+
+    Iso->PacketLength = Length;
+    Iso->LastFrame = Target;
+    Iso->Busy = TRUE;
+    UsbFunctionStartIsoPipe(&Iso->Pipe->Pipe, Iso->BufferLogical.LowPart, Length, (BOOLEAN)((Target & 1) != 0));
+}
+
+static VOID
+BusIsoPacketDone (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    The packet on the channel of a pipe is over: its result goes into its
+    request, and a request whose last packet it was is left to the deferred
+    routine. At the level of the interrupt.
+
+--*/
+
+{
+    PBUS_ISO_REQUEST Request = &Iso->Ring[Iso->Head % BUS_ISO_RING];
+    PURB Urb = Request->Urb;
+    PUSBD_ISO_PACKET_DESCRIPTOR Packet = &Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet];
+    LONG Result = UsbFunctionIsoPipeResult(&Iso->Pipe->Pipe);
+    ULONG Length;
+
+    Iso->Busy = FALSE;
+    if (Result < 0) {
+        Packet->Status = USBD_STATUS_DEV_NOT_RESPONDING;
+        Packet->Length = 0;
+        Request->Errors += 1;
+
+    } else {
+        Packet->Status = USBD_STATUS_SUCCESS;
+        if (Iso->Pipe->EndpointAddress & 0x80) {
+            Length = (ULONG)Result;
+            if (Length > Iso->PacketLength) {
+                Length = Iso->PacketLength;
+            }
+
+            if (Length != 0) {
+                RtlCopyMemory(Request->Data + Packet->Offset, Iso->Buffer, Length);
+            }
+
+            Packet->Length = Length;
+        }
+    }
+
+    Request->Packet += 1;
+    if (Request->Packet >= Urb->UrbIsochronousTransfer.NumberOfPackets) {
+        Urb->UrbIsochronousTransfer.ErrorCount = Request->Errors;
+        Urb->UrbHeader.Status = Request->Errors >= Urb->UrbIsochronousTransfer.NumberOfPackets ?
+                                USBD_STATUS_ISOCH_REQUEST_FAILED : USBD_STATUS_SUCCESS;
+
+        Iso->Head += 1;
+        KeInsertQueueDpc(&Iso->Dpc, NULL, NULL);
+    }
+}
+
+static BOOLEAN
+BusIsr (
+    IN PKINTERRUPT Interrupt,
+    IN PVOID Context
+    )
+
+/*++
+
+Routine Description:
+
+    The interrupt of the host, for the isochronous pipes: the start of a
+    frame and the halts of their channels. Another driver has the same line
+    for channels of its own (bcmeth.sys), and looks at those alone, as this
+    one at its.
+
+--*/
+
+{
+    BOOLEAN Mine = FALSE;
+    PBUS_ISO Iso;
+    ULONG Index;
+
+    UNREFERENCED_PARAMETER(Interrupt);
+    UNREFERENCED_PARAMETER(Context);
+
+    if (UsbFunctionFrameInterrupt()) {
+        Mine = TRUE;
+    }
+
+    BusFrameUpdate();
+    for (Index = 0; Index < BUS_ISO_PIPES; Index += 1) {
+        Iso = &BusIso[Index];
+        if (!Iso->Used) {
+            continue;
+        }
+
+        //
+        // The halt of a pipe that was stopped meanwhile is taken as well: left alone it would
+        // interrupt for ever.
+        //
+
+        if (Iso->Busy && UsbFunctionPipeHalted(&Iso->Pipe->Pipe)) {
+            Mine = TRUE;
+            BusIsoPacketDone(Iso);
+        }
+
+        BusIsoNext(Iso);
+    }
+
+    return Mine;
+}
+
+static BOOLEAN
+BusIsoPublish (
+    IN PVOID Context
+    )
+
+/*++
+
+Routine Description:
+
+    The requests put into the ring are given to the interrupt, and a pipe
+    that waited for one starts. Synchronized with the interrupt.
+
+--*/
+
+{
+    PBUS_ISO Iso = Context;
+
+    Iso->Limit = Iso->Tail;
+    BusFrameUpdate();
+    BusIsoNext(Iso);
+    return TRUE;
+}
+
+static VOID
+BusCompleteIso (
+    IN PIRP Irp,
+    IN PURB Urb,
+    IN BOOLEAN Cancelled
+    )
+{
+    ULONG Index;
+
+    if (Cancelled) {
+        for (Index = 0; Index < Urb->UrbIsochronousTransfer.NumberOfPackets; Index += 1) {
+            Urb->UrbIsochronousTransfer.IsoPacket[Index].Status = USBD_STATUS_NOT_ACCESSED;
+            Urb->UrbIsochronousTransfer.IsoPacket[Index].Length = 0;
+        }
+
+        Urb->UrbIsochronousTransfer.ErrorCount = Urb->UrbIsochronousTransfer.NumberOfPackets;
+        Urb->UrbHeader.Status = USBD_STATUS_CANCELED;
+    }
+
+    Irp->IoStatus.Information = 0;
+    Irp->IoStatus.Status = Cancelled ? STATUS_CANCELLED : STATUS_SUCCESS;
+    IoCompleteRequest(Irp, IO_NO_INCREMENT);
+}
+
+static VOID
+BusCancelIso (
+    IN PDEVICE_OBJECT DeviceObject,
+    IN PIRP Irp
+    )
+
+/*++
+
+Routine Description:
+
+    A request that waits in the list of its pipe is cancelled. One the
+    interrupt has is not: its frames pass in some milliseconds.
+
+--*/
+
+{
+    PBUS_ISO Iso = Irp->Tail.Overlay.DriverContext[0];
+    PURB Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+    KIRQL Irql;
+
+    UNREFERENCED_PARAMETER(DeviceObject);
+
+    IoReleaseCancelSpinLock(Irp->CancelIrql);
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    RemoveEntryList(&Irp->Tail.Overlay.ListEntry);
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+    BusCompleteIso(Irp, Urb, TRUE);
+}
+
+static VOID
+BusIsoDpc (
+    IN PKDPC Dpc,
+    IN PVOID Context,
+    IN PVOID Argument1,
+    IN PVOID Argument2
+    )
+
+/*++
+
+Routine Description:
+
+    The deferred routine of a pipe: the requests the interrupt is through
+    with are completed, and requests that wait are put into the ring in
+    their place. A completed request brings the next of its client, so this
+    goes round until nothing moved.
+
+--*/
+
+{
+    PBUS_ISO Iso = Context;
+    PBUS_ISO_REQUEST Request;
+    BUS_ISO_REQUEST Done[BUS_ISO_RING];
+    PLIST_ENTRY Entry;
+    PLIST_ENTRY Next;
+    BOOLEAN Added;
+    ULONG Count;
+    ULONG Head;
+    ULONG Index;
+    PIRP Irp;
+    PURB Urb;
+
+    UNREFERENCED_PARAMETER(Dpc);
+    UNREFERENCED_PARAMETER(Argument1);
+    UNREFERENCED_PARAMETER(Argument2);
+
+    for (;;) {
+        KeAcquireSpinLockAtDpcLevel(&Iso->Lock);
+        if (!Iso->Used || Iso->Closing) {
+            KeReleaseSpinLockFromDpcLevel(&Iso->Lock);
+            return;
+        }
+
+        Count = 0;
+        Head = Iso->Head;
+        while (Iso->Reap != Head && Count < BUS_ISO_RING) {
+            Done[Count] = Iso->Ring[Iso->Reap % BUS_ISO_RING];
+            Count += 1;
+            Iso->Reap += 1;
+        }
+
+        Added = FALSE;
+        for (Entry = Iso->Pending.Flink; Entry != &Iso->Pending && Iso->Tail - Iso->Reap < BUS_ISO_RING; Entry = Next) {
+            Next = Entry->Flink;
+            Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+            if (IoSetCancelRoutine(Irp, NULL) == NULL) {
+
+                //
+                // Being cancelled: its cancel routine takes it out of the list.
+                //
+
+                continue;
+            }
+
+            RemoveEntryList(Entry);
+            Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+            Request = &Iso->Ring[Iso->Tail % BUS_ISO_RING];
+            Request->Irp = Irp;
+            Request->Urb = Urb;
+            Request->Data = BusBuffer(Urb->UrbIsochronousTransfer.TransferBuffer,
+                                      Urb->UrbIsochronousTransfer.TransferBufferMDL);
+
+            Request->Packet = 0;
+            Request->Errors = 0;
+            Request->Cancelled = FALSE;
+            Iso->Tail += 1;
+            Added = TRUE;
+        }
+
+        if (Added) {
+            KeSynchronizeExecution(BusInterrupt, BusIsoPublish, Iso);
+        }
+
+        KeReleaseSpinLockFromDpcLevel(&Iso->Lock);
+        for (Index = 0; Index < Count; Index += 1) {
+            BusCompleteIso(Done[Index].Irp, Done[Index].Urb, FALSE);
+        }
+
+        if (Count == 0 && !Added) {
+            return;
+        }
+    }
+}
+
+static NTSTATUS
+BusQueueIso (
+    IN PBUS_CHILD Child,
+    IN PIRP Irp
+    )
+
+/*++
+
+Routine Description:
+
+    An isochronous request of a client: into the list of its pipe, for the
+    deferred routine. At any level up to that of deferred routines.
+
+--*/
+
+{
+    PURB Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+    PBUS_PIPE Pipe = (PBUS_PIPE)Urb->UrbIsochronousTransfer.PipeHandle;
+    PBUS_ISO Iso;
+    ULONG Packets = Urb->UrbIsochronousTransfer.NumberOfPackets;
+    KIRQL Irql;
+
+    if (Pipe < &Child->Pipes[0] || Pipe >= &Child->Pipes[BUS_MAXIMUM_PIPES] || !Pipe->Used ||
+        Pipe->Type != UsbdPipeTypeIsochronous) {
+
+        Urb->UrbHeader.Status = USBD_STATUS_INVALID_PIPE_HANDLE;
+        return BusComplete(Irp, STATUS_INVALID_PARAMETER);
+    }
+
+    Iso = Pipe->Iso;
+    if (Iso == NULL) {
+
+        //
+        // The endpoint got no channel: a device behind a transaction translator or an xHCI, or all
+        // the channels and pipes are taken.
+        //
+
+        Urb->UrbHeader.Status = USBD_STATUS_NOT_SUPPORTED;
+        return BusComplete(Irp, STATUS_NOT_SUPPORTED);
+    }
+
+    if (Packets == 0 || Packets > 255 ||
+        Urb->UrbHeader.Length < FIELD_OFFSET(URB, UrbIsochronousTransfer.IsoPacket) +
+                                Packets * sizeof(USBD_ISO_PACKET_DESCRIPTOR) ||
+        BusBuffer(Urb->UrbIsochronousTransfer.TransferBuffer, Urb->UrbIsochronousTransfer.TransferBufferMDL) == NULL) {
+
+        Urb->UrbHeader.Status = USBD_STATUS_INVALID_PARAMETER;
+        return BusComplete(Irp, STATUS_INVALID_PARAMETER);
+    }
+
+    IoMarkIrpPending(Irp);
+    Irp->Tail.Overlay.DriverContext[0] = Iso;
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    if (Iso->Closing || !Iso->Used || Iso->Pipe != Pipe) {
+        KeReleaseSpinLock(&Iso->Lock, Irql);
+        BusCompleteIso(Irp, Urb, TRUE);
+        return STATUS_PENDING;
+    }
+
+    IoSetCancelRoutine(Irp, BusCancelIso);
+    if (Irp->Cancel && IoSetCancelRoutine(Irp, NULL) != NULL) {
+        KeReleaseSpinLock(&Iso->Lock, Irql);
+        BusCompleteIso(Irp, Urb, TRUE);
+        return STATUS_PENDING;
+    }
+
+    InsertTailList(&Iso->Pending, &Irp->Tail.Overlay.ListEntry);
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+    KeInsertQueueDpc(&Iso->Dpc, NULL, NULL);
+    return STATUS_PENDING;
+}
+
+static BOOLEAN
+BusIsoHalt (
+    IN PVOID Context
+    )
+{
+    PBUS_ISO Iso = Context;
+
+    Iso->Running = FALSE;
+    return TRUE;
+}
+
+static BOOLEAN
+BusIsoLook (
+    IN PVOID Context
+    )
+{
+    PBUS_ISO Iso = Context;
+
+    if (Iso->Busy && UsbFunctionPipeHalted(&Iso->Pipe->Pipe)) {
+        BusIsoPacketDone(Iso);
+    }
+
+    return Iso->Busy;
+}
+
+static BOOLEAN
+BusIsoRun (
+    IN PVOID Context
+    )
+{
+    PBUS_ISO Iso = Context;
+
+    Iso->Head = 0;
+    Iso->Limit = 0;
+    Iso->Busy = FALSE;
+    Iso->Running = TRUE;
+    return TRUE;
+}
+
+static VOID
+BusStopIso (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    A pipe stopped: the interrupt starts no more packets on it, the one on
+    its channel is waited for, and every request it has is completed, those
+    whose packets did not all go as cancelled. At the passive level; the
+    pipe is left closing, for the caller to close or to run again.
+
+--*/
+
+{
+    BUS_ISO_REQUEST Request;
+    LIST_ENTRY Cancelled;
+    PLIST_ENTRY Entry;
+    PLIST_ENTRY Next;
+    ULONG Looks;
+    KIRQL Irql;
+    PIRP Irp;
+
+    KeSynchronizeExecution(BusInterrupt, BusIsoHalt, Iso);
+    for (Looks = 0; Looks < 100 && KeSynchronizeExecution(BusInterrupt, BusIsoLook, Iso); Looks += 1) {
+        KeStallExecutionProcessor(100);
+    }
+
+    InitializeListHead(&Cancelled);
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    Iso->Closing = TRUE;
+    for (Entry = Iso->Pending.Flink; Entry != &Iso->Pending; Entry = Next) {
+        Next = Entry->Flink;
+        Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+        if (IoSetCancelRoutine(Irp, NULL) != NULL) {
+            RemoveEntryList(Entry);
+            InsertTailList(&Cancelled, Entry);
+        }
+    }
+
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+
+    //
+    // The ring is this routine's now: the interrupt is off the pipe, the deferred routine sees it
+    // closing.
+    //
+
+    while (Iso->Reap != Iso->Tail) {
+        Request = Iso->Ring[Iso->Reap % BUS_ISO_RING];
+        BusCompleteIso(Request.Irp, Request.Urb, (BOOLEAN)(Iso->Reap - Iso->Head < 0x80000000));
+        Iso->Reap += 1;
+    }
+
+    while (!IsListEmpty(&Cancelled)) {
+        Entry = RemoveHeadList(&Cancelled);
+        Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+        BusCompleteIso(Irp, IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1, TRUE);
+    }
+}
+
+static VOID
+BusFlushIso (
+    IN PBUS_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    The requests of an isochronous pipe aborted; the pipe stays open for the
+    next ones.
+
+--*/
+
+{
+    PBUS_ISO Iso = Pipe->Iso;
+    KIRQL Irql;
+
+    if (Iso == NULL) {
+        return;
+    }
+
+    BusStopIso(Iso);
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    Iso->Tail = 0;
+    Iso->Reap = 0;
+    KeSynchronizeExecution(BusInterrupt, BusIsoRun, Iso);
+    Iso->Closing = FALSE;
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+    KeInsertQueueDpc(&Iso->Dpc, NULL, NULL);
+}
+
+static VOID
+BusCloseIso (
+    IN PBUS_CHILD Child,
+    IN PBUS_PIPE Pipe
+    )
+{
+    PBUS_ISO Iso = Pipe->Iso;
+    KIRQL Irql;
+
+    UNREFERENCED_PARAMETER(Child);
+
+    if (Iso == NULL) {
+        return;
+    }
+
+    BusStopIso(Iso);
+    UsbFunctionCloseIsoPipe(&Pipe->Pipe);
+    KeRemoveQueueDpc(&Iso->Dpc);
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    Pipe->Iso = NULL;
+    Pipe->Opened = FALSE;
+    Iso->Pipe = NULL;
+    Iso->Used = FALSE;
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+    if (Iso->Buffer != NULL) {
+        HalFreeCommonBuffer(BusAdapter, BUS_ISO_BUFFER, Iso->BufferLogical, Iso->Buffer, FALSE);
+        Iso->Buffer = NULL;
+    }
+
+    Iso->Child = NULL;
+}
+
+static BOOLEAN
+BusConnectInterrupt (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    The interrupt of the host connected, for the isochronous pipes: the line
+    of the hardware description, level sensitive and shared, as bcmeth.sys
+    has it. At the first look over the functions (UsbBusScan), in the one
+    thread of bcmusb.c and at the passive level; until a pipe is open the
+    host has nothing to interrupt this driver with.
+
+--*/
+
+{
+    INTERFACE_TYPE Interface;
+    KAFFINITY Affinity;
+    ULONG BusNumber;
+    ULONG Vector;
+    ULONG Level;
+    KIRQL Irql;
+
+    if (BusInterrupt != NULL) {
+        return TRUE;
+    }
+
+    if (!UsbFunctionHostInterrupt(&Interface, &BusNumber, &Level, &Vector)) {
+        return FALSE;
+    }
+
+    BusFrameShift = UsbFunctionRootIsHighSpeed() ? 3 : 0;
+    Vector = HalGetInterruptVector(Interface, BusNumber, Level, Vector, &Irql, &Affinity);
+    return (BOOLEAN)NT_SUCCESS(IoConnectInterrupt(&BusInterrupt, BusIsr, NULL, NULL, Vector, Irql, Irql, LevelSensitive, TRUE,
+                                                  Affinity, FALSE));
+}
+
+static VOID
+BusOpenIso (
+    IN PBUS_CHILD Child,
+    IN PBUS_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    An isochronous endpoint of an interface taken into use gets a channel of
+    the core, a buffer the core reaches, and a place among the pipes the
+    interrupt serves. In the thread of the child. Without them its requests
+    are refused (BusQueueIso).
+
+--*/
+
+{
+    PBUS_ISO Iso = NULL;
+    ULONG Index;
+    KIRQL Irql;
+
+    if (Pipe->Iso != NULL || Child->Gone || UsbFunctionIsXhci()) {
+        return;
+    }
+
+    ExAcquireFastMutex(&BusLock);
+    if (BusInterrupt != NULL) {
+        for (Index = 0; Index < BUS_ISO_PIPES; Index += 1) {
+            if (!BusIso[Index].Used && BusIso[Index].Child == NULL) {
+                Iso = &BusIso[Index];
+                Iso->Child = Child;
+                break;
+            }
+        }
+    }
+
+    ExReleaseFastMutex(&BusLock);
+    if (Iso == NULL) {
+        return;
+    }
+
+    Iso->Buffer = HalAllocateCommonBuffer(BusAdapter, BUS_ISO_BUFFER, &Iso->BufferLogical, FALSE);
+    if (Iso->Buffer == NULL ||
+        !UsbFunctionOpenIsoPipe(Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
+                                Pipe->MaximumPacket, &Pipe->Pipe)) {
+
+        if (Iso->Buffer != NULL) {
+            HalFreeCommonBuffer(BusAdapter, BUS_ISO_BUFFER, Iso->BufferLogical, Iso->Buffer, FALSE);
+            Iso->Buffer = NULL;
+        }
+
+        Iso->Child = NULL;
+        return;
+    }
+
+    //
+    // A packet a frame at full speed; at high speed every so many microframes as the endpoint says.
+    //
+
+    Iso->Period = 1;
+    if (Child->Speed == SPEED_HIGH && Pipe->Interval >= 1 && Pipe->Interval <= 16) {
+        Iso->Period = 1 << (Pipe->Interval - 1);
+    }
+
+    KeInitializeSpinLock(&Iso->Lock);
+    InitializeListHead(&Iso->Pending);
+    KeInitializeDpc(&Iso->Dpc, BusIsoDpc, Iso);
+    Iso->Pipe = Pipe;
+    Iso->Closing = FALSE;
+    Iso->Tail = 0;
+    Iso->Reap = 0;
+    Iso->LastFrame = 0;
+    Pipe->Opened = TRUE;
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    Iso->Used = TRUE;
+    Pipe->Iso = Iso;
+    KeSynchronizeExecution(BusInterrupt, BusIsoRun, Iso);
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+}
+
+//
+// The bus interface of a USB device (usbbusif.h of XP, which the build of this driver does not
+// have): XP's audio driver does not start without it, and asks it for the frame of the bus.
+//
+
+DEFINE_GUID(UsbBusInterfaceUsbdiGuid, 0xb1a96a13, 0x3de0, 0x4574, 0x9b, 0x01, 0xc0, 0x8f, 0xea, 0xb3, 0x18, 0xd6);
+
+typedef struct _BUS_USBDI_VERSION {
+    ULONG USBDI_Version;
+    ULONG Supported_USB_Version;
+} BUS_USBDI_VERSION, *PBUS_USBDI_VERSION;
+
+typedef struct _BUS_USBDI_INTERFACE {
+    USHORT Size;
+    USHORT Version;
+    PVOID BusContext;
+    VOID (*InterfaceReference) (PVOID);
+    VOID (*InterfaceDereference) (PVOID);
+    VOID (*GetUSBDIVersion) (PVOID, PBUS_USBDI_VERSION, PULONG);
+    NTSTATUS (*QueryBusTime) (PVOID, PULONG);
+    NTSTATUS (*SubmitIsoOutUrb) (PVOID, PURB);
+    NTSTATUS (*QueryBusInformation) (PVOID, ULONG, PVOID, PULONG, PULONG);
+    BOOLEAN (*IsDeviceHighSpeed) (PVOID);                               // version 1
+} BUS_USBDI_INTERFACE, *PBUS_USBDI_INTERFACE;
+
+#define BUS_USBDI_SIZE_V0   FIELD_OFFSET(BUS_USBDI_INTERFACE, IsDeviceHighSpeed)
+
+static VOID
+BusUsbdiReference (
+    IN PVOID Context
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+}
+
+static VOID
+BusUsbdiVersion (
+    IN PVOID Context,
+    OUT PBUS_USBDI_VERSION Version,
+    OUT PULONG Capabilities
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+
+    if (Version != NULL) {
+        Version->USBDI_Version = 0x00000500;
+        Version->Supported_USB_Version = 0x0200;
+    }
+
+    if (Capabilities != NULL) {
+        *Capabilities = 0;
+    }
+}
+
+static NTSTATUS
+BusUsbdiBusTime (
+    IN PVOID Context,
+    OUT PULONG CurrentFrame
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+
+    if (CurrentFrame == NULL) {
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    *CurrentFrame = BusCurrentFrame();
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS
+BusUsbdiSubmitIsoOut (
+    IN PVOID Context,
+    IN PURB Urb
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(Urb);
+    return STATUS_NOT_SUPPORTED;
+}
+
+static NTSTATUS
+BusUsbdiBusInformation (
+    IN PVOID Context,
+    IN ULONG Level,
+    IN OUT PVOID Buffer,
+    IN OUT PULONG Length,
+    OUT PULONG Actual
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(Level);
+    UNREFERENCED_PARAMETER(Buffer);
+    UNREFERENCED_PARAMETER(Length);
+    UNREFERENCED_PARAMETER(Actual);
+    return STATUS_NOT_SUPPORTED;
+}
+
+static BOOLEAN
+BusUsbdiHighSpeed (
+    IN PVOID Context
+    )
+{
+    PBUS_CHILD Child = Context;
+
+    return (BOOLEAN)(Child->Speed == SPEED_HIGH);
+}
+
+static NTSTATUS
+BusQueryInterface (
+    IN PBUS_CHILD Child,
+    IN PIO_STACK_LOCATION Stack,
+    IN NTSTATUS Status
+    )
+{
+    PBUS_USBDI_INTERFACE Interface = (PBUS_USBDI_INTERFACE)Stack->Parameters.QueryInterface.Interface;
+    USHORT Size = Stack->Parameters.QueryInterface.Size;
+
+    if (Stack->Parameters.QueryInterface.InterfaceType == NULL || Interface == NULL || Size < BUS_USBDI_SIZE_V0 ||
+        RtlCompareMemory(Stack->Parameters.QueryInterface.InterfaceType, &UsbBusInterfaceUsbdiGuid, sizeof(GUID)) !=
+        sizeof(GUID)) {
+
+        return Status;
+    }
+
+    Interface->Size = (USHORT)BUS_USBDI_SIZE_V0;
+    Interface->Version = 0;
+    Interface->BusContext = Child;
+    Interface->InterfaceReference = BusUsbdiReference;
+    Interface->InterfaceDereference = BusUsbdiReference;
+    Interface->GetUSBDIVersion = BusUsbdiVersion;
+    Interface->QueryBusTime = BusUsbdiBusTime;
+    Interface->SubmitIsoOutUrb = BusUsbdiSubmitIsoOut;
+    Interface->QueryBusInformation = BusUsbdiBusInformation;
+    if (Stack->Parameters.QueryInterface.Version >= 1 && Size >= sizeof(BUS_USBDI_INTERFACE)) {
+        Interface->Size = sizeof(BUS_USBDI_INTERFACE);
+        Interface->Version = 1;
+        Interface->IsDeviceHighSpeed = BusUsbdiHighSpeed;
+    }
+
+    return STATUS_SUCCESS;
+}
+
+//
 // A child, as Plug and Play sees it.
 //
 
@@ -1556,6 +2593,10 @@ BusChildPnp (
         BusClosePipes(Child);
         break;
 
+    case IRP_MN_QUERY_INTERFACE:
+        Status = BusQueryInterface(Child, Stack, Status);
+        break;
+
     case IRP_MN_QUERY_DEVICE_RELATIONS:
         if (Stack->Parameters.QueryDeviceRelations.Type != TargetDeviceRelation) {
             break;
@@ -1707,6 +2748,10 @@ Routine Description:
 
             if (BusReadPipe(Child, Irp) != NULL) {
                 return BusQueueRead(Child, Irp);
+            }
+
+            if (Urb->UrbHeader.Function == URB_FUNCTION_ISOCH_TRANSFER) {
+                return BusQueueIso(Child, Irp);
             }
 
             IoMarkIrpPending(Irp);
@@ -1877,6 +2922,11 @@ Routine Description:
 
     if (!BusReady || BusAdapter == NULL) {
         return;
+    }
+
+    if (!BusInterruptTried) {
+        BusInterruptTried = TRUE;
+        BusConnectInterrupt();
     }
 
     RtlZeroMemory(Seen, sizeof(Seen));

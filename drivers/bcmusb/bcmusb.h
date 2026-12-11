@@ -107,6 +107,48 @@ UsbFunctionPipeResult(
     );
 
 BOOLEAN
+UsbFunctionOpenIsoPipe(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    OUT PUSB_PIPE Pipe
+    );
+
+VOID
+UsbFunctionCloseIsoPipe(
+    IN PUSB_PIPE Pipe
+    );
+
+VOID
+UsbFunctionStartIsoPipe(
+    IN PUSB_PIPE Pipe,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame
+    );
+
+LONG
+UsbFunctionIsoPipeResult(
+    IN PUSB_PIPE Pipe
+    );
+
+ULONG
+UsbFunctionFrameNumber(
+    VOID
+    );
+
+BOOLEAN
+UsbFunctionFrameInterrupt(
+    VOID
+    );
+
+BOOLEAN
+UsbFunctionRootIsHighSpeed(
+    VOID
+    );
+
+BOOLEAN
 UsbFunctionIsXhci(
     VOID
     );

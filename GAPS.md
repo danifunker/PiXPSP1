@@ -3530,12 +3530,42 @@ compared with the source as on ARM64). Through the default devices the same test
 built; and the files of the INFs a driver's INF includes are looked for below the directory of that INF
 (c:\vad\arm), which the test fills.
 **What the 32-bit port still lacks for a real WDM sound device:**
-- **USB audio**: bcmusb.sys, the port's own USB bus driver, has no isochronous transfers (usbbus.c: "not
-  yet"; neither the DesignWare host nor xHCI) and gives a composite device no parent it could hand to
-  usbccgp untested. usbaudio.sys and usbccgp.sys are built and on the card, and wait for that.
+- **USB audio**: done for the DesignWare host without a transaction translator (below, "USB audio on the
+  32-bit port"); a full speed device behind the hub of a Pi 2 or 3, and the xHCI of a Pi 4, are open.
 - **The Pi's own audio** as a WDM miniport (wavecyclic over the DMA of the PWM or the VCHIQ audio service) in
   place of the legacy bcmsound.sys: not started; msvad is the model.
 - A fresh 32-bit card and installation with these files (none made; the user holds full installs).
+**USB audio on the 32-bit port (2026-12-11): isochronous transfers in bcmusb.sys.** In the emulator (Pi 3,
+`-device usb-audio`, slot 2) QEMU's device is found, "USB Composite Device" (usbccgp.sys) and "USB Audio
+Device" (usbaudio.sys) run, the device is the first wave output, and a 1 second tone played to it arrives at
+the device whole (the wav file QEMU writes: 440 Hz for a second, no gap and no step in it; the buffer was
+done after 1100 ms of 1000). What it took, all in drivers\bcmusb:
+- **Isochronous pipes on the DesignWare core** (usbhost.c: UsbOpenIsoPipe, UsbStartIsoPipe, the frame number,
+  the start-of-frame interrupt while such a pipe is open) and **an engine for them in usbbus.c**, the first
+  thing of this driver that runs from the interrupt of the host: a request's packets go out one a frame from
+  the interrupt service routine (the halt of the channel starts the next packet; the start of a frame
+  starts one that could not go at a halt), a deferred routine hands requests to it four at a time and
+  completes them, requests that wait can be cancelled, a pipe is aborted, and closed when its interface
+  goes back to the setting without endpoints. The interrupt is the one of the hardware description
+  (KeyboardController, level 3 vector 9), shared with bcmeth.sys, connected at the first scan.
+  **QEMU's core moves a packet the moment its channel is started, whatever the frame**: without a count of
+  frames of its own the driver would have sent a second of sound in some milliseconds.
+- **The bus interface** XP's audio driver asks its device for (USB_BUS_INTERFACE_USBDI, IRP_MN_QUERY_INTERFACE)
+  and does not start without: the frame of the bus (QueryBusTime), as URB_FUNCTION_GET_CURRENT_FRAME_NUMBER
+  gives it now too.
+- **usbd.sys copied by text setup** (build/make-xptxtsetup.sh): the composite parent was installed and did
+  not load (problem code 39) because usbd.sys, which it imports, comes with a host controller's INF on a PC
+  and was on this system only after a USB disk had been installed.
+- SET_INTERFACE is sent for the setting 0 of an interface that has others (it was sent for the others only).
+**Not done, and what a Pi needs (none of it can be tried in the emulator):**
+- **A full speed device behind a high speed hub**, which is every sound device on a Pi 2 or 3 (the hub is on
+  the board): its packets have to go through the hub's transaction translator as split transactions.
+  bcmusb gives such a device no pipes at all (bulk neither); playing needs start-splits alone, recording
+  the complete-splits too. A Pi Zero or A+ (the device on the root port) has the path that was tried.
+- **The xHCI of a Pi 4**: isochronous endpoints in xhci.c (an endpoint context for them, isochronous TRBs,
+  rings longer than the 16 entries it has). Requests to such an endpoint are refused (STATUS_NOT_SUPPORTED).
+- Recording through an isochronous IN endpoint is written and untried (QEMU's device has no microphone).
+- Nothing of this has run on a board: the interrupt of the host on real hardware, a real device's timing.
 - **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
   handles, but x86-minded WDM drivers (this sample was one) take the translated resource for a port and
   call READ_PORT_UCHAR on it. IA64 keeps the port number and lets the HAL's port routines add the base of the

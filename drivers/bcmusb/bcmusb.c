@@ -171,6 +171,17 @@ typedef struct _DEVICE_EXTENSION {
     //
 
     KMUTEX HostLock;
+
+    //
+    // The interrupt of the host, as the hardware description gives it: none of this driver's own
+    // work waits for it, the isochronous pipes of usbbus.c do.
+    //
+
+    BOOLEAN HasInterrupt;
+    INTERFACE_TYPE InterruptInterface;
+    ULONG InterruptBus;
+    ULONG InterruptLevel;
+    ULONG InterruptVector;
 } DEVICE_EXTENSION, *PDEVICE_EXTENSION;
 
 //
@@ -1232,6 +1243,9 @@ typedef struct _CONFIGURATION {
     ULONG BusNumber;
     PHYSICAL_ADDRESS Memory[2];
     ULONG MemoryLength[2];
+    BOOLEAN HasInterrupt;
+    ULONG InterruptLevel;
+    ULONG InterruptVector;
 } CONFIGURATION, *PCONFIGURATION;
 
 static NTSTATUS
@@ -1267,6 +1281,11 @@ UsbConfigurationCallout(
             Configuration->Memory[Memory] = Partial->u.Memory.Start;
             Configuration->MemoryLength[Memory] = Partial->u.Memory.Length;
             Memory += 1;
+
+        } else if (Partial->Type == CmResourceTypeInterrupt && !Configuration->HasInterrupt) {
+            Configuration->HasInterrupt = TRUE;
+            Configuration->InterruptLevel = Partial->u.Interrupt.Level;
+            Configuration->InterruptVector = Partial->u.Interrupt.Vector;
         }
     }
 
@@ -1501,6 +1520,11 @@ Return Value:
         return STATUS_NO_SUCH_DEVICE;
     }
 
+    Extension->HasInterrupt = (BOOLEAN)(Configuration.HasInterrupt && Configuration.Interface == Internal);
+    Extension->InterruptInterface = Configuration.Interface;
+    Extension->InterruptBus = Configuration.BusNumber;
+    Extension->InterruptLevel = Configuration.InterruptLevel;
+    Extension->InterruptVector = Configuration.InterruptVector;
     FunctionHost = Extension;
     UsbBusInitialize(DriverObject, Adapter);
 
@@ -1894,6 +1918,106 @@ Return Value:
     Status = UsbDeviceInterrupt(&FunctionHost->Host, Device, Endpoint, Maximum, Interval, Toggle, Buffer, Length);
     KeReleaseMutex(&FunctionHost->HostLock, FALSE);
     return Status;
+}
+
+//
+// The isochronous endpoints of a function, for usbbus.c: a pipe is opened and closed with the lock
+// of the host; its packets are started and looked at from the interrupt service routine of
+// usbbus.c, which has the interrupt of the host from here, and touch the registers of the pipe's
+// own channel and the frame of the core alone.
+//
+
+BOOLEAN
+UsbFunctionOpenIsoPipe(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    OUT PUSB_PIPE Pipe
+    )
+{
+    BOOLEAN Opened;
+
+    if (FunctionHost == NULL) {
+        return FALSE;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    Opened = UsbOpenIsoPipe(&FunctionHost->Host, Device, Endpoint, In, Maximum, Pipe);
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Opened;
+}
+
+VOID
+UsbFunctionCloseIsoPipe(
+    IN PUSB_PIPE Pipe
+    )
+{
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    UsbCloseIsoPipe(&FunctionHost->Host, Pipe);
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+}
+
+VOID
+UsbFunctionStartIsoPipe(
+    IN PUSB_PIPE Pipe,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame
+    )
+{
+    UsbStartIsoPipe(&FunctionHost->Host, Pipe, Address, Length, OddFrame);
+}
+
+LONG
+UsbFunctionIsoPipeResult(
+    IN PUSB_PIPE Pipe
+    )
+{
+    return UsbIsoPipeResult(&FunctionHost->Host, Pipe);
+}
+
+ULONG
+UsbFunctionFrameNumber(
+    VOID
+    )
+{
+    return FunctionHost == NULL || FunctionHost->Host.Xhci ? 0 : UsbFrameNumber(&FunctionHost->Host);
+}
+
+BOOLEAN
+UsbFunctionFrameInterrupt(
+    VOID
+    )
+{
+    return UsbFrameInterrupt(&FunctionHost->Host);
+}
+
+BOOLEAN
+UsbFunctionRootIsHighSpeed(
+    VOID
+    )
+{
+    return (BOOLEAN)(FunctionHost != NULL && FunctionHost->Host.RootSpeed == SPEED_HIGH);
+}
+
+BOOLEAN
+UsbFunctionHostInterrupt(
+    OUT PINTERFACE_TYPE Interface,
+    OUT PULONG BusNumber,
+    OUT PULONG Level,
+    OUT PULONG Vector
+    )
+{
+    if (FunctionHost == NULL || !FunctionHost->HasInterrupt || FunctionHost->Host.Xhci) {
+        return FALSE;
+    }
+
+    *Interface = FunctionHost->InterruptInterface;
+    *BusNumber = FunctionHost->InterruptBus;
+    *Level = FunctionHost->InterruptLevel;
+    *Vector = FunctionHost->InterruptVector;
+    return TRUE;
 }
 
 //
