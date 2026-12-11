@@ -3351,3 +3351,27 @@ the Windows 2000 parser of the 32-bit port does not compile for 64 bits), and th
 Manager opens. It shows without a driver: the virtio disk controller of the rig (none exists), the floppy
 controller (code 10), `ROOT\SYSTEM\0001` and `ROOT\LEGACY_SERIAL` (not looked into). Window titles are not
 drawn under Luna in the windows seen (Explorer, Device Manager): not looked into.
+
+## ARM64: the drivers of the Pi build; what a board still needs (2026-12-11)
+
+bcmemmc, bcmeth, bcmusb, bcmvideo, bcmv3d, bcmwlan and bcmsound (with bcmsnd32.dll and soundlib) compile and link
+for ARM64 with nothing unresolved: a handful of pointer casts, `drivers\bcmsound\piarm64.h` for what the 64-bit
+headers leave out (the legacy routines of the HAL, which the HAL of ARM64 exports), V3D's cache flush through a
+new HAL export (HalFlushDcacheRange). None of it has run: QEMU's `virt` has none of these devices. Before a
+board:
+- **The hardware description.** Each driver reads where its device is (the revision of the board, the base of
+  the peripherals, DMA channels, flags: CM_BCMSOUND_DEVICE_DATA and its like) from the ARC configuration tree,
+  which the 32-bit port's own firmware builds (arcfw\arm\config.c, by asking the VideoCore through the mailbox)
+  and the loader hands to the kernel. The ARM64 loader is a UEFI program and builds no such entries: it has to,
+  on a Pi (to be told by the ACPI tables' OEM identifier or the SMBIOS strings of the Pi's UEFI firmware), with
+  the same data. Without them every one of the seven finds no device and unloads.
+- **Interrupts.** The drivers ask the HAL for a vector by the numbers of the 32-bit HAL's Internal bus. Whether
+  those are the GIC's numbers on a Pi 4 with the ARM64 HAL (which takes the GIC from the MADT) is not checked.
+  The Pi 5's peripherals are behind the RP1 on PCIe and are another machine for most of these drivers.
+- **Caches and DMA.** HalFlushIoBuffers did nothing on ARM64 (right for a virtual machine); it now flushes the
+  buffer of a DMA transfer or page read by its address (halmisc.c, halasm.asm), written without a board to run
+  it on. The 32-bit HAL's bounce buffers and its 1 GB limit for the DMA of the Pi 4's older devices have no
+  counterpart in the ARM64 HAL (HalAllocateCommonBuffer takes any memory below 4 GB).
+- **Memory that is not zero**: `A64KRN_RAMFILL=1` (above) before any board test.
+- The INFs of the Pi (drivers\inf\raspi*.inf) and the lines of TXTSETUP.SIF are still the 32-bit ones and name
+  the directory `arm`; text setup does not run on ARM64 yet.
