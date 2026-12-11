@@ -3375,3 +3375,25 @@ board:
 - **Memory that is not zero**: `A64KRN_RAMFILL=1` (above) before any board test.
 - The INFs of the Pi (drivers\inf\raspi*.inf) and the lines of TXTSETUP.SIF are still the 32-bit ones and name
   the directory `arm`; text setup does not run on ARM64 yet.
+
+## ARM64: the files setup registers that were not built, sorted (2026-12-11)
+
+Of the 73 names the second setup run could not register (setuperr.log), after this round:
+- **Built now and linking with nothing unresolved** (none is on the 32-bit card): qasf.dll, compatui.dll,
+  asctrls.ocx (the build takes the header name of an .odl from MKTYPLIB_FLAGS), tdc.ocx, tlntsvr.exe with
+  tlntsess.exe (compiled with the language level its using-declarations need), scardssp.dll, slbiop.dll; and
+  netsh.exe and devcon.exe, which setup does not register but the system lacked.
+- **Source there, not building**: slbcsp.dll and its library slbcci (the Cryptoflex smart card provider: the
+  templates of 1999 want some dozens of changes for this compiler; a first round, the missing typename, is
+  in); dxmrtp.dll and h323msp.dll (amrtpss.h, an interface header, is in no tree, and dxmrtp carries an STL
+  of its own that does not compile); dxtrans.dll, dsdmo.dll, diactfrm.dll, dpvacm.dll (above); mpgcodec.ax is
+  the FFmpeg filter of the 32-bit port, and FFmpeg is not built for ARM64 yet.
+- **Left out on purpose**: msxml.dll is Wine's on ARM64; iasrecst.dll, dx7vb.dll and dx8vb.dll (Visual Basic);
+  inetcfg.dll (the Internet Connection Wizard, excluded by the user); rsfsaps.dll and rsnotify.exe (Remote
+  Storage, a server feature).
+- **No source in any tree** (50): the Agent DLLs, the Jet and Oracle drivers of MDAC (deferred), the Visual
+  Basic run-times, the script host's DLLs (scrrun, scrobj, dispex, msscript, wshom, wshext, wshcon: Wine has
+  some of them, not taken), Windows Media and DRM (wmmfilt, drmstor, drmclien, asfsipc, dxmasf, encdec, the
+  MPEG-4 and ACELP codecs), DirectShow's qcap, qdvd and qdv, DirectPlay Voice, Removable Storage (ntmsmgr and
+  its programs), imapi.exe, dssenh.dll, txflog.dll, odbcconf.dll, sccbase.dll, plugin.ocx, csseqchk.dll.
+  The 32-bit card has none of these either.

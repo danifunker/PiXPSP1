@@ -1,0 +1,5 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/rsrcctrlr.h
+#crlf
+=1 1 163
++ResourceController<T>::operator typename ResourceController<T>::PrivateDummy const *() /* const */
+=1 165 112

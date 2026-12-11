@@ -1,0 +1,18 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/registrar.h
+#crlf
+=1 1 107
++    typedef typename CollectionType::iterator Iterator;
++    typedef typename CollectionType::value_type ValueType;
+=1 110 59
++typename Registrar<Key, T, Cmp>::EnrolleeType
+=1 170 24
++typename Registrar<Key, T, Cmp>::EnrolleeType
+=1 195 15
++typename Registrar<Key, T, Cmp>::ConstRegistryType &
+=1 211 90
++Registrar<Key, T, Cmp>::Discard(typename Registrar<Key, T, Cmp>::Iterator const &rit)
+=1 302 8
++Registrar<Key, T, Cmp>::RemoveEnrollee(typename Registrar<Key, T, Cmp>::Iterator const &rit)
+=1 311 5
++typename Registrar<Key, T, Cmp>::EnrolleeType
+=1 317 62

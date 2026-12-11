@@ -1,0 +1,7 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbscu/scuexc.h
+#crlf
+=1 1 201
++typename ExcTemplate<FC, CC>::CauseCode
+=1 203 13
++typename ExcTemplate<FC, CC>::ErrorCode
+=1 217 39
