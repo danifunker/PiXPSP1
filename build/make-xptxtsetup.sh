@@ -112,6 +112,15 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         sed -i -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" -e "/^tsbvcap\.\(sys\|inf\) *=/d" $O/$f
     done
     sed -i -e "/^11,,iasrecst\.dll,1/d" -e "/^11,,dx7vb\.dll,1/d" $O/syssetup.inf
+    # (and with the network adapter the port has a driver for where the CD has only binaries of Intel: the 8255x
+    # of a PCI bus, which is the adapter of the QEMU virt machine. drivers\inf\arm64\nete100x.inf and e100bex.sys of
+    # drivers\net\ms\e100bex, with lines of the layout as the INFs and drivers of the Pi have them, so that text
+    # setup copies them and the catalogs of the source hold them.)
+    cp /work/RASPI/drivers/inf/arm64/*.inf $O/
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^nete100x\.inf *=" $O/$f || sed -i "0,/^raspinet\.inf *=.*/s//&\nnete100x.inf = 1,,,,,,,20,0,0\r\ne100bex.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
+        grep -qi "^nete100x\.inf *=" $O/$f || { echo "   no line of raspinet.inf in $f to put nete100x.inf after"; exit 1; }
+    done
 fi
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
