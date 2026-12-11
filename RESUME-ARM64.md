@@ -213,6 +213,26 @@ hours on 2026-12-10; everything since is patched into `tmp/a64krn/disk.img`).
 Watch for: a driver that reaches registers through a non-volatile structure pointer (miscompiled, see
 GAPS); `IMAGE_FILE_MACHINE_IA64` or `_M_IA64` standing for "64-bit" (three found: icons, RTTI, themes).
 
+**2026-12-11, later. The Pi's drivers, the DLLs, the adapter in setup, signing, Luna's frame.**
+- The seven drivers of the Pi compile and link for ARM64 (`drivers/bcmsound/piarm64.h`; components
+  `drivers/raspi/<name>`); what a board still needs is in GAPS.md ("the Pi's drivers build").
+- The files setup could not register are sorted in GAPS.md ("the files setup registers that were not
+  built"): asctrls.ocx, tdc.ocx, tlntsvr.exe, scardssp.dll, slbiop.dll, netsh.exe build now; 50 have no source
+  in any tree; slbcsp.dll, dxmrtp.dll, h323msp.dll have source and do not build yet.
+- The 8255x adapter is in setup: `drivers/inf/arm64/nete100x.inf`, with `e100bex.sys`, gets layout and
+  txtsetup lines in the ARM64 block of `build/make-xptxtsetup.sh`, so the rig's catalogs hold both.
+- Signing checked on the installed disk with the policy XP itself defaults to (Warn; the HKLM value cannot be
+  set by hand, setupapi restores it): a catalog made by `tools/xpmakecat.pl`, added with `pixpcat add`; the
+  adapter removed with devcon and found again installed by itself from nete100x.inf, rank 0x2001 (trusted),
+  no prompt, "Driver is running". Two traps of that test: an INF read before its catalog is there keeps
+  "unsigned" in its .PNF (delete the PNF); and a Found New Hardware wizard that is open (the virtio disk has
+  no driver) holds every later installation until it is closed.
+- Luna's caption and frame were a white border fill on every window: ARCH-CASES.md, "Theme data: the parent
+  link". Fixed in uxtheme (loader.cpp.ntdiff) and on the test disk.
+- The user (2026-12-11): the WDM audio stack is to be built on ARM64 and then backported to the 32-bit
+  port. Not started. Still open as well: a run of setup with the policy not Ignore and no skip settings (the
+  user holds full installs), Box64 behind XP's WOW64, the virtio disk and the other flagged devices.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
