@@ -3397,3 +3397,28 @@ Of the 73 names the second setup run could not register (setuperr.log), after th
   MPEG-4 and ACELP codecs), DirectShow's qcap, qdvd and qdv, DirectPlay Voice, Removable Storage (ntmsmgr and
   its programs), imapi.exe, dssenh.dll, txflog.dll, odbcconf.dll, sccbase.dll, plugin.ocx, csseqchk.dll.
   The 32-bit card has none of these either.
+
+## The WDM audio stack builds for ARM64; DRM in the kernel (2026-12-11)
+
+Neither port built XP's WDM audio: the 32-bit port plays through its own legacy driver (bcmsound.sys with
+bcmsnd32.dll). The user asked for the WDM drivers on ARM64 and then on the 32-bit port. Built and linking
+with nothing unresolved on ARM64: portcls.sys (with its port and miniport libraries and stdunk), drmk.sys,
+drmkaud.sys, sysaudio.sys, kmixer.sys, splitter.sys, swmidi.sys, wdmaud.sys and wdmaud.drv, usbaudio.sys,
+the AC97 sample of the DDK (ac97smpl.sys: QEMU's AC97 is the Intel ICH it is written for), and of the
+kernel streaming filters mskssrv, mspclock, mspqm, mstee and swenum beside ks.sys and stream.sys.
+What it took: `&Class::Member` at 21 places of sysaudio; a forward declaration in kmixer's flocal.h; wdm.lib
+with the identifiers of wdmguid.lib, as XP's base\wdmdrv makes it (build/make-xpkernel.sh); DDK_TARGET_OS for
+the makefiles of DDK samples (build/srcmacro.sh).
+- **DRM in the kernel.** drmk.sys links `krm\lib\*\pkcryptk.lib`, the elliptic curve library of Microsoft's
+  DRM, which the XP and 2003 trees hold as binaries for i386, amd64 and ia64 and of which there is no source
+  anywhere. The port's `ported/drivers/wdm/audio/drm/krm/lib/pkcryptk.cpp` has the class and none of the
+  arithmetic: every operation fails. KRMStubs::initStream now looks at the result of PKdecrypt (the tree's
+  own comment notes it did not) and refuses the connection. Effect: DRM-protected audio is not played; the
+  user mode side of it (drmclien.dll, drmstor.dll) has no source either and is not on the port. Everything
+  else of drmk (content rights passed down the filter graph, which portcls calls for every stream) is XP's
+  code. To have it for real the library would have to be reverse engineered from the i386 binary.
+- **Not done yet:** nothing of this is installed or has made a sound. Still to do: the INFs (wdmaudio.inf,
+  ks.inf, wdma_usb.inf and one for the AC97 of QEMU) with layout lines, the user mode side checked
+  (wdmaud.drv is built; ksuser.dll, the audio service and mmsys.cpl exist), a test in QEMU (`-device AC97`
+  with `-audiodev wav`), a WDM miniport for the Pi's audio in place of bcmsound.sys or beside it, and the
+  same components on the 32-bit port.

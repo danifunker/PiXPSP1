@@ -1,0 +1,17 @@
+!IF 0
+
+pkcryptk.lib: the public key library of the kernel part of DRM (CDRMPKCrypto, krm\inc\pkcrypto.h).
+The XP and Server 2003 trees carry it as binary libraries for i386, amd64 and ia64 only, with no
+source. This is the port's for the other machines: see pkcryptk.cpp and GAPS.md.
+
+!ENDIF
+
+TARGETNAME=pkcryptk
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+
+INCLUDES=..;..\inc;$(BASEDIR)\public\ddk\inc
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE -D_KBLD
+
+SOURCES=pkcryptk.cpp

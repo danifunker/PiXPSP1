@@ -1,0 +1,9 @@
+#ntdiff nt/drivers/wdm/audio/sysaudio/clist.h
+#crlf
+=1 1 677
++	ListSingleDestroy::EnumerateList(&TYPE::Destroy);
+=1 679 140
++	ListDoubleDestroy::EnumerateList(&TYPE::Destroy);
+=1 820 252
++	ListMultiDestroy::EnumerateList(&TYPE::Destroy);
+=1 1073 7

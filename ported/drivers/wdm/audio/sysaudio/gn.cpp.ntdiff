@@ -1,0 +1,11 @@
+#ntdiff nt/drivers/wdm/audio/sysaudio/gn.cpp
+#crlf
+=1 1 80
++	lstStartNode.EnumerateList(&CStartNode::RemoveBypassPaths, this);
+=1 82 2
++	lstStartNode.EnumerateList(&CStartNode::RemoveConnectedStartNode, this);
++    }
++    lstStartInfo.EnumerateList(&CStartInfo::CreatePinInfoConnection, this);
+=1 87 17
++    lstStartInfo.EnumerateList(&CStartInfo::EnumStartInfo);
+=1 105 433
