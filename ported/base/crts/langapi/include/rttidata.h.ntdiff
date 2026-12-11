@@ -1,0 +1,24 @@
+#ntdiff nt/base/crts/langapi/include/rttidata.h
+#crlf
+=1 1 5
++// (the port: ARM64 with IA64 throughout this file. The records of run-time type information hold image-relative
++// offsets on every 64-bit machine of the compiler, not on IA64 alone: with pointers read out of them,
++// dynamic_cast faulted in every ARM64 program that used it, MMC first.)
++#if (defined(_M_IA64) || defined(_M_ARM64)) || defined(VERSP_P7)	/*IFSTRIP=IGN*/
+=1 7 5
++#if (defined(_M_IA64) || defined(_M_ARM64)) && !defined(VERSP_P7)
+=1 13 21
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 35 10
++#if (defined(_M_IA64) || defined(_M_ARM64)) && !defined(VERSP_P7)
+=1 46 16
++#if (defined(_M_IA64) || defined(_M_ARM64)) && !defined(VERSP_P7)
+=1 63 16
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 80 12
++#if (defined(_M_IA64) || defined(_M_ARM64)) && !defined(VERSP_P7)
+=1 93 14
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 108 40
++#if (defined(_M_IA64) || defined(_M_ARM64)) || defined(VERSP_P7)	/*IFSTRIP=IGN*/
+=1 149 2

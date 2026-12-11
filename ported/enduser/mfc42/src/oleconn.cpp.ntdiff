@@ -6,4 +6,8 @@
 +	int nIndex = (int)((LONG_PTR)pos - 1);
 +	pos = (POSITION)((LONG_PTR)pos + 1);
 +	if ((LONG_PTR)pos > m_pConnections->GetSize())
-=1 85 602
+=1 85 587
++		*(DWORD_PTR*)&cpc == m_xConnPtContainer.m_vtbl);
+=1 673 4
++	m_xConnPtContainer.m_vtbl = *(DWORD_PTR*)&cpc;
+=1 678 9

@@ -1,5 +1,43 @@
 #ntdiff vc6/VC98/MFC/SRC/FILECORE.CPP
 #crlf
-=1 1 70
+=1 1 66
++	m_hFile = (UINT_PTR)hFileNull;
+=1 68 3
 +CFile::CFile(INT_PTR hFile)
-=1 72 665
+=1 72 16
++	if (m_hFile != (UINT_PTR)hFileNull && m_bCloseOnDelete)
+=1 89 6
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 96 9
++	pFile->m_hFile = (UINT_PTR)hFile;
++	ASSERT(pFile->m_hFile != (UINT_PTR)hFileNull);
+=1 107 17
++	m_hFile = (UINT_PTR)hFileNull;
+=1 125 95
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 221 17
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 239 19
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 259 13
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 273 12
++	if (m_hFile == (UINT_PTR)hFileNull)
+=1 286 9
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
++
++	BOOL bError = FALSE;
++	if (m_hFile != (UINT_PTR)hFileNull)
+=1 299 2
++	m_hFile = (UINT_PTR)hFileNull;
+=1 302 10
++	if (m_hFile != (UINT_PTR)hFileNull)
+=1 313 3
++		m_hFile = (UINT_PTR)hFileNull;
+=1 317 7
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 325 8
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 334 8
++	ASSERT(m_hFile != (UINT_PTR)hFileNull);
+=1 343 394

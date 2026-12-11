@@ -1,5 +1,9 @@
 #ntdiff vc6/VC98/MFC/SRC/OLESVR1.CPP
 #crlf
-=1 1 189
+=1 1 183
++			pItem->NotifyClient(OLE_RENAMED, (DWORD_PTR)lpMoniker);
+=1 185 5
 +void COleServerDoc::NotifyAllItems(OLE_NOTIFICATION nCode, DWORD_PTR dwParam)
-=1 191 2851
+=1 191 1924
++	pThis->NotifyAllItems(OLE_RENAMED, (DWORD_PTR)lpMoniker);
+=1 2116 926

@@ -1,3 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINCTRL4.CPP
 #crlf
-=1 1 211
+=1 1 110
++	reps.dwParam = (DWORD_PTR)hMF;
+=1 112 100
