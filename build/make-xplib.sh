@@ -326,6 +326,10 @@ CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3
 # the for scope of the standard (CC_OPTS_BASE ... -Zc:wchar_t -Zc:forScope, base\crts\makefile), and yvals.h stops
 # without: "Native wchar_t must be defined". libcp.lib and libcpmt.lib, which compatui.dll links.)
 case $COMP in base/crts/crtw32/stdcpp/*) CLOPTS=$(echo "$CLOPTS" | sed "s/-Zc:wchar_t- -Zc:forScope-/-Zc:wchar_t -Zc:forScope/") ;; esac
+# (the Telnet server names the enumerators of a class at file scope, "using CDebugLevel::TRACE_DEBUGGING;", in
+# some thirty places: the compiler of XP took it, this one reads a using enum declaration and wants the
+# language of 2020 for it, where the line is allowed as it stands. The rest of its rules stay those of before.)
+case $COMP in net/tcpip/services/telnet/server/*) CLOPTS="$CLOPTS -std:c++20 -permissive" ;; esac
 
 # (the C run-time defines the functions the compiler has as intrinsics, memmove, wcslen, sqrt: none taken as
 # intrinsic there, as its own makefiles of NT 4.0 compile it for a RISC machine)
@@ -460,6 +464,10 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     for d in $SD $UD; do case $d in $O|$O/*) ;; */obj/$A) printf "%s\n" ${b}_p.c dlldata.c ${b}_i.c >> $d/.foreign; sort -u -o $d/.foreign $d/.foreign ;; esac; done
   fi
   mkdir -p $HD
+  # (the header of a type library source under the name MKTYPLIB_FLAGS gives it, "-h $(O)\iasctrls.h" of
+  # inetcore\setup\active\asctrls for asctrls.odl: its sources include that name)
+  HF=$HD/$b.h
+  if [ -n "$MKT" ]; then hn=$(macro MKTYPLIB_FLAGS | tr "\\\\" / | sed -n "s|.*[-/]h  *\([^ ]*\).*|\1|p" | head -1); [ -z "$hn" ] || HF=$HD/$(basename "$hn"); fi
   # (a type library the OLE of the host cannot write, MIDL2020: the interface once more without it,
   # -notlb; a component that carries the library as a resource then lacks it; or one in the writing of which
   # the OLE of the host dies, the processor of the emulator stopped: sapi.idl of enduser\speech\sapi\include)
@@ -481,7 +489,7 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     # importlib of another interface of the project finds it, safrdm.tlb of pchealth in helpctr\\target)
     TLBO=; [ -n "$tlb" ] || [ -z "$(macro MIDL_TLBDIR | tr -d " ")" ] || { TLBO="-tlb $(pdir MIDL_TLBDIR .)/$b.tlb"; mkdir -p $(pdir MIDL_TLBDIR .); }
     (cd $MD && bash /work/RASPI/tools/host.sh xpmidl -Zp8 $INCS -char unsigned -ms_ext -c_ext $OUTS $tlb $TLBO \
-       -header $HD/$b.h -cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE $CDEFS $(macro MIDL_FLAGS | tr -d "\"") $(macro MIDL_OPTIMIZATION) \
+       -header $HF -cpp_cmd /work/RASPI/obj/host/MIDLCPP.EXE $CDEFS $(macro MIDL_FLAGS | tr -d "\"") $(macro MIDL_OPTIMIZATION) \
        -no_stamp -nologo $MI $MF) < /dev/null > $DIR/$b.midl.log 2>&1 && ! grep -q "error MIDL\|fatal error" $DIR/$b.midl.log &&
       { ok=1; break; }
     grep -q "MIDL2020\|thumb_tr_translate_insn" $DIR/$b.midl.log || break
@@ -490,7 +498,7 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
   # (a cpp_quote that spans lines, the #define lists of filemgmt.idl: MIDL writes the line end of the
   # interface and its own, CR CR LF, after the backslash, which the compiler of XP took as a
   # continued line and this one does not)
-  [ ! -f $HD/$b.h ] || perl -0pi -e "s/\r\r\n/\r\n/g" $HD/$b.h
+  [ ! -f $HF ] || perl -0pi -e "s/\r\r\n/\r\n/g" $HF
   # (the type library also beside the header, in $(O): written with no /tlb it is in the directory MIDL ran in,
   # and a resource script of another directory takes it by ..\idl\$(O), script.tlb of iis\svcs\infocomm\log)
   [ -f $HD/$b.tlb ] || [ ! -f $MD/$b.tlb ] || cp $MD/$b.tlb $HD/$b.tlb
