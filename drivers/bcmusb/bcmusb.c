@@ -1933,17 +1933,19 @@ UsbFunctionOpenIsoPipe(
     IN ULONG Endpoint,
     IN BOOLEAN In,
     IN ULONG Maximum,
-    OUT PUSB_PIPE Pipe
+    OUT PUSB_PIPE Pipe,
+    OUT PULONG Split
     )
 {
     BOOLEAN Opened;
 
+    *Split = 0;
     if (FunctionHost == NULL) {
         return FALSE;
     }
 
     KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
-    Opened = UsbOpenIsoPipe(&FunctionHost->Host, Device, Endpoint, In, Maximum, Pipe);
+    Opened = UsbOpenIsoPipe(&FunctionHost->Host, Device, Endpoint, In, Maximum, Pipe, Split);
     KeReleaseMutex(&FunctionHost->HostLock, FALSE);
     return Opened;
 }
@@ -1975,6 +1977,29 @@ UsbFunctionIsoPipeResult(
     )
 {
     return UsbIsoPipeResult(&FunctionHost->Host, Pipe);
+}
+
+VOID
+UsbFunctionStartIsoSplit(
+    IN PUSB_PIPE Pipe,
+    IN ULONG Split,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame,
+    IN ULONG Position,
+    IN BOOLEAN Complete
+    )
+{
+    UsbStartIsoSplit(&FunctionHost->Host, Pipe, Split, Address, Length, OddFrame, Position, Complete);
+}
+
+LONG
+UsbFunctionIsoSplitResult(
+    IN PUSB_PIPE Pipe,
+    OUT PBOOLEAN More
+    )
+{
+    return UsbIsoSplitResult(&FunctionHost->Host, Pipe, More);
 }
 
 ULONG

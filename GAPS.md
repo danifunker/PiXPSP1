@@ -3559,9 +3559,27 @@ done after 1100 ms of 1000). What it took, all in drivers\bcmusb:
 - SET_INTERFACE is sent for the setting 0 of an interface that has others (it was sent for the others only).
 **Not done, and what a Pi needs (none of it can be tried in the emulator):**
 - **A full speed device behind a high speed hub**, which is every sound device on a Pi 2 or 3 (the hub is on
-  the board): its packets have to go through the hub's transaction translator as split transactions.
-  bcmusb gives such a device no pipes at all (bulk neither); playing needs start-splits alone, recording
-  the complete-splits too. A Pi Zero or A+ (the device on the root port) has the path that was tried.
+  the board): **written, never run on a board** (2026-12-11). Its packets go through the hub's transaction
+  translator as split transactions, from the same interrupt engine (usbhost.c UsbStartIsoSplit and
+  UsbIsoSplitResult; usbbus.c BusSplitNext and BusSplitDone): a packet begins in the first microframe of a
+  frame; going out it is sent in start splits of up to 188 bytes, one a microframe (all of it, or its
+  beginning, middle parts and end); coming in, a start split, then complete splits from the second
+  microframe on until its last part is here or the hub keeps it no longer. The core interrupts at every
+  microframe while such a pipe is open (8000 times a second, as the driver of Linux for this core does).
+  **Tried in the emulator with the core told to split for QEMU's device** (a line of test code, not in the
+  tree; QEMU's core ignores the split register and sends each part as a packet): the request of a second
+  completes in 1050 ms with packets in two parts, and with the part as long as a packet (QEMU's
+  device takes no packet of another length, so nothing of the two-part run reached its wav file) the sounds
+  of a logon, a tone of a second and the sound of the shutdown arrive without a gap or a step.
+  What no emulator shows: a real hub's answers (a start split that misses its microframe, a complete split
+  with nothing yet), the timing of eight interrupts a millisecond on a board, and recording (complete
+  splits). bcmusb still gives a device behind a translator no bulk pipes: a full speed disk there does not
+  work, as before.
+  **A fault of this work, found by that test:** the pipe structure (USB_PIPE) had been given a field; bcmeth.sys
+  has two such structures inside its own, was not rebuilt, and bcmusb cleared four bytes behind each: STOP
+  0x0000000A in bcmeth at every start. The structure is as it was; what the split path needs is kept in
+  usbbus.c. **USB_PIPE and the exports of bcmusb.sys are an interface between two drivers that are updated
+  separately.**
 - **The xHCI of a Pi 4: written, never run** (2026-12-11; no emulator has the controller behind this
   driver). xhci.c: an isochronous endpoint in the slot of its device (XhciIsoConfigure: the endpoint
   context, a ring of 64 TRBs that is the caller's memory), a packet as one isochronous TRB that goes as
