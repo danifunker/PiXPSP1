@@ -3313,3 +3313,41 @@ compiler). Not to be had from source:
 - **diactfrm.dll** (DirectInput's mapper dialog): links D3DX, of which the tree has only x86 libraries.
 - **dpvacm.dll** (DirectPlay Voice over ACM): its identifiers come from a library that includes the header
   of the Voxware codec, which is not in the tree.
+
+## ARM64: the first network adapter, and what it found (2026-12-10/11)
+
+**e100bex.sys**, Microsoft's sample miniport for the Intel 8255x (drivers\net\ms\e100bex), is the adapter of the
+emulator: QEMU has the chip (`-device i82559c`), and the tree has no other adapter with source that QEMU has.
+With it the installed ARM64 system takes its address by DHCP and answers a ping (seen 2026-12-11, QEMU with
+slirp). rndismp.sys and usb8023.sys (network over USB) build as well and are untried. What stood in the way,
+each a fault of its own:
+- **The build**: the drivers make a header of their WMI data with `wmimofck`, which the port never had:
+  base\wmi\mofcheck, a host tool like mofcomp (built in the 32-bit mirror, obj/host/WMIMOFCK.EXE), and the
+  three steps of makefile.def for a driver's .mof (build/make-xplib.sh, build/nmk.awk).
+- **The HAL, I/O ports**: a PCI device's ports are memory on this machine, and Plug and Play was told so by no
+  one: NDIS took the port number for an address. halpnp.c now gives the PCI bus a translator for ports.
+- **The HAL, scatter/gather**: HalpBuildScatterGatherList mapped the whole length of a transfer from the first
+  MDL of a chain; a packet of several buffers went out as its first 14 bytes and whatever lay behind them.
+  **hal\halarm\armdma.c of the 32-bit port has the same lines** (not changed on this branch; no driver of
+  the 32-bit card uses scatter/gather DMA with chained buffers, as far as is known).
+- **The compiler**: the driver acknowledges interrupts with "Status = Csr->ScbStatus & mask; Csr->ScbStatus =
+  Status" through a pointer that is not volatile, which the ARM64 compiler turned into a store of zero to
+  the low byte: nothing was acknowledged and the interrupt never ended. The registers are volatile now
+  (mp_def.h). **Any driver of the tree that reaches device registers through a plain structure pointer can be
+  miscompiled the same way**; those that use READ_REGISTER_x and WRITE_REGISTER_x are not affected. Not swept.
+- **The emulator, twice**: its model sets the MDI bit of the status after every PHY access, which the driver
+  never acknowledged (the mask now covers every cause, e100_557.h), and it wrote a received frame's count
+  without the EOF and F bits the chip sets and the driver insists on: `build/qemu/eepro100-rfd-eof.patch`,
+  applied to the private QEMU (pixp-build/qemu-slirp); the system QEMU is unpatched.
+- Not done: the driver and its INF are on the test disk by hand (net557ex.inf names no source disk, so the
+  first install asks for one and a cancelled install takes the file away again): a port INF with the
+  layout, and the catalog, are still to do. `netsh.exe` is not built on either port.
+
+Found on the way, and fixed: **dynamic_cast** (the run-time read the RTTI records as IA64 does only on IA64;
+every ARM64 program that used it faulted), **MFC** (the vtable placeholders and other pointers through DWORD),
+**msxml.dll** on ARM64 is Wine's dlls/msxml (it registers the classes MMC asks for and hands them to msxml3;
+the Windows 2000 parser of the 32-bit port does not compile for 64 bits), and the GUID libraries
+(oledb.lib had been overwritten by the import library of a DLL of the same name). With these, Device
+Manager opens. It shows without a driver: the virtio disk controller of the rig (none exists), the floppy
+controller (code 10), `ROOT\SYSTEM\0001` and `ROOT\LEGACY_SERIAL` (not looked into). Window titles are not
+drawn under Luna in the windows seen (Explorer, Device Manager): not looked into.
