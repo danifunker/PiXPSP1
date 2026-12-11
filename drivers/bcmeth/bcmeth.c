@@ -102,8 +102,8 @@ MoveFromShared(
     IN ULONG Length
     )
 {
-    volatile ULONG *Word = (volatile ULONG *)((ULONG)Source & ~3);
-    ULONG Skip = (ULONG)Source & 3;
+    volatile ULONG *Word = (volatile ULONG *)((ULONG_PTR)Source & ~(ULONG_PTR)3);
+    ULONG Skip = (ULONG)((ULONG_PTR)Source & 3);
     ULONG Value = *Word++ >> (Skip * 8);
     ULONG Left = 4 - Skip;
 

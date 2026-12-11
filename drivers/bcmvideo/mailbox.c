@@ -20,6 +20,7 @@ Abstract:
 --*/
 
 #include <ntddk.h>
+#include "..\bcmsound\piarm64.h"
 
 #define MAILBOX_READ        0x00
 #define MAILBOX_STATUS      0x18

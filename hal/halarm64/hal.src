@@ -10,6 +10,7 @@ EXPORTS
     HalDisableSystemInterrupt
     HalDisplayString
     HalEnableSystemInterrupt
+    HalFlushDcacheRange
     HalFlushIoBuffers
     HalGetBusDataByOffset
     HalGetDmaAlignmentRequirement

@@ -203,3 +203,41 @@ ExInterlockedPushEntryList (
     ExpUnlock(Lock, Enable);
     return First;
 }
+
+//
+// ExInterlockedIncrementLong, ExInterlockedDecrementLong and
+// ExInterlockedExchangeUlong of the headers (arm64.h, as ia64.h has them for
+// its machine): the lock of the caller is not taken, the operation is the
+// processor's own, and the result says whether the new value is negative,
+// zero or positive. Declared in the header from the start, and written only
+// on 2026-12-11, when the first driver that calls them was linked (bcmusb).
+//
+
+INTERLOCKED_RESULT
+ExArm64InterlockedIncrementLong (
+    IN PLONG Addend
+    )
+{
+    LONG Value = InterlockedIncrement(Addend);
+
+    return Value < 0 ? ResultNegative : (Value == 0 ? ResultZero : ResultPositive);
+}
+
+INTERLOCKED_RESULT
+ExArm64InterlockedDecrementLong (
+    IN PLONG Addend
+    )
+{
+    LONG Value = InterlockedDecrement(Addend);
+
+    return Value < 0 ? ResultNegative : (Value == 0 ? ResultZero : ResultPositive);
+}
+
+ULONG
+ExArm64InterlockedExchangeUlong (
+    IN PULONG Target,
+    IN ULONG Value
+    )
+{
+    return (ULONG)InterlockedExchange((PLONG)Target, (LONG)Value);
+}

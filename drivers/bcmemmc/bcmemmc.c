@@ -2074,7 +2074,7 @@ Return Value:
     // (and the control blocks of the DMA channel to 32 bytes)
     //
 
-    DeviceExtension->Property = (PULONG)(((ULONG)DeviceExtension->Property + 31) & ~31);
+    DeviceExtension->Property = (PULONG)(((ULONG_PTR)DeviceExtension->Property + 31) & ~(ULONG_PTR)31);
     DeviceExtension->ConfigWord = DeviceExtension->Property + UNCACHED_CONFIG / sizeof(ULONG);
     DeviceExtension->ControlBlocks = DeviceExtension->Property + UNCACHED_BLOCKS / sizeof(ULONG);
 

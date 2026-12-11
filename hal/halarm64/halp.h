@@ -284,6 +284,12 @@ HalpCleanDcacheRange (
     IN ULONG Length
     );
 
+VOID
+HalFlushDcacheRange (
+    IN PVOID BaseAddress,
+    IN ULONG Length
+    );
+
 PVOID
 HalpKdGetAcpiTablePhase0 (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock,

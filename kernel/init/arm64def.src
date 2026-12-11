@@ -1,6 +1,9 @@
     ExAcquireFastMutex
     ExReleaseFastMutex
     ExTryToAcquireFastMutex
+    ExArm64InterlockedIncrementLong
+    ExArm64InterlockedDecrementLong
+    ExArm64InterlockedExchangeUlong
     ExpInterlockedFlushSList
     ExInterlockedFlushSList = ExpInterlockedFlushSList
     ExpInterlockedPopEntrySList

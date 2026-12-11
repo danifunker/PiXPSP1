@@ -35,6 +35,7 @@ Environment:
 --*/
 
 #include "ntddk.h"
+#include "..\bcmsound\piarm64.h"
 #include "ntddkbd.h"
 #include "ntddmou.h"
 #include "kbdmou.h"
@@ -1360,7 +1361,7 @@ UsbMapRegisters(
     }
 
     if (AddressSpace != 0) {
-        return (PVOID)Translated.LowPart;
+        return (PVOID)(ULONG_PTR)Translated.QuadPart;
     }
 
     return MmMapIoSpace(Translated, Length, FALSE);
