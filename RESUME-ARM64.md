@@ -198,6 +198,20 @@ worked out from return addresses that must follow a call. `a64lib.sh` runs `nd.s
 changed working file back into its .ntdiff: restore the .ntdiff after temporary edits of such a file.
 The disk in `tmp/a64krn/disk.img` is the patched installed one (accounts User and Second added);
 `disk.installed.img` is the state right after setup.
+**2026-12-11, night. The user: finish the DLLs, then "get all of the drivers working, like sound and
+everything else"; then driver signing and pre-trust as on arm32 (after the drivers).** Done: compatui.dll
+(libcp.lib), Device Manager (MMC) opens, and the first network adapter works in QEMU: e100bex.sys on
+`-device i82559c`, DHCP and ping (GAPS.md, "the first network adapter", has the six faults it took; the test
+needs the private QEMU with slirp and build/qemu/eepro100-rfd-eof.patch). `devcon.exe` is built
+(base/pnp/tools/devcon) and on the test disk: `devcon status *` names each device with a problem.
+**Not started: the seven drivers of the Pi** (drivers/bcmemmc, bcmeth, bcmsound, bcmusb, bcmv3d, bcmvideo,
+bcmwlan: the only drivers of the 32-bit card ARM64 lacks; built there by build/build-nt.sh and
+build/make-driver.sh, 39,000 lines; they need a board or QEMU's raspi4b to be tried), sound in the emulator
+(neither port builds the WDM audio stack; QEMU has usb-audio, AC97, ES1370), a port INF and catalog for
+e100bex, the signing work, a fresh install with all of today's fixes (the user asked for none for some
+hours on 2026-12-10; everything since is patched into `tmp/a64krn/disk.img`).
+Watch for: a driver that reaches registers through a non-volatile structure pointer (miscompiled, see
+GAPS); `IMAGE_FILE_MACHINE_IA64` or `_M_IA64` standing for "64-bit" (three found: icons, RTTI, themes).
 
 ## Next steps, in order
 
