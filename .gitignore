@@ -1497,3 +1497,8 @@ kernel/rtl/arm64/chandler.c
 /ported/drivers/net/ms/e100bex/mp_def.h
 /ported/inetcore/datacab/tdc/tdcctl.h
 /ported/inetcore/datacab/tdc/tdcctl.cpp
+/ported/ds/security/csps/cryptoflex/slbcci/aconthelp.h
+/ported/ds/security/csps/cryptoflex/slbcci/v1card.cpp
+/ported/ds/security/csps/cryptoflex/slbcsp/registrar.h
+/ported/ds/security/csps/cryptoflex/slbcsp/rsrcctrlr.h
+/ported/ds/security/csps/cryptoflex/slbscu/scuexc.h
