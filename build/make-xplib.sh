@@ -546,6 +546,21 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
   echo "   pass 0: $d/$m0 ($t0)"
 done
+# (the binary MOF of a driver, by the two rules of makefile.def: a .mof of SOURCES through the C preprocessor
+# into $(O), and mofcomp -B of that into $(O)\x.bmf, which the makefile.inc of the driver takes for the header
+# of its WMI data (wmimofck) and its resource script includes: e100bex, rndismp)
+for s in $(macro SOURCES); do
+  case $s in *.[Mm][Oo][Ff]) ;; *) continue ;; esac
+  f=$(inview $s); b=$(basename "${f%.*}"); [ -f "$f" ] || continue
+  mkdir -p $O
+  cl -nologo -EP $CDEFS $INCS -Tc$f > $O/$b.mof 2> $W/mof.log || { cat $W/mof.log; fail0 "obj/$A/$b.mof"; }
+  # (as the rule has it: the MOF split into its neutral part and the localized one, the two put together
+  # again by wmimofck, and that compiled for WMI)
+  { bash /work/RASPI/tools/host.sh mofcomp -N:root\\wmi -Amendment:ms_409 -MFL:$O/MFL.MFL -MOF:$O/MOF.MOF $O/$b.mof &&
+    bash /work/RASPI/tools/host.sh wmimofck -y$O/MOF.MOF -z$O/MFL.MFL $O/MOFMFL.MOF &&
+    bash /work/RASPI/tools/host.sh mofcomp -WMI -B:$O/$b.bmf $O/MOFMFL.MOF; } > $W/mofcomp.log 2>&1 || { cat $W/mofcomp.log; fail0 "obj/$A/$b.bmf"; }
+  echo "   pass 0: obj/$A/$b.bmf"
+done
 # (before the targets of the makefile: its rules take the headers MIDL made, hsplit of shell\\published)
 if [ -n "$MK" ]; then
   for s in $(macro SOURCES) $(macro ${AU}_SOURCES); do
@@ -1474,7 +1489,7 @@ if [ -n "$WI" ] && [ $st -eq 0 ] && grep -qi "^POST_BUILD_CMD.*-section:\.rsrc,!
 # which the ARM kernel32 of Wine does not export. And the two tools that sign and check the modules of the Terminal
 # Services stack, tscrtadd.exe and tscrtvfy.exe: the post build step of XP, tscert.cmd, here build/make-xptscert.sh, with the imagehlp.dll of XP (and the msdbi60l.dll it imports) beside them: the digest of an
 # image is then computed by the code that checks it in Terminal Services; that of Wine gives another)
-case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_dll|admin/wmi/wbem/winmgmt/wbemcomn/comndll|termsrv/tscert/tscrtadd|termsrv/tscert/tscrtvfy|sdktools/debuggers/imagehlp/imagehlp|enduser/stuff/msdbi60l)
+case $COMP in admin/wmi/wbem/winmgmt/mofcompiler|admin/wmi/wbem/winmgmt/mofcomp_dll|admin/wmi/wbem/winmgmt/wbemcomn/comndll|termsrv/tscert/tscrtadd|termsrv/tscert/tscrtvfy|sdktools/debuggers/imagehlp/imagehlp|enduser/stuff/msdbi60l|base/wmi/mofcheck)
   if [ $st -eq 0 ] && [ -s $IMG/$NAME.$EXT ]; then
     HOSTD=/work/RASPI/obj/host; HN=$NAME.$EXT; [ "$EXT" = exe ] && HN=$(echo $NAME | tr a-z A-Z).EXE
     (cd $DIR && cl -nologo -c -O2 -Fohostilk.obj /work/RASPI/tools/hostilk.c > hostilk.err 2>&1) &&
