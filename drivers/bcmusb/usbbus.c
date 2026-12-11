@@ -31,9 +31,13 @@ Abstract:
     ("Isochronous transfers on the xHCI"): written without a board to run it
     on.
 
-    What is not there yet: isochronous endpoints of a device behind a
-    transaction translator on the DesignWare core (a full speed device on
-    the hub of a Pi 2 or 3), writing to an interrupt endpoint, power
+    A full speed device behind a high speed hub on the DesignWare core (any
+    sound device on a Pi 2 or 3, whose hub is on the board) has its packets
+    go through the transaction translator of the hub as split transactions,
+    from the same interrupt: written without a board to run it on, its
+    order of things tried in the emulator with the core told to split.
+
+    What is not there yet: writing to an interrupt endpoint, power
     management.
 
     The parent of the children is the keyboard controller of the hardware
@@ -110,7 +114,17 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_READ_FAILURES       100             // reads that fail in a row before the waiting read is given the error
 #define BUS_ISO_PIPES           4               // isochronous pipes open at once, of all the children
 #define BUS_ISO_RING            4               // requests of a pipe the interrupt has at once
-#define BUS_ISO_BUFFER          1024            // a packet: 1023 bytes at most at full speed
+#define BUS_ISO_BUFFER          2048            // a packet: 1023 bytes at most at full speed; the parts of one that
+                                                // comes through a transaction translator, each at a word
+#define BUS_SPLIT_DATA          USB_SPLIT_DATA  // a part of a packet in a split transaction
+#define BUS_SPLIT_ROOM          192             // the room of a part that comes
+#define BUS_SPLIT_PARTS         8
+#define BUS_SPLIT_FIRST_COMPLETE 2              // microframes from the start split to the first complete split
+#define BUS_SPLIT_WINDOW        7               // and to the last
+#define BUS_STAGE_NONE          0               // of a pipe through a translator: between packets,
+#define BUS_STAGE_OUT           1               // sending the parts of one,
+#define BUS_STAGE_IN_START      2               // the start split of one that comes is out,
+#define BUS_STAGE_IN_COMPLETE   3               // fetching its parts
 #define BUS_XISO_TRBS           64              // the ring of an isochronous endpoint on the xHCI
 #define BUS_XISO_SLOTS          48              // its packets under way at once, each with a buffer
 #define BUS_XISO_REQUESTS       8               // and the requests they are of
@@ -207,6 +221,19 @@ typedef struct _BUS_ISO {
     ULONG Period;                               // frames of the core from one packet to the next
     ULONG LastFrame;                            // the frame the last packet was started for
     ULONG PacketLength;                         // of the packet on the channel
+
+    //
+    // Through a transaction translator (of the interrupt): the stage of the packet, the microframe
+    // it began in, what of it went or came, and the parts that came.
+    //
+
+    ULONG Split;                                // the hub and port of the translator, or 0
+    UCHAR Stage;
+    UCHAR Parts;
+    ULONG PacketFrame;
+    ULONG PartDone;
+    ULONG PartLength;
+    USHORT PartLengths[BUS_SPLIT_PARTS];
     ULONG Head;                                 // of the interrupt
     ULONG Limit;                                // of the interrupt: the ring is filled up to here
     ULONG Tail;                                 // under Lock
@@ -1651,6 +1678,290 @@ BusIsoPacketLength (
 }
 
 static VOID
+BusIsoFinishPacket (
+    IN PBUS_ISO Iso,
+    IN BOOLEAN Success,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    A packet of the request at the head of a pipe is over: its result goes
+    into the request, and a request whose last packet it was is left to the
+    deferred routine. At the level of the interrupt.
+
+--*/
+
+{
+    PBUS_ISO_REQUEST Request = &Iso->Ring[Iso->Head % BUS_ISO_RING];
+    PURB Urb = Request->Urb;
+    PUSBD_ISO_PACKET_DESCRIPTOR Packet = &Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet];
+
+    if (!Success) {
+        Packet->Status = USBD_STATUS_DEV_NOT_RESPONDING;
+        Packet->Length = 0;
+        Request->Errors += 1;
+
+    } else {
+        Packet->Status = USBD_STATUS_SUCCESS;
+        if (Iso->Pipe->EndpointAddress & 0x80) {
+            Packet->Length = Length;
+        }
+    }
+
+    Request->Packet += 1;
+    if (Request->Packet >= Urb->UrbIsochronousTransfer.NumberOfPackets) {
+        Urb->UrbIsochronousTransfer.ErrorCount = Request->Errors;
+        Urb->UrbHeader.Status = Request->Errors >= Urb->UrbIsochronousTransfer.NumberOfPackets ?
+                                USBD_STATUS_ISOCH_REQUEST_FAILED : USBD_STATUS_SUCCESS;
+
+        Iso->Head += 1;
+        KeInsertQueueDpc(&Iso->Dpc, NULL, NULL);
+    }
+}
+
+static VOID
+BusSplitFinishIn (
+    IN PBUS_ISO Iso,
+    IN BOOLEAN Success
+    )
+
+/*++
+
+Routine Description:
+
+    A packet that came through a transaction translator is over: its parts,
+    each of which came to a place of its own in the buffer, go to the request
+    one behind the other.
+
+--*/
+
+{
+    PBUS_ISO_REQUEST Request = &Iso->Ring[Iso->Head % BUS_ISO_RING];
+    PUCHAR To = Request->Data + Request->Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet].Offset;
+    ULONG Total = 0;
+    ULONG Length;
+    ULONG Part;
+
+    for (Part = 0; Success && Part < Iso->Parts; Part += 1) {
+        Length = Iso->PartLengths[Part];
+        if (Total + Length > Iso->PacketLength) {
+            Length = Iso->PacketLength - Total;
+        }
+
+        if (Length != 0) {
+            RtlCopyMemory(To + Total, Iso->Buffer + Part * BUS_SPLIT_ROOM, Length);
+        }
+
+        Total += Length;
+    }
+
+    Iso->Stage = BUS_STAGE_NONE;
+    BusIsoFinishPacket(Iso, Success, Total);
+}
+
+static VOID
+BusSplitNext (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    The next split transaction of a pipe through a transaction translator
+    started, if its microframe has come. A packet begins in the first
+    microframe of a frame, one frame after the packet before it: going out,
+    start splits with its parts, one in each microframe from there; coming
+    in, a start split, and from the second microframe after it complete
+    splits, one a microframe, until its last part is here or the time the
+    hub keeps it is over. At the level of the interrupt.
+
+--*/
+
+{
+    PBUS_ISO_REQUEST Request;
+    BOOLEAN In = (BOOLEAN)((Iso->Pipe->EndpointAddress & 0x80) != 0);
+    ULONG Target = BusFrame + 1;
+    ULONG Units = 1 << BusFrameShift;
+    ULONG Position;
+    ULONG Length;
+    PURB Urb;
+
+    if (Iso->Stage == BUS_STAGE_NONE) {
+        if (Iso->Head == Iso->Limit || (LONG)(Target - (Iso->PacketFrame + Units)) < 0 || (Target & (Units - 1)) != 0) {
+            return;
+        }
+
+        Request = &Iso->Ring[Iso->Head % BUS_ISO_RING];
+        Urb = Request->Urb;
+        if (Request->Packet == 0) {
+            Urb->UrbIsochronousTransfer.StartFrame = Target >> BusFrameShift;
+        }
+
+        Length = BusIsoPacketLength(Urb, Request->Packet);
+        if (Length > Iso->Pipe->MaximumPacket) {
+            Length = Iso->Pipe->MaximumPacket;
+        }
+
+        if (Length > BUS_SPLIT_PARTS * BUS_SPLIT_DATA) {
+            Length = BUS_SPLIT_PARTS * BUS_SPLIT_DATA;
+        }
+
+        Iso->PacketLength = Length;
+        Iso->PacketFrame = Target;
+        Iso->PartDone = 0;
+        Iso->Parts = 0;
+        if (In) {
+            Iso->Stage = BUS_STAGE_IN_START;
+            Iso->PartLength = BUS_SPLIT_DATA;
+            Iso->LastFrame = Target;
+            Iso->Busy = TRUE;
+            UsbFunctionStartIsoSplit(&Iso->Pipe->Pipe, Iso->Split, Iso->BufferLogical.LowPart, BUS_SPLIT_DATA,
+                                     (BOOLEAN)((Target & 1) != 0), USB_SPLIT_ALL, FALSE);
+
+            return;
+        }
+
+        if (Length != 0) {
+            RtlCopyMemory(Iso->Buffer, Request->Data + Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet].Offset, Length);
+        }
+
+        Iso->Stage = BUS_STAGE_OUT;
+
+    } else if ((LONG)(Target - (Iso->LastFrame + 1)) < 0) {
+
+        //
+        // One transaction a microframe.
+        //
+
+        return;
+    }
+
+    if (Iso->Stage == BUS_STAGE_OUT) {
+        Length = Iso->PacketLength - Iso->PartDone;
+        if (Length > BUS_SPLIT_DATA) {
+            Length = BUS_SPLIT_DATA;
+        }
+
+        Position = Iso->PartDone == 0 ? (Length == Iso->PacketLength ? USB_SPLIT_ALL : USB_SPLIT_BEGIN) :
+                   Iso->PartDone + Length == Iso->PacketLength ? USB_SPLIT_END : USB_SPLIT_MIDDLE;
+
+        Iso->PartLength = Length;
+        Iso->LastFrame = Target;
+        Iso->Busy = TRUE;
+        UsbFunctionStartIsoSplit(&Iso->Pipe->Pipe, Iso->Split, Iso->BufferLogical.LowPart + Iso->PartDone, Length,
+                                 (BOOLEAN)((Target & 1) != 0), Position, FALSE);
+
+        return;
+    }
+
+    if (Iso->Stage == BUS_STAGE_IN_COMPLETE) {
+        if (Target - Iso->PacketFrame < BUS_SPLIT_FIRST_COMPLETE) {
+            return;
+        }
+
+        if (Target - Iso->PacketFrame > BUS_SPLIT_WINDOW || Iso->Parts >= BUS_SPLIT_PARTS) {
+
+            //
+            // The hub has it no longer: what came of it is the packet, nothing is none.
+            //
+
+            BusSplitFinishIn(Iso, (BOOLEAN)(Iso->Parts != 0));
+            return;
+        }
+
+        Iso->PartLength = BUS_SPLIT_DATA;
+        Iso->LastFrame = Target;
+        Iso->Busy = TRUE;
+        UsbFunctionStartIsoSplit(&Iso->Pipe->Pipe, Iso->Split, Iso->BufferLogical.LowPart + Iso->Parts * BUS_SPLIT_ROOM, BUS_SPLIT_DATA,
+                                 (BOOLEAN)((Target & 1) != 0), USB_SPLIT_ALL, TRUE);
+    }
+}
+
+static VOID
+BusSplitDone (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    The split transaction on the channel of a pipe is over. At the level of
+    the interrupt.
+
+--*/
+
+{
+    BOOLEAN More;
+    LONG Result = UsbFunctionIsoSplitResult(&Iso->Pipe->Pipe, &More);
+    ULONG Units = 1 << BusFrameShift;
+
+    Iso->Busy = FALSE;
+    switch (Iso->Stage) {
+    case BUS_STAGE_OUT:
+        if (Result == XFER_NAK && BusFrame + 2 - Iso->PacketFrame < Units) {
+
+            //
+            // It missed its microframe, and the frame has more: the part again.
+            //
+
+            return;
+        }
+
+        if (Result < 0) {
+            Iso->Stage = BUS_STAGE_NONE;
+            BusIsoFinishPacket(Iso, FALSE, 0);
+            return;
+        }
+
+        Iso->PartDone += Iso->PartLength;
+        if (Iso->PartDone >= Iso->PacketLength) {
+            Iso->Stage = BUS_STAGE_NONE;
+            BusIsoFinishPacket(Iso, TRUE, 0);
+        }
+
+        return;
+
+    case BUS_STAGE_IN_START:
+        if (Result < 0) {
+            Iso->Stage = BUS_STAGE_NONE;
+            BusIsoFinishPacket(Iso, FALSE, 0);
+            return;
+        }
+
+        Iso->Stage = BUS_STAGE_IN_COMPLETE;
+        return;
+
+    case BUS_STAGE_IN_COMPLETE:
+        if (Result == XFER_NAK) {
+
+            //
+            // Nothing yet: again in the next microframe, while the hub keeps the packet (BusSplitNext).
+            //
+
+            return;
+        }
+
+        if (Result < 0) {
+            BusSplitFinishIn(Iso, FALSE);
+            return;
+        }
+
+        Iso->PartLengths[Iso->Parts] = (USHORT)Result;
+        Iso->Parts += 1;
+        if (!More || Result == 0) {
+            BusSplitFinishIn(Iso, TRUE);
+        }
+
+        return;
+    }
+}
+
+static VOID
 BusIsoNext (
     IN PBUS_ISO Iso
     )
@@ -1670,7 +1981,16 @@ Routine Description:
     ULONG Length;
     PURB Urb;
 
-    if (!Iso->Running || Iso->Busy || Iso->Head == Iso->Limit) {
+    if (!Iso->Running || Iso->Busy) {
+        return;
+    }
+
+    if (Iso->Split) {
+        BusSplitNext(Iso);
+        return;
+    }
+
+    if (Iso->Head == Iso->Limit) {
         return;
     }
 
@@ -1713,50 +2033,36 @@ BusIsoPacketDone (
 
 Routine Description:
 
-    The packet on the channel of a pipe is over: its result goes into its
-    request, and a request whose last packet it was is left to the deferred
-    routine. At the level of the interrupt.
+    What was on the channel of a pipe is over: a packet, or a split
+    transaction of one. At the level of the interrupt.
 
 --*/
 
 {
     PBUS_ISO_REQUEST Request = &Iso->Ring[Iso->Head % BUS_ISO_RING];
     PURB Urb = Request->Urb;
-    PUSBD_ISO_PACKET_DESCRIPTOR Packet = &Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet];
-    LONG Result = UsbFunctionIsoPipeResult(&Iso->Pipe->Pipe);
-    ULONG Length;
+    LONG Result;
+    ULONG Length = 0;
 
+    if (Iso->Split) {
+        BusSplitDone(Iso);
+        return;
+    }
+
+    Result = UsbFunctionIsoPipeResult(&Iso->Pipe->Pipe);
     Iso->Busy = FALSE;
-    if (Result < 0) {
-        Packet->Status = USBD_STATUS_DEV_NOT_RESPONDING;
-        Packet->Length = 0;
-        Request->Errors += 1;
+    if (Result >= 0 && (Iso->Pipe->EndpointAddress & 0x80)) {
+        Length = (ULONG)Result;
+        if (Length > Iso->PacketLength) {
+            Length = Iso->PacketLength;
+        }
 
-    } else {
-        Packet->Status = USBD_STATUS_SUCCESS;
-        if (Iso->Pipe->EndpointAddress & 0x80) {
-            Length = (ULONG)Result;
-            if (Length > Iso->PacketLength) {
-                Length = Iso->PacketLength;
-            }
-
-            if (Length != 0) {
-                RtlCopyMemory(Request->Data + Packet->Offset, Iso->Buffer, Length);
-            }
-
-            Packet->Length = Length;
+        if (Length != 0) {
+            RtlCopyMemory(Request->Data + Urb->UrbIsochronousTransfer.IsoPacket[Request->Packet].Offset, Iso->Buffer, Length);
         }
     }
 
-    Request->Packet += 1;
-    if (Request->Packet >= Urb->UrbIsochronousTransfer.NumberOfPackets) {
-        Urb->UrbIsochronousTransfer.ErrorCount = Request->Errors;
-        Urb->UrbHeader.Status = Request->Errors >= Urb->UrbIsochronousTransfer.NumberOfPackets ?
-                                USBD_STATUS_ISOCH_REQUEST_FAILED : USBD_STATUS_SUCCESS;
-
-        Iso->Head += 1;
-        KeInsertQueueDpc(&Iso->Dpc, NULL, NULL);
-    }
+    BusIsoFinishPacket(Iso, (BOOLEAN)(Result >= 0), Length);
 }
 
 static BOOLEAN
@@ -2549,6 +2855,7 @@ BusIsoRun (
     Iso->Head = 0;
     Iso->Limit = 0;
     Iso->Busy = FALSE;
+    Iso->Stage = BUS_STAGE_NONE;
     Iso->Running = TRUE;
     return TRUE;
 }
@@ -2781,7 +3088,7 @@ Routine Description:
     Iso->Buffer = HalAllocateCommonBuffer(BusAdapter, BUS_ISO_BUFFER, &Iso->BufferLogical, FALSE);
     if (Iso->Buffer == NULL ||
         !UsbFunctionOpenIsoPipe(Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
-                                Pipe->MaximumPacket, &Pipe->Pipe)) {
+                                Pipe->MaximumPacket, &Pipe->Pipe, &Iso->Split)) {
 
         if (Iso->Buffer != NULL) {
             HalFreeCommonBuffer(BusAdapter, BUS_ISO_BUFFER, Iso->BufferLogical, Iso->Buffer, FALSE);
@@ -2804,6 +3111,7 @@ Routine Description:
     KeInitializeSpinLock(&Iso->Lock);
     InitializeListHead(&Iso->Pending);
     KeInitializeDpc(&Iso->Dpc, BusIsoDpc, Iso);
+    Iso->PacketFrame = 0;
     Iso->Pipe = Pipe;
     Iso->Closing = FALSE;
     Iso->Tail = 0;

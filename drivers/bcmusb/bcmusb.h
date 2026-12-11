@@ -112,7 +112,8 @@ UsbFunctionOpenIsoPipe(
     IN ULONG Endpoint,
     IN BOOLEAN In,
     IN ULONG Maximum,
-    OUT PUSB_PIPE Pipe
+    OUT PUSB_PIPE Pipe,
+    OUT PULONG Split
     );
 
 VOID
@@ -131,6 +132,23 @@ UsbFunctionStartIsoPipe(
 LONG
 UsbFunctionIsoPipeResult(
     IN PUSB_PIPE Pipe
+    );
+
+VOID
+UsbFunctionStartIsoSplit(
+    IN PUSB_PIPE Pipe,
+    IN ULONG Split,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame,
+    IN ULONG Position,
+    IN BOOLEAN Complete
+    );
+
+LONG
+UsbFunctionIsoSplitResult(
+    IN PUSB_PIPE Pipe,
+    OUT PBOOLEAN More
     );
 
 ULONG

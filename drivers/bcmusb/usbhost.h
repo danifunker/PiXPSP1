@@ -418,7 +418,8 @@ UsbOpenIsoPipe(
     IN ULONG Endpoint,
     IN BOOLEAN In,
     IN ULONG Maximum,
-    OUT PUSB_PIPE Pipe
+    OUT PUSB_PIPE Pipe,
+    OUT PULONG Split
     );
 
 VOID
@@ -440,6 +441,42 @@ LONG
 UsbIsoPipeResult(
     IN PUSB_HOST Host,
     IN PUSB_PIPE Pipe
+    );
+
+//
+// An isochronous pipe of a full speed device behind a high speed hub (the
+// Split UsbOpenIsoPipe gave is not 0: the hub and port of the translator; it
+// is not kept in the pipe, whose form the function drivers built before
+// have): its packets go through the transaction translator
+// of the hub as split transactions, each in a microframe. Going out, a packet
+// is sent in start splits of up to USB_SPLIT_DATA bytes, the whole of it in
+// one, or its beginning, middle parts and end; coming in, a start split asks
+// for it and complete splits fetch it, a part each.
+//
+
+#define USB_SPLIT_DATA          188
+#define USB_SPLIT_MIDDLE        0
+#define USB_SPLIT_END           1
+#define USB_SPLIT_BEGIN         2
+#define USB_SPLIT_ALL           3
+
+VOID
+UsbStartIsoSplit(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe,
+    IN ULONG Split,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame,
+    IN ULONG Position,
+    IN BOOLEAN Complete
+    );
+
+LONG
+UsbIsoSplitResult(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe,
+    OUT PBOOLEAN More
     );
 
 ULONG

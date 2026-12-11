@@ -283,8 +283,12 @@ as components `drivers/raspi/<name>` (`scratch/a32/a32lib.sh drivers/raspi/bcmus
 the NT 4.0 era script and does not find its trees any more). Test: `VM=2 QNET="-netdev user,id=n0 -device
 usb-net,netdev=n0 -audiodev wav,id=a0,path=... -device usb-audio,audiodev=a0" bash scratch/vm/cmds.sh TAG
 "c:\t40.cmd@150"`. Isochronous endpoints on the xHCI of a Pi 4 are written (xhci.c XhciIso*, usbbus.c BusXiso*)
-and have never run: GAPS.md says what a board has to show. **Open, hardware only:** that board test, split
-transactions for a full speed device behind the hub of a Pi 2/3, a first run of any of it on a board.
+and have never run: GAPS.md says what a board has to show. Split transactions for a full speed device behind
+the hub of a Pi 2/3 are written too (usbhost.c UsbStartIsoSplit, usbbus.c BusSplit*), their order of things
+tried in the emulator by forcing the split path (one line in UsbOpenIsoPipe that sets *Split; BUS_SPLIT_DATA
+192 so that QEMU's device takes the parts). **USB_PIPE must not change: bcmeth.sys embeds it** (a field added
+to it gave STOP 0xA in bcmeth). **Open, hardware only:** a first run of each of the three paths on a board
+(Pi Zero/A+ direct, Pi 2/3 hub, Pi 4 xHCI); no card or update has these drivers yet.
 
 ## Next steps, in order
 

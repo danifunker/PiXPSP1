@@ -2630,7 +2630,8 @@ UsbOpenIsoPipe(
     IN ULONG Endpoint,
     IN BOOLEAN In,
     IN ULONG Maximum,
-    OUT PUSB_PIPE Pipe
+    OUT PUSB_PIPE Pipe,
+    OUT PULONG Split
     )
 
 /*++
@@ -2640,8 +2641,9 @@ Routine Description:
     This routine gives an isochronous endpoint of a device a free channel,
     which interrupts when it halts, and lets the core interrupt at the start
     of every frame while such a pipe is open: its owner sends or takes one
-    packet a frame from its interrupt service routine (UsbStartIsoPipe). As a
-    bulk pipe, not for a device behind a transaction translator or an xHCI.
+    packet a frame from its interrupt service routine (UsbStartIsoPipe), or,
+    of a device behind a transaction translator, the split transactions of
+    one (UsbStartIsoSplit). Not for a device of an xHCI.
 
 Arguments:
 
@@ -2657,6 +2659,9 @@ Arguments:
 
     Pipe - Receives the pipe.
 
+    Split - Receives 0, or the hub and port of the transaction translator
+        the device is behind, for UsbStartIsoSplit.
+
 Return Value:
 
     TRUE if the pipe was opened, else FALSE.
@@ -2664,8 +2669,30 @@ Return Value:
 --*/
 
 {
-    if (!UsbOpenPipe(Host, Index, Endpoint, In, Maximum, Pipe)) {
+    PUSB_DEVICE Device = &Host->Devices[Index];
+    UCHAR TtAddress;
+    BOOLEAN Opened;
+
+    *Split = 0;
+    if (Host->Xhci || Index >= USB_MAXIMUM_DEVICES || !Device->Present) {
         return FALSE;
+    }
+
+    //
+    // A device behind a transaction translator gets a channel as any other, and the hub and port
+    // of the translator for its split transactions.
+    //
+
+    TtAddress = Device->TtAddress;
+    Device->TtAddress = 0;
+    Opened = UsbOpenPipe(Host, Index, Endpoint, In, Maximum, Pipe);
+    Device->TtAddress = TtAddress;
+    if (!Opened) {
+        return FALSE;
+    }
+
+    if (TtAddress != 0) {
+        *Split = HCSPLT_SPLTENA | ((ULONG)TtAddress << HCSPLT_HUBADDR_SHIFT) | Device->TtPort;
     }
 
     Pipe->Character = (Pipe->Character & ~(3 << HCCHAR_EPTYPE_SHIFT)) | (EPTYPE_ISOCHRONOUS << HCCHAR_EPTYPE_SHIFT);
@@ -2856,4 +2883,128 @@ Return Value:
     WRITE_REG(Host, GINTSTS, GINTSTS_SOF);
     MEMORY_BARRIER();
     return TRUE;
+}
+
+VOID
+UsbStartIsoSplit(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe,
+    IN ULONG Split,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame,
+    IN ULONG Position,
+    IN BOOLEAN Complete
+    )
+
+/*++
+
+Routine Description:
+
+    This routine starts one split transaction of an isochronous pipe through
+    a transaction translator, for the microframe of the parity given: a
+    start split (going out, with a part of the packet; coming in, with
+    none) or a complete split (coming in: a part of the packet).
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Pipe - Supplies the pipe.
+
+    Split - Supplies the hub and port of the transaction translator, as
+        UsbOpenIsoPipe gave them.
+
+    Address - Supplies the bus address of the buffer, aligned to a word.
+
+    Length - Supplies the length of the part sent, or the room for the part
+        that comes.
+
+    OddFrame - Supplies TRUE for an odd microframe.
+
+    Position - Supplies the part of the packet a start split going out
+        carries (USB_SPLIT_).
+
+    Complete - Supplies TRUE for a complete split.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    ULONG Channel = Pipe->Channel;
+
+    Pipe->Packets = 1;
+    Pipe->Length = Length;
+    WRITE_REG(Host, CHANNEL(HCSPLT, Channel),
+              Split | (Pipe->In ? HCSPLT_XACTPOS_ALL : (Position & 3) << 14) | (Complete ? HCSPLT_COMPSPLT : 0));
+
+    WRITE_REG(Host, CHANNEL(HCTSIZ, Channel),
+              ((ULONG)PID_DATA0 << HCTSIZ_PID_SHIFT) | (1 << HCTSIZ_PKTCNT_SHIFT) | Length);
+
+    WRITE_REG(Host, CHANNEL(HCDMA, Channel), Address);
+    WRITE_REG(Host, CHANNEL(HCINT, Channel), HCINT_ALL);
+    MEMORY_BARRIER();
+    WRITE_REG(Host, CHANNEL(HCCHAR, Channel), Pipe->Character | (OddFrame ? HCCHAR_ODDFRM : 0) | HCCHAR_CHENA);
+}
+
+LONG
+UsbIsoSplitResult(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe,
+    OUT PBOOLEAN More
+    )
+
+/*++
+
+Routine Description:
+
+    This routine gives the result of the split transaction an isochronous
+    pipe halted at (UsbPipeHalted). A start split went (the core has the
+    acknowledgement of having sent it) or missed its microframe; a complete
+    split brought a part of the packet, the last one or not, or the hub had
+    none yet.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Pipe - Supplies the pipe.
+
+    More - Receives TRUE if a complete split brought a part that is not the
+        last of its packet.
+
+Return Value:
+
+    The length moved; XFER_NAK if the transaction is to be tried again in
+    the next microframe (it missed this one, or the hub had nothing yet);
+    XFER_ERROR.
+
+--*/
+
+{
+    ULONG Interrupt = Pipe->Interrupt;
+    ULONG Left = Pipe->Transfer & HCTSIZ_XFERSIZE_MASK;
+
+    *More = FALSE;
+    if (Host == NULL || (Interrupt & (HCINT_STALL | HCINT_XACTERR | HCINT_BBLERR | HCINT_DATATGLERR))) {
+        return XFER_ERROR;
+    }
+
+    if (Interrupt & (HCINT_XFERCOMPL | HCINT_ACK)) {
+        if (!Pipe->In) {
+            return (LONG)Pipe->Length;
+        }
+
+        //
+        // (The identifier of the data that came: MDATA of a part that has more behind it.)
+        //
+
+        *More = (BOOLEAN)(((Pipe->Transfer >> HCTSIZ_PID_SHIFT) & 3) == PID_SETUP);
+        return (LONG)(Left < Pipe->Length ? Pipe->Length - Left : 0);
+    }
+
+    return XFER_NAK;
 }
