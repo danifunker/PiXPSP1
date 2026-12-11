@@ -1982,7 +1982,16 @@ UsbFunctionFrameNumber(
     VOID
     )
 {
-    return FunctionHost == NULL || FunctionHost->Host.Xhci ? 0 : UsbFrameNumber(&FunctionHost->Host);
+    //
+    // Fourteen bits either way: frames of the core (microframes on a high speed root port), or the
+    // microframes of an xHCI.
+    //
+
+    if (FunctionHost == NULL) {
+        return 0;
+    }
+
+    return FunctionHost->Host.Xhci ? XhciMicroframe(&FunctionHost->Host) : UsbFrameNumber(&FunctionHost->Host);
 }
 
 BOOLEAN
@@ -1998,7 +2007,7 @@ UsbFunctionRootIsHighSpeed(
     VOID
     )
 {
-    return (BOOLEAN)(FunctionHost != NULL && FunctionHost->Host.RootSpeed == SPEED_HIGH);
+    return (BOOLEAN)(FunctionHost != NULL && (FunctionHost->Host.Xhci || FunctionHost->Host.RootSpeed == SPEED_HIGH));
 }
 
 BOOLEAN
@@ -2018,6 +2027,102 @@ UsbFunctionHostInterrupt(
     *Level = FunctionHost->InterruptLevel;
     *Vector = FunctionHost->InterruptVector;
     return TRUE;
+}
+
+//
+// The isochronous endpoints of a function on the xHCI of a Pi 4 (xhci.c), for usbbus.c: each routine
+// takes the lock of the host for its moment.
+//
+
+BOOLEAN
+UsbFunctionXhciIsoOpen(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    IN ULONG Interval,
+    IN PUCHAR RingMemory,
+    IN ULONG RingAddress,
+    IN ULONG Trbs,
+    IN PULONG Results
+    )
+{
+    BOOLEAN Opened = FALSE;
+
+    if (!UsbFunctionIsXhci() || Device >= USB_MAXIMUM_DEVICES) {
+        return FALSE;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    if (FunctionHost->Host.Devices[Device].Present) {
+        Opened = XhciIsoConfigure(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In, Maximum, Interval,
+                                  RingMemory, RingAddress, Trbs, Results);
+    }
+
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Opened;
+}
+
+VOID
+UsbFunctionXhciIsoClose(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN BOOLEAN Remove
+    )
+{
+    if (!UsbFunctionIsXhci() || Device >= USB_MAXIMUM_DEVICES) {
+        return;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    if (Remove) {
+        XhciIsoRemove(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In);
+
+    } else {
+        XhciIsoStop(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In);
+    }
+
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+}
+
+LONG
+UsbFunctionXhciIsoQueue(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN Notify
+    )
+{
+    LONG Index = -1;
+
+    if (!UsbFunctionIsXhci() || Device >= USB_MAXIMUM_DEVICES) {
+        return -1;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    if (FunctionHost->Host.Devices[Device].Present) {
+        Index = XhciIsoQueue(&FunctionHost->Host, &FunctionHost->Host.Devices[Device], Endpoint, In, Address, Length, Notify);
+    }
+
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
+    return Index;
+}
+
+VOID
+UsbFunctionXhciIsoPoll(
+    VOID
+    )
+{
+    if (!UsbFunctionIsXhci()) {
+        return;
+    }
+
+    KeWaitForSingleObject(&FunctionHost->HostLock, Executive, KernelMode, FALSE, NULL);
+    XhciIsoPoll(&FunctionHost->Host);
+    KeReleaseMutex(&FunctionHost->HostLock, FALSE);
 }
 
 //

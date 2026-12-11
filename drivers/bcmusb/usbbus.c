@@ -26,9 +26,14 @@ Abstract:
     client does; and the bus interface a client asks for the time of the bus
     (USB_BUS_INTERFACE_USBDI, the frame number).
 
+    On the xHCI of a Pi 4 the packets of an isochronous request are queued
+    on the ring of the endpoint and the thread of the child looks after them
+    ("Isochronous transfers on the xHCI"): written without a board to run it
+    on.
+
     What is not there yet: isochronous endpoints of a device behind a
-    transaction translator (a full speed device on the hub of a Pi 2 or 3)
-    or on the xHCI of the Pi 4, writing to an interrupt endpoint, power
+    transaction translator on the DesignWare core (a full speed device on
+    the hub of a Pi 2 or 3), writing to an interrupt endpoint, power
     management.
 
     The parent of the children is the keyboard controller of the hardware
@@ -54,6 +59,7 @@ Environment:
 #include "usbdi.h"
 #include "usbioctl.h"
 #include "bcmusb.h"
+#include "xhci.h"
 #include <initguid.h>
 
 DEFINE_GUID(UsbBusTypeGuid, 0x9d7debbc, 0xc85d, 0x11d1, 0x9e, 0xb4, 0x00, 0x60, 0x08, 0xc3, 0xa1, 0x9a);   // GUID_BUS_TYPE_USB
@@ -105,6 +111,14 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_ISO_PIPES           4               // isochronous pipes open at once, of all the children
 #define BUS_ISO_RING            4               // requests of a pipe the interrupt has at once
 #define BUS_ISO_BUFFER          1024            // a packet: 1023 bytes at most at full speed
+#define BUS_XISO_TRBS           64              // the ring of an isochronous endpoint on the xHCI
+#define BUS_XISO_SLOTS          48              // its packets under way at once, each with a buffer
+#define BUS_XISO_REQUESTS       8               // and the requests they are of
+#define BUS_XISO_DATA           (BUS_XISO_TRBS * 16)
+#define BUS_XISO_SLOT_MAXIMUM   1024
+#define BUS_XISO_ALLOCATION     0x20000         // twice 64 KB: the part used lies within one such block
+#define BUS_XISO_OVERDUE_MS     1000            // a request with no event this long after its time is given up
+#define BUS_XISO_POLL_MS        4               // how often the thread of a child looks at such a pipe
 
 #define USB_VENDOR_SMSC         0x0424          // the Ethernet functions bcmeth.sys takes (chip.c)
 #define USB_PRODUCT_LAN9500     0xEC00
@@ -173,6 +187,16 @@ typedef struct _BUS_ISO_REQUEST {
     BOOLEAN Cancelled;
 } BUS_ISO_REQUEST, *PBUS_ISO_REQUEST;
 
+typedef struct _BUS_XISO_REQUEST {
+    PIRP Irp;
+    PURB Urb;
+    PUCHAR Data;
+    ULONG Packets;
+    ULONG FirstTrb;                             // the place of its first packet on the ring
+    ULONG FirstSlot;                            // and the buffer of it
+    ULONG Deadline;
+} BUS_XISO_REQUEST, *PBUS_XISO_REQUEST;
+
 typedef struct _BUS_ISO {
     BOOLEAN Used;
     BOOLEAN Closing;                            // under Lock: the deferred routine leaves the ring alone
@@ -193,11 +217,31 @@ typedef struct _BUS_ISO {
     KDPC Dpc;
     PUCHAR Buffer;
     PHYSICAL_ADDRESS BufferLogical;
+
+    //
+    // On the xHCI of a Pi 4 (the section "Isochronous transfers on the xHCI"): the ring and the
+    // buffers of the packets, the results of the TRBs, and the requests the controller has, in
+    // their order. Of the thread of the child, with BusXisoLock.
+    //
+
+    BOOLEAN Xhci;
+    PUCHAR XBase;
+    PHYSICAL_ADDRESS XBaseLogical;
+    PUCHAR XMemory;
+    ULONG XAddress;
+    PULONG XResults;
+    ULONG XSlotSize;
+    ULONG XNextSlot;
+    ULONG XOutstanding;
+    ULONG XHead;
+    ULONG XCount;
+    BUS_XISO_REQUEST XActive[BUS_XISO_REQUESTS];
 } BUS_ISO, *PBUS_ISO;
 
 static BUS_ISO BusIso[BUS_ISO_PIPES];
 static PKINTERRUPT BusInterrupt;
 static BOOLEAN BusInterruptTried;
+static FAST_MUTEX BusXisoLock;
 static KSPIN_LOCK BusInterruptLock;
 static ULONG BusFrame;                          // the frames of the core, counted on past its 14 bits
 static ULONG BusFrameRaw;
@@ -221,6 +265,7 @@ UsbBusInitialize (
     BusDriver = DriverObject;
     BusAdapter = Adapter;
     ExInitializeFastMutex(&BusLock);
+    ExInitializeFastMutex(&BusXisoLock);
     KeInitializeSpinLock(&BusInterruptLock);
     BusReady = TRUE;
 }
@@ -428,6 +473,7 @@ static VOID BusOpenIso (IN struct _BUS_CHILD *Child, IN struct _BUS_PIPE *Pipe);
 static VOID BusFlushIso (IN struct _BUS_PIPE *Pipe);
 static NTSTATUS BusQueueIso (IN struct _BUS_CHILD *Child, IN PIRP Irp);
 static ULONG BusCurrentFrame (VOID);
+static BOOLEAN BusXisoPoll (IN struct _BUS_CHILD *Child);
 
 static VOID
 BusClosePipes (
@@ -1461,23 +1507,29 @@ BusChildThread (
     PIO_STACK_LOCATION Stack;
     PLIST_ENTRY Entry;
     LARGE_INTEGER Poll;
+    LARGE_INTEGER Stream;
     BOOLEAN Reading = FALSE;
+    BOOLEAN Streaming = FALSE;
     NTSTATUS Status;
     KIRQL Irql;
     PIRP Irp;
 
     Poll.QuadPart = -10 * 1000 * BUS_POLL_MS;
+    Stream.QuadPart = -10 * 1000 * BUS_XISO_POLL_MS;
     for (;;) {
 
         //
         // A request, or the time to read the interrupt endpoints again while reads wait.
         //
 
-        KeWaitForSingleObject(&Child->QueueSemaphore, Executive, KernelMode, FALSE, Reading ? &Poll : NULL);
+        KeWaitForSingleObject(&Child->QueueSemaphore, Executive, KernelMode, FALSE,
+                              Streaming ? &Stream : Reading ? &Poll : NULL);
+
         KeAcquireSpinLock(&Child->QueueLock, &Irql);
         Entry = IsListEmpty(&Child->Queue) ? NULL : RemoveHeadList(&Child->Queue);
         KeReleaseSpinLock(&Child->QueueLock, Irql);
         Reading = BusPollReads(Child);
+        Streaming = BusXisoPoll(Child);
         if (Entry == NULL) {
             if (Child->Stop) {
                 break;
@@ -1572,7 +1624,7 @@ Routine Description:
 
     } else {
         KeAcquireSpinLock(&BusInterruptLock, &Irql);
-        BusFrameShift = UsbFunctionRootIsHighSpeed() ? 3 : 0;
+        BusFrameShift = UsbFunctionRootIsHighSpeed() ? 3 : 0;       // an xHCI counts microframes too
         BusFrameSynchronized(&Frame);
         KeReleaseSpinLock(&BusInterruptLock, Irql);
     }
@@ -1739,7 +1791,7 @@ Routine Description:
     BusFrameUpdate();
     for (Index = 0; Index < BUS_ISO_PIPES; Index += 1) {
         Iso = &BusIso[Index];
-        if (!Iso->Used) {
+        if (!Iso->Used || Iso->Xhci) {
             continue;
         }
 
@@ -1970,7 +2022,7 @@ Routine Description:
         return BusComplete(Irp, STATUS_NOT_SUPPORTED);
     }
 
-    if (Packets == 0 || Packets > 255 ||
+    if (Packets == 0 || Packets > 255 || (Iso->Xhci && Packets > BUS_XISO_SLOTS) ||
         Urb->UrbHeader.Length < FIELD_OFFSET(URB, UrbIsochronousTransfer.IsoPacket) +
                                 Packets * sizeof(USBD_ISO_PACKET_DESCRIPTOR) ||
         BusBuffer(Urb->UrbIsochronousTransfer.TransferBuffer, Urb->UrbIsochronousTransfer.TransferBufferMDL) == NULL) {
@@ -1996,9 +2048,470 @@ Routine Description:
     }
 
     InsertTailList(&Iso->Pending, &Irp->Tail.Overlay.ListEntry);
+    if (Iso->Xhci) {
+
+        //
+        // On the xHCI the thread of the child queues it.
+        //
+
+        KeReleaseSpinLock(&Iso->Lock, Irql);
+        KeReleaseSemaphore(&Child->QueueSemaphore, 0, 1, FALSE);
+        return STATUS_PENDING;
+    }
+
     KeReleaseSpinLock(&Iso->Lock, Irql);
     KeInsertQueueDpc(&Iso->Dpc, NULL, NULL);
     return STATUS_PENDING;
+}
+
+//
+// Isochronous transfers on the xHCI of a Pi 4. Nothing of bcmusb.sys is interrupted by that controller:
+// its events are read by whoever waits for one. So the packets of a request are queued on the ring of
+// the endpoint all at once, each from a buffer of its own, and the controller sends or takes them a
+// packet an interval by itself; the thread of the child looks at the results every few milliseconds
+// while such a pipe is open, completes the requests whose last packet is over and queues the next ones.
+// A stream holds as long as its client keeps more than the time between two looks queued ahead, which
+// XP's audio driver does with the buffers of the mixer.
+//
+
+static ULONG
+BusMilliseconds (
+    VOID
+    )
+{
+    LARGE_INTEGER Time;
+
+    KeQuerySystemTime(&Time);
+    return (ULONG)(Time.QuadPart / 10000);
+}
+
+static VOID
+BusXisoComplete (
+    IN PBUS_ISO Iso,
+    IN PBUS_XISO_REQUEST Request,
+    IN BOOLEAN Cancelled
+    )
+
+/*++
+
+Routine Description:
+
+    A request the controller is through with (or that is taken back from it)
+    completed: the result of each of its packets from the event of its TRB.
+    A packet that went out leaves an event only when it failed, but for the
+    last one of a request.
+
+--*/
+
+{
+    PURB Urb = Request->Urb;
+    PUSBD_ISO_PACKET_DESCRIPTOR Packet;
+    BOOLEAN In = (BOOLEAN)((Iso->Pipe->EndpointAddress & 0x80) != 0);
+    ULONG Errors = 0;
+    ULONG Result;
+    ULONG Length;
+    ULONG Index;
+    ULONG Slot;
+
+    if (!Cancelled) {
+        for (Index = 0; Index < Request->Packets; Index += 1) {
+            Packet = &Urb->UrbIsochronousTransfer.IsoPacket[Index];
+            Result = Iso->XResults[(Request->FirstTrb + Index) % (BUS_XISO_TRBS - 1)];
+            Slot = (Request->FirstSlot + Index) % BUS_XISO_SLOTS;
+            if (Result != 0 ? !XHCI_ISO_SUCCESS(Result) : In) {
+                Packet->Status = USBD_STATUS_DEV_NOT_RESPONDING;
+                Packet->Length = 0;
+                Errors += 1;
+                continue;
+            }
+
+            Packet->Status = USBD_STATUS_SUCCESS;
+            if (In) {
+                Length = BusIsoPacketLength(Urb, Index);
+                if (Length > Iso->XSlotSize) {
+                    Length = Iso->XSlotSize;
+                }
+
+                Length = XHCI_ISO_RESIDUAL(Result) < Length ? Length - XHCI_ISO_RESIDUAL(Result) : 0;
+                if (Length != 0) {
+                    RtlCopyMemory(Request->Data + Packet->Offset, Iso->XMemory + BUS_XISO_DATA + Slot * Iso->XSlotSize, Length);
+                }
+
+                Packet->Length = Length;
+            }
+        }
+
+        Urb->UrbIsochronousTransfer.ErrorCount = Errors;
+        Urb->UrbHeader.Status = Errors >= Request->Packets ? USBD_STATUS_ISOCH_REQUEST_FAILED : USBD_STATUS_SUCCESS;
+    }
+
+    BusCompleteIso(Request->Irp, Urb, Cancelled);
+}
+
+static VOID
+BusXisoService (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    The requests of an isochronous pipe on the xHCI looked after: those the
+    controller is through with are completed, in their order, and those that
+    wait are queued while there is room for their packets. In the thread of
+    the child, with the lock of these pipes.
+
+--*/
+
+{
+    PBUS_XISO_REQUEST Request;
+    PBUS_CHILD Child = Iso->Child;
+    PBUS_PIPE Pipe = Iso->Pipe;
+    BOOLEAN In = (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0);
+    PLIST_ENTRY Entry;
+    ULONG Length;
+    ULONG Index;
+    ULONG Slot;
+    ULONG Now;
+    KIRQL Irql;
+    LONG Trb;
+    PIRP Irp;
+    PURB Urb;
+
+    UsbFunctionXhciIsoPoll();
+    Now = BusMilliseconds();
+    while (Iso->XCount != 0) {
+        Request = &Iso->XActive[Iso->XHead];
+        if (Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (BUS_XISO_TRBS - 1)] == 0 &&
+            (LONG)(Now - Request->Deadline) < 0) {
+
+            break;
+        }
+
+        //
+        // Over, or long overdue: no event came for its last packet, and the stream must not stand
+        // for that.
+        //
+
+        BusXisoComplete(Iso, Request, FALSE);
+        Iso->XOutstanding -= Request->Packets;
+        Iso->XHead = (Iso->XHead + 1) % BUS_XISO_REQUESTS;
+        Iso->XCount -= 1;
+    }
+
+    for (;;) {
+        KeAcquireSpinLock(&Iso->Lock, &Irql);
+        Irp = NULL;
+        if (!Iso->Closing && Iso->XCount < BUS_XISO_REQUESTS) {
+            for (Entry = Iso->Pending.Flink; Entry != &Iso->Pending; Entry = Entry->Flink) {
+                Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+                Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+                if (Iso->XOutstanding + Urb->UrbIsochronousTransfer.NumberOfPackets > BUS_XISO_SLOTS) {
+                    Irp = NULL;
+                    break;
+                }
+
+                if (IoSetCancelRoutine(Irp, NULL) != NULL) {
+                    RemoveEntryList(Entry);
+                    break;
+                }
+
+                //
+                // Being cancelled: its cancel routine takes it out of the list.
+                //
+
+                Irp = NULL;
+            }
+        }
+
+        KeReleaseSpinLock(&Iso->Lock, Irql);
+        if (Irp == NULL) {
+            break;
+        }
+
+        Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
+        Request = &Iso->XActive[(Iso->XHead + Iso->XCount) % BUS_XISO_REQUESTS];
+        Request->Irp = Irp;
+        Request->Urb = Urb;
+        Request->Data = BusBuffer(Urb->UrbIsochronousTransfer.TransferBuffer, Urb->UrbIsochronousTransfer.TransferBufferMDL);
+        Request->Packets = Urb->UrbIsochronousTransfer.NumberOfPackets;
+        Request->FirstSlot = Iso->XNextSlot;
+        Request->FirstTrb = 0;
+        Request->Deadline = Now + (Iso->XOutstanding + Request->Packets) * Iso->Period / 8 + BUS_XISO_OVERDUE_MS;
+        Urb->UrbIsochronousTransfer.StartFrame = BusCurrentFrame() + 1 + Iso->XOutstanding * Iso->Period / 8;
+        for (Index = 0; Index < Request->Packets; Index += 1) {
+            Slot = (Request->FirstSlot + Index) % BUS_XISO_SLOTS;
+            Length = BusIsoPacketLength(Urb, Index);
+            if (Length > Pipe->MaximumPacket) {
+                Length = Pipe->MaximumPacket;
+            }
+
+            if (Length > Iso->XSlotSize) {
+                Length = Iso->XSlotSize;
+            }
+
+            if (!In && Length != 0) {
+                RtlCopyMemory(Iso->XMemory + BUS_XISO_DATA + Slot * Iso->XSlotSize,
+                              Request->Data + Urb->UrbIsochronousTransfer.IsoPacket[Index].Offset, Length);
+            }
+
+            Trb = UsbFunctionXhciIsoQueue(Child->Device, Pipe->EndpointAddress & 0x0F, In,
+                                          Iso->XAddress + BUS_XISO_DATA + Slot * Iso->XSlotSize, Length,
+                                          (BOOLEAN)(In || Index + 1 == Request->Packets));
+
+            if (Trb < 0) {
+                break;
+            }
+
+            if (Index == 0) {
+                Request->FirstTrb = (ULONG)Trb;
+            }
+        }
+
+        if (Index == 0) {
+
+            //
+            // The endpoint is not there (the device went): nothing of the request is on the ring.
+            //
+
+            BusCompleteIso(Irp, Urb, TRUE);
+            continue;
+        }
+
+        //
+        // (An endpoint that went in the middle of a request leaves it short; its deadline ends it.)
+        //
+
+        Iso->XNextSlot = (Request->FirstSlot + Request->Packets) % BUS_XISO_SLOTS;
+        Iso->XOutstanding += Request->Packets;
+        Iso->XCount += 1;
+    }
+}
+
+static BOOLEAN
+BusXisoPoll (
+    IN PBUS_CHILD Child
+    )
+
+/*++
+
+Routine Description:
+
+    The isochronous pipes a child has on the xHCI looked after. In the
+    thread of the child.
+
+Return Value:
+
+    TRUE if it has such a pipe, and is to look again soon.
+
+--*/
+
+{
+    BOOLEAN Any = FALSE;
+    ULONG Index;
+
+    for (Index = 0; Index < BUS_ISO_PIPES; Index += 1) {
+        if (BusIso[Index].Used && BusIso[Index].Xhci && BusIso[Index].Child == Child) {
+            ExAcquireFastMutex(&BusXisoLock);
+            if (BusIso[Index].Used && BusIso[Index].Xhci && BusIso[Index].Child == Child && !BusIso[Index].Closing) {
+                BusXisoService(&BusIso[Index]);
+                Any = TRUE;
+            }
+
+            ExReleaseFastMutex(&BusXisoLock);
+        }
+    }
+
+    return Any;
+}
+
+static VOID
+BusXisoStop (
+    IN PBUS_ISO Iso
+    )
+
+/*++
+
+Routine Description:
+
+    An isochronous pipe on the xHCI stopped: the endpoint is stopped and its
+    ring set past what is on it, and every request the pipe has is
+    completed, those the controller was not through with as cancelled. The
+    pipe is left closing.
+
+--*/
+
+{
+    PBUS_XISO_REQUEST Request;
+    LIST_ENTRY Cancelled;
+    PLIST_ENTRY Entry;
+    PLIST_ENTRY Next;
+    KIRQL Irql;
+    PIRP Irp;
+
+    ExAcquireFastMutex(&BusXisoLock);
+    InitializeListHead(&Cancelled);
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    Iso->Closing = TRUE;
+    for (Entry = Iso->Pending.Flink; Entry != &Iso->Pending; Entry = Next) {
+        Next = Entry->Flink;
+        Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+        if (IoSetCancelRoutine(Irp, NULL) != NULL) {
+            RemoveEntryList(Entry);
+            InsertTailList(&Cancelled, Entry);
+        }
+    }
+
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+    UsbFunctionXhciIsoClose(Iso->Child->Device, Iso->Pipe->EndpointAddress & 0x0F,
+                            (BOOLEAN)((Iso->Pipe->EndpointAddress & 0x80) != 0), FALSE);
+
+    while (Iso->XCount != 0) {
+        Request = &Iso->XActive[Iso->XHead];
+        BusXisoComplete(Iso, Request,
+                        (BOOLEAN)(Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (BUS_XISO_TRBS - 1)] == 0));
+
+        Iso->XHead = (Iso->XHead + 1) % BUS_XISO_REQUESTS;
+        Iso->XCount -= 1;
+    }
+
+    Iso->XOutstanding = 0;
+    Iso->XHead = 0;
+    Iso->XNextSlot = 0;
+    ExReleaseFastMutex(&BusXisoLock);
+    while (!IsListEmpty(&Cancelled)) {
+        Entry = RemoveHeadList(&Cancelled);
+        Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
+        BusCompleteIso(Irp, IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1, TRUE);
+    }
+}
+
+static VOID
+BusXisoOpen (
+    IN PBUS_CHILD Child,
+    IN PBUS_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    An isochronous endpoint on the xHCI opened: a ring and the buffers of
+    its packets, in one block of 64 KB the controller reaches, a result for
+    each TRB, and the endpoint in the slot of its device. In the thread of
+    the child, which looks after the pipe from now on.
+
+--*/
+
+{
+    PBUS_ISO Iso = NULL;
+    ULONG Index;
+    ULONG Skip;
+    KIRQL Irql;
+
+    ExAcquireFastMutex(&BusLock);
+    for (Index = 0; Index < BUS_ISO_PIPES; Index += 1) {
+        if (!BusIso[Index].Used && BusIso[Index].Child == NULL) {
+            Iso = &BusIso[Index];
+            Iso->Child = Child;
+            break;
+        }
+    }
+
+    ExReleaseFastMutex(&BusLock);
+    if (Iso == NULL) {
+        return;
+    }
+
+    Iso->XBase = HalAllocateCommonBuffer(BusAdapter, BUS_XISO_ALLOCATION, &Iso->XBaseLogical, FALSE);
+    Iso->XResults = ExAllocatePoolWithTag(NonPagedPool, BUS_XISO_TRBS * sizeof(ULONG), 'BbsU');
+    if (Iso->XBase != NULL && Iso->XResults != NULL) {
+        Skip = (0x10000 - (Iso->XBaseLogical.LowPart & 0xFFFF)) & 0xFFFF;
+        Iso->XMemory = Iso->XBase + Skip;
+        Iso->XAddress = Iso->XBaseLogical.LowPart + Skip;
+        Iso->XSlotSize = (Pipe->MaximumPacket + 3) & ~3;
+        RtlZeroMemory(Iso->XMemory, BUS_XISO_DATA);
+        KeInitializeSpinLock(&Iso->Lock);
+        InitializeListHead(&Iso->Pending);
+        Iso->XHead = 0;
+        Iso->XCount = 0;
+        Iso->XOutstanding = 0;
+        Iso->XNextSlot = 0;
+
+        //
+        // The time from one packet to the next, in microframes: a frame at full speed.
+        //
+
+        Iso->Period = 8;
+        if (Child->Speed == SPEED_HIGH && Pipe->Interval >= 1 && Pipe->Interval <= 16) {
+            Iso->Period = 1 << (Pipe->Interval - 1);
+        }
+
+        if (Iso->XSlotSize != 0 && Iso->XSlotSize <= BUS_XISO_SLOT_MAXIMUM &&
+            UsbFunctionXhciIsoOpen(Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
+                                   Pipe->MaximumPacket, Pipe->Interval, Iso->XMemory, Iso->XAddress, BUS_XISO_TRBS,
+                                   Iso->XResults)) {
+
+            Iso->Pipe = Pipe;
+            Iso->Xhci = TRUE;
+            Iso->Closing = FALSE;
+            Pipe->Opened = TRUE;
+            Pipe->Xhci = TRUE;
+            KeAcquireSpinLock(&Iso->Lock, &Irql);
+            Iso->Used = TRUE;
+            Pipe->Iso = Iso;
+            KeReleaseSpinLock(&Iso->Lock, Irql);
+
+            //
+            // The thread is on time for its looks from here on.
+            //
+
+            KeSetPriorityThread(KeGetCurrentThread(), LOW_REALTIME_PRIORITY);
+            return;
+        }
+    }
+
+    if (Iso->XBase != NULL) {
+        HalFreeCommonBuffer(BusAdapter, BUS_XISO_ALLOCATION, Iso->XBaseLogical, Iso->XBase, FALSE);
+        Iso->XBase = NULL;
+    }
+
+    if (Iso->XResults != NULL) {
+        ExFreePool(Iso->XResults);
+        Iso->XResults = NULL;
+    }
+
+    Iso->Child = NULL;
+}
+
+static VOID
+BusXisoClose (
+    IN PBUS_PIPE Pipe
+    )
+{
+    PBUS_ISO Iso = Pipe->Iso;
+    KIRQL Irql;
+
+    BusXisoStop(Iso);
+    ExAcquireFastMutex(&BusXisoLock);
+    UsbFunctionXhciIsoClose(Iso->Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
+                            TRUE);
+
+    KeAcquireSpinLock(&Iso->Lock, &Irql);
+    Pipe->Iso = NULL;
+    Pipe->Opened = FALSE;
+    Pipe->Xhci = FALSE;
+    Iso->Pipe = NULL;
+    Iso->Used = FALSE;
+    Iso->Xhci = FALSE;
+    KeReleaseSpinLock(&Iso->Lock, Irql);
+    ExReleaseFastMutex(&BusXisoLock);
+    HalFreeCommonBuffer(BusAdapter, BUS_XISO_ALLOCATION, Iso->XBaseLogical, Iso->XBase, FALSE);
+    ExFreePool(Iso->XResults);
+    Iso->XBase = NULL;
+    Iso->XResults = NULL;
+    Iso->Child = NULL;
 }
 
 static BOOLEAN
@@ -2124,6 +2637,14 @@ Routine Description:
         return;
     }
 
+    if (Iso->Xhci) {
+        BusXisoStop(Iso);
+        KeAcquireSpinLock(&Iso->Lock, &Irql);
+        Iso->Closing = FALSE;
+        KeReleaseSpinLock(&Iso->Lock, Irql);
+        return;
+    }
+
     BusStopIso(Iso);
     KeAcquireSpinLock(&Iso->Lock, &Irql);
     Iso->Tail = 0;
@@ -2146,6 +2667,11 @@ BusCloseIso (
     UNREFERENCED_PARAMETER(Child);
 
     if (Iso == NULL) {
+        return;
+    }
+
+    if (Iso->Xhci) {
+        BusXisoClose(Pipe);
         return;
     }
 
@@ -2227,7 +2753,12 @@ Routine Description:
     ULONG Index;
     KIRQL Irql;
 
-    if (Pipe->Iso != NULL || Child->Gone || UsbFunctionIsXhci()) {
+    if (Pipe->Iso != NULL || Child->Gone) {
+        return;
+    }
+
+    if (UsbFunctionIsXhci()) {
+        BusXisoOpen(Child, Pipe);
         return;
     }
 

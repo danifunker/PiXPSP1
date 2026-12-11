@@ -3562,8 +3562,21 @@ done after 1100 ms of 1000). What it took, all in drivers\bcmusb:
   the board): its packets have to go through the hub's transaction translator as split transactions.
   bcmusb gives such a device no pipes at all (bulk neither); playing needs start-splits alone, recording
   the complete-splits too. A Pi Zero or A+ (the device on the root port) has the path that was tried.
-- **The xHCI of a Pi 4**: isochronous endpoints in xhci.c (an endpoint context for them, isochronous TRBs,
-  rings longer than the 16 entries it has). Requests to such an endpoint are refused (STATUS_NOT_SUPPORTED).
+- **The xHCI of a Pi 4: written, never run** (2026-12-11; no emulator has the controller behind this
+  driver). xhci.c: an isochronous endpoint in the slot of its device (XhciIsoConfigure: the endpoint
+  context, a ring of 64 TRBs that is the caller's memory), a packet as one isochronous TRB that goes as
+  soon as the schedule has room (SIA), the transfer events of such a ring kept by the TRB they name.
+  usbbus.c, "Isochronous transfers on the xHCI": the controller interrupts nothing in this driver, so the
+  packets of a request are queued all at once, each from a buffer of its own (48 under way at most), and
+  the thread of the child, at a real-time priority, looks every 4 ms (as the clock allows), completes the
+  requests whose last packet is over and queues the next. A device behind a hub needs nothing more there:
+  the controller does the transaction translator. **What a board has to show:** that the endpoint is
+  accepted (Configure Endpoint), that sound comes and is whole (the stream holds only while the client keeps
+  more queued ahead than the time between two looks), that stopping and starting again works (Stop
+  Endpoint, Set TR Dequeue, the dropped endpoint with the slot's count of contexts left as it was), and
+  that the keyboard and a disk still work beside it (the event ring has 64 entries for all of them).
+  The DesignWare path was run again with this code in (emulator: wave, DirectSound on the USB device,
+  MIDI, 13 seconds of sound without a gap).
 - Recording through an isochronous IN endpoint is written and untried (QEMU's device has no microphone).
 - Nothing of this has run on a board: the interrupt of the host on real hardware, a real device's timing.
 - **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
