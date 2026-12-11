@@ -655,7 +655,7 @@ ds/security/services/ca/certif
 ds/security/services/ca/certclib
 ds/security/services/ca/idl/com
 ds/security/services/ca/certprxy
-windows/advcore/gdiplus/engine/PDrivers
+windows/advcore/gdiplus/engine/pdrivers
 windows/advcore/gdiplus/engine/ddi
 windows/advcore/gdiplus/engine/text/uniscribe
 ds/security/services/ca/certlib
