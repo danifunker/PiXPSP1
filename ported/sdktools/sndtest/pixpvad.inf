@@ -1,0 +1,99 @@
+; pixpvad.inf: the virtual audio device of the XP DDK (drivers\ddk\wdmaudio\msvad\simple, vadsimpl.sys), a WDM
+; audio adapter with no hardware behind it: what is played to it goes nowhere (the sample writes it to
+; C:\STREAM_nnn.wav), what is recorded from it is a tone. A test device for the WDM audio stack where a machine
+; has no WDM sound hardware (the 32-bit port in the emulator), installed by hand:
+;     devcon install pixpvad.inf *MSVADSimple
+; with vadsimpl.sys and pixpvad.cat (tools/xpmakecat.pl over this file and the driver) beside it. Not on a
+; card. The sections are those of the sample's msvad.inf for its Simple device, for NT.
+
+[Version]
+Signature="$Windows NT$"
+Class=MEDIA
+ClassGUID={4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider=%MSFT%
+CatalogFile=pixpvad.cat
+DriverVer=12/11/2026,5.1.2600.1106
+
+[SourceDisksNames]
+1="The virtual audio device of the DDK",,,
+
+[SourceDisksFiles]
+vadsimpl.sys=1
+
+[Manufacturer]
+%MfgName%=MicrosoftDS
+
+[MicrosoftDS]
+%MSVAD_Simple.DeviceDesc%=MSVAD_Simple,*MSVADSimple
+
+[DestinationDirs]
+MSVAD_Simple.CopyList=12
+
+[MSVAD_Simple.NT]
+Include=ks.inf,wdmaudio.inf
+Needs=KS.Registration, WDMAUDIO.Registration
+CopyFiles=MSVAD_Simple.CopyList
+AddReg=MSVAD_Simple.AddReg
+
+[MSVAD_Simple.CopyList]
+vadsimpl.sys
+
+[MSVAD_Simple.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,swmidi,redbook"
+HKR,,Driver,,vadsimpl.sys
+HKR,Drivers,SubClasses,,"wave,midi,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\midi\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%MSVAD_Simple.DeviceDesc%
+HKR,Drivers\midi\wdmaud.drv,Description,,%MSVAD_MIDI%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%MSVAD_Simple.DeviceDesc%
+HKLM,%MediaCategories%\%Simple.NameGuid%,Name,,%Simple.Name%
+
+[MSVAD_Simple.NT.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Wave%,MSVAD.I.Wave
+AddInterface=%KSCATEGORY_RENDER%,%KSNAME_Wave%,MSVAD.I.Wave
+AddInterface=%KSCATEGORY_CAPTURE%,%KSNAME_Wave%,MSVAD.I.Wave
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Topology%,MSVAD.I.Topo
+
+[MSVAD.I.Wave]
+AddReg=MSVAD.I.Wave.AddReg
+
+[MSVAD.I.Wave.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%MSVAD.Wave.szPname%
+
+[MSVAD.I.Topo]
+AddReg=MSVAD.I.Topo.AddReg
+
+[MSVAD.I.Topo.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%MSVAD.Topo.szPname%
+
+[MSVAD_Simple.NT.Services]
+AddService=msvad_simple,0x00000002,msvad_Simple_Service_Inst
+
+[msvad_Simple_Service_Inst]
+DisplayName=%msvad_simple.SvcDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\vadsimpl.sys
+
+[Strings]
+MSFT="Microsoft"
+MfgName="Microsoft Audio DDK"
+MSVAD_Simple.DeviceDesc="Microsoft Virtual Audio Device (Simple) (WDM)"
+MSVAD.Wave.szPname="MSVAD Wave"
+MSVAD.Topo.szPname="MSVAD Topology"
+MSVAD_MIDI="MSVAD -> WDM Midi Device"
+Proxy.CLSID="{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO="{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER="{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_CAPTURE="{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
+KSNAME_Wave="Wave"
+KSNAME_Topology="Topology"
+msvad_simple.SvcDesc="Microsoft Virtual Audio Device (Simple) (WDM)"
+MediaCategories="SYSTEM\CurrentControlSet\Control\MediaCategories"
+Simple.NameGuid="{946A7B1A-EBBC-422a-A81F-F07C8D40D3B4}"
+Simple.Name="MSVAD (Simple)"

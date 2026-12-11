@@ -1,0 +1,7 @@
+#ntdiff nt/drivers/wdm/audio/filters/swmidi/sources
+#crlf
+=1 1 64
++
++# (PiXP: the float versions of three math functions for 32-bit ARM, where the compiler calls them by name
++# and the C run-time of the kernel has the double ones only: arm\fltmath.c)
++ARM_SOURCES=arm\fltmath.c

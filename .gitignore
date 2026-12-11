@@ -1514,3 +1514,4 @@ kernel/rtl/arm64/chandler.c
 /ported/drivers/ddk/wdmaudio/ac97/driver/common.h
 /ported/drivers/wdm/audio/filters/kmixer/device.c
 /ported/drivers/ddk/wdmaudio/ac97/driver/ichwave.cpp
+/ported/drivers/wdm/audio/filters/swmidi/sources
