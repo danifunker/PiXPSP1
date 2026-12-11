@@ -6,8 +6,10 @@ Module Name:
 
 Abstract:
 
-    sndtest [wave | mixer | midi | rec | ds | dscap | all]: exercises the sound interfaces of the system and
-    prints the result of each call. The port's own.
+    sndtest [wave [N] | mixer | midi | rec | ds [N] | dscap | all]: exercises the sound interfaces of the system
+    and prints the result of each call. The port's own. N names a device where the default one is not the
+    one to try (a machine with a legacy driver and a WDM one): the number of the wave output device, and for
+    DirectSound the place in the list DirectSoundEnumerate gives (1 is the first after the primary driver).
         wave    the wave output and input devices and their capabilities; a 1 second tone of 440 Hz
                 through waveOutOpen(WAVE_MAPPER) at 22050 Hz, 16 bit, mono (the mixer has to convert)
         mixer   every mixer device, its destination and source lines and their controls, the value
@@ -82,7 +84,7 @@ FillTone (
 
 static void
 WaveTest (
-    void
+    UINT Device
     )
 {
     UINT n, i;
@@ -124,8 +126,13 @@ WaveTest (
     f.wBitsPerSample = 16;
     f.nBlockAlign = 2;
     f.nAvgBytesPerSec = 44100;
-    r = waveOutOpen(&h, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL);
-    CheckMm("waveOutOpen(mapper, 22050 Hz mono)", r);
+    r = waveOutOpen(&h, Device, &f, 0, 0, Device == WAVE_MAPPER ? CALLBACK_NULL : (CALLBACK_NULL | WAVE_MAPPED));
+    if (Device == WAVE_MAPPER) {
+        CheckMm("waveOutOpen(mapper, 22050 Hz mono)", r);
+    } else {
+        printf("device %u: ", Device);
+        CheckMm("waveOutOpen(22050 Hz mono)", r);
+    }
     if (r != MMSYSERR_NOERROR) {
         return;
     }
@@ -368,9 +375,30 @@ RecordTest (
     CheckMm("waveInClose", waveInClose(h));
 }
 
+static int DsWanted, DsSeen;
+static GUID DsGuid;
+static BOOL DsFound;
+
+static BOOL CALLBACK
+DsEnum (
+    LPGUID Guid,
+    LPCSTR Description,
+    LPCSTR Module,
+    LPVOID Context
+    )
+{
+    printf("  %d: \"%s\" (%s)\n", DsSeen, Description, Module != NULL && Module[0] != 0 ? Module : "primary");
+    if (DsSeen == DsWanted && Guid != NULL) {
+        DsGuid = *Guid;
+        DsFound = TRUE;
+    }
+    DsSeen += 1;
+    return TRUE;
+}
+
 static void
 DirectSoundTest (
-    void
+    int Device
     )
 {
     LPDIRECTSOUND ds = NULL;
@@ -382,8 +410,18 @@ DirectSoundTest (
     void *p1, *p2;
     DWORD n1, n2, start, play, write, status, last, wraps;
 
-    hr = DirectSoundCreate(NULL, &ds, NULL);
-    CheckHr("DirectSoundCreate", hr);
+    DsWanted = Device;
+    DsSeen = 0;
+    DsFound = FALSE;
+    printf("DirectSound devices:\n");
+    CheckHr("DirectSoundEnumerate", DirectSoundEnumerateA(DsEnum, NULL));
+    if (Device > 0 && !DsFound) {
+        printf("no DirectSound device %d\n", Device);
+        Failures += 1;
+        return;
+    }
+    hr = DirectSoundCreate(Device > 0 ? &DsGuid : NULL, &ds, NULL);
+    CheckHr(Device > 0 ? "DirectSoundCreate(the device asked for)" : "DirectSoundCreate", hr);
     if (FAILED(hr)) {
         return;
     }
@@ -541,7 +579,7 @@ main (
     CoInitialize(NULL);
     if (all || strcmp(what, "wave") == 0) {
         printf("== wave\n");
-        WaveTest();
+        WaveTest(argc > 2 && !all ? (UINT)atoi(argv[2]) : WAVE_MAPPER);
     }
     if (all || strcmp(what, "mixer") == 0) {
         printf("== mixer\n");
@@ -557,7 +595,7 @@ main (
     }
     if (all || strcmp(what, "ds") == 0) {
         printf("== ds\n");
-        DirectSoundTest();
+        DirectSoundTest(argc > 2 && !all ? atoi(argv[2]) : 0);
     }
     if (all || strcmp(what, "dscap") == 0) {
         printf("== dscap\n");

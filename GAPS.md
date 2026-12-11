@@ -3498,6 +3498,44 @@ the audio function (problem code 1). With the INF of the rig (above) it does not
 own audio, a fresh install that gets all of this from the layout (usbccgp.sys and usbaudio.sys have layout
 lines of XP; they only had not been built), MIDI files through mplay32 and the sounds of the logon scheme
 (not listened for), USB audio recording (a real device), DRM (refused, the user's decision of 2026-12-11).
+**The 32-bit port has the stack too (2026-12-11, the user's order: ARM64 first, then the backport).** The same
+components build and link for 32-bit ARM with nothing unresolved, and are in build/xp-components.lst now (the
+layout of XP had their lines all along): portcls, drmk, drmkaud, sysaudio, kmixer, splitter, swmidi,
+wdmaud.sys, usbaudio, usbccgp, audstub, mskssrv, mspclock, mspqm, mstee, and ksproxy.ax with its six
+libraries. What the 32-bit build needed of its own:
+- `KeGetCurrentThread` in wdm.h: kernel\inc\arm.h did not mark it for the driver headers (arm64.h did);
+  portcls and kmixer call it.
+- wdm.lib with the identifiers of wdmguid.lib, as on ARM64 (the library was rebuilt by hand from
+  ntoskrnl.lib, hal.lib and wdmguid.lib, obj/xp/lib/wdm.lib.before-guid is the one of before;
+  build/make-xpkernel.sh does it at the next link of the kernel).
+- log10f, powf and sinf for swmidi: the compiler calls the float functions by name on ARM and the C run-time
+  of the 32-bit kernel (NT 4.0's libcntpr) has the double ones only: `arm\fltmath.c` beside swmidi's sources,
+  through ARM_SOURCES.
+- The card: `tools/xpwdmaudio.pl` takes aec.sys and dmusic.sys out of wdmaudio.inf (build/make-xpsetupcard.sh;
+  the ARM64 rig uses the same tool now).
+**Tried in the emulator (Pi 3, the installed disk of slot 2, files and two catalogs added by hand).** The
+32-bit machine has no WDM sound hardware: the Pi's own sound is the legacy driver bcmsound.sys, and bcmusb
+has no isochronous transfers (below). The device of the test is the DDK's virtual one, msvad\simple
+(vadsimpl.sys with `ported/sdktools/sndtest/pixpvad.inf`, installed with `devcon install`; it writes what is
+played to it into C:\STREAM_n.wav). With it: the device and the software devices run (sysaudio, wdmaud,
+kmixer, splitter, swmidi), "MSVAD (Simple)" is a wave output, a wave input and a mixer beside the Pi's
+legacy devices, the GS wavetable synthesizer is the default MIDI device and its three notes are in the file
+the device wrote (1.97 s, peak 8898), recording gives 352800 bytes in 2010 ms.
+Wave output named to the WDM device (`sndtest wave 1`): the 1 second buffer done after 1030 ms, the position
+right at half time. DirectSound on it (`sndtest ds 2`): not an emulated driver, the 2 second buffer played
+in 2000 ms. The device wrote 4.8 seconds of sound to its file in that run (looked at for being sound, not
+compared with the source as on ARM64). Through the default devices the same tests go to the legacy driver
+("Raspberry Pi Audio (silent)" in the emulator, which takes a buffer in half its time), which is why
+`sndtest wave N` and `sndtest ds N` choose the device. A first try stopped at "Files Needed: ksproxy.ax", which ks.inf copies and the 32-bit port had not
+built; and the files of the INFs a driver's INF includes are looked for below the directory of that INF
+(c:\vad\arm), which the test fills.
+**What the 32-bit port still lacks for a real WDM sound device:**
+- **USB audio**: bcmusb.sys, the port's own USB bus driver, has no isochronous transfers (usbbus.c: "not
+  yet"; neither the DesignWare host nor xHCI) and gives a composite device no parent it could hand to
+  usbccgp untested. usbaudio.sys and usbccgp.sys are built and on the card, and wait for that.
+- **The Pi's own audio** as a WDM miniport (wavecyclic over the DMA of the PWM or the VCHIQ audio service) in
+  place of the legacy bcmsound.sys: not started; msvad is the model.
+- A fresh 32-bit card and installation with these files (none made; the user holds full installs).
 - **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
   handles, but x86-minded WDM drivers (this sample was one) take the translated resource for a port and
   call READ_PORT_UCHAR on it. IA64 keeps the port number and lets the HAL's port routines add the base of the

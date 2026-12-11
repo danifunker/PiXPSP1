@@ -356,7 +356,9 @@
 +KIRQL
 +KeGetCurrentIrql (
 =1 145 3
-=4 846 15
+=4 846 14
++// begin_wdm
++//
 +// Get address of current kernel thread object: the user read only thread id
 +// register, which the context switch loads with the thread, as Windows on ARM
 +// does, so that one instruction reads it on any processor (the Alpha
@@ -364,7 +366,8 @@
 +//
 +
 +#define KeGetCurrentThread() ((struct _KTHREAD *)_MoveFromCoprocessor(15, 0, 13, 0, 3))
-=1 1781 5
+=4 845 4
+=1 1783 3
 +#define KeGetCurrentProcessorNumber() ((ULONG)PCR->Number)
 =2 310 7
 =1 2063 3

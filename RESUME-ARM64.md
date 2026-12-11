@@ -265,6 +265,17 @@ qemu.cmd.usbaudio; `tmp/a64krn/qemu.cmd` is the AC97 one. The test disk has the 
 catalogs t25 (usbaudio, usbccgp, kmixer, ac97smpl) and t27 (wdmaudio.inf) added by hand.
 **Next for audio: the 32-bit port**, then a WDM miniport for the Pi.
 
+**2026-12-11, the WDM audio stack on the 32-bit port.** Built and linked for 32-bit ARM, in
+build/xp-components.lst, and tried in the 32-bit emulator on the DDK's virtual device (GAPS.md, "The 32-bit
+port has the stack too"). The 32-bit mirror (`pixp-build/work/RASPI`) was synced to this branch for it, the
+first time since 2026-12-04: its header pass ran, the audio components and devcon were built, **nothing else
+of the 32-bit build was rebuilt or re-verified against the shared changes** (step 5 below still stands).
+Helpers: `scratch/a32/a32lib.sh COMPONENT`, `runlist.sh LIST OUT`, the lists audio.lst and ksproxy.lst; the
+32-bit emulator through `scratch/vm/cmds.sh` with VM=2 (`xp-inst2.img`, which now has the stack, the
+virtual device and the test tools; the disk of before is BigDisk/pixp-vm/xp-inst2.before-wdm.img).
+**Open for sound on the 32-bit port:** isochronous transfers in bcmusb (USB audio), a WDM miniport for the
+Pi's own audio, a card with the new files.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without

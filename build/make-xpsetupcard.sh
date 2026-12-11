@@ -259,6 +259,9 @@ if [ -f $I/mzimeja.ime ] && [ -f $I/imepad.exe ] && [ -n "$MZ" ] && [ -f "$MZ/re
 else
     echo "   not on the card: the Japanese IME (build/make-mzimeja.sh; pixp-build/mzimeja), intl.inf as XP's"
 fi
+# (and wdmaudio.inf without the two software devices of the WDM audio stack that no tree has the source of,
+# aec.sys and the kernel dmusic.sys: tools/xpwdmaudio.pl says why)
+perl $R/tools/xpwdmaudio.pl $S/wdmaudio.inf $S/WDMAUDIO.INF 2>/dev/null | sed "s/^/   /"
 perl $R/tools/xpinfarm.pl $S/*.inf $S/*.INF 2>/dev/null
 (ls $S; 7z l $S/driver.cab 2>/dev/null | awk "NR>15 && \$NF ~ /\\./ {print \$NF}") > $T.names 2>/dev/null
 perl $R/tools/xpinfaudit.pl $S $T.names -v > $R/INF-AUDIT.txt 2>/dev/null && grep -E "^[0-9]+ (INFs|files that)" $R/INF-AUDIT.txt | sed "s/^/   INF audit: /"
