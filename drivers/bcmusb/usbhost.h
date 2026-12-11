@@ -252,6 +252,7 @@ typedef struct _USB_HOST {
     UCHAR ResetFrames;
     UCHAR Frames;
     UCHAR Channels;
+    UCHAR IsoPipes;
     USB_DEVICE Devices[USB_MAXIMUM_DEVICES];
     USB_HID Hids[USB_MAXIMUM_HIDS];
     UCHAR Descriptor[USB_DESCRIPTOR_SIZE];
@@ -391,6 +392,55 @@ UsbStartPipe(
     IN PUSB_PIPE Pipe,
     IN ULONG Address,
     IN ULONG Length
+    );
+
+//
+// An isochronous endpoint: a pipe whose channel moves one packet in a frame
+// (a microframe of a high speed root port) and interrupts when it halts,
+// and the frames of the core, which interrupt at their start while such a
+// pipe is open. For the interrupt service routine of the owner of the pipe,
+// but for the opening and closing.
+//
+
+BOOLEAN
+UsbOpenIsoPipe(
+    IN PUSB_HOST Host,
+    IN ULONG Index,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    OUT PUSB_PIPE Pipe
+    );
+
+VOID
+UsbCloseIsoPipe(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe
+    );
+
+VOID
+UsbStartIsoPipe(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame
+    );
+
+LONG
+UsbIsoPipeResult(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe
+    );
+
+ULONG
+UsbFrameNumber(
+    IN PUSB_HOST Host
+    );
+
+BOOLEAN
+UsbFrameInterrupt(
+    IN PUSB_HOST Host
     );
 
 VOID

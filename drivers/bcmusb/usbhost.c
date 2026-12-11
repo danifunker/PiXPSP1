@@ -99,6 +99,7 @@ Abstract:
 #define GRSTCTL_CSFTRST         0x00000001
 #define GINTSTS_CURMODE_HOST    0x00000001
 #define GINTSTS_HCHINT          0x02000000
+#define GINTSTS_SOF             0x00000008
 #define GHWCFG2_CHANNELS_SHIFT  14
 #define HCFG_FSLSPCLKSEL_30_60  0x00000000
 
@@ -154,6 +155,7 @@ Abstract:
 #define PID_SETUP               3
 
 #define EPTYPE_CONTROL          0
+#define EPTYPE_ISOCHRONOUS      1
 #define EPTYPE_BULK             2
 #define EPTYPE_INTERRUPT        3
 
@@ -2620,3 +2622,238 @@ Return Value:
 }
 
 #endif // USB_FIRMWARE
+
+BOOLEAN
+UsbOpenIsoPipe(
+    IN PUSB_HOST Host,
+    IN ULONG Index,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    OUT PUSB_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    This routine gives an isochronous endpoint of a device a free channel,
+    which interrupts when it halts, and lets the core interrupt at the start
+    of every frame while such a pipe is open: its owner sends or takes one
+    packet a frame from its interrupt service routine (UsbStartIsoPipe). As a
+    bulk pipe, not for a device behind a transaction translator or an xHCI.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Index - Supplies the index of the device.
+
+    Endpoint - Supplies the endpoint number.
+
+    In - Supplies TRUE for an IN endpoint.
+
+    Maximum - Supplies the maximum packet size of the endpoint.
+
+    Pipe - Receives the pipe.
+
+Return Value:
+
+    TRUE if the pipe was opened, else FALSE.
+
+--*/
+
+{
+    if (!UsbOpenPipe(Host, Index, Endpoint, In, Maximum, Pipe)) {
+        return FALSE;
+    }
+
+    Pipe->Character = (Pipe->Character & ~(3 << HCCHAR_EPTYPE_SHIFT)) | (EPTYPE_ISOCHRONOUS << HCCHAR_EPTYPE_SHIFT);
+    Host->IsoPipes += 1;
+    if (Host->IsoPipes == 1) {
+        WRITE_REG(Host, GINTSTS, GINTSTS_SOF);
+        WRITE_REG(Host, GINTMSK, READ_REG(Host, GINTMSK) | GINTSTS_SOF);
+    }
+
+    return TRUE;
+}
+
+VOID
+UsbCloseIsoPipe(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    This routine closes an isochronous pipe; with the last of them the
+    frames of the core interrupt no more. The owner has stopped starting
+    packets on it.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Pipe - Supplies the pipe.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    if (Host->IsoPipes != 0) {
+        Host->IsoPipes -= 1;
+        if (Host->IsoPipes == 0) {
+            WRITE_REG(Host, GINTMSK, READ_REG(Host, GINTMSK) & ~GINTSTS_SOF);
+            WRITE_REG(Host, GINTSTS, GINTSTS_SOF);
+        }
+    }
+
+    UsbClosePipe(Host, Pipe);
+}
+
+VOID
+UsbStartIsoPipe(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN OddFrame
+    )
+
+/*++
+
+Routine Description:
+
+    This routine starts one packet on an isochronous pipe, for the frame of
+    the parity given (the next one, as a rule): the core sends or asks for it
+    in that frame and the channel halts. An IN packet is of the size of the
+    endpoint at most.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Pipe - Supplies the pipe.
+
+    Address - Supplies the bus address of the buffer, aligned to a word.
+
+    Length - Supplies the length of an OUT packet.
+
+    OddFrame - Supplies TRUE for an odd frame.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    ULONG Channel = Pipe->Channel;
+
+    Pipe->Packets = 1;
+    Pipe->Length = Pipe->In ? Pipe->Maximum : Length;
+    WRITE_REG(Host, CHANNEL(HCSPLT, Channel), 0);
+    WRITE_REG(Host, CHANNEL(HCTSIZ, Channel),
+              ((ULONG)PID_DATA0 << HCTSIZ_PID_SHIFT) | (1 << HCTSIZ_PKTCNT_SHIFT) | Pipe->Length);
+    WRITE_REG(Host, CHANNEL(HCDMA, Channel), Address);
+    WRITE_REG(Host, CHANNEL(HCINT, Channel), HCINT_ALL);
+    MEMORY_BARRIER();
+    WRITE_REG(Host, CHANNEL(HCCHAR, Channel), Pipe->Character | (OddFrame ? HCCHAR_ODDFRM : 0) | HCCHAR_CHENA);
+}
+
+LONG
+UsbIsoPipeResult(
+    IN PUSB_HOST Host,
+    IN PUSB_PIPE Pipe
+    )
+
+/*++
+
+Routine Description:
+
+    This routine gives the result of the packet an isochronous pipe halted
+    at (UsbPipeHalted): there is no handshake, a packet went or came, or the
+    frame passed without it.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Pipe - Supplies the pipe.
+
+Return Value:
+
+    The length moved, or XFER_ERROR.
+
+--*/
+
+{
+    if (Host == NULL || (Pipe->Interrupt & HCINT_XFERCOMPL) == 0) {
+        return XFER_ERROR;
+    }
+
+    return (LONG)(Pipe->In ? Pipe->Length - (Pipe->Transfer & HCTSIZ_XFERSIZE_MASK) : Pipe->Length);
+}
+
+ULONG
+UsbFrameNumber(
+    IN PUSB_HOST Host
+    )
+
+/*++
+
+Routine Description:
+
+    This routine gives the number of the frame the core is in, as it counts
+    them: 14 bits, of microframes on a high speed root port.
+
+Arguments:
+
+    Host - Supplies the host.
+
+Return Value:
+
+    The frame number.
+
+--*/
+
+{
+    return READ_REG(Host, HFNUM) & HFNUM_FRNUM_MASK;
+}
+
+BOOLEAN
+UsbFrameInterrupt(
+    IN PUSB_HOST Host
+    )
+
+/*++
+
+Routine Description:
+
+    This routine, of the interrupt service routine of the owner of an
+    isochronous pipe, sees if a frame began, and acknowledges it.
+
+Arguments:
+
+    Host - Supplies the host.
+
+Return Value:
+
+    TRUE if the start of a frame interrupted, else FALSE.
+
+--*/
+
+{
+    if ((READ_REG(Host, GINTSTS) & READ_REG(Host, GINTMSK) & GINTSTS_SOF) == 0) {
+        return FALSE;
+    }
+
+    WRITE_REG(Host, GINTSTS, GINTSTS_SOF);
+    MEMORY_BARRIER();
+    return TRUE;
+}

@@ -276,6 +276,15 @@ virtual device and the test tools; the disk of before is BigDisk/pixp-vm/xp-inst
 **Open for sound on the 32-bit port:** isochronous transfers in bcmusb (USB audio), a WDM miniport for the
 Pi's own audio, a card with the new files.
 
+**2026-12-11, USB audio on the 32-bit port.** bcmusb.sys has isochronous transfers on the DesignWare core
+(drivers/bcmusb: usbhost.c, usbbus.c "Isochronous transfers", bcmusb.c) and the USBDI bus interface; QEMU's
+usb-audio plays on the Pi 3 machine (GAPS.md, "USB audio on the 32-bit port"). The Pi's drivers are built
+as components `drivers/raspi/<name>` (`scratch/a32/a32lib.sh drivers/raspi/bcmusb`; build/make-driver.sh is
+the NT 4.0 era script and does not find its trees any more). Test: `VM=2 QNET="-netdev user,id=n0 -device
+usb-net,netdev=n0 -audiodev wav,id=a0,path=... -device usb-audio,audiodev=a0" bash scratch/vm/cmds.sh TAG
+"c:\t40.cmd@150"`. **Open, hardware only:** split transactions for a full speed device behind the hub of a
+Pi 2/3, isochronous endpoints on the xHCI of a Pi 4, a first run on a board.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without

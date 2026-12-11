@@ -37,6 +37,12 @@ cpp $L/mednames.txt $T/mednames.txt
 cat $T/layout.inx $T/layout.txt $T/mednames.txt > $T/layout.tmp1
 filt $T/layout.tmp1 $T/layout.tmp2 w
 filt $T/layout.tmp2 $O/layout.inf r
+# (usbd.sys copied by text setup, as bcmusb.sys is: the helper library of the USB client drivers of XP, which
+# on a PC comes with the driver of a host controller (usb.inf) and is marked not to be copied. The host of
+# the Pi is bcmusb.sys; without usbd.sys in place usbccgp.sys, the parent of a composite device, whose
+# section of usb.inf copies nothing else, was installed and did not load: problem code 39. GAPS.md.)
+sed -i -e "s/^\(usbd\.sys *= *1,,,,,,4_,4,1\),3,/\1,0,/" $O/layout.inf
+grep -q "^usbd\.sys *= *1,,,,,,4_,4,1,0," $O/layout.inf || echo "   usbd.sys: its line of layout.inf is not as expected, text setup will not copy it"
 
 # txtsetup.sif: layout.inf and the sections of text setup, by platform then product
 cpp $S/txtsetup.inx $T/txtsetup.inx
