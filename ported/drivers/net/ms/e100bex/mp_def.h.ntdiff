@@ -1,0 +1,8 @@
+#ntdiff nt/drivers/net/ms/e100bex/mp_def.h
+#crlf
+=1 1 82
++// (the port: the registers of the chip are volatile. "Status = Csr->ScbStatus & mask; Csr->ScbStatus = Status",
++// the acknowledge of an interrupt, is to a compiler of today a store of zero into the low byte of memory it
++// owns, and that is what it made of it for ARM64: nothing was ever acknowledged. XP's compilers did not see it.)
++typedef volatile CSR_STRUC             *PHW_CSR;
+=1 84 104

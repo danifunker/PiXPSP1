@@ -1,0 +1,9 @@
+#ntdiff nt/drivers/net/ms/e100bex/e100_557.h
+#crlf
+=1 1 86
++// (the port: every cause the status register has, MDI (bit 11) and SWI (bit 10) too. The driver asks for
++// neither, and the chip sets neither then; QEMU's model of the chip sets MDI after every access to the PHY,
++// and with the mask of XP, bits 8, 9 and 12 to 15, that bit was never acknowledged: the interrupt line stayed
++// up and the system did nothing else, 2026-12-10)
++#define SCB_ACK_MASK            (BIT_8 | BIT_9 | BIT_10 | BIT_11 | BIT_12_15)   // ACK Mask
+=1 88 703
