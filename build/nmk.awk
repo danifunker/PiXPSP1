@@ -304,6 +304,11 @@ function command(cmd,    a, n, f, i) {
     # .mfl (-amendment): XP's own, a host tool of make-xplib.sh (HOSTIMG) with mofd.dll beside it)
     if (tolower(a[1]) ~ /^mofcomp(\.exe)?$/)
         return "nmk_btool mofcomp " substr(cmd, length(a[1]) + 2)
+    # (wmimofck of WMI, base\wmi\mofcheck: the header of a driver's WMI data out of its binary MOF, "wmimofck
+    # -hO\x.h O\x.bmf" of the makefile.inc of e100bex, rndismp and the WDM drivers. A host tool like mofcomp:
+    # built in the 32-bit mirror (base/wmi/bmof/ansi, base/wmi/mofcheck) and copied to obj/host as WMIMOFCK.EXE)
+    if (tolower(a[1]) ~ /^wmimofck(\.exe)?$/)
+        return "nmk_btool wmimofck " substr(cmd, length(a[1]) + 2)
     if (a[1] == "type" && a[3] == ">>")
         return "nmk_cat " a[2] " " a[4]
     if (a[1] == "type" && a[3] == ">")
