@@ -1,0 +1,38 @@
+#ntdiff nt/drivers/ddk/wdmaudio/ac97/driver/common.cpp
+#crlf
+=1 1 170
++    //
++    // (the port: on a machine whose processor has no I/O ports the two port ranges of the controller
++    // arrive translated to memory, the window the PCI bus has for its I/O space, as the DDK says a
++    // translated port may. They are mapped then, and the READ_PORT and WRITE_PORT routines, which on
++    // such a machine take the mapped address, are used as before. The sample looked for ports only and
++    // went through a null pointer: STOP 0x7E on the ARM64 virt machine of QEMU.)
++    //
++    m_pMappedCodec = NULL;
++    m_pMappedBusMaster = NULL;
++    if (ResourceList->FindTranslatedPort (0) && ResourceList->FindTranslatedPort (1))
++    {
+=1 172 2 4
+=1 176 2 4
+=1 260 3
++        PCM_PARTIAL_RESOURCE_DESCRIPTOR pCodec = ResourceList->FindTranslatedMemory (0);
++        PCM_PARTIAL_RESOURCE_DESCRIPTOR pBusMaster = ResourceList->FindTranslatedMemory (1);
++
++        if (!pCodec || !pBusMaster)
++            return STATUS_DEVICE_CONFIGURATION_ERROR;
++        m_ulMappedCodecLength = pCodec->u.Memory.Length;
++        m_pMappedCodec = MmMapIoSpace (pCodec->u.Memory.Start, m_ulMappedCodecLength, MmNonCached);
++        m_ulMappedBusMasterLength = pBusMaster->u.Memory.Length;
++        m_pMappedBusMaster = MmMapIoSpace (pBusMaster->u.Memory.Start, m_ulMappedBusMasterLength, MmNonCached);
++        if (!m_pMappedCodec || !m_pMappedBusMaster)
++            return STATUS_INSUFFICIENT_RESOURCES;
++        m_pCodecBase = (PUSHORT)m_pMappedCodec;
++        m_pBusMasterBase = (PUCHAR)m_pMappedBusMaster;
++    }
+=1 178 60
++    // (the port: the ranges Init mapped)
++    if (m_pMappedCodec)
++        MmUnmapIoSpace (m_pMappedCodec, m_ulMappedCodecLength);
++    if (m_pMappedBusMaster)
++        MmUnmapIoSpace (m_pMappedBusMaster, m_ulMappedBusMasterLength);
+=1 237 2058

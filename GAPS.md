@@ -3422,3 +3422,34 @@ the makefiles of DDK samples (build/srcmacro.sh).
   (wdmaud.drv is built; ksuser.dll, the audio service and mmsys.cpl exist), a test in QEMU (`-device AC97`
   with `-audiodev wav`), a WDM miniport for the Pi's audio in place of bcmsound.sys or beside it, and the
   same components on the 32-bit port.
+
+## WDM audio in the emulator: where the first test stands (2026-12-11)
+
+QEMU virt with `-audiodev wav,id=a0,path=... -device AC97,audiodev=a0` (the private QEMU; command line kept
+in pixp-build/scratch/a64/qemu.cmd.ac97). What works on the patched test disk:
+- `drivers/inf/arm64/wdma_a97.inf` (made of the DDK sample's ac97smpl.inf, NT sections only) installs
+  ac97smpl.sys by itself at boot, signed, with ks.inf and wdmaudio.inf pulled in: "Driver is running", eight
+  files. The sample went through a null pointer first (STOP 0x7E in CAdapterCommon::Init): it looks for
+  translated *ports* only, and the ARM64 HAL translates the I/O ports of a PCI device to memory. The driver
+  now maps the two ranges when they arrive as memory (common.cpp.ntdiff).
+- ksproxy.ax builds (with its six handler libraries of dshow\filters.ks).
+- `drivers/inf/arm64/virtnone.inf` installs the VirtIO disk the firmware boots from with no driver. Until then
+  a Found New Hardware wizard for it stood open at every logon and, device installations being one queue,
+  nothing after it was installed: the software devices of the audio stack waited behind it.
+- With that out of the way wdmaud, sysaudio, splitter and swmidi install (SW\{...} devices of wdmaudio.inf).
+**What does not work yet:**
+- Logon with the sound card present stays at "Applying your personal settings": a thread of winlogon waits
+  in wdmaud.sys (SoundDispatch) and one of svchost in the create of a KS filter (most likely sysaudio's),
+  both in KeWaitForSingleObject. kmixer and drmkaud had not been installed at that moment. Not diagnosed
+  further. (pixp-build/scratch/a64/wt.py dumps the kernel stacks of the logon processes through gdb; most
+  stacks of waiting threads are paged out, and it skips those.) Without the card the disk logs on as before.
+- aec.sys (acoustic echo canceller) and the kernel dmusic.sys (DLS synthesizer) have no source in any tree,
+  and wdmaudio.inf registers both as software devices: a "Files Needed: aec.sys" box at logon. Their lines
+  have to come out of the port's wdmaudio.inf.
+- No sound has been played yet (the wav file QEMU writes stays at its header).
+- **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
+  handles, but x86-minded WDM drivers (this sample was one) take the translated resource for a port and
+  call READ_PORT_UCHAR on it. IA64 keeps the port number and lets the HAL's port routines add the base of the
+  I/O window; here READ_PORT_x are macros that dereference their argument. Changing that would make such
+  drivers work unmodified but touches every driver compiled so far; left as it is, each such driver is fixed
+  as the sample was.

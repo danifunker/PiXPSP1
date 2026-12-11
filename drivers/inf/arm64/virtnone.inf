@@ -1,0 +1,33 @@
+; The VirtIO block device of the QEMU virt machine. The firmware of that machine boots from it; Windows
+; has no driver for it on this port and reaches the same disk image through the SCSI controller the
+; machine also has. Without an INF the device stayed "SCSI Controller", not installed, and a Found New
+; Hardware wizard came up at every logon of an administrator and held back every other installation
+; until it was closed. Here it is installed with no driver, as machine.inf installs the devices that
+; need none. A driver for VirtIO is not written: GAPS.md.
+
+[Version]
+Signature="$Windows NT$"
+Class=System
+ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=12/11/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Qemu%=Qemu
+
+[Qemu]
+%VirtBlk.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1001
+%VirtBlk.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1042
+
+[NoDrv]
+
+[NoDrv.Services]
+AddService = , 2
+
+[Strings]
+Provider = "PiXPSP1"
+Qemu = "QEMU"
+VirtBlk.DeviceDesc = "VirtIO disk of the firmware (no driver on this system)"
