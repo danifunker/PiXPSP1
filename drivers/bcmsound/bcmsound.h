@@ -29,6 +29,7 @@ Abstract:
 #include <wave.h>
 #include <synth.h>
 #include <synthdrv.h>
+#include "piarm64.h"
 #include "bcmsoundhw.h"
 #include "bcmsndid.h"
 #include "opl3.h"

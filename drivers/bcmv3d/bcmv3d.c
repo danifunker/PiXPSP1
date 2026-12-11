@@ -28,6 +28,7 @@ Abstract:
 --*/
 
 #include <ntddk.h>
+#include "piarm64.h"
 #include "bcmsoundhw.h"
 #include "bcmv3d.h"
 
@@ -1062,10 +1063,28 @@ Routine Description:
 // wrote. By address, which reaches every processor (DCCIMVAC), not by set and way.
 //
 
+#if defined(_ARM64_)
+
+//
+// (ARM64: the HAL has the loop, DC CIVAC over the range and a barrier; the compiler gives a
+// driver no way to write the instruction.)
+//
+
+NTHALAPI
+VOID
+HalFlushDcacheRange (
+    IN PVOID BaseAddress,
+    IN ULONG Length
+    );
+
+#else
+
 void _MoveToCoprocessor (unsigned int Value, unsigned int Coprocessor, unsigned int Opcode1, unsigned int Crn, unsigned int Crm, unsigned int Opcode2);
 unsigned int _MoveFromCoprocessor (unsigned int Coprocessor, unsigned int Opcode1, unsigned int Crn, unsigned int Crm, unsigned int Opcode2);
 #pragma intrinsic(_MoveToCoprocessor)
 #pragma intrinsic(_MoveFromCoprocessor)
+
+#endif
 
 static VOID
 V3dSyncBo (
@@ -1092,6 +1111,15 @@ Routine Description:
         return;
     }
 
+#if defined(_ARM64_)
+
+    UNREFERENCED_PARAMETER(Address);
+    UNREFERENCED_PARAMETER(End);
+    UNREFERENCED_PARAMETER(Line);
+    HalFlushDcacheRange(Bo->UserAddress, (ULONG)(Bo->Pages * PAGE_SIZE));
+
+#else
+
     Line = 4 << ((_MoveFromCoprocessor(15, 0, 0, 0, 1) >> 16) & 0xF);       // CTR: the smallest line of a data cache
     Address = (ULONG_PTR)Bo->UserAddress & ~(ULONG_PTR)(Line - 1);
     End = (ULONG_PTR)Bo->UserAddress + Bo->Pages * PAGE_SIZE;
@@ -1100,6 +1128,9 @@ Routine Description:
     }
 
     _MoveToCoprocessor(0, 15, 0, 7, 10, 4);                                 // a data synchronisation barrier
+
+#endif
+
     Device->Stats.SyncedPages += Bo->Pages;
 }
 

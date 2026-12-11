@@ -1,2 +1,25 @@
 #ntdiff private/ntos/dd/sound/soundlib/soundlib.c
-=1 1 1612
+#crlf
+=1 1 32
++#if defined(_ARM64_) && defined(NO_LEGACY_DRIVERS)
++
++//
++// (the port: the 64-bit headers leave the legacy routines of the HAL out; the HAL of ARM64 has
++// this one, and a sound driver of the Pi finds its interrupt by it, as on ARM.)
++//
++
++NTHALAPI
++ULONG
++HalGetInterruptVector (
++    IN INTERFACE_TYPE InterfaceType,
++    IN ULONG BusNumber,
++    IN ULONG BusInterruptLevel,
++    IN ULONG BusInterruptVector,
++    OUT PKIRQL Irql,
++    OUT PKAFFINITY Affinity
++    );
++
++#endif
+=1 32 732
++        return (PUCHAR)(ULONG_PTR)MappedAddress.QuadPart;
+=1 765 848

@@ -257,6 +257,12 @@ HalGetDmaAlignmentRequirement (
 }
 
 
+NTKERNELAPI
+struct _EPROCESS *
+IoGetCurrentProcess (
+    VOID
+    );
+
 VOID
 HalFlushIoBuffers (
     IN PMDL Mdl,
@@ -269,16 +275,39 @@ HalFlushIoBuffers (
 Routine Description:
 
     This function flushes the I/O buffer specified by the memory descriptor
-    list from the data cache. Not done (GAPS.md): the devices of the virtual
-    machine see what the processor sees.
+    list from the data caches, for a device that transfers by itself (DMA)
+    and for a page read, whose code must not be found stale: by the address
+    the buffer is mapped at, in system space or in the current process;
+    a buffer with neither is swept out with the whole cache. A virtual
+    machine's devices see what the processor sees and need none of it; a
+    board's do (written 2026-12-11, not run on a board yet).
 
 --*/
 
 {
-    UNREFERENCED_PARAMETER(Mdl);
-    UNREFERENCED_PARAMETER(ReadOperation);
-    UNREFERENCED_PARAMETER(DmaOperation);
+
+    BOOLEAN PageRead = (BOOLEAN)((ReadOperation != FALSE) &&
+                                 ((Mdl->MdlFlags & MDL_IO_PAGE_READ) != 0));
+
+    if ((DmaOperation == FALSE) && (PageRead == FALSE)) {
+        return;
+    }
+
+    if ((Mdl->MdlFlags & (MDL_MAPPED_TO_SYSTEM_VA | MDL_SOURCE_IS_NONPAGED_POOL)) != 0) {
+        HalFlushDcacheRange(Mdl->MappedSystemVa, Mdl->ByteCount);
+
+    } else if ((Mdl->Process != NULL) && (Mdl->Process == IoGetCurrentProcess())) {
+        HalFlushDcacheRange((PUCHAR)Mdl->StartVa + Mdl->ByteOffset, Mdl->ByteCount);
+
+    } else {
+        HalSweepDcache();
+    }
+
+    if (PageRead != FALSE) {
+        HalSweepIcache();
+    }
 }
+
 
 
 VOID

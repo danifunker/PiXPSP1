@@ -254,6 +254,45 @@
 
 ;++
 ;
+; VOID
+; HalFlushDcacheRange (
+;    IN PVOID BaseAddress,
+;    IN ULONG Length
+;    )
+;
+; Routine Description:
+;
+;    Writes a range of memory back from the data caches and takes it out of
+;    them (DC CIVAC, which reaches every processor of the inner shareable
+;    domain): what a device that reads or writes memory itself, without the
+;    processor's caches, needs before and after. The range is mapped in the
+;    current address space. Exported: the V3D driver flushes the buffers a
+;    process has mapped.
+;
+;--
+
+        LEAF_ENTRY HalFlushDcacheRange
+
+        mov     w1, w1
+        cbz     x1, %F20
+        add     x1, x0, x1                      ; end
+        mrs     x2, CTR_EL0
+        mov     x4, #4
+        ubfx    x3, x2, #16, #4                 ; log2 of the words of a data cache line
+        lsl     x3, x4, x3
+        sub     x6, x3, #1
+        bic     x7, x0, x6
+10      dc      civac, x7
+        add     x7, x7, x3
+        cmp     x7, x1
+        blo     %B10
+        dsb     sy
+20      ret
+
+        LEAF_END HalFlushDcacheRange
+
+;++
+;
 ; ULONG64
 ; HalpSwitchUserTable (
 ;    IN ULONG64 Table
