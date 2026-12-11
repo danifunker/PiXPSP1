@@ -1,0 +1,12 @@
+#ntdiff nt/drivers/wdm/audio/drm/krm/drmkmain/krmstubs.cpp
+#crlf
+=1 1 15
++static const BYTE DRMKpriv[20] = {
+=1 17 472
++        // (the port: the result is looked at. Where the public key library is the port's own, which cannot
++        // decrypt (krm\lib\pkcryptk.cpp), the connection is refused instead of going on with no key.)
++        if (decryptor.PKdecrypt(&myPrivKey, encText, decryptedText) != 0) {
++            Status = STATUS_NOT_SUPPORTED;
++        } else {
+=1 490 3 4
+=1 492 112

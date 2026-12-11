@@ -1,0 +1,11 @@
+#ntdiff nt/drivers/wdm/audio/sysaudio/tc.cpp
+#crlf
+=1 1 120
++	      &CTopologyConnection::CheckDuplicate,
+=1 122 25
++	      &CTopologyConnection::CheckDuplicate,
+=1 148 16
++	      &CTopologyConnection::CheckDuplicate,
+=1 165 15
++      &CTopologyConnection::CheckDuplicate,
+=1 181 559

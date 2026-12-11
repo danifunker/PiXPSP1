@@ -359,6 +359,9 @@ function mfc(    u, s, v, d, l) {
 BEGIN {
     depth = 0; on[0] = 1; nest = 0; sources = 0; cwd = dirof(src)
     mac["NTMAKEENV"] = "\\nt\\public\\oak\\bin"; mac["FREEBUILD"] = "1"
+    # (the system a sample of the DDK is built for, as the build environment of the DDK sets it: the makefile of
+    # drivers\ddk\wdmaudio\ac97\driver includes makefile.def only where it is defined and not "Win2K")
+    mac["DDK_TARGET_OS"] = "WinXP"
     # (the XP tree: its BASEDIR, makefile.def in its tools, an ARM build)
     if (xp) { mac["BASEDIR"] = "/work/nt"; mac["_NTROOT"] = "\\nt"; mac["NTMAKEENV"] = "/work/nt/tools"; if (ENVIRON["A"] == "arm64") { mac["ARM64"] = "1"; mac["TARGETCPU"] = "ARM64" } else { mac["ARM"] = "1"; mac["TARGETCPU"] = "ARM" } }
     # (the name of who builds, which razzle sets and ndis.sys keeps as text: -DBUILT_BY=$(_NTUSER))

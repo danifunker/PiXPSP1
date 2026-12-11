@@ -1,0 +1,7 @@
+#ntdiff nt/drivers/wdm/audio/filters/kmixer/flocal.h
+#crlf
+=1 1 49
++// (the port: the type is declared in private.h, after this header; the compiler of XP read the unknown name as
++// an old-style parameter list and let it pass, this one does not)
++typedef struct _MIXER_SINK_INSTANCE *PMIXER_SINK_INSTANCE;
+=1 50 19

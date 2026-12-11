@@ -1,0 +1,19 @@
+#ntdiff nt/drivers/wdm/audio/sysaudio/gni.cpp
+#crlf
+=1 1 273
++      &CTopologyNode::InitializeTopologyNode);
+=1 275 3
++      &CTopologyNode::InitializeTopologyNode);
+=1 279 5
++      &CTopologyNode::AddTopologyNode);
+=1 275 3
++      &CTopologyNode::AddTopologyNode);
+=1 289 4
++      &CTopologyConnection::ProcessTopologyConnection);
+=1 294 3
++      &CTopologyConnection::ProcessTopologyConnection);
+=1 298 2
++      &CTopologyConnection::ProcessTopologyConnection,
+=1 301 900
++                        &CTopologyNode::MatchTopologyNode,
+=1 1202 297

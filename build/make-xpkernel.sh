@@ -61,8 +61,11 @@ cl -nologo -EP $(macro TARGET_DEFINES) $(macro C_DEFINES) -Tc $DIR/$NAME.pp 2> /
 # it (the HAL, kdcom, bootvid) to link before it does
 lib -nologo -machine:$MACH -def:$DIR/$NAME.def -name:$NAME.exe -out:/work/RASPI/obj/xp/lib/$NAME.lib > $DIR/implib.err 2>&1 || { cat $DIR/implib.err; exit 1; }
 # (and wdm.lib, which a WDM driver links in place of ntoskrnl.lib and hal.lib: the import libraries of
-# both, the HAL once it is built; XP makes it of the subset wdm.h declares)
-[ $VAR != up ] || [ ! -f /work/RASPI/obj/xp/lib/hal.lib ] || lib -nologo -machine:$MACH -out:/work/RASPI/obj/xp/lib/wdm.lib /work/RASPI/obj/xp/lib/ntoskrnl.lib /work/RASPI/obj/xp/lib/hal.lib > $DIR/wdmlib.err 2>&1 || cat $DIR/wdmlib.err
+# both, the HAL once it is built; XP makes it of the subset wdm.h declares. With them the identifiers of
+# wdmguid.lib, base\wdmdrv, once that is built, as its makefile.inc puts wdmguid.obj into wdm.lib: sysaudio and
+# wdmaud.sys name GUID_DEVICE_INTERFACE_ARRIVAL and link wdm.lib alone)
+WDMGUID=; [ ! -f /work/RASPI/obj/xp/lib/wdmguid.lib ] || WDMGUID=/work/RASPI/obj/xp/lib/wdmguid.lib
+[ $VAR != up ] || [ ! -f /work/RASPI/obj/xp/lib/hal.lib ] || lib -nologo -machine:$MACH -out:/work/RASPI/obj/xp/lib/wdm.lib /work/RASPI/obj/xp/lib/ntoskrnl.lib /work/RASPI/obj/xp/lib/hal.lib $WDMGUID > $DIR/wdmlib.err 2>&1 || cat $DIR/wdmlib.err
 
 # the import libraries of the images it imports from, where they are built
 IMPS=
