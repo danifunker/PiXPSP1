@@ -1019,6 +1019,144 @@ Routine Description:
 }
 
 static NTSTATUS
+HalpTranslatePortResources (
+    IN PVOID Context,
+    IN PCM_PARTIAL_RESOURCE_DESCRIPTOR Source,
+    IN RESOURCE_TRANSLATION_DIRECTION Direction,
+    IN ULONG AlternativesCount OPTIONAL,
+    IN IO_RESOURCE_DESCRIPTOR Alternatives[] OPTIONAL,
+    IN PDEVICE_OBJECT PhysicalDeviceObject,
+    OUT PCM_PARTIAL_RESOURCE_DESCRIPTOR Target
+    )
+
+/*++
+
+Routine Description:
+
+    This function translates a range of I/O ports of a device of the PCI
+    bus to what the processor reaches it by: memory, in the window the
+    bus's I/O space has there (HalTranslateBusAddress), and back. A driver
+    that asks for its ports the Plug and Play way sees the translated
+    resource and maps it (NdisMRegisterIoPortRange maps a port that
+    translated to memory and takes any other for a port the processor
+    has, which this one has none of: the first driver with ports, e100bex,
+    read its EEPROM at the port number).
+
+--*/
+
+{
+
+    PHYSICAL_ADDRESS Translated;
+    ULONG AddressSpace;
+    ULONG IoLength;
+    ULONG MemoryBase;
+    ULONG MemoryLength;
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(AlternativesCount);
+    UNREFERENCED_PARAMETER(Alternatives);
+    UNREFERENCED_PARAMETER(PhysicalDeviceObject);
+
+    *Target = *Source;
+    if (Direction == TranslateChildToParent) {
+        if (Source->Type != CmResourceTypePort) {
+            return STATUS_SUCCESS;
+        }
+
+        AddressSpace = 1;
+        if (HalTranslateBusAddress(PCIBus,
+                                   0,
+                                   Source->u.Port.Start,
+                                   &AddressSpace,
+                                   &Translated) == FALSE) {
+            return STATUS_INVALID_PARAMETER;
+        }
+
+        Target->Type = CmResourceTypeMemory;
+        Target->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
+        Target->u.Memory.Start = Translated;
+        Target->u.Memory.Length = Source->u.Port.Length;
+        return STATUS_TRANSLATION_COMPLETE;
+    }
+
+    //
+    // Back to the bus: memory inside the window is the port it stands for.
+    //
+
+    if (Source->Type != CmResourceTypeMemory ||
+        HalpPciRootResources(&IoLength, &MemoryBase, &MemoryLength) == FALSE) {
+        return STATUS_SUCCESS;
+    }
+
+    AddressSpace = 1;
+    Translated.QuadPart = 0;
+    if (HalTranslateBusAddress(PCIBus, 0, Translated, &AddressSpace, &Translated) == FALSE ||
+        Source->u.Memory.Start.QuadPart < Translated.QuadPart ||
+        Source->u.Memory.Start.QuadPart >= Translated.QuadPart + IoLength) {
+        return STATUS_SUCCESS;
+    }
+
+    Target->Type = CmResourceTypePort;
+    Target->Flags = CM_RESOURCE_PORT_IO;
+    Target->u.Port.Start.QuadPart = Source->u.Memory.Start.QuadPart - Translated.QuadPart;
+    Target->u.Port.Length = Source->u.Memory.Length;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS
+HalpTranslatePortRequirements (
+    IN PVOID Context,
+    IN PIO_RESOURCE_DESCRIPTOR Source,
+    IN PDEVICE_OBJECT PhysicalDeviceObject,
+    OUT PULONG TargetCount,
+    OUT PIO_RESOURCE_DESCRIPTOR *Target
+    )
+
+/*++
+
+Routine Description:
+
+    This function translates a requirement of I/O ports of a device of the
+    PCI bus to the memory the ports are at, as HalpTranslatePortResources
+    does a resource.
+
+--*/
+
+{
+
+    PHYSICAL_ADDRESS Base;
+    ULONG AddressSpace;
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(PhysicalDeviceObject);
+
+    *Target = ExAllocatePoolWithTag(PagedPool, sizeof(IO_RESOURCE_DESCRIPTOR), 'PlaH');
+    if (*Target == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    **Target = *Source;
+    *TargetCount = 1;
+    if (Source->Type != CmResourceTypePort) {
+        return STATUS_SUCCESS;
+    }
+
+    AddressSpace = 1;
+    Base.QuadPart = 0;
+    if (HalTranslateBusAddress(PCIBus, 0, Base, &AddressSpace, &Base) == FALSE) {
+        return STATUS_SUCCESS;
+    }
+
+    (*Target)->Type = CmResourceTypeMemory;
+    (*Target)->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
+    (*Target)->u.Memory.Length = Source->u.Port.Length;
+    (*Target)->u.Memory.Alignment = Source->u.Port.Alignment;
+    (*Target)->u.Memory.MinimumAddress.QuadPart = Source->u.Port.MinimumAddress.QuadPart + Base.QuadPart;
+    (*Target)->u.Memory.MaximumAddress.QuadPart = Source->u.Port.MaximumAddress.QuadPart + Base.QuadPart;
+    return STATUS_TRANSLATION_COMPLETE;
+}
+
+static NTSTATUS
 HalpDispatchPnpPdo (
     IN PHALP_PDO_EXTENSION Extension,
     IN PIRP Irp
@@ -1080,6 +1218,30 @@ Routine Description:
         break;
 
     case IRP_MN_QUERY_INTERFACE:
+
+        //
+        // (the ports of the devices of the PCI bus are in memory: their
+        // translator, which the I/O manager asks the bus for)
+        //
+
+        if (Extension->PciRoot != FALSE &&
+            IsEqualGUID(IrpSp->Parameters.QueryInterface.InterfaceType, &GUID_TRANSLATOR_INTERFACE_STANDARD) &&
+            (CM_RESOURCE_TYPE)(ULONG_PTR)IrpSp->Parameters.QueryInterface.InterfaceSpecificData == CmResourceTypePort &&
+            IrpSp->Parameters.QueryInterface.Size >= sizeof(TRANSLATOR_INTERFACE)) {
+
+            PTRANSLATOR_INTERFACE PortTranslator = (PTRANSLATOR_INTERFACE)IrpSp->Parameters.QueryInterface.Interface;
+
+            PortTranslator->Size = sizeof(TRANSLATOR_INTERFACE);
+            PortTranslator->Version = 0;
+            PortTranslator->Context = Extension;
+            PortTranslator->InterfaceReference = HalpTranslatorReference;
+            PortTranslator->InterfaceDereference = HalpTranslatorDereference;
+            PortTranslator->TranslateResources = HalpTranslatePortResources;
+            PortTranslator->TranslateResourceRequirements = HalpTranslatePortRequirements;
+            Status = STATUS_SUCCESS;
+            break;
+        }
+
         if (Extension->PciRoot != FALSE) {
             Status = HalpPciRootInterface(Extension,
                                           IrpSp->Parameters.QueryInterface.InterfaceType,
