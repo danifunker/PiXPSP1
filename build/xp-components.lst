@@ -2478,6 +2478,7 @@ multimedia/opengl/server/soft
 multimedia/opengl/server/wgl
 windows/appcompat/tools/sdbinst
 sdktools/ddtest
+sdktools/sndtest
 sdktools/cptest
 sdktools/v3dinfo
 sdktools/glinfo

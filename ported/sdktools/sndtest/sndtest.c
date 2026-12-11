@@ -1,0 +1,569 @@
+/*++
+
+Module Name:
+
+    sndtest.c
+
+Abstract:
+
+    sndtest [wave | mixer | midi | rec | ds | dscap | all]: exercises the sound interfaces of the system and
+    prints the result of each call. The port's own.
+        wave    the wave output and input devices and their capabilities; a 1 second tone of 440 Hz
+                through waveOutOpen(WAVE_MAPPER) at 22050 Hz, 16 bit, mono (the mixer has to convert)
+        mixer   every mixer device, its destination and source lines and their controls, the value
+                of every volume and mute control
+        midi    the MIDI output devices; three notes (C, E, G of the middle octave) through the
+                MIDI mapper
+        rec     2 seconds recorded through waveInOpen(WAVE_MAPPER) at 44100 Hz, 16 bit, stereo:
+                the bytes that arrived, the time it took, the peak
+        ds      DirectSound: the device's capabilities, the primary buffer, a secondary buffer with
+                a 2 second tone of 660 Hz played to its end while the play cursor is read
+        dscap   DirectSoundCapture: a 1 second capture buffer, the capture cursor read while it runs
+
+--*/
+
+#define INITGUID
+#include <windows.h>
+#include <mmsystem.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <dsound.h>
+
+static int Failures;
+
+static void
+CheckMm (
+    const char *What,
+    MMRESULT Result
+    )
+{
+    printf("%-44s %s (%u)\n", What, Result == MMSYSERR_NOERROR ? "ok" : "FAILED", (unsigned)Result);
+    if (Result != MMSYSERR_NOERROR) {
+        Failures += 1;
+    }
+}
+
+static void
+CheckHr (
+    const char *What,
+    HRESULT Result
+    )
+{
+    printf("%-44s %s (0x%08lx)\n", What, SUCCEEDED(Result) ? "ok" : "FAILED", (unsigned long)Result);
+    if (FAILED(Result)) {
+        Failures += 1;
+    }
+}
+
+//
+// A sine of the given frequency, 16 bit, in every channel.
+//
+
+static void
+FillTone (
+    short *Samples,
+    DWORD Frames,
+    DWORD Channels,
+    DWORD Rate,
+    double Frequency
+    )
+{
+    DWORD i, c;
+
+    for (i = 0; i < Frames; i += 1) {
+        short v = (short)(10000.0 * sin(2.0 * 3.14159265358979 * Frequency * (double)i / (double)Rate));
+        for (c = 0; c < Channels; c += 1) {
+            Samples[i * Channels + c] = v;
+        }
+    }
+}
+
+static void
+WaveTest (
+    void
+    )
+{
+    UINT n, i;
+    WAVEOUTCAPSA oc;
+    WAVEINCAPSA ic;
+    WAVEFORMATEX f;
+    HWAVEOUT h;
+    WAVEHDR hdr;
+    MMRESULT r;
+    short *buf;
+    DWORD start, waited;
+    MMTIME t;
+
+    n = waveOutGetNumDevs();
+    printf("wave output devices: %u\n", n);
+    for (i = 0; i < n; i += 1) {
+        r = waveOutGetDevCapsA(i, &oc, sizeof(oc));
+        if (r == MMSYSERR_NOERROR) {
+            printf("  %u: \"%s\" formats 0x%08lx channels %u support 0x%lx\n", i, oc.szPname, oc.dwFormats, oc.wChannels, oc.dwSupport);
+        } else {
+            CheckMm("waveOutGetDevCaps", r);
+        }
+    }
+    n = waveInGetNumDevs();
+    printf("wave input devices: %u\n", n);
+    for (i = 0; i < n; i += 1) {
+        r = waveInGetDevCapsA(i, &ic, sizeof(ic));
+        if (r == MMSYSERR_NOERROR) {
+            printf("  %u: \"%s\" formats 0x%08lx channels %u\n", i, ic.szPname, ic.dwFormats, ic.wChannels);
+        } else {
+            CheckMm("waveInGetDevCaps", r);
+        }
+    }
+
+    memset(&f, 0, sizeof(f));
+    f.wFormatTag = WAVE_FORMAT_PCM;
+    f.nChannels = 1;
+    f.nSamplesPerSec = 22050;
+    f.wBitsPerSample = 16;
+    f.nBlockAlign = 2;
+    f.nAvgBytesPerSec = 44100;
+    r = waveOutOpen(&h, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL);
+    CheckMm("waveOutOpen(mapper, 22050 Hz mono)", r);
+    if (r != MMSYSERR_NOERROR) {
+        return;
+    }
+    buf = (short *)malloc(22050 * 2);
+    FillTone(buf, 22050, 1, 22050, 440.0);
+    memset(&hdr, 0, sizeof(hdr));
+    hdr.lpData = (LPSTR)buf;
+    hdr.dwBufferLength = 22050 * 2;
+    CheckMm("waveOutPrepareHeader", waveOutPrepareHeader(h, &hdr, sizeof(hdr)));
+    start = GetTickCount();
+    CheckMm("waveOutWrite", waveOutWrite(h, &hdr, sizeof(hdr)));
+    Sleep(500);
+    t.wType = TIME_BYTES;
+    r = waveOutGetPosition(h, &t, sizeof(t));
+    printf("%-44s %s (%u): %lu bytes after %lu ms\n", "waveOutGetPosition", r == MMSYSERR_NOERROR ? "ok" : "FAILED", (unsigned)r, t.u.cb, GetTickCount() - start);
+    while (!(hdr.dwFlags & WHDR_DONE) && GetTickCount() - start < 5000) {
+        Sleep(20);
+    }
+    waited = GetTickCount() - start;
+    printf("%-44s %s: done after %lu ms (1000 expected)\n", "the buffer played", (hdr.dwFlags & WHDR_DONE) ? "ok" : "FAILED", waited);
+    if (!(hdr.dwFlags & WHDR_DONE)) {
+        Failures += 1;
+        waveOutReset(h);
+    }
+    CheckMm("waveOutUnprepareHeader", waveOutUnprepareHeader(h, &hdr, sizeof(hdr)));
+    CheckMm("waveOutClose", waveOutClose(h));
+    free(buf);
+}
+
+static void
+MixerTest (
+    void
+    )
+{
+    UINT n, i;
+
+    n = mixerGetNumDevs();
+    printf("mixer devices: %u\n", n);
+    for (i = 0; i < n; i += 1) {
+        MIXERCAPSA caps;
+        HMIXER h;
+        MMRESULT r;
+        DWORD d;
+
+        r = mixerGetDevCapsA(i, &caps, sizeof(caps));
+        if (r != MMSYSERR_NOERROR) {
+            CheckMm("mixerGetDevCaps", r);
+            continue;
+        }
+        printf("  %u: \"%s\" destinations %lu\n", i, caps.szPname, caps.cDestinations);
+        r = mixerOpen(&h, i, 0, 0, MIXER_OBJECTF_MIXER);
+        CheckMm("mixerOpen", r);
+        if (r != MMSYSERR_NOERROR) {
+            continue;
+        }
+        for (d = 0; d < caps.cDestinations; d += 1) {
+            MIXERLINEA dl;
+            DWORD s;
+            int src;
+
+            memset(&dl, 0, sizeof(dl));
+            dl.cbStruct = sizeof(dl);
+            dl.dwDestination = d;
+            r = mixerGetLineInfoA((HMIXEROBJ)h, &dl, MIXER_GETLINEINFOF_DESTINATION);
+            if (r != MMSYSERR_NOERROR) {
+                CheckMm("mixerGetLineInfo(destination)", r);
+                continue;
+            }
+            for (src = -1; src < (int)dl.cConnections; src += 1) {
+                MIXERLINEA l;
+                MIXERLINECONTROLSA lc;
+                MIXERCONTROLA *ctl;
+                DWORD c;
+
+                if (src < 0) {
+                    l = dl;
+                    printf("    destination %lu \"%s\" type 0x%lx channels %lu controls %lu sources %lu\n", d, l.szName, l.dwComponentType, l.cChannels, l.cControls, l.cConnections);
+                } else {
+                    memset(&l, 0, sizeof(l));
+                    l.cbStruct = sizeof(l);
+                    l.dwDestination = d;
+                    l.dwSource = (DWORD)src;
+                    r = mixerGetLineInfoA((HMIXEROBJ)h, &l, MIXER_GETLINEINFOF_SOURCE);
+                    if (r != MMSYSERR_NOERROR) {
+                        CheckMm("mixerGetLineInfo(source)", r);
+                        continue;
+                    }
+                    printf("      source %d \"%s\" type 0x%lx channels %lu controls %lu\n", src, l.szName, l.dwComponentType, l.cChannels, l.cControls);
+                }
+                if (l.cControls == 0) {
+                    continue;
+                }
+                ctl = (MIXERCONTROLA *)calloc(l.cControls, sizeof(MIXERCONTROLA));
+                memset(&lc, 0, sizeof(lc));
+                lc.cbStruct = sizeof(lc);
+                lc.dwLineID = l.dwLineID;
+                lc.cControls = l.cControls;
+                lc.cbmxctrl = sizeof(MIXERCONTROLA);
+                lc.pamxctrl = ctl;
+                r = mixerGetLineControlsA((HMIXEROBJ)h, &lc, MIXER_GETLINECONTROLSF_ALL);
+                if (r != MMSYSERR_NOERROR) {
+                    CheckMm("mixerGetLineControls", r);
+                    free(ctl);
+                    continue;
+                }
+                for (c = 0; c < l.cControls; c += 1) {
+                    printf("        control \"%s\" type 0x%08lx", ctl[c].szName, ctl[c].dwControlType);
+                    if (ctl[c].dwControlType == MIXERCONTROL_CONTROLTYPE_VOLUME || ctl[c].dwControlType == MIXERCONTROL_CONTROLTYPE_MUTE) {
+                        MIXERCONTROLDETAILS cd;
+                        MIXERCONTROLDETAILS_UNSIGNED v;
+
+                        memset(&cd, 0, sizeof(cd));
+                        cd.cbStruct = sizeof(cd);
+                        cd.dwControlID = ctl[c].dwControlID;
+                        cd.cChannels = 1;
+                        cd.cbDetails = sizeof(v);
+                        cd.paDetails = &v;
+                        v.dwValue = 0;
+                        r = mixerGetControlDetailsA((HMIXEROBJ)h, &cd, MIXER_GETCONTROLDETAILSF_VALUE);
+                        if (r == MMSYSERR_NOERROR) {
+                            printf(" value %lu (of %lu..%lu)", v.dwValue, ctl[c].Bounds.dwMinimum, ctl[c].Bounds.dwMaximum);
+                        } else {
+                            printf(" value FAILED (%u)", (unsigned)r);
+                            Failures += 1;
+                        }
+                    }
+                    printf("\n");
+                }
+                free(ctl);
+            }
+        }
+        CheckMm("mixerClose", mixerClose(h));
+    }
+}
+
+static void
+MidiTest (
+    void
+    )
+{
+    UINT n, i;
+    HMIDIOUT h;
+    MMRESULT r;
+    static const BYTE notes[3] = { 60, 64, 67 };
+
+    n = midiOutGetNumDevs();
+    printf("MIDI output devices: %u\n", n);
+    for (i = 0; i < n; i += 1) {
+        MIDIOUTCAPSA c;
+
+        r = midiOutGetDevCapsA(i, &c, sizeof(c));
+        if (r == MMSYSERR_NOERROR) {
+            printf("  %u: \"%s\" technology %u voices %u notes %u\n", i, c.szPname, c.wTechnology, c.wVoices, c.wNotes);
+        } else {
+            CheckMm("midiOutGetDevCaps", r);
+        }
+    }
+    r = midiOutOpen(&h, MIDI_MAPPER, 0, 0, CALLBACK_NULL);
+    CheckMm("midiOutOpen(mapper)", r);
+    if (r != MMSYSERR_NOERROR) {
+        return;
+    }
+    for (i = 0; i < 3; i += 1) {
+        r = midiOutShortMsg(h, 0x00000090 | ((DWORD)notes[i] << 8) | (100 << 16));
+        CheckMm("midiOutShortMsg(note on)", r);
+        Sleep(500);
+        r = midiOutShortMsg(h, 0x00000080 | ((DWORD)notes[i] << 8));
+        CheckMm("midiOutShortMsg(note off)", r);
+    }
+    Sleep(500);
+    CheckMm("midiOutClose", midiOutClose(h));
+}
+
+static void
+RecordTest (
+    void
+    )
+{
+    WAVEFORMATEX f;
+    HWAVEIN h;
+    WAVEHDR hdr[4];
+    MMRESULT r;
+    DWORD start, total, i, peak, waited;
+    int done;
+
+    memset(&f, 0, sizeof(f));
+    f.wFormatTag = WAVE_FORMAT_PCM;
+    f.nChannels = 2;
+    f.nSamplesPerSec = 44100;
+    f.wBitsPerSample = 16;
+    f.nBlockAlign = 4;
+    f.nAvgBytesPerSec = 176400;
+    r = waveInOpen(&h, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL);
+    CheckMm("waveInOpen(mapper, 44100 Hz stereo)", r);
+    if (r != MMSYSERR_NOERROR) {
+        return;
+    }
+    memset(hdr, 0, sizeof(hdr));
+    for (i = 0; i < 4; i += 1) {
+        hdr[i].lpData = (LPSTR)calloc(1, 88200);
+        hdr[i].dwBufferLength = 88200;
+        CheckMm("waveInPrepareHeader", waveInPrepareHeader(h, &hdr[i], sizeof(WAVEHDR)));
+        CheckMm("waveInAddBuffer", waveInAddBuffer(h, &hdr[i], sizeof(WAVEHDR)));
+    }
+    start = GetTickCount();
+    CheckMm("waveInStart", waveInStart(h));
+    do {
+        Sleep(20);
+        done = 0;
+        for (i = 0; i < 4; i += 1) {
+            if (hdr[i].dwFlags & WHDR_DONE) {
+                done += 1;
+            }
+        }
+    } while (done < 4 && GetTickCount() - start < 8000);
+    waited = GetTickCount() - start;
+    total = 0;
+    peak = 0;
+    for (i = 0; i < 4; i += 1) {
+        DWORD k;
+        short *s = (short *)hdr[i].lpData;
+
+        total += hdr[i].dwBytesRecorded;
+        for (k = 0; k < hdr[i].dwBytesRecorded / 2; k += 1) {
+            DWORD a = (DWORD)(s[k] < 0 ? -s[k] : s[k]);
+            if (a > peak) {
+                peak = a;
+            }
+        }
+    }
+    printf("%-44s %s: %d of 4 buffers, %lu bytes (352800 expected) in %lu ms (2000 expected), peak %lu\n", "recording", done == 4 ? "ok" : "FAILED", done, total, waited, peak);
+    if (done != 4) {
+        Failures += 1;
+    }
+    CheckMm("waveInReset", waveInReset(h));
+    for (i = 0; i < 4; i += 1) {
+        CheckMm("waveInUnprepareHeader", waveInUnprepareHeader(h, &hdr[i], sizeof(WAVEHDR)));
+        free(hdr[i].lpData);
+    }
+    CheckMm("waveInClose", waveInClose(h));
+}
+
+static void
+DirectSoundTest (
+    void
+    )
+{
+    LPDIRECTSOUND ds = NULL;
+    LPDIRECTSOUNDBUFFER primary = NULL, buffer = NULL;
+    DSCAPS caps;
+    DSBUFFERDESC desc;
+    WAVEFORMATEX f;
+    HRESULT hr;
+    void *p1, *p2;
+    DWORD n1, n2, start, play, write, status, last, wraps;
+
+    hr = DirectSoundCreate(NULL, &ds, NULL);
+    CheckHr("DirectSoundCreate", hr);
+    if (FAILED(hr)) {
+        return;
+    }
+    CheckHr("SetCooperativeLevel(priority)", IDirectSound_SetCooperativeLevel(ds, GetDesktopWindow(), DSSCL_PRIORITY));
+    memset(&caps, 0, sizeof(caps));
+    caps.dwSize = sizeof(caps);
+    hr = IDirectSound_GetCaps(ds, &caps);
+    CheckHr("GetCaps", hr);
+    if (SUCCEEDED(hr)) {
+        printf("  flags 0x%08lx (emulated driver: %s), secondary rates %lu..%lu, hardware mixing buffers %lu\n", caps.dwFlags, (caps.dwFlags & DSCAPS_EMULDRIVER) ? "yes" : "no", caps.dwMinSecondarySampleRate, caps.dwMaxSecondarySampleRate, caps.dwMaxHwMixingAllBuffers);
+    }
+
+    memset(&f, 0, sizeof(f));
+    f.wFormatTag = WAVE_FORMAT_PCM;
+    f.nChannels = 2;
+    f.nSamplesPerSec = 44100;
+    f.wBitsPerSample = 16;
+    f.nBlockAlign = 4;
+    f.nAvgBytesPerSec = 176400;
+
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DSBCAPS_PRIMARYBUFFER;
+    hr = IDirectSound_CreateSoundBuffer(ds, &desc, &primary, NULL);
+    CheckHr("CreateSoundBuffer(primary)", hr);
+    if (SUCCEEDED(hr)) {
+        CheckHr("primary SetFormat(44100 Hz stereo)", IDirectSoundBuffer_SetFormat(primary, &f));
+    }
+
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRLVOLUME;
+    desc.dwBufferBytes = 2 * 176400;
+    desc.lpwfxFormat = &f;
+    hr = IDirectSound_CreateSoundBuffer(ds, &desc, &buffer, NULL);
+    CheckHr("CreateSoundBuffer(secondary, 2 s)", hr);
+    if (SUCCEEDED(hr)) {
+        hr = IDirectSoundBuffer_Lock(buffer, 0, 2 * 176400, &p1, &n1, &p2, &n2, 0);
+        CheckHr("Lock", hr);
+        if (SUCCEEDED(hr)) {
+            FillTone((short *)p1, n1 / 4, 2, 44100, 660.0);
+            CheckHr("Unlock", IDirectSoundBuffer_Unlock(buffer, p1, n1, p2, n2));
+        }
+        CheckHr("SetVolume(0)", IDirectSoundBuffer_SetVolume(buffer, DSBVOLUME_MAX));
+        start = GetTickCount();
+        CheckHr("Play", IDirectSoundBuffer_Play(buffer, 0, 0, 0));
+        last = 0;
+        wraps = 0;
+        play = 0;
+        do {
+            Sleep(100);
+            status = 0;
+            IDirectSoundBuffer_GetStatus(buffer, &status);
+            hr = IDirectSoundBuffer_GetCurrentPosition(buffer, &play, &write);
+            if (FAILED(hr)) {
+                CheckHr("GetCurrentPosition", hr);
+                break;
+            }
+            if (play < last) {
+                wraps += 1;
+            }
+            if (play != 0) {
+                last = play;
+            }
+        } while ((status & DSBSTATUS_PLAYING) && GetTickCount() - start < 6000);
+        printf("%-44s %s: stopped by itself %s after %lu ms (2000 expected), last play cursor %lu of 352800\n", "the buffer played", !(status & DSBSTATUS_PLAYING) && last > 300000 ? "ok" : "FAILED", (status & DSBSTATUS_PLAYING) ? "no" : "yes", GetTickCount() - start, last);
+        if ((status & DSBSTATUS_PLAYING) || last <= 300000) {
+            Failures += 1;
+        }
+        CheckHr("Stop", IDirectSoundBuffer_Stop(buffer));
+        printf("secondary Release: %lu\n", IDirectSoundBuffer_Release(buffer));
+    }
+    if (primary != NULL) {
+        printf("primary Release: %lu\n", IDirectSoundBuffer_Release(primary));
+    }
+    printf("DirectSound Release: %lu\n", IDirectSound_Release(ds));
+}
+
+static void
+DirectSoundCaptureTest (
+    void
+    )
+{
+    LPDIRECTSOUNDCAPTURE dc = NULL;
+    LPDIRECTSOUNDCAPTUREBUFFER buffer = NULL;
+    DSCBUFFERDESC desc;
+    DSCCAPS caps;
+    WAVEFORMATEX f;
+    HRESULT hr;
+    DWORD capture, read, start, last, moved;
+
+    hr = DirectSoundCaptureCreate(NULL, &dc, NULL);
+    CheckHr("DirectSoundCaptureCreate", hr);
+    if (FAILED(hr)) {
+        return;
+    }
+    memset(&caps, 0, sizeof(caps));
+    caps.dwSize = sizeof(caps);
+    hr = IDirectSoundCapture_GetCaps(dc, &caps);
+    CheckHr("capture GetCaps", hr);
+    if (SUCCEEDED(hr)) {
+        printf("  flags 0x%08lx formats 0x%08lx channels %lu\n", caps.dwFlags, caps.dwFormats, caps.dwChannels);
+    }
+    memset(&f, 0, sizeof(f));
+    f.wFormatTag = WAVE_FORMAT_PCM;
+    f.nChannels = 2;
+    f.nSamplesPerSec = 44100;
+    f.wBitsPerSample = 16;
+    f.nBlockAlign = 4;
+    f.nAvgBytesPerSec = 176400;
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwBufferBytes = 176400;
+    desc.lpwfxFormat = &f;
+    hr = IDirectSoundCapture_CreateCaptureBuffer(dc, &desc, &buffer, NULL);
+    CheckHr("CreateCaptureBuffer(1 s)", hr);
+    if (SUCCEEDED(hr)) {
+        CheckHr("capture Start(looping)", IDirectSoundCaptureBuffer_Start(buffer, DSCBSTART_LOOPING));
+        start = GetTickCount();
+        last = 0;
+        moved = 0;
+        do {
+            Sleep(100);
+            hr = IDirectSoundCaptureBuffer_GetCurrentPosition(buffer, &capture, &read);
+            if (FAILED(hr)) {
+                CheckHr("capture GetCurrentPosition", hr);
+                break;
+            }
+            if (read != last) {
+                moved += 1;
+                last = read;
+            }
+        } while (GetTickCount() - start < 1500);
+        printf("%-44s %s: the read cursor moved in %lu of 15 looks\n", "capturing", moved >= 8 ? "ok" : "FAILED", moved);
+        if (moved < 8) {
+            Failures += 1;
+        }
+        CheckHr("capture Stop", IDirectSoundCaptureBuffer_Stop(buffer));
+        printf("capture buffer Release: %lu\n", IDirectSoundCaptureBuffer_Release(buffer));
+    }
+    printf("DirectSoundCapture Release: %lu\n", IDirectSoundCapture_Release(dc));
+}
+
+int
+__cdecl
+main (
+    int argc,
+    char **argv
+    )
+{
+    const char *what = argc > 1 ? argv[1] : "all";
+    int all = strcmp(what, "all") == 0;
+
+    setvbuf(stdout, NULL, _IONBF, 0);
+    CoInitialize(NULL);
+    if (all || strcmp(what, "wave") == 0) {
+        printf("== wave\n");
+        WaveTest();
+    }
+    if (all || strcmp(what, "mixer") == 0) {
+        printf("== mixer\n");
+        MixerTest();
+    }
+    if (all || strcmp(what, "midi") == 0) {
+        printf("== midi\n");
+        MidiTest();
+    }
+    if (all || strcmp(what, "rec") == 0) {
+        printf("== rec\n");
+        RecordTest();
+    }
+    if (all || strcmp(what, "ds") == 0) {
+        printf("== ds\n");
+        DirectSoundTest();
+    }
+    if (all || strcmp(what, "dscap") == 0) {
+        printf("== dscap\n");
+        DirectSoundCaptureTest();
+    }
+    CoUninitialize();
+    printf("sndtest: %d failure(s)\n", Failures);
+    return Failures != 0;
+}
