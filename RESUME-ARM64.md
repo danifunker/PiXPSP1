@@ -233,6 +233,16 @@ GAPS); `IMAGE_FILE_MACHINE_IA64` or `_M_IA64` standing for "64-bit" (three found
   port. Not started. Still open as well: a run of setup with the policy not Ignore and no skip settings (the
   user holds full installs), Box64 behind XP's WOW64, the virtio disk and the other flagged devices.
 
+**2026-12-11, WDM audio (the user asked for it on ARM64, then backported to the 32-bit port).** The whole
+stack compiles and links (GAPS.md, "The WDM audio stack builds"); in QEMU with `-device AC97` the DDK sample
+driver installs signed and runs, and wdmaud, sysaudio, splitter, swmidi install. **Next, in this order:**
+(1) the logon that hangs with the card present (winlogon in wdmaud.sys SoundDispatch, svchost in a KS create:
+GAPS.md, "WDM audio in the emulator"; boot with `scratch/a64/qemu.cmd.ac97` copied to `tmp/a64krn/qemu.cmd`,
+`qemu.cmd.net` is the one without the card; `wt.py` for the stacks); (2) aec.sys and the kernel dmusic.sys out
+of the port's wdmaudio.inf; (3) a sound played (QEMU's wav file); (4) the 32-bit port. The test disk has the
+audio files and three extra catalogs (t13, t15, t17) added by hand with pixpcat; a fresh install gets all of
+it from the layout.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
