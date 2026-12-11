@@ -708,7 +708,12 @@ for p in $( (macro PASS0_PUBLISH; macro PASS1_PUBLISH) | tr -d " \t" | tr "}" "\
   f=$(inview "${p%%=*}"); [ -f "$f" ] || { case $(echo "${p%%=*}" | tr "\\\\" /) in obj/$A/*) f=$O/$(basename "$f") ;; esac; }
   [ -f "$f" ] || continue
   for t in $(echo "${p#*=}" | tr ";" " "); do
-    t=$(inview "$t"); mkdir -p "$(dirname "$t")"; rm -f "$t"; cp "$f" "$t" && echo "   published ${t#$V/}"
+    t=$(inview "$t")
+    # (not over a file of the port: the view has a link to it there, ntgdistr.h of public\\internal\\windows\\inc with
+    # the ARM case of EFLOAT, and xptree.sh does not place the links again while the port has the same files. The
+    # full build of 2026-12-11 put the original of windows\\published in its place, and win32k no longer compiled)
+    if [ -L "$t" ]; then case $(readlink "$t") in /work/RASPI/ported/*) echo "   not published over the file of the port: ${t#$V/}"; continue ;; esac; fi
+    mkdir -p "$(dirname "$t")"; rm -f "$t"; cp "$f" "$t" && echo "   published ${t#$V/}"
   done
 done
 skipped=
