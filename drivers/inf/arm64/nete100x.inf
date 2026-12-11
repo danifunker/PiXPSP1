@@ -1,0 +1,111 @@
+; The Intel 8255x Ethernet adapter of a PCI bus, with the driver XP's tree has in
+; source: drivers\net\ms\e100bex, the NDIS 5 miniport of the DDK. The drivers the
+; CD installs for this chip, e100b325.sys and its kin, are Intel's own binaries and
+; exist for x86 and ia64 alone. On the ARM64 port this is the adapter of the QEMU
+; virt machine (-device i82559c and the other 8255x models), GAPS.md. The sections
+; are those of the sample's net557ex.inf for NT; the files come from the Windows
+; source, layout.inf, and are in its catalogs.
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = Net
+ClassGUID   = {4d36e972-e325-11ce-bfc1-08002be10318}
+Provider    = %Msft%
+LayoutFile  = layout.inf
+DriverVer   = 12/11/2026,5.1.2600.1106
+
+[Manufacturer]
+%Intel%     = Intel
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Intel]
+%E100B.DeviceDesc% = E100B.ndi, PCI\VEN_8086&DEV_1229
+%E100B.DeviceDesc% = E100B.ndi, PCI\VEN_8086&DEV_1209
+%E100B.DeviceDesc% = E100B.ndi, PCI\VEN_8086&DEV_2449
+
+[E100B.ndi]
+Characteristics = 0x84
+BusType         = 5
+AddReg          = Speed100.reg, 82557.reg, e100b.reg
+CopyFiles       = e100b.CopyFiles
+
+[E100B.ndi.Services]
+AddService = E100B, 2, e100b.Service, common.EventLog
+
+[Speed100.reg]
+HKR, Ndi\params\SpeedDuplex,       ParamDesc,  0, %SpeedDuplex%
+HKR, Ndi\params\SpeedDuplex,       default,    0, "0"
+HKR, Ndi\params\SpeedDuplex,       type,       0, "enum"
+HKR, Ndi\params\SpeedDuplex\enum,  "0",        0, %AutoDetect%
+HKR, Ndi\params\SpeedDuplex\enum,  "1",        0, %10Mb-Half-Duplex%
+HKR, Ndi\params\SpeedDuplex\enum,  "2",        0, %10Mb-Full-Duplex%
+HKR, Ndi\params\SpeedDuplex\enum,  "3",        0, %100Mb-Half-Duplex%
+HKR, Ndi\params\SpeedDuplex\enum,  "4",        0, %100Mb-Full-Duplex%
+
+[82557.reg]
+HKR, Ndi\params\NumRfd,         ParamDesc,  0, "%ReceiveFrameDescriptors%"
+HKR, Ndi\params\NumRfd,         default,    0, "16"
+HKR, Ndi\params\NumRfd,         min,        0, "1"
+HKR, Ndi\params\NumRfd,         max,        0, "00001024"
+HKR, Ndi\params\NumRfd,         step,       0, "1"
+HKR, Ndi\params\NumRfd,         Base,       0, "10"
+HKR, Ndi\params\NumRfd,         type,       0, "int"
+
+HKR, Ndi\params\NumTcb,         ParamDesc,  0, "%TransmitControlBlocks%"
+HKR, Ndi\params\NumTcb,         default,    0, "16"
+HKR, Ndi\params\NumTcb,         min,        0, "1"
+HKR, Ndi\params\NumTcb,         max,        0, "00000064"
+HKR, Ndi\params\NumTcb,         step,       0, "1"
+HKR, Ndi\params\NumTcb,         Base,       0, "10"
+HKR, Ndi\params\NumTcb,         type,       0, "int"
+
+HKR, Ndi\params\NumCoalesce,    ParamDesc,  0, "%CoalesceBuffers%"
+HKR, Ndi\params\NumCoalesce,    default,    0, "8"
+HKR, Ndi\params\NumCoalesce,    min,        0, "1"
+HKR, Ndi\params\NumCoalesce,    max,        0, "00000032"
+HKR, Ndi\params\NumCoalesce,    step,       0, "1"
+HKR, Ndi\params\NumCoalesce,    Base,       0, "10"
+HKR, Ndi\params\NumCoalesce,    type,       0, "int"
+
+[e100b.reg]
+HKR, Ndi,                       Service,    0, "E100B"
+HKR, Ndi\Interfaces,            UpperRange, 0, "ndis5"
+HKR, Ndi\Interfaces,            LowerRange, 0, "ethernet"
+
+[e100b.Service]
+DisplayName     = %e100bex.Service.DispName%
+ServiceType     = 1
+StartType       = 3
+ErrorControl    = 1
+ServiceBinary   = %12%\e100bex.sys
+LoadOrderGroup  = NDIS
+
+[common.EventLog]
+AddReg = common.AddEventLog.reg
+
+[common.AddEventLog.reg]
+HKR, , EventMessageFile, 0x00020000, "%%SystemRoot%%\System32\netevent.dll"
+HKR, , TypesSupported,   0x00010001, 7
+
+[e100b.CopyFiles]
+e100bex.sys,,,2
+
+[DestinationDirs]
+e100b.CopyFiles = 12
+
+[Strings]
+Msft                     = "Microsoft"
+Intel                    = "Intel"
+AutoDetect               = "Auto Detect"
+SpeedDuplex              = "Link Speed & Duplex"
+10Mb-Half-Duplex         = "10Mbps/Half Duplex"
+10Mb-Full-Duplex         = "10Mbps/Full Duplex"
+100Mb-Half-Duplex        = "100Mbps/Half Duplex"
+100Mb-Full-Duplex        = "100Mbps/Full Duplex"
+ReceiveFrameDescriptors  = "Receive Frame Descriptors"
+TransmitControlBlocks    = "Transmit Control Blocks"
+CoalesceBuffers          = "Coalesce Buffers"
+E100B.DeviceDesc         = "Intel 8255x-based PCI Ethernet Adapter (10/100)"
+e100bex.Service.DispName = "Intel 8255x based Ethernet Adapter NT Driver"

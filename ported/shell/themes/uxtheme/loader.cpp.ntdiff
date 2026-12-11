@@ -1,0 +1,17 @@
+#ntdiff nt/shell/themes/uxtheme/loader.cpp
+#crlf
+=1 1 352
++        // (the port: the index is the data of the block's last entry, and that entry ends with the bytes that fill
++        // it to ALIGN_FACTOR: four of them where the factor is 8, so "the int before the end" was the filler and
++        // every section of a 64-bit theme kept a parent index of 0. No part inherited from its class: the
++        // caption and the frame of Luna, whose BgType is that of [Window], were drawn as a white border fill.)
++        int *piJumpToParent = (int *)(u.pb - ((sizeof(int) + ALIGN_FACTOR - 1) / ALIGN_FACTOR) * ALIGN_FACTOR);
+=1 353 4
++                *piJumpToParent = -1;      // end of the line   
+=1 358 3
++                *piJumpToParent = iGlobalsOffset;
+=1 362 3
++                *piJumpToParent = iPartZeroIndex;
+=1 366 4
++            *piJumpToParent = iStateZeroIndex;
+=1 371 1480

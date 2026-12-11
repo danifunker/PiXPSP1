@@ -1502,3 +1502,4 @@ kernel/rtl/arm64/chandler.c
 /ported/ds/security/csps/cryptoflex/slbcsp/registrar.h
 /ported/ds/security/csps/cryptoflex/slbcsp/rsrcctrlr.h
 /ported/ds/security/csps/cryptoflex/slbscu/scuexc.h
+/ported/shell/themes/uxtheme/loader.cpp

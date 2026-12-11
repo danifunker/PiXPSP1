@@ -588,3 +588,13 @@ has the 64-bit optional header". Found so far, and changed to the magic of the o
 ARM64 image) and `windows\core\ntuser\kernel\kbdlyout.c` (ReadLayoutFile: keyboard layout DLLs). The tree has
 not been swept for the rest. Likewise `_WIN64` standing for "IA64" where a feature was left out for that
 machine: the visual styles (themesrv\themeservice.cpp, themeui\dllreg.cpp and priv.h).
+
+## Theme data: the parent link of a section and 8-byte alignment (2026-12-11)
+
+`shell/themes/uxtheme/loader.cpp` (CopyClassGroup) sets the "jump to parent" index of each copied section with
+`*(u.pi-1)`, the int before the end of the block. Entries are padded to ALIGN_FACTOR, 8 on a 64-bit build, so
+the entry that holds the index (8 bytes of header, 4 of data) ends with 4 bytes of filler and the write went
+there: every section kept a parent index of 0 and nothing was inherited. XP never ran this on 64 bits (visual
+styles were off for IA64), and the tree of Server 2003 has the same line. Seen on ARM64 as Luna's caption and
+window frame drawn as a white border fill with square corners: `[Window.Caption]` takes `BgType = ImageFile`
+from `[Window]`. Not a case for the 32-bit port (factor 4, no filler).
