@@ -3471,10 +3471,33 @@ batch file in the guest with one of them attached. **The kernel on the test disk
 of the build** (the kernel had been relinked for wdm.lib): breakpoints by the map's addresses never fired,
 and names of kernel functions in earlier stack dumps were off. The scripts take the displacement from VBAR
 now; the map has to be the one of the kernel that runs.
-**Still open:** recording (the capture pins were not tried), MIDI through swmidi, DirectSound on the WDM
-device (dsound.dll's kernel streaming path), mmsys.cpl and sndvol32 against the mixer lines (the tray icon
-is there; not opened), USB audio (usbaudio.sys is built; QEMU has usb-audio), a WDM miniport for the Pi, the
-32-bit port, and all of it through a fresh install.
+**The rest of it, tried with `sndtest` (2026-12-11; ported/sdktools/sndtest, the port's own test: wave, mixer,
+midi, rec, ds, dscap).** On the AC97 of QEMU, no failure in any part:
+- wave output through the mapper at 22050 Hz mono (kmixer converts), the position read while it plays, the
+  buffer done after 1010 ms of 1000;
+- the mixer: "AC'97 Sound Card" with the destinations Volume Control (Wave, SW Synth, CD Audio, Line In,
+  Microphone) and Recording Control, every volume and mute read; sndvol32 and mmsys.cpl show them (the volume
+  icon of the tray, the three default devices of the Audio page);
+- MIDI: "Microsoft GS Wavetable SW Synth" (swmidi.sys with gm.dls), three notes through the MIDI mapper, heard
+  in the wav file QEMU writes;
+- DirectSound: not an emulated driver (dsound's own kernel streaming path), primary and secondary buffer, a
+  2 second tone played to its end, the play cursor moving;
+- recording, wave and DirectSoundCapture: 352800 bytes in 2000 ms. **Only with an audio backend of QEMU that
+  has an input** (`-audiodev none`; scratch/a64/qemu.cmd.ac97none): with `-audiodev wav` the model's capture
+  stream never moves and no buffer comes back, which is the emulator and not the system.
+**USB audio** (`-device usb-audio` on the OHCI controller; scratch/a64/qemu.cmd.usbaudio): the device is a
+composite one, and **usbccgp.sys**, the generic parent of USB composite devices, had been built on neither
+port (drivers\wdm\usb\usbccgp; it compiles and links as it is). With it and usbaudio.sys in the source and
+in a catalog, the device installs by itself (USB Composite Device, then "Audio Device" from wdma_usb.inf),
+and wave output, its mixer (Speaker: Wave, SW Synth, CD Player) and DirectSound play through isochronous
+transfers of usbohci without a gap in the 3 seconds recorded. QEMU's device has no microphone.
+A second visit of the echo canceller: the test disk still had the CD's wdmaudio.inf, the installation of
+the USB device ran its registration section again, and the wizard for aec.sys stood in the queue before
+the audio function (problem code 1). With the INF of the rig (above) it does not come back.
+**Still open:** the 32-bit port (the stack, usbccgp, the INF, the kmixer fix), a WDM miniport for the Pi's
+own audio, a fresh install that gets all of this from the layout (usbccgp.sys and usbaudio.sys have layout
+lines of XP; they only had not been built), MIDI files through mplay32 and the sounds of the logon scheme
+(not listened for), USB audio recording (a real device), DRM (refused, the user's decision of 2026-12-11).
 - **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
   handles, but x86-minded WDM drivers (this sample was one) take the translated resource for a port and
   call READ_PORT_UCHAR on it. IA64 keeps the port number and lets the HAL's port routines add the base of the

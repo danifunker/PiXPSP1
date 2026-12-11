@@ -254,6 +254,17 @@ kernel of the current build (it had an older one, and the map did not fit). Trac
 device, the mixer programs, USB audio in QEMU (`-device usb-audio`), then the 32-bit port (same INF change in
 build/make-xpsetupcard.sh, same kmixer fix) and a WDM miniport for the Pi.
 
+**2026-12-11, the rest of audio.** `sndtest.exe` (ported/sdktools/sndtest: wave, mixer, midi, rec, ds, dscap)
+passes every part on QEMU's AC97, and wave, mixer and DirectSound on QEMU's usb-audio; GAPS.md, "The rest of
+it". New: usbccgp.sys (drivers/wdm/usb/usbccgp, built on neither port before). The ARM64 audio components,
+for a rebuild: drivers/wdm/audio/{backpln/portcls, drm/..., sysaudio, filters/kmixer, filters/splitter,
+filters/swmidi, legacy/wdmaud.sys, legacy/wdmaud.drv, usbaudio}, drivers/ddk/wdmaudio/ac97/driver,
+drivers/ksfilter/..., drivers/wdm/usb/usbccgp (the names as in scratch/a64/out). Emulator command lines in
+scratch/a64: qemu.cmd.ac97 (wav file out), qemu.cmd.ac97none (with an input, for recording),
+qemu.cmd.usbaudio; `tmp/a64krn/qemu.cmd` is the AC97 one. The test disk has the rig's wdmaudio.inf and the
+catalogs t25 (usbaudio, usbccgp, kmixer, ac97smpl) and t27 (wdmaudio.inf) added by hand.
+**Next for audio: the 32-bit port**, then a WDM miniport for the Pi.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without

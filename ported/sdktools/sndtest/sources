@@ -1,0 +1,18 @@
+#
+# sndtest.exe: a test of the sound interfaces as the port has them (winmm over wdmaud.drv and the
+# WDM audio stack, or over a legacy driver; dsound.dll): wave output and input, the mixer lines and
+# their controls, MIDI output, DirectSound and DirectSoundCapture. It prints the result of every
+# call. The port's own.
+#
+
+TARGETNAME=sndtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\winmm.lib \
+           $(SDK_LIB_PATH)\ole32.lib \
+           $(SDK_LIB_PATH)\dsound.lib
+SOURCES=sndtest.c
