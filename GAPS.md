@@ -3597,6 +3597,18 @@ done after 1100 ms of 1000). What it took, all in drivers\bcmusb:
   MIDI, 13 seconds of sound without a gap).
 - Recording through an isochronous IN endpoint is written and untried (QEMU's device has no microphone).
 - Nothing of this has run on a board: the interrupt of the host on real hardware, a real device's timing.
+**The update "pixpaud" (2026-12-11): the WDM audio stack and USB audio for an installed 32-bit system**, for the
+user's boards (`tools/pixpaud/make.sh` makes it of the build: the drivers and wdmaudio.inf in arm\, their
+catalog, update.cmd, test.cmd, sndtest, devcon, pixpcat). Tried in the emulator on the installation of
+2026-12-03 as it was before any of this: update.cmd (the catalog added and trusted, the files to C:\arm,
+bcmusb.sys and usbd.sys to drivers), a restart, QEMU's sound device plugged in when the desktop was up: no
+wizard, "USB Composite Device" and "USB Audio Device" run, the device is the first wave output, and
+test.cmd passes on it (wave, the mixer, MIDI, DirectSound not emulated).
+- **Open: the device already there at the first start after the update.** Then the composite device is
+  installed and runs, and no audio function appears under it until the next restart (seen once, in the
+  emulator; with the device plugged in later it did not happen). Not looked into: usbccgp makes its
+  functions when it starts, and the first start right after its own installation is where they were missing.
+- The update's files are not on any card yet; a card built from this tree has them through the layout.
 - **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
   handles, but x86-minded WDM drivers (this sample was one) take the translated resource for a port and
   call READ_PORT_UCHAR on it. IA64 keeps the port number and lets the HAL's port routines add the base of the
