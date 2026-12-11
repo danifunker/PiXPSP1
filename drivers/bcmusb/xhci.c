@@ -334,6 +334,14 @@ XhciAllocateRing(
         return NULL;
     }
 
+    //
+    // Its own memory, which a ring that was an isochronous endpoint's had left.
+    //
+
+    Ring->Trbs = (volatile ULONG *)(Host->Memory + MEMORY_RINGS + (Ring - Host->Xhc.Rings) * RING_STRIDE);
+    Ring->Address = Host->MemoryAddress + MEMORY_RINGS + (ULONG)(Ring - Host->Xhc.Rings) * RING_STRIDE;
+    Ring->Size = 0;
+    Ring->IsoResults = NULL;
     XhciClearRing(Ring, XHCI_RING_TRBS);
     Ring->Slot = (UCHAR)Slot;
     Ring->Endpoint = (UCHAR)Endpoint;
@@ -360,7 +368,7 @@ XhciQueue(
     MEMORY_BARRIER();
     Trb[3] = Control | (Hold ? Ring->Cycle ^ 1 : Ring->Cycle);
     Ring->Enqueue += 1;
-    if (Ring->Enqueue == XHCI_RING_TRBS - 1) {
+    if (Ring->Enqueue == (Ring->Size != 0 ? Ring->Size : XHCI_RING_TRBS) - 1) {
         Trb = Ring->Trbs + Ring->Enqueue * 4;
         Trb[0] = Ring->Address;
         Trb[1] = 0;
@@ -414,6 +422,23 @@ XhciTransferEvent(
 {
     PXHCI_RING Ring = XhciFindRing(Host, Control >> 24, (Control >> 16) & 0x1F);
     UCHAR Code = (UCHAR)(Status >> 24);
+    ULONG Index;
+
+    //
+    // An isochronous endpoint: the event is kept for the packet of its TRB. One that names no TRB (the
+    // ring ran empty or over) is nobody's.
+    //
+
+    if (Ring != NULL && Ring->IsoResults != NULL) {
+        if (Pointer >= Ring->Address) {
+            Index = (Pointer - Ring->Address) / 16;
+            if (Index < Ring->Size) {
+                Ring->IsoResults[Index] = XHCI_ISO_RESULT(Code == 0 ? 0xFF : Code, Status);
+            }
+        }
+
+        return;
+    }
 
     if (Ring == NULL || !Ring->Pending || Ring->Done) {
         return;
@@ -1626,4 +1651,325 @@ XhciHasEndpoint(
     )
 {
     return (BOOLEAN)(Device->Slot != 0 && XhciFindRing(Host, Device->Slot, Index) != NULL);
+}
+
+//
+// Isochronous endpoints, for the devices of XP's own drivers (usbbus.c): sound. The ring of such an
+// endpoint is longer than the others and is its owner's memory, as the buffers of its packets are; a
+// packet is a transfer of one isochronous TRB, which the controller sends or asks for in the next
+// service interval of the endpoint that is free (SIA), so a run of them queued goes out a packet an
+// interval. Nothing waits here: the owner queues, and looks at the results from time to time.
+//
+
+#define ENDPOINT_ISO_OUT        1
+#define ENDPOINT_ISO_IN         5
+#define TYPE_ISOCH              5
+#define TRB_SIA                 0x80000000
+#define MFINDEX                 0x00
+
+BOOLEAN
+XhciIsoConfigure(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    IN ULONG Interval,
+    IN PUCHAR RingMemory,
+    IN ULONG RingAddress,
+    IN ULONG Trbs,
+    IN PULONG Results
+    )
+
+/*++
+
+Routine Description:
+
+    This routine adds an isochronous endpoint of a device to its slot, with
+    the ring given.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint, In - Supply the endpoint.
+
+    Maximum - Supplies its maximum packet size.
+
+    Interval - Supplies its bInterval: at full speed 2 to the power of it
+        less one frames, at high speed microframes.
+
+    RingMemory, RingAddress - Supply the memory of its ring, within one
+        64 KB block, and the bus address of it.
+
+    Trbs - Supplies the TRBs the ring has, 255 at most.
+
+    Results - Supplies a result for each TRB of the ring.
+
+Return Value:
+
+    TRUE if the endpoint is configured, else FALSE.
+
+--*/
+
+{
+    ULONG Index = Endpoint * 2 + (In ? 1 : 0);
+    PXHCI_RING Ring;
+    PULONG Input;
+    ULONG Exponent;
+
+    if (Device->Slot == 0 || Maximum == 0 || Endpoint == 0 || Trbs < 4 || Trbs > 255 ||
+        XhciFindRing(Host, Device->Slot, Index) != NULL) {
+
+        return FALSE;
+    }
+
+    Ring = XhciAllocateRing(Host, Device->Slot, Index, Maximum);
+    if (Ring == NULL) {
+        return FALSE;
+    }
+
+    Ring->Trbs = (volatile ULONG *)RingMemory;
+    Ring->Address = RingAddress;
+    Ring->Size = (UCHAR)Trbs;
+    XhciClearRing(Ring, Trbs);
+    for (Exponent = 0; Exponent < Trbs; Exponent += 1) {
+        Results[Exponent] = 0;
+    }
+
+    Ring->IsoResults = Results;
+    Exponent = (Interval < 1 ? 1 : Interval > 16 ? 16 : Interval) - 1;
+    if (Device->Speed != SPEED_HIGH && Device->Speed != SPEED_SUPER) {
+        Exponent += 3;
+        if (Exponent > 10) {
+            Exponent = 10;
+        }
+    }
+
+    XhciInputSlot(Host, Device, Index);
+    Input = XhciInputContext(Host, 1 + Index);
+    Input[0] = Exponent << ENDPOINT_INTERVAL_SHIFT;
+    Input[1] = ((In ? ENDPOINT_ISO_IN : ENDPOINT_ISO_OUT) << ENDPOINT_TYPE_SHIFT) | (Maximum << ENDPOINT_MAXIMUM_SHIFT);
+    Input[2] = Ring->Address | Ring->Cycle;
+    Input[4] = Maximum | (Maximum << 16);
+    if (XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT,
+                    TRB_TYPE(TYPE_CONFIGURE_ENDPOINT) | TRB_SLOT(Device->Slot)) != CODE_SUCCESS) {
+
+        Ring->IsoResults = NULL;
+        Ring->Slot = 0;
+        Ring->Endpoint = 0;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+VOID
+XhciIsoStop(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In
+    )
+
+/*++
+
+Routine Description:
+
+    This routine takes the packets left on the ring of an isochronous
+    endpoint off it: the endpoint is stopped, and goes on at the next packet
+    queued.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint, In - Supply the endpoint.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    PXHCI_RING Ring = XhciFindRing(Host, Device->Slot, Endpoint * 2 + (In ? 1 : 0));
+
+    if (Device->Slot == 0 || Ring == NULL || Ring->IsoResults == NULL) {
+        return;
+    }
+
+    XhciRecover(Host, Ring);
+    XhciEvents(Host);
+}
+
+VOID
+XhciIsoRemove(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In
+    )
+
+/*++
+
+Routine Description:
+
+    This routine takes an isochronous endpoint out of the slot of its
+    device, and its ring is the owner's memory to free again.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint, In - Supply the endpoint.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    ULONG Index = Endpoint * 2 + (In ? 1 : 0);
+    PXHCI_RING Ring = XhciFindRing(Host, Device->Slot, Index);
+
+    if (Device->Slot == 0 || Ring == NULL || Ring->IsoResults == NULL) {
+        return;
+    }
+
+    XhciRecover(Host, Ring);
+
+    //
+    // The endpoint dropped: the slot context as it is, the drop flag of the endpoint.
+    //
+
+    XhciInputSlot(Host, Device, 0);
+    XhciInputContext(Host, 0)[0] = 1 << Index;
+    XhciInputContext(Host, 0)[1] = 1;
+    XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT, TRB_TYPE(TYPE_CONFIGURE_ENDPOINT) | TRB_SLOT(Device->Slot));
+    XhciEvents(Host);
+    Ring->IsoResults = NULL;
+    Ring->Size = 0;
+    Ring->Trbs = (volatile ULONG *)(Host->Memory + MEMORY_RINGS + (Ring - Host->Xhc.Rings) * RING_STRIDE);
+    Ring->Address = Host->MemoryAddress + MEMORY_RINGS + (ULONG)(Ring - Host->Xhc.Rings) * RING_STRIDE;
+    Ring->Slot = 0;
+    Ring->Endpoint = 0;
+    Ring->Pending = FALSE;
+}
+
+LONG
+XhciIsoQueue(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN Notify
+    )
+
+/*++
+
+Routine Description:
+
+    This routine queues a packet on an isochronous endpoint. The caller
+    keeps count: it queues no more packets than the ring has TRBs, less two,
+    beyond those whose results it has taken.
+
+Arguments:
+
+    Host - Supplies the host.
+
+    Device - Supplies the device.
+
+    Endpoint, In - Supply the endpoint.
+
+    Address - Supplies the bus address of the packet's buffer, which lies
+        within one 64 KB block.
+
+    Length - Supplies the length of an OUT packet, or of the buffer of an IN
+        packet.
+
+    Notify - Supplies TRUE for an event when the packet is over; without it
+        a packet that fails still has one.
+
+Return Value:
+
+    The index of the packet's TRB, for its result, or -1 if the endpoint is
+    not there.
+
+--*/
+
+{
+    PXHCI_RING Ring = XhciFindRing(Host, Device->Slot, Endpoint * 2 + (In ? 1 : 0));
+    ULONG Trb;
+
+    if (Device->Slot == 0 || Ring == NULL || Ring->IsoResults == NULL) {
+        return -1;
+    }
+
+    Ring->IsoResults[Ring->Enqueue] = 0;
+    Trb = XhciQueue(Ring, Address, 0, Length,
+                    TRB_TYPE(TYPE_ISOCH) | TRB_SIA | (In ? TRB_ISP : 0) | (Notify ? TRB_IOC : 0), FALSE);
+
+    XhciDoorbell(Host, Ring->Slot, Ring->Endpoint);
+    return (LONG)((Trb - Ring->Address) / 16);
+}
+
+VOID
+XhciIsoPoll(
+    IN PUSB_HOST Host
+    )
+
+/*++
+
+Routine Description:
+
+    This routine reads the events of the controller, those of the
+    isochronous endpoints among them, into their results.
+
+Arguments:
+
+    Host - Supplies the host.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    XhciEvents(Host);
+}
+
+ULONG
+XhciMicroframe(
+    IN PUSB_HOST Host
+    )
+
+/*++
+
+Routine Description:
+
+    This routine gives the microframe the controller is in: 14 bits.
+
+Arguments:
+
+    Host - Supplies the host.
+
+Return Value:
+
+    The microframe index.
+
+--*/
+
+{
+    return READ_REG(Host, Host->Xhc.Runtime + MFINDEX) & 0x3FFF;
 }

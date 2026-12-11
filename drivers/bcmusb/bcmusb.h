@@ -154,6 +154,42 @@ UsbFunctionIsXhci(
     );
 
 BOOLEAN
+UsbFunctionXhciIsoOpen(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    IN ULONG Interval,
+    IN PUCHAR RingMemory,
+    IN ULONG RingAddress,
+    IN ULONG Trbs,
+    IN PULONG Results
+    );
+
+VOID
+UsbFunctionXhciIsoClose(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN BOOLEAN Remove
+    );
+
+LONG
+UsbFunctionXhciIsoQueue(
+    IN ULONG Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN Notify
+    );
+
+VOID
+UsbFunctionXhciIsoPoll(
+    VOID
+    );
+
+BOOLEAN
 UsbFunctionXhciOpen(
     IN ULONG Device,
     IN ULONG Endpoint,

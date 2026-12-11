@@ -282,8 +282,9 @@ usb-audio plays on the Pi 3 machine (GAPS.md, "USB audio on the 32-bit port"). T
 as components `drivers/raspi/<name>` (`scratch/a32/a32lib.sh drivers/raspi/bcmusb`; build/make-driver.sh is
 the NT 4.0 era script and does not find its trees any more). Test: `VM=2 QNET="-netdev user,id=n0 -device
 usb-net,netdev=n0 -audiodev wav,id=a0,path=... -device usb-audio,audiodev=a0" bash scratch/vm/cmds.sh TAG
-"c:\t40.cmd@150"`. **Open, hardware only:** split transactions for a full speed device behind the hub of a
-Pi 2/3, isochronous endpoints on the xHCI of a Pi 4, a first run on a board.
+"c:\t40.cmd@150"`. Isochronous endpoints on the xHCI of a Pi 4 are written (xhci.c XhciIso*, usbbus.c BusXiso*)
+and have never run: GAPS.md says what a board has to show. **Open, hardware only:** that board test, split
+transactions for a full speed device behind the hub of a Pi 2/3, a first run of any of it on a board.
 
 ## Next steps, in order
 

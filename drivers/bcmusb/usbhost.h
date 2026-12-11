@@ -202,6 +202,15 @@ typedef struct _XHCI_RING {
     ULONG DataResidual;
     ULONG DataTrb;
     ULONG LastTrb;
+
+    //
+    // The ring of an isochronous endpoint is its owner's memory, longer than
+    // the others (Size TRBs), and every transfer event of it is kept by the
+    // index of its TRB: the completion code and what was left of the length.
+    //
+
+    UCHAR Size;
+    PULONG IsoResults;
 } XHCI_RING, *PXHCI_RING;
 
 //

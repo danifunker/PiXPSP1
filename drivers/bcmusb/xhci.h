@@ -138,6 +138,69 @@ XhciBulkResult(
     IN BOOLEAN GiveUp
     );
 
+//
+// Isochronous endpoints (usbbus.c): the ring and the results are the
+// caller's memory; packets are queued one transfer each, to go as soon as
+// the endpoint's schedule has room, and their events are kept by the index
+// of their place on the ring (XhciIsoResult; 0 while there is none).
+//
+
+#define XHCI_ISO_RESULT(Code, Residual) (((ULONG)(Code) << 24) | ((Residual) & 0xFFFFFF))
+#define XHCI_ISO_CODE(Result)           ((UCHAR)((Result) >> 24))
+#define XHCI_ISO_RESIDUAL(Result)       ((Result) & 0xFFFFFF)
+#define XHCI_ISO_SUCCESS(Result)        (XHCI_ISO_CODE(Result) == 1 || XHCI_ISO_CODE(Result) == 13)
+
+BOOLEAN
+XhciIsoConfigure(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Maximum,
+    IN ULONG Interval,
+    IN PUCHAR RingMemory,
+    IN ULONG RingAddress,
+    IN ULONG Trbs,
+    IN PULONG Results
+    );
+
+VOID
+XhciIsoRemove(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In
+    );
+
+VOID
+XhciIsoStop(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In
+    );
+
+LONG
+XhciIsoQueue(
+    IN PUSB_HOST Host,
+    IN PUSB_DEVICE Device,
+    IN ULONG Endpoint,
+    IN BOOLEAN In,
+    IN ULONG Address,
+    IN ULONG Length,
+    IN BOOLEAN Notify
+    );
+
+VOID
+XhciIsoPoll(
+    IN PUSB_HOST Host
+    );
+
+ULONG
+XhciMicroframe(
+    IN PUSB_HOST Host
+    );
+
 BOOLEAN
 XhciHasEndpoint(
     IN PUSB_HOST Host,
