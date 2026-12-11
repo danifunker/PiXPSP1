@@ -1,0 +1,8 @@
+#ntdiff nt/drivers/ddk/wdmaudio/ac97/driver/common.h
+#crlf
+=1 1 94
++    PVOID          m_pMappedCodec;      // (the port: the ranges when they came translated to memory)
++    PVOID          m_pMappedBusMaster;
++    ULONG          m_ulMappedCodecLength;
++    ULONG          m_ulMappedBusMasterLength;
+=1 95 292

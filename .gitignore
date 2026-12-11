@@ -1510,3 +1510,5 @@ kernel/rtl/arm64/chandler.c
 /ported/drivers/wdm/audio/sysaudio/gni.cpp
 /ported/drivers/wdm/audio/sysaudio/tc.cpp
 /ported/drivers/wdm/audio/drm/krm/drmkmain/krmstubs.cpp
+/ported/drivers/ddk/wdmaudio/ac97/driver/common.cpp
+/ported/drivers/ddk/wdmaudio/ac97/driver/common.h

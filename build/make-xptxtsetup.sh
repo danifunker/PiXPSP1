@@ -121,6 +121,18 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         grep -qi "^nete100x\.inf *=" $O/$f || sed -i "0,/^raspinet\.inf *=.*/s//&\nnete100x.inf = 1,,,,,,,20,0,0\r\ne100bex.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
         grep -qi "^nete100x\.inf *=" $O/$f || { echo "   no line of raspinet.inf in $f to put nete100x.inf after"; exit 1; }
     done
+    # (and the sound card of that machine, the AC97 of an Intel ICH, with the WDM sample driver of the DDK,
+    # drivers\ddk\wdmaudio\ac97\driver: wdma_a97.inf of drivers\inf\arm64, made of ac97smpl.inf of the sample.
+    # The rest of the WDM audio stack has its lines in the layout of XP already.)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^wdma_a97\.inf *=" $O/$f || sed -i "0,/^nete100x\.inf *=.*/s//&\nwdma_a97.inf = 1,,,,,,,20,0,0\r\nac97smpl.sys = 1,,,,,,,4,0,0\r/" $O/$f
+        grep -qi "^wdma_a97\.inf *=" $O/$f || { echo "   no line of nete100x.inf in $f to put wdma_a97.inf after"; exit 1; }
+    done
+    # (and virtnone.inf, which installs the VirtIO disk of that machine with no driver: the firmware boots from
+    # it, Windows has none for it, and not installed it brought a Found New Hardware wizard at every logon)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^virtnone\.inf *=" $O/$f || sed -i "0,/^wdma_a97\.inf *=.*/s//&\nvirtnone.inf = 1,,,,,,,20,0,0\r/" $O/$f
+    done
 fi
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
