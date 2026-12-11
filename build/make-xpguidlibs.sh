@@ -22,6 +22,10 @@ one() {
   perl /work/RASPI/tools/xpguidlib.pl $src $re > $T/$b.c || return 1
   cl -nologo -c -Zl -Fo$T/$b.obj $T/$b.c > $T/$b.err 2>&1 || { echo "   CC FAIL $b: $(grep -m1 error $T/$b.err)"; return 1; }
   case $out in *.obj) cp $T/$b.obj $IL/$out ;; *) rm -f $IL/$out; lib -nologo -out:$IL/$out $T/$b.obj > $T/$b.lib.err 2>&1 || { cat $T/$b.lib.err; return 1; } ;; esac
+  # (and it is the library of that name: a DLL of the same name keeps its import library in its own directory.
+  # enduser\stuff\oledbdll, oledb.dll, wrote its import library over oledb.lib on 2026-12-10, and uuid.lib,
+  # merged again that day, lost the identifiers of OLE DB: mfc42.dll no longer linked)
+  case $out in *.lib) mkdir -p $IL/.published; echo build/make-xpguidlibs.sh > $IL/.published/$b ;; esac
   echo "   wrote obj/xp/lib/$out ($(grep -c selectany $T/$b.c) GUIDs)"
 }
 one $S/svcguid.lib svcguid.lib

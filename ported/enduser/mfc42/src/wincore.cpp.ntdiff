@@ -14,7 +14,8 @@
 +			oldWndProc = (WNDPROC)GetWindowLongPtr(hWnd, GWLP_WNDPROC);
 =1 584 6
 +					SetWindowLongPtr(hWnd, GWLP_WNDPROC,
-=1 591 71
++						(DWORD_PTR)(pThreadState->m_bDlgCreate ?
+=1 592 70
 +		pParentWnd->GetSafeHwnd(), (HMENU)(UINT_PTR)nID, lpParam);
 =1 663 79
 +		pParentWnd->GetSafeHwnd(), (HMENU)(UINT_PTR)nID, (LPVOID)pContext);

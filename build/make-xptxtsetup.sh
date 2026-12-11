@@ -104,14 +104,14 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # which runs on 32-bit ARM only, and the ARM64 port has no 32-bit layer yet. GUI setup logged "unable to
     # open information file arm32.inf" on every installation. GAPS.md.)
     sed -i -e "/^arm32 *=.*arm32\.inf/d" -e "/^;PiXP: arm!32, x86 programs/d" $O/sysoc.inf
-    # (and without four files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
-    # syssetup.inx) that the port has not brought to 64 bits: msxml.dll, the first XML parser, with its own heap of
-    # 32-bit page numbers, whose classes msxml3.dll has; iasrecst.dll, "32 bits only" in the tree, the Jet
+    # (and without three files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
+    # syssetup.inx) that the port has not brought to 64 bits. Not msxml.dll: on ARM64 it is the module of Wine,
+    # which registers the classes MMC asks for and hands them to msxml3.dll, GAPS.md; iasrecst.dll, "32 bits only" in the tree, the Jet
     # record set of IAS; dx7vb.dll and tsbvcap.sys. Setup neither copies nor registers them. GAPS.md.)
     for f in layout.inf txtsetup.sif; do
-        sed -i -e "/^msxml\.dll *=/d" -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" -e "/^tsbvcap\.\(sys\|inf\) *=/d" $O/$f
+        sed -i -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" -e "/^tsbvcap\.\(sys\|inf\) *=/d" $O/$f
     done
-    sed -i -e "/^11,,msxml\.dll,1/d" -e "/^11,,iasrecst\.dll,1/d" -e "/^11,,dx7vb\.dll,1/d" $O/syssetup.inf
+    sed -i -e "/^11,,iasrecst\.dll,1/d" -e "/^11,,dx7vb\.dll,1/d" $O/syssetup.inf
 fi
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
