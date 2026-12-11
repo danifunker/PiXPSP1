@@ -243,6 +243,17 @@ of the port's wdmaudio.inf; (3) a sound played (QEMU's wav file); (4) the 32-bit
 audio files and three extra catalogs (t13, t15, t17) added by hand with pixpcat; a fresh install gets all of
 it from the layout.
 
+**2026-12-11, sound plays in QEMU.** With `-device AC97` the installed system logs on and plays a wave file
+to the end (checked against the wav file QEMU writes). Three faults, all in GAPS.md, "Sound plays": aec.sys
+and dmusic.sys (no source) out of wdmaudio.inf (the rig does it, tools/a64krn/run.sh; on the test disk their
+registry keys were removed by hand), kmixer's create items (`sizeof(&array)`, ARCH-CASES.md), and the AC97
+sample's repeated write of the run bit, which QEMU's model does not take. The user decided the DRM key library
+stays as it is (it refuses). `tmp/a64krn/qemu.cmd` is the variant with the card now; the test disk has the
+kernel of the current build (it had an older one, and the map did not fit). Trace helpers: `irp.py`, `cnt.py`,
+`st.py`, `runt*.sh`, `sym.pl` in scratch/a64. **Next for audio:** recording, MIDI, DirectSound on the WDM
+device, the mixer programs, USB audio in QEMU (`-device usb-audio`), then the 32-bit port (same INF change in
+build/make-xpsetupcard.sh, same kmixer fix) and a WDM miniport for the Pi.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without

@@ -186,6 +186,12 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
         case $(basename "$f" | tr A-Z a-z) in win32k.sys) ;; *) [ -s "${f%.*}.unresolved" ] && continue ;; esac
         cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
     done
+    # (wdmaudio.inf without the two software devices of the WDM audio stack no tree has the source of: aec.sys,
+    # the acoustic echo canceller, and the kernel's dmusic.sys, the DLS synthesizer. Their RunOnce lines brought
+    # a "Files Needed" box for aec.sys at the first logon after the INF was installed. GAPS.md.)
+    for f in "$T/esp/arm64/wdmaudio.inf" "$T/esp/WINDOWS/inf/wdmaudio.inf"; do
+        [ -f "$f" ] && sed -i -e '/^%WDM_AEC\.DeviceDesc%/d' -e '/^%WDM_DMUSIC\.DeviceDesc%/d' -e '/^HKLM,%RunOnce%,"WDM_AEC[0-9]"/d' -e '/^HKLM,%RunOnce%,"WDM_DMUSIC[0-9]"/d' "$f"
+    done
     # (the CD's INFs that name their source disks for x86 only get them for ARM64, tools/xpinfarm.pl; then the
     # root of the port's test signatures and the catalogs GUI setup installs and checks its files against, as
     # build/make-xpsetupcard.sh makes them for a card, signed with the same key of the build machine)

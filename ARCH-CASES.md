@@ -598,3 +598,13 @@ there: every section kept a parent index of 0 and nothing was inherited. XP neve
 styles were off for IA64), and the tree of Server 2003 has the same line. Seen on ARM64 as Luna's caption and
 window frame drawn as a white border fill with square corners: `[Window.Caption]` takes `BgType = ImageFile`
 from `[Window]`. Not a case for the 32-bit port (factor 4, no filler).
+
+## sizeof(&array): the compiler of 2001 against today's (2026-12-11)
+
+Not a processor case, but found on ARM64 and true of the 32-bit port as well. `sizeof(&array)` was the size of
+the array to Microsoft's C compiler of the time (the "&" on an array was ignored); it is the size of a pointer
+now. kmixer (drivers\wdm\audio\filters\kmixer\device.c) builds the names of its create items that way through
+DEFINE_KSCREATE_ITEM and was opened by nobody: GAPS.md, "Sound plays". Fixed there. A search of drivers\ and
+base\ntos for `sizeof(&` and for DEFINE_KSCREATE_ITEM with an address found no second case; macros that take
+sizeof of an argument (DEFINE_KSCREATE_ITEM, RTL_CONSTANT_STRING-like ones) are where to look in other trees.
+

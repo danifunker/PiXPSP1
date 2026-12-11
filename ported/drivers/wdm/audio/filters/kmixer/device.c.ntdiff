@@ -1,0 +1,12 @@
+#ntdiff nt/drivers/wdm/audio/filters/kmixer/device.c
+#crlf
+=1 1 64
++// (PiXP: the names without "&". DEFINE_KSCREATE_ITEM takes the length of the name with sizeof, and the
++// compiler of 2001 took sizeof(&array) for the size of the array; today it is the size of a pointer, the
++// create item was named "{9B" and no create of the filter found it: STATUS_OBJECT_NAME_NOT_FOUND from
++// ks.sys, the mixer in no graph of sysaudio, every waveOutOpen refused.)
+=1 65 4
++        FilterTypeName,
+=1 70 4
++        DeviceTypeName,
+=1 75 408

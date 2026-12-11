@@ -1,0 +1,15 @@
+#ntdiff nt/drivers/ddk/wdmaudio/ac97/driver/ichwave.cpp
+#crlf
+=1 1 1857
++    // (PiXP: only when the bit is not set yet. GetNewMappings calls here for every batch of mappings while
++    // the engine runs (its test of DMA_ENGINE_NEED_START is true for DMA_ENGINE_ON as well), and writing the
++    // bit again does nothing on an ICH; the AC97 of QEMU, the one machine this driver runs on here, takes
++    // every such write for a start and goes on to its next buffer descriptor: it skipped buffers, ran past
++    // the last valid one into what was left in the table, and playback stopped after some milliseconds.)
+=1 1812 2
++    if (!(RegisterValue & CR_RPBM))
++    {
++        RegisterValue |= CR_RPBM;
+=1 1734 2 4
+=1 122 3
+=1 1864 8

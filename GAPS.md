@@ -3437,16 +3437,44 @@ in pixp-build/scratch/a64/qemu.cmd.ac97). What works on the patched test disk:
   a Found New Hardware wizard for it stood open at every logon and, device installations being one queue,
   nothing after it was installed: the software devices of the audio stack waited behind it.
 - With that out of the way wdmaud, sysaudio, splitter and swmidi install (SW\{...} devices of wdmaudio.inf).
-**What does not work yet:**
-- Logon with the sound card present stays at "Applying your personal settings": a thread of winlogon waits
-  in wdmaud.sys (SoundDispatch) and one of svchost in the create of a KS filter (most likely sysaudio's),
-  both in KeWaitForSingleObject. kmixer and drmkaud had not been installed at that moment. Not diagnosed
-  further. (pixp-build/scratch/a64/wt.py dumps the kernel stacks of the logon processes through gdb; most
-  stacks of waiting threads are paged out, and it skips those.) Without the card the disk logs on as before.
-- aec.sys (acoustic echo canceller) and the kernel dmusic.sys (DLS synthesizer) have no source in any tree,
-  and wdmaudio.inf registers both as software devices: a "Files Needed: aec.sys" box at logon. Their lines
-  have to come out of the port's wdmaudio.inf.
-- No sound has been played yet (the wav file QEMU writes stays at its header).
+**Sound plays (2026-12-11, later).** A five second tone played by Sound Recorder arrives at QEMU's AC97
+complete (the wav file QEMU writes, compared with the source: equal or one step apart in every sample), the
+volume icon is in the tray, kmixer and the other software devices load on demand. Three faults were in the way:
+- **The logon that hung** waited for aec.sys and dmusic.sys. Neither has source in any tree (the acoustic echo
+  canceller and the kernel DLS synthesizer), wdmaudio.inf registers both as software devices, their
+  installation failed for the missing file, and their device interfaces stayed registered: sysaudio opens
+  every audio interface when it starts, swenum holds the create of a device that is not installed, and
+  sysaudio held its global mutex meanwhile, with wdmaud (and winlogon behind it, in winmm) waiting for that.
+  The port's wdmaudio.inf is the CD's without the two model lines and their RunOnce lines
+  (tools/a64krn/run.sh for the rig; **the card of the 32-bit port needs the same in
+  build/make-xpsetupcard.sh when the stack goes there**). Effect: no echo cancellation (DirectSound's
+  full duplex effects) and no kernel DLS synthesizer (DirectMusic has a user mode synthesizer to fall
+  back to; not tried. swmidi, the GS wavetable synthesizer for MIDI, is there).
+- **kmixer was in no graph**, and every waveOutOpen came back as "another application is playing audio".
+  kmixer's device.c names its create items with `DEFINE_KSCREATE_ITEM(..., &FilterTypeName, ...)`, and the
+  macro takes the length with sizeof: the compiler of 2001 took sizeof(&array) for the size of the array,
+  today it is the size of a pointer, the item was called "{9B" and ks.sys found none for the filter
+  (STATUS_OBJECT_NAME_NOT_FOUND). Fixed in the overlay (the names without "&"). A compiler case, not a
+  processor case: **the 32-bit port will have it too**. No other DEFINE_KSCREATE_ITEM of drivers\ has it,
+  and drivers\ and base\ntos have no other sizeof(&...).
+- **Playback stopped after some milliseconds.** The AC97 sample sets the run bit of the bus master again for
+  every batch of buffers it queues (its test `DMAEngineState & DMA_ENGINE_NEED_START` is true while the
+  engine runs). An ICH ignores that; QEMU's model (hw/audio/ac97.c) takes every write of the control
+  register with the bit set for a start and steps to its next buffer descriptor, skipped buffers, ran past
+  the last valid index into what the table held before, and stayed there. ResumeDMA now writes the bit only
+  when it is clear (ichwave.cpp.ntdiff); the emulator is not patched for this one.
+How it was found, worth keeping (pixp-build/scratch/a64): `irp.py`, a gdb breakpoint on IofCompleteRequest that
+logs every request the audio modules complete (status, control code, the property set and id of a KS
+property, the name of a create) without stopping; `cnt.py`, call counts of chosen functions of one driver;
+`st.py`, a driver's own state and its device registers at the moment of a stall; `runt*.sh`, which run a
+batch file in the guest with one of them attached. **The kernel on the test disk was older than the map
+of the build** (the kernel had been relinked for wdm.lib): breakpoints by the map's addresses never fired,
+and names of kernel functions in earlier stack dumps were off. The scripts take the displacement from VBAR
+now; the map has to be the one of the kernel that runs.
+**Still open:** recording (the capture pins were not tried), MIDI through swmidi, DirectSound on the WDM
+device (dsound.dll's kernel streaming path), mmsys.cpl and sndvol32 against the mixer lines (the tray icon
+is there; not opened), USB audio (usbaudio.sys is built; QEMU has usb-audio), a WDM miniport for the Pi, the
+32-bit port, and all of it through a fresh install.
 - **A design question of the HAL.** Port resources translated to memory are what the DDK allows and what NDIS
   handles, but x86-minded WDM drivers (this sample was one) take the translated resource for a port and
   call READ_PORT_UCHAR on it. IA64 keeps the port number and lets the HAL's port routines add the base of the
