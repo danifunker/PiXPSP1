@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/datacab/tdc/tdcctl.cpp
+#crlf
+=1 1 1216
++    hr = m_pBSC->StartAsyncDownload(this, &CTDCCtl::OnData, m_cbstrDataURL, m_spClientSite, TRUE,
+=1 1218 358

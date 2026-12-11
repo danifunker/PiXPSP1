@@ -1495,3 +1495,5 @@ kernel/rtl/arm64/chandler.c
 /ported/base/crts/langapi/include/rttidata.h
 /ported/drivers/net/ms/e100bex/e100_557.h
 /ported/drivers/net/ms/e100bex/mp_def.h
+/ported/inetcore/datacab/tdc/tdcctl.h
+/ported/inetcore/datacab/tdc/tdcctl.cpp

@@ -1,0 +1,5 @@
+#ntdiff nt/inetcore/datacab/tdc/tdcctl.h
+#crlf
+=1 1 98
++    public CComObjectRootEx<typename T::_ThreadModel::ThreadModelNoCS>,   // (the port: typename, which the compiler of today asks for)
+=1 100 706
