@@ -211,7 +211,6 @@ ds/security/cryptoapi/pkitrust/trustui
 ds/security/cryptoapi/ui/wizards
 shell/lib/stockthk
 ds/security/common/wxlpc/server
-ds/lib
 multimedia/published/dload
 public/internal/multimedia/lib
 base/ntsetup/hwdb/hwdblib
@@ -311,7 +310,6 @@ windows/core/rtl/client
 com/mobile/sens/conn/notify
 ds/netapi/svcdlls/dfs/client
 com/rpc/runtime/dbglib/daytona
-COM/lib
 ds/security/protocols/kerberos/common2
 ds/security/cryptoapi/common/keysvc/server
 ds/security/base/lsa/netclient
@@ -348,7 +346,6 @@ windows/core/ntcon/server/daytona
 windows/core/termspl
 base/subsys/sm/client
 base/win32/fusion/uuid/whistler
-base/win32/fusion/winobj
 base/win32/fusion/eventlog/whistler
 base/win32/fusion/id/whistler
 base/win32/fusion/xml/whistler
@@ -410,9 +407,7 @@ base/fs/utils/wintools/lib
 drivers/ksfilter/ks/guids/sdk
 shell/osshell/security/common/winnt
 admin/pchealth/client/common/fhclicfg/full
-Admin/pchealth/client/target
 shell/applets/control
-base/crtsup/comsupp
 admin/activec/types/proxy
 windows/advcore/ctf/cicsthkl/lib
 inetcore/urlmon/proxy/daytona
@@ -434,7 +429,6 @@ ds/adsi/utils/winnt
 ds/adsi/noole/winnt
 ds/adsi/oledsiid/winnt
 ds/adsi/router/sql/winnt
-ds/adsi/lib
 enduser/mfc42/mfcs42u
 enduser/mfc42/mfcs42
 enduser/mfc42/mfc42u
@@ -449,7 +443,6 @@ shell/osshell/cpls/powercfg/ups/lib
 enduser/vccomsupport
 inetcore/xml/xml/include
 net/config/common/ncdebug
-net/config/lib
 inetcore/xml/include
 inetcore/xml/debug/include
 inetcore/xml/debug
@@ -484,7 +477,6 @@ inetcore/xml/http
 inetcore/xml/core/crt
 inetcore/xml/xml/om
 multimedia/media/sndrec32/o2base
-multimedia/media/lib
 shell/osshell/control/mmsys_5.1/idl
 multimedia/media/msacm/msacmmap
 net/ndis/lib
@@ -496,7 +488,6 @@ multimedia/media/drivers/synthlib
 net/dhcp/lib
 net/dhcp/client/dhcp
 net/qos/pclass/proxy
-Net/lib
 net/tcpip/driver/tcp/nt
 net/tcpip/commands/common2
 net/sockets/libuemul
@@ -575,7 +566,6 @@ base/ntos/po/mp
 net/config/netcfg/nwlnkcfg
 base/ntos/ps/mp
 printscan/wia/common/stirt/winnt
-printscan/wia/lib
 net/config/netcfg/sapcfg
 base/ntos/raw/mp
 net/config/netcfg/srvrcfg
@@ -595,9 +585,7 @@ ds/security/services/w32time/w32tclnt
 ds/security/services/w32time/w32timep
 ds/win32/ntcrypto/contman
 inetsrv/iis/svcs/iisrtl2
-InetSrv/iis/lib
 inetsrv/iis/svcs/irtl/iiscrypt/lib
-inetsrv/iis/svcs/lib
 inetsrv/iis/svcs/irtl/icrypt/lib
 inetsrv/iis/svcs/irtl/httphdr
 inetsrv/iis/svcs/irtl/inetmisc
@@ -616,7 +604,6 @@ com/mobile/syncmgr/lib
 inetsrv/iis/svcs/infocomm/spud/daytona
 inetsrv/iis/svcs/infocomm/spud
 drivers/storage/volsnap/vss/modules/backupext/vsxml
-drivers/storage/volsnap/vss/lib
 ds/security/services/smartcrd/controls/scuisupp
 drivers/storage/volsnap/vss/modules/jetwriter
 windows/advcore/gdiplus/engine/imaging/jpeg/libjpeg/lib
@@ -639,7 +626,6 @@ windows/advcore/gdiplus/engine/gpmf3216
 windows/advcore/gdiplus/engine/fondrv/tt/scaler
 windows/advcore/gdiplus/engine/fondrv/tt/ttfd
 windows/advcore/gdiplus/engine/text/otls/otls
-windows/advcore/gdiplus/engine/text/lib
 windows/advcore/gdiplus/engine/text/otls/gpotls
 windows/advcore/gdiplus/engine/text/unilib
 windows/advcore/gdiplus/engine/staticlib
@@ -697,7 +683,6 @@ admin/wmi/wbem/common/utillib/unicode
 admin/wmi/wbem/sdk/framedyn/dyn
 shell/osshell/security/dssec/filter
 shell/ext/dsui/common/winnt
-Shell/ext/dsui/lib/WINNT
 shell/ext/dsui/dsuiext/winnt
 shell/osshell/security/dssec/winnt
 ds/security/gina/snapins/gpedit
@@ -741,7 +726,6 @@ enduser/troubleshoot/bn/bnts
 enduser/troubleshoot/tshoot
 inetcore/mshtml/src/core/misc
 admin/pchealth/core/shuttle
-Admin/pchealth/core/target
 inetcore/mshtml/src/site/include
 enduser/troubleshoot/msinfo/stubmsd
 inetcore/mshtml/src/core/dlc
@@ -755,7 +739,6 @@ inetcore/mshtml/src/site/util
 base/ntsetup/oobe/common
 base/ntsetup/oobe/msoobe
 admin/pchealth/helpctr/debug
-Admin/pchealth/HelpCtr/target
 inetcore/mshtml/src/site/download/jpglib6a
 base/ntsetup/oobe/msobweb
 inetcore/mshtml/src/site/print
@@ -765,7 +748,6 @@ ds/security/services/w32time/w32time
 base/ntsetup/oobe/msobshel
 inetcore/mshtml/src/core/cdbase
 admin/pchealth/sr/api
-Admin/pchealth/sr/target
 base/ntsetup/oobe/msobdl
 admin/pchealth/sr/utils
 base/zlib
@@ -799,7 +781,6 @@ admin/pchealth/helpctr/shell/include
 inetcore/mshtml/src/other/misc
 admin/pchealth/helpctr/service/news/lib
 admin/pchealth/upload/common
-Admin/pchealth/Upload/target
 inetcore/mshtml/src/other/include
 admin/pchealth/helpctr/service/saf/contentstore/lib
 admin/pchealth/upload/client/uploadmanager
@@ -905,7 +886,6 @@ inetcore/mshtml/src/other/htmlapp
 windows/core/ntuser/kbd/all_kbds/kbdkaz/daytona
 admin/pchealth/helpctr/service/hscupd
 admin/pchealth/pchmars/uuid
-Admin/pchealth/PCHMars/target
 windows/core/ntuser/kbd/all_kbds/kbdkyr/daytona
 admin/pchealth/pchmars/lib
 windows/core/ntuser/kbd/all_kbds/kbdla/daytona
@@ -1016,7 +996,6 @@ ds/security/authz
 termsrv/tsutil
 termsrv/icaapi
 termsrv/common/license/common/certlib/asn1/win32
-termsrv/lib
 termsrv/common/license/common/certutil
 termsrv/common/license/common/cryptkey/win32
 termsrv/common/license/common/certlib/licecert/win32
@@ -1048,13 +1027,11 @@ ds/security/cryptoapi/pki/certstor
 ds/security/cryptoapi/pki/crypt32
 termsrv/common/license/hclient/liclient/win32
 termsrv/common/clientidl/tsax
-termsrv/lib/win32
 termsrv/common/compress/win32u
 termsrv/common/license/common/certlib/licecert/win32dll
 termsrv/common/license/common/licdebug/win32
 termsrv/common/license/hclient/lstore/win32
 termsrv/newclient/util/win32
-termsrv/newclient/lib/win32
 termsrv/common/tssec/win32
 net/config/netcfg/dll
 enduser/speech/common/spcommon
@@ -1201,7 +1178,6 @@ inetcore/digest
 inetcore/outlookexpress/cryptdlg
 inetcore/outlookexpress/autodiscovery/client
 inetcore/winhttp/v5.1/idl
-inetcore/winhttp/v5.1/lib
 inetcore/winhttp/v5.1/inc
 inetcore/winhttp/v5.1/passport
 inetcore/winhttp/v5.1/auth
@@ -1272,7 +1248,6 @@ multimedia/directx/dinput/dx7/dll/dilib
 multimedia/directx/dinput/dx8/dll/dilib
 multimedia/directx/dxvb/dx7vb/daytona
 multimedia/danim/src/appel/utils
-multimedia/danim/lib
 multimedia/danim/src/appel/ctx
 multimedia/danim/src/appel/values/geom
 multimedia/danim/src/appel/values/image
@@ -1481,13 +1456,11 @@ admin/snapin/dfsadmin/common
 admin/snapin/dfsadmin/dfsshlex
 admin/display/proppage/winnt
 admin/burnslib/core/normal
-Admin/burnslib/lib
 admin/select/src
 admin/cmdline/lib
 admin/cmdline/scriptpw
 admin/snapin/sendcmsg
 enduser/stuff/itircl/common/btree
-enduser/stuff/itircl/slib/win32
 enduser/stuff/itircl/common/filesys
 enduser/stuff/itircl/common/util
 enduser/stuff/itircl/fts/breakers
@@ -1515,7 +1488,6 @@ inetsrv/iis/setup/osrc/unicode
 sdktools/cntrtext/lodctr
 admin/darwin/src/auto/unicode
 admin/darwin/src/engine/unicode
-Admin/Darwin/Build/unicode
 admin/darwin/src/idl/unicode
 admin/darwin/src/msi/unicode
 admin/darwin/src/msiexec/unicode
@@ -1575,7 +1547,6 @@ admin/wmi/wbem/winmgmt/esscomp/stdcons/wbemcons
 admin/wmi/wbem/winmgmt/esscomp/stdcons/scrcons
 admin/wmi/wbem/winmgmt/wmicooker
 admin/wmi/wbem/adapters/wmireverseperformancemonitor/wmiadapter_refresh
-admin/wmi/wbem/adapters/wmireverseperformancemonitor/System
 admin/wmi/wbem/adapters/wmireverseperformancemonitor/wmiadapter
 admin/wmi/wbem/adapters/wmireverseperformancemonitor/wmireverseadapter
 admin/wmi/wbem/winmgmt/adap
@@ -2467,9 +2438,9 @@ inetsrv/query/cifrmwrk/indexing
 inetsrv/query/daemon
 inetsrv/query/web/dll
 shell/osshell/fontfldr/ole2map
-DS/nw/svcdlls/nwwks/lib
+ds/nw/svcdlls/nwwks/lib
 inetsrv/query/apps/pch
-inetsrv/query/filters/office/src/FindFast
+inetsrv/query/filters/office/src/findfast
 inetsrv/query/pch
 multimedia/opengl/dlist
 multimedia/opengl/server/generic
