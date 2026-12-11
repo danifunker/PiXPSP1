@@ -1,6 +1,13 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDISP1.CPP
 #crlf
-=1 1 557
+=1 1 354
++		*(DWORD_PTR*)&dispatch == m_xDispatch.m_vtbl);
+=1 356 4
++	m_xDispatch.m_vtbl = *(DWORD_PTR*)&dispatch;
+=1 361 23
++	ASSERT(*(DWORD_PTR*)&dispatch != 0);    // null vtable ptr?
++	if (*(DWORD_PTR*)lpDispatch != *(DWORD_PTR*)&dispatch)
+=1 386 172
 +			if (*pbParams == VT_R8 || *pbParams == VT_DATE || *pbParams == VT_CY)   // (ARM: a date is a double, a CY a 64-bit integer)
 =1 559 13
 +#ifdef _ARM64_

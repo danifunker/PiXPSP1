@@ -25,7 +25,9 @@
 +	if (GetWindowLongPtr(m_hWnd, GWLP_WNDPROC) == pfnWndProc)
 =1 833 3
 +			SetWindowLongPtr(m_hWnd, GWLP_WNDPROC, (LONG_PTR)pfnSuper);
-=1 837 583
+=1 837 222
++			pTI->uId = (UINT_PTR)hWndChild;
+=1 1060 360
 +void CWnd::WinHelp(DWORD_PTR dwData, UINT nCmd)
 =1 1421 2432
 +	WNDPROC oldWndProc = (WNDPROC)::SetWindowLongPtr(hWnd, GWLP_WNDPROC,

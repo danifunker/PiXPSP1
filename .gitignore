@@ -1491,3 +1491,5 @@ kernel/rtl/arm64/chandler.c
 /ported/shell/themes/themeui/priv.h
 /ported/windows/core/ntuser/client/extract.c
 /ported/windows/core/ntuser/kernel/kbdlyout.c
+/ported/base/crts/crtw32/eh/rtti.cpp
+/ported/base/crts/langapi/include/rttidata.h

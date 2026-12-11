@@ -1,0 +1,41 @@
+#ntdiff nt/base/crts/crtw32/eh/rtti.cpp
+#crlf
+=1 1 39
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 41 21
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 63 9
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 73 9
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 83 55
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 139 51
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 191 17
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 209 12
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 222 12
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 235 69
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 305 5
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 311 6
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 318 51
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 370 5
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 376 6
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 383 110
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 370 5
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 500 7
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 508 153
++#if (defined(_M_IA64) || defined(_M_ARM64))
+=1 662 9
