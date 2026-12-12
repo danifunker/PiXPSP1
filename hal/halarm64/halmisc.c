@@ -196,6 +196,12 @@ Arguments:
 {
 
     HalpDisableInterrupts();
+    if (HalpRaspberryPi) {
+        HalpRaspberryPiReset((BOOLEAN)((Routine != HalRestartRoutine) && (Routine != HalRebootRoutine)));
+        for (;;) {
+        }
+    }
+
     if (Routine == HalPowerDownRoutine) {
         HalpPsciCall(PSCI_SYSTEM_OFF, 0, 0, 0, HalpPsciUseHvc);
     }

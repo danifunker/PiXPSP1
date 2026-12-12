@@ -339,6 +339,22 @@ HalpStartProcessorClock (
 // starts it.
 //
 
+//
+// The Raspberry Pi 4 (halrpi.c): a machine without ACPI tables.
+//
+
+extern BOOLEAN HalpRaspberryPi;
+
+BOOLEAN
+HalpReadBoard (
+    VOID
+    );
+
+VOID
+HalpRaspberryPiReset (
+    IN BOOLEAN Halt
+    );
+
 extern ULONG HalpProcessorCount;
 extern ULONG64 HalpProcessorMpidr[MAXIMUM_PROCESSORS];
 

@@ -381,6 +381,16 @@ a board; the loader's menu and keys; the frame buffer (QEMU ran without a displa
 - Memory is what the board's firmware reports as the ARM's below 1 GB, as on the 32-bit port; the rest
   of a 2, 4 or 8 GB board is not given to the system yet.
 
+**Reached on 2026-12-12 (stage 3, first part):** `hals\halarm64\halrpi.c`: with no ACPI root in the
+loader block and Cortex-A72 cores the HAL takes the BCM2711's fixed map (GIC-400 at 0xFF841000 and
+0xFF842000, the virtual timer's interrupt 27, the PL011 at 0xFE201000, four processors), resets through
+the power manager's watchdog (as `halarm\jxreturn.c`) and calls no run-time service (no real time
+clock). In QEMU `raspi4b` the uniprocessor kernel then initializes with the clock interrupt running,
+loads the boot drivers and stops with bug check 0x7B (INACCESSIBLE_BOOT_DEVICE, from
+`IopMarkBootPartition`): the system on the card was installed in `virt` and has no driver for the SD
+card. Next: `bcmemmc` and the HAL's Pi devices (`halpnp.c`) for ARM64, then the other processors
+(`HalStartNextProcessor` returns FALSE on the Pi: they wait in the firmware for their restart blocks).
+
 ## Open questions
 
 - **The disk in QEMU and Fusion.** XP has drivers for IDE and SCSI adapters of its time; `virt` offers
