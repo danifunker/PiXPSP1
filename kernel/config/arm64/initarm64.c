@@ -434,6 +434,22 @@ Routine Description:
         return;
     }
 
+    //
+    // A display controller the firmware's configuration tree describes
+    // (the Raspberry Pi's VideoCore, which has a driver of its own) stays
+    // the display controller: the frame buffer is its, and is not described
+    // a second time under the same name.
+    //
+
+    RtlInitUnicodeString(&Name, L"0");
+    InitializeObjectAttributes(&ObjectAttributes, &Name, OBJ_CASE_INSENSITIVE, ControllerHandle, NULL);
+    Status = NtOpenKey(&KeyHandle, KEY_READ, &ObjectAttributes);
+    if (NT_SUCCESS(Status)) {
+        NtClose(KeyHandle);
+        NtClose(ControllerHandle);
+        return;
+    }
+
     RtlZeroMemory(&VideoData, sizeof(VideoData));
     VideoData.InterfaceType = Internal;
     VideoData.BusNumber = 0;

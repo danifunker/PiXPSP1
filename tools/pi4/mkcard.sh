@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # The SD card image of the Raspberry Pi 4 test (ARM64.md, "The Raspberry Pi 4"): tmp/pi4/sd.img, made from the
 # disk of the kernel test (tmp/a64krn/disk.img, a system installed in QEMU's virt machine) with what the Pi
-# needs put over it: the loader, the HAL and the SD card's miniport of the ARM64 build, and card.reg in the
-# SYSTEM hive. The image is 8 GB (QEMU takes an SD card of a power of two), sparse.
+# needs put over it: the loader, the HAL and the drivers of the board of the ARM64 build, card.reg in the
+# SYSTEM hive and cardsft.reg in the SOFTWARE hive. The image is 8 GB (QEMU takes an SD card of a power of two), sparse.
 #   tools/pi4/mkcard.sh            make the image anew
 #   tools/pi4/mkcard.sh files      put the built files over the image that is there (the hive is left alone)
+#   PI4_OPTIONS="/SOS /SDTRACE" ...   load options (a BOOT.INI on the card; only when the image is made anew)
 #   PI4_MP=1 ...                   with the multiprocessor kernel (PI4_MP=0: the uniprocessor one again)
 #   tools/pi4/run.sh SECONDS [qemu args]   runs the firmware (obj/arcfw64.bin) with it in QEMU raspi4b
 # Needs mtools and hivexregedit.
@@ -22,10 +23,26 @@ if [ "${1:-}" != files ]; then
     hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$T/system" "$HERE/card.reg" || { echo "pi4: card.reg not merged"; exit 1; }
     perl "$HERE/../hivelf.pl" "$T/system" > "$T/hivelf.log"
     mcopy -i "$D" -o "$T/system" ::/WINDOWS/system32/config/system || exit 1
+    mcopy -i "$D" -o ::/WINDOWS/system32/config/software "$T/software" || exit 1
+    hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SOFTWARE' "$T/software" "$HERE/cardsft.reg" || { echo "pi4: cardsft.reg not merged"; exit 1; }
+    perl "$HERE/../hivelf.pl" "$T/software" >> "$T/hivelf.log"
+    mcopy -i "$D" -o "$T/software" ::/WINDOWS/system32/config/software || exit 1
+    # (PI4_OPTIONS="/SOS /SDTRACE": a BOOT.INI with these load options)
+    if [ -n "${PI4_OPTIONS:-}" ]; then
+        printf '[boot loader]\r\ntimeout=0\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\r\n[operating systems]\r\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="Windows XP (ARM64)" %s\r\n' "$PI4_OPTIONS" > "$T/boot.ini"
+        mcopy -i "$D" -o "$T/boot.ini" ::/boot.ini || exit 1
+    fi
 fi
 mcopy -i "$D" -o "$I/osloader.efi" ::/EFI/BOOT/BOOTAA64.EFI || exit 1
 mcopy -i "$D" -o "$I/hal.dll" ::/WINDOWS/system32/hal.dll || exit 1
-mcopy -i "$D" -o "$I/bcmemmc.sys" ::/WINDOWS/system32/drivers/bcmemmc.sys || exit 1
+for d in bcmemmc bcmusb bcmvideo bcmsound bcmv3d bcmeth bcmwlan; do
+    mcopy -i "$D" -o "$I/$d.sys" ::/WINDOWS/system32/drivers/$d.sys || exit 1
+done
+mcopy -i "$D" -o "$I/bcmsnd32.dll" ::/WINDOWS/system32/bcmsnd32.dll || exit 1
+# (the INFs of the board's devices, for Plug and Play to install the network adapters by)
+for f in "$HERE"/../../drivers/inf/raspi*.inf; do
+    mcopy -i "$D" -o "$f" ::/WINDOWS/inf/$(basename "$f") || exit 1
+done
 # (PI4_MP=1: the multiprocessor kernel as the system's kernel; PI4_MP=0: the uniprocessor one again)
 case "${PI4_MP:-}" in
 1) mcopy -i "$D" -o "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ::/WINDOWS/system32/ntoskrnl.exe || exit 1 ;;

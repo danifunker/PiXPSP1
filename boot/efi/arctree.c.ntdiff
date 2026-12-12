@@ -6,7 +6,25 @@
 +#else
 =1 23 1
 +#endif
-=1 24 835
+=1 24 589
++    //
++    // (ARM64: a machine whose firmware has no ACPI tables, the Raspberry Pi
++    // with the port's own firmware, has no ACPI BIOS to describe: the node
++    // is made and left out of the tree. The first internal bus of the
++    // description is then the one the firmware's configuration tree has,
++    // with the board's devices on it.)
++    //
++
++#if defined(_ARM64_)
++#define BL_ACPI_BIOS_NODE (AcpiTable != NULL)
++#else
++#define BL_ACPI_BIOS_NODE TRUE
++#endif
+=1 612 57
++    if ((NextRelationship == Sibling) && BL_ACPI_BIOS_NODE) {
+=1 670 10
++    if ((NextRelationship == Sibling) && BL_ACPI_BIOS_NODE) {
+=1 681 178
 +    // (ARM64: the devices of a board whose firmware has an ARC configuration
 +    // tree, the Raspberry Pi's: arm64\fwtree.c.)
 +    //
