@@ -3634,9 +3634,11 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
 - **Nothing has run on a board.** In QEMU the card is on the old EMMC controller, not the EMMC2 a board
   uses; QEMU has no xHCI (no keyboard or mouse: nobody has logged on), and the firmware finds no network
   controller there.
-- **One processor.** `HalStartNextProcessor` returns FALSE on the Pi: the other three wait in the
-  firmware for their restart blocks, and the HAL has to reach those (the ARC system block at 0x1000) and
-  enter `HalpProcessorStart` through them, since there is no PSCI.
+- **Four processors: one run of three ended early.** The other processors are started through the
+  firmware's restart blocks (`HalpRaspberryPiStartProcessor`) and the multiprocessor kernel reaches the
+  Welcome screen (`PI4_MP=1 tools/pi4/mkcard.sh files`). The first such run ended after two minutes,
+  in graphics mode before the Welcome screen, by a reset with no bug check seen; two later runs (one of
+  them under gdb) stayed up four and five minutes. Not explained.
 - **Uncached memory for the VideoCore.** `HalAllocateCommonBuffer` gives cached memory whatever is asked.
   The SD card's miniport talks to the VideoCore through a buffer the VideoCore reads from memory (the
   mailbox), and so do the display, sound and V3D drivers: on a board that buffer must be mapped uncached

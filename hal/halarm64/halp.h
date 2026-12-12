@@ -355,6 +355,13 @@ HalpRaspberryPiReset (
     IN BOOLEAN Halt
     );
 
+BOOLEAN
+HalpRaspberryPiStartProcessor (
+    IN ULONG Number,
+    IN ULONG64 Entry,
+    IN ULONG64 Argument
+    );
+
 VOID
 HalpRaspberryPiClockStart (
     IN PLOADER_PARAMETER_BLOCK LoaderBlock

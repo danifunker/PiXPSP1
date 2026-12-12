@@ -27,6 +27,12 @@ Abstract:
         firmware (PSCI) and no run-time services: the system is reset by
         the watchdog of the power manager (0xFE100000);
 
+      - the other processors wait in the firmware, each for the start bit
+        of its restart block (the ARC system parameter block is at 0x1000
+        and names the blocks): the HAL writes where the processor is to go
+        on into the block's restart state, sets the bit and wakes the
+        processor (HalpRaspberryPiStartProcessor);
+
       - no clock that keeps the time: the real time clock is a clock in
         memory, as the 32-bit HAL has when the board has no clock chip
         (halarm\jxtime.c). It starts at the time the firmware told the
@@ -301,3 +307,121 @@ Routine Description:
     HalpRestoreInterrupts(Psr);
     return TRUE;
 }
+
+
+#if !defined(NT_UP)
+
+//
+// The ARC system parameter block of the firmware, and how long a processor
+// is given to leave the firmware, in microseconds.
+//
+
+#define ARC_SYSTEM_BLOCK_PHYSICAL   0x1000
+#define PROCESSOR_START_WAIT        1000000
+
+
+BOOLEAN
+HalpRaspberryPiStartProcessor (
+    IN ULONG Number,
+    IN ULONG64 Entry,
+    IN ULONG64 Argument
+    )
+
+/*++
+
+Routine Description:
+
+    Starts a processor that waits in the firmware (arcfw, FwProcessorSystemBoot):
+    its restart block gets a restart state that enters the processor at an
+    address with an argument in x0, interrupts masked, and the start bit;
+    an event wakes the processor, which then says in the block that it
+    runs.
+
+    The system block and the restart blocks are in the page at 0x1000,
+    which the firmware keeps; their pointers are physical addresses of 32
+    bits. The page is mapped uncached: the processor reads it with its
+    caches off.
+
+Arguments:
+
+    Number - Supplies the number of the processor (its affinity).
+
+    Entry - Supplies the physical address it is to go on at.
+
+    Argument - Supplies what it finds in x0 there.
+
+Return Value:
+
+    TRUE if the processor left the firmware.
+
+--*/
+
+{
+    static PUCHAR Page;
+    PHYSICAL_ADDRESS Physical;
+    PSYSTEM_PARAMETER_BLOCK SystemBlock;
+    PRESTART_BLOCK RestartBlock;
+    BOOT_STATUS BootStatus;
+    ULONG Address;
+    ULONG Wait;
+
+    if (Page == NULL) {
+        Physical.QuadPart = ARC_SYSTEM_BLOCK_PHYSICAL;
+        Page = MmMapIoSpace(Physical, PAGE_SIZE, MmNonCached);
+        if (Page == NULL) {
+            return FALSE;
+        }
+    }
+
+    SystemBlock = (PSYSTEM_PARAMETER_BLOCK)Page;
+    if (SystemBlock->Signature != 0x53435241) {         // "ARCS"
+        return FALSE;
+    }
+
+    for (Address = (ULONG)(ULONG_PTR)SystemBlock->RestartBlock; ; Address = (ULONG)(ULONG_PTR)RestartBlock->NextRestartBlock) {
+
+        //
+        // (a block that is not all in the page is none of this firmware's)
+        //
+
+        if ((Address < ARC_SYSTEM_BLOCK_PHYSICAL) ||
+            (Address + sizeof(RESTART_BLOCK) > ARC_SYSTEM_BLOCK_PHYSICAL + PAGE_SIZE)) {
+            return FALSE;
+        }
+
+        RestartBlock = (PRESTART_BLOCK)(Page + (Address - ARC_SYSTEM_BLOCK_PHYSICAL));
+        if (RestartBlock->Signature != ARC_RESTART_BLOCK_SIGNATURE) {
+            return FALSE;
+        }
+        if (RestartBlock->ProcessorId == Number) {
+            break;
+        }
+    }
+
+    BootStatus = RestartBlock->BootStatus;
+    if ((BootStatus.ProcessorReady == 0) || (BootStatus.ProcessorStart != 0)) {
+        return FALSE;
+    }
+
+    RtlZeroMemory(&RestartBlock->u.Arm64, sizeof(ARM64_RESTART_STATE));
+    RestartBlock->u.Arm64.X[0] = Argument;
+    RestartBlock->u.Arm64.Pc = Entry;
+    RestartBlock->u.Arm64.Pstate = 0x3c5;               // level 1 on its own stack, all masked
+
+    BootStatus.ProcessorStart = 1;
+    RestartBlock->BootStatus = BootStatus;
+    __dsb(_ARM64_BARRIER_SY);
+    __sev();
+
+    for (Wait = 0; Wait < PROCESSOR_START_WAIT; Wait += 100) {
+        BootStatus = RestartBlock->BootStatus;
+        if (BootStatus.ProcessorRunning != 0) {
+            return TRUE;
+        }
+        KeStallExecutionProcessor(100);
+    }
+
+    return FALSE;
+}
+
+#endif

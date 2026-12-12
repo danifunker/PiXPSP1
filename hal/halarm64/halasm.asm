@@ -415,7 +415,53 @@
         msr     ELR_EL2, x9
         eret
 
-10      ldr     x9, [x0, #PsMemoryAttributes]
+;
+; A processor that waited in firmware which translates (the Raspberry Pi's,
+; at the same addresses as memory's) comes here with that translation on and
+; the caches off: the translation is turned off, as the rest expects it. A
+; processor whose data cache is off has it emptied before it is turned on:
+; what it holds is from before the processor's reset, or nothing.
+;
+
+10      mrs     x9, SCTLR_EL1
+        tbnz    x9, #2, %F60                    ; the data cache is on
+        bic     x9, x9, #1                      ; M
+        msr     SCTLR_EL1, x9
+        isb
+
+        mrs     x14, CLIDR_EL1
+        mov     x15, #0                         ; the level, times two
+20      add     x16, x15, x15, lsr #1           ; three bits a level
+        lsr     x17, x14, x16
+        and     x17, x17, #7
+        cmp     x17, #2                         ; a data or unified cache at this level
+        blt     %F50
+        msr     CSSELR_EL1, x15
+        isb
+        mrs     x17, CCSIDR_EL1
+        and     x16, x17, #7
+        add     x16, x16, #4                    ; the shift of a set
+        ubfx    x1, x17, #3, #10                ; ways - 1
+        clz     w2, w1                          ; the shift of a way
+        ubfx    x3, x17, #13, #15               ; sets - 1
+30      mov     x4, x1
+40      lsl     x5, x4, x2
+        orr     x6, x15, x5
+        lsl     x5, x3, x16
+        orr     x6, x6, x5
+        dc      isw, x6
+        subs    x4, x4, #1
+        bge     %B40
+        subs    x3, x3, #1
+        bge     %B30
+50      add     x15, x15, #2
+        cmp     x15, #14
+        blt     %B20
+        msr     CSSELR_EL1, xzr
+        dsb     sy
+        isb
+
+60      ldr     x9, [x0, #PsMemoryAttributes]
         msr     MAIR_EL1, x9
         ldr     x9, [x0, #PsTranslationControl]
         msr     TCR_EL1, x9
