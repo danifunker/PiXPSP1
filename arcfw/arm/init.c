@@ -41,7 +41,7 @@ Routine Description:
 {
     ULONG Ctr;
 
-    Ctr = _MoveFromCoprocessor(15, 0, 0, 0, 1);
+    Ctr = FwReadCtr();
     BlDcacheFillSize = 4 << ((Ctr >> 16) & 0xf);
 
     RtlZeroMemory(SYSTEM_BLOCK, sizeof(SYSTEM_PARAMETER_BLOCK));
@@ -89,7 +89,7 @@ Routine Description:
         RestartBlock->Revision = ARC_REVISION;
         RestartBlock->BootMasterId = 0;
         RestartBlock->ProcessorId = Number;
-        RestartBlock->SaveAreaLength = sizeof(ARM_RESTART_STATE);
+        RestartBlock->SaveAreaLength = sizeof(FW_RESTART_STATE);
         if (Number == 0) {
             *(PULONG)&BootStatus = 0;
             BootStatus.ProcessorReady = 1;

@@ -38,15 +38,19 @@
 =1 268 2
 =1 272 4
 +    UCHAR LocalBuffer[SECTOR_SIZE + 64];
-=1 277 6
+=1 277 2
++    PIMAGE_ROM_OPTIONAL_HEADER OptionalHeader;   // (the header of a ROM image, in 32 bits on ARM64 too)
+=1 280 3
 =1 289 5
 +    LocalPointer = ALIGN_BUFFER(LocalBuffer);
-=1 296 39
+=1 296 32
++            (PIMAGE_ROM_OPTIONAL_HEADER)(LocalPointer + sizeof(IMAGE_FILE_HEADER));
+=1 329 6
 +    // type status. An ARM image must be linked fixed, as no relocations
 +    // are defined for its ROM image.
 +    //
 +
-+    if ((FileHeader->Machine != IMAGE_FILE_MACHINE_ARMNT) ||
++    if ((FileHeader->Machine != FW_IMAGE_MACHINE) ||
 +        ((FileHeader->Characteristics & IMAGE_FILE_EXECUTABLE_IMAGE) == 0) ||
 +        ((FileHeader->Characteristics & IMAGE_FILE_RELOCS_STRIPPED) == 0)) {
 =1 341 5
@@ -55,11 +59,15 @@
 =1 352 3
 =1 357 3 -4
 =1 367 6
-+    FwActualBasePage = (ActualBase & ~KSEG0_BASE) >> PAGE_SHIFT;
-=1 374 17
++    FwActualBasePage = (ActualBase & ~FW_KSEG0_BASE) >> PAGE_SHIFT;
+=1 374 7
++    *LowAddress = ActualBase | FW_KSEG0_BASE;
+=1 382 5
++    *EntryAddress = ((ActualBase | FW_KSEG0_BASE) +
+=1 388 3
 =1 392 5
 =1 398 1
-=1 404 1 -4
++        SectionBase = SectionHeader->VirtualAddress | FW_KSEG0_BASE;
 =1 433 28
 =1 466 7
 =1 480 6
@@ -160,7 +168,7 @@
 +
 =1 928 1 -4
 +                        ((MemoryDescriptor->BasePage + MemoryDescriptor->PageCount) << PAGE_SHIFT) |
-+                            KSEG0_BASE,
++                            FW_KSEG0_BASE,
 +                        &TransferRoutine,
 +                        &BottomAddress);
 +

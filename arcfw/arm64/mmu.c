@@ -1,0 +1,169 @@
+//
+// Firmware address map of the ARM64 firmware (arm\mmu.c for the Raspberry Pi 4
+// in its 64-bit state). The ARC firmware and the OS loader run with translation
+// on, at exception level 1, with 4 KB pages. The first half of the address space
+// (TTBR0_EL1, 39 bits) maps memory and devices at their physical addresses:
+//
+//   [0x0_0000_0000, 0x0_FC00_0000)  Normal non-cacheable: firmware code and data,
+//                                   loader heap, VideoCore memory
+//   [0x0_FC00_0000, 0x1_0000_0000)  Device: BCM2711 and BCM2835 peripherals, the
+//                                   local block and the GIC-400
+//   [0x1_0000_0000, 0x2_0000_0000)  Normal non-cacheable: memory above 4 GB, of a
+//                                   board that has it
+//   [0x6_0000_0000, 0x6_4000_0000)  Device: the outbound window of the PCI Express
+//                                   root complex
+//
+// The second half (TTBR1_EL1, 47 bits, as the kernel has it) maps the same at
+// KSEG0_BASE plus the physical address: the OS loader forms every address it
+// gives the kernel that way, as on the 32-bit port. Both halves share the tables
+// below the top level.
+//
+// Caches stay off in the firmware, so DMA engines and the VideoCore see memory
+// coherently without maintenance.
+//
+
+#include "fwp.h"
+
+#define PTE_VALID       0x1ui64
+#define PTE_TABLE       0x3ui64                 // at a level above the last
+#define PTE_BLOCK       0x1ui64
+#define PTE_ACCESSED    (1ui64 << 10)
+#define PTE_NORMAL_NC   (0ui64 << 2)            // the attribute index: MAIR byte 0
+#define PTE_DEVICE      (1ui64 << 2)            //                      MAIR byte 1
+#define PTE_PXN         (1ui64 << 53)
+#define PTE_UXN         (1ui64 << 54)
+
+#define GB              0x40000000ui64
+#define MB2             0x200000ui64
+
+//
+// MAIR_EL1: byte 0 Normal memory, not cached (0x44); byte 1 Device memory,
+// nGnRnE (0x00). The upper four bytes are the kernel's (ARM64_MAIR_VALUE), which
+// the OS loader writes.
+//
+
+#define FW_MAIR         0x0000000000000044ui64
+
+//
+// TCR_EL1: 39 bits below (T0SZ 25), 47 bits above (T1SZ 17), 4 KB pages in both,
+// table walks not cached, 40 bits of physical address.
+//
+
+#define FW_TCR          (25ui64 | (17ui64 << 16) | (2ui64 << 30) | (2ui64 << 32))
+
+#define SCTLR_M         0x1ui64
+
+#define CORTEX_A72      0xD08
+
+BOOLEAN FwBcm2711 = FALSE;
+ULONG FwPeripheralBase = 0x3F000000;
+
+//
+// The tables: the one of 1 GB entries both halves share, the one of 2 MB
+// entries of the fourth gigabyte (memory and devices meet there), and the top
+// level of the second half.
+//
+
+static DECLSPEC_ALIGN(4096) ULONG64 FwLevel1[512];
+static DECLSPEC_ALIGN(4096) ULONG64 FwLevel2[512];
+static DECLSPEC_ALIGN(4096) ULONG64 FwLevel0[512];
+
+VOID
+FwSocInitialize (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine finds the system on a chip from the part number of the core
+    it runs on: the BCM2711 is the only one with Cortex-A72 cores. (A Pi 3 in
+    its 64-bit state has the BCM2837's map; the ARM64 firmware is not written
+    for it.)
+
+--*/
+
+{
+    if (((_ReadStatusReg(ARM64_MIDR_EL1) >> 4) & 0xFFF) == CORTEX_A72) {
+        FwBcm2711 = TRUE;
+        FwPeripheralBase = 0xFE000000;
+    }
+}
+
+VOID
+FwMmuInitialize (
+    VOID
+    )
+{
+    ULONG64 DeviceStart = FwBcm2711 ? 0xFC000000ui64 : 0x3F000000ui64;
+    ULONG64 DeviceEnd = FwBcm2711 ? 0x100000000ui64 : 0x41000000ui64;
+    ULONG Index;
+    ULONG Split = (ULONG)(DeviceStart / GB);
+    ULONG64 Address;
+
+    RtlZeroMemory(FwLevel0, sizeof(FwLevel0));
+    RtlZeroMemory(FwLevel1, sizeof(FwLevel1));
+    RtlZeroMemory(FwLevel2, sizeof(FwLevel2));
+
+    //
+    // Memory in 1 GB blocks up to the gigabyte the devices begin in, that
+    // gigabyte in 2 MB blocks, and memory again from 4 GB to 8 GB.
+    //
+
+    for (Index = 0; Index < 8; Index += 1) {
+        if (Index == Split) {
+            FwLevel1[Index] = (ULONG64)(ULONG_PTR)FwLevel2 | PTE_TABLE;
+        } else if ((Index < Split) || (FwBcm2711 && (Index >= 4))) {
+            FwLevel1[Index] = (Index * GB) | PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
+        }
+    }
+
+    for (Index = 0; Index < 512; Index += 1) {
+        Address = Split * GB + Index * MB2;
+        if (Address < DeviceStart) {
+            FwLevel2[Index] = Address | PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
+        } else if (Address < DeviceEnd) {
+            FwLevel2[Index] = Address | PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
+        }
+    }
+
+    if (FwBcm2711) {
+        FwLevel1[24] = (24 * GB) | PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
+    }
+
+    //
+    // The second half: the entry of KSEG0_BASE in its top level leads to the
+    // same table of 1 GB entries.
+    //
+
+    FwLevel0[(KSEG0_BASE >> 39) & 0xFF] = (ULONG64)(ULONG_PTR)FwLevel1 | PTE_TABLE;
+
+    FwMmuInitializeProcessor();
+}
+
+VOID
+FwMmuInitializeProcessor (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine turns on the MMU of the processor it runs on with the
+    firmware's translation tables, which the boot processor built.
+
+--*/
+
+{
+    __dsb(_ARM64_BARRIER_SY);
+    _WriteStatusReg(ARM64_MAIR_EL1, FW_MAIR);
+    _WriteStatusReg(ARM64_TCR_EL1, FW_TCR);
+    _WriteStatusReg(ARM64_TTBR0_EL1, (ULONG64)(ULONG_PTR)FwLevel1);
+    _WriteStatusReg(ARM64_TTBR1_EL1, (ULONG64)(ULONG_PTR)FwLevel0);
+    __isb(_ARM64_BARRIER_SY);
+    FwFlushTranslations();
+    _WriteStatusReg(ARM64_SCTLR_EL1, _ReadStatusReg(ARM64_SCTLR_EL1) | SCTLR_M);
+    __isb(_ARM64_BARRIER_SY);
+}

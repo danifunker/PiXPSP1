@@ -13,7 +13,7 @@ This file is the design and the state of it. Per-processor cases still go to `AR
 |---|---|
 | Where the code lives | The same tree: `arm64` directories beside `arm`, cases under `_ARM64_` in the shared edit scripts. |
 | Compiler | Microsoft C 14.44 for ARM64 (`build/get-msvc-arm64.sh`), the same family as the 32-bit build: `cl`, `armasm64`, `link -machine:arm64`. Structured exception handling is the compiler's own. |
-| Firmware | UEFI with ACPI, from the first day. Bring-up in QEMU's `virt` machine with EDK2. The Pi through its UEFI firmware; no second boot path unless that proves unusable. |
+| Firmware | UEFI with ACPI in QEMU's `virt` machine with EDK2 (and later PCs and virtual machines). **The Pi: the port's own ARC firmware, as the 32-bit port has** (user, 2026-12-12; see "The Raspberry Pi 4"): no third-party UEFI on the card and no ACPI there. |
 | Loader | XP's own EFI loader (`base\boot\efi`, written for IA64): the ARC emulation over EFI, so that SETUPLDR and OSLOADER stay XP's. `BOOTAA64.EFI`. |
 | What to boot | The firmware's boot entry if it carries Windows' options (IA64's way, `BlGetEfiBootOptions`); otherwise `BOOT.INI` on the partition the loader came from, with the PC's menu (`bldr\i386\parsboot.c`). A card written on another machine describes itself, and the firmware's default boot file needs no boot entry. (Decided while writing the loader, 2026-12-04; the user has not been asked.) |
 | Disks in the loader | `multi(0)disk(0)rdisk(n)`: the n-th whole disk with media the firmware lists, whatever its bus and removable or not (`boot\efi\arm64\efidisk.c`). IA64's routines know ATAPI and SCSI device paths only. |
@@ -302,6 +302,50 @@ own `obj`; what it builds for is decided by the mirror itself (`build/arch.sh`),
 build stream at a time still holds across both. **Disk:** the 32-bit `obj` is 16 GB and lives on the large disk
 since 2026-12-04 (`work/RASPI/obj` is a link to it; the mirror itself stays where it was, because the scripts
 reach the source trees as `work/..`), which leaves the fast disk to the 64-bit build.
+
+## The Raspberry Pi 4
+
+Decided on 2026-12-12 by the user: the Pi comes before the remaining gaps of ARM64, the Pi 4 first (the
+Pi 5 after it: its USB, Ethernet and SD card are other devices, behind RP1, and QEMU has no model of it),
+and it boots **the port's own firmware, as the 32-bit card does** (`arcfw.bin`), not the Pi's UEFI
+firmware. So ARM64 has two boot paths that meet at the kernel's entry:
+
+| | QEMU `virt`, PCs | Raspberry Pi 4 |
+|---|---|---|
+| Firmware | EDK2 | `arcfw64.bin`: `arcfw\arm`'s sources built for ARM64 with `arcfw\arm64` (entry, traps, page tables) |
+| Loader | `osloader.efi` (`boot\efi`) | OSLOADER.EXE and SETUPLDR as ARC programs (`boot\lib`), as on the 32-bit card |
+| What the HAL reads | ACPI (MADT, the PCI segment) | no ACPI root in the loader block: the BCM2711's fixed map |
+| Devices | PCI | the HAL's own devices, as `hals\halarm\armpnp.c` reports them, with the seven drivers of `drivers\raspi` |
+
+**The machine.** The Pi's GPU firmware loads `kernel=` of config.txt (with `arm_64bit=1`) at 0x80000 and
+enters it at exception level 2 with the device tree in x0; the three other processors wait in its stub
+for an address at 0xD8, 0xE0, 0xE8 and 0xF0 (QEMU's `raspi4b -kernel file.bin` does the same). The
+interrupt controller is a GIC-400 (distributor 0xFF841000, processor interface 0xFF842000), which the
+ARM64 HAL already drives; the clock is the virtual timer (interrupt 27); the serial port is the PL011
+at 0xFE201000. There is no PSCI: a processor is started through the firmware's restart blocks, and a
+restart or power off goes through the watchdog, as on the 32-bit port.
+
+**Reached on 2026-12-12 (stage 1):** `build/make-arcfw64.sh` makes `obj/arcfw64.bin` (641,024 bytes), and
+`qemu-system-aarch64 -M raspi4b -kernel arcfw64.bin -drive if=sd,format=raw,file=sd.img -serial file:...`
+shows the banner, "Raspberry Pi 4 Model B v1.5, ARM-CortexA72", the SD card ("SD (EMMC): SD card, 128 MB")
+and the ARC menu on the serial port; "Start Windows" ends at the missing loader. Not tried: a board, the
+secondary processors' restart blocks, the display, USB (QEMU's raspi4b has no xHCI and no PCI Express).
+What it took, beyond `arcfw\arm64` (start.asm, fwtrap.asm, mmu.c, main.c, fwarm64.h, fwwarn.h):
+- the shared sources name the processor's registers, the restart state, the machine of an image and the
+  base a program runs at through one set of macros (fwp.h for the 32-bit firmware, fwarm64.h);
+- **a program runs at its physical address** on ARM64 (`FW_KSEG0_BASE` 0): the ARC interface passes
+  addresses in 32 bits. The firmware maps KSEG0_BASE plus the physical address as well (the second half);
+- `arc.w`: `ARM64_RESTART_STATE`, and `SYSTEM_BLOCK` at a fixed address for what is compiled with
+  `ARC_SYSTEM_BLOCK` (the firmware and, later, the ARC programs), the EFI loader's block otherwise;
+- `link` bases no ARM64 image below 4 GB (LNK1355): the firmware is linked at 0x1_0000_0000 and `pe2img`
+  moves it to 0x80000 (PE32+, 64-bit relocations). An ARC program of ARM64 will need the same;
+- C4312 (a ULONG made a pointer) is no error in the firmware (fwwarn.h): its addresses are below 4 GB.
+
+**Stages.** 1) `arcfw64.bin` in QEMU `raspi4b`: level 1, identity page tables, the serial console, the
+SD card, the ARC menu. 2) OSLOADER as an ARC program for ARM64 (the memory, page table and transfer code
+of `boot\efi\arm64` behind the ARC memory descriptors) up to the kernel's entry. 3) The HAL without ACPI
+and its Pi devices; `bcmemmc` as the boot disk; a desktop from a disk made in `virt`. 4) USB, Ethernet,
+video, sound, Wi-Fi, V3D. 5) SETUPLDR, text-mode setup, the card image; a board.
 
 ## Open questions
 
