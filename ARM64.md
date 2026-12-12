@@ -412,8 +412,9 @@ runs it, `shot.sh` takes a picture). What it took:
   interrupt; the multiprocessor kernel reaches the Welcome screen.
 - **No map registers means a base of NULL** (`jxhwsup.c`): the 64-bit scsiport gives whatever base an
   adapter channel returned to `PutScatterGatherList`. That is the path of a miniport that does not ask
-  for physical addresses, which bcmemmc is on a board (programmed I/O; in QEMU it uses DMA unless
-  several processors run): bug check C2 at the first request, before this.
+  for physical addresses, which bcmemmc is with programmed I/O (as on a board, and in this test): the
+  HAL then freed what lay before its adapter object if a byte there was not zero. Bug check C2 at the
+  first request on the multiprocessor kernel; on the uniprocessor one the byte happened to be zero.
 Left of stage 3: uncached buffers for the VideoCore (GAPS.md, the Pi 4 section).
 
 ## Open questions
