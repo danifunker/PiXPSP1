@@ -199,7 +199,19 @@
 =2 766 5
 +
 +    return 0;
-+}
+=1 178 3 -4
++// The uncached views of common buffers (the Raspberry Pi): the view a
++// driver was given and the memory behind it.
++//
++
++#define HALP_UNCACHED_VIEWS 64
++
++static struct {
++    PVOID View;
++    PVOID Memory;
++} HalpUncachedViews[HALP_UNCACHED_VIEWS];
++
++static KSPIN_LOCK HalpUncachedViewLock;
 +
 =1 317 7
 =1 748 5
@@ -214,11 +226,13 @@
 +    PHYSICAL_ADDRESS Limit;
 +    PHYSICAL_ADDRESS Physical;
 +    PVOID VirtualAddress;
-=2 645 5
-+    // (ARM64: memory below 4 GB, which every bus master can address. The
-+    // buffer is cached memory whatever is asked: an uncached view of it for
-+    // a device that does not see the processor's caches is not made yet,
-+    // GAPS.md.)
++    PVOID View;
++    KIRQL OldIrql;
++    ULONG Index;
+=2 645 2
++
++    //
++    // (ARM64: memory below 4 GB, which every bus master can address.)
 +    //
 +
 +    Limit.QuadPart = 0xFFFFFFFF;
@@ -227,6 +241,35 @@
 =1 558 3
 +    Physical = MmGetPhysicalAddress(VirtualAddress);
 +    *LogicalAddress = Physical;
++
++    //
++    // A buffer asked for uncached, on the Raspberry Pi: its devices and the
++    // VideoCore (the mailbox) read and write memory itself and see nothing
++    // of the processor's caches. The driver gets a second, uncached view of
++    // the pages (memory, not device registers: any access may be made to
++    // it); what the caches hold of them is written back and dropped first,
++    // and the cached addresses are not used again until the buffer is
++    // freed. On another machine a bus master's transfers are coherent with
++    // the caches, and the buffer is cached whatever is asked.
++    //
++
++    if ((CacheEnabled == FALSE) && HalpRaspberryPi) {
++        HalFlushDcacheRange(VirtualAddress, Length);
++        View = MmMapIoSpace(Physical, Length, MmWriteCombined);
++        if (View != NULL) {
++            KeAcquireSpinLock(&HalpUncachedViewLock, &OldIrql);
++            for (Index = 0; Index < HALP_UNCACHED_VIEWS; Index += 1) {
++                if (HalpUncachedViews[Index].View == NULL) {
++                    HalpUncachedViews[Index].View = View;
++                    HalpUncachedViews[Index].Memory = VirtualAddress;
+=2 1515 3
++            KeReleaseSpinLock(&HalpUncachedViewLock, OldIrql);
++
++            if (Index < HALP_UNCACHED_VIEWS) {
++                return View;
++            }
++            MmUnmapIoSpace(View, Length);
+=1 310 3
 +    return VirtualAddress;
 +}
 +
@@ -239,8 +282,31 @@
 +
 +    VirtualAddress - Supplies the virtual address of the common buffer.
 =1 693 10
-=2 723 4
-=2 773 3
++
++    PVOID Memory = NULL;
++    KIRQL OldIrql;
++    ULONG Index;
+=2 645 2
+=2 772 3
++    //
++    // (an uncached view of the buffer, HalAllocateCommonBuffer: the view
++    // goes, and the memory behind it is what is freed)
++    //
++
++    KeAcquireSpinLock(&HalpUncachedViewLock, &OldIrql);
++    for (Index = 0; Index < HALP_UNCACHED_VIEWS; Index += 1) {
++        if (HalpUncachedViews[Index].View == VirtualAddress) {
++            Memory = HalpUncachedViews[Index].Memory;
++            HalpUncachedViews[Index].View = NULL;
++            HalpUncachedViews[Index].Memory = NULL;
+=2 1515 3 -8
++    KeReleaseSpinLock(&HalpUncachedViewLock, OldIrql);
++
++    if (Memory != NULL) {
++        MmUnmapIoSpace(VirtualAddress, Length);
++        VirtualAddress = Memory;
++    }
+=2 774 2
 +}
 +
 =1 625 7

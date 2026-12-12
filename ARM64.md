@@ -415,7 +415,11 @@ runs it, `shot.sh` takes a picture). What it took:
   for physical addresses, which bcmemmc is with programmed I/O (as on a board, and in this test): the
   HAL then freed what lay before its adapter object if a byte there was not zero. Bug check C2 at the
   first request on the multiprocessor kernel; on the uniprocessor one the byte happened to be zero.
-Left of stage 3: uncached buffers for the VideoCore (GAPS.md, the Pi 4 section).
+- **Uncached common buffers** on the Pi: a second view of the pages, mapped as memory that is not
+  cached (`HalAllocateCommonBuffer`), for what the VideoCore reads from memory.
+Stage 3 is done as far as QEMU shows it; GAPS.md (the Pi 4 section) has what is open. Debugging: the
+kernel's bug check with its call chain by `scratch/a64/pi4bug.sh` (KBRK_MAP for the multiprocessor
+kernel), the SD card miniport's trace on the serial port with `/SOS /SDTRACE` in the card's BOOT.INI.
 
 ## Open questions
 

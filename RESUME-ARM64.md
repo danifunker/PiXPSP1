@@ -290,6 +290,19 @@ tried in the emulator by forcing the split path (one line in UsbOpenIsoPipe that
 to it gave STOP 0xA in bcmeth). **Open, hardware only:** a first run of each of the three paths on a board
 (Pi Zero/A+ direct, Pi 2/3 hub, Pi 4 xHCI); no card or update has these drivers yet.
 
+## The Raspberry Pi 4 (2026-12-12: first, before the rest; the user: "the biggest win")
+
+`ARM64.md`, "The Raspberry Pi 4", has the design and what was reached; `GAPS.md`, the section of the same
+day, what is open. In short: the port's own firmware for ARM64 (`build/make-arcfw64.sh`, `arcfw\arm64`)
+starts the unchanged EFI loader through an EFI face of its own (`fwefi.c`) and hands it the ARC
+configuration tree; the HAL knows the BCM2711 without ACPI (`halrpi.c`); bcmemmc is the boot disk; a system
+installed in `virt` starts to the Welcome screen in QEMU `raspi4b` on four processors
+(`tools/pi4/mkcard.sh`, `run.sh SECONDS`, `shot.sh`; `PI4_MP=1` for the multiprocessor kernel;
+`scratch/a64/pi4bug.sh` for a bug check). Nothing has run on a board. Next there: the six other drivers of
+the board on the card (bcmusb first: no keyboard or mouse yet, and QEMU's raspi4b has no xHCI to try it
+on), a card image for a board (the GPU firmware's files and config.txt with `arm_64bit=1`,
+`kernel=arcfw64.bin`), then SETUPLDR and text setup. The Pi 5 comes after the Pi 4.
+
 ## Next steps, in order
 
 1. XP's GUI setup through all its wizard pages to the first logon, without `A64KRN_SKIPMISSING` and without
