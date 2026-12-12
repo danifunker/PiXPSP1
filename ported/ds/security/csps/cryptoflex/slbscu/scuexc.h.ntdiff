@@ -1,6 +1,8 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbscu/scuexc.h
 #crlf
-=1 1 201
+=1 1 176
++    : scu::Exception(FC),
+=1 178 24
 +typename ExcTemplate<FC, CC>::CauseCode
 =1 203 13
 +typename ExcTemplate<FC, CC>::ErrorCode

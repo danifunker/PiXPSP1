@@ -1,0 +1,11 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcci/acard.cpp
+#crlf
+=1 1 226
++        EnumAll<CCertificate>(bind1st(PriviledgedEnumFun<CCertificate>(&CAbstractCard::EnumCertificates), this));
+=1 228 8
++        EnumAll<CDataObject>(bind1st(PriviledgedEnumFun<CDataObject>(&CAbstractCard::EnumDataObjects), this));
+=1 237 8
++        EnumAll<CPrivateKey>(bind1st(PriviledgedEnumFun<CPrivateKey>(&CAbstractCard::EnumPrivateKeys), this));
+=1 246 8
++        EnumAll<CPublicKey>(bind1st(PriviledgedEnumFun<CPublicKey>(&CAbstractCard::EnumPublicKeys), this));
+=1 255 93

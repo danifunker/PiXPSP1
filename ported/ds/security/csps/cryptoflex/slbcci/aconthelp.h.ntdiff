@@ -2,4 +2,5 @@
 #crlf
 =1 1 29
 +                           typename AccessorMethod<T, C>::AccessorPtr Accessor,
-=1 31 34
++                           typename ModifierMethod<T, C>::ModifierPtr Modifier)
+=1 32 33

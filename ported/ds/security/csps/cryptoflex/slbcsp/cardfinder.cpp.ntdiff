@@ -1,0 +1,5 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/cardfinder.cpp
+#crlf
+=1 1 43
++typedef CardFinder::DialogDisplayMode DialogDisplayMode;
+=1 45 631

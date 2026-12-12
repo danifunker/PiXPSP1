@@ -1515,3 +1515,13 @@ kernel/rtl/arm64/chandler.c
 /ported/drivers/wdm/audio/filters/kmixer/device.c
 /ported/drivers/ddk/wdmaudio/ac97/driver/ichwave.cpp
 /ported/drivers/wdm/audio/filters/swmidi/sources
+/ported/ds/security/csps/cryptoflex/slbcci/acard.cpp
+/ported/ds/security/csps/cryptoflex/slbcci/acert.cpp
+/ported/ds/security/csps/cryptoflex/slbcci/aprikey.cpp
+/ported/ds/security/csps/cryptoflex/slbcci/apublickey.cpp
+/ported/ds/security/csps/cryptoflex/slbcsp/registry.h
+/ported/ds/security/csps/cryptoflex/slbcsp/hcardctx.h
+/ported/ds/security/csps/cryptoflex/slbcsp/hadptvcntr.h
+/ported/ds/security/csps/cryptoflex/slbcsp/procedural.h
+/ported/ds/security/csps/cryptoflex/slbcsp/cardfinder.cpp
+/ported/ds/security/csps/cryptoflex/slbcsp/cryptctx.cpp
