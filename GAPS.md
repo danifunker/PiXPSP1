@@ -3384,11 +3384,14 @@ Of the 73 names the second setup run could not register (setuperr.log), after th
   tlntsess.exe (compiled with the language level its using-declarations need), scardssp.dll, slbiop.dll; and
   netsh.exe and devcon.exe, which setup does not register but the system lacked. slbcsp.dll, the Cryptoflex smart
   card provider, with its library slbcci (2026-12-11: the templates of 1999 written out for this compiler, typename,
-  pointers to members with their class, friends by class), built and linked, not run.
+  pointers to members with their class, friends by class), built and linked, not run. certobj.dll (IIS) and vadsimpl.sys (the
+  virtual audio device of the DDK, the test device of the 32-bit port) build as they are (2026-12-11).
 - **Source there, not building**: dxmrtp.dll and h323msp.dll (amrtpss.h, an interface header, is in no tree, and dxmrtp carries an STL
   of its own that does not compile); dxtrans.dll, dsdmo.dll, diactfrm.dll, dpvacm.dll (above); mpgcodec.ax is
   the FFmpeg filter of the 32-bit port, and FFmpeg is not built for ARM64 yet.
-- **Left out on purpose**: msxml.dll is Wine's on ARM64; iasrecst.dll, dx7vb.dll and dx8vb.dll (Visual Basic);
+- **Left out on purpose**: msxml.dll is Wine's on ARM64; tsbvcap.sys (the camera of the Toshiba Tecra 750, an x86
+  laptop: it keeps physical addresses in 32-bit pointers) and nwapi16.dll (NetWare for 16-bit programs, which takes
+  handles from the registers of the VDM), both built by the 32-bit port and of no use there either (2026-12-11); iasrecst.dll, dx7vb.dll and dx8vb.dll (Visual Basic);
   inetcfg.dll (the Internet Connection Wizard, excluded by the user); rsfsaps.dll and rsnotify.exe (Remote
   Storage, a server feature).
 - **No source in any tree** (50): the Agent DLLs, the Jet and Oracle drivers of MDAC (deferred), the Visual
