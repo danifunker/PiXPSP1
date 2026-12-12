@@ -77,6 +77,20 @@
 +// The configuration data of a component follows the header of the full
 +// resource descriptor the registry keeps it in.
 +//
++// How the frame buffer is mapped. ARM64: as memory that is not cached (the
++// video port's write combining), not as device registers: a copy to or from
++// the frame buffer reads and writes at any alignment, which the processor
++// refuses on the memory of a device (bug check 1E, 80000002, in
++// RtlMoveMemory when GDI first drew). The 32-bit port maps it as it did.
++//
++
++#if defined(_ARM64_)
++#define BCM_FRAME_SPACE VIDEO_MEMORY_SPACE_P6CACHE
++#else
++#define BCM_FRAME_SPACE 0
++#endif
++
++//
 +
 +#define CONFIGURATION_DATA_OFFSET 8
 +
@@ -244,7 +258,7 @@
 =1 582 1 -1
 +                                    accessRange.RangeStart,
 +                                    accessRange.RangeLength,
-+                                    FALSE)) == NULL) {
++                                    BCM_FRAME_SPACE)) == NULL) {
 =1 616 7
 +    case VpMonitorData:
 +
@@ -481,7 +495,7 @@
 +    accessRange.RangeShareable = 0;
 +    if (VideoPortVerifyAccessRanges(hwDeviceExtension, 1, &accessRange) != NO_ERROR) {
 =1 684 3
-+    FrameAddress = VideoPortGetDeviceBase(hwDeviceExtension, accessRange.RangeStart, Length, FALSE);
++    FrameAddress = VideoPortGetDeviceBase(hwDeviceExtension, accessRange.RangeStart, Length, BCM_FRAME_SPACE);
 +    if (FrameAddress == NULL) {
 +        return ERROR_NOT_ENOUGH_MEMORY;
 +    }
@@ -558,7 +572,9 @@
 =1 783 6
 =1 869 5
 +        memoryInformation->VideoRamLength = hwDeviceExtension->FrameLength;
-=1 876 10
++
++        inIoSpace = BCM_FRAME_SPACE;
+=1 878 8
 +        // The frame buffer and the video memory are the same.
 +        //
 +

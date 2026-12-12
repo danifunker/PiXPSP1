@@ -1,0 +1,13 @@
+Windows Registry Editor Version 5.00
+
+; What tools/pi4/mkcard.sh merges into the SOFTWARE hive: the multimedia driver of the Pi's sound driver,
+; beside those of the WDM audio system the installed system has.
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32]
+"wave2"="bcmsnd32.dll"
+"midi2"="bcmsnd32.dll"
+"aux1"="bcmsnd32.dll"
+"mixer2"="bcmsnd32.dll"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\drivers.desc]
+"bcmsnd32.dll"="Raspberry Pi Sound"

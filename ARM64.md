@@ -421,6 +421,20 @@ Stage 3 is done as far as QEMU shows it; GAPS.md (the Pi 4 section) has what is 
 kernel's bug check with its call chain by `scratch/a64/pi4bug.sh` (KBRK_MAP for the multiprocessor
 kernel), the SD card miniport's trace on the serial port with `/SOS /SDTRACE` in the card's BOOT.INI.
 
+**Reached on 2026-12-12 (stage 4, as far as QEMU has the devices):** the test card has the board's
+drivers, and bcmusb, bcmvideo (with framebuf), Bcmsound and bcmv3d run beside bcmemmc on four
+processors, to the Welcome screen. What it took:
+- **The firmware's bus is the first bus of the hardware description**, as on the 32-bit port: the
+  drivers read their devices at `MultifunctionAdapter\0`. The loader puts the firmware's components
+  before its own (`fwtree.c`), and describes no ACPI BIOS where there is none (`arctree.c`: that node
+  was an internal bus before the board's).
+- **The kernel leaves a display controller the firmware describes alone** (`config\arm64\initarm64.c`):
+  it wrote its "UEFI Frame Buffer" over the VideoCore's entry, and bcmvideo did not know its device.
+- **bcmvideo maps the frame buffer as uncached memory, not as a device** (ARM64): a copy at any
+  alignment faults on device memory (bug check 1E, 80000002 in RtlMoveMemory).
+- The multiprocessor kernel's libraries were those of 2026-12-06 and no longer linked:
+  `scratch/a64/kernelmp.sh` builds them all. Debugging: `scratch/a64/pi4brk.sh`.
+
 ## Open questions
 
 - **The disk in QEMU and Fusion.** XP has drivers for IDE and SCSI adapters of its time; `virt` offers

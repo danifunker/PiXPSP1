@@ -14,9 +14,12 @@ Abstract:
     its configuration tree, as on the 32-bit port, and hands the tree over
     as a configuration table of EFI (boot\inc\arctable.h). Here its
     components are added to the loader's own tree (arctree.c), under the
-    root: the kernel writes them to the hardware description of the
-    registry, and the HAL enumerates the board's devices from them
-    (hals\halarm64\halpnp.c).
+    root and before what the loader put there: the kernel writes them to
+    the hardware description of the registry, and the HAL enumerates the
+    board's devices from them (hals\halarm64\halpnp.c). First, because
+    the drivers of the board read the description of their devices on the
+    first bus of the description (MultifunctionAdapter\0), which the
+    firmware's bus is on the 32-bit port.
 
     Not added: the disk controllers and the disks, which the loader's tree
     has under the names the loader opens them by, and the processors and
@@ -71,6 +74,7 @@ Arguments:
     PCONFIGURATION_COMPONENT_DATA Entry;
     PCONFIGURATION_COMPONENT_DATA Parent;
     PCONFIGURATION_COMPONENT_DATA *Link;
+    PCONFIGURATION_COMPONENT_DATA *Front = &Root->Child;
     PCONFIGURATION_COMPONENT Component;
     PARC_TREE_TABLE Table = NULL;
     PARC_TREE_RECORD Record;
@@ -176,15 +180,23 @@ Arguments:
         }
 
         //
-        // The last of its parent's children.
+        // A child of the root goes before the loader's own, after those of
+        // the firmware that are there; any other is the last of its
+        // parent's children.
         //
 
         Entry->Parent = Parent;
-        Link = &Parent->Child;
-        while (*Link != NULL) {
-            Link = &(*Link)->Sibling;
+        if (Record->Depth == 1) {
+            Entry->Sibling = *Front;
+            *Front = Entry;
+            Front = &Entry->Sibling;
+        } else {
+            Link = &Parent->Child;
+            while (*Link != NULL) {
+                Link = &(*Link)->Sibling;
+            }
+            *Link = Entry;
         }
-        *Link = Entry;
         Last[Record->Depth] = Entry;
     }
 }

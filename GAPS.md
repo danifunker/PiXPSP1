@@ -3654,6 +3654,15 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
 - **The firmware's EFI face** has what the loader calls and nothing else (`arcfw\arm64\fwefi.c`). Not
   tried: the loader's menu and its keys, `Exit` back to the firmware's menu, a display on a board.
   Memory is the first gigabyte's, as on the 32-bit port.
-- The six other drivers of the board (bcmusb, bcmeth, bcmwlan, bcmvideo, bcmsound, bcmv3d) are not on
-  the test card; the display is XP's frame buffer driver on the firmware's frame buffer (efifb).
+- **The drivers of the board on the test card (the user, 2026-12-12: all the main drivers before a
+  board).** bcmusb (on the keyboard and the pointer the HAL enumerates, with kbdclass and mouclass),
+  bcmvideo with framebuf (the Welcome screen is drawn through it), Bcmsound and bcmv3d load and stay
+  loaded on four processors; the card's registry entries are `tools/pi4/card.reg` and `cardsft.reg`.
+  What that does not show: **bcmusb has no host controller in QEMU's raspi4b** (no xHCI), so no key and
+  no pointer movement has gone through it on ARM64; **no sound has been played** (bcmsnd32.dll is in
+  Drivers32 beside wdmaud.drv, as wave2, midi2, aux1, mixer2: which device a program gets by default is
+  not looked at); bcmv3d does nothing until OpenGL is used; **bcmeth and bcmwlan** are on the card with
+  raspinet.inf but QEMU's firmware tree has no network controller, so nothing binds them, and whether
+  Plug and Play installs them from the INF on a board is not known (the 32-bit port has their adapter
+  entries in the hive; the installed ARM64 system already uses those class instance numbers).
 
