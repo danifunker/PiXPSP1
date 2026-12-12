@@ -217,8 +217,8 @@ GAPS); `IMAGE_FILE_MACHINE_IA64` or `_M_IA64` standing for "64-bit" (three found
 - The seven drivers of the Pi compile and link for ARM64 (`drivers/bcmsound/piarm64.h`; components
   `drivers/raspi/<name>`); what a board still needs is in GAPS.md ("the Pi's drivers build").
 - The files setup could not register are sorted in GAPS.md ("the files setup registers that were not
-  built"): asctrls.ocx, tdc.ocx, tlntsvr.exe, scardssp.dll, slbiop.dll, netsh.exe build now; 50 have no source
-  in any tree; slbcsp.dll, dxmrtp.dll, h323msp.dll have source and do not build yet.
+  built"): asctrls.ocx, tdc.ocx, tlntsvr.exe, scardssp.dll, slbiop.dll, netsh.exe, slbcsp.dll build now; 50 have no source
+  in any tree; dxmrtp.dll, h323msp.dll have source and do not build yet.
 - The 8255x adapter is in setup: `drivers/inf/arm64/nete100x.inf`, with `e100bex.sys`, gets layout and
   txtsetup lines in the ARM64 block of `build/make-xptxtsetup.sh`, so the rig's catalogs hold both.
 - Signing checked on the installed disk with the policy XP itself defaults to (Warn; the HKLM value cannot be

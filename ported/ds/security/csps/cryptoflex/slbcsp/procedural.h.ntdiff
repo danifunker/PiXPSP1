@@ -1,0 +1,11 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/procedural.h
+#crlf
+=1 1 32
++    : public UnaryProcedure<typename BinaryProc::first_argument_type>
+=1 34 3
++                       typename BinaryProc::second_argument_type const &rarg)
+=1 38 12
++    typename BinaryProc::second_argument_type m_arg2;
+=1 51 6
++    return ProcedureBinder2nd<BinaryProc>(rProc, typename BinaryProc::second_argument_type(rv));
+=1 58 163

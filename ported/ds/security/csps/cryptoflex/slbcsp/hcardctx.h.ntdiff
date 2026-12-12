@@ -1,0 +1,6 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/hcardctx.h
+#crlf
+=1 1 80
++    friend class Retained<HCardContext>;
++    friend class Secured<HCardContext>;
+=1 93 93

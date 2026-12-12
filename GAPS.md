@@ -3382,10 +3382,10 @@ Of the 73 names the second setup run could not register (setuperr.log), after th
 - **Built now and linking with nothing unresolved** (none is on the 32-bit card): qasf.dll, compatui.dll,
   asctrls.ocx (the build takes the header name of an .odl from MKTYPLIB_FLAGS), tdc.ocx, tlntsvr.exe with
   tlntsess.exe (compiled with the language level its using-declarations need), scardssp.dll, slbiop.dll; and
-  netsh.exe and devcon.exe, which setup does not register but the system lacked.
-- **Source there, not building**: slbcsp.dll and its library slbcci (the Cryptoflex smart card provider: the
-  templates of 1999 want some dozens of changes for this compiler; a first round, the missing typename, is
-  in); dxmrtp.dll and h323msp.dll (amrtpss.h, an interface header, is in no tree, and dxmrtp carries an STL
+  netsh.exe and devcon.exe, which setup does not register but the system lacked. slbcsp.dll, the Cryptoflex smart
+  card provider, with its library slbcci (2026-12-11: the templates of 1999 written out for this compiler, typename,
+  pointers to members with their class, friends by class), built and linked, not run.
+- **Source there, not building**: dxmrtp.dll and h323msp.dll (amrtpss.h, an interface header, is in no tree, and dxmrtp carries an STL
   of its own that does not compile); dxtrans.dll, dsdmo.dll, diactfrm.dll, dpvacm.dll (above); mpgcodec.ax is
   the FFmpeg filter of the 32-bit port, and FFmpeg is not built for ARM64 yet.
 - **Left out on purpose**: msxml.dll is Wine's on ARM64; iasrecst.dll, dx7vb.dll and dx8vb.dll (Visual Basic);

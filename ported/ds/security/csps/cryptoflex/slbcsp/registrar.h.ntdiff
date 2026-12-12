@@ -15,4 +15,6 @@
 +Registrar<Key, T, Cmp>::RemoveEnrollee(typename Registrar<Key, T, Cmp>::Iterator const &rit)
 =1 311 5
 +typename Registrar<Key, T, Cmp>::EnrolleeType
-=1 317 62
+=1 317 40
++typename Registrar<Key, T, Cmp>::CollectionType &
+=1 358 21

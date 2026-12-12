@@ -1,0 +1,6 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/hadptvcntr.h
+#crlf
+=1 1 89
++    friend class Retained<HAdaptiveContainer>;
++    friend class Secured<HAdaptiveContainer>;
+=1 102 100
