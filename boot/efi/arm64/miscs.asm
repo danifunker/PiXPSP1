@@ -257,6 +257,75 @@
 ;++
 ;
 ; VOID
+; BlArm64EnableCaches (
+;    VOID
+;    )
+;
+; Routine Description:
+;
+;    Turns the data and instruction caches on if the firmware runs without
+;    them, as the Raspberry Pi's does (the port's own ARC firmware, whose
+;    devices share memory with the board's graphics processor). The kernel
+;    expects them on and never turns them on itself. Called when the
+;    firmware's boot services have ended.
+;
+;    What the caches hold from before is dropped first: the data caches by
+;    set and way at each level (nothing in them is newer than memory, since
+;    they were off), then the instruction cache.
+;
+;--
+
+        LEAF_ENTRY BlArm64EnableCaches
+
+        mrs     x0, SCTLR_EL1
+        tbnz    x0, #2, %F60                    ; the data cache is on
+
+        mrs     x0, CLIDR_EL1
+        mov     x10, #0                         ; the level, times two
+10      add     x2, x10, x10, lsr #1            ; three bits a level
+        lsr     x1, x0, x2
+        and     x1, x1, #7
+        cmp     x1, #2                          ; a data or unified cache at this level
+        blt     %F40
+        msr     CSSELR_EL1, x10
+        isb
+        mrs     x1, CCSIDR_EL1
+        and     x2, x1, #7
+        add     x2, x2, #4                      ; the shift of a set
+        ubfx    x4, x1, #3, #10                 ; ways - 1
+        clz     w5, w4                          ; the shift of a way
+        ubfx    x7, x1, #13, #15                ; sets - 1
+20      mov     x9, x4
+30      lsl     x6, x9, x5
+        orr     x11, x10, x6
+        lsl     x6, x7, x2
+        orr     x11, x11, x6
+        dc      isw, x11
+        subs    x9, x9, #1
+        bge     %B30
+        subs    x7, x7, #1
+        bge     %B20
+40      add     x10, x10, #2
+        cmp     x10, #14
+        blt     %B10
+        msr     CSSELR_EL1, xzr
+        dsb     sy
+        ic      iallu
+        dsb     sy
+        isb
+
+        mrs     x0, SCTLR_EL1
+        orr     x0, x0, #0x4                    ; C
+        orr     x0, x0, #0x1000                 ; I
+        msr     SCTLR_EL1, x0
+        isb
+60      ret
+
+        LEAF_END BlArm64EnableCaches
+
+;++
+;
+; VOID
 ; BlArm64FlushCode (
 ;    IN PVOID Base,
 ;    IN SIZE_T Length
@@ -326,9 +395,10 @@
 ;        stack of the loader block; interrupts, aborts and debug exceptions
 ;        masked; x29 and x30 zero;
 ;
-;      - the memory management unit and the caches on as the firmware had
-;        them (SCTLR_EL1 is not changed), the vector base still the
-;        firmware's and no longer mapped: the kernel sets its own first;
+;      - the memory management unit on as the firmware had it and the caches
+;        on (BlArm64EnableCaches, if the firmware ran without them), the
+;        vector base still the firmware's and no longer mapped: the kernel
+;        sets its own first;
 ;
 ;      - both halves of the address space translated by the top level page
 ;        table: TTBR0_EL1 the table, TTBR1_EL1 its second half, each 47 bits

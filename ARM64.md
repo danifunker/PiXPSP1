@@ -342,9 +342,9 @@ What it took, beyond `arcfw\arm64` (start.asm, fwtrap.asm, mmu.c, main.c, fwarm6
 - C4312 (a ULONG made a pointer) is no error in the firmware (fwwarn.h): its addresses are below 4 GB.
 
 **Stages.** 1) `arcfw64.bin` in QEMU `raspi4b`: level 1, identity page tables, the serial console, the
-SD card, the ARC menu. 2) The loader. **My choice
-(2026-12-12, the user not yet asked): not a second, ARC flavour of the loader for ARM64, but the EFI
-loader as it is, with the firmware answering the EFI calls it makes.** Measured in `base\boot\efi` and
+SD card, the ARC menu. 2) The loader (done, see below). **Chosen on 2026-12-12 and confirmed by the
+user: not a second, ARC flavour of the loader for ARM64, but the EFI loader as it is, with the firmware
+answering the EFI calls it makes.** Measured in `base\boot\efi` and
 `boot\efi`: the text console (ConOut, ConIn), HandleProtocol and LocateHandle (block I/O, device path,
 loaded image, graphics output), AllocatePool and AllocatePages, GetMemoryMap, ExitBootServices,
 SetWatchdogTimer, the variables of `envvar.c`, GetTime and ResetSystem. An ARC flavour would need a
@@ -356,6 +356,30 @@ later the same). The ARC menu and `arcdos` stay the firmware's own. No ACPI root
 tables tells the HAL it is on the Pi. 3) The HAL without ACPI
 and its Pi devices; `bcmemmc` as the boot disk; a desktop from a disk made in `virt`. 4) USB, Ethernet,
 video, sound, Wi-Fi, V3D. 5) SETUPLDR, text-mode setup, the card image; a board.
+
+**Reached on 2026-12-12 (stage 2):** in QEMU `raspi4b` the firmware's "Start Windows" loads
+`\EFI\BOOT\BOOTAA64.EFI` (the default OSLOADER of the ARM64 firmware) from the card, the loader shows
+"Starting Windows...", loads the kernel, the HAL, the hives and the boot drivers of a system installed in
+`virt` (the test disk copied and made 8 GB, `tmp/pi4/sd.img`; run with `scratch/a64/pi4run.sh SECONDS`),
+ends the boot services and enters the kernel, which stops in the HAL: bug check 0x5C
+(HAL_INITIALIZATION_FAILED), since the HAL finds no ACPI tables. That is where stage 3 begins. Not tried:
+a board; the loader's menu and keys; the frame buffer (QEMU ran without a display).
+- `arcfw\arm64\fwefi.c` is the EFI face: `FwPrivateExecute` hands a file to it first, and it runs the
+  file if it is a PE32+ image of ARM64 with the EFI application subsystem (loaded into pages of its own,
+  relocated, entered through `FwpTransfer` on a stack of 512 KB). It builds the memory map from the ARC
+  memory descriptors (what the firmware keeps is reserved, with no run time attribute: there is nothing
+  for the kernel to map or call), and gives pages from the top of memory down and pool as whole pages.
+  Handles: the image, the frame buffer (graphics output, by bit masks), the card and its primary
+  partitions as block devices over the firmware's own `scsi(0)disk(0)rdisk(0)partition(0)`, with device
+  paths of a vendor node and the partition's node (the loader finds its disk and partition from them).
+  The console is the firmware's (ARC control sequences out, keys in); there are no variables (the loader
+  then reads BOOT.INI), no configuration tables, and every other entry answers EFI_UNSUPPORTED. `Exit`
+  goes back to the firmware's menu.
+- The loader: no ACPI root is no error on ARM64 (`sumain.c`); **the caches**: the firmware runs without
+  them, as the 32-bit one does, and the ARM64 kernel never turns them on, so the loader does when the
+  boot services have ended (`BlArm64EnableCaches`, miscs.asm; nothing to do after EDK2).
+- Memory is what the board's firmware reports as the ARM's below 1 GB, as on the 32-bit port; the rest
+  of a 2, 4 or 8 GB board is not given to the system yet.
 
 ## Open questions
 

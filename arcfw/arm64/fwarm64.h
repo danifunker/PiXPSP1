@@ -56,4 +56,15 @@ FwFlushCaches (
     VOID
     );
 
+//
+// The EFI face of the firmware (fwefi.c): loads and runs a program if it is
+// an EFI program.
+//
+
+BOOLEAN
+FwEfiExecute (
+    IN PCHAR Path,
+    OUT ARC_STATUS *Result
+    );
+
 #endif // _FWARM64_
