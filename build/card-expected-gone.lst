@@ -7,3 +7,16 @@ msswchx.exe:WndProc
 au.inf
 wuau.adm
 wuauhelp.chm
+# (NetWare support and the camera driver of the Toshiba Tecra 750, left out by the user, 2026-12-11)
+adsnds.dll
+adsnw.dll
+nwapi16.dll
+nwapi32.dll
+nwc.cpl
+nwcfg.dll
+nwevent.dll
+perfnw.dll
+nwdoc.chm
+nwdoc.hlp
+tsbvcap.inf
+tsbvcap.sys

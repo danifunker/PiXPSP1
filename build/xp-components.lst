@@ -1972,7 +1972,6 @@ drivers/parallel/parvdm
 ds/win32/ntcrypto/autoenrl/pautoenr
 base/busdrv/pccard/pcmcibus
 sdktools/pdh/perfmon5
-ds/nw/perf
 multimedia/directx/dinput/pid/daytona
 net/tcpip/commands/ping
 shell/osshell/cpls/powrprof/winnt
@@ -2162,8 +2161,6 @@ windows/appcompat/shims/verifier/whistler
 windows/appcompat/shims/external/whistler
 net/rras/ipx/adptif
 ds/adsi/msext/common
-ds/adsi/nds/common
-ds/adsi/nw312/common
 ds/netapi/svcdlls/upssvc/apcsmart
 net/1394/arp/sys/nt
 base/fs/utils/asr_fmt
@@ -2316,11 +2313,6 @@ admin/netui/shellui/bin
 shell/osshell/lmui/netobjs
 sdktools/debuggers/condbg/ntsd
 shell/osshell/lmui/ntshrui
-ds/nw/nw16/dll
-ds/nw/nwapi32/winnt
-admin/netui/nwc/nwc
-ds/nw/install/setupdll
-ds/nw/event
 net/nwlink/fwd
 inetsrv/query/filters/office/src/wrapper
 com/ole2ui32/daytona
@@ -2386,7 +2378,6 @@ sdktools/trace/tracerpt
 net/tcpip/tpipv6/tracert6
 base/fs/utils/tree/usa
 termsrv/tsappcmp
-drivers/wdm/capture/mini/tecra750
 sdktools/trace/typeperf
 base/fs/utils/ufat/src/usa
 shell/osshell/accessib/utilman/umandlg
@@ -2413,7 +2404,6 @@ base/mspatch/lzx/encoder
 base/ntsetup/migdlls/src/utils/pch
 base/screg/winreg/perfdlls/common
 com/mobile/sens/conn/sensapip/daytona
-ds/nw/nwlib/winnt
 ds/security/csps/pincache
 inetcore/mshtml/src/dxt/msft/rsrc
 multimedia/opengl/glu/libtess
@@ -2438,7 +2428,6 @@ inetsrv/query/cifrmwrk/indexing
 inetsrv/query/daemon
 inetsrv/query/web/dll
 shell/osshell/fontfldr/ole2map
-ds/nw/svcdlls/nwwks/lib
 inetsrv/query/apps/pch
 inetsrv/query/filters/office/src/findfast
 inetsrv/query/pch

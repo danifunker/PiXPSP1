@@ -43,6 +43,13 @@ filt $T/layout.tmp2 $O/layout.inf r
 # section of usb.inf copies nothing else, was installed and did not load: problem code 39. GAPS.md.)
 sed -i -e "s/^\(usbd\.sys *= *1,,,,,,4_,4,1\),3,/\1,0,/" $O/layout.inf
 grep -q "^usbd\.sys *= *1,,,,,,4_,4,1,0," $O/layout.inf || echo "   usbd.sys: its line of layout.inf is not as expected, text setup will not copy it"
+# (left out by the user, 2026-12-11, on both ports: what the port built of NetWare, the client parts XP has on its
+# 32-bit platforms (the lines marked 3 of layout.inx: the redirector and the workstation service themselves are
+# x86 only there, so none of this ever had a server to talk to), the NetWare 3.12 and NDS providers of ADSI and the help
+# of the client; and the camera driver of the Toshiba Tecra 750, an x86 laptop. Their components are out of
+# build/xp-components.lst; setup neither copies nor registers them. txtsetup.sif is made of this file below. GAPS.md.)
+sed -i -e "/^ads\(nw\|nds\)\.dll *=/d" -e "/^nwapi\(16\|32\)\.dll *=/d" -e "/^nwc\.cpl *=/d" -e "/^nwcfg\.dll *=/d" -e "/^nwevent\.dll *=/d" \
+    -e "/^perfnw\.dll *=/d" -e "/^nwdoc[A-Za-z]*\.\(chm\|hlp\) *=/d" -e "/^tsbvcap\.\(sys\|inf\) *=/d" $O/layout.inf
 
 # txtsetup.sif: layout.inf and the sections of text setup, by platform then product
 cpp $S/txtsetup.inx $T/txtsetup.inx
@@ -110,12 +117,12 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # which runs on 32-bit ARM only, and the ARM64 port has no 32-bit layer yet. GUI setup logged "unable to
     # open information file arm32.inf" on every installation. GAPS.md.)
     sed -i -e "/^arm32 *=.*arm32\.inf/d" -e "/^;PiXP: arm!32, x86 programs/d" $O/sysoc.inf
-    # (and without three files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
+    # (and without two files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
     # syssetup.inx) that the port has not brought to 64 bits. Not msxml.dll: on ARM64 it is the module of Wine,
     # which registers the classes MMC asks for and hands them to msxml3.dll, GAPS.md; iasrecst.dll, "32 bits only" in the tree, the Jet
-    # record set of IAS; dx7vb.dll and tsbvcap.sys. Setup neither copies nor registers them. GAPS.md.)
+    # record set of IAS; and dx7vb.dll. Setup neither copies nor registers them. GAPS.md.)
     for f in layout.inf txtsetup.sif; do
-        sed -i -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" -e "/^tsbvcap\.\(sys\|inf\) *=/d" $O/$f
+        sed -i -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" $O/$f
     done
     sed -i -e "/^11,,iasrecst\.dll,1/d" -e "/^11,,dx7vb\.dll,1/d" $O/syssetup.inf
     # (and with the network adapter the port has a driver for where the CD has only binaries of Intel: the 8255x
@@ -157,6 +164,11 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
     sed -e "s/TOK_BLDNUMSTR/${X:0:2},${X:2:2}/g" -e "s/TOK_BUILDNUM/$B/g" -e "s/TOK_FULLQFE/.$Q/g" -e "s/TOK_QFE/$Q/g" \
         -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$h.tmp3 > $O/$h.inf
 done
+# (and the classes of the two NetWare providers of ADSI, adsnw.dll and adsnds.dll, which are not built: see layout.inf
+# above. Every line of a class whose server is one of them goes, by its identifier)
+for g in $(grep -i "InprocServer32.*\"ads\(nw\|nds\)\.dll\"" $O/hivecls.inf | grep -o "{[0-9a-fA-F-]*}" | sort -u); do sed -i "/$g/d" $O/hivecls.inf; done
+sed -i -e "/^\(NWCOMPAT\|NDS\)_\(NAMESPACE\|PROVIDER\)_OBJECT=/d" $O/hivecls.inf
+sed -i -e "/SOFTWARE.Microsoft.ADs.Providers.\(NWCOMPAT\|NDS\)\"/d" $O/hivesft.inf
 # ie.inf, the INF of Internet Explorer that GUI setup installs ([Infs.Always]), as makefile.inc makes it: the INX
 # through the C preprocessor (NT5), the strings of the language, by product then platform, then the version
 # tokens. That of the CD is the x86 one, with the lines XP has for the 32-bit x86 machine alone (@3): the text
