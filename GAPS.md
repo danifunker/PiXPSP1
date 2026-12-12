@@ -3639,10 +3639,10 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
   Welcome screen (`PI4_MP=1 tools/pi4/mkcard.sh files`). The first such run ended after two minutes,
   in graphics mode before the Welcome screen, by a reset with no bug check seen; two later runs (one of
   them under gdb) stayed up four and five minutes. Not explained.
-- **Uncached memory for the VideoCore.** `HalAllocateCommonBuffer` gives cached memory whatever is asked.
-  The SD card's miniport talks to the VideoCore through a buffer the VideoCore reads from memory (the
-  mailbox), and so do the display, sound and V3D drivers: on a board that buffer must be mapped uncached
-  (as the 32-bit HAL does) or flushed. An emulator does not show the difference.
+- **Uncached memory for the VideoCore: written, not provable in an emulator.** A common buffer asked
+  for uncached is given as a second, uncached view of its pages on the Pi (`HalAllocateCommonBuffer`,
+  jxhwsup.c: the SD card miniport's mailbox buffer is one). Buffers a driver shares with the VideoCore
+  in any other way (the display, sound and V3D drivers) are to be looked at when those drivers run.
 - **The time is not kept.** The HAL's clock in memory starts at the firmware's time (its build date and
   the time since power on) and is lost with the power; the 32-bit HAL saves the time the system set in
   the firmware's environment, and reads a clock chip if there is one. Neither on ARM64.
