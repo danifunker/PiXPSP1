@@ -124,15 +124,6 @@ Return Value:
     ULONG Length;
     CHAR Text[96];
 
-    //
-    // (The Raspberry Pi's firmware has no power interface: its processors
-    // wait in the firmware, and are not started yet. GAPS.md.)
-    //
-
-    if (HalpRaspberryPi) {
-        return FALSE;
-    }
-
     if (HalpBootMpidr == 0) {
         HalpBootMpidr = _ReadStatusReg(HAL_SYSREG_MPIDR_EL1) | (1UI64 << 63);
     }
@@ -190,11 +181,24 @@ Return Value:
         HalpCleanDcacheRange(&HalpStartBlock, sizeof(HalpStartBlock));
         HalpCleanIdentityTables();
         HalpCleanDcacheRange((PVOID)(ULONG_PTR)HalpProcessorStart, Length);
-        Result = HalpPsciCall(PSCI_CPU_ON,
-                              HalpProcessorMpidr[HalpNextProcessor] & HAL_MPIDR_AFFINITY,
-                              Entry,
-                              (ULONG64)MmGetPhysicalAddress(&HalpStartBlock).QuadPart,
-                              HalpPsciUseHvc);
+        //
+        // (The Raspberry Pi's firmware has no power interface: a processor
+        // waits in the firmware for its restart block, halrpi.c.)
+        //
+
+        if (HalpRaspberryPi) {
+            Result = HalpRaspberryPiStartProcessor(
+                         (ULONG)(HalpProcessorMpidr[HalpNextProcessor] & 0xFF),
+                         Entry,
+                         (ULONG64)MmGetPhysicalAddress(&HalpStartBlock).QuadPart) ? 0 : (ULONG64)-1;
+
+        } else {
+            Result = HalpPsciCall(PSCI_CPU_ON,
+                                  HalpProcessorMpidr[HalpNextProcessor] & HAL_MPIDR_AFFINITY,
+                                  Entry,
+                                  (ULONG64)MmGetPhysicalAddress(&HalpStartBlock).QuadPart,
+                                  HalpPsciUseHvc);
+        }
 
         HalpNextProcessor += 1;
         if (Result == 0) {

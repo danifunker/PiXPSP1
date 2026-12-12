@@ -67,7 +67,13 @@
 +    AdapterObject->MasterDevice = TRUE;
 +    AdapterObject->ScatterGather = DeviceDescription->ScatterGather;
 +    AdapterObject->MapRegistersPerChannel = BYTES_TO_PAGES(DeviceDescription->MaximumLength) + 1;
-+    AdapterObject->MapRegisterBase = AdapterObject;
++    //
++    // (ARM64: no map registers: a driver is told so by a base of NULL, as
++    // the x86 HAL tells a bus master of 32 bits. The 64-bit scsiport frees
++    // whatever base it was given as a scatter/gather list.)
++    //
++
+=2 446 1 -8
 +    AdapterObject->BusMemoryBase = 0;
 +    KeInitializeDeviceQueue(&AdapterObject->ChannelWaitQueue);
 +
@@ -257,5 +263,6 @@
 +    NumberOfMapRegisters - Number of map registers required.
 =1 528 8
 +    UNREFERENCED_PARAMETER(NumberOfMapRegisters);
-=1 621 3
+=2 2262 2
++}
 +

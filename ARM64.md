@@ -404,7 +404,17 @@ runs it, `shot.sh` takes a picture). What it took:
   (`IoGetDmaAdapter`: no legacy fallback), so the HAL's devices answer the bus interface.
 - **A clock.** With no time at all winlogon ends (GAPS.md). The loader takes the firmware's time into
   the loader block (`FirmwareTime`) and the HAL keeps a clock in memory from it (`halrpi.c`).
-Left of stage 3: the other processors, uncached buffers for the VideoCore (GAPS.md, the Pi 4 section).
+- **The other processors** (the same day): no PSCI, so the HAL fills the restart block of a processor
+  that waits in the firmware (the ARC system block is at 0x1000) with the address of
+  `HalpProcessorStart` and its argument, sets the start bit and sends an event
+  (`HalpRaspberryPiStartProcessor`); `HalpProcessorStart` turns the firmware's translation off and
+  empties the data cache of a processor that comes with its caches off. All four take the clock
+  interrupt; the multiprocessor kernel reaches the Welcome screen.
+- **No map registers means a base of NULL** (`jxhwsup.c`): the 64-bit scsiport gives whatever base an
+  adapter channel returned to `PutScatterGatherList`. That is the path of a miniport that does not ask
+  for physical addresses, which bcmemmc is on a board (programmed I/O; in QEMU it uses DMA unless
+  several processors run): bug check C2 at the first request, before this.
+Left of stage 3: uncached buffers for the VideoCore (GAPS.md, the Pi 4 section).
 
 ## Open questions
 
