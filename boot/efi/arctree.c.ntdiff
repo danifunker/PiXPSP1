@@ -6,4 +6,12 @@
 +#else
 =1 23 1
 +#endif
-=1 24 1608
+=1 24 835
++    // (ARM64: the devices of a board whose firmware has an ARC configuration
++    // tree, the Raspberry Pi's: arm64\fwtree.c.)
++    //
++
++#if defined(_ARM64_)
++    BlArm64FirmwareTree(ConfigurationRoot);
+=1 703 3
+=1 859 773

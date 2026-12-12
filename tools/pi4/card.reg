@@ -1,0 +1,23 @@
+Windows Registry Editor Version 5.00
+
+; What tools/pi4/mkcard.sh merges into the SYSTEM hive of a system installed in QEMU's virt machine, for
+; it to start from the SD card of a Raspberry Pi 4: the SD card's miniport, bcmemmc, as a boot driver, and
+; the critical device entry that binds it to the controller the HAL enumerates (ARC\ScsiAdapter), as
+; build/xpcard.reg has them for the 32-bit card. It is the test's fixture: text setup on the Pi will write
+; these.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Bcmemmc]
+"ErrorControl"=dword:00000001
+"Group"="SCSI miniport"
+"Start"=dword:00000000
+"Tag"=dword:00000001
+"Type"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Bcmemmc\Parameters]
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Bcmemmc\Parameters\PnpInterface]
+"0"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\arc#scsiadapter]
+"Service"="Bcmemmc"
+"ClassGUID"="{4D36E97B-E325-11CE-BFC1-08002BE10318}"

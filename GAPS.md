@@ -3623,3 +3623,35 @@ test.cmd passes on it (wave, the mixer, MIDI, DirectSound not emulated).
   I/O window; here READ_PORT_x are macros that dereference their argument. Changing that would make such
   drivers work unmodified but touches every driver compiled so far; left as it is, each such driver is fixed
   as the sample was.
+
+## ARM64 on the Raspberry Pi 4: reached the Welcome screen in QEMU; what is not done (2026-12-12)
+
+`ARM64.md`, "The Raspberry Pi 4", has what exists: the port's own firmware (`arcfw64.bin`) starts the EFI
+loader, hands it the ARC configuration tree, and a system installed in QEMU's `virt` starts from the SD
+card of QEMU's `raspi4b` to the Welcome screen (`tools/pi4`). This settles two points of "the drivers of
+the Pi build" above: the hardware description reaches the kernel (the firmware's tree, through the
+loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 works). Not done:
+- **Nothing has run on a board.** In QEMU the card is on the old EMMC controller, not the EMMC2 a board
+  uses; QEMU has no xHCI (no keyboard or mouse: nobody has logged on), and the firmware finds no network
+  controller there.
+- **One processor.** `HalStartNextProcessor` returns FALSE on the Pi: the other three wait in the
+  firmware for their restart blocks, and the HAL has to reach those (the ARC system block at 0x1000) and
+  enter `HalpProcessorStart` through them, since there is no PSCI.
+- **Uncached memory for the VideoCore.** `HalAllocateCommonBuffer` gives cached memory whatever is asked.
+  The SD card's miniport talks to the VideoCore through a buffer the VideoCore reads from memory (the
+  mailbox), and so do the display, sound and V3D drivers: on a board that buffer must be mapped uncached
+  (as the 32-bit HAL does) or flushed. An emulator does not show the difference.
+- **The time is not kept.** The HAL's clock in memory starts at the firmware's time (its build date and
+  the time since power on) and is lost with the power; the 32-bit HAL saves the time the system set in
+  the firmware's environment, and reads a clock chip if there is one. Neither on ARM64.
+- **Winlogon ends with an access violation when the year is 1601** (no time at all: the state before the
+  clock in memory): bug check C000021A some seconds after "Applying computer settings". Where in
+  winlogon is not looked at; with a time it does not happen.
+- **The card is a fixture** (`tools/pi4/mkcard.sh`, `card.reg`): bcmemmc is put in the hive by hand.
+  SETUPLDR and text setup do not run on ARM64; the Pi's INFs still name `arm`.
+- **The firmware's EFI face** has what the loader calls and nothing else (`arcfw\arm64\fwefi.c`). Not
+  tried: the loader's menu and its keys, `Exit` back to the firmware's menu, a display on a board.
+  Memory is the first gigabyte's, as on the 32-bit port.
+- The six other drivers of the board (bcmusb, bcmeth, bcmwlan, bcmvideo, bcmsound, bcmv3d) are not on
+  the test card; the display is XP's frame buffer driver on the firmware's frame buffer (efifb).
+

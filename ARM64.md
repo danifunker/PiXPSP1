@@ -391,6 +391,21 @@ loads the boot drivers and stops with bug check 0x7B (INACCESSIBLE_BOOT_DEVICE, 
 card. Next: `bcmemmc` and the HAL's Pi devices (`halpnp.c`) for ARM64, then the other processors
 (`HalStartNextProcessor` returns FALSE on the Pi: they wait in the firmware for their restart blocks).
 
+**Reached on 2026-12-12 (stage 3, the boot disk):** the system on the card starts to the Welcome
+screen in QEMU `raspi4b` (`tools/pi4/mkcard.sh` makes the card from the kernel test's disk, `run.sh`
+runs it, `shot.sh` takes a picture). What it took:
+- **The devices.** The firmware writes its ARC configuration tree out as a configuration table of EFI
+  (`boot\inc\arctable.h`; `FwEfiInitializeTree`), the loader adds the components to its own tree
+  (`boot\efi\arm64\fwtree.c`: not the disks and the processors, which it and the kernel describe
+  themselves), and the HAL enumerates them on the Pi as the 32-bit HAL does (`HalpAddChild`, back in
+  `halpnp.c`): ARC\ScsiAdapter with its registers, the mailbox and interrupt 158.
+- **`bcmemmc`** builds for ARM64 as it is and runs: card found, interrupts, sectors read.
+- **The DMA adapter of a device of the board.** The 64-bit kernel asks only the bus for it
+  (`IoGetDmaAdapter`: no legacy fallback), so the HAL's devices answer the bus interface.
+- **A clock.** With no time at all winlogon ends (GAPS.md). The loader takes the firmware's time into
+  the loader block (`FirmwareTime`) and the HAL keeps a clock in memory from it (`halrpi.c`).
+Left of stage 3: the other processors, uncached buffers for the VideoCore (GAPS.md, the Pi 4 section).
+
 ## Open questions
 
 - **The disk in QEMU and Fusion.** XP has drivers for IDE and SCSI adapters of its time; `virt` offers

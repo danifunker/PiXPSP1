@@ -317,10 +317,12 @@ Arguments:
     }
 
     //
-    // (The Raspberry Pi's firmware has no run-time services.)
+    // (The Raspberry Pi's firmware has no run-time services: the clock is
+    // one in memory, halrpi.c.)
     //
 
     if (HalpRaspberryPi) {
+        HalpRaspberryPiClockStart(LoaderBlock);
         return;
     }
 
@@ -437,6 +439,10 @@ Return Value:
     HALP_EFI_TIME Time;
     ULONG Year;
 
+    if (HalpRaspberryPi) {
+        return HalpRaspberryPiQueryClock(TimeFields);
+    }
+
     RtlZeroMemory(&Time, sizeof(Time));
     if ((HalpRuntimeService(EFI_RUNTIME_GET_TIME, &Time, NULL) == FALSE) ||
         (Time.Year < 1998) || (Time.Year > 9999) ||
@@ -494,6 +500,10 @@ Return Value:
 {
 
     HALP_EFI_TIME Time;
+
+    if (HalpRaspberryPi) {
+        return HalpRaspberryPiSetClock(TimeFields);
+    }
 
     RtlZeroMemory(&Time, sizeof(Time));
     if (HalpRuntimeService(EFI_RUNTIME_GET_TIME, &Time, NULL) == FALSE) {

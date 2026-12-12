@@ -25,8 +25,15 @@ Abstract:
 
       - no PCI configuration space the HAL reads, no power interface of the
         firmware (PSCI) and no run-time services: the system is reset by
-        the watchdog of the power manager (0xFE100000), and the board has
-        no clock that keeps the time.
+        the watchdog of the power manager (0xFE100000);
+
+      - no clock that keeps the time: the real time clock is a clock in
+        memory, as the 32-bit HAL has when the board has no clock chip
+        (halarm\jxtime.c). It starts at the time the firmware told the
+        loader (the loader block's FirmwareTime: the date the firmware was
+        built and the time since power on), runs with the processor's
+        counter, and is set like a clock. It is lost with the power: the
+        time the system set is not kept anywhere yet (GAPS.md).
 
 Environment:
 
@@ -59,8 +66,19 @@ Environment:
 #define PM_RSTC_FULL_RESET      0x00000020
 #define PM_RSTS_PARTITION       0x00000555
 
+#define HAL_SYSREG_CNTFRQ_EL0    ARM64_SYSREG(3, 3, 14, 0, 0)
+#define HAL_SYSREG_CNTVCT_EL0    ARM64_SYSREG(3, 3, 14, 0, 2)
+
 BOOLEAN HalpRaspberryPi;
 static PUCHAR HalpPowerManager;
+
+//
+// The clock in memory: the time, in units of 100 ns since 1601, at which
+// the processor's counter was zero. Zero until a time is known.
+//
+
+static LONGLONG HalpClockBase;
+static KSPIN_LOCK HalpClockLock;
 
 
 BOOLEAN
@@ -143,4 +161,143 @@ Arguments:
     WRITE_REGISTER_ULONG((PULONG)(HalpPowerManager + PM_RSTS), PM_PASSWORD | Status);
     WRITE_REGISTER_ULONG((PULONG)(HalpPowerManager + PM_WDOG), PM_PASSWORD | 10);
     WRITE_REGISTER_ULONG((PULONG)(HalpPowerManager + PM_RSTC), PM_PASSWORD | PM_RSTC_FULL_RESET);
+}
+
+
+static
+LONGLONG
+HalpCounterTime (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Returns the time since the processor's counter was zero, in units of
+    100 ns.
+
+--*/
+
+{
+    ULONG64 Frequency = _ReadStatusReg(HAL_SYSREG_CNTFRQ_EL0);
+    ULONG64 Counter = _ReadStatusReg(HAL_SYSREG_CNTVCT_EL0);
+
+    if (Frequency == 0) {
+        return 0;
+    }
+
+    //
+    // (whole seconds and the rest apart: the product of the counter and
+    // ten million does not fit 64 bits for long)
+    //
+
+    return (LONGLONG)((Counter / Frequency) * 10000000 +
+                      ((Counter % Frequency) * 10000000) / Frequency);
+}
+
+
+VOID
+HalpRaspberryPiClockStart (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    )
+
+/*++
+
+Routine Description:
+
+    Starts the clock in memory at the time the firmware told the loader.
+
+--*/
+
+{
+    ULONGLONG Packed = LoaderBlock->u.Arm64.FirmwareTime;
+    TIME_FIELDS Fields;
+    LARGE_INTEGER Time;
+
+    KeInitializeSpinLock(&HalpClockLock);
+    if (Packed == 0) {
+        return;
+    }
+
+    Fields.Year = (CSHORT)(Packed >> 48);
+    Fields.Month = (CSHORT)((Packed >> 40) & 0xFF);
+    Fields.Day = (CSHORT)((Packed >> 32) & 0xFF);
+    Fields.Hour = (CSHORT)((Packed >> 16) & 0xFF);
+    Fields.Minute = (CSHORT)((Packed >> 8) & 0xFF);
+    Fields.Second = (CSHORT)(Packed & 0xFF);
+    Fields.Milliseconds = 0;
+    Fields.Weekday = 0;
+    if (RtlTimeFieldsToTime(&Fields, &Time)) {
+        HalpClockBase = Time.QuadPart - HalpCounterTime();
+    }
+}
+
+
+BOOLEAN
+HalpRaspberryPiQueryClock (
+    OUT PTIME_FIELDS TimeFields
+    )
+
+/*++
+
+Routine Description:
+
+    Reads the clock in memory.
+
+Return Value:
+
+    FALSE if no time is known.
+
+--*/
+
+{
+    LARGE_INTEGER Time;
+    ULONG64 Psr;
+
+    Psr = HalpDisableInterrupts();
+    KiAcquireSpinLock(&HalpClockLock);
+    Time.QuadPart = HalpClockBase;
+    if (Time.QuadPart != 0) {
+        Time.QuadPart += HalpCounterTime();
+    }
+    KiReleaseSpinLock(&HalpClockLock);
+    HalpRestoreInterrupts(Psr);
+
+    if (Time.QuadPart == 0) {
+        return FALSE;
+    }
+
+    RtlTimeToTimeFields(&Time, TimeFields);
+    return TRUE;
+}
+
+
+BOOLEAN
+HalpRaspberryPiSetClock (
+    IN PTIME_FIELDS TimeFields
+    )
+
+/*++
+
+Routine Description:
+
+    Sets the clock in memory.
+
+--*/
+
+{
+    LARGE_INTEGER Time;
+    ULONG64 Psr;
+
+    if (!RtlTimeFieldsToTime(TimeFields, &Time)) {
+        return FALSE;
+    }
+
+    Psr = HalpDisableInterrupts();
+    KiAcquireSpinLock(&HalpClockLock);
+    HalpClockBase = Time.QuadPart - HalpCounterTime();
+    KiReleaseSpinLock(&HalpClockLock);
+    HalpRestoreInterrupts(Psr);
+    return TRUE;
 }

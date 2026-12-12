@@ -20,6 +20,14 @@
 +ULONG
 +BlArm64BootDriveId (
 =1 281 4
++// The components of the firmware's ARC configuration tree, if it has one,
++// added to the loader's (arm64\fwtree.c).
++//
++
++VOID
++BlArm64FirmwareTree (
++    IN struct _CONFIGURATION_COMPONENT_DATA *Root
+=1 282 3
 =1 37 6
 =1 66 225
 =1 292 245

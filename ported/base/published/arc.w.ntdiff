@@ -138,7 +138,17 @@
 +    //
 +
 +    ULONG_PTR PcrAddress;
-+    ULONG_PTR Reserved[7];
++
++    //
++    // The time the firmware told when the loader left it, for a machine
++    // with no clock that keeps the time and no run-time services (the
++    // Raspberry Pi): the year in the bits from 48, the month from 40, the
++    // day from 32, the hour from 16, the minute from 8, the second from 0.
++    // Zero if the firmware told none.
++    //
++
++    ULONGLONG FirmwareTime;
++    ULONG_PTR Reserved[6];
 =1 993 7
 +} ARM64_LOADER_BLOCK, *PARM64_LOADER_BLOCK;
 +
