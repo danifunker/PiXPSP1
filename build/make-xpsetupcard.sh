@@ -86,6 +86,9 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
     # (nothing of Windows Update, which the user left out, 2026-11-22 and 2026-11-26: layout.inf has setup copy
     # none of it, and the data files of the CD that belong to it do not go on the card either)
     rm -f $S/au.inf $S/wuau.adm $S/wuauhelp.chm $S/wuaucpl.cpl.manifest
+    # (nor of NetWare and the camera driver of the Toshiba Tecra 750, left out by the user, 2026-12-11: layout.inf
+    # and txtsetup.sif no longer name them (build/make-xptxtsetup.sh); these are their data files of the CD)
+    rm -f $S/nwdoc.hlp $S/nwdoc.cnt $S/nwdocw.chm $S/nwdoc.chm $S/tsbvcap.inf $S/nwc.cpl.manifest
     # (a data file the port builds itself goes before the one of the CD: the MISCFILES a component placed in
     # obj/xp/image, by the record of who placed each, obj/xp/cache/owner. Until 2026-11-27 the card had XP's
     # file always: the stylesheets of wmic in the XSL of IE 5, the MOF of the event trigger provider without the
@@ -139,7 +142,9 @@ for h in hivesys hivesft hivedef hivecls hiveusd; do
 done
 # the driver cabinet and its index, which setup opens before it copies: the port's own, of the drivers
 # it has built (tools/xpdrivercab.pl; the cabinets of the CD are x86 code)
-perl $R/tools/xpdrivercab.pl $D/files/drvindex.inf $I $S || exit 1
+# (the index without tsbvcap.sys, the camera driver left out above: the cabinet has no file its INF is not there for)
+sed "/^tsbvcap\.sys/Id" $D/files/drvindex.inf > $O/xp/drvindex.card.inf
+perl $R/tools/xpdrivercab.pl $O/xp/drvindex.card.inf $I $S || exit 1
 # the side by side assemblies, which the setup pass of the installed system hands to sxs.dll
 # ([AssemblyDirectories] of syssetup.inf: asms under the directory of the platform; build/make-xpasms.sh)
 if [ -d $O/xp/asms ]; then cp -r $O/xp/asms $S/asms; else echo "   not on the card yet: asms (build/make-xpasms.sh)"; fi
