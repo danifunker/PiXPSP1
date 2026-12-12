@@ -80,7 +80,7 @@ v3d_load_utile(void *cpu, uint32_t cpu_stride,
                         : "q0", "q1", "q2", "q3");
                 return;
         }
-#elif DETECT_ARCH_AARCH64
+#elif DETECT_ARCH_AARCH64 && defined(V3D_BUILD_NEON)  /* PiXP: __asm__ of GCC, not for Microsoft C; the copy below */
         if (gpu_stride == 8) {
                 __asm__ volatile (
                         /* Load from the GPU in one shot, no interleave, to
@@ -188,7 +188,7 @@ v3d_store_utile(void *gpu, uint32_t gpu_stride,
                         : "q0", "q1", "q2", "q3");
                 return;
         }
-#elif DETECT_ARCH_AARCH64
+#elif DETECT_ARCH_AARCH64 && defined(V3D_BUILD_NEON)  /* PiXP: __asm__ of GCC, not for Microsoft C; the copy below */
         if (gpu_stride == 8) {
                 __asm__ volatile (
                         /* Load each 8-byte line from cpu-side source,

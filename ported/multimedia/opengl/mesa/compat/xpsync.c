@@ -349,7 +349,11 @@ void *__imp__Mtx_unlock = (void *)_Mtx_unlock;
 //
 
 void *XpRaiseHandler = NULL;
+#ifdef _WIN64      // (the names of the 64-bit compiler)
+#pragma comment(linker, "/alternatename:?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA=XpRaiseHandler")
+#else
 #pragma comment(linker, "/alternatename:?_Raise_handler@std@@3P6AXABVexception@stdext@@@ZA=XpRaiseHandler")
+#endif
 
 //
 // Two more of the C++ library, called from its containers as Mesa uses them: the delete that is told the
@@ -357,7 +361,11 @@ void *XpRaiseHandler = NULL;
 // ends the process as the library's does without exceptions.
 //
 
+#ifdef _WIN64      // (the names of the 64-bit compiler)
+#pragma comment(linker, "/alternatename:??3@YAXPEAX_K@Z=??3@YAXPEAX@Z")
+#else
 #pragma comment(linker, "/alternatename:??3@YAXPAXI@Z=??3@YAXPAX@Z")
+#endif
 
 void __cdecl
 XpXLengthError (
@@ -367,7 +375,11 @@ XpXLengthError (
     FatalAppExitA(0, Message);
 }
 
+#ifdef _WIN64      // (the names of the 64-bit compiler)
+#pragma comment(linker, "/alternatename:?_Xlength_error@std@@YAXPEBD@Z=XpXLengthError")
+#else
 #pragma comment(linker, "/alternatename:?_Xlength_error@std@@YAXPBD@Z=XpXLengthError")
+#endif
 
 void __cdecl
 XpThrowCppError (
@@ -378,3 +390,34 @@ XpThrowCppError (
 }
 
 #pragma comment(linker, "/alternatename:?_Throw_Cpp_error@std@@YAXH@Z=XpThrowCppError")
+
+#ifdef _WIN64
+// The interlocked operations the ARM64 compiler leaves as calls. Mesa's u_atomic.h names _InterlockedAdd
+// and the operations on bytes and words; this compiler declares them and expands none of them in place
+// (the pragma of pixp_arm64.h changes nothing), and no library of the port has them as functions. They are
+// written here on the operations it does expand; a byte or a word is changed inside the aligned 32 bits
+// that hold it (the processor is little-endian: the shift is the offset in bytes times eight).
+static long XpInterlockedField(void volatile *p, unsigned long mask, long add, long xchg, long cmp, int op)
+{
+    long volatile *w = (long volatile *)((ULONG_PTR)p & ~(ULONG_PTR)3);
+    unsigned sh = (unsigned)((ULONG_PTR)p & 3) * 8;
+    for (;;) {
+        long old = *w;
+        unsigned long cur = ((unsigned long)old >> sh) & mask, nv;
+        if (op == 0) nv = cur + (unsigned long)add;                 // add, the old value returned
+        else if (((unsigned long)cmp & mask) != cur) return (long)cur;   // compare: not equal, nothing written
+        else nv = (unsigned long)xchg;
+        if (_InterlockedCompareExchange(w, (long)(((unsigned long)old & ~(mask << sh)) | ((nv & mask) << sh)),
+                                        old) == old)
+            return (long)cur;
+    }
+}
+long XpInterlockedAdd(long volatile *p, long v) { return _InterlockedExchangeAdd(p, v) + v; }
+char XpInterlockedExchangeAdd8(char volatile *p, char v) { return (char)XpInterlockedField(p, 0xff, v, 0, 0, 0); }
+short XpInterlockedExchangeAdd16(short volatile *p, short v) { return (short)XpInterlockedField(p, 0xffff, v, 0, 0, 0); }
+char XpInterlockedCompareExchange8(char volatile *p, char x, char c) { return (char)XpInterlockedField(p, 0xff, 0, x, c, 1); }
+#pragma comment(linker, "/alternatename:_InterlockedAdd=XpInterlockedAdd")
+#pragma comment(linker, "/alternatename:_InterlockedExchangeAdd8=XpInterlockedExchangeAdd8")
+#pragma comment(linker, "/alternatename:_InterlockedExchangeAdd16=XpInterlockedExchangeAdd16")
+#pragma comment(linker, "/alternatename:_InterlockedCompareExchange8=XpInterlockedCompareExchange8")
+#endif
