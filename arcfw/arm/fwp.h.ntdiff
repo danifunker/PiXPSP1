@@ -1,11 +1,35 @@
 #ntdiff private/ntos/fw/mips/fwp.h private/ntos/fw/alpha/fwp.h private/ntos/fw/duobase/mips/firmware.h
-#crlf
 =1 1 10
 +    This module contains the private definitions of the ARC firmware for the
 +    Raspberry Pi 2 (the ARM FW\MIPS\FWP.H and FIRMWARE.H).
 =1 18 6
 +#include "bootlib.h"
 +#include "ntimage.h"
++
++//
++// What differs between the 32-bit firmware and the 64-bit one of the Pi 4
++// (arcfw\arm64) by one set of names: the processor's identification and cache
++// registers, the interrupt mask, the restart state of a restart block, the
++// machine of a program's image, and the address a program is loaded and run at
++// for its physical one (KSEG0 here; the 64-bit firmware runs programs at their
++// physical addresses, which the ARC interface's 32-bit addresses can hold).
++//
++
++#if defined(_ARM64_)
++#include "fwarm64.h"
++#else
++#define FwReadMidr()            _MoveFromCoprocessor(15, 0, 0, 0, 0)
++#define FwReadCtr()             _MoveFromCoprocessor(15, 0, 0, 0, 1)
++#define FwReadClidr()           _MoveFromCoprocessor(15, 1, 0, 0, 1)
++#define FwReadCcsidr()          _MoveFromCoprocessor(15, 1, 0, 0, 0)
++#define FwSelectCache(Select)   _MoveToCoprocessor(Select, 15, 2, 0, 0, 0)
++#define FwProcessorNumber()     (_MoveFromCoprocessor(15, 0, 0, 0, 5) & 3)
++#define FwDisableInterrupts()   __cps(_ARM_CPS_DISABLE_INTERRUPTS, _ARM_CPS_INTERRUPT_FLAG_I | _ARM_CPS_INTERRUPT_FLAG_F, 0)
++#define FW_RESTART_STATE        ARM_RESTART_STATE
++#define FwRestartState(Block)   (&(Block)->u.Arm)
++#define FW_IMAGE_MACHINE        IMAGE_FILE_MACHINE_ARMNT
++#define FW_KSEG0_BASE           KSEG0_BASE
++#endif
 =1 46 8
 +
 =1 55 64

@@ -31,8 +31,27 @@
 +    ULONG Cpsr;
 =1 993 7
 +} ARM_RESTART_STATE, *PARM_RESTART_STATE;
++
++//
++// ARM64 port: the state a processor starts in from its restart block, loaded
++// by the ARC firmware of the Raspberry Pi 4 (arcfw\arm64): the integer
++// registers, the stack pointer of exception level 1, and the program counter
++// and status, which a return from exception takes. X17 is scratch.
++//
++
++typedef struct _ARM64_RESTART_STATE {
++
++#if defined(_ARM64_)
++
++    ULONG64 X[31];
++    ULONG64 Sp;
++    ULONG64 Pc;
++    ULONG64 Pstate;
+=1 993 7
++} ARM64_RESTART_STATE, *PARM64_RESTART_STATE;
 =1 1346 20
 +        ARM_RESTART_STATE Arm;
++        ARM64_RESTART_STATE Arm64;
 =1 1366 40
 +#elif defined(_ARM_)
 +
@@ -43,6 +62,17 @@
 +//
 +
 +#define SYSTEM_BLOCK ((PSYSTEM_PARAMETER_BLOCK)(0x80000000 | 0x1000))
++
++#elif defined(_ARM64_) && defined(ARC_SYSTEM_BLOCK)
++
++//
++// ARM64 port, the Raspberry Pi 4: the ARC firmware (arcfw\arm64) builds the
++// system parameter block at a fixed physical address, seen through the first
++// half of the address space. The firmware and the ARC programs it runs are
++// compiled with ARC_SYSTEM_BLOCK, the address (0x1000, as on the 32-bit port).
++//
++
++#define SYSTEM_BLOCK ((SYSTEM_PARAMETER_BLOCK *)(ULONG_PTR)(ARC_SYSTEM_BLOCK))
 +
 +#elif defined(_IA64_) || defined(_ARM64_)
 +

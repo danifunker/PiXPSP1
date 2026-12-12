@@ -785,9 +785,9 @@ CacheKey(
 {
     ULONG Ccsidr, LineLog2, Ways, Sets, Size, SizeLog2;
 
-    _MoveToCoprocessor(Select, 15, 2, 0, 0, 0);
+    FwSelectCache(Select);
     __isb(_ARM_BARRIER_SY);
-    Ccsidr = _MoveFromCoprocessor(15, 1, 0, 0, 0);
+    Ccsidr = FwReadCcsidr();
     LineLog2 = (Ccsidr & 7) + 4;
     Ways = ((Ccsidr >> 3) & 0x3FF) + 1;
     Sets = ((Ccsidr >> 13) & 0x7FFF) + 1;
@@ -802,7 +802,7 @@ CpuIdentifier(
     VOID
     )
 {
-    switch ((_MoveFromCoprocessor(15, 0, 0, 0, 0) >> 4) & 0xFFF) {
+    switch ((FwReadMidr() >> 4) & 0xFFF) {
     case 0xC07:
         return "ARM-CortexA7";
     case 0xD03:
@@ -840,7 +840,7 @@ FwBuildConfigurationTree(
     ArcScsiNode.ConfigurationData = &ArcScsiData;
     ArcScsiNode.ComponentEntry.ConfigurationDataLength = MakeScsiData();
 
-    Clidr = _MoveFromCoprocessor(15, 1, 0, 0, 1);
+    Clidr = FwReadClidr();
     IcacheKey = CacheKey(1);
     DcacheKey = CacheKey(0);
     L2Key = (((Clidr >> 3) & 7) != 0) ? CacheKey(2) : 0;

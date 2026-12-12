@@ -2621,7 +2621,9 @@ Return Value:
     return UsbStatus(Interrupt) == XACT_NAK ? XFER_NAK : XFER_ERROR;
 }
 
-#endif // USB_FIRMWARE
+//
+// The isochronous pipes (the driver only, as the transfers above: the firmware has none).
+//
 
 BOOLEAN
 UsbOpenIsoPipe(
@@ -3008,3 +3010,5 @@ Return Value:
 
     return XFER_NAK;
 }
+
+#endif // USB_FIRMWARE

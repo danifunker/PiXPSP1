@@ -6,7 +6,9 @@
  *   The memory image of a ROM, as the Raspberry Pi firmware loads a kernel: the
  *   sections from the first one, relocated to run at the address, as a flat
  *   binary and, for QEMU's -kernel, as an ELF executable with one segment there.
- *   The word at offset 8 receives the size (the ARC firmware's FwImageSize).
+ *   The word at offset 8 receives the size (the ARC firmware's FwImageSize). An image of ARM64
+ *   (PE32+, the firmware of the Pi 4) gives the flat binary only, which the Pi and QEMU's raspi4b
+ *   load at 0x80000.
  *
  * pe2img [-version major.minor] [-misc] image.exe
  *   Set the subsystem version of an image (link.exe for ARM writes 6.02; NT 3.5
@@ -42,6 +44,7 @@ static uint8_t *pe;
 static long pesize;
 static uint8_t *nt, *opt, *sec;
 static uint32_t nsec, imagebase;
+static uint64_t imagebase64;
 
 /* The data directories: at 96 in the optional header of PE32, at 112 in that of PE32+ (an image of ARM64),
    which -version and -misc take as well: the fields they set before the directories are at the same places. */
@@ -73,6 +76,12 @@ static void readpe(const char *name)
     if (rd16(opt) == 0x20b && plus) dd = 112;
     else if (rd16(opt) != 0x10b) die("not a PE32 image");
     imagebase = rd32(opt + 28);
+    if (dd == 112) {                    /* PE32+: the base is 64 bits wide, at 24 (link.exe bases no
+                                           image of ARM64 below 4 GB: LNK1355) */
+        imagebase = rd32(opt + 24);
+        imagebase64 = (uint64_t)rd32(opt + 28) << 32 | imagebase;
+    } else
+        imagebase64 = imagebase;
     sec = opt + rd16(nt + 20);
 }
 
@@ -354,6 +363,7 @@ int main(int argc, char **argv)
         return alignimage(argv[2], argv[3]);
     if (argc < 4) die(USAGE);
     base = strtoul(argv[2], 0, 0);
+    plus = 1;                           /* (an image of ARM64: the firmware of the Pi 4, arcfw64) */
     readpe(argv[1]);
     for (i = 0; i < nsec; i++) {
         uint8_t *s = sec + i * 40;
@@ -373,9 +383,9 @@ int main(int argc, char **argv)
 
     /* The relocations: the image moves so that its first section is at base. */
     delta = base - first - imagebase;
-    relrva = rd32(opt + 96 + 5 * 8);
-    relsize = rd32(opt + 96 + 5 * 8 + 4);
-    if (delta != 0 && relsize == 0) die("the image has no relocations");
+    relrva = rd32(opt + dd + 5 * 8);
+    relsize = rd32(opt + dd + 5 * 8 + 4);
+    if ((uint64_t)base - first != imagebase64 && relsize == 0) die("the image has no relocations");
     for (i = 0; i < relsize; ) {
         uint32_t page = rd32(img + relrva + i), size = rd32(img + relrva + i + 4), j;
         if (size < 8) break;
@@ -389,6 +399,12 @@ int main(int argc, char **argv)
             case 3:                     /* IMAGE_REL_BASED_HIGHLOW */
                 wr32(p, rd32(p) + delta);
                 break;
+            case 10: {                  /* IMAGE_REL_BASED_DIR64 */
+                uint64_t q = ((uint64_t)rd32(p + 4) << 32 | rd32(p)) + ((uint64_t)base - first - imagebase64);
+                wr32(p, (uint32_t)q);
+                wr32(p + 4, (uint32_t)(q >> 32));
+                break;
+            }
             case 7:                     /* IMAGE_REL_BASED_THUMB_MOV32 */
                 v = ((uint32_t)movimm(p + 4) << 16 | movimm(p)) + delta;
                 setmovimm(p, v & 0xffff);
@@ -407,6 +423,7 @@ int main(int argc, char **argv)
     fwrite(img + first, 1, end - first, f);
     fclose(f);
 
+    if (argc > 4 && dd == 112) die("no ELF file of an ARM64 image: QEMU takes the binary");
     if (argc > 4) {
         uint8_t h[52 + 32];
         memset(h, 0, sizeof(h));

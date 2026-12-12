@@ -25,7 +25,7 @@
 +    message and halts. It is also the power down function.
 =1 306 4
 =1 95 2
-+    __cps(_ARM_CPS_DISABLE_INTERRUPTS, _ARM_CPS_INTERRUPT_FLAG_I | _ARM_CPS_INTERRUPT_FLAG_F, 0);
++    FwDisableInterrupts();
 +    for (;;) {
 +        __wfi();
 =1 230 3
@@ -42,7 +42,7 @@
 +
 +VOID
 +FwLoadRestartState (
-+    IN PARM_RESTART_STATE State
++    IN FW_RESTART_STATE *State
 +    );
 +
 +//
@@ -50,9 +50,15 @@
 +// them, by a return from exception.
 +//
 +
++#if defined(_ARM64_)
++typedef char FwRestartStateLayout[(FIELD_OFFSET(ARM64_RESTART_STATE, Sp) == 248 &&
++                                   FIELD_OFFSET(ARM64_RESTART_STATE, Pc) == 256 &&
++                                   FIELD_OFFSET(ARM64_RESTART_STATE, Pstate) == 264) ? 1 : -1];
++#else
 +typedef char FwRestartStateLayout[(FIELD_OFFSET(ARM_RESTART_STATE, Sp) == 52 &&
 +                                   FIELD_OFFSET(ARM_RESTART_STATE, Pc) == 60 &&
 +                                   FIELD_OFFSET(ARM_RESTART_STATE, Cpsr) == 64) ? 1 : -1];
++#endif
 +
 +VOID
 +VenRestartBlock (
@@ -61,7 +67,7 @@
 +    This routine loads the restart state of a restart block into the
 +    processor and continues at its program counter.
 =1 306 4
-+    FwLoadRestartState(&RestartBlock->u.Arm);
++    FwLoadRestartState(FwRestartState(RestartBlock));
 +}
 +
 +VOID
@@ -76,7 +82,7 @@
 +    Returns only if the processor has no valid restart block.
 =1 306 4
 +    PRESTART_BLOCK RestartBlock = SYSTEM_BLOCK->RestartBlock;
-+    ULONG WhoAmI = _MoveFromCoprocessor(15, 0, 0, 0, 5) & 3;
++    ULONG WhoAmI = FwProcessorNumber();
 =1 140 5
 +    if ((RestartBlock != NULL) && (RestartBlock->Signature == ARC_RESTART_BLOCK_SIGNATURE)) {
 =1 172 1 -8
@@ -129,7 +135,7 @@
 +    boot master's block has no restart state.
 =1 306 4
 +    if (SYSTEM_BLOCK->RestartBlock == NULL ||
-+        SYSTEM_BLOCK->RestartBlock->u.Arm.Pc == 0) {
++        FwRestartState(SYSTEM_BLOCK->RestartBlock)->Pc == 0) {
 +        FwReboot();
 +    }
 +

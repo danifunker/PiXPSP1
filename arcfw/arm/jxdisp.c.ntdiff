@@ -277,7 +277,7 @@
 +    ForegroundPixel = FwPixel(FwForegroundColor);
 +    BackgroundPixel = FwPixel(FwBackgroundColor);
 +
-+    VideoMemory = (PUCHAR)(KSEG0_BASE | VideoData.FrameBase);
++    VideoMemory = (PUCHAR)(FW_KSEG0_BASE | VideoData.FrameBase);
 +    FrameSize = VideoData.BytesPerScanLine * MonitorData.VerticalResolution;
 +
 +    if (MonitorData.HorizontalResolution >= 800) {

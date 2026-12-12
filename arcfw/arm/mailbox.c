@@ -112,7 +112,7 @@ Return Value:
 --*/
 
 {
-    ULONG Message = (MailboxPhysicalToBus((ULONG)Buffer & ~KSEG0_BASE) &
+    ULONG Message = (MailboxPhysicalToBus((ULONG)Buffer & ~FW_KSEG0_BASE) &
                      ~MAILBOX_CHANNEL_MASK) | MAILBOX_PROPERTY;
 
     while ((MAILBOX_STATUS & MAILBOX_FULL) != 0) {

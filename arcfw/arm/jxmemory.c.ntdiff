@@ -114,7 +114,8 @@
 +            if (Pages > MemoryDescriptor->PageCount) {
 +                Pages = MemoryDescriptor->PageCount;
 +            }
-=2 624 2
++
++            RtlZeroMemory((PVOID)(FW_KSEG0_BASE + (MemoryDescriptor->BasePage << PAGE_SHIFT)),
 +                          Pages << PAGE_SHIFT);
 +        }
 +    }
