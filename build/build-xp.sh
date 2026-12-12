@@ -161,7 +161,15 @@ unresolved)
         tail -n "$(($(grep -c . "$D") + 1))" "$LOG" | grep -q "	OK	" || break
     done
     rm -f "$T" "$D"; status ;;
-all) sync_tree; all_list; build_list "$ALL"; build_list "$ALL"; "$0" card; status ;;
+all)
+    # (xp-check.sh: the lists by the names of the tree before anything is built; after the components, the files
+    # of the port still in the view and what built before this run and fails in it)
+    bash "$REPO/build/xp-check.sh" -t "$W" names || { echo ">> the component lists have names to correct: nothing built"; exit 1; }
+    sync_tree; all_list; bash "$REPO/build/xp-check.sh" -t "$W" mark
+    build_list "$ALL"; build_list "$ALL"
+    bash "$REPO/build/xp-check.sh" -t "$W" view || echo ">> the view has lost files of the port: the images of this run are suspect"
+    bash "$REPO/build/xp-check.sh" -t "$W" regress || echo ">> components that built before this run fail in it (listed above)"
+    "$0" card; status ;;
 card)
     sync_tree; cd "$W" || exit 1
     # (the list of protected files, of what the last card had: built again when it changes)

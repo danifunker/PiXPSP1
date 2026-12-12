@@ -4,9 +4,8 @@
 # twice in the view, PDrivers with the sources and pdrivers empty; and the three components that no longer
 # built, found only when someone looked).
 #
-# STAGED: this file is in staged/build, not in build, because a build was running when it was written and
-# build-xp.sh must not change under a run. To put it to use: move it to build/ and call it from
-# build-xp.sh, "names" before the components, "mark" before them too, "view" and "regress" after them.
+# build-xp.sh all calls it: "names" before anything (a fault stops the run), "mark" before the components,
+# "view" and "regress" after them (reported before the card is made).
 # Nothing here writes to the build tree but "mark" (one small file beside the log).
 #
 #   xp-check.sh [-t TREE] names      every component of the lists by the names the XP tree or the port has,
