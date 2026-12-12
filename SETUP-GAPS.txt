@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 451 files
+# 444 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -11,8 +11,6 @@ acspecfc.dll             windows/appcompat/shims/specific windows/appcompat/shim
 acverfyr.dll             windows/appcompat/shims/verifier windows/appcompat/shims/verifier/whistler windows/appcompat/shims/verifier/win2k
 acxtrnal.dll             windows/appcompat/shims/external windows/appcompat/shims/external/whistler windows/appcompat/shims/external/win2k
 adsmsext.dll             ds/adsi/msext/common
-adsnds.dll               ds/adsi/nds/common
-adsnw.dll                ds/adsi/nw312/common
 agentanm.dll             
 agentctl.dll             
 agentdp2.dll             
@@ -155,8 +153,6 @@ jgpl400.dll
 jgsd400.dll              
 jgsh400.dll              
 jobexec.dll              
-kbdusl.dll               windows/core/ntuser/kbd/all_kbds/kbdusl/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusl/daytona
-kbdusr.dll               windows/core/ntuser/kbd/all_kbds/kbdusr/wow6432 windows/core/ntuser/kbd/all_kbds/kbdusr/daytona
 kd1394.dll               
 kmddsp.tsp               net/tapi/sp/kmddsp
 kodak_dc.icm             
@@ -278,9 +274,6 @@ ntmsdba.dll
 ntmsevt.dll              
 ntmsmgr.dll              
 ntsd.exe                 sdktools/debuggers/condbg/ntsd
-nwapi16.dll              ds/nw/nw16/dll
-nwapi32.dll              ds/nw/nwapi32/common ds/nw/nwapi32/winnt
-nwc.cpl                  admin/netui/nwc/nwc
 oakley.dll               
 odbc32gt.dll             
 odbcad32.exe             
