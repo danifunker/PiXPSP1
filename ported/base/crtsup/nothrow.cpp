@@ -44,9 +44,15 @@ void * __cdecl operator new (size_t cb, const std::nothrow_t&) throw()
 // constructor throws inside new(std::nothrow). The C++ library of the tree
 // has it (stdcpp\delop2.cpp); the 64-bit compiler refers to it where the
 // 32-bit one found none to call, so the IAS DLLs did not link without it.
+// Only there: the header of the 32-bit compiler gives it a body of its own
+// (error C2084 with a second one).
 //
+
+#ifdef _WIN64
 
 void __cdecl operator delete (void *p, const std::nothrow_t&) throw()
 {
     free(p);
 }
+
+#endif
