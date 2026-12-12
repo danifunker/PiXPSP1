@@ -3665,4 +3665,21 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
   raspinet.inf but QEMU's firmware tree has no network controller, so nothing binds them, and whether
   Plug and Play installs them from the INF on a board is not known (the 32-bit port has their adapter
   entries in the hive; the installed ARM64 system already uses those class instance numbers).
+- **The desktop, and the devices that are not installed.** With `PI4_LOGON=User` the card logs the test
+  account on by itself (QEMU's Pi 4 has nothing to click with): the desktop comes up through bcmvideo on
+  four processors. Plug and Play then asks for an administrator to install "Sound" (and would the
+  keyboard, the pointer and the SD controller): the card binds the drivers through the critical device
+  database, which starts a device but does not install it, and the INFs of the board
+  (`drivers\inf\raspi*.inf`, on the card) are in no signed catalog there: setupapi.log,
+  "blocked (server install)". On the 32-bit port GUI setup installs them from the signed catalogs of
+  the card. **Not solved:** `PI4_CAT=1` puts a catalog of the drivers and INFs, signed with the port's
+  key, in CatRoot and makes the catalog service rebuild its database (it does that only when the
+  database's log is corrupt, catdbsvc.cpp; an empty CatRoot2 gives an empty database, a deleted log
+  error -550). With it no prompt came in eight minutes, but no installation is logged either and the
+  devices still wait for one: whether the catalog is found is not known. Until then an administrator
+  installs the network adapters through the Found New Hardware wizard, or the entries go into the hive.
+- **Nothing of the registry is kept before the first logon**: XP holds the lazy flush until the boot
+  is accepted (ntapi.c, CmpHoldLazyFlush), and device installation with nobody logged on starts about
+  five minutes after the start. A test that looks at the card's hives after a run without a logon sees
+  the hives as the card was made. (Not a fault; it cost an afternoon.)
 
