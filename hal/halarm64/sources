@@ -22,6 +22,7 @@ ARM64_SOURCES=armdma.c     \
               halmp.c      \
               halpci.c     \
               halpnp.c     \
+              halrpi.c     \
               jxhwsup.c
 
 HALBASE=0xFFFFF80000700000

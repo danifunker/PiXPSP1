@@ -353,8 +353,17 @@ Return Value:
     ULONG Index;
     PUCHAR Table;
 
+    //
+    // Firmware without ACPI tables: a machine the HAL knows by its kind
+    // (halrpi.c), or none it can run on.
+    //
+
     if (Root == 0) {
-        return FALSE;
+        if (HalpReadBoard() == FALSE) {
+            return FALSE;
+        }
+        HalpUart = HalpMapEarly(HalpUartPhysical, PAGE_SIZE, TRUE);
+        return TRUE;
     }
 
     Table = HalpWindow(Root);

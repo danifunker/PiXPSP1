@@ -316,6 +316,14 @@ Arguments:
         return;
     }
 
+    //
+    // (The Raspberry Pi's firmware has no run-time services.)
+    //
+
+    if (HalpRaspberryPi) {
+        return;
+    }
+
     Table = HalpCreateIdentityTable();
     if (Table == 0) {
         return;
