@@ -355,6 +355,21 @@ HalpRaspberryPiReset (
     IN BOOLEAN Halt
     );
 
+VOID
+HalpRaspberryPiClockStart (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    );
+
+BOOLEAN
+HalpRaspberryPiQueryClock (
+    OUT PTIME_FIELDS TimeFields
+    );
+
+BOOLEAN
+HalpRaspberryPiSetClock (
+    IN PTIME_FIELDS TimeFields
+    );
+
 extern ULONG HalpProcessorCount;
 extern ULONG64 HalpProcessorMpidr[MAXIMUM_PROCESSORS];
 

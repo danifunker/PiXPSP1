@@ -24,13 +24,16 @@ Abstract:
       - the text console, on the firmware's console (display, keyboard and
         serial port);
 
-      - time, a stall, the reset, and the end of the boot services.
+      - time, a stall, the reset, and the end of the boot services;
+
+      - one configuration table: the firmware's ARC configuration tree
+        (arctable.h), which has the board's devices.
 
     What the loader does not call is not here: such an entry of a table
     answers EFI_UNSUPPORTED. There are no variables (the loader then reads
     BOOT.INI), no events but the key of the console, no drivers and no
-    configuration tables: no ACPI root, which tells the HAL that the machine
-    is described by nothing but its kind.
+    configuration table of ACPI: no ACPI root, which tells the HAL that the
+    machine is described by nothing but its kind.
 
     The program runs at exception level 1 in the firmware's identity mapping,
     as the firmware itself does; the loader adds the system half beside it.
@@ -40,6 +43,7 @@ Abstract:
 #include "fwp.h"
 #include "efi.h"
 #include "bcmvdeo.h"
+#include "arctable.h"
 
 //
 // The firmware's own, of other modules.
@@ -1883,6 +1887,128 @@ FwEfiResetSystem (
 }
 
 
+//
+// The one configuration table: the ARC configuration tree.
+//
+
+#define FW_EFI_TREE_PAGES 16
+
+static EFI_CONFIGURATION_TABLE FwEfiConfigurationTable;
+static EFI_GUID FwEfiTreeGuid = ARC_TREE_TABLE_GUID;
+
+
+static
+VOID
+FwEfiWriteTree (
+    IN PARC_TREE_TABLE Table,
+    IN ULONG Limit,
+    IN PCONFIGURATION_COMPONENT Component,
+    IN ULONG Depth
+    )
+
+/*++
+
+Routine Description:
+
+    Writes the records of a component, of its children and of its peers to
+    the table, the component before its children. What does not fit is left
+    out.
+
+Arguments:
+
+    Table - the table.
+
+    Limit - the size of its memory.
+
+    Component - the first component.
+
+    Depth - how deep in the tree it is.
+
+--*/
+
+{
+    PARC_TREE_RECORD Record;
+    ULONG Length;
+
+    for (; Component != NULL; Component = ArcGetPeer(Component)) {
+        Length = sizeof(ARC_TREE_RECORD) +
+                 ARC_TREE_ROUND(Component->IdentifierLength) +
+                 ARC_TREE_ROUND(Component->ConfigurationDataLength);
+
+        if (Table->Length + Length > Limit) {
+            return;
+        }
+
+        Record = (PARC_TREE_RECORD)((PUCHAR)Table + Table->Length);
+        RtlZeroMemory(Record, Length);
+        Record->Depth = Depth;
+        Record->Class = Component->Class;
+        Record->Type = Component->Type;
+        RtlCopyMemory(&Record->Flags, &Component->Flags, sizeof(ULONG));
+        Record->Version = Component->Version;
+        Record->Revision = Component->Revision;
+        Record->Key = Component->Key;
+        Record->AffinityMask = Component->AffinityMask;
+        Record->ConfigurationDataLength = Component->ConfigurationDataLength;
+        Record->IdentifierLength = Component->IdentifierLength;
+        if ((Component->Identifier != NULL) && (Component->IdentifierLength != 0)) {
+            RtlCopyMemory(Record + 1, Component->Identifier, Component->IdentifierLength);
+        }
+        if ((Component->ConfigurationDataLength != 0) &&
+            (ArcGetConfigurationData((PUCHAR)(Record + 1) +
+                                         ARC_TREE_ROUND(Component->IdentifierLength),
+                                     Component) != ESUCCESS)) {
+            Record->ConfigurationDataLength = 0;
+            Length = sizeof(ARC_TREE_RECORD) + ARC_TREE_ROUND(Component->IdentifierLength);
+        }
+
+        Table->Length += Length;
+        Table->Count += 1;
+        FwEfiWriteTree(Table, Limit, ArcGetChild(Component), Depth + 1);
+    }
+}
+
+
+static
+VOID
+FwEfiInitializeTree (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Makes the configuration table with the ARC configuration tree, in
+    memory of the boot services: the program reads it while they last.
+
+--*/
+
+{
+    EFI_PHYSICAL_ADDRESS Memory;
+    PARC_TREE_TABLE Table;
+
+    if (EFI_ERROR(FwEfiAllocatePages(AllocateAnyPages,
+                                     EfiBootServicesData,
+                                     FW_EFI_TREE_PAGES,
+                                     &Memory))) {
+        return;
+    }
+
+    Table = (PARC_TREE_TABLE)(ULONG_PTR)Memory;
+    Table->Signature = ARC_TREE_TABLE_SIGNATURE;
+    Table->Length = sizeof(ARC_TREE_TABLE);
+    Table->Count = 0;
+    Table->Reserved = 0;
+    FwEfiWriteTree(Table, FW_EFI_TREE_PAGES * EFI_PAGE, ArcGetChild(NULL), 0);
+
+    RtlCopyMemory(&FwEfiConfigurationTable.VendorGuid, &FwEfiTreeGuid, sizeof(EFI_GUID));
+    FwEfiConfigurationTable.VendorTable = Table;
+    FwEfiSystemTable.NumberOfTableEntries = 1;
+    FwEfiSystemTable.ConfigurationTable = &FwEfiConfigurationTable;
+}
+
+
 static
 VOID
 FwEfiInitializeTables (
@@ -2227,6 +2353,7 @@ Return Value:
     FwEfiBootServicesEnded = FALSE;
     FwEfiInitializeMemory();
     FwEfiInitializeTables();
+    FwEfiInitializeTree();
 
     Status = FwEfiLoadImage(FileId, Headers, DosHeader->e_lfanew, &ImageBase, &EntryPoint);
     ArcClose(FileId);

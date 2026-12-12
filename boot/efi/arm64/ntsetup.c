@@ -259,6 +259,7 @@ Return Value:
     ULONGLONG DescriptorSize;
     ULONG DescriptorVersion;
     EFI_STATUS EfiStatus;
+    EFI_TIME FirmwareTime;
     ARC_STATUS Status;
     ULONG Page;
     ULONG Pages;
@@ -388,6 +389,21 @@ Return Value:
     // with each attempt to end the boot services, which the firmware allows
     // only with the key of the map as it is.
     //
+
+    //
+    // The firmware's time, for a HAL whose machine has no clock of its own
+    // and cannot ask the firmware later.
+    //
+
+    RtlZeroMemory(&FirmwareTime, sizeof(FirmwareTime));
+    if (!EFI_ERROR(EfiRS->GetTime(&FirmwareTime, NULL)) && (FirmwareTime.Year >= 1998)) {
+        BlLoaderBlock->u.Arm64.FirmwareTime = ((ULONGLONG)FirmwareTime.Year << 48) |
+                                              ((ULONGLONG)FirmwareTime.Month << 40) |
+                                              ((ULONGLONG)FirmwareTime.Day << 32) |
+                                              ((ULONGLONG)FirmwareTime.Hour << 16) |
+                                              ((ULONGLONG)FirmwareTime.Minute << 8) |
+                                              (ULONGLONG)FirmwareTime.Second;
+    }
 
     MemoryMapSize = 0;
     EfiStatus = EfiBS->GetMemoryMap(&MemoryMapSize,

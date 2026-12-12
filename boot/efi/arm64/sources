@@ -11,4 +11,5 @@ ARM64_SOURCES=..\arm64\memory.c    \
               ..\arm64\ntsetup.c   \
               ..\arm64\miscc.c     \
               ..\arm64\miscs.asm   \
+              ..\arm64\fwtree.c    \
               ..\arm64\stubs.c
