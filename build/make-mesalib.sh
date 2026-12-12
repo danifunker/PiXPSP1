@@ -24,15 +24,19 @@ MESA=${MESA:-$HOME/pixp-src/mesa/mesa-24.0.9}; MESAGEN=${MESAGEN:-$HOME/pixp-bui
 [ -f "$MESA/src/mesa/main/context.c" ] || { echo "make-mesalib: no tree of Mesa in $MESA"; exit 1; }
 [ -d "$MESAGEN/src" ] || { echo "make-mesalib: no generated sources in $MESAGEN (tools/mesa-gen.sh)"; exit 1; }
 [ -f "$T/third_party/mesa/SOURCES" ] || { echo "make-mesalib: no lists (tools/mesa-lists.pl)"; exit 1; }
-mkdir -p "$T/obj/xp/mesa/o" "$T/obj/xp/mesa/err"
+mkdir -p "$T/obj/xp/mesa/o" "$T/obj/xp/mesa/err" 2> /dev/null
 docker run --rm -e CJ="${CJ:-5}" -e ONLY="${ONLY:-}" -e FORCE="${FORCE:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work \
     -v "$MESA":/mesa:ro -v "$MESAGEN":/mesagen:ro -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 export WINEDEBUG=-all
 ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 wineserver -p 2>/dev/null
+# (ARM64: the tools of that toolset, and -machine:arm64 for the -machine:arm written below; build/msvc.sh)
+# (Mesa is compiled with the headers of the compiler and its SDK, which msvc.sh turns off for the XP build)
+[ "${PIXP_ARCH:-arm}" != arm64 ] || { . ./msvc.sh > /dev/null 2>&1; export MSVC_ENV=1; unset INCLUDE LIB; }
 L=/work/RASPI/third_party/mesa; OV=$L/overlay; C=/work/RASPI/ported/multimedia/opengl/mesa/compat
 O=/work/RASPI/obj/xp/mesa; IL=/work/RASPI/obj/xp/lib; IMG=/work/RASPI/obj/xp/image
+mkdir -p $O/o $O/err   # (here as well: the obj of a mirror may belong to root, and the mkdir on the host then fails)
 [ "$FORCE" != 1 ] || rm -f $O/o/*.obj
 # (a directory of Mesa with a file in the overlay is compiled from a copy of it with the overlay laid over, dates
 #  kept: a source finds the headers beside it first, so a changed header has to lie beside the sources)
@@ -48,6 +52,8 @@ while read -r d; do
     INC="$INC -I$p"
 done < $L/INCLUDES
 OPT="-nologo -c -O1 -Gy -GS- -Zl -W1 -w14013 -w14133 -w14047 -w14024"
+# (ARM64: the instructions of the compiler named for it, pixp_arm64.h; BLAKE3 by its portable routine, as on ARM)
+[ "${PIXP_ARCH:-arm}" != arm64 ] || INC="-FI$L/pixp_mesa.h -FI$L/pixp_arm64.h -DBLAKE3_USE_NEON=0 ${INC#-FI$L/pixp_mesa.h}"
 path() { case $1 in gen/*) echo /mesagen/${1#gen/} ;; *) if [ -d $MG/$(dirname $1) ]; then echo $MG/$1; else echo /mesa/$1; fi ;; esac; }
 # (a line of SOURCES: the path, or "path:NAME=VALUE" for a source compiled with a definition of its own; its
 #  object then has "_vVALUE" after its name)
