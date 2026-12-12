@@ -379,7 +379,8 @@ nmk_link() {
     case "$1 $2" in [-/][Dd][Uu][Mm][Pp]\ [-/][Ss][Yy][Mm][Bb][Oo][Ll][Ss]) shift 2 ;; *) echo "nmk: link $* is not supported" >&2; return 1 ;; esac
     local a p c f l=()
     for a; do
-        p=$(realpath -m "$a"); c=${p#$V/}; c=${c%%/obj/$A/*}
+        # (the view named as it is and as its links resolve: obj is a link to another disk)
+        p=$(realpath -m "$a"); c=${p#$(realpath -m "$V")/}; c=${c#$V/}; c=${c%%/obj/$A/*}
         f=$(find /work/RASPI/obj/xp/lib/$c -maxdepth 1 -iname "$(basename "$p")" 2>/dev/null | head -1)
         [ -n "$f" ] || { echo "nmk: library $a not built yet ($c)" >&2; return 1; }
         l+=("$f")
