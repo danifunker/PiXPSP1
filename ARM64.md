@@ -313,7 +313,7 @@ firmware. So ARM64 has two boot paths that meet at the kernel's entry:
 | | QEMU `virt`, PCs | Raspberry Pi 4 |
 |---|---|---|
 | Firmware | EDK2 | `arcfw64.bin`: `arcfw\arm`'s sources built for ARM64 with `arcfw\arm64` (entry, traps, page tables) |
-| Loader | `osloader.efi` (`boot\efi`) | OSLOADER.EXE and SETUPLDR as ARC programs (`boot\lib`), as on the 32-bit card |
+| Loader | `osloader.efi` (`boot\efi`) | the same `osloader.efi`: the firmware gives it the EFI services it calls (see stage 2) |
 | What the HAL reads | ACPI (MADT, the PCI segment) | no ACPI root in the loader block: the BCM2711's fixed map |
 | Devices | PCI | the HAL's own devices, as `hals\halarm\armpnp.c` reports them, with the seven drivers of `drivers\raspi` |
 
@@ -342,8 +342,18 @@ What it took, beyond `arcfw\arm64` (start.asm, fwtrap.asm, mmu.c, main.c, fwarm6
 - C4312 (a ULONG made a pointer) is no error in the firmware (fwwarn.h): its addresses are below 4 GB.
 
 **Stages.** 1) `arcfw64.bin` in QEMU `raspi4b`: level 1, identity page tables, the serial console, the
-SD card, the ARC menu. 2) OSLOADER as an ARC program for ARM64 (the memory, page table and transfer code
-of `boot\efi\arm64` behind the ARC memory descriptors) up to the kernel's entry. 3) The HAL without ACPI
+SD card, the ARC menu. 2) The loader. **My choice
+(2026-12-12, the user not yet asked): not a second, ARC flavour of the loader for ARM64, but the EFI
+loader as it is, with the firmware answering the EFI calls it makes.** Measured in `base\boot\efi` and
+`boot\efi`: the text console (ConOut, ConIn), HandleProtocol and LocateHandle (block I/O, device path,
+loaded image, graphics output), AllocatePool and AllocatePages, GetMemoryMap, ExitBootServices,
+SetWatchdogTimer, the variables of `envvar.c`, GetTime and ResetSystem. An ARC flavour would need a
+second build of bldr.lib and boot.lib for ARM64, the page table and loader block code of
+`boot\efi\arm64` a second time behind ARC memory descriptors, ARC programs moved below 4 GB by a tool
+(LNK1355) and 32-bit firmware pointers (`FIRMWARE_PTR`) in a 64-bit loader; the EFI face is one module of
+the firmware, a PE32+ loader with relocations in it, and one loader for every ARM64 machine (SETUPLDR
+later the same). The ARC menu and `arcdos` stay the firmware's own. No ACPI root in the configuration
+tables tells the HAL it is on the Pi. 3) The HAL without ACPI
 and its Pi devices; `bcmemmc` as the boot disk; a desktop from a disk made in `virt`. 4) USB, Ethernet,
 video, sound, Wi-Fi, V3D. 5) SETUPLDR, text-mode setup, the card image; a board.
 
