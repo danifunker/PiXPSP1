@@ -44,7 +44,7 @@ DEFS="$DEFS -FI$F/arm64/fwwarn.h -DARC_SYSTEM_BLOCK=0x1000"
 # (a source of arcfw/arm64 in place of the one of arcfw/arm)
 src() { if [ -f $F/arm64/$1.c ]; then echo $F/arm64/$1.c; else echo $F/arm/$1.c; fi; }
 fail=0
-for s in main init mmu mailbox pcie jxvendor jxmemory fwio fwprint jxserial jxdisp jxkbd usb sdcard config fwload \
+for s in main init mmu mailbox pcie jxvendor jxmemory fwio fwprint jxserial jxdisp jxkbd usb sdcard config fwload fwefi \
          jxenvir jxboot fwtime jxsysid jxreboot fwusa fwblmem arcdos_rt; do
   par ntcc $DIR/$s.obj $(src $s) $DEFS $INCS
 done

@@ -434,8 +434,11 @@ Return Value:
     }
 
     //
-    // The firmware is gone but for its run time services.
+    // The firmware is gone but for its run time services. The kernel runs
+    // with the caches on, whether the firmware did or not.
     //
+
+    BlArm64EnableCaches();
 
     BlpArm64ReconcileMemory(BlLoaderBlock, MemoryMap, MemoryMapSize, DescriptorSize);
 

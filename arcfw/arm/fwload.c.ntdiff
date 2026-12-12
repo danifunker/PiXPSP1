@@ -153,6 +153,17 @@
 +    strncpy(TempPath, Path, sizeof(TempPath) - 1);
 +    TempPath[sizeof(TempPath) - 1] = 0;
 =1 908 3
++    // An EFI program (the loader of ARM64) is loaded and run by the firmware's
++    // EFI face: arm64\fwefi.c.
++    //
++
++#if defined(_ARM64_)
++    if (FwEfiExecute(TempPath, &Status)) {
++        return Status;
++    }
++#endif
++
++    //
 +    // Look for a piece of free memory of at least 4 megabytes to load the
 +    // program into.
 +    //

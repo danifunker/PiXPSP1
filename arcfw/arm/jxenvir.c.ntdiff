@@ -40,7 +40,11 @@
 +
 +static PCHAR DefaultEnvironment[] = {
 +    "SYSTEMPARTITION=scsi(0)disk(0)rdisk(0)partition(1)",
++#if defined(_ARM64_)
++    "OSLOADER=scsi(0)disk(0)rdisk(0)partition(1)\\EFI\\BOOT\\BOOTAA64.EFI",
++#else
 +    "OSLOADER=scsi(0)disk(0)rdisk(0)partition(1)\\os\\winnt50\\osloader.exe",
++#endif
 +    "OSLOADPARTITION=scsi(0)disk(0)rdisk(0)partition(1)",
 +    "OSLOADFILENAME=\\WINDOWS",
 +    "OSLOADOPTIONS=SOS",

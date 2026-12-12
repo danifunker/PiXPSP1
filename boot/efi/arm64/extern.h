@@ -131,6 +131,11 @@ BlArm64EnableSystemHalf (
     );
 
 VOID
+BlArm64EnableCaches (
+    VOID
+    );
+
+VOID
 BlArm64FlushCode (
     IN PVOID Base,
     IN SIZE_T Length
