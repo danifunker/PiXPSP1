@@ -43,10 +43,10 @@
 +
 +#if defined(_ARM64_)
 +
-+    ULONG64 X[31];
-+    ULONG64 Sp;
-+    ULONG64 Pc;
-+    ULONG64 Pstate;
++    ULONGLONG X[31];
++    ULONGLONG Sp;
++    ULONGLONG Pc;
++    ULONGLONG Pstate;
 =1 993 7
 +} ARM64_RESTART_STATE, *PARM64_RESTART_STATE;
 =1 1346 20

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# A disk that starts text-mode setup of the ARM64 port in QEMU's virt machine: tmp/a64txt/disk.img, one FAT32
+# partition with the setup loader as the program the firmware starts (\EFI\BOOT\BOOTAA64.EFI), the tag files
+# of the CD and the setup source in \arm64, as build/make-xpsetupcard.sh lays out the 32-bit card's \arm:
+# the source the kernel test made for GUI setup (tmp/a64krn/esp/arm64, tools/a64krn/run.sh with
+# A64KRN_GUISETUP=1: every file of the system, the setup INFs, the data files of the CD) with what text setup
+# needs besides: the setup loader, the hive of text setup, the multiprocessor kernel under its own name, text
+# setup's user half as \arm64\system32\smss.exe with ntdll.dll, and an answer file. Nothing of Windows is on
+# the disk: text setup puts it there. The catalogs are made again, the INFs of the source being newer than
+# those the kernel test signed.
+#   tools/a64txt/mkdisk.sh          makes the disk and tmp/a64txt/qemu.cmd
+#   A64TXT_UNATTENDED=0 ...         an answer file that asks every question (default: none asked)
+# The answer file carries the product key (pixp-build/productkey.txt): it is never printed, and the disk is
+# not to leave this machine.
+set -uo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+. "$HERE/../../build/local.conf"
+W6=$PIXP_BUILD/work64/RASPI; I=$W6/obj/xp/image
+G=$PIXP_BUILD/tmp/a64krn/esp
+T=$PIXP_BUILD/tmp/a64txt; S=$T/src/arm64; D=$T/disk.img
+[ -d "$G/arm64" ] || { echo "a64txt: no $G/arm64 (A64KRN_GUISETUP=1 tools/a64krn/run.sh makes the source)"; exit 1; }
+for f in "$I/setupldr.efi" "$I/usetup.exe" "$I/ntdll.dll" "$I/setupdd.sys" "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" "$W6/obj/xp/setup/txtsetup.sif" \
+         "$PIXP_BUILD/work/RASPI/obj/xp/hives/SETUPREG.HIV"; do
+    [ -f "$f" ] || { echo "a64txt: no $f"; exit 1; }
+done
+rm -rf "$T/src"; mkdir -p "$T/src"
+# (links, not copies: a file that is replaced below is removed first)
+cp -al "$G/arm64" "$S" || exit 1
+put() { rm -f "$S/$2"; cp "$1" "$S/$2" || exit 1; }
+for f in "$W6"/obj/xp/setup/*.[Ii][Nn][Ff] "$W6"/obj/xp/setup/*.[Ss][Ii][Ff]; do
+    case $(basename "$f" | tr A-Z a-z) in *winnt*) continue ;; esac
+    put "$f" "$(basename "$f" | tr A-Z a-z)"
+done
+put "$I/setupldr.efi" setupldr.efi
+put "$I/osloader.efi" osloader.efi
+put "$PIXP_BUILD/work/RASPI/obj/xp/hives/SETUPREG.HIV" setupreg.hiv
+put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
+for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
+mkdir -p "$S/system32"
+put "$I/usetup.exe" system32/smss.exe
+put "$I/ntdll.dll" system32/ntdll.dll
+# (the driver cabinet of the source and its index, as on the 32-bit card: text setup opens the cabinets
+# drvindex.inf names before it copies a file, and the CD's index names driver.cab and sp1.cab, of x86 code:
+# "Setup cannot access the CD")
+CDX=$PIXP_BUILD/xpcd/files/drvindex.inf
+[ -f "$CDX" ] || { echo "a64txt: no $CDX"; exit 1; }
+rm -f "$S/drvindex.inf" "$S/driver.cab" "$S/sp1.cab"
+sed "/^tsbvcap\.sys/Id" "$CDX" > "$T/drvindex.cd.inf"
+perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
+# (and the setup information without the files the source does not have: text setup stops at each, "Setup
+# cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
+rm -f "$S/txtsetup.sif"
+perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
+rm -f "$S/winnt.sif" "$S/\$winnt\$.inf"
+if [ "${A64TXT_UNATTENDED:-1}" = 1 ]; then
+    printf '[Data]\r\nMsDosInitiated = "0"\r\nAutoPartition = 1\r\nUnattendedInstall = "Yes"\r\n\r\n[Unattended]\r\nUnattendMode = FullUnattended\r\nOemSkipEula = Yes\r\nOemPreinstall = No\r\nTargetPath = \\WINDOWS\r\nFileSystem = LeaveAlone\r\nDriverSigningPolicy = Ignore\r\n\r\n[GuiUnattended]\r\nAdminPassword = *\r\nOEMSkipRegional = 1\r\nOemSkipWelcome = 1\r\nTimeZone = 4\r\n\r\n[SetupParams]\r\nDriverSigningPolicy = Ignore\r\n\r\n[UserData]\r\nFullName = "User"\r\nOrgName = "PiXP"\r\nComputerName = PIXP64\r\n' > "$S/winnt.sif"
+else
+    printf '[Data]\r\nMsDosInitiated = "0"\r\n\r\n[SetupParams]\r\nDriverSigningPolicy = Ignore\r\n\r\n[UserData]\r\n' > "$S/winnt.sif"
+fi
+KEYFILE=${PRODUCTKEY_FILE:-$PIXP_BUILD/productkey.txt}
+if [ -f "$KEYFILE" ]; then
+    PK=$(tr -d ' \t\r\n' < "$KEYFILE" | tr a-z A-Z)
+    [[ $PK =~ ^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$ ]] || { echo "a64txt: $KEYFILE does not hold a key of the form XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"; exit 1; }
+    printf 'ProductKey = "%s"\r\n' "$PK" >> "$S/winnt.sif"
+    unset PK
+else
+    echo "a64txt: no product key ($KEYFILE): setup asks for it"
+fi
+# the catalogs of the source, as the kernel test signs them (the port's test root)
+K=$PIXP_BUILD/work/RASPI/obj/xp/sign
+if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ]; then
+    rm -f "$S"/nt5inf.cat "$S"/nt5.cat "$S"/ntprint.cat "$S"/nt5iis.cat
+    find "$S" -maxdepth 1 -type f -iname "*.inf" | sort > "$T/cat.infs"
+    find "$S" -maxdepth 1 -type f ! -iname "*.cat" ! -iname "winnt.sif" | sort > "$T/cat.files"
+    perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/nt5inf.cat" $(cat "$T/cat.infs") &&
+    perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/nt5.cat" $(cat "$T/cat.files") || { echo "a64txt: the catalogs were not made"; exit 1; }
+    cp "$S/nt5.cat" "$S/ntprint.cat"; cp "$S/nt5.cat" "$S/nt5iis.cat"
+else
+    echo "a64txt: no signing key in $K: the catalogs of the source are those of the kernel test"
+fi
+mkdir -p "$T/src/EFI/BOOT"; cp "$I/setupldr.efi" "$T/src/EFI/BOOT/BOOTAA64.EFI" || exit 1
+rm -f "$D"
+truncate -s 4098M "$D" || exit 1
+printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=8388608, type=c, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$D@@1M" -F -T 8388608 -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
+for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" ::/ || exit 1; done
+rm -rf "$T/src"
+# the machine of the kernel test, with this disk
+[ -f "$PIXP_BUILD/tmp/a64krn/qemu.cmd" ] && sed "s|$PIXP_BUILD/tmp/a64krn/disk.img|$D|g; s|$PIXP_BUILD/tmp/a64krn/|$T/|g" "$PIXP_BUILD/tmp/a64krn/qemu.cmd" > "$T/qemu.cmd"
+echo "a64txt: $D ($(du -h "$D" | cut -f1) on disk)"

@@ -1,0 +1,83 @@
+; The base drivers of the ARM64 port, as lines of [AddReg] of HIVESYS.INF: build/make-xptxtsetup.sh puts them
+; into the hivesys.inf of the ARM64 mirror, and what makes the SYSTEM hive of an installation applies them
+; (text setup; until it runs on ARM64, tools/a64krn/run.sh). One installation has the drivers of every machine
+; the port runs on, and each machine starts those whose devices it has:
+;   - the Raspberry Pi 4 (the devices the HAL enumerates of the firmware's configuration tree): the SD card's
+;     miniport and the USB host's port driver here; the display, the network adapters, the sound and the 3D
+;     core are lines of hivesys.inx, as on the 32-bit port;
+;   - QEMU's virt machine and other machines with a PCI bus and UEFI: the PCI bus, the LSI 53C810, the
+;     firmware's frame buffer, USB host controllers with XP's hubs and input devices.
+; A boot-start driver is bound to its device before any INF is read through the critical device database;
+; the INF of the device (in the signed catalogs of the source) installs it afterwards without a question.
+
+; --- the Raspberry Pi ---
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Group",0x00000000,"SCSI miniport"
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Tag",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Group",0x00000000,"Keyboard Port"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller","Service",0x00000000,"bcmusb"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller","ClassGUID",0x00000000,"{4D36E96B-E325-11CE-BFC1-08002BE10318}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller","Service",0x00000000,"bcmusb"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller","ClassGUID",0x00000000,"{4D36E96F-E325-11CE-BFC1-08002BE10318}"
+
+; --- machines with a PCI bus and UEFI (QEMU virt) ---
+HKLM,"SYSTEM\CurrentControlSet\Services\Pci","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\symc810","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\symc810","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\symc810","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\symc810","Group",0x00000000,"SCSI miniport"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\*pnp0a03","Service",0x00000000,"pci"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\*pnp0a03","ClassGUID",0x00000000,"{4D36E97D-E325-11CE-BFC1-08002BE10318}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001","Service",0x00000000,"symc810"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001","ClassGUID",0x00000000,"{4D36E97B-E325-11CE-BFC1-08002BE10318}"
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb","Start",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb","ErrorControl",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb","Group",0x00000000,"Video"
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb\Device0","InstalledDisplayDrivers",0x00010000,"framebuf"
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb\Device0","Device Description",0x00000000,"UEFI Frame Buffer"
+HKLM,"SYSTEM\CurrentControlSet\Services\efifb\Device0","VgaCompatible",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\usbohci","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbohci","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\usbohci","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbehci","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbehci","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\usbehci","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbhub","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbhub","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\usbhub","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\hidusb","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\hidusb","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\hidusb","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\kbdhid","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\kbdhid","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\kbdhid","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\mouhid","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\mouhid","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\mouhid","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\Kbdclass","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\Kbdclass","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\Mouclass","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\Mouclass","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0310","Service",0x00000000,"usbohci"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0310","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0320","Service",0x00000000,"usbehci"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0320","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#root_hub","Service",0x00000000,"usbhub"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#root_hub","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#root_hub20","Service",0x00000000,"usbhub"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#root_hub20","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#class_03","Service",0x00000000,"hidusb"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#class_03","ClassGUID",0x00000000,"{745A17A0-74D3-11D0-B6FE-00A0C90F57DA}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_keyboard","Service",0x00000000,"kbdhid"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_keyboard","ClassGUID",0x00000000,"{4D36E96B-E325-11CE-BFC1-08002BE10318}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_mouse","Service",0x00000000,"mouhid"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_mouse","ClassGUID",0x00000000,"{4D36E96F-E325-11CE-BFC1-08002BE10318}"
+
+; --- a 64-bit system (the lines HIVESYS.INX has for its 64-bit platforms) ---
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\KnownDLLs","DllDirectory32",0x00020000,"%SystemRoot%\SysWow64"

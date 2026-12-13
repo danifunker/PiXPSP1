@@ -435,6 +435,24 @@ processors, to the Welcome screen. What it took:
 - The multiprocessor kernel's libraries were those of 2026-12-06 and no longer linked:
   `scratch/a64/kernelmp.sh` builds them all. Debugging: `scratch/a64/pi4brk.sh`.
 
+**Base drivers and text-mode setup (2026-12-12, after the user's "entirely baked in" and "build text
+mode setup").**
+- One installation has the drivers of every ARM64 machine of the port. The hive INF of the ARM64 mirror
+  gets `drivers\inf\arm64\hivesys.add` (the Pi's SD controller and USB port driver, the PCI bus, the
+  LSI 53C810, the UEFI frame buffer, USB controllers and HID, bound through the critical device
+  database) and `hivesft.add` (the Pi's sound driver under names of its own beside the WDM audio
+  system); `tools/xptxt64.pl` adds the drivers of a PCI machine to the lists text setup loads. The Pi's
+  INFs are in the setup source and its catalogs. `tools/a64krn/run.sh` applies the ARM64 hive INFs as
+  text setup does (then `build/xphive-setup.reg` again: the INF leaves the code pages empty).
+- `setupldr.efi`: `boot\setup\arm64` (BlStartup, the display and adapter lists), the EFI cases of
+  setup.c for ARM64, `SlDetectHal` in `boot\lib\haldtect.c` (the Pi by the firmware's name of the
+  system, else `arm64_mp`); `build/make-xpsetupldr.sh` links it as `make-xposloader.sh` links the
+  loader. The loader no longer calls the root of its tree an Itanium.
+- Text setup: the system partition (sppart3.c), the loader's directory \EFI\BOOT (sputil.c), the
+  mouse map, the loader in `[SystemPartitionFiles]` renamed to BOOTAA64.EFI by its line of the layout.
+  `tools/a64txt/mkdisk.sh` makes the disk (the source of the kernel test, the driver cabinet, the copy
+  list without what is not built, an answer file); `scratch/a64/trun.sh` runs and drives it.
+
 ## Open questions
 
 - **The disk in QEMU and Fusion.** XP has drivers for IDE and SCSI adapters of its time; `virt` offers

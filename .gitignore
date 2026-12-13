@@ -1525,3 +1525,4 @@ kernel/rtl/arm64/chandler.c
 /ported/ds/security/csps/cryptoflex/slbcsp/procedural.h
 /ported/ds/security/csps/cryptoflex/slbcsp/cardfinder.cpp
 /ported/ds/security/csps/cryptoflex/slbcsp/cryptctx.cpp
+/ported/base/ntsetup/textmode/kernel/sputil.c

@@ -1,11 +1,18 @@
 #ntdiff nt/base/boot/setup/setup.c
 #crlf
-=1 1 41
+=1 1 37
++#if defined(_ARM64_)
++#include "bldrarm64.h"
+=1 36 6
 +#if defined(_ARM_)
 +#include "bldrarm.h"
-=1 40 96
+=1 40 6
++#if defined(_IA64_) || defined(_ARM64_)
+=1 47 89
 +#elif defined(_ARM_)
 +PCHAR PlatformExtension = ".arm";
++#elif defined(_ARM64_)
++PCHAR PlatformExtension = ".arm64";
 =1 136 102
 +#elif defined(_ARM_)
 +
@@ -13,13 +20,17 @@
 +// (ARM: the setup loader is started by the ARC firmware from a disk, never from an El Torito CD.)
 +//
 +#define ElToritoCDBoot FALSE
-=1 238 280
+=1 238 12
++#if defined(_IA64_) || defined(_ARM64_)
+=1 251 267
 +//
 +// (On ARM the firmware starts the setup loader at SlInit, as on the ARC machines of NT 4.0: no
 +// startup code of the loader (SuMain, EFI) has initialized its memory.)
 +//
 +#if (0 && !defined(_IA64_)) || defined(_ARM_)
-=1 519 151
+=1 519 21
++#if defined(_IA64_) || defined(_ARM64_)
+=1 541 129
 +#if defined(_ARM_)
 +
 +    //
@@ -39,4 +50,17 @@
 +
 =1 974 2
 +#endif
-=1 976 5734
+=1 976 26
++#if defined(_ARM64_)
++        strcat(SetupDirectory, "arm64\\");
++        CheckUpgrades = FALSE;
+=1 132 1
+=1 1003 2551
++#if !defined(_IA64_) && !defined(_ARM64_)
+=1 3555 424
++#if defined(_ARM64_)
++    BlTransferToKernel((PVOID)SystemEntry, BlLoaderBlock);
++#else
+=1 3979 1
++#endif
+=1 3980 2730

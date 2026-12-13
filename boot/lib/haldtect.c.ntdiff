@@ -3,3 +3,31 @@
 =1 1 20
 +#if defined(_ALPHA_) || defined(_AXP64_) || defined(_MIPS_) || defined(_PPC_) || defined(_ARM_)
 =1 22 66
++#if defined(_ARM64_)
+=1 22 7
+=1 30 9
++    Determines the short name of the machine for the setup information
++    (ARM64). The machines of the ARM64 port have one HAL; what the name
++    chooses is the description of the computer. The identifier of the
++    system, the root of the configuration tree, is looked up in
++    [Map.Computer] as on the ARC machines: the Raspberry Pi's firmware
++    names the board there. A machine it does not name is the ARM64
++    computer with UEFI.
+=1 58 3
++    The short name.
+=1 63 4
++    PCONFIGURATION_COMPONENT_DATA Node = BlLoaderBlock->ConfigurationRoot;
++    PCHAR MachineName = NULL;
++
++    if ((Node != NULL) && (Node->ComponentEntry.Identifier != NULL)) {
++        MachineName = SlSearchSection("Map.Computer", Node->ComponentEntry.Identifier);
++    }
++    if (MachineName == NULL) {
++        MachineName = "arm64_mp";
++    }
++    return MachineName;
++}
++
++#endif
++
++

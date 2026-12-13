@@ -3,12 +3,42 @@
 =1 1 2957
 +                    // (ARM: the system partition of its ARC firmware is on an MBR disk.)
 +                    //
-+#if defined(_ARM_)
++#if defined(_ARM_) || defined(_ARM64_)
 +                    if (FALSE) {
 +#else
 =1 2958 1
 +#endif
 =1 2959 1112
++#if defined(_ARM64_)
++
++//
++// ARM64: the firmware starts the loader from a FAT partition of an MBR disk by the name every UEFI
++// firmware looks for (\EFI\BOOT\BOOTAA64.EFI), and the port's own firmware of the Raspberry Pi does
++// the same; there is no boot entry and no variable that names a system partition. The system
++// partition is the partition setup was started from: the loader of the new system takes the place
++// of the setup loader there.
++//
++
++BOOLEAN
++SpPtnIsFirmwareSystemPartition(
++    IN PWSTR NtName
++    )
++{
++    PWSTR Nt;
++    BOOLEAN Found = FALSE;
++
++    if (ArcBootDevicePath == NULL) {
++        return FALSE;
++    }
++
++    Nt = SpArcToNt(ArcBootDevicePath);
++    if (Nt != NULL) {
++        Found = (BOOLEAN)(_wcsicmp(Nt, NtName) == 0);
++        SpMemFree(Nt);
++    }
++
++    return Found;
+=1 3378 4
 +#if defined(_ARM_)
 +
 +//
@@ -59,11 +89,11 @@
 +        // (ARM: an ARC machine whose disk, the SD card, is an MBR disk, as the ARC machines of
 +        // NT 4.0: its system partition is the one a boot entry of the firmware names.)
 +        //
-+#if !defined(_ARM_)
++#if !defined(_ARM_) && !defined(_ARM64_)
 =1 4135 3
 +#endif
 =1 4138 26
-+#if defined(_ARM_)
++#if defined(_ARM_) || defined(_ARM64_)
 +                if (SpPtnIsFirmwareSystemPartition(TemporaryBuffer) &&
 +                    !SPPT_IS_REGION_SYSTEMPARTITION(Region)) {
 =1 4170 4 -8
