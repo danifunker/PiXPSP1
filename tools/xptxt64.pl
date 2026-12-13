@@ -64,6 +64,14 @@ for my $f ($sif, $layout) {
     spit($f, $x);
 }
 
+# the paging file GUI setup runs with: XP gives every platform 100 to 250 MB; GUI setup of ARM64 came to
+# the limit of that on a machine of 1 GB (peak commitment 655 MB of 660) and stood still in its WMI step
+{
+    my $x = slurp($sif);
+    $x =~ s/^Pagefile\s*=.*?(\r?)$/Pagefile = 512,1024$1/mi or die "xptxt64: no Pagefile\n";
+    spit($sif, $x);
+}
+
 # the base drivers are copied to every new system, whatever hardware text setup ran on: their lines of the
 # file list say "always" (0) where the 32-bit port's left the copy to the hardware text setup found
 for my $f ($sif, $layout) {

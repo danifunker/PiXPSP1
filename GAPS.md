@@ -3687,8 +3687,14 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
 `tools/a64txt/mkdisk.sh` makes a disk that starts it in QEMU `virt`, and text setup goes from "Welcome to
 Setup" through the licence, the partition list, the file copy and the hives to "Restarting computer".
 Open:
-- **The second half is being run**: the disk text setup leaves starts into GUI setup in `virt`
-  (unattended); see `ARM64.md` for how far it has been seen to go.
+- **Done in `virt` (2026-12-13)**: text setup, GUI setup and the first logon of one disk, with no key
+  pressed (the answer file of `tools/a64txt/mkdisk.sh`): text setup 170 s, GUI setup 16 minutes, the
+  desktop of Administrator. 44 device installs, none blocked; the Pi's two network adapters and the
+  Intel adapter of the PCI machine are in the network class, one interface has an address.
+- **GUI setup needs more than 660 MB of commitment** on ARM64: with XP's paging file of text setup
+  (100 to 250 MB) and 1 GB of memory it stood still in its WMI step ("Virtual Memory Minimum Too Low").
+  The ARM64 list gives 512 to 1024 MB (`tools/xptxt64.pl`). Who takes the memory was not looked at; a
+  board of 1 GB installs only with the paging file.
 - **The boot entry is BOOT.INI** on the system partition (`SpArm64WriteBootIni`, spboot.c): one line per
   selection the boot variables hold, no signature() names, no merge with a BOOT.INI that was there
   (ARM64 has no firmware variables for it, and nothing reads the old file as the x86 code does).
