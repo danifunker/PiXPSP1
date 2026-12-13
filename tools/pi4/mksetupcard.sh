@@ -3,9 +3,11 @@
 # (tools/a64txt/mkdisk.sh: \EFI\BOOT\BOOTAA64.EFI is the setup loader, \arm64 the setup source) with what the
 # board starts from beside it: the GPU firmware of the Pi 4 (sdcard/firmware), config.txt (sdcard/config.txt
 # with the 64-bit kernel named) and the ARC firmware of the port (obj/arcfw64.bin), which runs the setup
-# loader as the firmware of a virtual machine does. Windows is installed on the card itself.
+# loader as the firmware of a virtual machine does. Windows is installed on a second partition of the card,
+# which text setup makes of the space after this one and formats (NTFS or FAT), as on the 32-bit port.
 #   tools/pi4/mksetupcard.sh [OUT.img]     default pixp-build/tmp/pi4/setupcard.img
-#   PI4_CARD_MB=7200 ...                   the size of the partition (fits a card of 8 GB)
+#   PI4_CARD_MB=1022 ...                   the size of the partition: the image is 1 GB, and the rest of the card
+#                                          is left for the partition text setup makes for Windows (C in the list)
 #   PI4_UNATTENDED=1 ...                   no question asked (default: the setup of XP asks its questions)
 # The image holds the product key of pixp-build/productkey.txt in its answer file: it is not to leave the
 # hands of its owner. Needs mtools.
@@ -17,7 +19,7 @@ W6=$PIXP_BUILD/work64/RASPI
 OUT=${1:-$PIXP_BUILD/tmp/pi4/setupcard.img}
 [ -f "$W6/obj/arcfw64.bin" ] || { echo "pi4: no obj/arcfw64.bin (build/make-arcfw64.sh)"; exit 1; }
 for f in start4.elf fixup4.dat; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
-A64TXT_MB=${PI4_CARD_MB:-7200} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | tail -1 || exit 1
+A64TXT_MB=${PI4_CARD_MB:-1022} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | tail -1 || exit 1
 S=$PIXP_BUILD/tmp/a64txt/disk.img
 [ -f "$S" ] || { echo "pi4: mkdisk.sh made no disk"; exit 1; }
 mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
