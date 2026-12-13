@@ -5,7 +5,8 @@
 # every machine of the port; the setup loader loads what the lists name and each driver finds its device
 # or none.
 #   [BootBusExtenders.Load]     the PCI bus driver
-#   [SCSI.Load], [SCSI]         the LSI 53C810 (symc810.sys), and of the adapters XP lists only those the
+#   [HardwareIdsDatabase]       the class of an NVM Express controller
+#   [SCSI.Load], [SCSI]         the LSI 53C810 (symc810.sys) and an NVM Express controller (pixpnvme.sys), and of the adapters XP lists only those the
 #                               port has a driver and a machine for: the setup loader of ARM64 loads the
 #                               whole list (it has no detection of adapters, boot\setup\arm64\arm64dtect.c)
 #   [InputDevicesSupport.Load]  the USB host controllers of a PCI bus, the hub and the HID class driver
@@ -45,8 +46,9 @@ sub section {
 
 my $t = slurp($sif);
 section(\$t, 'BootBusExtenders.Load', ['pci      = pci.sys']);
-section(\$t, 'SCSI.Load', ['symc810 = symc810.sys,4'], sub { $_[0] =~ /^(bcmemmc|symc810)\s*=/i });
-section(\$t, 'SCSI', ['symc810  = "LSI Logic 53C810 PCI SCSI Host Adapter"']);
+section(\$t, 'SCSI.Load', ['symc810 = symc810.sys,4', 'pixpnvme = pixpnvme.sys,4'], sub { $_[0] =~ /^(bcmemmc|symc810|pixpnvme)\s*=/i });
+section(\$t, 'HardwareIdsDatabase', ['PCI\\CC_010802 = "pixpnvme"']);
+section(\$t, 'SCSI', ['symc810  = "LSI Logic 53C810 PCI SCSI Host Adapter"', 'pixpnvme = "Standard NVM Express Controller"']);
 section(\$t, 'InputDevicesSupport.Load', ['usbehci  = usbehci.sys', 'usbohci  = usbohci.sys', 'usbhub   = usbhub.sys', 'hidusb   = hidusb.sys']);
 section(\$t, 'Keyboard.Load', ['kbdhid = kbdhid.sys']);
 section(\$t, 'Display.Load', ['efifb = efifb.sys']);
@@ -88,6 +90,11 @@ for my $f ($sif, $layout) {
     unless ($x =~ /^symc810\.sys\s*=/mi) {
         $x =~ s/^(bcmvideo\.sys\s*=.*\r?\n)/$1symc810.sys  = 1,,,,,,4_,4,0,0,,1,4\r\nefifb.sys    = 1,,,,,,3_,4,0,0,,1,4\r\nosloader.efi = 1,,,,,,_x,,3,3\r\n/mi
             or die "xptxt64: no line of bcmvideo.sys in $f\n";
+    }
+    # (the NVM Express miniport and its INF)
+    unless ($x =~ /^pixpnvme\.sys\s*=/mi) {
+        $x =~ s/^(symc810\.sys\s*=.*\r?\n)/$1pixpnvme.sys = 1,,,,,,4_,4,0,0,,1,4\r\npixpnvme.inf = 1,,,,,,,20,0,0\r\n/mi
+            or die "xptxt64: no line of symc810.sys in $f\n";
     }
     spit($f, $x);
 }

@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; What the hive of text setup needs on ARM64 beyond the 32-bit port (build/make-xphive.sh makes that one;
+; tools/a64txt/mkdisk.sh merges this file into its copy): a SCSI miniport is taken for the Plug and Play
+; driver of a PCI device by this value of its service.
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\pixpnvme]
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\pixpnvme\Parameters]
+
+[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\pixpnvme\Parameters\PnpInterface]
+"5"=dword:00000001

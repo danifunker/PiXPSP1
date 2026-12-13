@@ -1,0 +1,42 @@
+; An NVM Express controller on the PCI bus (drivers\pixpnvme, a SCSI miniport): the
+; disk of a virtual machine (QEMU, UTM) and of a board with a PCI Express slot. The
+; system may start from it: text setup installed the driver, and the service is left
+; as it is.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=SCSIAdapter
+ClassGuid={4D36E97B-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=12/13/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Standard%=Standard
+
+[Standard]
+%nvme.DeviceDesc% = pixpnvme_Inst, PCI\CC_010802
+
+[pixpnvme_Inst]
+
+[pixpnvme_Inst.Services]
+AddService = pixpnvme, 0x000001FA, pixpnvme_Service
+
+[pixpnvme_Service]
+DisplayName    = %nvme.DeviceDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\pixpnvme.sys
+LoadOrderGroup = SCSI miniport
+AddReg         = pixpnvme_Service.AddReg
+
+[pixpnvme_Service.AddReg]
+HKR, "Parameters\PnpInterface", "5", 0x00010001, 1
+
+[Strings]
+Provider = "PiXPSP1"
+Standard = "(Standard NVM Express controllers)"
+nvme.DeviceDesc = "Standard NVM Express Controller"

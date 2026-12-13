@@ -3740,4 +3740,13 @@ Open:
   boot disk the firmware and XP both read (NVMe first), xHCI on `virt` (xhci.c is there), a network
   adapter of unpatched QEMU, a GICv3 in the HAL, a run under a hypervisor (KVM or Apple's; neither can
   run on the build machine), virtio-gpu without ramfb.
+- **An NVM Express driver (2026-12-13; the user: NVMe first for the standard virtual machine).**
+  `drivers/pixpnvme`, a SCSI miniport of the port's own (XP has none and no other storage port for one):
+  one namespace as a disk at target 0, one I/O queue pair, the interrupt pin with a timer beside it (XP's
+  PCI driver has no message signalled interrupts; a controller with MSI-X alone is polled). A base driver:
+  the hive INF, text setup's lists and its database of hardware IDs (by class, PCI\CC_010802),
+  `pixpnvme.inf`. `A64TXT_DISK=nvme tools/a64txt/mkdisk.sh` gives the machine the NVMe disk alone: the
+  firmware starts from it and text setup runs to its restart on it. Not there: more than one namespace or
+  queue, a crash dump through it, power states, disks beyond 2 TB (READ CAPACITY (10)), and the hive of
+  text setup is the 32-bit port's with `drivers\inf\arm64\setupreg.reg` merged by mkdisk, not built.
 

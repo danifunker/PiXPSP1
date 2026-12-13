@@ -35,6 +35,15 @@ HKLM,"SYSTEM\CurrentControlSet\Services\symc810","Group",0x00000000,"SCSI minipo
 HKLM,"SYSTEM\CurrentControlSet\Services\symc810","Tag",0x00010001,26
 ; (scsiport takes a miniport for a Plug and Play driver of a bus by this value: 5 is the PCI bus)
 HKLM,"SYSTEM\CurrentControlSet\Services\symc810\Parameters\PnpInterface","5",0x00010001,1
+; (an NVM Express controller, by its class: the disk of a standard virtual machine)
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme","Group",0x00000000,"SCSI miniport"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme","Tag",0x00010001,27
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme\Parameters\PnpInterface","5",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_010802","Service",0x00000000,"pixpnvme"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_010802","ClassGUID",0x00000000,"{4D36E97B-E325-11CE-BFC1-08002BE10318}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\*pnp0a03","Service",0x00000000,"pci"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\*pnp0a03","ClassGUID",0x00000000,"{4D36E97D-E325-11CE-BFC1-08002BE10318}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001","Service",0x00000000,"symc810"
