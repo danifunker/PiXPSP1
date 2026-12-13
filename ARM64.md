@@ -453,6 +453,13 @@ mode setup").**
   `tools/a64txt/mkdisk.sh` makes the disk (the source of the kernel test, the driver cabinet, the copy
   list without what is not built, an answer file); `scratch/a64/trun.sh` runs and drives it.
 
+- What the restart into the installed system needed (2026-12-12): the loader copied as BOOTAA64.EFI by
+  the third field of its `[SystemPartitionFiles]` line (not by the layout line); BOOT.INI written by
+  text setup; `Parameters\PnpInterface` of symc810 and bcmemmc in the hive INF (STOP 7B without: the
+  port driver does not take the miniport for a Plug and Play device); the base drivers copied always,
+  not by what text setup found (pci, bcmusb, bcmvideo, the class drivers); directory 82, SysWOW64, in
+  `[WinntDirectories]` (the session manager ended with C0000034 making the 32-bit known DLLs).
+
 ## Open questions
 
 - **The disk in QEMU and Fusion.** XP has drivers for IDE and SCSI adapters of its time; `virt` offers
