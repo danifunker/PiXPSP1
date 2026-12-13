@@ -215,7 +215,7 @@ PcieSetSpreadSpectrum (
 
 BOOLEAN
 PcieInitialize (
-    OUT PULONG Registers
+    OUT PULONG_PTR Registers
     )
 
 /*++
@@ -328,6 +328,19 @@ Return Value:
     FwPrint("USB 3: %04lx:%04lx on PCIe%s, firmware %08lx\r\n", Id & 0xFFFF, Id >> 16,
             SpreadSpectrum ? "" : " (no SSC)", Version);
     FwAddPciBus();
+#if defined(_ARM64_)
+
+    //
+    // (The 64-bit firmware runs at the addresses of the processor: the
+    // window is where the bridge has it, above 4 GB.)
+    //
+
+    *Registers = (ULONG_PTR)OUTBOUND_BASE_MB << 20;
+
+#else
+
     *Registers = OUTBOUND_BUS;
+
+#endif
     return TRUE;
 }

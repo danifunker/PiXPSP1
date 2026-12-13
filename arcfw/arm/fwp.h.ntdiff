@@ -205,7 +205,7 @@
 +    IN ULONG DeviceAddress
 =1 477 3
 +PcieInitialize (
-+    OUT PULONG Registers
++    OUT PULONG_PTR Registers
 =1 477 3
 +FwProbeRead (
 +    IN ULONG Address,

@@ -26,6 +26,18 @@ Abstract:
     function (the interrupt ID of the GIC its pin arrives at), which this
     firmware does not, for the PCI driver to read.
 
+    The Raspberry Pi 4 has no such configuration space and no such tables.
+    Its root complex (the BCM2711's) has its own configuration space in its
+    registers, and an index and a data window to that of the buses behind
+    it; the link of its root port carries one device, number 0: the USB 3
+    host of the board. The firmware brings up the link, gives the device
+    its memory in the one window of the bridge and writes the interrupt ID
+    its pin arrives at into its interrupt line, and says so by an adapter
+    "PCI" in the configuration tree. As on the 32-bit port the bus is not a
+    device of Plug and Play there (the PCI driver does not run on it): the
+    port driver of the USB host finds its controller with HalGetBusData and
+    takes what the firmware assigned from HalAssignSlotResources.
+
     The PCI driver finds the root bus as a device of the HAL's Plug and
     Play driver (halpnp.c) and reads and writes configuration space through
     that device's interface; HalGetBusDataByOffset and its like serve the
@@ -73,6 +85,33 @@ ULONG HalpPciLastBus;
 const HALP_PCI_MACHINE *HalpPciMachine;
 
 static PUCHAR HalpPciConfiguration[HAL_PCI_MAPPED_BUSES];
+
+//
+// The root complex of the BCM2711 (Raspberry Pi 4): its registers, the
+// index and the data window of the configuration space behind it, and its
+// memory window: where it is in the processor's address space and on the
+// bus (what the firmware sets, arcfw\arm\pcie.c).
+//
+
+#define BCM2711_PCIE_PHYSICAL           0xFD500000
+#define BCM2711_PCIE_LENGTH             0xA000
+#define BCM2711_PCIE_CONFIG_DATA        0x8000
+#define BCM2711_PCIE_CONFIG_INDEX       0x9000
+#define BCM2711_PCIE_LINK_BUS           1
+#define BCM2711_PCIE_WINDOW_PHYSICAL    0x600000000UI64
+#define BCM2711_PCIE_WINDOW_BUS         0xF8000000
+#define BCM2711_PCIE_WINDOW_LENGTH      0x04000000
+
+static PUCHAR HalpPciBcm2711;
+
+//
+// The functions the buses of the board cannot have: the bridge is alone on
+// bus 0, and the link carries one device. They read as all ones, as an
+// empty slot does (their cycles are not run).
+//
+
+#define HAL_BCM2711_NO_FUNCTION(Bus, Device, Function) \
+    ((((Bus) <= BCM2711_PCIE_LINK_BUS) && ((Device) != 0)) || (((Bus) == 0) && ((Function) != 0)))
 static KSPIN_LOCK HalpPciConfigLock;
 
 
@@ -95,6 +134,27 @@ Routine Description:
 
 {
 
+    if (HalpPciBcm2711 != NULL) {
+
+        //
+        // The bridge itself on bus 0; behind it the function the index
+        // names (the caller holds the lock of the configuration space).
+        //
+
+        if ((Bus > HalpPciLastBus) || (Device >= PCI_MAX_DEVICES) || (Function >= PCI_MAX_FUNCTION) ||
+            HAL_BCM2711_NO_FUNCTION(Bus, Device, Function)) {
+            return NULL;
+        }
+
+        if (Bus == 0) {
+            return HalpPciBcm2711;
+        }
+
+        WRITE_REGISTER_ULONG((PULONG)(HalpPciBcm2711 + BCM2711_PCIE_CONFIG_INDEX),
+                             (Bus << 20) | (Device << 15) | (Function << 12));
+        return HalpPciBcm2711 + BCM2711_PCIE_CONFIG_DATA;
+    }
+
     if ((HalpPciPresent == FALSE) || (Bus < HalpPciFirstBus) || (Bus > HalpPciLastBus) ||
         ((Bus - HalpPciFirstBus) >= HAL_PCI_MAPPED_BUSES) ||
         (HalpPciConfiguration[Bus - HalpPciFirstBus] == NULL) ||
@@ -106,8 +166,9 @@ Routine Description:
 }
 
 
+static
 ULONG
-HalpPciReadConfig (
+HalpPciReadSpace (
     IN ULONG Bus,
     IN ULONG Device,
     IN ULONG Function,
@@ -136,6 +197,12 @@ Return Value:
     PUCHAR Data = Buffer;
     ULONG End = Offset + Length;
 
+    if ((Space == NULL) && (HalpPciBcm2711 != NULL) && (Bus <= HalpPciLastBus) && (End <= 0x1000) &&
+        (Device < PCI_MAX_DEVICES) && (Function < PCI_MAX_FUNCTION)) {
+        RtlFillMemory(Buffer, Length, 0xFF);
+        return Length;
+    }
+
     if ((Space == NULL) || (End > 0x1000)) {
         return 0;
     }
@@ -162,8 +229,9 @@ Return Value:
 }
 
 
+static
 ULONG
-HalpPciWriteConfig (
+HalpPciWriteSpace (
     IN ULONG Bus,
     IN ULONG Device,
     IN ULONG Function,
@@ -213,6 +281,76 @@ Return Value:
     }
 
     return Length;
+}
+
+
+ULONG
+HalpPciReadConfig (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    IN PVOID Buffer,
+    IN ULONG Offset,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    Reads the configuration space of a function. Where the space is behind
+    an index (the Raspberry Pi 4), the index is held for the read.
+
+--*/
+
+{
+
+    KIRQL OldIrql;
+    ULONG Read;
+
+    if (HalpPciBcm2711 == NULL) {
+        return HalpPciReadSpace(Bus, Device, Function, Buffer, Offset, Length);
+    }
+
+    KeAcquireSpinLock(&HalpPciConfigLock, &OldIrql);
+    Read = HalpPciReadSpace(Bus, Device, Function, Buffer, Offset, Length);
+    KeReleaseSpinLock(&HalpPciConfigLock, OldIrql);
+    return Read;
+}
+
+
+ULONG
+HalpPciWriteConfig (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    IN PVOID Buffer,
+    IN ULONG Offset,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    Writes the configuration space of a function, as HalpPciReadConfig
+    reads it.
+
+--*/
+
+{
+
+    KIRQL OldIrql;
+    ULONG Written;
+
+    if (HalpPciBcm2711 == NULL) {
+        return HalpPciWriteSpace(Bus, Device, Function, Buffer, Offset, Length);
+    }
+
+    KeAcquireSpinLock(&HalpPciConfigLock, &OldIrql);
+    Written = HalpPciWriteSpace(Bus, Device, Function, Buffer, Offset, Length);
+    KeReleaseSpinLock(&HalpPciConfigLock, OldIrql);
+    return Written;
 }
 
 
@@ -387,6 +525,20 @@ Return Value:
     UNREFERENCED_PARAMETER(BusNumber);
 
     if (*AddressSpace == 0) {
+
+        //
+        // (The memory of the PCI bus of a Raspberry Pi 4 is a window above
+        // 4 GB of the processor's address space.)
+        //
+
+        if ((HalpPciBcm2711 != NULL) && (InterfaceType == PCIBus) &&
+            ((ULONG64)BusAddress.QuadPart >= BCM2711_PCIE_WINDOW_BUS) &&
+            ((ULONG64)BusAddress.QuadPart < (ULONG64)BCM2711_PCIE_WINDOW_BUS + BCM2711_PCIE_WINDOW_LENGTH)) {
+            TranslatedAddress->QuadPart = BCM2711_PCIE_WINDOW_PHYSICAL +
+                                          ((ULONG64)BusAddress.QuadPart - BCM2711_PCIE_WINDOW_BUS);
+            return TRUE;
+        }
+
         *TranslatedAddress = BusAddress;
         return TRUE;
     }
@@ -505,6 +657,45 @@ Routine Description:
     PHYSICAL_ADDRESS Physical;
     ULONG Index;
     ULONG Buses;
+    PCONFIGURATION_COMPONENT_DATA Adapter;
+
+    if (HalpRaspberryPi) {
+
+        //
+        // The root complex of the board, if the firmware brought up its
+        // link: an adapter "PCI" of the configuration tree says so (the
+        // adapters are siblings under the root).
+        //
+
+        if ((HalpLoaderBlock == NULL) || (HalpLoaderBlock->ConfigurationRoot == NULL)) {
+            return;
+        }
+
+        for (Adapter = HalpLoaderBlock->ConfigurationRoot->Child; Adapter != NULL; Adapter = Adapter->Sibling) {
+            if ((Adapter->ComponentEntry.Class == AdapterClass) &&
+                (Adapter->ComponentEntry.Type == MultiFunctionAdapter) &&
+                (Adapter->ComponentEntry.Identifier != NULL) &&
+                (strcmp(Adapter->ComponentEntry.Identifier, "PCI") == 0)) {
+                break;
+            }
+        }
+
+        if (Adapter == NULL) {
+            return;
+        }
+
+        Physical.QuadPart = BCM2711_PCIE_PHYSICAL;
+        HalpPciBcm2711 = MmMapIoSpace(Physical, BCM2711_PCIE_LENGTH, MmNonCached);
+        if (HalpPciBcm2711 == NULL) {
+            return;
+        }
+
+        KeInitializeSpinLock(&HalpPciConfigLock);
+        HalpPciFirstBus = 0;
+        HalpPciLastBus = BCM2711_PCIE_LINK_BUS;
+        HalpPciPresent = TRUE;
+        return;
+    }
 
     if (HalpPciEcamPhysical.QuadPart == 0) {
         return;
@@ -570,7 +761,7 @@ Return Value:
 
 {
 
-    if (HalpPciPresent == FALSE) {
+    if ((HalpPciPresent == FALSE) || (HalpPciMachine == NULL)) {
         return FALSE;
     }
 
@@ -578,4 +769,118 @@ Return Value:
     *MemoryBase = HalpPciMachine->MemoryBase;
     *MemoryLength = HalpPciMachine->MemoryLimit - HalpPciMachine->MemoryBase + 1;
     return TRUE;
+}
+
+
+NTSTATUS
+HalpPciAssignSlotResources (
+    IN ULONG BusNumber,
+    IN ULONG SlotNumber,
+    OUT PCM_RESOURCE_LIST *AllocatedResources
+    )
+
+/*++
+
+Routine Description:
+
+    HalAssignSlotResources for a function of the PCI bus of a Raspberry Pi
+    4: nothing is assigned, the firmware has done it; what the function has
+    is reported, its interrupt (the interrupt ID in its interrupt line) and
+    its first memory range, whose length is read from the base register.
+
+Return Value:
+
+    STATUS_SUCCESS with a resource list from the paged pool, which the
+    caller frees.
+
+--*/
+
+{
+
+    PCI_SLOT_NUMBER Slot;
+    PCI_COMMON_CONFIG Config;
+    PCM_RESOURCE_LIST List;
+    PCM_PARTIAL_RESOURCE_DESCRIPTOR Partial;
+    ULONG Base;
+    ULONG Mask;
+    ULONG Ones = 0xFFFFFFFF;
+    USHORT Command;
+    USHORT Off;
+    KIRQL Irql;
+    KAFFINITY Affinity;
+
+    *AllocatedResources = NULL;
+    if (HalpPciBcm2711 == NULL) {
+        return STATUS_NOT_SUPPORTED;
+    }
+
+    Slot.u.AsULONG = SlotNumber;
+    if ((HalpPciReadConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                           &Config, 0, PCI_COMMON_HDR_LENGTH) != PCI_COMMON_HDR_LENGTH) ||
+        (Config.VendorID == PCI_INVALID_VENDORID) ||
+        ((Config.HeaderType & 0x7F) != 0)) {
+        return STATUS_NO_SUCH_DEVICE;
+    }
+
+    Base = Config.u.type0.BaseAddresses[0];
+    if (((Base & 1) != 0) || ((Base & ~0xFUL) == 0)) {
+        return STATUS_NO_SUCH_DEVICE;
+    }
+
+    //
+    // The length of the range: the bits of the register that can be
+    // written, with the function's decoding off meanwhile.
+    //
+
+    Command = Config.Command;
+    Off = (USHORT)(Command & ~(PCI_ENABLE_MEMORY_SPACE | PCI_ENABLE_IO_SPACE));
+    HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                       &Off, FIELD_OFFSET(PCI_COMMON_CONFIG, Command), sizeof(USHORT));
+    HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                       &Ones, FIELD_OFFSET(PCI_COMMON_CONFIG, u.type0.BaseAddresses[0]), sizeof(ULONG));
+    HalpPciReadConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                      &Mask, FIELD_OFFSET(PCI_COMMON_CONFIG, u.type0.BaseAddresses[0]), sizeof(ULONG));
+    HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                       &Base, FIELD_OFFSET(PCI_COMMON_CONFIG, u.type0.BaseAddresses[0]), sizeof(ULONG));
+    HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                       &Command, FIELD_OFFSET(PCI_COMMON_CONFIG, Command), sizeof(USHORT));
+    Mask &= ~0xFUL;
+    if (Mask == 0) {
+        return STATUS_NO_SUCH_DEVICE;
+    }
+
+    List = ExAllocatePoolWithTag(PagedPool,
+                                 sizeof(CM_RESOURCE_LIST) + sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR),
+                                 'cPaH');
+    if (List == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    RtlZeroMemory(List, sizeof(CM_RESOURCE_LIST) + sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR));
+    List->Count = 1;
+    List->List[0].InterfaceType = PCIBus;
+    List->List[0].BusNumber = BusNumber;
+    List->List[0].PartialResourceList.Version = 1;
+    List->List[0].PartialResourceList.Revision = 1;
+    List->List[0].PartialResourceList.Count = 2;
+    Partial = List->List[0].PartialResourceList.PartialDescriptors;
+
+    Partial->Type = CmResourceTypeMemory;
+    Partial->ShareDisposition = CmResourceShareDeviceExclusive;
+    Partial->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
+    Partial->u.Memory.Start.QuadPart = Base & ~0xFUL;
+    Partial->u.Memory.Length = ~Mask + 1;
+    Partial += 1;
+
+    Partial->Type = CmResourceTypeInterrupt;
+    Partial->ShareDisposition = CmResourceShareShared;
+    Partial->Flags = CM_RESOURCE_INTERRUPT_LEVEL_SENSITIVE;
+    Partial->u.Interrupt.Level = Config.u.type0.InterruptLine;
+    Partial->u.Interrupt.Vector = Config.u.type0.InterruptLine;
+    HalGetInterruptVector(PCIBus, BusNumber, Config.u.type0.InterruptLine, Config.u.type0.InterruptLine,
+                          &Irql, &Affinity);
+    Partial->u.Interrupt.Affinity = Affinity;
+
+    *AllocatedResources = List;
+    return STATUS_SUCCESS;
 }

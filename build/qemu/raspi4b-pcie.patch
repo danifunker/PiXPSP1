@@ -1,0 +1,74 @@
+--- a/hw/arm/bcm2838.c
++++ b/hw/arm/bcm2838.c
+@@ -12,6 +12,13 @@
+ #include "hw/arm/raspi_platform.h"
+ #include "hw/core/sysbus.h"
+ #include "hw/arm/bcm2838.h"
++#include "hw/pci/pci.h"
++#include "monitor/qdev.h"
++#include "hw/pci/pci_host.h"
++#include "hw/pci/pci_bridge.h"
++#include "hw/usb/xhci.h"
++#include "system/system.h"
++#include "system/address-spaces.h"
+ #include "trace.h"
+ 
+ #define GIC400_MAINTENANCE_IRQ      9
+@@ -209,6 +216,35 @@
+     sysbus_connect_irq(SYS_BUS_DEVICE(&ps_base->dwc2), 0,
+                        qdev_get_gpio_in(gicdev, GIC_SPI_INTERRUPT_DWC2));
+ 
++    /*
++     * PiXP: the PCI Express root complex (0xFD500000), its outbound window
++     * (0x6_00000000) and, unless -nodefaults, the USB 3 host of the board
++     * behind it, where the board has a VL805 ("vl805": its bus is vl805.0).
++     */
++    {
++        DeviceState *pcie = qdev_new("bcm2711-pcie");
++        PCIDevice *rp;
++        PCIBus *link;
++
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(pcie), &error_fatal);
++        memory_region_add_subregion_overlap(get_system_memory(), 0xfd500000,
++            sysbus_mmio_get_region(SYS_BUS_DEVICE(pcie), 0), 1);
++        memory_region_add_subregion_overlap(get_system_memory(),
++            0x600000000ULL,
++            sysbus_mmio_get_region(SYS_BUS_DEVICE(pcie), 1), 1);
++        for (int n = 0; n < 4; n++) {
++            sysbus_connect_irq(SYS_BUS_DEVICE(pcie), n,
++                qdev_get_gpio_in(gicdev, GIC_SPI_INTERRUPT_PCI_INT_A + n));
++        }
++        if (defaults_enabled()) {
++            rp = pci_find_device(PCI_HOST_BRIDGE(pcie)->bus, 0, 0);
++            link = pci_bridge_get_sec_bus(PCI_BRIDGE(rp));
++            PCIDevice *xhci = pci_new(PCI_DEVFN(0, 0), TYPE_NEC_XHCI);
++            qdev_set_id(DEVICE(xhci), g_strdup("vl805"), &error_fatal);
++            pci_realize_and_unref(xhci, link, &error_fatal);
++        }
++    }
++
+     /* Connect DMA 0-6 to the interrupt controller */
+     for (int n = GIC_SPI_INTERRUPT_DMA_0; n <= GIC_SPI_INTERRUPT_DMA_6; n++) {
+         sysbus_connect_irq(SYS_BUS_DEVICE(&ps_base->dma),
+--- a/hw/arm/Kconfig
++++ b/hw/arm/Kconfig
+@@ -365,6 +365,9 @@
+     select PL011 # UART
+     select SDHCI
+     select USB_DWC2
++    select PCI_EXPRESS
++    select PCIE_PORT
++    select USB_XHCI_NEC
+     select BCM2835_SPI
+     select BCM2835_I2C
+ 
+--- a/hw/arm/meson.build
++++ b/hw/arm/meson.build
+@@ -29,6 +29,7 @@
+ arm_common_ss.add(when: 'CONFIG_RASPI', if_true: files(
+   'bcm2836.c',
+   'bcm2838.c',
++  'bcm2711_pcie.c',
+   'raspi.c',
+   'raspi4b.c'
+ ))
