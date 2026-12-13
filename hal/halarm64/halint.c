@@ -6,8 +6,20 @@ Module Name:
 
 Abstract:
 
-    The system interrupts of the ARM64 HAL: a GIC of version 2, with the
-    lazy IRQL of this port (the 32-bit HAL's sysint.c, its GIC-400 part).
+    The system interrupts of the ARM64 HAL: a GIC of version 2 or 3, with
+    the lazy IRQL of this port (the 32-bit HAL's sysint.c, its GIC-400
+    part).
+
+    Version 3 (what a virtual machine under a hypervisor has, and QEMU's
+    virt machine with gic-version=3) differs in three places, and the rest
+    is the same code: a processor's own interrupts are in its redistributor
+    (HalpGicPrivate, halp.h), which has to be found among the others by the
+    processor's affinity and woken; the interface is system registers
+    (HalpGicAcknowledge and its neighbours here); and a shared interrupt is
+    routed, and a software interrupt sent, by affinity, not by a set of
+    processor bits. Interrupts are of group 1 throughout, as the interface
+    of group 1 is the one a guest has. No LPIs, no ITS: no message
+    signalled interrupts.
 
     IRQL is held in the PCR by the kernel (ke\arm64\irql.asm); the interrupt
     controller is not told of it. The HAL's dispatcher, which the kernel
@@ -38,6 +50,12 @@ Environment:
 
 PUCHAR HalpGicDistributor;
 PUCHAR HalpGicInterface;
+PUCHAR HalpGicPrivate[MAXIMUM_PROCESSORS];
+
+static PUCHAR HalpGicRedistributors;
+static ULONG64 HalpGicAffinity[MAXIMUM_PROCESSORS];
+
+#define HAL_GIC_V3 (HalpGicVersion == 3)
 
 KSPIN_LOCK HalpSystemInterruptLock;
 
@@ -130,6 +148,147 @@ Routine Description:
 }
 
 
+static
+VOID
+HalpGicInterfaceInitialize (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Initializes the interface of the GIC of the current processor: every
+    priority the HAL uses passes, no priority is grouped, interrupts are
+    signalled.
+
+--*/
+
+{
+
+    if (HAL_GIC_V3) {
+        _WriteStatusReg(HAL_ICC_SRE_EL1, _ReadStatusReg(HAL_ICC_SRE_EL1) | 1);
+        _WriteStatusReg(HAL_ICC_PMR_EL1, 0xF0);
+        _WriteStatusReg(HAL_ICC_BPR1_EL1, 0);
+        _WriteStatusReg(HAL_ICC_IGRPEN1_EL1, 1);
+        return;
+    }
+
+    HAL_REG(HAL_GICC_PMR) = 0xF0;
+    HAL_REG(HAL_GICC_BPR) = 0;
+    HAL_REG(HAL_GICC_CTLR) = 1;
+}
+
+#define HalpGicAcknowledge() \
+    (HAL_GIC_V3 ? (ULONG)_ReadStatusReg(HAL_ICC_IAR1_EL1) : HAL_REG(HAL_GICC_IAR))
+
+#define HalpGicEndOfInterrupt(Acknowledge) \
+    { if (HAL_GIC_V3) { _WriteStatusReg(HAL_ICC_EOIR1_EL1, (Acknowledge)); } \
+      else { HAL_REG(HAL_GICC_EOIR) = (Acknowledge); } }
+
+static
+VOID
+HalpGicSoftwareInterrupt (
+    IN ULONG Vector,
+    IN ULONG64 Affinity
+    )
+
+/*++
+
+Routine Description:
+
+    Sends a software interrupt to the processor of an affinity, on a GIC of
+    version 3.
+
+--*/
+
+{
+
+    _WriteStatusReg(HAL_ICC_SGI1R_EL1,
+                    (((Affinity >> 32) & 0xFF) << 48) |
+                    (((Affinity >> 16) & 0xFF) << 32) |
+                    (((Affinity >> 8) & 0xFF) << 16) |
+                    ((ULONG64)Vector << 24) |
+                    ((ULONG64)1 << (Affinity & 0xF)));
+}
+
+static
+BOOLEAN
+HalpGicPrivateInitialize (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Finds where the own interrupts of the current processor are (see
+    halp.h), and on a GIC of version 3 wakes the processor's redistributor
+    and puts its interrupts in group 1.
+
+Return Value:
+
+    FALSE if the processor has no redistributor among those mapped.
+
+--*/
+
+{
+
+    ULONG Number = PCR->Number;
+    ULONG64 Affinity = _ReadStatusReg(HAL_GIC_MPIDR_EL1) & 0xFF00FFFFFFUI64;
+    ULONG Packed = (ULONG)(((Affinity >> 32) & 0xFF) << 24) | (ULONG)(Affinity & 0xFFFFFF);
+    PUCHAR Frame;
+    ULONG Offset;
+    ULONG Step;
+    ULONG TypeLow;
+    ULONG Count;
+
+    HalpGicAffinity[Number] = Affinity;
+    if (!HAL_GIC_V3) {
+        HalpGicPrivate[Number] = HalpGicDistributor;
+        return TRUE;
+    }
+
+    for (Offset = 0; Offset + 2 * HAL_GICR_FRAME <= HalpGicRedistributorLength; Offset += Step) {
+        Frame = HalpGicRedistributors + Offset;
+        TypeLow = HAL_REG(Frame + HAL_GICR_TYPER);
+
+        //
+        // (A redistributor with virtual LPIs has two frames more.)
+        //
+
+        Step = ((TypeLow & 2) != 0) ? 4 * HAL_GICR_FRAME : 2 * HAL_GICR_FRAME;
+        if (HAL_REG(Frame + HAL_GICR_TYPER + 4) == Packed) {
+            HAL_REG(Frame + HAL_GICR_WAKER) = HAL_REG(Frame + HAL_GICR_WAKER) & ~2;
+            for (Count = 0; Count < 100000; Count += 1) {
+                if ((HAL_REG(Frame + HAL_GICR_WAKER) & 4) == 0) {
+                    break;
+                }
+            }
+
+            HalpGicPrivate[Number] = Frame + HAL_GICR_FRAME;
+            HAL_REG(HAL_GICD_IGROUPR(0)) = 0xFFFFFFFF;
+            
+            //
+            // (The software interrupts have enable bits here, which a GIC
+            // of version 2 does not give them: they stay enabled, as the
+            // rest of this module has them.)
+            //
+
+            HAL_REG(HAL_GICD_ICENABLER(0)) = ~(ULONG)HAL_GIC_SOFTWARE_VECTORS;
+            HAL_REG(HAL_GICD_ISENABLER(0)) = HAL_GIC_SOFTWARE_VECTORS;
+            return TRUE;
+        }
+
+        if ((TypeLow & 0x10) != 0) {
+            break;
+        }
+    }
+
+    return FALSE;
+}
+
+
 VOID
 HalpGicInterruptDispatch (
     IN PVOID Routine,
@@ -154,8 +313,8 @@ Arguments:
 {
 
     PHALP_INTERRUPT_ROUTINE Service;
-    ULONG Acknowledge = HAL_REG(HAL_GICC_IAR);
-    ULONG Vector = Acknowledge & 0x3FF;
+    ULONG Acknowledge = HalpGicAcknowledge();
+    ULONG Vector = Acknowledge & 0xFFFFFF;
     ULONG Bit;
     KIRQL OldIrql;
     KIRQL Irql;
@@ -168,7 +327,7 @@ Arguments:
 
     Bit = 1 << HAL_VECTOR_BIT(Vector);
     if ((Vector > HAL_MAXIMUM_GIC_VECTOR) || ((HalpEnabled[Vector / 32] & Bit) == 0)) {
-        HAL_REG(HAL_GICC_EOIR) = Acknowledge;
+        HalpGicEndOfInterrupt(Acknowledge);
         return;
     }
 
@@ -196,7 +355,7 @@ Arguments:
 
         PCR->InterruptRequest |= 1 << Irql;
         KiReleaseSpinLock(&HalpSystemInterruptLock);
-        HAL_REG(HAL_GICC_EOIR) = Acknowledge;
+        HalpGicEndOfInterrupt(Acknowledge);
         return;
     }
 
@@ -205,7 +364,7 @@ Arguments:
     _enable();
     Service((PVOID)Service, TrapFrame);
     _disable();
-    HAL_REG(HAL_GICC_EOIR) = Acknowledge;
+    HalpGicEndOfInterrupt(Acknowledge);
 }
 
 
@@ -254,7 +413,11 @@ Routine Description:
 
     for (Vector = 0; Vector < 16; Vector += 1) {
         if ((Unmask & (1 << Vector)) != 0) {
-            HAL_REG(HAL_GICD_SGIR) = (2 << 24) | Vector;
+            if (HAL_GIC_V3) {
+                HalpGicSoftwareInterrupt(Vector, HalpGicAffinity[Number]);
+            } else {
+                HAL_REG(HAL_GICD_SGIR) = (2 << 24) | Vector;
+            }
         }
     }
 
@@ -300,27 +463,56 @@ Return Value:
     ULONG Bank;
     ULONG Irql;
 
-    HalpGicDistributor = HalpMapEarly(HalpGicDistributorPhysical, PAGE_SIZE, TRUE);
-    HalpGicInterface = HalpMapEarly(HalpGicInterfacePhysical, PAGE_SIZE, TRUE);
-    if ((HalpGicDistributor == NULL) || (HalpGicInterface == NULL)) {
-        return FALSE;
+    if (HAL_GIC_V3) {
+
+        //
+        // The distributor with its routing registers, and the
+        // redistributors of the processors the firmware names.
+        //
+
+        Bank = ((HalpProcessorCount != 0) ? HalpProcessorCount : 1) * 4 * HAL_GICR_FRAME;
+        if (HalpGicRedistributorLength > Bank) {
+            HalpGicRedistributorLength = Bank;
+        }
+
+        HalpGicDistributor = HalpMapEarly(HalpGicDistributorPhysical, 0x10000, TRUE);
+        HalpGicRedistributors = HalpMapEarly(HalpGicRedistributorPhysical, HalpGicRedistributorLength, TRUE);
+        if ((HalpGicDistributor == NULL) || (HalpGicRedistributors == NULL)) {
+            return FALSE;
+        }
+
+        //
+        // Affinity routing first; group 1 is enabled below, with every
+        // shared interrupt in it.
+        //
+
+        HAL_REG(HAL_GICD_CTLR) = 0;
+        HAL_REG(HAL_GICD_CTLR) = 0x10;
+        if (HalpGicPrivateInitialize() == FALSE) {
+            return FALSE;
+        }
+
+    } else {
+        HalpGicDistributor = HalpMapEarly(HalpGicDistributorPhysical, PAGE_SIZE, TRUE);
+        HalpGicInterface = HalpMapEarly(HalpGicInterfacePhysical, PAGE_SIZE, TRUE);
+        if ((HalpGicDistributor == NULL) || (HalpGicInterface == NULL)) {
+            return FALSE;
+        }
+
+        HalpGicPrivateInitialize();
     }
 
     KeInitializeSpinLock(&HalpSystemInterruptLock);
-
-    //
-    // Every source disabled; the distributor and the processor's interface
-    // on, every priority let through (IRQL is not the controller's).
-    //
-
     for (Bank = 0; Bank < HAL_VECTOR_BANKS; Bank += 1) {
-        HAL_REG(HAL_GICD_ICENABLER(Bank)) = 0xFFFFFFFF;
+        HAL_REG(HAL_GICD_ICENABLER(Bank)) =
+            (HAL_GIC_V3 && (Bank == 0)) ? ~(ULONG)HAL_GIC_SOFTWARE_VECTORS : 0xFFFFFFFF;
+        if (HAL_GIC_V3 && (Bank != 0)) {
+            HAL_REG(HAL_GICD_IGROUPR(Bank)) = 0xFFFFFFFF;
+        }
     }
 
-    HAL_REG(HAL_GICD_CTLR) = 1;
-    HAL_REG(HAL_GICC_PMR) = 0xF0;
-    HAL_REG(HAL_GICC_BPR) = 0;
-    HAL_REG(HAL_GICC_CTLR) = 1;
+    HAL_REG(HAL_GICD_CTLR) = HAL_GIC_V3 ? 0x12 : 1;
+    HalpGicInterfaceInitialize();
 
     Pcr->InterruptRoutine[IRQ_VECTOR] = (PKINTERRUPT_ROUTINE)HalpGicInterruptDispatch;
     Pcr->ReservedVectors |= (1 << IRQ_VECTOR);
@@ -329,7 +521,10 @@ Return Value:
         Pcr->ReservedVectors |= (1 << Irql);
     }
 
-    HalpGicProcessor[0] = HalpGicCurrentProcessor();
+    if (!HAL_GIC_V3) {
+        HalpGicProcessor[0] = HalpGicCurrentProcessor();
+    }
+
     if (HalpGicProcessor[0] == 0) {
         HalpGicProcessor[0] = 1;
     }
@@ -403,8 +598,12 @@ Routine Description:
 
     Psr = HalpDisableInterrupts();
     KiAcquireSpinLock(&HalpSystemInterruptLock);
-    HAL_REG(HAL_GICD_ICENABLER(0)) = 0xFFFFFFFF;
-    HalpGicProcessor[Number] = HalpGicCurrentProcessor();
+    HalpGicPrivateInitialize();
+    HAL_REG(HAL_GICD_ICENABLER(0)) = HAL_GIC_V3 ? ~(ULONG)HAL_GIC_SOFTWARE_VECTORS : 0xFFFFFFFF;
+    if (!HAL_GIC_V3) {
+        HalpGicProcessor[Number] = HalpGicCurrentProcessor();
+    }
+
     if (HalpGicProcessor[Number] == 0) {
         HalpGicProcessor[Number] = (UCHAR)(1 << Number);
     }
@@ -416,9 +615,7 @@ Routine Description:
         }
     }
 
-    HAL_REG(HAL_GICC_PMR) = 0xF0;
-    HAL_REG(HAL_GICC_BPR) = 0;
-    HAL_REG(HAL_GICC_CTLR) = 1;
+    HalpGicInterfaceInitialize();
     Pcr->InterruptRoutine[IRQ_VECTOR] = (PKINTERRUPT_ROUTINE)HalpGicInterruptDispatch;
     Pcr->ReservedVectors |= (1 << IRQ_VECTOR);
     for (Irql = DISPATCH_LEVEL + 1; Irql <= HIGH_LEVEL; Irql += 1) {
@@ -537,7 +734,11 @@ Return Value:
     HalpEnabled[Irq / 32] |= Bit;
     HAL_REG8(HAL_GICD_IPRIORITYR(Irq)) = HalpGicPriority(Irql);
     if (Irq >= HAL_GIC_FIRST_SPI) {
-        HAL_REG8(HAL_GICD_ITARGETSR(Irq)) = HalpGicProcessor[0];
+        if (HAL_GIC_V3) {
+            *(volatile ULONG64 *)HAL_GICD_IROUTER(Irq) = HalpGicAffinity[0];
+        } else {
+            HAL_REG8(HAL_GICD_ITARGETSR(Irq)) = HalpGicProcessor[0];
+        }
         Configuration = HAL_REG(HAL_GICD_ICFGR(Irq / 16)) & ~(2 << ((Irq % 16) * 2));
         if (InterruptMode == Latched) {
             Configuration |= 2 << ((Irq % 16) * 2);
@@ -628,7 +829,11 @@ Arguments:
 
     for (Number = 0; (Number < MAXIMUM_PROCESSORS) && (Mask != 0); Number += 1, Mask >>= 1) {
         if ((Mask & 1) != 0) {
-            Targets |= HalpGicProcessor[Number];
+            if (HAL_GIC_V3) {
+                HalpGicSoftwareInterrupt(HAL_IPI_VECTOR, HalpGicAffinity[Number]);
+            } else {
+                Targets |= HalpGicProcessor[Number];
+            }
         }
     }
 

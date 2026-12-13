@@ -40,7 +40,7 @@ hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$HE
 put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
 for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
 # (and drivers built since the source of the kernel test was made)
-for f in pixpnvme.sys; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+for f in pixpnvme.sys usbuhci.sys e100bex.sys; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 mkdir -p "$S/system32"
 put "$I/usetup.exe" system32/smss.exe
 put "$I/ntdll.dll" system32/ntdll.dll

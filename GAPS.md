@@ -3749,4 +3749,17 @@ Open:
   firmware starts from it and text setup runs to its restart on it. Not there: more than one namespace or
   queue, a crash dump through it, power states, disks beyond 2 TB (READ CAPACITY (10)), and the hive of
   text setup is the 32-bit port's with `drivers\inf\arm64\setupreg.reg` merged by mkdisk, not built.
+- **A GIC of version 3 in the ARM64 HAL (2026-12-13).** halint.c, halacpi.c: the redistributors from the
+  MADT, the interface in system registers, routing and software interrupts by affinity. An installed
+  system starts to the desktop on four processors in QEMU `virt,gic-version=3` (emulated). Not there:
+  LPIs and the ITS (no message signalled interrupts on either version), a second range of
+  redistributors, a GIC whose non-secure view shifts the priorities (a board with EL3; a guest sees
+  none), and a run under a hypervisor.
+- **The network adapter receives in an unchanged QEMU**: e100bex took a received frame only with the
+  end-of-frame and fetch bits beside its count, which QEMU's i8255x does not write
+  (`build/qemu/eepro100-rfd-eof.patch` made it); mp_def.h takes the count without them now, and the
+  patch is out of the project's QEMU source (to be rebuilt and shown).
+- **XP's UHCI driver is built and a base driver** (usbuhci.sys: what UTM's "USB 2.0" gives a keyboard
+  beside the EHCI); not run yet. USB 3 on `virt` is open: bcmusb finds its xHCI by the HAL's bus data,
+  which is the Pi's way; under the PCI driver it has to start from the resources of its device.
 

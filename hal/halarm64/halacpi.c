@@ -56,6 +56,8 @@ PHYSICAL_ADDRESS HalpGicDistributorPhysical;
 PHYSICAL_ADDRESS HalpGicInterfacePhysical;
 PHYSICAL_ADDRESS HalpUartPhysical;
 ULONG HalpGicVersion;
+PHYSICAL_ADDRESS HalpGicRedistributorPhysical;
+ULONG HalpGicRedistributorLength;
 ULONG HalpTimerVector;
 BOOLEAN HalpTimerLatched;
 BOOLEAN HalpPsciUseHvc;
@@ -313,6 +315,19 @@ Routine Description:
 
             HalpGicDistributorPhysical.QuadPart = *(ULONG64 UNALIGNED *)(Entry + 8);
             HalpGicVersion = Entry[20];
+
+        } else if ((Entry[0] == 0x0e) && (Entry[1] >= 16) &&
+                   (HalpGicRedistributorPhysical.QuadPart == 0)) {
+
+            //
+            // The redistributors of a GIC of version 3, one after the
+            // other: the first range of them (a machine with more
+            // processors than a range holds has a second, which is not
+            // taken).
+            //
+
+            HalpGicRedistributorPhysical.QuadPart = *(ULONG64 UNALIGNED *)(Entry + 4);
+            HalpGicRedistributorLength = *(ULONG UNALIGNED *)(Entry + 12);
         }
 
         Offset += Entry[1];
@@ -473,9 +488,23 @@ Return Value:
         HalpUart = HalpMapEarly(HalpUartPhysical, PAGE_SIZE, TRUE);
     }
 
+    //
+    // The version of the GIC, where the table leaves it open: 3 if there
+    // are redistributors, else 2. Version 4 is version 3 to this HAL.
+    //
+
+    if (HalpGicVersion == 0) {
+        HalpGicVersion = (HalpGicRedistributorPhysical.QuadPart != 0) ? 3 : 2;
+    }
+
+    if (HalpGicVersion > 3) {
+        HalpGicVersion = 3;
+    }
+
     return (BOOLEAN)((HalpGicDistributorPhysical.QuadPart != 0) &&
-                     (HalpGicInterfacePhysical.QuadPart != 0) &&
-                     (HalpGicVersion <= 2) &&
+                     ((HalpGicVersion == 3) ?
+                         (HalpGicRedistributorPhysical.QuadPart != 0) :
+                         (HalpGicInterfacePhysical.QuadPart != 0)) &&
                      (HalpTimerVector != 0));
 }
 

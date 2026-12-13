@@ -54,12 +54,48 @@ extern PUCHAR HalpGicInterface;
 
 #define HAL_GICD_CTLR           (HalpGicDistributor + 0x000)
 #define HAL_GICD_TYPER          (HalpGicDistributor + 0x004)
-#define HAL_GICD_ISENABLER(n)   (HalpGicDistributor + 0x100 + 4 * (n))
-#define HAL_GICD_ICENABLER(n)   (HalpGicDistributor + 0x180 + 4 * (n))
-#define HAL_GICD_IPRIORITYR(i)  (HalpGicDistributor + 0x400 + (i))
+
+//
+// The registers of a processor's own interrupts (those below 32): of a GIC
+// of version 2 each processor sees its own in the distributor; a GIC of
+// version 3 has them in the processor's redistributor, in a frame laid out
+// as the distributor is. HalpGicPrivate has the base of either, for each
+// processor.
+//
+
+extern PUCHAR HalpGicPrivate[MAXIMUM_PROCESSORS];
+
+#define HAL_GIC_BANK(Private)   ((Private) ? HalpGicPrivate[PCR->Number] : HalpGicDistributor)
+#define HAL_GICD_IGROUPR(n)     (HAL_GIC_BANK((n) == 0) + 0x080 + 4 * (n))
+#define HAL_GICD_ISENABLER(n)   (HAL_GIC_BANK((n) == 0) + 0x100 + 4 * (n))
+#define HAL_GICD_ICENABLER(n)   (HAL_GIC_BANK((n) == 0) + 0x180 + 4 * (n))
+#define HAL_GICD_IPRIORITYR(i)  (HAL_GIC_BANK((i) < 32) + 0x400 + (i))
 #define HAL_GICD_ITARGETSR(i)   (HalpGicDistributor + 0x800 + (i))
-#define HAL_GICD_ICFGR(n)       (HalpGicDistributor + 0xC00 + 4 * (n))
+#define HAL_GICD_ICFGR(n)       (HAL_GIC_BANK((n) < 2) + 0xC00 + 4 * (n))
 #define HAL_GICD_SGIR           (HalpGicDistributor + 0xF00)
+#define HAL_GICD_IROUTER(i)     (HalpGicDistributor + 0x6000 + 8 * (i))
+
+//
+// A GIC of version 3: the redistributor of a processor (two frames of 64
+// KB, the second with its own interrupts), and the interface, which is
+// system registers.
+//
+
+#define HAL_GICR_FRAME          0x10000
+#define HAL_GICR_WAKER          0x14
+#define HAL_GICR_TYPER          0x08
+
+#define HAL_ICC_PMR_EL1         ARM64_SYSREG(3, 0, 4, 6, 0)
+#define HAL_ICC_SGI1R_EL1       ARM64_SYSREG(3, 0, 12, 11, 5)
+#define HAL_ICC_IAR1_EL1        ARM64_SYSREG(3, 0, 12, 12, 0)
+#define HAL_ICC_EOIR1_EL1       ARM64_SYSREG(3, 0, 12, 12, 1)
+#define HAL_ICC_BPR1_EL1        ARM64_SYSREG(3, 0, 12, 12, 3)
+#define HAL_ICC_SRE_EL1         ARM64_SYSREG(3, 0, 12, 12, 5)
+#define HAL_ICC_IGRPEN1_EL1     ARM64_SYSREG(3, 0, 12, 12, 7)
+#define HAL_GIC_MPIDR_EL1       ARM64_SYSREG(3, 0, 0, 0, 5)
+
+extern PHYSICAL_ADDRESS HalpGicRedistributorPhysical;
+extern ULONG HalpGicRedistributorLength;
 
 #define HAL_GICC_CTLR           (HalpGicInterface + 0x00)
 #define HAL_GICC_PMR            (HalpGicInterface + 0x04)
