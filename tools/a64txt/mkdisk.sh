@@ -9,7 +9,8 @@
 # the disk: text setup puts it there. The catalogs are made again, the INFs of the source being newer than
 # those the kernel test signed.
 #   tools/a64txt/mkdisk.sh          makes the disk and tmp/a64txt/qemu.cmd
-#   A64TXT_MB=7200 ...              the size of the partition (4096)
+#   A64TXT_MB=1022 ...              the size of the partition (4096)
+#   A64TXT_DISK_MB=8192 ...         the size of the disk (the partition and its table)
 #   A64TXT_DISK=nvme ...            the disk on an NVM Express controller, and no other
 #   A64TXT_MACHINE=standard ...     a GIC of version 3, four processors, EHCI and UHCI for the keyboard
 #   A64TXT_UNATTENDED=0 ...         an answer file that asks every question (default: none asked)
@@ -87,9 +88,11 @@ else
 fi
 mkdir -p "$T/src/EFI/BOOT"; cp "$I/setupldr.efi" "$T/src/EFI/BOOT/BOOTAA64.EFI" || exit 1
 rm -f "$D"
-# (A64TXT_MB: the size of the partition in megabytes, 4096 unless given)
-MB=${A64TXT_MB:-4096}; SECTORS=$((MB * 2048))
-truncate -s $((MB + 2))M "$D" || exit 1
+# (A64TXT_MB: the size of the partition in megabytes, 4096 unless given; A64TXT_DISK_MB: that of the disk,
+# where it is to have room beyond the partition: for a second partition text setup makes)
+MB=${A64TXT_MB:-4096}; SECTORS=$((MB * 2048)); DISK_MB=${A64TXT_DISK_MB:-$((MB + 2))}
+[ $DISK_MB -ge $((MB + 2)) ] || { echo "a64txt: A64TXT_DISK_MB is less than the partition and its table"; exit 1; }
+truncate -s ${DISK_MB}M "$D" || exit 1
 printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=%s, type=c, bootable\n' $SECTORS | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
 mformat -i "$D@@1M" -F -T $SECTORS -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
 for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" ::/ || exit 1; done

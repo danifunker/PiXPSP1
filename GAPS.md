@@ -3779,4 +3779,15 @@ Open:
   receive patch) ran to the desktop: 47 installs, none blocked, an address by DHCP, the keyboard typing.
   (A slip on the way: the acknowledge value of a GIC of version 2 lost its mask in the version 3
   change, and interprocessor interrupts from any processor but the first were dropped.)
+- **The setup card is 1 GB, and Windows goes on a second partition text setup makes (the user,
+  2026-12-13: as on the 32-bit port).** `tools/pi4/mksetupcard.sh` makes a FAT32 partition of 1022 MB
+  (the firmware, the loader, the setup source: 427 MB free) and leaves the rest of the card. In text
+  setup: the unpartitioned space, C, Enter, then the new partition, Enter, and the file system. Seen in
+  QEMU `virt` (NVMe) and on QEMU's Pi 4 (the SD card, the firmware starting the loader): the partition
+  made (XP makes it a logical drive of an extended partition), formatted NTFS (quick), the copy,
+  BOOT.INI on the first partition naming partition(2), the loader reading NTFS, ntfs.sys mounting the
+  system volume, GUI setup started from it. Not run to its end there: the wizard was not driven on the
+  NTFS installation, and chkdsk, format.com, compression and EFS on ARM64 are not looked at. Unattended
+  setup makes no second partition (AutoPartition takes an existing one with room; the first one has
+  none now, so an unattended card needs the larger first partition: PI4_CARD_MB).
 
