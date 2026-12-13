@@ -3708,6 +3708,10 @@ Open:
   start it.
 - **The system partition is the partition setup was started from** (sppart3.c): right for a card or a
   disk that carries its own setup source; a setup from other media onto another disk is not thought of.
-- **Not tried on the Pi 4 machine**: the firmware starting `setupldr.efi`, bcmvideo and bcmusb in text
-  setup, the SD card as the target.
-
+- **Done on QEMU's Pi 4 (2026-12-13)**: the text setup disk as an SD card (8 GB), the firmware starting
+  `setupldr.efi`, bcmvideo and bcmemmc in text setup (351 s to the restart), GUI setup (38 minutes),
+  the desktop of Administrator; the SD controller, keyboard, pointer and sound installed by setup, 26
+  installs, none blocked, no question at the first logon. Not shown there: any key or pointer (QEMU
+  has no USB controller of the Pi, so only the unattended way), the network adapters, and a board.
+  The card is made by hand from `tools/a64txt/mkdisk.sh`'s disk; a card for a board also needs the
+  GPU firmware files and config.txt (`tools/pi4/mkcard.sh` has them for the pre-installed card).
