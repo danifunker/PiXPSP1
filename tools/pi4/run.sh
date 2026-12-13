@@ -5,7 +5,11 @@
 T=$PIXP_BUILD/tmp/pi4; n=$1; shift
 [ "$(pgrep -c qemu-system)" -ge 2 ] && { echo "two emulators already run"; exit 1; }
 rm -f $T/ser.log $T/mon.sock
-qemu-system-aarch64 -M raspi4b -kernel $PIXP_BUILD/work64/RASPI/obj/arcfw64.bin \
+# the project's own QEMU where it is built (build/qemu/README: it has the PCI Express bridge of the board and a USB 3
+# host behind it, bus vl805.0), else the system's; PI4_QEMU names another
+QEMU=${PI4_QEMU:-$PIXP_BUILD/qemu-slirp/build/qemu-system-aarch64}
+[ -x "$QEMU" ] && QEMU="$QEMU -L /usr/local/share/qemu" || QEMU=qemu-system-aarch64
+$QEMU -M raspi4b -kernel $PIXP_BUILD/work64/RASPI/obj/arcfw64.bin \
   -drive if=sd,format=raw,file=$T/sd.img -serial file:$T/ser.log -display none \
   -monitor unix:$T/mon.sock,server,nowait -no-reboot "$@" > $T/qemu.out 2>&1 &
 p=$!; echo $p > $T/qemu.pid

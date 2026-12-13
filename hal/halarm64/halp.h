@@ -140,6 +140,13 @@ HalpInitializePci (
     VOID
     );
 
+NTSTATUS
+HalpPciAssignSlotResources (
+    IN ULONG BusNumber,
+    IN ULONG SlotNumber,
+    OUT PCM_RESOURCE_LIST *AllocatedResources
+    );
+
 ULONG
 HalpPciReadConfig (
     IN ULONG Bus,

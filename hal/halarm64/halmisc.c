@@ -399,7 +399,8 @@ Routine Description:
     Reads the targeted device to determine its required resources and
     assigns them: the PCI driver does this for the devices of the PCI bus
     (it takes the entry of the HAL's dispatch table for it); the HAL itself
-    has no slot to assign resources to.
+    has no slot to assign resources to, but for the PCI bus of a Raspberry
+    Pi 4 (HalpPciAssignSlotResources).
 
 --*/
 
@@ -408,10 +409,16 @@ Routine Description:
     UNREFERENCED_PARAMETER(DriverClassName);
     UNREFERENCED_PARAMETER(DriverObject);
     UNREFERENCED_PARAMETER(DeviceObject);
-    UNREFERENCED_PARAMETER(BusType);
-    UNREFERENCED_PARAMETER(BusNumber);
-    UNREFERENCED_PARAMETER(SlotNumber);
-    UNREFERENCED_PARAMETER(AllocatedResources);
+
+    //
+    // (The Raspberry Pi 4: its PCI bus is not the PCI driver's, and the
+    // port driver of the USB host asks here for what the firmware gave its
+    // controller.)
+    //
+
+    if (HalpRaspberryPi && (BusType == PCIBus)) {
+        return HalpPciAssignSlotResources(BusNumber, SlotNumber, AllocatedResources);
+    }
 
     return STATUS_NOT_SUPPORTED;
 }

@@ -127,7 +127,7 @@ Return Value:
 --*/
 
 {
-    ULONG Registers;
+    ULONG_PTR Registers;
     ULONG Start;
 
     if (FwBcm2711 && PcieInitialize(&Registers)) {

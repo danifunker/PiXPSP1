@@ -3715,3 +3715,29 @@ Open:
   has no USB controller of the Pi, so only the unattended way), the network adapters, and a board.
   The card is made by hand from `tools/a64txt/mkdisk.sh`'s disk; a card for a board also needs the
   GPU firmware files and config.txt (`tools/pi4/mkcard.sh` has them for the pre-installed card).
+
+## ARM64: the USB of the Pi 4, and what the virtualization target lacks (2026-12-13)
+
+- **The USB 3 host of the Pi 4 runs, in an emulator of our own making.** QEMU's raspi4b has the OTG core
+  (the USB-C socket) and not the PCI Express bridge with the VL805 of the USB-A sockets. Both are tried:
+  - the OTG core: `tools/pi4/run.sh N -device usb-kbd -device usb-mouse` (the rig had never attached a
+    device; "no controller in QEMU" in older notes was wrong). Keyboard and pointer in Windows, text setup
+    and the wizard of GUI setup from the keyboard.
+  - the xHCI: `build/qemu/bcm2711_pcie.c` and `raspi4b-pcie.patch` add the root complex of the BCM2711 and
+    an xHCI behind it to the project's QEMU (`build/qemu/README`); `-device usb-kbd,bus=vl805.0`. With it
+    the 64-bit firmware took the window at its 32-bit address (an exception; pcie.c gives the address of
+    the processor now), and the ARM64 HAL had no PCI on the Pi at all: halpci.c has the bridge's
+    configuration space (bus 0 its own registers, the link through the index), the translation of the
+    window and HalAssignSlotResources for the port driver, as the 32-bit HAL. Keyboard and pointer in
+    Windows through xhci.c.
+  Not shown by this: the VL805 itself (the model's controller is NEC's: the firmware load through the
+  mailbox, the VL805's quirks), spread spectrum and link training, and the 32-bit port on this model.
+- **The virtualization target is the rig's machine only (the user, 2026-12-13: Pi 4 and ARM64
+  virtualization with standard UTM / QEMU are the two targets).** What `tools/a64krn` and `tools/a64txt`
+  run is QEMU `virt` with an LSI 53C810 (and a second, VirtIO copy of the disk for the firmware to start
+  from: EDK2 has no driver of the 53C810), OHCI, an i8255x that receives only in the patched QEMU, AC97,
+  ramfb, a GICv2, and an emulated processor. A standard machine has none of the first three. Open: a
+  boot disk the firmware and XP both read (NVMe first), xHCI on `virt` (xhci.c is there), a network
+  adapter of unpatched QEMU, a GICv3 in the HAL, a run under a hypervisor (KVM or Apple's; neither can
+  run on the build machine), virtio-gpu without ramfb.
+
