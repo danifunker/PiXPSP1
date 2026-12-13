@@ -10,6 +10,7 @@
 # those the kernel test signed.
 #   tools/a64txt/mkdisk.sh          makes the disk and tmp/a64txt/qemu.cmd
 #   A64TXT_DISK=nvme ...            the disk on an NVM Express controller, and no other
+#   A64TXT_MACHINE=standard ...     a GIC of version 3, four processors, EHCI and UHCI for the keyboard
 #   A64TXT_UNATTENDED=0 ...         an answer file that asks every question (default: none asked)
 # The answer file carries the product key (pixp-build/productkey.txt): it is never printed, and the disk is
 # not to leave this machine.
@@ -97,5 +98,13 @@ rm -rf "$T/src"
 if [ "${A64TXT_DISK:-}" = nvme ] && [ -f "$T/qemu.cmd" ]; then
     perl -0pi -e 's/-drive if=none,id=d0,\S*readonly=on\s+-device virtio-blk-pci,drive=d0\s*(\\\n)?\s*//; s/-device lsi53c810,id=scsi0\s+-device scsi-hd,drive=d1,bus=scsi0\.0/-device nvme,drive=d1,serial=PIXP0001/' "$T/qemu.cmd"
     grep -q "device nvme" "$T/qemu.cmd" || { echo "a64txt: qemu.cmd has no disk to put on NVMe"; exit 1; }
+fi
+# A64TXT_MACHINE=standard: nearer to what stock QEMU and UTM give a virtual machine than the kernel test's: a
+# GIC of version 3, four processors, 2 GB, and the keyboard and tablet behind an EHCI with its UHCI companions
+# (UTM's "USB 2.0"); with A64TXT_DISK=nvme the disk is NVMe alone. The network adapter stays the i8255x, the
+# display ramfb, the sound AC97.
+if [ "${A64TXT_MACHINE:-}" = standard ] && [ -f "$T/qemu.cmd" ]; then
+    perl -0pi -e 's/-M virt(?![,\w])/-M virt,gic-version=3/; s/-m 1024/-m 2048 -smp 4/; s/-device pci-ohci,id=usb0/-device ich9-usb-ehci1,id=usb0 -device ich9-usb-uhci1,masterbus=usb0.0,firstport=0,multifunction=on -device ich9-usb-uhci2,masterbus=usb0.0,firstport=2 -device ich9-usb-uhci3,masterbus=usb0.0,firstport=4/' "$T/qemu.cmd"
+    grep -q "gic-version=3" "$T/qemu.cmd" && grep -q "ich9-usb-ehci1" "$T/qemu.cmd" || { echo "a64txt: qemu.cmd not made a standard machine"; exit 1; }
 fi
 echo "a64txt: $D ($(du -h "$D" | cut -f1) on disk)"
