@@ -3760,6 +3760,12 @@ Open:
   (`build/qemu/eepro100-rfd-eof.patch` made it); mp_def.h takes the count without them now, and the
   patch is out of the project's QEMU source (to be rebuilt and shown).
 - **XP's UHCI driver is built and a base driver** (usbuhci.sys: what UTM's "USB 2.0" gives a keyboard
-  beside the EHCI); not run yet. USB 3 on `virt` is open: bcmusb finds its xHCI by the HAL's bus data,
-  which is the Pi's way; under the PCI driver it has to start from the resources of its device.
+  beside the EHCI); hccoin.dll, the co-installer text setup copies with an EHCI, is built too (text
+  setup stopped for want of it).
+- **USB 3 on `virt`: the keyboard port driver takes the xHCI there as on the Pi 4**, by the HAL's bus
+  data and HalAssignSlotResources (which answers for any PCI bus now), not as the Plug and Play driver
+  of the controller: a keyboard on QEMU's qemu-xhci types in Windows. The PCI driver still lists the
+  controller; `pixpxhci.inf` names it and installs no driver, so that nothing asks for one. Open:
+  bcmusb as the function driver of the device (its resources from the start request, removal,
+  power), USB devices other than keyboards, pointers, hubs and what usbbus.c hands to XP's drivers.
 

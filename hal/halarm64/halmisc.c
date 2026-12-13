@@ -411,12 +411,12 @@ Routine Description:
     UNREFERENCED_PARAMETER(DeviceObject);
 
     //
-    // (The Raspberry Pi 4: its PCI bus is not the PCI driver's, and the
-    // port driver of the USB host asks here for what the firmware gave its
-    // controller.)
+    // (The port driver of the USB host asks here for what the firmware gave
+    // its controller: on a Raspberry Pi 4, whose PCI bus is not the PCI
+    // driver's, and for the xHCI of a virtual machine.)
     //
 
-    if (HalpRaspberryPi && (BusType == PCIBus)) {
+    if (BusType == PCIBus) {
         return HalpPciAssignSlotResources(BusNumber, SlotNumber, AllocatedResources);
     }
 
