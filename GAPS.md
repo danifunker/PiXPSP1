@@ -3687,10 +3687,11 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
 `tools/a64txt/mkdisk.sh` makes a disk that starts it in QEMU `virt`, and text setup goes from "Welcome to
 Setup" through the licence, the partition list, the file copy and the hives to "Restarting computer".
 Open:
-- **The second half has not run**: the disk text setup left has not been started into GUI setup yet.
-- **No boot entry**: text setup says it cannot add one (ARM64 has no firmware variables) and goes on.
-  The loader takes \WINDOWS of its own partition when there is no BOOT.INI; text setup should write
-  one, as on x86.
+- **The second half is being run**: the disk text setup leaves starts into GUI setup in `virt`
+  (unattended); see `ARM64.md` for how far it has been seen to go.
+- **The boot entry is BOOT.INI** on the system partition (`SpArm64WriteBootIni`, spboot.c): one line per
+  selection the boot variables hold, no signature() names, no merge with a BOOT.INI that was there
+  (ARM64 has no firmware variables for it, and nothing reads the old file as the x86 code does).
 - **441 files of the lists are not in the source** (unbuilt or with names unresolved): left out of the
   copy and listed, `tmp/a64txt/SETUP-GAPS.txt`, as the 32-bit card's are.
 - **setupdd.sys has four names unresolved**, the cabinet writer (FCICreate, FCIAddFile, FCIFlushCabinet,

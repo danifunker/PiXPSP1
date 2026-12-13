@@ -14,9 +14,10 @@
 #   [Map.Mouse]                 no mouse in the hardware description is the mouse "none" (a line XP has for
 #                               x86 alone; a USB mouse is found by Plug and Play, and text setup then
 #                               compared the name it had not found: STOP 1E in SpDetectMouse)
-#   [SystemPartitionFiles]      the loader, osloader.efi; its line of the file list renames it to the name the
-#                               firmware starts, BOOTAA64.EFI (text setup puts
+#   [SystemPartitionFiles]      the loader, osloader.efi, copied under the name the firmware starts,
+#                               BOOTAA64.EFI (the third field of the line; text setup puts
 #                               these files in \EFI\BOOT of the system partition, sputil.c)
+#   [WinntDirectories]          SysWOW64
 #   the files                   symc810.sys, efifb.sys and osloader.efi in the lists text setup copies by
 # The hardware identifiers of these devices are in [HardwareIdsDatabase] already.
 use strict;
@@ -51,15 +52,33 @@ section(\$t, 'Keyboard.Load', ['kbdhid = kbdhid.sys']);
 section(\$t, 'Display.Load', ['efifb = efifb.sys']);
 section(\$t, 'Map.Mouse', ['none     = "NO MOUSE"']);
 section(\$t, 'Display', ['efifb    = "UEFI Frame Buffer",files.efifb']);
-section(\$t, 'SystemPartitionFiles', ['osloader.efi,""'], sub { 0 });
+section(\$t, 'SystemPartitionFiles', ['osloader.efi,"",BOOTAA64.EFI'], sub { 0 });
 $t =~ s/^(\[files\.pci\]\r?\n)/[files.efifb]\r\nefifb.sys,4\r\n\r\n$1/mi or die "xptxt64: no [files.pci]\n" unless $t =~ /^\[files\.efifb\]/mi;
 spit($sif, $t);
+
+# the directory of the 32-bit DLLs of a 64-bit system (the lines XP's layout has for its 64-bit platforms):
+# the session manager makes its second directory of known DLLs from it, and ends without it (C0000034)
+for my $f ($sif, $layout) {
+    my $x = slurp($f);
+    section(\$x, 'WinntDirectories', ['82 = SysWOW64']);
+    spit($f, $x);
+}
+
+# the base drivers are copied to every new system, whatever hardware text setup ran on: their lines of the
+# file list say "always" (0) where the 32-bit port's left the copy to the hardware text setup found
+for my $f ($sif, $layout) {
+    my $x = slurp($f);
+    for my $d (qw(bcmusb.sys bcmvideo.sys kbdclass.sys mouclass.sys pci.sys)) {
+        $x =~ s/^(\Q$d\E\s*=\s*1,,,,,,[^,]*,4),[^,]*,[^,]*,/$1,0,0,/mi;
+    }
+    spit($f, $x);
+}
 
 # the two files, in the layout and in the copy of it txtsetup.sif begins with
 for my $f ($sif, $layout) {
     my $x = slurp($f);
     unless ($x =~ /^symc810\.sys\s*=/mi) {
-        $x =~ s/^(bcmvideo\.sys\s*=.*\r?\n)/$1symc810.sys  = 1,,,,,,4_,4,1,,,1,4\r\nefifb.sys    = 1,,,,,,3_,4,1,,,1,4\r\nosloader.efi = 1,,,,,,_x,,3,3,BOOTAA64.EFI\r\n/mi
+        $x =~ s/^(bcmvideo\.sys\s*=.*\r?\n)/$1symc810.sys  = 1,,,,,,4_,4,0,0,,1,4\r\nefifb.sys    = 1,,,,,,3_,4,0,0,,1,4\r\nosloader.efi = 1,,,,,,_x,,3,3\r\n/mi
             or die "xptxt64: no line of bcmvideo.sys in $f\n";
     }
     spit($f, $x);

@@ -1,0 +1,106 @@
+#ntdiff nt/base/ntsetup/textmode/kernel/spboot.c
+#crlf
+=1 1 287
++#if defined(_ARM64_)
++
++BOOLEAN
++SpArm64WriteBootIni(
+=1 970 7
++    Writes the boot selections to BOOT.INI on the system partition (ARM64).
++
++    The firmware of an ARM64 machine of this port keeps no boot selections
++    for Windows: the loader (osloader.efi, started as \EFI\BOOT\BOOTAA64.EFI)
++    reads BOOT.INI on the partition it was started from, as the loader of a
++    PC does, and offers its menu. The selections are those the boot
++    variables hold, the new installation first: its partition and directory
++    are the default.
+=1 181 3
++    TRUE if the file was written.
+=1 914 4
++    UNICODE_STRING UnicodeString;
++    OBJECT_ATTRIBUTES Obja;
++    IO_STATUS_BLOCK IoStatusBlock;
++    HANDLE Handle;
++    NTSTATUS Status;
++    PWSTR Path;
++    PCHAR Text;
++    ULONG Length;
++    ULONG Component;
++
++    if ((NtBootDevicePath == NULL) ||
++        (BootVars[OSLOADPARTITION] == NULL) || (BootVars[OSLOADPARTITION][0] == NULL) ||
++        (BootVars[OSLOADFILENAME] == NULL) || (BootVars[OSLOADFILENAME][0] == NULL)) {
+=1 3352 4
++    // The text: the lines of at most as many selections as fit.
++    //
++
++    Text = SpMemAlloc(8192);
++    Length = (ULONG)sprintf(Text,
++                            "[boot loader]\r\ntimeout=%u\r\ndefault=%ws%ws\r\n[operating systems]\r\n",
++                            Timeout,
++                            BootVars[OSLOADPARTITION][0],
++                            BootVars[OSLOADFILENAME][0]);
++
++    for (Component = 0;
++         (BootVars[OSLOADPARTITION][Component] != NULL) &&
++         (BootVars[OSLOADFILENAME][Component] != NULL) &&
++         (Length < 8192 - 1024);
++         Component += 1) {
++
++        Length += (ULONG)sprintf(Text + Length,
++                                 "%ws%ws=\"%ws\"",
++                                 BootVars[OSLOADPARTITION][Component],
++                                 BootVars[OSLOADFILENAME][Component],
++                                 ((BootVars[LOADIDENTIFIER] != NULL) &&
++                                  (BootVars[LOADIDENTIFIER][Component] != NULL)) ?
++                                     BootVars[LOADIDENTIFIER][Component] : L"Windows");
++
++        if ((BootVars[OSLOADOPTIONS] != NULL) &&
++            (BootVars[OSLOADOPTIONS][Component] != NULL) &&
++            (BootVars[OSLOADOPTIONS][Component][0] != 0)) {
++            Length += (ULONG)sprintf(Text + Length, " %ws", BootVars[OSLOADOPTIONS][Component]);
++        }
++        Length += (ULONG)sprintf(Text + Length, "\r\n");
++    }
++
++    Path = SpMemAlloc((wcslen(NtBootDevicePath) + sizeof("\\BOOT.INI")) * sizeof(WCHAR));
++    wcscpy(Path, NtBootDevicePath);
++    wcscat(Path, L"\\BOOT.INI");
++    INIT_OBJA(&Obja, &UnicodeString, Path);
++
++    Status = ZwCreateFile(&Handle,
++                          FILE_GENERIC_WRITE,
++                          &Obja,
++                          &IoStatusBlock,
+=1 3109 4 -2
++                          FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE,
++                          NULL,
++                          0);
++
++    if (NT_SUCCESS(Status)) {
++        Status = ZwWriteFile(Handle, NULL, NULL, NULL, &IoStatusBlock, Text, Length, NULL, NULL);
++        ZwClose(Handle);
++    }
++
++    if (!NT_SUCCESS(Status)) {
++        KdPrintEx((DPFLTR_SETUP_ID, DPFLTR_ERROR_LEVEL, "SETUP: BOOT.INI not written to %ws (%lx)\n", Path, Status));
++    }
++
++    SpMemFree(Path);
++    SpMemFree(Text);
++    return (BOOLEAN)NT_SUCCESS(Status);
++}
+=1 161 3
+=1 288 32
++#if defined(_ARM64_)
++
++        //
++        // (ARM64: no variables of the firmware, BOOT.INI on the system
++        // partition.)
+=1 484 3
++            if (OldBootVars[i] != NULL) {
+=1 343 3
++        }
++        return SpArm64WriteBootIni();
+=1 161 3
+=1 320 4270
