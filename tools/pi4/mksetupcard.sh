@@ -18,7 +18,7 @@ R=$(cd "$HERE/../.." && pwd)
 W6=$PIXP_BUILD/work64/RASPI
 OUT=${1:-$PIXP_BUILD/tmp/pi4/setupcard.img}
 [ -f "$W6/obj/arcfw64.bin" ] || { echo "pi4: no obj/arcfw64.bin (build/make-arcfw64.sh)"; exit 1; }
-for f in start4.elf fixup4.dat; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
+for f in start4.elf fixup4.dat bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
 A64TXT_MB=${PI4_CARD_MB:-1022} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | tail -1 || exit 1
 S=$PIXP_BUILD/tmp/a64txt/disk.img
 [ -f "$S" ] || { echo "pi4: mkdisk.sh made no disk"; exit 1; }
@@ -28,7 +28,12 @@ D="$OUT@@1M"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # config.txt: the template of the 32-bit card with the 64-bit firmware named, and where it is loaded said
 # outright (the firmware of the GPU has put 64-bit kernels at 0x80000 and at 0x200000 over the years)
-sed 's/^arm_64bit=0/arm_64bit=1/; s/^kernel=arcfw\.bin/kernel=arcfw64.bin\nkernel_address=0x80000/; s/(ARM32)/(ARM64)/' "$R/sdcard/config.txt" > "$T/config.txt"
+sed 's/^arm_64bit=0/arm_64bit=1/; s/^kernel=arcfw\.bin/kernel=arcfw64.bin\nkernel_address=0x80000\ninitial_turbo=0/; s/(ARM32)/(ARM64)/' "$R/sdcard/config.txt" > "$T/config.txt"
 grep -q '^arm_64bit=1' "$T/config.txt" && grep -q '^kernel=arcfw64.bin' "$T/config.txt" || { echo "pi4: config.txt not made 64-bit"; exit 1; }
+# (the device trees of the BCM2711 boards: the firmware of the GPU did not start a 64-bit kernel on the user's
+# Pi 4 without one, 2026-12-13: the rainbow, and not one instruction of arcfw64.bin run. Circle, which starts
+# 64-bit programs on these boards, lists them as needed, and has kernel_address and initial_turbo=0 in its
+# config.txt as this one has now. The 32-bit card starts on a Pi 4 without them.)
+mcopy -i "$D" -o "$R/sdcard/firmware/bcm2711-rpi-4-b.dtb" "$R/sdcard/firmware/bcm2711-rpi-400.dtb" "$R/sdcard/firmware/bcm2711-rpi-cm4.dtb" ::/ || exit 1
 mcopy -i "$D" -o "$R/sdcard/firmware/start4.elf" "$R/sdcard/firmware/fixup4.dat" "$T/config.txt" "$W6/obj/arcfw64.bin" ::/ || exit 1
 echo "pi4: $OUT ($(du -h "$OUT" | cut -f1) on disk, $(( $(stat -c %s "$OUT") / 1048576 )) MB as a card)"
