@@ -26,8 +26,9 @@ mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
 mv "$S" "$OUT" || exit 1
 D="$OUT@@1M"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-# config.txt: the template of the 32-bit card with the 64-bit firmware named
-sed 's/^arm_64bit=0/arm_64bit=1/; s/^kernel=arcfw\.bin/kernel=arcfw64.bin/; s/(ARM32)/(ARM64)/' "$R/sdcard/config.txt" > "$T/config.txt"
+# config.txt: the template of the 32-bit card with the 64-bit firmware named, and where it is loaded said
+# outright (the firmware of the GPU has put 64-bit kernels at 0x80000 and at 0x200000 over the years)
+sed 's/^arm_64bit=0/arm_64bit=1/; s/^kernel=arcfw\.bin/kernel=arcfw64.bin\nkernel_address=0x80000/; s/(ARM32)/(ARM64)/' "$R/sdcard/config.txt" > "$T/config.txt"
 grep -q '^arm_64bit=1' "$T/config.txt" && grep -q '^kernel=arcfw64.bin' "$T/config.txt" || { echo "pi4: config.txt not made 64-bit"; exit 1; }
 mcopy -i "$D" -o "$R/sdcard/firmware/start4.elf" "$R/sdcard/firmware/fixup4.dat" "$T/config.txt" "$W6/obj/arcfw64.bin" ::/ || exit 1
 echo "pi4: $OUT ($(du -h "$OUT" | cut -f1) on disk, $(( $(stat -c %s "$OUT") / 1048576 )) MB as a card)"

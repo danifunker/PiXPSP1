@@ -54,6 +54,26 @@ FwStart
 
 FwStart1
         mov     x20, x0                         ; the device tree
+;
+; The status light of the board on (the green one of a Raspberry Pi 4, GPIO
+; 42, an output set high): the first sign that the firmware runs, before
+; anything can fail. cmain turns it off when the translation is on (main.c
+; has what the light says after that).
+;
+        mrs     x1, MIDR_EL1
+        ubfx    x1, x1, #4, #12
+        movz    x2, #0xD08
+        cmp     x1, x2
+        bne     FwStart0
+        movz    x2, #0x0010
+        movk    x2, #0xFE20, lsl #16            ; GPFSEL4
+        ldr     w3, [x2]
+        bic     w3, w3, #0x1c0
+        orr     w3, w3, #0x40
+        str     w3, [x2]
+        mov     w3, #0x400
+        str     w3, [x2, #0x10]                 ; GPSET1
+FwStart0
         mrs     x1, CurrentEL
         ubfx    x1, x1, #2, #2
         cmp     x1, #2

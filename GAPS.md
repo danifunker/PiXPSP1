@@ -3790,4 +3790,11 @@ Open:
   NTFS installation, and chkdsk, format.com, compression and EFS on ARM64 are not looked at. Unattended
   setup makes no second partition (AutoPartition takes an existing one with room; the first one has
   none now, so an unattended card needs the larger first partition: PI4_CARD_MB).
+- **The first start on a Pi 4 board showed the rainbow of the GPU firmware and nothing after it (the
+  user, 2026-12-13).** The GPU firmware ran; the ARM64 firmware never made its display. Not known where it
+  stops: nothing in a reading of its start (the image holds its zeroed data, the step from EL2, the
+  tables). The firmware says where it is by the green light now (arcfw\arm64\main.c, start.asm: on
+  at its first instruction, two short flashes before the display, five long ones if the display fails,
+  fast flicker for an exception), and config.txt of the card names the load address
+  (kernel_address=0x80000). Waiting for what the light does on the board.
 
