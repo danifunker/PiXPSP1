@@ -1,46 +1,14 @@
 Windows Registry Editor Version 5.00
 
-; What the kernel test (run.sh) merges into its copy of the SYSTEM hive, for the kernel to find its
-; boot disk on QEMU's LSI 53C810 behind the PCI bus the HAL enumerates. It is the test's fixture: on
-; an installed system text setup writes these (the boot-start bus and adapter drivers, and the
-; critical device entries that bind them before any INF is read).
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Pci]
-"Start"=dword:00000000
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\symc810]
-"Start"=dword:00000000
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\*pnp0a03]
-"Service"="pci"
-"ClassGUID"="{4D36E97D-E325-11CE-BFC1-08002BE10318}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001]
-"Service"="symc810"
-"ClassGUID"="{4D36E97B-E325-11CE-BFC1-08002BE10318}"
-
-; (a 64-bit session manager makes a second directory of known DLLs, for the 32-bit programs of WOW64,
-; from this value, which the hive of a 64-bit system has (hivesys.inf, its lines for Win64) and the
-; 32-bit hive the test starts from has not; without it the session manager ends with C0000033)
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager\KnownDLLs]
-"DllDirectory32"=hex(2):25,00,53,00,79,00,73,00,74,00,65,00,6d,00,52,00,6f,00,6f,00,74,00,25,00,5c,00,53,00,79,00,73,00,57,00,6f,00,77,00,36,00,34,00,00,00
+; What the kernel test (run.sh) merges into its copy of the SYSTEM hive that is the test's own. The drivers
+; of the machine (the PCI bus, the disk adapter, the frame buffer, USB input) are not here any more: they are
+; base drivers of the port, lines of the hivesys.inf of the ARM64 mirror (drivers\inf\arm64\hivesys.add),
+; which run.sh applies as text setup does.
 
 ; (the processors the multiprocessor kernel may start: GUI setup writes these on an installed system)
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Session Manager]
 "RegisteredProcessors"=dword:00000004
 "LicensedProcessors"=dword:00000004
-
-; (the display: the miniport of the firmware's frame buffer and XP's frame buffer display driver; on an
-; installed system the INF of the display writes these)
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\efifb]
-"Type"=dword:00000001
-"Start"=dword:00000001
-"ErrorControl"=dword:00000000
-"Group"="Video"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\efifb\Device0]
-"InstalledDisplayDrivers"=hex(7):66,00,72,00,61,00,6d,00,65,00,62,00,75,00,66,00,00,00,00,00
-"VgaCompatible"=dword:00000000
 
 ; (the test disk is an installed system, not one in GUI setup: with the hive's SetupType winlogon runs the
 ; setup command, which is not there, and restarts. Out of setup the kernel checks the product type against
@@ -52,73 +20,3 @@ Windows Registry Editor Version 5.00
 
 [HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\ProductOptions]
 "ProductType"="WinNT"
-
-; (input: a USB keyboard and a USB tablet on a PCI OHCI controller, with XP's own USB and HID drivers. On an
-; installed system the INFs of the devices (usbport.inf, input.inf, keyboard.inf, msmouse.inf) write the
-; services and the device installer picks them; the test disk has no INFs, so the services are written here
-; and the devices find them through the critical device database, by class code and compatible ID)
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\usbohci]
-"Type"=dword:00000001
-"Start"=dword:00000003
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\usbehci]
-"Type"=dword:00000001
-"Start"=dword:00000003
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\usbhub]
-"Type"=dword:00000001
-"Start"=dword:00000003
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\hidusb]
-"Type"=dword:00000001
-"Start"=dword:00000003
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\kbdhid]
-"Type"=dword:00000001
-"Start"=dword:00000003
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\mouhid]
-"Type"=dword:00000001
-"Start"=dword:00000003
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Kbdclass]
-"Type"=dword:00000001
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Mouclass]
-"Type"=dword:00000001
-"ErrorControl"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\pci#cc_0c0310]
-"Service"="usbohci"
-"ClassGUID"="{36FC9E60-C465-11CF-8056-444553540000}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\pci#cc_0c0320]
-"Service"="usbehci"
-"ClassGUID"="{36FC9E60-C465-11CF-8056-444553540000}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\usb#root_hub]
-"Service"="usbhub"
-"ClassGUID"="{36FC9E60-C465-11CF-8056-444553540000}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\usb#root_hub20]
-"Service"="usbhub"
-"ClassGUID"="{36FC9E60-C465-11CF-8056-444553540000}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\usb#class_03]
-"Service"="hidusb"
-"ClassGUID"="{745A17A0-74D3-11D0-B6FE-00A0C90F57DA}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\hid_device_system_keyboard]
-"Service"="kbdhid"
-"ClassGUID"="{4D36E96B-E325-11CE-BFC1-08002BE10318}"
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\CriticalDeviceDatabase\hid_device_system_mouse]
-"Service"="mouhid"
-"ClassGUID"="{4D36E96F-E325-11CE-BFC1-08002BE10318}"

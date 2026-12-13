@@ -16,7 +16,7 @@ my ($sec, %gap) = ("");
 while (my $l = <$i>) {
     (my $t = $l) =~ s/\r?\n$//; $t =~ s/^\s+//;
     if ($t =~ /^\[(.+)\]\s*$/) { $sec = lc $1 }
-    elsif ($sec =~ /^sourcedisksfiles(\.arm)?$/ && $t =~ /^("[^"]*"|[^=;]+?)\s*=\s*(.*)$/) {
+    elsif ($sec =~ /^sourcedisksfiles(\.arm(64)?)?$/ && $t =~ /^("[^"]*"|[^=;]+?)\s*=\s*(.*)$/) {
         my ($k, $v) = ($1, $2); $k =~ s/^"|"$//g; $v =~ s/\s*;.*$//;
         my @f = map { s/^\s+|\s+$//gr } split(/,/, $v, -1);
         $k = "\"$k\"" if $k =~ /[\s,=]/; my $opt = $f[9] // "";

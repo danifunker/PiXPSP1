@@ -1,0 +1,10 @@
+#
+# The ARM64 part of the setup loader (as ia64\sources): an EFI program, as the loader of the
+# system is (boot\efi), started by a machine's UEFI firmware or by the port's own firmware of
+# the Raspberry Pi (arcfw\arm64\fwefi.c).
+#
+
+ARM64_SOURCES=..\arm64\initarm64.c   \
+              ..\arm64\arm64dtect.c
+
+C_DEFINES=$(C_DEFINES) -DELTORITO -DUNICODE -D_UNICODE -DEFI

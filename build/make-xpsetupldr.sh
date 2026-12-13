@@ -25,9 +25,19 @@ V=$(bash xptree.sh) || exit 1
 L=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image
 DIR=/tmp/xpsl; rm -rf $DIR; mkdir -p $DIR $IMG
 LIBS=
-for l in base/boot/setup/daytona/setupldr.lib base/boot/lib/daytona/boot.lib base/ntos/ke/up/ke.lib \
-         base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib base/boot/bootssp/boot/bootssp.lib \
-         ds/security/rsa32/rsa32.lib base/fdi/fdi.lib; do
+LIST="base/boot/setup/daytona/setupldr.lib base/boot/lib/daytona/boot.lib base/ntos/ke/up/ke.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib base/boot/bootssp/boot/bootssp.lib ds/security/rsa32/rsa32.lib base/fdi/fdi.lib"
+CRT=/work/RASPI/obj/libcntpr.lib
+# (ARM64: an EFI program, setupldr.efi, as the loader of the system is, build/make-xposloader.sh: with the EFI
+# library and the libraries libcntpr.lib is made of, and without a base of its own)
+if [ $A = arm64 ]; then
+  LIST="base/boot/setup/daytona/setupldr.lib base/boot/lib/daytona/boot.lib base/boot/efi/daytona/efi.lib base/boot/tftplib/tftplib.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib base/boot/bootssp/boot/bootssp.lib ds/security/rsa32/rsa32.lib base/fdi/fdi.lib"
+  CRT=
+  for l in string convert hack helper misc startup stdio; do
+    [ -f $L/base/crts/crtw32/$l/nt/$l.lib ] || { echo ">> no $l.lib: build/make-xplib.sh base/crts/crtw32/$l/nt"; exit 1; }
+    CRT="$CRT $L/base/crts/crtw32/$l/nt/$l.lib"
+  done
+fi
+for l in $LIST; do
   [ -f $L/$l ] || { echo ">> no $l: build/make-xplib.sh $(dirname $l)"; exit 1; }
   LIBS="$LIBS $L/$l"
 done
@@ -35,19 +45,21 @@ done
 
 
 # the message table: msgs.rc and its binary, which mc made in the setup loader s $(O)
-MSG=$V/base/boot/setup/daytona/obj/arm
+MSG=$V/base/boot/setup/daytona/obj/$A
 (cd $MSG && rc -nologo -fo $DIR/msgs.res msgs.rc) > $DIR/rc.err 2>&1 || { cat $DIR/rc.err; exit 1; }
 
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # the C run-time functions the components of the loader import (compiled with _DLL): included from
 # libcntpr.lib, the imports bind to them in the image (a first link names them)
-link -nologo -machine:arm -subsystem:native -entry:SlInit -base:0x80600000 -nodefaultlib -force:unresolved \
-     -out:$DIR/probe.exe $LIBS /work/RASPI/obj/libcntpr.lib > $DIR/probe.err 2>&1
+OUT=setupldr.pe; LF="-machine:arm -subsystem:native -entry:SlInit -base:0x80600000"
+[ $A = arm64 ] && { OUT=setupldr.efi; LF="-machine:arm64 -subsystem:efi_application -entry:main -ignore:4049,4217"; }
+link -nologo $LF -nodefaultlib -force:unresolved \
+     -out:$DIR/probe.exe $LIBS $CRT > $DIR/probe.err 2>&1
 CRTINC=$(grep -oE "__imp_[A-Za-z0-9_]+" $DIR/probe.err | sed "s/^__imp_//" | sort -u | sed "s/^/-include:/" | tr "\n" " ")
 echo ">> linking setupldr"
-link -nologo -machine:arm -subsystem:native -entry:SlInit -base:0x80600000 -nodefaultlib -opt:noicf \
-     -debug -pdb:$IMG/setupldr.pdb -map:$IMG/setupldr.map -out:$IMG/setupldr.pe $FORCE $CRTINC \
-     $LIBS /work/RASPI/obj/libcntpr.lib $DIR/msgs.res > $DIR/link.err 2>&1
+link -nologo $LF -nodefaultlib -opt:noicf \
+     -debug -pdb:$IMG/setupldr.pdb -map:$IMG/setupldr.map -out:$IMG/$OUT $FORCE $CRTINC \
+     $LIBS $CRT $DIR/msgs.res > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $IMG/setupldr.link.err
 grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/setupldr.unresolved
@@ -56,6 +68,7 @@ if [ "$ALLOW_UNRESOLVED" = 1 ] || [ $st -ne 0 ]; then
   grep -E "LNK1[0-9]+|LNK2005" $DIR/link.err | grep -v LNK1120 | head -10
 fi
 [ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/image/setupldr.link.err)"; exit 1; }
+if [ $A = arm64 ]; then echo "   wrote obj/xp/image/setupldr.efi"; exit 0; fi
 bash /work/RASPI/tools/host.sh pe2img -rom $IMG/setupldr.pe $IMG/SETUPLDR || exit 1
 echo "   wrote obj/xp/image/SETUPLDR"
 '

@@ -61,9 +61,26 @@ for f in "$CD"/*.[Ii][Nn][Ff] "$PIXP_BUILD"/work/RASPI/obj/xp/setup/*.[Ii][Nn][F
     cp "$f" "$T/esp/WINDOWS/inf/"
 done
 cp "$HIVE" "$S/config/system"
+# (and the hive INF of the ARM64 source over it, as text setup applies the one of its source: the port's
+# hivesys.inf, with the base drivers of the ARM64 machines, drivers\inf\arm64\hivesys.add. The hive of the
+# 32-bit mirror has the CD's, of x86. Then again what text setup writes after the hive INF, the code pages
+# and the language of intl.inf and the license data, build/xphive-setup.reg: the hive INF has those values
+# empty, and the loader then names no code page file, "\windows\system32\ is missing or corrupt".)
+if [ -f "$W6/obj/xp/setup/hivesys.inf" ]; then
+    perl "$HERE/../inf2reg.pl" "$W6/obj/xp/setup/hivesys.inf" > "$T/hivesys64.reg" &&
+    hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$T/hivesys64.reg" &&
+    hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$HERE/../../build/xphive-setup.reg" || { echo "a64krn: hivesys.inf of the ARM64 mirror not merged"; exit 1; }
+else
+    echo "a64krn: no obj/xp/setup/hivesys.inf in the ARM64 mirror (build/make-xptxtsetup.sh): the system has no base drivers"; exit 1
+fi
 # (the SOFTWARE hive and that of the default user, of the CD's setup INFs: mkhives.sh; the Win32 subsystem reads them)
 bash "$HERE/mkhives.sh" "$T/hives" || exit 1
 cp "$T/hives/SOFTWARE" "$S/config/software" && cp "$T/hives/DEFAULT" "$S/config/default" || exit 1
+# (and the port's hivesft.inf of the ARM64 source over the SOFTWARE hive of the CD's: what the port adds to it)
+if [ -f "$W6/obj/xp/setup/hivesft.inf" ]; then
+    perl "$HERE/../inf2reg.pl" -software "$W6/obj/xp/setup/hivesft.inf" > "$T/hivesft64.reg" &&
+    hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SOFTWARE' "$S/config/software" "$T/hivesft64.reg" || { echo "a64krn: hivesft.inf of the ARM64 mirror not merged"; exit 1; }
+fi
 # (the test's own registry entries: the boot-start drivers of the disk path, disk.reg)
 hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/config/system" "$HERE/disk.reg" || { echo "a64krn: disk.reg not merged (hivexregedit)"; exit 1; }
 if [ -n "${A64KRN_SETUP:-}" ]; then

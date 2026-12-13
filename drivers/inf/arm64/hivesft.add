@@ -1,0 +1,9 @@
+; Lines of [AddReg] of HIVESFT.INF for the ARM64 port (build/make-xptxtsetup.sh, as hivesys.add).
+; The multimedia driver of the Pi's sound driver, bcmsnd32.dll, under names of its own: the WDM audio system,
+; which a machine with a PCI or USB sound device uses, writes wave, midi, aux and mixer (and the names
+; numbered from 1) for wdmaud.drv when its INF is installed. Both are there on every installation; each finds
+; the devices of its kind or none.
+HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","wave9",0x00000002,"bcmsnd32.dll"
+HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","midi9",0x00000002,"bcmsnd32.dll"
+HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux9",0x00000002,"bcmsnd32.dll"
+HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer9",0x00000002,"bcmsnd32.dll"

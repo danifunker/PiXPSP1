@@ -13,3 +13,6 @@ ARM64_SOURCES=..\arm64\memory.c    \
               ..\arm64\miscs.asm   \
               ..\arm64\fwtree.c    \
               ..\arm64\stubs.c
+
+# (as ia64\sources: a CD the firmware starts from, which the setup loader asks about)
+C_DEFINES=$(C_DEFINES) -DELTORITO

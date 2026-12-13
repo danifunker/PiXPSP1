@@ -1,0 +1,21 @@
+#ntdiff nt/base/ntsetup/textmode/kernel/sputil.c
+#crlf
+=1 1 2342
++#if defined(_ARM64_)
++
++    //
++    // (ARM64: the loader goes where the firmware looks for the program to start, \EFI\BOOT, under the
++    // name it looks for: there is no boot entry that could name another directory. The setup loader
++    // setup was started from is there, and the loader of the system takes its place.)
++    //
++
++    UNREFERENCED_PARAMETER(SystemPartitionRegion);
++    UNREFERENCED_PARAMETER(OriginalSystemPartitionDirectory);
++
++    return SpDupStringW( L"\\EFI\\BOOT" );
++
++#else
+=1 2342 48
++
++#endif
+=1 2390 3065

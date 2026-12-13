@@ -130,6 +130,9 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # drivers\net\ms\e100bex, with lines of the layout as the INFs and drivers of the Pi have them, so that text
     # setup copies them and the catalogs of the source hold them.)
     cp /work/RASPI/drivers/inf/arm64/*.inf $O/
+    # (and the INFs of the Pi, which the layout names: the board is one of the machines of the ARM64 port, and
+    # its devices are installed from these, out of the signed catalog of the source, as on the 32-bit port)
+    cp /work/RASPI/drivers/inf/raspi*.inf $O/
     for f in layout.inf txtsetup.sif; do
         grep -qi "^nete100x\.inf *=" $O/$f || sed -i "0,/^raspinet\.inf *=.*/s//&\nnete100x.inf = 1,,,,,,,20,0,0\r\ne100bex.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
         grep -qi "^nete100x\.inf *=" $O/$f || { echo "   no line of raspinet.inf in $f to put nete100x.inf after"; exit 1; }
@@ -141,6 +144,15 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         grep -qi "^wdma_a97\.inf *=" $O/$f || sed -i "0,/^nete100x\.inf *=.*/s//&\nwdma_a97.inf = 1,,,,,,,20,0,0\r\nac97smpl.sys = 1,,,,,,,4,0,0\r/" $O/$f
         grep -qi "^wdma_a97\.inf *=" $O/$f || { echo "   no line of nete100x.inf in $f to put wdma_a97.inf after"; exit 1; }
     done
+    # (and the computer of the ARM64 port that is no Raspberry Pi: a machine with UEFI, QEMU virt. One HAL
+    # for both; the setup loader finds the Pi by the name its firmware gives the system, [Map.Computer], and
+    # takes arm64_mp for any other, boot\lib\haldtect.c)
+    sed -i -e "s/^\(raspi_mp *= *hal\.dll *,2,hal\.dll.*\)$/\1\narm64_mp        = hal.dll     ,2,hal.dll\r/" \
+           -e "s/^\(raspi_mp *= *hal\.dll\r*\)$/\1\narm64_mp        = hal.dll\r/" \
+           -e "s/^\(raspi_mp *= *\"Raspberry Pi\",files\.none.*\)$/\1\narm64_mp    = \"ARM64 computer with UEFI\",files.none\r/" $O/txtsetup.sif
+    grep -q "^arm64_mp *= *\"ARM64 computer" $O/txtsetup.sif || { echo "   arm64_mp not put into txtsetup.sif"; exit 1; }
+    # (and the drivers text setup loads on a machine with a PCI bus and UEFI, beside those of the Pi: tools/xptxt64.pl)
+    perl /work/RASPI/tools/xptxt64.pl $O/txtsetup.sif $O/layout.inf || exit 1
     # (and virtnone.inf, which installs the VirtIO disk of that machine with no driver: the firmware boots from
     # it, Windows has none for it, and not installed it brought a Found New Hardware wizard at every logon)
     for f in layout.inf txtsetup.sif; do
@@ -169,6 +181,28 @@ done
 for g in $(grep -i "InprocServer32.*\"ads\(nw\|nds\)\.dll\"" $O/hivecls.inf | grep -o "{[0-9a-fA-F-]*}" | sort -u); do sed -i "/$g/d" $O/hivecls.inf; done
 sed -i -e "/^\(NWCOMPAT\|NDS\)_\(NAMESPACE\|PROVIDER\)_OBJECT=/d" $O/hivecls.inf
 sed -i -e "/SOFTWARE.Microsoft.ADs.Providers.\(NWCOMPAT\|NDS\)\"/d" $O/hivesft.inf
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+    # (the base drivers of the ARM64 port in the registry of a new system: drivers\inf\arm64\hivesys.add and
+    # hivesft.add, lines of [AddReg] of the two hive INFs. The Pi sound driver
+    # keeps names of its own in Drivers32: the lines of hivesft.inx that give it wave, midi, aux and mixer,
+    # which the WDM audio system takes on this port, go)
+    for h in hivesys hivesft; do
+        grep -v "^;" /work/RASPI/drivers/inf/arm64/$h.add | grep -v "^ *$" | sed "s/\r*$/\r/" > $T/$h.add
+        if [ $h = hivesys ]; then
+            # (at the end of its last [AddReg], before [Strings]: a line of the INF itself would undo one of
+            # these that came before it: the PCI bus driver is disabled further down, and the system then
+            # had no disk in QEMU, STOP 7B)
+            n=$(grep -n "^\[Strings\]" $O/$h.inf | tail -1 | cut -d: -f1)
+            [ -n "$n" ] || { echo "   no [Strings] in $h.inf"; exit 1; }
+            sed -i "$((n - 1))r $T/$h.add" $O/$h.inf
+        else
+            sed -i "0,/^\[AddReg\]/{/^\[AddReg\]/r $T/$h.add
+}" $O/$h.inf
+        fi
+        [ "$(grep -c -F -f <(tr -d "\r" < $T/$h.add) $O/$h.inf)" -ge "$(wc -l < $T/$h.add)" ] || { echo "   $h.add not put into $h.inf"; exit 1; }
+    done
+    sed -i -e "/Drivers32\",\"\(wave\|midi\|aux\|mixer\)\",0x00000002,\"bcmsnd32\.dll\"/d" $O/hivesft.inf
+fi
 # ie.inf, the INF of Internet Explorer that GUI setup installs ([Infs.Always]), as makefile.inc makes it: the INX
 # through the C preprocessor (NT5), the strings of the language, by product then platform, then the version
 # tokens. That of the CD is the x86 one, with the lines XP has for the 32-bit x86 machine alone (@3): the text

@@ -6,7 +6,13 @@
 +#else
 =1 23 1
 +#endif
-=1 24 589
+=1 24 349
++#if defined(_ARM64_)
++    MachineId = "ARM64 computer";
++#else
+=1 373 1
++#endif
+=1 374 239
 +    //
 +    // (ARM64: a machine whose firmware has no ACPI tables, the Raspberry Pi
 +    // with the port's own firmware, has no ACPI BIOS to describe: the node

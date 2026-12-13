@@ -3665,21 +3665,42 @@ loader), and the interrupt numbers of the tree are the GIC's (the SD card's 158 
   raspinet.inf but QEMU's firmware tree has no network controller, so nothing binds them, and whether
   Plug and Play installs them from the INF on a board is not known (the 32-bit port has their adapter
   entries in the hive; the installed ARM64 system already uses those class instance numbers).
-- **The desktop, and the devices that are not installed.** With `PI4_LOGON=User` the card logs the test
-  account on by itself (QEMU's Pi 4 has nothing to click with): the desktop comes up through bcmvideo on
-  four processors. Plug and Play then asks for an administrator to install "Sound" (and would the
-  keyboard, the pointer and the SD controller): the card binds the drivers through the critical device
-  database, which starts a device but does not install it, and the INFs of the board
-  (`drivers\inf\raspi*.inf`, on the card) are in no signed catalog there: setupapi.log,
-  "blocked (server install)". On the 32-bit port GUI setup installs them from the signed catalogs of
-  the card. **Not solved:** `PI4_CAT=1` puts a catalog of the drivers and INFs, signed with the port's
-  key, in CatRoot and makes the catalog service rebuild its database (it does that only when the
-  database's log is corrupt, catdbsvc.cpp; an empty CatRoot2 gives an empty database, a deleted log
-  error -550). With it no prompt came in eight minutes, but no installation is logged either and the
-  devices still wait for one: whether the catalog is found is not known. Until then an administrator
-  installs the network adapters through the Found New Hardware wizard, or the entries go into the hive.
+- **The devices of the board are base drivers of the installation (the user, 2026-12-12: baked in by
+  setup, signed as on the 32-bit port, never installed by hand).** Done for what QEMU has: the Pi's
+  drivers and INFs are in the ARM64 setup source and so in its signed catalogs; the registry of a new
+  system gets the boot-start entries of the Pi and of a PCI machine from the ARM64 hive INF
+  (`drivers\inf\arm64\hivesys.add`; the kernel test's disk.reg has only the test's own entries now,
+  and the Pi card's registry files are gone). A system GUI setup installed in `virt`, copied to a Pi
+  card as it is, installs ARC\ScsiAdapter, the keyboard, the pointer and the sound from their INFs at
+  its first start on QEMU's Pi 4, with nothing blocked and no question but "restart now?" (the SD
+  controller is a boot device). The catalog database needed nothing: setup's catalogs are in CatRoot,
+  hidden. Not shown: the network adapters (QEMU has none on the Pi), and an installation made on the
+  Pi itself, where setup installs the devices and nothing is left for a first start.
 - **Nothing of the registry is kept before the first logon**: XP holds the lazy flush until the boot
   is accepted (ntapi.c, CmpHoldLazyFlush), and device installation with nobody logged on starts about
   five minutes after the start. A test that looks at the card's hives after a run without a logon sees
   the hives as the card was made. (Not a fault; it cost an afternoon.)
+
+## ARM64: text-mode setup runs (2026-12-12; the user: "build text mode setup")
+
+`ARM64.md` has what exists. The setup loader is an EFI program (`setupldr.efi`, `boot\setup\arm64`),
+`tools/a64txt/mkdisk.sh` makes a disk that starts it in QEMU `virt`, and text setup goes from "Welcome to
+Setup" through the licence, the partition list, the file copy and the hives to "Restarting computer".
+Open:
+- **The second half has not run**: the disk text setup left has not been started into GUI setup yet.
+- **No boot entry**: text setup says it cannot add one (ARM64 has no firmware variables) and goes on.
+  The loader takes \WINDOWS of its own partition when there is no BOOT.INI; text setup should write
+  one, as on x86.
+- **441 files of the lists are not in the source** (unbuilt or with names unresolved): left out of the
+  copy and listed, `tmp/a64txt/SETUP-GAPS.txt`, as the 32-bit card's are.
+- **setupdd.sys has four names unresolved**, the cabinet writer (FCICreate, FCIAddFile, FCIFlushCabinet,
+  FCIDestroy; spcab.c, for a backup image of an upgrade): no Microsoft tree has its source, the 32-bit
+  port's has other names open. Not called by a new installation.
+- **No terminal on the serial port in text setup**: the kernel's side of it (headless) writes to a PC's
+  UART; with it on, text setup stopped in its first byte on a PL011. The setup loader of ARM64 does not
+  start it.
+- **The system partition is the partition setup was started from** (sppart3.c): right for a card or a
+  disk that carries its own setup source; a setup from other media onto another disk is not thought of.
+- **Not tried on the Pi 4 machine**: the firmware starting `setupldr.efi`, bcmvideo and bcmusb in text
+  setup, the SD card as the target.
 
