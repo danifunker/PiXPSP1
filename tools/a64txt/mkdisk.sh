@@ -9,6 +9,7 @@
 # the disk: text setup puts it there. The catalogs are made again, the INFs of the source being newer than
 # those the kernel test signed.
 #   tools/a64txt/mkdisk.sh          makes the disk and tmp/a64txt/qemu.cmd
+#   A64TXT_DISK=nvme ...            the disk on an NVM Express controller, and no other
 #   A64TXT_UNATTENDED=0 ...         an answer file that asks every question (default: none asked)
 # The answer file carries the product key (pixp-build/productkey.txt): it is never printed, and the disk is
 # not to leave this machine.
@@ -34,8 +35,12 @@ done
 put "$I/setupldr.efi" setupldr.efi
 put "$I/osloader.efi" osloader.efi
 put "$PIXP_BUILD/work/RASPI/obj/xp/hives/SETUPREG.HIV" setupreg.hiv
+# (with what the ARM64 port adds to the hive of text setup)
+hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$HERE/../../drivers/inf/arm64/setupreg.reg" || { echo "a64txt: setupreg.reg not merged"; exit 1; }
 put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
 for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
+# (and drivers built since the source of the kernel test was made)
+for f in pixpnvme.sys; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 mkdir -p "$S/system32"
 put "$I/usetup.exe" system32/smss.exe
 put "$I/ntdll.dll" system32/ntdll.dll
@@ -87,4 +92,10 @@ for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" :
 rm -rf "$T/src"
 # the machine of the kernel test, with this disk
 [ -f "$PIXP_BUILD/tmp/a64krn/qemu.cmd" ] && sed "s|$PIXP_BUILD/tmp/a64krn/disk.img|$D|g; s|$PIXP_BUILD/tmp/a64krn/|$T/|g" "$PIXP_BUILD/tmp/a64krn/qemu.cmd" > "$T/qemu.cmd"
+# A64TXT_DISK=nvme: the disk on an NVM Express controller alone, as a standard virtual machine has it (the
+# firmware starts from it and pixpnvme.sys reads it): no LSI 53C810 and no second copy of the disk on VirtIO
+if [ "${A64TXT_DISK:-}" = nvme ] && [ -f "$T/qemu.cmd" ]; then
+    perl -0pi -e 's/-drive if=none,id=d0,\S*readonly=on\s+-device virtio-blk-pci,drive=d0\s*(\\\n)?\s*//; s/-device lsi53c810,id=scsi0\s+-device scsi-hd,drive=d1,bus=scsi0\.0/-device nvme,drive=d1,serial=PIXP0001/' "$T/qemu.cmd"
+    grep -q "device nvme" "$T/qemu.cmd" || { echo "a64txt: qemu.cmd has no disk to put on NVMe"; exit 1; }
+fi
 echo "a64txt: $D ($(du -h "$D" | cut -f1) on disk)"
