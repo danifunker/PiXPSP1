@@ -31,6 +31,13 @@ FwEnableAsynchronousAborts (
 
 ULONG_PTR FwDeviceTree;
 
+static
+VOID
+FwLightFlash (
+    IN ULONG Count,
+    IN ULONG Milliseconds
+    );
+
 VOID
 FwExceptionReport (
     IN ULONG Vector,
@@ -74,7 +81,96 @@ Arguments:
     }
 
     for (;;) {
-        __wfi();
+        FwLightFlash(1, 60);
+    }
+}
+
+//
+// The status light (the green light of a Raspberry Pi 4, GPIO 42), for a board
+// that shows nothing: the firmware has no other way to say where it is before
+// its display works, and none at all without a serial cable.
+//
+//   on, and stays on       the firmware runs and stopped before its translation
+//                          tables were in use (start.asm turns the light on)
+//   two short flashes      the translation is on and the processors released:
+//                          the display is initialized next
+//   five long flashes      the display was not initialized (the firmware goes on,
+//                          on the serial port)
+//   off                    the display works: what follows is on the screen
+//   flickers fast          an exception (FwExceptionReport)
+//
+
+#if !defined(ARM64_CNTFRQ_EL0)
+#define ARM64_CNTFRQ_EL0 ARM64_SYSREG(3, 3, 14, 0, 0)
+#endif
+
+#if !defined(ARM64_CNTVCT_EL0)
+#define ARM64_CNTVCT_EL0 ARM64_SYSREG(3, 3, 14, 0, 2)
+#endif
+
+#define FW_LIGHT_SET    (*(volatile ULONG *)(ULONG_PTR)0xFE200020)
+#define FW_LIGHT_CLEAR  (*(volatile ULONG *)(ULONG_PTR)0xFE20002C)
+#define FW_LIGHT_BIT    (1 << (42 - 32))
+
+static
+VOID
+FwLight (
+    IN BOOLEAN On
+    )
+{
+    if (FwBcm2711) {
+        if (On) {
+            FW_LIGHT_SET = FW_LIGHT_BIT;
+        } else {
+            FW_LIGHT_CLEAR = FW_LIGHT_BIT;
+        }
+    }
+}
+
+static
+VOID
+FwLightDelay (
+    IN ULONG Milliseconds
+    )
+
+/*++
+
+Routine Description:
+
+    Waits by the counter of the processor, which needs nothing of the
+    firmware (the exception report uses it).
+
+--*/
+
+{
+    ULONG64 Frequency = _ReadStatusReg(ARM64_CNTFRQ_EL0);
+    ULONG64 Start = _ReadStatusReg(ARM64_CNTVCT_EL0);
+
+    if (Frequency == 0) {
+        Frequency = 54000000;
+    }
+
+    while ((_ReadStatusReg(ARM64_CNTVCT_EL0) - Start) < (Frequency / 1000) * Milliseconds) {
+    }
+}
+
+static
+VOID
+FwLightFlash (
+    IN ULONG Count,
+    IN ULONG Milliseconds
+    )
+{
+    if (!FwBcm2711) {
+        return;
+    }
+
+    while (Count != 0) {
+        FwLight(TRUE);
+        FwLightDelay(Milliseconds);
+        FwLight(FALSE);
+        FwLightDelay(Milliseconds);
+        Count -= 1;
     }
 }
 
@@ -151,9 +247,15 @@ cmain (
     FwMmuInitialize();
     FwSystemBlockInitialize();
     FwStartProcessors();
+    FwLight(FALSE);
+    FwLightDelay(300);
+    FwLightFlash(2, 120);
     SerialBootSetup(SERIAL_PORT0_BASE);
     SerialOutput = TRUE;
     DisplayOutput = DisplayBootInitialize() == ESUCCESS;
+    if (!DisplayOutput) {
+        FwLightFlash(5, 600);
+    }
     FwPrint("\r\n%s\r\n", FW_TITLE_MSG);
     FwEnableAsynchronousAborts();
     FwBootSystem();
