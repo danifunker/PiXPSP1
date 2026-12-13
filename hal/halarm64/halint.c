@@ -313,8 +313,13 @@ Arguments:
 {
 
     PHALP_INTERRUPT_ROUTINE Service;
+    //
+    // (What a GIC of version 2 acknowledges has the sending processor of a
+    // software interrupt above the interrupt's number.)
+    //
+
     ULONG Acknowledge = HalpGicAcknowledge();
-    ULONG Vector = Acknowledge & 0xFFFFFF;
+    ULONG Vector = Acknowledge & (HAL_GIC_V3 ? 0xFFFFFF : 0x3FF);
     ULONG Bit;
     KIRQL OldIrql;
     KIRQL Irql;

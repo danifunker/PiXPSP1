@@ -3768,4 +3768,15 @@ Open:
   controller; `pixpxhci.inf` names it and installs no driver, so that nothing asks for one. Open:
   bcmusb as the function driver of the device (its resources from the start request, removal,
   power), USB devices other than keyboards, pointers, hubs and what usbbus.c hands to XP's drivers.
+- **A setup card for the Pi 4 board (2026-12-13)**: `tools/pi4/mksetupcard.sh` (the disk of text setup
+  with start4.elf, fixup4.dat, config.txt for the 64-bit firmware, arcfw64.bin). Its image starts in
+  QEMU's Pi 4 with the keyboard on the USB 3 host and reaches the partition list. On a board nothing of
+  ARM64 has run yet: the firmware at EL2 from the GPU's loader, the VL805 (its firmware load, the link),
+  the SD controller's real timing, the network adapters, sound, the watchdog reset between the setup
+  phases, more than 2 GB of memory.
+- A full installation on a machine nearer a standard one (`A64TXT_DISK=nvme A64TXT_MACHINE=standard`:
+  NVMe alone, GICv3, four processors, EHCI with UHCI companions, the i8255x in a QEMU without the
+  receive patch) ran to the desktop: 47 installs, none blocked, an address by DHCP, the keyboard typing.
+  (A slip on the way: the acknowledge value of a GIC of version 2 lost its mask in the version 3
+  change, and interprocessor interrupts from any processor but the first were dropped.)
 

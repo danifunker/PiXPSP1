@@ -4,7 +4,6 @@ directory.
 
 hcd-dwc2-chdis.patch    DWC2: a disabled channel drops its transfer (it wrote to memory the guest had
                         released).
-eepro100-rfd-eof.patch  i8255x: a received frame is marked complete (no frame arrived without).
 raspi4b-pcie.patch      raspi4b: the PCI Express root complex of the BCM2711 and, unless -nodefaults, a
 bcm2711_pcie.c          USB 3 host behind it (nec-usb-xhci with the id vl805, where the board has a VL805).
                         bcm2711_pcie.c is a new file: copy it to hw/arm/. A keyboard goes on the host with

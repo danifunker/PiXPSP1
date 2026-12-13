@@ -9,6 +9,7 @@
 # the disk: text setup puts it there. The catalogs are made again, the INFs of the source being newer than
 # those the kernel test signed.
 #   tools/a64txt/mkdisk.sh          makes the disk and tmp/a64txt/qemu.cmd
+#   A64TXT_MB=7200 ...              the size of the partition (4096)
 #   A64TXT_DISK=nvme ...            the disk on an NVM Express controller, and no other
 #   A64TXT_MACHINE=standard ...     a GIC of version 3, four processors, EHCI and UHCI for the keyboard
 #   A64TXT_UNATTENDED=0 ...         an answer file that asks every question (default: none asked)
@@ -86,9 +87,11 @@ else
 fi
 mkdir -p "$T/src/EFI/BOOT"; cp "$I/setupldr.efi" "$T/src/EFI/BOOT/BOOTAA64.EFI" || exit 1
 rm -f "$D"
-truncate -s 4098M "$D" || exit 1
-printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=8388608, type=c, bootable\n' | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
-mformat -i "$D@@1M" -F -T 8388608 -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
+# (A64TXT_MB: the size of the partition in megabytes, 4096 unless given)
+MB=${A64TXT_MB:-4096}; SECTORS=$((MB * 2048))
+truncate -s $((MB + 2))M "$D" || exit 1
+printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=%s, type=c, bootable\n' $SECTORS | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
+mformat -i "$D@@1M" -F -T $SECTORS -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
 for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" ::/ || exit 1; done
 rm -rf "$T/src"
 # the machine of the kernel test, with this disk
