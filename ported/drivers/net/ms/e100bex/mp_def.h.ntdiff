@@ -5,4 +5,15 @@
 +// the acknowledge of an interrupt, is to a compiler of today a store of zero into the low byte of memory it
 +// owns, and that is what it made of it for ARM64: nothing was ever acknowledged. XP's compilers did not see it.)
 +typedef volatile CSR_STRUC             *PHW_CSR;
-=1 84 104
+=1 84 85
++//
++// PiXP: QEMU's i8255x (hw/net/eepro100.c, through 11.1.1) writes the count of a received frame
++// without the end-of-frame and fetch bits a real controller sets with it. The frame is complete there
++// all the same (this is asked of an RFD whose status says so), so a count without the bits is taken
++// too: the driver receives in an unchanged QEMU.
++//
++#define NIC_RFD_VALID_ACTUALCOUNT(_HwRfd) \
++    (((((_HwRfd)->RfdActualCount) & (RFD_EOF_BIT | RFD_F_BIT)) == (RFD_EOF_BIT | RFD_F_BIT)) || \
++     ((((_HwRfd)->RfdActualCount) & (RFD_EOF_BIT | RFD_F_BIT)) == 0 && \
++      (((_HwRfd)->RfdActualCount) & RFD_ACT_COUNT_MASK) != 0))
+=1 170 18

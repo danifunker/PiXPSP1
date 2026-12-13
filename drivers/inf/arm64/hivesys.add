@@ -58,6 +58,9 @@ HKLM,"SYSTEM\CurrentControlSet\Services\efifb\Device0","VgaCompatible",0x0001000
 HKLM,"SYSTEM\CurrentControlSet\Services\usbohci","Type",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Services\usbohci","Start",0x00010001,3
 HKLM,"SYSTEM\CurrentControlSet\Services\usbohci","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbuhci","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\usbuhci","Start",0x00010001,3
+HKLM,"SYSTEM\CurrentControlSet\Services\usbuhci","ErrorControl",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Services\usbehci","Type",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Services\usbehci","Start",0x00010001,3
 HKLM,"SYSTEM\CurrentControlSet\Services\usbehci","ErrorControl",0x00010001,1
@@ -79,6 +82,8 @@ HKLM,"SYSTEM\CurrentControlSet\Services\Mouclass","Type",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Services\Mouclass","ErrorControl",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0310","Service",0x00000000,"usbohci"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0310","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0300","Service",0x00000000,"usbuhci"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0300","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0320","Service",0x00000000,"usbehci"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0c0320","ClassGUID",0x00000000,"{36FC9E60-C465-11CF-8056-444553540000}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\usb#root_hub","Service",0x00000000,"usbhub"

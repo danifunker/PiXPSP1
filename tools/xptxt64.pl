@@ -49,7 +49,7 @@ section(\$t, 'BootBusExtenders.Load', ['pci      = pci.sys']);
 section(\$t, 'SCSI.Load', ['symc810 = symc810.sys,4', 'pixpnvme = pixpnvme.sys,4'], sub { $_[0] =~ /^(bcmemmc|symc810|pixpnvme)\s*=/i });
 section(\$t, 'HardwareIdsDatabase', ['PCI\\CC_010802 = "pixpnvme"']);
 section(\$t, 'SCSI', ['symc810  = "LSI Logic 53C810 PCI SCSI Host Adapter"', 'pixpnvme = "Standard NVM Express Controller"']);
-section(\$t, 'InputDevicesSupport.Load', ['usbehci  = usbehci.sys', 'usbohci  = usbohci.sys', 'usbhub   = usbhub.sys', 'hidusb   = hidusb.sys']);
+section(\$t, 'InputDevicesSupport.Load', ['usbehci  = usbehci.sys', 'usbohci  = usbohci.sys', 'usbuhci  = usbuhci.sys', 'usbhub   = usbhub.sys', 'hidusb   = hidusb.sys']);
 section(\$t, 'Keyboard.Load', ['kbdhid = kbdhid.sys']);
 section(\$t, 'Display.Load', ['efifb = efifb.sys']);
 section(\$t, 'Map.Mouse', ['none     = "NO MOUSE"']);
@@ -78,7 +78,7 @@ for my $f ($sif, $layout) {
 # file list say "always" (0) where the 32-bit port's left the copy to the hardware text setup found
 for my $f ($sif, $layout) {
     my $x = slurp($f);
-    for my $d (qw(bcmusb.sys bcmvideo.sys kbdclass.sys mouclass.sys pci.sys)) {
+    for my $d (qw(bcmusb.sys bcmvideo.sys kbdclass.sys mouclass.sys pci.sys usbuhci.sys)) {
         $x =~ s/^(\Q$d\E\s*=\s*1,,,,,,[^,]*,4),[^,]*,[^,]*,/$1,0,0,/mi;
     }
     spit($f, $x);
