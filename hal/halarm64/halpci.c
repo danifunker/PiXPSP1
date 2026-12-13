@@ -783,10 +783,13 @@ HalpPciAssignSlotResources (
 
 Routine Description:
 
-    HalAssignSlotResources for a function of the PCI bus of a Raspberry Pi
-    4: nothing is assigned, the firmware has done it; what the function has
-    is reported, its interrupt (the interrupt ID in its interrupt line) and
-    its first memory range, whose length is read from the base register.
+    HalAssignSlotResources for a function of a PCI bus: nothing is assigned,
+    the firmware has done it; what the function has is reported, its
+    interrupt (the interrupt ID in its interrupt line) and its first memory
+    range, whose length is read from the base register. For a driver that
+    finds its device by the bus data and not through Plug and Play: the
+    port driver of the USB host, on a Raspberry Pi 4 (whose bus the PCI
+    driver does not run) and for the xHCI of a virtual machine.
 
 Return Value:
 
@@ -802,6 +805,7 @@ Return Value:
     PCM_RESOURCE_LIST List;
     PCM_PARTIAL_RESOURCE_DESCRIPTOR Partial;
     ULONG Base;
+    ULONG High;
     ULONG Mask;
     ULONG Ones = 0xFFFFFFFF;
     USHORT Command;
@@ -810,7 +814,7 @@ Return Value:
     KAFFINITY Affinity;
 
     *AllocatedResources = NULL;
-    if (HalpPciBcm2711 == NULL) {
+    if (HalpPciPresent == FALSE) {
         return STATUS_NOT_SUPPORTED;
     }
 
@@ -826,6 +830,13 @@ Return Value:
     if (((Base & 1) != 0) || ((Base & ~0xFUL) == 0)) {
         return STATUS_NO_SUCH_DEVICE;
     }
+
+    //
+    // (A 64-bit range has the high half of its address in the next
+    // register.)
+    //
+
+    High = ((Base & 6) == 4) ? Config.u.type0.BaseAddresses[1] : 0;
 
     //
     // The length of the range: the bits of the register that can be
@@ -868,7 +879,8 @@ Return Value:
     Partial->Type = CmResourceTypeMemory;
     Partial->ShareDisposition = CmResourceShareDeviceExclusive;
     Partial->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
-    Partial->u.Memory.Start.QuadPart = Base & ~0xFUL;
+    Partial->u.Memory.Start.LowPart = Base & ~0xFUL;
+    Partial->u.Memory.Start.HighPart = (LONG)High;
     Partial->u.Memory.Length = ~Mask + 1;
     Partial += 1;
 

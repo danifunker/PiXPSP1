@@ -93,7 +93,7 @@ for my $f ($sif, $layout) {
     }
     # (the NVM Express miniport and its INF)
     unless ($x =~ /^pixpnvme\.sys\s*=/mi) {
-        $x =~ s/^(symc810\.sys\s*=.*\r?\n)/$1pixpnvme.sys = 1,,,,,,4_,4,0,0,,1,4\r\npixpnvme.inf = 1,,,,,,,20,0,0\r\n/mi
+        $x =~ s/^(symc810\.sys\s*=.*\r?\n)/$1pixpnvme.sys = 1,,,,,,4_,4,0,0,,1,4\r\npixpnvme.inf = 1,,,,,,,20,0,0\r\npixpxhci.inf = 1,,,,,,,20,0,0\r\n/mi
             or die "xptxt64: no line of symc810.sys in $f\n";
     }
     spit($f, $x);

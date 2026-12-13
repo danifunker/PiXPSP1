@@ -1,0 +1,30 @@
+; A USB 3 host controller (xHCI) on the PCI bus of a virtual machine. Windows XP has no
+; driver for it; the keyboards and pointers behind it are served by the keyboard port
+; driver of the port (bcmusb.sys), which finds the controller itself, as on a Raspberry
+; Pi 4. The device needs no driver of its own: this INF names it and installs none.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=USB
+ClassGuid={36FC9E60-C465-11CF-8056-444553540000}
+Provider=%Provider%
+DriverVer=12/13/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Standard%=Standard
+
+[Standard]
+%xhci.DeviceDesc% = xhci_Inst, PCI\CC_0C0330
+
+[xhci_Inst]
+
+[xhci_Inst.Services]
+AddService = , 0x00000002
+
+[Strings]
+Provider = "PiXPSP1"
+Standard = "(Standard USB Host Controller)"
+xhci.DeviceDesc = "USB 3.0 Host Controller (keyboard and pointer through the port driver)"

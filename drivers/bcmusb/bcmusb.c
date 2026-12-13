@@ -1343,6 +1343,16 @@ UsbFindXhci(
         return FALSE;
     }
 
+    //
+    // The controller answers at its memory and may move data itself (the
+    // firmware of a board has set this; that of a virtual machine may have
+    // left the controller as its own driver had it).
+    //
+
+    Pci.Command |= PCI_ENABLE_MEMORY_SPACE | PCI_ENABLE_BUS_MASTER;
+    HalSetBusDataByOffset(PCIConfiguration, Bus, Slot.u.AsULONG, &Pci.Command,
+                          FIELD_OFFSET(PCI_COMMON_CONFIG, Command), sizeof(Pci.Command));
+
     Partial = Resources->List[0].PartialResourceList.PartialDescriptors;
     for (Index = 0; Index < Resources->List[0].PartialResourceList.Count; Index += 1, Partial += 1) {
         if (Partial->Type == CmResourceTypeMemory) {
