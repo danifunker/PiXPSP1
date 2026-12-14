@@ -374,6 +374,20 @@ static BOOLEAN BcmEmmcDma = FALSE;
 
 extern BOOLEAN BcmEmmcTracing;
 VOID BcmEmmcTraceStart(VOID);
+
+//
+// What a start that failed stops the system with (crashdmp.c, BcmEmmcFail):
+// where the card's initialization gave up, and the last command the
+// controller did not complete, with its interrupt and status registers.
+//
+
+VOID BcmEmmcFail(ULONG Stage, ULONG Command, ULONG Interrupt, ULONG Status);
+BOOLEAN BcmEmmcSystemCopy;
+static ULONG BcmEmmcStage;
+static ULONG BcmEmmcFailCommand = 0xFFFFFFFF;
+static ULONG BcmEmmcFailInterrupt;
+static ULONG BcmEmmcFailStatus;
+#define FAIL_STAGE(n) (BcmEmmcStage = (n), FALSE)
 VOID BcmEmmcTraceUart(ULONG PeripheralBase);
 VOID BcmEmmcTrace(PCHAR Format, ...);
 #define TRACE(x) do { if (BcmEmmcTracing) { BcmEmmcTrace x; } } while (0)
@@ -653,6 +667,9 @@ EmmcCommand(
     EmmcWrite(DeviceExtension, CMDTM, Cmdtm);
     if (!HostWait(DeviceExtension, INTERRUPT, INT_CMD_DONE | INT_ERR, INT_CMD_DONE) ||
         (HostRead(DeviceExtension, INTERRUPT) & INT_ERR) != 0) {
+        BcmEmmcFailCommand = Command & SD_INDEX_MASK;
+        BcmEmmcFailInterrupt = HostRead(DeviceExtension, INTERRUPT);
+        BcmEmmcFailStatus = HostRead(DeviceExtension, STATUS);
         TRACE(("CMD%lu (%08lx) failed: interrupt %08lx status %08lx", Command & SD_INDEX_MASK, Argument,
                HostRead(DeviceExtension, INTERRUPT), HostRead(DeviceExtension, STATUS)));
         EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
@@ -1312,7 +1329,7 @@ HostInitializeCard(
 
     DeviceExtension->WriteDelay = 2 * 1000000 / IDENT_CLOCK + 1;
     if (!HostReset(DeviceExtension)) {
-        return FALSE;
+        return FAIL_STAGE(1);
     }
 
     DeviceExtension->Rca = 0;
@@ -1322,7 +1339,7 @@ HostInitializeCard(
 
     for (Index = 0; Index < 1000; Index += 1) {
         if (!HostCommand(DeviceExtension, APP | CMD(41) | R3, (Version2 ? 0x40000000 : 0) | 0x00FF8000, 0)) {
-            return FALSE;
+            return FAIL_STAGE(2);
         }
 
         Ocr = HostResponse(DeviceExtension, 0);
@@ -1334,24 +1351,24 @@ HostInitializeCard(
     }
 
     if ((Ocr & 0x80000000) == 0) {
-        return FALSE;
+        return FAIL_STAGE(3);
     }
 
     DeviceExtension->HighCapacity = (BOOLEAN)((Ocr & 0x40000000) != 0);
     if (!HostCommand(DeviceExtension, CMD(2) | R2, 0, 0) ||
         !HostCommand(DeviceExtension, CMD(3) | R6, 0, 0)) {
-        return FALSE;
+        return FAIL_STAGE(4);
     }
 
     DeviceExtension->Rca = HostResponse(DeviceExtension, 0) >> 16;
     if (!HostCommand(DeviceExtension, CMD(9) | R2, DeviceExtension->Rca << 16, 0)) {
-        return FALSE;
+        return FAIL_STAGE(5);
     }
 
     DeviceExtension->Sectors = HostCapacity(DeviceExtension);
     if (!HostCommand(DeviceExtension, CMD(7) | R1B, DeviceExtension->Rca << 16, 0) ||
         !HostSetClock(DeviceExtension, TRANSFER_CLOCK)) {
-        return FALSE;
+        return FAIL_STAGE(6);
     }
 
     if (HostCommand(DeviceExtension, APP | CMD(6) | R1, 2, 0)) {
@@ -1360,7 +1377,7 @@ HostInitializeCard(
 
     if (!DeviceExtension->HighCapacity &&
         !HostCommand(DeviceExtension, CMD(16) | R1, SECTOR_SIZE, 0)) {
-        return FALSE;
+        return FAIL_STAGE(7);
     }
 
     return TRUE;
@@ -2121,6 +2138,7 @@ Return Value:
            ScsiPortConvertPhysicalAddressToUlong(Range[1].RangeStart), ConfigInfo->BusInterruptLevel,
            ConfigInfo->BusInterruptVector, DeviceExtension->ClockId, DeviceExtension->BaseClock));
     if (DeviceExtension->BaseClock == 0) {
+        BcmEmmcFail(0x10, DeviceExtension->PropertyAddress, DeviceExtension->ClockId, DeviceExtension->Property[1]);
         return SP_RETURN_ERROR;
     }
 
@@ -2177,6 +2195,10 @@ Return Value:
     }
 
     DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
+    if (!DeviceExtension->CardPresent) {
+        BcmEmmcFail(BcmEmmcStage, BcmEmmcFailCommand, BcmEmmcFailInterrupt, BcmEmmcFailStatus);
+    }
+
     TRACE(("card %s: %s, %lu sectors, RCA %lx, control0 %08lx control1 %08lx",
            DeviceExtension->CardPresent ? "ready" : "NOT READY", DeviceExtension->HighCapacity ? "SDHC" : "SD",
            DeviceExtension->Sectors, DeviceExtension->Rca, HostRead(DeviceExtension, CONTROL0),
@@ -2232,6 +2254,7 @@ Return Value:
     // object): the crash dump setting of this boot (crashdmp.c).
     //
 
+    BcmEmmcSystemCopy = (BOOLEAN)(DriverObject != NULL);
     if (DriverObject != NULL) {
         BcmEmmcSetCrashDump();
         BcmEmmcTraceStart();

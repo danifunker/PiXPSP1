@@ -3809,4 +3809,11 @@ Open:
   transfers that are not common buffers (the network drivers' NdisAllocateMemory, scsiport's and the
   USB drivers' data) against bus masters that reach only the first gigabyte: the ARM64 HAL has no map
   registers to copy through.
+- **The board has 1 GB (the user, 2026-12-14): the common buffer limit above was not the cause of its
+  STOP 7B** (everything is within the gigabyte there; the limit stays, it is right for larger boards).
+  Not found by reading. bcmemmc stops the system itself on ARM64 when it cannot start, with what it
+  knows on the screen: STOP 0xBC2711EC (stage, command, interrupt register, status register), crashdmp.c
+  has the stages. If the 7B stays, the driver started and the disk was lost after it (the ARC name, a
+  read). Suspected and not shown: what only a board has, the caches (the uncached view of the property
+  buffer, device memory through MmMapIoSpace) and real timing.
 

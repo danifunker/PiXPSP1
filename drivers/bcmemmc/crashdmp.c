@@ -399,3 +399,50 @@ BcmEmmcTrace(
     BcmEmmcTraceText(Line);
     BcmEmmcTraceText("\r\n");
 }
+
+//
+// A start that found no card it can use, on ARM64: the system has no disk
+// then and stops with INACCESSIBLE_BOOT_DEVICE a moment later, which says
+// nothing of why. The driver stops it here instead, with what it knows: a
+// board without a serial cable shows it on its screen.
+//
+//   STOP 0xBC2711EC (stage, command, interrupt register, status register)
+//
+//   stage 0x10         the VideoCore gave no clock rate for the controller
+//                      (then: the address of the property buffer, the
+//                      clock asked for, the response word of the buffer)
+//   stage 1            the controller did not come out of its reset
+//   stage 2, 3         ACMD41 failed, or the card did not become ready
+//   stage 4, 5         CMD2 or CMD3, CMD9
+//   stage 6            CMD7, or the clock for transfers
+//   stage 7            CMD16
+//   command            the last command the controller did not complete
+//                      (0xFFFFFFFF: none failed)
+//
+
+extern BOOLEAN BcmEmmcSystemCopy;
+
+VOID
+BcmEmmcFail(
+    ULONG Stage,
+    ULONG Command,
+    ULONG Interrupt,
+    ULONG Status
+    )
+{
+#if defined(_ARM64_)
+
+    if (BcmEmmcSystemCopy) {
+        KeBugCheckEx(0xBC2711EC, Stage, Command, Interrupt, Status);
+    }
+
+#else
+
+    UNREFERENCED_PARAMETER(Stage);
+    UNREFERENCED_PARAMETER(Command);
+    UNREFERENCED_PARAMETER(Interrupt);
+    UNREFERENCED_PARAMETER(Status);
+
+#endif
+}
+
