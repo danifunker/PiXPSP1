@@ -824,8 +824,10 @@ fi
 [ $TT = NOTARGET ] && [ $PAROK -eq 0 ] && { echo "   made the targets of pass 0 of $COMP"; exit 0; }
 # (and an image of no source of its own, its SOURCES all interfaces: sapi\include of enduser\speech, a
 # DYNLINK of the name sapi for the headers MIDL makes, whose image would be the run-time alone, which
-# the build of XP put in place of nothing (sapi\sapi makes sapi.dll after it); not linked, over the real one)
+# the build of XP put in place of nothing (sapi\sapi makes sapi.dll after it); not linked, over the real one.
+# An image with no SOURCES at all is not that: xpsp1res.dll is its resources alone and is linked)
 if [ $PAROK -eq 0 ] && [ -z "$ONLY" ] && [ "$IMPLIB" != 1 ] && case $TT in DYNLINK|PROGRAM) true ;; *) false ;; esac &&
+   [ -n "$(printf "%s\n" $(macro SOURCES) $(macro ${AU}_SOURCES) | grep -iE "\.(idl|mc)$")" ] &&
    [ -z "$(printf "%s\n" $(macro SOURCES) $(macro ${AU}_SOURCES) $(macro OBJLIBFILES) | grep -viE "\.(idl|mc)$")" ]; then
   echo "   made the targets of pass 0 of $COMP (no source of its own to link)"; exit 0
 fi

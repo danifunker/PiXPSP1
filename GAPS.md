@@ -3934,7 +3934,17 @@ Open:
   session ends after some 40 s and TermDD logs event 50 (not followed up: with the right password it
   stays). Test: the password set by a one-time script on the disk (typing it into Run did not take),
   the container pixp-rdptest-u with vt.sh, xdotool for input.
-- **Add or Remove Programs on ARM64 (the user, 2026-12-14: could not use it to add the FTP server of
-  IIS)**: not seen yet; appwiz.cpl, sysocmgr.exe and iis.inf are on the installed disk. What fails is
-  to be asked or reproduced at a console that can be driven.
-
+- **Add or Remove Programs did not open on ARM64 (the user, 2026-12-14, wanting the FTP server of IIS)**:
+  xpsp1res.dll was not in the ARM64 build. Its component was compiled and never linked: the rule of
+  make-xplib.sh that leaves an image "of no source of its own" unlinked (made for sapi\include, whose
+  SOURCES are all interfaces) also took an image with no SOURCES at all. The rule now wants at least one
+  interface. Checked in QEMU (the DLL copied to the installed disk): Add or Remove Programs opens, the
+  Windows Components wizard lists IIS, the FTP service installs to "successfully completed", msftpsvc and
+  iisadmin run, port 21 listens and answers "220 Microsoft FTP Service". For an installed Pi:
+  pi4-test/pixp64-pi4-fix2.zip (the DLL and a script).
+  **Open: an anonymous FTP logon is refused on ARM64** ("530 User anonymous cannot log in"; MSFTPSVC
+  event 100, error 0x52E, bad user name or password). IUSR_ is there and in Guests, ftproot exists. The
+  32-bit port takes the logon ("230"), so the password IIS keeps for the account does not come back the
+  same on ARM64 (the metabase's secure data, or how setup makes the password): not looked into. LoadPerf
+  also logs error 3009 for inetinfo and MSFTPSVC (the counter files). A logon with a named account was
+  not tried.
