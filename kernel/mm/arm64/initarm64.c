@@ -681,6 +681,19 @@ Environment:
     ULONG ReturnedLength;
     NTSTATUS status;
 
+    //
+    // A translation entry of ARM64 says by itself that memory is not cached
+    // and may combine writes (WRITECOMBINED_POLICY, an attribute of
+    // MAIR_EL1): there are no MTRRs to set beside it. Without this
+    // MmMapIoSpace refused such a mapping of memory pages, and the HAL,
+    // which asks for one for a common buffer the VideoCore of a Raspberry
+    // Pi reads, went on with the cached buffer: nothing answered a driver
+    // on the board (STOP 7B, then bcmemmc's own stop with no clock, the
+    // user's Pi 4, 2026-12-14). An emulator has no caches to show it.
+    //
+
+    MiWriteCombiningPtes = TRUE;
+
     if (InitializationPhase == 1) {
 
         //

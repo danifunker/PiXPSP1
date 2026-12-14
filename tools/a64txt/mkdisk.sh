@@ -41,6 +41,7 @@ put "$PIXP_BUILD/work/RASPI/obj/xp/hives/SETUPREG.HIV" setupreg.hiv
 # (with what the ARM64 port adds to the hive of text setup)
 hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$HERE/../../drivers/inf/arm64/setupreg.reg" || { echo "a64txt: setupreg.reg not merged"; exit 1; }
 put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
+[ ! -f "$W6/obj/xp/kernel/up/ntoskrnl.exe" ] || put "$W6/obj/xp/kernel/up/ntoskrnl.exe" ntoskrnl.exe
 for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
 # (and drivers built since the source of the kernel test was made)
 for f in pixpnvme.sys usbuhci.sys e100bex.sys hccoin.dll bcmusb.sys bcmemmc.sys; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done

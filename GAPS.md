@@ -3816,4 +3816,16 @@ Open:
   has the stages. If the 7B stays, the driver started and the disk was lost after it (the ARC name, a
   read). Suspected and not shown: what only a board has, the caches (the uncached view of the property
   buffer, device memory through MmMapIoSpace) and real timing.
+- **The cause of the board's STOP 7B (2026-12-14): no uncached common buffer on ARM64.** bcmemmc's own
+  stop said it: STOP 0xBC2711EC (0x10, 0xD2ABA000, 0xC, 0), no clock rate from the VideoCore, the
+  response word of the property buffer untouched. The ARM64 HAL makes the uncached view of a common
+  buffer with MmMapIoSpace(MmWriteCombined) (memory that is not cached; MmNonCached is device memory
+  there, which faults on an unaligned access), and XP's MmMapIoSpace refuses a write-combined mapping
+  of memory pages unless MiWriteCombiningPtes is set, which only the x86 code set. The HAL then gave
+  the cached buffer, and the VideoCore read memory the processor's writes had not reached. The 32-bit
+  HAL maps MmNonCached, which is why the 32-bit port has run on this board. Now: MiWriteCombiningPtes
+  set in MiInitMachineDependent of ARM64, and the HAL returns no buffer where it can make no uncached
+  view. Seen in QEMU's Pi 4 only that the view is made (text setup finds its disk); the board will
+  say whether the VideoCore answers. Every driver of the Pi that speaks to the VideoCore was affected
+  (bcmvideo, the sound, bcmusb's power, bcmv3d).
 
