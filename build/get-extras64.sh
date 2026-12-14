@@ -16,7 +16,8 @@
 #   APPS64     BigDisk/pixp-apps64: src/NAME (the sources and builds), repos/ (local clones), kit/
 #   DISK64     where the ARM64 tree goes (default APPS64/disk): DISK64/NT4APPS/..., DISK64/PIXPPORTS/...
 #   NT4APPS    the 32-bit tree's parent (default pixp-build/nt4apps)
-#   FORCE=1    fetch and build again (else a source is fetched once and built when it has no .built mark)
+#   FORCE=1    fetch and build again (else a source is fetched once, and built again when its recipe or the kit
+#              is newer than its .built mark)
 #
 # Usage:  build/get-extras64.sh [NAME...]        (no name: every recipe)
 set -uo pipefail
@@ -43,7 +44,7 @@ for n in "$@"; do
         (cd "$S" && set -e && fetch) > "$S.fetch.log" 2>&1 || { echo "!! extras64/$n: fetch failed ($S.fetch.log)"; bad=$((bad + 1)); continue; }
         touch "$S/.fetched"; rm -f "$S/.built"
     fi
-    if [ ! -f "$S/.built" ] || [ "$E/$n.sh" -nt "$S/.built" ]; then
+    if [ ! -f "$S/.built" ] || [ "$E/$n.sh" -nt "$S/.built" ] || [ "$APPS64/kit/KIT" -nt "$S/.built" ]; then
         (cd "$S" && set -e && build) > "$S.build.log" 2>&1 || { echo "!! extras64/$n: build failed ($S.build.log)"; bad=$((bad + 1)); continue; }
         touch "$S/.built"
     fi
