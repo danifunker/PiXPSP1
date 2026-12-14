@@ -135,7 +135,7 @@ file is made from the product key, which this work does not read).
 | UnixBench | yes | no | `extras64/ubench.sh` | — (unchanged; the PINT-named second copy left out) |
 | Neko Project II | yes | no | `extras64/np2.sh` | — (64-bit patch in nt4ports/np2_gdi/patches: INTPTR, COM messages, state file, waveOut callback, HINSTANCE) |
 | Notepad++ 3.3 | yes | no | `extras64/notepadpp.sh` | — (64-bit patch in nt4ports/notepad++/patches; Scintilla's NotifyHeader.idFrom pointer-sized) |
-| Chocolate Doom, SDL Quake (pixpports) | no | no | — | waiting for a build window in `work64` (make-xplib; user's choice 2026-12-14, the XP session asked) |
+| Chocolate Doom 2.3.0, SDL Quake 1.0.9 (pixpports) | yes | no | `extras64/doom.sh`, `extras64/quake.sh` (take the images make-xplib made, kept in `BigDisk/pixp-apps64/built/pixpports`) | — (built with make-xplib in work64 on 2026-12-14, in a window the XP session gave; Quake needed 64-bit fixes: alignment casts, and QuakeC string offsets of static strings moved into the hunk. pixpports local clone branch arm64) |
 | FileZilla 2.2.32 (FileZilla, FzSFtp) | yes | no | `extras64/filezilla.sh` | — (nt4ports/filezilla: CPU=arm64 in nt4/Makefile against XP's own mfc42.dll; 64-bit fixes to item data, layer callbacks, the crash log. The builds for the other CPUs were not tried again) |
 | ScummVM 2.9.1 | building | no | `extras64/scummvm.sh` | — (nt4ports/scummvm-2.9/arm64/build.sh; SDL_config.h and pint_crt.cpp made 64-bit aware) |
 | Internet Explorer 1.5 | no | no | — | built from NT 4.0's private source (`private/net/sockets/internet/ui/mosaic`) with PINT's `apps/ie` edit scripts, by PINT's build: needs that tree and build for ARM64 (or the component brought into make-xplib); 1995 Mosaic code, 64-bit cleanliness unknown |
