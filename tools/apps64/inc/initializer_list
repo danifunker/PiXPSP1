@@ -1,0 +1,34 @@
+// <initializer_list> of the ARM64 kit (tools/apps64): XP's headers have none, and the compiler needs the class to
+// build a braced list. The layout is the one Microsoft C builds: two pointers, first and past the last (as in the
+// header of nt4ports/scummvm-2.9 for the PINT SDK).
+// With it std::remove_reference, which Microsoft's <initializer_list> brings along through <xtr1common> and some
+// programs (PINTBALL's pintstl.h) take from there.
+#ifndef _A64_INITIALIZER_LIST
+#define _A64_INITIALIZER_LIST
+#include <stddef.h>
+namespace std {
+template<class _Elem> class initializer_list {
+public:
+	typedef _Elem value_type;
+	typedef const _Elem &reference;
+	typedef const _Elem &const_reference;
+	typedef size_t size_type;
+	typedef const _Elem *iterator;
+	typedef const _Elem *const_iterator;
+	constexpr initializer_list() noexcept : _First(nullptr), _Last(nullptr) {}
+	constexpr initializer_list(const _Elem *_F, const _Elem *_L) noexcept : _First(_F), _Last(_L) {}
+	constexpr const _Elem *begin() const noexcept { return _First; }
+	constexpr const _Elem *end() const noexcept { return _Last; }
+	constexpr size_t size() const noexcept { return static_cast<size_t>(_Last - _First); }
+private:
+	const _Elem *_First;
+	const _Elem *_Last;
+};
+template<class _Elem> constexpr const _Elem *begin(initializer_list<_Elem> _L) noexcept { return _L.begin(); }
+template<class _Elem> constexpr const _Elem *end(initializer_list<_Elem> _L) noexcept { return _L.end(); }
+template<class _Ty> struct remove_reference { typedef _Ty type; };
+template<class _Ty> struct remove_reference<_Ty &> { typedef _Ty type; };
+template<class _Ty> struct remove_reference<_Ty &&> { typedef _Ty type; };
+template<class _Ty> using remove_reference_t = typename remove_reference<_Ty>::type;
+}
+#endif
