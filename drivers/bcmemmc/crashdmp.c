@@ -408,6 +408,12 @@ BcmEmmcTrace(
 //
 //   STOP 0xBC2711EC (stage, command, interrupt register, status register)
 //
+//   The first number: the stage in its low byte, what went wrong with the
+//   mailbox in the next (bcmemmc.c, BcmEmmcMailboxFault: 1 full, 2 no answer,
+//   4 a stray message read, 8 no success, 0x10 the clock rate assumed), and
+//   in the third byte the number of the driver's diagnostic state
+//   (BCMEMMC_DIAGNOSTIC).
+//
 //   stage 0x10         the VideoCore gave no clock rate for the controller
 //                      (then: the address of the property buffer, the
 //                      clock asked for, the response word of the buffer)
