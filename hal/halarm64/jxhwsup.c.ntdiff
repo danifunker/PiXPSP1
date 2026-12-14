@@ -232,10 +232,18 @@
 =2 645 2
 +
 +    //
-+    // (ARM64: memory below 4 GB, which every bus master can address.)
++    // Memory below 4 GB, which every bus master of a PCI machine can
++    // address. On the Raspberry Pi the buffer is within the first gigabyte,
++    // as the 32-bit HAL has it: the VideoCore, which reads the property
++    // buffers of the mailbox out of these, and the bus masters of the chip
++    // see no memory beyond it. (A board with more than 1 GB found no disk
++    // without this, STOP 7B in text setup, the user's Pi 4, 2026-12-13: the
++    // SD miniport's property buffer lay above the gigabyte and the
++    // VideoCore never answered for the controller's clock. QEMU's Pi 4
++    // gives the processor less than a gigabyte and could not show it.)
 +    //
 +
-+    Limit.QuadPart = 0xFFFFFFFF;
++    Limit.QuadPart = HalpRaspberryPi ? BUS_MEMORY_LIMIT : 0xFFFFFFFF;
 +    VirtualAddress = MmAllocateContiguousMemory(Length, Limit);
 +    if (VirtualAddress == NULL) {
 =1 558 3

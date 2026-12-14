@@ -3797,4 +3797,16 @@ Open:
   at its first instruction, two short flashes before the display, five long ones if the display fails,
   fast flicker for an exception), and config.txt of the card names the load address
   (kernel_address=0x80000). Waiting for what the light does on the board.
+- **The Pi 4 board, second and third try (the user, 2026-12-13/14).** With the device trees of the BCM2711
+  boards on the card (and kernel_address, initial_turbo=0) the GPU firmware starts arcfw64.bin: the
+  setup loader ran and the kernel started. Then STOP 7B in text setup: no disk. Cause found by reading,
+  not shown on a board yet: the ARM64 HAL gave common buffers below 4 GB where the 32-bit HAL gives them
+  below 1 GB, and on a board with more memory than that the property buffer of the SD miniport (and of
+  every other driver that asks the VideoCore) lay where the VideoCore does not see it; no clock rate, no
+  controller. jxhwsup.c has the limit of the 32-bit HAL on the Pi now. QEMU's Pi 4 gives the processor
+  under a gigabyte and cannot show this. `PI4_EMMC2=1 tools/pi4/run.sh` puts QEMU's card on the EMMC2,
+  where a board has it (text setup runs there). Still open on a board with more than 1 GB: buffers of
+  transfers that are not common buffers (the network drivers' NdisAllocateMemory, scsiport's and the
+  USB drivers' data) against bus masters that reach only the first gigabyte: the ARM64 HAL has no map
+  registers to copy through.
 
