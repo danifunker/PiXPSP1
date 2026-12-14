@@ -277,7 +277,16 @@
 +                return View;
 +            }
 +            MmUnmapIoSpace(View, Length);
-=1 310 3
+=1 275 3
++        // No uncached view: the buffer is not given cached in its place.
++        // (It was, until 2026-12-14, and the kernel made no such view of
++        // memory pages: every driver of the board then spoke to the
++        // VideoCore through a buffer the VideoCore did not see, which no
++        // emulator shows. A driver that gets no buffer says so.)
++        //
++
+=2 775 1 4
+=1 558 3
 +    return VirtualAddress;
 +}
 +
