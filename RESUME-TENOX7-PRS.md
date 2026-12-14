@@ -41,10 +41,26 @@ two for SDL4NT) on top of tenox7's default branch (`origin`):
 `git -C REPO log -p origin/HEAD..arm64` shows each. How each is built for ARM64: the recipe
 `/home/dani/repos/PiXPSP1/.claude/worktrees/apps-arm64-0f4db9/extras64/NAME.sh`.
 
-A review was started on 2026-12-14 by a background agent; if it finished, its results are in
-`/run/media/dani/BigDisk/pixp-apps64/pr-review/` (`REPO.md` per repository: verdict, required changes,
-drafted PR title and body; `SUMMARY.md`). Read those first if they are there; if they are missing or
-incomplete, do the review yourself.
+A review was done on 2026-12-14; read its results first: `/run/media/dani/BigDisk/pixp-apps64/pr-review/`
+(`SUMMARY.md`, and `REPO.md` per repository with the verdict, findings, a reworded commit message and a
+drafted PR title and body). Its outcome:
+
+- Ready: puttyNT, PINTBALL, sabreNT, popNT, SDL4NT (all compile to identical 32-bit objects with the
+  PINT 4.0 SDK; nothing else of the 32-bit compilers was available to check).
+- Fixed after the review and committed on `arm64` (one more commit each, rebuilt for ARM64): openttdNT (a
+  window's 16-byte custom area held a 24-byte struct on 64-bit: buffer overrun; settings offsets; minilzo's
+  pointer type), coolplayer (codec cookies holding a pointer as DWORD), puttyNT (`vsnprintf` mapped to
+  `_vsnprintf` on ARM64). Re-check these three before submitting.
+- wintown: the change is never compiled (it is under OLD_NT, NT 3.x only): do not open a PR; the branch can
+  be dropped.
+- ntgames: `arm64.sh` depends on PiXPSP1's private kit: do not open a PR until there is a way tenox7 can
+  build it (ask me).
+- The commit messages name "PiXPSP1's tools/apps64 kit", which tenox7 cannot see: use the reworded
+  messages from `REPO.md` (rewrite the branch before pushing it to the fork).
+- Open the SDL4NT PR before popNT's and reference it (popNT needs both).
+- Separately, popNT has an existing bug on every CPU (`midi.c:259,463` calls `log2f` without a prototype):
+  propose it to me as its own small PR, don't fold it in.
+- The PR bodies say "not run yet": that is true, so keep it unless I tell you a program was run.
 
 ## What to do
 

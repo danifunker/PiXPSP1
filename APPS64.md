@@ -123,14 +123,14 @@ file is made from the product key, which this work does not read).
 | ntfetch | yes | no | `extras64/ntfetch.sh` | — (unchanged upstream) |
 | TenoxVNC | yes | no | `extras64/tenoxvnc.sh` | — (unchanged upstream) |
 | ntgames (11 games) | yes | no | `extras64/ntgames.sh` | — (change: `arm64.sh`, local clone branch arm64) |
-| WiNTown | yes | no | `extras64/wintown.sh` | — (change: SetWindowLongPtr for the subclassed preview; local clone branch arm64) |
+| WiNTown | yes | no | `extras64/wintown.sh` | — (unchanged upstream: the subclassing first changed is only compiled for NT 3.x, OLD_NT; found by the review) |
 | ntldd, ntlddgui, vncsclnt, PicView, 16Edit, GreenPad | yes | no | `extras64/roytam.sh` | — (unchanged upstream, same commits as the 32-bit card) |
 | Archaic | yes | no | `extras64/archaic.sh` | — (unchanged upstream) |
-| CoolPlayer 2.19 | yes | no | `extras64/coolplayer.sh` | — (change: pointer-sized window words; local clone branch arm64. The WinAmp-plugin cookie stays a DWORD: only x86 WinAmp plugins use it, which cannot load on ARM64) |
+| CoolPlayer 2.19 | yes | no | `extras64/coolplayer.sh` | — (pointer-sized window words; and, after the review, the codec cookies, which hold a pointer for WinAmp plug-ins, and the wave/mixer callbacks as DWORD_PTR) |
 | ntrdpc | yes | no | `extras64/ntrdpc.sh` | — (unchanged upstream) |
 | PINTBALL | yes | no | `extras64/PINTBALL.sh` | — (change: DWORD_PTR for MCI/wave, INT_PTR dialog procedures, SetWindowLongPtrW; local clone branch arm64. The PINT build was not tried again: the local PINT SDK copy lacks stdint.h even for the unchanged source) |
 | SABRE | yes | no | `extras64/sabreNT.sh` | — (change: WPARAM/LPARAM window procedures) |
-| OpenTTD (2004 C version) | yes | no | `extras64/openttdNT.sh` | — (change: the station window's widget swap; 32-bit pointer assertion relaxed. Its saves come from the 32-bit card; loading them was not tried) |
+| OpenTTD (2004 C version) | yes | no | `extras64/openttdNT.sh` | — (station widget swap; after the review: the window's custom area was 16 bytes and a rename window wrote a 24-byte struct into it on 64-bit, now 24; settings offsets and minilzo's pointer type 64-bit. Its saves come from the 32-bit card; loading them was not tried) |
 | Prince of Persia (SDLPoP + SDL4NT) | yes | no | `extras64/popNT.sh` | — (change: popNT 64-bit intptr_t; SDL4NT's NT 4.0 mode 64-bit aware and the real InterlockedCompareExchange in place of a stub that is not atomic) |
 | UnixBench | yes | no | `extras64/ubench.sh` | — (unchanged; the PINT-named second copy left out) |
 | Neko Project II | yes | no | `extras64/np2.sh` | — (64-bit patch in nt4ports/np2_gdi/patches: INTPTR, COM messages, state file, waveOut callback, HINSTANCE) |
@@ -169,4 +169,6 @@ file is made from the product key, which this work does not read).
   FileZilla and ScummVM take nt4ports from GitHub at b002e59.
 - tenox7's repositories (puttyNT, ntgames, wintown, coolplayer, PINTBALL, sabreNT, openttdNT, popNT, SDL4NT):
   the changes are on branch `arm64` of local clones in `BigDisk/pixp-apps64/repos`, not published; a review
-  for pull requests is in `BigDisk/pixp-apps64/pr-review`.
+  for pull requests is in `BigDisk/pixp-apps64/pr-review`. The review (2026-12-14) found a buffer overrun in OpenTTD
+  and a truncated pointer in CoolPlayer, fixed on their branches and rebuilt; WiNTown needs no change; ntgames'
+  `arm64.sh` depends on this private kit. `RESUME-TENOX7-PRS.md` is the prompt for submitting them.
