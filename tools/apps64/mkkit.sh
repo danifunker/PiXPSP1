@@ -4,7 +4,8 @@
 #   inc/    XP's public SDK headers as the ARM64 build sees them (obj/xp/tree/public/sdk/inc: the XP tree with
 #           the port's ported/public and the headers it generates), the links of that view followed
 #   lib/    the port's ARM64 import libraries and C run-time (obj/xp/lib/*.lib, then obj/xp/lib/public/sdk/lib
-#           for what the first has not: mfcs42, strmbase and the rest of the SDK's static libraries)
+#           for what the first has not: mfcs42, strmbase and the rest of the SDK's static libraries, and the few
+#           static libraries of the SDK left beside their component: dxguid)
 #   KIT     where and when it was taken
 # A copy, not the mirror itself: the XP session builds there all the time, and a program is to build against
 # libraries that do not change under it. Nothing in the mirror is written: it is mounted read-only.
@@ -29,6 +30,8 @@ cp -rL /work/RASPI/obj/xp/tree/public/sdk/inc /kit/inc
 mkdir -p /kit/lib
 cp /work/RASPI/obj/xp/lib/*.lib /kit/lib/
 for f in /work/RASPI/obj/xp/lib/public/sdk/lib/*.lib; do [ -e "/kit/lib/$(basename "$f")" ] || cp "$f" /kit/lib/; done
+# (and the few static libraries of the SDK the build leaves beside their component: the GUIDs of DirectX)
+for f in multimedia/directx/dxguid/dxguid.lib; do [ -e "/kit/lib/$(basename "$f")" ] || cp "/work/RASPI/obj/xp/lib/$f" /kit/lib/; done
 chown -R '"$(id -u):$(id -g)"' /kit'
 # (the error files a library build left beside its library are not libraries)
 find "$N/lib" -name "*.err" -delete
