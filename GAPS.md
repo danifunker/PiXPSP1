@@ -3948,3 +3948,18 @@ Open:
   same on ARM64 (the metabase's secure data, or how setup makes the password): not looked into. LoadPerf
   also logs error 3009 for inetinfo and MSFTPSVC (the counter files). A logon with a named account was
   not tried.
+- **Remote Desktop drawing on ARM64: fixed (2026-12-14).** The solid fills (OpaqueRect, PatBlt and their
+  multi-clip forms) went out with x = 0 and y rounded down to 256 or 512: a traced client showed it.
+  rdpdd's noeint.c has `*pFieldFlags |= OEDirectEncodeRect(..., &pBuffer, ...)` with pFieldFlags a
+  32-bit unaligned pointer at the flag byte, so the word covers the next three bytes, which the call
+  writes (the coordinates, or the bounds). C leaves the order open; the ARM64 compiler reads the word
+  before the call and stores it back after, zeros over the call's output. Four places now call first
+  and OR after (ARCH-CASES: not a processor case, a compiler one). Checked in QEMU with a vintrdp
+  built with nine-grid off: Start menu, Run, Add or Remove Programs, Explorer (with the client's
+  redirected drive) all drawn right. Open: the notification area of the task bar was not drawn in
+  the session after the restart (not looked into). With nine-grid on, vintrdp (the copy of 2026-11-25)
+  still says "failed to decode a stream bitmap" / "short nine-grid bitmap": the server sends them
+  compressed, 32 bpp, the width rounded up to 4 (8 for 5, 52 for 49), as noted for the 32-bit port:
+  the client's decoding, not the port. The trace is VINTRDP_TRACE_ORDERS in pixp-build/rdptest/vt-src
+  (the private copy; vt-target2 nine-grid off, vt-target3 on).
+
