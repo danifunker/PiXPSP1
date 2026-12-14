@@ -130,7 +130,3 @@ would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh`
   `windows.h` does not compile (C2059 in arm64intr.h, line 41; PicView through stb_image.h). The kit wraps
   `arm64intr.h` (`tools/apps64/inc/arm64intr.h`). In `winnt.h` the macros could be guarded, or taken from the
   compiler's enum.
-- `winuser.h` keeps `GWL_WNDPROC`, `GWL_USERDATA`, `DWL_MSGRESULT` and `GCL_HICON` for `_WIN64`, where the
-  64-bit SDKs leave them out: a program that stores a pointer with `SetWindowLong` compiles and cuts it to 32
-  bits (WiNTown's subclassing, PuTTY's user data) instead of failing to compile. Not a fault of the port's
-  binaries; a header that lets the 64-bit mistakes through.
