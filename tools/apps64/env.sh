@@ -36,9 +36,11 @@ w() { printf 'Z:%s' "$1" | tr / '\\'; }
 INCLUDE="$(w /a64/inc);$(w $KIT/inc);$(w $KIT/inc/crt)"
 if [ "${A64_MSVCINC:-1}" != 0 ]; then
     mkdir -p /tmp/a64msvcinc
-    for f in intrin.h intrin0.h intrin0.inl.h armintr.h arm64intr.h arm_neon.h arm64_neon.h vcruntime.h vadefs.h sal.h concurrencysal.h; do
+    for f in intrin.h intrin0.h intrin0.inl.h armintr.h arm_neon.h arm64_neon.h vcruntime.h vadefs.h sal.h concurrencysal.h; do
         [ -f $V/include/$f ] && ln -sf $V/include/$f /tmp/a64msvcinc/$f
     done
+    # (arm64intr.h by another name: inc/arm64intr.h includes it with the barrier macros of winnt.h put aside)
+    ln -sf $V/include/arm64intr.h /tmp/a64msvcinc/a64_msvc_arm64intr.h
     INCLUDE="$INCLUDE;$(w /tmp/a64msvcinc)"
 fi
 export INCLUDE LIB="$(w $KIT/lib)" WINEPATH="$(w $HB)${KB:+;$(w $KB)}"

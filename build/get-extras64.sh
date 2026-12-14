@@ -5,6 +5,9 @@
 #   fetch()  put the source in the current directory (empty), from a repository or a release archive
 #   build()  build it there; $A64 is tools/apps64/a64.sh, $REPOS the local repositories of the ARM64 work
 #   put()    copy what was built into $O, the directory DEST becomes
+#   ONLY     (optional) the files of DEST this recipe makes, which put() copies into $O by their names on the card:
+#            programs that stand alone in a directory of other programs (NT4APPS/APPS/NTLDD.EXE). Only those files
+#            of DEST are written; nothing is taken from the 32-bit card.
 # The rest of DEST, what is not a program (licences, data, configuration), is that of the 32-bit card's
 # (pixp-build/nt4apps/disk), taken as it is; extras64/NAME/ (optional) is laid over it (a README of the ARM64
 # build). Every program (PE image) the 32-bit DEST has must have been put by the ARM64 build under the same name,
@@ -31,7 +34,7 @@ isPE() { [ "$(head -c 2 "$1" 2> /dev/null)" = MZ ]; }
 ok=0 bad=0
 [ $# -gt 0 ] || set -- $(cd "$E" && ls *.sh | sed "s/\.sh$//")
 for n in "$@"; do
-    DEST=; unset -f fetch build put
+    DEST= ONLY=; unset -f fetch build put
     . "$E/$n.sh" || { echo "!! extras64/$n.sh does not read"; bad=$((bad + 1)); continue; }
     [ -n "$DEST" ] && declare -F fetch build put > /dev/null || { echo "!! extras64/$n.sh: no DEST, fetch, build or put"; bad=$((bad + 1)); continue; }
     S=$APPS64/src/$n
@@ -44,9 +47,10 @@ for n in "$@"; do
         (cd "$S" && set -e && build) > "$S.build.log" 2>&1 || { echo "!! extras64/$n: build failed ($S.build.log)"; bad=$((bad + 1)); continue; }
         touch "$S/.built"
     fi
-    O=$DISK64/$DEST.new; rm -rf "${O:?}"; mkdir -p "$O"
+    O=$DISK64/$DEST.new; [ -z "$ONLY" ] || O=$DISK64/.stage.$n
+    rm -rf "${O:?}"; mkdir -p "$O"
     # (what is not a program, of the 32-bit card)
-    if [ -d "$D32/$DEST" ]; then
+    if [ -d "$D32/$DEST" ] && [ -z "$ONLY" ]; then
         (cd "$D32/$DEST" && find . -type f -print0) | while IFS= read -r -d "" f; do
             isPE "$D32/$DEST/$f" && continue
             mkdir -p "$O/$(dirname "$f")"; cp -p "$D32/$DEST/$f" "$O/$f"
@@ -55,9 +59,10 @@ for n in "$@"; do
     export O
     (cd "$S" && set -e && put) || { echo "!! extras64/$n: put failed"; rm -rf "${O:?}"; bad=$((bad + 1)); continue; }
     [ ! -d "$E/$n" ] || cp -R "$E/$n/." "$O/"
-    # (every program of the 32-bit card's DEST, here as ARM64)
+    # (every program of the 32-bit card's DEST, here as ARM64; with ONLY, the files it names)
     miss=
-    if [ -d "$D32/$DEST" ]; then
+    for f in $ONLY; do [ -f "$O/$f" ] || miss="$miss $f"; done
+    if [ -d "$D32/$DEST" ] && [ -z "$ONLY" ]; then
         while IFS= read -r -d "" f; do
             isPE "$D32/$DEST/$f" || continue
             g=$(cd "$O" && find "./$(dirname "$f")" -maxdepth 1 -iname "$(basename "$f")" 2> /dev/null | head -1)
@@ -72,7 +77,11 @@ for n in "$@"; do
         [ ${#pes[@]} != 0 ] || echo "!! extras64/$n: no program at all"
         rm -rf "${O:?}"; bad=$((bad + 1)); continue
     fi
-    rm -rf "${DISK64:?}/${DEST:?}"; mv "$O" "$DISK64/$DEST"
+    if [ -n "$ONLY" ]; then
+        mkdir -p "$DISK64/$DEST"; (cd "$O" && cp -p $ONLY "$DISK64/$DEST/"); rm -rf "${O:?}"
+    else
+        rm -rf "${DISK64:?}/${DEST:?}"; mv "$O" "$DISK64/$DEST"
+    fi
     echo "   extras64/$n -> $DEST (${#pes[@]} ARM64 images)"; ok=$((ok + 1))
 done
 echo "   extras64: $ok built${bad:+, $bad FAILED}" | sed "s/, 0 FAILED//"

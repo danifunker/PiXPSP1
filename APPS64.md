@@ -103,6 +103,15 @@ would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh`
 | Program | Built | Run | Recipe | Blocking |
 |---|---|---|---|---|
 | (kit) hello, hellow, hellopp | yes | no | — | — |
+| 7-Zip 9.20 (9 images: 7z, 7za, 7zFM, 7zG, 7z.dll, 7-zip.dll, 7z.sfx, 7zCon.sfx, Formats\\Rar5.dll) | yes | no | `extras64/7zip.sh` | — (change: nt4ports, local clone `repos/nt4ports` branch arm64) |
+| PuTTY 0.85 (8 programs) | yes | no | `extras64/puttyNT.sh` | — (change: pointer-sized window words; local clone `repos/puttyNT` branch arm64; PINT build checked unbroken) |
+| ntfetch | yes | no | `extras64/ntfetch.sh` | — (unchanged upstream) |
+| TenoxVNC | yes | no | `extras64/tenoxvnc.sh` | — (unchanged upstream) |
+| ntgames (11 games) | yes | no | `extras64/ntgames.sh` | — (change: `arm64.sh`, local clone branch arm64) |
+| WiNTown | yes | no | `extras64/wintown.sh` | — (change: SetWindowLongPtr for the subclassed preview; local clone branch arm64) |
+| ntldd, ntlddgui, vncsclnt, PicView, 16Edit, GreenPad | yes | no | `extras64/roytam.sh` | — (unchanged upstream, same commits as the 32-bit card) |
+| Chocolate Doom, SDL Quake (pixpports) | no | no | — | waiting for a build window in `work64` (make-xplib; user's choice 2026-12-14, the XP session asked) |
+| the rest | no | no | — | not started |
 
 ## Gaps of the port
 
@@ -110,3 +119,18 @@ would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh`
   `(!defined(_AMD64_) && !defined(_ARM64_)) && (defined(_M_AMD64) || defined(_M_ARM64))`), and
   `winnt.h` then has no `CONTEXT` (C2061 on `PCONTEXT`). An outside program that includes `windows.h`
   is hit unless it defines `_ARM64_` itself (the kit does). How the XP build passes it was not looked at.
+- Interlocked routines: `winbase.h` names `InterlockedIncrement` and the rest `_InterlockedIncrement` with
+  `#pragma intrinsic`, but Microsoft C for ARM64 (14.44) does not make them inline from that declaration, also
+  not with `<intrin.h>` first: every use is a call (`bl _InterlockedIncrement`), which the port's ntdll.dll
+  answers (it exports them; the XP build links ntdll.lib last into every image). An outside program needs ntdll's
+  imports of them: the kit's `a64rt.lib` carries only those. Correct, but a call where a single instruction
+  would do.
+- `winnt.h` (ported) defines `_ARM64_BARRIER_SY` and `_ARM64_BARRIER_ISH` as macros (0xf, 0xb). The compiler's
+  own `arm64intr.h` names the same values as enum constants, so a program that includes `<intrin.h>` after
+  `windows.h` does not compile (C2059 in arm64intr.h, line 41; PicView through stb_image.h). The kit wraps
+  `arm64intr.h` (`tools/apps64/inc/arm64intr.h`). In `winnt.h` the macros could be guarded, or taken from the
+  compiler's enum.
+- `winuser.h` keeps `GWL_WNDPROC`, `GWL_USERDATA`, `DWL_MSGRESULT` and `GCL_HICON` for `_WIN64`, where the
+  64-bit SDKs leave them out: a program that stores a pointer with `SetWindowLong` compiles and cuts it to 32
+  bits (WiNTown's subclassing, PuTTY's user data) instead of failing to compile. Not a fault of the port's
+  binaries; a header that lets the 64-bit mistakes through.
