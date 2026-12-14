@@ -141,15 +141,21 @@ Return Value:
     UNICODE_STRING HalName;
     HALP_RESOURCE_LIST *Raw;
     HALP_RESOURCE_LIST *Translated;
-    extern VOID HalpRegisterShutdownOff(VOID);
     extern VOID HalpRegisterIdleHandler(VOID);
 
     //
-    // The executive is up: the power manager can be given the way this
-    // machine is turned off (jxreturn.c).
+    // The executive is up: the power manager can be given the HAL's idle
+    // handler.
+    //
+    // (Not its handler of "shutdown, off", HalpRegisterShutdownOff of
+    // jxreturn.c, as from 2026-11 to 2026-12-14: with it a shutdown halted
+    // the board, the screen gone dark. The board cannot cut its power either
+    // way, and the user asked for the kernel's own end of a shutdown on this
+    // port too, as the ARM64 port has it on a Raspberry Pi: "It is now safe
+    // to turn off your computer". The handler and its registration stay in
+    // jxreturn.c, uncalled. A restart is not touched.)
     //
 
-    HalpRegisterShutdownOff();
     HalpRegisterIdleHandler();
 
     Raw = ExAllocatePool(PagedPool, 2 * sizeof(HALP_RESOURCE_LIST));
