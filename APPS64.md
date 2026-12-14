@@ -110,8 +110,18 @@ would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh`
 | ntgames (11 games) | yes | no | `extras64/ntgames.sh` | — (change: `arm64.sh`, local clone branch arm64) |
 | WiNTown | yes | no | `extras64/wintown.sh` | — (change: SetWindowLongPtr for the subclassed preview; local clone branch arm64) |
 | ntldd, ntlddgui, vncsclnt, PicView, 16Edit, GreenPad | yes | no | `extras64/roytam.sh` | — (unchanged upstream, same commits as the 32-bit card) |
+| Archaic | yes | no | `extras64/archaic.sh` | — (unchanged upstream) |
+| CoolPlayer 2.19 | yes | no | `extras64/coolplayer.sh` | — (change: pointer-sized window words; local clone branch arm64. The WinAmp-plugin cookie stays a DWORD: only x86 WinAmp plugins use it, which cannot load on ARM64) |
+| ntrdpc | yes | no | `extras64/ntrdpc.sh` | — (unchanged upstream) |
+| PINTBALL | yes | no | `extras64/PINTBALL.sh` | — (change: DWORD_PTR for MCI/wave, INT_PTR dialog procedures, SetWindowLongPtrW; local clone branch arm64. The PINT build was not tried again: the local PINT SDK copy lacks stdint.h even for the unchanged source) |
+| SABRE | yes | no | `extras64/sabreNT.sh` | — (change: WPARAM/LPARAM window procedures) |
+| OpenTTD (2004 C version) | yes | no | `extras64/openttdNT.sh` | — (change: the station window's widget swap; 32-bit pointer assertion relaxed. Its saves come from the 32-bit card; loading them was not tried) |
+| Prince of Persia (SDLPoP + SDL4NT) | yes | no | `extras64/popNT.sh` | — (change: popNT 64-bit intptr_t; SDL4NT's NT 4.0 mode 64-bit aware and the real InterlockedCompareExchange in place of a stub that is not atomic) |
+| UnixBench | yes | no | `extras64/ubench.sh` | — (unchanged; the PINT-named second copy left out) |
+| Neko Project II | yes | no | `extras64/np2.sh` | — (64-bit patch in nt4ports/np2_gdi/patches: INTPTR, COM messages, state file, waveOut callback, HINSTANCE) |
+| Notepad++ 3.3 | yes | no | `extras64/notepadpp.sh` | — (64-bit patch in nt4ports/notepad++/patches; Scintilla's NotifyHeader.idFrom pointer-sized) |
 | Chocolate Doom, SDL Quake (pixpports) | no | no | — | waiting for a build window in `work64` (make-xplib; user's choice 2026-12-14, the XP session asked) |
-| the rest | no | no | — | not started |
+| ScummVM 2.9.1, FileZilla 2.2.32, Internet Explorer 1.5, vintrdp | no | no | — | not started yet |
 
 ## Gaps of the port
 
