@@ -1321,7 +1321,10 @@ case $TT in HAL|DYNLINK) DLL=-dll; BASE=$(macro HALBASE | tr -d " ") ;; GDI_DRIV
 [ $TT = DYNLINK ] && BASE=$(macro DLLBASE | tr -d " ")
 # a program: the entry and subsystem of its UMTYPE (ntss: NtProcessStartup, native), at the base
 # of its COFFBASE (else usermode) in coffbase.txt; a driver and a HAL are linked -driver
-DRV=-driver SUB=native
+# (and with the constant sections that would be freed after the start, or paged, kept in .rdata: the
+# compiler puts string literals after a "#pragma const_seg" into them, which the one of XP did not; see
+# make-xpkernel.sh)
+DRV="-driver -merge:INITCONST=.rdata -merge:PAGECONST=.rdata" SUB=native
 if [ $TT = PROGRAM ]; then
   DRV=
   ENTRY=$(macro UMENTRY | tr -d " "); [ -n "$ENTRY" ] || ENTRY=-entry:mainCRTStartup

@@ -3891,4 +3891,20 @@ Open:
   virtual machine is turned off), halmisc.c, written the same day and **not built either**. No standby
   on a Pi: the board has no sleep state the firmware could put it in or wake it from, and nothing of
   ACPI.
+- **A Remote Desktop client connecting stopped the board (STOP 0x50, the user's Pi 4, 2026-12-14).**
+  (0xFFFFF8002B82D350, 0, 0xFFFFF8002B629F7C): wcslen reading "\Registry\Machine\System\
+  CurrentControlSet\Control\Lsa" of se\token.c (NtImpersonateAnonymousToken) out of INITCONST, freed
+  after the start. The compiler of today puts the string literals of every function after a
+  "#pragma const_seg" into that section; XP's put only const variables there. The kernel's link merges
+  INITCONST, PAGECONST, PAGELKCONST and PAGEVRFY_CONST into .rdata now (both ports' kernels: the
+  32-bit one is not linked again yet), and every driver's link merges INITCONST and PAGECONST into
+  .rdata (make-xplib.sh); the 17 ARM64 drivers that had such a section are linked again (drmk.sys
+  still shows one, not looked at). The event "Cannot load illegal module ...rdpwsx.DLL": the modules
+  of Terminal Services were never signed on ARM64; build/make-xptscert.sh takes TSCERT_DIR and
+  tools/a64txt/mkdisk.sh runs it. mkdisk also takes every image of the build that is newer than the
+  source of the kernel test (28 at the first run). A full installation of this in QEMU `virt` (NVMe,
+  GICv3, four processors) reached the desktop; Remote Desktop itself was not tried there.
+- The Start menu of an ARM64 installation has Windows' own programs (Accessories, Games,
+  Administrative Tools: 36 entries); what the user missed are the programs of \NT4APPS and \PIXPPORTS,
+  32-bit ARM programs, which another session rebuilds for ARM64 (branch claude/apps-arm64-...).
 
