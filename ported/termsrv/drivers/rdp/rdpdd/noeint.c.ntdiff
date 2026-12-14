@@ -1,3 +1,31 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpdd/noeint.c
-#crlf
-=1 1 6788
+=1 1 3649
++        {
++        // (ARM64: the field flags are a 32-bit word over the bytes the encoder writes
++        // next; the call is made first, so that a value of the word read before it
++        // is not stored over its output.)
++        unsigned RectFlags = OEDirectEncodeRect(pBounds,
+=1 3651 1
++        *pFieldFlags |= RectFlags;
++        }
+=1 3652 40
++            {
++            unsigned ClipFlags = OEBuildPrecodeMultiClipFields(pClipRects,
+=1 3693 1
++                    (BYTE *)&pPrevOR->codedDeltaList);
++            *pFieldFlags |= (ClipFlags << 7);
+=1 4207 9 4
+=1 3703 192
++                {
++                unsigned RectFlags = OEDirectEncodeRect(pBounds,
+=1 3896 1
++                *pFieldFlags |= RectFlags;
++                }
+=1 3897 92
++                    {
++                    unsigned ClipFlags = OEBuildPrecodeMultiClipFields(pClipRects,
+=1 3990 1
++                            (BYTE *)&pPrevPB->codedDeltaList);
++                    *pFieldFlags |= (ClipFlags << 12);
++                    }
+=1 3992 2797
