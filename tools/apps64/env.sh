@@ -12,13 +12,15 @@
 #            AMD64 without it, APPS64.md), -MD (msvcrt.dll), -GS- (msvcrt has no security cookie), -d2FH4- (C++ frames of __CxxFrameHandler3,
 #            which msvcrt exports; FH4 is a function of vcruntime140), no thread-safe statics, sized deallocation
 #            or TLS guards (vcruntime too), wchar_t as a type of its own, and XP as the target version
-#   _LINK_   none of the compiler's default libraries by name (vcruntime.lib, ucrt.lib, libcmt.lib), XP's versions
+#   _LINK_   a64rt.lib (tools/apps64/rt: the helpers of the compiler msvcrt.dll has not), none of the compiler's default libraries by name (vcruntime.lib, ucrt.lib, libcmt.lib), XP's versions
 # The linker for ARM64 writes subsystem version 6.02 whatever it is told: a64.sh stamps 5.01 on every image the
 # command made (pever.pl).
 M=/opt/msvc
-V=$(ls -d $M/VC/Tools/MSVC/*/bin/Host*/arm64 2> /dev/null | tail -1)
-[ -n "$V" ] || { echo "a64: no Microsoft C for ARM64 in $M (build/get-msvc-arm64.sh)" >&2; exit 1; }
-V=${V%/bin/*}
+case $(uname -m) in aarch64) HB=$(ls -d $M/VC/Tools/MSVC/*/bin/Hostarm64/arm64 2> /dev/null | tail -1) ;; *) HB=$(ls -d $M/VC/Tools/MSVC/*/bin/Hostx64/arm64 2> /dev/null | tail -1) ;; esac
+[ -n "$HB" ] || { echo "a64: no Microsoft C for ARM64 in $M (build/get-msvc-arm64.sh)" >&2; exit 1; }
+V=${HB%/bin/*}
+# (the Windows PATH of what Wine runs: nmake runs cl, link and rc itself, by their Windows names)
+KB=$(ls -d $M/kits/bin/*/x64 2> /dev/null | tail -1)
 B=/tmp/a64bin
 if [ ! -x $B/cl ]; then
     mkdir -p $B
@@ -39,8 +41,8 @@ if [ "${A64_MSVCINC:-1}" != 0 ]; then
     done
     INCLUDE="$INCLUDE;$(w /tmp/a64msvcinc)"
 fi
-export INCLUDE LIB="$(w $KIT/lib)"
+export INCLUDE LIB="$(w $KIT/lib)" WINEPATH="$(w $HB)${KB:+;$(w $KB)}"
 export CL="-D_ARM64_ -MD -GS- -d2FH4- -Zc:threadSafeInit- -Zc:sizedDealloc- -Zc:tlsGuards- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -D_WIN32_IE=0x0600 ${A64_CL:-}"
-export _LINK_="-nodefaultlib:vcruntime.lib -nodefaultlib:ucrt.lib -nodefaultlib:libcmt.lib -nodefaultlib:libvcruntime.lib -nodefaultlib:libucrt.lib -nodefaultlib:msvcrtd.lib -osversion:5.01 ${A64_LINK:-}"
+export _LINK_="-defaultlib:a64rt.lib -nodefaultlib:vcruntime.lib -nodefaultlib:ucrt.lib -nodefaultlib:libcmt.lib -nodefaultlib:libvcruntime.lib -nodefaultlib:libucrt.lib -nodefaultlib:msvcrtd.lib -osversion:5.01 ${A64_LINK:-}"
 ulimit -n "$(ulimit -Hn)" 2> /dev/null || true
 wineserver -p 2> /dev/null
