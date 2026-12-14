@@ -3837,4 +3837,13 @@ Open:
   theirs); and the EMMC2 goes on with 100 MHz where the VideoCore gives no rate, so that the board
   shows what comes after. Why the VideoCore does not answer the kernel's driver on the board, when it
   answers the firmware a moment before, is open if the card was the new one.
+- **The board reaches "Welcome to Setup" (card8, the user, 2026-12-14), and has no keyboard there.** The
+  card before it was written anew too, so the uncached view alone did not make the VideoCore answer
+  bcmemmc; which of card8's changes did (the mailbox emptied and the answer matched, or only the clock
+  assumed) the board does not say. The keyboard works in the firmware and in the setup loader, on the
+  USB 2 and the USB 3 sockets, and not in text setup: the same controller and the same xhci.c, under the
+  kernel. Not found by reading. bcmusb stops the system on ARM64 with what it knows (STOP 0xBC2711B5,
+  bcmusb.c UsbDiagnosticStop: the controller not started, or started and no keyboard in 25 s on a
+  VL805, with USBSTS, the root ports and two measurements of the clock). A diagnosis, to come out again.
+  The firmware calls itself "ARC Firmware for the Raspberry Pi (ARM64)" now (the user asked).
 

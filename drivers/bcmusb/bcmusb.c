@@ -185,6 +185,25 @@ typedef struct _DEVICE_EXTENSION {
 } DEVICE_EXTENSION, *PDEVICE_EXTENSION;
 
 //
+// The diagnosis of a board without a keyboard (UsbDiagnosticStop, before
+// DriverEntry): on ARM64, until the board has its keyboard.
+//
+
+#if defined(_ARM64_)
+
+#define BCMUSB_DIAGNOSTIC 9
+
+static BOOLEAN UsbDiagnosticBoard;
+
+static VOID
+UsbDiagnosticStop(
+    IN struct _DEVICE_EXTENSION *Extension,
+    IN ULONG Stage
+    );
+
+#endif
+
+//
 // The host of the function drivers, once it is up.
 //
 
@@ -698,6 +717,14 @@ UsbPollThread(
     USB_POINTER Pointer;
     PUSB_HID Hid;
     ULONG Scan = UsbClock();
+
+#if defined(BCMUSB_DIAGNOSTIC)
+
+    ULONG DiagnosticPolls = 0;
+    BOOLEAN DiagnosticSeen = FALSE;
+
+#endif
+
     ULONG Leds;
     ULONG Index;
     BOOLEAN Changed;
@@ -763,6 +790,21 @@ UsbPollThread(
             Rescanned = FALSE;
             UsbBusScan();
         }
+
+#if defined(BCMUSB_DIAGNOSTIC)
+
+        for (Index = 0; Index < USB_MAXIMUM_HIDS; Index += 1) {
+            if (Host->Hids[Index].Present) {
+                DiagnosticSeen = TRUE;
+            }
+        }
+
+        DiagnosticPolls += 1;
+        if (UsbDiagnosticBoard && !DiagnosticSeen && DiagnosticPolls == 25000 / POLL_INTERVAL_MS) {
+            UsbDiagnosticStop(Extension, 4);
+        }
+
+#endif
 
         UsbSleep(POLL_INTERVAL_MS);
     }
@@ -1329,6 +1371,12 @@ UsbFindXhci(
 
             if (Pci.VendorID != PCI_INVALID_VENDORID && Pci.BaseClass == PCI_CLASS_SERIAL_BUS &&
                 Pci.SubClass == PCI_SUBCLASS_USB && Pci.ProgIf == PCI_INTERFACE_XHCI) {
+
+#if defined(BCMUSB_DIAGNOSTIC)
+
+                UsbDiagnosticBoard = (BOOLEAN)(Pci.VendorID == 0x1106 && Pci.DeviceID == 0x3483);
+
+#endif
                 break;
             }
         }
@@ -1395,6 +1443,73 @@ UsbMapRegisters(
 
     return MmMapIoSpace(Translated, Length, FALSE);
 }
+
+//
+// A diagnosis for a board that has no keyboard under Windows (the user's
+// Pi 4 under the ARM64 system, 2026-12-14: the firmware has its keyboard,
+// text setup none, on the same controller with the same code). A system
+// without a keyboard shows nothing of why, so the driver stops it, with what
+// it knows on the screen:
+//
+//   STOP 0xBC2711B5 (a, b, c, d)
+//
+//   a   bits 0-7     2 the registers or the memory of the controller were
+//                      not there, 3 the controller did not start, 4 it
+//                      started and no keyboard or pointer came in 25 s
+//       bits 8-15    the number of this diagnosis
+//       bits 16-31   the step or the code of the last failure (Host.Interrupt)
+//       bits 32-47   ticks of the counter over a wait of 100 ms, in 1024s
+//       bits 48-63   ticks of the counter over a stall of 10 ms, in 1024s
+//                    (a counter of 54 MHz: 0x1499 and 0x020F)
+//   b   USBSTS, and USBCMD above it
+//   c   PORTSC of root ports 1 and 2
+//   d   PORTSC of root ports 3 and 4
+//
+// Stage 4 only for the controller of the board (a VL805): a virtual machine
+// may have an xHCI with nothing on it. To be taken out when the board has
+// its keyboard.
+//
+
+#if defined(BCMUSB_DIAGNOSTIC)
+
+VOID
+XhciDiagnostic(
+    IN PUSB_HOST Host,
+    OUT PULONG Values
+    );
+
+static VOID
+UsbDiagnosticStop(
+    IN PDEVICE_EXTENSION Extension,
+    IN ULONG Stage
+    )
+{
+    ULONG Values[6] = {0, 0, 0, 0, 0, 0};
+    LARGE_INTEGER Interval;
+    ULONG Start;
+    ULONG Waited;
+    ULONG Stalled;
+
+    Start = UsbClock();
+    Interval.QuadPart = -10000 * 100;
+    KeDelayExecutionThread(KernelMode, FALSE, &Interval);
+    Waited = UsbClock() - Start;
+    Start = UsbClock();
+    KeStallExecutionProcessor(10000);
+    Stalled = UsbClock() - Start;
+    if (Extension->Host.Xhci && Extension->Host.Registers != NULL && Stage != 2) {
+        XhciDiagnostic(&Extension->Host, Values);
+    }
+
+    KeBugCheckEx(0xBC2711B5,
+                 (ULONG_PTR)Stage | (BCMUSB_DIAGNOSTIC << 8) | ((ULONG_PTR)(Extension->Host.Interrupt & 0xFFFF) << 16) |
+                     ((ULONG_PTR)((Waited >> 10) & 0xFFFF) << 32) | ((ULONG_PTR)((Stalled >> 10) & 0xFFFF) << 48),
+                 Values[0] | ((ULONG_PTR)Values[1] << 32),
+                 Values[2] | ((ULONG_PTR)Values[3] << 32),
+                 Values[4] | ((ULONG_PTR)Values[5] << 32));
+}
+
+#endif
 
 NTSTATUS
 DriverEntry(
@@ -1496,6 +1611,13 @@ Return Value:
         Extension->Host.Buffer == NULL ||
         !UsbInitializeQueue(&Extension->KeyboardQueue, sizeof(KEYBOARD_INPUT_DATA)) ||
         !UsbInitializeQueue(&Extension->MouseQueue, sizeof(MOUSE_INPUT_DATA))) {
+
+#if defined(BCMUSB_DIAGNOSTIC)
+
+        Extension->Host.Interrupt = (Extension->Host.Registers == NULL ? 1 : 0) | (Extension->Host.Buffer == NULL ? 2 : 0);
+        UsbDiagnosticStop(Extension, 2);
+
+#endif
         IoDeleteDevice(DeviceObject);
         return STATUS_INSUFFICIENT_RESOURCES;
     }
@@ -1526,6 +1648,13 @@ Return Value:
     }
 
     if (!UsbHostInitialize(&Extension->Host)) {
+
+#if defined(BCMUSB_DIAGNOSTIC)
+
+        UsbDiagnosticStop(Extension, 3);
+
+#endif
+
         IoDeleteDevice(DeviceObject);
         return STATUS_NO_SUCH_DEVICE;
     }

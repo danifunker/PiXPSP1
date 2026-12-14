@@ -5,7 +5,15 @@
 =1 20 3
 +#include "fwp.h"
 +
++#if defined(_ARM64_)
++
++PCHAR FW_TITLE_MSG = "ARC Firmware for the Raspberry Pi (ARM64)";
++
++#else
++
 +PCHAR FW_TITLE_MSG = "ARC Firmware for the Raspberry Pi";
++
++#endif
 =2 35 2
 =1 39 1
 +PCHAR FW_NOT_ENOUGH_ENTRIES_MSG = "Error: Not enough entries in the lookup table.\r\n";
