@@ -16,6 +16,7 @@
 # A file that is already signed is left as it is.
 #
 # Usage:  build/make-xptscert.sh           # every module of the list that obj/xp/image has
+#         TSCERT_DIR=dir build/make-xptscert.sh   # ... that dir has (the ARM64 images)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . ./arch.sh
@@ -24,9 +25,15 @@ for t in TSCRTADD.EXE TSCRTVFY.EXE imagehlp.dll msdbi60l.dll; do
     [ -f "$W/RASPI/obj/host/$t" ] || { echo "make-xptscert: no obj/host/$t (build/make-xplib.sh termsrv/tscert/tscrtadd, .../tscrtvfy, sdktools/debuggers/imagehlp/imagehlp, enduser/stuff/msdbi60l)"; exit 1; }
 done
 
-docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+# (TSCERT_DIR: another directory of images to sign in place of obj/xp/image of this tree: the images of
+# the ARM64 mirror, which has no tools of its own. The tools are 32-bit ARM programs and the digest and
+# the signature are of the file, so they sign an image of either port.)
+TSCERT_DIR=${TSCERT_DIR:-}
+[ -z "$TSCERT_DIR" ] || [ -d "$TSCERT_DIR" ] || { echo "make-xptscert: no directory $TSCERT_DIR"; exit 1; }
+
+docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work ${TSCERT_DIR:+-v "$TSCERT_DIR":/images -e I=/images} -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
-I=/work/RASPI/obj/xp/image
+I=${I:-/work/RASPI/obj/xp/image}
 fail=0
 export WINEPREFIX=/opt/wine32 WINEDEBUG=-all WINEDLLOVERRIDES=imagehlp=n
 /usr/lib/wine/wineserver32 -p > /dev/null 2>&1

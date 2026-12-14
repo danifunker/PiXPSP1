@@ -43,6 +43,26 @@ hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$HE
 put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
 [ ! -f "$W6/obj/xp/kernel/up/ntoskrnl.exe" ] || put "$W6/obj/xp/kernel/up/ntoskrnl.exe" ntoskrnl.exe
 for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
+# every image of the build that the source of the kernel test has an older copy of (that source is made by
+# tools/a64krn/run.sh and not at every build: a driver linked again since was left out of a card until it
+# was named here, 2026-12-14). First the modules of the Terminal Services stack get the signature the
+# service asks of them (build/make-xptscert.sh, with the tools of the 32-bit mirror): an image linked again
+# has lost it, and the service then logs "Cannot load illegal module ...rdpwsx.DLL".
+if [ -x "$PIXP_BUILD/work/RASPI/build/make-xptscert.sh" ] || [ -f "$PIXP_BUILD/work/RASPI/build/make-xptscert.sh" ]; then
+    (cd "$PIXP_BUILD/work/RASPI/build" && TSCERT_DIR="$I" bash make-xptscert.sh) | grep -v "signed already" || true
+else
+    echo "a64txt: the Terminal Services modules are not signed (no make-xptscert.sh in the 32-bit mirror)"
+fi
+n=0
+for f in "$I"/*; do
+    [ -f "$f" ] || continue
+    b=$(basename "$f" | tr A-Z a-z)
+    case $b in ntoskrnl.exe|ntkrnlmp.exe|hal.dll|kdcom.dll|bootvid.dll|ehtest.exe|*.map|*.pdb|*.lib|*.exp) continue ;; esac
+    [ -f "$S/$b" ] || continue
+    cmp -s "$f" "$S/$b" && continue
+    put "$f" "$b"; n=$((n + 1))
+done
+echo "a64txt: $n images of the build newer than the source"
 # the firmware, NVRAM and regulatory files of the wireless chips of the Pi, which bcmwlan.sys reads from
 # system32\drivers\BCMWLAN: files of the chip maker, not in this repository (WLANFW, by default those of
 # the NT 4.0 port, as build/make-xpsetupcard.sh takes them). Without them the copy list leaves them out and

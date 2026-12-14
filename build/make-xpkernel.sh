@@ -80,9 +80,15 @@ CRTINC=; for s in _memicmp _wtoi _wtol iswdigit iswxdigit strtol wcstol; do CRTI
 RES=$DIR/res; mkdir -p $RES
 bash /work/RASPI/tools/host.sh mc -h $RES -r $RES $V/base/ntos/nls/bugcodes.mc > $DIR/mc.err 2>&1 || { cat $DIR/mc.err; echo ">> mc bugcodes.mc failed"; exit 1; }
 (cd $V/base/ntos/init && rc -nologo -I$RES -I$V/public/sdk/inc -I$V/public/sdk/inc/crt -DKERNEL_NAME=$NAME.exe -fo $DIR/$NAME.res ntoskrnl.rc) > $DIR/rc.err 2>&1 || { cat $DIR/rc.err; echo ">> rc ntoskrnl.rc failed"; exit 1; }
+# (The constant sections go to .rdata, which stays: XP merged INITCONST into INIT, freed after the start,
+# and the others into pageable code. The compiler of XP put only const variables into the section a
+# "#pragma const_seg" names; the compiler of today puts the string literals of every function after the
+# pragma there too, and se\token.c, for one, has const_seg("INITCONST") near its top and never ends it.
+# NtImpersonateAnonymousToken then read a path of the registry out of memory that had been freed:
+# STOP 0x50 in wcslen when a Remote Desktop client connected, ARM64 on a Pi 4 board, 2026-12-14.)
 echo ">> linking $NAME.exe ($VAR)"
 link -nologo -machine:$MACH -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
-     -merge:PAGECONST=PAGE -merge:INITCONST=INIT -merge:INITDATA=INIT -merge:PAGELKCONST=PAGELK -merge:PAGEVRFY_CONST=PAGEVRFY \
+     -merge:PAGECONST=.rdata -merge:INITCONST=.rdata -merge:INITDATA=INIT -merge:PAGELKCONST=.rdata -merge:PAGEVRFY_CONST=.rdata \
      -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE $CRTINC \
      $LIBS $CRT $IMPS $DIR/$NAME.res > $DIR/link.err 2>&1
 st=$?
