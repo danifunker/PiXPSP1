@@ -3922,4 +3922,19 @@ Open:
   "Remote Desktop": session space for each process, the hand-over to the console) has no ARM64 check.
   Test: tools/a64txt disk with fDenyTSConnections 0 in its hive and hostfwd 13389, the client in the
   container pixp-rdptest (Xvfb, xfreerdp /sec:rdp).
+- **Remote Desktop on ARM64, in QEMU (2026-12-14, kernel with the session fix).** A logon with vintrdp
+  and the test account reaches the desktop and stays (96 s watched); the console goes to the Welcome
+  screen with the account "Logged on", as XP does. What is wrong: **drawing after the first picture**.
+  The desktop arrives whole; what is drawn later does not: Start pressed and the Run dialog opened
+  through the session leave the task bar gone, the Start button discoloured and an empty beige
+  rectangle where the menu or the dialog is. rdesktop showed the same kind of gaps at the logon dialog,
+  so it is the server (rdpdd.dll's orders, or what win32k hands it) and not the client. Not looked into.
+  Other findings: FreeRDP 2 refuses XP's device channel ("CapabilityLength expected 36, got 32": the
+  client's strictness, the structure is packed and the same on both ports); with a wrong password the
+  session ends after some 40 s and TermDD logs event 50 (not followed up: with the right password it
+  stays). Test: the password set by a one-time script on the disk (typing it into Run did not take),
+  the container pixp-rdptest-u with vt.sh, xdotool for input.
+- **Add or Remove Programs on ARM64 (the user, 2026-12-14: could not use it to add the FTP server of
+  IIS)**: not seen yet; appwiz.cpl, sysocmgr.exe and iis.inf are on the installed disk. What fails is
+  to be asked or reproduced at a console that can be driven.
 
