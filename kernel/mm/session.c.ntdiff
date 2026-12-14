@@ -2,7 +2,18 @@
 #crlf
 =1 1 35
 +#if (defined(_AMD64_) || defined(_ARM64_))
-=1 37 1093
+=1 37 936
++#if (defined(_IA64_) || defined(_AMD64_) || defined(_ARM64_))
++    //
++    // (ARM64, and AMD64: so can a processor with four levels. The page above
++    // the page directory is the session's own there, made a few lines up and
++    // put into the top level table of the process; it is not the top level
++    // page. XP SP1 left the page directory without its parent on AMD64, a
++    // port not finished then, and MiDereferenceSessionFinal, which takes the
++    // parent from here to free it, freed page frame 0: STOP 0x4E (0x99, 0,
++    // 1, 0) when a Remote Desktop connection ended a session, ARM64 on the
++    // user's Pi 4, 2026-12-14.)
+=1 974 156
 +#if (defined(_AMD64_) || defined(_ARM64_))
 =1 1131 130
 +#if (defined(_AMD64_) || defined(_ARM64_))
