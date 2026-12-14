@@ -3860,4 +3860,15 @@ Open:
   so still wrong on a board: what a network driver gets from NdisMAllocateSharedMemory when it asks
   for it cached, and any transfer straight into a caller's pages (the ARM64 HAL flushes nothing for
   those).
+- **Card10 on the board (the user, 2026-12-14): the keyboard works, text setup runs to its end, GUI setup
+  starts**; so the uncached common buffer was the cause of both. Then STOP 0xA (0x180033000, 2, 0,
+  0xFFFFF8002B84B19C) about three minutes into GUI setup, twice. The address is in the HAL (QEMU's Pi 4
+  with the board's share of memory, `-global bcm2838.vcram-size=79691776`, loads it at the same place):
+  HalFlushDcacheRange+0x24, on a page of a DLL at its preferred base. HalFlushIoBuffers flushed the
+  buffer of a page read by its address in the current process, where the page is not there yet; a
+  cache operation on an address without a translation faults on a processor, and QEMU ignores it. Now a
+  page at a time, only where MmIsAddressValid, the rest by a sweep of the whole cache (the sweep is by
+  set and way, on the processor it runs on: enough for what that processor's driver wrote, not looked
+  at further for four of them). bcmusb's diagnostic stop is off (BCMUSB_DIAGNOSE). Not shown on a
+  board yet.
 

@@ -294,6 +294,10 @@ Routine Description:
 
     BOOLEAN PageRead = (BOOLEAN)((ReadOperation != FALSE) &&
                                  ((Mdl->MdlFlags & MDL_IO_PAGE_READ) != 0));
+    PUCHAR Start;
+    PUCHAR End;
+    PUCHAR Next;
+    BOOLEAN Sweep;
 
     if ((DmaOperation == FALSE) && (PageRead == FALSE)) {
         return;
@@ -303,7 +307,40 @@ Routine Description:
         HalFlushDcacheRange(Mdl->MappedSystemVa, Mdl->ByteCount);
 
     } else if ((Mdl->Process != NULL) && (Mdl->Process == IoGetCurrentProcess())) {
-        HalFlushDcacheRange((PUCHAR)Mdl->StartVa + Mdl->ByteOffset, Mdl->ByteCount);
+
+        //
+        // By the buffer's addresses in the current process, a page at a
+        // time and only where the page is there: the buffer of a page read
+        // is the page being brought in, which the process does not have
+        // yet, and a cache operation on an address without a translation
+        // faults, at whatever IRQL this is (STOP 0xA in HalFlushDcacheRange
+        // on 0x180033000, a page of a DLL, GUI setup on the user's Pi 4,
+        // 2026-12-14; an emulator ignores the operation). What cannot be
+        // reached by an address is swept out with the whole cache.
+        //
+
+        Start = (PUCHAR)Mdl->StartVa + Mdl->ByteOffset;
+        End = Start + Mdl->ByteCount;
+        Sweep = FALSE;
+        while (Start < End) {
+            Next = (PUCHAR)(((ULONG_PTR)Start + PAGE_SIZE) & ~(ULONG_PTR)(PAGE_SIZE - 1));
+            if (Next > End) {
+                Next = End;
+            }
+
+            if (MmIsAddressValid(Start)) {
+                HalFlushDcacheRange(Start, (ULONG)(Next - Start));
+
+            } else {
+                Sweep = TRUE;
+            }
+
+            Start = Next;
+        }
+
+        if (Sweep) {
+            HalSweepDcache();
+        }
 
     } else {
         HalSweepDcache();
