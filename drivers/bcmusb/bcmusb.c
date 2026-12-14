@@ -186,10 +186,11 @@ typedef struct _DEVICE_EXTENSION {
 
 //
 // The diagnosis of a board without a keyboard (UsbDiagnosticStop, before
-// DriverEntry): on ARM64, until the board has its keyboard.
+// DriverEntry): on ARM64, built with BCMUSB_DIAGNOSE defined. Off since the
+// board has its keyboard (card10, 2026-12-14); kept for the next board.
 //
 
-#if defined(_ARM64_)
+#if defined(_ARM64_) && defined(BCMUSB_DIAGNOSE)
 
 #define BCMUSB_DIAGNOSTIC 10
 
