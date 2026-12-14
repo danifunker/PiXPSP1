@@ -92,11 +92,26 @@ Not built: the pixpports `irrlicht`/`irrtest` (a test, not on the card).
 
 ## Where the ARM64 programs go
 
-Proposed: `pixp-build/nt4apps64/disk` (on the SSD, as `nt4apps/disk` is; or `BigDisk/pixp-apps64/disk`
-with a link), the same layout as the 32-bit one: `NT4APPS/APPS/...`, `NT4APPS/GAMES/...`,
-`NT4APPS/UBENCH`, `PIXPPORTS/GAMES/...`, so that `tools/xpstartmenu.pl` and `pintapps.inf` apply as they
-are. The card builds of ARM64 (`tools/a64txt/mkdisk.sh`, `tools/pi4/mksetupcard.sh`, the XP session's)
-would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh` copies `EXTRA`.
+`build/get-extras64.sh` writes them to `BigDisk/pixp-apps64/disk` (`DISK64`), laid out as the 32-bit
+`pixp-build/nt4apps/disk`: `NT4APPS/APPS/...`, `NT4APPS/GAMES/...`, `NT4APPS/UBENCH`, `PIXPPORTS/GAMES/...`.
+Each program directory holds the ARM64 builds under the names the 32-bit card has, and the rest of that
+directory (licences, data, configuration, saves) taken from the 32-bit card; where a 32-bit README describes
+the PINT build, the ARM64 recipe lays its own over it (`extras64/NAME/`). So `tools/xpstartmenu.pl` and
+`pintapps.inf` apply as they are.
+
+What the ARM64 card builds (the XP session's files, not changed here) would need, in
+`tools/a64txt/mkdisk.sh` (and likewise `tools/pi4/mksetupcard.sh`):
+
+    # (before the mformat: the Start menu of the extra programs, in the $OEM$ of the setup source)
+    EXTRA64=${EXTRA64-/run/media/dani/BigDisk/pixp-apps64/disk}
+    [ -z "$EXTRA64" ] || [ ! -d "$EXTRA64" ] || perl "$R/tools/xpstartmenu.pl" "$EXTRA64" "$S/\$OEM\$" || exit 1
+    # (after the mcopy of EFI and arm64: the programs, at the root of the card)
+    [ -z "$EXTRA64" ] || [ ! -d "$EXTRA64" ] || mcopy -i "$D@M" -s "$EXTRA64"/* ::/ || exit 1
+
+Two more things there: the image is about 170 MB larger (`SECTORS`), and its `winnt.sif` says
+`OemPreinstall = No`, under which setup does not copy `$OEM$` or run its `CMDLINES.TXT`: the Start menu
+items would need that, or however the 32-bit card gets `pintapps.inf` run (not looked at here: its answer
+file is made from the product key, which this work does not read).
 
 ## Status
 
@@ -121,7 +136,10 @@ would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh`
 | Neko Project II | yes | no | `extras64/np2.sh` | — (64-bit patch in nt4ports/np2_gdi/patches: INTPTR, COM messages, state file, waveOut callback, HINSTANCE) |
 | Notepad++ 3.3 | yes | no | `extras64/notepadpp.sh` | — (64-bit patch in nt4ports/notepad++/patches; Scintilla's NotifyHeader.idFrom pointer-sized) |
 | Chocolate Doom, SDL Quake (pixpports) | no | no | — | waiting for a build window in `work64` (make-xplib; user's choice 2026-12-14, the XP session asked) |
-| ScummVM 2.9.1, FileZilla 2.2.32, Internet Explorer 1.5, vintrdp | no | no | — | not started yet |
+| FileZilla 2.2.32 (FileZilla, FzSFtp) | yes | no | `extras64/filezilla.sh` | — (nt4ports/filezilla: CPU=arm64 in nt4/Makefile against XP's own mfc42.dll; 64-bit fixes to item data, layer callbacks, the crash log. The builds for the other CPUs were not tried again) |
+| ScummVM 2.9.1 | building | no | `extras64/scummvm.sh` | — (nt4ports/scummvm-2.9/arm64/build.sh; SDL_config.h and pint_crt.cpp made 64-bit aware) |
+| Internet Explorer 1.5 | no | no | — | built from NT 4.0's private source (`private/net/sockets/internet/ui/mosaic`) with PINT's `apps/ie` edit scripts, by PINT's build: needs that tree and build for ARM64 (or the component brought into make-xplib); 1995 Mosaic code, 64-bit cleanliness unknown |
+| vintrdp | no | no | — | Rust: needs an `aarch64` target for XP in danifunker/ruststdwinnt4 (its std patch is for NT 4.0 on ARM and x86 today; `cargo-nt4`, import libraries of XP ARM64) — a project of its own |
 
 ## Gaps of the port
 
