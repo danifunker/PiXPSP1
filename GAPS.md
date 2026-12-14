@@ -3883,4 +3883,12 @@ Open:
   - The floppy controller: the EFI loader's configuration tree (boot\efi\arctree.c, from the Itanium
     loader) has two floppy disk peripherals for the firmware mapper to find. Not built on ARM64 now.
   - The programs and the MMC console: not looked at yet.
+- **The end of a shutdown on a Raspberry Pi is "It is now safe to turn off your computer", on both ports
+  (the user, 2026-12-14).** The ARM64 HAL never had a handler of "shutdown, off" and showed it on the
+  board; the user liked it and asked for the same on the 32-bit port, whose HAL halted the board there
+  (jxreturn.c, since 2026-11). hal\halarm\jxusage.c no longer registers that handler: **changed in the
+  source, not built** (the user: no build now). The ARM64 HAL has a handler for machines with PSCI (a
+  virtual machine is turned off), halmisc.c, written the same day and **not built either**. No standby
+  on a Pi: the board has no sleep state the firmware could put it in or wake it from, and nothing of
+  ACPI.
 

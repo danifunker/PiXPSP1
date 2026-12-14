@@ -377,6 +377,54 @@ KeFlushWriteBuffer (
 }
 
 
+NTSTATUS
+HalpShutdownOffHandler (
+    IN PVOID Context,
+    IN PENTER_STATE_SYSTEM_HANDLER SystemHandler OPTIONAL,
+    IN PVOID SystemContext,
+    IN LONG NumberProcessors,
+    IN volatile PLONG Number
+    )
+
+/*++
+
+Routine Description:
+
+    The handler of the power state "shutdown, off", which the power manager
+    calls on every processor at the end of a shutdown that is not a restart
+    (the 32-bit HAL's, jxreturn.c). The kernel's own handler is for a machine
+    that cannot turn itself off: it shows "It is now safe to turn off your
+    computer" and lets every processor spin. A machine with the firmware's
+    power interface (PSCI: a virtual machine) can: processor 0 turns it off
+    (HalReturnToFirmware), the others wait for that with their interrupts
+    off.
+
+Return Value:
+
+    Does not return.
+
+--*/
+
+{
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(SystemHandler);
+    UNREFERENCED_PARAMETER(SystemContext);
+    UNREFERENCED_PARAMETER(NumberProcessors);
+    UNREFERENCED_PARAMETER(Number);
+
+    HalpDisableInterrupts();
+    if (KeGetCurrentPrcb()->Number != 0) {
+        for (;;) {
+            __wfi();
+        }
+    }
+
+    HalReturnToFirmware(HalPowerDownRoutine);
+    return STATUS_SUCCESS;
+}
+
+
 VOID
 HalReportResourceUsage (
     VOID
@@ -388,10 +436,30 @@ Routine Description:
 
     Reports the resources the HAL uses to the system. Not done (GAPS.md).
 
+    Called once the executive is up, it is where the HAL gives the power
+    manager its handler of "shutdown, off" in place of the kernel's
+    (NtPowerInformation, SystemPowerStateHandler), on a machine that can be
+    turned off: one with PSCI. The Raspberry Pi keeps the kernel's handler
+    and its "It is now safe to turn off your computer": the board cannot cut
+    its power, and the user, asked on 2026-12-14, liked the screen (the
+    32-bit HAL halts the board there instead, the screen gone dark).
+
 --*/
 
 {
-    return;
+
+    POWER_STATE_HANDLER Handler;
+
+    if (HalpRaspberryPi) {
+        return;
+    }
+
+    RtlZeroMemory(&Handler, sizeof(Handler));
+    Handler.Type = PowerStateShutdownOff;
+    Handler.RtcWake = FALSE;
+    Handler.Handler = HalpShutdownOffHandler;
+    Handler.Context = NULL;
+    ZwPowerInformation(SystemPowerStateHandler, &Handler, sizeof(Handler), NULL, 0);
 }
 
 
