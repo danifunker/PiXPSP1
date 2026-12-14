@@ -3828,4 +3828,13 @@ Open:
   view. Seen in QEMU's Pi 4 only that the view is made (text setup finds its disk); the board will
   say whether the VideoCore answers. Every driver of the Pi that speaks to the VideoCore was affected
   (bcmvideo, the sound, bcmusb's power, bcmv3d).
+- **The same stop with the card after (the user, 2026-12-14): 0xBC2711EC (0x10, 0xD2ABA000, 0xC, 0)
+  again.** Either the card was not written anew (the stop had nothing to tell the builds apart), or the
+  uncached view was not all of it. bcmemmc now: the stop's first number carries the driver's diagnostic
+  state (BCMEMMC_DIAGNOSTIC, 8) and what went wrong with the mailbox; the mailbox is emptied before a
+  request and the answer is the message that names the request's buffer (an answer nobody read would
+  put every later one a request late; nothing known leaves one, the firmware and the driver wait for
+  theirs); and the EMMC2 goes on with 100 MHz where the VideoCore gives no rate, so that the board
+  shows what comes after. Why the VideoCore does not answer the kernel's driver on the board, when it
+  answers the firmware a moment before, is open if the card was the new one.
 

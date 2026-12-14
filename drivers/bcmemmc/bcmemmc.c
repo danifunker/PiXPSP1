@@ -384,6 +384,24 @@ VOID BcmEmmcTraceStart(VOID);
 VOID BcmEmmcFail(ULONG Stage, ULONG Command, ULONG Interrupt, ULONG Status);
 BOOLEAN BcmEmmcSystemCopy;
 static ULONG BcmEmmcStage;
+
+//
+// What went wrong with the mailbox, for the stop: 1 the mailbox stayed full,
+// 2 no answer came, 4 a message that was not the answer was read (the last
+// of them kept), 8 the answer did not say success, 0x10 the clock rate is
+// the driver's own (the VideoCore gave none).
+//
+
+//
+// The number of this state of the diagnosis, the third byte of the stop's
+// first number: it says which build of the driver stopped (a card that was
+// not written anew shows the old one).
+//
+
+#define BCMEMMC_DIAGNOSTIC 8
+
+static ULONG BcmEmmcMailboxFault;
+static ULONG BcmEmmcMailboxStray;
 static ULONG BcmEmmcFailCommand = 0xFFFFFFFF;
 static ULONG BcmEmmcFailInterrupt;
 static ULONG BcmEmmcFailStatus;
@@ -496,27 +514,58 @@ HostProperty(
     Request[5] = Input;
     Request[6] = 0;
     Request[7] = 0;
+    //
+    // What the mailbox still holds for the processor is not the answer to
+    // this request: an answer nobody read (to whoever asked before this
+    // driver ran, or to a request of this driver that was given up) would
+    // be taken for it, before the VideoCore has looked at the buffer, and
+    // every answer after it would be one request late.
+    //
+
+    for (Index = 0; Index < 16; Index += 1) {
+        if ((ScsiPortReadRegisterUlong(DeviceExtension->Mailbox + MBOX_STATUS / sizeof(ULONG)) &
+             MBOX_RD_EMPTY) != 0) {
+            break;
+        }
+
+        ScsiPortReadRegisterUlong(DeviceExtension->Mailbox + MBOX_READ / sizeof(ULONG));
+    }
+
     for (Index = 0; Index < PROPERTY_LENGTH; Index += 1) {
         ScsiPortWriteRegisterUlong(&Buffer[Index], Request[Index]);
     }
 
     if (!MailboxWait(DeviceExtension, MBOX_WR_FULL)) {
+        BcmEmmcMailboxFault |= 1;
         return 0;
     }
 
     ScsiPortWriteRegisterUlong(DeviceExtension->Mailbox + MBOX_WRITE / sizeof(ULONG),
                                DeviceExtension->PropertyAddress | MBOX_PROPERTY);
 
+    //
+    // The answer to this request: the message that names this buffer.
+    //
+
+    Index = 0;
     do {
         if (!MailboxWait(DeviceExtension, MBOX_RD_EMPTY)) {
+            BcmEmmcMailboxFault |= 2;
             return 0;
         }
 
         Message = ScsiPortReadRegisterUlong(DeviceExtension->Mailbox + MBOX_READ / sizeof(ULONG));
-    } while ((Message & 0xF) != MBOX_PROPERTY);
+        if (Message != (DeviceExtension->PropertyAddress | MBOX_PROPERTY)) {
+            BcmEmmcMailboxFault |= 4;
+            BcmEmmcMailboxStray = Message;
+        }
+
+        Index += 1;
+    } while (Message != (DeviceExtension->PropertyAddress | MBOX_PROPERTY) && Index < 16);
 
     ScsiPortWriteRegisterUlong(&Buffer[7], 0);
     if (ScsiPortReadRegisterUlong(&Buffer[1]) != MBOX_SUCCESS) {
+        BcmEmmcMailboxFault |= 8;
         return 0;
     }
 
@@ -2137,8 +2186,23 @@ Return Value:
            ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart), Range[0].RangeLength,
            ScsiPortConvertPhysicalAddressToUlong(Range[1].RangeStart), ConfigInfo->BusInterruptLevel,
            ConfigInfo->BusInterruptVector, DeviceExtension->ClockId, DeviceExtension->BaseClock));
+    //
+    // No rate from the VideoCore (a Pi 4 board under the ARM64 system, the
+    // user's, 2026-12-14: the request is not answered, why is not known
+    // yet): the EMMC2 of a BCM2711 runs from 100 MHz, which the firmware of
+    // the GPU sets and nothing of this system changes, and the driver goes
+    // on with that, so that a card which starts tells more than a stop
+    // here. Another controller has no such rate to assume.
+    //
+
+    if (DeviceExtension->BaseClock == 0 && Offset == EMMC2_OFFSET) {
+        DeviceExtension->BaseClock = 100000000;
+        BcmEmmcMailboxFault |= 0x10;
+    }
+
     if (DeviceExtension->BaseClock == 0) {
-        BcmEmmcFail(0x10, DeviceExtension->PropertyAddress, DeviceExtension->ClockId, DeviceExtension->Property[1]);
+        BcmEmmcFail(0x10 | (BcmEmmcMailboxFault << 8) | (BCMEMMC_DIAGNOSTIC << 16), DeviceExtension->PropertyAddress,
+                    BcmEmmcMailboxStray, DeviceExtension->Property[1]);
         return SP_RETURN_ERROR;
     }
 
@@ -2196,7 +2260,8 @@ Return Value:
 
     DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
     if (!DeviceExtension->CardPresent) {
-        BcmEmmcFail(BcmEmmcStage, BcmEmmcFailCommand, BcmEmmcFailInterrupt, BcmEmmcFailStatus);
+        BcmEmmcFail(BcmEmmcStage | (BcmEmmcMailboxFault << 8) | (BCMEMMC_DIAGNOSTIC << 16),
+                    BcmEmmcFailCommand, BcmEmmcFailInterrupt, BcmEmmcFailStatus);
     }
 
     TRACE(("card %s: %s, %lu sectors, RCA %lx, control0 %08lx control1 %08lx",
