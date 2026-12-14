@@ -118,7 +118,7 @@ file is made from the product key, which this work does not read).
 | Program | Built | Run | Recipe | Blocking |
 |---|---|---|---|---|
 | (kit) hello, hellow, hellopp | yes | no | — | — |
-| 7-Zip 9.20 (9 images: 7z, 7za, 7zFM, 7zG, 7z.dll, 7-zip.dll, 7z.sfx, 7zCon.sfx, Formats\\Rar5.dll) | yes | no | `extras64/7zip.sh` | — (change: nt4ports, local clone `repos/nt4ports` branch arm64) |
+| 7-Zip 9.20 (9 images: 7z, 7za, 7zFM, 7zG, 7z.dll, 7-zip.dll, 7z.sfx, 7zCon.sfx, Formats\\Rar5.dll) | yes | no | `extras64/7zip.sh` | — (change: nt4ports, on GitHub main since 2026-12-14) |
 | PuTTY 0.85 (8 programs) | yes | no | `extras64/puttyNT.sh` | — (change: pointer-sized window words; local clone `repos/puttyNT` branch arm64; PINT build checked unbroken) |
 | ntfetch | yes | no | `extras64/ntfetch.sh` | — (unchanged upstream) |
 | TenoxVNC | yes | no | `extras64/tenoxvnc.sh` | — (unchanged upstream) |
@@ -160,3 +160,13 @@ file is made from the product key, which this work does not read).
   `windows.h` does not compile (C2059 in arm64intr.h, line 41; PicView through stb_image.h). The kit wraps
   `arm64intr.h` (`tools/apps64/inc/arm64intr.h`). In `winnt.h` the macros could be guarded, or taken from the
   compiler's enum.
+
+## Published
+
+- danifunker/nt4ports and danifunker/pixpports: the ARM64 work is on `main` on GitHub (2026-12-14, user's go;
+  the 32-bit PINT build of FileZilla and the changed SDL Quake sources checked first). nt4ports' package
+  scripts make `*-xp-arm64.zip` beside the NT 4.0 zips. The recipes of 7-Zip, Notepad++, Neko Project II,
+  FileZilla and ScummVM take nt4ports from GitHub at b002e59.
+- tenox7's repositories (puttyNT, ntgames, wintown, coolplayer, PINTBALL, sabreNT, openttdNT, popNT, SDL4NT):
+  the changes are on branch `arm64` of local clones in `BigDisk/pixp-apps64/repos`, not published; a review
+  for pull requests is in `BigDisk/pixp-apps64/pr-review`.
