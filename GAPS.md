@@ -3907,4 +3907,19 @@ Open:
 - The Start menu of an ARM64 installation has Windows' own programs (Accessories, Games,
   Administrative Tools: 36 entries); what the user missed are the programs of \NT4APPS and \PIXPPORTS,
   32-bit ARM programs, which another session rebuilds for ARM64 (branch claude/apps-arm64-...).
+- **STOP 0x4E (0x99, 0, 1, 0) at a Remote Desktop connection (the user's Pi 4, card13, 2026-12-14).**
+  Seen again in QEMU `virt` (there STOP 0xA in MiDereferenceSessionFinal, the same thing: the PFN
+  database begins at KSEG0 and frame 0 has no entry mapped): a connection makes a session and its end
+  frees the session's page table pages, the page above the page directory among them, which it takes
+  from the PFN entry of the page directory; mm\session.c left that entry without a parent on every
+  processor but IA64 ("the top level parent page ... belongs to SMSS", which is true of the page above
+  that one). With four levels the page is the session's own: the page directory is initialized with it
+  on ARM64 now (and AMD64). Session 0 never ends, so nothing showed until a second session did. With
+  the kernel linked again QEMU's guest survives connections: X.224 requests are answered and FreeRDP
+  gets through the negotiation. **Remote Desktop itself does not work yet on ARM64**: FreeRDP is
+  disconnected as the session starts ("Network disconnect!"), nothing in the event logs but 1006 for
+  my half connections. Not looked into: what the 32-bit port needed for sessions beyond this (GAPS
+  "Remote Desktop": session space for each process, the hand-over to the console) has no ARM64 check.
+  Test: tools/a64txt disk with fDenyTSConnections 0 in its hive and hostfwd 13389, the client in the
+  container pixp-rdptest (Xvfb, xfreerdp /sec:rdp).
 
