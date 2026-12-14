@@ -30,7 +30,16 @@
 +    if ((NextRelationship == Sibling) && BL_ACPI_BIOS_NODE) {
 =1 670 10
 +    if ((NextRelationship == Sibling) && BL_ACPI_BIOS_NODE) {
-=1 681 178
+=1 681 101
++    // (ARM64: no machine of the port has a floppy disk drive. The two entries
++    // below made the kernel report a floppy disk controller, which Device
++    // Manager then showed as a device that cannot start: the user's Pi 4,
++    // 2026-12-14, and QEMU's virt before it.)
++    //
++
++#if !defined(_ARM64_)
+=1 780 78
+=1 703 3
 +    // (ARM64: the devices of a board whose firmware has an ARC configuration
 +    // tree, the Raspberry Pi's: arm64\fwtree.c.)
 +    //

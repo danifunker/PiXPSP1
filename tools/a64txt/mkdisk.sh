@@ -43,6 +43,17 @@ hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$HE
 put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
 [ ! -f "$W6/obj/xp/kernel/up/ntoskrnl.exe" ] || put "$W6/obj/xp/kernel/up/ntoskrnl.exe" ntoskrnl.exe
 for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
+# the firmware, NVRAM and regulatory files of the wireless chips of the Pi, which bcmwlan.sys reads from
+# system32\drivers\BCMWLAN: files of the chip maker, not in this repository (WLANFW, by default those of
+# the NT 4.0 port, as build/make-xpsetupcard.sh takes them). Without them the copy list leaves them out and
+# the wireless adapter of a board cannot start: the ARM64 source had none until 2026-12-14 (the user's
+# Pi 4: "Raspberry Pi Wireless LAN" with a yellow mark, system32\drivers\BCMWLAN empty).
+WLANFW=${WLANFW-$PIXP_BUILD/pint-system32/Drivers/BCMWLAN}
+if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then
+    for f in "$WLANFW"/*; do put "$f" "$(basename "$f" | tr A-Z a-z)"; done
+else
+    echo "a64txt: not in the source: the wireless firmware (WLANFW=)"
+fi
 # (and drivers built since the source of the kernel test was made)
 for f in pixpnvme.sys usbuhci.sys e100bex.sys hccoin.dll bcmusb.sys bcmemmc.sys; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 mkdir -p "$S/system32"
