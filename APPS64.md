@@ -1,0 +1,112 @@
+# The extra programs of the card, for ARM64
+
+The 32-bit card carries programs beside Windows: `\NT4APPS` (builds for NT 4.0 on ARM, fetched by
+`build/get-extras.sh` from the recipes `extras/*.sh`, and a few built locally) and `\PIXPPORTS\GAMES`
+(DOOM, QUAKE). All are 32-bit ARM. The ARM64 system has no 32-bit layer, so the user decided
+(2026-12-14) to build every one of them again, natively, as programs of XP for ARM64 (PE32+, AArch64,
+operating system and subsystem version 5.01, linked against the port's own msvcrt.dll).
+
+This file is the plan and the state of that work: the kit they are built with, the inventory of the
+programs and their sources, and a status table. Gaps of the port that a program runs into are logged at
+the end for the XP session.
+
+## The kit
+
+`tools/apps64/` builds an outside program for the ARM64 port without touching the build mirrors:
+
+| File | What |
+|---|---|
+| `mkkit.sh` | Copies, read-only from `pixp-build/work64/RASPI`, XP's SDK headers as the ARM64 build sees them (`obj/xp/tree/public/sdk/inc`: the XP tree, the port's `ported/public`, the generated headers) and the port's ARM64 libraries (`obj/xp/lib/*.lib`, then `obj/xp/lib/public/sdk/lib`) to `BigDisk/pixp-apps64/kit`. A copy, so that a program builds against libraries that do not change under it while the XP session builds. Run it again to take a newer state of the port; `kit/KIT` says when it was taken. |
+| `a64.sh` | `a64.sh 'COMMAND'`: runs COMMAND in the directory it is started from, in the container of the 32-bit build's image (`tenox7/msvc-arm32`, Wine), with Microsoft C for ARM64 on the PATH as `cl`, `link`, `lib`, `rc`, `nmake`, `armasm64`, `dumpbin`. Mounts the compiler and this directory read-only, `BigDisk/pixp-apps64` and the current directory writable, nothing of `work` or `work64`. Afterwards it stamps every ARM64 image the command wrote (`pever.pl`) and gives the files back to the user. |
+| `env.sh` | The settings, sourced in the container: `INCLUDE` = `tools/apps64/inc`, the kit's headers, its `crt`, and last a few of the compiler's own (intrin.h, arm_neon.h, vcruntime.h, sal.h); `LIB` = the kit's libraries only; `CL` = `-D_ARM64_ -MD -GS- -d2FH4- -Zc:threadSafeInit- -Zc:sizedDealloc- -Zc:tlsGuards-` and XP as the target version; `_LINK_` refuses the compiler's own run-time libraries by name. `A64_CL` and `A64_LINK` add options. |
+| `pever.pl` | Sets operating system and subsystem version 5.01 and the checksum in an ARM64 image (the ARM64 linker writes 6.02 whatever it is told, and XP runs no image of a later version than its own). `pever.pl -check FILE...` reports machine, PE32+, versions and subsystem. |
+| `inc/` | Headers an outside program expects that XP's SDK lacks: `stdint.h`, `inttypes.h` (I64 formats, as msvcrt.dll prints them), `stdbool.h`. |
+
+The choices in `CL`, and why:
+
+- `-MD`: the C run-time is msvcrt.dll of the port. The kit's `msvcrt.lib` is XP's: the import library of
+  the DLL with its startup objects (`mainCRTStartup`, `WinMainCRTStartup`, `_DllMainCRTStartup`).
+- `-GS-`: msvcrt.dll of XP has no security cookie (`__security_check_cookie`).
+- `-d2FH4-`: C++ frames for `__CxxFrameHandler3`, which msvcrt exports; the default FH4 handler is
+  vcruntime140's.
+- No thread-safe statics, sized deallocation, TLS guards: each needs a helper of vcruntime140.
+- `-D_ARM64_`: as the XP build of ARM64 defines it. Without it the port's `windows.h` takes `_M_ARM64`
+  for `_AMD64_` (see "Gaps of the port").
+
+C++: no STL beyond what XP's SDK has (the STL of Visual C++ 6, `msvcp60.dll`); the programs here were
+written for the PINT SDK, which has none, and carry their own compat headers where they need them.
+
+Proof (2026-12-14), in `BigDisk/pixp-apps64/test`: `hello.c` (console, `GetVersionEx`), `hellow.c` (a
+window, `DrawText`), `hellopp.cpp` (a static constructor and a C++ exception caught) build and link;
+`pever.pl -check` says each is AA64 PE32+, os 5.01, subsystem 5.01; they import only kernel32, user32,
+gdi32 and msvcrt (`__getmainargs`, `_initterm`, `__C_specific_handler`, ...). Built, not run.
+
+### Usage
+
+    tools/apps64/mkkit.sh                         # once, and whenever the port's libraries change
+    cd /run/media/dani/BigDisk/pixp-apps64/test
+    tools/apps64/a64.sh 'cl -nologo -O2 hello.c kernel32.lib'
+    tools/apps64/a64.sh 'nmake -f makefile CPU=ARM64'
+    perl tools/apps64/pever.pl -check hello.exe
+
+## Where the programs come from
+
+Owner "user" is a repository of `danifunker` (local checkouts in `/home/dani/repos`); "tenox7" and
+"roytam1" are other people's. 64-bit: whether the code has been built for a 64-bit target before (the
+casts of pointers to `LONG` and `DWORD` that NT 4.0 code is full of are the main work of a 64-bit port).
+
+| Card | Program | Source | Owner | Build | Needs beyond Win32 | 64-bit before | Outlook |
+|---|---|---|---|---|---|---|---|
+| APPS/7ZIP | 7-Zip 9.20 | `nt4ports/7zip` (patches + RAR5 over the 7z920 source) | user | `pint/build.sh`: 7-Zip's nmake files, `CPU=ARM` | C++, no STL | yes (x64, IA64) | easy |
+| APPS/NOTEPADPP | Notepad++ 3.3 | `nt4ports/notepad++` (patches + compat) | user | `pint/build.sh`: cl lines | C++, Scintilla, compat in place of the STL | Scintilla partly | moderate |
+| APPS/FILEZILLA | FileZilla 2.2.32 | `nt4ports/filezilla` (whole source) | user | `nt4/build.sh` (ntsdk / PINT SDK) | MFC 4.2/6.0 (the port has `mfc42.lib` for ARM64), its own STL (`nt4/stl`) | no | hard |
+| APPS/NP2 | Neko Project II (np2_gdi) | `nt4ports/np2_gdi` | user | `pint/build.sh` | C, GDI, waveOut | yes (np2 x64) | moderate |
+| GAMES/SCUMMVM | ScummVM 2.9.1 | `nt4ports/scummvm-2.9` (patch + include) | user | `pint/build.sh`: create_project, cl | C++17 without the STL, SDL 1.2.15, zlib | yes | moderate, large |
+| UBENCH | UnixBench 6.0.1 | `byte-unixbench` (portable harness) | user (fork) | `UnixBench/portable/build-pint.sh` | C | yes | easy |
+| APPS/VINTRDP | vintrdp | `vintrdp` | user | Cargo with `ruststdwinnt4` (`cargo-nt4`, thumbv7a-nt4-windows-msvc) | Rust: a std for XP on AArch64 | Windows 10 ARM64 build exists, but needs Windows 10 | hard: a new target in `ruststdwinnt4` |
+| APPS/ARCHAIC | Archaic (WRP browser) | tenox7/archaic | tenox7 | Makefile, `ports/nt.md` | C, Winsock | yes | easy |
+| APPS/COOLPLAYER | CoolPlayer 2.19 | tenox7/coolplayer | tenox7 | Makefile | C, libmad, Ogg/Vorbis, zlib, waveOut | partly | moderate |
+| APPS/NTFETCH | ntfetch | tenox7/ntfetch (copy in `PINT_danifunker/apps/ntfetch`) | tenox7 | Makefile | C | yes (NT 3.1 to 11) | easy (an ARM64 line) |
+| APPS/NTRDPC | ntrdpc | tenox7/ntrdpc | tenox7 | makefile | C, BearSSL | BearSSL yes | moderate |
+| APPS/PUTTY | PuTTY 0.85 | tenox7/puttyNT | tenox7 | Makefile | C | yes (upstream PuTTY) | easy |
+| APPS/TENOXVNC | TenoxVNC | tenox7/tenoxvnc (copy in `PINT_danifunker/apps/tenoxvnc`) | tenox7 | Makefile.w32 | C, zlib, JPEG | partly | easy |
+| GAMES/NTGAMES | 11 games | tenox7/ntgames (copy in `PINT_danifunker/apps/games`) | tenox7 | per game | C, GDI | no | easy |
+| GAMES/OPENTTD | OpenTTD (0.4-era, C) | tenox7/openttdNT | tenox7 | Makefile | C, its own MIDI | partly | moderate |
+| GAMES/PINTBALL | Space Cadet Pinball | tenox7/PINTBALL | tenox7 | `nmake -f pint.mak` | C++ without the STL, GDI, waveOut, MCI | yes (upstream) | moderate |
+| GAMES/POP | SDLPoP | tenox7/popNT + tenox7/SDL4NT | tenox7 | nmake | C, SDL 2 for NT (SDL4NT) | yes | moderate |
+| GAMES/SABRE | SABRE flight simulator | tenox7/sabreNT | tenox7 | nmake | C++ | no | moderate |
+| GAMES/WINTOWN | WiNTown (Micropolis) | tenox7/wintown | tenox7 | Makefile | C, GDI | partly | easy |
+| APPS/NTLDD.EXE, NTLDDGUI.EXE | ntldd | roytam1/ntldd (`BigDisk/nt4work/roytam/src/ntldd`) | roytam1 | `nt4work/roytam/build.sh` (cl lines) | C; reads PE32+ already | yes | easy |
+| APPS/VNCSCLNT.EXE | vncsclnt | roytam1/vncsclnt (same place) | roytam1 | same | C, Winsock | ? | easy |
+| APPS/PICVIEW.EXE | PicView (stbiview) | roytam1/stbiview (same place) | roytam1 | same | C, stb_image | yes | easy |
+| APPS/16EDIT.EXE | 16Edit | roytam1/16Edit (same place) | roytam1 | same | C++ | ? | easy |
+| APPS/GREENPAD.EXE | GreenPad | roytam1/rtoss `GreenPad-vc4` (same place) | roytam1 | same | C++ (its own kilib) | yes (GreenPad x64) | moderate |
+| APPS/IEXPLORE.EXE | Internet Explorer 1.5 | `PINT/apps/ie` (tenox7/PINT; the user's fork danifunker/PINT) | tenox7 | NT `sources` (PINT build) | C, BearSSL | no | hard: 1995 code |
+| PIXPPORTS/GAMES/DOOM | Chocolate Doom 2.3.0 | `pixpports/chocdoom` + `pixpports/sdl12` | user | XP `sources` files, `build.sh` through `make-xplib.sh` | C, SDL 1.2 (DirectDraw, DirectSound), SDL_mixer, SDL_net | yes | moderate: a kit build in place of make-xplib |
+| PIXPPORTS/GAMES/QUAKE | SDL Quake 1.0.9 | `pixpports/sdlquake` + `pixpports/sdl12` | user | same | C, SDL 1.2 | partly | moderate |
+
+Every program has a source. The data files (Freedoom, LibreQuake, OpenTTD's, Pinball's, PoP's, SABRE's,
+ScummVM's, UnixBench's text) are not processor-specific and are taken from the 32-bit card as they are.
+
+Not built: the pixpports `irrlicht`/`irrtest` (a test, not on the card).
+
+## Where the ARM64 programs go
+
+Proposed: `pixp-build/nt4apps64/disk` (on the SSD, as `nt4apps/disk` is; or `BigDisk/pixp-apps64/disk`
+with a link), the same layout as the 32-bit one: `NT4APPS/APPS/...`, `NT4APPS/GAMES/...`,
+`NT4APPS/UBENCH`, `PIXPPORTS/GAMES/...`, so that `tools/xpstartmenu.pl` and `pintapps.inf` apply as they
+are. The card builds of ARM64 (`tools/a64txt/mkdisk.sh`, `tools/pi4/mksetupcard.sh`, the XP session's)
+would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh` copies `EXTRA`.
+
+## Status
+
+| Program | Built | Run | Recipe | Blocking |
+|---|---|---|---|---|
+| (kit) hello, hellow, hellopp | yes | no | — | — |
+
+## Gaps of the port
+
+- `windows.h` (ported): with `_M_ARM64` and no `_ARM64_` defined, it defines `_AMD64_` (the line
+  `(!defined(_AMD64_) && !defined(_ARM64_)) && (defined(_M_AMD64) || defined(_M_ARM64))`), and
+  `winnt.h` then has no `CONTEXT` (C2061 on `PCONTEXT`). An outside program that includes `windows.h`
+  is hit unless it defines `_ARM64_` itself (the kit does). How the XP build passes it was not looked at.
