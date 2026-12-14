@@ -3871,4 +3871,16 @@ Open:
   set and way, on the processor it runs on: enough for what that processor's driver wrote, not looked
   at further for four of them). bcmusb's diagnostic stop is off (BCMUSB_DIAGNOSE). Not shown on a
   board yet.
+- **ARM64 installs on a Pi 4 board (card11, the user, 2026-12-14): text setup, GUI setup, the desktop.**
+  Reported from it: "Raspberry Pi Wireless LAN" with a yellow mark; a "Standard floppy disk controller"
+  with one; no programs on the Start menu ("no apps installed"); compmgmt.msc refused, the console said
+  to be of another version of MMC; and the user did not find Manitoba in the wizard's time zone list
+  (it is there in QEMU, at GMT-05:00 where the zone is since 2026, after Bogota: sorted by offset).
+  - The wireless adapter: the firmware, NVRAM and CLM files of the chip were not in the ARM64 setup
+    source (tools/a64txt/mkdisk.sh took no WLANFW as build/make-xpsetupcard.sh does), so
+    system32\drivers\BCMWLAN was empty. In the source now. Not shown on a board; the adapter also does
+    not start without a network in config.txt (wifi_ssid), by design, and says so in C:\WLAN.LOG.
+  - The floppy controller: the EFI loader's configuration tree (boot\efi\arctree.c, from the Itanium
+    loader) has two floppy disk peripherals for the firmware mapper to find. Not built on ARM64 now.
+  - The programs and the MMC console: not looked at yet.
 
