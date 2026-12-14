@@ -39,17 +39,12 @@ find "$N/lib" -name "*.err" -delete
   echo "msvc   $(ls "$(readlink -f "$PB/nt35/msvc")/VC/Tools/MSVC" | tail -1)"
   echo "port   $(git -C "$R" rev-parse --short HEAD 2>/dev/null) (repository this script ran from)"; } > "$N/KIT"
 # (the helpers of the compiler msvcrt.dll has not, tools/apps64/rt: a64rt.lib, which the kit links to every image;
-# with it the imports of the interlocked routines of ntdll.dll, _InterlockedIncrement and the rest: the compiler
-# calls them where the headers of XP name them, as #pragma intrinsic does not make them inline for ARM64, and the
-# port's ntdll exports them (the XP build links ntdll.lib last into every image). Only those: the rest of
-# ntdll.lib, its sprintf and strlen, is not to come before msvcrt.dll's.)
+# with them the interlocked routines the compiler calls for ARMv8.0, all of them, made by rt/ilkgen.pl: the port's
+# ntdll.dll exports only the plain ones)
 mkdir -p "$N/rtobj"
-(cd "$N" && APPS64_KIT="$N" "$H/a64.sh" '
-dumpbin -nologo -exports lib/ntdll.lib | tr -d "\r" | awk "\$1 ~ /^_Interlocked/ {print \"    \" \$1}" > rtobj/ilk.txt
-[ -s rtobj/ilk.txt ] || { echo "no _Interlocked exports in ntdll.lib"; exit 1; }
-{ echo "LIBRARY ntdll.dll"; echo "EXPORTS"; cat rtobj/ilk.txt; } > rtobj/ilk.def
-cl -nologo -c -O2 -Zl -Fortobj/ /a64/rt/*.c && lib -nologo -machine:arm64 -def:rtobj/ilk.def -out:rtobj/ilk.lib > /dev/null &&
-lib -nologo -out:lib/a64rt.lib rtobj/*.obj rtobj/ilk.lib') || { echo "mkkit: a64rt.lib not made"; exit 1; }
+perl "$H/rt/ilkgen.pl" > "$N/rtobj/ilk.asm" 2> /dev/null
+(cd "$N" && APPS64_KIT="$N" "$H/a64.sh" 'cl -nologo -c -O2 -Zl -Fortobj/ /a64/rt/*.c && armasm64 -nologo rtobj/ilk.asm rtobj/ilk.obj &&
+lib -nologo -out:lib/a64rt.lib rtobj/*.obj') || { echo "mkkit: a64rt.lib not made"; exit 1; }
 rm -rf "${N:?}/rtobj"
 for l in msvcrt kernel32 user32 gdi32; do [ -s "$N/lib/$l.lib" ] || { echo "mkkit: no $l.lib in the mirror"; exit 1; }; done
 rm -rf "${K:?}.old"; [ ! -d "$K" ] || mv "$K" "$K.old"; mv "$N" "$K"; rm -rf "${K:?}.old"

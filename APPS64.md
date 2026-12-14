@@ -119,12 +119,14 @@ would copy that tree to the root of the card as the 32-bit `make-xpsetupcard.sh`
   `(!defined(_AMD64_) && !defined(_ARM64_)) && (defined(_M_AMD64) || defined(_M_ARM64))`), and
   `winnt.h` then has no `CONTEXT` (C2061 on `PCONTEXT`). An outside program that includes `windows.h`
   is hit unless it defines `_ARM64_` itself (the kit does). How the XP build passes it was not looked at.
-- Interlocked routines: `winbase.h` names `InterlockedIncrement` and the rest `_InterlockedIncrement` with
-  `#pragma intrinsic`, but Microsoft C for ARM64 (14.44) does not make them inline from that declaration, also
-  not with `<intrin.h>` first: every use is a call (`bl _InterlockedIncrement`), which the port's ntdll.dll
-  answers (it exports them; the XP build links ntdll.lib last into every image). An outside program needs ntdll's
-  imports of them: the kit's `a64rt.lib` carries only those. Correct, but a call where a single instruction
-  would do.
+- Interlocked routines: Microsoft C 19.44 for ARMv8.0 (the Cortex-A72 of the Pi 4 has no LSE atomics) does not
+  make `_InterlockedIncrement` and the rest inline at all, whatever the headers say (`#pragma intrinsic`,
+  `<intrin.h>`, or none of XP's headers): every use is a call to a routine of that name; with
+  `-arch:armv8.1` it writes `ldaddal`/`swp`, which the A72 has not. The port's ntdll.dll exports the plain
+  ones (the XP build links ntdll.lib last into every image), but not the `_acq`, `_rel`, `_nf` forms or the
+  8- and 16-bit ones, which programs call too (SDL's spinlocks: `_InterlockedExchange_acq`). The kit's
+  `a64rt.lib` has all 140 of them as exclusive load/store loops (`tools/apps64/rt/ilkgen.pl`). For the
+  port: a component that uses the ordered forms would not link against ntdll.lib alone.
 - `winnt.h` (ported) defines `_ARM64_BARRIER_SY` and `_ARM64_BARRIER_ISH` as macros (0xf, 0xb). The compiler's
   own `arm64intr.h` names the same values as enum constants, so a program that includes `<intrin.h>` after
   `windows.h` does not compile (C2059 in arm64intr.h, line 41; PicView through stb_image.h). The kit wraps
