@@ -30,7 +30,7 @@ E=$R/extras64
 export A64=$R/tools/apps64/a64.sh REPOS=$APPS64/repos APPS64
 [ -f "$APPS64/kit/KIT" ] || { echo "!! no kit at $APPS64/kit (tools/apps64/mkkit.sh)"; exit 1; }
 mkdir -p "$DISK64" "$APPS64/src"
-isPE() { [ "$(head -c 2 "$1" 2> /dev/null)" = MZ ]; }
+isPE() { [ "$(head -c 2 "$1" 2> /dev/null | tr -d '\0')" = MZ ]; }
 ok=0 bad=0
 [ $# -gt 0 ] || set -- $(cd "$E" && ls *.sh | sed "s/\.sh$//")
 for n in "$@"; do
