@@ -122,7 +122,7 @@ file is made from the product key, which this work does not read).
 | PuTTY 0.85 (8 programs) | yes | no | `extras64/puttyNT.sh` | — (change: pointer-sized window words; local clone `repos/puttyNT` branch arm64; PINT build checked unbroken) |
 | ntfetch | yes | no | `extras64/ntfetch.sh` | — (unchanged upstream) |
 | TenoxVNC | yes | no | `extras64/tenoxvnc.sh` | — (unchanged upstream) |
-| ntgames (11 games) | yes | no | `extras64/ntgames.sh` | — (change: `arm64.sh`, local clone branch arm64) |
+| ntgames (11 games) | yes | no | `extras64/ntgames.sh` | — (change: `pint.sh arm64`, local clone branch arm64) |
 | WiNTown | yes | no | `extras64/wintown.sh` | — (unchanged upstream: the subclassing first changed is only compiled for NT 3.x, OLD_NT; found by the review) |
 | ntldd, ntlddgui, vncsclnt, PicView, 16Edit, GreenPad | yes | no | `extras64/roytam.sh` | — (unchanged upstream, same commits as the 32-bit card) |
 | Archaic | yes | no | `extras64/archaic.sh` | — (unchanged upstream) |
@@ -167,8 +167,8 @@ file is made from the product key, which this work does not read).
   the 32-bit PINT build of FileZilla and the changed SDL Quake sources checked first). nt4ports' package
   scripts make `*-xp-arm64.zip` beside the NT 4.0 zips. The recipes of 7-Zip, Notepad++, Neko Project II,
   FileZilla and ScummVM take nt4ports from GitHub at b002e59.
-- tenox7's repositories (puttyNT, ntgames, wintown, coolplayer, PINTBALL, sabreNT, openttdNT, popNT, SDL4NT):
-  the changes are on branch `arm64` of local clones in `BigDisk/pixp-apps64/repos`, not published; a review
-  for pull requests is in `BigDisk/pixp-apps64/pr-review`. The review (2026-12-14) found a buffer overrun in OpenTTD
-  and a truncated pointer in CoolPlayer, fixed on their branches and rebuilt; WiNTown needs no change; ntgames'
-  `arm64.sh` depends on this private kit. `RESUME-TENOX7-PRS.md` is the prompt for submitting them.
+- tenox7's repositories: pull requests from danifunker's forks (2026-12-14), branch `arm64` of each, built
+  for ARM64 and for PINT 4.0 (object files compared), not run: tenox7/puttyNT#4, coolplayer#1, PINTBALL#1,
+  sabreNT#1, openttdNT#1, SDL4NT#1, popNT#1, ntgames#3 (pint.sh arm64, in place of arm64.sh). WiNTown needs no
+  change (no PR). The local clones in `BigDisk/pixp-apps64/repos` stay what the recipes build;
+  `BigDisk/pixp-apps64/pr-review/SUMMARY.md` has the details.
