@@ -1973,3 +1973,31 @@ Return Value:
 {
     return READ_REG(Host, Host->Xhc.Runtime + MFINDEX) & 0x3FFF;
 }
+
+VOID
+XhciDiagnostic(
+    IN PUSB_HOST Host,
+    OUT PULONG Values
+    )
+
+/*++
+
+Routine Description:
+
+    This routine reads what a stop of the port driver shows of the
+    controller (bcmusb.c, UsbDiagnosticStop): USBSTS, USBCMD and the status
+    of the first four root ports.
+
+--*/
+
+{
+    PXHCI_CONTROLLER Xhc = &Host->Xhc;
+    ULONG Index;
+
+    Values[0] = READ_REG(Host, Xhc->Operational + USBSTS);
+    Values[1] = READ_REG(Host, Xhc->Operational + USBCMD);
+    for (Index = 1; Index <= 4; Index += 1) {
+        Values[1 + Index] = Index <= Xhc->Ports ? READ_REG(Host, Xhc->Operational + PORTSC(Index)) : 0xFFFFFFFF;
+    }
+}
+
