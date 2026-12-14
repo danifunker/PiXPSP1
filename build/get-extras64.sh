@@ -8,6 +8,8 @@
 #   ONLY     (optional) the files of DEST this recipe makes, which put() copies into $O by their names on the card:
 #            programs that stand alone in a directory of other programs (NT4APPS/APPS/NTLDD.EXE). Only those files
 #            of DEST are written; nothing is taken from the 32-bit card.
+#   DROP     (optional) programs of the 32-bit DEST that have no ARM64 counterpart by design (a copy named after
+#            PINT), by their paths under DEST: left out, not required
 # The rest of DEST, what is not a program (licences, data, configuration), is that of the 32-bit card's
 # (pixp-build/nt4apps/disk), taken as it is; extras64/NAME/ (optional) is laid over it (a README of the ARM64
 # build). Every program (PE image) the 32-bit DEST has must have been put by the ARM64 build under the same name,
@@ -35,7 +37,7 @@ isPE() { [ "$(head -c 2 "$1" 2> /dev/null | tr -d '\0')" = MZ ]; }
 ok=0 bad=0
 [ $# -gt 0 ] || set -- $(cd "$E" && ls *.sh | sed "s/\.sh$//")
 for n in "$@"; do
-    DEST= ONLY=; unset -f fetch build put
+    DEST= ONLY= DROP=; unset -f fetch build put
     . "$E/$n.sh" || { echo "!! extras64/$n.sh does not read"; bad=$((bad + 1)); continue; }
     [ -n "$DEST" ] && declare -F fetch build put > /dev/null || { echo "!! extras64/$n.sh: no DEST, fetch, build or put"; bad=$((bad + 1)); continue; }
     S=$APPS64/src/$n
@@ -54,6 +56,7 @@ for n in "$@"; do
     if [ -d "$D32/$DEST" ] && [ -z "$ONLY" ]; then
         (cd "$D32/$DEST" && find . -type f -print0) | while IFS= read -r -d "" f; do
             isPE "$D32/$DEST/$f" && continue
+            case " $DROP " in *" ${f#./} "*) continue ;; esac
             mkdir -p "$O/$(dirname "$f")"; cp -p "$D32/$DEST/$f" "$O/$f"
         done
     fi
@@ -66,6 +69,7 @@ for n in "$@"; do
     if [ -d "$D32/$DEST" ] && [ -z "$ONLY" ]; then
         while IFS= read -r -d "" f; do
             isPE "$D32/$DEST/$f" || continue
+            case " $DROP " in *" ${f#./} "*) continue ;; esac
             g=$(cd "$O" && find "./$(dirname "$f")" -maxdepth 1 -iname "$(basename "$f")" 2> /dev/null | head -1)
             [ -n "$g" ] || miss="$miss ${f#./}"
         done < <(cd "$D32/$DEST" && find . -type f -print0)
