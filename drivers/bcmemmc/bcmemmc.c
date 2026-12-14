@@ -398,7 +398,7 @@ static ULONG BcmEmmcStage;
 // not written anew shows the old one).
 //
 
-#define BCMEMMC_DIAGNOSTIC 8
+#define BCMEMMC_DIAGNOSTIC 10
 
 static ULONG BcmEmmcMailboxFault;
 static ULONG BcmEmmcMailboxStray;

@@ -3846,4 +3846,18 @@ Open:
   bcmusb.c UsbDiagnosticStop: the controller not started, or started and no keyboard in 25 s on a
   VL805, with USBSTS, the root ports and two measurements of the clock). A diagnosis, to come out again.
   The firmware calls itself "ARC Firmware for the Raspberry Pi (ARM64)" now (the user asked).
+- **Why no device of the board saw a driver's common buffer (2026-12-14, from bcmusb's stop on the
+  user's Pi 4).** STOP 0xBC2711B5 (0x020F149909000904, 0x0000000100000010, 0x000002A040000EE1,
+  0x000002A0000002A0): stage 4, the clock right (0x1499 and 0x020F for a counter of 54 MHz), the
+  controller running with no event pending, root port 1 connected (the hub of the board) and not
+  enabled, and the last failure Enable Slot without a completion: the controller ran no command, it
+  read a command ring the driver's writes were not in. The uncached view of a common buffer was cached
+  after all: MmMapIoSpace gives a view of memory pages the attribute the pages have, "already mapped
+  cached by someone else", whatever is asked, and the HAL had allocated the pages cached. jxhwsup.c
+  allocates the buffer with MmAllocateContiguousMemorySpecifyCache(MmWriteCombined) now (the pages are
+  then known as such and mapped so; it needs MiWriteCombiningPtes, set since the change before). This
+  is the cause of the VideoCore not answering bcmemmc too. Not shown on a board yet. Still cached and
+  so still wrong on a board: what a network driver gets from NdisMAllocateSharedMemory when it asks
+  for it cached, and any transfer straight into a caller's pages (the ARM64 HAL flushes nothing for
+  those).
 

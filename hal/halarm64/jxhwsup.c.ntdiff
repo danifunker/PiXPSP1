@@ -224,9 +224,9 @@
 +    be allocated then NULL is returned.
 =1 158 4
 +    PHYSICAL_ADDRESS Limit;
-+    PHYSICAL_ADDRESS Physical;
++    PHYSICAL_ADDRESS Lowest;
++    PHYSICAL_ADDRESS Boundary;
 +    PVOID VirtualAddress;
-+    PVOID View;
 +    KIRQL OldIrql;
 +    ULONG Index;
 =2 645 2
@@ -244,49 +244,54 @@
 +    //
 +
 +    Limit.QuadPart = HalpRaspberryPi ? BUS_MEMORY_LIMIT : 0xFFFFFFFF;
-+    VirtualAddress = MmAllocateContiguousMemory(Length, Limit);
-+    if (VirtualAddress == NULL) {
-=1 558 3
-+    Physical = MmGetPhysicalAddress(VirtualAddress);
-+    *LogicalAddress = Physical;
 +
 +    //
 +    // A buffer asked for uncached, on the Raspberry Pi: its devices and the
 +    // VideoCore (the mailbox) read and write memory itself and see nothing
-+    // of the processor's caches. The driver gets a second, uncached view of
-+    // the pages (memory, not device registers: any access may be made to
-+    // it); what the caches hold of them is written back and dropped first,
-+    // and the cached addresses are not used again until the buffer is
-+    // freed. On another machine a bus master's transfers are coherent with
-+    // the caches, and the buffer is cached whatever is asked.
++    // of the processor's caches. The memory is allocated as memory that is
++    // not cached (write combined: Normal memory without caching, on which
++    // any access may be made; MmNonCached is device memory on ARM64, which
++    // faults on an unaligned access), so that the memory manager knows its
++    // pages as such and maps them so.
++    //
++    // (Until 2026-12-14 the buffer was allocated as any contiguous memory,
++    // cached, and a second view of it was mapped with MmMapIoSpace. The
++    // memory manager gives such a view the attribute the pages already
++    // have, "the page is already mapped cached by someone else", whatever
++    // is asked: the view was cached. On a board no device saw what a driver
++    // wrote: the VideoCore never answered bcmemmc for its clock, and the
++    // xHCI never ran a command of bcmusb, STOP 0xBC2711B5 with no event
++    // and Enable Slot not completed, the user's Pi 4. An emulator has no
++    // caches to show it. On another machine a bus master's transfers are
++    // coherent with the caches, and the buffer is cached whatever is
++    // asked.)
 +    //
 +
 +    if ((CacheEnabled == FALSE) && HalpRaspberryPi) {
-+        HalFlushDcacheRange(VirtualAddress, Length);
-+        View = MmMapIoSpace(Physical, Length, MmWriteCombined);
-+        if (View != NULL) {
-+            KeAcquireSpinLock(&HalpUncachedViewLock, &OldIrql);
-+            for (Index = 0; Index < HALP_UNCACHED_VIEWS; Index += 1) {
-+                if (HalpUncachedViews[Index].View == NULL) {
-+                    HalpUncachedViews[Index].View = View;
-+                    HalpUncachedViews[Index].Memory = VirtualAddress;
-=2 1515 3
-+            KeReleaseSpinLock(&HalpUncachedViewLock, OldIrql);
++        Lowest.QuadPart = 0;
++        Boundary.QuadPart = 0;
++        VirtualAddress = MmAllocateContiguousMemorySpecifyCache(Length, Lowest, Limit, Boundary, MmWriteCombined);
++        if (VirtualAddress == NULL) {
+=1 558 3 4
++        *LogicalAddress = MmGetPhysicalAddress(VirtualAddress);
++        RtlZeroMemory(VirtualAddress, Length);
++        KeAcquireSpinLock(&HalpUncachedViewLock, &OldIrql);
++        for (Index = 0; Index < HALP_UNCACHED_VIEWS; Index += 1) {
++            if (HalpUncachedViews[Index].View == NULL) {
++                HalpUncachedViews[Index].View = VirtualAddress;
++                HalpUncachedViews[Index].Memory = VirtualAddress;
+=2 1515 4 -4
++        KeReleaseSpinLock(&HalpUncachedViewLock, OldIrql);
++        if (Index == HALP_UNCACHED_VIEWS) {
++            MmFreeContiguousMemorySpecifyCache(VirtualAddress, Length, MmWriteCombined);
+=1 558 3 4
++        return VirtualAddress;
++    }
 +
-+            if (Index < HALP_UNCACHED_VIEWS) {
-+                return View;
-+            }
-+            MmUnmapIoSpace(View, Length);
-=1 275 3
-+        // No uncached view: the buffer is not given cached in its place.
-+        // (It was, until 2026-12-14, and the kernel made no such view of
-+        // memory pages: every driver of the board then spoke to the
-+        // VideoCore through a buffer the VideoCore did not see, which no
-+        // emulator shows. A driver that gets no buffer says so.)
-+        //
-+
-=2 775 1 4
++    VirtualAddress = MmAllocateContiguousMemory(Length, Limit);
++    if (VirtualAddress == NULL) {
 =1 558 3
++    *LogicalAddress = MmGetPhysicalAddress(VirtualAddress);
 +    return VirtualAddress;
 +}
 +
@@ -306,8 +311,8 @@
 =2 645 2
 =2 772 3
 +    //
-+    // (an uncached view of the buffer, HalAllocateCommonBuffer: the view
-+    // goes, and the memory behind it is what is freed)
++    // (a buffer that is not cached, HalAllocateCommonBuffer: it is freed as
++    // it was allocated)
 +    //
 +
 +    KeAcquireSpinLock(&HalpUncachedViewLock, &OldIrql);
@@ -320,10 +325,9 @@
 +    KeReleaseSpinLock(&HalpUncachedViewLock, OldIrql);
 +
 +    if (Memory != NULL) {
-+        MmUnmapIoSpace(VirtualAddress, Length);
-+        VirtualAddress = Memory;
-+    }
-=2 774 2
++        MmFreeContiguousMemorySpecifyCache(VirtualAddress, Length, MmWriteCombined);
+=2 2528 3
+=2 775 1
 +}
 +
 =1 625 7

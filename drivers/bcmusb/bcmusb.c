@@ -191,7 +191,7 @@ typedef struct _DEVICE_EXTENSION {
 
 #if defined(_ARM64_)
 
-#define BCMUSB_DIAGNOSTIC 9
+#define BCMUSB_DIAGNOSTIC 10
 
 static BOOLEAN UsbDiagnosticBoard;
 
