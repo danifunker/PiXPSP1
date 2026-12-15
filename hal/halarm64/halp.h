@@ -129,6 +129,44 @@ extern ULONG HalpGicRedistributorLength;
 #define DEVICE_VECTORS          16
 
 //
+// A BCM2837 (Raspberry Pi 3 and Zero 2 W) has no GIC (halbcm.c): the
+// vectors are DEVICE_VECTORS + the source of its controller, 0-63, and two
+// of each processor itself above them.
+//
+
+#define HAL_BCM_SOURCES         64
+#define HAL_BCM_IPI_VECTOR      64
+#define HAL_BCM_CLOCK_VECTOR    65
+
+extern BOOLEAN HalpBcmInterrupts;
+
+BOOLEAN
+HalpBcmInitializeInterrupts (
+    VOID
+    );
+
+VOID
+HalpBcmInitializeProcessorInterrupts (
+    VOID
+    );
+
+VOID
+HalpBcmRequestIpi (
+    IN ULONG Mask
+    );
+
+VOID
+HalpBcmDisableSystemInterrupt (
+    IN ULONG Irq
+    );
+
+BOOLEAN
+HalpBcmEnableSystemInterrupt (
+    IN ULONG Irq,
+    IN KIRQL Irql
+    );
+
+//
 // An interrupt routine is called with its own address, which locates the
 // interrupt object of a connected vector, and the trap frame of the
 // interrupt (ke\arm64\trap.asm, KiInterruptException).

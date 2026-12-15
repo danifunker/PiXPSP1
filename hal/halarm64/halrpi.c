@@ -51,6 +51,16 @@ Environment:
 
 #define HAL_SYSREG_MIDR_EL1     ARM64_SYSREG(3, 0, 0, 0, 0)
 #define HAL_PART_CORTEX_A72     0xD08
+#define HAL_PART_CORTEX_A53     0xD03
+
+//
+// The BCM2837 of the Raspberry Pi 3A+, 3B, 3B+ and Zero 2 W (Cortex-A53):
+// the peripherals at 0x3F000000, no GIC (halbcm.c), the virtual timer of
+// each core through the core's block.
+//
+
+#define BCM2837_UART0           0x3F201000UI64
+#define BCM2837_PM              0x3F100000UI64
 
 #define BCM2711_GIC_DISTRIBUTOR 0xFF841000UI64
 #define BCM2711_GIC_INTERFACE   0xFF842000UI64
@@ -76,6 +86,7 @@ Environment:
 #define HAL_SYSREG_CNTVCT_EL0    ARM64_SYSREG(3, 3, 14, 0, 2)
 
 BOOLEAN HalpRaspberryPi;
+BOOLEAN HalpBcmInterrupts;
 static PUCHAR HalpPowerManager;
 
 //
@@ -101,7 +112,7 @@ Routine Description:
 
 Return Value:
 
-    TRUE if the machine is a Raspberry Pi 4.
+    TRUE if the machine is a Raspberry Pi 4, or one with a BCM2837.
 
 --*/
 
@@ -109,26 +120,36 @@ Return Value:
     PHYSICAL_ADDRESS Physical;
     ULONG Index;
 
-    if (((_ReadStatusReg(HAL_SYSREG_MIDR_EL1) >> 4) & 0xFFF) != HAL_PART_CORTEX_A72) {
+    ULONG Part = (ULONG)((_ReadStatusReg(HAL_SYSREG_MIDR_EL1) >> 4) & 0xFFF);
+
+    if (Part == HAL_PART_CORTEX_A72) {
+        RtlCopyMemory(HalpOemId, "RPI4  ", sizeof(HalpOemId));
+        HalpGicDistributorPhysical.QuadPart = BCM2711_GIC_DISTRIBUTOR;
+        HalpGicInterfacePhysical.QuadPart = BCM2711_GIC_INTERFACE;
+        HalpGicVersion = 2;
+        HalpTimerVector = 27;
+        HalpUartPhysical.QuadPart = BCM2711_UART0;
+        Physical.QuadPart = BCM2711_PM;
+
+    } else if (Part == HAL_PART_CORTEX_A53) {
+        RtlCopyMemory(HalpOemId, "RPI3  ", sizeof(HalpOemId));
+        HalpBcmInterrupts = TRUE;
+        HalpTimerVector = HAL_BCM_CLOCK_VECTOR;
+        HalpUartPhysical.QuadPart = BCM2837_UART0;
+        Physical.QuadPart = BCM2837_PM;
+
+    } else {
         return FALSE;
     }
 
     HalpRaspberryPi = TRUE;
-    RtlCopyMemory(HalpOemId, "RPI4  ", sizeof(HalpOemId));
-
-    HalpGicDistributorPhysical.QuadPart = BCM2711_GIC_DISTRIBUTOR;
-    HalpGicInterfacePhysical.QuadPart = BCM2711_GIC_INTERFACE;
-    HalpGicVersion = 2;
-    HalpTimerVector = 27;
     HalpTimerLatched = FALSE;
-    HalpUartPhysical.QuadPart = BCM2711_UART0;
 
     HalpProcessorCount = BCM2711_PROCESSORS;
     for (Index = 0; Index < BCM2711_PROCESSORS; Index += 1) {
         HalpProcessorMpidr[Index] = Index;
     }
 
-    Physical.QuadPart = BCM2711_PM;
     HalpPowerManager = HalpMapEarly(Physical, PAGE_SIZE, TRUE);
     return TRUE;
 }
