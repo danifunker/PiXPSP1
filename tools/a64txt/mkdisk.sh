@@ -75,7 +75,7 @@ else
     echo "a64txt: not in the source: the wireless firmware (WLANFW=)"
 fi
 # (and drivers built since the source of the kernel test was made)
-for f in pixpnvme.sys usbuhci.sys e100bex.sys hccoin.dll bcmusb.sys bcmemmc.sys xpsp1res.dll; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+for f in pixpnvme.sys usbuhci.sys e100bex.sys hccoin.dll bcmusb.sys bcmemmc.sys xpsp1res.dll mpgcodec.ax spcmdcon.sys ssflwbox.scr; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 mkdir -p "$S/system32"
 put "$I/usetup.exe" system32/smss.exe
 put "$I/ntdll.dll" system32/ntdll.dll
@@ -91,6 +91,21 @@ perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
+# The Japanese IME, MZ-IME (GPL version 3; build/make-mzimeja.sh, its tree pixp-build/mzimeja), as
+# build/make-xpsetupcard.sh puts it on the 32-bit card: the IME and its pad, the dictionaries and tables of its
+# tree, its licence; and intl.inf names them where XP's names the IME of Office, and no file that no tree has
+# the source of (tools/xpintl.pl, build/intl-nosource.lst). Before the catalogs, which sign the INF and the files.
+MZ=$(readlink -f "$PIXP_BUILD/mzimeja" 2>/dev/null)
+if [ -f "$I/mzimeja.ime" ] && [ -f "$I/imepad.exe" ] && [ ! -s "$I/mzimeja.unresolved" ] && [ -n "$MZ" ] && [ -f "$MZ/res/basic.dic" ]; then
+    put "$I/mzimeja.ime" mzimeja.ime; put "$I/imepad.exe" imepad.exe
+    for f in basic.dic name.dic postal.dat kanji.dat radical.dat; do put "$MZ/res/$f" $f; done
+    rm -f "$S/mzimeja.txt"
+    { printf 'MZ-IME Japanese Input (mzimeja), by Katayama Hirofumi MZ: https://github.com/katahiromz/mzimeja\r\nBuilt for this system from its source at commit %s, unchanged, by build/make-mzimeja.sh of the port.\r\n\r\n' "$(git -C "$MZ" rev-parse HEAD 2>/dev/null)"; cat "$MZ/LICENSE.txt"; } > "$S/mzimeja.txt"
+    cp "$S/intl.inf" "$T/intl.inf" && rm -f "$S/intl.inf" && cp "$T/intl.inf" "$S/intl.inf" && rm -f "$T/intl.inf" || exit 1
+    perl "$HERE/../xpintl.pl" "$S/intl.inf" "$HERE/../../build/intl-nosource.lst" "$S" | sed "s/^/a64txt: intl.inf: /"
+else
+    echo "a64txt: not in the source: the Japanese IME (build/make-mzimeja.sh; pixp-build/mzimeja), intl.inf as XP has it"
+fi
 # the programs beside Windows, built for ARM64 (APPS64.md; EXTRA64, by default BigDisk/pixp-apps64/disk, laid out
 # as the 32-bit card's: NT4APPS, PIXPPORTS): copied to the root of the card below, and their Start menu groups
 # made by pintapps.inf, which GUI setup installs with the INFs of the components ([Infs.Always] of
@@ -160,6 +175,10 @@ truncate -s ${DISK_MB}M "$D" || exit 1
 printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=%s, type=c, bootable\n' $SECTORS | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
 mformat -i "$D@@1M" -F -T $SECTORS -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
 for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" ::/ || exit 1; done
+# Sysprep (base\ntsetup\opktools; XP has it in SUPPORT\TOOLS\DEPLOY.CAB of its CD): in SUPPORT\TOOLS\SYSPREP of the card
+if [ -f "$I/sysprep.exe" ] && [ -f "$I/setupcl.exe" ] && [ ! -s "$I/sysprep.unresolved" ]; then
+    mmd -i "$D@@1M" ::/SUPPORT ::/SUPPORT/TOOLS ::/SUPPORT/TOOLS/SYSPREP && mcopy -i "$D@@1M" "$I/sysprep.exe" "$I/setupcl.exe" ::/SUPPORT/TOOLS/SYSPREP/ || exit 1
+fi
 [ -z "$EXTRA64" ] || { mcopy -i "$D@@1M" -s "$EXTRA64"/* ::/ || exit 1; echo "a64txt: with $(ls "$EXTRA64" | tr '\n' ' ')of $EXTRA64"; }
 rm -rf "$T/src"
 # the machine of the kernel test, with this disk

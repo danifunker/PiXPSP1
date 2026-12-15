@@ -4062,3 +4062,11 @@ Open:
   default where the stored settings are not whole; a system first started on a 640 by 480 frame buffer
   (QEMU without a size) keeps 640 by 480 on a larger monitor until Display Properties changes it. By design
   (a choice is kept), but a card moved from a small monitor to a large one shows it.
+- **card15 (2026-12-15)**: `pixp-build/pixp64-pi4-setup-card15.img.xz`, 951 MB as a card. Over card14: the
+  HAL for the BCM2837 boards with their GPU firmware and device trees, the firmware's clock request, the
+  run-time's dynamic_cast, syssetup's rearm, mpgcodec.ax, spcmdcon.sys, the OpenGL ssflwbox.scr, the Japanese
+  IME with its dictionaries and an intl.inf that names it (tools/xpintl.pl, 80 names without source taken out,
+  as on the 32-bit card), and Sysprep in SUPPORT\TOOLS\SYSPREP. Shown: "Welcome to Setup" on QEMU's Pi 3B
+  (SDHOST) and Pi 4 (EMMC2). Not shown: an installation from this card on any machine; the pieces were
+  tried one by one on an installed disk, the IME, the codecs, the screen saver and the Recovery Console not
+  at all.
