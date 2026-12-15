@@ -1,0 +1,25 @@
+#ntdiff nt/base/ntos/io/pnpmgr/mapper.c
+=1 1 392
++
++#if defined(_ARM_) || defined(_ARM64_)
++
++        //
++        // A disk controller of the firmware's tree is a floppy disk
++        // controller on a PC, and is reported as one (*PNP0700). No machine
++        // of the ARM ports has a floppy disk drive, and their trees have
++        // disk controllers of another kind: the SD card's, under its
++        // adapter, and on ARM64 the entry the loader makes for the disks it
++        // read. Device Manager showed a "Standard floppy disk controller"
++        // that could not start (the user's Pi 4, 2026-12-14 and again with
++        // card15; QEMU's virt machine too). Not reported.
++        //
++
++        idStr = NULL;
++
++#else
++
++        idStr = FloppyId;
++
++#endif
++
+=1 394 1739
