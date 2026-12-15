@@ -1,0 +1,14 @@
+#ntdiff nt/base/ntsetup/syssetup/oobe.c
+=1 1 1337
++#if defined(_ARM_) || defined(_ARM64_)
++
++    // The port has no product activation (README, Decisions): no licdll.dll
++    // to roll a grace period back with, and no "Activate Windows" shortcut.
++    // Sysprep showed "Your grace period limit has been reached and will not
++    // be reset" for the error this returned (2026-12-15).
++    //
++    UNREFERENCED_PARAMETER(pDummy);
++    return ERROR_SUCCESS;
++
++#endif
+=1 1337 273

@@ -20,6 +20,9 @@ set -u
 export WINEDEBUG=-all
 ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 wineserver -p 2>/dev/null
+# (the ARM64 mirror: the compiler, librarian and linker of ARM64, as msvc.sh sets them up, but with the headers
+# and libraries the wrapper of the image gives, which this build is compiled against)
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then . ./msvc.sh; unset MSVC_ENV; fi
 L=/work/RASPI/obj/xp/lib; I=/work/RASPI/obj/xp/image; mkdir -p $I
 # (no thread safe initialization of the statics of functions: it needs the thread local storage of the image,
 # which XP does not give a DLL that is loaded while the program runs, as an IME is)

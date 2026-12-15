@@ -4001,3 +4001,37 @@ Open:
   the Start menu groups with Windows on a second partition (the drive search of pintapps.inf, as the
   32-bit card has it), a board.
 
+
+## ARM64 after card14: more boards, Sysprep, the first pieces of the plan (2026-12-15; PLAN-ARM64.md)
+
+- **Raspberry Pi 3A+, 3B, 3B+ and Zero 2 W (BCM2837) on ARM64: in QEMU only.** The firmware needed nothing.
+  The HAL knows the board by its Cortex-A53 and drives the BCM2835 controller and the cores' own blocks
+  (`hal\halarm64\halbcm.c`, from the 32-bit HAL's sysint.c): the sources of the controller are vectors 0-63,
+  as the firmware numbers them in the configuration tree; a processor's mailbox 0 (the interprocessor
+  interrupt) is 64 and its virtual timer (the clock of every processor) 65. Shown in `raspi3b` and `raspi3ap`
+  (`PI4_MACHINE=raspi3b tools/pi4/run.sh`): text setup to the partition list with a USB keyboard on the older
+  controller, the SD card on the SDHOST, and a system installed in `virt` to the desktop on four processors
+  with 512 MB. Not shown: a whole installation on these machines, the pointer, a restart or shutdown (the
+  watchdog's address is the BCM2837's now, not run), sound, the wireless adapter, the 3B's Ethernet behind
+  USB, and any board. The card has `bootcode.bin`, `start.elf` and `fixup.dat`; **the device trees of these
+  boards are not in `sdcard/firmware`** (a Pi 4 did not start a 64-bit kernel without its tree).
+- **The processor clock.** Neither the firmware nor a HAL ever asked the VideoCore for more than the rate it
+  starts the cores at. `arcfw` asks for the highest now and prints both rates (mailbox.c,
+  MailboxSetArmClockMaximum; shared with the 32-bit firmware, which is not rebuilt). QEMU answers 700 MHz for
+  both: what a board says is not known, and so whether this is why the Pi 4 felt slow.
+- **Sysprep.** `sysprep.exe` and `setupcl.exe` build for ARM64 (`base\ntsetup\opktools`); the call of
+  `CleanDRM` is left out on ARM (cleandrm.lib is an x86 library without source for the licenses of Windows
+  Media Player). `sysprep -reseal -mini` ran in QEMU, shut down, and the next start showed the first page of
+  mini-setup. It showed "Your grace period limit has been reached and will not be reset" on the way:
+  SetupOobeBnk of syssetup loads licdll.dll, which the port does not have; it returns success on ARM now
+  (source; built 2026-12-15, not run again). Not done: mini-setup to its end, an answer file, `factory.exe`
+  (pid.c wants licdll.h), the tools on the card, and the check that a prepared image holds no product key.
+- **`compmgmt.msc`** opens on the card14 build in QEMU; "created by another version of MMC" (the user's
+  board, card11) is not reproduced. That message is MMC's for any console file it cannot load.
+- **The Japanese IME does not link for ARM64 yet.** mzimeja is compiled against the compiler's own C++
+  run-time, statically, and the Windows SDK the build has holds that run-time (ucrt) for 32-bit ARM only.
+  `build/make-mzimeja.sh` and `make-ffmpeglib.sh` used the 32-bit compiler in the ARM64 mirror (they did not
+  take msvc.sh's tools); they do now. FFmpeg's library is built for ARM64.
+- **`ssflwbox.scr` on ARM64 was the Direct3D program of the same name** (six names of d3dx8 unresolved),
+  built over the OpenGL one a minute later on 2026-12-10; the OpenGL one is what the 32-bit port ships.
+- **`spcmdcon.sys`** (the Recovery Console) builds for ARM64; not in text setup's lists yet, not run.
