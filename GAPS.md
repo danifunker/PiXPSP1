@@ -4099,3 +4099,12 @@ Open:
   the HAL stopped the SD miniport (bug check 0x2E in ScsiPortMoveMemory, QEMU's Pi 3B, not understood).
   **Not confirmed on a board**: `pi4-test/pixp64-pi4-fix3.zip`. The floppy disk controller Device Manager
   shows is the firmware mapper's reading of the loader's `DiskController` entry: open.
+- **Boards with fix 3 (the user, 2026-12-15):** the Pi Zero 2 W, 3A+ and 3B have keyboard and sound; their
+  cores run at 1000, 1400 and 1200 MHz after the firmware's request. **The Pi 4 plays nothing over HDMI.**
+- **No floppy disk controller on the ARM ports**: the firmware mapper (io\pnpmgr\mapper.c) gives a
+  `DiskController` of the configuration tree no device ID there. Shown in QEMU's virt machine (devcon lists
+  none after the change). The kernels are relinked; on no card yet. The 32-bit kernel is not rebuilt.
+- **Notepad++ (ARM64) ends with an access violation as it starts**, without a message; open.
+- **Programs with an x86 manifest**: build/get-extras64.sh rewrites the manifests of the sources (arm64 for
+  the program, any architecture for what it depends on). FileZilla and CoolPlayer start with it. A program
+  from elsewhere, compiled for ARM64 with such a manifest, still fails: by design of side by side.
