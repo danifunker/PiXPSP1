@@ -40,6 +40,28 @@ State words: **todo**, **source** (written, not built), **built**, **qemu** (sho
 | 4a | Japanese IME | mzimeja (`pixp-build/mzimeja`) and imepad for ARM64, as on 32-bit. Builds for ARM64 with nothing unresolved (`mzimeja.ime`, `imepad.exe`, `ime_setup32.exe`, `dict_compile.exe`); it needed the static C run-time of the SDK for ARM64 (`build/get-ucrt-arm64.sh`, downloaded with the user's word 2026-12-15). Not on the card, not run. | built |
 | 4b | FFmpeg codecs | FFmpeg (LGPL build) for ARM64, then `mpgcodec.ax`. `ffmpeg.lib` and `mpgcodec.ax` build for ARM64 with nothing unresolved. Not on the card, no file played. | built |
 
+### x86 programs on ARM64: the stages (started 2026-12-15)
+
+The 32-bit port has this already as arm!32 (ARM32.md): Box86 behind `arm32.dll`, system calls passed on by
+number because x86 and 32-bit ARM lay their structures out alike. ARM64 cannot pass them on: pointers are
+twice as wide. It takes XP's real WOW64, which the tree has for IA64 and AMD64 with the tools that generate
+its thunks, and an x86 processor behind its `Cpu*` interface.
+
+Where it stands: an x86 program started on the ARM64 guest is refused with "Attempt to access invalid
+address" (CreateProcess; the kernel's own WOW64 paths are compiled, being under `_WIN64`, but were never
+run). `base\wow64\wow64` does not compile for ARM64 yet (7 of its sources: the kernel headers it takes,
+and `nt32.h`, which the thunk tools generate); `whnt32` and `cpu` stop in pass 0 (the tools).
+
+| Stage | What | State |
+|---|---|---|
+| W1 | The kernel makes a process of an x86 image: the section, the 32-bit PEB and TEB, the x86 ntdll mapped, the stub of system calls in the shared page; find and fix what "invalid address" is. | todo |
+| W2 | The thunk tools as host tools (`base\wow64\tools`: sortpp, genthnk, and `cgen`, which preprocesses the headers) and what they generate: `nt32.h`, the thunks of ntdll's services (`whnt32`) and of the base (`whbase`). | todo |
+| W3 | `wow64.dll` for ARM64 (the tree has `amd64` and `ia64` parts: stack switch, exceptions, the context); the 64-bit loader of ntdll hands an x86 process to it. | todo |
+| W4 | The processor: Box64 (approved 2026-12-10) as a library behind `wow64cpu.dll`, built with clang as Box86 is for arm!32 (`build/make-arm32lib.sh`, `ported/base/arm32/cpu` are the model), its Linux side replaced over ntdll. First sight: an x86 console program. The tree's own translator, mscpu, has a code generator for the 64-bit Alpha only; the user chose Box86 over it for arm!32 and Box64 here. | todo |
+| W5 | The window manager's thunks (`windows\core\wow64win`: whwin32, whcon), callbacks, the console. First sight: x86 Notepad. | todo |
+| W6 | The x86 side of the system: `SysWOW64` with the x86 DLLs of the CD (the 32-bit card's `x86sys.cab` list), file and registry redirection (`regremap`), CreateProcess both ways, setup. | todo |
+| W7 | COM between x86 and ARM64 processes, installers, what programs turn up. | todo |
+
 ## Build 3: the larger XP components, and what the boards turned up
 
 | # | Item | What it takes | State |
