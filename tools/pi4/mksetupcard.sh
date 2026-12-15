@@ -39,4 +39,10 @@ grep -q '^arm_64bit=1' "$T/config.txt" && grep -q '^kernel=arcfw64.bin' "$T/conf
 # config.txt as this one has now. The 32-bit card starts on a Pi 4 without them.)
 mcopy -i "$D" -o "$R/sdcard/firmware/bcm2711-rpi-4-b.dtb" "$R/sdcard/firmware/bcm2711-rpi-400.dtb" "$R/sdcard/firmware/bcm2711-rpi-cm4.dtb" ::/ || exit 1
 mcopy -i "$D" -o "$R/sdcard/firmware/start4.elf" "$R/sdcard/firmware/fixup4.dat" "$T/config.txt" "$W6/obj/arcfw64.bin" ::/ || exit 1
+# The boards with a BCM2837 (Pi 3A+, 3B, 3B+, Zero 2 W; hal\halarm64\halbcm.c): their GPU firmware, and their
+# device trees where sdcard/firmware has them (a 64-bit kernel was not started on a Pi 4 without its tree).
+for f in bootcode.bin start.elf fixup.dat bcm2710-rpi-3-b.dtb bcm2710-rpi-3-b-plus.dtb bcm2710-rpi-3-a-plus.dtb \
+         bcm2710-rpi-zero-2-w.dtb bcm2710-rpi-zero-2.dtb bcm2710-rpi-cm3.dtb; do
+    if [ -f "$R/sdcard/firmware/$f" ]; then mcopy -i "$D" -o "$R/sdcard/firmware/$f" ::/ || exit 1; else echo "pi4: no sdcard/firmware/$f (not on the card)"; fi
+done
 echo "pi4: $OUT ($(du -h "$OUT" | cut -f1) on disk, $(( $(stat -c %s "$OUT") / 1048576 )) MB as a card)"
