@@ -22,7 +22,14 @@ ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 wineserver -p 2>/dev/null
 # (the ARM64 mirror: the compiler, librarian and linker of ARM64, as msvc.sh sets them up, but with the headers
 # and libraries the wrapper of the image gives, which this build is compiled against)
-if [ "${PIXP_ARCH:-arm}" = arm64 ]; then . ./msvc.sh; unset MSVC_ENV; fi
+XLP=
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+  . ./msvc.sh; unset MSVC_ENV
+  # (the static C run-time of the SDK for ARM64, build/get-ucrt-arm64.sh: the wrapper names the SDK libraries of 32-bit ARM)
+  U=$(ls -d /opt/msvc/kits/Lib/*/ucrt/arm64 2>/dev/null | tail -1)
+  [ -f "$U/libucrt.lib" ] || { echo ">> make-mzimeja.sh: no C run-time of the SDK for ARM64 (build/get-ucrt-arm64.sh)"; exit 1; }
+  XLP="-libpath:$U"
+fi
 L=/work/RASPI/obj/xp/lib; I=/work/RASPI/obj/xp/image; mkdir -p $I
 # (no thread safe initialization of the statics of functions: it needs the thread local storage of the image,
 # which XP does not give a DLL that is loaded while the program runs, as an IME is)
@@ -49,7 +56,7 @@ for part in $PARTS; do
   cl $OPTS -Fo$D/xpcompat.obj /work/RASPI/build/xpcompat.c > $D/xpcompat.err 2>&1 || echo "   CC FAIL xpcompat.c: $(grep -m1 -E "error|fatal" $D/xpcompat.err | cut -c1-200)"
   # (ntdll after the run-time: it exports memcpy and others of the C library, which are to come from the run-time)
   LL=; for l in $LIBS; do LL="$LL $L/$l.lib"; done
-  link -nologo -machine:arm -nodefaultlib:kernel32.lib -nodefaultlib:user32.lib -nodefaultlib:advapi32.lib -version:5.01 -osversion:5.01 -force:unresolved $KIND -out:$D/$OUT -map:$D/$OUT.map $D/*.obj $RES $LL libcmt.lib libcpmt.lib libvcruntime.lib libucrt.lib $L/ntdll.lib > $D/link.err 2>&1
+  link -nologo -machine:arm $XLP -nodefaultlib:kernel32.lib -nodefaultlib:user32.lib -nodefaultlib:advapi32.lib -version:5.01 -osversion:5.01 -force:unresolved $KIND -out:$D/$OUT -map:$D/$OUT.map $D/*.obj $RES $LL libcmt.lib libcpmt.lib libvcruntime.lib libucrt.lib $L/ntdll.lib > $D/link.err 2>&1
   grep -E "LNK2019|LNK2001" $D/link.err | sed "s/.*unresolved external symbol //; s/ referenced in function.*//" | sort -u > $D/unresolved
   if [ -f $D/$OUT ]; then # (the versions of an image of XP: the linker for ARM writes 6.02, which XP does not load; build/msvc.sh, ntver)
     v=; for t in 1 2 3 4 5; do bash /work/RASPI/tools/host.sh pe2img -version 5.01 -misc $D/$OUT > $D/ver.err 2>&1 && { v=1; break; }; done; [ -n "$v" ] || echo "   VERSION STAMP FAILED: $OUT (pe2img)"
