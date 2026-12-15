@@ -3942,12 +3942,7 @@ Open:
   Windows Components wizard lists IIS, the FTP service installs to "successfully completed", msftpsvc and
   iisadmin run, port 21 listens and answers "220 Microsoft FTP Service". For an installed Pi:
   pi4-test/pixp64-pi4-fix2.zip (the DLL and a script).
-  **Open: an anonymous FTP logon is refused on ARM64** ("530 User anonymous cannot log in"; MSFTPSVC
-  event 100, error 0x52E, bad user name or password). IUSR_ is there and in Guests, ftproot exists. The
-  32-bit port takes the logon ("230"), so the password IIS keeps for the account does not come back the
-  same on ARM64 (the metabase's secure data, or how setup makes the password): not looked into. LoadPerf
-  also logs error 3009 for inetinfo and MSFTPSVC (the counter files). A logon with a named account was
-  not tried.
+  The anonymous logon: see "FTP on ARM64" of 2026-12-14 below.
 - **Remote Desktop drawing on ARM64: fixed (2026-12-14).** The solid fills (OpaqueRect, PatBlt and their
   multi-clip forms) went out with x = 0 and y rounded down to 256 or 512: a traced client showed it.
   rdpdd's noeint.c has `*pFieldFlags |= OEDirectEncodeRect(..., &pBuffer, ...)` with pFieldFlags a
@@ -3962,4 +3957,28 @@ Open:
   compressed, 32 bpp, the width rounded up to 4 (8 for 5, 52 for 49), as noted for the 32-bit port:
   the client's decoding, not the port. The trace is VINTRDP_TRACE_ORDERS in pixp-build/rdptest/vt-src
   (the private copy; vt-target2 nine-grid off, vt-target3 on).
+- **FTP on ARM64, what was wrong (2026-12-14); none of it is the processor's.**
+  - *The service was down after every restart*: hivesys.inx still made the service keys of IISADMIN and
+    MSFTPSVC (from the time before iis.dll was built), started on demand. iis.dll found the services
+    there, set only their dependencies and never its SERVICE_AUTO_START. The two keys are gone from the
+    hive source (their Parameters and event sources stay). Checked on the installed guest by removing
+    and adding IIS (sysocmgr /u): both services come out AUTO_START and run after a restart. *A card
+    built before this needs the next build; not rebuilt for the 32-bit port.*
+  - *The service hung at the first logged command (USER, then PASS never answered; stopping it hung
+    too)*: one thread of inetinfo looped in ReadFile with STATUS_END_OF_FILE, under
+    USER_DATA::WriteLogRecord. ILOG_FILE::PositionToEOF (infocomm\log\plugin\ilogfile.cxx) looks for the
+    last zero byte of a log that was not closed, by halving; its bounds are unsigned, and with a zero
+    at offset 0 (a log made and never written: the machine was switched off) lHigh becomes 0 - 1 and
+    the search never ends. That is XP's own code and would do the same on x86; here every test ends
+    with the emulator killed, and a Pi gets its plug pulled. The search now ends at offset 0
+    (ported overlay, iislog51.dll). Checked with the zero-filled log left in place: anonymous "230",
+    Administrator "230", from the host through a forwarded port (tmp/a64txt/qemu.cmd forwards 12121 to
+    21; the guest's own ftp.exe stalls at "Password:" in a script when the server does not answer).
+    How it was found: the thread list of the process from the kernel debugger (KPROCESS+0x80,
+    KTHREAD list entry +0x310, state 2 = running), the processor's registers, the stack read through
+    the monitor's gva2gpa and xp.
+  - *The "530" of the first test* (right after the first install, no restart; event 100, 0x52E) did
+    not come back after a second remove and add, where the account already existed: not explained.
+    To be looked at on the next fresh install.
+  - cscript.exe/wscript.exe are not built on either port (adsutil.vbs cannot run).
 
