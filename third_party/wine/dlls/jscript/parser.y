@@ -274,6 +274,13 @@ FunctionExpression
                                 { $$ = new_function_expression(ctx, $2, $4, $7, NULL, ctx->begin + @1, @8 - @1 + 1); }
         | kFUNCTION Identifier kDCOL Identifier left_bracket FormalParameterList_opt right_bracket '{' FunctionBody '}'
                                 { $$ = new_function_expression(ctx, $4, $6, $9, $2, ctx->begin + @1, @10 - @1 + 1); }
+        /* PiXP: JScript's "function object.member() { }", which makes the function the member of the object
+           when the code that holds the declaration is entered, as "function object::event()" binds an event.
+           The page of MMC's Extended view declares "function document.onselectstart()"; without this form
+           the whole script of the page was a syntax error and the view stayed empty (2026-12-15). */
+        | kFUNCTION Identifier '.' Identifier left_bracket FormalParameterList_opt right_bracket '{' FunctionBody '}'
+                                { $$ = new_function_expression(ctx, $4, $6, $9, $2, ctx->begin + @1, @10 - @1 + 1);
+                                  ((function_expression_t*)$$)->member_target = TRUE; }
 
 /* ECMA-262 10th Edition   14.1 */
 FunctionBody
@@ -1464,6 +1471,7 @@ static expression_t *new_function_expression(parser_ctx_t *ctx, const WCHAR *ide
     ret->parameter_list = parameter_list ? parameter_list->head : NULL;
     ret->statement_list = statement_list ? statement_list->head : NULL;
     ret->event_target = event_target;
+    ret->member_target = FALSE;
     ret->src_str = src_str;
     ret->src_len = src_len;
     ret->is_statement = FALSE;

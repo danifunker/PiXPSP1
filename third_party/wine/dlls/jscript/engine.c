@@ -3332,6 +3332,14 @@ static HRESULT bind_event_target(script_ctx_t *ctx, function_code_t *func, jsdis
     }
 
     disp = get_object(v);
+
+    /* PiXP: "function object.member()": the function is put as that member of the object */
+    if(func->member_target) {
+        hres = disp_propput_name(ctx, disp, func->name, jsval_obj(func_obj));
+        IDispatch_Release(disp);
+        return hres;
+    }
+
     hres = IDispatch_QueryInterface(disp, &IID_IBindEventHandler, (void**)&target);
     if(SUCCEEDED(hres)) {
         hres = IBindEventHandler_BindHandler(target, func->name, to_disp(func_obj));

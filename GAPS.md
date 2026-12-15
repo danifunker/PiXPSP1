@@ -4070,3 +4070,23 @@ Open:
   (SDHOST) and Pi 4 (EMMC2). Not shown: an installation from this card on any machine; the pieces were
   tried one by one on an installed disk, the IME, the codecs, the screen saver and the Recovery Console not
   at all.
+- **The Extended view of the Services console was empty on both ports (the user, 2026-12-15, who suspected
+  MDAC; it uses none).** The view is a page of mmcndmgr.dll (nodemgr\viewext\views.htm) run by MSHTML with the
+  script engine of the port, Wine's jscript. Three things, found with MMC's stderr (`cmd /c mmc ... 2> file`
+  shows the errors of the Wine modules) and a probe page run by mshta:
+  - `stdole2.tlb` and `stdole32.tlb` were on no card: 74 failed loads to open the console. In the ARM64 setup
+    source now (tools/a64txt/mkdisk.sh, from the CD's files); **not in the 32-bit card's yet**.
+  - `function document.onselectstart() { }`: JScript's declaration of a function as a member of an object.
+    Wine's grammar has `function a::b()` only; the page's whole script block was a syntax error, silently.
+    Added (parser.y, compile.c, engine.c: the function is put as that member when the code is entered) and
+    the vendored parsers regenerated (third_party/wine/gen/mod and mod64; the build does not run bison on
+    vendored sources, which cost one wrong test).
+  - SCRIPTPROC_ISEXPRESSION of ParseProcedureText was ignored; the procedure returns the expression now.
+  With these the view lists the services, follows the selection, shows the description and the links
+  (QEMU, ARM64). **Open:** the header of the page is drawn some 190 pixels high: the `expression()` values
+  of its style sheet are not applied, for a reason not found (the third change did not do it).
+- **What a script cannot create (probe of 2026-12-15, ARM64):** `Scripting.FileSystemObject` and
+  `WScript.Shell` (scrrun.dll and wshom.ocx are not built: no source but Wine's), `ADODB.Connection` (no
+  MDAC), `InternetExplorer.Application` and `MMC20.Application` (local servers, not looked at);
+  `Shell.Application` works but its `Windows()` faults with c0000005. `Msxml2.DOMDocument`,
+  `Microsoft.XMLDOM` and `WbemScripting.SWbemLocator` are created.
