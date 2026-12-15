@@ -91,6 +91,19 @@ perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
+# PiBGInfo, a program of the port the lists of setup name (system32): its sources are in nt4ports (pibginfo/,
+# build/local.conf NT4PORTS), built here for ARM64 with the kit of the programs (tools/apps64/a64.sh).
+if [ -n "${NT4PORTS:-}" ] && [ -x "$NT4PORTS/pibginfo/arm64/build.sh" ]; then
+    rm -rf "$T/pibginfo"
+    if PIXPSP1="$(cd "$HERE/../.." && pwd)" "$NT4PORTS/pibginfo/arm64/build.sh" "$T/pibginfo" > "$T/pibginfo.log" 2>&1; then
+        put "$T/pibginfo/pibginfo.exe" pibginfo.exe; put "$T/pibginfo/pibginfo.ini" pibginfo.ini
+    else
+        echo "a64txt: not in the source: PiBGInfo (tmp/a64txt/pibginfo.log)"
+    fi
+    rm -rf "$T/pibginfo"
+else
+    echo "a64txt: not in the source: PiBGInfo (NT4PORTS of build/local.conf names no clone of nt4ports)"
+fi
 # The type libraries of OLE Automation itself, stdole2.tlb and stdole32.tlb: files of the CD (type libraries are
 # taken from the CD, tools/xptlb.pl), which the lists of the CD's files had under code and so no card had.
 # Without stdole2.tlb no type library that names IDispatch or a standard type loads its references: MMC's

@@ -31,3 +31,7 @@ MZIMEJA=/run/media/dani/BigDisk/src/mzimeja
 
 # The CD of Windows XP SP1 (x86), an ISO image: its data files and resources.
 XPISO="/run/user/1000/gvfs/smb-share:server=daninas.local,share=software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso"
+
+# nt4ports (github.com/danifunker/nt4ports), a clone: PiBGInfo, a program of the port that the cards install
+# with Windows, is kept there (pibginfo/) since 2026-12-15. build/make-xpapps.sh and tools/a64txt/mkdisk.sh.
+NT4PORTS=/home/dani/repos/nt4ports

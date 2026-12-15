@@ -907,7 +907,7 @@ probe's result for the shortcut object in the step of the component INFs.
     in the setup step are unfinished on the branch `device-inf-wip` (text setup fails to start the
     video with it). Until then: Found New Hardware at logon for devices without an INF, code 19
     and 39 in Device Manager, empty Hardware tabs.
-  - *PiBGInfo* (`apps/pibginfo`): the port's own program, not part of XP; seen working in QEMU. Not
+  - *PiBGInfo* (in nt4ports, `pibginfo/`, since 2026-12-15; it was `apps/pibginfo`): the port's own program, not part of XP; seen working in QEMU. Not
     on the setup card yet.
   - *Not started*: Server, Workstation and NetBT (their trace headers: `build/make-xpwpp.sh`),
     telephony, Local Security Policy, Performance, Add or Remove Programs, the text of autochk on
