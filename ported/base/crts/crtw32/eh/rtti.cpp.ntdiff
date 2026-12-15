@@ -1,5 +1,4 @@
 #ntdiff nt/base/crts/crtw32/eh/rtti.cpp
-#crlf
 =1 1 39
 +#if (defined(_M_IA64) || defined(_M_ARM64))
 =1 41 21
@@ -18,7 +17,18 @@
 +#if (defined(_M_IA64) || defined(_M_ARM64))
 =1 222 12
 +#if (defined(_M_IA64) || defined(_M_ARM64))
-=1 235 69
+=1 235 46
++    //
++    // (The displacement the compiler puts before a virtual base, vtordisp,
++    // is an int on every machine. Read as a ptrdiff_t on a 64-bit one it
++    // took the first half of the pointer after it for its upper half, and
++    // the cast went through a wild address: "Access violation - no RTTI
++    // data!", thrown and not caught, ended ScummVM on ARM64 at its first
++    // dynamic_cast, 2026-12-15.)
++    //
+=1 281 1
++        pCompleteObject += *(__int32 *)((char *)inptr - pCompleteLocator->cdOffset);
+=1 283 21
 +#if (defined(_M_IA64) || defined(_M_ARM64))
 =1 305 5
 +#if (defined(_M_IA64) || defined(_M_ARM64))
