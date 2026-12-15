@@ -1598,6 +1598,24 @@ Return Value:
         Buffer = HalAllocateCommonBuffer(Adapter, Description.MaximumLength, &Logical, FALSE);
     }
 
+#if defined(_ARM64_)
+
+    //
+    // The USB controller of the BCM2835 is a bus master on the VideoCore's
+    // bus, which sees memory at 0xC0000000 plus the physical address. The
+    // 32-bit HAL gives a common buffer that address; the ARM64 HAL gives
+    // the physical one (hals\halarm64\jxhwsup.c says why), which on that
+    // bus is the alias the VideoCore reads through its caches: an emulator
+    // has the aliases alike, and on a Pi 3B and a Pi Zero 2 W the keyboard
+    // and the mouse did nothing (the user, card15, 2026-12-15).
+    //
+
+    if (Buffer != NULL && Configuration.Interface != PCIBus && Logical.LowPart < 0x40000000) {
+        Logical.LowPart |= 0xC0000000;
+    }
+
+#endif
+
     if (Buffer != NULL && Configuration.Interface == PCIBus) {
         Extension->Host.Xhci = TRUE;
         Extension->Host.Memory = Buffer;
