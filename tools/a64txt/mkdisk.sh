@@ -75,7 +75,7 @@ else
     echo "a64txt: not in the source: the wireless firmware (WLANFW=)"
 fi
 # (and drivers built since the source of the kernel test was made)
-for f in pixpnvme.sys usbuhci.sys e100bex.sys hccoin.dll bcmusb.sys bcmemmc.sys; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+for f in pixpnvme.sys usbuhci.sys e100bex.sys hccoin.dll bcmusb.sys bcmemmc.sys xpsp1res.dll; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 mkdir -p "$S/system32"
 put "$I/usetup.exe" system32/smss.exe
 put "$I/ntdll.dll" system32/ntdll.dll
@@ -91,6 +91,29 @@ perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
+# the programs beside Windows, built for ARM64 (APPS64.md; EXTRA64, by default BigDisk/pixp-apps64/disk, laid out
+# as the 32-bit card's: NT4APPS, PIXPPORTS): copied to the root of the card below, and their Start menu groups
+# made by pintapps.inf, which GUI setup installs with the INFs of the components ([Infs.Always] of
+# syssetup.inf) and text setup copies to the inf directory, as build/make-xpsetupcard.sh has it for the 32-bit
+# card. EXTRA64= (empty) leaves them out.
+EXTRA64=${EXTRA64-/run/media/dani/BigDisk/pixp-apps64/disk}
+if [ -n "$EXTRA64" ] && [ -d "$EXTRA64" ]; then
+    rm -rf "$T/oem"; mkdir -p "$T/oem"
+    perl "$HERE/../xpstartmenu.pl" "$EXTRA64" "$T/oem" || exit 1
+    if [ -f "$T/oem/pintapps.inf" ]; then
+        put "$T/oem/pintapps.inf" pintapps.inf
+        grep -qi "^raspinet.inf *=" "$S/layout.inf" && grep -qi "^raspinet.inf *=" "$S/txtsetup.sif" && grep -q "^\[Infs.Always\]" "$S/syssetup.inf" ||
+            { echo "a64txt: no place for pintapps.inf in layout.inf, txtsetup.sif or syssetup.inf"; exit 1; }
+        for f in layout.inf txtsetup.sif syssetup.inf; do cp "$S/$f" "$T/oem/$f" && rm -f "$S/$f" && cp "$T/oem/$f" "$S/$f" || exit 1; done
+        sed -i "0,/^raspinet.inf *=.*/s//&\npintapps.inf = 1,,,,,,,20,0,0\r/" "$S/layout.inf" "$S/txtsetup.sif"
+        sed -i "0,/^\[Infs.Always\]\r\?$/s//&\npintapps.inf,SetupInstall\r/" "$S/syssetup.inf"
+        grep -q "^pintapps.inf" "$S/txtsetup.sif" && grep -q "^pintapps.inf,SetupInstall" "$S/syssetup.inf" || { echo "a64txt: pintapps.inf not entered"; exit 1; }
+    fi
+    rm -rf "$T/oem"
+else
+    EXTRA64=
+    echo "a64txt: without the extra programs (EXTRA64=)"
+fi
 rm -f "$S/winnt.sif" "$S/\$winnt\$.inf"
 if [ "${A64TXT_UNATTENDED:-1}" = 1 ]; then
     printf '[Data]\r\nMsDosInitiated = "0"\r\nAutoPartition = 1\r\nUnattendedInstall = "Yes"\r\n\r\n[Unattended]\r\nUnattendMode = FullUnattended\r\nOemSkipEula = Yes\r\nOemPreinstall = No\r\nTargetPath = \\WINDOWS\r\nFileSystem = LeaveAlone\r\nDriverSigningPolicy = Ignore\r\n\r\n[GuiUnattended]\r\nAdminPassword = *\r\nOEMSkipRegional = 1\r\nOemSkipWelcome = 1\r\nTimeZone = 4\r\n\r\n[SetupParams]\r\nDriverSigningPolicy = Ignore\r\n\r\n[UserData]\r\nFullName = "User"\r\nOrgName = "PiXP"\r\nComputerName = PIXP64\r\n' > "$S/winnt.sif"
@@ -122,12 +145,22 @@ mkdir -p "$T/src/EFI/BOOT"; cp "$I/setupldr.efi" "$T/src/EFI/BOOT/BOOTAA64.EFI" 
 rm -f "$D"
 # (A64TXT_MB: the size of the partition in megabytes, 4096 unless given; A64TXT_DISK_MB: that of the disk,
 # where it is to have room beyond the partition: for a second partition text setup makes)
-MB=${A64TXT_MB:-4096}; SECTORS=$((MB * 2048)); DISK_MB=${A64TXT_DISK_MB:-$((MB + 2))}
+# A64TXT_MB=fit: the partition as large as what goes on it and A64TXT_SPARE_MB more (150 unless given): the
+# files in clusters of 4 KB, a fiftieth more for the tables and directories, and 12 MB for what a card of
+# a board gets beside (firmware, device trees).
+MB=${A64TXT_MB:-4096}
+if [ "$MB" = fit ]; then
+    kb=$(find "$T/src" ${EXTRA64:+"$EXTRA64"} -type f -printf '%s\n' | awk '{ n += int(($1 + 4095) / 4096) * 4 } END { print n }')
+    MB=$(( kb / 1024 + kb / 1024 / 50 + 12 + ${A64TXT_SPARE_MB:-150} ))
+    echo "a64txt: $((kb / 1024)) MB of files, a partition of $MB MB"
+fi
+SECTORS=$((MB * 2048)); DISK_MB=${A64TXT_DISK_MB:-$((MB + 2))}
 [ $DISK_MB -ge $((MB + 2)) ] || { echo "a64txt: A64TXT_DISK_MB is less than the partition and its table"; exit 1; }
 truncate -s ${DISK_MB}M "$D" || exit 1
 printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=%s, type=c, bootable\n' $SECTORS | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
 mformat -i "$D@@1M" -F -T $SECTORS -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
 for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" ::/ || exit 1; done
+[ -z "$EXTRA64" ] || { mcopy -i "$D@@1M" -s "$EXTRA64"/* ::/ || exit 1; echo "a64txt: with $(ls "$EXTRA64" | tr '\n' ' ')of $EXTRA64"; }
 rm -rf "$T/src"
 # the machine of the kernel test, with this disk
 [ -f "$PIXP_BUILD/tmp/a64krn/qemu.cmd" ] && sed "s|$PIXP_BUILD/tmp/a64krn/disk.img|$D|g; s|$PIXP_BUILD/tmp/a64krn/|$T/|g" "$PIXP_BUILD/tmp/a64krn/qemu.cmd" > "$T/qemu.cmd"

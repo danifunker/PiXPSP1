@@ -3981,4 +3981,23 @@ Open:
     not come back after a second remove and add, where the account already existed: not explained.
     To be looked at on the next fresh install.
   - cscript.exe/wscript.exe are not built on either port (adsutil.vbs cannot run).
+- **card14 for the Pi 4 (ARM64), 2026-12-14** (`pixp-build/pixp64-pi4-setup-card14.img.xz`, 274 MB; SHA-256
+  ae22e706da175d8acdc78ef76b78a3b0b1f38075a2eb8753eb311b23adf5c4b1). What is new against card13: the kernel
+  with the session fix (STOP 0x4E at a Remote Desktop connection), RDPDD.dll (fills), xpsp1res.dll (Add or
+  Remove Programs; mkdisk.sh names it, the source of the kernel test never had it), the IIS services made by
+  iis.dll, iislog51.dll (the end of a log), and **the programs beside Windows built for ARM64** (APPS64.md:
+  \NT4APPS and \PIXPPORTS at the root of the card from BigDisk/pixp-apps64/disk, EXTRA64=; 47 shortcuts in
+  PiNT Apps, PiNT Games and PiXP Games by pintapps.inf, as on the 32-bit card).
+  **The card is sized to what is on it** (the user: "right-size it, leave an extra 100-200mb"):
+  A64TXT_MB=fit / PI4_CARD_MB=fit (the default of mksetupcard.sh), 762 MB of files, a partition of 939 MB,
+  179 MB free; the image is 941 MB.
+  Checked: one full unattended install of the same source in the standard virtual machine (text setup, the
+  graphical part 2193 s, the desktop); the three groups in All Programs, 7-Zip File Manager started from
+  its shortcut; Add or Remove Programs opens; the first installation of the FTP service (sysocmgr /u) gives
+  both services AUTO_START and running, and an anonymous logon "230" at once, with no restart (the "530" of
+  the first test does not come with this build); the adapter has its address and the gateway answers.
+  The card itself: "Welcome to Setup" in QEMU's Pi 4 with the card on the EMMC2 and a USB 3 keyboard.
+  Not checked: the programs one by one (the apps session's list says none was run before; one runs),
+  the Start menu groups with Windows on a second partition (the drive search of pintapps.inf, as the
+  32-bit card has it), a board.
 
