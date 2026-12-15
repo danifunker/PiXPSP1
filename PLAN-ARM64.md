@@ -111,6 +111,20 @@ for x86, SysArm32 for ARM).
 card15 installed on the Pi 4 first; the same card then moved to the Pi Zero 2 W, the Pi 3A+ and the Pi 3B.
 Per board: the firmware's "Processor clock" line, whether the desktop is reached, devices with a yellow mark.
 
+### card15 on the boards (the user, 2026-12-15)
+
+| Board | Report | What was done |
+|---|---|---|
+| Pi 4 | Installs. "Processor clock: 1500 MHz (was 600 MHz)": the system had run at 600 MHz. The line passes too fast. | The rate is on the firmware's menu screen now (fix 3). |
+| Pi 4 | No sound, all drivers started. | bcmsound gave the DMA engine the physical address of its ring; the engine is on the VideoCore's bus and needs the alias at 0xC0000000 (the 32-bit HAL adds it, the ARM64 HAL does not). Added in the driver (fix 3). **Not confirmed on the board.** |
+| Pi 4 | "Standard floppy disk controller" with a yellow mark; an unknown device. | The floppy: the kernel's firmware mapper turns any `DiskController` of the configuration tree into *PNP0700, and the loader's tree still has one ("Controller Class Entry For Hard Disk"). To be taken out in the mapper for ARM, with the next kernel build. The unknown device: `devdiag.cmd` (fix 3) collects it. |
+| Pi Zero 2 W | Starts; no USB keyboard or mouse. | bcmusb's buffer for the older USB controller had the same wrong address as the sound's. Added in the driver (fix 3); works in QEMU as before. **Not confirmed on the board.** |
+| Pi 3B | 1200 MHz; no keyboard. | The same. |
+| Pi 3A+ | The clock line could not be read. | On the menu screen with fix 3. |
+
+A first attempt put the alias into the HAL (as the 32-bit HAL has it): the SD miniport under the 64-bit
+scsiport then stopped the system (0x2E in ScsiPortMoveMemory); taken back, cause not found.
+
 ## Later: the 32-bit ARM port (user: later this week, not in these builds)
 
 Logged as they come up; known today:
