@@ -160,6 +160,19 @@ Routine Description:
 --*/
 
 {
+    ULONG Before;
+    ULONG Rate;
+
+    //
+    // The cores at their highest clock rate (mailbox.c), and what it was
+    // and is on the screen.
+    //
+
+    Rate = MailboxSetArmClockMaximum(&Before);
+    if (Rate != 0) {
+        FwPrint("Processor clock: %lu MHz (was %lu MHz)\r\n", Rate / 1000000, Before / 1000000);
+    }
+
     FwInitializeMemory();
     FwTimeInitialize();
     FwSystemIdInitialize();

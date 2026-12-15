@@ -63,6 +63,7 @@ Abstract:
 #define V3D_CTL_IDENT0          0x000
 #define TAG_SET_CLOCK_RATE      0x00038002
 #define CLOCK_V3D               5
+#define CLOCK_ARM               3
 #define TAG_GET_CLOCK_RATE      0x00030002
 #define TAG_GET_MAX_CLOCK_RATE  0x00030004
 #define TAG_NOTIFY_XHCI_RESET   0x00030058
@@ -262,6 +263,56 @@ Routine Description:
     }
 
     return MailboxGetClockRate(ClockId);
+}
+
+ULONG
+MailboxSetArmClockMaximum (
+    OUT PULONG Before
+    )
+
+/*++
+
+Routine Description:
+
+    This routine sets the clock of the ARM cores to its highest rate. The
+    VideoCore starts the cores at their lowest (600 MHz of 1500 on a Pi 4)
+    and raises the rate only when the system asks, as Linux does with load;
+    neither this firmware nor the HAL asked until 2026-12-15, and the system
+    ran at the lowest rate throughout. The VideoCore raises the voltage with
+    the rate (the request does not skip its turbo settings) and still lowers
+    the rate itself when the chip is too hot or the supply too weak.
+    arm_freq in config.txt limits the highest rate.
+
+Arguments:
+
+    Before - Receives the rate the cores had, in hertz, or 0.
+
+Return Value:
+
+    The rate the cores have now, in hertz, or 0 if the VideoCore told none.
+
+--*/
+
+{
+    static __declspec(align(16)) volatile ULONG Clock[9];
+    ULONG Rate = MailboxGetMaxClockRate(CLOCK_ARM);
+
+    *Before = MailboxGetClockRate(CLOCK_ARM);
+    if (Rate == 0 || Rate <= *Before) {
+        return *Before;
+    }
+
+    Clock[0] = sizeof(Clock);
+    Clock[1] = 0;
+    Clock[2] = TAG_SET_CLOCK_RATE;
+    Clock[3] = 12;
+    Clock[4] = 12;
+    Clock[5] = CLOCK_ARM;
+    Clock[6] = Rate;
+    Clock[7] = 0;
+    Clock[8] = 0;
+    MailboxPropertyCall(Clock);
+    return MailboxGetClockRate(CLOCK_ARM);
 }
 
 ULONG
