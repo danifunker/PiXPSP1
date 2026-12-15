@@ -1,0 +1,89 @@
+# Plan: ARM64 after card14 (written 2026-12-15, from the user's list of that day)
+
+Rules for this plan: at most three full builds; everything is grouped into those; between builds the
+installed test disk is patched (one image at a time, no full install per fix). Nothing here is done
+until its line says so. Skipped or reduced items go to GAPS.md as before.
+
+State words: **todo**, **source** (written, not built), **built**, **qemu** (shown in an emulator),
+**board** (shown by the user on hardware).
+
+## Build 1: more boards, speed, the small fixes
+
+| # | Item | What it takes | State |
+|---|---|---|---|
+| 1a | Pi 3A+, Pi 3B, Pi Zero 2 W: firmware | `arcfw64`: go through the BCM2837 path (peripherals at 0x3F000000, 512 MB / 1 GB, the VideoCore bus addresses, SDHOST and EMMC, the older USB controller). `mmu.c` already tells the chips apart. | todo |
+| 1b | The same boards: HAL | `halarm64`: a second interrupt controller beside the GIC (the BCM2835 controller and the BCM2836 per-processor one, from `halarm\sysint.c`), the timer interrupt through it, serial port and watchdog addresses, starting the other processors, DMA below 1 GB with the VideoCore offset. The main piece. | todo |
+| 1c | The same boards: drivers and setup | bcmusb's older controller path, bcmemmc on SDHOST/EMMC, bcmwlan on the 43436/43455, bcmeth on the Pi 3B's USB Ethernet: all exist from the 32-bit port and compile for ARM64; run them. The hive and INFs for these boards. | todo |
+| 1d | The same boards: test | QEMU `raspi3ap` and `raspi3b` (64-bit, 512 MB / 1 GB, USB keyboard works there): firmware, text setup, GUI setup, desktop. Then the user's boards. Sound is tested by the user afterwards. | todo |
+| 6a | Pi 4 speed: the processor clock | The firmware asks the VideoCore for the highest ARM clock rate at start (nothing does today; the card has `initial_turbo=0`). Check on a board with `force_turbo=1` first. | todo |
+| 6b | Pi 4 speed: cache sweeps | HalFlushIoBuffers sweeps the whole data cache for a transfer it cannot reach by address and the whole instruction cache on every page read; do both by range. | todo |
+| 6c | Pi 4 speed: the frame buffer | Measure a fill, a scroll and a window drag against the 32-bit port; decide on the mapping (uncached today) or a shadow buffer in the display driver. | todo |
+| 2a | `compmgmt.msc`: "another version of MMC" | Find why the console file is refused (MMC reads it through msxml3 on ARM64, msxml.dll on 32-bit). | todo |
+| 2b | Tray area and clock missing over Remote Desktop | Reproduce with the nine-grid-off client, trace the orders. | todo |
+| 3 | Ethernet on the Pi 4 | Shared memory a network driver asks for cached is still cached (GAPS.md); fix in the HAL/NDIS path, then the user's board. Wi-Fi works on the board (user, 2026-12-15). | todo |
+| 4c | `spcmdcon.sys` (Recovery Console) | Find its source in the tree, build, into text setup. | todo |
+| 4d | `ssflwbox.scr` | `multimedia\opengl\scrsave\flwbox`; builds on 32-bit. | todo |
+| 4e | pibginfo | Out of this repository: into `nt4ports`, built for ARM64 by the apps pipeline, on the card as a program. **Needs the user's word before anything is pushed to that repository.** | todo |
+| 7a | `cscript.exe` / `wscript.exe` | No source in the XP, 2003 or W2K trees found so far (search NT4 too); else Wine's `programs\wscript` and `cscript` on the script engines already in. | todo |
+
+## Build 2: other processors' programs, IME, codecs
+
+| # | Item | What it takes | State |
+|---|---|---|---|
+| 5a | x86 programs | XP's own WOW64 (`base\wow64`: wow64.dll, wow64win.dll, the generated thunks, wow64cpu's interface), the kernel's side of it (32-bit PEB/TEB, image mapping, the 32-bit ntdll), `SysWOW64` filled with the x86 DLLs of the XP CD, and Box64's `wowbox64.dll` as the processor (approved 2026-12-10). | todo |
+| 4a | Japanese IME | mzimeja (`pixp-build/mzimeja`) and imepad for ARM64, as on 32-bit. | todo |
+| 4b | FFmpeg codecs | FFmpeg (LGPL build) for ARM64, then `mpgcodec.ax`. | todo |
+
+## Build 3: the larger XP components, and what the boards turned up
+
+| # | Item | What it takes | State |
+|---|---|---|---|
+| 7c | Help and Support Center | Source is in the tree (`admin\pchealth\helpctr`); the help database and content come from the CD. | todo |
+| 7e | WMI provider host | `admin\wmi\wbem`: find what `wmiprvse.exe` lacks; several providers are built already. | todo |
+| – | Fixes from the board tests of builds 1 and 2 | | todo |
+
+## Scoping and recommendations (the user asked)
+
+### 5. x86, x64 and 32-bit ARM programs
+
+One WOW64 serves every 32-bit guest: wow64.dll and wow64win.dll convert system calls, and the processor
+is a separate DLL chosen by the machine type of the program. What each guest needs of its own is a
+processor DLL and a directory of system DLLs built for it (Windows 10 on ARM64 did the same: SysWOW64
+for x86, SysArm32 for ARM).
+
+- **x86: yes, first.** Almost all software of XP's time. System DLLs come from the XP CD, the processor
+  from Box64. Unknown until tried: which ntdll functions `wowbox64.dll` imports that XP lacks.
+- **32-bit ARM: possible, second, smaller audience.** No translator; the processor DLL switches to
+  AArch32. Costs kernel work (traps, system calls and context of a 32-bit thread) and a second set of
+  system DLLs (the 32-bit port's own). It would run the 32-bit port's programs unchanged. Limits: the
+  Pi 4 and Pi 5 cores can do it; Apple processors cannot, so it would not work under UTM on a Mac. The
+  PiNT programs are already rebuilt for ARM64, which takes away much of the reason.
+  Recommendation: after x86 works, and only if the user wants it.
+- **x64: recommended against for now.** It is not a WOW case: a 64-bit guest in a 64-bit system. To my
+  knowledge Box64's Windows DLL covers 32-bit x86 only, and FEX's x64 mode needs the whole system built
+  as ARM64EC (to be checked against the current sources before this is final). The other route, x64
+  system DLLs with a pass-through call layer, needs XP's user mode built for AMD64, a third port. XP
+  for x64 came in 2005 on the 2003 kernel; there is little x64 software for this system.
+
+### 7. The larger components
+
+| Component | Source | Recommendation |
+|---|---|---|
+| cscript / wscript | Not in the trees; Wine has both | Build 1 (small; the engines are in). |
+| Help and Support Center | XP tree | Build 3. Large (its own shell, database, services) but it is what F1 and "Help and Support" open. |
+| WMI provider host | XP tree | Build 3; needed by System Information, some MMC snap-ins and scripts. |
+| MSDTC | Not in the XP tree (COM+ is absent from it); Wine has only a stub of `xolehlp` | Leave out, log in GAPS.md. Nothing on the card uses distributed transactions. |
+| MDAC (ADO, OLE DB, ODBC, Jet) | Not in the trees; Wine has ODBC, a partial oledb32 and msado15, no Jet | Stays deferred (user, earlier). Without Jet it opens no .mdb; x86 programs can bring their own x86 MDAC once 5a works. |
+| Microsoft Agent | No source anywhere | Leave out on ARM64. The x86 files from the CD may run under 5a for x86 programs. |
+
+## Later: the 32-bit ARM port (user: later this week, not in these builds)
+
+Logged as they come up; known today:
+
+- netsh, convert, logman/relog, the telnet server, gdiplus, the WDM audio stack, XP's USB stack
+  (built on ARM64, never rebuilt for 32-bit).
+- The kernel and driver link change for INITCONST/PAGECONST (the Remote Desktop stop).
+- rdpdd field flags; IIS service start type and the log end search; `xpsp1res.dll` link rule.
+- HAL: "It is now safe to turn off your computer" (source only).
+- The programs and Start menu groups of card14; the card sized to its content.
+- Whatever of builds 1 to 3 is shared code.
