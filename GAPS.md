@@ -4050,3 +4050,15 @@ Open:
 - **A container of the programs build (tools/apps64/a64.sh) has been running since 2026-12-14**; it was
   not started in this session's work of 2026-12-15 and is left alone. Scripts that wait for "no container"
   wait for ever while it is there.
+- **Remote Desktop, the two reports from the user's Pi 4 (2026-12-15): not reproduced in QEMU.** The console at
+  640 by 480 after a connection: tried on the 32-bit system (raspi3b) and on the ARM64 system with bcmvideo
+  (raspi3b, with a USB network adapter, which bcmeth drives on ARM64 too), console logged on, a session of
+  another size taking it over, then a logon at the console: the console keeps its mode throughout. The drop
+  after about 90 seconds without input ("only once"): mstsc of the 32-bit port stayed connected to the ARM64
+  guest for four minutes idle. Both are left for the board (`pi4-test/diag/rdpdiag.cmd`). The rig for this:
+  `scratch/a64/a32.sh` (the 32-bit system as a client or server), `rdptest/seq1.sh` (commands through the Run
+  dialog of a session), `scratch/a64/ktype.pl` (a string as the monitor's key names).
+- **A display size the firmware reported once stays the default.** bcmvideo writes the firmware's mode as the
+  default where the stored settings are not whole; a system first started on a 640 by 480 frame buffer
+  (QEMU without a size) keeps 640 by 480 on a larger monitor until Display Properties changes it. By design
+  (a choice is kept), but a card moved from a small monitor to a large one shows it.
