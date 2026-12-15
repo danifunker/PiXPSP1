@@ -468,6 +468,10 @@ Return Value:
     ULONG Bank;
     ULONG Irql;
 
+    if (HalpBcmInterrupts) {
+        return HalpBcmInitializeInterrupts();
+    }
+
     if (HAL_GIC_V3) {
 
         //
@@ -601,6 +605,11 @@ Routine Description:
     ULONG Irql;
     ULONG64 Psr;
 
+    if (HalpBcmInterrupts) {
+        HalpBcmInitializeProcessorInterrupts();
+        return;
+    }
+
     Psr = HalpDisableInterrupts();
     KiAcquireSpinLock(&HalpSystemInterruptLock);
     HalpGicPrivateInitialize();
@@ -673,6 +682,11 @@ Arguments:
         return;
     }
 
+    if (HalpBcmInterrupts) {
+        HalpBcmDisableSystemInterrupt(Irq);
+        return;
+    }
+
     Bit = 1 << HAL_VECTOR_BIT(Irq);
     Psr = HalpDisableInterrupts();
     KiAcquireSpinLock(&HalpSystemInterruptLock);
@@ -730,6 +744,10 @@ Return Value:
     if ((Vector < DEVICE_VECTORS) || (Irq > HAL_MAXIMUM_GIC_VECTOR) ||
         (Irql <= DISPATCH_LEVEL) || (Irql > HIGH_LEVEL)) {
         return FALSE;
+    }
+
+    if (HalpBcmInterrupts) {
+        return HalpBcmEnableSystemInterrupt(Irq, Irql);
     }
 
     Bit = 1 << HAL_VECTOR_BIT(Irq);
@@ -831,6 +849,15 @@ Arguments:
 
     ULONG Targets = 0;
     ULONG Number;
+
+#if !defined(NT_UP)
+
+    if (HalpBcmInterrupts) {
+        HalpBcmRequestIpi(Mask);
+        return;
+    }
+
+#endif
 
     for (Number = 0; (Number < MAXIMUM_PROCESSORS) && (Mask != 0); Number += 1, Mask >>= 1) {
         if ((Mask & 1) != 0) {
