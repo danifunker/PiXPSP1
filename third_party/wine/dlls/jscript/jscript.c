@@ -1195,6 +1195,7 @@ static HRESULT WINAPI JScriptParseProcedure_ParseProcedureText(IActiveScriptPars
     bytecode_t *code;
     jsdisp_t *dispex;
     jsexcept_t ei;
+    WCHAR *expr_code = NULL;
     HRESULT hres;
 
     TRACE("(%p)->(%s %s %s %s %p %s %s %lu %lx %p)\n", This, debugstr_w(pstrCode), debugstr_w(pstrFormalParams),
@@ -1213,9 +1214,26 @@ static HRESULT WINAPI JScriptParseProcedure_ParseProcedureText(IActiveScriptPars
         if(!item->script_obj) item = NULL;
     }
 
+    /* PiXP: SCRIPTPROC_ISEXPRESSION: the text is an expression and the procedure returns its value. MSHTML
+       makes the expression() of a style sheet such a procedure; taken as statements it returned nothing,
+       and a height like "expression(TaskpadName.clientHeight)" (the page of MMC's Extended view) was not
+       set (2026-12-15). */
+    if((dwFlags & 0x20 /* SCRIPTPROC_ISEXPRESSION */) && pstrCode && !This->is_encode) {
+        static const WCHAR pre[] = L"return (", post[] = L"\n);";
+        size_t len = wcslen(pstrCode);
+        expr_code = malloc((len + ARRAY_SIZE(pre) + ARRAY_SIZE(post)) * sizeof(WCHAR));
+        if(!expr_code)
+            return E_OUTOFMEMORY;
+        memcpy(expr_code, pre, sizeof(pre) - sizeof(WCHAR));
+        memcpy(expr_code + ARRAY_SIZE(pre) - 1, pstrCode, len * sizeof(WCHAR));
+        memcpy(expr_code + ARRAY_SIZE(pre) - 1 + len, post, sizeof(post));
+        pstrCode = expr_code;
+    }
+
     enter_script(This->ctx, &ei);
     hres = compile_script(This->ctx, pstrCode, dwSourceContextCookie, ulStartingLineNumber, pstrFormalParams,
                           pstrDelimiter, FALSE, This->is_encode, item, &code);
+    free(expr_code);
     if(FAILED(hres))
         return leave_script(This->ctx, hres);
 

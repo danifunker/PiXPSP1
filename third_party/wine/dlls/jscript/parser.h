@@ -296,6 +296,7 @@ typedef struct _function_expression_t {
     expression_t expr;
     const WCHAR *identifier;
     const WCHAR *event_target;
+    BOOL member_target; /* PiXP: "function target.name()": the function becomes the member name of target */
     parameter_t *parameter_list;
     statement_t *statement_list;
     const WCHAR *src_str;

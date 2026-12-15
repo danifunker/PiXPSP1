@@ -35,8 +35,8 @@
    especially those whose name start with YY_ or yy_.  They are
    private implementation details that can be changed or removed.  */
 
-#ifndef YY_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_PARSER_TAB_H_INCLUDED
-# define YY_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_PARSER_TAB_H_INCLUDED
+#ifndef YY_PARSER_GEN_MOD_DLLS_JSCRIPT_PARSER_TAB_H_INCLUDED
+# define YY_PARSER_GEN_MOD_DLLS_JSCRIPT_PARSER_TAB_H_INCLUDED
 /* Debug traces.  */
 #ifndef PARSER_DEBUG
 # if defined YYDEBUG
@@ -118,7 +118,7 @@ extern int parser_debug;
 #if ! defined PARSER_STYPE && ! defined PARSER_STYPE_IS_DECLARED
 union PARSER_STYPE
 {
-#line 142 "/run/media/dani/BigDisk/src/wine/dlls/jscript/parser.y"
+#line 142 "dlls/jscript/parser.y"
 
     int                     ival;
     jsstr_t                 *str;
@@ -138,7 +138,7 @@ union PARSER_STYPE
     struct _variable_list_t *variable_list;
     variable_declaration_t  *variable_declaration;
 
-#line 142 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/parser.tab.h"
+#line 142 "gen/mod/dlls/jscript/parser.tab.h"
 
 };
 typedef union PARSER_STYPE PARSER_STYPE;
@@ -166,4 +166,4 @@ struct PARSER_LTYPE
 int parser_parse (parser_ctx_t *ctx);
 
 
-#endif /* !YY_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_PARSER_TAB_H_INCLUDED  */
+#endif /* !YY_PARSER_GEN_MOD_DLLS_JSCRIPT_PARSER_TAB_H_INCLUDED  */

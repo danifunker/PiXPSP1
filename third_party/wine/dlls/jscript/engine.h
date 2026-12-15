@@ -158,6 +158,7 @@ typedef struct _function_code_t {
     BSTR name;
     int local_ref;
     BSTR event_target;
+    BOOL member_target; /* PiXP: event_target is the object the function becomes a member of */
     unsigned instr_off;
 
     const WCHAR *source;

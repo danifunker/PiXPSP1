@@ -91,6 +91,13 @@ perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
+# The type libraries of OLE Automation itself, stdole2.tlb and stdole32.tlb: files of the CD (type libraries are
+# taken from the CD, tools/xptlb.pl), which the lists of the CD's files had under code and so no card had.
+# Without stdole2.tlb no type library that names IDispatch or a standard type loads its references: MMC's
+# object model was not there for the script of its Extended view (services.msc showed an empty page).
+for f in stdole2.tlb stdole32.tlb; do
+    [ -f "$PIXP_BUILD/xpcd/code/files/$f" ] && put "$PIXP_BUILD/xpcd/code/files/$f" $f || echo "a64txt: not in the source: $f"
+done
 # The Japanese IME, MZ-IME (GPL version 3; build/make-mzimeja.sh, its tree pixp-build/mzimeja), as
 # build/make-xpsetupcard.sh puts it on the 32-bit card: the IME and its pad, the dictionaries and tables of its
 # tree, its licence; and intl.inf names them where XP's names the IME of Office, and no file that no tree has

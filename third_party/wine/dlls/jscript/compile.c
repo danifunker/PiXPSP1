@@ -2548,6 +2548,7 @@ static HRESULT compile_function(compiler_ctx_t *ctx, statement_t *source, functi
             func->event_target = compiler_alloc_bstr(ctx, func_expr->event_target);
             if(!func->event_target)
                 return E_OUTOFMEMORY;
+            func->member_target = func_expr->member_target;
         }
 
         func->source = func_expr->src_str;
