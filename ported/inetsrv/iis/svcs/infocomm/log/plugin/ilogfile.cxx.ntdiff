@@ -1,0 +1,17 @@
+#ntdiff nt/inetsrv/iis/svcs/infocomm/log/plugin/ilogfile.cxx
+#crlf
+=1 1 570
+=1 572 1
++                        //
++                        // (the port) A file that starts with a zero (a log
++                        // made and never written: the power went off) ends
++                        // the search here. lHigh is unsigned: 0 - 1 made it
++                        // the largest number, and the search never ended;
++                        // the first command of a session that was logged
++                        // hung the service.
++                        //
++                        if ( lMiddle.QuadPart == 0 ) {
++                            break;
++                        }
+=1 571 1
+=1 573 122

@@ -1527,3 +1527,4 @@ kernel/rtl/arm64/chandler.c
 /ported/ds/security/csps/cryptoflex/slbcsp/cryptctx.cpp
 /ported/base/ntsetup/textmode/kernel/sputil.c
 /ported/base/ntsetup/textmode/kernel/spboot.c
+/ported/inetsrv/iis/svcs/infocomm/log/plugin/ilogfile.cxx
