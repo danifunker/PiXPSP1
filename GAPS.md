@@ -4035,3 +4035,18 @@ Open:
 - **`ssflwbox.scr` on ARM64 was the Direct3D program of the same name** (six names of d3dx8 unresolved),
   built over the OpenGL one a minute later on 2026-12-10; the OpenGL one is what the 32-bit port ships.
 - **`spcmdcon.sys`** (the Recovery Console) builds for ARM64; not in text setup's lists yet, not run.
+- **`dynamic_cast` on ARM64 went wrong for a class with a construction displacement (found with ScummVM,
+  2026-12-15).** `FindCompleteObject` (crtw32\eh\rtti.cpp, in msvcrt.dll and the static libraries) read the
+  displacement the compiler puts before a virtual base (vtordisp) as a ptrdiff_t; it is an int on every
+  machine, and on a 64-bit one the upper half came from the pointer after it. The cast then read through a
+  wild address and threw "Access violation - no RTTI data!", which nothing catches: "This application has
+  requested the Runtime to terminate it in an unusual way." It reads an int now. `rttitest`
+  (pixp-apps64/src/rttitest) has the case; with the new msvcrt.dll it passes and ScummVM shows its launcher
+  in QEMU. XP's own sum of the displacement (added, where later run-times subtract it) is left as it is:
+  it is zero outside a constructor or destructor, and the sign was not checked against anything.
+- **The Japanese IME, the MPEG codecs and the Flower Box screen saver build for ARM64** (mzimeja with the
+  SDK's static run-time for ARM64, build/get-ucrt-arm64.sh; the compiler's libraries for ARM64 have no
+  oldnames.lib, and the IME needs none of its names). None is on a card or has run.
+- **A container of the programs build (tools/apps64/a64.sh) has been running since 2026-12-14**; it was
+  not started in this session's work of 2026-12-15 and is left alone. Scripts that wait for "no container"
+  wait for ever while it is there.

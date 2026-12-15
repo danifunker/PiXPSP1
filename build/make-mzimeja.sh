@@ -28,7 +28,9 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
   # (the static C run-time of the SDK for ARM64, build/get-ucrt-arm64.sh: the wrapper names the SDK libraries of 32-bit ARM)
   U=$(ls -d /opt/msvc/kits/Lib/*/ucrt/arm64 2>/dev/null | tail -1)
   [ -f "$U/libucrt.lib" ] || { echo ">> make-mzimeja.sh: no C run-time of the SDK for ARM64 (build/get-ucrt-arm64.sh)"; exit 1; }
-  XLP="-libpath:$U"
+  # (the libraries of the compiler for ARM64 came without oldnames.lib, the aliases of the old names of the C
+  # library, which every object asks for: a name that needed it shows as unresolved)
+  XLP="-libpath:$U -nodefaultlib:oldnames.lib"
 fi
 L=/work/RASPI/obj/xp/lib; I=/work/RASPI/obj/xp/image; mkdir -p $I
 # (no thread safe initialization of the statics of functions: it needs the thread local storage of the image,
