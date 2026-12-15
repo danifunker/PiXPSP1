@@ -74,6 +74,21 @@
 +    //
 +
 =2 446 1 -8
++
++    //
++    // The Raspberry Pi: the devices of the chip that are bus masters on the
++    // VideoCore's bus (the USB controller of the BCM2835, the DMA engine
++    // the sound uses, the EMMC and the SDHOST) see memory at BUS_MEMORY_BASE
++    // plus the physical address. The 32-bit HAL gives them that address
++    // here. This one gives every device the physical address, and the
++    // drivers of those devices add the base themselves on ARM64 (bcmemmc
++    // always did; bcmusb and bcmsound since 2026-12-15): with the base
++    // given here, the SD miniport under the 64-bit scsiport stopped the
++    // system at its first transfer (bug check 0x2E in ScsiPortMoveMemory,
++    // QEMU's Pi 3B; the cause in the port driver not found). BusMemoryBase
++    // stays, zero, for a later look.
++    //
++
 +    AdapterObject->BusMemoryBase = 0;
 +    KeInitializeDeviceQueue(&AdapterObject->ChannelWaitQueue);
 +
@@ -175,6 +190,10 @@
 +    }
 +
 +    LogicalAddress.QuadPart = (LONGLONG)(((ULONG64)PageFrame[0] << PAGE_SHIFT) + Offset);
++    if (AdapterObject != NULL) {
++        LogicalAddress.QuadPart |= AdapterObject->BusMemoryBase;
++    }
++
 +    return LogicalAddress;
 +}
 +
@@ -274,6 +293,7 @@
 +        if (VirtualAddress == NULL) {
 =1 558 3 4
 +        *LogicalAddress = MmGetPhysicalAddress(VirtualAddress);
++        if (AdapterObject != NULL) { LogicalAddress->QuadPart |= AdapterObject->BusMemoryBase; }
 +        RtlZeroMemory(VirtualAddress, Length);
 +        KeAcquireSpinLock(&HalpUncachedViewLock, &OldIrql);
 +        for (Index = 0; Index < HALP_UNCACHED_VIEWS; Index += 1) {
@@ -292,6 +312,10 @@
 +    if (VirtualAddress == NULL) {
 =1 558 3
 +    *LogicalAddress = MmGetPhysicalAddress(VirtualAddress);
++    if (AdapterObject != NULL) {
++        LogicalAddress->QuadPart |= AdapterObject->BusMemoryBase;
++    }
++
 +    return VirtualAddress;
 +}
 +

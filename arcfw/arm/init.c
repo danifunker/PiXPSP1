@@ -145,6 +145,14 @@ Routine Description:
     }
 }
 
+
+//
+// The clock rate of the cores, in hertz, as set here and as it was (the menu shows them, jxboot.c).
+//
+
+ULONG FwProcessorClock;
+ULONG FwProcessorClockBefore;
+
 VOID
 FwInitialize (
     VOID
@@ -169,6 +177,8 @@ Routine Description:
     //
 
     Rate = MailboxSetArmClockMaximum(&Before);
+    FwProcessorClock = Rate;
+    FwProcessorClockBefore = Before;
     if (Rate != 0) {
         FwPrint("Processor clock: %lu MHz (was %lu MHz)\r\n", Rate / 1000000, Before / 1000000);
     }

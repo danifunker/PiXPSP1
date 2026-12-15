@@ -570,6 +570,15 @@ Return Value:
     if (Hdmi->MailboxAdapter != NULL) {
         Hdmi->MailboxBuffer = HalAllocateCommonBuffer(Hdmi->MailboxAdapter, PAGE_SIZE, &Logical, FALSE);
         Hdmi->MailboxBufferBus = Logical.LowPart;
+
+#if defined(_ARM64_)
+
+        // (the VideoCore's address of the buffer, as output.c has it for the ring)
+        if (Hdmi->MailboxBuffer != NULL && Hdmi->MailboxBufferBus < 0x40000000) {
+            Hdmi->MailboxBufferBus |= 0xC0000000;
+        }
+
+#endif
     }
 
     if (Hdmi->Mailbox == NULL || Hdmi->MailboxBuffer == NULL) {

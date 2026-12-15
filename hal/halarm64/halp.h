@@ -425,6 +425,7 @@ HalpStartProcessorClock (
 //
 
 extern BOOLEAN HalpRaspberryPi;
+extern BOOLEAN HalpBcm2711;
 
 BOOLEAN
 HalpReadBoard (

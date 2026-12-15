@@ -1,5 +1,4 @@
 #ntdiff private/ntos/fw/mips/jxboot.c private/ntos/fw/alpha/jxboot.c private/ntos/fw/alpha/jnsetcom.c private/ntos/fw/mips/jzcommon.c
-#crlf
 =1 1 10
 +    This module implements the ARC firmware boot manager for the Raspberry
 +    Pi 2 (the ARM FW\MIPS\JXBOOT.C FwBootSystem): it offers the boot
@@ -16,6 +15,9 @@
 +#include "stdlib.h"
 +#include "ctype.h"
 =1 32 2
++extern ULONG FwProcessorClock;
++extern ULONG FwProcessorClockBefore;
++
 =1 35 2
 +int ArcDosMain(void);
 =3 691 11
@@ -127,8 +129,16 @@
 +        Component = ArcGetChild(Component);
 +        if ((Component != NULL) && (Component->Type == CentralProcessor)) {
 +            FwPrint(", %s", Component->Identifier);
-+        }
+=1 255 3
++        // The clock rate of the cores as the firmware set it at its start
++        // (init.c), and what the VideoCore had started them at.
++        //
 +
++        if (FwProcessorClock != 0) {
++            FwPrint(", %lu MHz", FwProcessorClock / 1000000);
++            if (FwProcessorClockBefore != FwProcessorClock) {
++                FwPrint(" (started at %lu MHz)", FwProcessorClockBefore / 1000000);
+=1 254 3
 =1 280 3
 +        for (Index = 0; Index < (LONG)NumberOfMenuChoices ; Index++ ) {
 =1 284 16

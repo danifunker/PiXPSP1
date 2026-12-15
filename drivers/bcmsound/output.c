@@ -362,6 +362,23 @@ Return Value:
     }
 
     GlobalInfo->RingBus = Logical.LowPart;
+
+#if defined(_ARM64_)
+
+    //
+    // The DMA engine is a bus master on the VideoCore's bus, which sees
+    // memory at 0xC0000000 plus the physical address; the ARM64 HAL gives
+    // the physical one (the 32-bit HAL the bus address). With the physical
+    // address the engine read the ring through the VideoCore's caches: no
+    // sound on a Pi 4 with every driver started (the user, card15,
+    // 2026-12-15).
+    //
+
+    if (GlobalInfo->RingBus < 0x40000000) {
+        GlobalInfo->RingBus |= 0xC0000000;
+    }
+
+#endif
     GlobalInfo->ControlBlocks = (PDMA_CONTROL_BLOCK)(GlobalInfo->Ring + 2 * RING_HALF_SIZE);
     GlobalInfo->ControlBlocksBus = GlobalInfo->RingBus + 2 * RING_HALF_SIZE;
     BcmSoundLog(GlobalInfo, "Ring at bus address %08X", GlobalInfo->RingBus);

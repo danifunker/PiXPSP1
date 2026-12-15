@@ -87,6 +87,7 @@ Environment:
 
 BOOLEAN HalpRaspberryPi;
 BOOLEAN HalpBcmInterrupts;
+BOOLEAN HalpBcm2711;
 static PUCHAR HalpPowerManager;
 
 //
@@ -124,6 +125,7 @@ Return Value:
 
     if (Part == HAL_PART_CORTEX_A72) {
         RtlCopyMemory(HalpOemId, "RPI4  ", sizeof(HalpOemId));
+        HalpBcm2711 = TRUE;
         HalpGicDistributorPhysical.QuadPart = BCM2711_GIC_DISTRIBUTOR;
         HalpGicInterfacePhysical.QuadPart = BCM2711_GIC_INTERFACE;
         HalpGicVersion = 2;
