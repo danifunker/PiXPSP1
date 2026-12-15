@@ -43,6 +43,9 @@ set -u
 export WINEDEBUG=-all
 ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 wineserver -p 2>/dev/null
+# (the ARM64 mirror: the compiler, librarian and linker of ARM64, as msvc.sh sets them up, but with the headers
+# and libraries the wrapper of the image gives, which this build is compiled against)
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then . ./msvc.sh; unset MSVC_ENV; fi
 G=/work/RASPI/third_party/ffmpeg/gen IL=/work/RASPI/obj/xp/lib T=/tmp/ffmpeg
 rm -rf $T; mkdir -p $T/o $T/g
 # the options: Thumb-2, no default libraries, no security checks, function-level linking; a function called
