@@ -221,6 +221,9 @@
 +MailboxGetMaxClockRate (
 +    IN ULONG ClockId
 =1 137 3
++MailboxSetArmClockMaximum (
++    OUT PULONG Before
+=1 137 3
 +MailboxGetArmMemory (
 =1 116 3
 +ULONG

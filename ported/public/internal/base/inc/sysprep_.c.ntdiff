@@ -1,0 +1,8 @@
+#ntdiff nt/public/internal/base/inc/sysprep_.c
+=1 1 3861
++#if !(defined(AMD64) || defined(IA64) || defined(_ARM_) || defined(_ARM64_))
+=1 3863 2
++    // to call into right now. (Nor one for ARM: cleandrm.lib is an x86
++    // library without source, for Windows Media Player's licenses, and the
++    // port has no Windows Media Player.)
+=1 3866 2715
