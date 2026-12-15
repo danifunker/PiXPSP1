@@ -47,6 +47,15 @@ for n in "$@"; do
         touch "$S/.fetched"; rm -f "$S/.built"
     fi
     if [ ! -f "$S/.built" ] || [ "$E/$n.sh" -nt "$S/.built" ] || [ "$APPS64/kit/KIT" -nt "$S/.built" ]; then
+        # (the manifests of the sources: a program of the x86 world names its own architecture and that of the
+        # assemblies it wants, the common controls of version 6 above all, as "X86". The assemblies of this
+        # system are ARM64's, and Windows then refuses to start the program: "the application configuration is
+        # incorrect", FileZilla on the user's Pi 4, 2026-12-15. The program's own identity becomes arm64, and
+        # what it depends on any architecture, "*", which side by side takes for the machine's own.)
+        find "$S" \( -iname "*.manifest" -o -iname "manifest.xml" \) -type f -not -path "*/.git/*" 2>/dev/null | while read -r m; do
+            grep -qi 'processorArchitecture="x86"' "$m" || continue
+            perl -0pi -e 'my $n = 0; s/processorArchitecture="x86"/$n++ ? q(processorArchitecture="*") : q(processorArchitecture="arm64")/gie' "$m"
+        done
         (cd "$S" && set -e && build) > "$S.build.log" 2>&1 || { echo "!! extras64/$n: build failed ($S.build.log)"; bad=$((bad + 1)); continue; }
         touch "$S/.built"
     fi

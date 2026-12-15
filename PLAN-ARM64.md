@@ -122,6 +122,17 @@ Per board: the firmware's "Processor clock" line, whether the desktop is reached
 | Pi 3B | 1200 MHz; no keyboard. | The same. |
 | Pi 3A+ | The clock line could not be read. | On the menu screen with fix 3. |
 
+More from the Pi 4 the same day (the installed card15):
+
+| Report | What is known | State |
+|---|---|---|
+| FileZilla: "the application configuration is incorrect" | Its manifest names itself and the common controls as `X86`; the assemblies of ARM64 are `arm64` (the 32-bit port names its own `x86`, so it never showed there). `build/get-extras64.sh` rewrites the manifests of every program before it builds (the program arm64, what it depends on `*`); FileZilla, Notepad++ and CoolPlayer had one. | rebuilt, to be run |
+| The script of fix 3 did not find `:put` | My edit of the script cut its middle out. Rewritten, and run in the XP guest before it was sent again. | done |
+| Volume Shadow Copy errors in the event log (CoCreateInstance 0x80040154, WRTWRTIC 2113 and 2078) | `vssvc.exe` is not built (and of COM+ `catsrv.dll` and `clbcatq.dll` are not): a writer that starts finds no coordinator. Find the source (`drivers\storage\volsnap\vss`), build it, or keep the writers from starting. | todo |
+| Windows File Protection: "An internal certificate chaining error" for IASNT4.CAT | A catalog of the CD on the card that the port's test root does not sign. Leave it off the card or sign it with the others. | todo |
+| The properties of the FTP site (IIS console) close the dialog | Not looked at. | todo |
+| Memory use went to about 660 MB for a moment | Not looked at; which process is not known. | todo |
+
 A first attempt put the alias into the HAL (as the 32-bit HAL has it): the SD miniport under the 64-bit
 scsiport then stopped the system (0x2E in ScsiPortMoveMemory); taken back, cause not found.
 
