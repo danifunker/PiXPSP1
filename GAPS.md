@@ -4090,3 +4090,12 @@ Open:
   MDAC), `InternetExplorer.Application` and `MMC20.Application` (local servers, not looked at);
   `Shell.Application` works but its `Windows()` faults with c0000005. `Msxml2.DOMDocument`,
   `Microsoft.XMLDOM` and `WbemScripting.SWbemLocator` are created.
+- **card15 on the user's boards (2026-12-15).** The Pi 4 installs; the VideoCore had started its cores at
+  600 MHz of 1500 (the firmware's new request is what raised it: every card before ran at 600 MHz). No sound
+  on the Pi 4, no USB keyboard on the Pi 3B and the Zero 2 W: bcmsound and bcmusb (the BCM2835's USB
+  controller) gave their devices the physical address of their DMA buffers, where the VideoCore's bus wants
+  its uncached alias (0xC0000000); the 32-bit HAL adds it for every such device, the ARM64 HAL for none, and
+  an emulator has all aliases alike. Added in the two drivers under `_ARM64_` (bcmemmc had it); adding it in
+  the HAL stopped the SD miniport (bug check 0x2E in ScsiPortMoveMemory, QEMU's Pi 3B, not understood).
+  **Not confirmed on a board**: `pi4-test/pixp64-pi4-fix3.zip`. The floppy disk controller Device Manager
+  shows is the firmware mapper's reading of the loader's `DiskController` entry: open.
