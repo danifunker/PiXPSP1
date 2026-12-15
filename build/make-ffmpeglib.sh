@@ -88,4 +88,4 @@ done > $IL/ffmpeg.files
 lib -nologo -machine:arm -out:$IL/ffmpeg.lib $T/o/*.obj > $T/lib.err 2>&1 || { cat $T/lib.err; exit 1; }
 lib -nologo -machine:arm -out:$IL/mpglavc.lib $T/g/*.obj > $T/glib.err 2>&1 || { cat $T/glib.err; exit 1; }
 echo "   wrote obj/xp/lib/ffmpeg.lib ($(stat -c %s $IL/ffmpeg.lib) bytes), obj/xp/lib/mpglavc.lib, obj/xp/lib/ffmpeg.files ($(wc -l < $IL/ffmpeg.files) files)"
-' && echo "$KEY" > "$STAMP"
+' && { echo "$KEY" > "$STAMP" || echo "   (no stamp written: the library is built again next time)"; } 2> /dev/null
