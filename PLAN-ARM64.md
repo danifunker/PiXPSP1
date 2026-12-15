@@ -9,6 +9,8 @@ State words: **todo**, **source** (written, not built), **built**, **qemu** (sho
 
 ## Build 1: more boards, speed, the small fixes
 
+**card15 (2026-12-15) is the first card of this build**: what the table says is built or shown in QEMU is on it; a row that says todo is not. It was not installed anywhere yet.
+
 | # | Item | What it takes | State |
 |---|---|---|---|
 | 1a | Pi 3A+, Pi 3B, Pi Zero 2 W: firmware | `arcfw64` needed nothing: it starts in QEMU `raspi3b` and `raspi3ap`, finds the card on the SDHOST, loads setup. The card gets `bootcode.bin`, `start.elf`, `fixup.dat`; **the device trees of these boards (`bcm2710-rpi-*.dtb`) are not in `sdcard/firmware` yet.** | qemu |
