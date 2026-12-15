@@ -6,8 +6,11 @@
 # loader as the firmware of a virtual machine does. Windows is installed on a second partition of the card,
 # which text setup makes of the space after this one and formats (NTFS or FAT), as on the 32-bit port.
 #   tools/pi4/mksetupcard.sh [OUT.img]     default pixp-build/tmp/pi4/setupcard.img
-#   PI4_CARD_MB=1022 ...                   the size of the partition: the image is 1 GB, and the rest of the card
-#                                          is left for the partition text setup makes for Windows (C in the list)
+#   PI4_CARD_MB=fit ...                    the size of the partition: by default what is on it and PI4_SPARE_MB
+#                                          more (150), since the extra programs are on the card (2026-12-14: the
+#                                          user, "right-size it, leave an extra 100-200mb"); or a number of MB.
+#                                          The rest of the card is left for the partition text setup makes for
+#                                          Windows
 #   PI4_UNATTENDED=1 ...                   no question asked (default: the setup of XP asks its questions)
 # The image holds the product key of pixp-build/productkey.txt in its answer file: it is not to leave the
 # hands of its owner. Needs mtools.
@@ -19,7 +22,7 @@ W6=$PIXP_BUILD/work64/RASPI
 OUT=${1:-$PIXP_BUILD/tmp/pi4/setupcard.img}
 [ -f "$W6/obj/arcfw64.bin" ] || { echo "pi4: no obj/arcfw64.bin (build/make-arcfw64.sh)"; exit 1; }
 for f in start4.elf fixup4.dat bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
-A64TXT_MB=${PI4_CARD_MB:-1022} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | tail -1 || exit 1
+A64TXT_MB=${PI4_CARD_MB:-fit} A64TXT_SPARE_MB=${PI4_SPARE_MB:-150} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | grep "^a64txt: " || exit 1
 S=$PIXP_BUILD/tmp/a64txt/disk.img
 [ -f "$S" ] || { echo "pi4: mkdisk.sh made no disk"; exit 1; }
 mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
