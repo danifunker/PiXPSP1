@@ -175,8 +175,11 @@ if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ];
     cp "$S/nt5.cat" "$S/ntprint.cat"; cp "$S/nt5.cat" "$S/nt5iis.cat"
     # (iasnt4.cat, the catalog of the files IAS keeps for NT 4.0, was the one of the CD: Windows File Protection
     # said of it "An internal certificate chaining error has occurred" on the user's Pi 4, 2026-12-15, its
-    # chain ending nowhere on this system. As the two above: the port's own.)
-    cp "$S/nt5.cat" "$S/iasnt4.cat"
+    # chain ending nowhere on this system. The port's own, of the files of IAS alone: a small one, since every
+    # catalog of 4000 files GUI setup registers costs it minutes on a card.)
+    find "$S" -maxdepth 1 -type f -iname "ias*" ! -iname "*.cat" | sort > "$T/cat.ias"
+    [ -s "$T/cat.ias" ] || { echo "a64txt: no files of IAS in the source for iasnt4.cat"; exit 1; }
+    perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/iasnt4.cat" $(cat "$T/cat.ias") || { echo "a64txt: iasnt4.cat was not made"; exit 1; }
 else
     echo "a64txt: no signing key in $K: the catalogs of the source are those of the kernel test"
 fi
