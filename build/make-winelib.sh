@@ -180,8 +180,11 @@ done
 for s in $(ls $GM/*.res 2>/dev/null); do RES="$RES $s"; done
 # its exports and its import library
 DEFA=
-if [ -f $D/$NAME.spec ]; then
-    perl /work/RASPI/tools/winespec.pl $D/$NAME.spec $NAME > $T/$NAME.def
+# (the .spec by the name of the module without its extension, cabinet.spec, or with it where that is no .dll:
+# wshom.ocx.spec. Not found by the second, wshom.ocx was linked with no export at all, and regsvr32 said so)
+SPEC=$D/$NAME.spec; [ -f $SPEC ] || SPEC=$D/$MODULE.spec
+if [ -f $SPEC ]; then
+    perl /work/RASPI/tools/winespec.pl $SPEC $NAME > $T/$NAME.def
     # (no import library of msxml2 among the libraries: msxml2.lib of the SDK is the library of the GUIDs of
     # MSXML, enduser\stuff\msxml2, and nothing imports the DLL by name. The import library stood in its place
     # on 2026-11-26 and wmic.exe was left without CLSID_DOMDocument2)
