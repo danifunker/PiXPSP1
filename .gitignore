@@ -1536,3 +1536,9 @@ kernel/rtl/arm64/chandler.c
 /ported/base/wow64/tools/gennt32t/gennt32t.cpp
 /ported/base/wow64/tools/gennt32t/sources
 /ported/base/wow64/whnt32/whnt32.tpl
+/ported/base/wow64/wow64/wow64p.h
+/ported/base/wow64/wow64/wow64.c
+/ported/base/wow64/wow64/debug.c
+/ported/base/wow64/wow64/init.c
+/ported/base/wow64/wow64/callback.c
+/ported/windows/core/wow64win/cgen/makefile.inc

@@ -194,7 +194,17 @@ Routine Description:
     //
 
     {
-        static WCHAR HardwareId[] = L"arm64_acpi_up\0";
+        //
+        // (raspi_arm64_mp on a Raspberry Pi, arm64_uefi_mp on a machine with
+        // UEFI: the two computers of a64hal.inf. Up to card15 the one name
+        // arm64_acpi_up, which no INF had: an unknown device in the Device
+        // Manager.)
+        //
+
+        static WCHAR RaspiHardwareId[] = L"raspi_arm64_mp\0";
+        static WCHAR UefiHardwareId[] = L"arm64_uefi_mp\0";
+        PWCHAR HardwareId = HalpRaspberryPi ? RaspiHardwareId : UefiHardwareId;
+        ULONG HardwareIdSize = HalpRaspberryPi ? sizeof(RaspiHardwareId) : sizeof(UefiHardwareId);
         UNICODE_STRING KeyName;
         UNICODE_STRING ValueName;
         OBJECT_ATTRIBUTES Attributes;
@@ -211,7 +221,7 @@ Routine Description:
         InitializeObjectAttributes(&Attributes, &KeyName, OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE, NULL, NULL);
         if (NT_SUCCESS(ZwOpenKey(&Key, KEY_SET_VALUE, &Attributes))) {
             RtlInitUnicodeString(&ValueName, L"HardwareID");
-            ZwSetValueKey(Key, &ValueName, 0, REG_MULTI_SZ, HardwareId, sizeof(HardwareId));
+            ZwSetValueKey(Key, &ValueName, 0, REG_MULTI_SZ, HardwareId, HardwareIdSize);
             ZwClose(Key);
         }
     }

@@ -1,0 +1,35 @@
+; The computer of the ARM64 port: the device of its HAL (Root\ARC_HAL, hal\halarm64), which names itself
+; raspi_arm64_mp on a Raspberry Pi and arm64_uefi_mp on a machine with UEFI (QEMU virt, UTM). Without this
+; INF the device stayed in the Device Manager as an unknown device (user, Pi 4, 2026-12-15). Text setup
+; put the HAL and the kernel in place; nothing is copied. (arm64_acpi_up: the name the HAL gave itself
+; up to card15, for a system installed from one of those.)
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Computer
+ClassGuid={4D36E966-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=12/15/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%PiXP%=PiXP
+
+[PiXP]
+%raspi_arm64_mp.DeviceDesc% = ARM64_HAL, raspi_arm64_mp
+%arm64_uefi_mp.DeviceDesc% = ARM64_HAL, arm64_uefi_mp
+%arm64_uefi_mp.DeviceDesc% = ARM64_HAL, arm64_acpi_up
+
+[ARM64_HAL]
+AddReg = ARM64_HAL.AddReg
+
+[ARM64_HAL.AddReg]
+HKR,,HalType,,"arm64_mp"
+
+[Strings]
+Provider = "PiXPSP1"
+PiXP = "PiXPSP1"
+raspi_arm64_mp.DeviceDesc = "Raspberry Pi (ARM64 multiprocessor)"
+arm64_uefi_mp.DeviceDesc = "ARM64 computer with UEFI"

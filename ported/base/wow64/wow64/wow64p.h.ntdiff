@@ -1,0 +1,5 @@
+#ntdiff nt/base/wow64/wow64/wow64p.h
+=1 1 36
++#ifdef _ARM64_
++#include <arm64.h>
+=1 36 204

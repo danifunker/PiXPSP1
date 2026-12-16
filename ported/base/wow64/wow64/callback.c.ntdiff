@@ -1,0 +1,4 @@
+#ntdiff nt/base/wow64/wow64/callback.c
+=1 1 199
++    ULONG ExceptionList = 0;    // (PiXP: C4700 of the compiler of today, which does not see through the setjmp)
+=1 201 190

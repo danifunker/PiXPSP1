@@ -1,0 +1,54 @@
+#ntdiff nt/base/wow64/wow64/init.c
+=1 1 1614
++#elif defined(_ARM64_)
++
++    //
++    // PiXP: the 64-bit context of a 32-bit thread as ThunkContext32TO64
++    // (arm64\misc.c) writes it: the 32-bit program counter in Pc, the
++    // start address in X0 and its argument in X1, as BaseInitializeContext
++    // has them for a native thread, and a 32-bit stack pointer, when the
++    // creator gave one, in X2.
++    //
++
++    InitialPC = (ULONG)Context64->Pc;
++    StartupAddress = (ULONG)Context64->X0;
++    Arg1 = (ULONG)Context64->X1;
++    if (Context64->X2 != 0) {
++        Context32->Esp = (ULONG)Context64->X2;
+=1 1614 115
++#elif defined(_ARM64_)
++
++    //
++    // PiXP: as BaseInitializeContext of the ARM64 kernel32 (the stack
++    // aligned to 16, the start address in X0, its argument in X1).
++    //
+=1 1677 2
++    Context64->Sp = InitialSP64 & ~(ULONG64)15;
+=1 1680 2
++        Context64->Pc = BASE_PROCESS_START64;
++        Context64->X0 = TransferAddress64;
+=1 1693 1
++        Context64->Pc = BASE_THREAD_START64;
++        Context64->X0 = TransferAddress64;
++    } else {
+=1 1713 3
++        Context64->Pc = TransferAddress64;
+=1 1717 8
++            Context64->X0 = Argument;
+=1 1726 332
++#elif defined(_ARM64_)
++    InitialPC = Context->X0;
+=1 2058 24
++#elif defined(_ARM64_)
++
++        //
++        // PiXP: nothing to change. The context is the one a 64-bit creator
++        // made (BaseInitializeContext): the 64-bit start routine of
++        // kernel32 in Pc, which calls the function in X0, here one of the
++        // 64-bit ntdll.
++        //
++
+=1 2082 28
++#elif defined(_ARM64_)
++                Context->Pc = (ULONG64)Wow64pBreakPoint;
+=1 2110 27
