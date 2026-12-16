@@ -1,0 +1,40 @@
+#ntdiff private/ntos/w32/kmode/mips/services.stb
+#sha256 939e0d37581af610c4a0dff47b9709cd1bae4351bb807bb6c53c7f63d04bec5f
++//++
+=1 4 3
++//    sysstubs.asm, usrstubs.asm
+=1 8 3
++//    The system service stub procedures of spud.sys on ARM (SPUDDRV\I386\SERVICES.STB,
++//    as those of win32k, windows\core\kmode\arm\services.stb): a user mode stub of
++//    isatq.dll (uspud.lib) executes svc with the number of the service in the third
++//    table, that of the driver (0x2000 + its number), in r12; the arguments are
++//    where the caller put them, the first four in r0-r3 and the rest on its stack.
++//    The driver is of the server (iis.inf makes its service there only): on a
++//    workstation isatq.dll does not call these.
+=1 22 3
++#include "kxarm.h"
+=1 26 10
++#define STUBS_END END
++
++#define SYSSTUBS_ENTRY1( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY2( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY3( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY4( ServiceNumber, Name, NumArgs )
+=1 42 5
++#define USRSTUBS_ENTRY1( ServiceNumber, Name, NumArgs) USRSTUB SPUD##Name, ServiceNumber
++#define USRSTUBS_ENTRY2( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY3( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY4( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY5( ServiceNumber, Name, NumArgs)
+=1 52 4
++        MACRO
++        USRSTUB $Spud, $Number
++        LEAF_ENTRY $Spud
++        movw    r12, #0x2000 + $Number
++        svc     #1
++        bx      lr
++        LEAF_END $Spud
++        MEND
++
++        TEXTAREA
+=1 56 9

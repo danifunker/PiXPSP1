@@ -1,0 +1,19 @@
+#ntdiff ws03/net/tcpip/commands/tracert/sources
+#sha256 52244533585a9a7cf9b7d01d031b3f568ed2e6e9a7014646b3ffa0181ac35550
++!IF 0
++
++ftp.exe: the file transfer command. No tree has its source (XP SP1,
++Server 2003, Windows 2000, NT 4.0); this is the port's, written to the behaviour of the
++ftp.exe of XP SP1 (its message texts, localmsg.mc).
++
++!ENDIF
++
++TARGETNAME=ftp
+=1 2 8
+=1 13 1
++    $(SDK_LIB_PATH)\advapi32.lib \
+=1 14 2
++SOURCES=\
++    localmsg.mc \
++    ftp.c \
++    ftp.rc

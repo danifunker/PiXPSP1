@@ -1,0 +1,11 @@
+#ntdiff nt/sdktools/supporttools/setup/sources
+#sha256 4f92c12dcb526a0f0a05e0f4c59c852bf3441ccf9b74aa574f3832de862059df
++# A test of the port, not of XP: what a control panel applet answers to the questions the shell asks it
++# (shell32\control1.c, _InitializeControl), and what LoadString makes of the IDs (2026-11-29: User Accounts
++# shows in the classic Control Panel with its icon and no name).
++TARGETNAME=cpltest
+=1 4 2
+=1 11 2
++USE_MSVCRT=1
+=1 7 1
++SOURCES=cpltest.c

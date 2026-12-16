@@ -1,0 +1,192 @@
+#ntdiff nt/base/ntos/mm/amd64/miamd.h
+#sha256 9cbd33b1623f28ac6becf945d4133103ed6ad29e353c8174c3e7ec4baafd1276
+#crlf
+=1 1 6
++    miarm64.h
+=1 8 3
++    (The ARM64 port: AMD64's header, miamd.h, with the page table entry of
++    AArch64. The layout of the address space, the four levels of page tables
++    and the formats of the entries that are not valid are AMD64's; what
++    follows is what differs.
++
++    The valid entry is the processor's page descriptor (ntos\inc\arm64.h,
++    HARDWARE_PTE). Its permission to write is a bit that forbids (AP[2],
++    ReadOnly) and its global bit one that denies (nG, NotGlobal). ARMv8.0
++    keeps no dirty bit and does not set the access flag: both are kept by
++    the memory manager the way the multiprocessor x86 kernel keeps its dirty
++    bit. A page that may be written has the software bit Write; the
++    processor may write it (ReadOnly clear) only once it is dirty (the
++    software bit Dirty), so the first write faults and MiSetDirtyBit sets
++    the two. This is done on a uniprocessor kernel too. An entry whose
++    access flag was cleared to age the page faults at the next reference,
++    and the fault sets it again (MI_NO_FAULT_FOUND).
++
++    An entry of an upper level that names a table is written as the entry
++    of a page is, with the frame of the table: the processor reads the two
++    low bits and the frame there and ignores the rest, and through the
++    mapping of the page tables onto themselves the same entry is the page
++    descriptor of the table's page, so it has to be a good one. Two things
++    follow. Such an entry must be dirty (the kernel writes page table pages
++    through it), which the code that makes one sees to as on x86. And the
++    entry of the top level table that maps the tables onto themselves has
++    the bits of a table descriptor that keep user mode out of everything
++    below it (MM_PTE_SELF_MAP_MASK), since the entries of the user's page
++    tables are open to user mode.
++
++    There are no large pages: nothing makes a block descriptor, and the
++    field LargePage of the valid entry is a bit that is never set.
++
++    The working set index is not kept in the entry (as on x86 without PAE):
++    the bits above the software bits belong to the processor in a table
++    descriptor.
++
++    The memory attributes of a page are an index (CachePolicy) and not two
++    bits: MI_ENABLE_CACHING and its like set the index.)
+=1 10 106
++#define IMAGE_FILE_MACHINE_NATIVE   IMAGE_FILE_MACHINE_ARM64
+=1 117 250
++//
++// (ARM64: MM_PTE_VALID_MASK is what every valid entry has: valid, a page
++// descriptor, cached memory, inner shareable, the access flag. The write
++// mask is the software bit; the processor's is MM_PTE_READONLY_MASK, set
++// in every entry that is not dirty. PROTOTYPE and TRANSITION are bits of
++// entries that are not valid.)
++//
++
++#define MM_PTE_VALID_MASK         (0x3 | (CACHED_POLICY << 2) | 0x300 | MM_PTE_ACCESS_MASK)
++#define MM_PTE_WRITE_MASK         0x0100000000000000UI64
++#define MM_PTE_OWNER_MASK         0x40
++#define MM_PTE_READONLY_MASK      0x80
++#define MM_PTE_CACHE_DISABLE_MASK ((UNCACHED_POLICY ^ CACHED_POLICY) << 2)
++#define MM_PTE_ACCESS_MASK        0x400
++#define MM_PTE_NOT_GLOBAL_MASK    0x800
++#define MM_PTE_DIRTY_MASK         0x0080000000000000UI64
++#define MM_PTE_LARGE_PAGE_MASK    0x0010000000000000UI64
++#define MM_PTE_GLOBAL_MASK        0x0
++#define MM_PTE_PRIVILEGED_NO_EXECUTE_MASK 0x0020000000000000UI64
++#define MM_PTE_USER_NO_EXECUTE_MASK       0x0040000000000000UI64
++#define MM_PTE_COPY_ON_WRITE_MASK 0x0200000000000000UI64
+=1 385 4
++// What an entry has beside its protection: of a user address, open to user
++// mode, of one address space only, and not to be executed by the kernel;
++// of a system address, not to be executed by user mode, and of one address
++// space only if it is of a session.
++//
++
++#define MM_PTE_USER_BITS    (MM_PTE_OWNER_MASK | MM_PTE_NOT_GLOBAL_MASK | MM_PTE_PRIVILEGED_NO_EXECUTE_MASK)
++#define MM_PTE_SYSTEM_BITS  (MM_PTE_USER_NO_EXECUTE_MASK)
++#define MM_PTE_SESSION_BITS (MM_PTE_USER_NO_EXECUTE_MASK | MM_PTE_NOT_GLOBAL_MASK)
++
++//
++// The bits of a table descriptor that the entry of the top level table
++// which maps the page tables onto themselves has beside those of a page:
++// no access of user mode and no execution below it (APTable[0], UXNTable,
++// PXNTable).
++//
++
++#define MM_PTE_SELF_MAP_MASK 0x3800000000000000UI64
+=1 387 6
++#define MM_PTE_NOACCESS          MM_PTE_READONLY_MASK   // not expressable
++#define MM_PTE_READONLY          MM_PTE_READONLY_MASK
++#define MM_PTE_READWRITE         (MM_PTE_WRITE_MASK | MM_PTE_READONLY_MASK)
++#define MM_PTE_WRITECOPY         (MM_PTE_COPY_ON_WRITE_MASK | MM_PTE_READONLY_MASK)
++#define MM_PTE_EXECUTE           MM_PTE_READONLY_MASK
++#define MM_PTE_EXECUTE_READ      MM_PTE_READONLY_MASK
++#define MM_PTE_EXECUTE_READWRITE (MM_PTE_WRITE_MASK | MM_PTE_READONLY_MASK)
++#define MM_PTE_EXECUTE_WRITECOPY (MM_PTE_COPY_ON_WRITE_MASK | MM_PTE_READONLY_MASK)
++#define MM_PTE_NOCACHE           MM_PTE_CACHE_DISABLE_MASK
++#define MM_PTE_GUARD             0x0  // not expressable
+=1 403 8
++#define MI_MAXIMUM_PTE_WORKING_SET_INDEX 0
+=1 412 100
+=1 513 1
++        (OUTPTE).u.Long |= MM_PTE_USER_BITS;                        \
++    } else if (((PMMPTE)PPTE) >= MiGetPteAddress(MM_SYSTEM_SPACE_START)) { \
++        (OUTPTE).u.Long |= MM_PTE_SYSTEM_BITS;                      \
++    } else {                                                        \
++        (OUTPTE).u.Long |= MM_PTE_SESSION_BITS;                     \
+=1 518 101
++            (OUTPTE).u.Long |= MM_PTE_USER_BITS;                        \
++        } else if (((PMMPTE)PPTE) >= MiGetPteAddress(MM_SYSTEM_SPACE_START)) { \
++            (OUTPTE).u.Long |= MM_PTE_SYSTEM_BITS;                      \
++        } else {                                                        \
++            (OUTPTE).u.Long |= MM_PTE_SESSION_BITS;                     \
++        }
+=1 624 7
++#define MI_IS_PTE_EXECUTABLE(_TempPte) \
++            (((_TempPte)->u.Hard.Owner == 0) ? ((_TempPte)->u.Hard.PrivilegedNoExecute == 0) : ((_TempPte)->u.Hard.UserNoExecute == 0))
+=1 632 28
++#define MI_SET_PTE_IN_WORKING_SET(PTE, WSINDEX)
+=1 667 23
++#define MI_GET_WORKING_SET_FROM_PTE(PTE)  0
+=1 691 29
++            ((PTE).u.Hard.CachePolicy = WRITECOMBINED_POLICY)
+=1 729 24
++            KeSweepDcache (TRUE);                                           \
+=1 754 67
++#define MI_SET_PTE_DIRTY(PTE) \
++            (PTE).u.Long = (((PTE).u.Long | MM_PTE_DIRTY_MASK) & ~MM_PTE_READONLY_MASK)
+=1 822 22
++#define MI_SET_PTE_CLEAN(PTE) \
++            (PTE).u.Long = (((PTE).u.Long & ~MM_PTE_DIRTY_MASK) | MM_PTE_READONLY_MASK)
+=1 845 49
++#define MI_SET_GLOBAL_STATE(PTE, STATE) (PTE).u.Hard.NotGlobal = ((STATE) ? 0 : 1);
+=1 895 31
++            ((PTE).u.Hard.CachePolicy = CACHED_POLICY)
+=1 930 36
++            ((PTE).u.Hard.CachePolicy = UNCACHED_POLICY)
+=1 970 26
++            ((PPTE)->u.Hard.CachePolicy != CACHED_POLICY)
+=1 997 409
+=1 1407 4
++                        (PPTE)->u.Hard.ReadOnly = 1;    \
+=1 929 4 8
+=1 1423 993
+=1 2419 4
+=1 2424 34
+=1 2461 3
++        } else if ((PPTE)->u.Hard.Accessed == 0) {     \
++            MiSetAccessedBit ((VA),(PPTE),(PFNHELD));  \
+=1 929 5 -4
+=1 2470 65
++     ((MiGetPdeAddress(Va)->u.Long & 0x3) == 0x1))
+=1 2536 120
++//
++// The valid entry: HARDWARE_PTE of ntos\inc\arm64.h with the names the
++// memory manager uses. Page is set in every valid entry; LargePage is the
++// processor's contiguous hint, which nothing sets (there are no large
++// pages); Dirty, Write and CopyOnWrite are software bits.
+=1 2682 4
++    ULONGLONG Page : 1;
++    ULONGLONG CachePolicy : 3;
++    ULONGLONG NonSecure : 1;
++    ULONGLONG Owner : 1;
+=1 2609 1
++    ULONGLONG Shared : 2;
+=1 2662 1
++    ULONGLONG NotGlobal : 1;
+=1 2602 1
++    ULONGLONG reserved1 : 12;
+=1 2664 1
++    ULONGLONG PrivilegedNoExecute : 1;
++    ULONGLONG UserNoExecute : 1;
++    ULONGLONG Dirty : 1;       // software field
++    ULONGLONG Write : 1;       // software field
+=1 2666 1
++    ULONGLONG reserved2 : 6;
+=1 2709 2
++typedef MMPTE_HARDWARE MMPTE_HARDWARE_LARGEPAGE, *PMMPTE_HARDWARE_LARGEPAGE;
++
++#define HARDWARE_PTE_DIRTY_MASK     MM_PTE_DIRTY_MASK
+=1 2716 544
++            KdPrint(("MM:***PC %p, PSR %p\n",                           \
++                     ((PKTRAP_FRAME) (TrapInformation))->Pc,            \
++                     (ULONG_PTR)((PKTRAP_FRAME) (TrapInformation))->Cpsr)); \
++            KdPrint(("MM:***X0 %p, X1 %p X2 %p\n",                      \
++                     ((PKTRAP_FRAME) (TrapInformation))->X0,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->X1,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->X2));          \
++            KdPrint(("MM:***LR %p, SP %p\n",                            \
++                     ((PKTRAP_FRAME) (TrapInformation))->Lr,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->Sp));
++

@@ -1,0 +1,19 @@
+#ntdiff nt/base/ntsetup/syssetup/ia64/platform.c
+#sha256 02f3fd4806b65829e318c3d1b8d3b6fc4bdc934f746aac2af17bffe6d3b74fac
++/*++
++
++Module Name:
++
++    platform.c
++
++Abstract:
++
++    What GUI setup does for the machine it runs on, for ARM: nothing. As on
++    IA-64 (ia64\platform.c) there is no boot.ini, no x86 system partition to
++    find and no PCI HAL to choose: the machine boots from its ARC firmware,
++    whose boot selections text setup has already written.
++
++--*/
++
+=1 1 3
+=1 5 7

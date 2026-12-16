@@ -1,0 +1,11 @@
+#ntdiff private/ntos/miniport/oliscsi/sources
+#sha256 7bc01060ebcaf82fdf6828c12ed1df422728514e92cbb84a9621c2071030b5cb
+#crlf
+=1 25 3
++TARGETNAME=symc810
+=1 29 4
++
++TARGETLIBS=\nt\public\sdk\lib\*\scsiport.lib
++
++SOURCES=symc810.c \
++        symc810.rc

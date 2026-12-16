@@ -1,0 +1,28 @@
+#ntdiff private/sdktools/imagehlp/ppc/chksum.c
+#sha256 5379fc2cfde85f4bfe48a137bd488839fa324995fc8cc3c0125770d649c86027
++/*++
+=1 4 7
++    The checksum of an image file for ARM, in C (i386\chksum.asm): the 16-bit
++    sum with end-around carry of the words of a buffer.
+=1 19 3
++#include <windows.h>
++
++//
++// (imagehlp compiles its C sources as C++; the routine has the name the
++// assembly of the other machines gives it.)
++//
+=1 23 5
++ChkSum (
+=1 29 3
++    );
++
++USHORT
++ChkSum (
+=1 29 9
++    This function computes a partial checksum on a portion of an image file.
+=1 41 5
++    Source - Supplies a pointer to the array of words for which the checksum
++        is computed.
+=1 48 17
++        PartialSum += *(USHORT UNALIGNED *)Source++;
+=1 66 10

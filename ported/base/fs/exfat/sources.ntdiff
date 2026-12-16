@@ -1,0 +1,19 @@
+#ntdiff nt/base/fs/cdfs/sources
+#sha256 35aeeca6944676009f7eb1d7bd5169b7b8f6c62f5b46ed847a41ceae41021ae1
++#
++# exfat.sys: the exFAT file system, written for the port (XP SP1 has none; no tree has Microsoft's).
++#
++
++TARGETNAME=exfat
+=1 2 4
++INCLUDES=$(PROJECT_ROOT)\ntos\inc
+=1 7 3
++SOURCES=init.c   \
++        disk.c   \
++        dir.c    \
++        fcb.c    \
++        create.c \
++        rw.c     \
++        info.c   \
++        mount.c  \
++        exfat.rc

@@ -1,0 +1,108 @@
+#ntdiff nt/admin/wmi/wbem/tools/wmic/mof.xsl
+#sha256 9068245375937d14eaafb328c396f9306f127d9db38a8e4e4b453c0565aa30b1
+=1 1 2
++<!--
++  PiXP: XP's stylesheet in XSLT 1.0. The original is in the XSL of Internet Explorer 5
++  (xmlns:xsl="http://www.w3.org/TR/WD-xsl"), which the msxml3 of this port, Wine's, does not transform. The
++  templates and what they write are XP's; changed are the tests (xsl:if and xsl:when with match= patterns,
++  [0], end(), $not$), value-of without select, and the blank that was a CDATA section. After each DIV and BR a line end is
++  written: WMIC prints nothing at all of a result that has no line end in it (DisplayLargeString), and Wine's
++  msxml3 writes none of its own.
++-->
++<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
++<xsl:output encoding="utf-8" omit-xml-declaration="yes"/>
+=1 4 14
++			<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/><br/><xsl:value-of select="'&#10;'"/></SPAN>
+=1 19 2
++			<xsl:if test="@SUPERCLASS">
+=1 22 2
++			<BR/><xsl:value-of select="'&#10;'"/>
++			<SPAN CLASS="mofsymbol">{</SPAN><BR/><xsl:value-of select="'&#10;'"/>
+=1 26 4
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 31 5
++		<xsl:if test="not(preceding-sibling::QUALIFIER)"><SPAN CLASS="mofsymbol">[</SPAN></xsl:if>
+=1 37 1
++			<SPAN CLASS="mofsymbol">(</SPAN><xsl:apply-templates/><SPAN CLASS="mofsymbol">)</SPAN><xsl:if test="following-sibling::QUALIFIER">,
++		</xsl:if>
++		<xsl:if test="not(following-sibling::QUALIFIER)"><SPAN CLASS="mofsymbol">]</SPAN>
+=1 41 7
++		<xsl:if test="parent::PROPERTY"><SPAN CLASS="mofsymbol">=</SPAN></xsl:if>
++		<xsl:choose>
++			<xsl:when test="../@TYPE='string' or @VALUETYPE='string'"><SPAN CLASS="mofstring">"<xsl:value-of select="."/>"</SPAN></xsl:when>
++			<xsl:when test="../@TYPE='datetime' or @VALUETYPE='datetime'"><SPAN CLASS="mofstring">"<xsl:value-of select="."/>"</SPAN></xsl:when>
++			<xsl:when test="../@TYPE='char16' or @VALUETYPE='char16'"><SPAN CLASS="mofchar">'<xsl:value-of select="."/>'</SPAN></xsl:when>
++			<xsl:otherwise><SPAN CLASS="mofvalue"><xsl:value-of select="."/></SPAN></xsl:otherwise>
+=1 54 13
++		<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/></SPAN>
+=1 68 3
++		<SPAN CLASS="mofsymbol">;</SPAN><BR/><xsl:value-of select="'&#10;'"/>
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 73 8
++		<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/></SPAN>
+=1 82 3
++		<xsl:apply-templates select="VALUE.INDEXED"/><SPAN CLASS="mofsymbol">;</SPAN><BR/><xsl:value-of select="'&#10;'"/>
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 87 7
++		<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/></SPAN>
+=1 95 5
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 101 6
++		<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/></SPAN>
++		<xsl:choose>
++			<xsl:when test="PARAMETER">
++				<SPAN CLASS="mofkeyword"><xsl:value-of select="PARAMETER/@TYPE"/></SPAN>
++			</xsl:when>
++			<xsl:when test="PARAMETER.REFERENCE[not(@REFERENCECLASS)]">
+=1 113 2
++			<xsl:when test="PARAMETER.REFERENCE/@REFERENCECLASS">
++				<SPAN CLASS="mofkeyword"><xsl:value-of select="PARAMETER.REFERENCE/@REFERENCECLASS"/> ref</SPAN>
+=1 117 2
++		<xsl:value-of select="@NAME"/><xsl:if test="following-sibling::METHODPARAMETER"><SPAN CLASS="mofsymbol">,</SPAN>
++		</xsl:if>
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 122 9
++			<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/><br/><xsl:value-of select="'&#10;'"/></SPAN>
+=1 132 2
++			<SPAN CLASS="mofsymbol">{</SPAN><BR/><xsl:value-of select="'&#10;'"/>
+=1 135 5
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 141 14
++		<xsl:apply-templates select="NAMESPACEPATH"/>:<xsl:value-of select="@CLASSNAME"/>
+=1 156 3
++		<xsl:apply-templates select="NAMESPACEPATH"/>:<xsl:value-of select="@CLASSNAME"/>.<xsl:apply-templates select="KEYBINDING"/>
+=1 160 4
++		<xsl:if test="HOST">//<xsl:value-of select="HOST"/></xsl:if><xsl:apply-templates select="NAMESPACE"/>
++	</xsl:template>
++	
++	<xsl:template match="NAMESPACE">/<xsl:value-of select="@NAME"/><xsl:apply-templates select="NAMESPACE"/></xsl:template>
+=1 168 3
++		<xsl:value-of select="@NAME"/>=<xsl:apply-templates/><xsl:if test="following-sibling::KEYBINDING">,</xsl:if>
+=1 172 4
++			<xsl:when test="../@TYPE='string' or @VALUETYPE='string'"><SPAN CLASS="mofstring">"<xsl:value-of select="."/>"</SPAN></xsl:when>
++			<xsl:when test="../@TYPE='datetime' or @VALUETYPE='datetime'"><SPAN CLASS="mofstring">"<xsl:value-of select="."/>"</SPAN></xsl:when>
++			<xsl:when test="../@TYPE='char16' or @VALUETYPE='char16'"><SPAN CLASS="mofchar">"<xsl:value-of select="."/>"</SPAN></xsl:when>
++			<xsl:otherwise><SPAN CLASS="mofvalue"><xsl:value-of select="."/></SPAN></xsl:otherwise>
+=1 180 11
++			<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/><br/><xsl:value-of select="'&#10;'"/></SPAN>
+=1 19 2
++			<xsl:if test="@SUPERCLASS">
+=1 22 2
++			<BR/><xsl:value-of select="'&#10;'"/>
++			<SPAN CLASS="mofsymbol">{</SPAN><BR/><xsl:value-of select="'&#10;'"/>
+=1 199 5
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 205 6
++		<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/></SPAN>
+=1 212 2
++			<xsl:when test="@REFERENCECLASS"><xsl:value-of select="@REFERENCECLASS"/> ref</xsl:when>
+=1 215 5
++		<SPAN CLASS="mofsymbol">;</SPAN><BR/><xsl:value-of select="'&#10;'"/>
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 222 6
++			<SPAN CLASS="mofqualifierset"><xsl:value-of select="' '"/><xsl:apply-templates select="QUALIFIER"/><br/><xsl:value-of select="'&#10;'"/></SPAN>
+=1 229 2
++			<SPAN CLASS="mofsymbol">{</SPAN><BR/><xsl:value-of select="'&#10;'"/>
+=1 232 4
++		</DIV><xsl:value-of select="'&#10;'"/>
+=1 237 4

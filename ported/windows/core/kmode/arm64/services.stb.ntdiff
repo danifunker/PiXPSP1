@@ -1,0 +1,53 @@
+#ntdiff private/ntos/w32/kmode/mips/services.stb
+#sha256 939e0d37581af610c4a0dff47b9709cd1bae4351bb807bb6c53c7f63d04bec5f
++//++
+=1 4 3
++//    sysstubs.asm, usrstubs.asm
+=1 8 3
++//    The system service stub procedures of win32k on ARM64 (KMODE\I386\SERVICES.STB,
++//    as those of the kernel, ke\arm64\services.stb): a user mode stub of user32
++//    and gdi32 (w32umode.lib, umode) executes svc with the number of the
++//    service in the second table, that of win32k (0x1000 + its number), in
++//    x16; the arguments are where the caller put them, the first eight in x0-x7
++//    and the rest on its stack. Win32k calls no service by a stub of its own,
++//    so there are no kernel mode stubs. The number of services and of
++//    arguments of the table (gDispatchTableValues) is that user32 gives win32k
++//    at its connection, which checks it.
+=1 22 3
++#include "kxarm64.h"
+=1 26 10
++#define STUBS_END END
++
++#define SYSSTUBS_ENTRY1( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY2( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY3( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY4( ServiceNumber, Name, NumArgs )
+=1 42 5
++#define USRSTUBS_ENTRY1( ServiceNumber, Name, NumArgs) USRSTUB Nt##Name, ServiceNumber
++#define USRSTUBS_ENTRY2( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY3( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY4( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY5( ServiceNumber, Name, NumArgs)
+=1 52 4
++#define DECLARE_DISPATCH_COUNT( ServiceCount, ArgsCount ) DCOUNT ServiceCount, ArgsCount
++
++        MACRO
++        USRSTUB $Nt, $Number
++        LEAF_ENTRY $Nt
++        mov     x16, #0x1000 + $Number
++        svc     #0
++        ret
++        LEAF_END $Nt
++        MEND
++
++        MACRO
++        DCOUNT $Services, $Args
++        AREA    |.rdata|, DATA, READONLY, ALIGN=2
++        EXPORT  gDispatchTableValues
++gDispatchTableValues
++        DCW     $Services
++        DCW     $Args
++        MEND
++
++        TEXTAREA
+=1 56 9

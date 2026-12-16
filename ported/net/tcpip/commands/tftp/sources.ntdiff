@@ -1,0 +1,17 @@
+#ntdiff ws03/net/tcpip/commands/tracert/sources
+#sha256 52244533585a9a7cf9b7d01d031b3f568ed2e6e9a7014646b3ffa0181ac35550
++!IF 0
++
++tftp.exe: the tftp client. No tree has its source (XP SP1,
++Server 2003, Windows 2000, NT 4.0); this is the port's, written to the behaviour of the
++tftp.exe of XP SP1 (its switches and its message texts, localmsg.mc).
++
++!ENDIF
++
++TARGETNAME=tftp
+=1 2 8
+=1 13 3
++SOURCES=\
++    localmsg.mc \
++    tftp.c \
++    tftp.rc

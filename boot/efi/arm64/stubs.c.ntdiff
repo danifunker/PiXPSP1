@@ -1,0 +1,44 @@
+#ntdiff ws03/base/boot/efi/ia64/stubs.c
+#sha256 e63274d0d2da86a310b2da451e86df2e644c5008dcf5ca29fd6bafeb6c13cb2a
++/*++
+=1 4 7
++    The routines of the kernel that code of the loader calls and the loader
++    has its own small version of (as ia64\stubs.c).
+=1 22 3
++#include "bootarm64.h"
+=1 27 2
++
+=1 30 9
++    Reports a fatal error of code shared with the kernel and stops.
+=1 48 4
+=1 57 1
+=1 80 3
++
++VOID
++RtlAssert (
+=1 64 5
+=1 34 5
++    Reports a failed assertion and stops.
+=1 48 4
++    UNREFERENCED_PARAMETER(Message);
++
++    BlPrint(TEXT("\n*** Assertion failed %S in %S line %d\n"),
+=1 72 2
++            LineNumber);
+=1 80 3
++
++VOID
++KeFlushWriteBuffer (
+=1 152 7
++    Completes the writes the processor still holds (the loader's display
++    code calls it after writing to the registers of a display adapter).
+=1 48 4
++    MemoryBarrier();
++}
++
++//
++// There is no boot debugger on ARM64 yet (base\boot\bd: GAPS.md). The EFI
++// library asks whether one is running before it touches the serial port.
++//
++
++LOGICAL BdDebuggerEnabled = FALSE;

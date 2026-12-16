@@ -1,0 +1,33 @@
+#ntdiff private/ntos/nthals/hal.src
+#sha256 b778f5531288a7d75af5db1769664b4deb841f7b26ab1f2e0aa97a10384e5c20
+#crlf
++LIBRARY HAL
++
++EXPORTS
++
+=1 6 1
+=1 10 2
+=1 13 1
++    HalChangeColorPage
+=1 14 3
++    HalFlushDcacheRange
++    HalFlushIoBuffers
+=1 21 1
+=1 113 1
+=1 22 4
+=1 27 3
+=1 31 3
+=1 35 9
++    HalSweepDcache
+=1 118 2
+=1 44 1
+=1 62 3
++    KdComPortInUse CONSTANT
+=1 7 1
+=1 12 1
+=1 19 2
++    HalSetBusData
+=1 8 2
+=1 17 2
++    HalReadDmaCounter
+=1 47 4
