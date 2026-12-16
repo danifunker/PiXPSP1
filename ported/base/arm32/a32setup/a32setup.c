@@ -21,7 +21,17 @@ Abstract:
 #include <stdio.h>
 #include <string.h>
 
+//
+// (On the ARM64 port the x86 side is XP's own WOW64, whose directory of the x86 files is SysWOW64: wow64.dll
+// leads an x86 process there for system32. The cabinet is then the one build/make-wow64x86.sh makes, with
+// the x86 DLLs the tree builds for WOW64 in place of the CD's.)
+//
+
+#if defined(_WIN64)
+#define X86_DIRECTORY L"SysWOW64"
+#else
 #define X86_DIRECTORY L"SysX86"
+#endif
 #define X86_CABINET   L"x86sys.cab"
 
 static WCHAR Target[MAX_PATH];
