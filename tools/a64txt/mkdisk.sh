@@ -198,7 +198,7 @@ if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ];
     # part of GUI setup. Now each is the catalog of the files its INFs name, which nt5.cat has as well.)
     smallcat() {    # CATALOG INF...: a catalog of the files of the source that the INFs name
         local c=$1 i; shift
-        for i; do [ -f "$S/$i" ] && { echo "$S/$i"; tr -d "\r" < "$S/$i" | grep -oiE "[a-z0-9_$~-]+\.[a-z0-9_]{1,3}" | tr A-Z a-z | sort -u | while read -r n; do [ -f "$S/$n" ] && echo "$S/$n"; done; }; done | grep -vi "\.cat$" | sort -u > "$T/cat.small"
+        for i; do [ -f "$S/$i" ] && { echo "$S/$i"; { if [ "$(head -c 2 "$S/$i" | od -An -tx1 | tr -d " ")" = fffe ]; then iconv -f UTF-16 -t UTF-8 "$S/$i"; else cat "$S/$i"; fi; } | tr -d "\r" | grep -oiE "[a-z0-9_$~-]+\.[a-z0-9_]{1,3}" | tr A-Z a-z | sort -u | while read -r n; do [ -f "$S/$n" ] && echo "$S/$n"; done; }; done | grep -vi "\.cat$" | sort -u > "$T/cat.small"
         [ -s "$T/cat.small" ] || { echo "a64txt: no files for $c"; return 1; }
         perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/$c" $(cat "$T/cat.small") || return 1
         echo "a64txt: $c: $(wc -l < "$T/cat.small") files, $(stat -c %s "$S/$c") bytes"
