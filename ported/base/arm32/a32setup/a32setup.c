@@ -115,7 +115,13 @@ FindCabinet (
 --*/
 
 {
+    // (the directory of the platform: \arm on the 32-bit card, \arm64 on the ARM64 one. With \arm alone the
+    // first ARM64 installation found no cabinet and left SysWOW64 empty.)
+#if defined(_WIN64)
+    static PCWSTR Places[] = { L"%s\\arm64\\" X86_CABINET, L"%s\\" X86_CABINET, L"%s" X86_CABINET };
+#else
     static PCWSTR Places[] = { L"%s\\arm\\" X86_CABINET, L"%s\\" X86_CABINET, L"%s" X86_CABINET };
+#endif
     WCHAR Source[MAX_PATH];
     DWORD Size = sizeof(Source);
     DWORD Type;
