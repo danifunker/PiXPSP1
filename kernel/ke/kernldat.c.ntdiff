@@ -1,0 +1,12 @@
+#ntdiff nt/base/ntos/ke/kernldat.c
+#sha256 33a6f2ff229b799479f9fb13bb4c25fffc0ba867362ebb407da04a17f36e518e
+#crlf
+=1 1 144
++//
++// (PiXP: four on the ARM ports in every build. The value of the registry replaces this one, but GUI setup
++// runs before setup has written it, and with the 2 of a free build a board of four cores did the longest
++// part of its installation on two of them. Setup writes 4 at its end as before.)
++//
++
++#if DBG || defined(_ARM_) || defined(_ARM64_)
+=1 146 446
