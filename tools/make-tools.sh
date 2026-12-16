@@ -18,6 +18,7 @@
 # Usage:  tools/make-tools.sh host       # the host tools alone (obj/host): run first, and again when one is added
 #         tools/make-tools.sh            # those, then the header pass, the C run-time and the rest of the tools but MIBCC
 #         tools/make-tools.sh mibcc      # those and MIBCC alone
+#         tools/make-tools.sh wow64      # the host tools, then SORTPP and GENTHNK of WOW64 alone
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . ../build/arch.sh
@@ -115,7 +116,7 @@ bash mkfarm.sh /tmp/f > /dev/null
 '
 case "${1:-}" in host|headers) exit 0 ;; esac
 
-if [ "${1:-}" != mibcc ]; then
+if [ "${1:-}" != mibcc ] && [ "${1:-}" != wow64 ]; then
 "$B/make-ksarm.sh"
 for c in ST:libc MT:libcmt; do
     [ -f ../obj/um/${c#*:}.lib ] || (cd ../crt && ./make-crt32.sh ${c%:*})
@@ -171,7 +172,7 @@ prog() {
     echo "   obj/host/$n.EXE"
 }
 mkdir -p $T
-if [ "$ONLY" != mibcc ]; then
+if [ "$ONLY" != mibcc ] && [ "$ONLY" != wow64 ]; then
 # (GENSRV is that of XP, above)
 
 # (GENERR is that of XP, above: error.h of rtl is made by the pass 0 of make-xplib.sh)
@@ -256,6 +257,18 @@ fi
 
 # MIBCC, the MIB compiler of the SDK (net\snmp\mibs\makefile.inc: mib.bin): the library of
 # agent\mibcc, its program and the MIB writer of mgmtapi (oidconv.c), as its sources link it
+# SORTPP and GENTHNK, the tools of XP that make the thunks of WOW64 (base\wow64\tools; ARM64, x86 programs:
+# PLAN-ARM64.md): SORTPP turns the preprocessed headers of Windows into a database of its types and functions,
+# GENTHNK expands a template over it into the thunks of the system services. Console programs of NT headers,
+# with the library of the two (genlib) compiled in. Made by "make-tools.sh wow64" alone.
+if [ "$ONLY" = wow64 ]; then
+W=/work/nt/base/wow64/tools
+ntc $T/wowgen $W/genlib -I$W -- $W/genlib/genmisc.c $W/genlib/redblack.c
+ntc $T/sortpp $W/sortpp -I$W -- $W/sortpp/sortpp.c
+FORCE="-force:multiple -stack:1600000" prog sortpp libc $T/sortpp/sortpp.obj $T/wowgen/*.obj $U/ntdll.lib
+ntc $T/genthnk $W/genthnk -I$W -- $W/genthnk/genthnk.c
+prog genthnk libc $T/genthnk/genthnk.obj $T/wowgen/*.obj $U/ntdll.lib $U/imagehlp.lib
+fi
 if [ "$ONLY" = mibcc ]; then
 D=/work/private/net/snmp/agent
 ntc $T/mibcc $D/mibcc $(bash incdirs.sh $D/mgmtapi "$(bash srcmacro.sh $D/mgmtapi/sources INCLUDES)") -- $(srcs $D/mibcc) $D/mibcc/mibcc.c $D/mgmtapi/oidconv.c

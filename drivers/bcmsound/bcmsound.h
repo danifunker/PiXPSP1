@@ -92,7 +92,18 @@ Abstract:
 
 #define OUTPUT_RATE                     48000
 #define SOUND_BUFFER_SIZE               (48000 * 4 / 8)
-#define RING_FRAMES                     1024
+//
+// (512 frames, 10.7 ms, since 2026-12-15; 1024 before. A half of the ring is
+// what the engine mixes at a time, and so what it reads of soundlib's buffer
+// at a time: it has to stay below a half of that buffer, 15.6 ms since the
+// same day (soundlib\wave.c, SoundGetDMABufferSize), or a reading runs on
+// into a half soundlib has not filled again and plays old sound. With 1024
+// and the smaller buffer the sounds of Windows came in pieces, and a program
+// writing 23 ms at a time got its buffers back 43 ms apart: the user's Pi 4,
+// wavtest.)
+//
+
+#define RING_FRAMES                     512
 #define RING_FRAME_SIZE                 8
 #define RING_HALF_SIZE                  (RING_FRAMES * RING_FRAME_SIZE)
 #define RING_BUFFER_SIZE                (2 * RING_HALF_SIZE + PAGE_SIZE)
