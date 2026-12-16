@@ -1544,3 +1544,4 @@ kernel/rtl/arm64/chandler.c
 /ported/windows/core/wow64win/cgen/makefile.inc
 /ported/windows/core/ntuser/client/wow64/sources
 /ported/base/wow64/box64/compat/
+/kernel/ps/psinit.c
