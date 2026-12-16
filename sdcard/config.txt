@@ -117,3 +117,8 @@ debug_lights=0
 # crash_dump is ignored (and NT takes all the memory there is).
 # crash_dump=1
 # total_mem=256
+
+# The boot menu waits this many seconds before it starts Windows (5 without this line; 0 starts
+# at once; a key pressed in the menu stops the countdown). The menu also has "Windows XP Setup"
+# (the setup of the card again, for a repair or a new install) and the Recovery Console.
+#boot_countdown=5

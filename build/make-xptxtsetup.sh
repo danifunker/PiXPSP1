@@ -158,6 +158,10 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     for f in layout.inf txtsetup.sif; do
         grep -qi "^virtnone\.inf *=" $O/$f || sed -i "0,/^wdma_a97\.inf *=.*/s//&\nvirtnone.inf = 1,,,,,,,20,0,0\r/" $O/$f
     done
+    # (and a64hal.inf, the computer: the device of the HAL, which was an unknown device without it)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^a64hal\.inf *=" $O/$f || sed -i "0,/^virtnone\.inf *=.*/s//&\na64hal.inf = 1,,,,,,,20,0,0\r/" $O/$f
+    done
 fi
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc

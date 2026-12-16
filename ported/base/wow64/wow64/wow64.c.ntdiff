@@ -1,0 +1,5 @@
+#ntdiff nt/base/wow64/wow64/wow64.c
+=1 1 221
++#elif defined(_ARM64_)
++    CpuSetInstructionPointer((ULONG)Context->Pc);
+=1 222 1213
