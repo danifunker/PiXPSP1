@@ -1,0 +1,16 @@
+#ntdiff nt/windows/core/ntuser/client/clmsg.c
+#crlf
+=1 1 2612
++    //
++    // PiXP: the client procedures the kernel knows are those of the 64-bit
++    // user32.dll, which on ARM64 is based above 4 GB (on IA64 it was below).
++    // What reaches this function has passed through 32 bits on its way (a
++    // WNDPROC of the x86 side, the callback thunks of wow64win.dll), so the
++    // low halves are compared: the whole values never matched, and the x86
++    // code called the low half of the address of the ARM64 DefDlgProcW.
++    //
+=1 2612 2
++        if ((ULONG)(KERNEL_ULONG_PTR)lpfnWndProc == (ULONG)*pp) {
+=1 2615 5
++        if ((ULONG)(KERNEL_ULONG_PTR)lpfnWndProc == (ULONG)*pp) {
+=1 2621 28

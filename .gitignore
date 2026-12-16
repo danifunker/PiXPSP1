@@ -1551,3 +1551,4 @@ kernel/rtl/arm64/chandler.c
 /ported/base/ntos/rtl/ldrrsrc.c
 /kernel/mm/vadtree.c
 /kernel/mm/addrsup.c
+/ported/windows/core/ntuser/client/clmsg.c
