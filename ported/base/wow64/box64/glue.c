@@ -74,8 +74,27 @@ static uint32_t x86emu_parity_tab[8] = {
     0x69969669,
 };
 
-/* "int 2Eh; ret": where the system call stubs of the x86 ntdll go (TEB32.WOW32Reserved) */
-static UINT16 DECLSPEC_ALIGN(4096) bopcode[4096 / sizeof(UINT16)];
+/* "int 2Eh; ret": where the system call stubs of the x86 ntdll go (TEB32.WOW32Reserved). A page of its
+   own below 4 GB, where x86 code can call it: the images of the ARM64 port are based above that. */
+static UINT16* bopcode;
+
+static NTSTATUS alloc_bopcode(void)
+{
+    ULONG_PTR try_at;
+
+    for (try_at = 0x7ffd0000; try_at >= 0x10000000; try_at -= 0x10000) {
+        PVOID base = (PVOID)try_at;
+        SIZE_T size = 4096;
+
+        if (NT_SUCCESS(NtAllocateVirtualMemory(NtCurrentProcess(), &base, 0, &size, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE))) {
+            bopcode = (UINT16*)base;
+            memset(bopcode, 0xc3, 4096);
+            bopcode[0] = 0x2ecd;
+            return STATUS_SUCCESS;
+        }
+    }
+    return STATUS_NO_MEMORY;
+}
 
 #define ROUND_ADDR(addr, mask) ((void*)((UINT_PTR)(addr) & ~(UINT_PTR)(mask)))
 #define ROUND_SIZE(addr, size) (((SIZE_T)(size) + ((UINT_PTR)(addr) & page_mask) + page_mask) & ~page_mask)
@@ -286,16 +305,13 @@ NTSTATUS CpuProcessInit(PWSTR pImageName, PSIZE_T pCpuThreadDataSize)
 
     PrintEnvVariables(&box64env, LOG_INFO);
 
-    memset(bopcode, 0xc3, sizeof(bopcode));
-    bopcode[0] = 0x2ecd;
+    if (!NT_SUCCESS(alloc_bopcode())) {
+        printf_log(LOG_NONE, "wow64cpu: no page below 4G for the system call stub\n");
+        return STATUS_NO_MEMORY;
+    }
 
     init_custommem_helper(&box64_context);
     box64_context.db_sizes = rbtree_init("db_sizes");
-
-    if ((ULONG_PTR)bopcode >> 32) {
-        printf_log(LOG_NONE, "wow64cpu loaded above 4G, disabling\n");
-        return STATUS_INVALID_ADDRESS;
-    }
 
     RtlInitializeCriticalSection(&box64_context.mutex_dyndump);
     RtlInitializeCriticalSection(&box64_context.mutex_trace);
@@ -350,7 +366,7 @@ NTSTATUS CpuThreadInit(PVOID pPerThreadData)
     fpu->MxCsr = 0x1f80;
 
     /* where the system call stubs of the x86 ntdll go */
-    teb32->WOW32Reserved = PtrToUlong(&bopcode);
+    teb32->WOW32Reserved = PtrToUlong(bopcode);
 
     return STATUS_SUCCESS;
 }
@@ -398,7 +414,7 @@ static void EmitInterruptionImpl(x64emu_t* emu, int code)
         CONTEXT32* ctx = &thread->Context;
         ULONG id = R_EAX;
 
-        if (ULongToPtr(R_RIP) != &bopcode)
+        if (ULongToPtr(R_RIP) != (void*)bopcode)
             return;
 
         /* back to the stub of ntdll, after its "call fs:[0C0h]" */
