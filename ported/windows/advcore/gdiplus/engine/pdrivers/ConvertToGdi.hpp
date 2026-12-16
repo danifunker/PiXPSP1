@@ -1,6 +1,10 @@
 /**************************************************************************\
 *
-* Copyright (c) 1999-2000  Microsoft Corporation
+* Written for PiXPSP1 (Windows XP SP1 on the Raspberry Pi). This file is not in
+* the Windows source trees the port is built over; it was written for the port
+* from the behaviour of the x86 gdiplus.dll of Windows XP SP1.
+*
+* SPDX-License-Identifier: MIT (LICENSE at the top of the repository)
 *
 * Module Name:
 *

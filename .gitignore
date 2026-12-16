@@ -1618,3 +1618,5 @@ kernel/rtl/arm64/chandler.c
 /kernel/mm/arm64/initarm64.c
 /kernel/mm/arm64/miarm64.h
 /ported/windows/advcore/gdiplus/engine/pdrivers/driverprint.cpp
+/ported/enduser/mfc42/arm64/mfc42.def
+/ported/enduser/mfc42/arm64/mfc42u.def

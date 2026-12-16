@@ -539,6 +539,13 @@ source is missing or is not the file the script was made over.
 `NTROOT` is a directory with the trees under the names the scripts use (`nt`, `ws03`, `w2k`, `private`,
 `public`, `vc6`, and `../nt35`). The audit is to report no file as the same as a tree file.
 
+### Licence
+
+What the port itself wrote (its own files, and the lines an edit script adds) is under the MIT licence
+(`LICENSE`). That does not cover what it is applied to or built with: the Windows source trees and the CD, which
+are Microsoft's and are not in the repository; `third_party/` (Wine and FFmpeg under the LGPL, Mesa and Box64
+under MIT, each with its own notices); and PINT's files, which keep PINT's terms.
+
 ## Wine (files with no Microsoft source)
 
 Some files of the system have no source in any of the Microsoft trees (the cabinet library, the
