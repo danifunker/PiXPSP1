@@ -1,0 +1,70 @@
+#ntdiff nt/base/wow64/tools/gennt32t/gennt32t.cpp
+=1 1 33
++//
++// PiXP: the tool wrote its text with the streams of the C++ library, of
++// which it uses the insertion of a string, a character and a number and
++// the text of a string stream, no more. Built as a tool of the build
++// (base\wow64\tools of the 32-bit ARM tree, run by the Wine of the build
++// image) it found no such library: the insertion operators are function
++// templates, which the compiler of today names otherwise than the one
++// msvcp60.dll of that Wine was written for. The few lines it needs:
++//
++
++#include <stdarg.h>
++
++class ostream {
++public:
++    ostream() : Text(NULL), Length(0), Size(0), File(NULL) {}
++    ostream(FILE *f) : Text(NULL), Length(0), Size(0), File(f) {}
++    ~ostream() { free(Text); }
++    ostream & Put(const char *p, size_t n) {
++        if (File != NULL) {
++            fwrite(p, 1, n, File);
++            return *this;
++        }
++        if (Length + n + 1 > Size) {
++            Size = (Length + n + 1) * 2 + 64;
++            Text = (char *)realloc(Text, Size);
++            if (Text == NULL) {
++                fprintf(stderr, "gennt32t: out of memory\n");
++                exit(1);
++            }
++        }
++        memcpy(Text + Length, p, n);
++        Length += n;
++        Text[Length] = 0;
++        return *this;
++    }
++    ostream & operator<<(const char *p) { return Put(p, strlen(p)); }
++    ostream & operator<<(char c) { return Put(&c, 1); }
++    ostream & operator<<(unsigned long v) { char b[32]; return Put(b, sprintf(b, "%lu", v)); }
++    ostream & operator<<(unsigned int v) { char b[32]; return Put(b, sprintf(b, "%u", v)); }
++    ostream & operator<<(long v) { char b[32]; return Put(b, sprintf(b, "%ld", v)); }
++    ostream & operator<<(int v) { char b[32]; return Put(b, sprintf(b, "%d", v)); }
++    const char * str() const { return Text != NULL ? Text : ""; }
++private:
++    ostream(const ostream &);
++    ostream & operator=(const ostream &);
++    char *Text;
++    size_t Length;
++    size_t Size;
++    FILE *File;
++};
++
++class ostringstream : public ostream {
++public:
++    ostringstream() {}
++    ostringstream(const char *p) { *this << p; }
++};
++
++static ostream cout(stdout);
+=1 41 18
+=1 61 56
++                     oMemberName << pmeminfo->sName;
+=1 118 1
++                     oMemberName << '[' << pmeminfo->ArrayElements << ']';
+=1 120 1
++                     oMemberType << GetHostPointerName(pmeminfo->bIsPtr64);
+=1 122 4
++                        oMemberName << " : " << pmeminfo->BitsRequired;
+=1 127 83

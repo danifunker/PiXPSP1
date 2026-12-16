@@ -258,7 +258,12 @@
 +FwGrowVolumeRequested (
 =1 476 4
 +FwProbeV3dRequested (
-=1 116 3
+=1 165 4
++// boot_countdown of config.txt (config.c), or -1: read by FwCrashDumpRequested.
++//
++
++extern LONG FwBootCountdown;
++
 +ULONG
 +MailboxProbeV3d (
 +    OUT PULONG Ident

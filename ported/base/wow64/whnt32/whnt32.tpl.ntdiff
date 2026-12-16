@@ -1,0 +1,8 @@
+#ntdiff nt/base/wow64/whnt32/whnt32.tpl
+=1 1 1488
++#elif defined(_ARM64_)
++        if (pSecInfo32->Machine == IMAGE_FILE_MACHINE_ARM64)
+=1 1489 2241
++#elif defined(_ARM64_)
++#include <arm64.h>
+=1 3730 272

@@ -1241,6 +1241,7 @@ static UCHAR FwStatusLights = 0;
 static BOOLEAN FwSdTrace = FALSE;
 static BOOLEAN FwGrowVolume = FALSE;
 static BOOLEAN FwProbeV3d = FALSE;
+LONG FwBootCountdown = -1;
 
 BOOLEAN
 FwCrashDumpRequested (
@@ -1317,6 +1318,19 @@ FwCrashDumpRequested (
             FwGrowVolume = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "probe_v3d")) != NULL) {
             FwProbeV3d = (BOOLEAN)(*Value == '1');
+        } else if ((Value = FwConfigValue(Line, "boot_countdown")) != NULL) {
+
+            //
+            // boot_countdown=N: the seconds the boot menu waits before it
+            // starts the first selection (5 when the line is not there,
+            // 0 at once, up to 999), over COUNTDOWN of the ARC environment.
+            //
+
+            if (*Value >= '0' && *Value <= '9') {
+                for (FwBootCountdown = 0; *Value >= '0' && *Value <= '9' && FwBootCountdown < 100; Value += 1) {
+                    FwBootCountdown = FwBootCountdown * 10 + (*Value - '0');
+                }
+            }
         } else if ((Value = FwConfigValue(Line, "total_mem")) != NULL) {
             for (TotalMemory = 0; *Value >= '0' && *Value <= '9'; Value += 1) {
                 TotalMemory = TotalMemory * 10 + (*Value - '0');

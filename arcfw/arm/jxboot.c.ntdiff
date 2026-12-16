@@ -85,7 +85,7 @@
 +    PCHAR LoadArgv[MAX_NUMBER_OF_ENVIRONMENT_VARIABLES];
 =1 164 19
 +    ULONG PreviousTime = 0;
-+    PCHAR Choices[8];
++    PCHAR Choices[10];
 =1 185 5
 =2 1279 1
 =1 199 5
@@ -102,7 +102,7 @@
 +
 =1 260 5
 +
-+        NumberOfMenuChoices = NumberOfBootChoices + 3;
++        NumberOfMenuChoices = NumberOfBootChoices + 4;
 =1 266 1
 +        Choices[NumberOfBootChoices + 1] = FW_RUN_ARCDOS_MSG;
 +
@@ -112,6 +112,15 @@
 +        //
 +
 +        Choices[NumberOfBootChoices + 2] = FW_RUN_CMDCONS_MSG;
++
++        //
++        // Windows XP Setup: the setup loader of the card again, from the
++        // setup files, which stay on the card after the install (the user
++        // asked for the choice on 2026-12-15: a repair, or a new install,
++        // with no card to write again).
++        //
++
++        Choices[NumberOfBootChoices + 3] = FW_RUN_SETUP_MSG;
 +
 +        if (DefaultChoice >= (LONG)NumberOfMenuChoices) {
 =1 270 10
@@ -173,7 +182,17 @@
 =1 254 3
 +        FwSetPosition(NumberOfMenuChoices + 13, 0);
 +        UsbPrintDevices();
-=1 306 18
+=1 306 10
++
++                //
++                // boot_countdown of config.txt, the file a user of the card
++                // can edit on any machine, over the environment.
++                //
++
++                FwCrashDumpRequested();
++                if (FwBootCountdown >= 0) {
++                    Countdown = FwBootCountdown;
+=1 315 9
 =1 325 27
 +                        if (DefaultChoice == (LONG)NumberOfMenuChoices) {
 =1 353 15
@@ -232,10 +251,24 @@
 =1 454 3
 =1 458 4
 +        } else if (DefaultChoice == (LONG)NumberOfBootChoices ||
-+                   DefaultChoice == (LONG)NumberOfBootChoices + 2) {
++                   DefaultChoice == (LONG)NumberOfBootChoices + 2 ||
++                   DefaultChoice == (LONG)NumberOfBootChoices + 3) {
 =1 463 5
 +            if (DefaultChoice != (LONG)NumberOfBootChoices) {
-+                strcpy(TempName, "arm\\setupldr ImageType=cmdcons");
++
++                //
++                // (The ARM64 card has its setup files in \arm64 and the loader
++                // as an EFI program: "arm\setupldr" there started nothing.)
++                //
++
++#if defined(_ARM64_)
++                strcpy(TempName, "arm64\\setupldr.efi");
++#else
++                strcpy(TempName, "arm\\setupldr");
++#endif
++                if (DefaultChoice == (LONG)NumberOfBootChoices + 2) {
++                    strcat(TempName, " ImageType=cmdcons");
++                }
 +            } else {
 =1 468 3
 +                Action = FwGetString( TempName,

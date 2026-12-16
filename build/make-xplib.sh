@@ -408,6 +408,14 @@ MIDL_CPP=/work/RASPI/obj/host/MIDLCPP.EXE"
   # rules that test it, the ARM case the port gives the export list rule of admin\\netui\\common\\src\\dll3)
   MACROS="$MACROS
 ARM=1"
+  # (ARM64=1 on ARM64, for the rules the port gives a 64-bit machine beside those of IA64 and AMD64: the
+  # header database of WOW64, base\\wow64\\cgen, which rewrites the flags of the C++ compiler, CXX_COMPILER_FLAGS,
+  # into those of an x86 build and runs CXX_COMPILER_NAME with them)
+  [ "${PIXP_ARCH:-arm}" = arm64 ] && MACROS="$MACROS
+ARM64=1"
+  MACROS="$MACROS
+CXX_COMPILER_NAME=cl -nologo
+CXX_COMPILER_FLAGS=$INCS $CDEFS"
   nmk_obj() { ntcc "$1" "$2" $CDEFS $INCS || { grep -m3 -E "error" "$1.err" >&2; return 1; }; }
   . ./xpnmk.sh
 # the interfaces of SOURCES, as makefile.def compiles them in pass 0 (.idl{$(PASS0_HEADERDIR)}.h),

@@ -671,8 +671,17 @@ EngineStart(
     GlobalInfo->HalvesDone = 0;
 
     if (GlobalInfo->Output == OUTPUT_NONE) {
+
+        //
+        // The silent output keeps time by the clock: its timer comes at
+        // the ticks of the system, which are longer than a half, and each
+        // time the halves that are due by then are played (the deferred
+        // routine).
+        //
+
+        GlobalInfo->SilentStart = KeQueryInterruptTime();
         Due.QuadPart = -(LONGLONG)RING_HALF_TIME;
-        KeSetTimerEx(&GlobalInfo->Timer, Due, (RING_HALF_TIME + 5000) / 10000, &GlobalInfo->TimerDpc);
+        KeSetTimerEx(&GlobalInfo->Timer, Due, max((LONG)((RING_HALF_TIME + 5000) / 10000), 1), &GlobalInfo->TimerDpc);
         GlobalInfo->Running = TRUE;
         return TRUE;
     }
@@ -863,8 +872,31 @@ Return Value:
         return;
     }
 
-    Half = GlobalInfo->Output == OUTPUT_NONE ? 0 : PlayingHalf(GlobalInfo) ^ 1;
-    MixHalf(GlobalInfo, Half);
+    if (GlobalInfo->Output == OUTPUT_NONE) {
+
+        //
+        // The halves due since the start, less those played: one, or the
+        // few a tick of the clock holds. Far behind (the machine stood
+        // still), the time lost is given up.
+        //
+
+        ULONGLONG DueHalves = (KeQueryInterruptTime() - GlobalInfo->SilentStart) / RING_HALF_TIME;
+        ULONG Count;
+
+        if (DueHalves > (ULONGLONG)GlobalInfo->HalvesDone + 16) {
+            GlobalInfo->SilentStart += (DueHalves - GlobalInfo->HalvesDone - 16) * RING_HALF_TIME;
+            DueHalves = (ULONGLONG)GlobalInfo->HalvesDone + 16;
+        }
+
+        for (Count = 0; Count < 16 && (ULONGLONG)GlobalInfo->HalvesDone < DueHalves; Count += 1) {
+            MixHalf(GlobalInfo, 0);
+            GlobalInfo->HalvesDone += 1;
+        }
+    } else {
+        Half = PlayingHalf(GlobalInfo) ^ 1;
+        MixHalf(GlobalInfo, Half);
+    }
+
     Crossed = GlobalInfo->WaveCrossed;
     KeReleaseSpinLockFromDpcLevel(&GlobalInfo->EngineLock);
 
