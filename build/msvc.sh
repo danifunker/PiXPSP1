@@ -32,6 +32,25 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     ls /opt/msvc/VC/Tools/MSVC/*/bin/Host*/arm64/cl.exe > /dev/null 2>&1 || { echo "msvc.sh: no Microsoft C for ARM64 (build/get-msvc-arm64.sh)" >&2; exit 1; }
     export PATH=$A64BIN:$PATH
 fi
+# For x86 (the x86 side of WOW64, arch.sh): the x86 toolset of the same MSVC (build/get-msvc-x86.sh); the
+# directories and macros of the machine are the tree's own, i386 and i386_SOURCES; the assembler is MASM (ml),
+# which ntas runs in place of armasm.
+if [ "${PIXP_ARCH:-arm}" = x86 ]; then
+    A=i386 AU=i386 MACH=x86
+    X86BIN=/tmp/x86bin
+    if [ ! -x $X86BIN/cl ]; then
+        mkdir -p $X86BIN
+        sed -e 's#bin/Host\$h/arm 2>#bin/Host$h/x86 2>#' -e 's#lib/arm)#lib/x86)#' /usr/local/bin/wine-msvc > $X86BIN/wine-msvc
+        grep -q "bin/Host\$h/x86 2>" $X86BIN/wine-msvc || { echo "msvc.sh: the wrapper of the image is not as expected (wine-msvc)" >&2; exit 1; }
+        for t in cl ml dumpbin editbin cvtres nmake undname rc mt; do printf '#!/bin/sh\nexec %s/wine-msvc %s "$@"\n' $X86BIN $t > $X86BIN/$t; done
+        for t in link lib; do
+            printf '#!/bin/sh\nfor a; do shift; case $a in [-/][Mm][Aa][Cc][Hh][Ii][Nn][Ee]:[Aa][Rr][Mm]) a=-machine:x86 ;; esac; set -- "$@" "$a"; done\nexec %s/wine-msvc %s "$@"\n' $X86BIN $t > $X86BIN/$t
+        done
+        chmod +x $X86BIN/*
+    fi
+    ls /opt/msvc/VC/Tools/MSVC/*/bin/Host*/x86/cl.exe > /dev/null 2>&1 || { echo "msvc.sh: no Microsoft C for x86 (build/get-msvc-x86.sh)" >&2; exit 1; }
+    export PATH=$X86BIN:$PATH
+fi
 export A AU MACH
 
 K=/work/RASPI/kernel B=/work/RASPI/build
@@ -186,6 +205,17 @@ ntcxx() { [ -z "$(bash $B/srcmacro.sh $1/sources USECXX_FLAG | tr -d ' ')" ] || 
 KXARM=$(ls -d /opt/msvc/kits/Include/*/shared | tail -1)
 ntas() {
     local o=$1 s=$2; shift 2
+    # (x86: a MASM source, which ml preprocesses itself; of the options the defines and include directories)
+    if [ "$A" = i386 ]; then
+        local a=() x
+        for x; do case $x in -D*|-I*) a+=("$x") ;; esac; done
+        # (a segment register stored through "dword ptr", which the assembler XP was built with took and wrote as
+        # the 16 bits it is, raise.asm of rtl: the assembler of today wants the size said right, "word ptr". The
+        # source is assembled from a copy with that changed, its own directory first among the includes.)
+        sed -E "s/^([[:space:]]*mov[[:space:]]+)dword([[:space:]]+ptr[[:space:]]*\\[[^]]*\\][[:space:]]*,[[:space:]]*[c-gs]s[[:space:]]*(;.*)?)\$/\\1word\\2/I" "$s" > $o.x86.asm
+        ml -nologo -c -coff -Cx -Zm "${a[@]}" -I$(dirname "$s") -Fo$o $o.x86.asm > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
+        return 0
+    fi
     cl -nologo -EP "$@" -I$KXARM "$s" > $o.asm 2> $o.err || { echo "   CPP FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; }
     armasm -nologo -g $o.asm $o > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
 }

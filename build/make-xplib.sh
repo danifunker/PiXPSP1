@@ -316,6 +316,8 @@ CDEFS=$(macro CDEFINES | sed -E "s/\"\\\\\"([^\"]*)\\\\\"\"/\"\\1\"/g; s/=\\\\\"
 # (the last: a define quoted whole, -D\"_WIN32_MSI=200\" of admin\\darwin\\src\\msimake.inc, as the command interpreter
 # hands it to the compiler, without its quotes)
 ADEFS="$(macro ASM_DEFINES)"
+# (x86, the x86 side of WOW64: the defines i386mk.inc gives the assembler, DBG and the standard ones, 386_ASMFLAGS)
+[ "$A" != i386 ] || ADEFS="$ADEFS $(macro 386_ASMFLAGS | tr "/" "-")"
 # the options of makefile.def (armmk.inc STDFLAGS: /Zp8, /Gy, /W3, string pooling) on the compiler
 # of today: no default libraries, wchar_t as NT unsigned short, no security checks, the C++ of VC7
 # (implicit int too, as VC7 takes it: extern "C" gbJpn98FixPitch of gre, and the names of templates looked up
@@ -325,6 +327,9 @@ CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3
 # (the Standard C++ Library of the run-time, crtw32\stdcpp: its own makefile compiles it with the native wchar_t and
 # the for scope of the standard (CC_OPTS_BASE ... -Zc:wchar_t -Zc:forScope, base\crts\makefile), and yvals.h stops
 # without: "Native wchar_t must be defined". libcp.lib and libcpmt.lib, which compatui.dll links.)
+# (x86: the calling convention of the component, MSC_CALL_TYPE of i386mk.inc: /Gz, the standard call, unless its
+# sources file says otherwise with 386_STDCALL)
+[ "$A" != i386 ] || CLOPTS="$CLOPTS $(macro MSC_CALL_TYPE | tr "/" "-")"
 case $COMP in base/crts/crtw32/stdcpp/*) CLOPTS=$(echo "$CLOPTS" | sed "s/-Zc:wchar_t- -Zc:forScope-/-Zc:wchar_t -Zc:forScope/") ;; esac
 # (the Telnet server names the enumerators of a class at file scope, "using CDebugLevel::TRACE_DEBUGGING;", in
 # some thirty places: the compiler of XP took it, this one reads a using enum declaration and wants the

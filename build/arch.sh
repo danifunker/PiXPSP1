@@ -11,7 +11,9 @@
 # is mounted over it.
 _AT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 _AW=$(dirname "$_AT")
-case $(basename "$_AW") in work64) PIXP_ARCH=arm64 ;; *) PIXP_ARCH=arm ;; esac
+# (and <build>/work86/RASPI the x86 one: not a port of the system, the dozen DLLs of the x86 side of the ARM64
+# port's WOW64 that XP builds from its own tree, PLAN-ARM64.md stage W6)
+case $(basename "$_AW") in work64) PIXP_ARCH=arm64 ;; work86) PIXP_ARCH=x86 ;; *) PIXP_ARCH=arm ;; esac
 export PIXP_ARCH
 _A32=$(dirname "$_AW")/work
 docker() {
@@ -28,11 +30,11 @@ docker() {
             fi
             prev=$a
         done
-        if [ "$PIXP_ARCH" = arm64 ] && [ "$root" = /work ]; then
+        if [ "$PIXP_ARCH" != arm ] && [ "$root" = /work ]; then
             for d in sdkt tmpt vc6; do [ -d "$_A32/$d" ] && m+=(-v "$_A32/$d":/work/$d); done
             # (and the tools of the build itself, programs made by the 32-bit build: tools/host.sh)
             [ -d "$_A32/RASPI/obj/host" ] && m+=(-v "$(readlink -f "$_A32/RASPI/obj/host")":/work/RASPI/obj/host:ro)
-            m+=(-e PIXP_ARCH=arm64)
+            m+=(-e PIXP_ARCH=$PIXP_ARCH)
         fi
         command docker run "${m[@]}" "$@"
     else
