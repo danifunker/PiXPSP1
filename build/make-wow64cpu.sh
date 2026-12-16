@@ -33,7 +33,7 @@ mkdir -p $O/src && cp -au /b/src /b/wine /b/external $O/src/ && cp -a $P/overlay
 B=$O/src
 [ "$FORCE" != 1 ] || rm -f $O/o/*.obj
 RES=$(clang -print-resource-dir)/include
-export CF="--target=aarch64-windows-msvc -O2 -std=gnu11 -fms-extensions -fms-compatibility -fno-stack-protector -fno-math-errno -fcommon -nostdinc -isystem $RES -I$P/posix -I$P/case -I$P -I$P/gen -include $P/pixp_win.h -isystem $V/public/sdk/inc -isystem $V/public/sdk/inc/crt -isystem $V/public/internal/base/inc -I$B/src/include -I$B/src -I$B/wine/include -I$B/external/musl -I$B/external/musl/internal -I$V/base/wow64/inc -D_ARM64_ -DARM64 -D_WIN64 -DWIN32 -D_WIN32_WINNT=0x0501 -DWIN32_LEAN_AND_MEAN -D__WIN32 -DDYNAREC -DPIXP -Wno-everything"
+export CF="--target=aarch64-windows-msvc -O2 -std=gnu11 -fms-extensions -fms-compatibility -fno-stack-protector -fno-math-errno -fcommon -nostdinc -isystem $RES -I$P/posix -I$P/case -I$P -I$P/gen -include $P/pixp_win.h -isystem $V/public/sdk/inc -isystem $V/public/sdk/inc/crt -isystem $V/public/internal/base/inc -I$B/src/include -I$B/src -I$B/wine/include -I$B/external/musl -I$B/external/musl/internal -I$V/base/wow64/inc -D_ARM64_ -DARM64 -D_WIN64 -DWIN32 -D_WIN32_WINNT=0x0501 -DWIN32_LEAN_AND_MEAN -D__WIN32 -D_KERNEL32_ -D_ADVAPI32_ -DDYNAREC -DPIXP -Wno-everything"
 export B P O
 one() {
     local o=$O/o/$1.obj
@@ -79,4 +79,12 @@ rm -f $O/box64cpu.lib
 llvm-lib /nologo /machine:arm64 /out:$O/box64cpu.lib $(cut -d" " -f1 $O/list | sed "s|^|$O/o/|; s|$|.obj|") || exit 1
 llvm-nm -g $O/box64cpu.lib 2> /dev/null | awk "\$1==\"U\"{u[\$2]=1} NF==3&&\$2!=\"U\"{d[\$3]=1} END{for(s in u) if(!(s in d)) print s}" | sort > $O/undefined.txt
 echo "   wrote obj/xp/box64cpu/box64cpu.lib ($n objects; $(wc -l < $O/undefined.txt) symbols from outside: obj/xp/box64cpu/undefined.txt)"
+# wow64cpu.dll: the library with the exports of wow64cpu.def of the tree, against ntdll.dll and wow64.dll alone
+# (lld-link takes the import libraries the build of the system made; a function of Windows that Box64 brings
+# itself, wine/common/wrt.c, and calls as an import is bound to its own)
+D=/work/nt/base/wow64/cpu/amd64/cpu/wow64cpu.def; L=/work/RASPI/obj/xp/lib
+lld-link /nologo /dll /machine:arm64 /noentry /nodefaultlib /subsystem:windows,5.1 /def:$D /out:$O/wow64cpu.dll /implib:$O/wow64cpu.lib \
+    /map:$O/wow64cpu.map /ignore:4217 /ignore:4049 $O/box64cpu.lib $L/ntdll.lib $L/wow64.lib > $O/link.err 2>&1
+[ -s $O/wow64cpu.dll ] || { echo "   wow64cpu.dll not linked: $(grep -c "undefined symbol" $O/link.err) undefined"; grep "undefined symbol" $O/link.err | sed "s/.*undefined symbol: //" | sort -u | tr "\n" " " | cut -c1-1500; echo; grep -v "undefined symbol\|referenced by" $O/link.err | head -5; exit 1; }
+echo "   wrote obj/xp/box64cpu/wow64cpu.dll ($(stat -c %s $O/wow64cpu.dll) bytes) and wow64cpu.lib"
 '
