@@ -1,0 +1,5 @@
+#ntdiff nt/windows/core/ntuser/client/wow64/sources
+=1 1 38
++# (PiXP: the message file by its place, ..\strid.mc: the build looked for it in $(O), where nothing makes it)
++SOURCES=..\strid.mc ..\csrstubs.c
+=1 40 4
