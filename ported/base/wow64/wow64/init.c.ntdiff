@@ -1,5 +1,82 @@
 #ntdiff nt/base/wow64/wow64/init.c
-=1 1 1614
+=1 1 1370
++#if defined(_ARM64_)
++
++//
++// PiXP: the 64-bit kernel32.dll of ARM64 is based above 4 GB, where a 32-bit
++// process has its address space reserved. Its entry points are therefore kept
++// whole here (Kernel32Exports64 has their low halves), as the base the image
++// is linked for and the address of the export in it, wherever the view is.
++//
++
++ULONG64 Kernel32Exports64Full[sizeof(Kernel32ExportNames64) / sizeof(PCHAR)];
++
++NTSTATUS
++Wow64pLookupEntryPoint64(
++    IN PVOID ViewBase,
++    IN PCHAR Name,
++    OUT PULONG64 Address
++    )
++{
++    PIMAGE_NT_HEADERS NtHeaders;
++    PIMAGE_EXPORT_DIRECTORY Exports;
++    PULONG Names;
++    PULONG Functions;
++    PUSHORT Ordinals;
++    ULONG Size;
++    ULONG i;
++
++    *Address = 0;
++    NtHeaders = RtlImageNtHeader(ViewBase);
++    if (NtHeaders == NULL) {
++        return STATUS_INVALID_IMAGE_FORMAT;
++    }
++
++    Exports = (PIMAGE_EXPORT_DIRECTORY)RtlImageDirectoryEntryToData(ViewBase,
+=1 1248 2 55
++                                                                   &Size);
++    if (Exports == NULL) {
+=1 1283 3
++    Names = (PULONG)((PCHAR)ViewBase + Exports->AddressOfNames);
++    Ordinals = (PUSHORT)((PCHAR)ViewBase + Exports->AddressOfNameOrdinals);
++    Functions = (PULONG)((PCHAR)ViewBase + Exports->AddressOfFunctions);
++
++    for (i = 0; i < Exports->NumberOfNames; i++) {
++        if (strcmp((PCHAR)ViewBase + Names[i], Name) == 0) {
++            *Address = (ULONG64)NtHeaders->OptionalHeader.ImageBase + Functions[Ordinals[i]];
+=1 409 2 4
++    }
++
+=1 1283 3 -4
++#endif
+=1 1370 135
++#if defined(_ARM64_)
++           if (Kernel32Is64bit[DllNumber] && st == STATUS_IMAGE_NOT_AT_BASE) {
++               st = STATUS_SUCCESS;
++           }
++#endif
+=1 1504 11
++#if defined(_ARM64_)
++               if (Kernel32Is64bit[DllNumber]) {
++                   st = Wow64pLookupEntryPoint64(ViewBase,
+=1 1516 1 28
++                                                 &Kernel32Exports64Full[ExportNumber]);
++                   Kernel32Exports64[ExportNumber] = (ULONG)Kernel32Exports64Full[ExportNumber];
++               } else
++#endif
+=1 1515 60
++#if defined(_ARM64_)
++
++ULONG
++MapContextAddress64TO32Full(
++  IN ULONG64 Address
+=1 1558 7
++      if (Address == Kernel32Exports64Full[i]) {
+=1 1566 5
++   return (ULONG)Address;
+=1 1345 3
++#endif
+=1 1574 41
 +#elif defined(_ARM64_)
 +
 +    //
@@ -15,7 +92,29 @@
 +    Arg1 = (ULONG)Context64->X1;
 +    if (Context64->X2 != 0) {
 +        Context32->Esp = (ULONG)Context64->X2;
-=1 1614 115
+=1 1614 7
++#if defined(_ARM64_)
++
++    //
++    // PiXP: the addresses of the 64-bit kernel32 are compared whole.
++    //
++
++    if (Context64->Pc == Kernel32Exports64Full[0]) {
+=1 1623 1
++        StartupAddress = MapContextAddress64TO32Full(Context64->X0);
++    }
++    else if (Context64->Pc == Kernel32Exports64Full[1]) {
+=1 1628 1
++        StartupAddress = MapContextAddress64TO32Full(Context64->X0);
++    }
++    else {
++        InitialPC = MapContextAddress64TO32Full(Context64->Pc);
++    }
++
++#else
+=1 1620 16
++#endif
+=1 1635 94
 +#elif defined(_ARM64_)
 +
 +    //
@@ -25,17 +124,40 @@
 =1 1677 2
 +    Context64->Sp = InitialSP64 & ~(ULONG64)15;
 =1 1680 2
-+        Context64->Pc = BASE_PROCESS_START64;
++        Context64->Pc = Kernel32Exports64Full[0];
 +        Context64->X0 = TransferAddress64;
 =1 1693 1
-+        Context64->Pc = BASE_THREAD_START64;
++        Context64->Pc = Kernel32Exports64Full[1];
 +        Context64->X0 = TransferAddress64;
 +    } else {
 =1 1713 3
 +        Context64->Pc = TransferAddress64;
 =1 1717 8
 +            Context64->X0 = Argument;
-=1 1726 332
+=1 1726 186
++#if defined(_ARM64_)
++
++      //
++      // PiXP: the 64-bit DLLs of ARM64 are based above 4 GB, in the part of the
++      // address space an x86 program cannot name: no hole needs keeping for them,
++      // whether the view is at the base of the image or not.
++      // The range of the image is recorded all the same, for a thread that is
++      // started at an address of the 64-bit kernel32 (Wow64LdrpInitialize).
++      //
++
+=1 174 1 2
++          PIMAGE_NT_HEADERS NtHeaders = RtlImageNtHeader(BaseAddress);
++
++          if (NtHeaders != NULL) {
++              DllsToMap[c].DllBase = (PVOID)NtHeaders->OptionalHeader.ImageBase;
++              DllsToMap[c].Length = NtHeaders->OptionalHeader.SizeOfImage;
++          }
+=1 1922 2 4
++          continue;
++      }
++
++#endif
+=1 1911 147
 +#elif defined(_ARM64_)
 +    InitialPC = Context->X0;
 =1 2058 24
@@ -48,7 +170,13 @@
 +        // 64-bit ntdll.
 +        //
 +
-=1 2082 28
+=1 2082 21
++#if defined(_ARM64_)
++            if (MapContextAddress64TO32Full(InitialPC) == (ULONG)InitialPC) {
++#else
+=1 2103 1
++#endif
+=1 2104 6
 +#elif defined(_ARM64_)
 +                Context->Pc = (ULONG64)Wow64pBreakPoint;
 =1 2110 27

@@ -330,6 +330,9 @@ CLOPTS="-nologo -c -Zl -Zp8 -Zc:wchar_t- -Zc:forScope- -GS- -Gy -O2 -Oy- -Z7 -W3
 # (x86: the calling convention of the component, MSC_CALL_TYPE of i386mk.inc: /Gz, the standard call, unless its
 # sources file says otherwise with 386_STDCALL)
 [ "$A" != i386 ] || CLOPTS="$CLOPTS $(macro MSC_CALL_TYPE | tr "/" "-")"
+# (and the instruction set of the x86 of XP: the compiler of today writes SSE2 unless told, and then calls helpers of its own
+# run-time, __dtol3 and __libm_sse2_log_precise in etwclnt.lib of ntdll, which the run-time of the tree lacks)
+[ "$A" != i386 ] || CLOPTS="$CLOPTS -arch:IA32"
 case $COMP in base/crts/crtw32/stdcpp/*) CLOPTS=$(echo "$CLOPTS" | sed "s/-Zc:wchar_t- -Zc:forScope-/-Zc:wchar_t -Zc:forScope/") ;; esac
 # (the Telnet server names the enumerators of a class at file scope, "using CDebugLevel::TRACE_DEBUGGING;", in
 # some thirty places: the compiler of XP took it, this one reads a using enum declaration and wants the
@@ -776,6 +779,13 @@ for s in $(macro SOURCES) $(macro ${AU}_SOURCES) $PCSF; do
       n=$(inview "$id/obj/$A/$(basename "$(echo $s | tr "\\\\" /)")"); [ -f "$n" ] && { f=$n; break; }
     done
   fi
+  # (or one the makefile.inc makes in $(O), named by SOURCES under the directory of the machine: i386\usrstubs.asm
+  # of ntdll, the system service stubs gensrv writes to $(O), which build.exe compiles from there)
+  if [ ! -f "$f" ] && [ -n "$MK" ]; then
+    case $(echo $s | tr "\\\\" /) in $A/*) n=$O/$(basename "$(echo $s | tr "\\\\" /)")
+      [ -f "$n" ] || run ${COMP} $MK "$n" $O || true
+      [ -f "$n" ] && f=$n ;; esac
+  fi
   if [ ! -f "$f" ]; then
     case "$ARMSTUB: $(macro ${AU}_SOURCES) " in 1:*" $s "*) skipped="$skipped $(basename $s)"; continue ;; esac
     echo "   no source $s"; touch $DIR/missing; continue
@@ -868,6 +878,15 @@ for l in $(macro OBJLIBFILES); do
       m=$(lib -nologo -list $xl 2>/dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])$b\$" | head -1)
       [ -n "$m" ] && lib -nologo -extract:$m -out:$DIR/crt_$b $xl > /dev/null 2>&1 && f=$DIR/crt_$b
     fi ;; esac; fi
+  # (an object of another component, ..\..\..\crtw32\misc\nt\$(O)\exsup.obj of exsup.lib: the build keeps a component as
+  # its library alone, so the object is taken out of the library of that directory, where an assembled one is
+  # NAME_asm.obj)
+  if [ -z "$f" ] && [ -n "$c" ]; then case $b in *.[Oo][Bb][Jj])
+    for xl in /work/RASPI/obj/xp/lib/$c/*.lib; do
+      [ -f "$xl" ] || continue
+      m=$(lib -nologo -list $xl 2>/dev/null | tr -d "\r" | grep -iE "(^|[\\\\/])${b%.*}(_asm)?[.]obj\$" | head -1)
+      [ -n "$m" ] && lib -nologo -extract:$m -out:$DIR/o_$b $xl > /dev/null 2>&1 && { f=$DIR/o_$b; break; }
+    done ;; esac; fi
   [ -n "$f" ] && OLIBS="$OLIBS $f" || echo "   not built yet: $b${c:+ ($c)}"
 done
 # (and the libraries of other directories its makefile.inc merges into it, NTTARGETFILES=comblib of
@@ -1196,6 +1215,10 @@ for l in $LORDER; do
   # (a library of the NT 4.0 build of the same name only for one named without its component, of the SDK or
   # the C run-time, and said: one the tree builds in a component of its own is that of the component, or
   # not built yet, never the gre.lib of NT 4.0 for that of XP)
+  # (x86, the x86 side of WOW64: a library of the SDK the build has not made is the x86 binary the tree itself
+  # carries, public\sdk\lib\i386: uuid.lib, with the interface identifiers ntdll takes)
+  if [ -z "$f" ] && [ "$A" = i386 ]; then case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/i386/*)
+    f=$(find "$(dirname "$(echo $p | tr A-Z a-z)")" -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] || echo "   x86 library of the tree: $b" ;; esac; fi
   n4=; [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] && [ -n "$n4" ] && echo "   NT 4.0 library: $b"
@@ -1420,6 +1443,8 @@ CRTL=$(for l in $LIBS; do b=$(basename -- $l | tr A-Z a-z); case $b in msvcrt.li
 # (the C run-time of the kernel for an image: libcntpr.lib; on ARM64, which has none yet, the libraries
 # it is made of but the floating point one, as build/make-xpkernel.sh links them)
 KCRT=/work/RASPI/obj/libcntpr.lib
+# (x86, the x86 side of WOW64: the libcntpr.lib the tree itself makes, base\crts\libw32\lib\nt)
+[ "${PIXP_ARCH:-arm}" != x86 ] || KCRT=/work/RASPI/obj/xp/lib/libcntpr.lib
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
   KCRT=
   for l in string convert hack helper misc startup stdio; do
@@ -1472,7 +1497,11 @@ done
 # (and for a DLL whose .def names some exports and whose sources mark the others: makefile.def makes the
 # import library of the .def with the objects, LIBRARY_OBJS, which is what the linker made; it is larger
 # than the one of the .def alone exactly when the objects mark exports: iisrtl.dll, its classes)
-MORE=; [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && [ $(stat -c %s $DIR/$NAME.implib.lib) -gt $(stat -c %s $ILN/$NAME.lib) ] && MORE=1
+# (x86: the import library is the one the link itself writes, always. A library made of the .def alone names a
+# function without the size of its arguments, _Name for _Name@8, which nothing compiled for x86 calls; and
+# added to the one of the link it gave each name twice: kernel32 could not forward to RtlMoveMemory of ntdll)
+MORE=; [ "$A" != i386 ] || [ $st != 0 ] || [ ! -s $DIR/$NAME.implib.lib ] || MORE=1
+[ -n "$MORE" ] || { [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && [ $(stat -c %s $DIR/$NAME.implib.lib) -gt $(stat -c %s $ILN/$NAME.lib) ] && MORE=1; }
 # (or told by the names: the library of the .def may have had objects added and be the larger of the two
 # all the same, adsldpc.lib; then the imports it lacks are added to it, the members of the other after its own)
 if [ -z "$MORE" ] && [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && perl /work/RASPI/tools/xpimplibmore.pl $ILN/$NAME.lib $DIR/$NAME.implib.lib > $DIR/implib.more; then

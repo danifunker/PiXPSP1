@@ -1,0 +1,35 @@
+#ntdiff nt/base/ntos/mm/vadtree.c
+#crlf
+=1 1 579
++#if defined(_ARM64_)
++
++//
++// PiXP: an x86 process of the ARM64 port has its address space free above
++// 4 GB too, for its 64-bit side (MmInitializeProcessAddressSpace, procsup.c).
++// A range the system chooses is in the first 2 GB or is not found: the lowest
++// one that fits is taken, so one above means the first 2 GB have no room.
++//
++
++NTSTATUS
++MiFindEmptyAddressRangeAnywhere (
+=1 582 4
++    );
++
+=1 580 7
++{
++    NTSTATUS Status;
++
++    Status = MiFindEmptyAddressRangeAnywhere (SizeOfRange, Alignment, QuickCheck, Base);
++
++    if (NT_SUCCESS (Status) &&
++        (PsGetCurrentProcess()->Wow64Process != NULL) &&
++        (((ULONG_PTR)*Base + SizeOfRange) > _2gb)) {
++
++        return STATUS_NO_MEMORY;
++    }
+=1 720 3
++
++#define MiFindEmptyAddressRange MiFindEmptyAddressRangeAnywhere
++
+=1 42 3
+=1 581 338

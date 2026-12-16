@@ -1,0 +1,5 @@
+#ntdiff nt/base/ntdll/i386/emf386.asm
+#crlf
+=1 1 92
++_DATA   SEGMENT                 ; (the attributes are .model flat's: today's ml refuses to have them restated differently)
+=1 94 460

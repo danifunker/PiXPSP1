@@ -1,0 +1,13 @@
+#ntdiff nt/base/ntos/rtl/ldrrsrc.c
+#crlf
+=1 1 1535
++//
++// (IA64 has pages of 8 KB, and an x86 image of 4 KB sections is mapped there as its file. ARM64 has pages of
++// 4 KB, as has the x86 side of its WOW64: the image is mapped as an image.)
++//
++#if defined(_IA64_)
+=1 1536 1
++#else
++#define NATIVE_PAGE_SIZE  0x1000
++#endif
+=1 1537 2634

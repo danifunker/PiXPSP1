@@ -80,20 +80,19 @@ static UINT16* bopcode;
 
 static NTSTATUS alloc_bopcode(void)
 {
-    ULONG_PTR try_at;
+    /* (an address the system chooses is below 2 GB in an x86 process: MiFindEmptyAddressRange of the kernel) */
+    PVOID base = NULL;
+    SIZE_T size = 4096;
+    NTSTATUS status = NtAllocateVirtualMemory(NtCurrentProcess(), &base, 0, &size, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
 
-    for (try_at = 0x7ffd0000; try_at >= 0x10000000; try_at -= 0x10000) {
-        PVOID base = (PVOID)try_at;
-        SIZE_T size = 4096;
-
-        if (NT_SUCCESS(NtAllocateVirtualMemory(NtCurrentProcess(), &base, 0, &size, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE))) {
-            bopcode = (UINT16*)base;
-            memset(bopcode, 0xc3, 4096);
-            bopcode[0] = 0x2ecd;
-            return STATUS_SUCCESS;
-        }
-    }
-    return STATUS_NO_MEMORY;
+    if (!NT_SUCCESS(status))
+        return status;
+    if ((ULONG_PTR)base + size > 0x80000000)
+        return STATUS_NO_MEMORY;
+    bopcode = (UINT16*)base;
+    memset(bopcode, 0xc3, 4096);
+    bopcode[0] = 0x2ecd;
+    return STATUS_SUCCESS;
 }
 
 #define ROUND_ADDR(addr, mask) ((void*)((UINT_PTR)(addr) & ~(UINT_PTR)(mask)))
@@ -354,16 +353,23 @@ NTSTATUS CpuThreadInit(PVOID pPerThreadData)
     memset(thread, 0, sizeof(*thread));
     thread->Emu = emu;
     thread->Context.ContextFlags = CONTEXT32_FULLFLOAT;
-    thread->Context.SegCs = 0x1b;
-    thread->Context.SegDs = thread->Context.SegEs = thread->Context.SegSs = 0x23;
-    thread->Context.SegFs = 0x3b;
-    thread->Context.SegGs = 0;
+    /* (the selectors of an x86 thread under WOW64, as on the 64-bit Windows of x86: Box64 takes the code
+       selector 23 for 32-bit code and anything else for 64-bit code. With the 1B of a native Windows XP the
+       first "ret" of ntdll popped 8 bytes) */
+    thread->Context.SegCs = 0x23;
+    thread->Context.SegDs = thread->Context.SegEs = thread->Context.SegSs = 0x2b;
+    thread->Context.SegFs = 0x53;
+    thread->Context.SegGs = 0x2b;
     thread->Context.EFlags = 0x202;
     thread->Context.FloatSave.ControlWord = 0x27f;
     thread->Context.FloatSave.TagWord = 0xffff;
     fpu = (XMM_SAVE_AREA32*)thread->Context.ExtendedRegisters;
     fpu->ControlWord = 0x27f;
     fpu->MxCsr = 0x1f80;
+
+    /* the x86 stack wow64.dll has made for the thread (ThreadInit): its top, less one cell, as the processor
+       DLLs of XP start it (cpumain.c). Left at 0, the start context was written to FFFFFD30 */
+    thread->Context.Esp = (ULONG)teb32->NtTib.StackBase - sizeof(ULONG);
 
     /* where the system call stubs of the x86 ntdll go */
     teb32->WOW32Reserved = PtrToUlong(bopcode);
