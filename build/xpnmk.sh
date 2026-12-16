@@ -240,6 +240,7 @@ nmk_genthnk() {
     for x; do
         case $x in
         -[cs]/*:*) f=${x#-?}; a+=("${x:0:2}$(realpath -m --relative-to=. "${f%:*}"):${f##*:}") ;;
+        -[cs]/*) a+=("${x:0:2}$(realpath -m --relative-to=. "${x#-?}")") ;;
         *) a+=("$x") ;;
         esac
     done

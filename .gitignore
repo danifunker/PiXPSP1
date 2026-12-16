@@ -1542,3 +1542,4 @@ kernel/rtl/arm64/chandler.c
 /ported/base/wow64/wow64/init.c
 /ported/base/wow64/wow64/callback.c
 /ported/windows/core/wow64win/cgen/makefile.inc
+/ported/windows/core/ntuser/client/wow64/sources
