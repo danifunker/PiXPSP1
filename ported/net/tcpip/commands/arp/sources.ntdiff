@@ -1,0 +1,20 @@
+#ntdiff ws03/net/tcpip/commands/tracert/sources
+#sha256 52244533585a9a7cf9b7d01d031b3f568ed2e6e9a7014646b3ffa0181ac35550
++!IF 0
++
++arp.exe: the command that prints and changes the address resolution (ARP) tables. No tree has its source (XP
++SP1, Server 2003, Windows 2000, NT 4.0); this is the port's, written to the behaviour of the
++arp.exe of XP SP1 (its switches, its output and its message texts, localmsg.mc), over the
++functions of iphlpapi.dll for the table (that one reads it through the SNMP agent of TCP/IP,
++inetmib1.dll, which the port does not build: the same table).
++
++!ENDIF
++
++TARGETNAME=arp
+=1 2 8
+=1 11 1
+=1 13 3
++SOURCES=\
++    localmsg.mc \
++    arp.c \
++    arp.rc

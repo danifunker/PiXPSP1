@@ -1,0 +1,59 @@
+#ntdiff ws03/base/ntos/mm/amd64/dataamd.c
+#sha256 93d9c05751dc7582a4939b8fa75839a693f297a3a8b18d5da2664f6f23103efc
+#crlf
+=1 1 6
++    dataarm64.c
+=1 8 28
++//
++// The valid entries (ARM64): each is dirty, so that the processor may write
++// through it at once (miarm64.h), and has the bits of where it is used: a
++// system address, a user address, or an address of one address space only
++// (the entries AMD64 leaves without its global bit).
++//
++
++MMPTE ValidKernelPte = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SYSTEM_BITS };
++
++const MMPTE ValidKernelPteLocal = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
++
++
++const MMPTE ValidUserPte = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_USER_BITS };
++
++
++const MMPTE ValidPtePte = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
++
++
++const MMPTE ValidPdePde = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
++
++
++MMPTE ValidKernelPde = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SYSTEM_BITS };
++
++const MMPTE ValidKernelPdeLocal = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
+=1 77 8
++//
++// (The write and owner bits of an entry in transition, MMPTE_TRANSITION.)
++//
++
++const MMPTE TransitionPde = { 0x2 |
++                              0x4 |
+=1 87 59

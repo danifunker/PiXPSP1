@@ -1,0 +1,20 @@
+#ntdiff ws03/net/tcpip/commands/tracert/sources
+#sha256 52244533585a9a7cf9b7d01d031b3f568ed2e6e9a7014646b3ffa0181ac35550
++!IF 0
++
++route.exe: the command that prints and changes the IP routing table. No tree has its source (XP
++SP1, Server 2003, Windows 2000, NT 4.0); this is the port's, written to the behaviour of the
++route.exe of XP SP1 (its switches, its output and its message texts, localmsg.mc), over the
++routing functions of iphlpapi.dll that one imports.
++
++!ENDIF
++
++TARGETNAME=route
+=1 2 8
+=1 11 1
++    $(SDK_LIB_PATH)\advapi32.lib \
+=1 13 3
++SOURCES=\
++    localmsg.mc \
++    route.c \
++    route.rc

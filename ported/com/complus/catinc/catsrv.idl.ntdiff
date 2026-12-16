@@ -1,0 +1,265 @@
+#ntdiff nt/inetsrv/iis/config/src/inc/catsrv.idl
+#sha256 810721e5086054f224b9f7bb0dd551748cd28b78821323d7c9e0c9df63bef989
++// catsrv.idl: the interfaces and the coclass of the COM+ 1.5 catalog server (catsrv.dll), as XP SP1
++// has them. Their proxies and stubs are catsrvps.dll (the first of its five proxy files); catsrv.dll,
++// catsrvut.dll and comadmin.dll take the header.
++//
++// From inetsrv\iis\config\src\inc\catsrv.idl of the XP tree (the 2002 "Catalog42" descendant), made
++// to match the x86 XP SP1 binaries (catsrvps.dll of 18 Aug 2001: its proxy file list, vtables and
++// MIDL 6.00.347 format strings, which MIDL -Os makes byte for byte from this file; catsrv.dll's type
++// library, TYPELIB 1, for the names). What differs from the 2002 file:
++// - It does not import catalog.idl: that is Simple Tables v2, which COM+ 1.x does not use.
++//   SimpleColumnMeta is defined here (the type library names it __MIDL_itf_catsrv_0001), and
++//   ISimpleTableDispenser is the v1 one (4915a36f-..., which MarkAppAsSystem passes; the 2002 file
++//   has ISimpleTableDispenser2).
++// - CatSrvServices has no css_imdb (css_maxService is 1).
++// - Interfaces the 2002 file lacks: IApplicationControl2, ICatalogUtils2, ICatalog64BitSupport,
++//   INTServiceConfig, IAdminPrivate (with proxies), ICatalogSetup2 (local: no proxy in catsrvps);
++//   ICatalogSetup has a fourth method, SysprepComplus.
++// - The coclass lists the interfaces of the other catalog server IDLs as well (comexp.idl,
++//   export.idl, import.idl, register.idl of catsrvps, imported here).
++// The structure names the type library gives (tagSaferLevelInfo, _RUNNING_APP) are the binaries';
++// the names of their typedefs are not in any binary and are this file's.
++
+=1 2 5
+=1 8 2
++import "comexp.idl";
++import "export.idl";
++import "import.idl";
++import "register.idl";
+=1 10 12
++// Column meta structure of the Simple Tables (v1)
++cpp_quote("#ifndef __SimpleColumnMeta_DEFINED__")
++cpp_quote("#define __SimpleColumnMeta_DEFINED__")
++typedef struct
++{
++	DWORD       dbType;
++	ULONG       cbSize;
++	DWORD       fMeta;
++} SimpleColumnMeta;
++cpp_quote("#endif // __SimpleColumnMeta_DEFINED__")
++
++// The dispenser of the Simple Tables (v1, clbcatq.dll), which ICatalogSetup passes
++[
++	local,
++	object,
++	uuid(4915a36f-0138-11d1-8d56-00c04fc2e0c7),
++	helpstring("ISimpleTableDispenser"),
+=1 96 2
++interface ISimpleTableDispenser : IUnknown
++{
++	HRESULT GetServerTable ([in] REFGUID i_did, [in] REFGUID i_tid, [in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta,
++							[in] DWORD i_eQueryFormat, [in] DWORD i_fTable, [out] LPVOID* o_ppv);
++	HRESULT GetClientTable ([in] REFGUID i_did, [in] REFGUID i_tid, [in] LPVOID i_QueryData, [in] LPVOID i_QueryMeta,
++							[in] DWORD i_eQueryFormat, [in] DWORD i_fTable, [out] LPVOID* o_ppv);
+=1 221 3
+=1 24 8
++		[id(1)] HRESULT InitializeSession
+=1 33 7
++		[id(2)] HRESULT GetServerInformation
+=1 41 17
+=1 96 2
+=1 60 3
++//The client is typically a client table running on the client's machine
+=1 64 15
++			[out] ULONG * o_pcb2,
+=1 80 1
++			[out] ULONG * o_pcb3,
+=1 82 1
++			[out] ULONG * o_pcb4,
+=1 84 17
++//server write changes back out to the data store.
+=1 102 2
++			[in] REFGUID i_TID,							// table id
+=1 105 34
++			[in] REFGUID i_tid,													// table id
+=1 140 9
++			[out, size_is( , *cbLocator)] char ** o_pwszLocator,				// locator
+=1 150 17
++    css_minService = 1,
+=1 168 1
++    css_maxService = 1
+=1 171 7
++    css_minServiceState = 0,
++    css_serviceStopped = 0,
++    css_serviceStartPending,
+=1 181 1
++    css_serviceRunning,
++    css_serviceContinuePending,
++    css_servicePausePending,
++    css_servicePaused,
+=1 186 1
++    css_maxServiceState,
+=1 188 35
++// A running process of an application (IApplicationControl2::GetRunningApps)
++typedef struct _RUNNING_APP
++{
++	GUID	guidAppID;
++	GUID	guidAppPartitionID;
++	GUID	guidAppInstanceID;
++	DWORD	dwProcessID;
++	BOOL	bPaused;
++	BOOL	bRecycled;
++} RUNNING_APP;
++
++[
++uuid(6C935649-30A6-4211-8687-C4C83E5FE1C7),
++object,
++helpstring("IApplicationControl2 Interface"),
+=1 212 2
++interface IApplicationControl2 : IUnknown
++{
++	HRESULT ShutdownProcess( [in] REFGUID guidApplInstanceId );
++
++	HRESULT PauseProcess( [in] REFGUID guidApplInstanceId );
++
++	HRESULT ResumeProcess( [in] REFGUID guidApplInstanceId );
++
++	HRESULT IsProcessPaused( [in] REFGUID guidApplInstanceId, [out] BOOL* bPaused );
++
++	HRESULT GetRunningApps( [in] REFGUID guidApplPartitionID,
++							[in] REFGUID guidApplId,
++							[out] DWORD* pdwNumApps,
++							[out, size_is(, *pdwNumApps)] RUNNING_APP** ppApps );
++
++	HRESULT GetInstanceIDFromPID( [in] DWORD dwPID, [out, retval] BSTR* pbstrInstanceID );
++
++	HRESULT RecycleProcess( [in] REFGUID guidApplInstanceId, [in] long lReasonCode );
++
++	HRESULT GetInstanceIDFromApplID( [in] REFGUID guidApplId, [out] GUID* pguidApplInstanceID );
+=1 221 16
++
+=1 238 1
++			[in,  string, unique]					LPWSTR wszIID,
++			[out]									DWORD	*pcClasses,
++			[out, string, size_is(, *pcClasses)]	LPWSTR** pawszCLSIDs,
++			[out, string, size_is(, *pcClasses)]	LPWSTR** pawszProgIDs,
+=1 243 3
++// A SAFER level (ICatalogUtils2::EnumerateSAFERLevels, IAdminPrivate)
++typedef struct tagSaferLevelInfo
++{
++	DWORD	dwSaferLevel;
++	[string] LPWSTR	wszFriendlyName;
++} SaferLevelInfo;
++
++[
++uuid(C726744E-5735-4F08-8286-C510EE638FB6),
++object,
++helpstring("ICatalogUtils2 Interface"),
+=1 212 2
++interface ICatalogUtils2 : IUnknown
++{
++	HRESULT CopyApplications( [in] LPWSTR pwszSourcePartition,
++							  [in] LPWSTR pwszDestPartition,
++							  [in] ULONG dwcAppId,
++							  [in, size_is(dwcAppId)] LPWSTR* ppwszAppNamesOrIds );
++
++	HRESULT CopyComponent( [in] LPWSTR pwszSourceApp, [in] LPWSTR pwszClass, [in] LPWSTR pwszDestinationApp );
++
++	HRESULT AliasComponent( [in] LPWSTR pwszSourceApp,
++							[in] LPWSTR pwszClass,
++							[in] LPWSTR pwszDestinationApp,
++							[in] REFGUID rguidClsidNew,
++							[in] LPWSTR pwszNewProgId );
++
++	HRESULT MoveComponent( [in] LPWSTR pwszSourceApp, [in] LPWSTR pwszClass, [in] LPWSTR pwszDestinationApp );
++
++	HRESULT GetEventClassesForIID2 (
++			[in,  string, unique]					LPWSTR wszIID,
++			[in]									REFGUID PartitionId,
++			[out]									DWORD	*pcClasses,
++			[out, string, size_is(, *pcClasses)]	LPWSTR** pawszCLSIDs,
++			[out, string, size_is(, *pcClasses)]	LPWSTR** pawszProgIDs,
++			[out, string, size_is(, *pcClasses)]	LPWSTR** pawszDescriptions,
++			[out, string, size_is(, *pcClasses)]	LPWSTR** pawszApplicationIDs,
++			[out, size_is(, *pcClasses)]			DWORD** padwIsPrivate);
++
++	HRESULT IsSafeToDelete( [in] BSTR bstrDLL, [out, retval] BOOL* pInUse );
++
++	HRESULT FlushPartitionCache();
++
++	HRESULT EnumerateSAFERLevels( [in] DWORD Locale,
++								  [out] int* cLevels,
++								  [out, size_is(, *cLevels)] SaferLevelInfo** aSaferLevels );
++
++	HRESULT GetComponentVersions( [in] LPWSTR pwszClsidOrProgId,
++								  [out] DWORD* pdwVersions,
++								  [out, size_is(, *pdwVersions)] GUID** ppguidPartitionIDs,
++								  [out, size_is(, *pdwVersions)] GUID** ppguidApplicationIDs,
++								  [out, size_is(, *pdwVersions)] BOOL** ppIsPrivate,
++								  [out, size_is(, *pdwVersions)] long** ppBitness );
+=1 244 13
++	HRESULT MarkAppAsSystem([in, unique] ISimpleTableDispenser *i_pDispenser, [in] GUID i_applid);
++	HRESULT MarkAppAsNotSystem([in, unique] ISimpleTableDispenser *i_pDispenser, [in] GUID i_applid);
++	HRESULT SysprepComplus();
+=1 259 22
++[
++uuid(1D118904-94B3-4A64-9FA6-ED432666A7B9),
++object,
++helpstring("ICatalog64BitSupport Interface"),
+=1 212 2
++interface ICatalog64BitSupport : IUnknown
++{
++	HRESULT SupportsWOWComponents( [out] BOOL* pbWOWComponents );
++	HRESULT Initialize64BitQueryCellSupport( [in] BOOL b64ClientBitQueryCells, [out] BOOL* pbServer64BitQueryCells );
+=1 127 3
++uuid(7F43B400-1A0E-4D57-BBC9-6B0C65F7A889),
++object,
+=1 212 2
++interface INTServiceConfig : IUnknown
++{
++	[helpstring("Configures an application to be an NT service")]
++	HRESULT CreateApplicationService( [in] GUID AppID,
++									  [in] BSTR bstrServiceName,
++									  [in] DWORD dwStartType,
++									  [in] DWORD dwErrorControl,
++									  [in] BSTR bstrDependencies,
++									  [in] BSTR bstrRunAs,
++									  [in] BSTR bstrPassword,
++									  [in] VARIANT_BOOL bDesktopOk );
++	[helpstring("Destroys an application that's an NT service")]
++	HRESULT DeleteApplicationService( [in] GUID AppID );
+=1 127 3
++uuid(D66375AA-132D-43FA-881C-3EBFF2CA8E24),
++object,
++local,
++helpstring("ICatalogSetup2 Interface"),
+=1 212 2
++interface ICatalogSetup2 : IUnknown
++{
++	HRESULT GetDispenser( [out] void** ppDispenser );
++	HRESULT GetSecAdmin( [out] void** ppSecAdmin );
++	HRESULT WriteExistingUsersInRolesToInfFile( [in] ISimpleTableDispenser* pDispenser,
++												[in] REFGUID applidSystemApp,
++												[in] LPWSTR i_wszInfFileName,
++												[out] ULONG* pulNumRolesWritten );
++	HRESULT StopRegDBService( DWORD dwTimeOut, BOOL bTerminateIfTimedOut );
+=1 127 3
++uuid(7C285AD9-1B0B-4152-9142-09920E1CE4DC),
++object,
+=1 212 2
++interface IAdminPrivate : IUnknown
++{
++	HRESULT EnumerateSAFERLevels( [out] int* cLevels,
++								  [out, size_is(, *cLevels)] SaferLevelInfo** aSaferLevels );
+=1 279 12
++
+=1 292 6
++				[default] interface ICatalogSession;
+=1 299 1
++				interface ICatalogTableRead1;
+=1 301 3
++				interface IComExport;
++				interface IAppExport;
++				interface IAppImport;
++				interface IRegister;
+=1 304 1
++				interface ICatalogUtils2;
+=1 305 2
++				interface ICatalog64BitSupport;
++				interface IRegister2;
++				interface IApplicationControl2;
++				interface INTServiceConfig;
++				interface IAppImport2;
++				interface ICatalogSetup2;
+=1 307 5

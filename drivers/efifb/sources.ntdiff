@@ -1,0 +1,12 @@
+#ntdiff private/ntos/video/s3/sources
+#sha256 647a265e9469c63cd6c48c74c3ab94aca5b35c9e32f73af740d26a894ff53539
+#crlf
+=1 1 3
++TARGETNAME=efifb
++TARGETPATH=\nt\public\sdk\lib
++TARGETTYPE=MINIPORT
++
++TARGETLIBS=\nt\public\sdk\lib\*\videoprt.lib
+=1 15 3
++SOURCES=efifb.c \
++        efifb.rc

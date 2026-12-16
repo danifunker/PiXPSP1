@@ -525,6 +525,20 @@ The tree has the fonts (`windows/core/ntgdi/fonts`), cursors, most sounds, wallp
 - setup data: `HIVESYS.INF`, the SYSTEM hive's keys that text setup adds (`build/make-xphive.sh`, from
   `pixp-build/xpcd/inf`: `7z e` of the ISO's `I386/HIVESYS.INF`), which the tree lacks.
 
+## Sources and patches
+
+The repository carries no file of the source trees it is built over, only edit scripts (`FILE.ntdiff`,
+`tools/ntdiff.pl`). Each script names its source files and their SHA-256; the build applies the scripts at its
+start and says, by tree (Windows XP, Server 2003, Windows 2000, NT 4.0, Visual C++ 6.0, the ARC kit), when a
+source is missing or is not the file the script was made over.
+
+    perl tools/ntdiff.pl verify NTROOT arcfw boot drivers hal kernel ported    # check every source, by tree
+    perl tools/srcaudit.pl scan NTROOT                                        # hash the trees once (cached)
+    perl tools/srcaudit.pl audit NTROOT                                       # tracked files that are tree text
+
+`NTROOT` is a directory with the trees under the names the scripts use (`nt`, `ws03`, `w2k`, `private`,
+`public`, `vc6`, and `../nt35`). The audit is to report no file as the same as a tree file.
+
 ## Wine (files with no Microsoft source)
 
 Some files of the system have no source in any of the Microsoft trees (the cabinet library, the

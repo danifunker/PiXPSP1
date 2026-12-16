@@ -1,0 +1,15 @@
+#ntdiff private/ntos/ndis/elnkii.new/sources
+#sha256 bba1b7d2d4f42cdf26655f27501ac713f4fbe70244df00869d8b5b43d00e673a
+=1 25 3
++TARGETNAME=bcmwlan
+=1 29 3
++INCLUDES=..\..\inc
++
++TARGETLIBS=\nt\public\sdk\lib\*\ndis.lib
++
++C_DEFINES=-DNDIS_MINIPORT_DRIVER
++
++SOURCES=bcmwlan.c \
++        sdio.c \
++        chip.c \
++        bcmwlan.rc

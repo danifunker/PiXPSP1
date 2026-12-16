@@ -1,0 +1,73 @@
+#ntdiff nt/base/ntos/mm/amd64/initamd.c
+#sha256 8c3d44cc81810fc776c2d052aa5a539232cde5752f5e4f30f832f6935584efe6
+#crlf
+=1 1 6
++    initarm64.c
+=1 8 7
++    (The ARM64 port: AMD64's file. The system is not mapped with large
++    pages, here or by the loader (MxMapLargePages is zero and stays so);
++    an entry is global unless its bit says not (NotGlobal).)
+=1 14 97
++ULONG MxMapLargePages = 0;
+=1 112 143
++    TempPde.u.Hard.NotGlobal = 0;
+=1 256 309
++
++            //
++            // (the port) A new page table page starts empty. The AMD64 original this
++            // file follows leaves it as the memory was, and the code further down
++            // asks each PTE of it whether it is valid before it maps a page there
++            // (the colored page lists, the PFN database): right only while memory
++            // is all zero at boot, as in an emulator started cold. After a restart,
++            // and on a board, it holds what was there: STOP 0x50 in phase 0.
++            //
++
++            RtlZeroMemory (MiGetVirtualAddressMappedByPte (StartPde),
++                           PAGE_SIZE);
+=1 565 103
++    //
++    // A translation entry of ARM64 says by itself that memory is not cached
++    // and may combine writes (WRITECOMBINED_POLICY, an attribute of
++    // MAIR_EL1): there are no MTRRs to set beside it. Without this
++    // MmMapIoSpace refused such a mapping of memory pages, and the HAL,
++    // which asks for one for a common buffer the VideoCore of a Raspberry
++    // Pi reads, went on with the cached buffer: nothing answered a driver
++    // on the board (STOP 7B, then bcmemmc's own stop with no clock, the
++    // user's Pi 4, 2026-12-14). An emulator has no caches to show it.
++    //
++
++    MiWriteCombiningPtes = TRUE;
+=1 667 27
++
+=1 698 12
++    MxMapLargePages = 0;
+=1 713 363
++        //
++        // (ARM64: the PCR has the size of the second level cache and not its
++        // associativity; the colors are those of the whole cache.)
++        //
++
++        Associativity = 0;
++
++        MmSecondaryColors = KeGetPcr()->SecondLevelDcacheSize;
+=1 1079 159
++        TempPte.u.Hard.NotGlobal = 0;
+=1 1239 541
+=1 1781 23
+=1 1805 25
++                StartPde->u.Hard.NotGlobal = (UseGlobal ? 0 : 1);
+=1 1831 25
++                    StartPte->u.Hard.NotGlobal = (UseGlobal ? 0 : 1);
+=1 1857 383
++    TempPte.u.Hard.NotGlobal = 1;
+=1 2241 14
+=1 2256 9
+=1 2266 108
++    //
++    // (ARM64: the page of the working set list is zeroed, as x86 zeroes it:
++    // the counts in it are read before anything sets them, and a page the
++    // firmware had is not zero.)
++    //
++
++    RtlZeroMemory (MmWorkingSetList, PAGE_SIZE);
+=1 2373 71

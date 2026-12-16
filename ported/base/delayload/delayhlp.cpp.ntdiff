@@ -1,0 +1,200 @@
+#ntdiff nt/admin/wmi/wbem/sdk/activex/controls/msgdlg/delayhlp.cpp
+#sha256 6c93673276d7138f546322d1ed70e7b2e8c13a06cdd2083c13d52b5b649d392a
++/*++
++
++Module Name:
++
++    delayhlp.cpp
++
++Abstract:
++
++    The helper of delay loaded imports, version 2 (public\sdk\inc\delayimp.h
++    with DELAYLOAD_VERSION 0x0200): the thunk the linker makes for a delay
++    loaded import calls __delayLoadHelper2 with the descriptor of the DLL and
++    the address of the import's entry in the delay load import address table,
++    and jumps to what it returns. The helper loads the DLL the first time,
++    finds the function, stores its address in the entry (so that the thunk is
++    not gone through again) and returns it.
++
++    This is the version 1 helper of the compiler's run-time (its source is
++    in the tree: admin\wmi\wbem\sdk\activex\controls\msgdlg\delayhlp.cpp)
++    with what version 2 changed: the fields of a descriptor are addresses
++    relative to the image (dlattrRva), the hooks are __pfnDliNotifyHook2 and
++    __pfnDliFailureHook2, and unloading is __FUnloadDelayLoadedDLL2.
++
++    The hooks, and the exceptions raised when there is no hook or the hook
++    does not help, are those delayimp.h documents:
++    VcppException(ERROR_SEVERITY_ERROR, ERROR_MOD_NOT_FOUND) and
++    (..., ERROR_PROC_NOT_FOUND), with the address of the DelayLoadInfo as the
++    one argument.
++
++--*/
++
+=1 2 2
++#include <delayimp.h>
++
++extern "C" PUnloadInfo __puiHead = 0;
++
++extern "C" PfnDliHook __pfnDliNotifyHook2;
++extern "C" PfnDliHook __pfnDliFailureHook2;
++
++//
++// The record of a DLL that can be unloaded (its descriptor has a copy of the
++// import address table as the linker made it, -delay:unload).
++//
+=1 14 12
++    operator new(size_t cb) {
+=1 27 28
++PIMAGE_NT_HEADERS
+=1 287 1
++    return PIMAGE_NT_HEADERS(PBYTE(hmod) + PIMAGE_DOS_HEADER(hmod)->e_lfanew);
+=1 283 3
++void
+=1 293 1
++    memcpy(pitdDst, pitdSrc, CountOfImports(pitdDst) * sizeof(IMAGE_THUNK_DATA));
+=1 283 3
++DWORD
+=1 299 5
++bool
+=1 305 1
++    return DWORD_PTR(hmod) == pinh->OptionalHeader.ImageBase;
++    }
+=1 69 3
++__delayLoadHelper2(
+=1 73 4
++    //
++    // The parts of the descriptor, as addresses. A descriptor of version 1
++    // (addresses, not RVAs) is of another helper: the linker that makes the
++    // thunks for this one sets dlattrRva.
++    //
++
++    if ((pidd->grAttrs & dlattrRva) == 0) {
++        PDelayLoadInfo  rgpdli[1] = { NULL };
++
++        RaiseException(
++            VcppException(ERROR_SEVERITY_ERROR, ERROR_INVALID_PARAMETER),
++            0,
++            1,
++            (ULONG_PTR *)rgpdli
++            );
++        return 0;
++        }
++
++    LPCSTR          szDll = PFromRva(pidd->rvaDLLName, (LPCSTR)NULL);
++    HMODULE *       phmod = PFromRva(pidd->rvaHmod, (HMODULE *)NULL);
++    PImgThunkData   pIAT = PFromRva(pidd->rvaIAT, (PImgThunkData)NULL);
++    PCImgThunkData  pINT = PFromRva(pidd->rvaINT, (PCImgThunkData)NULL);
++    PCImgThunkData  pBoundIAT = PFromRva(pidd->rvaBoundIAT, (PCImgThunkData)NULL);
++    PCImgThunkData  pUnloadIAT = PFromRva(pidd->rvaUnloadIAT, (PCImgThunkData)NULL);
+=1 76 4
++    DelayLoadInfo   dli = {
++        sizeof(DelayLoadInfo),
++        pidd,
++        ppfnIATEntry,
++        szDll,
+=1 86 6
++    HMODULE hmod = *phmod;
+=1 93 6
++    iINT = IndexFromPImgThunkData(PCImgThunkData(ppfnIATEntry), pIAT);
++
++    PCImgThunkData  pitd = &(pINT[iINT]);
++
++    dli.dlp.fImportByName = !IMAGE_SNAP_BY_ORDINAL(pitd->u1.Ordinal);
++    if (dli.dlp.fImportByName) {
++        dli.dlp.szProcName =
++            LPCSTR(PFromRva(RVA(UINT_PTR(pitd->u1.AddressOfData)), (PIMAGE_IMPORT_BY_NAME)NULL)->Name);
++        }
++    else {
++        dli.dlp.dwOrdinal = DWORD(IMAGE_ORDINAL(pitd->u1.Ordinal));
+=1 109 7
++    if (__pfnDliNotifyHook2) {
++        pfnRet = ((*__pfnDliNotifyHook2)(dliStartProcessing, &dli));
++        if (pfnRet != NULL) {
+=1 118 5
++        if (__pfnDliNotifyHook2) {
++            hmod = HMODULE(((*__pfnDliNotifyHook2)(dliNotePreLoadLibrary, &dli)));
++            }
++        if (hmod == 0) {
++            hmod = ::LoadLibraryA(dli.szDll);
++            }
+=1 146 2
++            if (__pfnDliFailureHook2) {
+=1 149 4
++                hmod = HMODULE((*__pfnDliFailureHook2)(dliFailLoadLib, &dli));
+=1 154 3
++                PDelayLoadInfo  rgpdli[1] = { &dli };
+=1 158 5
++                    (ULONG_PTR *)rgpdli
+=1 230 3 4
++                // has magically fixed everything up and left the function pointer in
+=1 168 10
++        HMODULE hmodT = HMODULE(InterlockedExchangePointer((PVOID *)phmod, PVOID(hmod)));
+=1 179 2
++            if (pidd->rvaUnloadIAT) {
+=1 182 1
++                (void)puli;
+=1 184 5
+=1 190 3
++    //
++    dli.hmodCur = hmod;
++    if (__pfnDliNotifyHook2) {
++        pfnRet = (*__pfnDliNotifyHook2)(dliNotePreGetProcAddress, &dli);
++        }
++    if (pfnRet == 0) {
++        if (pidd->rvaBoundIAT && pidd->dwTimeStamp) {
+=1 199 1
++            //
+=1 200 6
++                // Everything is good to go, if we have a decent address
++                // in the bound IAT!
++                //
++                pfnRet = FARPROC(UINT_PTR(pBoundIAT[iINT].u1.Function));
++                if (pfnRet != 0) {
++                    goto SetEntryHookBypass;
++                    }
+=1 171 3
+=1 211 1 -1
+=1 212 4
++        if (__pfnDliFailureHook2) {
+=1 217 3
++            pfnRet = (*__pfnDliFailureHook2)(dliFailGetProc, &dli);
++            }
++        if (pfnRet == 0) {
++            PDelayLoadInfo  rgpdli[1] = { &dli };
+=1 224 5
++                (ULONG_PTR *)rgpdli
+=1 230 3
++            // has magically fixed everything up and left the function pointer in
+=1 234 6
++SetEntryHookBypass:
+=1 241 3
++    if (__pfnDliNotifyHook2) {
+=1 245 3
++        (*__pfnDliNotifyHook2)(dliNoteEndProcessing, &dli);
+=1 249 4
++extern "C"
++BOOL WINAPI
++__FUnloadDelayLoadedDLL2(LPCSTR szDll) {
++    BOOL        fRet = FALSE;
++    PUnloadInfo pui;
++
+=1 263 1
++        LPCSTR  szName = PFromRva(pui->pidd->rvaDLLName, (LPCSTR)NULL);
++        size_t  cchName = strlen(szName);
++
++        // (the name as the image names the DLL, in its whole)
++        if (cchName == strlen(szDll) && memcmp(szDll, szName, cchName) == 0) {
+=1 265 4
++    if (pui && pui->pidd->rvaUnloadIAT) {
+=1 270 1
++        HMODULE *       phmod = PFromRva(pidd->rvaHmod, (HMODULE *)NULL);
++        HMODULE         hmod = *phmod;
++
++        OverlayIAT(
++            PFromRva(pidd->rvaIAT, (PImgThunkData)NULL),
++            PFromRva(pidd->rvaUnloadIAT, (PCImgThunkData)NULL)
++            );
+=1 274 1
++        *phmod = NULL;
++
+=1 277 7
