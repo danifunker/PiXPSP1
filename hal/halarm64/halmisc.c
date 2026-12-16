@@ -425,6 +425,38 @@ Return Value:
 }
 
 
+static
+BOOLEAN
+FASTCALL
+HalpIdleHandler (
+    IN OUT PPROCESSOR_IDLE_TIMES IdleTimes
+    )
+
+/*++
+
+Routine Description:
+
+    The idle handler of the processors, the one state they have: the
+    processor halts until an interrupt. Called by the power manager
+    (PopProcessorIdle) with interrupts disabled, for a processor in
+    PoSleepingSummary; returns with interrupts enabled.
+
+Return Value:
+
+    FALSE: no demotion asked for.
+
+--*/
+
+{
+    IdleTimes->StartTime = (ULONGLONG)KeQueryPerformanceCounter(NULL).QuadPart;
+    __dsb(_ARM64_BARRIER_SY);
+    __wfi();
+    _enable();
+    IdleTimes->EndTime = (ULONGLONG)KeQueryPerformanceCounter(NULL).QuadPart;
+    return FALSE;
+}
+
+
 VOID
 HalReportResourceUsage (
     VOID
@@ -449,6 +481,24 @@ Routine Description:
 {
 
     POWER_STATE_HANDLER Handler;
+    PROCESSOR_STATE_HANDLER2 Idle;
+
+    //
+    // The idle handler of the processors, on every machine (the 32-bit
+    // HAL's HalpRegisterIdleHandler, there since 2026-11-29 and not brought
+    // here until 2026-12-15). Without one the power manager never takes a
+    // processor of a multiprocessor out of its polling idle function
+    // (po\pidle.c, PopIdle0): every idle processor ran its idle loop at
+    // full speed. Task Manager shows such a system idle; the boards ran hot
+    // doing nothing, more so since the firmware asks for the highest clock
+    // rate (the user's Pi 3B and Pi 4, 2026-12-15).
+    //
+
+    RtlZeroMemory(&Idle, sizeof(Idle));
+    Idle.NumIdleHandlers = 1;
+    Idle.IdleHandler[0].HardwareLatency = 0;
+    Idle.IdleHandler[0].Handler = HalpIdleHandler;
+    ZwPowerInformation(ProcessorStateHandler2, &Idle, sizeof(Idle), NULL, 0);
 
     if (HalpRaspberryPi) {
         return;

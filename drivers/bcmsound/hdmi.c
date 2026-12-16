@@ -231,6 +231,20 @@ MailboxTag(
         KeStallExecutionProcessor(1);
     }
 
+    //
+    // An answer nobody read is taken out first, and the answer waited for
+    // is the one that names this request's buffer (as bcmemmc does since
+    // 2026-12-14). Taking the first answer of the property channel for
+    // one's own, with an older one still in the mailbox, read the buffer
+    // before the VideoCore had filled it: "HSM clock 0 Hz" on the user's
+    // Pi 4 with the ARM64 system (2026-12-15), so no HDMI audio, and the
+    // sound went to the jack.
+    //
+
+    for (Count = 0; (READ_REGISTER(Hdmi->Mailbox, MAILBOX_STATUS) & MAILBOX_EMPTY) == 0 && Count < 64; Count += 1) {
+        READ_REGISTER(Hdmi->Mailbox, MAILBOX_READ);
+    }
+
     WRITE_REGISTER(Hdmi->Mailbox, MAILBOX_WRITE, Hdmi->MailboxBufferBus | MAILBOX_PROPERTY);
     for (Count = 0; ; ) {
         while ((READ_REGISTER(Hdmi->Mailbox, MAILBOX_STATUS) & MAILBOX_EMPTY) != 0) {
@@ -241,7 +255,7 @@ MailboxTag(
             KeStallExecutionProcessor(1);
         }
 
-        if ((READ_REGISTER(Hdmi->Mailbox, MAILBOX_READ) & 0xF) == MAILBOX_PROPERTY) {
+        if (READ_REGISTER(Hdmi->Mailbox, MAILBOX_READ) == (Hdmi->MailboxBufferBus | MAILBOX_PROPERTY)) {
             break;
         }
     }
@@ -602,8 +616,15 @@ Return Value:
         }
     }
 
-    BcmSoundLog(GlobalInfo, "HDMI: HSM clock %u Hz", Hsm);
-    if (Hsm == 0) {
+    BcmSoundLog(GlobalInfo, "HDMI: HSM clock %u Hz (mailbox buffer at bus address %08X, answer %08X %08X)", Hsm,
+                Hdmi->MailboxBufferBus, Hdmi->MailboxBuffer[1], Hdmi->MailboxBuffer[4]);
+    //
+    // (A BCM2711: the audio clock is fixed, 108 MHz, and the rate of the
+    // HSM clock is asked for the log alone. No rate is no reason to give up
+    // HDMI there; the display's EDID, asked next, is.)
+    //
+
+    if (Hsm == 0 && !Hdmi->Vc5) {
         HdmiFree(Hdmi);
         return FALSE;
     }
