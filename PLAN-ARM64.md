@@ -143,6 +143,16 @@ The Pi 4 with fix 3 (the user, 2026-12-15, evening; `DEVDIAG-1.TXT` attached):
 | The unknown device | `ROOT\ARC_HAL\0000`, the HAL's own device (hardware ID `arm64_acpi_up`): it runs, but has no name and the class "Unknown". Needs a name and a class from an INF. | todo |
 | The Remote Desktop faults | Not seen again by the user: kept in the list, not worked on. | parked |
 
+Later reports (the user, 2026-12-15, night):
+
+| Report | What is known | State |
+|---|---|---|
+| Pi 4: SOUND.LOG says "HDMI: HSM clock 0 Hz", "Setting AUTO: output jack" | The driver gave HDMI up at its first question to the VideoCore and played on the jack. Its mailbox call took the first answer in the mailbox for its own; it empties the mailbox first and waits for the answer that names its buffer now (as bcmemmc), and on a BCM2711 a rate of zero no longer ends HDMI (the audio clock is fixed there). `pi4-test/pixp64-pi4-fix4.zip`. Whether a stale answer was the cause on the board is not known: the log line shows the answer now. | built, needs the board |
+| The boards run hot when idle; the firmware shows its temperature warning; a Pi 3B "almost burning" after hours of doing nothing | The ARM64 HAL registers no idle handler with the power manager (the 32-bit HAL does since 2026-11-29: without one the processors of a multiprocessor never leave the polling idle function and run their idle loops at full speed), and since card15 the cores run at their highest clock. A handler is written into `halmisc.c` (HalReportResourceUsage). **In QEMU it does not take effect yet**: the power manager is never asked (no NtPowerInformation of that class is seen during the start), the idle loop still polls. Being looked at. After that: lowering the clock rate with the load, which the user asked for. | open |
+| Ethernet (Pi 4) works when the cable is in at the start, not when it is plugged in later | bcmeth does not report a change of the link to NDIS after its start. Build 2, with the rest of Ethernet. | todo |
+| The firmware's menu has "Start Windows" only after an installation; its countdown of 5 seconds cannot be set | A "Windows XP Setup" entry kept beside it (the setup loader under its own name), and the countdown from config.txt. | todo |
+| The catalog step of an update takes long on a board | 46 seconds in QEMU for a second catalog; minutes on a card. The script of fix 4 says so before it starts. | noted |
+
 A first attempt put the alias into the HAL (as the 32-bit HAL has it): the SD miniport under the 64-bit
 scsiport then stopped the system (0x2E in ScsiPortMoveMemory); taken back, cause not found.
 
