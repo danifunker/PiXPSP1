@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/sxs/sxsinstall.cpp
+#sha256 f3f9a62f889da30bb03e607c0ff71b5f53ddd93501a7d9566e8c8f42a7de28d6
 =1 1 2382
 +// (SMARTTYPE(CAssemblyInstallReferenceInformation) is in sxsinstall.h: the compiler of today leaves a constant
 +// that this file alone defines and does not use out of the object, and sxsuninstall.cpp of the other library takes it)

@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmsynth/dslink.cpp
+#sha256 33ad7230e045cd4172bab405db39a562e058d159ad8284ac54b9f678e4e95b15
 #crlf
 =1 1 1349
 +        &CDSLink::HandleLatency  // PiXP: member pointer with &

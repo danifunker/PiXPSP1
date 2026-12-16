@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/ui/admin/comprop/strfn.h
+#sha256 41ad8da5c8c6be7265f3779113f26cabc123abaf613173def4b2784391bda27d
 =1 1 381
 +    // (and of a list of its own class, by the same: the assignment the compiler would make itself is deleted,
 +    // CObject has none, and a compiler of today chooses that one for m_strlMimeTypes = ...->m_strlMimeTypes)

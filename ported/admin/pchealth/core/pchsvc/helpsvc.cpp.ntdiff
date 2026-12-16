@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/core/pchsvc/helpsvc.cpp
+#sha256 712acb36c2382b1c4f97498922efb0d68c4d988ac1fd7714d81efbdaaed6e823
 #crlf
 =1 1 69
 +    m_svc_Timer    	 ( this, &ServiceHandler_HelpSvc::ServiceShutdownCallback                    ), /* PiXP: the pointer to member written out, as the compiler of today wants it */

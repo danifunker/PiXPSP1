@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/core/crt/sources
+#sha256 4d1b524ce45d268c39333bc674f4d24aab6da6a3b592ab25ab2ef24325d420da
 #crlf
 =1 1 27
 +# (no precompiled header in this build: core.hxx reads the headers of this directory, which are the C run-time internal ones)

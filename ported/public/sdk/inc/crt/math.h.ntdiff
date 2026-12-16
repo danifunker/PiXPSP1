@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/math.h
+#sha256 319f29525bd1c78d64a21e02bf72f35cda3109c1c833f1f9e10cdeca5fd6893c
 #crlf
 =1 1 295
 +#if defined(_M_IA64) || defined(_M_ARM) || defined(_M_ARM64)

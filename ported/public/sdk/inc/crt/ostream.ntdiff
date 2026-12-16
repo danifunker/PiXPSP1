@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/ostream
+#sha256 27938ba5629f303dbdcc55d6b31294780c8d300ecee2c6cac47e7de73a679816
 #crlf
 =1 1 312
 +	const typename _Myos::sentry _Ok(_O);

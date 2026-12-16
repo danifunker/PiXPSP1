@@ -1,4 +1,5 @@
 #ntdiff nt/net/rras/ndis/raspptp/nt/ctdios.h
+#sha256 5144b2b4363491baa23d45f08f0cf9fc67113d9ea0896b482939f42174a2abf0
 #crlf
 =1 1 30
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

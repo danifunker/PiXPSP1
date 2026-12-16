@@ -1,4 +1,5 @@
 #ntdiff ws03/base/fs/rdr2/rdpdr/sys/scardss.cpp
+#sha256 112ccc1c91615ec98be5afc72d22e4570a45bb8e611c29b908422cb8b099722a
 #crlf
 =1 1 159
 +        SrvOpen->Flags |= SRVOPEN_FLAG_DONTUSE_WRITE_CACHEING;

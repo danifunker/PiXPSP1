@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/export/collection.hxx
+#sha256 3aa6ce3931cdf6aebd4e0a0b6956fffb63f52c1b91000435414dc0a6a373885a
 #crlf
 =1 1 379
 +inline typename CInvasiveList< CObject, OffsetOfILE >::CElement* CInvasiveList< CObject, OffsetOfILE >::

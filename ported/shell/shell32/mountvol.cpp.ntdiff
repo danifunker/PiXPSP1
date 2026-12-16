@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/mountvol.cpp
+#sha256 b120e85e73398e763dc4682f4736600fab8b894b524fbed5231a8174544fbc2a
 #crlf
 =1 1 7
 +class CMountedVolume : public IMountedVolume, public IDataObject

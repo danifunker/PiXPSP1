@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/amd64/context.c
+#sha256 2bf236a0335ea8b8d619d790b4f978a1990b3520d991511767d54e8b9d870791
 #crlf
 =1 1 78
 +    // Initialize the processor state: user mode, interrupts enabled.

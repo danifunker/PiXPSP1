@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/windows.h
+#sha256 c5ae461b1a3cbee914eec883ef55bd7dfd3eb287a8f178c0ed71eb3d1b1fb6f1
 #crlf
 =1 1 106
 +#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IX86)

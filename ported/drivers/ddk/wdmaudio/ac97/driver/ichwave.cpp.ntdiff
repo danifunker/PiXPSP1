@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/ddk/wdmaudio/ac97/driver/ichwave.cpp
+#sha256 d7f84de016b6426d54df4557ae403aa8405b517c22bc32106355a78d21f1da7f
 #crlf
 =1 1 1857
 +    // (PiXP: only when the bit is not set yet. GetNewMappings calls here for every batch of mappings while

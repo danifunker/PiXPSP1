@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/misc/securitymanager.cpp
+#sha256 e231d59f40685669c0f62bb110a5fe31b97434d9239dbbc9bcb1a03c3a8d10fc
 #crlf
 =1 1 79
 +			if(SUCCEEDED(Thread_Start( this, &CPCHSecurityManager::ActivateService, NULL ))) /* PiXP: the pointer to member written out, as the compiler of today wants it */

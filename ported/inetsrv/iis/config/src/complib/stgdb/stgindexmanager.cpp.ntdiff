@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgindexmanager.cpp
+#sha256 99566ed331983a3234eb6c824d7cd60f51e11a99e005cf66b9234b8be5746283
 #crlf
 =1 1 784
 +		iHash = (*m_pfnHash)(iHash, pColDef->iType, pbHash, iSize);	// PiXPSP1: four arguments in COM+ 1.5

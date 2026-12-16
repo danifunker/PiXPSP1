@@ -1,4 +1,5 @@
 #ntdiff nt/base/fs/rdr2/inc/rxlog.h
+#sha256 30965ee74ab4a590efd10d93d7aa539b17138fc52e84564efa14e2c30ef184e2
 #crlf
 =1 1 138
 +// PiXP: one definition of each for C++ as well, as the compiler of XP made of them (common data, which C

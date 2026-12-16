@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpdd/noeint.c
+#sha256 24de7403521badbfb9bd428cb22995aa0f9067129971fcc8cb64b7a87f96b495
 =1 1 3649
 +        {
 +        // (ARM64: the field flags are a 32-bit word over the bytes the encoder writes

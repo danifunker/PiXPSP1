@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/bldr/sources.inc
+#sha256 414406154ebf8a08673637f6382dc3836523490afbb2f3f81012a44823e9d19d
 #crlf
 =1 1 41
 +!IF $(IA64) || $(ARM64)

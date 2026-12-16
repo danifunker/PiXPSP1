@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/xml/resource/sources
+#sha256 3182c68ae25376f78838c16f65d98e17135d6dccc19de5e05e27de8e26f28f70
 #crlf
 +TARGETPATH = obj
 +

@@ -1,4 +1,5 @@
 #ntdiff nt/mergedcomponents/setupinfs/games.inx
+#sha256 1a89b29c99d68c09b1c3cd0056fa192457127ad605ee64a5ed479f26a978dd60
 #crlf
 =1 1 23
 +;PiXP: Spider for x86 only (@i) on ARM: no tree has its source (games\spider is named by the dirs of

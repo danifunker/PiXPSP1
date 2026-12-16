@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_basictree.cpp
+#sha256 3889d81568c6b56cb401f4fd98d1b0131fa22a66980543f769524f611cd6cba6
 #crlf
 =1 1 1253
 +            m_Timer.Start( this, &CPCHBehavior_BasicTree::TimerCallback_ScrollIntoView, 100 ); /* PiXP: the pointer to member written out, as the compiler of today wants it */

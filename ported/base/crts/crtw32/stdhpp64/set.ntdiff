@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/stdhpp64/set
+#sha256 3c6a10664a05d62f1c25933da64d82ca3b84268fd1df0c1328639ef4a864d657
 #crlf
 =1 1 27
 +	typedef typename _Imp::size_type size_type;

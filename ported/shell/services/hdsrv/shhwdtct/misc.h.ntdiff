@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/hdsrv/shhwdtct/misc.h
+#sha256 d9080310d66efb63d86b6528d133e341108044bd3feef4f00c15d1cffd246c0f
 #crlf
 =1 1 37
 +#define SHDEVICEEVENTROOT(a) TEXT("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers\\") a

@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/publish/inc/tserrs.w
+#sha256 6038531197e8817f2e852904401638b3a2bedd408b9443ae3e45bf124deccd76
 #crlf
 =1 1 43
 +// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: the client has FIPS set but the server does not know FIPS

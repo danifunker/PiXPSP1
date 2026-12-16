@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/misc/helpcenterexternal_state.cpp
+#sha256 c35627b7a82b118e5510a0bc67e0d90580e7edd3d9eec8a8271186148e6e5cc7
 #crlf
 =1 1 1193
 +                    __MPC_EXIT_IF_METHOD_FAILS(hr, m_DisplayTimer.Start( this, fShowNormal ? &CPCHHelpCenterExternal::TimerCallback_DisplayNormal : &CPCHHelpCenterExternal::TimerCallback_DisplayHTMLHELP, 50 )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

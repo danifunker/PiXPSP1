@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/ui/admin/cnfgprts/ratctl.cpp
+#sha256 64753ece0b101c9d02a02cf0b753749ca3786bf00eb453145238456004a21b5d
 =1 1 309
 +    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
 =1 311 137

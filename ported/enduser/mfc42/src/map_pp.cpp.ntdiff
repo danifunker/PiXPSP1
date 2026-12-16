@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/MAP_PP.CPP
+#sha256 a996f3a1db52f90c49d48d71571b1384f721502a48f9686e258275415aee10c7
 #crlf
 =1 1 49
 +	return ((UINT)(DWORD_PTR)key) >> 4;

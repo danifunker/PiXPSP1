@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/script.h
+#sha256 4b07876accea51c79e495122fb7fd21b4b1770fc41e26972bf89b246acabbe2d
 #crlf
 =1 1 90
 +#elif defined(_ARM64_)

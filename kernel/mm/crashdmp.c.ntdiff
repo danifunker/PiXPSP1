@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/crashdmp.c
+#sha256 388b52b43a3ed021e5b96baa4f2063eeb14e1aabfebeb68a1c915f9052a86db9
 #crlf
 =1 1 338
 +#elif (defined(_AMD64_) || defined(_ARM64_))

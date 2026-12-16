@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/stdhpp64/xstring
+#sha256 c400730bfaa3990526278e5ffcbcbfa9f1c05c2a552b5fb8ba8b9a6ba1a3cfee
 #crlf
 =1 1 19
 +	typedef typename _A::size_type size_type;

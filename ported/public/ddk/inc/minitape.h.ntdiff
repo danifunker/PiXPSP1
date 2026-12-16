@@ -1,4 +1,5 @@
 #ntdiff nt/public/ddk/inc/minitape.h
+#sha256 1ee8c5b3473d7a5e93933f8d2ed8eb31f8cf7fd19b7576138a94935937bc71c9
 #crlf
 =1 1 65
 +#if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))

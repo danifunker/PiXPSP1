@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/printscan/inc/splsetup.h
+#sha256 af6a07d0885a4d18183555f98cb291589cea8b55c379d1616a36731a1e9255fc
 #crlf
 =1 1 39
 +    PlatformAlpha64,

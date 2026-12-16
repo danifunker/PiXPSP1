@@ -1,4 +1,5 @@
 #ntdiff nt/net/tapi/skywalker/termmgr/meterf.h
+#sha256 c911c67ea650f0231a48edfc784a693e8393be1ad74caace78dd348f6c34380d
 #crlf
 =1 1 560
 +    // PiXP: CMediaTerminalFilter, friend of CTMStreamSample, reaches its members through this class too, which inherits it

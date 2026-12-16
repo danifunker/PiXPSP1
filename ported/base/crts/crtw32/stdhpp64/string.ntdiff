@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/stdhpp64/string
+#sha256 f950e6295ccc02044006de8d0b4e189d76cca0008fc5816d82caedffcdceee24
 #crlf
 =1 1 114
 +	const typename _Myis::sentry _Ok(_I);

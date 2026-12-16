@@ -1,4 +1,5 @@
 #ntdiff nt/base/mvdm/vdmdbg/util.c
+#sha256 b42945b528e87601a4a91acbd3709977b7b4c47edf3506021c5e8e17b36fd20b
 #crlf
 =1 1 71
 +                    (LPVOID)(DWORD_PTR)(dwLdtBase+((wSelector&~7))),

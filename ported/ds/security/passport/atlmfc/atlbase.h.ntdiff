@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/passport/atlmfc/atlbase.h
+#sha256 49233e322aef5a561977b631c8416dc0e6f12819904a99a277abe92ba4d45294
 #crlf
 =1 1 172
 +	__declspec(property(get=__GetOuter)) typename T::_ContainingClass* outer;

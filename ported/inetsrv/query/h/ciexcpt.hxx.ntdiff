@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/query/h/ciexcpt.hxx
+#sha256 50d0fa673fecb9cc66356c0b859911274be7aeab1d11b483ed415f3c93630436
 #crlf
 =1 1 152
 +// (not static: the compiler of the port takes no static operator delete, C2323)

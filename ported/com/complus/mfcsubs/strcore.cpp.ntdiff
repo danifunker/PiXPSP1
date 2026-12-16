@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/STRCORE.CPP
+#sha256 5063c9ff84047d3f0e5a2d3077914b566668d26d9c6ff689d1234ca4b8de0a0f
 +//
 +// strcore.cpp: CString of MfcSubs.dll (COM+), VC98\MFC\SRC\STRCORE.CPP of Visual C++ 6.0 (MFC 4.2)
 +// as the x86 MfcSubs.dll of XP SP1 has it (the CString of MFC before Visual C++ 6):

@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d8/tnl/makefile.inc
+#sha256 43b188a0bbb0087920cfbd0cd257e01f84ab9c9d44b68e399f8fd9ec0c857d79
 #crlf
 =1 1 6
 +# PiXP: $(O) is $(_OBJ_DIR)\$(TARGET_DIRECTORY) in makefile.def; the port's pass 0 (make-xplib.sh) asks

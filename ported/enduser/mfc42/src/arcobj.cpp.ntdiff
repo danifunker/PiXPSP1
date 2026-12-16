@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARCOBJ.CPP
+#sha256 7ffe913f2145c1ab4a5d1cd744464f3aee6a5bbfb69ce3c9b23fd7245daaee29
 #crlf
 =1 1 105
 +		(*m_pStoreMap)[(void*)pOb] = (void*)(DWORD_PTR)m_nMapCount++;

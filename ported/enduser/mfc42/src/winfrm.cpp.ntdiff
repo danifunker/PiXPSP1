@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINFRM.CPP
+#sha256 6d5e582a75fba67fd2f2b361bd3dfd25c5f466c51297a25f4d4749224f3bf710
 #crlf
 =1 1 1014
 +void CFrameWnd::OnSysCommand(UINT nID, LPARAM lParam)

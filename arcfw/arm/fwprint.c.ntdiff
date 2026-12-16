@@ -1,4 +1,5 @@
 #ntdiff private/ntos/fw/mips/fwprint.c
+#sha256 3b757fab1da2573f1ca5f4700e99ed7c29e30262478512ca5c02392e2fd7bfd0
 =1 2 10
 +//    This module contains the FW debugging support (the ARM FW\MIPS\FWPRINT.C).
 =1 17 5

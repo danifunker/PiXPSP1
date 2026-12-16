@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/inc/license.h
+#sha256 d1551be1ecaaa641983cf135a9d68536208dfd0c79965d8dc60c3ea1babcd954
 #crlf
 =1 1 378
 +// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks

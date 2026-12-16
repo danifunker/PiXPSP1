@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/amc.cpp
+#sha256 4872fa7e55aa601585a0822c854bcb3f6b59f8e0dfb342b0a2ac02d2aa6c699a
 #crlf
 =1 1 881
 +            sc = GetComObjectEventSource().ScFireEvent( &CComObjectObserver::ScOnDisconnectObjects );

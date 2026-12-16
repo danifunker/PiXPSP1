@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/kd64/ia64/kdtrap.c
+#sha256 56a96a9fdfe51bf7b59c6b4bf113644fb093bddd692df1424cfb5b4e079e17cb
 =1 1 14
 +    ARM64: KD64\IA64\KDTRAP.C as the 32-bit port has it, the arguments of a
 +    debug service in x0-x3 (rtl\arm64\debugstb.asm) and its instruction a

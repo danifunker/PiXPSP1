@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ELEMENTS.H
+#sha256 8e50fa6d1e5e9e736127ad8deb94baf5926cb06d54e578dc133a533fc948bca6
 +//
 +// elements.h: the CString element helpers of the collections of MfcSubs.dll (COM+),
 +// VC98\MFC\SRC\ELEMENTS.H of Visual C++ 6.0 (MFC 4.2) as it is.

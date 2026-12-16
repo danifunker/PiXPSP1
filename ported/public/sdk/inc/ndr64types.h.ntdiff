@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/ndr64types.h
+#sha256 d4e30aeb6a92f07fed5d7de6c6e566deda8ffe97a7bde08156b54f2bef17a76e
 #crlf
 =1 1 58
 +#elif defined(_M_ARM)

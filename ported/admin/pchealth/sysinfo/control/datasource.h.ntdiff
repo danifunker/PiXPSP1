@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sysinfo/control/datasource.h
+#sha256 9cfffa1b1c3b10348190d2ed67a93cb9668f313a1d91c5a3d8acd2e1b44dfaeb
 #crlf
 =1 1 209
 +		catch(COleException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */

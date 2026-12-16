@@ -1,4 +1,5 @@
 #ntdiff nt/base/subsys/sm/sfc/postbuild/src/sfcfiles.c
+#sha256 049ed116f75401a7f07ad1a23062359c1f5d258b8b8bbc2d50b35cace8822943
 #crlf
 =1 1 155
 +#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)

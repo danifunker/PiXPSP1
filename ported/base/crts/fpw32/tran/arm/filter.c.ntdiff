@@ -1,4 +1,6 @@
 #ntdiff private/sdktools/vctools/crt/fpw32/tran/mips/filter.c private/sdktools/vctools/crt/fpw32/tran/i386/filter.c
+#sha256 6c20c4ebd379c6a2fa891d2497caa99ec0d250caadab4adb951fbb134fc6f4fe
+#sha256 bab6874b9237d13489876b5edbbea315ece3d198172126c17cc48441a365cfee
 =1 1 7
 +*       (FPW32\TRAN\MIPS\FILTER.C for ARM).
 =1 11 8

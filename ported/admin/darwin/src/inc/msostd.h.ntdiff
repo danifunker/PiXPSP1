@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/msostd.h
+#sha256 3bf7420506fc378c5b4f22303e2777746b61e41c3946fa671d26832460b9514f
 #crlf
 =1 1 37
 +        #elif defined(_ARM_) || defined(_ARM64_)

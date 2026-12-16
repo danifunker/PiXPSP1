@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/iextag/slidebar.cxx
+#sha256 589c66a2a691c735107e635fcc5adc83ca04bc38b77937e1aa5a310e494590c5
 #crlf
 =1 1 1540
 +    CheckResult( _pSliderThumb->SetMovedCallback((PFN_MOVED) &CSliderBar::MouseMoveCallback)); // PiXP: & and the class for a pointer to member, as C++ requires

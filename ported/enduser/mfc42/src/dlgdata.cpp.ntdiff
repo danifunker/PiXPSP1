@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGDATA.CPP
+#sha256 dc328603f261e03f8c6126571ba4c0ea8e2f256e63d78daa34487b93bec682af
 #crlf
 =1 1 582
 +			int nIDC = (int)GetWindowLongPtr(pDX->m_hWndLastControl, GWLP_ID);

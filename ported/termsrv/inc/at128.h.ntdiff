@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/inc/at128.h
+#sha256 26cbc6f5db0ee921a28e44034bba1d4a20288359eecbbff9d12eb440ae144817
 #crlf
 =1 1 988
 +// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks (XP s default kept beside them)

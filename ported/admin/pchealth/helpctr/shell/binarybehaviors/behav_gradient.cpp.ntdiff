@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_gradient.cpp
+#sha256 be4852a26079a941b8fb26999b5dae3ca38cc64fafe255ad2b9a93b64eb0bd7e
 #crlf
 =1 1 117
 +	__MPC_EXIT_IF_METHOD_FAILS(hr, AttachToEvent( NULL, (CLASS_METHOD)&CPCHBehavior_GRADIENT::onEvent, NULL, &pDisp )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

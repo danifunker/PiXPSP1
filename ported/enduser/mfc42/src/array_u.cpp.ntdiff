@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_U.CPP
+#sha256 76167a8434dd8d35ba10444a3488a42e5c09b910005c3a9be66e476fa4973a79
 #crlf
 =1 1 49
 +void CUIntArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)

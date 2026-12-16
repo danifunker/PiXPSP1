@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/newclient/mstscax/mstscax.dll.manifest
+#sha256 382c670f640dae5bd07f9c68cd35626ec1eb1f17d60a8d4687f6758fd5094abc
 #crlf
 =1 1 10
 +<!-- PiXP: GDI+ of XP, 1.0 (Microsoft.Windows.GdiPlus 1.0.10.0 by the policy of the assembly), where Server 2003 names a 1.1 no XP system has: smart sizing loads gdiplus.dll in this context -->

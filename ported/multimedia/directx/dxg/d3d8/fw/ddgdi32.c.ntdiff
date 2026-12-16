@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d8/fw/ddgdi32.c
+#sha256 231bbf8f3f511db1cf4187b18604fbec0e46e4d98ffcbc0d857f98c12bdc2d0d
 #crlf
 =1 1 12
 +// PiXP: XP compiled this file with the precompiled header ddrawpr.h (PRECOMPILED_INCLUDE of a C library:

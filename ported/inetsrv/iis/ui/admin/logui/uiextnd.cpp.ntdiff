@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/ui/admin/logui/uiextnd.cpp
+#sha256 7c17e24285c8b18f2858909e8fd26c5941a5e405b6f2f5e22fe04b3a2cdba70e
 =1 1 211
 +    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
 =1 213 46

@@ -1,4 +1,5 @@
 #ntdiff nt/net/diagnostics/wmi/dgnet/autoall.h
+#sha256 a3eaa561aaf7983f0c34ca2c29a6e948bee7dd72853fd1357716d71f2542e370
 #crlf
 =1 1 958
 +    auto_handle<T>& m_ah;  // PiXP: a reference is never mutable

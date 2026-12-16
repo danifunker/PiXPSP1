@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntdll/ldrinit.c
+#sha256 6c949b1b5434db91bf8881a53477e14058a7f9cd5b6dc1de3fccd73f887f9716
 #crlf
 =1 1 33
 +extern ULONG LdrpTlsVectorSize;      // (PiXP: the size of a thread's vector, LdrpAddDynamicTls)

@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxport.c
+#sha256 b5fed74bdeda742ceff8bd4eec1b9eaefd2a7146cf827b52d4144d1dc44ecdc1
 +/*++
 =1 4 7
 +    The kernel debugger serial port of the Raspberry Pi 2 HAL (the Jazz HAL

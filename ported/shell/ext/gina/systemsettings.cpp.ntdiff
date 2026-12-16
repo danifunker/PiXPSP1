@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/gina/systemsettings.cpp
+#sha256 ac6a417e8518e0ab2b65c92ae5a5c70187a774f71849b9813d793d328567fa95
 #crlf
 =1 1 856
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too

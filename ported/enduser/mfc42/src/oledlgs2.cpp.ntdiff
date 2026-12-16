@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS2.CPP
+#sha256 df52a36f53f66bb17bcc641a980c6c0bf9e2f16b102bb15930efbb1ed9872e3b
 #crlf
 =1 1 101
 +INT_PTR COleBusyDialog::DoModal()

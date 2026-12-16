@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/notify.c
+#sha256 f275a86834492855321a2090814e5362368a597c8f616031a0840aac7d38655e
 #crlf
 =1 1 59
 +    NOTIFY_POSTSHELL,

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/kernel/winable.c
+#sha256 0116c3e2a6f8679d633f6641ec79ec9b92bd2a3c86296285c92886f0e42571f9
 #crlf
 =1 1 90
 +#if defined(_WIN64) || defined(_ARM_)     // (_ARM_: an x86 process of arm!32, queue.c)

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/core/include/mpc_com.h
+#sha256 d6958204f745cc0d5e6ba2a98259298f71f254fe98f34279ae5fefd97c8c1a8c
 #crlf
 =1 1 1511
 +            /* PiXP: CONNECTION_POINT_ENTRY((*piid)) written out with piid itself: the compiler of today takes _ICPLocator<&(*piid)> for another class than the _ICPLocator<piid> IConnectionPointImpl derives from */

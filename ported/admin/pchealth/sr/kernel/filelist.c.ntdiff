@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sr/kernel/filelist.c
+#sha256 0294e2db10aeb06220b7984dea4f87f62a905076f1a3e96569abcfbaad6ef1e4
 #crlf
 =1 1 2747
 +    WorkItem.Parameter2 = (PVOID)(ULONG_PTR) SecurityInformation;

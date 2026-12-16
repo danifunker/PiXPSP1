@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/render/aaline.cpp
+#sha256 d7e6c42060836e9d1f0775a046694512445a64fecc942687cd7d63e2ced62f87
 #crlf
 =1 1 46
 +    &OnePixelLineDDAAntiAliased::DrawXMajor, 

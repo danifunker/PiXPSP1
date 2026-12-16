@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/duser/engine/base/allocpool.inl
+#sha256 21d501ad4225b9f7e098239e4692c67d91cf5bcaf21cffd451a200fa81cb2c17
 #crlf
 =1 1 27
 +AllocPoolNL<T, cbBlock, heap>::AllocPoolNL()

@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/video/ms/cirrus/disp/driver.h
+#sha256 c9f1318d60adb92e2885b187ad546da341ae69424c3a8b372fd5a3a1e78de2e8
 #crlf
 =1 1 817
 +#if defined(_X86_) || defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))

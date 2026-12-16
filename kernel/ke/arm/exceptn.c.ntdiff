@@ -1,4 +1,7 @@
 #ntdiff private/ntos/ke/mips/exceptn.c private/ntos/ke/alpha/exceptn.c private/ntos/ke/ppc/exceptn.c
+#sha256 5f55e83fd621438122a98737f864843e31000b99fccfe0004a790f1ef119d9a3
+#sha256 88dfcbd1ad706bc2aa36b418cf31c8c37d6fa7743e64026ca6076ef27e3a803f
+#sha256 639c15b5cc5336269118d442860f1c2b43f1b42e68d372ce2f57cb3f3d5d4ac0
 =1 1 13
 +    ARM port of KE/MIPS/EXCEPTN.C. A breakpoint exception carries the
 +    breakpoint code in its first parameter (ke\trapc.c), as the MIPS break

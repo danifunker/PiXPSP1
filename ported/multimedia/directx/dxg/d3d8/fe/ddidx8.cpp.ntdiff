@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d8/fe/ddidx8.cpp
+#sha256 307ee93d923f505d04aea26a6fd8c729c073dd953e4f62635068c1fac778fbb9
 #crlf
 =1 1 1994
 +        m_pfnProcessPrimitive = &CD3DDDIDX6::ProcessPointSprites; // PiXP: & of the member (C3867)

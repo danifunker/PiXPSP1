@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/lib/arcdisk.c
+#sha256 50115b3a776a6ea4af2c1175905eedb8b15944d258d3dfef7d8ecf9fdf67a437
 =1 1 33
 +#if defined(_ARM64_)
 +#include "bldrarm64.h"

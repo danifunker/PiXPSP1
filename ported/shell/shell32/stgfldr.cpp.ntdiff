@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/stgfldr.cpp
+#sha256 4ba239eca48752ae3cfb7d9012ac0e6d7fe523c3901d944a1d18caf4603b6f27
 #crlf
 =1 1 66
 +class CStgFolder : public CAggregatedUnknown, public IShellFolder2, public IPersistFolder3, public IShellFolderViewCB, public IStorage, public IPersistStorage

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/fondrv/vtfd/fdquery.c
+#sha256 8c830d509a0fcea7cce2374d3bbe6859cf5716f95404558ccd52b24d89af1b28
 #crlf
 =1 1 52
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)

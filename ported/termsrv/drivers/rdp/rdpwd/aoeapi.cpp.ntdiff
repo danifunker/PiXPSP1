@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpwd/aoeapi.cpp
+#sha256 4187fbacdb383f440522913fb9f86c2ec313f0c851314d947ed9eb1618417429
 #crlf
 =1 1 211
 +            &ShareClass::OEEnumOrdersCaps);

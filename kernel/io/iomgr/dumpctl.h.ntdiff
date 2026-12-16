@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/io/iomgr/dumpctl.h
+#sha256 1fb28d8f487d406083a3ddf8d8e4b14e2688d38e44b6e34d48d0bcb62e246507
 =1 1 80
 +#elif defined(_ARM_)
 +

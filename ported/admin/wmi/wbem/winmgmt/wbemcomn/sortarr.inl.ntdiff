@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/winmgmt/wbemcomn/sortarr.inl
+#sha256 3ff4fd58c059a6f202d79018503c7fa902b6243bfde261cf6e8ab703b6b1c36f
 #crlf
 =1 1 112
 +typename CSmartSortedArray<TKey, TEl, TManager, TComparer>::TIterator 

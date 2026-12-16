@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/nodemgr/scoptree.cpp
+#sha256 2438e46bb8975ccdb0a956ab6da754189968b9b098a7bd961f87de742c33e628
 #crlf
 =1 1 84
 +typedef CMMCNewEnumImpl<_CSnapIns, CScopeTree::CSnapIns_Positon, CScopeTree> CSnapIns;   // (the tied object named: its typedef in _CSnapIns is protected)

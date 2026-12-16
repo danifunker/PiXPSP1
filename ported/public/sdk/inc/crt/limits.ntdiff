@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/limits
+#sha256 541837a327b279c8fe6bafea0989f160bfb72b361a980df21e46cbd50ee5b371
 #crlf
 =1 1 20
 +// PiXP: template<> before each explicit specialization (C++ of today)

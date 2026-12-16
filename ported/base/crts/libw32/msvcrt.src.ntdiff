@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/libw32/msvcrt.src
+#sha256 fb89caef20d3bc08f8bb6ccd8a26d651989cd4b9d4c9e00f146ea33c1ce3707d
 =1 1 12
 +#if defined(_M_ARM) || defined(_ARM_)
 +; PiXP: as for x86, the member functions by the calling convention of ARM

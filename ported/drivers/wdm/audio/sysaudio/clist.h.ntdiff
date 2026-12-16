@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/sysaudio/clist.h
+#sha256 cbb2a62dee2184c142f522c21f70b1595d455ee95da92378a8212448c8abfd3b
 #crlf
 =1 1 677
 +	ListSingleDestroy::EnumerateList(&TYPE::Destroy);

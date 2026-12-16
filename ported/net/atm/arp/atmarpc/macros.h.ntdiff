@@ -1,4 +1,5 @@
 #ntdiff nt/net/atm/arp/atmarpc/macros.h
+#sha256 966ba76e9c95c534408a277543958b08c2697af40ce41525b82a230256324fc6
 #crlf
 =1 1 1151
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

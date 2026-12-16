@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/oobe/msobcomm/refdial.cpp
+#sha256 0a9cf527051ab9fcdf0551dfe03435cb9703fba8e8f9248a1cc7702a1ed39104
 #crlf
 =1 1 4082
 +        DWORD_PTR dwConnection = 0;     // (the port) the connection is a DWORD_PTR in wininet.h

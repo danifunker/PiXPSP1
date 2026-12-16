@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/base/lsa/netclient/sources
+#sha256 378e13a21014efb55538b496efde2a3855131dddc003d7588ba1fc5652c1d212
 #crlf
 =1 1 53
 +SOURCES= credapi.c

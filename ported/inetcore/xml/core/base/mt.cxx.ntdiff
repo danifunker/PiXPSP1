@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/core/base/mt.cxx
+#sha256 1f5b8306e70a14ed1cf0f7dbf9fc0088de146078b2fd55b299ab3fdb0624c0ad
 #crlf
 +#pragma warning(disable:4296)   // (a comparison of an unsigned count with zero, kept as the source has it: an error by the warning.h of the XP tree)
 =1 1 903

@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARCCORE.CPP
+#sha256 e0a7e42b32ee578bb236cf99b035aa5a68649a4aa9e7a75af735a91bd4b2eddd
 #crlf
 =1 1 63
 +CArchive& CArchive::operator<<(ULONGLONG f)

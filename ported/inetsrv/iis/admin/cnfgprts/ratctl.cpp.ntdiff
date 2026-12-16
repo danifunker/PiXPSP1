@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/admin/cnfgprts/ratctl.cpp
+#sha256 6f6ed6599bd69f89880875214facd9dc4cdd063317be28f269cfbbdfbdd4bd6e
 #crlf
 =1 1 304
 +    catch ( CException & e )    // (the port: by reference; its compiler does not catch a CException by value, C2316)

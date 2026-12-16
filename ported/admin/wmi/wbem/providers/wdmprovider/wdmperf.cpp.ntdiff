@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/providers/wdmprovider/wdmperf.cpp
+#sha256 5b728b94092e61750df11297552c91157851df676c248cc38b16e55f742a2cbe
 #crlf
 =1 1 21
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

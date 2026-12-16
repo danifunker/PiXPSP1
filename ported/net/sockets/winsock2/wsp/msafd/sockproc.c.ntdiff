@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/sockproc.c
+#sha256 1323ace7d6431d08968c547fc38ca862e1d6c5885378d3466a4415a4cfe506d3
 #crlf
 =1 1 379
 +    // Get the context of the socket from AFD. (The AFD of Windows XP has no

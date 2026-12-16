@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/amcview.cpp
+#sha256 cbb962df7cdf7ce536e6753fd3e515e3b2e6d107ad5649e830f6af3d004e80c0
 #crlf
 =1 1 163
 +        sc = ScFireEvent(&CAMCViewObserver::ScOnResultSelectionChange, this);

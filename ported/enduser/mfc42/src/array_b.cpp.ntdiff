@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_B.CPP
+#sha256 2d8d48249f7107d7308cf2b5bbee294c5702c1091bd5c2930f330b5e89032428
 #crlf
 =1 1 49
 +void CByteArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)

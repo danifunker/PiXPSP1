@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbcci/aprikey.cpp
+#sha256 f1f7ac63bd434fc4c96ba0e5687de38e3f941981779fa3f502957269e791e781
 #crlf
 =1 1 56
 +                                                               &CAbstractKeyPair::PrivateKey,

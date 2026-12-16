@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/termsrv/inc/rdschan_i.c
+#sha256 31785bca171d41f94a9ef164bac05bc13dc8f5b81e77fe46eea182d281f0bad0
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

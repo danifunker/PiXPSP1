@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/utils/stringpool.cpp
+#sha256 4dc75d6fe2c82108a7d79f358a63af72bc856581cb728fedbdef738e6f3c9761
 #crlf
 =1 1 334
 +    m_dequeEntryClumps.Clear<CStringPool>(this, &CStringPool::ClearDequeEntry);

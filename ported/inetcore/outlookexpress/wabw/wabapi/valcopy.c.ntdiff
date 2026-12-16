@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/wabw/wabapi/valcopy.c
+#sha256 7bc5c0ff2f5f1f67b68a780b5b76a5399e8c0b86591e2677d5cb920b656b16ea
 #crlf
 =1 1 24
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)

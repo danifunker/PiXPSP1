@@ -1,4 +1,7 @@
 #ntdiff private/ntos/fw/mips/fwio.c private/ntos/fw/alpha/fwio.c private/ntos/fw/mips/jzcommon.c
+#sha256 31811ab4a952789d408a8432625de3d98fe081ab97ccf829641bed60a6121fc6
+#sha256 a12e68240eec3f929c1f74f353d9b98f6ecede213a22826dc7feb3400b5ebb85
+#sha256 6c791ff823f8fd409054562ed2547eed9a9ea87cf98a3854f37c0b66a5c4e027
 =1 1 10
 +    This module implements the ARC firmware I/O operations for the Raspberry
 +    Pi 2 (the ARM FW\MIPS\FWIO.C).

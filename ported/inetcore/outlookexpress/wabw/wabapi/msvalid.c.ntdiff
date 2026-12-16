@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/wabw/wabapi/msvalid.c
+#sha256 cd5f8661cd11aea74342dc58e5b83c5468f342a375a1ad6e72d6f906a63ed30a
 #crlf
 =1 1 52
 +#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_) || defined( WIN16 )

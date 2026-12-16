@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dinput/dx7/dll/dinputi.h
+#sha256 5d78c3c9c645d223d3b91b07a2eca77ab97a7381480e33340a85129323907956
 #crlf
 =1 1 295
 +#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))

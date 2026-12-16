@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/appel/utils/ipc.cpp
+#sha256 642875a34248e35c372711c2e0fbc5f679c723f704a5811c8d0b6647090f3392
 #crlf
 =1 1 132
 +    DWORD_PTR * p = packet->GetParams();

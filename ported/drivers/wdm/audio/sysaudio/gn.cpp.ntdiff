@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/sysaudio/gn.cpp
+#sha256 e81eccd7d3bce8154b900a6602c2f67a1f9fbf7b8c8e2a5b8d6f088342efba56
 #crlf
 =1 1 80
 +	lstStartNode.EnumerateList(&CStartNode::RemoveBypassPaths, this);

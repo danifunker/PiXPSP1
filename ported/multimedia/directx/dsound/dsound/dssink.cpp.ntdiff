@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dsound/dsound/dssink.cpp
+#sha256 a9ee1550d6e59dc904ce21fb199ff265af1409167a2ee7edeac31c578914135d
 #crlf
 =1 1 2417
 +    m_aProperty[0].pfnHandler = &CImpSinkKsControl::HandleLatency;  // PiXP: member pointer with &

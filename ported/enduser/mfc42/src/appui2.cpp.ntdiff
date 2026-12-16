@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/APPUI2.CPP
+#sha256 6802c6c2dac9413e275a68f1a6363689e3f982686d7b4617fea100c901382dc8
 #crlf
 =1 1 60
 +		m_pCmdInfo = (CCommandLineInfo*)(INT_PTR)m_nCmdShow;

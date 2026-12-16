@@ -1,4 +1,5 @@
 #ntdiff nt/base/fs/utils/untfs/inc/indxbuff.hxx
+#sha256 9aa0bd8f36f77134fd6e9cbecb70d8dbddd199e8fb911e7dc6527f1aea5af5ac
 #crlf
 =1 1 37
 +    // (the three private members of NTFS_INDEX_TREE that were friends here, which the C++ of today

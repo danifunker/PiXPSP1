@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/async.cxx
+#sha256 94a9266dfefbdd35a3603c78d6276b288fd7052cbb57e1d385bb9f0c5b78d68f
 #crlf
 =1 1 639
 +                            #if defined(_IA64_) || defined(_ARM64_)

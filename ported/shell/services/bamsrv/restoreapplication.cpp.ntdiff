@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/bamsrv/restoreapplication.cpp
+#sha256 c1133ef2a9c097cc479d806d8ab3758b02a0a982052de52ce68fe91d35997b01
 #crlf
 =1 1 12
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too

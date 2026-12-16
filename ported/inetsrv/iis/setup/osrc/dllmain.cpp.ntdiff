@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/setup/osrc/dllmain.cpp
+#sha256 206cf0988e8eda4e41e7ac6998a658855c19a873bf5ba3fdf69519c1007a72a7
 #crlf
 =1 1 34
 +// (ARM: 20 TCHARs are too few for "iis_www_vdir_printers", 22 with its NUL, which OcEntry copies here;

@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/termsrv/inc/sessmgr_i.c
+#sha256 9ea1e4e48145af716a14d40c64fcb1f0eb171963927de87b4e1c5c186413e63c
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

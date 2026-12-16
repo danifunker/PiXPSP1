@@ -1,4 +1,5 @@
 #ntdiff nt/base/fsrec/fs_rec.c
+#sha256 5cad2ca11c7523cda59ff29547136acc43bb49a6fde12ef4a7511a62e7e8ef15
 =1 1 199
 +    //
 +    // exFAT: the driver of the port (base\fs\exfat), loaded when a volume has its boot sector.

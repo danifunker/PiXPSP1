@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbcsp/procedural.h
+#sha256 aa89e4e1e5983777750536c60b51ae1db57d81cc6ee83e79b502fc8e707a0880
 #crlf
 =1 1 32
 +    : public UnaryProcedure<typename BinaryProc::first_argument_type>

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_tree.cpp
+#sha256 e56ffdb127219a44411a39b9cabe5e480eb3d14b95425a7adc7122ea6555250b
 #crlf
 =1 1 317
 +    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHBehavior_TREE::RefreshThread, this )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

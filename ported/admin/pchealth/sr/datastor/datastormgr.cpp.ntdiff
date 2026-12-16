@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sr/datastor/datastormgr.cpp
+#sha256 bc86f2b27669f0266254f65ea8bfcd00e51039f829363b32c09bfd784d7a1473
 #crlf
 =1 1 1473
 +    dwErr = ForAllDrives (&CDataStore::SaveDataStore, (LONG_PTR) hFile); /* PiXP: the pointer to member written out, as the compiler of today wants it */

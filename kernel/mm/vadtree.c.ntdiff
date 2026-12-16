@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/vadtree.c
+#sha256 837d1ea525cc576176607f43b35377900662d61708d4ae32b9f527e237f66843
 #crlf
 =1 1 579
 +#if defined(_ARM64_)

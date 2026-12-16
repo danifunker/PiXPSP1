@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/streambuf
+#sha256 990eda6318501d68903f18e2d0925d4df77c8d4658d342f6f456e4190440cad1
 #crlf
 =1 1 23
 +	typedef typename _Tr::int_type int_type;

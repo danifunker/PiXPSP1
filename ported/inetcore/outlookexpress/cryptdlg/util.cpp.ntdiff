@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/cryptdlg/util.cpp
+#sha256 79e70c5d9f01a8f173dd9b1b3a4f3bcfb8f4afe8a218123ac027f06c7badea5d
 #crlf
 =1 1 9
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)

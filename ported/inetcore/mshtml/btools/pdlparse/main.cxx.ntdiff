@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/btools/pdlparse/main.cxx
+#sha256 835991113193122c31baa0878add6499617ad494a348d5a348224f8c1fc04f85
 #crlf
 =1 1 202
 +        if ( !fgets ( szLineBuffer, nMaxLen, stdin )  ) // (PiXP: gets is gone from the C run-time; the newline is stripped below)

@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/site/text/linesrv.cxx
+#sha256 c71cc2ab3cd5fe8403b92305ffbad34edfbd0218186918e502c105b0e89836dd
 #crlf
 +// PiXP: a stray backslash before the first line of the tree's file taken out
 +/*

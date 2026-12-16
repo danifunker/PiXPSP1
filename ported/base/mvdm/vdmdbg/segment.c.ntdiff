@@ -1,4 +1,5 @@
 #ntdiff nt/base/mvdm/vdmdbg/segment.c
+#sha256 07e6b80e10f3367cef4d111d3afd5cbe22e7001f3af642c507a04d4b59b8e0ca
 #crlf
 =1 1 326
 +                          (LPVOID)(DWORD_PTR)lpdw[2],

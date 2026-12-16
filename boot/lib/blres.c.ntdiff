@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/lib/blres.c
+#sha256 c81ae63015c538861e60056c3feee941938e1e70f3a7378f62bf73f6341bbae2
 #crlf
 =1 1 74
 +#if(defined(_IA64_) || defined(_ARM64_))

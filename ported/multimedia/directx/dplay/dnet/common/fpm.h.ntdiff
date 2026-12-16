@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dplay/dnet/common/fpm.h
+#sha256 1f5e35815ce00c3fd20f65fd8d2268b8b58e94af459f641bb5d7ed45bb364d49
 #crlf
 =1 1 53
 +// PiXP: a pointer to a function takes no default argument (C++ of today): the pointer in a

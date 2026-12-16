@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/deskfldr.cpp
+#sha256 60a4bbd8312da2070d4e07bdacd83d7d0a47a28b63422b5e1ae5d695e6346df6
 #crlf
 =1 1 287
 +class CDesktopFolder : public CObjectWithSite

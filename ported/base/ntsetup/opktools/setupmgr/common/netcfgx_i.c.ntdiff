@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/opktools/setupmgr/common/netcfgx_i.c
+#sha256 6c6e70edf3fe77b9b002f1a0a93ffd161b3124e1b45eae9dfadf0cc9f158c710
 #crlf
 =1 1 33
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

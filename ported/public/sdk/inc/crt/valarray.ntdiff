@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/valarray
+#sha256 61ffb9b26201211fddea816d6630747bf50655830ab02ab5bcf66e8a860ed102
 #crlf
 =1 1 871
 +	valarray<_Ty> typename valarray<_Ty>::operator[](slice _Sl) const

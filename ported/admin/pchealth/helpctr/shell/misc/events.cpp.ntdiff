@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/misc/events.cpp
+#sha256 aafe6a55d44bfe01fafe13d251634a4f6ff3b388cdce88466a12c8b1f019e0dc
 #crlf
 =1 1 929
 +        m_TimerExpire.Start( this, (HRESULT (CPCHWebBrowserEvents::*)(VARIANT))&CPCHWebBrowserEvents::OnTimer, 2000 ); /* PiXP: the pointer to member written out, as the compiler of today wants it */

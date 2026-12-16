@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/callframe/callframe.cpp
+#sha256 30f9cac3777a73d2abcf7a8d5ed21903b60fec30f2489ad2108de372219f74bf
 #crlf
 =1 1 923
 +#if defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)

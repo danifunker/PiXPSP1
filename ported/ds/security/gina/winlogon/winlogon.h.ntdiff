@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/winlogon.h
+#sha256 b7b5e3590e029330c2a08675de3021493f28e7591cdb4def5fc10c75c1f0754e
 #crlf
 =1 1 164
 +// PiXP: the two events of a session that XP has and Windows 2000 had not; the termsrv notify package of

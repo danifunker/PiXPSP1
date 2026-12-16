@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/syssetup/afpnp.c
+#sha256 c6665acffa675ef3a7dcbf56315c522c73b3830213a5cbd8e7aca857c09646cf
 #crlf
 =1 1 327
 +#elif defined _ARM64_

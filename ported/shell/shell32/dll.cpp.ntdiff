@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/dll.cpp
+#sha256 aefa482f4baa92d035f5374b6863401d4574b0ddb81b1cbcd69955b71e256d33
 =1 1 21
 +// ARM: webfldrs.msi is the Web Folders of Office, x86 code with no source in any tree. It is not
 +// installed until the system can run x86 code (GAPS.md).

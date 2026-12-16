@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/dshow/filters/core/filgraph/filgraph/mapper.cpp
+#sha256 041b943ab79d9fc7db7b3240677e7ffc2ada6433a2c5150330d8448d308f718d
 #crlf
 =1 1 3994
 +    const REGFILTER2 *prf2 = prf2_nc;    // PiXP: was a reference to the parameter (const REGFILTER2 *&), which the compiler of today refuses (C2440); the parameter is not used again

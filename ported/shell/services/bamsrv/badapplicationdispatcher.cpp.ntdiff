@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/bamsrv/badapplicationdispatcher.cpp
+#sha256 87b814aa9a944ce937e30f4a1ecc9cf2e9d5aa896706411ac06de60b58180348
 #crlf
 =1 1 12
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/netcrawl.cpp
+#sha256 d6e155821c46269f4c54e61387bcfb39438ebe6282dc7a8a1bb7b6a8e05e6f6a
 #crlf
 =1 1 15
 +class CWorkgroupCrawler : public INetCrawler, public IPersistPropertyBag

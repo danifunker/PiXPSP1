@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/contextmenu.h
+#sha256 9a9311f724ffb809efad286e8f76c1e4e09ec5b199a7ff6474daa6b3f04f3453
 #crlf
 =1 1 20
 +class CContextMenuForwarder : public IContextMenu3, public IObjectWithSite

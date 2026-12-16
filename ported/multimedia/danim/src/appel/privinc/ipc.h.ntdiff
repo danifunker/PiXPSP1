@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/appel/privinc/ipc.h
+#sha256 26b53893657df1d78c3a2b2b6c1d0ac6cedcb56c006d62c8edb12f273392ee8a
 #crlf
 =1 1 89
 +            DWORD size = (DWORD)(s + (sizeof(DWORD_PTR) * dwNumParams));

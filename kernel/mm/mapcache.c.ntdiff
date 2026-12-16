@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/mapcache.c
+#sha256 47f76c62403a21bfeb565e8898b23bcdd0bfcdc2507d83f46ff5dc4ca87d6265
 =1 1 1678
 +#if defined (_WIN64) || defined (_ARM_)
 =1 1680 456

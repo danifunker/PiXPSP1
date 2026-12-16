@@ -1,4 +1,5 @@
 #ntdiff nt/tools/makefile.plt
+#sha256 9236c4deb4cde134a9c03ad0cba70b1f001120f28b43e163ecef931bd62bb86c
 #crlf
 =1 1 303
 +# ARM (ARMv7-A, Thumb-2): the Raspberry Pi port

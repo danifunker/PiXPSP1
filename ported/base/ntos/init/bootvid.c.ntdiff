@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/init/bootvid.c
+#sha256 7813f0ad367889ba37e434964806fff284ddd35c02826b915f18a3e276cd7f24
 #crlf
 =1 1 75
 +// (init.c has InbvDriverInitialize load 18 resources: 15 entries had the last three written past the

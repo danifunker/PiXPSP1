@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/inc/ke.h
+#sha256 d85a6499bc5a1b09820bf3643ce202c51429ac03a86b055d07106aafcfe23f3c
 =1 1 795
 +#if defined(_ALPHA_) ||(defined(_ARM_) || defined(_ARM64_))
 =1 797 1711

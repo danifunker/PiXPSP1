@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/core/xmlbase.cpp
+#sha256 b653d698c9d7095fb3dc6f6b4c84476cd38b004d5bc5e6e7784f3536f9247864
 #crlf
 =1 1 2662
 +    LPCOLESTR pInput = bstrSource;   // (LPCOLESTR, as decode takes it by reference)

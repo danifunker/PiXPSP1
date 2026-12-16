@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/w3/server/ptable.cxx
+#sha256 1b063a81f2bacf967155c95cb64aded79e8009915fcba38390833a28454c1b98
 =1 1 468
 +            pWamInfo->FInProcess()   // (the call: XP has the name of the member alone, which no compiler of today takes)
 =1 470 418

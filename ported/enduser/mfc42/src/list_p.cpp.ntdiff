@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/LIST_P.CPP
+#sha256 b191e14eed186055c62641fc351c56c09be942fd8aa7fc49c0c8de0416ab930b
 #crlf
 =1 1 322
 +POSITION CPtrList::FindIndex(INT_PTR nIndex) const

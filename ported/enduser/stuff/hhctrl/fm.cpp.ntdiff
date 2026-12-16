@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/hhctrl/fm.cpp
+#sha256 93d10df350b3ff108927c3f1aeefaaf2d21a7b97aa4d4221a1aa85839e4c388d
 #crlf
 =1 1 466
 +                ofn.lpfnHook = (LPOFNHOOKPROC) BrowseDialogProc;  // PiXP: DWORD_PTR and the UINT_PTR of LPOFNHOOKPROC are two types on ARM

@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/stdcpp64/dlldef.cpp
+#sha256 5aa60c8ddec7853fca40962613a65f525d78438386b505c9095e36cc0e51fdd8
 #crlf
 =1 1 393
 +// (the compiler of today: these members are instantiated, of the definition in <xstring>, with the

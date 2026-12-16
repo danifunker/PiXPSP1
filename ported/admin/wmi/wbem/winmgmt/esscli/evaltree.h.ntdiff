@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/winmgmt/esscli/evaltree.h
+#sha256 193e0017e1bc2fb61319be7120e819883c0801ab542848075b28305d2352f518
 #crlf
 =1 1 870
 +    typedef typename TTestPointArray::TIterator TTestPointIterator;

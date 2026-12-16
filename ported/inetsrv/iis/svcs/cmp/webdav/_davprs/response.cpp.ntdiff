@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/cmp/webdav/_davprs/response.cpp
+#sha256 5911ca13b5053513504685ac428bc89a52adc251c9ab05fe766b5079744d7f5b
 #crlf
 =1 1 2053
 +	m_pfnTransmitMethod(&CTransmitter::TransmitNothing)

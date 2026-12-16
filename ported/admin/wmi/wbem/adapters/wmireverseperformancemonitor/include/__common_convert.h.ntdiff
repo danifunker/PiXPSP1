@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/adapters/wmireverseperformancemonitor/include/__common_convert.h
+#sha256 d6231ef66a544199fe7e8f5893b1f2f0b90f86e82104fa1d6ca791a8bfb855a2
 #crlf
 =1 1 56
 +	static void SetStringCopy ( LPWSTR& wszDest, LPCWSTR wsz )

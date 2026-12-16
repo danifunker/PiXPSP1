@@ -1,4 +1,5 @@
 #ntdiff nt/windows/richedit/re30/_dispml.h
+#sha256 bc25a9104c1ca112bea3d0b73c10bf37857ef27b9908edd855f689556a68a47f
 #crlf
 =1 1 28
 +	// (the member is private in CTxtEdit, which the compiler of today will not have named here: the class)

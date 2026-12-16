@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/ui/admin/cnfgprts/appsctl.cpp
+#sha256 a962925131673f88b73bafbae18802cd47373a9a353685f5f6d5f05e575f530c
 =1 1 322
 +    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
 =1 324 219

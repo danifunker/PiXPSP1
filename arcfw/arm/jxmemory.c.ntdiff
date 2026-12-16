@@ -1,4 +1,6 @@
 #ntdiff private/ntos/fw/mips/jxmemory.c private/ntos/fw/alpha/jensen/alpha/jxmemory.c
+#sha256 4c424cd26c9c18dff985eec531e279672f1b25754c27cafccfea06dc596f1ff7
+#sha256 8f1f05321f7565534b6df6a773d7b78588e54fc1b93cf890434916a33f572b22
 =1 3 11
 +    for the Raspberry Pi 2 (the ARM FW\MIPS\JXMEMORY.C).
 +

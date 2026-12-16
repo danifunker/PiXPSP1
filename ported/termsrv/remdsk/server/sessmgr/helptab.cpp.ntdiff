@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/remdsk/server/sessmgr/helptab.cpp
+#sha256 589ed2fd662e188c0e01d7bf63d846c98192f90344eada75bd619df297abd0f1
 #crlf
 =1 1 65
 +        if( m_EntryStatus.operator==( REGVALUE_HELPSESSION_ENTRY_DELETED ) )   // PiXP: the member, which the free operators of helptab.h make ambiguous to a compiler of today (the same comparison)

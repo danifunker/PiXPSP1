@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/gina/userenv/rsop/diagprov.cpp
+#sha256 6d4a350d92d4ebcef0f35f8604baa97b36342832f1e3515095c949e6510f152a
 #crlf
 =1 1 756
 +        xszUserAccount = GetUserAccountName(vUserSid.vt == VT_NULL ? (LPTSTR)xszSidString : (LPTSTR)vUserSid.bstrVal);

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/shpif.cpp
+#sha256 4b1eb31f6d9ddd49a07605cc4a0e03bb4cf588e09cf001fe63b199ff6d3911cc
 #crlf
 =1 1 17
 +class PifFile : public IShellExtInit, public IExtractIcon, public IPersistFile

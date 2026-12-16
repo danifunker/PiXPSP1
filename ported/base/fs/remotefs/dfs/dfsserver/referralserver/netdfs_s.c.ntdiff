@@ -1,4 +1,5 @@
 #ntdiff nt/base/fs/remotefs/dfs/dfsserver/referralserver/netdfs_s.c
+#sha256 701706d2abaf2aa9c34d122ef63482a11298a695d33564ed99f64ea1bc04337f
 #crlf
 =1 1 17
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/setup/ieak5/ieakeng/utils.h
+#sha256 c52e1564a86fd5a28c1f552d3800854aeceeb14a0d173e720ae591d4523232b8
 #crlf
 =1 1 8
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)

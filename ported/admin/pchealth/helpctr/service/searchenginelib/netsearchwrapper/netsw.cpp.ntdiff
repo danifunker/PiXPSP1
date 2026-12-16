@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/service/searchenginelib/netsearchwrapper/netsw.cpp
+#sha256 4afbeab124590b2dd5a82464a19513219fc3f0e933e53776d7f4aa264995546f
 #crlf
 =1 1 402
 +    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &SearchEngine::WrapperNetSearch::ExecQuery, NULL ) ); /* PiXP: the pointer to member written out, as the compiler of today wants it */

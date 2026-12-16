@@ -1,4 +1,5 @@
 #ntdiff nt/admin/burnslib/inc/utility.hpp
+#sha256 b10150deacfba41b50d6bd4958d3c7ddf9cbb7021e0be669fb1f234b91fcd2c1
 #crlf
 =1 1 59
 +push_back_unique(Container& c, const typename Container::value_type& value)  // PiXP: typename

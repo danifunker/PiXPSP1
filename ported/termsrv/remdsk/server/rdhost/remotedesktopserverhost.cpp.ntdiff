@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/remdsk/server/rdhost/remotedesktopserverhost.cpp
+#sha256 93a6a6728f0c25e4c8a6eb55a6d571b7b8f82ecde7dda8165185e28b7420fd44
 #crlf
 =1 1 35
 +// PiXP: before the precompiled header, which the compiler skipped (/Yu stdafx.h): #include <RemoteDesktop.h>

@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgdef.h
+#sha256 d8a6d26339d11b2764f593cf154a3c257ffd0ba93810eb4e4f04600c30544caa
 #crlf
 =1 1 27
 +// PiXPSP1: four arguments in COM+ 1.5 (see TableHash in StgDatabase.cpp)

@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d8/fw/enum.cpp
+#sha256 2aff44bc4dadffee0ba0ad960098b2190679f2d6c1fbf49f7035819ab8dda407
 #crlf
 =1 1 1768
 +    // PiXP: the device of the port, where the display driver accelerates nothing (enum.hpp)

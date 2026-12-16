@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsock32/gethost.c
+#sha256 a120e2f72c706855bd8f33fe4f8426111620585ed5d416fbde5deb2ba58f765f
 #crlf
 =1 1 577
 +            if ( pipAddresses->AddrArray[i] != 0 )

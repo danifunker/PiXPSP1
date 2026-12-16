@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dsound/dsound/rfcircvec.inl
+#sha256 7f26a61702b0d7d041f2d836899ca2df041513463ebb61b2e4441d91f590a622
 #crlf
 =1 1 160
 +	WriteLoop(rhs, &CRfCircVec::LIFORead);  // PiXP: member pointer with &

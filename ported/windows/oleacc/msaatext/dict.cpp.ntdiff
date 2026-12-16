@@ -1,4 +1,5 @@
 #ntdiff nt/windows/oleacc/msaatext/dict.cpp
+#sha256 50f9be796af712e05cab43930dd25cfc146cb7b429da2ceef0c69260e53daa84
 #crlf
 =1 1 21
 +// PiXP: &CDict::member for the conversion methods, as a newer compiler wants a pointer to member

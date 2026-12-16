@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/inc/at120ex.h
+#sha256 2a0e3a433be97e4327c2a285a1f34409fa47971f3bac8bfe6f8783e65b97fbf2
 #crlf
 =1 1 130
 +// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: licensing packets encrypted from the server to the client

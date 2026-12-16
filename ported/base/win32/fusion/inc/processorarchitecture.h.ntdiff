@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/inc/processorarchitecture.h
+#sha256 b58687e093d8238f9bf023dd5b62c60e0966c383fd9482ea7b5d00159859ceea
 #crlf
 =1 1 12
 +#elif defined(_ARM64_)

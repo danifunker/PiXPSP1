@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/ldrreloc.c
+#sha256 ce1fd56671ac4343ee8206d9d725a05a9ea263660c6db2bf4848ddf7b239f29a
 =1 1 100
 +#if defined(_ARM_)
 +

@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/atl21/atlcom.h
+#sha256 f99309357bb1e43cee0365db17c64f06c187efa492458c939ed99b8e6059ce2d
 #crlf
 =1 1 512
 +	typedef typename _ThreadModel::AutoCriticalSection _CritSec;

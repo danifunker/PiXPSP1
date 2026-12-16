@@ -1,4 +1,7 @@
 #ntdiff private/ntos/boot/lib/scsidisk.c private/ntos/boot/lib/i386/arcemul.c private/ntos/fw/duobase/mips/scsidisk.c
+#sha256 92c74f35fc40de4a300e35ae0cb8a6dd1b64bcc9227727e1ae1731f2d86d764c
+#sha256 18d3b0b5298dda55af1f95cb423a49217d76085fee4b2373325b288a688cbd80
+#sha256 1e28391e343a51aac7b2d5aae3b21cf6d91f4cff6e09e1e87cd5eede93a4d4aa
 +/*++
 =1 5 3
 +    sdcard.c

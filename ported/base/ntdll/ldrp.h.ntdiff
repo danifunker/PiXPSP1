@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntdll/ldrp.h
+#sha256 bd85f58417c0993761331148983b645cae40320051ab73d8f2de9f3c282bdec9
 #crlf
 =1 1 117
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)

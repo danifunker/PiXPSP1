@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/stralign.h
+#sha256 791fd09c603ea4636b275982f322a2a0459410ed3570514c5a8b9f69266936bf
 #crlf
 =1 1 49
 +// (nor on ARM: the processors the port is for read and write unaligned words)

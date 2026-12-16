@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/objact/dllcache.cxx
+#sha256 522b95c940b91b3a2de07e50b69d785b5aefdd31dd4978bf7076bd89ab4c2b45
 #crlf
 =1 1 4700
 +    ClsCacheDebugOut((DEB_ACTIVATE, "CClassCache::SearchDPEHash: pszDllPath = \"" TSZFMT "\", dwHashValue 0x%x, dwDIPFlags 0x%x\n",

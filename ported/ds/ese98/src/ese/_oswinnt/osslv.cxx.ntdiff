@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/_oswinnt/osslv.cxx
+#sha256 1b31a8acae3059ee97fbeb4b0e65bb342d62d7568a0bc434ea6fa4fe67ee0c2d
 #crlf
 =1 1 415
 +template<> inline CSLVFileTable::CEntryTable::NativeCounter CSLVFileTable::CEntryTable::CKeyEntry::Hash( const CSLVInfo::FILEID& fileid )

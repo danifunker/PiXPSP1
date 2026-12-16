@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/fondrv/vtfd/service.h
+#sha256 3fce533ca52e21ab773fd03623b4bb915fd1a2afd05182fe4f1295a6316fcd9f
 #crlf
 =1 1 11
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)

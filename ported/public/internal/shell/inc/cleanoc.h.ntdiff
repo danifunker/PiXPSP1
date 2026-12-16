@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/shell/inc/cleanoc.h
+#sha256 d4cafed4ccc2905bd2103d1037930209634682b20a86bf11848666e64b849644
 #crlf
 =1 1 68
 +                     LPCTSTR lpszCachePath

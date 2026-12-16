@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/LIST_O.CPP
+#sha256 2c4711f72e1de7e6310ebbb36b357134b5ebd62dd80913735a0077d0cd73944a
 #crlf
 =1 1 322
 +POSITION CObList::FindIndex(INT_PTR nIndex) const

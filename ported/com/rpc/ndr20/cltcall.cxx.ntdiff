@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/cltcall.cxx
+#sha256 77fe597ac1ac37ce00421268b2e98abad6adc5e58b988c18faa4a56955eadbcf
 #crlf
 =1 1 859
 +#if defined(_IA64_) || defined(_ARM64_)

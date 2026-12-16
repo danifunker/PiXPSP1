@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/appel/privinc/server.h
+#sha256 78ebf72d749ca571c006118d9090d1f311aad0cc7eea6876b558f451ab6b8ab6
 #crlf
 =1 1 90
 +                 DWORD_PTR x, DWORD_PTR y,

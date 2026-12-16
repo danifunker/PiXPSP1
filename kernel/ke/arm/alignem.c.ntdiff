@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ke/mips/alignem.c private/ntos/ke/ppc/alignem.c
+#sha256 09134a5a220a2aad405dbc4302037a41eacec0a6912e24a4a687aedd40e62f09
+#sha256 7127b3c48191d8ddb35923e6a7c9da4752c4919fb7c14aa7257613f57ec05c9b
 =1 1 13
 +    ARM port of KE/MIPS/ALIGNEM.C. ARMv7 performs the unaligned loads and
 +    stores of a single word or halfword in hardware. Those of several words,

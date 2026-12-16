@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLECONN.CPP
+#sha256 4c76ad0e9ec4aa49cb2a9160f83be7f98e5f9c8cf0027aa02c0d9783528c4c99
 #crlf
 =1 1 79
 +	ASSERT((LONG_PTR)pos > 0 && (LONG_PTR)pos <= m_pConnections->GetSize());

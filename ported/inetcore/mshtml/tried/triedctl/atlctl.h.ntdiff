@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/tried/triedctl/atlctl.h
+#sha256 4305a3731018af87ba852375177e102bfcfe8f9893d3c934682d6a7f9eff02b3
 #crlf
 =1 1 2270
 +	// PiXP: typename for the type of the template argument, as C++ requires (as in the port of atl21\atlctl.h)

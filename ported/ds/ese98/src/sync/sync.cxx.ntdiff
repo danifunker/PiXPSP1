@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/sync/sync.cxx
+#sha256 c45a963877398f135453deffc87f62473e9a84c74ed845ca887cc7d0c1f5a637
 #crlf
 =1 1 3519
 +#elif (defined(_M_AMD64) || defined(_M_ARM64)) || defined( _M_IA64 )

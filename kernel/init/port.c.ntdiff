@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/init/port.c
+#sha256 4d24112267350cd5e65cf6cbeec30bbb3d31b40dcf32c2ce6bef1c9ff515b9bd
 #crlf
 =1 1 261
 +#if defined(_ARM_)

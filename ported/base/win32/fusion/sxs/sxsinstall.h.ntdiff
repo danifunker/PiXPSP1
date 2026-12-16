@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/sxs/sxsinstall.h
+#sha256 0d4ff26ebcc9efc32b6bffe22e10283ee81dc5fbf2c73563a094b046645bbe4f
 =1 1 98
 +// (the type name SMARTPTR of sxsuninstall.cpp takes, here as the other classes with SMARTTYPEDEF define theirs: XP
 +// defines it in sxsinstall.cpp, of the other library, whose object no longer keeps it (see there); the port

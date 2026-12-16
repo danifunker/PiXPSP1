@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/h/setjmp.h
+#sha256 d4191117c68762c531a84f50b85e25b9901ab872ceff2f07bb2a552c429bddda
 #crlf
 =1 1 514
 +#elif defined(_M_ARM64)

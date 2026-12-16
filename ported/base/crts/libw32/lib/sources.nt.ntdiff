@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/libw32/lib/sources.nt
+#sha256 397681deaad7b947ff1e686c5191a51c0798f5b0f86e9e3c6a4a7b792e5b91f8
 =1 1 36
 +# PiXP: no DLLNAME (a quoted define inside quotes, which the build of the port cannot hand to RC whole;
 +# neither ntcrt.rc nor ntcrt.src reads it)

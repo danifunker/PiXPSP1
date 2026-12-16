@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/sources.inc
+#sha256 524c4d46b654a13c9ca8d6747916c912e58127fe001c103f045a92906c8f66d7
 #crlf
 =1 1 82
 +!if $(IA64) || $(AMD64) || $(ARM64)

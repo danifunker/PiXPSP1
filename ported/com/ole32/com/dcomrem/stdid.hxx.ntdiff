@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/dcomrem/stdid.hxx
+#sha256 c5238f2c7dee39c96019efa852be7e17f19f91efc416e028b2bc4eb6d674f7db
 #crlf
 =1 1 107
 +    const IUnknown *&GetIdentity(void){ return (const IUnknown *&)m_pUnkControl; };

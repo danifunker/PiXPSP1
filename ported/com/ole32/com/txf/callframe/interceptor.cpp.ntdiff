@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/callframe/interceptor.cpp
+#sha256 fc7f7676e51ddf6d15bca7765e94d044667b38ddf6d85529d5b548362d691619
 #crlf
 =1 1 1576
 +// (ARM as AMD64: a function of variable arguments keeps r0 to r3 below its stack arguments, so the

@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/video/ms/port/videoprt.h
+#sha256 92c450523351c1e8240fb1db2e685762952f42a394fc1dea8935db4ddcb7f485
 #crlf
 =1 1 1045
 +#if defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))

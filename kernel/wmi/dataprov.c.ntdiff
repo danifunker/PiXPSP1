@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/wmi/dataprov.c
+#sha256 7fa0516e8db508bea82a72886d65b125eef95136d360372453a314c3c8e31de6
 =1 1 147
 +#if  defined(_AMD64_) || defined(_IA64_) || defined(i386) || defined(MEMPHIS) || defined(_ARM_) || defined(_ARM64_)
 =1 149 77

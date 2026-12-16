@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/amd64/ntrtlamd64.h
+#sha256 c3d53e909317bc540149b99ed1980458e54e3d940b4d971553fe8d9eff9d26d5
 #crlf
 =1 1 6
 +    ntrtlarm64.h

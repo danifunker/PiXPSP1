@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxsysint.c
+#sha256 fd4aaf9c836b5ca7eb364d072da29f008f4abd225c227672ba653ad659da90fc
 =1 1 6
 +    sysint.c
 =1 8 3

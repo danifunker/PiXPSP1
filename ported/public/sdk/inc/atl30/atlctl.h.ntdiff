@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/atl30/atlctl.h
+#sha256 133064f082daf124acdae673dd6f8bc59cd68c53fbdeb747c5982e54bbcd4b66
 #crlf
 =1 1 2879
 +	public CComObjectRootEx<typename T::_ThreadModel::ThreadModelNoCS>,

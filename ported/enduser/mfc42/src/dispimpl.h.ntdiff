@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DISPIMPL.H
+#sha256 27cb545386e079eda58d2fa292b494ef38f081d8a62acd8bc88241c55e9985de
 #crlf
 =1 1 49
 +#ifdef _ARM_

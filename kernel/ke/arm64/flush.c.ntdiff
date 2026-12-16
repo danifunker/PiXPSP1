@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/flush.c
+#sha256 97ba50a663a3c6f3d7ad670237f3d9ff8a0c8e016696502e642ecd9f6fd73e31
 =1 1 13
 +    ARM port of KE\MIPS\FLUSH.C: a range of the instruction cache is swept
 +    by virtual address on the current processor only, as on the PowerPC

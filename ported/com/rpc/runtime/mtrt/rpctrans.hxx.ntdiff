@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/runtime/mtrt/rpctrans.hxx
+#sha256 4b205cc348daa99ed1ae1b783a8418e173148d584446291189e5858511f7870e
 #crlf
 =1 1 666
 +        IN ULONG KAInterval OPTIONAL     // (5000 where a caller gives none: the C++ of today takes no default argument in a typedef)     

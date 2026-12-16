@@ -1,4 +1,5 @@
 #ntdiff nt/admin/snapin/framewrk/inc/stdcooki.h
+#sha256 73b444291dbdcf7111fe48d6102ff3f2e45497583205df8ef3effcdb9e3a5850
 #crlf
 =1 1 75
 +template<> CCookieBlock<COOKIE_TYPE>::CCookieBlock    \

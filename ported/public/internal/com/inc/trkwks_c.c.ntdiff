@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/com/inc/trkwks_c.c
+#sha256 7df6fb36a00478028b79eb5fa0aa6e7aae5221ea1ba434fc8d4c4c29393dd3c3
 #crlf
 =1 1 17
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

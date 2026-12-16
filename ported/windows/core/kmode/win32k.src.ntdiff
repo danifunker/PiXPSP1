@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/kmode/win32k.src
+#sha256 69ecf6eb6b0626a69f3bfef3c8b50f7e35b089b1beaf0c77075076a543d98844
 #crlf
 =1 1 310
 +#if defined(_ARM64_)

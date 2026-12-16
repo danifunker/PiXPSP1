@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/ocmanage/common/ocmanage.c
+#sha256 24471507e0a1429f76a75dbfe07991fdfb54a37e92cc06f97be0577bfc22a1be
 #crlf
 =1 1 1270
 +#elif defined(_ARM64_)

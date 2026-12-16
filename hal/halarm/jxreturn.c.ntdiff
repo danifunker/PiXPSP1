@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxreturn.c
+#sha256 509a08515b25a111dfbc80e1b49fc312a7c08719354be8bd81a06dd9757c5fdc
 =1 1 10
 +    This module implements the HAL return to firmware function for the
 +    Raspberry Pi 2 (the Jazz HAL's jxreturn.c). The ARC firmware is not

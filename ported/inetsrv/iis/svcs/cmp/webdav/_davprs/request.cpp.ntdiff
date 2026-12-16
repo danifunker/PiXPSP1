@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/cmp/webdav/_davprs/request.cpp
+#sha256 65152d6d8fff54c0cbbd8bbde46278e52820c92cc85ee19c3e9db5c568253718
 #crlf
 =1 1 655
 +	m_pfnWakeup = &CEcbStream::WakeupAsyncRead;

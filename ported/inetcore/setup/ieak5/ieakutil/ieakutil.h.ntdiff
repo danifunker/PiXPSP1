@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/setup/ieak5/ieakutil/ieakutil.h
+#sha256 9e3999819822b35b834361f45a049914c868dc4aa236a44c78a3d9de523e1484
 #crlf
 =1 1 255
 +// PiXP: no default argument on the type of a pointer (a newer compiler allows none; PathEnumeratePath passes all four)

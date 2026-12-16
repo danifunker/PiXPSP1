@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/atl21/atlwin.h
+#sha256 5daec6304a3a8365d14be03c2d662a4b80b18feb0cd87d50e0efa489d17a5f16
 #crlf
 =1 1 975
 +#elif defined(_M_ARM64)

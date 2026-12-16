@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/fpw32/include/trans.h
+#sha256 1e0c9d4a16373335ef4ff002a82058cb81287d47de6ac0255f6c91f6ed5e4007
 =1 1 131
 +#if (defined(_M_ARM) || defined(_M_ARM64))
 +#define D_IND_HI 0x7ff80000

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/misc/helpcenterexternal.cpp
+#sha256 a77087afbee7afa0ec258b49b6248de8096cf99ee7ef20d9faae38a8dcd1ee8d
 #crlf
 =1 1 1035
 +    __MPC_EXIT_IF_METHOD_FAILS(hr, MPC::_MPC_Module.RegisterCallback( this, (void (CPCHHelpCenterExternal::*)())&CPCHHelpCenterExternal::Passivate /* PiXP: a pointer to member written out, as the compiler of today wants it */ ));

@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/cryptoapi/pki/pfxlib/pfxfmt.cpp
+#sha256 850ffea1cfc4e1cf2dd716ff4863176bace00af04c8e83c2d04979951d8e5bc7
 #crlf
 =1 1 1447
 +    if (!IPFX_Asn1ToObjectID( (OID)&szOID_PKCS_12_KEY_BAG, &oKeyBag))

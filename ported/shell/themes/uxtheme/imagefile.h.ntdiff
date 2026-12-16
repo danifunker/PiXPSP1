@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/uxtheme/imagefile.h
+#sha256 94f9a0cac5af9f0a34696369e411d49b59486ae4738e9335ab2fcb753011f597
 #crlf
 =1 1 15
 +    THEMESEC_HBITMAP hProcessBitmap; // for process-specific objects (PiXP: parser.h)

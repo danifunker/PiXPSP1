@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEVAR.CPP
+#sha256 4473d31f34613493aade018c9292f76a3e4b849875914d020d775c2578f6507d
 #crlf
 =1 1 911
 +template <> void AFXAPI ConstructElements<COleVariant> (COleVariant* pElements, INT_PTR nCount)

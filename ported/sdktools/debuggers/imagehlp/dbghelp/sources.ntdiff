@@ -1,4 +1,5 @@
 #ntdiff nt/sdktools/debuggers/imagehlp/dbghelp/sources
+#sha256 0be59ff6787bfade08148495d343d71e0f6c8bf21ee95b01354eaa25bdfdd33c
 =1 1 37
 +# PiXP: on ARM without the libraries of the Debug Interface Access SDK, which exist for x86, ia64 and amd64
 +# alone (no source): ..\nodia.c (arm\sources) has what dbghelp takes from them, and no program database is read. GAPS.md

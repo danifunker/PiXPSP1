@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINFRMX.CPP
+#sha256 f3eb4dde7bacdbb72971e711ba0978e695fd1c11195f24f549a59c30d96c9c87
 #crlf
 =1 1 230
 +	HTASK hCurTask = (HTASK)(DWORD_PTR)GetCurrentThreadId();

@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/itss/pathmgr.h
+#sha256 88762f05151b6f84519fa757fa82adef0f393158ddcf5e61bb431f2241747976
 #crlf
 =1 1 372
 +            // PiXP: the class around it names CImpIEnumSTATSTG, private here, as its friend: the old compiler let it

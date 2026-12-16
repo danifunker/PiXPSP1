@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/sxs/sxsactctx.cpp
+#sha256 912af89f2880e2cd67e224d15895dad30a57c2bdcca593c57bd85268f618cc1f
 #crlf
 =1 1 269
 +            CEventLogString((Parameters->Manifest.Path != NULL) ? static_cast<PCWSTR>(Parameters->Manifest.Path) : L"Manifest Filename Unknown"),

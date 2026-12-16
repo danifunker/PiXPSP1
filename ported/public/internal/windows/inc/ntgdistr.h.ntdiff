@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/windows/inc/ntgdistr.h
+#sha256 05d76e5d90250725a6ffe683c1bfedab13ea50f38eb574c5d38abf6cc39bf3a7
 #crlf
 =1 1 441
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_) || defined(BUILD_WOW6432)

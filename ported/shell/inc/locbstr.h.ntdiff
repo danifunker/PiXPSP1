@@ -1,4 +1,5 @@
 #ntdiff nt/shell/inc/locbstr.h
+#sha256 048ace67fbc549d8f2b61b4f5df41fac122bacce35511b840af611bafd3a8682
 #crlf
 =1 1 1755
 +			(LPCTSTR)strFormat, 0, 0, (LPTSTR)&lpszTemp, 0, &argList) == 0 || lpszTemp == NULL)

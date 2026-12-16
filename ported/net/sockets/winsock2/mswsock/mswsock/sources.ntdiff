@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsock32/mswsock/sources
+#sha256 49809218a0f00c89cd658f48fc648fad127bd7875962334bdd6bc8d7293cf614
 #crlf
 =1 1 32
 +# (mswsock.dll as Windows XP has it: with the service provider, msafd.dll of Windows 2000, and the

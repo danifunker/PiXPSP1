@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/syssetup/external.c
+#sha256 fffede517b3befbc703559ff812839f68705663a99cac5dc906da603633778e3
 #crlf
 =1 1 129
 +        //

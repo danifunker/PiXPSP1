@@ -1,4 +1,5 @@
 #ntdiff nt/mergedcomponents/setupinfs/mchgr.inx
+#sha256 a31353dbf1a0e1ad268bde53efe129ac2e6f0bebcf981422c061bfdcd46369fd
 #crlf
 =1 1 15
 +; (ARM: no medium changer co-installer, mchgrcoi.dll, whose source is in no tree; the user left it out, 2026-11-23)

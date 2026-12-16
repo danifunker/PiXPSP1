@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/inc/tssec.h
+#sha256 2209f0fd53ae3915873c025f451ef50a8faf6d38f9689300781ff649a2ada72a
 #crlf
 =1 1 56
 +// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient), which the XP SP1 tree lacks: FIPS encryption

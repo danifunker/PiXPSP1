@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/kernel/libmgmt.c
+#sha256 b059127e062064b2ff13abe4e6863e0857152ec26892c7cc28b3511fdaa09977
 #crlf
 =1 1 213
 +#if defined(_ARM_)

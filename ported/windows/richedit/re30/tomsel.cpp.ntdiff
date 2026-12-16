@@ -1,4 +1,5 @@
 #ntdiff nt/windows/richedit/re30/tomsel.cpp
+#sha256 91872e45eed7177ba9890a3b0fe5d0a376f55d2c38601c61fcf2eef4d28e832e
 #crlf
 =1 1 60
 +	return Homer(Unit, Extend, pDelta, &CTxtSelection::End);

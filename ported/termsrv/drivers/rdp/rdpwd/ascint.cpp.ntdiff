@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpwd/ascint.cpp
+#sha256 bd058fb4ea983e16f4dca3565231e3dcff6cd8db43847a617747db3b05739a15
 #crlf
 =1 1 110
 +            &ShareClass::SCEnumGeneralCaps);

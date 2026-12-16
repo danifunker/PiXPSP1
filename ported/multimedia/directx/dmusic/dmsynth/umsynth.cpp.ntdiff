@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmsynth/umsynth.cpp
+#sha256 ddfa550b4eb08ddb135027d8871e96e208ea1bfe9a49f7ce1585fc7e297c0396
 #crlf
 =1 1 1202
 +        &CUserModeSynth::HandleSetVolume  // PiXP: member pointers with &

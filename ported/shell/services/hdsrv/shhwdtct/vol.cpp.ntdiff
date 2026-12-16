@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/hdsrv/shhwdtct/vol.cpp
+#sha256 1fc2804910433541bc937c748a10c50a56273dbc00645d6825b1ef369e2599cf
 #crlf
 =1 1 1651
 +#elif defined(_ARM64_)

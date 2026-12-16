@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_O.CPP
+#sha256 c611af1bee594041aa1cf3b0f1e69681d579fb1c88f6d1cb47aa04a2184b238a
 #crlf
 =1 1 49
 +void CObArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)

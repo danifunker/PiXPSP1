@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/efi/entry.c
+#sha256 e467d6d387f04652cb36e71467b322f73627033ea4a648112cba0b023da2eb90
 #crlf
 =1 1 19
 +#if defined(_IA64_) || defined(_ARM64_)

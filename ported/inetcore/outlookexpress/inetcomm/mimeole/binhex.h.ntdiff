@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/inetcomm/mimeole/binhex.h
+#sha256 4bd4c7b012fe507f7779e72eedf7ad682aea7778759688c7764326286172d6dd
 #crlf
 =1 1 89
 +#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

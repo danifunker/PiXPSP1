@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dplay/dnet/sp/wsock/pools.cpp
+#sha256 f2c2ad03f0a0143fe7d13b26cdc68336ebc8ddaab1fcf808301765e65fd20c28
 #crlf
 +// PiXP: member pointers passed to the pools written with &, as C++ of today needs them
 =1 1 331

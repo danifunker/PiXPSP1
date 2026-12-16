@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/ntamd64.w
+#sha256 b9bff9c3d7b2cb570eb8514d9bcf76ec9f63032af4f97c01fb8dc669f74a94e7
 #crlf
 =1 1 6
 +    ntarm64.w

@@ -1,4 +1,5 @@
 #ntdiff private/ntos/fw/mips/fwstring.h
+#sha256 eaab74b362e341ebc543d890ea172e2648ffa2e8e0888d5d2f3b58e5e7fcd76a
 +/*++
 +
 +Module Name:

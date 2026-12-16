@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/ndrpall.h
+#sha256 e37906f099e943cdf2e3f9341b478ef8806a3a59c7c485f419e7ad9f20f8d839
 #crlf
 =1 1 147
 +#elif defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)

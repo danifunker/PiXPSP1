@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/render/scandci.cpp
+#sha256 d815a29909821a67d70170cdf4af2ff3d3139aa480b0dae9d584fbd1cf914bff
 #crlf
 =1 1 1466
 +    *nextBuffer = (NEXTBUFFERFUNCTION) &EpScanGdiDci::NextBuffer;

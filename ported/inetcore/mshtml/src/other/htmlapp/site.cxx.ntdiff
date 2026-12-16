@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/other/htmlapp/site.cxx
+#sha256 b610b374ac37de6870d5e011e45547860e49ccd02e45a6ea8357d8a4ab309992
 #crlf
 =1 1 1152
 +#if !defined(_AMD64_) && !defined(_IA64_) && !defined(_ARM_) && !defined(_ARM64_) // PiXP: the wrapper of shlwapi on ARM too, as on the 64-bit machines (w95wraps.h maps DragQueryFileW to it for x86 alone)

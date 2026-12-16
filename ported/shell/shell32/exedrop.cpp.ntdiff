@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/exedrop.cpp
+#sha256 7b8aac56c9594541d1708e02701140dced8444c6a35ac283699a3987cd31ee0f
 #crlf
 =1 1 16
 +class CExeDropTarget : public IDropTarget, public IPersistFile, public CObjectWithSite

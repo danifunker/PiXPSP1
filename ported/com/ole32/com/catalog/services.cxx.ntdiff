@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/catalog/services.cxx
+#sha256 a72a5aea12cd42ed62024449501e106750742865b91ad6ce2844c4b3b942067d
 #crlf
 =1 1 56
 +#if defined(_X86_) || defined(_ALPHA_) || defined(_IA64_) || defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)

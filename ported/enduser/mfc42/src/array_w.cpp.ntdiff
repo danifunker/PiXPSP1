@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_W.CPP
+#sha256 991b158e48b3f463115ffcaf62901b1d2fa1e221e5beeebc9a07313c62bf08a7
 #crlf
 =1 1 49
 +void CWordArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)

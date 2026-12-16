@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx6/rast/rastrule.mk
+#sha256 9e03e1d9ffbde7d261f6ef13abb08d14a645ed77120f7f3843ea11d6bc9337fb
 #crlf
 =1 1 13
 +# PiXP: $(O) is $(_OBJ_DIR)\$(TARGET_DIRECTORY) in makefile.def; the port's pass 0 (make-xplib.sh) asks

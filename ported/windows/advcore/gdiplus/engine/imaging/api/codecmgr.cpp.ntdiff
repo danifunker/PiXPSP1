@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/imaging/api/codecmgr.cpp
+#sha256 691ea43464bd5e7f8e0ce245bba3c3335dbe73d7a858598711702c343d64dd10
 #crlf
 =1 1 489
 +// (PiXP: the TIFF codec is left out. It reads and writes through Office's MSFF layer over

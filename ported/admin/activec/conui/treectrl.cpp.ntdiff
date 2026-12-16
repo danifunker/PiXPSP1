@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/treectrl.cpp
+#sha256 df4599f92c443a1e3a677749fe7d8332409b7b1b8293cdeb6c730f06c8b792c0
 #crlf
 =1 1 516
 +                    SC sc = ScFireEvent (&CTreeViewObserver::ScOnSelectedItemTextChanged,

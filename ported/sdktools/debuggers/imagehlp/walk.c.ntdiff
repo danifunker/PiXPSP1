@@ -1,4 +1,5 @@
 #ntdiff nt/sdktools/debuggers/imagehlp/walk.c
+#sha256 c2ed610b9d767adfd6632680376ef1326d896e131d5579dee1054c4d85409237
 =1 1 26
 +#if defined(_X86_) || defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: ARM, 4 KB pages
 =1 28 487

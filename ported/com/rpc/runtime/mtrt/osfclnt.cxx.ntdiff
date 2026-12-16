@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/runtime/mtrt/osfclnt.cxx
+#sha256 9413723d44a70235cd6df80796c8e83645166f0a3ba93f57a472801352419187
 #crlf
 =1 1 11181
 +            uTime,

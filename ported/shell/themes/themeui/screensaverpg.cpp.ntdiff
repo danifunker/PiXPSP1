@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/themeui/screensaverpg.cpp
+#sha256 af5071d8b3541020d8ad78f1c019a78ab777f354fd2f1ca2e6ef8c2687f1bd40
 #crlf
 =1 1 45
 +// (int lstrncmp(LPTSTR, LPTSTR, int): lstrncmp is a macro for StrCmpNW, which this declared again, differently)

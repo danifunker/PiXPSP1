@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/storage/volsnap/vss/inc/vs_str.hxx
+#sha256 97e0c1bffeb36ea65ae007748c63fde839444de63db7f2d162356e115e68ba14
 #crlf
 =1 1 109
 +// (PiXP: for a string that is not const, which the compiler of XP bound to the reference above and

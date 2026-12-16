@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/interp.h
+#sha256 d076760197777128be43fd5c0425c1c1a19d4207447793795fb656e80d1ec0c7
 #crlf
 =1 1 28
 +#if defined(_IA64_) || defined(_AMD64_) || defined(_ARM64_)

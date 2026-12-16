@@ -1,4 +1,6 @@
 #ntdiff private/ntos/boot/lib/mips/ntsetup.c private/ntos/boot/lib/alpha/ntsetup.c
+#sha256 6e907fe335b425d325099562cb5b6d645a5c4fc647d05336aa68d7c71cbc9f89
+#sha256 00380c194d77285d2e140759d55a446a0976f70107b89f45e54b3bfdaa83c102
 =1 1 10
 +    This module implements the ARM specific routines necessary to set up the
 +    NT specific data structures (the ARM BOOT\LIB\MIPS\NTSETUP.C).

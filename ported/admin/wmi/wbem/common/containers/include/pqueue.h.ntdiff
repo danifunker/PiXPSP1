@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/common/containers/include/pqueue.h
+#sha256 27a6ab992e6242a6084a9c45c24552589fd9751ff6f500b120dd02644821dd88
 #crlf
 =1 1 128
 +			typename WmiArray <WmiKeyElementPair> :: Iterator t_Iterator ;

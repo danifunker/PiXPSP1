@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/xml/resource/makefile
+#sha256 7b94ca0cd1ef2aafbff303a1be76fe7d281a5cb578ae4782d7ba86fe5ed523a4
 #crlf
 =1 1 4
 +# (in this build: the message file is that of SOURCES, compiled in pass 0 as build.exe does, its

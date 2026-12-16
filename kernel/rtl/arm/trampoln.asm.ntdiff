@@ -1,4 +1,5 @@
 #ntdiff private/ntos/rtl/i386/userdisp.asm
+#sha256 7de3eb0a8ed7865e7eb39062e085b5204f4b5708464c7105e3bfd031feb18c4d
 +;++
 =1 5 3
 +;    trampoln.asm

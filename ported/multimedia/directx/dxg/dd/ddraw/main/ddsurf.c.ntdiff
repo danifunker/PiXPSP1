@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/ddsurf.c
+#sha256 2b476b22d192d0e6c3709a87211f8b081b8768f304e18ed265d3fb83974a0ab2
 #crlf
 =1 1 949
 +extern void PixpFlipRead( LPDDRAWI_DDRAWSURFACE_LCL this_lcl );      // PiXP: ddsacc.c

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/fondrv/tt/mssipotf/subset/ttfacc1/typedefs.h
+#sha256 8844ff72448060a1e1bc05d4a86dddd77b08d5404a7de04bb4ae6fa12404e5ae
 #crlf
 =1 1 144
 +// (from ntdef.h)

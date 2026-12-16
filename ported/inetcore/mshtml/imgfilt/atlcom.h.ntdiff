@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/imgfilt/atlcom.h
+#sha256 4390fd6f6822ded645b25e479146aad239384e5e9755b6c81562e27f32968c3f
 #crlf
 =1 1 542
 +		// PiXP: typename for the type of the template argument, as C++ requires

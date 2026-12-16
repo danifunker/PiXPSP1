@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/setup/arcdtect.c
+#sha256 ec4821eb5e12255a6a2e7fbbf98f676ed6569c707c5d33ecd33c478129b4cd67
 #crlf
 =1 1 22
 +#if defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)

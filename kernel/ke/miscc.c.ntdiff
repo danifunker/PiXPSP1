@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/ke/miscc.c
+#sha256 cd1dce0a377c8d65ea6d756eb3fe3fd168421f1a017f0040a452991a69cf46e3
 #crlf
 =1 1 725
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)

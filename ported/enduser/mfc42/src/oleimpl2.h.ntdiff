@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEIMPL2.H
+#sha256 8cc556015d47d1a8f2693ee69b4cceb7a904ae63f31466882656ce5bb5f2614b
 #crlf
 =1 1 321
 +// (the port) The dialogs of oledlg.dll name a link or an object by a DWORD, which here was the address

@@ -1,4 +1,5 @@
 #ntdiff nt/base/subsys/sm/sfc/files/sfcfiles.c
+#sha256 10a7484cd24c4b636ec749e5f88c768b5e9fcd466e48f14f7ce35d234d60847f
 #crlf
 =1 1 38
 +#elif defined(_ARM64_)

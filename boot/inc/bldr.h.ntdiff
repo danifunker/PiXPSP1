@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/inc/bldr.h
+#sha256 e2761e1e38da2ba1a9c17cb10de084bc7167ceeb068417d1748a6d6c9a0a0722
 =1 1 100
 +#if defined(_ARM_)
 +

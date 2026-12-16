@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/inc/enumerator.h
+#sha256 20c77b645c34a2c22224125f4eaf728ea96c96018347296bb0a6f3f952b2e6e4
 #crlf
 =1 1 49
 +template <class BaseClass, class _Position, class EnumImplementor = typename BaseClass::CMyTiedObject>

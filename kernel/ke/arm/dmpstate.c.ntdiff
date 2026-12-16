@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/dmpstate.c
+#sha256 2082e0ef35a4e18aa9324cbe8baa5672e34a8f573038599ee311ccc1dad2ad82
 =1 1 14
 +    ARM port of KE/MIPS/DMPSTATE.C. ARM images carry no function tables, so
 +    there is no stack back trace.

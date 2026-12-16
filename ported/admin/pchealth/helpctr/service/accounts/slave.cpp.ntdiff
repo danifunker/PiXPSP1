@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/service/accounts/slave.cpp
+#sha256 cf2633ac7ea45845fd9330df9486b8369262fa07e01c9dc9f2a3c9f683157c9a
 #crlf
 =1 1 316
 +    (void)MPC::_MPC_Module.RegisterCallback( this, (void (CPCHUserProcess::*)())&CPCHUserProcess::Shutdown /* PiXP: a pointer to member written out, as the compiler of today wants it */ );

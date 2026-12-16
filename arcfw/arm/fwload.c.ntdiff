@@ -1,4 +1,6 @@
 #ntdiff private/ntos/fw/mips/fwload.c private/ntos/fw/alpha/fwload.c
+#sha256 a300f0d60d91ee263eb9303a5be71913e66c354b2ca3e96d3d02e3890c017863
+#sha256 a801f4c054008681def0cb45b464dce344f2bdb43ac7223cd8678a926a7b1c09
 =1 1 10
 +    This module implements the ARC software loadable functions: load, invoke
 +    and execute (the ARM FW\MIPS\FWLOAD.C).

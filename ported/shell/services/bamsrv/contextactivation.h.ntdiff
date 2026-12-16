@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/bamsrv/contextactivation.h
+#sha256 1d9ff0991d4012ba77e97c202511ec74b44552fe64e91a38165b5a7ad1192dac
 #crlf
 =1 1 37
 +                ULONG_PTR       ulCookie;       // (the cookie of an activation is a pointer-sized value)

@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DUMPSTAK.CPP
+#sha256 303e6149fe0e8b507a2f1991d77b294c37e97d963c73de194d0bfc4c7408e24e
 #crlf
 =1 1 22
 +static LPVOID __stdcall FunctionTableAccess(HANDLE hProcess, DWORD_PTR dwPCAddress);

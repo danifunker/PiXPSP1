@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpwd/acmapi.cpp
+#sha256 12875d73b352c6eb843e64be9cecbd1cfdccc2b7dcd7403365b7dc94f4a81f85
 #crlf
 =1 1 113
 +        CPC_EnumerateCapabilities(TS_CAPSETTYPE_POINTER, NULL, &ShareClass::CMEnumCMCaps);

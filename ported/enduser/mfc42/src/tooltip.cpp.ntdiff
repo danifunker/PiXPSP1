@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/TOOLTIP.CPP
+#sha256 eb465a5ef9d4176580e44bfc9ed5017a8fdbf9ca0a1f9cd628c647608f7c71f7
 #crlf
 =1 1 86
 +		VERIFY(m_mapString.LookupKey(ti.lpszText, (LPCTSTR&)ti.lpszText));

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/applets/autorun/datasrc.cpp
+#sha256 842e674187c5325c599b79a9c5629e271f85dc7c6329871306fc618b9b73eadd
 #crlf
 =1 1 92
 +#if !(defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_))

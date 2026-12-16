@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DOCKSTAT.CPP
+#sha256 5f7515bfcc7c2df04d7034c27cfb969f4924a50381b01a25a2713d10687b3204
 #crlf
 =1 1 203
 +		m_arrBarID.Add((void*)(UINT_PTR)pApp->GetProfileInt(szSection, buf, 0));

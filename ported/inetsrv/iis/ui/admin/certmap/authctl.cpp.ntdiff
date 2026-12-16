@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/ui/admin/certmap/authctl.cpp
+#sha256 442098e78bb17b739311cdb7e6e514965687a57aa2eb0f6e0bce050c0341796b
 =1 1 751
 +    catch ( CException& e )   // (as XP: by value, which catches no CException*; a reference compiles)
 =1 753 944

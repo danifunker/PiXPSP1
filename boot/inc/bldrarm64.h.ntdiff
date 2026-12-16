@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/inc/bldria64.h
+#sha256 233d5d327aea1cf5d4d3a44e17f91f6c6265442eb54950b973dc9a468d87a24b
 #crlf
 =1 1 6
 +    bldrarm64.h

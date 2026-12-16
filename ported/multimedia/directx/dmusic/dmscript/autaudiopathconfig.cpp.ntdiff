@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmscript/autaudiopathconfig.cpp
+#sha256 7d77e62eb77bb0563c785818ad4e73e2190c44668df3e77fde4069716c65b49e
 #crlf
 =1 1 36
 +		{ DMPDISP_Load, &CAutDirectMusicAudioPathConfig::Load },  // PiXP: member pointers with &

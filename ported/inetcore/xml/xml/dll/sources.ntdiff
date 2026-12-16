@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/xml/dll/sources
+#sha256 01c201ea99dae5551ac4d7cf88583c5bcb4ed0181d28a7e6709649aff4b3024b
 #crlf
 =1 1 143
 +# (the headers of the C run-time before those of core\crt, its internal ones: this build has no

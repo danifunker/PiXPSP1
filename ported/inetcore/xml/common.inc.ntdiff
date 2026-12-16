@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/common.inc
+#sha256 e101bafbaf512c246ac421992385e603a046efb6e3379dfcc0ab6e2d101bfef1
 #crlf
 =1 1 20
 +MSC_WARNING_LEVEL=/W3

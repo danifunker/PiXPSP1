@@ -1,4 +1,5 @@
 #ntdiff nt/printscan/print/spooler/spllib/loadlib.cxx
+#sha256 7109d72bddf7c65fbf9177f5b99d553862b035b3905def949868189ab75a6ae8
 #crlf
 =1 1 32
 +        DBGMSG( DBG_WARN, ( "Library.ctr: unable to load " TSTR "\n", pszLibName ));

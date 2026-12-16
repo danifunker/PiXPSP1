@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/opengl/server/generic/makefile.inc
+#sha256 a1195a92bddd83e974f37f32ed8202f065b1ae537a9f5149289770242f8b76af
 #crlf
 =1 1 23
 +!if $(ARM)

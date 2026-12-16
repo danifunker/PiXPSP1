@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmscript/autsegment.cpp
+#sha256 cc6583a6094b0dec3e1bae721ddab2d460417d0ea03221bc7f46210b39f01a02
 #crlf
 =1 1 61
 +        { DMPDISP_Load, &CAutDirectMusicSegment::Load },  // PiXP: member pointers with &

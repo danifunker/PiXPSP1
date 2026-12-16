@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/inc/fusionbuffer.h
+#sha256 802e775fabcfd451b4984664d583306c8105b71933d23b851e90b42465106e51
 #crlf
 =1 1 112
 +    typedef typename TCharTraits::TChar TChar;

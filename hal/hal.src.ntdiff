@@ -1,4 +1,5 @@
 #ntdiff nt/base/hals/hal.src
+#sha256 080b4391a500da9cbfdb80a327f4941997b473c1f61dafce8777ed2501c06b1d
 =1 1 166
 +#if defined(_ARM_)
 +    //

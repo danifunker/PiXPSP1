@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ke/mips/thredini.c private/ntos/ke/alpha/thredini.c
+#sha256 95adb9e0ba375a4ff4997f4f426c1e1c5509645956d188dc64ffcad9b4428f8e
+#sha256 a41b89a9ff6903923bacf36d86025f9c250f1a1fc0f9d73f6cdf968c31487a6e
 =1 1 10
 +    This module implements the machine dependent function to set the initial
 +    context and data alignment handling mode for a thread object.

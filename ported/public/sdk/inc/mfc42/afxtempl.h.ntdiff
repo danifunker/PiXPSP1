@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/mfc42/afxtempl.h
+#sha256 2d375f189fd6255e72cb9195ed4d855fb223e55b58b7b727320b1780dcd0d38c
 #crlf
 =1 1 805
 +typename CList<TYPE, ARG_TYPE>::CNode*

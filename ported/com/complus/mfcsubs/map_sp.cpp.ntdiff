@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/MAP_SP.CPP
+#sha256 2c4b849ce76b3f3a8b4a1f3f77f774bc1a2746b9a4fd12e14a5185b2127da137
 +//
 +// map_sp.cpp: CMapStringToPtr of MfcSubs.dll (COM+), VC98\MFC\SRC\MAP_SP.CPP of Visual C++ 6.0
 +// (MFC 4.2) as the x86 MfcSubs.dll of XP SP1 has it (over MfcSubs's CObject: no run-time class):

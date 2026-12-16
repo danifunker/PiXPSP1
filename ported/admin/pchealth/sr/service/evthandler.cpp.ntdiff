@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sr/service/evthandler.cpp
+#sha256 7a921d8bfdfce3206186a9b2a460b51e34bf7cdd0fc9e0911d14797088fb8905
 #crlf
 =1 1 1585
 +    dwRc = g_pDataStoreMgr->GetDriveTable()->ForAllDrives(&CDataStore::Print, (LONG_PTR) hFile); /* PiXP: the pointer to member written out, as the compiler of today wants it */

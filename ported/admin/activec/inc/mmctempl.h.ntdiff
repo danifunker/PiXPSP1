@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/inc/mmctempl.h
+#sha256 fb27223b6bef948c9b661bcc2c4b8b3efc1fe6bc8ed902d39c50a6bc3c65d3a8
 #crlf
 =1 1 643
 +typename CList<TYPE, ARG_TYPE>::CNode*

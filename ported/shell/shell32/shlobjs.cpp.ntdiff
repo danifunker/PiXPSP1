@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/shlobjs.cpp
+#sha256 bc501551382ab6ea33f996e58216e3aad52309f916bb810a44e1df5614d3b2f6
 #crlf
 =1 1 217
 +class CShellExecMenu : public IShellExtInit, public IContextMenu, public IShellPropSheetExt, public CObjectWithSite

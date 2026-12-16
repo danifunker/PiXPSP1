@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/repair.cxx
+#sha256 f293572fab35f5c28a1571630d6ae527b4ca2ca537412c34167313713b3dec76
 #crlf
 =1 1 2638
 +				OffsetOf( DBFILEHDR_FIX, le_cbPageSize ), NULL );	// (the last argument said: a call through either of two functions has no default arguments)

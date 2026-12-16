@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/toolbar.cpp
+#sha256 4bc0022881046bf93b8172c56d0d056e2dea1d94d3e12c4436d6fff2f4dc8d01
 #crlf
 =1 1 1026
 +    sc = ScFireEvent(&CAMCViewToolbarsObserver::ScOnActivateAMCViewToolbars, this);

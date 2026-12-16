@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx7/rast/d3dif/swprov.cpp
+#sha256 26cb964d26d048626f15f6aaf5ccb0d9e2c0d563491832d543b55748faf40998
 #crlf
 =1 1 531
 +// PiXP: the display driver of the port has no Direct3D, and DirectDraw no driver at all. The HAL

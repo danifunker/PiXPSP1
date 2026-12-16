@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/msiexec/server.cpp
+#sha256 db08d5420a8de7423ccdd3620a81ae60bd436772f2330e1ba79ec6eaa3add0f2
 #crlf
 =1 1 2451
 +	const ICHAR* szCmdLine = GetCommandLine(); //!! need to skip program name -- watch out for "

@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/addrsup.c
+#sha256 2583ebbdb251d1fa5f1728044adba2afdd150d8fcb4f4138ac802e419219fd9c
 #crlf
 =1 1 1322
 +#if defined(_ARM64_)

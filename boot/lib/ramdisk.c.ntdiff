@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/lib/ramdisk.c
+#sha256 c764309b227647ec558c0cbd2c0d702ac6705e855a6a44eba072a2bfaa4e8a46
 =1 1 33
 +#if defined(_ARM64_)
 +#include "bootarm64.h"

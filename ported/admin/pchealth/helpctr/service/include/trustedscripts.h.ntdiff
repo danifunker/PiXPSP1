@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/service/include/trustedscripts.h
+#sha256 8904aa6c76db3f59294e7e9742af043719a9beb7a4bbe9da24e241c21f3fd6e9
 #crlf
 =1 1 250
 +    public CComCoClass< CPCHScriptWrapper_ClientSide<pWrappedCLSID>, pWrappedCLSID > /* PiXP: with its arguments: in its base list the class has no injected name yet for the compiler of today */

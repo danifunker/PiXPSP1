@@ -1,4 +1,5 @@
 #ntdiff nt/sdktools/debuggers/minidump/platform.h
+#sha256 05a661d0d5c555d6c3689856555d02c2f0d347ef0af292fc7efef59998913b7b
 =1 1 152
 +// PiXP: ARM of this port has function entries and dynamic function tables, RUNTIME_FUNCTION and
 +// DYNAMIC_FUNCTION_TABLE of ntarm.h (the ARM of XP's source here is Windows CE's, which has none, and

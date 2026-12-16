@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/common/containers/cache.cpp
+#sha256 ea5f3195b366a9baaba8c1ce1185d1fccef16381f51e6c7c3f9839e556fab8d0
 #crlf
 =1 1 35
 +#if 0 // PiXP: friends of WmiUniqueTimeout now (its header)

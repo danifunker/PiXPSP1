@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmime/smartref.cpp
+#sha256 67b7f91c0256706129174059811a28aec0cb50e387ed6aa58bbd9eea1042af1a
 #crlf
 =1 1 398
 +    RiffIter ri = this->Descend();  // PiXP: ri is used after the loop (old for scope)

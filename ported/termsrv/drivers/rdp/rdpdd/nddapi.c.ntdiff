@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpdd/nddapi.c
+#sha256 4b2bee6929c04857115b58964186e34707f6647d0d309c1611e2a847ff038ae5
 #crlf
 =1 1 863
 +            EngFreeSectionMem(pPDev->SectionObject, (PVOID)pPDev->pFrameBuf); rc = TRUE;  // PiXP: VOID in the win32k of XP (BOOL in that of Server 2003)

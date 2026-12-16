@@ -1,4 +1,5 @@
 #ntdiff nt/net/tapi/skywalker/sdpblb/blbcoen.h
+#sha256 bf79028c8bce3c6584063720b96a7cfda88e1887c11de1b5a324a470d4defc30
 #crlf
 =1 1 131
 +        typedef typename T::SDP_LIST                 SDP_LIST;  // PiXP: typename

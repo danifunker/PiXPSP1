@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/client/csxobj.cxx
+#sha256 0f066b6551f06a511b146b132fdf69f5c443e557a9a062e2d57b727816a142cb
 #crlf
 =1 1 53
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_) || defined(BUILD_WOW6432)

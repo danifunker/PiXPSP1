@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/j4flshio.c
+#sha256 ff7d24ba2a200b12352bad7067c34117f7a0c7b4d8f9694e78e1db7d7b8bd884
 =1 1 10
 =1 12 1
 +    the data cache for I/O transfers on the Raspberry Pi 2 (Cortex-A7):

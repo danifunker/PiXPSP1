@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/common/stackwlk.cxx
+#sha256 1dc0acbbd1dce833354d0e27b81d2cd7854ffc6aa2d48131256cb3c1a9e0d530
 #crlf
 =1 1 215
 +#elif defined(_M_ARM64)

@@ -1,4 +1,5 @@
 #ntdiff nt/sdktools/debuggers/minidump/gen.c
+#sha256 cc403e4a767ac6933dab3cbdadc1937d83344d5ed03b3c1cf8e6552899d04ca7
 #crlf
 =1 1 1340
 +#if !defined(_IA64_) && !defined(_AMD64_)     // (ARM64 as ARM: its tables are not scanned, platform.h)

@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/appel/ctx/probe.cpp
+#sha256 b8fa935feb78186f775cc10b294ac15f7276943e7c8f2ec9b526b7681cf32361
 #crlf
 =1 1 757
 +                // (the application data of Direct3D RM is 32 bits wide: what meshmaker.cpp

@@ -1,4 +1,5 @@
 #ntdiff nt/base/stublibs/delay/sources
+#sha256 a94026ee01750a4013555474c057f8b03dd37e9ecf54478bb2d958128292e6d7
 #crlf
 =1 1 6
 +# (the library of AMD64 alone, as its place says: delayload.lib of the port is base\delayload)

@@ -1,4 +1,5 @@
 #ntdiff nt/printscan/print/spooler/spoolss/client/prnstrm.cxx
+#sha256 650baf296b5ef01911e8495f9eb1c83210604e68b02dadf64916e11f6b192813
 #crlf
 =1 1 185
 +    DBGMSG( DBG_TRACE, ( "Printer Name : %x " TSTR " File: " TSTR " \n" , m_hPrinterHandle , (LPCTSTR)m_strPrnName , (LPCTSTR)m_strFileName) );

@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/iostream/_iostrea.cpp
+#sha256 7fe4dcf0fc7b9668e2c0c4fe8f46e764ab19026c1dd40fc107fbaa66c3b5a053
 #crlf
 =1 1 78
 +// PiXP: ios is a virtual base of istream and ostream (istream.h, ostream.h), so istream::bp and

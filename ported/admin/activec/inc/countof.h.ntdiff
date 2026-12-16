@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/inc/countof.h
+#sha256 85a14b499e49474587b8e6896c90d2bd89667fc8858cee177f4f44364b820ed9
 #crlf
 =1 1 29
 +// (the check of the compiler version that stood here stopped every newer compiler; the macro below is used as before)

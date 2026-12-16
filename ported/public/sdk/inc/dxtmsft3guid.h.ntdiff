@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/dxtmsft3guid.h
+#sha256 9ed0ab6899d3e31aad056013a4f8aea207bb9bb14340bd1c0f2a89f9038d46db
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

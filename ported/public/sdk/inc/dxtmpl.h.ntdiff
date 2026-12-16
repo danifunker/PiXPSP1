@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/dxtmpl.h
+#sha256 bcae58011833f2108628313b5043e03d0d6678c24c5b4d1e9a27918e7ae17697
 #crlf
 =1 1 707
 +typename CDXList<TYPE, ARG_TYPE>::CNode*  // PiXP: typename

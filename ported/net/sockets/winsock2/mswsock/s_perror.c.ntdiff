@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsock32/s_perror.c
+#sha256 c2c741031db8d4b86b50d681ec1e5287d49dcb04ab1f14c7a4c851cc54da355c
 #crlf
 =1 1 25
 +#include <errno.h>         // (crt\errno.h and sockets\sock_err.h: where the XP tree has them)

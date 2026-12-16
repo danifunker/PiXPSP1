@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/engine/except.cpp
+#sha256 247279a35d9d3129956bf8ec8ac40b0cc8ac3291420ba9f7ff70d19c849d5566
 #crlf
 =1 1 281
 +#elif defined(_ARM_)

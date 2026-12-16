@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/mminit.c
+#sha256 507ddfd99d4dc713a74b09c555b5801b4b78f1ad7c2789ee762fb91a40175d4d
 #crlf
 =1 1 455
 +#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))

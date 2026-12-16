@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/protocols/schannel/spbase/expsrv/sources
+#sha256 40444bd2799f6665bfe670a3b88b1210a012a8e01cc5c707fdf08522da718c8c
 #crlf
 =1 1 39
 +          $(DS_INC_PATH)\crypto; \

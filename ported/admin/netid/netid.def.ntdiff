@@ -1,4 +1,5 @@
 #ntdiff nt/admin/netid/netid.def
+#sha256 d1b084ba8504c9001d4849151eb961e33c088c42f1142a65ebfbf2bd06ae2c6b
 #crlf
 =1 1 7
 +; (the port) the function of dllmain.cpp is a C++ one, of two of the name: XP's librarian found it in the objects

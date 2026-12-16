@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ex/mips/raisests.c private/ntos/ex/alpha/raisests.c
+#sha256 e872d80e164c080c493259e18a7ca53d15131d1717434ced08e542758ef13dbc
+#sha256 82598b3be7ed7a00ca09c7d06abb3827c9a05c0c636559160a4fbd3fc7e7fac4
 =1 1 11
 +    mode or a noncontinuable exception from kernel mode (the ARM port of
 +    EX\MIPS\RAISESTS.C).

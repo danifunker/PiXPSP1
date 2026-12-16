@@ -1,4 +1,5 @@
 #ntdiff private/ntos/dd/sound/soundlib/sources
+#sha256 97d7a711688130abfee07faea6f7cadc908defa396edd0d78e49dde7ef2e43d1
 #crlf
 =1 1 31
 +# (in the XP tree: the headers of the DDK and those of multimedia, soundcfg.h and synth.h)

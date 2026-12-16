@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/dshow/vidctl/atl/atlconv.h
+#sha256 0f40500854c010ac9005fd7bc7c15f9e9b25ed505a854cf1a61f108dc1fd345e
 #crlf
 =1 1 45
 +#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IX86)

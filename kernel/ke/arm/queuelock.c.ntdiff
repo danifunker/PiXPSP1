@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/ke/amd64/queuelock.c
+#sha256 c9f042a907c34e9b0fb93edeb087eb79781af149cb97feb72b4fa39649901cde
 =1 1 10
 +    This module implements the queued spin locks of ARM, those of AMD64 with
 +    the barriers of the ARM memory model: an acquire is ordered before the

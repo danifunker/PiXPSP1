@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/itss/lci.h
+#sha256 80a0f1d492b509de5e2ddd3a5232756bf212822cf7e4d3d3325e821b80d05e54
 #crlf
 =1 1 70
 +#if defined(IA64) || defined(_WIN64)

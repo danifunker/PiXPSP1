@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/srvcall.cxx
+#sha256 821064d6d744d465e3f77d3dfae8bb21e65f87c562fe9647f1d14956430b23e7
 =1 1 39
 +#if defined(_ARM_)
 +// PiXP: arm\armargs.cxx

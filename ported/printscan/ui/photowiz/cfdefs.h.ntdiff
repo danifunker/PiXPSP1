@@ -1,4 +1,5 @@
 #ntdiff nt/printscan/ui/photowiz/cfdefs.h
+#sha256 4b345c9672f33b997d0625c6d6c8780edb693e13e707175e0390a92f88428092
 #crlf
 =1 1 113
 +const IClassFactoryVtbl c_CFVtbl = {  // PiXP: &Class::member, as a newer compiler wants a pointer to member

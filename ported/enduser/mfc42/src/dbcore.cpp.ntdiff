@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DBCORE.CPP
+#sha256 72edcdfd3cae65d1ee2b5085e2056017058ac7ee9786dd7ce87f40d2c8b87bbd
 #crlf
 =1 1 1493
 +	SQLLEN nActualSize;

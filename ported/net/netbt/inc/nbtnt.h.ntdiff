@@ -1,4 +1,5 @@
 #ntdiff nt/net/netbt/inc/nbtnt.h
+#sha256 7a64213999c94321e208504d9f81431c25772bdc0b2f79b3218a7382b9eb38ea
 #crlf
 =1 1 269
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

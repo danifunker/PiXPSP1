@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/uxtheme/services.cpp
+#sha256 da9f0e9ccc94b641f28e5b0fba03c33e60e12102200fce9afba41bcab7320f36
 #crlf
 =1 1 411
 +        portMessageIn.apiThemes.apiSpecific.apiSetGlobalTheme.in.hSection = THEMESAPI_IN_HANDLE(hSection);

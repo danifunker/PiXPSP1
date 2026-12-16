@@ -1,4 +1,5 @@
 #ntdiff nt/base/subsys/sm/server/sminit.c
+#sha256 2149913e318e9c3077517f246ba7de4fa98ad998075ebd8abe0bf7338c4957d4
 #crlf
 =1 1 1566
 +    case PROCESSOR_ARCHITECTURE_ARM:        // PiXP: was "Unknown" for every process

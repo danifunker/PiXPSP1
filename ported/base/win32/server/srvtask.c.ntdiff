@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/server/srvtask.c
+#sha256 e84419f539e06688c1b6c247b4d0f193b6c2e5e2606e908fcc62369ff74372a5
 #crlf
 =1 1 119
 +#if defined(_ARM_)

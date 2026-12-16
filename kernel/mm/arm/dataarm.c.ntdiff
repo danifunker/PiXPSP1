@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/alpha/datalpha.c
+#sha256 b23ec25683d66a856b85c6ccde9f40e8b4506e661a436f0811c0ab0880d2272e
 =1 1 7
 +   dataarm.c
 =1 9 6

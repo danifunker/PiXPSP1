@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/comip.h
+#sha256 27178b15454dd0e91a3f400e4231c48248a596a4861606f650995f3117231b75
 #crlf
 =1 1 86
 +	explicit _com_ptr_t(_com_ptr_t* const & p) throw(_com_error)

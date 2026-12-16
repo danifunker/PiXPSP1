@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/core/mpc_common/utils_com.cpp
+#sha256 20ba38c5325d50df55893b858edba23e6d32e91c284d4ed82096136a050a3862
 #crlf
 =1 1 589
 +    return Thread_Start( this, &MPC::AsyncInvoke::Thread_Run, NULL ); /* PiXP: a pointer to member written out, as the compiler of today wants it */

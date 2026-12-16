@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/h/ehstate.h
+#sha256 56a6f31a9c2db968183ec7841c5c4ebf93d8d1861241ca4e5692b632605da981
 =1 1 83
 +extern __ehstate_t GetCurrentState(EHRegistrationNode *, DispatcherContext *, FuncInfo *);
 +extern __ehstate_t GetUnwindState(EHRegistrationNode *, DispatcherContext *, FuncInfo *);

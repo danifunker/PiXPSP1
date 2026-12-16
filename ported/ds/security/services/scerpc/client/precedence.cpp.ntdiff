@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/services/scerpc/client/precedence.cpp
+#sha256 9ad094d0ebd737411b526092b59c57ef09356349a3c6150a07226c0f54174176
 #crlf
 =1 1 130
 +                 L"%s" PLANNING_GPT_DIR L"gpt*.*",

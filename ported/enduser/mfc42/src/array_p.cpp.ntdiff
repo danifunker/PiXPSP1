@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_P.CPP
+#sha256 6c693bbd1635f5d0a5b41af84d39e581e83c21b87623a125003aa295844d1e76
 #crlf
 =1 1 49
 +void CPtrArray::SetSize(INT_PTR nNewSize, INT_PTR nGrowBy)

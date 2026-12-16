@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/fileq4.c
+#sha256 8947a0641088a434191db43f24189b48f55c609778614433957d8bb2d8cf30b2
 #crlf
 =1 1 4923
 +    // PiXP: except with the policy Ignore, which asks nothing in an

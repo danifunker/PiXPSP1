@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/ntrtl.w
+#sha256 138e49e4a5618036116fdfff70ca245c512ef5b1a2c02d2223ae32e57c6a4e15
 =1 1 69
 +#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
 =1 71 1632

@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/billbrd/billbrd.c
+#sha256 0325eb31ac7a1138298c2ba040ac064dc31657d6dc70d23416225fd91ca52ea3
 #crlf
 =1 1 292
 +#if !defined(_WIN64) || defined(_M_ARM64)  // (the port) the texts of the 32-bit editions for ARM and ARM64 too:

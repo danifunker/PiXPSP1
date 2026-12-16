@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/CTLCORE.CPP
+#sha256 a4ad28b0b45a917137ed57e45765718d9658182d38c498a6f556e3dab55dd859
 #crlf
 =1 1 82
 +		::SetWindowLongPtr(hWnd, GWLP_WNDPROC, (LONG_PTR)DefWindowProc);

@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/mfc42/afx.h
+#sha256 80a72ee68698a4f8cfacb89197dbecd526f34f345d5ea023e78dc5493f50a2f9
 #crlf
 =1 1 1465
 +#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)    // (ARM: as x86 has it)

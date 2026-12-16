@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx7/fe/d3ddev.cpp
+#sha256 6a599b62e449bb795bea045442b357ca4a0a7cb650fcca1612db7de42d12a7cf
 #crlf
 =1 1 956
 +BOOL PixpHalProviderPresent(void);     // PiXP: rast\d3dif\swprov.cpp

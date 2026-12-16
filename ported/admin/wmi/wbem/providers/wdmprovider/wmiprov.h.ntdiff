@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/providers/wdmprovider/wmiprov.h
+#sha256 6e138d66962a1fad76d23debdcc73b33c59ed9adfacdf5e4cfb358cc11c92092
 #crlf
 =1 1 79
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

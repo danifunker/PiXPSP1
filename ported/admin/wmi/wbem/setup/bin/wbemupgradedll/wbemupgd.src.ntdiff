@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/setup/bin/wbemupgradedll/wbemupgd.src
+#sha256 156357f03a8968721fd933e2dd034ef1ce1696f747bd4454a189d5665d48199c
 #crlf
 =1 1 9
 +    MUI_InstallMFLFiles

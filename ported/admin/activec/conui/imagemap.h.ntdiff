@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/imagemap.h
+#sha256 2361902d745309806c8feb021bad530779660da0463f68e17947339d84bd7698
 #crlf
 =1 1 36
 +template<> inline UINT HashKey<PImageIndexMapKey>(PImageIndexMapKey keyPtr)   // (specializations: the maps call HashKey<ARG_KEY> and DestructElements<KEY>, which only VC6 took for these overloads)

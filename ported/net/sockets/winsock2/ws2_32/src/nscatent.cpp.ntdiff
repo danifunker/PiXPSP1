@@ -1,4 +1,5 @@
 #ntdiff nt/net/sockets/winsock2/ws2_32/src/nscatent.cpp
+#sha256 c5851a37d4e9b1a0ac68047494eceee26bcb290260efd2012d7e270516e031a0
 #crlf
 =1 1 129
 +    sprintf(keyname, "%0" SEQUENCE_KEY_DIGITS_STRING "i", SequenceNum);

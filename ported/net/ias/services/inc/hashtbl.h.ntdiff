@@ -1,4 +1,5 @@
 #ntdiff nt/net/ias/services/inc/hashtbl.h
+#sha256 6d0824775dd801ed4294e1c34b65ff28c52e7fd43359ce4da628d52db8c9e120
 #crlf
 =1 1 79
 +class ExtractFirst : public std::unary_function<T, const typename T::first_type&>  // PiXP: typename

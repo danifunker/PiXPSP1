@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_state.cpp
+#sha256 91ab46ffd066b76f643dd48e1cec5530db7da6c62f69a52966c4471903a771a7
 #crlf
 =1 1 56
 +	__MPC_EXIT_IF_METHOD_FAILS(hr, AttachToEvent( NULL, (CLASS_METHOD)&CPCHBehavior_STATE::onPersistLoad, NULL, &pDisp )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/xstring
+#sha256 3e1321bd5cbe8560bc90da7df112e73bcc038be6d11acdbd863666c558fd82d7
 #crlf
 =1 1 19
 +	typedef typename _A::size_type size_type;

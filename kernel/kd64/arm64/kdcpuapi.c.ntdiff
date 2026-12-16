@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/kd64/ia64/kdcpuapi.c
+#sha256 7237a85dcfe1993c38615e264ae26ea14ef51e51c2530689cccd6693f95dbbf8
 =1 1 12
 +    ARM: KD64\IA64\KDCPUAPI.C. Control space is that of AMD64 (the PCR,
 +    PRCB, current thread and the special registers: the system control and

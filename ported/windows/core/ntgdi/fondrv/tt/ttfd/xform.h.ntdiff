@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/fondrv/tt/ttfd/xform.h
+#sha256 6e46c348b66df273a583aed766c7e972aeae351fadd542dfa056d5df543cc7c7
 #crlf
 =1 1 13
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)

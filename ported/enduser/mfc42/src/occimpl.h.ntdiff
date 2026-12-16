@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OCCIMPL.H
+#sha256 f44548b40b36cc58d5cf06449c79bb2cfb0a9d4e149fdd0c783ffbc5bee667bb
 #crlf
 =1 1 427
 +		STDMETHOD(OnFieldChange)(IRowset* pRowset, HROW hRow, DBORDINAL cColumns, DBORDINAL rgColumns[], DBREASON eReason, DBEVENTPHASE ePhase, BOOL fCantDeny);

@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/termsrv/inc/rdpdr.h
+#sha256 68035bd65f83e05e05ead42cf33541c96ac754833b114fd4fff9dc55cad0764a
 #crlf
 =1 1 962
 +// PiXP: of Server 2003, for its Remote Desktop client (termsrv\newclient\rdpdr), which the XP SP1 tree lacks

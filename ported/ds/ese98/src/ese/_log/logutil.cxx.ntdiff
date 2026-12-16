@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/_log/logutil.cxx
+#sha256 7d94511395b0d0339593588e15cf4f6841f55716456b315a36a69aab141d736b
 #crlf
 =1 1 1706
 +		sprintf( szSeconds, "%" FMTSZ3264 "d", ulSecs );

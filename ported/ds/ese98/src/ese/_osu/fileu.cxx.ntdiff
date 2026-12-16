@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/_osu/fileu.cxx
+#sha256 03a4d42b23b0ee32d7c9fea623067ca8c3bd9254aecc4584607e0a22d8999dff
 #crlf
 =1 1 217
 +	//  (PiXP: page aligned, as the buffers of the other reads: the file is opened without

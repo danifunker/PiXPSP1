@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/inc/events.h
+#sha256 6f0d9bb6624d4c84b966ebc750f2f4e3fbc81c63cab6e6eb092c50934c7cabdd
 #crlf
 =1 1 109
 +    typedef typename CObserverList::iterator   iterator;

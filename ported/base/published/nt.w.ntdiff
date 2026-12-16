@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/nt.w
+#sha256 681c779e6a7c22ece52fae84b58eafb94ba918562748fd222b6995f47b36982c
 #crlf
 =1 1 69
 +#elif defined(_ARM_)

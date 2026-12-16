@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS1.CPP
+#sha256 183989873014f07441bcd7da409c2fc054d99ae5939a9ecc9c03be0ab9c757a9
 #crlf
 =1 1 108
 +#ifdef _WIN64

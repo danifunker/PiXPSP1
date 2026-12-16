@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/handler/dialog.cpp
+#sha256 e61ccc88ab49b4e0c60f15da0650b14c1b8c839299e8845f5e86506b83848fc9
 #crlf
 =1 1 279
 +	pcaDialogAttributeText,                 &CMsiDialog::GetText,              &CMsiDialog::SetText,

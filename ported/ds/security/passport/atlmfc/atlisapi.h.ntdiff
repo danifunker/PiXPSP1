@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/passport/atlmfc/atlisapi.h
+#sha256 bc9d69852250f84003d80462fec101cff846e8a65a2155de8e71c5ea5bf6c52f
 #crlf
 =1 1 9174
 +#elif (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)

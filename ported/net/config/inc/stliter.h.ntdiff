@@ -1,4 +1,5 @@
 #ntdiff nt/net/config/inc/stliter.h
+#sha256 b033324445e0e50ccda04d44879b4ea3a572a76092089e88e37466b631d352af
 #crlf
 =1 1 92
 +    typedef typename _C::value_type value_type;

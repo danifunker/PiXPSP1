@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/makefil0
+#sha256 845e90e242c2833359f7c596b85f4f6912d805fd99983d95472d759ac989d80c
 =1 1 12
 +                $(SDK_INC_PATH)\ntarm64.h \
 +                $(SDK_INC_PATH)\ntarm.h \

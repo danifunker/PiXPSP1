@@ -1,4 +1,5 @@
 #ntdiff private/ntos/miniport/symbios/symc810/symc810.c
+#sha256 0df59467a05f3832d4236b627cdbbe6c21722cc46b8d6e4211943fb04fbfe1f7
 =1 1 159
 +    ULONG_PTR SavedDataPointer;                     // saved data pointer and
 =1 161 253

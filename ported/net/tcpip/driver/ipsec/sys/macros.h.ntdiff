@@ -1,4 +1,5 @@
 #ntdiff nt/net/tcpip/driver/ipsec/sys/macros.h
+#sha256 a517b002e49bf8190d88ea1346bf455061f543ef233da345720304fc0fe53255
 #crlf
 =1 1 76
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

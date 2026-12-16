@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/factory.cxx
+#sha256 71348e6b408f32ec418d50400f346c246efd697ad5e75a5049cb78342a3f5e59
 #crlf
 =1 1 468
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)

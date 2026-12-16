@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/gre/dcobj.cxx
+#sha256 c201146d9cd87af2486866122011f197e623b22aea75ae3fd6182600698a21d1
 #crlf
 =1 1 175
 +        EFLOAT_SHARED_16,                  // EFLOAT        efM11

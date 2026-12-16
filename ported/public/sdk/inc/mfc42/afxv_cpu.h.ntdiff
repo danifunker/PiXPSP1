@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/mfc42/afxv_cpu.h
+#sha256 f292738d772132ee84b3d92f50f6b80eb52505bdda25b781e84f22cbfa4c691c
 #crlf
 =1 1 12
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64)) && !defined(_M_ARM)

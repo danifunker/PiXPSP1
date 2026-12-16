@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/setup/setup.c
+#sha256 4ffccfcc74b42d55d09c2da79865ed6888fafe8059daf0090bd09f80e5844b3c
 #crlf
 =1 1 37
 +#if defined(_ARM64_)

@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/inc/txfmalloc.h
+#sha256 f482e6cc8bcb52cdd2a2e3acd9b74b90ae06f61e42854fce6ff81833bab72956
 #crlf
 =1 1 114
 +    inline void* __cdecl operator new(size_t cb)                     

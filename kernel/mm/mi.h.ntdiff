@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/mi.h
+#sha256 51b1c6d2de5bbe530303b721dabde536ab2a8cf824ee48e100209438cf6e836f
 =1 1 54
 +#elif defined(_ARM_)
 +#include "..\mm\arm\miarm.h"

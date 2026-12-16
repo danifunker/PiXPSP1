@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx6/rast/d3dif/drawprim.cpp
+#sha256 457889819bfbacebefb528002caaaccb6dec1de0c728b7dcecee2bbc82bb1c09
 #crlf
 =1 1 286
 +            HR_RET(pfnPrims->pfnTri(pCtx, pV0, pV1, pV2, D3DTRIFLAG_EDGEENABLETRIANGLE)); // PiXP: the default of PFN_TRIANGLE, which may not have one

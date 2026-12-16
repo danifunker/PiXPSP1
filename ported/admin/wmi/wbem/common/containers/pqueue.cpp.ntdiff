@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/common/containers/pqueue.cpp
+#sha256 b2ed15aa81c243d9bf9ab3240d84859940303f7ce552d820ea083bc2b594f980
 #crlf
 =1 1 6
 +	const typename WmiPriorityQueue <WmiKey,WmiElement,ElementSize> :: WmiKeyElementPair &a_Arg1 , 

@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/export/resmgr.hxx
+#sha256 ab37e28d4d39163fd69842ba613437c5e2c2b504f8bca23a8cb819ff88bc9d6f
 #crlf
 =1 1 470
 +				typename CApproximateIndex< TICK, CResource, OffsetOfAIIC >::CInvasiveContext	m_aiic;

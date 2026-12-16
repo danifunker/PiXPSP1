@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/PLATFORM/MFC42U.DEF
+#sha256 c12a4cf125c336271f866c1f05a7028c0b6df106318b514f05b67263078ce99d
 #crlf
 =1 1 984
 +; (PiXP: not exported: an inline helper of the headers that the Alpha release of 1998 happened to

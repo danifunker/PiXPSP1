@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/callback.c
+#sha256 0ada849caa763b6d55e54e65610c33332f60ac000bbdb35052b398496c2904aa
 =1 1 68
 +    ULONG64 OldStack;
 =1 70 14

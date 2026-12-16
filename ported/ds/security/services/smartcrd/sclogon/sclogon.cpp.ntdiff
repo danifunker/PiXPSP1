@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/services/smartcrd/sclogon/sclogon.cpp
+#sha256 498e8945bbb160f272ba099aa221bc2cd9c800ce7ddd6ea704f32d601a6a32d9
 =1 1 33
 +// PiXP: nor where the machine is ARM
 +#if !defined(_AMD64_) && !defined(_X86_) && !defined(_IA64_) && !defined(_ARM_) && !defined(_ARM64_)

@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/opktools/autorun/autorun.cpp
+#sha256 41e31263fc331924ab3908e2c35e28103fd45734d3aaf48cbf683b45f70f3993
 #crlf
 =1 1 400
 +#if !((defined(_AMD64_) || defined(_ARM64_)) || defined(_X86_) || defined(_IA64_))

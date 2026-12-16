@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/engine/execute.cpp
+#sha256 e0f559dedfbc066d76d8d6aa1560f00f0ef866591a88a8c7c94ab2f1bafcad0e
 #crlf
 =1 1 402
 +#define MSIXO(op,type,args) &CMsiOpExecute::ixf##op,

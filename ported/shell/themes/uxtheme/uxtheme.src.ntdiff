@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/uxtheme/uxtheme.src
+#sha256 54528345dc6c8ca7e8c059ba94aa0940eb3bc8ffe260fa0e1c9e896acfd77217
 #crlf
 =1 1 110
 +    ;---- PiXP: the initialization of the USER API hook, by name: the x86 user32.dll of WOW64 finds it so,

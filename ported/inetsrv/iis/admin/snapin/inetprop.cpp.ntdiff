@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/admin/snapin/inetprop.cpp
+#sha256 1b6f700e20f4969a8e9508ced124bafe0f438e19cfe8076925f776b378d09c0c
 #crlf
 =1 1 1567
 +      // (the port: (DWORD)0, where the file has (LONG)0: as near to LPBYTE as to DWORD for

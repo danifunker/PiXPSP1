@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/infinst.c
+#sha256 6fef0c56badb3a276f7ad7a4b1eca5672b7ba2303529f48d79b9863b4cdd02d3
 #crlf
 =1 1 3939
 +    #elif defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))

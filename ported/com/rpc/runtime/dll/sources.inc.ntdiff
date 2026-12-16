@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/runtime/dll/sources.inc
+#sha256 49be434e6b11904c1678577b9f31de09e5733bf84fa1e6f4e17cbbdaecef5346
 #crlf
 =1 1 35
 +!if $(IA64) || $(AMD64) || $(ARM64)

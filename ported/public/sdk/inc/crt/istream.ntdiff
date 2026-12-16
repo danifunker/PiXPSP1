@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/istream
+#sha256 c228241c109edf8c730b585c5eda913f80c1282c589e0d7d0787e1f276891b65
 #crlf
 =1 1 43
 +					&& _Fac.is(typename _Ctype::space,

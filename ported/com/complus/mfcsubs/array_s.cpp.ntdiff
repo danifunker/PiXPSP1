@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/ARRAY_S.CPP
+#sha256 bf36f5e5a440b2df771a58e2745d6eed0a80b2ae0f2d314cafc695cce0e8075b
 +//
 +// array_s.cpp: CStringArray of MfcSubs.dll (COM+), VC98\MFC\SRC\ARRAY_S.CPP of Visual C++ 6.0
 +// (MFC 4.2) as the x86 MfcSubs.dll of XP SP1 has it (the CStringArray of MFC before Visual C++ 6,

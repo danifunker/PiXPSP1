@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/services/ca/include/tptrlist.h
+#sha256 ed892addcba9fac3f172cf7029de8e048bd4fe126316409ad326b47f4fd58c63
 #crlf
 =1 1 49
 +    typename TPtrList<C>::TNODEPTR m_pCrt;

@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/server/srvsxs.c
+#sha256 c267cc78cdc31d08fd36d46efa98599f78f738a57b7fbc1496d6369a2e985fe2
 #crlf
 =1 1 87
 +    { NULL, RTL_CONSTANT_STRING(L"amd64"), PROCESSOR_ARCHITECTURE_AMD64 },

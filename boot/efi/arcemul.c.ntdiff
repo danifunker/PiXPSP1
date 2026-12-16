@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/efi/arcemul.c
+#sha256 79e14cb03d1dd62fa89c87fae30a3e7b1719c25fe0a80414338a2e9634f7cfe6
 #crlf
 =1 1 34
 +#if defined(_ARM64_)

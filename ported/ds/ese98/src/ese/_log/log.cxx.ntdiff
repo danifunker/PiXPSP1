@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/_log/log.cxx
+#sha256 8387baa48f6e95d2f4866bd0cf6277e1da86f76a8c602e46e43e911a738e3e87
 #crlf
 =1 1 6808
 +								sizeof(CHECKPOINT), 0, NULL );	// (the last arguments said: a call through either of two functions has no default arguments)

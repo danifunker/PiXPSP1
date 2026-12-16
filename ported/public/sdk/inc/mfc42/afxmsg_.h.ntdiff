@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/mfc42/afxmsg_.h
+#sha256 a716555af8684c2afa197823f4b404b3ca02977aa43768dfb59b437518f49091
 #crlf
 =1 1 274
 +		(AFX_PMSG)(AFX_PMSGW)(HBRUSH (AFX_MSG_CALL CWnd::*)(CDC*, UINT))&CtlColor },

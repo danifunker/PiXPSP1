@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/ds/inc/shutinit_c.c
+#sha256 2194c3b286b34ff1336dfd01e7ac9c0e715c47765ebc1a828aad75e4805d22de
 #crlf
 =1 1 17
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

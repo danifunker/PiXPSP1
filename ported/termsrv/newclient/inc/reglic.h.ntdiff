@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/newclient/inc/reglic.h
+#sha256 cd893728363838898f7a127ab07aa60bc390efffb72cb0fcd9d4de0586121bb9
 #crlf
 +/* PiXP: the header of Server 2003, which the XP SP1 tree lacks (it has no termsrv\newclient): the declarations sysprep.cpp of termsrv\setup\dll (TsOc.dll) takes */
 =1 1 120

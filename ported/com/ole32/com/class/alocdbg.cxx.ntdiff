@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/class/alocdbg.cxx
+#sha256 213dc838a8054eb74b21f63321f3e805ac34c86635059ff5d8dbe732ebd97ad4
 #crlf
 =1 1 205
 +#elif defined(_M_ARM64)

@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/datacab/tdc/tdcctl.cpp
+#sha256 606e96637b399534f475b2f025992438e732c8694f3c6c787e0a42812e3a87b4
 #crlf
 =1 1 1216
 +    hr = m_pBSC->StartAsyncDownload(this, &CTDCCtl::OnData, m_cbstrDataURL, m_spClientSite, TRUE,

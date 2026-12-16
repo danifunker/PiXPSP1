@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/client/wow64/sources
+#sha256 fbeefe3bf025bf50c511eeb506786ddec07caa27d2ea92308221994a3fd9743a
 =1 1 38
 +# (PiXP: the message file by its place, ..\strid.mc: the build looked for it in $(O), where nothing makes it)
 +SOURCES=..\strid.mc ..\csrstubs.c

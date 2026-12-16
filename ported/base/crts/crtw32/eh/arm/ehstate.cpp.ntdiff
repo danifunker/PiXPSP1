@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/ppc/ehstate.cpp
+#sha256 0b4caab319262c8d2dd8215f1b4079409dabe1353632165a8a6294dd41db4235
 =1 1 6
 +*	Routine for calculatng current state on ARM.
 =1 8 25

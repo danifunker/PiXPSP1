@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/langapi/include/rttidata.h
+#sha256 c138c5ff40cf3410fcf9dd406f5446a069e8e10e2d9f038e4c02f222721c0eda
 #crlf
 =1 1 5
 +// (the port: ARM64 with IA64 throughout this file. The records of run-time type information hold image-relative

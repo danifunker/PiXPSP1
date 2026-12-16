@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/callframe/cleginterface.h
+#sha256 0ea3f384e36bf68d172103952496de408e739c13db55d6a7ddea29692da013be
 #crlf
 =1 1 158
 +#if defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)                        

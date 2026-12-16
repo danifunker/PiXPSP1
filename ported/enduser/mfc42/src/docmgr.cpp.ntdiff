@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DOCMGR.CPP
+#sha256 b1d515cf60d8328120bc5bb01f7c6b3c25b895b43edbe578cc1712df9360156b
 #crlf
 =1 1 367
 +AFX_STATIC void AFXAPI _AfxAppendFilterSuffix(CString& filter, OPENFILENAME_NT4& ofn,   // (m_ofn of CFileDialog in the headers of the XP tree)

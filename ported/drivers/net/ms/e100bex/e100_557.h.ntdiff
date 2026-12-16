@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/net/ms/e100bex/e100_557.h
+#sha256 facd2e03dc284408f90633b7b45b028047f903f08a8c3f29eddfdec604e80e9e
 #crlf
 =1 1 86
 +// (the port: every cause the status register has, MDI (bit 11) and SWI (bit 10) too. The driver asks for

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sysinfo/control/msinfo4category.cpp
+#sha256 32ccac66200cb5c8eefc0e4a42aa63cb1105835d00f264a2bc87263d88ea095a
 #crlf
 =1 1 397
 +    catch (CException &e) /* PiXP: by reference (MFC's exceptions cannot be copied); MFC throws pointers, so this catches what it did */

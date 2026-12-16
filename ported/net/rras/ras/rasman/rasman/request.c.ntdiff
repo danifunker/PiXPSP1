@@ -1,4 +1,5 @@
 #ntdiff nt/net/rras/ras/rasman/rasman/request.c
+#sha256 8d34d80d7ded02ddd10fb289b16fba96539718f8fd12bfc66bf9f4a3e0fe8709
 #crlf
 =1 1 1137
 +    REQFUNCTHUNK pfn;         // (the port) the thunk, of three arguments: an error for a 64-bit compiler

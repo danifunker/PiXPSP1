@@ -1,4 +1,5 @@
 #ntdiff nt/printscan/print/spooler/spllib/dbgmsg.h
+#sha256 15d0b3709884da9b94878e0dbf6ba3c9042f1c2970d6e1db3adfe9bd1ec7e80e
 #crlf
 =1 1 71
 +                ( "LPTSTR " TSTR ", LPSTR %s, LPWSTR %ws\n",

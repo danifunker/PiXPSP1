@@ -1,4 +1,5 @@
 #ntdiff nt/printscan/print/spooler/spoolss/client/prnprst.cxx
+#sha256 cbfef365c364eaaf2e5de37168e9599e527a742d2b77b61809c1a499c6512d27
 #crlf
 =1 1 522
 +    LPCTSTR pszPrinterTemp;

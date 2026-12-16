@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgtsicr.cpp
+#sha256 c332f53137dcc6b3f5ac334d3a44760d149c42ac9f00ac076f13807809105de3
 #crlf
 =1 1 803
 +	// PiXPSP1: no CreateTableEx, CreateIndexEx, GetSchemaBlob: not in the IComponentRecordsSchema of COM+ 1.5

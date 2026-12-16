@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINOCC.CPP
+#sha256 2d470df2d316634025ff9ad358f499784e6a2364db00f8d6828f33bec28e04c3
 #crlf
 =1 1 271
 +		return (int)::SetWindowLongPtr(m_hWnd, GWLP_ID, nID);

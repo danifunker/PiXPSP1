@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/core/com/classfactory.h
+#sha256 e1214cb768837b4c360c26e8082ac395b748bbe035e9ef4af087bf25b22b316b
 #crlf
 =1 1 21
 +		return (ULONG)InterlockedIncrement((PLONG)&_ulRefs);

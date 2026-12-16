@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/complib/stgdb/stgdatabase.h
+#sha256 984caae937ec3d047ba6411b37fb81cd4a3e5f4595e524b89137bd3d15cb5718
 #crlf
 =1 1 974
 +    // PiXPSP1: not virtual: these three are not in the IComponentRecordsSchema of COM+ 1.5 (see icmprecs.h)

@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/cdosys_i.c
+#sha256 2e31b33a87702c0da78cf4f45056c646a7c0ce6445762a0a724716f1e1aa2099
 #crlf
 =1 1 21
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

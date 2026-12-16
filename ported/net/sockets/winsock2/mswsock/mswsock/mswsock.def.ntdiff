@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsock32/mswsock/mswsock.def
+#sha256 18eed2c3d2667b902a3e72df8016190903a6715860892aec397bb8f9f6ae6020
 #crlf
 =1 1 36
 +; (of the service provider and the name space provider, which are in this DLL in Windows XP:

@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/newclient/rdpdr/drobjmgr.h
+#sha256 f7bcf01f046720a1a5ed1c5c332394ef01a011e67602eebd6622a254027890c5
 #crlf
 =1 1 23
 +// PiXP: typename as C++ requires (warning.h of Server 2003 defines __TYPENAME, that of XP does not)

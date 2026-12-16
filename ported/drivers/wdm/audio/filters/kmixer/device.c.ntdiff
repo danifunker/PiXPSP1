@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/filters/kmixer/device.c
+#sha256 c46119e86f1091e34643d5b65dbc78bc099e0e78ca7ce3fe7f4f7f06f107f265
 #crlf
 =1 1 64
 +// (PiXP: the names without "&". DEFINE_KSCREATE_ITEM takes the length of the name with sizeof, and the

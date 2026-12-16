@@ -1,4 +1,5 @@
 #ntdiff nt/net/rras/ndis/raspti/ptiwan.h
+#sha256 1a426dd7113a4e15ca72cbd565055f1ad1c3a083d4c19091233bbf2c81a20302
 #crlf
 =1 1 613
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

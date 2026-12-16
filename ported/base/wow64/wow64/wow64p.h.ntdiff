@@ -1,4 +1,5 @@
 #ntdiff nt/base/wow64/wow64/wow64p.h
+#sha256 cda502fb1c5ac7ba3ca3e9f438ecf6435c13ebf4e5dbaf96c98108eb4979b15e
 =1 1 36
 +#ifdef _ARM64_
 +#include <arm64.h>

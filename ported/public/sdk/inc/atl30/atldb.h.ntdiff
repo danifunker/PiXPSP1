@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/atl30/atldb.h
+#sha256 8d693b685350c57d7660587925966c4327859e096a895b7f45eea77a13d1356a
 #crlf
 =1 1 762
 +BOOL InRange(const T& val, const T& valMin, const T& valMax)  // PiXP: const references: the callers pass temporaries

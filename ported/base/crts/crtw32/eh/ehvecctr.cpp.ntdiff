@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/ehvecctr.cpp
+#sha256 410093006eacbc129a78bde404bc6ea082ed61cf92b8b7159757bf71e6657f12
 =1 1 29
 +// (ARM64: the compiler calls the iterators with the size and the count as size_t)
 +#if defined(_M_ARM64)

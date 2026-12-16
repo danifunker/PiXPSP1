@@ -1,4 +1,5 @@
 #ntdiff nt/mergedcomponents/setupinfs/hivesft.inx
+#sha256 69d9e2e1df5be85ad969584ebccf06dea1e7488aa92fdaaa8f4589bd1856c708
 #crlf
 =1 1 953
 +@@:@r:; (Internet Information Services 5.1, of which the port installs the FTP Publishing Service: register_iis_core_values
