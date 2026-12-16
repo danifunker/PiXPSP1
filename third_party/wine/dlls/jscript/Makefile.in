@@ -5,6 +5,7 @@ SOURCES = \
 	activex.c \
 	array.c \
 	arraybuf.c \
+	author.c \
 	bool.c \
 	cc_parser.y \
 	compile.c \
