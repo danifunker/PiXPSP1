@@ -113,10 +113,15 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         sed -i -e "s/^\[SourceDisksNames\.arm\]/[SourceDisksNames.arm64]/" -e "s/^\[SourceDisksFiles\.arm\]/[SourceDisksFiles.arm64]/" \
             -e "/^[0-9][0-9]* *= *%[a-z]*%,/s/,\\\\arm\(,\|\r\|\$\)/,\\\\arm64\1/" $O/$f
     done
-    # (and without the optional component arm!32, x86 programs on the 32-bit port: its processor is Box86,
-    # which runs on 32-bit ARM only, and the ARM64 port has no 32-bit layer yet. GUI setup logged "unable to
-    # open information file arm32.inf" on every installation. GAPS.md.)
-    sed -i -e "/^arm32 *=.*arm32\.inf/d" -e "/^;PiXP: arm!32, x86 programs/d" $O/sysoc.inf
+    # (the optional component of the x86 programs, arm32.inf, was taken out of sysoc.inf here while the ARM64
+    # port had no x86 side. Since 2026-12-16 the ARM64 port has its x86 side, the WOW64 of XP with Box64 as the processor: the
+    # component stays, and its a32setup.exe expands the x86 files into SysWOW64. The three DLLs of WOW64
+    # itself are files of system32 that the lists of the x86 CD do not have.)
+    for f in layout.inf txtsetup.sif; do
+        for w in wow64cpu.dll wow64win.dll wow64.dll; do
+            grep -qi "^$w *=" $O/$f || sed -i "0,/^a32setup\.exe *=.*/s//&\n$w = 1,,,,,,,2,0,0\r/" $O/$f
+        done
+    done
     # (and without two files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
     # syssetup.inx) that the port has not brought to 64 bits. Not msxml.dll: on ARM64 it is the module of Wine,
     # which registers the classes MMC asks for and hands them to msxml3.dll, GAPS.md; iasrecst.dll, "32 bits only" in the tree, the Jet

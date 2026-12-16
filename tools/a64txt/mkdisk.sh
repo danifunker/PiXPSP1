@@ -89,6 +89,23 @@ sed "/^tsbvcap\.sys/Id" "$CDX" > "$T/drvindex.cd.inf"
 perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # (and the setup information without the files the source does not have: text setup stops at each, "Setup
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
+# x86 programs (PLAN-ARM64.md, W0 to W7): the three DLLs of WOW64, the optional component that installs the x86
+# files (arm32.inf with a32setup.exe, as on the 32-bit card), the cabinet of those files (build/make-wow64x86.sh:
+# the x86 files of the CD with the x86 DLLs the tree builds for WOW64 over them) and the x86 assemblies of
+# the CD beside the own of the port, which setup hands to sxs.dll together. Without the cabinet the component
+# installs nothing and no x86 program starts.
+X86=$PIXP_BUILD/work86/RASPI/obj/xp/x86sys
+for f in wow64.dll wow64win.dll; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+[ ! -f "$W6/obj/xp/box64cpu/wow64cpu.dll" ] || put "$W6/obj/xp/box64cpu/wow64cpu.dll" wow64cpu.dll
+for f in a32setup.exe a32asms.exe; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+put "$HERE/../../ported/base/arm32/setup/arm32.inf" arm32.inf
+if [ -s "$X86/x86sys.cab" ] && [ -f "$S/wow64cpu.dll" ]; then
+    put "$X86/x86sys.cab" x86sys.cab
+    if [ -d "$S/asms" ] && [ -d "$X86/asms" ]; then rm -rf "$S/asms/x86"; cp -r "$X86/asms" "$S/asms/x86" || exit 1; fi
+    echo "a64txt: x86 programs: $(( $(stat -c %s "$X86/x86sys.cab") / 1048576 )) MB of x86 files, $(find "$S/asms/x86" -type f 2>/dev/null | wc -l) files of x86 assemblies"
+else
+    echo "a64txt: not in the source: the x86 files (build/make-wow64x86.sh); x86 programs will not start"
+fi
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
 # PiBGInfo, a program of the port the lists of setup name (system32): its sources are in nt4ports (pibginfo/,
