@@ -189,6 +189,38 @@ static const IClassFactoryVtbl JScriptEncodeFactoryVtbl = {
 
 static IClassFactory JScriptEncodeFactory = { &JScriptEncodeFactoryVtbl };
 
+/* PiXP: the "JScript Author" object (author.c), which MSHTML needs for the expression() of a style sheet */
+HRESULT create_jscript_author(IUnknown*,REFIID,void**);
+HRESULT register_jscript_author(void);
+
+static HRESULT WINAPI JScriptAuthorFactory_CreateInstance(IClassFactory *iface, IUnknown *outer,
+        REFIID riid, void **ppv)
+{
+    TRACE("(%p %s %p)\n", outer, debugstr_guid(riid), ppv);
+
+    return create_jscript_author(outer, riid, ppv);
+}
+
+static const IClassFactoryVtbl JScriptAuthorFactoryVtbl = {
+    ClassFactory_QueryInterface,
+    ClassFactory_AddRef,
+    ClassFactory_Release,
+    JScriptAuthorFactory_CreateInstance,
+    ClassFactory_LockServer
+};
+
+static IClassFactory JScriptAuthorFactory = { &JScriptAuthorFactoryVtbl };
+
+/* (with the registrations of the resources, the ProgIDs "<language> Author" of every name of the language) */
+HRESULT WINAPI DllRegisterServer(void)
+{
+    HRESULT hres = __wine_register_resources();
+
+    if(SUCCEEDED(hres))
+        hres = register_jscript_author();
+    return hres;
+}
+
 /******************************************************************
  *              DllMain (jscript.@)
  */
@@ -228,6 +260,11 @@ HRESULT WINAPI DllGetClassObject(REFCLSID rclsid, REFIID riid, LPVOID *ppv)
     if(IsEqualGUID(&CLSID_JScriptEncode, rclsid)) {
         TRACE("(CLSID_JScriptEncode %s %p)\n", debugstr_guid(riid), ppv);
         return IClassFactory_QueryInterface(&JScriptEncodeFactory, riid, ppv);
+    }
+
+    if(IsEqualGUID(&CLSID_JScriptAuthor, rclsid)) {
+        TRACE("(CLSID_JScriptAuthor %s %p)\n", debugstr_guid(riid), ppv);
+        return IClassFactory_QueryInterface(&JScriptAuthorFactory, riid, ppv);
     }
 
     FIXME("%s %s %p\n", debugstr_guid(rclsid), debugstr_guid(riid), ppv);

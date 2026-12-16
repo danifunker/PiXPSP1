@@ -1,0 +1,92 @@
+JScript as MMC and MSHTML use it: "function a.b() { }", the declaration of a function as a member of an
+object (the page of the Extended view of MMC), and SCRIPTPROC_ISEXPRESSION of ParseProcedureText.
+The parsers under gen/ are made again from parser.y after this patch.
+
+--- a/dlls/jscript/parser.y
++++ b/dlls/jscript/parser.y
+@@ -274,6 +274,13 @@
+                                 { $$ = new_function_expression(ctx, $2, $4, $7, NULL, ctx->begin + @1, @8 - @1 + 1); }
+         | kFUNCTION Identifier kDCOL Identifier left_bracket FormalParameterList_opt right_bracket '{' FunctionBody '}'
+                                 { $$ = new_function_expression(ctx, $4, $6, $9, $2, ctx->begin + @1, @10 - @1 + 1); }
++        /* PiXP: JScript's "function object.member() { }", which makes the function the member of the object
++           when the code that holds the declaration is entered, as "function object::event()" binds an event.
++           The page of MMC's Extended view declares "function document.onselectstart()"; without this form
++           the whole script of the page was a syntax error and the view stayed empty (2026-12-15). */
++        | kFUNCTION Identifier '.' Identifier left_bracket FormalParameterList_opt right_bracket '{' FunctionBody '}'
++                                { $$ = new_function_expression(ctx, $4, $6, $9, $2, ctx->begin + @1, @10 - @1 + 1);
++                                  ((function_expression_t*)$$)->member_target = TRUE; }
+ 
+ /* ECMA-262 10th Edition   14.1 */
+ FunctionBody
+@@ -1464,6 +1471,7 @@
+     ret->parameter_list = parameter_list ? parameter_list->head : NULL;
+     ret->statement_list = statement_list ? statement_list->head : NULL;
+     ret->event_target = event_target;
++    ret->member_target = FALSE;
+     ret->src_str = src_str;
+     ret->src_len = src_len;
+     ret->is_statement = FALSE;
+--- a/dlls/jscript/compile.c
++++ b/dlls/jscript/compile.c
+@@ -2548,6 +2548,7 @@
+             func->event_target = compiler_alloc_bstr(ctx, func_expr->event_target);
+             if(!func->event_target)
+                 return E_OUTOFMEMORY;
++            func->member_target = func_expr->member_target;
+         }
+ 
+         func->source = func_expr->src_str;
+--- a/dlls/jscript/engine.c
++++ b/dlls/jscript/engine.c
+@@ -3332,6 +3332,14 @@
+     }
+ 
+     disp = get_object(v);
++
++    /* PiXP: "function object.member()": the function is put as that member of the object */
++    if(func->member_target) {
++        hres = disp_propput_name(ctx, disp, func->name, jsval_obj(func_obj));
++        IDispatch_Release(disp);
++        return hres;
++    }
++
+     hres = IDispatch_QueryInterface(disp, &IID_IBindEventHandler, (void**)&target);
+     if(SUCCEEDED(hres)) {
+         hres = IBindEventHandler_BindHandler(target, func->name, to_disp(func_obj));
+--- a/dlls/jscript/jscript.c
++++ b/dlls/jscript/jscript.c
+@@ -1195,6 +1195,7 @@
+     bytecode_t *code;
+     jsdisp_t *dispex;
+     jsexcept_t ei;
++    WCHAR *expr_code = NULL;
+     HRESULT hres;
+ 
+     TRACE("(%p)->(%s %s %s %s %p %s %s %lu %lx %p)\n", This, debugstr_w(pstrCode), debugstr_w(pstrFormalParams),
+@@ -1213,9 +1214,26 @@
+         if(!item->script_obj) item = NULL;
+     }
+ 
++    /* PiXP: SCRIPTPROC_ISEXPRESSION: the text is an expression and the procedure returns its value. MSHTML
++       makes the expression() of a style sheet such a procedure; taken as statements it returned nothing,
++       and a height like "expression(TaskpadName.clientHeight)" (the page of MMC's Extended view) was not
++       set (2026-12-15). */
++    if((dwFlags & 0x20 /* SCRIPTPROC_ISEXPRESSION */) && pstrCode && !This->is_encode) {
++        static const WCHAR pre[] = L"return (", post[] = L"\n);";
++        size_t len = wcslen(pstrCode);
++        expr_code = malloc((len + ARRAY_SIZE(pre) + ARRAY_SIZE(post)) * sizeof(WCHAR));
++        if(!expr_code)
++            return E_OUTOFMEMORY;
++        memcpy(expr_code, pre, sizeof(pre) - sizeof(WCHAR));
++        memcpy(expr_code + ARRAY_SIZE(pre) - 1, pstrCode, len * sizeof(WCHAR));
++        memcpy(expr_code + ARRAY_SIZE(pre) - 1 + len, post, sizeof(post));
++        pstrCode = expr_code;
++    }
++
+     enter_script(This->ctx, &ei);
+     hres = compile_script(This->ctx, pstrCode, dwSourceContextCookie, ulStartingLineNumber, pstrFormalParams,
+                           pstrDelimiter, FALSE, This->is_encode, item, &code);
++    free(expr_code);
+     if(FAILED(hres))
+         return leave_script(This->ctx, hres);
+ 

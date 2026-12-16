@@ -1,0 +1,30 @@
+<html><head><title>probe</title>
+<style>
+#e1 {height:expression(40); background:red; width:100%;}
+#e2 {height:expression(src.clientHeight + 10); background:blue; width:100%;}
+#e3 {height:expression(this.id.length * 10); background:green; width:100%;}
+</style>
+<script language="JScript">
+function go() {
+  var f = new ActiveXObject("Scripting.FileSystemObject");
+  var o = f.CreateTextFile("c:\\probe.txt", true);
+  function w(s) { o.WriteLine(s); }
+  try { w("src.clientHeight " + src.clientHeight + " offsetHeight " + src.offsetHeight); } catch (e) { w("src: " + e.description); }
+  var ids = ["e1", "e2", "e3", "e4"];
+  for (var i = 0; i < ids.length; i++) {
+    var el = document.all(ids[i]);
+    try { w(ids[i] + " offsetHeight " + el.offsetHeight + " currentStyle.height " + el.currentStyle.height + " style.height " + el.style.height + " getExpression " + el.style.getExpression("height") + " / " + el.getExpression("height")); } catch (e) { w(ids[i] + ": " + e.description); }
+  }
+  try { document.recalc(true); w("after recalc: e1 " + e1.offsetHeight + " e2 " + e2.offsetHeight + " e3 " + e3.offsetHeight + " e4 " + e4.offsetHeight); } catch (e) { w("recalc: " + e.description); }
+  try { e1.style.setExpression("height", "55"); document.recalc(true); w("setExpression 55: " + e1.offsetHeight); } catch (e) { w("setExpression: " + e.description); }
+  o.Close();
+  window.close();
+}
+</script></head>
+<body onload="window.setTimeout('go()', 1500)">
+<div id="src" style="height:30px; background:silver">source, 30 high</div>
+<div id="e1">e1 wants 40</div>
+<div id="e2">e2 wants 40</div>
+<div id="e3">e3 wants 20</div>
+<div id="e4" style="height:expression(25); background:yellow">e4 wants 25 (inline)</div>
+</body></html>
