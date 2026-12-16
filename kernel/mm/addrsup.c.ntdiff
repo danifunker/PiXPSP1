@@ -1,0 +1,22 @@
+#ntdiff nt/base/ntos/mm/addrsup.c
+#crlf
+=1 1 1322
++#if defined(_ARM64_)
++
++    //
++    // PiXP: an x86 process of the ARM64 port has its address space free
++    // above 4 GB too, for its 64-bit side (MmInitializeProcessAddressSpace,
++    // procsup.c). A range the system chooses for it from the top down, the
++    // PEB and the TEBs with their 32-bit parts among them, ends below 2 GB,
++    // as it did when all above was reserved.
++    //
++
++    if ((PsGetCurrentProcess()->Wow64Process != NULL) &&
++        (Root == (PMMADDRESS_NODE)PsGetCurrentProcess()->VadRoot) &&
++        ((ULONG_PTR)HighestAddressToEndAt >= _2gb)) {
++
++        HighestAddressToEndAt = (PVOID)((ULONG_PTR)_2gb - 1);
++    }
++
++#endif
+=1 1322 164

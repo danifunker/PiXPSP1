@@ -2,4 +2,11 @@
 #crlf
 =1 1 117
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
-=1 119 584
+=1 119 46
++//
++// (The x86 side of WOW64 of the ARM64 port: the pages of the machine are of 4 KB, as those of an x86 image,
++// which the kernel therefore maps as any image: none is "unformatted", as on IA64 with its pages of 8 KB.)
++//
++#define NATIVE_PAGE_SIZE  0x1000
++#define NATIVE_PAGE_SHIFT 12L
+=1 167 536

@@ -234,7 +234,7 @@ nmk_cpp() {
 nmk_btool() { local t=$1; shift; $HOST $t "$@" > $W/$t.log 2>&1 || { cat $W/$t.log >&2; return 1; }; }
 # binplace FILE...: a file a recipe places among the images of the build (kesvc32.tab of base\\ntdll\\wow6432, the
 # table of services the two sides of WOW64 are compared by): into obj/xp/image; options are passed over
-nmk_binplace() { local f; for f; do case $f in -*) ;; *) [ ! -f "$f" ] || cp "$f" /work/RASPI/obj/xp/image/ ;; esac; done; return 0; }
+nmk_binplace() { local f; for f; do case $f in -*) ;; *) [ ! -f "$f" ] || { mkdir -p /work/RASPI/obj/xp/image; cp "$f" /work/RASPI/obj/xp/image/; } ;; esac; done; return 0; }
 # genthnk ARG...: the thunk generator of WOW64. Its -cFILE:NAME and -sFILE:NAME name a file and, after a
 # colon, a section of the templates: a file given by its whole path would reach the tool with a drive (Z:),
 # and it would take the Z for the file. Those two by their path from here.

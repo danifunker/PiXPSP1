@@ -35,7 +35,9 @@ for (@l) {
     }
 }
 if ($n) { open($d, '>', $def) or die "$def: $!\n"; print $d @l; close $d }
-if (defined $asm && @thunk) {
+# (x86, the x86 side of WOW64, gets no jumps: its names carry the calling convention, which the .def does not say,
+# and nothing of the x86 build calls an export of another DLL by its C++ name so far)
+if (defined $asm && @thunk && ($ENV{A} // "") ne "i386") {
     open(my $a, '>', $asm) or die "$asm: $!\n";
     print $a "; the C++ names of exports by name, for the import library (tools/xpdefdeco.pl)\n";
     for (@thunk) {

@@ -15,7 +15,7 @@ Abstract:
 
 --*/
 
-#include <windef.h>
+#include <windows.h>
 #include "rsa_fast.h"
 #include "rsa_math.h"
 #include "des.h"

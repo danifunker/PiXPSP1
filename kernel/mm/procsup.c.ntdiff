@@ -2,8 +2,6 @@
 #crlf
 =1 1 24
 +#if defined(_ARM64_)
-+extern PVOID PsSystemDllBase;
-+extern SIZE_T PsSystemDllSize;      // (PiXP: ps\psinit.c)
 =1 342 4
 =1 27 4
 +#if (defined(_AMD64_) || defined(_ARM64_))
@@ -34,39 +32,29 @@
 +#endif
 =1 733 187
 +#if defined(_ARM64_)
-+    ULONG_PTR PixpReserveTop;
 =1 2611 4
 =1 923 351
 +#if defined(_ARM64_)
 +
 +                //
-+                // PiXP: the 64-bit ntdll.dll of the ARM64 port is based above
-+                // 4 GB (an ARM64 image cannot be linked lower), where the
-+                // machines XP had WOW64 for kept theirs below 2 GB: one
-+                // reservation from 2 GB up left it no place, and the creation
-+                // of an x86 process ended with STATUS_CONFLICTING_ADDRESSES
-+                // (PspMapSystemDll; "Attempt to access invalid address" to
-+                // the user). The reservation is made around the image of the
-+                // system DLL: this one above it, the usual one below it.
-+                //
-+
-+                PixpReserveTop = (ULONG_PTR)MM_HIGHEST_USER_ADDRESS;
-+                if (PsSystemDllBase != NULL && PsSystemDllSize != 0 &&
-+                    (ULONG_PTR)PsSystemDllBase > _2gb &&
-+                    MI_ROUND_TO_64K ((ULONG_PTR)PsSystemDllBase + PsSystemDllSize) < (ULONG_PTR)MM_HIGHEST_USER_ADDRESS) {
-+
-+                    PMMVAD VadAbove;
-+
-+                    VadAbove = MiAllocateVad (MI_ROUND_TO_64K ((ULONG_PTR)PsSystemDllBase + PsSystemDllSize),
-=1 1275 3 2
-+                    if (VadAbove == NULL) {
-=1 1305 5
-+                    Status = MiInsertVad (VadAbove);
-=1 1196 1 4
-+                    PixpReserveTop = (ULONG_PTR)PsSystemDllBase - 1;
-+                }
-=1 1176 2
-+                                            PixpReserveTop,
++                // PiXP: on the machines XP had WOW64 for, the 64-bit side of
++                // an x86 process (ntdll.dll, wow64.dll and the others) was
++                // based below 2 GB, and all above was reserved. The ARM64
++                // images of this port are based above 4 GB (an ARM64 image
++                // cannot be linked lower), and the x86 processor (Box64,
++                // wow64cpu.dll) keeps its translated code and its tables
++                // there, out of the way of the program. So the reservation
++                // is of 2 GB to 4 GB alone, the addresses an x86 program
++                // could name and is not to be given. What is above 4 GB is
++                // free for an allocation or a view that names its address;
++                // one that leaves the choice to the system stays below
++                // 2 GB (MiFindEmptyAddressRange, vadtree.c, and
++                // MiFindEmptyAddressRangeDownTree, addrsup.c), as it did
++                // under the one reservation: the PEB and the TEBs with
++                // their 32-bit parts, and whatever wow64.dll allocates for
++                // the x86 side.
+=1 1175 3
++                                            _4gb - 1,
 +                                            TRUE);
 +#else
 =1 1274 3

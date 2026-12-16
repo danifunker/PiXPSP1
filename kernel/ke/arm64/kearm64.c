@@ -55,6 +55,10 @@ extern UCHAR KiArm64VectorTable[];
 
 #define SCTLR_CLEAR     (SCTLR_A | SCTLR_WXN | SCTLR_E0E | SCTLR_EE)
 
+#define ARM64_CNTKCTL_EL1       ARM64_SYSREG(3,0,14, 1,0)   // Counter-timer kernel control
+#define CNTKCTL_EL0PCTEN        (1UI64 << 0)
+#define CNTKCTL_EL0VCTEN        (1UI64 << 1)
+
 //
 // Floating point and SIMD are not trapped at either level (CPACR_EL1.FPEN).
 //
@@ -177,6 +181,17 @@ Arguments:
     _WriteStatusReg(ARM64_CPACR_EL1, CPACR_FPEN);
     _WriteStatusReg(ARM64_SCTLR_EL1,
                     (_ReadStatusReg(ARM64_SCTLR_EL1) | SCTLR_SET) & ~SCTLR_CLEAR);
+
+    //
+    // The counter of the generic timer and its frequency (CNTVCT_EL0,
+    // CNTPCT_EL0, CNTFRQ_EL0) can be read in user mode, as on Windows for
+    // ARM64: the x86 processor of WOW64 (Box64, wow64cpu.dll) reads them for
+    // the time stamp counter of x86. Without, the first read ended an x86
+    // program with STATUS_PRIVILEGED_INSTRUCTION.
+    //
+
+    _WriteStatusReg(ARM64_CNTKCTL_EL1,
+                    _ReadStatusReg(ARM64_CNTKCTL_EL1) | CNTKCTL_EL0PCTEN | CNTKCTL_EL0VCTEN);
 
     __isb(_ARM64_BARRIER_SY);
 

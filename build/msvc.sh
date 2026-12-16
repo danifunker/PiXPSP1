@@ -209,11 +209,16 @@ ntas() {
     if [ "$A" = i386 ]; then
         local a=() x
         for x; do case $x in -D*|-I*) a+=("$x") ;; esac; done
-        # (a segment register stored through "dword ptr", which the assembler XP was built with took and wrote as
+        # (a segment register stored or loaded through "dword ptr", which the assembler XP was built with took and wrote as
         # the 16 bits it is, raise.asm of rtl: the assembler of today wants the size said right, "word ptr". The
-        # source is assembled from a copy with that changed, its own directory first among the includes.)
-        sed -E "s/^([[:space:]]*mov[[:space:]]+)dword([[:space:]]+ptr[[:space:]]*\\[[^]]*\\][[:space:]]*,[[:space:]]*[c-gs]s[[:space:]]*(;.*)?)\$/\\1word\\2/I" "$s" > $o.x86.asm
-        ml -nologo -c -coff -Cx -Zm "${a[@]}" -I$(dirname "$s") -Fo$o $o.x86.asm > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
+        # source is assembled from a copy with that changed.)
+        # (and XMMWORD, which ceil_pentium4.asm of the C run-time defines for itself as OWORD, is a word of the
+        # assembler by now: that line is left out)
+        # (the sources it includes are of the same kind, emf386.asm of ntdll under emulator.asm: every .asm and
+        # .inc of the directory is copied so, into a directory that is first among the includes)
+        local d=$o.x86d f; mkdir -p $d
+        for f in "$(dirname "$s")"/*.asm "$(dirname "$s")"/*.inc; do [ -f "$f" ] && sed -E "s/^([[:space:]]*mov[[:space:]]+)dword([[:space:]]+ptr[[:space:]]*\\[[^]]*\\][[:space:]]*,[[:space:]]*[c-gs]s[[:space:]]*(;.*)?)\$/\\1word\\2/I; s/^([[:space:]]*mov[[:space:]]+[c-gs]s[[:space:]]*,[[:space:]]*)dword([[:space:]]+ptr)/\\1word\\2/I; /^[[:space:]]*XMMWORD[[:space:]]+TEXTEQU/Id" "$f" > $d/$(basename "$f"); done
+        ml -nologo -c -coff -Cx -Zm "${a[@]}" -I$d -I$(dirname "$s") -Fo$o $d/$(basename "$s") > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
         return 0
     fi
     cl -nologo -EP "$@" -I$KXARM "$s" > $o.asm 2> $o.err || { echo "   CPP FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; }
