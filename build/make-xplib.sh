@@ -187,7 +187,13 @@ mkdir -p /work/RASPI/obj/xp; ( flock 9 && bash xpgen.sh ) 9> /work/RASPI/obj/xp/
 V=$(bash xptree.sh) || exit 1
 D=/work/nt/$COMP VD=$V/$COMP
 MAC=$(bash srcmacro.sh $D/sources "*")
-macro() { printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1; }
+# (the sources of the machine are i386_SOURCES or, in some sources files, I386_SOURCES: build.exe takes either,
+# gdi32 of WOW64 names i386\cmpexch.asm so)
+macro() {
+    local v; v=$(printf "%s\n" "$MAC" | sed -n "s/^$1=//p" | head -1)
+    [ "$1" != i386_SOURCES ] || v="$v $(printf "%s\n" "$MAC" | sed -n "s/^I386_SOURCES=//p" | head -1)"
+    printf "%s\n" "$v"
+}
 # (UMAPP: a program of the UMAPPL of the component, which makefile.def builds beside its library, of the
 # source of its name, the resources of UMRES and the libraries of UMLIBS: control.exe of
 # shell\applets\control, whose library is ctrllib.lib. The script runs again for each, below; the
@@ -1217,8 +1223,9 @@ for l in $LORDER; do
   # not built yet, never the gre.lib of NT 4.0 for that of XP)
   # (x86, the x86 side of WOW64: a library of the SDK the build has not made is the x86 binary the tree itself
   # carries, public\sdk\lib\i386: uuid.lib, with the interface identifiers ntdll takes)
-  if [ -z "$f" ] && [ "$A" = i386 ]; then case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/i386/*)
-    f=$(find "$(dirname "$(echo $p | tr A-Z a-z)")" -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] || echo "   x86 library of the tree: $b" ;; esac; fi
+  # (named with the machine or with the star for it, $(SDK_LIB_DEST)\*\advapi32.lib of gdi32)
+  if [ -z "$f" ] && [ "$A" = i386 ]; then case $(echo $p | tr A-Z a-z) in /work/nt/public/*/lib/i386/*|/work/nt/public/*/lib/\*/*|/work/nt/public/*/lib/obj/i386/*)
+    f=$(find "$(dirname "$(echo $p | tr A-Z a-z | sed "s|/lib/[*]/|/lib/i386/|; s|/lib/obj/i386/|/lib/i386/|")")" -maxdepth 1 -iname "$b" 2>/dev/null | head -1); [ -z "$f" ] || echo "   x86 library of the tree: $b" ;; esac; fi
   n4=; [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] || [ -n "${c:-}" ] || { f=$(find /work/RASPI/obj/um -maxdepth 1 -iname "$b" 2>/dev/null | head -1); n4=1; }
   [ -n "$f" ] && [ -n "$n4" ] && echo "   NT 4.0 library: $b"
@@ -1445,6 +1452,10 @@ CRTL=$(for l in $LIBS; do b=$(basename -- $l | tr A-Z a-z); case $b in msvcrt.li
 KCRT=/work/RASPI/obj/libcntpr.lib
 # (x86, the x86 side of WOW64: the libcntpr.lib the tree itself makes, base\crts\libw32\lib\nt)
 [ "${PIXP_ARCH:-arm}" != x86 ] || KCRT=/work/RASPI/obj/xp/lib/libcntpr.lib
+# (and with it the helpers the compiler of today calls and the run-time of XP lacks, build/x86sup.asm: _ftol2_sse)
+if [ "$A" = i386 ]; then
+  ntas $DIR/x86sup.obj /work/RASPI/build/x86sup.asm && lib -nologo -out:$DIR/x86sup.lib $DIR/x86sup.obj > /dev/null 2>&1 && X86SUP=$DIR/x86sup.lib || X86SUP=
+fi
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
   KCRT=
   for l in string convert hack helper misc startup stdio; do
@@ -1458,7 +1469,7 @@ for try in 1 2 3 4; do
   rm -f $IMG/$SB.pdb
   link -nologo -machine:$MACH -release -opt:ref,noicf $DRV -subsystem:$SUB $DLL $ENTRY -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
        -debug -pdb:$IMG/$SB.pdb -map:$IMG/$SB.map $DEFA -implib:$DIR/$NAME.implib.lib -out:$IMG/$NAME.$EXT $FORCE $DLF $INCM \
-       $WA $OL $OWNX $RES $LIBS $CRTL $KCRT $NTD > $DIR/link.err 2>&1
+       $WA $OL $OWNX $RES $LIBS $CRTL $KCRT ${X86SUP:-} $NTD > $DIR/link.err 2>&1
   st=$?
   # (_fltused, the mark of floating point use, of gre.lib and of the stubs of the helper library both: the
   # same word either way, the first one taken)
@@ -1502,6 +1513,17 @@ done
 # added to the one of the link it gave each name twice: kernel32 could not forward to RtlMoveMemory of ntdll)
 MORE=; [ "$A" != i386 ] || [ $st != 0 ] || [ ! -s $DIR/$NAME.implib.lib ] || MORE=1
 [ -n "$MORE" ] || { [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && [ $(stat -c %s $DIR/$NAME.implib.lib) -gt $(stat -c %s $ILN/$NAME.lib) ] && MORE=1; }
+# (x86: the private import library, user32p.lib, too is right only with the objects: made of its .def alone
+# before the link it names _GetAppCompatFlags2 for _GetAppCompatFlags2@4, and gdi32 does not find it. The
+# librarian is given what the link was, the objects and the libraries, and takes the names from them, as
+# makefile.def does with LIBRARY_OBJS; an export still undefined leaves the earlier library in place)
+for pd in ${PL:+$NAME.priv.def:$PL} ${PN:+$PN.def:$PN.lib}; do
+  [ "$A" = i386 ] && [ $st = 0 ] && [ -s $DIR/${pd%%:*} ] || continue
+  pl=${pd##*:}
+  lib -nologo -machine:$MACH -def:$DIR/${pd%%:*} -name:$NAME.$EXT -out:$DIR/x86_$pl $OL $LIBS $CRTL $KCRT $NTD > $DIR/implibp2.err 2>&1 &&
+    [ -s $DIR/x86_$pl ] && cp $DIR/x86_$pl $ILN/$pl && echo "   wrote obj/xp/lib/$pl (private import library, with the objects)" ||
+    echo "   private import library $pl not made with the objects: $(grep -c "LNK2001\|LNK2019" $DIR/implibp2.err) exports undefined"
+done
 # (or told by the names: the library of the .def may have had objects added and be the larger of the two
 # all the same, adsldpc.lib; then the imports it lacks are added to it, the members of the other after its own)
 if [ -z "$MORE" ] && [ -n "$DEFA" ] && [ $st = 0 ] && [ -s $DIR/$NAME.implib.lib ] && [ -f $ILN/$NAME.lib ] && perl /work/RASPI/tools/xpimplibmore.pl $ILN/$NAME.lib $DIR/$NAME.implib.lib > $DIR/implib.more; then
