@@ -1,0 +1,9 @@
+#ntdiff nt/shell/themes/uxtheme/sources
+#crlf
+=1 1 29
++# PiXP: an x86 build of uxtheme.dll is the one of WOW64 on ARM64 (the x86 CD has the native one): it talks
++# to the 64-bit theme server and reads the theme section that one made (lpcthemes.h, parser.h).
++!ifdef 386
++C_DEFINES = $(C_DEFINES) -DBUILD_WOW6432 -DUSE_LPC6432
++!endif
+=1 29 70

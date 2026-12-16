@@ -1,0 +1,24 @@
+#ntdiff nt/shell/themes/inc/parser.h
+#crlf
+=1 1 87
++// PiXP: a handle that is kept in the shared theme section. The section is made
++// by the 64-bit theme server and read by the x86 uxtheme.dll of WOW64 too
++// (BUILD_WOW6432), so there the handle takes the 8 bytes it has on ARM64, its
++// value in the low half (a handle of GDI is 32 bits wide on both).
+=1 1 1
++#if defined(BUILD_WOW6432)
++template <class H> struct THEMESEC_HANDLE
++{
++    ULONGLONG v;
++    operator H() const { return (H)(ULONG_PTR)v; }
++    THEMESEC_HANDLE & operator=(H h) { v = (ULONGLONG)(ULONG_PTR)h; return *this; }
++};
++typedef THEMESEC_HANDLE<HBITMAP> THEMESEC_HBITMAP;
++typedef THEMESEC_HANDLE<HBRUSH>  THEMESEC_HBRUSH;
++#else
++typedef HBITMAP THEMESEC_HBITMAP;
++typedef HBRUSH  THEMESEC_HBRUSH;
++#endif
+=1 87 7
++    THEMESEC_HBITMAP hBitmap; // Stock bitmap handle, if NULL then a BITMAPINFOHEADER follows
+=1 95 145
