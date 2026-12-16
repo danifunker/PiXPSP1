@@ -44,18 +44,22 @@ widl() { "$WIDL" -b $WTGT -I"$WINE/$MOD" -I"$GENM" -I"$WINE/include" -I"$WINEGEN
 # (the type library the others import: stdole2.tlb)
 [ -s "$WINEGEN/tlb$GSUF/stdole2.tlb" ] || "$WIDL" -b $WTGT -I"$WINE/include" -I"$WINEGEN/include" -D__WINESRC__ -t -o "$WINEGEN/tlb$GSUF/stdole2.tlb" "$WINE/dlls/stdole2.tlb/stdole2.idl" 2> /dev/null || true
 SRCS=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$WINE/$MOD/Makefile.in" | sed -n 's/^\(SOURCES\|C_SRCS\|IDL_SRCS\|BISON_SRCS\)[ \t]*=[ \t]*//p' | tr -s ' \t\n' ' ')
+# (a source the module takes of the directory its PARENTSRC names: ihost.idl of cscript, which is in wscript)
+HPAR=$(sed -n 's/^PARENTSRC[ \t]*=[ \t]*//p' "$WINE/$MOD/Makefile.in" | tr -d ' \t\r')
+MSRC=$WINE/$MOD
 for s in $SRCS; do
     b=${s%.*}; mkdir -p "$(dirname "$GENM/$s")"
+    MSRC=$WINE/$MOD; [ -f "$MSRC/$s" ] || [ -z "$HPAR" ] || MSRC=$WINE/$MOD/$HPAR
     case $s in
     *.idl)
-        widl -o "$GENM/$b.h" "$WINE/$MOD/$s" 2> "$GENM/widl.err" || echo "   no header of $s: $(head -1 "$GENM/widl.err")"
-        for k in $(sed -n 's/^#pragma makedep //p' "$WINE/$MOD/$s"); do
+        widl -o "$GENM/$b.h" "$MSRC/$s" 2> "$GENM/widl.err" || echo "   no header of $s: $(head -1 "$GENM/widl.err")"
+        for k in $(sed -n 's/^#pragma makedep //p' "$MSRC/$s"); do
             case $k in register) o=_r.res ;; regtypelib) o=_t.res ;; typelib) o=_l.res ;; ident) o=_i.c ;; proxy) o=_p.c ;; client) o=_c.c ;; server) o=_s.c ;; *) continue ;; esac
-            widl -o "$GENM/$b$o" "$WINE/$MOD/$s" 2> "$GENM/widl.err" || echo "   no $b$o: $(head -1 "$GENM/widl.err")"
+            widl -o "$GENM/$b$o" "$MSRC/$s" 2> "$GENM/widl.err" || echo "   no $b$o: $(head -1 "$GENM/widl.err")"
         done ;;
-    *.y) bison -o "$GENM/$b.tab.c" --defines="$GENM/$b.tab.h" "$WINE/$MOD/$s" 2> "$GENM/bison.err" || echo "   no parser of $s: $(grep -m1 error "$GENM/bison.err")" ;;
+    *.y) bison -o "$GENM/$b.tab.c" --defines="$GENM/$b.tab.h" "$MSRC/$s" 2> "$GENM/bison.err" || echo "   no parser of $s: $(grep -m1 error "$GENM/bison.err")" ;;
     # (of a .l its scanner, by flex, as tools/makedep.c names it: xslpattern.yy.c of msxml3)
-    *.l) flex -o "$GENM/$b.yy.c" "$WINE/$MOD/$s" 2> "$GENM/flex.err" || echo "   no scanner of $s: $(head -1 "$GENM/flex.err")" ;;
+    *.l) flex -o "$GENM/$b.yy.c" "$MSRC/$s" 2> "$GENM/flex.err" || echo "   no scanner of $s: $(head -1 "$GENM/flex.err")" ;;
     esac
 done
 # (and dlldata.c, the class factory and registration of the proxies, of all the .idl that have them:
@@ -118,6 +122,8 @@ fail=0
 cc() {   # cc SOURCE OBJECT
     cl $OPT -showIncludes $DEFS $INC -Fo$2 $1 > $2.err 2>&1 || { echo "   CC FAIL ${1#$WS/}: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $2.err | sed "s/.*[\\\\\\/]\\([^\\\\\\/]*([0-9]*)\\)/\\1/")"; return 1; }
 }
+PARENT=$(mkvar PARENTSRC | tr -d " ")
+[ -z "$PARENT" ] || INC="$INC -I$D/$PARENT"
 n=0
 for s in $SOURCES; do
     case $s in *.c) ;; *) continue ;; esac
@@ -128,7 +134,10 @@ for s in $SOURCES; do
     # (that of the machine, when it is not 32-bit ARM: tools/wine/asm/MODULE/arm64/SOURCE.asm)
     [ "$A" = arm ] || a=/work/RASPI/tools/wine/asm/$NAME/$A/$(basename ${s%.c}).asm
     if [ -f $a ]; then ntas $T/$(basename ${s%.c}).obj $a && n=$((n + 1)) || fail=$((fail + 1)); continue; fi
-    cc $D/$s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1))
+    # (a source of the directory PARENTSRC names when the module has none of its own: cscript.exe is the sources
+    # of wscript.exe compiled with another define)
+    sd=$D; [ -f $D/$s ] || [ -z "$PARENT" ] || sd=$D/$PARENT
+    cc $sd/$s $T/$(basename ${s%.c}).obj && n=$((n + 1)) || fail=$((fail + 1))
 done
 # (and the sources made of its .idl and .y, on the host: above)
 # (dlldata.c with the defines the makefile gives it, dlldata_EXTRADEFS)
@@ -208,7 +217,12 @@ done
 DLF=; DLH=
 for i in $(mkvar DELAYIMPORTS); do f=$(find $IL -maxdepth 1 -iname "$i.lib" | head -1); [ -z "$f" ] || DLF="$DLF -delayload:$i.dll"; done
 [ -z "$DLF" ] || DLH=$(find $IL -maxdepth 1 -iname delayload.lib | head -1)
-case $EXT in exe) KIND="-entry:__wine_spec_exe_entry -subsystem:console" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
+# (a program: the entry of winecrt0 for main, or with -municode of its EXTRADLLFLAGS the one for wmain, which
+# in winecrt0 leads to wWinMain where the program has no wmain; the Windows subsystem with -mwindows)
+EXEENT=__wine_spec_exe_entry; EXESUB=console
+case " $(mkvar EXTRADLLFLAGS) " in *" -municode "*) EXEENT=__wine_spec_exe_wentry ;; esac
+case " $(mkvar EXTRADLLFLAGS) " in *" -mwindows "*) EXESUB=windows ;; esac
+case $EXT in exe) KIND="-entry:$EXEENT -subsystem:$EXESUB" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
 link -nologo -machine:$MACH -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
      $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $XL $T/winecrt0.lib $RES $LIBS $FWDL \
      $UCRT $KCRT > $T/link.err 2>&1

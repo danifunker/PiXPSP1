@@ -12,3 +12,10 @@ dlls/msxml2
 # (mciqtz32: the MCI driver "MPEGVideo" over DirectShow, which lets Media Player and other MCI programs play through quartz.dll;
 # its directory, dshow\mci, is in no Microsoft tree: XP SP1, Server 2003, Windows 2000 and NT 4.0 were searched, 2026-11-30)
 dlls/mciqtz32
+# (Windows Script Host: cscript.exe and wscript.exe, the hosts of the script engines above, with scrrun.dll
+# (Scripting.FileSystemObject, Dictionary) and wshom.ocx (WScript.Shell, WScript.Network); no Microsoft tree
+# has the source of any of the four: XP SP1, Server 2003, Windows 2000 and NT 4.0 were searched, 2026-12-15)
+programs/wscript
+programs/cscript
+dlls/scrrun
+dlls/wshom.ocx
