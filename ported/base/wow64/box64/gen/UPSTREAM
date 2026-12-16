@@ -1,0 +1,2 @@
+Box64 (https://github.com/ptitSeb/box64), commit 1b8cf5d5c3756d30dee1c18d231e9a2ef31a3231, fetched 2026-12-15.
+dynacache_hashes.h: the output of its tools/gen_dynacache_hashes.py at that commit; git_head.h: the commit.

@@ -1,0 +1,2 @@
+ARM64_SOURCES=arm64\misc.c      \
+              arm64\swstack.asm
