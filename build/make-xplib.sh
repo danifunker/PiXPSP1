@@ -1403,6 +1403,11 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
   esac
 fi
 case $BASE in 0[xX]*) BASE=$(printf "0x%08X" $(( BASE & 0xFFFFFFFF ))) ;; [0-9]*) BASE=$(printf "0x%08X" $(( 0x${BASE: -8} ))) ;; *) BASE=0x10000 ;; esac
+# (ARM64, user32.dll: based so that the low half of every address in it is above 2 GB, 1E9E00000. The x86
+# user32.dll of WOW64 tells the client procedures the kernel knows, which are those of this DLL, by the low
+# halves of their addresses (ntuser\client\clmsg.c), and an x86 process has no address of its own from 2 GB
+# to 4 GB: no procedure of an x86 program can be taken for one of them.)
+[ "${PIXP_ARCH:-arm}" = arm64 ] && [ "$(echo $NAME | tr A-Z a-z)" = user32 ] && [ $TT = DYNLINK ] && BASE64=0x1E9E00000
 [ "${PIXP_ARCH:-arm}" = arm64 ] && BASE=$BASE64
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # (an image of the Windows subsystem: RaiseException of kernel32 before that of the helper library of the

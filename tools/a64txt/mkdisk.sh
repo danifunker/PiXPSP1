@@ -89,6 +89,10 @@ sed "/^tsbvcap\.sys/Id" "$CDX" > "$T/drvindex.cd.inf"
 perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # (and the setup information without the files the source does not have: text setup stops at each, "Setup
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
+# Windows Script Host (Wine's cscript.exe, wscript.exe, scrrun.dll and wshom.ocx, build/make-winelib.sh): the
+# lists of setup name the four and register the two libraries, and the source of the kernel test, made before
+# they were built, has none of them.
+for f in cscript.exe wscript.exe scrrun.dll wshom.ocx; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 # x86 programs (PLAN-ARM64.md, W0 to W7): the three DLLs of WOW64, the optional component that installs the x86
 # files (arm32.inf with a32setup.exe, as on the 32-bit card), the cabinet of those files (build/make-wow64x86.sh:
 # the x86 files of the CD with the x86 DLLs the tree builds for WOW64 over them) and the x86 assemblies of
@@ -189,7 +193,18 @@ if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ];
     find "$S" -maxdepth 1 -type f ! -iname "*.cat" ! -iname "winnt.sif" | sort > "$T/cat.files"
     perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/nt5inf.cat" $(cat "$T/cat.infs") &&
     perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/nt5.cat" $(cat "$T/cat.files") || { echo "a64txt: the catalogs were not made"; exit 1; }
-    cp "$S/nt5.cat" "$S/ntprint.cat"; cp "$S/nt5.cat" "$S/nt5iis.cat"
+    # (ntprint.cat and nt5iis.cat, which the printing and the IIS INFs name as their catalogs: until card 17
+    # each was a copy of nt5.cat, over a megabyte that the catalog database took in three times, the slow
+    # part of GUI setup. Now each is the catalog of the files its INFs name, which nt5.cat has as well.)
+    smallcat() {    # CATALOG INF...: a catalog of the files of the source that the INFs name
+        local c=$1 i; shift
+        for i; do [ -f "$S/$i" ] && { echo "$S/$i"; tr -d "\r" < "$S/$i" | grep -oiE "[a-z0-9_$~-]+\.[a-z0-9_]{1,3}" | tr A-Z a-z | sort -u | while read -r n; do [ -f "$S/$n" ] && echo "$S/$n"; done; }; done | grep -vi "\.cat$" | sort -u > "$T/cat.small"
+        [ -s "$T/cat.small" ] || { echo "a64txt: no files for $c"; return 1; }
+        perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/$c" $(cat "$T/cat.small") || return 1
+        echo "a64txt: $c: $(wc -l < "$T/cat.small") files, $(stat -c %s "$S/$c") bytes"
+    }
+    smallcat ntprint.cat ntprint.inf || exit 1
+    smallcat nt5iis.cat iis.inf iisnts.inf || { echo "a64txt: nt5iis.cat was not made"; exit 1; }
     # (iasnt4.cat, the catalog of the files IAS keeps for NT 4.0, was the one of the CD: Windows File Protection
     # said of it "An internal certificate chaining error has occurred" on the user's Pi 4, 2026-12-15, its
     # chain ending nowhere on this system. The port's own, of the files of IAS alone: a small one, since every
