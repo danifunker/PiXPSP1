@@ -1,0 +1,20 @@
+#ntdiff nt/base/ntsetup/opktools/sysprep/sysprep.c
+#sha256 8333a945018145cb884e789a29cfb25afa964a0449ec8864ebf3e2615cf7bf40
+#crlf
+=1 1 333
++#if defined(_ARM_) || defined(_ARM64_)
++    // (PiXP: the port has no product activation, so there is no grace period to set back: ReArm failed and
++    // the user was told "Your grace period limit has been reached and will not be reset")
++    if (FALSE) {
++#else
+=1 334 1
++#endif
+=1 335 177
++#if defined(_ARM_) || defined(_ARM64_)
++    // (PiXP: the port has no product activation, so there is no grace period to set back: ReArm failed and
++    // the user was told "Your grace period limit has been reached and will not be reset")
++    if (FALSE) {
++#else
+=1 512 1
++#endif
+=1 513 1319
