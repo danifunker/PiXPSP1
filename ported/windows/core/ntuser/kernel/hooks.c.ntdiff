@@ -3,9 +3,11 @@
 =1 1 1379
 +#if defined(_WIN64) || defined(_ARM_)     // (_ARM_: an x86 process of arm!32, queue.c)
 =1 1381 1175
-+#if !defined(_ARM_)
++#if !defined(_ARM_) && !defined(_ARM64_)
 +        // (not on ARM: an x86 process of arm!32 takes the user API hook too, with the x86 DLL of the
 +        //  name; libmgmt.c)
++        // (nor on ARM64: an x86 process of WOW64 loads the x86 uxtheme.dll the port builds for it,
++        //  and the x86 user32.dll finds its routine by name; client\clmsg.c, InitUserApiHook)
 +        ((gppiUserApiHook->W32PF_Flags & W32PF_WOW64) != (ptiCurrent->ppi->W32PF_Flags & W32PF_WOW64)) ||
 +#endif
 +        FALSE) {

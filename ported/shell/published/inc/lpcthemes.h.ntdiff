@@ -1,0 +1,51 @@
+#ntdiff nt/shell/published/inc/lpcthemes.h
+#crlf
+=1 1 41
++//
++//  PiXP: the x86 uxtheme.dll of WOW64 on ARM64 (BUILD_WOW6432) talks to the 64-bit
++//  theme server, and WOW64 passes a message of a port as it is: the handles and
++//  pointers of these messages have the width of the server there.
++//
++
++#if defined(BUILD_WOW6432)
++typedef ULONGLONG       THEMESAPI_HANDLE;
++typedef ULONGLONG       THEMESAPI_PCWSTR;
++typedef ULONGLONG       THEMESAPI_PVOID;
++#define THEMESAPI_IN_HANDLE(h)      ((ULONGLONG)(ULONG_PTR)(h))
++#define THEMESAPI_IN_PCWSTR(p)      ((ULONGLONG)(ULONG_PTR)(p))
++#define THEMESAPI_OUT_HANDLE(h)     ((HANDLE)(ULONG_PTR)(h))
++#else
++typedef HANDLE          THEMESAPI_HANDLE;
++typedef const WCHAR     *THEMESAPI_PCWSTR;
++typedef void            *THEMESAPI_PVOID;
++#define THEMESAPI_IN_HANDLE(h)      (h)
++#define THEMESAPI_IN_PCWSTR(p)      (p)
++#define THEMESAPI_OUT_HANDLE(h)     (h)
++#endif
+=1 41 48
++    THEMESAPI_HANDLE          hSection;
+=1 90 4
++    THEMESAPI_HANDLE          hSection;
+=1 95 20
++    THEMESAPI_HANDLE          hSection;
+=1 116 4
++    THEMESAPI_PCWSTR     pszName;
+=1 121 10
++    THEMESAPI_PCWSTR     pszName;
++    int             cchName;
++    THEMESAPI_PCWSTR     pszColor;
++    int             cchColor;
++    THEMESAPI_PCWSTR     pszSize;
++    int             cchSize;
++    THEMESAPI_HANDLE          hSection;
+=1 138 5
++    THEMESAPI_HANDLE          hSection;
+=1 144 16
++    THEMESAPI_HANDLE          hSection;
+=1 161 4
++    THEMESAPI_HANDLE          hToken;
+=1 166 16
++    THEMESAPI_PVOID            pfnRegister;
++    THEMESAPI_PVOID            pfnUnregister;
++    THEMESAPI_PVOID            pfnClearStockObjects;
+=1 185 138

@@ -1,0 +1,7 @@
+#ntdiff nt/shell/themes/uxtheme/uxtheme.src
+#crlf
+=1 1 110
++    ;---- PiXP: the initialization of the USER API hook, by name: the x86 user32.dll of WOW64 finds it so,
++    ;---- where the offset the kernel has is that of the 64-bit uxtheme.dll (ntuser\client\clmsg.c)
++    ThemeInitApiHook                    @64                 PRIVATE
+=1 110 7

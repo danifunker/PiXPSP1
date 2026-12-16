@@ -1,0 +1,25 @@
+#ntdiff nt/shell/themes/uxtheme/services.cpp
+#crlf
+=1 1 411
++        portMessageIn.apiThemes.apiSpecific.apiSetGlobalTheme.in.hSection = THEMESAPI_IN_HANDLE(hSection);
+=1 413 62
++                    *phSection = THEMESAPI_OUT_HANDLE(portMessageOut.apiThemes.apiSpecific.apiGetGlobalTheme.out.hSection);
+=1 476 38
++        portMessageIn.apiThemes.apiSpecific.apiCheckThemeSignature.in.pszName = THEMESAPI_IN_PCWSTR(pszThemeName);
+=1 515 108
++            portMessageIn.apiThemes.apiSpecific.apiLoadTheme.in.pszName = THEMESAPI_IN_PCWSTR(pszThemeName);
+=1 624 1
++            portMessageIn.apiThemes.apiSpecific.apiLoadTheme.in.pszColor = THEMESAPI_IN_PCWSTR(pszColor);
+=1 626 1
++            portMessageIn.apiThemes.apiSpecific.apiLoadTheme.in.pszSize = THEMESAPI_IN_PCWSTR(pszSize);
+=1 628 1
++            portMessageIn.apiThemes.apiSpecific.apiLoadTheme.in.hSection = THEMESAPI_IN_HANDLE(hSection);
+=1 630 14
++                        *phSection = THEMESAPI_OUT_HANDLE(portMessageOut.apiThemes.apiSpecific.apiLoadTheme.out.hSection);
+=1 645 1111
++                THEMESEC_HBRUSH *pBrushes; 
++                
++                pBrushes = (THEMESEC_HBRUSH*) (pbThemeData + pThemeBitmapHeader->iBrushesOffset);
+=1 1759 266
++                        portMessageIn.apiThemes.apiSpecific.apiMarkSection.in.hSection = THEMESAPI_IN_HANDLE(hSection);
+=1 2026 156

@@ -1,6 +1,22 @@
 #ntdiff nt/windows/core/ntuser/client/clmsg.c
 #crlf
-=1 1 2612
+=1 1 864
++#ifdef BUILD_WOW6432
++    /*
++     * PiXP: the offset the kernel keeps is that of the routine in the 64-bit
++     * DLL that registered the hook, uxtheme.dll of the theme service. This is
++     * the x86 DLL of the same name, another image: it exports the routine by
++     * name (uxtheme.src), and a DLL that does not is not a hook of this side.
++     */
++    UNREFERENCED_PARAMETER(offPfnInitUserApiHook);
++    pfnInitUserApi = (INITUSERAPIHOOK)GetProcAddress(hmod, "ThemeInitApiHook");
++    if (pfnInitUserApi == NULL) {
++        return FALSE;
++    }
++#else
+=1 865 1
++#endif
+=1 866 1747
 +    //
 +    // PiXP: the client procedures the kernel knows are those of the 64-bit
 +    // user32.dll, which on ARM64 is based above 4 GB (on IA64 it was below).

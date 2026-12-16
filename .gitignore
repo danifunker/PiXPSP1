@@ -1552,3 +1552,9 @@ kernel/rtl/arm64/chandler.c
 /kernel/mm/vadtree.c
 /kernel/mm/addrsup.c
 /ported/windows/core/ntuser/client/clmsg.c
+/ported/shell/published/inc/lpcthemes.h
+/ported/shell/themes/uxtheme/services.cpp
+/ported/shell/themes/inc/parser.h
+/ported/shell/themes/uxtheme/imagefile.h
+/ported/shell/themes/uxtheme/sources
+/ported/shell/themes/uxtheme/uxtheme.src
