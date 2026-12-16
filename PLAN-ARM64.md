@@ -133,6 +133,16 @@ More from the Pi 4 the same day (the installed card15):
 | The properties of the FTP site (IIS console) close the dialog | Not looked at. | todo |
 | Memory use went to about 660 MB for a moment | Not looked at; which process is not known. | todo |
 
+The Pi 4 with fix 3 (the user, 2026-12-15, evening; `DEVDIAG-1.TXT` attached):
+
+| Report | What is known | State |
+|---|---|---|
+| The Extended view of Services still empty | Windows File Protection put the old jscript.dll back: the fix brought no catalog for its files (the rule of 2026-12-02 for update zips, not followed), and the setup files on the card are a source it restores from without asking. The same had happened on the test disk, unnoticed. Fix 3 now has `pixpfix3.cat`, adds it with pixpcat, and copies the files to the card's setup folder and the cache first; in QEMU the new file stays and the view works after the script. | qemu |
+| `debug_sound=1` writes no SOUND.LOG | bcmsound looks for config.txt on `\ArcName\scsi(0)disk(0)rdisk(0)partition(1)`, the 32-bit firmware's name of the card; the ARM64 loader names it `multi(0)`. With Windows on a second partition the driver read neither `debug_sound` nor `sound_output` on ARM64. It tries both names now (in fix 3). bcmwlan has the same name for config.txt and its log: not changed (the wireless adapter works on the user's board; to be looked at). | built |
+| A sound of under a second takes 3 to 4 seconds; nothing over HDMI | Not explained. The log, once it is written, says which output the driver chose and the clocks it found. | needs the board |
+| The unknown device | `ROOT\ARC_HAL\0000`, the HAL's own device (hardware ID `arm64_acpi_up`): it runs, but has no name and the class "Unknown". Needs a name and a class from an INF. | todo |
+| The Remote Desktop faults | Not seen again by the user: kept in the list, not worked on. | parked |
+
 A first attempt put the alias into the HAL (as the 32-bit HAL has it): the SD miniport under the 64-bit
 scsiport then stopped the system (0x2E in ScsiPortMoveMemory); taken back, cause not found.
 

@@ -136,11 +136,16 @@ Return Value:
 --*/
 
 {
+    static const PWSTR Cards[] = {
+        L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)",
+        L"\\ArcName\\multi(0)disk(0)rdisk(0)partition(1)"
+    };
     UNICODE_STRING LinkName;
     OBJECT_ATTRIBUTES Attributes;
     HANDLE Link;
     NTSTATUS Status;
     USHORT Length;
+    ULONG Card;
 
     //
     // The card's first partition by its ARC name, which is there from the
@@ -151,16 +156,27 @@ Return Value:
     // same of the wireless driver on a Pi 3B).
     //
 
-    RtlInitUnicodeString(&LinkName, L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)");
-    InitializeObjectAttributes(&Attributes, &LinkName, OBJ_CASE_INSENSITIVE, NULL, NULL);
-    if (NT_SUCCESS(ZwOpenSymbolicLinkObject(&Link, SYMBOLIC_LINK_QUERY, &Attributes))) {
-        ZwClose(Link);
-        Name->Buffer = Buffer;
-        Name->Length = 0;
-        Name->MaximumLength = (USHORT)BufferLength;
-        if (NT_SUCCESS(RtlAppendUnicodeToString(Name, L"\\ArcName\\scsi(0)disk(0)rdisk(0)partition(1)\\")) &&
-            NT_SUCCESS(RtlAppendUnicodeToString(Name, File))) {
-            return TRUE;
+    //
+    // (The ARC firmware of the 32-bit port names the card scsi(0); the EFI
+    // loader of the ARM64 port names it multi(0). With the first name alone
+    // the ARM64 driver never found CONFIG.TXT where Windows is on a second
+    // partition: debug_sound=1 wrote no log and sound_output was not read,
+    // the user's Pi 4, 2026-12-15.)
+    //
+
+    for (Card = 0; Card < sizeof(Cards) / sizeof(Cards[0]); Card += 1) {
+        RtlInitUnicodeString(&LinkName, Cards[Card]);
+        InitializeObjectAttributes(&Attributes, &LinkName, OBJ_CASE_INSENSITIVE, NULL, NULL);
+        if (NT_SUCCESS(ZwOpenSymbolicLinkObject(&Link, SYMBOLIC_LINK_QUERY, &Attributes))) {
+            ZwClose(Link);
+            Name->Buffer = Buffer;
+            Name->Length = 0;
+            Name->MaximumLength = (USHORT)BufferLength;
+            if (NT_SUCCESS(RtlAppendUnicodeToString(Name, Cards[Card])) &&
+                NT_SUCCESS(RtlAppendUnicodeToString(Name, L"\\")) &&
+                NT_SUCCESS(RtlAppendUnicodeToString(Name, File))) {
+                return TRUE;
+            }
         }
     }
 
