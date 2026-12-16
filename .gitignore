@@ -1620,3 +1620,4 @@ kernel/rtl/arm64/chandler.c
 /ported/windows/advcore/gdiplus/engine/pdrivers/driverprint.cpp
 /ported/enduser/mfc42/arm64/mfc42.def
 /ported/enduser/mfc42/arm64/mfc42u.def
+/kernel/ke/kernldat.c
