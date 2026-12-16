@@ -56,13 +56,17 @@ function expandm(name,    v) {
 
 # A definition v of macro name as nmake reads it: where it names itself ($(NAME) or
 # $(NAME:a=b)), the earlier value e (INCLUDES=$(SDKINC);$(INCLUDES) of OLE's async docfile).
-function selfref(v, name, e,    out, ref, val, i) {
+function selfref(v, name, e,    out, ref, val, i, st, ln) {
     out = ""
     while (match(v, "\\$\\(" name "(:[^)=]*=[^)]*)?\\)")) {
-        ref = substr(v, RSTART + 2, RLENGTH - 3); val = e
-        if ((i = index(ref, ":")) > 0) { ref = substr(ref, i + 1); i = index(ref, "="); val = subst(val, substr(ref, 1, i - 1), substr(ref, i + 1)) }
-        out = out substr(v, 1, RSTART - 1) val
-        v = substr(v, RSTART + RLENGTH)
+        st = RSTART; ln = RLENGTH
+        ref = substr(v, st + 2, ln - 3); val = e
+        # (with a substitution, in the earlier value as nmake has it, its macros expanded: the flags of the
+        # compiler rewritten step by step, WOW64_COMPILER_FLAGS=$(WOW64_COMPILER_FLAGS:_IA64_=_X86_) of
+        # base\\wow64\\cgen, whose first value names the macro that has the text to replace)
+        if ((i = index(ref, ":")) > 0) { ref = substr(ref, i + 1); i = index(ref, "="); val = subst(expand(val), substr(ref, 1, i - 1), substr(ref, i + 1)) }
+        out = out substr(v, 1, st - 1) val
+        v = substr(v, st + ln)
     }
     return out v
 }
@@ -309,6 +313,23 @@ function command(cmd,    a, n, f, i) {
     # built in the 32-bit mirror (base/wmi/bmof/ansi, base/wmi/mofcheck) and copied to obj/host as WMIMOFCK.EXE)
     if (tolower(a[1]) ~ /^wmimofck(\.exe)?$/)
         return "nmk_btool wmimofck " substr(cmd, length(a[1]) + 2)
+    # (the thunk tools of WOW64, base\wow64\tools: sortpp makes the database of the types and functions of
+    # Windows' headers preprocessed as x86 (cgen), genthnk writes the thunks of a DLL out of it and a template
+    # (whnt32, whbase, whcon, whwin32), gennt32t the 32-bit types (nt32.h), idlclean takes the MIDL attributes
+    # out of the preprocessed text. Host tools like mofcomp: built in the 32-bit mirror with XP's own headers
+    # (base/wow64/tools/*) and copied to obj/host; the redirection of gennt32t and ppm2pps kept for the shell)
+    if (tolower(a[1]) ~ /^(sortpp|idlclean)(\.exe)?$/) {
+        f = tolower(a[1]); sub(/\.exe$/, "", f)
+        return "nmk_btool " f " " substr(cmd, length(a[1]) + 2)
+    }
+    if (tolower(a[1]) ~ /^genthnk(\.exe)?$/)
+        return "nmk_genthnk " substr(cmd, length(a[1]) + 2)
+    if (tolower(a[1]) ~ /^(gennt32t|ppm2pps)(\.exe)?$/) {
+        f = tolower(a[1]); sub(/\.exe$/, "", f)
+        cmd = substr(cmd, length(a[1]) + 2)
+        sub(/[ \t]*>[ \t]*/, " \\> ", cmd)
+        return "nmk_btoolout " f " " cmd
+    }
     if (a[1] == "type" && a[3] == ">>")
         return "nmk_cat " a[2] " " a[4]
     if (a[1] == "type" && a[3] == ">")

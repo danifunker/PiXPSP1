@@ -232,6 +232,26 @@ nmk_cpp() {
 # pdlparse, ascparse, nfparse ARG...: the build tools of Trident (inetcore\mshtml\btools), the host tools of
 # build/make-xptridenttools.sh; pdlparse reads the preprocessed .pdl on its input
 nmk_btool() { local t=$1; shift; $HOST $t "$@" > $W/$t.log 2>&1 || { cat $W/$t.log >&2; return 1; }; }
+# genthnk ARG...: the thunk generator of WOW64. Its -cFILE:NAME and -sFILE:NAME name a file and, after a
+# colon, a section of the templates: a file given by its whole path would reach the tool with a drive (Z:),
+# and it would take the Z for the file. Those two by their path from here.
+nmk_genthnk() {
+    local a=() x f
+    for x; do
+        case $x in
+        -[cs]/*:*) f=${x#-?}; a+=("${x:0:2}$(realpath -m --relative-to=. "${f%:*}"):${f##*:}") ;;
+        *) a+=("$x") ;;
+        esac
+    done
+    $HOST genthnk "${a[@]}" > $W/genthnk.log 2>&1 || { cat $W/genthnk.log >&2; return 1; }
+}
+# gennt32t, ppm2pps ARG... \> OUT: a host tool that writes its result on its output
+nmk_btoolout() {
+    local t=$1 a=() o=; shift
+    while [ $# -gt 0 ]; do case $1 in ">") o=$2; shift 2 ;; *) a+=("$1"); shift ;; esac; done
+    $HOST $t "${a[@]}" > $W/$t.out 2> $W/$t.log || { cat $W/$t.log >&2; return 1; }
+    if [ -n "$o" ]; then tr -d "\r" < $W/$t.out > "$(nmk_o $o)"; else tr -d "\r" < $W/$t.out; fi
+}
 # comphtml GENERATED PUBLISHED...: as comphtml.bat of inetcore\mshtml\types does where the files are not
 # to be published (MSHTML_PUBLISH_GENERATED_FILES unset): a file made here that is not the one
 # published in the tree is said, and the build goes on

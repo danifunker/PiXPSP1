@@ -1,0 +1,16 @@
+#ntdiff nt/base/ntos/po/pidle.c
+=1 1 1094
++#if defined(NT_UP) || defined(_ARM_) || defined(_ARM64_)
++    // use legacy function
++    //
++    // (PiXP, 2026-12-15: on ARM with the multiprocessor kernel too. The x86
++    // one spins here with interrupts enabled until the idle handlers of the
++    // HAL promote the processor to a halting state; a processor that has
++    // none, or the one handler of a machine with one processor, which
++    // PopInitProcessorStateHandlers2 does not take, spins for good: four
++    // cores of a Raspberry Pi at full power with nothing to do, the board
++    // too hot to touch after some hours (user's Pi 3B). A processor that
++    // waits for an interrupt wakes by the interprocessor interrupt as by
++    // any other.)
++    //
+=1 1097 588

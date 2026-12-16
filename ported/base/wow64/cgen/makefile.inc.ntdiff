@@ -1,0 +1,23 @@
+#ntdiff nt/base/wow64/cgen/makefile.inc
+=1 1 32
++!elseif $(ARM64)
++#
++# PiXP: ARM64 as the two above. The compiler keeps its own _M_ARM64 as
++# theirs kept _M_IA64 and _M_AMD64 (only the flags are rewritten): the
++# headers are read with _X86_, the layout of the 32-bit types.
++#
+=1 12 1
++WOW64_COMPILER_FLAGS=$(WOW64_COMPILER_FLAGS:_ARM64_=_X86_)
++WOW64_COMPILER_FLAGS=$(WOW64_COMPILER_FLAGS:DARM64=DX86)
++#
++# (wchar_t a type of the headers, an unsigned short, as it was to the compiler
++# the tools were written for: a compiler that has it as a type of its own
++# leaves no definition in the text, and sortpp, which knows the types of C
++# alone, dropped WCHAR and with it each type and function that has a string
++# of them, UNICODE_STRING and a third of the system services.)
++#
++WOW64_COMPILER_FLAGS=$(WOW64_COMPILER_FLAGS) /U_WIN64 /Di386=1 /DBUILD_WOW6432 /Zc:wchar_t-
+=1 17 1
++WOW6432_PREPROCESSOR_FLAGS=$(WOW6432_PREPROCESSOR_FLAGS:_ARM64_=_X86_)
++WOW6432_PREPROCESSOR_FLAGS=$(WOW6432_PREPROCESSOR_FLAGS:DARM64=DX86)
+=1 32 53

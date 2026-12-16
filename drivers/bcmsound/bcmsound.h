@@ -102,12 +102,26 @@ Abstract:
 // writing 23 ms at a time got its buffers back 43 ms apart: the user's Pi 4,
 // wavtest.)
 //
+// (256 frames, 5.3 ms, the next day, with halves of 7.8 ms in soundlib: at
+// 512 and 15.6 ms the buffers of a program came back on time, and a program
+// that keeps 46 ms queued, two buffers of 23 ms at 44100 Hz as Chocolate
+// Doom does, still ran dry between two of them: the second tone of wavtest
+// in pieces on the user's Pi 4 with a log that showed nothing late.)
+//
 
-#define RING_FRAMES                     512
+#define RING_FRAMES                     256
 #define RING_FRAME_SIZE                 8
 #define RING_HALF_SIZE                  (RING_FRAMES * RING_FRAME_SIZE)
 #define RING_BUFFER_SIZE                (2 * RING_HALF_SIZE + PAGE_SIZE)
-#define RING_HALF_TIME                  (RING_FRAMES * 10000000 / OUTPUT_RATE)
+//
+// (The time of a half in 100 ns units, computed in 64 bits: as a product of
+// ints it overflowed, a wrong but positive time while a half had 512 or
+// 1024 frames, a negative one with 256, and KeSetTimerEx, given a period
+// below zero, never came back: the dispatcher lock held for good on a
+// machine with no sound output, the emulated Pi at "Applying your personal
+// settings".)
+//
+#define RING_HALF_TIME                  ((ULONG)((ULONGLONG)RING_FRAMES * 10000000 / OUTPUT_RATE))
 
 //
 // The BCM2835 DMA controller: a channel's registers and its control blocks.
@@ -224,6 +238,7 @@ typedef struct _GLOBAL_DEVICE_INFO {
     KDPC TimerDpc;
     BOOLEAN Running;
     volatile ULONG HalvesDone;
+    ULONGLONG SilentStart;              // the interrupt time the silent output started at
     ULONG IdleHalves;
     ULONG PwmRange;
 

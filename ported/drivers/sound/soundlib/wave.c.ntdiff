@@ -1,6 +1,6 @@
 #ntdiff private/ntos/dd/sound/soundlib/wave.c
 =1 1 4460
-+    //  go for 64 interrupts per second, and round down to the nearest
++    //  go for 128 interrupts per second, and round down to the nearest
 +    //  8 bytes
 +    //
 +    //  (PiXP: 16 a second in the library as it came, a buffer of an eighth
@@ -9,12 +9,12 @@
 +    //  games built on SDL do (two buffers of 23 ms for Chocolate Doom, of
 +    //  46 ms for Quake), ran dry between two of them: its sound came in
 +    //  pieces, where a sound written whole played well. The user's Pi 4,
-+    //  2026-12-15; tools: wavtest of the ARM64 programs. A thirty-second
-+    //  of a second now, halves of 16 ms, below the 21 ms the driver's own
++    //  2026-12-15; tools: wavtest of the ARM64 programs. A sixty-fourth (a thirty-second for a day: not enough for Doom)
++    //  of a second now, halves of 8 ms, above the 5 ms the driver's own
 +    //  output takes at a time.)
 +    //
 +
-+    BufferSize = min((BytesPerSecond >> 5) & ~7,
++    BufferSize = min((BytesPerSecond >> 6) & ~7,
 =1 4466 2
 +    if (BufferSize < 64) {
 +        BufferSize = min(64, WaveInfo->DMABuf.BufferSize);

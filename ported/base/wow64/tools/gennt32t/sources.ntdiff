@@ -1,0 +1,4 @@
+#ntdiff nt/base/wow64/tools/gennt32t/sources
+=1 1 30
++# (PiXP: no C++ library, gennt32t.cpp)
+=1 32 5
