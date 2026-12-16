@@ -1,4 +1,12 @@
 #ntdiff vc6/VC98/MFC/SRC/CTLIMPL.H
 #sha256 8c9f5e959382d7808529d164990c46af94f8e794e5e3035d9da7ab20381c209b
 #crlf
-=1 1 452
+=1 1 81
++#ifdef _WIN64
++	// (PiXP: Cache() copies the end of a QACONTAINER, from dwAmbientFlags on, over the members below. On a
++	// 64-bit machine that structure has four bytes of padding before pFont, so the flags must begin at a
++	// multiple of 8 here too: without this m_pFont was read four bytes early, and the AddRef on it ended MMC
++	// when a property page with an MFC control opened, the properties of an FTP site in the IIS console.)
++	DWORD m_dwAlign64;
++#endif
+=1 82 371
