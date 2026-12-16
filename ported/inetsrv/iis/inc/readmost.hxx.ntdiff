@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/inc/readmost.hxx
+#sha256 2eda2afbe028b46e2c68e93d0741ba93387a733d268df7139cc8acd2f04de789
 #crlf
 =1 1 49
 + #elif defined(_M_ARM) || defined(_M_ARM64)   // PiXP: ARM orders memory weakly too: the barrier of ARMv7

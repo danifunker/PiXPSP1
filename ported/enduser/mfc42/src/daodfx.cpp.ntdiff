@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DAODFX.CPP
+#sha256 5aeb9310cfcc1e3b4b2198bae5579101bb7b608764fbf855244f6145a265b8ce
 #crlf
 =1 1 647
 +			m_prs->m_pMapFieldIndex->SetAt(pv, (void*)(UINT_PTR)m_nField);

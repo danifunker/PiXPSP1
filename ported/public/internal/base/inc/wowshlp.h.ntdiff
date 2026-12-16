@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/base/inc/wowshlp.h
+#sha256 6e950d209c85dab5968398e49b1678b224d0cb9e5a81cf97ae02f5296e8d593a
 #crlf
 =1 1 10
 +// (the compiler of today takes no name it does not know as a parameter type: LPSZ, which shell32 defines after)

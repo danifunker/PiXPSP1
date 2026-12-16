@@ -1,4 +1,6 @@
 #ntdiff nt/com/rpc/ndr20/i386/stblsclt.cxx nt/com/rpc/ndr20/amd64/stblsclt.cxx
+#sha256 16107c8a86ee2999d64d8eeacf0d353a699f901694d09d4cd7192b3649c56b7f
+#sha256 c370de84543fd1d8baf345711a2f46cabe2893424271339c1d46849223cbc741
 #crlf
 =1 1 47
 +//

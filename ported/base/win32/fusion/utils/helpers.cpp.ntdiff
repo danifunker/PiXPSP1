@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/utils/helpers.cpp
+#sha256 e6912a21d0e2441bb04f1fdca231d1be713190ec5e1be376a13c3534b67c6515
 #crlf
 =1 1 27
 +    { PROCESSOR_ARCHITECTURE_ARM64, STRING_AND_LENGTH(L"ARM64") },

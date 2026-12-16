@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/idle.h
+#sha256 e3ef3d79ba753893b03c46cab2cbebadbb50b7f57b6dff1a9bd296dd1679bffe
 #crlf
 =1 1 118
 +template<class _Ty, class _C = std::vector<_Ty>, class _Pr = std::less<typename _C::value_type> >

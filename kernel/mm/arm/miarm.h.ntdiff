@@ -1,4 +1,10 @@
 #ntdiff private/ntos/mm/mips/mir4000.h private/ntos/mm/i386/mi386.h private/ntos/mm/alpha/mialpha.h private/ntos/mm/mips/mir3000.h nt/base/ntos/mm/alpha/mialpha.h nt/base/ntos/mm/i386/mi386.h
+#sha256 5ac849425db9ad446bea9e7466e1fdd31cac915a51f2a6b0706b40e0f64d7871
+#sha256 f023272637f67a5d00774bafa7e4d195b2fe3198a82934e9738b87acf116d219
+#sha256 672116fe79ce52cc7b0519b994fa0bd7c1a2a7182350cdb5e279a83b7df6c0a8
+#sha256 76efe94e02f3d51e6857a4f21e0450eb57eb32214186dd07a16db97c2c754023
+#sha256 d50d72ce885542fd5859ebc68339644cf768057eae49067bc67cf9e149d8bb8d
+#sha256 114d00149c35d7e045f1c835a007b6231ed8c628d0f09ed823f994db0bc01649
 =1 1 6
 +    miarm.h
 =1 8 3

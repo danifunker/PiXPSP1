@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/vector
+#sha256 cdd86ff1a0b2f430e63ca0ec411e73abca759b82fe300c4caddf6086ba9d735c
 #crlf
 =1 1 18
 +	typedef typename _A::size_type size_type;

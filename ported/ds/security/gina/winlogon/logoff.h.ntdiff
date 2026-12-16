@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/logoff.h
+#sha256 aac4a006ec35a4086cc834a6226cc50b37e0424005019efb406477c46a79686f
 #crlf
 =1 1 75
 +// (ras.h: the headers of XP no longer bring it in)

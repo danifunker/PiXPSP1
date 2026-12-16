@@ -1,4 +1,5 @@
 #ntdiff nt/net/dhcp/server/client/dhcp_clt.c
+#sha256 515a7b086dc0487edd5c8d8aefa6df3fadf10b2e48b5063b1819da78c41fef3e
 #crlf
 =1 1 17
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/ddk/wdmaudio/ac97/driver/common.h
+#sha256 4bfb9966b6862517b27c5f9f482dd2283571a49f1617eb3fbe9795b258da0568
 #crlf
 =1 1 94
 +    PVOID          m_pMappedCodec;      // (the port: the ranges when they came translated to memory)

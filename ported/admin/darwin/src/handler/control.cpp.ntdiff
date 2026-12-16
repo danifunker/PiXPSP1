@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/handler/control.cpp
+#sha256 15bf454de1b2d6cb8e32d8fc93d5ea6095c03d0a218f4c959ac66b87dc232d7a
 #crlf
 =1 1 73
 +	pcaControlAttributeText,                 &CMsiControl::GetText,                 &CMsiControl::SetText,

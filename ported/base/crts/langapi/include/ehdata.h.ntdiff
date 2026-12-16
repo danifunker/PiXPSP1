@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/langapi/include/ehdata.h
+#sha256 6063020a13723decfe13d95d76ff6649c4b8392ca2fc35f7a17693f5d5944cb2
 =1 1 74
 +// (ARM64: the structures that hold pointers, the type descriptor and the exception record, are aligned
 +// as the compiler and the system have them; the tables of the compiler are 32-bit fields throughout)

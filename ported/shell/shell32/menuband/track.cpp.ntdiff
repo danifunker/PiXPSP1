@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/menuband/track.cpp
+#sha256 e7377c91bbbe6b71397b761e05c5e1a5d3e46a2c7bbbf67813664246913ec70b
 #crlf
 =1 1 334
 +STDMETHODIMP CTrackShellMenu::SetToolbar(HWND hwnd, DWORD dwFlags)

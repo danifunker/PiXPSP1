@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ke/mips/intobj.c private/ntos/ke/alpha/intobj.c
+#sha256 92dbab3c34efe06aa25900954c79347f5fb44b584d882ebc9f590a5cbf24d58f
+#sha256 94242f4ffd281394af401273e3b24dd918edbc22f907f985ec9f221a31156c8d
 =1 1 13
 +    ARM port of KE\MIPS\INTOBJ.C: the dispatch code of an interrupt object
 +    is Thumb code, so its address as an interrupt routine has the Thumb state

@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/inc/io.h
+#sha256 a5e9d47d36b584de254de69ef680d4305c310e76706f1fded3c40ec5525ee908
 #crlf
 =1 1 2279
 +#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)

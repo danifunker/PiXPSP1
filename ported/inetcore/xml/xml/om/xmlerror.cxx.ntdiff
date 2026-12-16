@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/xml/om/xmlerror.cxx
+#sha256 6db10278e8f5ce21a485155f8977025db910b5a4d04ff850a0dddc02464d9239
 #crlf
 +#pragma warning(disable:4296)   // (a comparison with zero of an unsigned value, kept as the source has it: an error by the warning.h of the XP tree)
 =1 1 72

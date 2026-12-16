@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/ctf/inc/template.h
+#sha256 adf3f91bcd8158ebed7c11a4617fd1468eb749c830e44747fe8f2fa88542d5e8
 #crlf
 =1 1 277
 +/* PiXP: typename, the return type a dependent name */ typename CMap<KEY, ARG_KEY, VALUE, ARG_VALUE>::CAssoc*

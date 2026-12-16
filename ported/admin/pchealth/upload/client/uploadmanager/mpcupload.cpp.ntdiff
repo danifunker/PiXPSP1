@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/upload/client/uploadmanager/mpcupload.cpp
+#sha256 4683bf598c775a485c8379f7f670093939d202432fbc777f545f53afe76927e6
 #crlf
 =1 1 52
 +    (void)MPC::_MPC_Module.RegisterCallback( this, (void (CMPCUpload::*)())&CMPCUpload::Passivate /* PiXP: a pointer to member written out, as the compiler of today wants it */ );

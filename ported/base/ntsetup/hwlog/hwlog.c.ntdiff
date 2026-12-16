@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/hwlog/hwlog.c
+#sha256 b8f57bcc23b7d6a11fab5dbeb4820491ce057873aee500d6613daf3f58a5569d
 #crlf
 =1 1 97
 +#if !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IX86)

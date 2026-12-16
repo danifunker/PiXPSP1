@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGPROP.CPP
+#sha256 416ab12b344e18bfb68b90c0f4a932cb60dd314582425ef08e5aea550fbdd644
 #crlf
 =1 1 765
 +INT_PTR CPropertySheet::DoModal()

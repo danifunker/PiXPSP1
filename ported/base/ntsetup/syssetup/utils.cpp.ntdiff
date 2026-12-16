@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/syssetup/utils.cpp
+#sha256 c0d9c70e907b182e38ac317e75f071db27b4859f658d72503461dad89a559e8d
 #crlf
 +#include "setupp.h"
 +#if !defined(_ARM_) && !defined(_ARM64_)

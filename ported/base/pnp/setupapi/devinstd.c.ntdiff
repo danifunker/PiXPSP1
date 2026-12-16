@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/devinstd.c
+#sha256 1f6a081023274d9d19ebe64de51faa2e42b9673f3c95362854ed822026c43f1d
 #crlf
 =1 1 7028
 +#elif defined(_ARM64_)

@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGPRNT.CPP
+#sha256 39b4e1c25d129df30a634dd0e7ef8db445fd1ac83d5857178c16c7336fa01b71
 #crlf
 =1 1 40
 +INT_PTR CPageSetupDialog::DoModal()

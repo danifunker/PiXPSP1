@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxvb/dx7vb/d3drmanimation2obj.cpp
+#sha256 f9a17ee776e980e799c0615b0988bfcd7615e7542ac10011561a61420b5dc4e0
 #crlf
 =1 1 22
 +CLONE_R(_dxj_Direct3dRMAnimation2,Direct3DRMAnimation2);  // PiXP: the two arguments of the macro (a third, empty, made IID_I)

@@ -1,4 +1,5 @@
 #ntdiff nt/net/mmc/ipsecmon/stats.cpp
+#sha256 0bca0c4b63ea9623013769b39e9b94c4acdacfef5d3517e38ad9bcc02706e464
 #crlf
 =1 1 13
 +// PiXP: <afx.h> and "dbgutil.h" were before "stdafx.h", where /Yu of XP skipped them

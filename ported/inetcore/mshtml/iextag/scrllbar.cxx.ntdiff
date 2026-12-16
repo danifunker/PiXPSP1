@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/iextag/scrllbar.cxx
+#sha256 2dbb78bafd51edd0b6d3f476cce84cf3994b01c15bba5b03074f02a12ad7c414
 #crlf
 =1 1 1662
 +    CheckResult( _pIncrementer->SetPressedCallback((PFN_PRESSED) &CScrollBar::IncrementCallback)); // PiXP: & and the class for a pointer to member, as C++ requires

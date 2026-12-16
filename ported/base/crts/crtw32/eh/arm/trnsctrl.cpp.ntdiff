@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/ppc/trnsctrl.cpp
+#sha256 4ecb6ce28159308dcf613301979ac5f35ac9a606fd6421e15ee28e3a4ee35b32
 =1 1 39
 +#define FunctionImageBase	(_getptd()->_ImageBase)
 +#define ThrowImageBase	(_getptd()->_ThrowImageBase)

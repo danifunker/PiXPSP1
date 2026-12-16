@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/xlocmon
+#sha256 cc4fbc96bde29c474f8a486732069d4b01ce586d3e14bc83fd5727cbcc9e9166
 #crlf
 =1 1 132
 +	const bool typename moneypunct<_E, _Intl>::intl = _Intl;

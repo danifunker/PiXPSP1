@@ -1,4 +1,7 @@
 #ntdiff private/ntos/video/jazzg364/jazzg364.c private/ntos/video/jazzg300/jazzg300.c private/ntos/video/jzvxl484/jzvxl484.c
+#sha256 fc9ba73f51f3d3f00217d0718d4bbe5046021f4583c092d4864a75c9f69dc979
+#sha256 6d8d7c0e43d23d6cebb327eaa2496719357214842af23ebe76275564e6059b6a
+#sha256 a82043e7f89088fc732384cd17c422edb0bbd02eb6f8af20255ee5e5ad0f42a2
 =1 1 6
 +    bcmvideo.c
 =1 8 3

@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/CTLPPG.CPP
+#sha256 a36af03185d8d42952fe1d831984a668a30ac1c29e994e95bbb727639945998b
 #crlf
 =1 1 1000
 +							nID = (int)::GetWindowLongPtr(hWndCtl, GWLP_ID);

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/oleacc/msaatext/msaastore.h
+#sha256 f667bba1613fe1a26287fe148940646bcb3e2af6104ae48dd9cc1d68f8f64e94
 #crlf
 =1 1 42
 +		predCanonicalUnk (const IUnknown * punk) : m_punk(punk) { }

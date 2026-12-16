@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/shgina/dllreg.cpp
+#sha256 af29c3cdf53fd2c22db1ec051ef9908387b6a0fa857f48271c1c3bc3ed9d6c10
 #crlf
 =1 1 503
 +// (the port: the Welcome screen is the default of a workstation in a workgroup on ARM as on x86;

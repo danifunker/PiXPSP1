@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DBRFX.CPP
+#sha256 c114e404da486a8399dc161e07d0faa313b3a587bd439be211d258d646ae2249
 #crlf
 =1 1 115
 +			pv, 0, (SQLLEN*)plLength));

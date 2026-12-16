@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/BARTOOL.CPP
+#sha256 30453dfd8bed4ef86bdb16da1e8bd80f8064331e1ecd9d9bd200fbaf6b9fb1ab
 #crlf
 =1 1 1128
 +		m_pStringMap->SetAt(lpszText, (void*)(INT_PTR)nString);

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/mlang/jisobj.cpp
+#sha256 cc273868e2692a62b0c7c59eb520e50b1b007e489d070cd0305f90110b56cb00
 #crlf
 +// PiXP: &Class::member for the conversion and font-name methods assigned to pointers to members, as a newer compiler wants
 =1 1 26

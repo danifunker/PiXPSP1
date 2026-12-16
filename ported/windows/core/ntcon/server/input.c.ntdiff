@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntcon/server/input.c
+#sha256 0d606b93ba053dc95ecc058d2b0ab0ac3b8cd15764d3591de3b551d92c91d535
 #crlf
 =1 1 4140
 +#if defined(_X86_) || defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/atldisp.h
+#sha256 803c281dfd6d5b3c5e01b4eed294c0ecf27647f1cc1fbdfaa1297ef5f11eb005
 #crlf
 =1 1 49
 +CShell32AtlIDispatch<T, pclsid, piid, plibid, wMajor, wMinor, tihclass>::CShell32AtlIDispatch()

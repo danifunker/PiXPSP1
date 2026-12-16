@@ -1,4 +1,5 @@
 #ntdiff nt/net/1394/nic/sys/priv.h
+#sha256 5cfa9022aa310ed5a24744170516cdd28f4d888f1eb7d78df4b3c928b81c1819
 #crlf
 =1 1 2546
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

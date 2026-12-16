@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/bamsrv/warningdialog.cpp
+#sha256 85a82a484c8a22608eff9ee4081a7fe543afd77455f79eb84db508868c34dfff
 #crlf
 =1 1 12
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too

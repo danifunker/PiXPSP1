@@ -1,4 +1,8 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxhalp.h private/ntos/nthals/hal0jens/alpha/jxhalp.h private/ntos/nthals/halfxs/mips/halp.h private/ntos/nthals/halalpha/halp.h
+#sha256 eefec932048ec8f5259b186a3be7c0e7ee78c3d275f62182165efc5f600f0f55
+#sha256 bffa7b6879ec88c8139b1ce2ac76e7190d69199bffbff21e0344e3e22edf5623
+#sha256 5e738b6ea556addbe0e84072a376449d91b2cfa696344c559ab2d5ed98d412e8
+#sha256 b7e64167ab7b8ee093fd660b20768047d5acd95461f103072106f1d7e7ef5f1a
 =1 1 2
 =3 3 9
 +    interfaces for the Raspberry Pi (BCM2836, BCM2837 and BCM2711): the analog

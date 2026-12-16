@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx7/link/sources.inc
+#sha256 bfb39be45060b7e8ccddbdee522e7512e51969e652c0fde4336cebcf5ae78c17
 #crlf
 =1 1 28
 +# PiXP: x86 alone (the test meant "not a 64-bit machine", which ARM is not either): the Intel and AMD geometry

@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/client/vdm.c
+#sha256 cc95333f2e40ca8f3ce4aa8e694b4e4f4dbaa7919cd9be613fa06dbe6e6cf501
 #crlf
 =1 1 276
 +#if defined(_ARM_)

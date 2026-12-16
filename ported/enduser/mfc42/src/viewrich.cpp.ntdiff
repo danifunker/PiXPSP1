@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/VIEWRICH.CPP
+#sha256 5b6a0ec18665bb57bcfb56aac811888754985e30d52a2a83f17574cb064a9a24
 #crlf
 =1 1 220
 +	es.dwCookie = (DWORD_PTR)&cookie;

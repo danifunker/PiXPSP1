@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/textmode/kernel/sppart3.c
+#sha256 2467aefb98f20793adcae9c7ad874e3191a16796052bbf26e3445c4c4b545024
 #crlf
 =1 1 2957
 +                    // (ARM: the system partition of its ARC firmware is on an MBR disk.)

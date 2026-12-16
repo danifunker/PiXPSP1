@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/imaging/api/resample.cpp
+#sha256 37ace692be31a93dd1e04e3c0e1891cff1ee87940b9253f529740098ae459bd0
 #crlf
 =1 1 307
 +        xscaleProc = &GpBitmapScaler::ScaleLineBilinear;

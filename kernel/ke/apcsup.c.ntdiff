@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/ke/apcsup.c
+#sha256 4c0126b9930a3e541091892075fbc7ddea85f53ae46a4262c5def80dede9a43d
 =1 1 135
 +#elif defined(_ARM_)
 +

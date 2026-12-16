@@ -1,4 +1,5 @@
 #ntdiff w2k/private/ntos/rtl/alpha/ntrtlalp.h
+#sha256 6ae0a71bbff8a93e3f798e540d9fcef3d8e1166bf39691b5c8e507d630963f5e
 =1 1 6
 +    ntrtlarm.h
 =1 8 3

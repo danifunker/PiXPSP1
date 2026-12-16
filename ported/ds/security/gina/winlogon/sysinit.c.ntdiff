@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/sysinit.c
+#sha256 713cd64eab77892cee82bec694813409f17103390091e0096b97e3359d25a112
 #crlf
 =1 1 731
 +    // (the crash state query of Windows 2000 is not one of XP, where savedump runs by other means:

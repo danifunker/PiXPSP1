@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/nodemgr/oncmenu.cpp
+#sha256 a4af0918379dcb8b8881fce44aa90ff9faaaaf433fe6f46a431bf97ad01464ff
 #crlf
 =1 1 53
 +#define DECLARE_MENU_ITEM(_item) const LPCTSTR sz##_item = TEXT("_") TEXT(#_item);

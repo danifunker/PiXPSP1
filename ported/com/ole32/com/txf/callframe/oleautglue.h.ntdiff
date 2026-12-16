@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/callframe/oleautglue.h
+#sha256 19fe87ef44de2469eba14da5800d355d168e67c6a565fc59111843bca56adf06
 #crlf
 =1 1 250
 +#elif defined(_ARM_) || defined(_ARM64_)

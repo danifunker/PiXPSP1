@@ -1,4 +1,5 @@
 #ntdiff nt/net/tcpip/driver/tcp/nt/sources
+#sha256 dbd3ff06d665c665b4be952b15ab84abc38d645c673de101b66020129e30888e
 #crlf
 =1 1 29
 +ARM_SOURCES=arm\xsum.c

@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/bldr/regboot.c
+#sha256 ca6b0f1a7148e0e5c21c44cc654969d73cccae2757ef1ce06346d8ed0edc13fc
 =1 1 42
 +#if defined(_ARM64_)
 +#include "bldrarm64.h"

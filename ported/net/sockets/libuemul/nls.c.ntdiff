@@ -1,4 +1,5 @@
 #ntdiff private/net/sockets/libuemul/nls.c
+#sha256 e4f0239965b1a43210160f09e49232434df46c9179a676882108fc140bda2782
 #crlf
 =1 1 32
 +// (the module the messages are in: a DLL that links this library and carries its messages names

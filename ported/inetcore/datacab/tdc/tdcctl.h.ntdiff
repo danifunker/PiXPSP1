@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/datacab/tdc/tdcctl.h
+#sha256 5ad83a772e3e5d5d577ad6c88856d0fd29bad8c54f2d79488904b36829cf8cfc
 #crlf
 =1 1 98
 +    public CComObjectRootEx<typename T::_ThreadModel::ThreadModelNoCS>,   // (the port: typename, which the compiler of today asks for)

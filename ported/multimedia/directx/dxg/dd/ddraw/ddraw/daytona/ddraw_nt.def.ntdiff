@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/dd/ddraw/ddraw/daytona/ddraw_nt.def
+#sha256 ba02315112bef722a946ecd27118ee612915109cb706f3ca20cd964d77ff047c
 #crlf
 =1 1 33
 +	DDPixpRegister		PRIVATE

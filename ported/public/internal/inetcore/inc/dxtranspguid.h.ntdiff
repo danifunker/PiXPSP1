@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/inetcore/inc/dxtranspguid.h
+#sha256 d59454901c3700155ccdcdad2619594ee414a4d0bc2daabdf1b5339e8f6e7f4f
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

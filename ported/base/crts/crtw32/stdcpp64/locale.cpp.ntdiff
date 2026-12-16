@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/stdcpp64/locale.cpp
+#sha256 fa551607b49fd5f91dc68eb2aae3ddf32a663e36c3aa86db13ac5734320dad2c
 #crlf
 =1 1 85
 +locale::id ctype<char>::id;

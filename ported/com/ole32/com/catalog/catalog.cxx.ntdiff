@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/catalog/catalog.cxx
+#sha256 4490435df75681c2733eecf1f08526be7295f950cdc28e9c210fb831aaa006da
 #crlf
 =1 1 51
 +void * __cdecl operator new(size_t cbAlloc, size_t cbExtra)

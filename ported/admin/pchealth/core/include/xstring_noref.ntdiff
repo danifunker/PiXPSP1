@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/core/include/xstring_noref
+#sha256 f3560b1b39d4e6826b225b5b43f593c1360eeeb7936b56064e24df5a9a4c3586
 #crlf
 =1 1 23
 +	typedef typename _A::size_type size_type; /* PiXP: typename, which the compiler of today needs for a dependent type */

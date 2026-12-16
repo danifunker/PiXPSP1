@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ke/mips/initkr.c private/ntos/ke/alpha/initkr.c
+#sha256 ede797664fe7e61a383b347e1abdc7b0560a661924cb7dda05e15f34f544f1a4
+#sha256 29e2e8fa430b4c739cf10aab78474ea85fb2b4ee64b84e41c13499b7a8369891
 =1 1 14
 +    ARM32 / Raspberry Pi 2 port of KE/MIPS/INITKR.C. ARM deltas are marked
 +    "ARM port:".

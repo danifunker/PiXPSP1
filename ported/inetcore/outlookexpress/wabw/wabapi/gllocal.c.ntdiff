@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/wabw/wabapi/gllocal.c
+#sha256 19a274373894a66b7e11f7909b87e06e3cf51d06b19b521ff82dffe0cc8bc324
 #crlf
 =1 1 77
 +#if defined(MAC) || (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

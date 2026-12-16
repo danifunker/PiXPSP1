@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/dshow/filters/image2/ap/thunkproc.h
+#sha256 ec0b37656e224640cf310c738bda08b7198faf51e809bd665b6eaf6315eab6ff
 #crlf
 =1 1 51
 +#elif defined(_M_ARM64)

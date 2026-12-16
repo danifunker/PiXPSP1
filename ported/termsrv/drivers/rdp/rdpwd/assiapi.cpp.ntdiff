@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpwd/assiapi.cpp
+#sha256 a604c2f5fbe043b4f510c54f13244a536534b10b7b6f2028e2c529191464bb84
 #crlf
 =1 1 241
 +            &ShareClass::SSIEnumBitmapCacheCaps);

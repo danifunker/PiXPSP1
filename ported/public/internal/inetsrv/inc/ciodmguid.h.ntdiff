@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/inetsrv/inc/ciodmguid.h
+#sha256 d7559af7a8f3b9c15e35582d23711a436453fec86597f1ec963b061911ae13e7
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/itircl/property/rsimp.h
+#sha256 79e83622a90317a0465bf4a6f914505d58a4f8d6fdf44aa4977fd8375ae7c552
 #crlf
 =1 1 56
 +#ifndef _ARM_  // PiXP: on ARM DWORD_PTR is DWORD (no __w64): the overload of DWORD_PTR is this one

@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntdll/alpha/ldrctx.c
+#sha256 e30e1f9d689a8d25ac25747f1868635c15b264684ce33fac03a883ce596f3b36
 #crlf
 =1 1 52
 +    Context->R0 += (ULONG)Diff;

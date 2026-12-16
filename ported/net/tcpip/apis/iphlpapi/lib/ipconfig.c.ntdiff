@@ -1,4 +1,5 @@
 #ntdiff nt/net/tcpip/apis/iphlpapi/lib/ipconfig.c
+#sha256 9cedfc0880ecd3f3b349124f1dc84c3f4f3cd0fb31a0778871eee0c68119e7b6
 #crlf
 =1 1 154
 +LPSTR  MapTimeEx(PIP_ADAPTER_INFO, DWORD_PTR);

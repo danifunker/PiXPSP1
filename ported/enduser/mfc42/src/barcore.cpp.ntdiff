@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/BARCORE.CPP
+#sha256 371872a76ae6d49b7daf8615296c9046f677b8007287c852090ce714e57a7d2e
 #crlf
 =1 1 247
 +void CControlBar::OnTimer(UINT_PTR nIDEvent)

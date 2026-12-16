@@ -1,4 +1,6 @@
 #ntdiff private/ntos/fw/mips/jxdisp.c private/ntos/fw/alpha/jxdisp.c
+#sha256 12c85f83bfa74d3dee98a1b31dbe72a7f0462b85554e932b0fc2e256de27acdd
+#sha256 37be9dcb68491dae5a4d1b2badd40cb2a4eb00008633e61c5a3a6eeea0eba86e
 =1 3 10
 +    This module implements the video boot driver for the Raspberry Pi 2 (the
 +    ARM FW\MIPS\JXDISP.C). The display is a 32 bit per pixel frame buffer the

@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/callframe/invoke.h
+#sha256 e9036e4fc093cda288b76d7f7324be80f12115e650d8615bcc9cbe3c2242c66a
 #crlf
 =1 1 54
 +#if defined(_AMD64_) || defined(_ARM_) || defined(_ARM64_)

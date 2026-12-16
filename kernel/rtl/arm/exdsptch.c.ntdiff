@@ -1,4 +1,8 @@
 #ntdiff private/ntos/rtl/mips/exdsptch.c private/ntos/rtl/alpha/exdsptch.c private/ntos/rtl/alpha/unwindr.c private/ntos/rtl/mips/ntrtlmip.h
+#sha256 de8f8628aa8d5a7d0ef15cbb98d80c654ffe7068ae5a5235cf1209532818232f
+#sha256 ab516d4ac17e6f238dd41442e882133866dd27591c6f657c7e3398a6388d5cec
+#sha256 37984a36c4e976d9a234bb17318ec2408bbc339d6168903374fb637590298c5a
+#sha256 6d81f7f57be9d16917993bb0ba55d1abd89e3ffcc873607d2052d575884d34da
 =1 1 11
 +    procedure call frames (the ARM port of RTL\MIPS\EXDSPTCH.C).
 +

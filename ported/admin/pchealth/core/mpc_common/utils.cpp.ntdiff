@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/core/mpc_common/utils.cpp
+#sha256 85b92ec74db89e463940130e63c5c83cf382f9708a1e114049545fc250e09928
 #crlf
 =1 1 392
 +        int        iTimeZone = (int)abs((int)dTimeZone) /* PiXP: the int abs of the compiler of XP, which took the double as an int */ * 24 * 60;

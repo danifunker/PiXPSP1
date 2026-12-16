@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/sc.c
+#sha256 5d7ce615050569a155cb543f3ae9a07cc38991915de47bc0965f74a36907a09e
 #crlf
 =1 1 289
 +		 ( Reader->pvUserData == (PVOID) (ULONG_PTR) EventCount) )

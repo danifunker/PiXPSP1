@@ -1,4 +1,5 @@
 #ntdiff nt/base/fs/utils/ulib/src/rtmsg.mc
+#sha256 8beda1660f121d0732aa6933f1c2e12393aad01cdc45f5dbfac2200c0cda8ba3
 =1 1 1558
 +;// PiXP: exFAT volumes are read and written by exfat.sys of the port; there is no uexfat.dll.
 +MessageId=3046 SymbolicName=MSG_FS_EXFAT_ELSEWHERE

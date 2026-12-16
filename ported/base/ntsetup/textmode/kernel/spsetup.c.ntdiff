@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/textmode/kernel/spsetup.c
+#sha256 7987004a17b88e3fcf597ac759161cda775747ce4ec8cebf903e471fdce6a170
 #crlf
 =1 1 331
 +#elif defined(_ARM_)

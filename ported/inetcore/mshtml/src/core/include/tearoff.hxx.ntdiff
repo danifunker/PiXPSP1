@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/core/include/tearoff.hxx
+#sha256 c34740070f64e016b5bd6b02f8b4f9ea747b354b5f6804f7fe78af469b819e58
 #crlf
 =1 1 35
 +#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64) || defined(_M_ARM) // (PiXP: ARM: the thunk in the TEB, core\cdutil\arm\thunks.asm)

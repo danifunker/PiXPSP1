@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/remdsk/server/sessmgr/helpsess.cpp
+#sha256 c305f77d8817601a39507ae5e035385c63d737ff77ef4b919fdf3e8795b7899a
 #crlf
 =1 1 2814
 +        bStatus = (/* (CComBSTR) */m_pHelpSession->m_UserSID.operator==( m_bstrClientSid ));   // PiXP: the member (as in helptab.cpp)

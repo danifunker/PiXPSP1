@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/string
+#sha256 f0aa6295d356816b3f2c6a1cf76b1668f48edd1812f05be42d546da55cb503b1
 #crlf
 =1 1 114
 +	const typename _Myis::sentry _Ok(_I);

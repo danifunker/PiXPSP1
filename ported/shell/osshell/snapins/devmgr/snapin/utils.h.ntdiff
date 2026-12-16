@@ -1,4 +1,5 @@
 #ntdiff nt/shell/osshell/snapins/devmgr/snapin/utils.h
+#sha256 1d522bad74cea52a51504aff9096d465d000fca3fe545a64dd73278fae899e2b
 #crlf
 =1 1 493
 +typename CList<TYPE, ARG_TYPE>::CNode*

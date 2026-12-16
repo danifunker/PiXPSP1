@@ -1,4 +1,5 @@
 #ntdiff nt/net/config/netcfg/engine/persist.cpp
+#sha256 535f76a2ad43e8905d7211663b3275f53abc4a69afcf1a77aaa6bef1373f1ccd
 #crlf
 =1 1 21
 +#if defined (_X86_) || defined (_ARM_)

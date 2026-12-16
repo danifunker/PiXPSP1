@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/verifier/vfstack.c
+#sha256 67c4ece58a3a1d265ae481bf7cc591d92c76601b06bd3f14dc179506b2c80050
 =1 1 55
 +#if !defined(_WIN64) && !defined(_ARM_)
 =1 57 52

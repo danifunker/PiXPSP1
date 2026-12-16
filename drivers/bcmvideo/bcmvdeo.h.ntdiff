@@ -1,4 +1,5 @@
 #ntdiff private/ntos/inc/jazzvdeo.h
+#sha256 7372a8e5bd395ccedfefb42cb159ac6ec6e10c880c072bb44e663e6ca6f9b606
 +/*++
 =1 4 3
 +    bcmvdeo.h

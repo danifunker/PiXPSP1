@@ -1,4 +1,8 @@
 #ntdiff private/ntos/fw/mips/jxboot.c private/ntos/fw/alpha/jxboot.c private/ntos/fw/alpha/jnsetcom.c private/ntos/fw/mips/jzcommon.c
+#sha256 41c74fb3bdb9c1a1acebebb396e1bf602b142cb8880db3eac36ecaf71992af3b
+#sha256 00f2e74587cb2eab8ecd35aa63d319e728eb66be18b590fdf0f5fb510158546c
+#sha256 71100948b72cd91b82ee8c4588d9a740d137facc7f46d5694ff27449989e2122
+#sha256 6c791ff823f8fd409054562ed2547eed9a9ea87cf98a3854f37c0b66a5c4e027
 =1 1 10
 +    This module implements the ARC firmware boot manager for the Raspberry
 +    Pi 2 (the ARM FW\MIPS\JXBOOT.C FwBootSystem): it offers the boot

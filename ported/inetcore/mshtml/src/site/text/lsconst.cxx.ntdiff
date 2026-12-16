@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/site/text/lsconst.cxx
+#sha256 baa2429f75e5672dc0d497d2cb40370067218ea62d6cac665104a3fafc3363c9
 #crlf
 =1 1 87
 +    // PiXP: & before the member function, which C++ requires for a pointer to member (VC7 took the bare name)

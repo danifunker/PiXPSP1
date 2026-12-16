@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx6/d3dim/dp2hal.cpp
+#sha256 d1e7c48ea69dd47794f779ac59c9ab2914db513e005e58498a47b526598d6400
 #crlf
 =1 1 328
 +    // (PiXP: the HAL device of the port is no driver of DirectDraw's: its surfaces are in system memory)

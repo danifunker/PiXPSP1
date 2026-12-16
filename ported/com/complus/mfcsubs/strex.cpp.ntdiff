@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/STREX.CPP
+#sha256 83e7f6a147da65277ac5c785015da237a02d5400339ea3c762fc4d0847369461
 +//
 +// strex.cpp: the rarer CString operations of MfcSubs.dll (COM+), VC98\MFC\SRC\STREX.CPP of
 +// Visual C++ 6.0 (MFC 4.2) as the x86 MfcSubs.dll of XP SP1 has them (the CString of MFC before

@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx7/rast/d3dif/d3dif.hpp
+#sha256 396fc87d889ca98ee39796ca839867104acd68673e68211a44c566f621d1313c
 #crlf
 =1 1 73
 +// PiXP: no default argument (C2383: not allowed on a pointer to function); the callers that left wFlags out

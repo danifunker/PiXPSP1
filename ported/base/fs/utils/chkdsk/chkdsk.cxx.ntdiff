@@ -1,4 +1,5 @@
 #ntdiff nt/base/fs/utils/chkdsk/chkdsk.cxx
+#sha256 dfabf5363cb1430d6282570eb2e3e5d33951e6be2ac0996a2484d5ba741e497c
 =1 1 611
 +        {
 +            DSTRING ExFatName;      // PiXP

@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxtime.c
+#sha256 d84b2d63b96d828ed36d5f249d33555ad99d82ad8006483a375a737b60f91707
 =1 1 10
 +    This module implements the HAL set and query realtime clock routines for
 +    the Raspberry Pi 2 (the Jazz HAL's jxtime.c). The Pi 2 has no realtime

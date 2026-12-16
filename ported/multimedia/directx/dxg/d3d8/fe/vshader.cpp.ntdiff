@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d8/fe/vshader.cpp
+#sha256 298847bcce4d1c252697a6483a4bada164f404e2015ff56f6de4734c697e7ec0
 #crlf
 =1 1 380
 +            m_pfnPrepareToDraw = &CD3DHal::PrepareToDrawLegacy; // PiXP: & of the member (C3867)

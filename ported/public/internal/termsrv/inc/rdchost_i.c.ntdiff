@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/termsrv/inc/rdchost_i.c
+#sha256 a76a76d59865e789ef57473c10ee9e11bc53681e15b8265fc085003b4416e4e1
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

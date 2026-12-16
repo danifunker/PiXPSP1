@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/xxinithl.c
+#sha256 66ba912e662d69c8ab4c93472d1ad2531832aeb87af3ba0174567e3a45b1ebaf
 =1 1 6
 +    initsys.c
 =1 8 3

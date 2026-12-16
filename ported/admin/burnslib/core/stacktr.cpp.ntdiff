@@ -1,4 +1,5 @@
 #ntdiff nt/admin/burnslib/core/stacktr.cpp
+#sha256 892ba2e376898db614a05a4bc682c9c45bc3d556ed46ce8084ebcecad78c3dbb
 #crlf
 =1 1 217
 +#elif defined(_M_ARM64)

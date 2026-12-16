@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/module.h
+#sha256 56fecd2337d258894a006f48832a3d527e2ef9d1dae13e3f7bbe4958993d41e6
 #crlf
 =1 1 215
 +#elif defined(_WIN64) || defined(_ARM_)  // ARM: as WIN64

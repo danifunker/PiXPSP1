@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/dshow/h/ambase.h
+#sha256 cda7269d977eeb3589a90898d1f163f500255c1014b43cbc0978049155fca22a
 #crlf
 =1 1 67
 +    friend _A;  // PiXP: a template parameter befriended without class (C++11)

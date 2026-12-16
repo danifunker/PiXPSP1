@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/wam/object/wamxcf.cxx
+#sha256 15b62db56a5ad344ef21cb835bde0db28a6bd35e42ce8363c8dac0990f1d7c1d
 =1 1 330
 +#elif defined(_M_ARM64)
 +    // 

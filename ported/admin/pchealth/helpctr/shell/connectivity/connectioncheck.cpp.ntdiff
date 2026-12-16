@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/connectivity/connectioncheck.cpp
+#sha256 7f87d4d95554041a76de03a5e0c8f9b5e204e5f4e82cfa667c7f8035e8b00c68
 #crlf
 =1 1 275
 +        __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHConnectionCheck::Run, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/storage/port/raid/port/ext.h
+#sha256 1f54f0ef6b3bb45e144cca0c1ac1e915e412ce8ebaf85d3a086c819ee27deb76
 #crlf
 =1 1 24
 +#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)

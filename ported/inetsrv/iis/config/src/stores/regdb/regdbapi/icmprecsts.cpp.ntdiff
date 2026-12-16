@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/stores/regdb/regdbapi/icmprecsts.cpp
+#sha256 5684cf294e15e28decfd0924e01ac2b1ee11cf3ab1f6a91f91b4dec7027dd445
 #crlf
 =1 1 8
 +// PiXPSP1: CreateComponentLibraryEx and OpenComponentLibraryEx have three arguments in COM+ 1.5 (x86

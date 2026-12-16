@@ -1,4 +1,5 @@
 #ntdiff private/ntos/rtl/mips/getcalr.c
+#sha256 ba571cc0aec4e77b07e3d271a18a3997b77a744f2fc4909d3f5bddebcaf661d4
 =1 1 12
 +    specified procedure (the ARM port of RTL\MIPS\GETCALR.C).
 =1 14 60

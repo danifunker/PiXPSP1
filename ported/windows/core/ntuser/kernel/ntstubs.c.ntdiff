@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/kernel/ntstubs.c
+#sha256 e6143fcea09d51b4210229291cde1bca8b2360b11307eb968518fb21f35b2e63
 #crlf
 =1 1 754
 +#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md)

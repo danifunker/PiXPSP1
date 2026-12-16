@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/proxies/usersettings.cpp
+#sha256 253e6d8ff0c7d345ecbc5f73ae92b9b06eaf734b6fe472961325bd0805ff8891
 #crlf
 =1 1 625
 +            __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHProxy_IPCHUserSettings2::PollNews, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

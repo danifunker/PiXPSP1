@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/CTLREFL.CPP
+#sha256 2c365b58080f051aab28c2a0d203d9a63d1bcfa230faccd1dedece588a72c802
 #crlf
 =1 1 115
 +		m_idMap.Lookup((void*)(DWORD_PTR)(DWORD)HIWORD(wParam), (void*&)hWndSource);

@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/ntpsapi.w
+#sha256 b89cf2429fd1f2b61799a1eacee6e0d85ec750d67afee01e43608cd9c479b1d3
 #crlf
 =1 1 150
 +#if !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_))

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/media/mediaprop.h
+#sha256 306713067685b6ca44d7f561218faf4d973454ab5066864afa57b39a1845e7f6
 #crlf
 =1 1 131
 +// PiXP: public bases, which QueryInterface casts to (a newer compiler checks the access)

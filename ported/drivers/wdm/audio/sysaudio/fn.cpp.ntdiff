@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/sysaudio/fn.cpp
+#sha256 38b7c0693b3999c1966340c04c8c63b140e7a6ee989c9bb34a20adff6d34419e
 #crlf
 =1 1 114
 +    lstFreeMem.EnumerateList(&CListDataItem::Destroy);

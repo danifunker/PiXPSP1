@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/setup/decomp.c
+#sha256 08bdf227fed177c215bbff755533373a16ed6a815f0dc8c4ecc16c920f266450
 #crlf
 =1 1 31
 +#if defined(_ARM64_)

@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/ios
+#sha256 def3782fb836d6fef38e2e0039b8c33dd57e4a8902033d781b5159881fed184b
 #crlf
 =1 1 25
 +	typedef typename _Tr::int_type int_type;

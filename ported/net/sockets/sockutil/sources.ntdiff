@@ -1,4 +1,5 @@
 #ntdiff private/net/sockets/sockutil/sources
+#sha256 6fc49e5767e4ae2b00e31857b78ef2b6cea5caa3cd95220d68735c1dd57132f2
 =1 1 39
 +INCLUDES=.;..\..\inc;$(NET_INC_PATH);$(BASE_INC_PATH);..\sockreg;
 =1 41 18

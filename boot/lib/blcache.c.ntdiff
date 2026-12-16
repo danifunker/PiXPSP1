@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/lib/blcache.c
+#sha256 6d4c919a2cf8ad03a24eadef486bed52ece09153228b014971ff48eafe2759a6
 =1 1 36
 +#if defined(_ARM64_)
 +#include "bldrarm64.h"

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/bamsrv/bamservice.cpp
+#sha256 bf5d262baf09a80dd00414161514512ac1e782973a5c95b37f4d8e54cc867812
 #crlf
 =1 1 136
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too

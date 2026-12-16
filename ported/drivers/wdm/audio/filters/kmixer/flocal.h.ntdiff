@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/filters/kmixer/flocal.h
+#sha256 9cbf57bd483db35b4a4849260a6f00bffe77df79bed947b77da58db447286209
 #crlf
 =1 1 49
 +// (the port: the type is declared in private.h, after this header; the compiler of XP read the unknown name as

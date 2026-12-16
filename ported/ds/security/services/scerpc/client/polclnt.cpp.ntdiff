@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/services/scerpc/client/polclnt.cpp
+#sha256 a65efef2d64a8e776f408bd51454014f643a7ee43a2062420f1b78ad81f18e08
 #crlf
 =1 1 2396
 +                 L"%s" PLANNING_GPT_DIR L"tmpgptfl.inf\0",

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/osshell/regwiz/regwiz/sysinv.cpp
+#sha256 2b1fe639ffb6401122c4c74bb0f128e1809629523cc6457468c84fdcb4dae8f5
 #crlf
 =1 1 19
 +#pragma optimize( "", off )  // PiXP: the narrow string the pragma takes, not _T() of it (a newer compiler refuses a wide one)

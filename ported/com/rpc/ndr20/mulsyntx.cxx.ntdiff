@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/mulsyntx.cxx
+#sha256 b2121641abad5e26daeda3eecbae7a684b2686653bc4d108ff7b34281b186f82
 #crlf
 =1 1 312
 +#if defined(_IA64_) || defined(_ARM64_)

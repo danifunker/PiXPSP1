@@ -1,4 +1,5 @@
 #ntdiff nt/com/inc/ndrshared/ndrmisc.h
+#sha256 8e0554125621572413a0dadfb5114213347b0f4f2ad209b090faf61ab50b35b8
 #crlf
 =1 1 241
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

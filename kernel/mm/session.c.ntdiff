@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/mm/session.c
+#sha256 d658cfbe2476234253483da967b74035faf8cc47c53d705cab0b2e929bb99974
 #crlf
 =1 1 35
 +#if (defined(_AMD64_) || defined(_ARM64_))

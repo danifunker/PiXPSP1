@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/hnw/wizard/dll/sources
+#sha256 f632c01447472784187f9d15b914f36cd147215deaaa5240567023122a03eb8a
 #crlf
 =1 1 32
 +# PiXP: the import library of IE4 shlwapi is an x86 binary of the tree; other processors (no Windows 98) take the shlwapi of the system

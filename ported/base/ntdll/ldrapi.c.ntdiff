@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntdll/ldrapi.c
+#sha256 b658a7a7f1aa13c72b879d0d212e49ec1fcad6d63feeffda437660e6afea65bc
 #crlf
 =1 1 24
 +

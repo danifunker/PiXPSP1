@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/service/database/cache.cpp
+#sha256 9c5b48c8047f707832f7705a61f965fce6b6e63013e5dfbea02127c920b61990
 #crlf
 =1 1 1179
 +    (void)MPC::_MPC_Module.RegisterCallback( this, (void (Taxonomy::Cache::*)())&Taxonomy::Cache::Shutdown /* PiXP: a pointer to member written out, as the compiler of today wants it */ );

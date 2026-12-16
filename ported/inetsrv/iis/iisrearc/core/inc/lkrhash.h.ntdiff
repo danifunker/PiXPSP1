@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/iisrearc/core/inc/lkrhash.h
+#sha256 edbbff88bb47047a61535d75bd49066cd70dc95a5da966bc374e37bfe07b0666
 =1 1 2609
 +         , class _BaseIterator=typename _BaseHashTable::CIterator
 =1 2611 309

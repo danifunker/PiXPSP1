@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/ddk/wdmaudio/ac97/driver/common.cpp
+#sha256 424ec8fa0617ccaf2fbca2eb0c258dca11c2c0df6f2c95beb364661cb1c23dcf
 #crlf
 =1 1 170
 +    //

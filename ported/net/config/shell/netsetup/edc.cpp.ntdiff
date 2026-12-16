@@ -1,4 +1,5 @@
 #ntdiff nt/net/config/shell/netsetup/edc.cpp
+#sha256 4c878cfde749f7abf3d6e82d55136b5435df69b3fafc5cca7125a49f7848e364
 #crlf
 =1 1 108
 +#if !defined(_ARM_) && !defined(_ARM64_)

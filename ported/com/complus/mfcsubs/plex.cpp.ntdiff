@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/PLEX.CPP
+#sha256 dc3a83fe3cf2e808aaf8a591339335f0370ab51aa0cbef569b507e0dd3a0c89c
 +//
 +// plex.cpp: CPlex of MfcSubs.dll (COM+), VC98\MFC\SRC\PLEX.CPP of Visual C++ 6.0 (MFC 4.2) as the
 +// x86 MfcSubs.dll of XP SP1 has it: Create returns NULL when there is no memory (nothing throws in

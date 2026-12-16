@@ -1,4 +1,6 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxbeep.c private/ntos/nthals/halfxs/mips/x86bios.c
+#sha256 1f80710bc9632280d29e2e662aedbed0635b632f3f29865ad06ba66d6be8423a
+#sha256 0ba59d0b1304bff797aa32854383f1455c7cdfe465a0cf6e179883bb16247d35
 =1 1 10
 +    This module implements the HAL speaker and x86 BIOS routines for the
 +    Raspberry Pi 2 (the Jazz HAL's jxbeep.c and x86bios.c). The Pi has no

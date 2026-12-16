@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/kernel/hooks.c
+#sha256 48bd58b305fd7ffcffa895c93e2949385d7be69698aeadd10817af01e7309389
 #crlf
 =1 1 1379
 +#if defined(_WIN64) || defined(_ARM_)     // (_ARM_: an x86 process of arm!32, queue.c)

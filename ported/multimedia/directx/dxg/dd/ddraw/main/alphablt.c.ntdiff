@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/dd/ddraw/main/alphablt.c
+#sha256 ed9b38f99a7e8e23feab4f64ff7ad87ffc35561448d45148195ac20160d0dc7a
 #crlf
 =1 1 1059
 +	// PiXP: the memory of both surfaces is what the blit works on (ddsacc.c, DDPixpRegister)

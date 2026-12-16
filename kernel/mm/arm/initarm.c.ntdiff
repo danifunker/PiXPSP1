@@ -1,4 +1,6 @@
 #ntdiff nt/base/ntos/mm/alpha/inialpha.c nt/base/ntos/mm/i386/init386.c
+#sha256 368b74039a05c1ca7bc9e1e290eacbcf5b056ac9c5f94eb1449abb1d34d7dfea
+#sha256 23ddd48a04ffe5c96a23b03031b2273f351a4a8c28514ab3d9134c97901f1003
 =1 1 7
 +    initarm.c
 =1 9 5

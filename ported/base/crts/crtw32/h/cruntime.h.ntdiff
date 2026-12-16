@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/h/cruntime.h
+#sha256 b22c63007286fe7ac77add2d5e653b00e6a9e2173e076532539b0a5a39aee156
 #crlf
 =1 1 78
 +/* PiXP: ARM too (a double stored by VSTR, an __int64 by STRD, to where scanf's caller points) */

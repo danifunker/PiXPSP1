@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/ratings/msrating/chngdlg.h
+#sha256 61039ecbb7a92b53c02b7e72741aa9b8f5a835019fb09f133f698e0e318aa716
 #crlf
 =1 1 37
 +// PiXP: the template with its argument, as a newer compiler wants for one outside its own scope

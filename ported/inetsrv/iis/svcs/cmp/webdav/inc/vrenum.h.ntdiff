@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/cmp/webdav/inc/vrenum.h
+#sha256 f86401bed54e94c4a89e49c7b4e1566adc4f16273527546b004636d63dd5dcae
 #crlf
 =1 1 185
 +	//	The port: the operators too, which auto_ptr<CChildVRCache> (instobj.h) uses to

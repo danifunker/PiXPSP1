@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/ntrtlp.h
+#sha256 d8342b0d0c5eacf673007bd61024e89dce3ed8c5209ea5d031822c71c860f12b
 =1 1 43
 +#elif defined(_ARM_)
 +#include "arm\ntrtlarm.h"

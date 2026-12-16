@@ -1,4 +1,5 @@
 #ntdiff nt/mergedcomponents/setupinfs/usa/sysoc.txt
+#sha256 f934e00fb50adffd5b77ba9e2e6712c2fc018c8502e2055c260beb6e5de80f6a
 #crlf
 =1 1 47
 +;PiXP: for x86 only on ARM: Media Center (medctroc.dll) has no source in any tree

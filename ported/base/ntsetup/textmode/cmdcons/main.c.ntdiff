@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/textmode/cmdcons/main.c
+#sha256 9adeecf605ffdab711c00f6acee656a84d57f35d33b4bf73cd47fa4ed38a5cf0
 #crlf
 =1 1 253
 +#if !defined(_ARM_)

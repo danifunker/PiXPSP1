@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_a.cpp
+#sha256 c9bd8c9009c0b24b2b44cc29981ce1dbf9e0fc8a3e86102372849f4b8d443dbe
 #crlf
 =1 1 83
 +	__MPC_EXIT_IF_METHOD_FAILS(hr, AttachToEvent( L"onclick", (CLASS_METHOD)&CPCHBehavior_A::onClick )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ke/mips/apcuser.c private/ntos/ke/alpha/apcuser.c
+#sha256 93c1608d2efcca997c627dc222b685febf195e909486525f95a29db572f33e5c
+#sha256 9b7dd0c1234dca336bad0ced3950af0b50ad267c6f70fbcfda1acb4ad0522160
 =1 1 11
 +    a user mode APC (the ARM port of KE\MIPS\APCUSER.C).
 =1 17 5

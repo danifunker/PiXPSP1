@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGFNT.CPP
+#sha256 e418fda8c5cc386d76d8976a7b577fadd5b707e295c31ed252bfe9b3418f15f6
 #crlf
 =1 1 92
 +INT_PTR CFontDialog::DoModal()

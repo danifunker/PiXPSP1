@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/cryptoapi/pkitrust/initpki/sources
+#sha256 fd60cd66f3766484a7fcd0ce56079bf3ca940d22a4cdae416da359b1c78de51f
 #crlf
 =1 1 59
 +# PiXP: the root store of today, of curl's cacert.pem (Mozilla's roots), written in pass 0 by the

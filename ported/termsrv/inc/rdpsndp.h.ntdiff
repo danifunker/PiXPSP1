@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/inc/rdpsndp.h
+#sha256 ce6fa4fd2fa0ec9be90de9838c5516aed360132f90b0ab896931883096314399
 #crlf
 =1 1 30
 +// PiXP: of Server 2003, whose rdpsnd.dll and rdpclip.exe the port builds (the XP SP1 tree has neither)

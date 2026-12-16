@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/iterator
+#sha256 e938637531f7706456d93cf7e0adef0044683db072b9296b97e2cb120958cb4d
 #crlf
 =1 1 71
 +	typedef typename _C::value_type value_type;

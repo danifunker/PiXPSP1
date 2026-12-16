@@ -1,4 +1,5 @@
 #ntdiff ws03/base/fs/rdr2/rdpdr/sys/device.cpp
+#sha256 d294ec356ba3ea0d258836f6e7982cd742f71f3821295c45e7804319baa07baa
 #crlf
 =1 1 485
 +        SrvOpen->Flags |= SRVOPEN_FLAG_DONTUSE_WRITE_CACHEING;

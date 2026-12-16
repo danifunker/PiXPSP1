@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxdiag/sysinfo.cpp
+#sha256 e84aece911eab7b36c65b9005c1fc61e41ffd914b54065f6a6b2df599526ae78
 #crlf
 =1 1 1044
 +        if (SystemInfo.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM)

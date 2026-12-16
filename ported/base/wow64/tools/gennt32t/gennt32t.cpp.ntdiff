@@ -1,4 +1,5 @@
 #ntdiff nt/base/wow64/tools/gennt32t/gennt32t.cpp
+#sha256 aeb09573ea3ef4500928d6fbb88c89f68f9e21798184aeb15ce1b30dc118a11b
 =1 1 33
 +//
 +// PiXP: the tool wrote its text with the streams of the C++ library, of

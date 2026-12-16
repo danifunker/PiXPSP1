@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/dshow/h/skipfrm_p.c
+#sha256 ebfe4d51976db56d6a112e7df56e484ac821d4b4eede8b4ef67847aafa4a2393
 #crlf
 =1 1 17
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

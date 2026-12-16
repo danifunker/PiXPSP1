@@ -1,4 +1,5 @@
 #ntdiff nt/net/netbt/inc/oscfgnbt.h
+#sha256 db2f5bcb7bd86ac815f5e6353abeeb57496edb99048b25591c80f300a770f0fd
 #crlf
 =1 1 10
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

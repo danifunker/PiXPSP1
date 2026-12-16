@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/gina/rsoputil/rsopinc.h
+#sha256 e169f4ce1890f5f40ea20a10ec7a3257682c837524eba36f71dc6665355fedb8
 #crlf
 =1 1 34
 +#define RSOP_NS_TEMP_FMT                L"\\\\.\\Root\\Rsop\\" RSOP_NS_TEMP_PREFIX L"%s"

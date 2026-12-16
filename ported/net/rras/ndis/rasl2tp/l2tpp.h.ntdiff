@@ -1,4 +1,5 @@
 #ntdiff nt/net/rras/ndis/rasl2tp/l2tpp.h
+#sha256 1427d5b892bf37c0811e975263e29c04d2529c06e966f642366d6197cfbd90e4
 #crlf
 =1 1 1914
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

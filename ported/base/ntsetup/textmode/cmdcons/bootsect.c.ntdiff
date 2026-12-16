@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/textmode/cmdcons/bootsect.c
+#sha256 a718d6efbd4cd74907de3f11b60810eeeb53a59ae9c10bd1cd6189fef439eba0
 #crlf
 =1 1 81
 +#if defined(_ARM_)

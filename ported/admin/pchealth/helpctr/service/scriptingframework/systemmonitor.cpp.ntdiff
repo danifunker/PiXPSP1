@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/service/scriptingframework/systemmonitor.cpp
+#sha256 74270919b5a752e8342f8d54a4d9012106edd020d37a62c9bc9f20a0b7f2e72f
 #crlf
 =1 1 52
 +    (void)MPC::_MPC_Module.RegisterCallback( this, (void (CPCHSystemMonitor::*)())&CPCHSystemMonitor::Shutdown /* PiXP: a pointer to member written out, as the compiler of today wants it */ );

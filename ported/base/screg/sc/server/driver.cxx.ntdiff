@@ -1,4 +1,5 @@
 #ntdiff nt/base/screg/sc/server/driver.cxx
+#sha256 5ef2e11db6fcd4e75fde06ef0755ca492652f6596ec3e8823546ec2a183942e5
 #crlf
 =1 1 151
 +    SC_LOG1(TRACE,"In ScLoadDeviceDriver for " FORMAT_LPWSTR" Driver\n",

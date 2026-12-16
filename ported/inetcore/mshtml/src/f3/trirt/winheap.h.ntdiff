@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/f3/trirt/winheap.h
+#sha256 d6cc96cfd08c4bd5cad0a8bb862dc8f1657141769707aa4176ba84187eb42258
 #crlf
 =1 1 48
 +#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)

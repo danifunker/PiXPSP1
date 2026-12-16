@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/inc/fusionhash.h
+#sha256 5cc0aa353117d0851c8aa5958a9572596cf424c4bb7b6537428f658fd6d8a8e4
 #crlf
 =1 1 76
 +    CCountedStringHolder(typename TCharTraits::TConstantString sz) : m_psz(sz), m_cch(TCharTraits::Cch(sz)) { }

@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/efi/sumain.c
+#sha256 15b3dd3f4790a9211f039b1b1101f8e60c13550a25561bdaf77304d1b30d4d53
 #crlf
 =1 1 24
 +#if defined(_IA64_)

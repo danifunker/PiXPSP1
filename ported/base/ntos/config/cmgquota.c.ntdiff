@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/config/cmgquota.c
+#sha256 b81e86f2e4ece55e24fba997e47656c9cdb2e3d918bd095755a6d7f1c8e562bc
 #crlf
 =1 1 95
 +#elif defined(_ARM_) || defined(_ARM64_)

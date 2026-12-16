@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/setjmp.h
+#sha256 4ab41fe8572279bdbb42388a9267d923f3db3ffddc584b82fedf571820a8fdbb
 =1 1 241
 +#elif   defined(_M_ARM)
 +

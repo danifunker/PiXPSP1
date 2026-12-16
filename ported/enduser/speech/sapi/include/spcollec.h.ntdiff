@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/speech/sapi/include/spcollec.h
+#sha256 37681541fadbbb94bfe40f4dcd0b98266e0d95cd74a9cf37389f66e9083bde24
 #crlf
 =1 1 758
 +typename CSPList<TYPE, ARG_TYPE>::CNode* /* PiXP: typename, which the compiler of today needs for a dependent type */

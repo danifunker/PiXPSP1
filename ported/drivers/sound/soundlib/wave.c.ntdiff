@@ -1,4 +1,5 @@
 #ntdiff private/ntos/dd/sound/soundlib/wave.c
+#sha256 c9e06dfeed215d77e0185ddcb03e50e94b455b32ffa1bd2e7be7ac23bd77459c
 =1 1 4460
 +    //  go for 128 interrupts per second, and round down to the nearest
 +    //  8 bytes

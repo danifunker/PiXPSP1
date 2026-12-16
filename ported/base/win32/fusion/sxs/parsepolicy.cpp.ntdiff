@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/sxs/parsepolicy.cpp
+#sha256 058a388e63af6bbe5ecf559788b5531af0868a361a7e8a351fa72241a2d2030d
 #crlf
 =1 1 33
 +extern PCSTR NodefactoryTypeNamePointer = NodefactoryTypeName;

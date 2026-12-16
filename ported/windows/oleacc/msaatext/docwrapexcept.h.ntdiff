@@ -1,4 +1,5 @@
 #ntdiff nt/windows/oleacc/msaatext/docwrapexcept.h
+#sha256 5c66058116eaf69dcefdc53227f5d4fa84a86f189a03017f265011019f63f91b
 #crlf
 =1 1 102
 +// PiXP: typename for the dependent types of DocTraits, in the base class and the forwarded parameters (a newer compiler wants it)

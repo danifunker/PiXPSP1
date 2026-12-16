@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/http/xmlhttp.hxx
+#sha256 5744ddfb8268ab63b5f36c2118a9ddbe5db478e20994b69214c3b4037b76fba8
 #crlf
 =1 1 18
 +typedef INTERNET_STATUS_CALLBACK InternetSetStatusCallbackFunc(

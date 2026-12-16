@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/winhttp/v5.1/http/cookie.cxx
+#sha256 2b13a9ce36025a2937c09d30690646ccb9c5bb873479254c2ea2230f94b9df8a
 #crlf
 =1 1 572
 +    Purge(&CCookie::PurgeAll, NULL);  // PiXP: &Class::member, as a newer compiler wants a pointer to member

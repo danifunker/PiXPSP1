@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/allproc.c
+#sha256 dc1a85eaef6e5f6e44421df9ccd5574980c6d48122def664671bd8a783ff43e8
 =1 1 28
 +#include <stdio.h>
 =1 29 47

@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/lib/haldtect.c
+#sha256 c81c0f0ded2c3da76e97c126aa9a7ebfbf279bf4882687bc47fc541040d2354a
 #crlf
 =1 1 20
 +#if defined(_ALPHA_) || defined(_AXP64_) || defined(_MIPS_) || defined(_PPC_) || defined(_ARM_)

@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/client/process.c
+#sha256 9a4d173cc5d562d0650eaa12e56c622b9800abc8d484b99450e86dfb3ef3eba4
 #crlf
 =1 1 3362
 +#if defined(_WIN64) || defined(BUILD_WOW6432) || defined(_ARM_)

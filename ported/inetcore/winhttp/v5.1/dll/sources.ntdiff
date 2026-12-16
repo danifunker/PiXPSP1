@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/winhttp/v5.1/dll/sources
+#sha256 6d46119a6110f672cbed047eeb0729675e3d2d413b62f486f18ae6ebaa99ca80
 #crlf
 =1 1 85
 +# PiXP: the RockAll heap only where the dirs file of winhttp builds it, rockall{x86}; ARM as the 64-bit machines, the heap of the process

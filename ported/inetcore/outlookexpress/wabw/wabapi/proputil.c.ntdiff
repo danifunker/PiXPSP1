@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/wabw/wabapi/proputil.c
+#sha256 dd0dacc49e66343be4cd492678c76790a69665f77fe94c9d1f8831b4f092404d
 #crlf
 =1 1 34
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

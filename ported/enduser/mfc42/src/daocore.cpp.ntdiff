@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DAOCORE.CPP
+#sha256 7f50310401de57b348ab52d2b11ea77dde1238709993711b3106c18dcc9be1ac
 #crlf
 =1 1 1045
 +		HRESULT (STDMETHODCALLTYPE DAOWorkspace::*pMethod)() = (HRESULT (STDMETHODCALLTYPE DAOWorkspace::*)())&DAOWorkspace::CommitTrans;

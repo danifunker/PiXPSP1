@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/autocom.h
+#sha256 41531e88ab9b8fdc4422c60c2e19e0c1f0dce8bded16b738723a286991f0e476
 #crlf
 =1 1 966
 +	100, aafPropRO, &CAutoBase::HasInterface,  TEXT("HasInterface,iid"),

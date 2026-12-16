@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLESVR2.CPP
+#sha256 84dfde5a706cc0addb124a48ad59a2a5196d6b49f80f91917c80937e17190f64
 #crlf
 =1 1 118
 +void COleServerItem::NotifyClient(OLE_NOTIFICATION nCode, DWORD_PTR dwParam)

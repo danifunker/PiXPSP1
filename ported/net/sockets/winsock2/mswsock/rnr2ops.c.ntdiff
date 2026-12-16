@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsock32/rnr2ops.c
+#sha256 a1bc4b5eb7bd29f15e4239e704c544cac473baecb324b7c5f516f7043664e033
 #crlf
 =1 1 47
 +#include <dnslib.h>   // (..\..\dns\dnslib\dnslib.h: where the XP tree publishes it)

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/bamsrv/gracefulterminateapplication.cpp
+#sha256 24c299eb94e67c102b5615321640898ee38f58e8bd1c0402ade46af9e963c8d7
 #crlf
 =1 1 11
 +#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too

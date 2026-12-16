@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/troubleshoot/bn/cliqset.h
+#sha256 8694e6c45c699ba891d438d0f15bc546acfbd89bca3627633b97a23f54222d6d
 #crlf
 =1 1 151
 +												  bool bDownwards );

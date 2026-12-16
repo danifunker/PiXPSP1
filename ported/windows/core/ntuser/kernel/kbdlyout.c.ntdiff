@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/kernel/kbdlyout.c
+#sha256 78235ecd2569cf0fae87b9761da698d960e71e26890d4b5a4c3f02da947c57cd
 #crlf
 =1 1 172
 +                   (NtHeader32->FileHeader.Machine == IMAGE_FILE_MACHINE_AMD64) ||

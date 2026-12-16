@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/itss/itifaces.h
+#sha256 ee8e80dd545e430521fe2156cd86c4b796969b3ec90dec8a79c01788c311c2f8
 #crlf
 =1 1 180
 +    // PiXP: the union above holds CULINT, a class with constructors, which makes the special members of

@@ -1,4 +1,5 @@
 #ntdiff nt/net/rras/ras/rasman/common/inc/structs.h
+#sha256 9d7646603649c545454c82f6fec750e67b33fb00480a69e37c821e2f1874457c
 #crlf
 =1 1 162
 +typedef VOID (* REQFUNC) (struct PortControlBlock *, PBYTE) ;    // (pPCB is declared further down: the compiler of XP took the two names for an old-style list)

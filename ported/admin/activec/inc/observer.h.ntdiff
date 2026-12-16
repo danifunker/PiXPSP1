@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/inc/observer.h
+#sha256 b55fe864f74f8cd192816a85db1e40c9ebf3f74d446796bb668c9b553ede1dc1
 #crlf
 =1 1 32
 +    typedef typename std::list<Observer*>::iterator ObserverIter;

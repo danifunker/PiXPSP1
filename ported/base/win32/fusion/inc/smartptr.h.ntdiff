@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/inc/smartptr.h
+#sha256 0732da00e06dfde9c7db6901fd08791561d05023033cebf15e8fa3308a66fc25
 #crlf
 =1 1 71
 +// (the name of the type by the address of the variable that holds it: a template argument is a constant)

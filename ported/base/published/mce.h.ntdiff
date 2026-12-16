@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/mce.h
+#sha256 ffab230e8061f5cdf6fd217ff85d5a7f98deabced6aaace0ae8b22f168d6e4e7
 =1 1 30
 +#if defined(_X86_) || defined(_IA64_) ||(defined(_AMD64_) || defined(_ARM64_)) || defined(_ARM_)
 =1 32 21

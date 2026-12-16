@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/text/otls/common.h
+#sha256 2caf587154a552a7ea317063ea3d32957235ec61d0daccd8454cb3e175fc24d8
 #crlf
 =1 1 27
 +#if defined(_M_MRX000) || (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_PPC) || defined(_M_IA64)

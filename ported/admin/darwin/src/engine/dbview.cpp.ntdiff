@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/engine/dbview.cpp
+#sha256 0289756866704a539b57361dcc166411fb7894de596e37c7d2943157141bf824
 #crlf
 =1 1 2678
 +						&CMsiCursor::Seek,           // index = irmSeek + 1

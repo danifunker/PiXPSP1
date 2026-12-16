@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxdisp.c
+#sha256 4df7e8b13c97ebf999bc36cd5b70153a478d8201348011d7c962757400343018
 =1 1 11
 +    for the Raspberry Pi 2: the Jazz HAL's jxdisp.c over the VideoCore frame
 +    buffer.

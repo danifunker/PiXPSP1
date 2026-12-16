@@ -1,4 +1,8 @@
 #ntdiff nt/base/ntos/inc/amd64.h nt/base/ntos/inc/alpha.h private/ntos/inc/mips.h nt/base/ntos/inc/ia64.h
+#sha256 7eb42cd2b7cb27a7259cf8886f2db8a3355bf0104125a62bf80db3a1901becd3
+#sha256 511a2cd39532fd8e1b6d8e6e217953797367912facddf2661ac98e23e57447e9
+#sha256 9fb23455cb92ff0ae61f8d7ae6c8ac22d577b66962e2bffc04dd14facc0cce4e
+#sha256 c21e1d481de7f6e05df1ffebcd5f4736fdf71fe5add6c87200fbbbd76a91a0ce
 #crlf
 +/*++ BUILD Version: 0001    // Increment this if a change has global effects
 +

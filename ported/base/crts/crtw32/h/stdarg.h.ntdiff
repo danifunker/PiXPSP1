@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/h/stdarg.h
+#sha256 093bd369f3083fdb2cb6d40460b4da59152a86a21f4d3599f8e89a513a725e96
 #crlf
 =1 1 257
 +#elif defined(_M_ARM)

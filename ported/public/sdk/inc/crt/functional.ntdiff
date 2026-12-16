@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/functional
+#sha256 e16264b927e9efce23b2439efceb4a906a74f6bd0af035bacece9bb2b4362566
 #crlf
 =1 1 115
 +	: public unary_function<typename _Ufn::argument_type, bool> {

@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/diutil.c
+#sha256 c9882d5e4c57f18bb608239428d45c762063e1a25e8869bf57f58f50eaf92708
 #crlf
 =1 1 6333
 +            case PROCESSOR_ARCHITECTURE_ARM :   // PiXP: the port's own platform, named as an alternate one

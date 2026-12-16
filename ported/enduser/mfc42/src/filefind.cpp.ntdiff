@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/FILEFIND.CPP
+#sha256 f37441a03d4fa146ad92ae640639ec70279424c2e95100abf6113d485ced4287
 #crlf
 =1 1 323
 +#if defined(_X86_) || defined(_ALPHA_) || defined(_ARM_)

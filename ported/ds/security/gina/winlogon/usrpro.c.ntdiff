@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/usrpro.c
+#sha256 f00f1bf6cbcc3dde0a600b42d5a5a9c7bac52cdcba92c5b1eb86a4db492b0c90
 #crlf
 =1 1 338
 +        ArgArray[0] = (PWSTR) (ULONG_PTR) Error;

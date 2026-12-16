@@ -1,4 +1,5 @@
 #ntdiff private/ntos/fw/mips/jxreboot.c
+#sha256 375bb5305ca79c73ea192d4c7c27b2a1a090a43434b295cf587e0f60faebf331
 =1 1 10
 +    This module contains the firmware termination functions for the Raspberry
 +    Pi 2 (the ARM FW\MIPS\JXREBOOT.C). The system is reset through the power

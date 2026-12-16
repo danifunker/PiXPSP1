@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/ui/admin/comprop/inetprop.cpp
+#sha256 ffc700d8e33d7b5a780c075d699cfb4d83e0b67f59d7dbd99ace0d3206f6e2f6
 =1 1 2248
 +      m_iaIpAddress((DWORD)0),  // ((LONG)0: ambiguous for a compiler that takes it as a null pointer too)
 =1 2250 45

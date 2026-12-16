@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGFILE.CPP
+#sha256 5dcfa500e6af6fa7c7dbdfb47fb98918015cb519a747bfc42720e0bc60041a27
 #crlf
 =1 1 72
 +INT_PTR CFileDialog::DoModal()

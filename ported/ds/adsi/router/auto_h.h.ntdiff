@@ -1,4 +1,5 @@
 #ntdiff nt/ds/adsi/router/auto_h.h
+#sha256 60d7a224530671028b77d03cfbb5f020d962500e258a53aed0c172dedb578b72
 #crlf
 =1 1 23
 +    auto_handle<T>& m_ah;    // (was "mutable": a reference cannot be, and needs none)

@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/runtime/trans/common/sources.inc
+#sha256 77b6c227a4acd750e2af84f4a6638c113611149a016bde42757bf92eb9c5e1c7
 #crlf
 =1 1 87
 +# (ARM: the name cache of the IPX transport too, as i386)

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/render/line.cpp
+#sha256 fb2528a16bad0bcf760ac2bf95f74ff24dbf61687b4f3ea510322dd2e7d2a712
 #crlf
 =1 1 39
 +    &OnePixelLineDDAAliased::DrawXMajor, 

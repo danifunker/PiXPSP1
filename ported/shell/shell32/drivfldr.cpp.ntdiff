@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/drivfldr.cpp
+#sha256 eec3fc21dc2026ecb46c0ae3e68f08c238d721c5f58a675ef2a8bbb21a84f444
 #crlf
 =1 1 71
 +class CDrivesFolder : public CAggregatedUnknown, public IShellFolder2, public IPersistFolder2, public IShellIconOverlay

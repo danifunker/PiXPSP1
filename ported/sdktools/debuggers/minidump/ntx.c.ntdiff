@@ -1,4 +1,5 @@
 #ntdiff nt/sdktools/debuggers/minidump/ntx.c
+#sha256 ef9597e073be611e455289034eb093b660af498b129bdcae13b9832915f06bb6
 #crlf
 =1 1 138
 +#if defined(_AMD64_) || defined(_ARM64_)

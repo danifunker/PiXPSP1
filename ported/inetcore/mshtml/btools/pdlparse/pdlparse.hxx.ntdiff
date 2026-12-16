@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/btools/pdlparse/pdlparse.hxx
+#sha256 61bb9ae22034adfe5af56d541ed3d36a18f594972d03180e7b84815d23ba04d3
 #crlf
 =1 1 64
 +#if 0 // (PiXP: the member operators alone, as UNIX builds it: static operators are not C++)

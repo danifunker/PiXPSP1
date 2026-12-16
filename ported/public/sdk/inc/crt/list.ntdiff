@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/list
+#sha256 48f096a7d1336edf950f278a5d7ae242afade5de01eb25484af38557ad53b1cb
 #crlf
 =1 1 30
 +		typedef typename _A::reference _Vref;

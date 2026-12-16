@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/text/imager/sources
+#sha256 96d730749552278f4f0426e6e4167597e1384caf68b495eaef0cf9388d429fd1
 #crlf
 =1 1 37
 +         ..\..\..\..\..\richedit\lsinc;                   \

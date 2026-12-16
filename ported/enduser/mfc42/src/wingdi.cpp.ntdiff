@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINGDI.CPP
+#sha256 7e316cbe91e1c1fbb6ead6ee0c4b92c9baebdcdf4a817256264630c75d082d91
 #crlf
 =1 1 695
 +#if 0   // (inline in the headers of the XP tree, afxwin2.inl)

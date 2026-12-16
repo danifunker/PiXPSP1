@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/services.stb
+#sha256 e394f1c7701a98add1fdc69664ac9d4ec5b7791c21208a34d2491fb482eabe17
 =1 1 6
 +//    sysstubs.asm, usrstubs.asm
 =1 8 3

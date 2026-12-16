@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/textmode/kernel/bootvar.h
+#sha256 a1e6e36bd228ab67d8fce0f099f12f344d27d5ffaf83836c10bf79a73e96b0f5
 =1 1 44
 +// PiXP: 10 seconds at the menu of the firmware after an installation, where NT has 20 (the user, 2026-12-01)
 +#define DEFAULT_TIMEOUT 10

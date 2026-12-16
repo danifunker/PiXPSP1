@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/cryptoapi/pkitrust/initpki/initpki.rc
+#sha256 f920bdad931359d0d29747711d94bfeea4d1e6177c26ecf195f01c630604dbdd
 #crlf
 =1 1 78
 +// PiXP: the roots of today, of Mozilla's root program (curl's cacert.pem, third_party/mozilla-roots),

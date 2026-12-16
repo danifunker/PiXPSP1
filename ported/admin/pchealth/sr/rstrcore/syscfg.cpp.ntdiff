@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sr/rstrcore/syscfg.cpp
+#sha256 967b5614064be7cc893b4fb82acb6532280580fec3f63da58fff828b2baeed8d
 #crlf
 =1 1 116
 +INT_PTR CALLBACK

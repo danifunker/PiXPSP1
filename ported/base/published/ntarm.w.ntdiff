@@ -1,4 +1,6 @@
 #ntdiff nt/base/published/ntalpha.w public/sdk/inc/ntmips.h
+#sha256 af54922b8f6827444bc85f594fd5cd590f9559af45f58a71c55a3b1dd1a10fd7
+#sha256 789735227ae69dc9e54097bf62128264ef5d9260d9ac225ef81757faafe08078
 #crlf
 +/*++ BUILD Version: 0001    // Increment this if a change has global effects
 +

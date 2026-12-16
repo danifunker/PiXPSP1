@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/sas.c
+#sha256 30f0bb02083303ad5bda03fc322d6dd3b018e3263d925a99a2c3c6005c698a7c
 #crlf
 =1 1 670
 +// (not a notification of the USER of XP)

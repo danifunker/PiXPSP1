@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/kd64/ia64/kdtrap.c
+#sha256 56a96a9fdfe51bf7b59c6b4bf113644fb093bddd692df1424cfb5b4e079e17cb
 =1 1 14
 +    ARM: KD64\IA64\KDTRAP.C, the arguments of a debug service in r0-r3
 +    (rtl\arm\debugstb.asm) and its instruction 16 bits, the Thumb debug

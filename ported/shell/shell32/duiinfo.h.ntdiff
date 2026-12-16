@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shell32/duiinfo.h
+#sha256 7fe33d8ef33fc7e5496152f14c6e8af5aaa0137e9dc9ef097a3ebddbb67a624b
 #crlf
 =1 1 31
 +    // (declared: the compiler of today defines no destructor it was not told of)

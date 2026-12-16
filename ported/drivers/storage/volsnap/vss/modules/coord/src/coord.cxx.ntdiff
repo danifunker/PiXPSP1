@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/storage/volsnap/vss/modules/coord/src/coord.cxx
+#sha256 6295246df38c1ff199185280cb8a028d030a5b26479702d668270c2d409480c4
 #crlf
 =1 1 630
 +				    L"GetSnapshot(" WSTR_GUID_FMT L",%p)",

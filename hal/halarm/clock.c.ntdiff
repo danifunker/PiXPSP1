@@ -1,4 +1,7 @@
 #ntdiff private/ntos/nthals/hal0jens/alpha/jxclock.c private/ntos/nthals/halfxs/mips/j4prof.c private/ntos/nthals/halfxs/mips/xxclock.c
+#sha256 6e5d98317faf7b39d03131d27a0f564778dd74dcaa7febe65df1635282e47778
+#sha256 dc26de5f233ccc3e030c5ca1cc6425fb9f3555aec7d28a0e1c97b11b0746c8c9
+#sha256 8185548e2ec3e98a24c9a868879d6e67e5f17d20d33134d3924859620b086569
 =1 1 6
 +    clock.c
 =1 8 3

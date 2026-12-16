@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmusic/dmeport.cpp
+#sha256 8166b87d15b3ce518dd0aab68bdf356696d88d61deab17a593a9b139cc025f7f
 #crlf
 =1 1 942
 +      &CDirectMusicEmulatePort::LegacyCaps   // Handler  // PiXP: member pointer with &

@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/inc/_os/types.hxx
+#sha256 47e0d8519d3d00201f0469ac495a788e51b0693a96681213fdb0250a7e5c1e81
 #crlf
 =1 1 36
 +#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)

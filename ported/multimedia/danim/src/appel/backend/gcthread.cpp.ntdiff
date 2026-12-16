@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/appel/backend/gcthread.cpp
+#sha256 dd8ba204a5e3d6c503232ecccce575b2baa27a3896dd5b25f1da4dd6b3a65fb8
 #crlf
 =1 1 220
 +                            DWORD_PTR dwParams[]);

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/duser/engine/ctrl/sequence.cpp
+#sha256 fede33b38c4b2d40cf3e024a56c7e8caec69833ff464be09fc6750acbb8a97e6
 #crlf
 =1 1 858
 +        VerifyHR(pani->AddHandlerD(msgid, EVENT_DELEGATE(this, &DuSequence::OnAnimationComplete)));

@@ -1,4 +1,5 @@
 #ntdiff nt/base/wow64/whnt32/whnt32.tpl
+#sha256 cbbaf70091bf4e0c1059dc2a1016e8396a632ba832faeec9a0b5943771ba4690
 =1 1 1488
 +#elif defined(_ARM64_)
 +        if (pSecInfo32->Machine == IMAGE_FILE_MACHINE_ARM64)

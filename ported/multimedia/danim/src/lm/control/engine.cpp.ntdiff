@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/lm/control/engine.cpp
+#sha256 863fd8de21e378c1512ea588006182c26b3ab047406459c349033b3f262b712b
 #crlf
 =1 1 1990
 +				if( frame[0] != L'\0' )  // PiXP: L'' (empty) was L'\0' to the old compiler

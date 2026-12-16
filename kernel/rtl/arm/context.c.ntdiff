@@ -1,4 +1,6 @@
 #ntdiff private/ntos/rtl/mips/context.c private/ntos/rtl/alpha/context.c
+#sha256 fa7bb37761afe38ad4c9b058e59cbd3de64406f86312ada9736630952934c33c
+#sha256 343d9d8811a2855934c8f3dca12bdb99d4efe8653f120d05e867c31f31a98e8f
 =1 1 10
 +    This module implements user-mode callable context manipulation routines
 +    (the ARM port of RTL\MIPS\CONTEXT.C).

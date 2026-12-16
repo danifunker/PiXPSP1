@@ -1,4 +1,5 @@
 #ntdiff nt/net/tcpip/driver/inc/oscfg.h
+#sha256 80f89123c2414aa592257bebebd1bc74f703925fc94d7a1532bc1d99218645ef
 #crlf
 =1 1 51
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntdll/i386/emf386.asm
+#sha256 971ab5be6220ccbb367fac1daaa530c6e75b83578eea90e140ee241b4f6ade49
 #crlf
 =1 1 92
 +_DATA   SEGMENT                 ; (the attributes are .model flat's: today's ml refuses to have them restated differently)

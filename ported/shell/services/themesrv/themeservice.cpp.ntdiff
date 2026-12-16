@@ -1,4 +1,5 @@
 #ntdiff nt/shell/services/themesrv/themeservice.cpp
+#sha256 5fcbfc494aa9e044be6c90b7706ba3bc521fea78d965f1ae3a7fd86f92d60f4f
 #crlf
 =1 1 88
 +//  (the port: ARM64 has visual styles; XP left them out of its 64-bit builds for IA64)

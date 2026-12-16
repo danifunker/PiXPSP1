@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/ntimage.w
+#sha256 89af1e1cfd4d136b95c0c21c40138ae6527feb3ee522aedad12383c3be60c3ff
 #crlf
 =1 1 225
 +#define IMAGE_FILE_MACHINE_ARMNT             0x01c4  // ARM Thumb-2 Little-Endian

@@ -1,4 +1,5 @@
 #ntdiff nt/printscan/inc/psutil/coredefs.h
+#sha256 895fab102fad78080a4b18e37f618ec8db2534c5d5bfc9a261f5897f6016b798
 #crlf
 =1 1 80
 +                    DBGMSG(DBG_INFO, ("Failed: " TSTR ", File: " TSTR ", Line: %d\n", #expr, __FILE__, __LINE__)); \

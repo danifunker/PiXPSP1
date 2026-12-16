@@ -1,4 +1,5 @@
 #ntdiff nt/admin/netui/common/src/dll3/makefile.inc
+#sha256 4caeb143a85b2610760d4e5b744dfb02018b5f88ae422d770c2fc1420b4ae7b8
 #crlf
 =1 1 14
 +# PiXP: ARM, whose symbols have no leading underscore, as those of AMD64

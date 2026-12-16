@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/atl30/atlbase.h
+#sha256 147f2790ad4481ef91c6255680ad01e5b93fea78ab6c3138152f17ba43cc0f3e
 #crlf
 =1 1 327
 +#elif defined(_M_ARM64)

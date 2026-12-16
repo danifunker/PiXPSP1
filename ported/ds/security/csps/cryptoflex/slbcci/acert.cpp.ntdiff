@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbcci/acert.cpp
+#sha256 e5effe91b675a36f0eb85e505860f036def6ba12ed6228ae47d654eeacfd35a1
 #crlf
 =1 1 56
 +                                                                &CAbstractKeyPair::Certificate,

@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpwd/asbcapi.cpp
+#sha256 3b196f3d46376c55d84b4ca248f480e28225bb78ced53688c1f41ca8330bd69b
 #crlf
 =1 1 978
 +            &ShareClass::SBCEnumBitmapCacheCaps);

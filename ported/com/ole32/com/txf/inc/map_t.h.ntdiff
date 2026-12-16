@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/txf/inc/map_t.h
+#sha256 25be531db2ba2d1cc41b5c72e7a34b50467dd52d82b4094352e95af23f81ce67
 #crlf
 =1 1 457
 +	typedef typename Map<D,R,H,Base>::Assoc Assoc;

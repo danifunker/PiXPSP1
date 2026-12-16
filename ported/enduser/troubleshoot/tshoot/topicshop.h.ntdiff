@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/troubleshoot/tshoot/topicshop.h
+#sha256 8e479002ec0af897eae912cc7d6d5bba29388f915e110b8afdab2e52f239ac50
 #crlf
 =1 1 147
 +	public:	// PiXP: CTopicShop names these (topicshop.cpp); a nested class's protected members are not its enclosing class's

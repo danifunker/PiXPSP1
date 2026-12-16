@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/h/trnsctrl.h
+#sha256 7910ee91e0bc1811bdd51376c47ede4cfe30792e8bbdd9631b4a14c1f5348160
 =1 1 217
 +extern FRAMEINFO *_CreateFrameInfo(FRAMEINFO *, DispatcherContext *, EHADDRESS *, CONTEXT *, __ehstate_t);
 +extern "C" VOID _JumpToContinuation(EHADDRESS, CONTEXT *);

@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/newclient/core/odapi.cpp
+#sha256 afda564f714ad4a3f021bbf09b8f5cd1260b8796e568ae1039c2449d0579f54c
 #crlf
 =1 1 662
 +    odOrderTable[0].pHandler  = &COD::ODHandleDstBlts; // PiXP: & and the class for a pointer to member, as C++ requires

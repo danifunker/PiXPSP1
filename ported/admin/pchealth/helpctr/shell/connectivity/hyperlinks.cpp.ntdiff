@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/connectivity/hyperlinks.cpp
+#sha256 a0ca610c068bb64d0f0829622e0674acd8fa0afbb11b0005c3caf0610991a682
 #crlf
 =1 1 743
 +        __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &HyperLinks::Lookup::RunChecker, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

@@ -1,4 +1,5 @@
 #ntdiff private/ntos/rtl/i386/xcptmisc.asm
+#sha256 783554080b72b803eb44f0aa20de2763d8d7fce5ebb5253de9bd1ae93a55a194
 +;++
 =1 5 8
 +;    support exception handling (the ARM port of RTL\MIPS\XCPTMISC.S).

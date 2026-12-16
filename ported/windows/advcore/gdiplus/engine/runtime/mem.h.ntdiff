@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/runtime/mem.h
+#sha256 7099c2ef9319c61435eddb85707fa60db3d8e20e8de55cd00f439aa2f98b0d67
 #crlf
 =1 1 88
 +// (the four operators that replace those of the language are not inline, nor static, for the compiler of

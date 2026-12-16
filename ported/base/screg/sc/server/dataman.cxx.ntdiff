@@ -1,4 +1,5 @@
 #ntdiff nt/base/screg/sc/server/dataman.cxx
+#sha256 f69fdf368eff92cb93aee58fad430a819c3917d9206350574627b465be596fdf
 #crlf
 =1 1 923
 +        "\t" FORMAT_LPWSTR" \n", ServiceRecord->ServiceName);

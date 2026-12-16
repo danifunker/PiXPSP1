@@ -1,4 +1,5 @@
 #ntdiff nt/windows/richedit/re41/textstor_i.c
+#sha256 9bc50e2b2244d4b4449d8976c231be9cf3a591b63528f5b1d02c8dd5f1213620
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

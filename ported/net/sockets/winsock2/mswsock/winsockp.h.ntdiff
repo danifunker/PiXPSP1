@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsock32/winsockp.h
+#sha256 780ea39b182763cd8b7b15e57f98fc93282c3242887ea086705c4003f10c9da0
 #crlf
 =1 1 44
 +#include <uio.h>            // (sys\uio.h, crt\ctype.h, sockets\arpa\nameser.h: where the XP tree has them)

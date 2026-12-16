@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/inc/fusionchartraits.h
+#sha256 65156e09ba4059cb006d7e002459c7794a36f0beca40a9e9f0b4b57c361625d2
 #crlf
 =1 1 65
 +    inline static typename ReturnStrategy::ReturnType

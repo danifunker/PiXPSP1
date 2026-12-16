@@ -1,4 +1,5 @@
 #ntdiff nt/tools/directmt.gml
+#sha256 9fcf990c1786807fb30824b96a2a30ae464bf2108f179d8d953a733797a060b6
 #crlf
 =1 1 684
 +        { (DUser::Method<me, $<class>::$<func.short>Msg>(&me::Api$<func.short>)), L"$<func.short>" }, \\

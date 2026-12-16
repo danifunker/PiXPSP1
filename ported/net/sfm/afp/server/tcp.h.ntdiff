@@ -1,4 +1,5 @@
 #ntdiff nt/net/sfm/afp/server/tcp.h
+#sha256 e8da85e30a1260e17361b2b31f51616b78c06c9b596fc9def0c4eb63cc579cdc
 #crlf
 =1 1 75
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

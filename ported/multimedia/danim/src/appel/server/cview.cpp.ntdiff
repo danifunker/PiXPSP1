@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/appel/server/cview.cpp
+#sha256 af638e53591a6ec176897014b9aebb16453086098e41cf92076a18ad7a10e996
 #crlf
 =1 1 397
 +    if (CRSetWindow(_view,(HWND)(LONG_PTR)hwnd))

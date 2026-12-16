@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/uxtheme/sources
+#sha256 3fc91923800b5d50583a1d3cc80cfe45d93e44989895d0d9d14e41dac8468897
 #crlf
 =1 1 29
 +# PiXP: an x86 build of uxtheme.dll is the one of WOW64 on ARM64 (the x86 CD has the native one): it talks

@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/storage/volsnap/vss/modules/vswriter/vswrtimp.cpp
+#sha256 dd1d2f2ccde63bb04e1ac92e96de41a5ec7968a5b011f916bdcbca773befd7a8
 #crlf
 =1 1 251
 +    ::VssFreeString((LPCWSTR &) m_pwszLocalVolumeNameList);

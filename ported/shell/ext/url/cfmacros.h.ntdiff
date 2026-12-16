@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/url/cfmacros.h
+#sha256 a520ecdd8a23606f46c9eeeb41501ef9fb6e405c8f36299cd515509e6b82304b
 =1 1 85
 +    &CClassFactory::QueryInterface, 
 +    &CClassFactory::AddRef,

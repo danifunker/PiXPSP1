@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/service/searchenginelib/manager/manager.cpp
+#sha256 2ae48acfb7e775c88206ededd423db50bdbb72eb252deee51f6cf5436e554a2a
 #crlf
 =1 1 553
 +    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &SearchEngine::Manager::ExecQuery, NULL )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

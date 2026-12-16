@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/troubleshoot/bn/clique.cpp
+#sha256 fcd20902a1bb073f74067441422e5974bf1f569dfa0b380fd36e7c72b33fdbe8
 #crlf
 =1 1 1482
 +	WalkTree( true, &GOBJMBN_CLIQSET::BCollectEvidenceAtRoot,

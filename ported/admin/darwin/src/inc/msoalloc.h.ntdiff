@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/msoalloc.h
+#sha256 049b19ed66230b5d303e06605abc334b60ccdfcdfbbb838453f97aae88be66fc
 #crlf
 =1 1 313
 +#if !defined(_ALPHA_) && !defined(_ARM_) && !defined(_ARM64_)

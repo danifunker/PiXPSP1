@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/faxcomex_i.c
+#sha256 29083408e6ea46b25a5c433ecdfba81c01399c19e9e2fa45ceb74a062f2faba2
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

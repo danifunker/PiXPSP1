@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/hdwwiz/detect.c
+#sha256 96213af20ee1ec2afeaad0b6ede282b10cfc235e9c5ffd1a4017217571c5453c
 #crlf
 =1 1 1092
 +    ListView_EnsureVisible(hwndDetectList, 0, FALSE);   // (the source has an empty argument here and below, which the compiler of XP let pass)

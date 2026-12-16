@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/dcomrem/excepn.cxx
+#sha256 ffe9acb196d3b28e2ea614ad4aa9b6fa18a7d94a5c5f2b60218be6645e7d975d
 #crlf
 =1 1 242
 +#elif defined(_M_ARM64)

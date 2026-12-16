@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINFRM2.CPP
+#sha256 b656a9eb0edd48d7ca57b5a824ed4bd06003d10c3dd6a81b9d3c9d4a41062bfc
 #crlf
 =1 1 134
 +				if (pTempBar->FindBar((CControlBar*)(UINT_PTR)_AfxGetDlgCtrlID(pBar->m_hWnd)) > 0)

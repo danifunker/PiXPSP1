@@ -1,4 +1,6 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxhwsup.c private/ntos/nthals/hal0jens/alpha/jxhwsup.c
+#sha256 ca35cd5dddacafff9df383d29f82c06d35b5e7149d6407f6a9bf26553f433b85
+#sha256 8e4a1f6353a6e2f74d3f31a8de57e0fff66e6549411b71fe492857216299dd6d
 =1 1 10
 +    This module contains the HalpXxx routines for the NT I/O system that are
 +    hardware dependent: the adapter objects and the bus address translation

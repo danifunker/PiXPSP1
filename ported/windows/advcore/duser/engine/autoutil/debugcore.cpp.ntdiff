@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/duser/engine/autoutil/debugcore.cpp
+#sha256 7fb3dc982f69c15a7ae437abb7f3e7a1ce996ec04729b581e421f1d4fa0d110e
 #crlf
 =1 1 432
 +#elif defined(_M_ARM64)

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/osshell/dskquota/common/autoptr.h
+#sha256 d8a4a42ee6c62a776f5c0d609bcf1f1c3b33c71eff8ac9fda35370a2586a4854
 #crlf
 =1 1 106
 +        // PiXP: as the assignment of a null pointer did, without the temporary of an abstract class (a newer compiler refuses one)

@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/itss/lzx/decoder/ldi.h
+#sha256 c97a44c52c6b0b52a6ecbd861d0e136cd4151efa9414ea2ff10423e0b53892f6
 #crlf
 =1 1 75
 +#if defined(_AMD64_) || defined(IA64) || defined(_WIN64)

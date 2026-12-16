@@ -1,4 +1,5 @@
 #ntdiff nt/tools/ia64mk.inc
+#sha256 6413c891f545d7b0b506bcbc2d9473b8f5866dc14af1e39548bb912427977004
 +!IF 0
 =1 4 3
 +    arm64mk.inc

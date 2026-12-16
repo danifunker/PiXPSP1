@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/table.stb
+#sha256 0afc3491d10c2ba898d8927bbb13b1e68fe978ca4b02d63cba35ae0336fa5037
 =1 1 7
 +//    systable.asm
 =1 9 3

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/misc/printengine.cpp
+#sha256 e6ddd2011325f502a25baef88028b353c3d441863e1af424dbd6911639332370
 #crlf
 =1 1 158
 +    __MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHPrintEngine::Run, this )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

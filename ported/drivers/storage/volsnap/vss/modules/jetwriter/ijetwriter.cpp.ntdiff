@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/storage/volsnap/vss/modules/jetwriter/ijetwriter.cpp
+#sha256 16302c9cf750269ccef9c2211af29e1ef70194297652dfb913c39a0c944af6fc
 #crlf
 =1 1 1157
 +    LPCWSTR		pwszCursor         = bProcessingIncludeList

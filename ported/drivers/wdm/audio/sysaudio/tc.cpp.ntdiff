@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/sysaudio/tc.cpp
+#sha256 eb29bea207c3c7c2854a2286efb0cd46df86e1cd0f869d0968f1509a80fc5d55
 #crlf
 =1 1 120
 +	      &CTopologyConnection::CheckDuplicate,

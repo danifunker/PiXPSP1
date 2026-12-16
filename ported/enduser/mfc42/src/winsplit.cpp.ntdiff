@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINSPLIT.CPP
+#sha256 160dfd40a6c226a78dc33029f5e189ef68605fd048304a10dbd38ad5722adf8f
 #crlf
 =1 1 187
 +	  pParentWnd->m_hWnd, (HMENU)(UINT_PTR)nID, NULL))

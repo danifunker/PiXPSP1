@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/inc/xmlbase.h
+#sha256 dd2d4665aecd0ca2c1f786286cab462d26c052ad5b07bda7cf9d9d4df29a4a9c
 #crlf
 =1 1 706
 +    typedef typename LT::iterator iter_t;

@@ -1,4 +1,5 @@
 #ntdiff nt/sdktools/debuggers/imagehlp/symbols.c
+#sha256 0549f070a2b2f1f93c72090ef328d0da88455ac1c5da1c7eafddeffe78da979d
 =1 1 2683
 +#elif defined(_M_ARM)
 +                // PiXP: the machine of the images of this port, Thumb-2

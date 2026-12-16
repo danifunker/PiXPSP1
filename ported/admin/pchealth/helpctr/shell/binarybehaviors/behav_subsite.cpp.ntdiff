@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/helpctr/shell/binarybehaviors/behav_subsite.cpp
+#sha256 b2a7027aad5e62bd6510f8e94e0e472fe87ac56106f3a184608af30d9a8e466f
 #crlf
 =1 1 493
 +		__MPC_EXIT_IF_METHOD_FAILS(hr, Thread_Start( this, &CPCHBehavior_SUBSITE::RefreshThread, this )); /* PiXP: the pointer to member written out, as the compiler of today wants it */

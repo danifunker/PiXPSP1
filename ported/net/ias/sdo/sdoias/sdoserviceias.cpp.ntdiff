@@ -1,4 +1,5 @@
 #ntdiff nt/net/ias/sdo/sdoias/sdoserviceias.cpp
+#sha256 0d162f61c65d1da21e55aece6dc33dddb6a7666f3cff9fb57b9d06dcc19c4e85
 #crlf
 =1 1 39
 +CSdoServiceIAS::~CSdoServiceIAS() throw()  // PiXP: as declared

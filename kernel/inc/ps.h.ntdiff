@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/inc/ps.h
+#sha256 234a6aeb39bcacfcc94dcc5392c69c17201eef41e152f4676913308529e9388d
 #crlf
 =1 1 959
 +#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

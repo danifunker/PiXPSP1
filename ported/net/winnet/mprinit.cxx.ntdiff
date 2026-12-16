@@ -1,4 +1,5 @@
 #ntdiff nt/net/winnet/mprinit.cxx
+#sha256 ac230131d231ceefd92b71b54745b856c41fe3151d2ad5208fc466bb8d5526b2
 #crlf
 =1 1 1262
 +                     "Freeing Library for " FORMAT_LPTSTR " \n",

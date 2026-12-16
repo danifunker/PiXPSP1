@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/_oswinnt/_osfile.hxx
+#sha256 c151d7f25bd0753384a03af16ae6b5bc5b17b01ccb9c74af5bee3cd1caffaa50
 #crlf
 =1 1 107
 +				typename CInvasiveList< CExtendingWriteRequest, OffsetOfILE >::CElement m_ileDefer;

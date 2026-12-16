@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/cclvctl.cpp
+#sha256 98c7991bee3efd9f9029ef3221456674f4c1add3f0cd1a380218ac3fbaf2a579
 #crlf
 =1 1 86
 +typedef CMMCNewEnumImpl<CColumnsBase, int, CCCListViewCtrl> CColumns;   // (the tied object named: its typedef in CColumnsBase is protected)

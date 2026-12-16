@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/infload.c
+#sha256 6bd59a18a37d22adc4983a11dd5132830407333826a2d2a7792efdd676bae12d
 #crlf
 =1 1 185
 +CONST TCHAR pszNtArmSuffix[]                    = DISTR_INF_NTARM_SUFFIX,

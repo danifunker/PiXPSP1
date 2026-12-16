@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/ndr20/typeinfo.cxx
+#sha256 1aee702ea0329ce71cd4166fbda1daefdc0aaee18d15fe8ab3e6667ad5a2f029
 #crlf
 =1 1 1873
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

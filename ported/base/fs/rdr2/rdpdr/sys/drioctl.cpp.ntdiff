@@ -1,4 +1,5 @@
 #ntdiff ws03/base/fs/rdr2/rdpdr/sys/drioctl.cpp
+#sha256 46e1c04cd5d45d2cd2f472c9701d8de9023ac81f622d82cba88d33a68ba671d0
 #crlf
 =1 1 742
 +    OutputBuffer = (PCHAR)RxNewMapUserBuffer( RxContext );

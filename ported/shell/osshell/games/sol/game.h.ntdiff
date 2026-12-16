@@ -1,4 +1,5 @@
 #ntdiff nt/shell/osshell/games/sol/game.h
+#sha256 b666f60b4b70dc6fb844bc50b0efb3dc2360df8affc9960103dfc259158848eb
 #crlf
 =1 1 9
 +	LRESULT (FAR *lpfnGmProc)();  /* (GM *, INT, WPARAM, LPARAM): GM is not declared yet, which newer compilers refuse */ /* our illustrious gameproc  */

@@ -1,4 +1,5 @@
 #ntdiff private/net/sockets/sockutil/local.h
+#sha256 63b28ed78f20f5579e94c0b35dea972cc12e6281f6a568c9c800d5a487c313cf
 =1 1 30
 +#include <stropts.h>   // (sys/stropts.h and sys\uio.h of NT 4.0: where the XP tree has them)
 =1 32 15

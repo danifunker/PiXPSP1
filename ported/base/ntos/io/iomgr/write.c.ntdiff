@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/io/iomgr/write.c
+#sha256 f4225884df59e311999d55e69da37bde8298d36ac02037f0c12065d7d628b393
 #crlf
 =1 1 978
 +#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md)

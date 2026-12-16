@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/ctf/sapilayr/sapilayr.cpp
+#sha256 271d97c5bdec550885f7103ee381c48d1a7a872793d2e3f210ce58ef1e29c793
 #crlf
 =1 1 1842
 +            _this->m_hwndStage = (HWND)(ULONG_PTR) dw;

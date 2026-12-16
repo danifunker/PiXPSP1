@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/lib/bootlib.h
+#sha256 a70bcfc3fa1699b90040b77c1f81af982440ef0b689720f775facce1ebd6b63b
 #crlf
 =1 1 106
 +#if(defined(_IA64_) || defined(_ARM64_))

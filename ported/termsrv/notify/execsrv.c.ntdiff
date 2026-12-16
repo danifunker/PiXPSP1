@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/notify/execsrv.c
+#sha256 40465cbaded88abb41b4dff66db633e7a8bdeae4324fbc49361caa41f5aaf3f8
 =1 1 326
 +    // PiXP: with the Terminal Server of XP, whose clients (winsta.dll, WinStationCreateProcess) open the pipe by
 +    // its fixed name: Server 2003 gives it a random name and tells the server (WinStationExecSrvSystemPipe),

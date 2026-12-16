@@ -1,4 +1,5 @@
 #ntdiff ../nt35/arc/adk/adkapps/arcdos/arcdos.c
+#sha256 56776692931e8d49fc56f50af0c4902818c30f1488e23297db3b73eaaf4f1685
 =1 1 44
 +//
 +// ARM loader port: the ADK headers above (arc.h/vendor.h/errno.h/stdlib.h/stdio.h/

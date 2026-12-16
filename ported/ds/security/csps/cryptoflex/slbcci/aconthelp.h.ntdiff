@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbcci/aconthelp.h
+#sha256 97969095c083326279ac1ee81ead00ac154e5deac4dffd643023a4201a730376
 #crlf
 =1 1 29
 +                           typename AccessorMethod<T, C>::AccessorPtr Accessor,

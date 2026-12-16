@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/video/ms/framebuf/disp/enable.c
+#sha256 82309e7bd66e9037ee0aac8b9da60cadcd022c93fa259a050b8a4f381ec30926
 #crlf
 =1 1 18
 +ULONG DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut);

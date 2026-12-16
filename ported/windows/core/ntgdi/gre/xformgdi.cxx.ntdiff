@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/gre/xformgdi.cxx
+#sha256 921e4fc6f99590c3dd237fe9d143bef8742840e874c50530a1b3d254ef072a16
 #crlf
 =1 1 544
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_) || defined(BUILD_WOW6432)

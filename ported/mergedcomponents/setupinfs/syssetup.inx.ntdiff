@@ -1,4 +1,5 @@
 #ntdiff nt/mergedcomponents/setupinfs/syssetup.inx
+#sha256 fae5ac3727e23d4b6e797e9f518dcfa08e6a6e89953d409aba7d6e12551f99c6
 #crlf
 =1 1 288
 +;PiXP: no Windows Update shortcut and no registration of iuctl.dll on ARM (@i): Windows Update is left out (the user, 2026-11-22, 2026-11-26)

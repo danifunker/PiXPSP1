@@ -1,4 +1,5 @@
 #ntdiff nt/mergedcomponents/setupinfs/ie.inx
+#sha256 56ff29e17fafc7e8edba3caa8b70d4baf78db4e4e3f1798b1a7d0f203280737e
 #crlf
 =1 1 10
 +  #if defined(_M_IX86) || defined(_M_ARM) || defined(_M_ARM64)

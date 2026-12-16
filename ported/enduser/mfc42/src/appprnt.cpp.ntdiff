@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/APPPRNT.CPP
+#sha256 c38ddf3e7d4d271024ab797a3c16b2cc8ceabb57e304b34dfdcb7bf992aa8268
 #crlf
 =1 1 101
 +INT_PTR CWinApp::DoPrintDialog(CPrintDialog* pPD)

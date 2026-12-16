@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/amd64/raise.c
+#sha256 08149ff2dbe7e03397f6701e781e5913075cc37b47daa912bdd6a27002387703
 #crlf
 =1 1 63
 +    ControlPc = ContextRecord.Pc;

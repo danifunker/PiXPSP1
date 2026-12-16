@@ -1,4 +1,5 @@
 #ntdiff ws03/ds/security/protocols/schannel/lsa/sources
+#sha256 69e81e74a48c5ca040ed39fbd9f35c8a6d5e74a07b5b30e0165113442484e84b
 #crlf
 =1 1 25
 +# PiXP: lsa\domestic, which lsa\dirs names and the XP SP1 tree lacks: the link of schannel.dll, of Server 2003's lsa\sources, over

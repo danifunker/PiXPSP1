@@ -1,4 +1,5 @@
 #ntdiff nt/base/wmi/ntdll/tracelib.h
+#sha256 243445f36e2f3b3f42ff37058e29c63fffaeebcb4f2655e186f003066742709e
 #crlf
 =1 1 72
 +#elif defined(_ARM_) || defined(_ARM64_)

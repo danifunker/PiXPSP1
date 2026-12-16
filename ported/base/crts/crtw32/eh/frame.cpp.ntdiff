@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/frame.cpp
+#sha256 e7ed5608346a5125b6f4883860ced1d961928e409a3db6cee7c2d009d74582ff
 =1 1 72
 +#if (defined(_M_ARM) || defined(_M_ARM64)) && !defined(STATUS_LONGJUMP)
 +#define STATUS_LONGJUMP 0x80000026      // The exception code of the unwind of a long jump

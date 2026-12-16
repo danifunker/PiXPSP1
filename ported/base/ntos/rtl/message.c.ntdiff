@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/message.c
+#sha256 6c39ba42b11f6fc8d15222527ea5eba17f0925aaac1a8e00e2439452c6c2a40a
 #crlf
 =1 1 237
 +#if defined(_ARM_)

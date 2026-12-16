@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/eh/rtti.cpp
+#sha256 6e9c28f3f0e647b7f25619fac595b1c94e9eafd379f4b5a8a6099615bed0caa1
 =1 1 39
 +#if (defined(_M_IA64) || defined(_M_ARM64))
 =1 41 21

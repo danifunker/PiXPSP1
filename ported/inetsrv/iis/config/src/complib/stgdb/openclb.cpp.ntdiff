@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/complib/stgdb/openclb.cpp
+#sha256 907b9189707618b6b866b1d7c58ceeb68d3b4cc75c5e39963bfa1704806f9364
 #crlf
 =1 1 13
 +// PiXPSP1: COM+ 1.5 (the x86 clbcatq.dll of XP SP1: 76ff35fc, 76ff365f) has CreateComponentLibraryEx and

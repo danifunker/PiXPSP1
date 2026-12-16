@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/cdfview/persist.h
+#sha256 3ad5a782d8d4af95fcf8f990683eb8c50a1073f4cde5fb94fede99170545057a
 #crlf
 =1 1 59
 +// PiXP: the two strings side by side, not pasted into one token (a newer compiler takes a suffix of the second)

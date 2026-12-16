@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/inc/parser.h
+#sha256 12711eca08188fee3d18d8842bff97f1cef81d19d4504eb295206ac86c534a2a
 #crlf
 =1 1 87
 +// PiXP: a handle that is kept in the shared theme section. The section is made

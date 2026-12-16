@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/tscert/tscrtvfy/sources
+#sha256 fbb30858779f2a2729cd6e6f3767eda7cbe8f4dedf2baf11a2c012daa6383410
 #crlf
 =1 1 15
 +C_DEFINES=$(C_DEFINES) -DHYDRA_CERT=1 -DSIGN_DEBUG=1

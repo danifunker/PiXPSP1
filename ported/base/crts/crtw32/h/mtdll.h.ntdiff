@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/h/mtdll.h
+#sha256 a56126f57dbf120de42c91ca3bb9880941fca0cec7c19b869ce50a911094769b
 =1 1 399
 +#elif defined(_M_ARM) || defined(_M_ARM64)
 +        /* PiXP: as the port of NT 4.0 to ARM has them (the frame handler of eh\arm) */

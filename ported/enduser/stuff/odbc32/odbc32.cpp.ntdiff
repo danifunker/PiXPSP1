@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/odbc32/odbc32.cpp
+#sha256 8b30eae06e36fdda709ff9a8ed5d88cd60f31ec608e0b0196d6c2824b38a1637
 #crlf
 =1 1 32
 +#ifdef _WIN64

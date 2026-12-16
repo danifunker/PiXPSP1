@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/runtime/mtrt/mutexwrp.hxx
+#sha256 5272fbedc19623847cc06a294a7a0c3e21f981647c73444112640bc86c368422
 #crlf
 =1 1 5
 +// (the mutex by the variable that points to it, a reference: the C++ of today takes no pointer of run

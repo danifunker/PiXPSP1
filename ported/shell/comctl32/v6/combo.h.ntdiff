@@ -1,4 +1,5 @@
 #ntdiff nt/shell/comctl32/v6/combo.h
+#sha256 c85081792261bf6ea1d2b3209a18d717f6af030b68b7d59ccc9f27155758e7c0
 #crlf
 =1 1 151
 +// (PWND, the window of user, is no type here: the compiler of today takes no name it does not know

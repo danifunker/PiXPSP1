@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/inc/icmprecs.h
+#sha256 d08dc3e5b9c7e8afbeef6a76c59b90aa77900af321278a8883f6d54093073794
 #crlf
 =1 1 128
 +#define ICRSCHEMA_COL_MASK			0x0000100D	// PiXPSP1: COM+ 1.5 (_CopyColumnData, 76ff7a70); 2002: 0x101D, with CASEINSEN

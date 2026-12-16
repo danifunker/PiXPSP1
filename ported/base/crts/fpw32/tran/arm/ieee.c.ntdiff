@@ -1,4 +1,6 @@
 #ntdiff private/sdktools/vctools/crt/fpw32/tran/mips/ieee.c private/sdktools/vctools/crt/fpw32/tran/alpha/ieee.c
+#sha256 501903074d75f2188149f9e66c5463cda3833bf8b4d4a78f77217578bf5bb741
+#sha256 4acc7e757593f9b04fb6144617c6333f3559a277ebc8af4969ef326e131386d8
 =1 1 6
 +*   IEEE control and status routines (the MIPS ones over the ARM FPSCR).
 =1 8 19

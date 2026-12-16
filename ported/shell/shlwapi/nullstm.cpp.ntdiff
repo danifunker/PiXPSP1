@@ -1,4 +1,5 @@
 #ntdiff nt/shell/shlwapi/nullstm.cpp
+#sha256 0078841e57f749b626d24b00d5e14e83eb030527e5339560cb67a9e4abf44198
 #crlf
 =1 1 116
 +        &CNullStream::QueryInterface, 

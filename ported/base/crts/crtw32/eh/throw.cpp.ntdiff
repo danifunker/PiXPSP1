@@ -1,4 +1,5 @@
 #ntdiff private/sdktools/vctools/crt/crtw32/eh/throw.cpp
+#sha256 6c3de04ccc432c29b269d4e38a02acc64388dba73d403b61373da9def587b0d3
 =1 1 112
 +#if (defined(_M_ARM) || defined(_M_ARM64))
 +        //

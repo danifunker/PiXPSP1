@@ -1,4 +1,5 @@
 #ntdiff ws03/termsrv/drivers/rdp/rdpwd/aupapi.cpp
+#sha256 16da1f3b961e82788a4e6bd9c1c4cda71feb619ee45e4a86c9e61f04f7751344
 #crlf
 =1 1 324
 +        CPC_EnumerateCapabilities(TS_CAPSETTYPE_SOUND, NULL, &ShareClass::UPEnumSoundCaps);

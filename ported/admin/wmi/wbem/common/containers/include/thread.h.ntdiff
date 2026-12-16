@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/common/containers/include/thread.h
+#sha256 a17741a152c521efa534665de7faf92e19f7eaddf842541aa4ce8a109d66dd02
 #crlf
 =1 1 179
 +		// PiXP: the comparisons as friends of the class (thread.cpp had them as templates of namespace scope, whose

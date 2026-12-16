@@ -1,4 +1,5 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/sources
+#sha256 aa44bdc7f19a3d27e496d55cd3cf0c31bb62b2934fb5679ad236581032db055d
 #crlf
 =1 1 29
 +# (in XP this provider is part of mswsock.dll, and msafd.dll a stub that names it: a library here,

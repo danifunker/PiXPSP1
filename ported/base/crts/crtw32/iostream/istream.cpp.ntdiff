@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/iostream/istream.cpp
+#sha256 a6d64d6909c716978ccc57ad8b43b27c35f9d5402f81dce5e6348307280381cb
 #crlf
 =1 1 83
 +	// PiXP: the protected ios() reached through a class derived from ios (C++ of today does not let istream

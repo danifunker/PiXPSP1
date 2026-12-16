@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/infopenv.c
+#sha256 0bb455e45d882c5d5022478d5cdd2c8b5ef92052a959bad8791a3f9cf4a24e34
 #crlf
 =1 1 872
 +               (AlternatePlatformInfo->ProcessorArchitecture != PROCESSOR_ARCHITECTURE_AMD64) &&

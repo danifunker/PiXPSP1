@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/cmp/webdav/inc/singlton.h
+#sha256 19785e6b61dc5f0685e97691b47f271c7be25619b80e574ca41d0651b02cd822
 #crlf
 =1 1 78
 +#include <new.h>

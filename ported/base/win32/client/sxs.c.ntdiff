@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/client/sxs.c
+#sha256 7041ce7a9af4fe224b7122fb7a627785c0f8d3a71b2a767961bb239397099932
 #crlf
 =1 1 257
 +#elif defined(_M_ARM)

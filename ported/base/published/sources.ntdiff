@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/sources
+#sha256 832dbc95dff67b2ff727705e67dca984e897f578ec86a911849d0198f19af9d4
 #crlf
 =1 1 94
 +    {ntarm.w=$(SDK_INC_PATH)\ntarm.h;$(DDK_INC_PATH)\ntarm.h} \

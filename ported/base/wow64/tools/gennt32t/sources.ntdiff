@@ -1,4 +1,5 @@
 #ntdiff nt/base/wow64/tools/gennt32t/sources
+#sha256 34b2b66d60c463c8895a812caf846abb94ba51f7f7ebe14f577a2cb7726b3860
 =1 1 30
 +# (PiXP: no C++ library, gennt32t.cpp)
 =1 32 5

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/client/extract.c
+#sha256 b9238a12450f930c16c18663a77be546e30cc7f19be6f5c899889324482cd8f6
 #crlf
 =1 1 145
 +    // (the port: by the magic of the optional header, which says it for every machine;

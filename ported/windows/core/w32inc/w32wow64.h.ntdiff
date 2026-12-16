@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/w32inc/w32wow64.h
+#sha256 556912402cccc578716c25eae8454ff4d2615addeab995336afc6d8a55fed64d
 #crlf
 =1 1 71
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_X86_) || defined(_IA64_)

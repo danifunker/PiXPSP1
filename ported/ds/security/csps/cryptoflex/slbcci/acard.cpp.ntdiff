@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbcci/acard.cpp
+#sha256 fdbdd72abe226a07935f4313e9b98689b842d67dc75b4d5e3deee5c24e2a93b6
 #crlf
 =1 1 226
 +        EnumAll<CCertificate>(bind1st(PriviledgedEnumFun<CCertificate>(&CAbstractCard::EnumCertificates), this));

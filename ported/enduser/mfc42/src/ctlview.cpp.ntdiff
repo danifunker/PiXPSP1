@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/CTLVIEW.CPP
+#sha256 003927e46dfe321236a2cd39f52f2632fdfb99d20d5efe7aead541fc651cb3ae
 #crlf
 =1 1 123
 +	BOOL (CALLBACK* pfnContinue)(ULONG_PTR), ULONG_PTR dwContinue)

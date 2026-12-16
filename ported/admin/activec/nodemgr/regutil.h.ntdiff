@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/nodemgr/regutil.h
+#sha256 ed9f86aa0f255e412351b830b77df801b43e2246239023e9802acb89c4dc1cf8
 #crlf
 =1 1 286
 +template<> inline UINT HashKey<GUID&>(GUID& guid)   // (a specialization: the maps call HashKey<ARG_KEY>)

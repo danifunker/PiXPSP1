@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEUNK.CPP
+#sha256 df4ade3c6f4af107d0bbde1a159980db990b187724d5490c53ec4d92f2534e53
 #crlf
 =1 1 198
 +	m_xInnerUnknown = *(DWORD_PTR*)&innerUnknown;

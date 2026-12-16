@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/outlookexpress/wabw/wabapi/_itable.h
+#sha256 b00cfc38ca5f054f55ac8f771d730db458fbc58922e98ed5de6530defac49066
 #crlf
 =1 1 45
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined (_IA64_)

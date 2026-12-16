@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEPSET.CPP
+#sha256 94f862cc5c3c3d72ac2818078dd3e86aa6eef7a570621adc8cedd978baa73a50
 #crlf
 =1 1 1088
 +			m_NameDict.SetAt(strName, (void*)(DWORD_PTR)dwPropID);

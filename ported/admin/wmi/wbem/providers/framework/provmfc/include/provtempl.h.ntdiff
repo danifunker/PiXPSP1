@@ -1,4 +1,5 @@
 #ntdiff nt/admin/wmi/wbem/providers/framework/provmfc/include/provtempl.h
+#sha256 a9477a637b86aa40a6a96d455c255766d0eff1cc47224ce8b691fad38cad80aa
 #crlf
 =1 1 611
 +typename CList<TYPE, ARG_TYPE>::CNode*

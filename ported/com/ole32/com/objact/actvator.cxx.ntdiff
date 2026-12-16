@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/objact/actvator.cxx
+#sha256 5a615c0165a423398f6349816aeb83f0ab314c7b520334ac3bc141471d2433aa
 #crlf
 =1 1 1117
 +                           ppOutActProperties, &CProcessActivator::GCOCallback);

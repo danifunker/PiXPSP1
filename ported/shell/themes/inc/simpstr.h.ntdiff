@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/inc/simpstr.h
+#sha256 d49d8143a14b28671cc3cdfb7f46e4033b12df79a7a84450b4690edf44a645b3
 #crlf
 =1 1 122
 +// (the array of the themes, not ATL's of the same name, which the compiler of today finds too where

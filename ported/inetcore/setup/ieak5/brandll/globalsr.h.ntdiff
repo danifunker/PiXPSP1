@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/setup/ieak5/brandll/globalsr.h
+#sha256 7d6a1b4e24205d9d3e5cff32872657cb0c296b3ebbab0d5b36cec85d18498fae
 #crlf
 =1 1 109
 +// PiXP: no default argument on the type of a pointer (a newer compiler allows none; its one call passes the flags)

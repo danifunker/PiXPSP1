@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OLEDLGS3.CPP
+#sha256 1122a204edbfe6771d31b06992031cc0b98175c0c0b1cc834d04db0cb712398d
 #crlf
 =1 1 64
 +	m_op.dwLink = _AfxOleItemToCookie(pItem);

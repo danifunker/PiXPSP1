@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/WINCTRL2.CPP
+#sha256 7ec087e464f5d984a66747744b4b2291802e16e697825faeee15f7c61fdccfac
 #crlf
 =1 1 191
 +	tbab.hInst = AfxFindResourceHandle((LPCTSTR)(UINT_PTR)nBitmapID, RT_BITMAP);

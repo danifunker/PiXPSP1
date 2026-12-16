@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/byteordr.hxx
+#sha256 2f53819298dd3b8e269eb3dd77ac31cf8741633cbebaf32567cd222c7ade0b56
 #crlf
 =1 1 22
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

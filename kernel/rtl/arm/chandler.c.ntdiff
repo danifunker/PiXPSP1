@@ -1,4 +1,6 @@
 #ntdiff private/ntos/rtl/mips/chandler.c private/ntos/rtl/mips/exdsptch.c
+#sha256 b8598d35a7d07179ae7c6eb17e18919b075c2676bf39bb0717221a62471a7d71
+#sha256 de8f8628aa8d5a7d0ef15cbb98d80c654ffe7068ae5a5235cf1209532818232f
 =1 1 11
 +    structured condition handling for the C language (the ARM port of
 +    RTL\MIPS\CHANDLER.C).

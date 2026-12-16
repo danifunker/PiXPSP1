@@ -1,4 +1,5 @@
 #ntdiff nt/base/inc/kdcom.h
+#sha256 e761b045ee0c289a46af7c5b4584e6fc828986c32cc568ce17215e8cd7535c29
 =1 1 22
 +#if defined(_ARM_)
 +

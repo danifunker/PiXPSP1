@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/msomem.h
+#sha256 486ed3480198aee97bdd5f176cd3d38b3988a80415de7d0bc727c92ecca48c69
 #crlf
 =1 1 222
 +#if defined(PPCNT) || defined(MIPS) || defined(_ALPHA_) || defined(_ARM_) || defined(_ARM64_)

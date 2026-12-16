@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/rtl/heappriv.h
+#sha256 57dd160958f4b3783db553a492d5f4468640ddbbf276d0cbbc727a9b813ccf52
 #crlf
 =1 1 1161
 +        #if defined(_X86_)

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/fondrv/tt/ttfd/fd.h
+#sha256 64909ed5f348a4622596fcff9d0d9fba980d4bc39b818e9a282e9ab33128dbc2
 #crlf
 =1 1 43
 +#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)

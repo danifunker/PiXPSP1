@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/nxamd64.w
+#sha256 46f791dc1298f608521362342b98aa889d80171a6c39e447a7b42bbed062f6a0
 #crlf
 =1 1 6
 +    nxarm64.w

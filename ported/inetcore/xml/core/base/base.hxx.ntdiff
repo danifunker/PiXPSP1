@@ -1,4 +1,5 @@
 #ntdiff w2k/private/inet/xml/core/base/base.hxx
+#sha256 2619253f23c34d7245d86f271c03594b9929d6d765c6b28eae3deb403c130e80
 #crlf
 =1 1 227
 +friend class Hashtable;   // (its friend declaration of Base::FreeObjects needs access to it)

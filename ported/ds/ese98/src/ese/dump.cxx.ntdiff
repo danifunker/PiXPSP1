@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/src/ese/dump.cxx
+#sha256 d5c17f6560bf5f5cd894239d08bbdc060202c13191ba5771c77e06b6603156a7
 #crlf
 =1 1 1725
 +				( pinst->m_pfsapi, szDatabase, (BYTE*)pdfh, g_cbPage, OffsetOf( DBFILEHDR_FIX, le_cbPageSize ), NULL );	// (the last argument said: a call through either of two functions has no default arguments)

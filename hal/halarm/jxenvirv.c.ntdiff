@@ -1,4 +1,5 @@
 #ntdiff private/ntos/nthals/halfxs/mips/jxenvirv.c
+#sha256 f8798a9a0913ac16a0279f18dfb13b7e6c8a5db5be7a9ac1a96885035b7bb816
 =1 1 11
 +    for the Raspberry Pi 2 (the Jazz HAL's jxenvirv.c). The Pi has no
 +    nonvolatile RAM, so the environment is an ARC style environment area in

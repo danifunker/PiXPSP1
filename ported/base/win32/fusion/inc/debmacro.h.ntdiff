@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/fusion/inc/debmacro.h
+#sha256 a71bcff97f33009516c46c00f054fe522a514b434224a679f7f06e0e57dd6e53
 #crlf
 =1 1 1044
 +#define FN_TRACE() DEFINE_STATIC_FN_TRACE_CONTEXT(); FN_TRACE_EX(__stc, FALSE)

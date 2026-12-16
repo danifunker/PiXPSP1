@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/efi/efiutil.c
+#sha256 14d542f123208e90e2ee1b8aa3f23f6c9ba8a1dbd524ffd770f0999667bec3e9
 #crlf
 =1 1 146
 +                            (ULONG)((HandleArraySize + PAGE_SIZE - 1) >> PAGE_SHIFT),

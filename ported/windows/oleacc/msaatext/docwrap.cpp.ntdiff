@@ -1,4 +1,5 @@
 #ntdiff nt/windows/oleacc/msaatext/docwrap.cpp
+#sha256 420e29ab50543ce6533743956d2e7b4767d797ac16fbf0a9c8afdd31aef407ef
 #crlf
 +// PiXP: typename for the types of the template parameter DocTraits (a newer compiler wants it)
 =1 1 185

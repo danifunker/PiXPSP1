@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/urlmon/inc/clist.hxx
+#sha256 9523fdc6f7e06d792107308032d184195468ddc3a5c499ea442f3bcbbc4e3271
 #crlf
 =1 1 334
 +typename CList<TYPE, ARG_TYPE>::CNode*

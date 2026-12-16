@@ -1,4 +1,5 @@
 #ntdiff nt/base/win32/client/kernel32.src
+#sha256 9b85291b56faac2e46cc4a5e7ad78f48b6df83457b94d30ee4f6a769963d5147
 #crlf
 =1 1 918
 +#if defined(_AMD64_) || defined(_ARM64_)

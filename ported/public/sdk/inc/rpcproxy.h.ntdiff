@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/rpcproxy.h
+#sha256 4f776e9e964148bab11987292be79bc850ee0a2d82d2aa0f32f601e51d677b46
 #crlf
 =1 1 58
 +#if defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM64)

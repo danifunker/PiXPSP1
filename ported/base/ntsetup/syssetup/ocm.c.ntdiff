@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/syssetup/ocm.c
+#sha256 79a9aee8d949506f3f7874e70d115cf83ce441522029d3bc329ba1947a5c4195
 #crlf
 =1 1 249
 +#elif defined(_ARM64_)

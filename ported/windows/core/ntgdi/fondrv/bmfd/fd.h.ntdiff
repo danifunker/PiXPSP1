@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/fondrv/bmfd/fd.h
+#sha256 2ceeb37718b893b33709d1963bbcd8dffdb569e26285f15bb19e60e480767143
 #crlf
 =1 1 29
 +#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)

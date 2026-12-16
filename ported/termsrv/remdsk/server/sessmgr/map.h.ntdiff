@@ -1,4 +1,5 @@
 #ntdiff nt/termsrv/remdsk/server/sessmgr/map.h
+#sha256 ec6b3227d4abfe46f8f99e2e6e582ebfa5bd31aedea682e7f8513b55654372cd
 #crlf
 =1 1 181
 +    typename A::reference operator[]( 

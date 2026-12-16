@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/APPCORE.CPP
+#sha256 e61791f5dd41958694d2c8cf564688b61c814b22e038a7ec6bae63b7c7ea4f38
 #crlf
 =1 1 422
 +void CWinApp::WinHelp(DWORD_PTR dwData, UINT nCmd)

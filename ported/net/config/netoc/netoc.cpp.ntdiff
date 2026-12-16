@@ -1,4 +1,5 @@
 #ntdiff nt/net/config/netoc/netoc.cpp
+#sha256 7a4ae40f437ec052defa1a583faa25820e3445326768c1c511f3fa2e4f3e5396
 #crlf
 =1 1 1531
 +    static const WCHAR c_szDotServices[] = L"." INFSTR_SUBKEY_SERVICES;

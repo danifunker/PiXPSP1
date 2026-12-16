@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/MTEX.CPP
+#sha256 763f6a9dc200993baeefc2ce9262503a63a9bdc90a910547ec307ecd587115fa
 #crlf
 =1 1 197
 +	if (dwResult < (WAIT_OBJECT_0 + m_dwCount))   // (dwResult >= WAIT_OBJECT_0, which is 0: always, an error to newer compilers)

@@ -1,4 +1,5 @@
 #ntdiff nt/shell/browseui/shbrows2.cpp
+#sha256 76b650f8d29eb7c27c5d5a2751e1f057e200113a454eedb03218afb7462da268
 #crlf
 =1 1 9252
 +    if (&CShellBrowser2::v_InitMembers == &CShellBrowser2::v_InitMembers) 

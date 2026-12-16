@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntgdi/client/fareast.c
+#sha256 6fdd72084775bc8dd04228688f4c9f6c3dd55cc85a5ef87352d3055de7b40dc8
 #crlf
 =1 1 229
 +            if (bIsOneSixteenthEFLOAT(EF_SHARED(pcf->efDtoWBaseline)))

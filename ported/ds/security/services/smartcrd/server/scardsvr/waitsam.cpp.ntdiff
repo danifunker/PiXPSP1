@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/services/smartcrd/server/scardsvr/waitsam.cpp
+#sha256 af1c5950b76a4cdfb4ea72195fc5aea38ad0ab67d44c80f1cec381d08f9d6336
 =1 1 26
 +// PiXP: nor where the machine is ARM
 +#if !defined(_X86_) && !defined(_ALPHA_) && !defined(_ARM_) && !defined(_ARM64_)

@@ -1,4 +1,5 @@
 #ntdiff nt/windows/richedit/re41/ctffunc_i.c
+#sha256 b10fb1cca5654819917570a1274a0c3c8393920c64e1b3c7b31ad2ee1a015756
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

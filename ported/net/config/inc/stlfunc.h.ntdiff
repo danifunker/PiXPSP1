@@ -1,4 +1,5 @@
 #ntdiff nt/net/config/inc/stlfunc.h
+#sha256 77f01ab6395a7405d3b829e8e531266dade25aad298c55b4c804cd93bfe56441
 #crlf
 =1 1 183
 +: public unary_function<typename _Ufn::argument_type, bool>

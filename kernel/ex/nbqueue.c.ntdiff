@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/ex/nbqueue.c
+#sha256 fe4757d61af094008c4837f03abb0887b90a17016037143b72f063fae21a1312
 =1 1 30
 +#if defined(_AMD64_) || defined(_ARM64_)
 =1 32 10

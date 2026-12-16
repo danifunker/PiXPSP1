@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/dshow/filterus/pnp/devenum/sources
+#sha256 108e20fff2b58a29d9b97da2424aef01ce108cbc1265d21290060d4912777e60
 #crlf
 =1 1 42
 +# PiXP: the 32-bit ARM takes them as x86 does (devenum.cpp names their classes for every machine

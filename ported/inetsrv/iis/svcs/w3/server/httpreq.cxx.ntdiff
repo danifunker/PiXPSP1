@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/svcs/w3/server/httpreq.cxx
+#sha256 38c17ec6ac3b17cd999fdf0fbcbea78d9511c2fb3e3280303f502ac1192b7212
 =1 1 4007
 +        _pmfnVerb = &HTTP_REQUEST::DoGet;
 =1 4009 4

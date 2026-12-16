@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/wininet/http/cookie.cxx
+#sha256 0dab519fb5fec5130eef4ed20a869b3454c317a5b7aed576c8f8f2bc6d0ca28c
 #crlf
 =1 1 1096
 +    Purge(&CCookie::PurgeAll, NULL);

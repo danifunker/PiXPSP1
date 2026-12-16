@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/OCCSITE.CPP
+#sha256 2962a7c1864d6f46621421b0bfe72cacd8400e3ec35d0c5745a622ae1b75efdc
 #crlf
 =1 1 3368
 +	IRowset* /*pRowset*/, HROW /*hRow*/, DBORDINAL /*cColumns*/, DBORDINAL /*rgColumns*/[],

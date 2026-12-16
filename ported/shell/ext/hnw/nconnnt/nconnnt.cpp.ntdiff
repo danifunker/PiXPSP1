@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/hnw/nconnnt/nconnnt.cpp
+#sha256 c70fe40fd2c13d75058e69469c4c756261252ae66cd8d7e51f2d5bb3ff440dec
 #crlf
 =1 1 135
 +        pszComponentId = (LPWSTR)NETCFG_TRANS_CID_MS_TCPIP;  // PiXP: the string itself, not the address of its array (a newer compiler converts no such pointer)

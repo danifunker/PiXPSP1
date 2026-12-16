@@ -1,4 +1,5 @@
 #ntdiff nt/public/internal/inetcore/inc/httprequest_i.c
+#sha256 b077d8d11af306eb36045ba42634c05172702925e7f3f151118a50ef938cc21f
 #crlf
 =1 1 19
 +#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))

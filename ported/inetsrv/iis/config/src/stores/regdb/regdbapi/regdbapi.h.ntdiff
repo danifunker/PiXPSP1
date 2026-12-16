@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/config/src/stores/regdb/regdbapi/regdbapi.h
+#sha256 ab74a63d0d176dd6cb869637fa60ca744798e69cf0e66eba9e7d517e10f201f4
 #crlf
 =1 1 26
 +	// PiXPSP1: no dwLastChecked in COM+ 1.5 (x86 clbcatq.dll of XP SP1: rcMapName at 0x10, cbFileSize at

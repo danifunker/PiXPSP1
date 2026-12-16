@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/INET.CPP
+#sha256 a4ad6964a65f1827d92fae42540ecb8a564cf175f88eb4f14c62d05d9ed7e5ea
 #crlf
 =1 1 298
 +	DWORD_PTR dwContext, DWORD dwInternetStatus, LPVOID lpvStatusInformation,

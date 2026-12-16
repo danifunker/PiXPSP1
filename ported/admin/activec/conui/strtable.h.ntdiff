@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/strtable.h
+#sha256 6f72f2a540ec4331743949cfaf4db524729d2f1606cc0d957f7b518db6f6289d
 #crlf
 =1 1 61
 +// (the stream operators of the pool are templates, strtable.inl: declared as such, so that the

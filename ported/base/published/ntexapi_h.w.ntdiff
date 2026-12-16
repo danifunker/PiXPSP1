@@ -1,4 +1,5 @@
 #ntdiff nt/base/published/ntexapi_h.w
+#sha256 0f3e8375cb583513af4e7efb20dc123064fabad6f7d44ff62e9cf78b4cdc7b09
 #crlf
 =1 1 1652
 +#define PROCESSOR_ARCHITECTURE_ARM64            12

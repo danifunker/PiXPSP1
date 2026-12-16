@@ -1,4 +1,5 @@
 #ntdiff nt/ds/ese98/export/dht.hxx
+#sha256 430032ade7014015621cbd931cb8eadc7e3993b096de6b197e40306c227d5bd4
 #crlf
 =1 1 633
 +				/*  stateSplitFromGrow2		*/  { &CDynamicHashTable< CKey, CEntry >::STCompletionCopyDir,		stateSplit,				},

@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/FILETXT.CPP
+#sha256 f63a969b5d71b9cfa468d77925872016cd9a41f291136f3ec46d8c25abc34cd1
 #crlf
 =1 1 273
 +	m_hFile = (UINT_PTR)hFileNull;

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/pchealth/sr/rstrcore/progress.cpp
+#sha256 1fcfa3bd8b7a9da545e730dab4b41ed97eaaaba01c934fd7b6d3a118a52e7085
 #crlf
 =1 1 403
 +        ::SetWindowLongPtr( hDlg, DWLP_USER, (LONG_PTR)lParam );

@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/amcdoc.cpp
+#sha256 6e859747cdfbd2cb3cf0c2815e5bcb1155d2dab240a6a6286d7cfd2ebe080952
 #crlf
 =1 1 116
 +typedef CMMCNewEnumImpl<_CMMCViews, CAMCViewPosition, CAMCDoc> CMMCViews;   // (the tied object named: its typedef in _CMMCViews is protected)

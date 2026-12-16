@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/danim/src/lm/chrome/include/action.h
+#sha256 9fc38b55101032e9f5904336b6e84f36018748ba05eb778431b1de8ea1ba6f42
 #crlf
 =1 1 95
 +	static WCHAR                *m_rgPropNames[]; // PiXP: of no size here (NUM_ACTION_PROPS is 0); action.cpp defines it of one, {NULL} 

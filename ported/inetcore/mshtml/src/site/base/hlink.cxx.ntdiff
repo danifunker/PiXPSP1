@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/site/base/hlink.cxx
+#sha256 b5063e1a9a0aedbdf0e80084062c54e53622b0159a1a2b7a86bc878fcaeffd4e
 #crlf
 =1 1 2495
 +                                         // PiXP: the CStr made an LPTSTR: both arms of ?: of one type, as today's compiler requires

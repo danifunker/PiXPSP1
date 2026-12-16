@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/connect.c
+#sha256 4a92b6f01785b5a6f61c405b38117fddb7d56fc68a8b468b43d688d119c67cb8
 #crlf
 =1 1 61
 +/*

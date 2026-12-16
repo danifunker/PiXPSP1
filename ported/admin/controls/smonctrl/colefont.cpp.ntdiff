@@ -1,4 +1,5 @@
 #ntdiff nt/admin/controls/smonctrl/colefont.cpp
+#sha256 636a036ff64ca36ad0d9242fe0b0ca5f0573b7b06f225e3a8a8d4698c6a02c26
 #crlf
 =1 1 192
 +    BOOL fBool;

@@ -1,4 +1,5 @@
 #ntdiff nt/base/fsrec/sources
+#sha256 95e0984c50839093639b4cbd52437a7174b337ace3191c631dd93894483e7962
 =1 1 39
 +        exfat_rec.c \
 =1 40 3

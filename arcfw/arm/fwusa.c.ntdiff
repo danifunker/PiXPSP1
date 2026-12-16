@@ -1,4 +1,6 @@
 #ntdiff private/ntos/fw/mips/fwusa.c private/ntos/fw/alpha/fwusa.c
+#sha256 474531409058ea920f7f6bb9be19f091d41216141ed744726f07d58fa51cfd22
+#sha256 3cd0dde72a0606f8619139b8351ae9661059a392b75b0891e31161c3ae4bf753
 =1 1 10
 +    This module contains the firmware strings in English (the ARM
 +    FW\MIPS\FWUSA.C).

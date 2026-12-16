@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/duser/engine/core/init.cpp
+#sha256 718769f2802c09d2f7ab65b03190af2d62f33dacb3e904c15c094f5e5f32e3e0
 #crlf
 =1 1 21
 +    { DUser::Event<DuEventGadget, EventMsg>(&DuEventGadget::ApiOnEvent), L"OnEvent" },

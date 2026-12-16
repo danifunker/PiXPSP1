@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/audio/sysaudio/gni.cpp
+#sha256 cdd7d6bbbd09f33046dc50e658f64143f7ed55c2473b53b5cc8f6ab9e0322659
 #crlf
 =1 1 273
 +      &CTopologyNode::InitializeTopologyNode);

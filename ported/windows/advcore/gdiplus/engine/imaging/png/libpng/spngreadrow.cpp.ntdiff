@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/gdiplus/engine/imaging/png/libpng/spngreadrow.cpp
+#sha256 26eb7b59fa5d5b8c71b72d92c315df6af48ff51b0802b445068d8dbe68cbf422
 #crlf
 =1 1 11
 +#if defined(_M_MRX000) || (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_PPC) || defined(_M_IA64)

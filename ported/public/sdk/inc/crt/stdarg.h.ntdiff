@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/stdarg.h
+#sha256 dff38c494f4ff1e60a1378315aead05f061e5dc29f0f22965465b68af1b04417
 #crlf
 =1 1 196
 +#elif defined(_M_ARM)

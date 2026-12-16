@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/BARDLG.CPP
+#sha256 802412fcad1c69a261d90d840faabdfac112a6dc62f3c5d5fd762a1f15debce8
 #crlf
 =1 1 59
 +	cs.hMenu = (HMENU)(UINT_PTR)nID;

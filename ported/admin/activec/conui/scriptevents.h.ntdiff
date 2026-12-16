@@ -1,4 +1,5 @@
 #ntdiff nt/admin/activec/conui/scriptevents.h
+#sha256 e702ce5774bfc4aca26526d7cfb03594e1c152b269238df92c561d30521f4d1f
 #crlf
 =1 1 168
 +    inline typename ParamCast<_param_type>::PT& CastParam(_param_type& arg) const

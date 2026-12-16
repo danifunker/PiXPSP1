@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntsetup/inf/win4/tools/prodfilt/prodfilt.c
+#sha256 1e997325a2a5b82047212c5e7c2e2a528b2afa4a396553c9f170b0fb3cc420ae
 #crlf
 =1 1 103
 +//          @r -> ARM (arm)

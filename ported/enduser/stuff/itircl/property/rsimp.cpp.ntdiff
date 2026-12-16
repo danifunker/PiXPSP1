@@ -1,4 +1,5 @@
 #ntdiff nt/enduser/stuff/itircl/property/rsimp.cpp
+#sha256 e781850633b5802d0fc3859bc7188d2908158a036720477dc91061f2ac88d0ca
 #crlf
 =1 1 746
 +// PiXP: on ARM DWORD_PTR is DWORD (no __w64), and this is the one of DWORD_PTR below, line for line

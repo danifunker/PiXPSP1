@@ -1,4 +1,5 @@
 #ntdiff nt/drivers/wdm/usb/hcd/usbport/power.c
+#sha256 ed728adaf4bc3b57e84b0f5bfefbd32743b69be74625133ecc72de4d97e5af36
 #crlf
 =1 1 2620
 +// (ARM64: the compiler has InterlockedOr as an intrinsic function, like x86)

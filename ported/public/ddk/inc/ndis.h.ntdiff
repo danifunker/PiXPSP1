@@ -1,4 +1,5 @@
 #ntdiff nt/public/ddk/inc/ndis.h
+#sha256 75a7477832479f08456082840c9e832aa5cdab9096282eacea021737c067b383
 #crlf
 =1 1 99
 +#if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))

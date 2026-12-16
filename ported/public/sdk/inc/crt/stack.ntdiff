@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/stack
+#sha256 b5fb446de3cf0cf27a0c57ae734da29c949212e8471269094d47053fb8665b5a
 #crlf
 =1 1 13
 +	typedef typename _C::allocator_type allocator_type;

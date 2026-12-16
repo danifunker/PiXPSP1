@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ex/exinit.c
+#sha256 1925ffa244a8edc17a2fa083d2f6ea12fd9acc53af4b5b1e4145bb62d69ce5af
 =1 1 24
 +#include <inbv.h>
 +

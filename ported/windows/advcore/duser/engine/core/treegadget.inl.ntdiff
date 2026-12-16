@@ -1,4 +1,5 @@
 #ntdiff nt/windows/advcore/duser/engine/core/treegadget.inl
+#sha256 bf7efd49725490b3c7e2d8bfa112fdf9e631d4f8be0c9fb45fffa38edecd5056
 #crlf
 =1 1 379
 +    UpdateDeepAllState(hint, &DuVisual::CheckIsTrivial, gspDeepTrivial);

@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/com/rot/getif.cxx
+#sha256 e42b031c84393e89eb509f229ecb648cf554fc8add38d13ba690c85fa9263899
 #crlf
 =1 1 559
 +extern "C" int GetInterfaceFromWindowProp(

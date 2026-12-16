@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/base/keymgr/keymgr.cpp
+#sha256 ac1ce0af7073cc180ca9e38aa4df2f0fb172adf5868dfe5b2ff099649629ea6c
 #crlf
 =1 1 71
 +extern "C" LONG APIENTRY CPlApplet(HWND hwndCPl,UINT uMsg,LPARAM lParam1,LPARAM lParam2)

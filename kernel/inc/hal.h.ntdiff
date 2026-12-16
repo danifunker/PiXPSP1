@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/inc/hal.h
+#sha256 b7ee5fe3cc53813f4cc9ebf816036d6a6a8828e91c0a4face0001545c29f583e
 =1 1 302
 +#if defined(_ALPHA_) || defined(_IA64_) ||(defined(_ARM_) || defined(_ARM64_)) // ntddk ntifs ntndis ntosp
 =1 304 2314

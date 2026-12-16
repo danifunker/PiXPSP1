@@ -1,4 +1,5 @@
 #ntdiff nt/net/irda/inc/decdirda.h
+#sha256 802d7efca9abb632ffa211a86ddee022d4fa500f5139c3b94d4efefc934258ce
 #crlf
 =1 1 170
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

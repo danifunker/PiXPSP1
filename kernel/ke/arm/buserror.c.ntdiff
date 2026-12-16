@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/mips/buserror.c
+#sha256 61a4a709157d925f0e65acee3fd056782ed3776851214788557f6efcee9f2c66
 =1 1 13
 +    ARM port of KE/MIPS/BUSERROR.C. A bus error is a synchronous external
 +    abort; the faulting data address is reported by the processor.

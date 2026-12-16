@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/src/f3/include/trirt.h
+#sha256 b670d096e20cffbee9dcd2cd4d0c5ed9e5af943ae06b770128f6fd7910abb768
 #crlf
 =1 1 171
 +#if (defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)

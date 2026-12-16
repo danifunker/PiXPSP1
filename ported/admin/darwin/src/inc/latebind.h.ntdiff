@@ -1,4 +1,5 @@
 #ntdiff nt/admin/darwin/src/inc/latebind.h
+#sha256 85ec9c1ad66eb9358a073065345b68dc78a6d677cc3d15e30253c735d0ceb0e2
 #crlf
 =1 1 448
 +IMPBIND(OLEAUT32,VarI4FromR8,(double dblIn, LONG* plOut),(dblIn, plOut),HRESULT,TYPE_E_DLLFUNCTIONNOTFOUND)

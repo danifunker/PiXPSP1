@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/urlmon/utils/afxtempl.h
+#sha256 c42fc4553a9df51a0c463fe4392cc5deb9d2e3b90632794363a82f3aa70444ae
 #crlf
 =1 1 825
 +typename CList<TYPE, ARG_TYPE>::CNode*

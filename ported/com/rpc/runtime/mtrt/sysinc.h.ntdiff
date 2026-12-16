@@ -1,4 +1,5 @@
 #ntdiff nt/com/rpc/runtime/mtrt/sysinc.h
+#sha256 482a9c191a3de82441013bb03303cb3cac8afd3a304716756c9dbdd160338b1c
 #crlf
 =1 1 334
 +#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))

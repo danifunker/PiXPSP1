@@ -1,4 +1,5 @@
 #ntdiff nt/base/mvdm/vdmdbg/brkpt.c
+#sha256 09cb1343115be0ebfe56afab1cbe8307fee6db5ac90912f7cb92d0661f0af151
 #crlf
 =1 1 58
 +    ClientId.UniqueThread = (HANDLE)(DWORD_PTR)lpDebugEvent->dwThreadId;

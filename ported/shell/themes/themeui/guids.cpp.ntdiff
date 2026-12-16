@@ -1,4 +1,5 @@
 #ntdiff nt/shell/themes/themeui/guids.cpp
+#sha256 317f53190bf2edb81b6054749456cb9421e2706208e5980bb78c8e4c128a4297
 #crlf
 =1 1 13
 +#include <objbase.h>

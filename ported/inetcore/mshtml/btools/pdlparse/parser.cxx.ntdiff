@@ -1,4 +1,5 @@
 #ntdiff nt/inetcore/mshtml/btools/pdlparse/parser.cxx
+#sha256 f772ee0808f2cd77be68d67ac86985d5ecf0499a7739bb18e2221c5095fd11be
 #crlf
 =1 1 4734
 +        // PiXP: the & of a pointer to member in the tables written (C++ requires it); strchr of a const string made a char * again

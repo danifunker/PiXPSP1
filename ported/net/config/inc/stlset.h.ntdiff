@@ -1,4 +1,5 @@
 #ntdiff nt/net/config/inc/stlset.h
+#sha256 14435d7274bf66e967068b94067942d0d1f6bb5b8128a7c502fe5b983aa63f7c
 #crlf
 =1 1 33
 +    typedef typename _Imp::size_type size_type;

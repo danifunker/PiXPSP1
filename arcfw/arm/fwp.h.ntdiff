@@ -1,4 +1,7 @@
 #ntdiff private/ntos/fw/mips/fwp.h private/ntos/fw/alpha/fwp.h private/ntos/fw/duobase/mips/firmware.h
+#sha256 89d8126defe5f90649eab3d2c354f1a9600c728678aa1c941dfb2eefd0f412c5
+#sha256 25cd4e1b1261d9f2abfb41b4e4531e047bae954abd8c72c8d0940a285439cd1a
+#sha256 d6c16085f4cc53e2827b2ed7e3c984c70256a7013764389b2c17640e3f573bd7
 =1 1 10
 +    This module contains the private definitions of the ARC firmware for the
 +    Raspberry Pi 2 (the ARM FW\MIPS\FWP.H and FIRMWARE.H).

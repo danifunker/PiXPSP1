@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/fstream
+#sha256 5d5321acaf2563ace127c3347b2e65bd18038d4ac808948b24cd935afbc683d9
 #crlf
 =1 1 64
 +	typedef codecvt<_E, char, typename _Tr::state_type> _Cvt;

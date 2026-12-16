@@ -1,4 +1,5 @@
 #ntdiff nt/base/crts/crtw32/stdio/closeall.c
+#sha256 1a3a5f52118ddfc61494eb1590edff9f837e18f11fa8e870218806d2fa7438b0
 =1 1 67
 +        REG1 int i;     /* PiXP: no implicit int for the compiler of today */
 =1 69 39

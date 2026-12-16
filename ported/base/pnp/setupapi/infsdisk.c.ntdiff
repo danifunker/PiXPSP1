@@ -1,4 +1,5 @@
 #ntdiff nt/base/pnp/setupapi/infsdisk.c
+#sha256 b6e825fa151f0dbbf709d98b0367b0433b1056255c88b1ed993674d54ab354b3
 #crlf
 =1 1 303
 +            case PROCESSOR_ARCHITECTURE_ARM :   // PiXP: the port's own platform, named as an alternate one

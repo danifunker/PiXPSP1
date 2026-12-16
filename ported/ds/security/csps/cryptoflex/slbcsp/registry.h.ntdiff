@@ -1,4 +1,5 @@
 #ntdiff nt/ds/security/csps/cryptoflex/slbcsp/registry.h
+#sha256 7f6fb83c0f1225c5df572199c1a15c38721eebc309586aa3c12ac6d8cc678228
 #crlf
 =1 1 102
 +typename Registry<Collection>::CollectionType &

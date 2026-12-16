@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntdll/amd64/critsect.c
+#sha256 c13608f3f141a22934705707be6ac457fbb767d302993c288cb24d8d832513b4
 #crlf
 =1 1 156
 +

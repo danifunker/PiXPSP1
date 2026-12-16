@@ -1,4 +1,9 @@
 #ntdiff private/ntos/fw/mips/jxkbd.c private/ntos/fw/alpha/jxkbd.c private/ntos/fw/mips/jxdisp.c private/ntos/fw/mips/fwsignal.c private/ntos/fw/alpha/iodevice.h
+#sha256 e1a62f38cb84306687edd5e8d2b88887e4b7b237893cd9d8a8172ba9e7ff2d9e
+#sha256 f74a0bf138542359060ad18b8a0abb15d4c3f4692a5151394fae45289059d1d0
+#sha256 12c85f83bfa74d3dee98a1b31dbe72a7f0462b85554e932b0fc2e256de27acdd
+#sha256 4a5b088c19136a99b749a8c54e79386388164fb02a7d7fa5a895ae2df560e53f
+#sha256 48d369fd8a22bf2ce7442634eca82e969b8ad701aa00878ffa8788185f8ebf4e
 =1 4 10
 +    This module implements the keyboard boot driver for the Raspberry Pi 2
 +    (the ARM FW\MIPS\JXKBD.C) over a USB keyboard in the boot protocol. The

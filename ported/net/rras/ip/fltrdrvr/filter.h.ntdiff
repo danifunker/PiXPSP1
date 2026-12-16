@@ -1,4 +1,5 @@
 #ntdiff nt/net/rras/ip/fltrdrvr/filter.h
+#sha256 95c061972180d355a7f022c1f36d7130520de27e51da30ef316969059fedd07a
 #crlf
 =1 1 51
 +#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))

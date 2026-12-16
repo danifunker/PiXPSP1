@@ -1,4 +1,5 @@
 #ntdiff w2k/private/windows/gina/winlogon/winlogon.c
+#sha256 af903d946fbdccd5fd3e0f62143e470c3717d87251aa889ca8f5df3fe4052765
 #crlf
 =1 1 359
 +    if (SfcInitProt( SFC_REGISTRY_DEFAULT, SFC_DISABLE_NORMAL, SFC_SCAN_NORMAL, SFC_QUOTA_DEFAULT, NULL, NULL, NULL )) {

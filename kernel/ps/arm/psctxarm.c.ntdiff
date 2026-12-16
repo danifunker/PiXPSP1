@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ps/mips/psctxmip.c private/ntos/ps/alpha/psctxalp.c
+#sha256 688a898a5c4e5061512796193d98d6c2679ddb12cc9c77394f4854eddef6d7e8
+#sha256 7a375ef18bb52f02a8fca2115c41fd8fff46b7076561d0f3c4eef1c07276fea4
 =1 1 6
 +    psctxarm.c
 =1 8 3

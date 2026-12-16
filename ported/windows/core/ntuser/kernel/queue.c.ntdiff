@@ -1,4 +1,5 @@
 #ntdiff nt/windows/core/ntuser/kernel/queue.c
+#sha256 3454ebe1d05ebf0a34dcd6a32107403e9c8eb269f0c3bcdc39e05d2db30fc075
 #crlf
 =1 1 1644
 +#if defined(_WIN64) || defined(_ARM_)     // (_ARM_: an x86 process of arm!32, marked below)

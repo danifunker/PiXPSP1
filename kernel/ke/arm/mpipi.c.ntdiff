@@ -1,4 +1,6 @@
 #ntdiff private/ntos/ke/mips/xxmpipi.c private/ntos/ke/alpha/ipi.c
+#sha256 72dca1ffff1ba8b97a63ae3384df6457f0192661a635642ad1475d1df15b528a
+#sha256 3735600a01ec9edf4054b170afa5af1b2ceed9e372bc473d91e80c02ea51e296
 =1 1 6
 +    mpipi.c
 =1 8 3

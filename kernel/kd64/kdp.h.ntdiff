@@ -1,4 +1,5 @@
 #ntdiff nt/base/ntos/kd64/kdp.h
+#sha256 347910ab65dd4654196678146b02481a8ca90fc95f5792801fbed9cfaf8eb5b6
 =1 1 84
 +#elif defined(_ARM_)
 +

@@ -1,4 +1,5 @@
 #ntdiff nt/base/boot/bootvid/sources.inc
+#sha256 3dab09afa466063253c78c304f4f4cf059bdef0fe6428745c78da5812d42634e
 =1 1 15
 +!IF $(ARM) || $(ARM64)
 =1 16 1

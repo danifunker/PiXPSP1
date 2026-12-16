@@ -1,4 +1,5 @@
 #ntdiff vc6/VC98/MFC/SRC/DLGTEMPL.CPP
+#sha256 301e15233aceb6c087f8204f13050c935a68127abc0dc650440577741a095474
 #crlf
 =1 1 226
 +		pb = (BYTE*)(((DWORD_PTR)pb + 3) & ~3); // DWORD align

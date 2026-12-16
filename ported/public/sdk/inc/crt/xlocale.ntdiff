@@ -1,4 +1,5 @@
 #ntdiff nt/public/sdk/inc/crt/xlocale
+#sha256 7a53d7ea241725d7643da4197f8926186fee0f810286c537f8d62b20de40671a
 #crlf
 =1 1 290
 +template<> class _CRTIMP codecvt<wchar_t, char, mbstate_t> : public codecvt_base {

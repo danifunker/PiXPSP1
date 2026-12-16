@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dmusic/dmscript/autaudiopath.cpp
+#sha256 8bf782dac529700794b024e103a0c51ba7c78dd7afca98ad6a18bea3019b2ad0
 #crlf
 =1 1 37
 +		{ DMPDISP_SetVolume, &CAutDirectMusicAudioPath::SetVolume },  // PiXP: member pointers with &

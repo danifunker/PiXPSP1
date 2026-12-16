@@ -1,4 +1,5 @@
 #ntdiff nt/inetsrv/iis/admin/logui/uimsft.cpp
+#sha256 0fdbe42ce5ec507e3e0f2cffe40560070ca8e6b1a8c1dde5fc91d13e7b1e6575
 #crlf
 =1 1 157
 +    catch ( CException & e )    // (the port: by reference; its compiler does not catch a CException by value, C2316)

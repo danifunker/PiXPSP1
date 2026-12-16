@@ -1,4 +1,5 @@
 #ntdiff private/ntos/ke/i386/trap.asm
+#sha256 c405c382aeb5ad16834164c13360feb2d7e870db1e2b6ea8addd565766ade427
 +;++
 =1 5 3
 +;    miscs.asm

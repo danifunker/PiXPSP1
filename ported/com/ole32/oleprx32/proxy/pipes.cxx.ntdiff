@@ -1,4 +1,5 @@
 #ntdiff nt/com/ole32/oleprx32/proxy/pipes.cxx
+#sha256 bf9e5e2ceba66577518d83e8050ee341f5ddec97e951373e8c546cb872c4c6d9
 #crlf
 =1 1 657
 +    PullStateFunc[1] = &CPipeProxy<T, ID, AsyncID, I, AsyncI>::NbNaRgtRA1; // No Buffer, No async outstanding, Request > Read ahead

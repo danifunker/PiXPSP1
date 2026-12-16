@@ -1,4 +1,5 @@
 #ntdiff nt/net/jet500/jet/dae/inc/os.h
+#sha256 1e27037e66d9e81d1c5e90ff4eaba1b1e659a723de76646960d9615dc79dfde7
 #crlf
 =1 1 32
 +#if defined(_ALPHA_) || defined(_AXP64_) || defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))

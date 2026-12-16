@@ -1,4 +1,5 @@
 #ntdiff nt/tools/coffbase.txt
+#sha256 7952008bb3ae8e9bb745b08bdbef75e0120cbb17d29100dff2c604ef86a649a3
 #crlf
 =1 1 1373
 +; (ARM: shell32 is 8.4 MB, three slots: from 0x69800000 it reached into user32 at 0x69e00000,

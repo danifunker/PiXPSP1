@@ -1,4 +1,5 @@
 #ntdiff nt/shell/ext/mlang/eucjobj.cpp
+#sha256 e75fd32ffe452296fd04163cdf41b9d8509e4a729fe7530f862242697a3e9dd0
 #crlf
 +// PiXP: &Class::member for the conversion and font-name methods assigned to pointers to members, as a newer compiler wants
 =1 1 25

@@ -1,4 +1,5 @@
 #ntdiff nt/multimedia/directx/dxg/d3d/dx7/fe/d3dcreat.cpp
+#sha256 2113548d8271d1afc109dc37cd469728e25a119217116bf823044bb1c60cf0bf
 #crlf
 =1 1 556
 +        extern BOOL PixpHalProviderPresent(void);   // PiXP: the HAL device of the port names its depth formats as the rasterizers do
