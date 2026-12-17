@@ -1,7 +1,55 @@
 #ntdiff nt/admin/wmi/wbem/providers/win32provider/providers/cpuid.cpp
 #sha256 f5da3c048ee78556c155882d2731f573ad27a49c17525972c3c5b79038268d98
 #crlf
-=1 1 1353
+=1 1 1186
++
++		default:
++		{
++			//
++			// PiXP: every other processor, which here is ARM (32-bit) and ARM64. The function had a case
++			// for IA-64 alone, so the name, the version and the stepping were left as the caller's
++			// memory had them: Win32_Processor.Name held control characters, and wmic's XML output
++			// was refused ("Invalid XML content"). The name is what the kernel wrote to the registry
++			// (ProcessorNameString, else Identifier), the level and revision what it reports.
++			//
+=1 1140 1
+=1 1149 2
++
++			ZeroMemory(&ProcessorInfo, sizeof(ProcessorInfo));
+=1 1142 1
++				SystemProcessorInformation,
++				&ProcessorInfo,
++				sizeof(ProcessorInfo),
++				NULL
++				);
++
+=1 1151 1
++			if (!strName.GetLength())
++			{
++				strName = strID.GetLength() ? strID :
++#if defined(_ARM64_)
++					CHString(L"ARM64 processor");
++#else
++					CHString(L"ARM processor");
++#endif
++			}
++
++			wcsncpy(pInfo->szProcessorName, strName, sizeof(pInfo->szProcessorName) / sizeof(WCHAR) - 1);
++			pInfo->szProcessorName[sizeof(pInfo->szProcessorName) / sizeof(WCHAR) - 1] = 0;
++			wcsncpy(pInfo->szCPUIDProcessorName, strID.GetLength() ? strID : strName, sizeof(pInfo->szCPUIDProcessorName) / sizeof(WCHAR) - 1);
++			pInfo->szCPUIDProcessorName[sizeof(pInfo->szCPUIDProcessorName) / sizeof(WCHAR) - 1] = 0;
++
++			if (NT_SUCCESS(Status))
++			{
++				pInfo->wProcessorLevel = ProcessorInfo.ProcessorLevel;
++				swprintf(pInfo->szProcessorVersion, L"Model %d, Stepping %d", ProcessorInfo.ProcessorLevel, ProcessorInfo.ProcessorRevision);
+=1 1175 4
++				pInfo->szProcessorVersion[0] = 0;
++				pInfo->szProcessorStepping[0] = 0;
++			}
++
++			break;
+=1 1186 168
 +#elif defined(_ARM_) || defined(_ARM64_)
 +
 +// PiXP: as IA-64 (the cycle counter of ARMv7 is not readable in user mode; the clock rate of a

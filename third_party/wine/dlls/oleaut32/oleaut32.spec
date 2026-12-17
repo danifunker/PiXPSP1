@@ -289,9 +289,9 @@
 292 stdcall LPSAFEARRAY_UserMarshal(ptr ptr ptr)
 293 stdcall LPSAFEARRAY_UserUnmarshal(ptr ptr ptr)
 294 stdcall LPSAFEARRAY_UserFree(ptr ptr)
-295 stub LPSAFEARRAY_Size
-296 stub LPSAFEARRAY_Marshal
-297 stub LPSAFEARRAY_Unmarshal
+295 stdcall LPSAFEARRAY_Size(ptr long ptr ptr)
+296 stdcall LPSAFEARRAY_Marshal(ptr ptr ptr ptr)
+297 stdcall LPSAFEARRAY_Unmarshal(ptr ptr ptr ptr)
 298 stdcall VarDecCmpR8(ptr double)
 299 stdcall VarCyAdd(int64 int64 ptr)
 303 stdcall VarCyMul(int64 int64 ptr)

@@ -1,0 +1,26 @@
+ITypeInfo::GetTypeAttr: cbSizeVft of an interface in pointers of the running process. Wine gives each
+FUNCDESC an oVft scaled to the pointer size of the process, but returned cbSizeVft as the type library
+has it, 4 bytes a method for a library made for 32-bit Windows (all of XP's are). Microsoft's ole32
+builds the vtable of a COM interceptor from both (com\txf\callframe\typeinfo.cpp: GetVtbl allocates
+cbSizeVft / sizeof(void *) entries on the stack, GetFuncDescs stores at oVft / sizeof(void *)): on
+ARM64 the second half of the methods was written over the caller's frame, and svchost.exe (netsvcs)
+ended with an illegal instruction when the COM+ Event System fired its first event.
+
+--- a/dlls/oleaut32/typelib.c	2026-12-16 23:22:40.621921213 -0500
++++ b/dlls/oleaut32/typelib.c	2026-12-16 23:22:40.638085753 -0500
+@@ -5763,6 +5763,15 @@
+         (*ppTypeAttr)->cbSizeVft = sizeof(IDispatchVtbl);
+         (*ppTypeAttr)->wTypeFlags &= ~TYPEFLAG_FOLEAUTOMATION;
+     }
++    else if (This->pTypeLib->ptr_size && This->pTypeLib->ptr_size != sizeof(void *) &&
++             (*ppTypeAttr)->cbSizeVft != (WORD)-1) {
++        /* PiXP: the size of the vtable in pointers of this process, as the oVft of each FUNCDESC
++         * is (MSFT_DoFuncs, SLTG_DoFuncs). A type library made for 32-bit Windows counts 4 bytes a
++         * method; left so, an interface of 14 methods had a vtable of 56 bytes and a last method at
++         * offset 104, and Microsoft's ole32 (com\txf\callframe\typeinfo.cpp: GetVtbl sizes an
++         * array by cbSizeVft, GetFuncDescs fills it by oVft) wrote past its array on the stack. */
++        (*ppTypeAttr)->cbSizeVft = (*ppTypeAttr)->cbSizeVft / This->pTypeLib->ptr_size * sizeof(void *);
++    }
+     return S_OK;
+ }
+ 

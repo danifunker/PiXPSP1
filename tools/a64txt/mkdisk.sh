@@ -240,6 +240,8 @@ for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" :
 # Sysprep (base\ntsetup\opktools; XP has it in SUPPORT\TOOLS\DEPLOY.CAB of its CD): in SUPPORT\TOOLS\SYSPREP of the card
 if [ -f "$I/sysprep.exe" ] && [ -f "$I/setupcl.exe" ] && [ ! -s "$I/sysprep.unresolved" ]; then
     mmd -i "$D@@1M" ::/SUPPORT ::/SUPPORT/TOOLS ::/SUPPORT/TOOLS/SYSPREP && mcopy -i "$D@@1M" "$I/sysprep.exe" "$I/setupcl.exe" ::/SUPPORT/TOOLS/SYSPREP/ || exit 1
+    # (pixpgrow.exe: Sysprep takes it from its own directory and has the first start of the image grow the system volume)
+    [ ! -f "$I/pixpgrow.exe" ] || mcopy -i "$D@@1M" "$I/pixpgrow.exe" ::/SUPPORT/TOOLS/SYSPREP/ || exit 1
 fi
 [ -z "$EXTRA64" ] || { mcopy -i "$D@@1M" -s "$EXTRA64"/* ::/ || exit 1; echo "a64txt: with $(ls "$EXTRA64" | tr '\n' ' ')of $EXTRA64"; }
 rm -rf "$T/src"

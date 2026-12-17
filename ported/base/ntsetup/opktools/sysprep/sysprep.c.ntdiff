@@ -1,7 +1,11 @@
 #ntdiff nt/base/ntsetup/opktools/sysprep/sysprep.c
 #sha256 8333a945018145cb884e789a29cfb25afa964a0449ec8864ebf3e2615cf7bf40
 #crlf
-=1 1 333
+=1 1 43
++#if defined(_ARM_) || defined(_ARM64_)
++BOOL    NoGrow = FALSE;         // PiXP: -nogrow, the system volume keeps its size at the first start
++#endif
+=1 44 290
 +#if defined(_ARM_) || defined(_ARM64_)
 +    // (PiXP: the port has no product activation, so there is no grace period to set back: ReArm failed and
 +    // the user was told "Your grace period limit has been reached and will not be reset")
@@ -17,4 +21,112 @@
 +#else
 =1 512 1
 +#endif
-=1 513 1319
+=1 513 127
++#if defined(_ARM_) || defined(_ARM64_)
++                CHECK_PARAM( lpOption, _T("nogrow"), NoGrow);
++#endif
+=1 640 151
++#if defined(_ARM_) || defined(_ARM64_)
++
++#define PIXPGROW_EXE    TEXT("pixpgrow.exe")
++#define PIXPGROW_ENTRY  TEXT("pixpgrow")
++
++static
++VOID
++PixpArmGrow(
+=1 794 4
++
++Routine Description:
++
++    PiXP. Puts pixpgrow.exe at the head of the session manager's SetupExecute list, so that the first
++    start of the prepared image grows the system volume to the size of the disk it was written to.
++
++    The program is taken from the directory of Sysprep (as setupcl.exe is) when it is there, else the
++    copy in system32 is used. Without the program nothing is done: the image keeps its size. The
++    program takes itself off the list when it has run.
+=1 7 3
++{
++    TCHAR   szSource[MAX_PATH];
++    TCHAR   szTarget[MAX_PATH];
++    TCHAR   szOld[1024];
++    TCHAR   szNew[1100];
++    LPTSTR  lpName;
++    LPTSTR  p;
++    HKEY    hKey;
++    DWORD   dwType;
++    DWORD   cb;
++    DWORD   n;
++
++    if ( !GetSystemDirectory(szTarget, MAX_PATH - 16) )
++    {
++        return;
++    }
++    lstrcat(szTarget, TEXT("\\"));
++    lstrcat(szTarget, PIXPGROW_EXE);
++
++    if ( GetModuleFileName(NULL, szSource, MAX_PATH - 16) )
++    {
++        lpName = _tcsrchr(szSource, TEXT('\\'));
++        if ( lpName )
++        {
++            lstrcpy(lpName + 1, PIXPGROW_EXE);
++            if ( lstrcmpi(szSource, szTarget) != 0 )
++            {
++                CopyFile(szSource, szTarget, FALSE);
+=1 1563 4 -4
++    if ( GetFileAttributes(szTarget) == 0xFFFFFFFF )
++    {
++        return;
++    }
++
++    if ( RegOpenKeyEx(HKEY_LOCAL_MACHINE,
++                      TEXT("SYSTEM\\CurrentControlSet\\Control\\Session Manager"),
++                      0,
++                      KEY_ALL_ACCESS,
++                      &hKey) != NO_ERROR )
++    {
++        return;
+=1 946 3
++    // The entry, then what the list holds (setupcl.exe when the SIDs are to be made anew) without an
++    // entry of this program from an earlier run.
++    //
++
++    ZeroMemory(szOld, sizeof(szOld));
++    cb = sizeof(szOld) - 2 * sizeof(TCHAR);
++    if ( RegQueryValueEx(hKey, TEXT("SetupExecute"), NULL, &dwType, (LPBYTE)szOld, &cb) != NO_ERROR ||
++         dwType != REG_MULTI_SZ )
++    {
++        szOld[0] = 0;
++        szOld[1] = 0;
++    }
++
++    lstrcpy(szNew, PIXPGROW_ENTRY);
++    n = lstrlen(szNew) + 1;
++    for ( p = szOld; *p; p += lstrlen(p) + 1 )
++    {
++        if ( _tcsnicmp(p, PIXPGROW_ENTRY, lstrlen(PIXPGROW_ENTRY)) == 0 )
++        {
++            continue;
++        }
++        lstrcpy(szNew + n, p);
++        n += lstrlen(p) + 1;
++    }
++    szNew[n++] = 0;
++
++    RegSetValueEx(hKey, TEXT("SetupExecute"), 0, REG_MULTI_SZ, (CONST BYTE *)szNew, n * sizeof(TCHAR));
++    RegCloseKey(hKey);
++}
++
++#endif
+=1 790 397
++#if defined(_ARM_) || defined(_ARM64_)
++    //
++    // PiXP: an image of the port is written to cards of any size. pixpgrow.exe, run by the session
++    // manager at the first start ahead of setupcl.exe, grows the system volume to the end of its card.
++    //
++    if ( !NoGrow )
++    {
++        PixpArmGrow();
++    }
++#endif
+=1 1186 646
