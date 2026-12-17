@@ -1,0 +1,21 @@
+qcap, avimux.c: the sizes of the two index buffers written out (Microsoft C does not take FIELD_OFFSET of an
+indexed member for a constant expression: C2057).
+
+--- a/dlls/qcap/avimux.c	2026-12-17 06:38:09.384729439 -0500
++++ b/dlls/qcap/avimux.c	2026-12-17 06:38:45.373307916 -0500
+@@ -46,12 +46,13 @@
+         BYTE data[1];
+     } *strf;
+     AVISUPERINDEX *indx;
+-    BYTE indx_data[FIELD_OFFSET(AVISUPERINDEX, aIndex[AVISUPERINDEX_ENTRIES])];
++    /* PiXP: the size written out; Microsoft C takes FIELD_OFFSET of an indexed member for no constant */
++    BYTE indx_data[sizeof(AVISUPERINDEX) + (AVISUPERINDEX_ENTRIES - 1) * sizeof(((AVISUPERINDEX *)0)->aIndex[0])];
+ 
+     /* movi chunk */
+     int ix_off;
+     AVISTDINDEX *ix;
+-    BYTE ix_data[FIELD_OFFSET(AVISTDINDEX, aIndex[AVISTDINDEX_ENTRIES])];
++    BYTE ix_data[sizeof(AVISTDINDEX) + (AVISTDINDEX_ENTRIES - 1) * sizeof(AVISTDINDEX_ENTRY)];
+ 
+     IMediaSample *samples_head;
+     IMemAllocator *samples_allocator;
