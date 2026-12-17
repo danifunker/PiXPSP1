@@ -1,0 +1,26 @@
+#ntdiff nt/ds/ese98/src/ese/_oswinnt/memory.cxx
+#sha256 cf568b1703e07947e68b6532b1576ada2b86676f3cc6b82fe730f05efbd28a05
+#crlf
+=1 1 587
++#if defined(_ARM64_)
++
++	//  PiXP: the cache is laid out in a fixed number of chunks of the address
++	//  space each (bf.cxx: OSMemoryPageReserveTotal() / cCacheChunkMax), every
++	//  chunk a reserved mapping of that size. Of the 2 GB of x86 that is 16 MB.
++	//  Of the address space of a 64-bit process of the port it was tens of GB:
++	//  the system kept the prototype PTEs of all of it (commit charge up by
++	//  some 300 MB), and each scan of a chunk by OSMemoryPageIGetAlloc, one
++	//  for every allocation in the cache, was a VirtualQuery over all of it.
++	//  The catalog database of Cryptographic Services ran one thread for
++	//  minutes whenever files were installed, and everything that asks for a
++	//  signature waited (card 22: the optional components, a driver install).
++	//  The cache is never larger than physical memory (cbfCacheMax), so the
++	//  address space planned with is that of x86.
++
++	if ( cbPageReserveTotal > DWORD_PTR( 0x7FFE0000 ) )
++		{
++		cbPageReserveTotal = DWORD_PTR( 0x7FFE0000 );
++		}
++
++#endif  //  _ARM64_
+=1 587 2007
