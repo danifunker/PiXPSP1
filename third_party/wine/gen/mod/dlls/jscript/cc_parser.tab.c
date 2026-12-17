@@ -73,7 +73,7 @@
 #define yynerrs         cc_parser_nerrs
 
 /* First part of user prologue.  */
-#line 19 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 19 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
 
 
 #include "jscript.h"
@@ -85,7 +85,7 @@
 WINE_DEFAULT_DEBUG_CHANNEL(jscript);
 
 
-#line 89 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 89 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -160,7 +160,7 @@ typedef enum yysymbol_kind_t yysymbol_kind_t;
 
 
 /* Second part of user prologue.  */
-#line 48 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 48 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
 
 
 static int cc_parser_error(parser_ctx_t *ctx, const char *str)
@@ -254,7 +254,7 @@ static int cc_parser_lex(void *lval, parser_ctx_t *ctx)
 }
 
 
-#line 258 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 258 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
 
 
 #ifdef short
@@ -1248,237 +1248,237 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* CCExpr: CCUnaryExpression  */
-#line 147 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 147 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                         { ctx->ccval = (yyvsp[0].ccval);
                           (void)cc_parser_nerrs; /* avoid unused variable warning */
                           YYACCEPT; }
-#line 1256 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1256 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 3: /* CCUnaryExpression: tCCValue  */
-#line 152 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 152 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1262 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1262 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 4: /* CCUnaryExpression: '(' CCLogicalORExpression ')'  */
-#line 153 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 153 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[-1].ccval); }
-#line 1268 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1268 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 5: /* CCUnaryExpression: '!' CCUnaryExpression  */
-#line 154 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 154 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(!get_ccbool((yyvsp[0].ccval))); }
-#line 1274 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1274 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 6: /* CCUnaryExpression: '~' CCUnaryExpression  */
-#line 155 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 155 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'~' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1280 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1280 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 7: /* CCUnaryExpression: '+' CCUnaryExpression  */
-#line 156 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 156 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'+' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1286 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1286 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 8: /* CCUnaryExpression: '-' CCUnaryExpression  */
-#line 157 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 157 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'-' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1292 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1292 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 9: /* CCLogicalORExpression: CCLogicalANDExpression  */
-#line 160 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 160 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1298 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1298 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 10: /* CCLogicalORExpression: CCLogicalORExpression tOR CCLogicalANDExpression  */
-#line 162 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 162 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'||' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1304 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1304 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 11: /* CCLogicalANDExpression: CCBitwiseORExpression  */
-#line 165 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 165 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1310 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1310 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 12: /* CCLogicalANDExpression: CCBitwiseANDExpression tAND CCBitwiseORExpression  */
-#line 167 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 167 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccbool((yyvsp[-2].ccval)) && get_ccbool((yyvsp[0].ccval))); }
-#line 1316 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1316 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 13: /* CCBitwiseORExpression: CCBitwiseXORExpression  */
-#line 170 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 170 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1322 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1322 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 14: /* CCBitwiseORExpression: CCBitwiseORExpression '|' CCBitwiseXORExpression  */
-#line 172 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 172 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'|' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1328 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1328 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 15: /* CCBitwiseXORExpression: CCBitwiseANDExpression  */
-#line 175 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 175 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1334 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1334 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 16: /* CCBitwiseXORExpression: CCBitwiseXORExpression '^' CCBitwiseANDExpression  */
-#line 177 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 177 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'^' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1340 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1340 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 17: /* CCBitwiseANDExpression: CCEqualityExpression  */
-#line 180 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 180 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1346 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1346 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 18: /* CCBitwiseANDExpression: CCBitwiseANDExpression '&' CCEqualityExpression  */
-#line 182 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 182 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'&' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1352 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1352 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 19: /* CCEqualityExpression: CCRelationalExpression  */
-#line 185 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 185 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1358 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1358 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 20: /* CCEqualityExpression: CCEqualityExpression tEQ CCRelationalExpression  */
-#line 187 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 187 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccnum((yyvsp[-2].ccval)) == get_ccnum((yyvsp[0].ccval))); }
-#line 1364 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1364 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 21: /* CCEqualityExpression: CCEqualityExpression tNEQ CCRelationalExpression  */
-#line 189 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 189 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccnum((yyvsp[-2].ccval)) != get_ccnum((yyvsp[0].ccval))); }
-#line 1370 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1370 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 22: /* CCEqualityExpression: CCEqualityExpression tEQEQ CCRelationalExpression  */
-#line 191 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 191 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'===' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1376 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1376 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 23: /* CCEqualityExpression: CCEqualityExpression tNEQEQ CCRelationalExpression  */
-#line 193 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 193 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'!==' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1382 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1382 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 24: /* CCRelationalExpression: CCShiftExpression  */
-#line 196 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 196 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1388 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1388 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 25: /* CCRelationalExpression: CCRelationalExpression '<' CCShiftExpression  */
-#line 198 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 198 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccnum((yyvsp[-2].ccval)) < get_ccnum((yyvsp[0].ccval))); }
-#line 1394 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1394 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 26: /* CCRelationalExpression: CCRelationalExpression tLEQ CCShiftExpression  */
-#line 200 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 200 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccnum((yyvsp[-2].ccval)) <= get_ccnum((yyvsp[0].ccval))); }
-#line 1400 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1400 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 27: /* CCRelationalExpression: CCRelationalExpression '>' CCShiftExpression  */
-#line 202 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 202 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccnum((yyvsp[-2].ccval)) > get_ccnum((yyvsp[0].ccval))); }
-#line 1406 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1406 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 28: /* CCRelationalExpression: CCRelationalExpression tGEQ CCShiftExpression  */
-#line 204 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 204 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_bool(get_ccnum((yyvsp[-2].ccval)) >= get_ccnum((yyvsp[0].ccval))); }
-#line 1412 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1412 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 29: /* CCShiftExpression: CCAdditiveExpression  */
-#line 207 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 207 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1418 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1418 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 30: /* CCShiftExpression: CCShiftExpression tLSHIFT CCAdditiveExpression  */
-#line 209 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 209 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'<<' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1424 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1424 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 31: /* CCShiftExpression: CCShiftExpression tRSHIFT CCAdditiveExpression  */
-#line 211 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 211 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'>>' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1430 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1430 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 32: /* CCShiftExpression: CCShiftExpression tRRSHIFT CCAdditiveExpression  */
-#line 213 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 213 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'>>>' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1436 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1436 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 33: /* CCAdditiveExpression: CCMultiplicativeExpression  */
-#line 216 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 216 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1442 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1442 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 34: /* CCAdditiveExpression: CCAdditiveExpression '+' CCMultiplicativeExpression  */
-#line 218 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 218 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_num(get_ccnum((yyvsp[-2].ccval)) + get_ccnum((yyvsp[0].ccval))); }
-#line 1448 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1448 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 35: /* CCAdditiveExpression: CCAdditiveExpression '-' CCMultiplicativeExpression  */
-#line 220 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 220 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_num(get_ccnum((yyvsp[-2].ccval)) - get_ccnum((yyvsp[0].ccval))); }
-#line 1454 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1454 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 36: /* CCMultiplicativeExpression: CCUnaryExpression  */
-#line 223 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 223 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = (yyvsp[0].ccval); }
-#line 1460 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1460 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 37: /* CCMultiplicativeExpression: CCMultiplicativeExpression '*' CCUnaryExpression  */
-#line 225 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 225 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_num(get_ccnum((yyvsp[-2].ccval)) * get_ccnum((yyvsp[0].ccval))); }
-#line 1466 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1466 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 38: /* CCMultiplicativeExpression: CCMultiplicativeExpression '/' CCUnaryExpression  */
-#line 227 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 227 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { (yyval.ccval) = ccval_num(get_ccnum((yyvsp[-2].ccval)) / get_ccnum((yyvsp[0].ccval))); }
-#line 1472 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1472 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
   case 39: /* CCMultiplicativeExpression: CCMultiplicativeExpression '%' CCUnaryExpression  */
-#line 229 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 229 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
                                     { FIXME("'%%' expression not implemented\n"); ctx->hres = E_NOTIMPL; YYABORT; }
-#line 1478 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1478 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
     break;
 
 
-#line 1482 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
+#line 1482 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.c"
 
       default: break;
     }
@@ -1671,7 +1671,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 231 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 231 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
 
 
 BOOL parse_cc_expr(parser_ctx_t *ctx)

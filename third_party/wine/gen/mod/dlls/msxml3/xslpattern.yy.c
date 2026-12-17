@@ -1,6 +1,6 @@
-#line 2 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
+#line 2 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
 
-#line 4 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
+#line 4 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
 
 #define  YY_INT_ALIGNED short int
 
@@ -708,7 +708,7 @@ static const flex_int16_t yy_chk[178] =
 #define yymore() yymore_used_but_not_detected
 #define YY_MORE_ADJ 0
 #define YY_RESTORE_YY_MORE_OFFSET
-#line 1 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 1 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 /*
  *    XSLPattern lexer
  *
@@ -728,7 +728,7 @@ static const flex_int16_t yy_chk[178] =
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
  */
-#line 22 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 22 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 #include "xslpattern.h"
 #include "xslpattern.tab.h"
 #include "wine/debug.h"
@@ -759,11 +759,11 @@ WINE_DEFAULT_DEBUG_CHANNEL(msxml);
 #define STR(tok)    *yylval=xmlStrdup(BAD_CAST yytext); TOK(tok)
 
 
-#line 763 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
+#line 763 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
 #define YY_NO_INPUT 1
 /* From the w3c XML standard
  * <http://www.w3.org/TR/REC-xml/> */
-#line 63 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 63 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
     /* [2.3] Common Syntactic Constructs */
 /* From the w3c XML Namespace standard
  * <http://www.w3.org/TR/REC-xml-names/> */
@@ -773,7 +773,7 @@ WINE_DEFAULT_DEBUG_CHANNEL(msxml);
     /* [3.4] Booleans
      * ||, &&, $foo$ are XSLPattern only */
     /* [3.7] Lexical Structure */
-#line 777 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
+#line 777 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
 
 #define INITIAL 0
 
@@ -1045,10 +1045,10 @@ YY_DECL
 		}
 
 	{
-#line 110 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 110 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 
 
-#line 1052 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
+#line 1052 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -1104,196 +1104,196 @@ do_action:	/* This label is used only to access EOF actions. */
 case 1:
 /* rule 1 can match eol */
 YY_RULE_SETUP
-#line 112 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 112 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { /* ignored */ }
 	YY_BREAK
 case 2:
 /* rule 2 can match eol */
 YY_RULE_SETUP
-#line 113 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 113 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { STR(TOK_Literal); }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 114 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 114 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(TOK_DblFSlash); }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 115 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 115 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(TOK_FSlash); }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 116 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 116 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(TOK_Parent); }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 117 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 117 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(TOK_Self); }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 118 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 118 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(TOK_Axis); }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 119 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 119 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(TOK_Colon); }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 120 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 120 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM('('); }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 121 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 121 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(')'); }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 122 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 122 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM('['); }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 123 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 123 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(']'); }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 124 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 124 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM('@'); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 125 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 125 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM(','); }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 126 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 126 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM('*'); }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 127 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 127 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpAnd); }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 128 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 128 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpOr); }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 129 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 129 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpNot); }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 130 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 130 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpEq); }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 131 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 131 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpIEq); }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 132 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 132 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpNEq); }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 133 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 133 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpINEq); }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 134 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 134 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpLt); }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 135 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 135 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpILt); }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 136 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 136 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpGt); }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 137 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 137 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpIGt); }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 138 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 138 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpLEq); }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 139 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 139 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpILEq); }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 140 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 140 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpGEq); }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 141 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 141 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpIGEq); }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 142 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 142 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpAll); }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 143 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 143 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { OP(TOK_OpAny); }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 144 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 144 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM('|'); }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 145 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 145 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { SYM('!'); }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 146 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 146 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { STR(TOK_NCName); }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 147 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 147 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { STR(TOK_Number); }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 148 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 148 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 { FIXME("Unexpected character '%s'.\n",yytext); }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 150 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 150 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 ECHO;
 	YY_BREAK
-#line 1297 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
+#line 1297 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -2437,7 +2437,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 150 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.l"
+#line 150 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.l"
 
 
 xmlChar* XSLPattern_to_XPath(xmlXPathContextPtr, xmlChar const*);

@@ -1,0 +1,343 @@
+Script components as Windows XP ships them: cmdlib.wsc, which every administration script of XP includes
+(eventquery.vbs, and the rest of admin\cmdline\scripts), would not register ("regsvr32 cmdlib.wsc": 4) and
+could not have run. The parser took a file whose root is <component> with <registration>, <public> and
+<script> alone. Added:
+- a <package> around the component (the first component is taken),
+- XML comments, and <comment> elements in the component and in <public>,
+- <resource id="..."> elements, and getResource("id"), the function the host gives the script for them
+  (a member of the global object, which answered no name at all).
+
+--- a/dlls/scrobj/scrobj.c	2026-12-17 03:24:59.495111876 -0500
++++ b/dlls/scrobj/scrobj.c	2026-12-17 03:25:08.769261138 -0500
+@@ -88,10 +88,28 @@
+     WCHAR *body;
+ };
+ 
++/* PiXP: a <resource id="..."> of a component: getResource("id") of its script gives the text */
++struct scriptlet_resource
++{
++    struct list entry;
++    WCHAR *id;
++    WCHAR *text;
++};
++
++struct global_resource
++{
++    BSTR id;
++    BSTR text;
++};
++
++#define DISPID_GLOBAL_GETRESOURCE 1
++
+ struct scriptlet_global
+ {
+     IDispatchEx IDispatchEx_iface;
+     LONG ref;
++    unsigned resource_cnt;
++    struct global_resource *resources;
+ };
+ 
+ struct scriptlet_factory
+@@ -115,6 +133,7 @@
+     struct list hosts;
+     struct list members;
+     struct list scripts;
++    struct list resources;
+ };
+ 
+ struct script_reference
+@@ -294,7 +313,17 @@
+ 
+     TRACE("(%p) ref=%ld\n", This, ref);
+ 
+-    if (!ref) free(This);
++    if (!ref)
++    {
++        unsigned i;
++        for (i = 0; i < This->resource_cnt; i++)
++        {
++            SysFreeString(This->resources[i].id);
++            SysFreeString(This->resources[i].text);
++        }
++        free(This->resources);
++        free(This);
++    }
+ 
+     return ref;
+ }
+@@ -346,16 +375,52 @@
+ static HRESULT WINAPI global_GetDispID(IDispatchEx *iface, BSTR bstrName, DWORD grfdex, DISPID *pid)
+ {
+     struct scriptlet_global *This = global_from_IDispatchEx(iface);
+-    FIXME("(%p)->(%s %lx %p)\n", This, debugstr_w(bstrName), grfdex, pid);
+-    return E_NOTIMPL;
++
++    TRACE("(%p)->(%s %lx %p)\n", This, debugstr_w(bstrName), grfdex, pid);
++
++    /* PiXP: getResource, the one function a script component is given by its host */
++    if (bstrName && !wcsicmp(bstrName, L"getResource"))
++    {
++        *pid = DISPID_GLOBAL_GETRESOURCE;
++        return S_OK;
++    }
++    return DISP_E_UNKNOWNNAME;
+ }
+ 
+ static HRESULT WINAPI global_InvokeEx(IDispatchEx *iface, DISPID id, LCID lcid, WORD wFlags, DISPPARAMS *pdp,
+         VARIANT *pvarRes, EXCEPINFO *pei, IServiceProvider *pspCaller)
+ {
+     struct scriptlet_global *This = global_from_IDispatchEx(iface);
+-    FIXME("(%p)->(%lx %lx %x %p %p %p %p)\n", This, id, lcid, wFlags, pdp, pvarRes, pei, pspCaller);
+-    return E_NOTIMPL;
++    VARIANT name;
++    HRESULT hres;
++    unsigned i;
++
++    TRACE("(%p)->(%lx %lx %x %p %p %p %p)\n", This, id, lcid, wFlags, pdp, pvarRes, pei, pspCaller);
++
++    if (id != DISPID_GLOBAL_GETRESOURCE) return DISP_E_MEMBERNOTFOUND;
++    if (!(wFlags & (DISPATCH_METHOD | DISPATCH_PROPERTYGET))) return DISP_E_MEMBERNOTFOUND;
++    if (!pdp || pdp->cArgs != 1) return DISP_E_BADPARAMCOUNT;
++
++    VariantInit(&name);
++    hres = VariantChangeType(&name, &pdp->rgvarg[0], 0, VT_BSTR);
++    if (FAILED(hres)) return hres;
++
++    if (pvarRes)
++    {
++        V_VT(pvarRes) = VT_BSTR;
++        V_BSTR(pvarRes) = NULL;
++        for (i = 0; i < This->resource_cnt; i++)
++        {
++            if (V_BSTR(&name) && !wcsicmp(This->resources[i].id, V_BSTR(&name)))
++            {
++                V_BSTR(pvarRes) = SysAllocString(This->resources[i].text);
++                break;
++            }
++        }
++        if (!V_BSTR(pvarRes)) V_BSTR(pvarRes) = SysAllocString(L"");
++    }
++    VariantClear(&name);
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI global_DeleteMemberByName(IDispatchEx *iface, BSTR bstrName, DWORD grfdex)
+@@ -1204,6 +1269,22 @@
+     }
+     obj->global->IDispatchEx_iface.lpVtbl = &global_vtbl;
+     obj->global->ref = 1;
++    obj->global->resource_cnt = 0;
++    obj->global->resources = NULL;
++    {
++        struct scriptlet_resource *res;
++        unsigned cnt = list_count(&factory->resources);
++
++        if (cnt && (obj->global->resources = calloc(cnt, sizeof(*obj->global->resources))))
++        {
++            LIST_FOR_EACH_ENTRY(res, &factory->resources, struct scriptlet_resource, entry)
++            {
++                obj->global->resources[obj->global->resource_cnt].id = SysAllocString(res->id);
++                obj->global->resources[obj->global->resource_cnt].text = SysAllocString(res->text ? res->text : L"");
++                obj->global->resource_cnt++;
++            }
++        }
++    }
+ 
+     LIST_FOR_EACH_ENTRY(factory_host, &factory->hosts, struct script_host, entry)
+     {
+@@ -1260,6 +1341,7 @@
+         hres = IXmlReader_Read(factory->xml_reader, node_type);
+         if (FAILED(hres)) break;
+         if (*node_type == XmlNodeType_Whitespace) continue;
++        if (*node_type == XmlNodeType_Comment) continue;
+         if (*node_type == XmlNodeType_ProcessingInstruction)
+         {
+             FIXME("Ignoring processing instruction\n");
+@@ -1325,6 +1407,85 @@
+     return S_OK;
+ }
+ 
++/* PiXP: an element that is not looked at, with all it holds (<comment>, and what is not supported) */
++static HRESULT skip_xml_element(struct scriptlet_factory *factory)
++{
++    XmlNodeType node_type;
++    unsigned depth = 1;
++    HRESULT hres;
++
++    IXmlReader_MoveToElement(factory->xml_reader);
++    if (IXmlReader_IsEmptyElement(factory->xml_reader)) return S_OK;
++
++    while (depth)
++    {
++        hres = IXmlReader_Read(factory->xml_reader, &node_type);
++        if (FAILED(hres)) return hres;
++        if (hres != S_OK) return E_FAIL;
++        if (node_type == XmlNodeType_Element)
++        {
++            if (!IXmlReader_IsEmptyElement(factory->xml_reader)) depth++;
++        }
++        else if (node_type == XmlNodeType_EndElement) depth--;
++    }
++    return S_OK;
++}
++
++/* PiXP: <resource id="name">text</resource> */
++static HRESULT parse_scriptlet_resource(struct scriptlet_factory *factory)
++{
++    struct scriptlet_resource *res;
++    XmlNodeType node_type;
++    const WCHAR *str;
++    size_t size = 0;
++    WCHAR *text;
++    BOOL empty;
++    UINT len;
++    HRESULT hres;
++
++    empty = IXmlReader_IsEmptyElement(factory->xml_reader);
++
++    hres = IXmlReader_MoveToAttributeByName(factory->xml_reader, L"id", NULL);
++    if (hres != S_OK)
++    {
++        FIXME("Missing resource id\n");
++        return skip_xml_element(factory);
++    }
++
++    if (!(res = calloc(1, sizeof(*res)))) return E_OUTOFMEMORY;
++    hres = read_xml_value(factory, &res->id);
++    if (FAILED(hres))
++    {
++        free(res);
++        return hres;
++    }
++    list_add_tail(&factory->resources, &res->entry);
++    IXmlReader_MoveToElement(factory->xml_reader);
++    if (empty) return S_OK;
++
++    for (;;)
++    {
++        hres = IXmlReader_Read(factory->xml_reader, &node_type);
++        if (FAILED(hres)) return hres;
++        if (hres != S_OK) return E_FAIL;
++        if (node_type == XmlNodeType_EndElement) break;
++        if (node_type != XmlNodeType_Text && node_type != XmlNodeType_CDATA && node_type != XmlNodeType_Whitespace)
++        {
++            if (node_type == XmlNodeType_Comment || node_type == XmlNodeType_ProcessingInstruction) continue;
++            FIXME("Unexpected node type %u in a resource\n", node_type);
++            return E_FAIL;
++        }
++        hres = IXmlReader_GetValue(factory->xml_reader, &str, &len);
++        if (FAILED(hres)) return hres;
++        if (!(text = realloc(res->text, (size + len + 1) * sizeof(WCHAR)))) return E_OUTOFMEMORY;
++        memcpy(text + size, str, len * sizeof(WCHAR));
++        size += len;
++        text[size] = 0;
++        res->text = text;
++    }
++    return S_OK;
++}
++
+ static HRESULT parse_scriptlet_registration(struct scriptlet_factory *factory)
+ {
+     HRESULT hres;
+@@ -1457,8 +1618,12 @@
+             member_type = MEMBER_PROPERTY;
+         else
+         {
+-            FIXME("Unexpected element %s\n", debugstr_xml_name(factory));
+-            return E_NOTIMPL;
++            /* PiXP: <comment> (cmdlib.wsc of XP has one here), <event>: passed over */
++            if (!is_xml_name(factory, L"comment"))
++                FIXME("Ignoring element %s\n", debugstr_xml_name(factory));
++            hres = skip_xml_element(factory);
++            if (FAILED(hres)) return hres;
++            continue;
+         }
+ 
+         empty = IXmlReader_IsEmptyElement(factory->xml_reader);
+@@ -1659,6 +1824,7 @@
+ static HRESULT parse_scriptlet_file(struct scriptlet_factory *factory, const WCHAR *url)
+ {
+     XmlNodeType node_type;
++    BOOL in_package = FALSE;
+     IBindCtx *bind_ctx;
+     IStream *stream;
+     HRESULT hres;
+@@ -1692,14 +1858,33 @@
+     if (FAILED(hres))
+         return hres;
+ 
++    /* PiXP: a file may hold its component in a <package> (cmdlib.wsc of XP does); the first is taken */
++    if (node_type == XmlNodeType_Element && is_xml_name(factory, L"package"))
++    {
++        in_package = TRUE;
++        for (;;)
++        {
++            hres = next_xml_node(factory, &node_type);
++            if (FAILED(hres)) return hres;
++            if (hres != S_OK || node_type != XmlNodeType_Element) return E_FAIL;
++            if (is_xml_name(factory, L"component")) break;
++            hres = skip_xml_element(factory);
++            if (FAILED(hres)) return hres;
++        }
++    }
++
+     if (node_type != XmlNodeType_Element || !is_xml_name(factory, L"component"))
+     {
+         FIXME("Unexpected %s element\n", debugstr_xml_name(factory));
+         return E_FAIL;
+     }
+ 
+-    hres = expect_no_attributes(factory);
+-    if (FAILED(hres)) return hres;
++    if (!in_package)
++    {
++        hres = expect_no_attributes(factory);
++        if (FAILED(hres)) return hres;
++    }
++    else IXmlReader_MoveToElement(factory->xml_reader);
+ 
+     for (;;)
+     {
+@@ -1724,6 +1909,10 @@
+             hres = parse_scriptlet_script(factory, script);
+             if (FAILED(hres)) return hres;
+         }
++        else if (is_xml_name(factory, L"resource"))
++            hres = parse_scriptlet_resource(factory);
++        else if (is_xml_name(factory, L"comment"))
++            hres = skip_xml_element(factory);
+         else
+         {
+             FIXME("Unexpected element %s\n", debugstr_xml_name(factory));
+@@ -1732,6 +1921,23 @@
+         if (FAILED(hres)) return hres;
+     }
+ 
++    if (in_package)
++    {
++        /* what follows the first component, to the end of the package */
++        for (;;)
++        {
++            hres = next_xml_node(factory, &node_type);
++            if (FAILED(hres)) return hres;
++            if (hres != S_OK || node_type == XmlNodeType_EndElement) break;
++            if (node_type == XmlNodeType_Element)
++            {
++                FIXME("Ignoring %s after the first component\n", debugstr_xml_name(factory));
++                hres = skip_xml_element(factory);
++                if (FAILED(hres)) return hres;
++            }
++        }
++    }
++
+     hres = next_xml_node(factory, &node_type);
+     if (hres != S_FALSE)
+     {
+@@ -1890,6 +2096,7 @@
+     list_init(&factory->hosts);
+     list_init(&factory->members);
+     list_init(&factory->scripts);
++    list_init(&factory->resources);
+ 
+     hres = parse_scriptlet_file(factory, url);
+     if (FAILED(hres))

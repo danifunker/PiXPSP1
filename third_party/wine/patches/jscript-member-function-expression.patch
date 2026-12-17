@@ -90,3 +90,23 @@ The parsers under gen/ are made again from parser.y after this patch.
      if(FAILED(hres))
          return leave_script(This->ctx, hres);
  
+--- a/dlls/jscript/engine.h	2026-12-17 03:31:56.176643271 -0500
++++ b/dlls/jscript/engine.h	2026-12-17 03:31:56.177628235 -0500
+@@ -158,6 +158,7 @@
+     BSTR name;
+     int local_ref;
+     BSTR event_target;
++    BOOL member_target; /* PiXP: event_target is the object the function becomes a member of */
+     unsigned instr_off;
+ 
+     const WCHAR *source;
+--- a/dlls/jscript/parser.h	2026-12-17 03:31:56.176670141 -0500
++++ b/dlls/jscript/parser.h	2026-12-17 03:31:56.177673692 -0500
+@@ -296,6 +296,7 @@
+     expression_t expr;
+     const WCHAR *identifier;
+     const WCHAR *event_target;
++    BOOL member_target; /* PiXP: "function target.name()": the function becomes the member name of target */
+     parameter_t *parameter_list;
+     statement_t *statement_list;
+     const WCHAR *src_str;

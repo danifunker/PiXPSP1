@@ -1,2 +1,0 @@
-/home/dani/pixp-src/wine/dlls/vbscript/parser.y: warning: 8 shift/reduce conflicts [-Wconflicts-sr]
-/home/dani/pixp-src/wine/dlls/vbscript/parser.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples

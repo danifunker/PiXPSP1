@@ -74,7 +74,7 @@
 #define yynerrs         parser_nerrs
 
 /* First part of user prologue.  */
-#line 19 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 19 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
 
 
 #include "vbscript.h"
@@ -145,7 +145,7 @@ static statement_t *link_statements(statement_t*,statement_t*);
 #define YYLLOC_DEFAULT(Cur, Rhs, N) Cur = YYRHSLOC((Rhs), (N) ? 1 : 0)
 
 
-#line 149 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 149 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -1904,1208 +1904,1208 @@ yyreduce:
   switch (yyn)
     {
   case 3: /* Program: tEXPRESSION ExpressionNl_opt  */
-#line 164 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 164 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { handle_isexpression_script(ctx, (yyvsp[0].expression)); }
-#line 1910 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1910 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 5: /* OptionExplicit_opt: tOPTION tEXPLICIT StSep  */
-#line 168 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 168 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { ctx->option_explicit = TRUE; }
-#line 1916 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1916 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 7: /* SourceElements: SourceElements GlobalDimDeclaration StSep  */
-#line 173 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 173 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { source_add_statement(ctx, (yyvsp[-1].statement)); }
-#line 1922 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1922 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 8: /* SourceElements: SourceElements StatementNl  */
-#line 174 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 174 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { source_add_statement(ctx, (yyvsp[0].statement)); }
-#line 1928 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1928 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 9: /* SourceElements: SourceElements ClassDeclaration  */
-#line 175 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 175 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { source_add_class(ctx, (yyvsp[0].class_decl)); }
-#line 1934 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1934 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 10: /* GlobalDimDeclaration: tPRIVATE tCONST ConstDeclList  */
-#line 178 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 178 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_const_statement(ctx, (yyloc), (yyvsp[0].const_decl)); CHECK_ERROR; }
-#line 1940 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1940 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 11: /* GlobalDimDeclaration: tPUBLIC tCONST ConstDeclList  */
-#line 179 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 179 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_const_statement(ctx, (yyloc), (yyvsp[0].const_decl)); CHECK_ERROR; }
-#line 1946 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1946 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 12: /* GlobalDimDeclaration: tPRIVATE DimDeclList  */
-#line 180 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 180 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_dim_statement(ctx, (yyloc), (yyvsp[0].dim_decl)); CHECK_ERROR; }
-#line 1952 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1952 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 13: /* GlobalDimDeclaration: tPUBLIC DimDeclList  */
-#line 181 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 181 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_dim_statement(ctx, (yyloc), (yyvsp[0].dim_decl));
                                               (void)parser_nerrs; /* avoid unused variable warning */
                                               CHECK_ERROR; }
-#line 1960 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1960 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 14: /* ExpressionNl_opt: %empty  */
-#line 186 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 186 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.expression) = NULL; }
-#line 1966 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1966 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 15: /* ExpressionNl_opt: Expression tNL  */
-#line 187 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 187 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.expression) = (yyvsp[-1].expression); }
-#line 1972 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1972 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 16: /* BodyStatements: %empty  */
-#line 190 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 190 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = NULL; }
-#line 1978 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1978 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 17: /* BodyStatements: Statement  */
-#line 191 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 191 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[0].statement); }
-#line 1984 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1984 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 18: /* BodyStatements: StatementNl BodyStatements  */
-#line 192 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 192 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = link_statements((yyvsp[-1].statement), (yyvsp[0].statement)); }
-#line 1990 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1990 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 19: /* StatementsNl_opt: %empty  */
-#line 195 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 195 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = NULL; }
-#line 1996 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 1996 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 20: /* StatementsNl_opt: StatementsNl  */
-#line 196 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 196 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[0].statement); }
-#line 2002 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2002 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 21: /* StatementsNl: SimpleStatement StSep  */
-#line 199 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 199 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[-1].statement); }
-#line 2008 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2008 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 22: /* StatementsNl: SimpleStatement StSep StatementsNl  */
-#line 200 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 200 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = link_statements((yyvsp[-2].statement), (yyvsp[0].statement)); }
-#line 2014 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2014 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 23: /* StatementNl: Statement tNL  */
-#line 203 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 203 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[-1].statement); }
-#line 2020 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2020 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 24: /* Statement: ':'  */
-#line 206 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 206 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = NULL; }
-#line 2026 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2026 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 25: /* Statement: ':' Statement  */
-#line 207 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 207 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[0].statement); }
-#line 2032 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2032 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 26: /* Statement: SimpleStatement  */
-#line 208 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 208 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[0].statement); }
-#line 2038 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2038 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 27: /* Statement: SimpleStatement ':' Statement  */
-#line 209 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 209 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyvsp[-2].statement)->next = (yyvsp[0].statement); (yyval.statement) = (yyvsp[-2].statement); }
-#line 2044 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2044 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 28: /* Statement: SimpleStatement ':'  */
-#line 210 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 210 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[-1].statement); }
-#line 2050 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2050 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 29: /* SimpleStatement: CallExpression ArgumentList_opt  */
-#line 213 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 213 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { call_expression_t *call_expr = make_call_expression(ctx, (yyvsp[-1].expression), (yyvsp[0].expression)); CHECK_ERROR;
                                               (yyval.statement) = new_call_statement(ctx, (yyloc), &call_expr->expr); CHECK_ERROR; }
-#line 2057 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2057 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 30: /* SimpleStatement: tCALL UnaryExpression  */
-#line 215 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 215 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_call_statement(ctx, (yyloc), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2063 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2063 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 31: /* SimpleStatement: CallExpression '=' Expression  */
-#line 217 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 217 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_assign_statement(ctx, (yyloc), (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2069 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2069 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 32: /* SimpleStatement: tDIM DimDeclList  */
-#line 218 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 218 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_dim_statement(ctx, (yyloc), (yyvsp[0].dim_decl)); CHECK_ERROR; }
-#line 2075 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2075 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 33: /* SimpleStatement: tREDIM Preserve_opt ReDimDeclList  */
-#line 219 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 219 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_redim_statement(ctx, (yyloc), (yyvsp[-1].boolean), (yyvsp[0].redim_decl)); CHECK_ERROR; }
-#line 2081 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2081 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 34: /* SimpleStatement: IfStatement  */
-#line 220 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 220 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[0].statement); }
-#line 2087 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2087 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 35: /* SimpleStatement: tWHILE Expression StSep StatementsNl_opt tWEND  */
-#line 222 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 222 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_while_statement(ctx, (yyloc), STAT_WHILE, (yyvsp[-3].expression), (yyvsp[-1].statement)); CHECK_ERROR; }
-#line 2093 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2093 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 36: /* SimpleStatement: tDO DoType Expression StSep StatementsNl_opt tLOOP  */
-#line 224 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 224 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_while_statement(ctx, (yyloc), (yyvsp[-4].boolean) ? STAT_WHILELOOP : STAT_UNTIL, (yyvsp[-3].expression), (yyvsp[-1].statement));
                                               CHECK_ERROR; }
-#line 2100 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2100 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 37: /* SimpleStatement: tDO StSep StatementsNl_opt tLOOP DoType Expression  */
-#line 227 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 227 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_while_statement(ctx, (yylsp[-2]), (yyvsp[-1].boolean) ? STAT_DOWHILE : STAT_DOUNTIL, (yyvsp[0].expression), (yyvsp[-3].statement));
                                               CHECK_ERROR; }
-#line 2107 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2107 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 38: /* SimpleStatement: tDO StSep StatementsNl_opt tLOOP  */
-#line 229 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 229 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_while_statement(ctx, (yyloc), STAT_DOWHILE, NULL, (yyvsp[-1].statement)); CHECK_ERROR; }
-#line 2113 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2113 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 39: /* SimpleStatement: FunctionDecl  */
-#line 230 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 230 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_function_statement(ctx, (yyloc), (yyvsp[0].func_decl)); CHECK_ERROR; }
-#line 2119 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2119 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 40: /* SimpleStatement: tEXIT tDO  */
-#line 231 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 231 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_statement(ctx, STAT_EXITDO, 0, (yyloc)); CHECK_ERROR; }
-#line 2125 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2125 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 41: /* SimpleStatement: tEXIT tFOR  */
-#line 232 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 232 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_statement(ctx, STAT_EXITFOR, 0, (yyloc)); CHECK_ERROR; }
-#line 2131 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2131 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 42: /* SimpleStatement: tEXIT tFUNCTION  */
-#line 233 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 233 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_statement(ctx, STAT_EXITFUNC, 0, (yyloc)); CHECK_ERROR; }
-#line 2137 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2137 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 43: /* SimpleStatement: tEXIT tPROPERTY  */
-#line 234 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 234 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_statement(ctx, STAT_EXITPROP, 0, (yyloc)); CHECK_ERROR; }
-#line 2143 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2143 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 44: /* SimpleStatement: tEXIT tSUB  */
-#line 235 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 235 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_statement(ctx, STAT_EXITSUB, 0, (yyloc)); CHECK_ERROR; }
-#line 2149 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2149 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 45: /* SimpleStatement: tSET CallExpression '=' Expression  */
-#line 236 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 236 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_set_statement(ctx, (yyloc), (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2155 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2155 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 46: /* SimpleStatement: tSTOP  */
-#line 237 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 237 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_statement(ctx, STAT_STOP, 0, (yyloc)); CHECK_ERROR; }
-#line 2161 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2161 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 47: /* SimpleStatement: tON tERROR tRESUME tNEXT  */
-#line 238 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 238 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_onerror_statement(ctx, (yyloc), TRUE); CHECK_ERROR; }
-#line 2167 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2167 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 48: /* SimpleStatement: tON tERROR tGOTO '0'  */
-#line 239 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 239 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_onerror_statement(ctx, (yyloc), FALSE); CHECK_ERROR; }
-#line 2173 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2173 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 49: /* SimpleStatement: tCONST ConstDeclList  */
-#line 240 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 240 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_const_statement(ctx, (yyloc), (yyvsp[0].const_decl)); CHECK_ERROR; }
-#line 2179 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2179 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 50: /* SimpleStatement: tFOR Identifier '=' Expression tTO Expression Step_opt StSep StatementsNl_opt tNEXT  */
-#line 242 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 242 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_forto_statement(ctx, (yyloc), (yyvsp[-8].string), (yyvsp[-6].expression), (yyvsp[-4].expression), (yyvsp[-3].expression), (yyvsp[-1].statement)); CHECK_ERROR; }
-#line 2185 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2185 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 51: /* SimpleStatement: tFOR tEACH Identifier tIN Expression StSep StatementsNl_opt tNEXT  */
-#line 244 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 244 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_foreach_statement(ctx, (yyloc), (yyvsp[-5].string), (yyvsp[-3].expression), (yyvsp[-1].statement)); }
-#line 2191 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2191 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 52: /* SimpleStatement: tSELECT tCASE Expression StSep CaseClausules tEND tSELECT  */
-#line 246 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 246 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_select_statement(ctx, (yyloc), (yyvsp[-4].expression), (yyvsp[-2].case_clausule)); }
-#line 2197 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2197 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 53: /* SimpleStatement: tWITH Expression StSep StatementsNl_opt tEND tWITH  */
-#line 248 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 248 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = new_with_statement(ctx, (yyloc), (yyvsp[-4].expression), (yyvsp[-2].statement)); }
-#line 2203 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2203 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 54: /* MemberExpression: Identifier  */
-#line 251 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 251 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.member) = new_member_expression(ctx, NULL, (yyvsp[0].string)); CHECK_ERROR; }
-#line 2209 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2209 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 55: /* MemberExpression: CallExpression '.' tIdentifier  */
-#line 252 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 252 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.member) = new_member_expression(ctx, (yyvsp[-2].expression), (yyvsp[0].string)); CHECK_ERROR; }
-#line 2215 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2215 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 56: /* MemberExpression: tDOT tIdentifier  */
-#line 253 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 253 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { expression_t *dot_expr = new_expression(ctx, EXPR_DOT, sizeof(*dot_expr)); CHECK_ERROR;
                                               (yyval.member) = new_member_expression(ctx, dot_expr, (yyvsp[0].string)); CHECK_ERROR; }
-#line 2222 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2222 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 57: /* Preserve_opt: %empty  */
-#line 257 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 257 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.boolean) = FALSE; }
-#line 2228 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2228 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 58: /* Preserve_opt: tPRESERVE  */
-#line 258 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 258 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.boolean) = TRUE; }
-#line 2234 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2234 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 59: /* MemberDeclList: MemberDecl  */
-#line 261 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 261 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = (yyvsp[0].dim_decl); }
-#line 2240 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2240 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 60: /* MemberDeclList: MemberDecl ',' MemberDeclList  */
-#line 262 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 262 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyvsp[-2].dim_decl)->next = (yyvsp[0].dim_decl); (yyval.dim_decl) = (yyvsp[-2].dim_decl); }
-#line 2246 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2246 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 61: /* MemberDecl: MemberIdentifier  */
-#line 265 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 265 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = new_dim_decl(ctx, (yyvsp[0].string), FALSE, NULL); CHECK_ERROR; }
-#line 2252 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2252 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 62: /* MemberDecl: MemberIdentifier '(' DimList ')'  */
-#line 266 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 266 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = new_dim_decl(ctx, (yyvsp[-3].string), TRUE, (yyvsp[-1].dim_list)); CHECK_ERROR; }
-#line 2258 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2258 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 63: /* MemberDecl: MemberIdentifier tEMPTYBRACKETS  */
-#line 267 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 267 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = new_dim_decl(ctx, (yyvsp[-1].string), TRUE, NULL); CHECK_ERROR; }
-#line 2264 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2264 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 64: /* ReDimDecl: tIdentifier '(' ArgumentList ')'  */
-#line 270 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 270 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.redim_decl) = new_redim_decl(ctx, (yyvsp[-3].string), (yyvsp[-1].expression)); CHECK_ERROR; }
-#line 2270 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2270 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 65: /* ReDimDeclList: ReDimDecl  */
-#line 273 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 273 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.redim_decl) = (yyvsp[0].redim_decl); }
-#line 2276 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2276 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 66: /* ReDimDeclList: ReDimDecl ',' ReDimDeclList  */
-#line 274 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 274 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyvsp[-2].redim_decl)->next = (yyvsp[0].redim_decl); (yyval.redim_decl) = (yyvsp[-2].redim_decl); }
-#line 2282 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2282 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 67: /* DimDeclList: DimDecl  */
-#line 277 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 277 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = (yyvsp[0].dim_decl); }
-#line 2288 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2288 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 68: /* DimDeclList: DimDecl ',' DimDeclList  */
-#line 278 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 278 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyvsp[-2].dim_decl)->next = (yyvsp[0].dim_decl); (yyval.dim_decl) = (yyvsp[-2].dim_decl); }
-#line 2294 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2294 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 69: /* DimDecl: Identifier  */
-#line 281 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 281 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = new_dim_decl(ctx, (yyvsp[0].string), FALSE, NULL); CHECK_ERROR; }
-#line 2300 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2300 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 70: /* DimDecl: Identifier '(' DimList ')'  */
-#line 282 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 282 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = new_dim_decl(ctx, (yyvsp[-3].string), TRUE, (yyvsp[-1].dim_list)); CHECK_ERROR; }
-#line 2306 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2306 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 71: /* DimDecl: Identifier tEMPTYBRACKETS  */
-#line 283 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 283 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_decl) = new_dim_decl(ctx, (yyvsp[-1].string), TRUE, NULL); CHECK_ERROR; }
-#line 2312 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2312 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 72: /* DimList: IntegerValue  */
-#line 286 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 286 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_list) = new_dim(ctx, (yyvsp[0].uint), NULL); }
-#line 2318 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2318 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 73: /* DimList: IntegerValue ',' DimList  */
-#line 287 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 287 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.dim_list) = new_dim(ctx, (yyvsp[-2].uint), (yyvsp[0].dim_list)); }
-#line 2324 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2324 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 74: /* ConstDeclList: ConstDecl  */
-#line 290 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 290 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.const_decl) = (yyvsp[0].const_decl); }
-#line 2330 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2330 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 75: /* ConstDeclList: ConstDecl ',' ConstDeclList  */
-#line 291 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 291 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyvsp[-2].const_decl)->next = (yyvsp[0].const_decl); (yyval.const_decl) = (yyvsp[-2].const_decl); }
-#line 2336 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2336 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 76: /* ConstDecl: Identifier '=' ConstExpression  */
-#line 294 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 294 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.const_decl) = new_const_decl(ctx, (yyvsp[-2].string), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2342 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2342 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 77: /* ConstExpression: LiteralExpression  */
-#line 297 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 297 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.expression) = (yyvsp[0].expression); }
-#line 2348 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2348 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 78: /* ConstExpression: '-' NumericLiteralExpression  */
-#line 298 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 298 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.expression) = new_unary_expression(ctx, EXPR_NEG, (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2354 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2354 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 79: /* DoType: tWHILE  */
-#line 301 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 301 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                     { (yyval.boolean) = TRUE; }
-#line 2360 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2360 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 80: /* DoType: tUNTIL  */
-#line 302 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 302 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                     { (yyval.boolean) = FALSE; }
-#line 2366 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2366 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 81: /* Step_opt: %empty  */
-#line 305 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 305 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.expression) = NULL;}
-#line 2372 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2372 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 82: /* Step_opt: tSTEP Expression  */
-#line 306 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 306 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.expression) = (yyvsp[0].expression); }
-#line 2378 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2378 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 83: /* IfStatement: tIF Expression tTHEN tNL StatementsNl_opt ElseIfs_opt Else_opt tEND tIF  */
-#line 310 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 310 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                { (yyval.statement) = new_if_statement(ctx, (yyloc), (yyvsp[-7].expression), (yyvsp[-4].statement), (yyvsp[-3].elseif), (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2384 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2384 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 84: /* IfStatement: tIF Expression tTHEN Statement EndIf_opt  */
-#line 311 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 311 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                { (yyval.statement) = new_if_statement(ctx, (yyloc), (yyvsp[-3].expression), (yyvsp[-1].statement), NULL, NULL); CHECK_ERROR; }
-#line 2390 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2390 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 85: /* IfStatement: tIF Expression tTHEN Statement tELSE Statement EndIf_opt  */
-#line 313 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 313 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                { (yyval.statement) = new_if_statement(ctx, (yyloc), (yyvsp[-5].expression), (yyvsp[-3].statement), NULL, (yyvsp[-1].statement)); CHECK_ERROR; }
-#line 2396 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2396 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 88: /* ElseIfs_opt: %empty  */
-#line 320 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 320 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.elseif) = NULL; }
-#line 2402 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2402 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 89: /* ElseIfs_opt: ElseIfs  */
-#line 321 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 321 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.elseif) = (yyvsp[0].elseif); }
-#line 2408 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2408 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 90: /* ElseIfs: ElseIf  */
-#line 324 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 324 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.elseif) = (yyvsp[0].elseif); }
-#line 2414 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2414 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 91: /* ElseIfs: ElseIf ElseIfs  */
-#line 325 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 325 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyvsp[-1].elseif)->next = (yyvsp[0].elseif); (yyval.elseif) = (yyvsp[-1].elseif); }
-#line 2420 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2420 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 92: /* ElseIf: tELSEIF Expression tTHEN StSep_opt StatementsNl_opt  */
-#line 329 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 329 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.elseif) = new_elseif_decl(ctx, (yyloc), (yyvsp[-3].expression), (yyvsp[0].statement)); }
-#line 2426 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2426 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 93: /* Else_opt: %empty  */
-#line 332 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 332 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = NULL; }
-#line 2432 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2432 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 94: /* Else_opt: tELSE StSep_opt StatementsNl_opt  */
-#line 333 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 333 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                             { (yyval.statement) = (yyvsp[0].statement); }
-#line 2438 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2438 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 95: /* CaseClausules: %empty  */
-#line 336 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 336 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                                        { (yyval.case_clausule) = NULL; }
-#line 2444 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2444 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 96: /* CaseClausules: tCASE tELSE StSep_opt StatementsNl_opt  */
-#line 337 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 337 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                                        { (yyval.case_clausule) = new_case_clausule(ctx, NULL, (yyvsp[0].statement), NULL); }
-#line 2450 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2450 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 97: /* CaseClausules: tCASE ExpressionList StSep_opt StatementsNl_opt CaseClausules  */
-#line 338 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 338 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                                        { (yyval.case_clausule) = new_case_clausule(ctx, (yyvsp[-3].expression), (yyvsp[-1].statement), (yyvsp[0].case_clausule)); }
-#line 2456 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2456 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 98: /* Arguments: tEMPTYBRACKETS  */
-#line 341 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 341 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = NULL; }
-#line 2462 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2462 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 99: /* Arguments: '(' ArgumentList ')'  */
-#line 342 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 342 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[-1].expression); }
-#line 2468 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2468 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 100: /* ArgumentList_opt: %empty  */
-#line 345 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 345 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = NULL; }
-#line 2474 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2474 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 101: /* ArgumentList_opt: ArgumentList  */
-#line 346 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 346 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2480 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2480 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 102: /* ArgumentList: Expression  */
-#line 349 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 349 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2486 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2486 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 103: /* ArgumentList: Expression ',' ArgumentList  */
-#line 350 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 350 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyvsp[-2].expression)->next = (yyvsp[0].expression); (yyval.expression) = (yyvsp[-2].expression); }
-#line 2492 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2492 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 104: /* ArgumentList: ',' ArgumentList  */
-#line 351 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 351 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_expression(ctx, EXPR_NOARG, 0); CHECK_ERROR; (yyval.expression)->next = (yyvsp[0].expression); }
-#line 2498 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2498 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 107: /* ExpressionList: Expression  */
-#line 358 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 358 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2504 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2504 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 108: /* ExpressionList: Expression ',' ExpressionList  */
-#line 359 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 359 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyvsp[-2].expression)->next = (yyvsp[0].expression); (yyval.expression) = (yyvsp[-2].expression); }
-#line 2510 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2510 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 109: /* Expression: EqvExpression  */
-#line 362 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 362 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2516 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2516 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 110: /* Expression: Expression tIMP EqvExpression  */
-#line 363 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 363 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_IMP, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2522 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2522 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 111: /* EqvExpression: XorExpression  */
-#line 366 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 366 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2528 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2528 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 112: /* EqvExpression: EqvExpression tEQV XorExpression  */
-#line 367 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 367 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_EQV, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2534 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2534 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 113: /* XorExpression: OrExpression  */
-#line 370 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 370 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2540 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2540 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 114: /* XorExpression: XorExpression tXOR OrExpression  */
-#line 371 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 371 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_XOR, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2546 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2546 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 115: /* OrExpression: AndExpression  */
-#line 374 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 374 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2552 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2552 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 116: /* OrExpression: OrExpression tOR AndExpression  */
-#line 375 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 375 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_OR, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2558 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2558 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 117: /* AndExpression: NotExpression  */
-#line 378 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 378 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2564 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2564 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 118: /* AndExpression: AndExpression tAND NotExpression  */
-#line 379 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 379 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_AND, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2570 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2570 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 119: /* NotExpression: EqualityExpression  */
-#line 382 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 382 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2576 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2576 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 120: /* NotExpression: tNOT NotExpression  */
-#line 383 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 383 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_unary_expression(ctx, EXPR_NOT, (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2582 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2582 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 121: /* EqualityExpression: ConcatExpression  */
-#line 386 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 386 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2588 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2588 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 122: /* EqualityExpression: EqualityExpression '=' ConcatExpression  */
-#line 387 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 387 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_EQUAL, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2594 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2594 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 123: /* EqualityExpression: EqualityExpression tNEQ ConcatExpression  */
-#line 388 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 388 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_NEQUAL, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2600 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2600 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 124: /* EqualityExpression: EqualityExpression '>' ConcatExpression  */
-#line 389 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 389 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_GT, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2606 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2606 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 125: /* EqualityExpression: EqualityExpression '<' ConcatExpression  */
-#line 390 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 390 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_LT, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2612 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2612 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 126: /* EqualityExpression: EqualityExpression tGTEQ ConcatExpression  */
-#line 391 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 391 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_GTEQ, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2618 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2618 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 127: /* EqualityExpression: EqualityExpression tLTEQ ConcatExpression  */
-#line 392 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 392 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_LTEQ, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2624 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2624 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 128: /* EqualityExpression: EqualityExpression tIS ConcatExpression  */
-#line 393 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 393 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_IS, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2630 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2630 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 129: /* ConcatExpression: AdditiveExpression  */
-#line 396 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 396 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2636 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2636 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 130: /* ConcatExpression: ConcatExpression '&' AdditiveExpression  */
-#line 397 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 397 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_CONCAT, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2642 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2642 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 131: /* AdditiveExpression: ModExpression  */
-#line 400 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 400 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2648 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2648 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 132: /* AdditiveExpression: AdditiveExpression '+' ModExpression  */
-#line 401 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 401 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_ADD, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2654 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2654 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 133: /* AdditiveExpression: AdditiveExpression '-' ModExpression  */
-#line 402 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 402 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_SUB, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2660 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2660 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 134: /* ModExpression: IntdivExpression  */
-#line 405 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 405 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2666 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2666 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 135: /* ModExpression: ModExpression tMOD IntdivExpression  */
-#line 406 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 406 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_MOD, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2672 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2672 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 136: /* IntdivExpression: MultiplicativeExpression  */
-#line 409 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 409 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2678 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2678 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 137: /* IntdivExpression: IntdivExpression '\\' MultiplicativeExpression  */
-#line 411 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 411 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_IDIV, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2684 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2684 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 138: /* MultiplicativeExpression: ExpExpression  */
-#line 414 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 414 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2690 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2690 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 139: /* MultiplicativeExpression: MultiplicativeExpression '*' ExpExpression  */
-#line 416 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 416 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_MUL, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2696 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2696 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 140: /* MultiplicativeExpression: MultiplicativeExpression '/' ExpExpression  */
-#line 418 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 418 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_DIV, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2702 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2702 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 141: /* ExpExpression: SignExpression  */
-#line 421 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 421 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = (yyvsp[0].expression); }
-#line 2708 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2708 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 142: /* ExpExpression: ExpExpression '^' SignExpression  */
-#line 422 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 422 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.expression) = new_binary_expression(ctx, EXPR_EXP, (yyvsp[-2].expression), (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2714 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2714 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 143: /* SignExpression: UnaryExpression  */
-#line 425 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 425 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2720 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2720 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 144: /* SignExpression: '-' SignExpression  */
-#line 426 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 426 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_unary_expression(ctx, EXPR_NEG, (yyvsp[0].expression)); CHECK_ERROR; }
-#line 2726 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2726 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 145: /* SignExpression: '+' SignExpression  */
-#line 427 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 427 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2732 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2732 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 146: /* UnaryExpression: LiteralExpression  */
-#line 430 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 430 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2738 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2738 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 147: /* UnaryExpression: CallExpression  */
-#line 431 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 431 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2744 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2744 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 148: /* UnaryExpression: tNEW Identifier  */
-#line 432 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 432 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_new_expression(ctx, (yyvsp[0].string)); CHECK_ERROR; }
-#line 2750 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2750 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 149: /* CallExpression: PrimaryExpression  */
-#line 435 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 435 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2756 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2756 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 150: /* CallExpression: MemberExpression  */
-#line 436 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 436 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = &(yyvsp[0].member)->expr; }
-#line 2762 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2762 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 151: /* CallExpression: CallExpression Arguments  */
-#line 437 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 437 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { call_expression_t *expr = new_call_expression(ctx, (yyvsp[-1].expression), (yyvsp[0].expression)); CHECK_ERROR;
                                       (yyval.expression) = &expr->expr; }
-#line 2769 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2769 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 152: /* LiteralExpression: tTRUE  */
-#line 441 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 441 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_bool_expression(ctx, VARIANT_TRUE); CHECK_ERROR; }
-#line 2775 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2775 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 153: /* LiteralExpression: tFALSE  */
-#line 442 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 442 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_bool_expression(ctx, VARIANT_FALSE); CHECK_ERROR; }
-#line 2781 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2781 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 154: /* LiteralExpression: tString  */
-#line 443 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 443 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_string_expression(ctx, (yyvsp[0].string)); CHECK_ERROR; }
-#line 2787 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2787 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 155: /* LiteralExpression: tDate  */
-#line 444 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 444 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_date_expression(ctx, (yyvsp[0].date)); CHECK_ERROR; }
-#line 2793 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2793 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 156: /* LiteralExpression: NumericLiteralExpression  */
-#line 445 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 445 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = (yyvsp[0].expression); }
-#line 2799 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2799 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 157: /* LiteralExpression: tEMPTY  */
-#line 446 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 446 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_expression(ctx, EXPR_EMPTY, 0); CHECK_ERROR; }
-#line 2805 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2805 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 158: /* LiteralExpression: tNULL  */
-#line 447 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 447 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_expression(ctx, EXPR_NULL, 0); CHECK_ERROR; }
-#line 2811 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2811 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 159: /* LiteralExpression: tNOTHING  */
-#line 448 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 448 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_expression(ctx, EXPR_NOTHING, 0); CHECK_ERROR; }
-#line 2817 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2817 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 160: /* NumericLiteralExpression: '0'  */
-#line 451 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 451 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_long_expression(ctx, EXPR_INT, 0); CHECK_ERROR; }
-#line 2823 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2823 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 161: /* NumericLiteralExpression: tInt  */
-#line 452 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 452 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_long_expression(ctx, EXPR_INT, (yyvsp[0].integer)); CHECK_ERROR; }
-#line 2829 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2829 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 162: /* NumericLiteralExpression: tDouble  */
-#line 453 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 453 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_double_expression(ctx, (yyvsp[0].dbl)); CHECK_ERROR; }
-#line 2835 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2835 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 163: /* IntegerValue: '0'  */
-#line 456 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 456 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = 0; }
-#line 2841 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2841 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 164: /* IntegerValue: tInt  */
-#line 457 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 457 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = (yyvsp[0].integer); }
-#line 2847 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2847 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 165: /* PrimaryExpression: tEXPRLBRACKET Expression ')'  */
-#line 460 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 460 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                               { (yyval.expression) = new_unary_expression(ctx, EXPR_BRACKETS, (yyvsp[-1].expression)); }
-#line 2853 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2853 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 166: /* PrimaryExpression: tME  */
-#line 461 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 461 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.expression) = new_expression(ctx, EXPR_ME, 0); CHECK_ERROR; }
-#line 2859 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2859 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 167: /* ClassDeclaration: tCLASS Identifier StSep ClassBody tEND tCLASS StSep  */
-#line 464 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 464 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                                 { (yyvsp[-3].class_decl)->name = (yyvsp[-5].string); (yyval.class_decl) = (yyvsp[-3].class_decl); }
-#line 2865 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2865 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 168: /* ClassBody: %empty  */
-#line 467 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 467 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = new_class_decl(ctx); }
-#line 2871 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2871 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 169: /* ClassBody: FunctionDecl  */
-#line 468 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 468 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_class_function(ctx, new_class_decl(ctx), (yyvsp[0].func_decl)); CHECK_ERROR; }
-#line 2877 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2877 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 170: /* ClassBody: FunctionDecl StSep ClassBody  */
-#line 469 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 469 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_class_function(ctx, (yyvsp[0].class_decl), (yyvsp[-2].func_decl)); CHECK_ERROR; }
-#line 2883 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2883 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 171: /* ClassBody: Storage MemberDeclList  */
-#line 470 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 470 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_dim_prop(ctx, new_class_decl(ctx), (yyvsp[0].dim_decl), (yyvsp[-1].uint)); CHECK_ERROR; }
-#line 2889 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2889 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 172: /* ClassBody: Storage MemberDeclList StSep ClassBody  */
-#line 471 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 471 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_dim_prop(ctx, (yyvsp[0].class_decl), (yyvsp[-2].dim_decl), (yyvsp[-3].uint)); CHECK_ERROR; }
-#line 2895 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2895 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 173: /* ClassBody: tDIM DimDeclList  */
-#line 472 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 472 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_dim_prop(ctx, new_class_decl(ctx), (yyvsp[0].dim_decl), 0); CHECK_ERROR; }
-#line 2901 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2901 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 174: /* ClassBody: tDIM DimDeclList StSep ClassBody  */
-#line 473 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 473 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_dim_prop(ctx, (yyvsp[0].class_decl), (yyvsp[-2].dim_decl), 0); CHECK_ERROR; }
-#line 2907 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2907 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 175: /* ClassBody: PropertyDecl  */
-#line 474 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 474 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_class_function(ctx, new_class_decl(ctx), (yyvsp[0].func_decl)); CHECK_ERROR; }
-#line 2913 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2913 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 176: /* ClassBody: PropertyDecl StSep ClassBody  */
-#line 475 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 475 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                   { (yyval.class_decl) = add_class_function(ctx, (yyvsp[0].class_decl), (yyvsp[-2].func_decl)); CHECK_ERROR; }
-#line 2919 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2919 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 177: /* PropertyDecl: Storage_opt tPROPERTY tGET Identifier ArgumentsDecl_opt StSep BodyStatements tEND tPROPERTY  */
-#line 479 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 479 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-5].string), FUNC_PROPGET, (yyvsp[-8].uint), (yyvsp[-4].arg_decl), (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2925 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2925 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 178: /* PropertyDecl: Storage_opt tPROPERTY tLET Identifier '(' ArgumentDeclList ')' StSep BodyStatements tEND tPROPERTY  */
-#line 481 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 481 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-7].string), FUNC_PROPLET, (yyvsp[-10].uint), (yyvsp[-5].arg_decl), (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2931 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2931 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 179: /* PropertyDecl: Storage_opt tPROPERTY tSET Identifier '(' ArgumentDeclList ')' StSep BodyStatements tEND tPROPERTY  */
-#line 483 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 483 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-7].string), FUNC_PROPSET, (yyvsp[-10].uint), (yyvsp[-5].arg_decl), (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2937 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2937 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 180: /* FunctionDecl: Storage_opt tSUB Identifier StSep BodyStatements tEND tSUB  */
-#line 487 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 487 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-4].string), FUNC_SUB, (yyvsp[-6].uint), NULL, (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2943 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2943 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 181: /* FunctionDecl: Storage_opt tSUB Identifier ArgumentsDecl Nl_opt BodyStatements tEND tSUB  */
-#line 489 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 489 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-5].string), FUNC_SUB, (yyvsp[-7].uint), (yyvsp[-4].arg_decl), (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2949 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2949 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 182: /* FunctionDecl: Storage_opt tFUNCTION Identifier StSep BodyStatements tEND tFUNCTION  */
-#line 491 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 491 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-4].string), FUNC_FUNCTION, (yyvsp[-6].uint), NULL, (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2955 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2955 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 183: /* FunctionDecl: Storage_opt tFUNCTION Identifier ArgumentsDecl Nl_opt BodyStatements tEND tFUNCTION  */
-#line 493 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 493 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.func_decl) = new_function_decl(ctx, (yyvsp[-5].string), FUNC_FUNCTION, (yyvsp[-7].uint), (yyvsp[-4].arg_decl), (yyvsp[-2].statement)); CHECK_ERROR; }
-#line 2961 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2961 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 184: /* Storage_opt: %empty  */
-#line 496 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 496 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = 0; }
-#line 2967 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2967 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 185: /* Storage_opt: Storage  */
-#line 497 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 497 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = (yyvsp[0].uint); }
-#line 2973 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2973 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 186: /* Storage: tPUBLIC tDEFAULT  */
-#line 500 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 500 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = STORAGE_IS_DEFAULT; }
-#line 2979 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2979 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 187: /* Storage: tPUBLIC  */
-#line 501 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 501 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = 0; }
-#line 2985 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2985 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 188: /* Storage: tPRIVATE  */
-#line 502 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 502 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                     { (yyval.uint) = STORAGE_IS_PRIVATE; }
-#line 2991 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2991 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 189: /* ArgumentsDecl_opt: %empty  */
-#line 505 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 505 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = 0; }
-#line 2997 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 2997 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 190: /* ArgumentsDecl_opt: ArgumentsDecl  */
-#line 506 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 506 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = (yyvsp[0].arg_decl); }
-#line 3003 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3003 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 191: /* ArgumentsDecl: tEMPTYBRACKETS  */
-#line 509 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 509 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = NULL; }
-#line 3009 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3009 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 192: /* ArgumentsDecl: '(' ArgumentDeclList ')'  */
-#line 510 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 510 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = (yyvsp[-1].arg_decl); }
-#line 3015 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3015 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 193: /* ArgumentDeclList: ArgumentDecl  */
-#line 513 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 513 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = (yyvsp[0].arg_decl); }
-#line 3021 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3021 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 194: /* ArgumentDeclList: ArgumentDecl ',' ArgumentDeclList  */
-#line 514 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 514 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyvsp[-2].arg_decl)->next = (yyvsp[0].arg_decl); (yyval.arg_decl) = (yyvsp[-2].arg_decl); }
-#line 3027 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3027 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 195: /* ArgumentDecl: Identifier EmptyBrackets_opt  */
-#line 517 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 517 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = new_argument_decl(ctx, (yyvsp[-1].string), TRUE); }
-#line 3033 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3033 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 196: /* ArgumentDecl: tBYREF Identifier EmptyBrackets_opt  */
-#line 518 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 518 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = new_argument_decl(ctx, (yyvsp[-1].string), TRUE); }
-#line 3039 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3039 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 197: /* ArgumentDecl: tBYVAL Identifier EmptyBrackets_opt  */
-#line 519 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 519 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                                                 { (yyval.arg_decl) = new_argument_decl(ctx, (yyvsp[-1].string), FALSE); }
-#line 3045 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3045 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 198: /* MemberIdentifier: tIdentifier  */
-#line 523 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 523 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { (yyval.string) = (yyvsp[0].string); }
-#line 3051 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3051 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 199: /* MemberIdentifier: tERROR  */
-#line 524 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 524 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3057 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3057 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 200: /* MemberIdentifier: tEXPLICIT  */
-#line 525 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 525 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3063 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3063 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 201: /* MemberIdentifier: tSTEP  */
-#line 526 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 526 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3069 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3069 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 202: /* Identifier: tIdentifier  */
-#line 529 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 529 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { (yyval.string) = (yyvsp[0].string); }
-#line 3075 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3075 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 203: /* Identifier: tDEFAULT  */
-#line 530 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 530 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3081 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3081 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 204: /* Identifier: tERROR  */
-#line 531 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 531 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3087 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3087 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 205: /* Identifier: tEXPLICIT  */
-#line 532 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 532 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3093 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3093 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 206: /* Identifier: tPROPERTY  */
-#line 533 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 533 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3099 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3099 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
   case 207: /* Identifier: tSTEP  */
-#line 534 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 534 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
                      { ctx->last_token = tIdentifier; (yyval.string) = (yyvsp[0].string); }
-#line 3105 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3105 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
     break;
 
 
-#line 3109 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.c"
+#line 3109 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.c"
 
       default: break;
     }
@@ -3303,7 +3303,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 551 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 551 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
 
 
 static int parser_error(unsigned *loc, parser_ctx_t *ctx, const char *str)
