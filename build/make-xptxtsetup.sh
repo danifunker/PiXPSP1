@@ -192,6 +192,34 @@ for g in $(grep -i "InprocServer32.*\"ads\(nw\|nds\)\.dll\"" $O/hivecls.inf | gr
 sed -i -e "/^\(NWCOMPAT\|NDS\)_\(NAMESPACE\|PROVIDER\)_OBJECT=/d" $O/hivecls.inf
 sed -i -e "/SOFTWARE.Microsoft.ADs.Providers.\(NWCOMPAT\|NDS\)\"/d" $O/hivesft.inf
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+    # (the registry of the x86 programs, as makefile.inc makes it on a 64-bit platform: hivcls32.inf and
+    # hivsft32.inf, the class and software hives by product and then the x86 platform, their keys moved
+    # under Wow6432Node by hive32.pl of setupinfs; text setup adds them after the others ([HiveInfs.Fresh],
+    # the lines marked 6 of txtsetup.inx and layout.inx, which the filter of the 32-bit platform r drops).
+    # Without them the 32-bit view of the classes was all but empty, and the WOW64 registry code of XP, which
+    # copies the values of a key an x86 program created over those of its 64-bit twin when the key is
+    # closed, emptied the 64-bit one: the x86 query.dll, which setupqry.dll registers after every change of
+    # the optional components, took the file type from .exe, .cpl, .bat and 106 more (card 22, 2026-12-17).)
+    for h in hivecls hivesft; do
+        n=hiv${h#hive}32
+        filt $T/$h.tmp1 $T/$n.tmp2 w
+        filt $T/$n.tmp2 $T/$n.tmp3 i
+        perl $S/hive32.pl -input=$T/$n.tmp3 -output=$T/$n.tmp4 && [ -s $T/$n.tmp4 ] || { echo "hive32.pl: $n.inf was not made"; exit 1; }
+        sed -e "s/TOK_BLDNUMSTR/${X:0:2},${X:2:2}/g" -e "s/TOK_BUILDNUM/$B/g" -e "s/TOK_FULLQFE/.$Q/g" -e "s/TOK_QFE/$Q/g" \
+            -e "s/TOK_MAJOR_NUM/$J/g" -e "s/TOK_MINOR_NUM/$N/g" $T/$n.tmp4 > $O/$n.inf
+    done
+    for g in $(grep -i "InprocServer32.*\"ads\(nw\|nds\)\.dll\"" $O/hivcls32.inf | grep -o "{[0-9a-fA-F-]*}" | sort -u); do sed -i "/$g/d" $O/hivcls32.inf; done
+    grep -q "^AddReg = hivcls32.inf,AddReg" $O/txtsetup.sif ||
+        sed -i -e "s/^\(AddReg = hiveusd\.inf,AddReg\)\(\r*\)$/\1\2\nAddReg = hivsft32.inf,AddReg\2\nAddReg = hivcls32.inf,AddReg\2/" $O/txtsetup.sif
+    for f in txtsetup.sif layout.inf; do
+        grep -q "^hivcls32.inf " $O/$f ||
+            sed -i -e "s/^\(hivecls\.inf  = 1,,,,,,_x,,3,3\)\(\r*\)$/\1\2\nhivcls32.inf  = 1,,,,,,_x,,3,3\2\nhivsft32.inf  = 1,,,,,,_x,,3,3\2/" $O/$f
+    done
+    [ "$(grep -c "^AddReg = hivcls32.inf,AddReg" $O/txtsetup.sif)" = 2 ] && grep -q "^hivsft32.inf " $O/txtsetup.sif && grep -q "^hivsft32.inf " $O/layout.inf ||
+        { echo "hivcls32.inf and hivsft32.inf were not entered in txtsetup.sif and layout.inf"; exit 1; }
+    echo "   wrote obj/xp/setup/hivcls32.inf ($(wc -l < $O/hivcls32.inf) lines), hivsft32.inf ($(wc -l < $O/hivsft32.inf) lines)"
+fi
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # (the base drivers of the ARM64 port in the registry of a new system: drivers\inf\arm64\hivesys.add and
     # hivesft.add, lines of [AddReg] of the two hive INFs. The Pi sound driver
     # keeps names of its own in Drivers32: the lines of hivesft.inx that give it wave, midi, aux and mixer,
