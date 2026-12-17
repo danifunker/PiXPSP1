@@ -1673,6 +1673,14 @@ ds/security/csps/gemsafe/gpkcsp
 ds/security/services/smartcrd/server/scredir
 multimedia/dshow/filters.ks/vbisurf
 multimedia/directx/dinput/diconfig/daytona
+multimedia/directx/dplay/dvoice/guids
+multimedia/directx/dplay/dvoice/dxvutils
+multimedia/directx/dplay/dvoice/codecs/dpvcplib
+multimedia/directx/dplay/dvoice/dpvxlib
+multimedia/directx/dplay/dvoice/dxvtlib/daytona
+multimedia/directx/dplay/dvoice/dxvoice/daytona
+multimedia/directx/dplay/dvoice/dxvt/daytona
+multimedia/directx/dplay/dvoice/dxvhelp/daytona
 multimedia/directx/dplay/dvoice/codecs/dpvacm/daytona
 multimedia/directx/dsound/dsdmo/daytona
 multimedia/directx/dxvb/dx8vb/daytona
@@ -1843,7 +1851,6 @@ enduser/stuff/hh
 enduser/stuff/hhctrl/hhctrlui
 enduser/stuff/hhsetup
 drivers/wdm/input/hiddll
-enduser/stuff/hlink
 shell/themes/themedir/shellstyle/homestead
 windows/core/ntgdi/halftone/htui
 net/tcpip/apis/icmp

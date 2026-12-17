@@ -174,7 +174,7 @@ ntsrc() {
 # -EHsc).
 ntcc() {
     local o=$1 s=$2 st=-FI$K/inc/stcrt.h a=() x; shift 2
-    case " $* " in *" -D_MT "*|*" -D_MT="*) st= ;; esac
+    case " $* " in *" -D_MT "*|*" -D_MT="*|*" /D_MT "*|*" /D_MT="*) st= ;; esac   # (/D_MT: dxvoice's sources.inc writes it so)
     for x in "$@"; do case $x in -GX|/GX) a+=(-EHa) ;; *) a+=("$x") ;; esac; done
     local b=(); for x in "${a[@]}"; do [ "$x" = -EHa ] || b+=("$x"); done
     if ! cl $CLOPTS $st $COMPILER_WARNINGS "${a[@]}" -Fo$o "$s" > $o.err 2>&1; then

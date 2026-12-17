@@ -1,0 +1,7 @@
+#ntdiff nt/multimedia/directx/dplay/dvoice/guids/guids.cpp
+#sha256 a256a3db375afecbb224e024cd4d2330fefd773bba5d371f1445901df02accc4
+#crlf
+=1 1 11
++// (PiXP: no dpvvox.h: the Voxware codecs, dpvvox.dll, are not in the source tree; the header defines
++// the class identifier of that provider alone)
+=1 13 1

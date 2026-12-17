@@ -24,3 +24,9 @@ dlls/wshom.ocx
 # not a file of Windows XP, added beside it)
 dlls/scrobj
 dlls/xmllite
+# (hlink.dll: the hyperlink object. The XP tree has only enduser\stuff\hlink, a DLL of the exports with no
+# object and no DllRegisterServer, which setup then could not register; no other tree has it.
+# dispex.dll: the proxies and stubs of IDispatchEx; msscript.ocx: the Script Control: in no tree.)
+dlls/hlink
+dlls/dispex
+dlls/msscript.ocx
