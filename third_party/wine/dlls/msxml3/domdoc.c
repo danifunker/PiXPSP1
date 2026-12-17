@@ -2186,7 +2186,7 @@ static HRESULT domdoc_load_moniker(domdoc *This, IMoniker *mon)
     return detach_bsc(bsc);
 }
 
-static HRESULT WINAPI domdoc_load(
+static HRESULT WINAPI domdoc_do_load(
     IXMLDOMDocument3 *iface,
     VARIANT source,
     VARIANT_BOOL* isSuccessful )
@@ -2357,6 +2357,43 @@ static HRESULT WINAPI domdoc_load(
     return hr;
 }
 
+
+/* PiXP: the handler given to put_onreadystatechange is called when a load has ended. Microsoft's
+ * parser calls it at each change of readyState; here a load from a file or a string is complete when
+ * load() returns (get_readyState below always says so), so the one call that matters is made, the
+ * one a caller waits for. Without it the Help and Support service of XP (pchealth\core\mpc_common\
+ * xmlutil.cpp, AsyncXMLParser: put_onreadystatechange, put_async, load, then a wait for the handler to
+ * see readyState 4) waited out its time limit on every XML file it read, with its lock held. */
+static void domdoc_fire_readystatechange(domdoc *This)
+{
+    IDispatch *disp = This->events[EVENTID_READYSTATECHANGE];
+    DISPPARAMS params = { NULL, NULL, 0, 0 };
+    VARIANT res;
+
+    if (!disp) return;
+
+    IDispatch_AddRef(disp);
+    VariantInit(&res);
+    IDispatch_Invoke(disp, DISPID_VALUE, &IID_NULL, LOCALE_USER_DEFAULT, DISPATCH_METHOD, &params, &res, NULL, NULL);
+    VariantClear(&res);
+    IDispatch_Release(disp);
+}
+
+static HRESULT WINAPI domdoc_load(
+    IXMLDOMDocument3 *iface,
+    VARIANT source,
+    VARIANT_BOOL* isSuccessful )
+{
+    domdoc *This = impl_from_IXMLDOMDocument3( iface );
+    HRESULT hr;
+
+    IXMLDOMDocument3_AddRef(iface);
+    hr = domdoc_do_load(iface, source, isSuccessful);
+    if (hr != E_POINTER && hr != E_INVALIDARG)
+        domdoc_fire_readystatechange(This);
+    IXMLDOMDocument3_Release(iface);
+    return hr;
+}
 
 static HRESULT WINAPI domdoc_get_readyState(
     IXMLDOMDocument3 *iface,
