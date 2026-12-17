@@ -42,4 +42,13 @@
 =1 1171 1 -6 @@:@i:
 =1 1172 1
 =1 1173 1 -6 @@:@i:
-=1 1174 92
+=1 1174 5
++; PiXP: the COM+ Event System (es.dll). XP registers it from the COM+ setup (comsetup.dll), which the port
++; does not have; unregistered, CLSID_CEventSystem could not be created, and the Volume Shadow Copy event class
++; and every writer logged "CoCreateInstance 0x80040154" (eventcls.dll right below needs it at its own registration).
++11,,es.dll,1
++; PiXP: the WMI provider host once more, by its own switch. wbemoc.inf names it for registration, yet after an
++; installation its class {73E709EA-...} was not registered and every query that needs a provider failed with
++; "Class not registered" (wmic os get caption); "wmiprvse /regserver" by hand set it right.
++11,wbem,wmiprvse.exe,,,"/RegServer"
+=1 1179 87

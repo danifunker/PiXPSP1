@@ -63,6 +63,29 @@ and `nt32.h`, which the thunk tools generate); `whnt32` and `cpu` stop in pass 0
 | W6 | The x86 side of the system: `SysWOW64`, file and registry redirection, CreateProcess both ways, setup. XP's WOW64 does not run the x86 DLLs of the x86 CD as they are: it has its own builds of about a dozen (`wow6432` directories of the tree: ntdll, kernel32, user32, gdi32, imm32, lpk, rpcrt4, secur32, comctl32 v6, the keyboard layouts), compiled for x86 with `BUILD_WOW6432`, which talk to the 64-bit csrss and LSA through wow64.dll. **The user chose to build them from the tree (2026-12-16).** Done that night: `build/get-msvc-x86.sh` fetched the x86 compiler and MASM of the same Visual C++; a third mirror, `pixp-build/work86/RASPI` (obj on BigDisk/pixp-build86), is an x86 build (`arch.sh`, `msvc.sh`: PIXP_ARCH=x86, the tree's own i386 makefile settings, `ml` for the .asm sources, the calling convention of i386mk.inc). `base/ntos/rtl/wow6432` builds (82 sources, rtl.lib). `base/ntdll/wow6432`: 34 sources compile; open: `emf386.asm` ("segment attributes cannot change: Alignment" from the assembler of today), sources the first pass did not make (the system call stubs of gensrv), then the link. After ntdll: kernel32, user32, gdi32 and the rest of the list; the other x86 DLLs from the CD. | started |
 | W7 | COM between x86 and ARM64 processes, installers, what programs turn up. | todo |
 
+## 2026-12-16, evening: the list of the day (card 18)
+
+Everything below was seen in QEMU only (the virt guest, or a system installed on the emulated Pi 4 from an unattended copy of the card). Card 18 itself, built after the last three fixes, was not installed.
+
+| Item | State | What |
+|---|---|---|
+| cscript / wscript | works | Wine's, with scrrun.dll and wshom.ocx; `tools/wine/wshtest.vbs` passes. cscript was the windowed host until the build passed EXTRADEFS. |
+| Script components (.wsc) | open | scrobj.dll and xmllite.dll of Wine are built and on the card, the file type is registered; `regsvr32 cmdlib.wsc` still ends with 4 and XP's eventquery.vbs cannot include CmdLib.Wsc. |
+| Services console header | fixed | jscript had no "JScript Author" object, so MSHTML set no expression() of a style sheet. |
+| FTP site properties | fixed | MFC's ambient cache was 4 bytes off the 64-bit QACONTAINER. |
+| Sysprep | works with an answer file | no re-arm message; the wizard runs to the product key page; with sysprep.inf mini-setup completes to the logon screen. |
+| Growing the system volume | works | `tools/tests/grow.c`: IOCTL_DISK_GROW_PARTITION and FSCTL_EXTEND_VOLUME on the running system's own NTFS volume (a logical drive: the container grew too), 7.4 GB to 16 GB. To become a boot-time program that Sysprep arms. The backup boot sector is to be rechecked after a clean shutdown. |
+| Catalogs | done | ntprint.cat and nt5iis.cat are of their own files (58 and 315). |
+| Processors in GUI setup | built | KeRegisteredProcessors 4 on the ARM ports; not measured (the host was busy during the one installation). |
+| x86 user32 | done | the ARM64 user32 is based at 1E9E00000; user32's extra DLLs were delay-loaded all along. |
+| SysWOW64 by setup | works | a plain installation fills it; x86 Notepad runs themed afterwards. |
+| Volume Shadow Copy errors | cause fixed in setup | CLSID_CEventSystem was not registered (es.dll: XP registers it from COM+ setup); by hand `regsvr32 es.dll` and starting the service made it creatable. Setup registers it now. The COM+ catalog itself is still not there. |
+| WMI | works after registration | the provider host's class was not registered after setup; after `wmiprvse /regserver`, `wmic os get caption,version` answers. Setup runs that switch now. Open: `wmic cpu get name` ("Invalid XML content", a control character in the name); mofcomp at setup time gets E_NOINTERFACE opening namespaces. |
+| stdole2.tlb | fixed | on the card but marked "not copied" (it was put after the copy list was made), so never in system32. |
+| Help and Support Center | open | helpsvc runs, files and database are there; helpctr.exe ends with code 0 and no window, also with stdole2.tlb in place. |
+| ScummVM | fixed 2026-12-15 | the run-time's dynamic_cast with virtual bases; launcher seen, no game started. |
+| Unexplained | open | one virt guest run fell about 12 minutes behind the host over 18 minutes, then ran on time. |
+
 ## Build 3: the larger XP components, and what the boards turned up
 
 | # | Item | What it takes | State |
