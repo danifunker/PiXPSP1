@@ -366,6 +366,15 @@ BOOL WINAPI DllMain(HINSTANCE hInstDLL, DWORD fdwReason, LPVOID reserved)
     case DLL_PROCESS_ATTACH:
         xmlInitParser();
 
+        /* PiXP: names Microsoft's parser takes for UTF-16 and libxml2 does not know. A document made with
+         * <?xml version="1.0" encoding="unicode"?> could not be saved (xmlSaveToIO: no such encoding) nor
+         * loaded again; XP's Help and Support service writes every one of its configuration files so
+         * (pchealth\core: MPC::XmlUtil::New, szEncoding = L"unicode"), and gave up its database when the
+         * first, sereg.xml, came out empty. */
+        xmlAddEncodingAlias("UTF-16", "UNICODE");
+        xmlAddEncodingAlias("UTF-16", "UNICODEFFFE");
+        xmlAddEncodingAlias("UTF-16", "UCS-2");
+
         /* Set the default indent character to a single tab,
            for this thread and as default for new threads */
         xmlTreeIndentString = "\t";
