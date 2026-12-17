@@ -1,7 +1,13 @@
 #ntdiff nt/mergedcomponents/setupinfs/hivesys.inx
 #sha256 e1bd905bcdad38bf15a3c52fbdf600a4e40ffbb709268ae09ea84e1f5cbb282e
 #crlf
-=1 1 247
+=1 1 10
++; (PiXP: how long the service controller waits for a service process to answer a start request; the
++; default is 30 seconds. On the boards, and during GUI setup above all, the first start of a service
++; host took longer: the WMI service was marked as not started while it ran, every later start of it
++; ended at once, and setup spent most of an hour retrying its 104 connections to it.)
++HKLM,"SYSTEM\CurrentControlSet\Control","ServicesPipeTimeout",0x00010001,180000
+=1 11 237
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#scsiadapter",Service,0x00000000,bcmemmc
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#scsiadapter",ClassGUID,0x00000000,{4D36E97B-E325-11CE-BFC1-08002BE10318}
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc\Parameters\PnpInterface","0",0x00010001,1

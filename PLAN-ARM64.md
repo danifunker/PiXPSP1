@@ -63,6 +63,21 @@ and `nt32.h`, which the thunk tools generate); `whnt32` and `cpu` stop in pass 0
 | W6 | The x86 side of the system: `SysWOW64`, file and registry redirection, CreateProcess both ways, setup. XP's WOW64 does not run the x86 DLLs of the x86 CD as they are: it has its own builds of about a dozen (`wow6432` directories of the tree: ntdll, kernel32, user32, gdi32, imm32, lpk, rpcrt4, secur32, comctl32 v6, the keyboard layouts), compiled for x86 with `BUILD_WOW6432`, which talk to the 64-bit csrss and LSA through wow64.dll. **The user chose to build them from the tree (2026-12-16).** Done that night: `build/get-msvc-x86.sh` fetched the x86 compiler and MASM of the same Visual C++; a third mirror, `pixp-build/work86/RASPI` (obj on BigDisk/pixp-build86), is an x86 build (`arch.sh`, `msvc.sh`: PIXP_ARCH=x86, the tree's own i386 makefile settings, `ml` for the .asm sources, the calling convention of i386mk.inc). `base/ntos/rtl/wow6432` builds (82 sources, rtl.lib). `base/ntdll/wow6432`: 34 sources compile; open: `emf386.asm` ("segment attributes cannot change: Alignment" from the assembler of today), sources the first pass did not make (the system call stubs of gensrv), then the link. After ntdll: kernel32, user32, gdi32 and the rest of the list; the other x86 DLLs from the CD. | started |
 | W7 | COM between x86 and ARM64 processes, installers, what programs turn up. | todo |
 
+## 2026-12-17, morning: the full installation of card 20 (emulated Pi 4)
+
+8,299 s in all (text 608 s, GUI 7,077 s, first start 578 s) against 4,885 s for the card of 2026-12-16; builds ran on the host beside it.
+
+| Seen on the installed system | State |
+|---|---|
+| Themes, Event System, Server, WMI services | running; desktop themed; 4 processors; SysWOW64 filled |
+| GUI setup, "Completing installation" | 50 minutes in one step: wbemupgd's MOF compilation made 104 connections to WMI, each failing with 80080005 after 30 s. System log: DCOM 1053 starting winmgmt (the service did not answer its start request in 30 s). The service thread ran on, the controller held it for stopped, each later start found "an existing copy" and ended (its state read from the running system: handles of the second start in g_ProgRes, the first thread waiting on the old ones). The same 1053 is in the log of the earlier installation; there the connections failed at once (E_NOINTERFACE, the oleaut32 fault), so nobody waited. In the tree, not yet tried: ServicesPipeTimeout 180 s (hivesys.inx). |
+| `wmic os get caption` after setup | "Class not registered": the provider host's class is not registered although wbemoc.inf and syssetup.inf both run `wmiprvse /RegServer`; by hand afterwards it registers and wmic answers (os, cpu). Probably the same WMI state at setup time; to be seen with the timeout. |
+| Help and Support | the service now processes its packages (msxml3 fix) and fails on one, MS_RemoteAssistance: "RegisterSupportChannel on SAF file failed" 80004005, which marks the database bad. XP leaves that package out on 64-bit by `#ifndef WIN64`; the port defines `_WIN64` only. In the tree (installeddatabasestore.cpp), built, not yet seen to open: the database of this installation was already marked. |
+| `regsvr32 cmdlib.wsc` | still 4 with the new scrobj.dll (package, comment, resource): open |
+| setuperr.log | 61 modules not registered: 52 are built in neither port (list in the session: DirectPlay voice, DirectShow capture/DVD, dxtrans, Removable Storage, odbcconf, imapi, Agent, Jet, WM/DRM, VB run-times...), dx8vb.dll is built for 32-bit only, 8 are built and fail: diactfrm, dsdmo, dxtmsft, dpvacm (a DLL they need is not on the card), userenv (80080005, WMI), swprv (8000ffff), activeds (80040154), hlink (no DllRegisterServer). Next batch (user, 2026-12-17). |
+
+Do not use cards 18 (services), 19 (never installed; boot sector copy one sector early when grown) or 20 (the 50-minute step, WMI not registered).
+
 ## 2026-12-17, night: card 18 undone, then wmic, growing, Help, video (cards 19, 20)
 
 Seen in QEMU (emulated Pi 4) on an installed system patched file by file, unless a full installation is named.
