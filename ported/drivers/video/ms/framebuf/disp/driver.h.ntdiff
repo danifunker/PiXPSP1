@@ -3,7 +3,9 @@
 #crlf
 =1 1 53
 +#if defined(_ARM_) || defined(_ARM64_)
-+    PBYTE   pjShadow;                   // PiXP: the bits of the screen surface, in system memory (shadow.c)
++    PBYTE   pjShadow;                   // PiXP: the bits of the shadow of the screen, in system memory (shadow.c)
++    HSURF   hsurfShadow;                // the bitmap of GDI over them, which the drawing calls draw in
++    SURFOBJ *psoShadow;                 // and that bitmap locked
 +    BOOL    bShadowOnScreen;            // the shadow is copied to the frame buffer as it is drawn in
 +#endif
 =1 54 11
@@ -19,6 +21,7 @@
 +                      HOOK_ALPHABLEND | HOOK_GRADIENTFILL)
 +
 +BOOL bShadowEnable(PPDEV);
++BOOL bShadowSurface(PPDEV, SIZEL, ULONG);
 +VOID vShadowDisable(PPDEV);
 +VOID vShadowUpdate(PPDEV, RECTL *, CLIPOBJ *);
 +

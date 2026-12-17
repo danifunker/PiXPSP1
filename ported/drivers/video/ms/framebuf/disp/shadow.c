@@ -14,10 +14,21 @@ Abstract:
     read goes to the memory itself, and GDI reads the screen all the time: a scroll, a window dragged
     with its contents, the blending and the raster operations of the themes, the pointer.
 
-    With the shadow, the bits of the screen surface are a buffer in system memory, cached like any
-    other. Every drawing call is hooked, handed to GDI's own routine, which draws in the shadow, and
-    the rectangle the call could have changed is then copied to the frame buffer, row by row: the
-    frame buffer is only ever written. The screen is read from the shadow.
+    With the shadow, the screen surface is a device surface whose bits GDI cannot reach, and beside it
+    there is a bitmap of GDI over a buffer in system memory, cached like any other: the shadow. Every
+    drawing call is hooked and handed to GDI's own routine with the shadow bitmap in the place of the
+    screen, and the rectangle the call could have changed is then copied to the frame buffer, row by
+    row: the frame buffer is only ever written. The screen is read from the shadow. (This is how GDI's
+    own panning layer is made, gre\panning.cxx.)
+
+    The first version gave the screen surface itself the shadow as its bits. GDI then drew smoothed
+    text past the driver: for a device that does not render it (no GCAPS_GRAY16), and for ClearType
+    always, GreExtTextOutW calls EngTextOut and not DrvTextOut, and EngTextOut draws straight into a
+    surface whose bits it has. That text was in the shadow and never on the screen, until something
+    else copied the place: the title of every caption win32k draws itself (console windows, windows
+    without a theme) was missing until the window was moved (card 22, 2026-12-17). With no bits to
+    reach, EngTextOut renders such text in a buffer of its own and gives it to DrvCopyBits or
+    DrvBitBlt, which are hooked.
 
     Written for the port; MIT licence, LICENSE at the top of the repository.
 
@@ -42,6 +53,8 @@ BOOL bShadowEnable(PPDEV ppdev)
     ULONG cj;
 
     ppdev->pjShadow = NULL;
+    ppdev->hsurfShadow = (HSURF) 0;
+    ppdev->psoShadow = NULL;
     ppdev->bShadowOnScreen = FALSE;
 
     if (ppdev->lDeltaScreen <= 0 || ppdev->cyScreen == 0 ||
@@ -69,11 +82,58 @@ VOID vShadowDisable(PPDEV ppdev)
 {
     ppdev->bShadowOnScreen = FALSE;
 
+    if (ppdev->psoShadow != NULL)
+    {
+        EngUnlockSurface(ppdev->psoShadow);
+        ppdev->psoShadow = NULL;
+    }
+
+    if (ppdev->hsurfShadow != (HSURF) 0)
+    {
+        EngDeleteSurface(ppdev->hsurfShadow);
+        ppdev->hsurfShadow = (HSURF) 0;
+    }
+
     if (ppdev->pjShadow != NULL)
     {
         EngFreeMem(ppdev->pjShadow);
         ppdev->pjShadow = NULL;
     }
+}
+
+/******************************Public*Routine******************************\
+* bShadowSurface
+*
+* Makes the bitmap of GDI over the shadow, top down and of the format of the
+* screen, belonging to the device (its palette and its colours are the
+* screen's), and locks it for the drawing calls. Called once the device has
+* its surface.
+\**************************************************************************/
+
+BOOL bShadowSurface(PPDEV ppdev, SIZEL sizl, ULONG iFormat)
+{
+    if (ppdev->pjShadow == NULL)
+    {
+        return(FALSE);
+    }
+
+    ppdev->hsurfShadow = (HSURF) EngCreateBitmap(sizl, ppdev->lDeltaScreen, iFormat, BMF_TOPDOWN, ppdev->pjShadow);
+
+    if (ppdev->hsurfShadow == (HSURF) 0)
+    {
+        DISPDBG((0, "DISP bShadowSurface: no bitmap for the shadow\n"));
+        return(FALSE);
+    }
+
+    if (!EngAssociateSurface(ppdev->hsurfShadow, ppdev->hdevEng, 0))
+    {
+        DISPDBG((0, "DISP bShadowSurface: the shadow was not associated with the device\n"));
+        return(FALSE);
+    }
+
+    ppdev->psoShadow = EngLockSurface(ppdev->hsurfShadow);
+
+    return(ppdev->psoShadow != NULL);
 }
 
 /******************************Public*Routine******************************\
@@ -162,6 +222,18 @@ static PPDEV ppdevScreen(SURFOBJ *pso)
 }
 
 //
+// The surface GDI draws in or reads for a surface of a drawing call: the shadow
+// bitmap for the screen, the surface itself for any other.
+//
+
+static SURFOBJ *psoBits(SURFOBJ *pso)
+{
+    PPDEV ppdev = ppdevScreen(pso);
+
+    return((ppdev != NULL && ppdev->psoShadow != NULL) ? ppdev->psoShadow : pso);
+}
+
+//
 // The rectangle a path can draw in: its bounds, a pel more on each side for
 // the rounding and a cosmetic line. A geometric line has a width in the units
 // of its transform: the whole of the clipping bounds, or of the screen, then.
@@ -204,7 +276,7 @@ ROP4      rop4)
     PPDEV ppdev = ppdevScreen(psoTrg);
     BOOL  b;
 
-    b = EngBitBlt(psoTrg, psoSrc, psoMask, pco, pxlo, prclTrg, pptlSrc, pptlMask, pbo, pptlBrush, rop4);
+    b = EngBitBlt(psoBits(psoTrg), psoBits(psoSrc), psoMask, pco, pxlo, prclTrg, pptlSrc, pptlMask, pbo, pptlBrush, rop4);
 
     if (ppdev != NULL)
     {
@@ -225,7 +297,7 @@ POINTL   *pptlSrc)
     PPDEV ppdev = ppdevScreen(psoDest);
     BOOL  b;
 
-    b = EngCopyBits(psoDest, psoSrc, pco, pxlo, prclDest, pptlSrc);
+    b = EngCopyBits(psoBits(psoDest), psoBits(psoSrc), pco, pxlo, prclDest, pptlSrc);
 
     if (ppdev != NULL)
     {
@@ -251,7 +323,7 @@ ULONG            iMode)
     PPDEV ppdev = ppdevScreen(psoDest);
     BOOL  b;
 
-    b = EngStretchBlt(psoDest, psoSrc, psoMask, pco, pxlo, pca, pptlHTOrg, prclDest, prclSrc, pptlMask, iMode);
+    b = EngStretchBlt(psoBits(psoDest), psoBits(psoSrc), psoMask, pco, pxlo, pca, pptlHTOrg, prclDest, prclSrc, pptlMask, iMode);
 
     if (ppdev != NULL)
     {
@@ -279,7 +351,7 @@ DWORD            rop4)
     PPDEV ppdev = ppdevScreen(psoDest);
     BOOL  b;
 
-    b = EngStretchBltROP(psoDest, psoSrc, psoMask, pco, pxlo, pca, pptlHTOrg, prclDest, prclSrc, pptlMask, iMode, pbo, rop4);
+    b = EngStretchBltROP(psoBits(psoDest), psoBits(psoSrc), psoMask, pco, pxlo, pca, pptlHTOrg, prclDest, prclSrc, pptlMask, iMode, pbo, rop4);
 
     if (ppdev != NULL)
     {
@@ -308,7 +380,7 @@ ULONG            iMode)
     FIX   x[4], y[4];
     LONG  i;
 
-    b = EngPlgBlt(psoTrg, psoSrc, psoMsk, pco, pxlo, pca, pptlBrushOrg, pptfx, prcl, pptl, iMode);
+    b = EngPlgBlt(psoBits(psoTrg), psoBits(psoSrc), psoMsk, pco, pxlo, pca, pptlBrushOrg, pptfx, prcl, pptl, iMode);
 
     if (ppdev != NULL)
     {
@@ -368,7 +440,7 @@ MIX       mix)
     BOOL  b;
     RECTL rcl;
 
-    b = EngTextOut(pso, pstro, pfo, pco, prclExtra, prclOpaque, pboFore, pboOpaque, pptlOrg, mix);
+    b = EngTextOut(psoBits(pso), pstro, pfo, pco, prclExtra, prclOpaque, pboFore, pboOpaque, pptlOrg, mix);
 
     if (ppdev != NULL)
     {
@@ -409,7 +481,7 @@ MIX       mix)
     PPDEV ppdev = ppdevScreen(pso);
     BOOL  b;
 
-    b = EngPaint(pso, pco, pbo, pptlBrushOrg, mix);
+    b = EngPaint(psoBits(pso), pco, pbo, pptlBrushOrg, mix);
 
     if (ppdev != NULL)
     {
@@ -432,7 +504,7 @@ MIX        mix)
     PPDEV ppdev = ppdevScreen(pso);
     BOOL  b;
 
-    b = EngStrokePath(pso, ppo, pco, pxo, pbo, pptlBrushOrg, plineattrs, mix);
+    b = EngStrokePath(psoBits(pso), ppo, pco, pxo, pbo, pptlBrushOrg, plineattrs, mix);
 
     if (ppdev != NULL)
     {
@@ -454,7 +526,7 @@ FLONG     flOptions)
     PPDEV ppdev = ppdevScreen(pso);
     BOOL  b;
 
-    b = EngFillPath(pso, ppo, pco, pbo, pptlBrushOrg, mix, flOptions);
+    b = EngFillPath(psoBits(pso), ppo, pco, pbo, pptlBrushOrg, mix, flOptions);
 
     if (ppdev != NULL)
     {
@@ -479,7 +551,7 @@ FLONG      flOptions)
     PPDEV ppdev = ppdevScreen(pso);
     BOOL  b;
 
-    b = EngStrokeAndFillPath(pso, ppo, pco, pxo, pboStroke, plineattrs, pboFill, pptlBrushOrg, mixFill, flOptions);
+    b = EngStrokeAndFillPath(psoBits(pso), ppo, pco, pxo, pboStroke, plineattrs, pboFill, pptlBrushOrg, mixFill, flOptions);
 
     if (ppdev != NULL)
     {
@@ -504,7 +576,7 @@ MIX       mix)
     BOOL  b;
     RECTL rcl;
 
-    b = EngLineTo(pso, pco, pbo, x1, y1, x2, y2, prclBounds, mix);
+    b = EngLineTo(psoBits(pso), pco, pbo, x1, y1, x2, y2, prclBounds, mix);
 
     if (ppdev != NULL)
     {
@@ -532,7 +604,7 @@ ULONG     ulReserved)
     PPDEV ppdev = ppdevScreen(psoDst);
     BOOL  b;
 
-    b = EngTransparentBlt(psoDst, psoSrc, pco, pxlo, prclDst, prclSrc, iTransColor, ulReserved);
+    b = EngTransparentBlt(psoBits(psoDst), psoBits(psoSrc), pco, pxlo, prclDst, prclSrc, iTransColor, ulReserved);
 
     if (ppdev != NULL)
     {
@@ -554,7 +626,7 @@ BLENDOBJ *pBlendObj)
     PPDEV ppdev = ppdevScreen(psoDest);
     BOOL  b;
 
-    b = EngAlphaBlend(psoDest, psoSrc, pco, pxlo, prclDest, prclSrc, pBlendObj);
+    b = EngAlphaBlend(psoBits(psoDest), psoBits(psoSrc), pco, pxlo, prclDest, prclSrc, pBlendObj);
 
     if (ppdev != NULL)
     {
@@ -579,7 +651,7 @@ ULONG      ulMode)
     PPDEV ppdev = ppdevScreen(psoDest);
     BOOL  b;
 
-    b = EngGradientFill(psoDest, pco, pxlo, pVertex, nVertex, pMesh, nMesh, prclExtents, pptlDitherOrg, ulMode);
+    b = EngGradientFill(psoBits(psoDest), pco, pxlo, pVertex, nVertex, pMesh, nMesh, prclExtents, pptlDitherOrg, ulMode);
 
     if (ppdev != NULL)
     {
