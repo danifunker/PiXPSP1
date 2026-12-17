@@ -63,6 +63,23 @@ for f in "$I"/*; do
     put "$f" "$b"; n=$((n + 1))
 done
 echo "a64txt: $n images of the build newer than the source"
+# (and the images the build has made since that source was put together, which it has no copy of at all: each
+# that the copy list of setup names and that linked with nothing unresolved. Until card 22 a module built for
+# the first time reached no card until it was named below: dpvoice.dll, hlink.dll, qcap.dll were left behind)
+if [ -f "$W6/obj/xp/setup/txtsetup.sif" ]; then
+    tr -d '\r' < "$W6/obj/xp/setup/txtsetup.sif" | sed -n 's/^\([A-Za-z0-9_.-]*\)[ \t]*=.*/\1/p' | tr A-Z a-z | sort -u > "$T/copylist.names"
+    m=0
+    for f in "$I"/*; do
+        [ -f "$f" ] || continue
+        b=$(basename "$f" | tr A-Z a-z)
+        case $b in *.dll|*.exe|*.ocx|*.ax|*.cpl|*.sys|*.scr|*.drv|*.acm|*.tsp|*.ime) ;; *) continue ;; esac
+        [ ! -f "$S/$b" ] || continue
+        grep -qxF "$b" "$T/copylist.names" || continue
+        u="${f%.*}.unresolved"; [ ! -s "$u" ] || continue
+        put "$f" "$b"; m=$((m + 1)); echo "a64txt: new in the source: $b"
+    done
+    echo "a64txt: $m images of the build the source did not have"
+fi
 # the firmware, NVRAM and regulatory files of the wireless chips of the Pi, which bcmwlan.sys reads from
 # system32\drivers\BCMWLAN: files of the chip maker, not in this repository (WLANFW, by default those of
 # the NT 4.0 port, as build/make-xpsetupcard.sh takes them). Without them the copy list leaves them out and
