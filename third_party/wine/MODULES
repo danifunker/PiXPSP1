@@ -30,3 +30,7 @@ dlls/xmllite
 dlls/hlink
 dlls/dispex
 dlls/msscript.ocx
+# (qdvd.dll, the DVD graph builder, and qcap.dll, the capture graph builder, AVI multiplexer and file writer of
+# DirectShow: in no Microsoft tree. qcap's capture device is Video4Linux in Wine, a Unix side not built here.)
+dlls/qdvd libs/strmbase
+dlls/qcap libs/strmbase libs/strmiids

@@ -141,6 +141,8 @@ PARENT=$(mkvar PARENTSRC | tr -d " ")
 n=0
 for s in $SOURCES; do
     case $s in *.c) ;; *) continue ;; esac
+    # (a source of the Unix side of a module, "#pragma makedep unix": v4l.c of qcap; tools/wine/winecompat-unix.c)
+    ! grep -q "^#pragma makedep unix" $D/$s 2>/dev/null || continue
     [ -z "$ONLY" ] || case " $ONLY " in *" $s "*) ;; *) continue ;; esac
     # (a source that is assembly written for GNU C inside C: the same for the assembler of Microsoft,
     # tools/wine/asm/MODULE/SOURCE.asm, in its place: thunks.c of oleaut32)
@@ -163,7 +165,7 @@ DEFS=$DEFS0
 # (an external library of Wine, libs/..., without __WINESRC__, as its makefiles compile them: under it the headers
 # of Wine forbid what such a library uses, strncpy in xmlIO.c of libxml2; a part of a module of Wine compiled in,
 # dlls/gdi32/uniscribe, with it)
-for l in $XLIBS; do case $l in libs/*) DEFS=$(echo " $DEFS0 " | sed "s/ -D__WINESRC__ / /") ;; *) DEFS=$DEFS0 ;; esac; for s in $(cd $WS/$l && find . -name "*.c" | sed "s|^\./||" | sort); do [ -z "$ONLY" ] || case " $ONLY " in *" $l/$s "*) ;; *) continue ;; esac; mkdir -p $T/xl; cc $WS/$l/$s $T/xl/$(basename $l)_$(echo ${s%.c} | tr / _).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
+for l in $XLIBS; do case $l in libs/strmbase) DEFS=$DEFS0 ;; libs/*) DEFS=$(echo " $DEFS0 " | sed "s/ -D__WINESRC__ / /") ;; *) DEFS=$DEFS0 ;; esac; for s in $(cd $WS/$l && find . -name "*.c" | sed "s|^\./||" | sort); do [ -z "$ONLY" ] || case " $ONLY " in *" $l/$s "*) ;; *) continue ;; esac; mkdir -p $T/xl; cc $WS/$l/$s $T/xl/$(basename $l)_$(echo ${s%.c} | tr / _).obj && n=$((n + 1)) || fail=$((fail + 1)); done; done
 # (as a library, of which the linker takes what the module refers to, as the makefiles of Wine link it:
 # tomcrypt has algorithms rsaenh does not use, whose tests are not in the tree of Wine)
 DEFS=$DEFS0
