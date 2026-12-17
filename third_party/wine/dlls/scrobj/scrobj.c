@@ -68,6 +68,7 @@ struct scriptlet_member
     struct list entry;
     enum member_type type;
     WCHAR *name;
+    WCHAR *internal_name;   /* PiXP: internalName of a <property>: the variable of the script it is */
     union
     {
         struct list parameters;
@@ -155,6 +156,7 @@ struct object_member
             struct script_reference put;
         } property;
     } u;
+    BOOL variable;          /* PiXP: a property with no <get> or <put>: a global variable of the script (u.property.get) */
 };
 
 struct scriptlet_instance
@@ -829,12 +831,38 @@ static HRESULT lookup_object_properties(struct scriptlet_instance *object, struc
             if (FAILED(hres)) return hres;
             break;
         case MEMBER_PROPERTY:
+            if (!member->u.flags)
+            {
+                /* PiXP: no <get> and no <put>: the property is a global variable of the script, by its
+                 * internalName or its own name; the variable is made if the script did not declare it
+                 * (cmdlib.wsc: ScriptingHost is "WScript", which its script only uses). Wine looked
+                 * for get_ and put_ functions always and made no object of such a component. */
+                struct script_host *host;
+                BSTR var = SysAllocString(member->internal_name ? member->internal_name : member->name);
+
+                if (!var) return E_OUTOFMEMORY;
+                hres = E_FAIL;
+                LIST_FOR_EACH_ENTRY(host, &object->hosts, struct script_host, entry)
+                {
+                    hres = IDispatchEx_GetDispID(host->script_dispatch, var, fdexNameEnsure | fdexNameCaseInsensitive,
+                                                 &object->members[i].u.property.get.id);
+                    if (FAILED(hres)) continue;
+                    object->members[i].u.property.get.host = host;
+                    object->members[i].variable = TRUE;
+                    break;
+                }
+                SysFreeString(var);
+                if (FAILED(hres)) return hres;
+                break;
+            }
             len = wcslen(member->name);
             if (!(name = SysAllocStringLen(NULL, len + 4))) return E_OUTOFMEMORY;
             wcscpy(name, L"get_");
             wcscat(name, member->name);
-            hres = lookup_script_properties(object, name, &object->members[i].u.property.get);
-            if (SUCCEEDED(hres))
+            hres = S_OK;
+            if (member->u.flags & PROP_GETTER)
+                hres = lookup_script_properties(object, name, &object->members[i].u.property.get);
+            if (SUCCEEDED(hres) && (member->u.flags & PROP_SETTER))
             {
                 memcpy(name, L"put", 3 * sizeof(WCHAR));
                 hres = lookup_script_properties(object, name, &object->members[i].u.property.put);
@@ -1152,6 +1180,15 @@ static HRESULT WINAPI scriptlet_InvokeEx(IDispatchEx *iface, DISPID id, LCID lci
         return IDispatchEx_InvokeEx(member->u.method.host->script_dispatch, member->u.method.id, lcid,
                                     DISPATCH_METHOD, pdp, res, pei, caller);
     case MEMBER_PROPERTY:
+        if (member->variable)
+        {
+            /* PiXP: the variable of the script itself */
+            if (flags & (DISPATCH_PROPERTYPUT | DISPATCH_PROPERTYPUTREF))
+                return IDispatchEx_InvokeEx(member->u.property.get.host->script_dispatch, member->u.property.get.id, lcid,
+                                            flags & (DISPATCH_PROPERTYPUT | DISPATCH_PROPERTYPUTREF), pdp, res, pei, caller);
+            return IDispatchEx_InvokeEx(member->u.property.get.host->script_dispatch, member->u.property.get.id, lcid,
+                                        DISPATCH_PROPERTYGET, pdp, res, pei, caller);
+        }
         if (flags & DISPATCH_PROPERTYGET)
         {
             if (!member->u.property.get.host)
@@ -1637,12 +1674,26 @@ static HRESULT parse_scriptlet_public(struct scriptlet_factory *factory)
 
         if (!(member = malloc(sizeof(*member)))) return E_OUTOFMEMORY;
         member->type = member_type;
+        member->internal_name = NULL;
 
         hres = read_xml_value(factory, &member->name);
         if (FAILED(hres))
         {
             free(member);
             return hres;
+        }
+
+        /* PiXP: <property name="ScriptingHost" internalName="WScript"/> (cmdlib.wsc of XP) */
+        if (member_type == MEMBER_PROPERTY &&
+            IXmlReader_MoveToAttributeByName(factory->xml_reader, L"internalName", NULL) == S_OK)
+        {
+            hres = read_xml_value(factory, &member->internal_name);
+            if (FAILED(hres))
+            {
+                free(member->name);
+                free(member);
+                return hres;
+            }
         }
 
         LIST_FOR_EACH_ENTRY(member_iter, &factory->members, struct scriptlet_member, entry)

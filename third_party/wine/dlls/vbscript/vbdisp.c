@@ -1418,6 +1418,41 @@ static HRESULT WINAPI ScriptDisp_GetDispID(IDispatchEx *iface, BSTR bstrName, DW
         }
     }
 
+    /* PiXP: fdexNameEnsure: a global variable of that name is made, empty, as the engine of Microsoft does.
+     * The host of script components asks so for the variable behind a property the script does not
+     * declare (cmdlib.wsc of XP: ScriptingHost, "WScript"). */
+    if(grfdex & fdexNameEnsure) {
+        dynamic_var_t *new_var;
+        unsigned size = (lstrlenW(bstrName) + 1) * sizeof(WCHAR);
+        size_t cnt = This->global_vars_cnt + 1;
+        WCHAR *str;
+
+        new_var = heap_pool_alloc(&This->heap, sizeof(*new_var));
+        str = heap_pool_alloc(&This->heap, size);
+        if(!new_var || !str)
+            return E_OUTOFMEMORY;
+        memcpy(str, bstrName, size);
+        new_var->name = str;
+        new_var->is_const = FALSE;
+        new_var->array = NULL;
+        V_VT(&new_var->v) = VT_EMPTY;
+
+        if(cnt > This->global_vars_size) {
+            dynamic_var_t **new_vars;
+            if(This->global_vars)
+                new_vars = realloc(This->global_vars, cnt * 2 * sizeof(*new_vars));
+            else
+                new_vars = malloc(cnt * 2 * sizeof(*new_vars));
+            if(!new_vars)
+                return E_OUTOFMEMORY;
+            This->global_vars = new_vars;
+            This->global_vars_size = cnt * 2;
+        }
+        This->global_vars[This->global_vars_cnt++] = new_var;
+        *pid = This->global_vars_cnt;
+        return S_OK;
+    }
+
     *pid = -1;
     return DISP_E_UNKNOWNNAME;
 }
