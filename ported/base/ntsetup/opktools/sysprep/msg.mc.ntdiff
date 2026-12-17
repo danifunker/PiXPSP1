@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntsetup/opktools/sysprep/msg.mc
+#sha256 5f3f387171dd778d40c2286fee5fbe555a08e2a57d696f8f8fb993a5f9b51355
+#crlf
+=1 1 72
++-nogrow%t%tDo not extend the Windows volume to the size of the disk at the next start.
+=1 73 129

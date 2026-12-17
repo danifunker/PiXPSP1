@@ -35,7 +35,7 @@ void start(void)
     put("IOCTL_DISK_GROW_PARTITION: done\n");
     if (!DeviceIoControl(v, 0x74004, 0, 0, &p, sizeof(p), &n, 0)) { num("partition info again: error", GetLastError()); ExitProcess(2); }
     num("length now", p.Length);
-    sectors = p.Length / 512 - 1;
+    sectors = p.Length / 512;   /* of the partition: NTFS keeps the last for the copy of the boot sector */
     if (!DeviceIoControl(v, 0x900F0, &sectors, sizeof(sectors), 0, 0, &n, 0)) { num("FSCTL_EXTEND_VOLUME: error", GetLastError()); ExitProcess(3); }
     num("FSCTL_EXTEND_VOLUME: done, sectors", sectors);
     CloseHandle(v); CloseHandle(d); CloseHandle(out); ExitProcess(0);

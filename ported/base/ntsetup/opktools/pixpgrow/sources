@@ -1,0 +1,13 @@
+!IF 0
+pixpgrow.exe: a program of the port, run once by the session manager at the first start of a prepared image
+(Sysprep puts it on SetupExecute ahead of setupcl.exe): the system volume is grown to the end of its disk.
+Native, on ntdll.dll alone, as setupcl.exe.
+!ENDIF
+TARGETNAME=pixpgrow
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+!undef BUFFER_OVERFLOW_CHECKS
+INCLUDES=$(BASE_INC_PATH)
+SOURCES=pixpgrow.c
+UMTYPE=ntss
+COFFBASE=smss

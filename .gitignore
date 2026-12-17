@@ -1622,3 +1622,4 @@ kernel/rtl/arm64/chandler.c
 /ported/enduser/mfc42/arm64/mfc42u.def
 /kernel/ke/kernldat.c
 /ported/base/ntsetup/opktools/sysprep/sysprep.c
+/ported/base/ntsetup/opktools/sysprep/msg.mc

@@ -1201,6 +1201,31 @@ void WINAPI LPSAFEARRAY_UserFree(ULONG *pFlags, LPSAFEARRAY *ppsa)
 }
 
 
+/* LPSAFEARRAY_Size, LPSAFEARRAY_Marshal, LPSAFEARRAY_Unmarshal (ordinals 295 to 297)
+ *
+ * The forms of the three LPSAFEARRAY_User routines that are given the IID of the interface an array
+ * of interface pointers holds. Microsoft's ole32 takes their addresses when it first builds an
+ * interceptor from a type library (com\txf\callframe\oautil.cpp, OLEAUTOMATION_FUNCTIONS::Load) and
+ * raises an exception when one is not exported: with them as stubs, the COM+ Event System ended its
+ * service host the first time an event was fired. The routines of Wine read the IID from the array
+ * itself (SafeArrayGetIID), which an array made with SafeArrayCreateEx or SafeArraySetIID carries, so
+ * the IID given is not needed.
+ */
+ULONG WINAPI LPSAFEARRAY_Size(ULONG *pFlags, ULONG StartingSize, LPSAFEARRAY *ppsa, const IID *piid)
+{
+    return LPSAFEARRAY_UserSize(pFlags, StartingSize, ppsa);
+}
+
+unsigned char * WINAPI LPSAFEARRAY_Marshal(ULONG *pFlags, unsigned char *Buffer, LPSAFEARRAY *ppsa, const IID *piid)
+{
+    return LPSAFEARRAY_UserMarshal(pFlags, Buffer, ppsa);
+}
+
+unsigned char * WINAPI LPSAFEARRAY_Unmarshal(ULONG *pFlags, unsigned char *Buffer, LPSAFEARRAY *ppsa, const IID *piid)
+{
+    return LPSAFEARRAY_UserUnmarshal(pFlags, Buffer, ppsa);
+}
+
 ULONG WINAPI HFONT_UserSize(ULONG *pFlags, ULONG Start, HFONT *phfont)
 {
     FIXME(":stub\n");

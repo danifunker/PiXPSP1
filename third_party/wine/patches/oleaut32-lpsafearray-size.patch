@@ -1,0 +1,57 @@
+LPSAFEARRAY_Size, LPSAFEARRAY_Marshal, LPSAFEARRAY_Unmarshal: exported (they were stubs, which the build
+leaves out). Microsoft's ole32 looks the three up with thirty-one others the first time it builds an
+interceptor from type information (com\txf\callframe\oautil.cpp, OLEAUTOMATION_FUNCTIONS::Load) and
+raises HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND) as an exception when one is missing. The COM+ Event
+System does that when an event is fired (es.dll, CAgent): once stdole2.tlb was installed and its type
+information loaded, the exception ended svchost.exe (netsvcs), and with it Themes, Server, WMI and the
+other services of that process.
+
+--- a/dlls/oleaut32/oleaut32.spec	2026-12-16 22:52:02.358470768 -0500
++++ b/dlls/oleaut32/oleaut32.spec	2026-12-16 22:52:02.371392717 -0500
+@@ -289,9 +289,9 @@
+ 292 stdcall LPSAFEARRAY_UserMarshal(ptr ptr ptr)
+ 293 stdcall LPSAFEARRAY_UserUnmarshal(ptr ptr ptr)
+ 294 stdcall LPSAFEARRAY_UserFree(ptr ptr)
+-295 stub LPSAFEARRAY_Size
+-296 stub LPSAFEARRAY_Marshal
+-297 stub LPSAFEARRAY_Unmarshal
++295 stdcall LPSAFEARRAY_Size(ptr long ptr ptr)
++296 stdcall LPSAFEARRAY_Marshal(ptr ptr ptr ptr)
++297 stdcall LPSAFEARRAY_Unmarshal(ptr ptr ptr ptr)
+ 298 stdcall VarDecCmpR8(ptr double)
+ 299 stdcall VarCyAdd(int64 int64 ptr)
+ 303 stdcall VarCyMul(int64 int64 ptr)
+--- a/dlls/oleaut32/usrmarshal.c	2026-12-16 22:52:02.358407752 -0500
++++ b/dlls/oleaut32/usrmarshal.c	2026-12-16 22:52:02.371323277 -0500
+@@ -1201,6 +1201,31 @@
+ }
+ 
+ 
++/* LPSAFEARRAY_Size, LPSAFEARRAY_Marshal, LPSAFEARRAY_Unmarshal (ordinals 295 to 297)
++ *
++ * The forms of the three LPSAFEARRAY_User routines that are given the IID of the interface an array
++ * of interface pointers holds. Microsoft's ole32 takes their addresses when it first builds an
++ * interceptor from a type library (com\txf\callframe\oautil.cpp, OLEAUTOMATION_FUNCTIONS::Load) and
++ * raises an exception when one is not exported: with them as stubs, the COM+ Event System ended its
++ * service host the first time an event was fired. The routines of Wine read the IID from the array
++ * itself (SafeArrayGetIID), which an array made with SafeArrayCreateEx or SafeArraySetIID carries, so
++ * the IID given is not needed.
++ */
++ULONG WINAPI LPSAFEARRAY_Size(ULONG *pFlags, ULONG StartingSize, LPSAFEARRAY *ppsa, const IID *piid)
++{
++    return LPSAFEARRAY_UserSize(pFlags, StartingSize, ppsa);
++}
++
++unsigned char * WINAPI LPSAFEARRAY_Marshal(ULONG *pFlags, unsigned char *Buffer, LPSAFEARRAY *ppsa, const IID *piid)
++{
++    return LPSAFEARRAY_UserMarshal(pFlags, Buffer, ppsa);
++}
++
++unsigned char * WINAPI LPSAFEARRAY_Unmarshal(ULONG *pFlags, unsigned char *Buffer, LPSAFEARRAY *ppsa, const IID *piid)
++{
++    return LPSAFEARRAY_UserUnmarshal(pFlags, Buffer, ppsa);
++}
++
+ ULONG WINAPI HFONT_UserSize(ULONG *pFlags, ULONG Start, HFONT *phfont)
+ {
+     FIXME(":stub\n");

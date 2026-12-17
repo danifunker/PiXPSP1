@@ -5763,6 +5763,15 @@ static HRESULT WINAPI ITypeInfo_fnGetTypeAttr( ITypeInfo2 *iface,
         (*ppTypeAttr)->cbSizeVft = sizeof(IDispatchVtbl);
         (*ppTypeAttr)->wTypeFlags &= ~TYPEFLAG_FOLEAUTOMATION;
     }
+    else if (This->pTypeLib->ptr_size && This->pTypeLib->ptr_size != sizeof(void *) &&
+             (*ppTypeAttr)->cbSizeVft != (WORD)-1) {
+        /* PiXP: the size of the vtable in pointers of this process, as the oVft of each FUNCDESC
+         * is (MSFT_DoFuncs, SLTG_DoFuncs). A type library made for 32-bit Windows counts 4 bytes a
+         * method; left so, an interface of 14 methods had a vtable of 56 bytes and a last method at
+         * offset 104, and Microsoft's ole32 (com\txf\callframe\typeinfo.cpp: GetVtbl sizes an
+         * array by cbSizeVft, GetFuncDescs fills it by oVft) wrote past its array on the stack. */
+        (*ppTypeAttr)->cbSizeVft = (*ppTypeAttr)->cbSizeVft / This->pTypeLib->ptr_size * sizeof(void *);
+    }
     return S_OK;
 }
 
