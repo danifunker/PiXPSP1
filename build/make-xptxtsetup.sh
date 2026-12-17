@@ -116,9 +116,10 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # (the optional component of the x86 programs, arm32.inf, was taken out of sysoc.inf here while the ARM64
     # port had no x86 side. Since 2026-12-16 the ARM64 port has its x86 side, the WOW64 of XP with Box64 as the processor: the
     # component stays, and its a32setup.exe expands the x86 files into SysWOW64. The three DLLs of WOW64
-    # itself are files of system32 that the lists of the x86 CD do not have.)
+    # itself are files of system32 that the lists of the x86 CD do not have; nor have they xmllite.dll, which the
+    # script component run-time of Wine, scrobj.dll, reads a .wsc with.)
     for f in layout.inf txtsetup.sif; do
-        for w in wow64cpu.dll wow64win.dll wow64.dll; do
+        for w in wow64cpu.dll wow64win.dll wow64.dll xmllite.dll; do
             grep -qi "^$w *=" $O/$f || sed -i "0,/^a32setup\.exe *=.*/s//&\n$w = 1,,,,,,,2,0,0\r/" $O/$f
         done
     done

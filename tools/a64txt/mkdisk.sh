@@ -92,7 +92,7 @@ perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # Windows Script Host (Wine's cscript.exe, wscript.exe, scrrun.dll and wshom.ocx, build/make-winelib.sh): the
 # lists of setup name the four and register the two libraries, and the source of the kernel test, made before
 # they were built, has none of them.
-for f in cscript.exe wscript.exe scrrun.dll wshom.ocx; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+for f in cscript.exe wscript.exe scrrun.dll wshom.ocx scrobj.dll xmllite.dll; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 # x86 programs (PLAN-ARM64.md, W0 to W7): the three DLLs of WOW64, the optional component that installs the x86
 # files (arm32.inf with a32setup.exe, as on the 32-bit card), the cabinet of those files (build/make-wow64x86.sh:
 # the x86 files of the CD with the x86 DLLs the tree builds for WOW64 over them) and the x86 assemblies of
@@ -110,6 +110,16 @@ if [ -s "$X86/x86sys.cab" ] && [ -f "$S/wow64cpu.dll" ]; then
 else
     echo "a64txt: not in the source: the x86 files (build/make-wow64x86.sh); x86 programs will not start"
 fi
+# The type libraries of OLE Automation itself, stdole2.tlb and stdole32.tlb: files of the CD (type libraries are
+# taken from the CD, tools/xptlb.pl), which the lists of the CD's files had under code and so no card had.
+# Without stdole2.tlb no type library that names IDispatch or a standard type loads its references: MMC's
+# object model was not there for the script of its Extended view (services.msc showed an empty page).
+# (Before the copy list is made below: put after it, as until card 18, the list had them marked "not copied",
+# the files were on the card and never reached system32; a program started outside system32, Help and
+# Support, then found no stdole2.tlb and ended without a window.)
+for f in stdole2.tlb stdole32.tlb; do
+    [ -f "$PIXP_BUILD/xpcd/code/files/$f" ] && put "$PIXP_BUILD/xpcd/code/files/$f" $f || echo "a64txt: not in the source: $f"
+done
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
 # PiBGInfo, a program of the port the lists of setup name (system32): its sources are in nt4ports (pibginfo/,
@@ -125,13 +135,6 @@ if [ -n "${NT4PORTS:-}" ] && [ -x "$NT4PORTS/pibginfo/arm64/build.sh" ]; then
 else
     echo "a64txt: not in the source: PiBGInfo (NT4PORTS of build/local.conf names no clone of nt4ports)"
 fi
-# The type libraries of OLE Automation itself, stdole2.tlb and stdole32.tlb: files of the CD (type libraries are
-# taken from the CD, tools/xptlb.pl), which the lists of the CD's files had under code and so no card had.
-# Without stdole2.tlb no type library that names IDispatch or a standard type loads its references: MMC's
-# object model was not there for the script of its Extended view (services.msc showed an empty page).
-for f in stdole2.tlb stdole32.tlb; do
-    [ -f "$PIXP_BUILD/xpcd/code/files/$f" ] && put "$PIXP_BUILD/xpcd/code/files/$f" $f || echo "a64txt: not in the source: $f"
-done
 # The Japanese IME, MZ-IME (GPL version 3; build/make-mzimeja.sh, its tree pixp-build/mzimeja), as
 # build/make-xpsetupcard.sh puts it on the 32-bit card: the IME and its pad, the dictionaries and tables of its
 # tree, its licence; and intl.inf names them where XP's names the IME of Office, and no file that no tree has
