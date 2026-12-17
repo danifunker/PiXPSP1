@@ -35,8 +35,8 @@
    especially those whose name start with YY_ or yy_.  They are
    private implementation details that can be changed or removed.  */
 
-#ifndef YY_CC_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_CC_PARSER_TAB_H_INCLUDED
-# define YY_CC_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_CC_PARSER_TAB_H_INCLUDED
+#ifndef YY_CC_PARSER_HOME_DANI_PIXP_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_CC_PARSER_TAB_H_INCLUDED
+# define YY_CC_PARSER_HOME_DANI_PIXP_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_CC_PARSER_TAB_H_INCLUDED
 /* Debug traces.  */
 #ifndef CC_PARSER_DEBUG
 # if defined YYDEBUG
@@ -82,11 +82,11 @@ extern int cc_parser_debug;
 #if ! defined CC_PARSER_STYPE && ! defined CC_PARSER_STYPE_IS_DECLARED
 union CC_PARSER_STYPE
 {
-#line 37 "/run/media/dani/BigDisk/src/wine/dlls/jscript/cc_parser.y"
+#line 37 "/home/dani/pixp-src/wine/dlls/jscript/cc_parser.y"
 
     ccval_t ccval;
 
-#line 90 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/jscript/cc_parser.tab.h"
+#line 90 "/home/dani/pixp-src/wine-gen/mod/dlls/jscript/cc_parser.tab.h"
 
 };
 typedef union CC_PARSER_STYPE CC_PARSER_STYPE;
@@ -100,4 +100,4 @@ typedef union CC_PARSER_STYPE CC_PARSER_STYPE;
 int cc_parser_parse (parser_ctx_t *ctx);
 
 
-#endif /* !YY_CC_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_CC_PARSER_TAB_H_INCLUDED  */
+#endif /* !YY_CC_PARSER_HOME_DANI_PIXP_SRC_WINE_GEN_MOD_DLLS_JSCRIPT_CC_PARSER_TAB_H_INCLUDED  */

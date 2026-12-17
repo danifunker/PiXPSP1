@@ -73,7 +73,7 @@
 #define yynerrs         xslpattern_nerrs
 
 /* First part of user prologue.  */
-#line 21 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 21 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
 
 #include "xslpattern.h"
 #include <libxml/xpathInternals.h>
@@ -113,7 +113,7 @@ static void xslpattern_error(parser_param* param, void const* scanner, char cons
 }
 
 
-#line 117 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 117 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -1302,16 +1302,16 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* XSLPattern: Expr  */
-#line 85 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 85 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 p->out = yyvsp[0];
                                 (void)xslpattern_nerrs; /* avoid unused variable warning */
                             }
-#line 1311 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1311 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 5: /* PrefixedName: TOK_NCName TOK_Colon TOK_NCName  */
-#line 99 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 99 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got PrefixedName: \"%s:%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1319,40 +1319,40 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1323 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1323 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 6: /* UnprefixedName: TOK_NCName  */
-#line 108 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 108 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got UnprefixedName: \"%s\"\n", yyvsp[0]);
                                 yyval=yyvsp[0];
                             }
-#line 1332 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1332 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 9: /* AbsoluteLocationPath: TOK_FSlash RelativeLocationPath  */
-#line 122 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 122 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AbsoluteLocationPath: \"/%s\"\n", yyvsp[0]);
                                 yyval=xmlStrdup(U("/"));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1343 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1343 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 10: /* AbsoluteLocationPath: TOK_FSlash  */
-#line 129 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 129 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AbsoluteLocationPath: \"/\"\n");
                                 yyval=xmlStrdup(U("/"));
                             }
-#line 1352 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1352 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 13: /* RelativeLocationPath: RelativeLocationPath TOK_FSlash Step  */
-#line 137 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 137 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelativeLocationPath: \"%s/%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1360,11 +1360,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1364 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1364 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 15: /* Step: AxisSpecifier NodeTest Predicates  */
-#line 148 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 148 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got Step: \"%s%s%s\"\n", yyvsp[-2], yyvsp[-1], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1373,82 +1373,82 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1377 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1377 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 16: /* Step: NodeTest Predicates  */
-#line 157 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 157 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got Step: \"%s%s\"\n", yyvsp[-1], yyvsp[0]);
                                 yyval=yyvsp[-1];
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1388 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1388 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 17: /* Step: AxisSpecifier NodeTest  */
-#line 164 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 164 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got Step: \"%s%s\"\n", yyvsp[-1], yyvsp[0]);
                                 yyval=yyvsp[-1];
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1399 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1399 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 21: /* AxisSpecifier: TOK_NCName TOK_Axis  */
-#line 175 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 175 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AxisSpecifier: \"%s::\"\n", yyvsp[-1]);
                                 yyval=yyvsp[-1];
                                 yyval=xmlStrcat(yyval,U("::"));
                             }
-#line 1409 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1409 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 22: /* Attribute: '@' QName  */
-#line 182 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 182 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got Attribute: \"@%s\"\n", yyvsp[0]);
                                 yyval=xmlStrdup(U("@"));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1420 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1420 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 23: /* Attribute: '@' '*'  */
-#line 189 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 189 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got All attributes pattern: \"@*\"\n");
                                 yyval=xmlStrdup(U("@*"));
                             }
-#line 1429 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1429 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 26: /* NameTest: '*'  */
-#line 200 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 200 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got NameTest: \"*\"\n");
                                 yyval=xmlStrdup(U("*"));
                             }
-#line 1438 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1438 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 27: /* NameTest: TOK_NCName TOK_Colon '*'  */
-#line 205 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 205 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got NameTest: \"%s:*\"\n", yyvsp[-2]);
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U(":*"));
                             }
-#line 1448 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1448 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 28: /* NameTest: TOK_NCName TOK_Colon TOK_NCName  */
-#line 211 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 211 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             { /* PrefixedName */
                                 xmlChar const* registeredNsURI = xmlXPathNsLookup(p->ctx, yyvsp[-2]);
                                 TRACE("Got PrefixedName: \"%s:%s\"\n", yyvsp[-2], yyvsp[0]);
@@ -1467,32 +1467,32 @@ yyreduce:
                                 if (!registeredNsURI)
                                     yyval=xmlStrcat(yyval,NameTest_mod_post);
                             }
-#line 1471 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1471 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 29: /* NameTest: UnprefixedName  */
-#line 230 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 230 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(NameTest_mod_pre);
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,NameTest_mod_post);
                             }
-#line 1482 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1482 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 30: /* Predicates: Predicates Predicate  */
-#line 238 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 238 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-1];
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1492 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1492 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 32: /* Predicate: '[' PredicateExpr ']'  */
-#line 246 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 246 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got Predicate: \"[%s]\"\n", yyvsp[-1]);
                                 yyval=xmlStrdup(U("["));
@@ -1500,32 +1500,32 @@ yyreduce:
                                 xmlFree(yyvsp[-1]);
                                 yyval=xmlStrcat(yyval,U("]"));
                             }
-#line 1504 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1504 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 33: /* PredicateExpr: TOK_Number  */
-#line 255 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 255 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("index()="));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1514 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1514 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 37: /* AbbreviatedAbsoluteLocationPath: TOK_DblFSlash RelativeLocationPath  */
-#line 266 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 266 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AbbreviatedAbsoluteLocationPath: \"//%s\"\n", yyvsp[0]);
                                 yyval=xmlStrdup(U("//"));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1525 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1525 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 38: /* AbbreviatedRelativeLocationPath: RelativeLocationPath TOK_DblFSlash Step  */
-#line 274 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 274 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AbbreviatedRelativeLocationPath: \"%s//%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1533,29 +1533,29 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1537 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1537 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 39: /* AbbreviatedStep: TOK_Parent  */
-#line 283 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 283 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AbbreviatedStep: \"..\"\n");
                                 yyval=xmlStrdup(U(".."));
                             }
-#line 1546 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1546 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 40: /* AbbreviatedStep: TOK_Self  */
-#line 288 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 288 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AbbreviatedStep: \".\"\n");
                                 yyval=xmlStrdup(U("."));
                             }
-#line 1555 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1555 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 48: /* PrimaryExpr: '(' Expr ')'  */
-#line 306 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 306 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got PrimaryExpr: \"(%s)\"\n", yyvsp[-2]);
                                 yyval=xmlStrdup(U("("));
@@ -1563,11 +1563,11 @@ yyreduce:
                                 xmlFree(yyvsp[-1]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1567 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1567 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 49: /* PrimaryExpr: PathExpr '!' FunctionCall  */
-#line 314 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 314 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got PrimaryExpr: \"%s!%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1575,11 +1575,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1579 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1579 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 52: /* FunctionCall: QName '(' Arguments ')'  */
-#line 326 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 326 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got FunctionCall: \"%s(%s)\"\n", yyvsp[-3], yyvsp[-1]);
                                 if (xmlStrEqual(yyvsp[-3],U("ancestor")))
@@ -1638,11 +1638,11 @@ yyreduce:
                                     yyval=xmlStrcat(yyval,U(")"));
                                 }
                             }
-#line 1642 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1642 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 53: /* FunctionCall: QName '(' ')'  */
-#line 385 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 385 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got FunctionCall: \"%s()\"\n", yyvsp[-2]);
                                 /* comment() & node() work the same in XPath */
@@ -1672,22 +1672,22 @@ yyreduce:
                                     yyval=xmlStrcat(yyval,U("()"));
                                 }
                             }
-#line 1676 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1676 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 54: /* Arguments: Argument ',' Arguments  */
-#line 416 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 416 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U(","));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1687 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1687 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 58: /* UnionExpr: UnionExpr '|' PathExpr  */
-#line 429 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 429 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got UnionExpr: \"%s|%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1695,11 +1695,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1699 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1699 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 60: /* PathExpr: FilterExpr TOK_FSlash RelativeLocationPath  */
-#line 439 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 439 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got PathExpr: \"%s/%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1707,11 +1707,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1711 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1711 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 61: /* PathExpr: FilterExpr TOK_DblFSlash RelativeLocationPath  */
-#line 447 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 447 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got PathExpr: \"%s//%s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1719,22 +1719,22 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1723 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1723 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 64: /* FilterExpr: FilterExpr Predicate  */
-#line 458 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 458 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got FilterExpr: \"%s%s\"\n", yyvsp[-1], yyvsp[0]);
                                 yyval=yyvsp[-1];
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1734 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1734 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 67: /* BoolOrExpr: OrExpr TOK_OpOr AndExpr  */
-#line 470 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 470 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got OrExpr: \"%s $or$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1742,11 +1742,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1746 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1746 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 70: /* BoolAndExpr: AndExpr TOK_OpAnd EqualityExpr  */
-#line 482 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 482 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got AndExpr: \"%s $and$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1754,11 +1754,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1758 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1758 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 73: /* BoolEqualityExpr: EqualityExpr TOK_OpEq RelationalExpr  */
-#line 494 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 494 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got EqualityExpr: \"%s $eq$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1766,11 +1766,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1770 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1770 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 74: /* BoolEqualityExpr: EqualityExpr TOK_OpIEq RelationalExpr  */
-#line 502 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 502 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got EqualityExpr: \"%s $ieq$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=xmlStrdup(U("OP_IEq("));
@@ -1781,11 +1781,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1785 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1785 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 75: /* BoolEqualityExpr: EqualityExpr TOK_OpNEq RelationalExpr  */
-#line 513 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 513 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got EqualityExpr: \"%s $ne$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1793,11 +1793,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1797 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1797 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 76: /* BoolEqualityExpr: EqualityExpr TOK_OpINEq RelationalExpr  */
-#line 521 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 521 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got EqualityExpr: \"%s $ine$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=xmlStrdup(U("OP_INEq("));
@@ -1808,11 +1808,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1812 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1812 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 79: /* BoolRelationalExpr: RelationalExpr TOK_OpLt UnaryExpr  */
-#line 536 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 536 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $lt$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1820,11 +1820,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1824 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1824 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 80: /* BoolRelationalExpr: RelationalExpr TOK_OpILt UnaryExpr  */
-#line 544 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 544 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $ilt$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=xmlStrdup(U("OP_ILt("));
@@ -1835,11 +1835,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1839 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1839 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 81: /* BoolRelationalExpr: RelationalExpr TOK_OpGt UnaryExpr  */
-#line 555 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 555 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $gt$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1847,11 +1847,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1851 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1851 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 82: /* BoolRelationalExpr: RelationalExpr TOK_OpIGt UnaryExpr  */
-#line 563 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 563 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $igt$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=xmlStrdup(U("OP_IGt("));
@@ -1862,11 +1862,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1866 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1866 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 83: /* BoolRelationalExpr: RelationalExpr TOK_OpLEq UnaryExpr  */
-#line 574 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 574 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $le$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1874,11 +1874,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1878 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1878 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 84: /* BoolRelationalExpr: RelationalExpr TOK_OpILEq UnaryExpr  */
-#line 582 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 582 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $ile$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=xmlStrdup(U("OP_ILEq("));
@@ -1889,11 +1889,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1893 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1893 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 85: /* BoolRelationalExpr: RelationalExpr TOK_OpGEq UnaryExpr  */
-#line 593 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 593 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $ge$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=yyvsp[-2];
@@ -1901,11 +1901,11 @@ yyreduce:
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1905 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1905 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 86: /* BoolRelationalExpr: RelationalExpr TOK_OpIGEq UnaryExpr  */
-#line 601 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 601 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got RelationalExpr: \"%s $ige$ %s\"\n", yyvsp[-2], yyvsp[0]);
                                 yyval=xmlStrdup(U("OP_IGEq("));
@@ -1916,11 +1916,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1920 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1920 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 89: /* BoolUnaryExpr: TOK_OpNot UnaryExpr  */
-#line 618 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 618 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got UnaryExpr: \"$not$ %s\"\n", yyvsp[0]);
                                 yyval=xmlStrdup(U(" not("));
@@ -1928,11 +1928,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1932 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1932 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 90: /* BoolUnaryExpr: TOK_OpAny Expr  */
-#line 626 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 626 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got UnaryExpr: \"$any$ %s\"\n", yyvsp[0]);
                                 yyval=xmlStrdup(U("boolean("));
@@ -1940,11 +1940,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1944 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1944 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 91: /* BoolUnaryExpr: TOK_OpAll AllExpr  */
-#line 634 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 634 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 TRACE("Got UnaryExpr: \"$all$ %s\"\n", yyvsp[0]);
                                 yyval=xmlStrdup(U("not("));
@@ -1952,86 +1952,86 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 1956 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1956 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 92: /* BoolUnaryExpr: TOK_OpAll  */
-#line 642 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 642 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 FIXME("Unrecognized $all$ expression - ignoring\n");
                                 yyval=xmlStrdup(U(""));
                             }
-#line 1965 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1965 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 93: /* AllExpr: PathExpr TOK_OpEq PathExpr  */
-#line 648 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 648 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U("!="));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1976 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1976 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 94: /* AllExpr: PathExpr TOK_OpNEq PathExpr  */
-#line 655 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 655 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U("="));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1987 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1987 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 95: /* AllExpr: PathExpr TOK_OpLt PathExpr  */
-#line 662 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 662 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U(">="));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 1998 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 1998 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 96: /* AllExpr: PathExpr TOK_OpLEq PathExpr  */
-#line 669 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 669 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U(">"));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 2009 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2009 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 97: /* AllExpr: PathExpr TOK_OpGt PathExpr  */
-#line 676 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 676 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U("<="));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 2020 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2020 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 98: /* AllExpr: PathExpr TOK_OpGEq PathExpr  */
-#line 683 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 683 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=yyvsp[-2];
                                 yyval=xmlStrcat(yyval,U("<"));
                                 yyval=xmlStrcat(yyval,yyvsp[0]);
                                 xmlFree(yyvsp[0]);
                             }
-#line 2031 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2031 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 99: /* AllExpr: PathExpr TOK_OpIEq PathExpr  */
-#line 690 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 690 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("OP_INEq("));
                                 yyval=xmlStrcat(yyval,yyvsp[-2]);
@@ -2041,11 +2041,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 2045 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2045 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 100: /* AllExpr: PathExpr TOK_OpINEq PathExpr  */
-#line 700 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 700 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("OP_IEq("));
                                 yyval=xmlStrcat(yyval,yyvsp[-2]);
@@ -2055,11 +2055,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 2059 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2059 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 101: /* AllExpr: PathExpr TOK_OpILt PathExpr  */
-#line 710 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 710 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("OP_IGEq("));
                                 yyval=xmlStrcat(yyval,yyvsp[-2]);
@@ -2069,11 +2069,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 2073 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2073 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 102: /* AllExpr: PathExpr TOK_OpILEq PathExpr  */
-#line 720 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 720 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("OP_IGt("));
                                 yyval=xmlStrcat(yyval,yyvsp[-2]);
@@ -2083,11 +2083,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 2087 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2087 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 103: /* AllExpr: PathExpr TOK_OpIGt PathExpr  */
-#line 730 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 730 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("OP_ILEq("));
                                 yyval=xmlStrcat(yyval,yyvsp[-2]);
@@ -2097,11 +2097,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 2101 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2101 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
   case 104: /* AllExpr: PathExpr TOK_OpIGEq PathExpr  */
-#line 740 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 740 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
                             {
                                 yyval=xmlStrdup(U("OP_ILt("));
                                 yyval=xmlStrcat(yyval,yyvsp[-2]);
@@ -2111,11 +2111,11 @@ yyreduce:
                                 xmlFree(yyvsp[0]);
                                 yyval=xmlStrcat(yyval,U(")"));
                             }
-#line 2115 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2115 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
     break;
 
 
-#line 2119 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
+#line 2119 "/home/dani/pixp-src/wine-gen/mod/dlls/msxml3/xslpattern.tab.c"
 
       default: break;
     }
@@ -2308,5 +2308,5 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 751 "/run/media/dani/BigDisk/src/wine/dlls/msxml3/xslpattern.y"
+#line 751 "/home/dani/pixp-src/wine/dlls/msxml3/xslpattern.y"
 

@@ -1,0 +1,271 @@
+Uniscribe as XP's language pack uses it, the part that had no patch (the vendored copy alone held it):
+- pixp_lpk.c: the private exports of usp10.dll that lpk.dll imports (usp10p.h of the XP tree); written
+  for the port, not from Wine.
+- usp10.c: the width of the kashida glyph in the font properties (Wine: 0, "TODO"), and the flag of
+  ScriptStringAnalyse for a justification without kashidas.
+
+--- a/dlls/gdi32/uniscribe/usp10.c	2026-12-17 03:31:56.178718771 -0500
++++ b/dlls/gdi32/uniscribe/usp10.c	2026-12-17 03:31:56.179859698 -0500
+@@ -690,6 +690,7 @@
+ /* PiXP: flags of ScriptStringAnalyse that only the language pack passes */
+ #define XP_SSA_FULLMEASURE     0x04000000  /* the whole width, and how many characters fit */
+ #define XP_SSA_LPKANSIFALLBACK 0x08000000  /* font fallback, for a call that came in as ANSI */
++#define XP_SSA_NOKASHIDA       0x80000000  /* justify without kashidas */
+ #define XP_SSA_HOTKEYMASK      (SSA_HOTKEY | SSA_HIDEHOTKEY)
+ 
+ typedef struct {
+@@ -786,7 +787,18 @@
+ 
+             sc->sfp.wgKashida = gi[3];
+ 
+-            sc->sfp.iKashidaWidth = 0; /* TODO */
++            /* PiXP: its width (Wine: 0, to do) */
++            sc->sfp.iKashidaWidth = 0;
++            if (gi[3] != 0xFFFF)
++            {
++                ABC kabc;
++                INT kw;
++
++                if (GetCharABCWidthsI(hdc, gi[3], 1, NULL, &kabc))
++                    sc->sfp.iKashidaWidth = kabc.abcA + kabc.abcB + kabc.abcC;
++                else if (GetCharWidthI(hdc, gi[3], 1, NULL, &kw))
++                    sc->sfp.iKashidaWidth = kw;
++            }
+         }
+         else
+             return FALSE;
+@@ -2069,6 +2081,8 @@
+     free(xp->vis_attr);
+     free(xp->advance);
+     free(xp->goffset);
++    free(xp->justify);
++    xp->justify = NULL;
+     xp->vis_to_log = NULL;
+     xp->levels = NULL;
+     xp->glyphs = NULL;
+@@ -2368,7 +2382,7 @@
+ 
+             hr = ScriptStringAnalyse(hdc, analysis->text, fit, cGlyphs, -1,
+                                      dwFlags & ~(SSA_CLIP | XP_SSA_HOTKEYMASK | SSA_PASSWORD),
+-                                     -1, psControl, psState, piDx, pTabdef, pbInClass, &clipped);
++                                     iReqWidth, psControl, psState, piDx, pTabdef, pbInClass, &clipped);
+             if (FAILED(hr)) goto error;
+             short_analysis = clipped;
+             short_analysis->ssa_flags = dwFlags;
+@@ -2381,6 +2395,26 @@
+             return S_OK;
+         }
+     }
++    /* PiXP: SSA_FIT: the widths of the line justified to the width asked for (the language pack takes them
++       for GetCharacterPlacement with GCP_JUSTIFY, and puts the kashidas in itself) */
++    if ((dwFlags & SSA_GLYPHS) && (dwFlags & SSA_FIT) && iReqWidth > 0 && analysis->xp.out_glyphs > 0
++        && !analysis->nothing_fits && analysis->xp.size.cx != iReqWidth)
++    {
++        SCRIPT_FONTPROPERTIES sfp;
++        int kashida = -1;
++
++        sfp.cBytes = sizeof(sfp);
++        if (!(dwFlags & XP_SSA_NOKASHIDA) && SUCCEEDED(ScriptGetFontProperties(hdc, &analysis->xp.cache[0], &sfp))
++            && sfp.wgKashida != 0xFFFF && sfp.iKashidaWidth > 0)
++            kashida = sfp.iKashidaWidth;
++        if (!(analysis->xp.justify = calloc(analysis->xp.out_glyphs + 1, sizeof(int))))
++        {
++            hr = E_OUTOFMEMORY;
++            goto error;
++        }
++        ScriptJustify(analysis->xp.vis_attr, analysis->xp.advance, analysis->xp.out_glyphs,
++                      iReqWidth - analysis->xp.size.cx, kashida, analysis->xp.justify);
++    }
+     if (dwFlags & SSA_GLYPHS)
+     {
+         analysis->sz = analysis->xp.size;
+@@ -2574,6 +2608,9 @@
+         uOptions |= ETO_OPAQUE | ETO_CLIPPED;
+     }
+ 
++    if (xp_metafile_out(analysis, iItem, runStart, runEnd, iX + off_x, iY, uOptions, &crc, &hr))
++        ;
++    else
+     hr = ScriptTextOut(analysis->hdc,
+                        (SCRIPT_CACHE *)&analysis->glyphs[iItem].sc, iX + off_x,
+                        iY, uOptions, &crc, &analysis->pItem[iItem].a, NULL, 0,
+@@ -2596,6 +2633,36 @@
+     return hr;
+ }
+ 
++/* PiXP: SSA_METAFILE: the characters of a run written as text, not as the glyphs of the font of this
++   machine, so that the record of a metafile can be played where the font is another. The characters of a
++   run that reads from right to left go out in the order they are seen in: the record is drawn as it is,
++   without the language pack (ETO_IGNORELANGUAGE keeps the call from coming back here through it). */
++static BOOL xp_metafile_out(StringAnalysis *analysis, int item, int first, int last, int x, int y,
++                            UINT options, const RECT *rc, HRESULT *hr)
++{
++    const WCHAR *chars;
++    WCHAR *buffer;
++    int count = last - first + 1, i;
++
++    if (!(analysis->ssa_flags & SSA_METAFILE) || !analysis->text || count < 1) return FALSE;
++
++    chars = analysis->text + analysis->pItem[item].iCharPos + first;
++    if (!(buffer = calloc(count, sizeof(*buffer))))
++    {
++        *hr = E_OUTOFMEMORY;
++        return TRUE;
++    }
++    if (analysis->pItem[item].a.fRTL && !analysis->pItem[item].a.fLogicalOrder)
++        for (i = 0; i < count; i++) buffer[i] = chars[count - 1 - i];
++    else
++        memcpy(buffer, chars, count * sizeof(*buffer));
++
++    *hr = ExtTextOutW(analysis->hdc, x, y, (options & (ETO_CLIPPED | ETO_OPAQUE)) | ETO_IGNORELANGUAGE,
++                      rc, buffer, count, NULL) ? S_OK : E_FAIL;
++    free(buffer);
++    return TRUE;
++}
++
+ /* PiXP: the underline of the hotkey of a line analysed with SSA_HOTKEY (the language pack draws the text
+    of menus and dialogs through ScriptStringOut and expects it there): one pixel under the base line, as
+    wide as the character, in the colour of the text. */
+@@ -4369,11 +4436,98 @@
+ HRESULT WINAPI ScriptJustify(const SCRIPT_VISATTR *sva, const int *advance,
+                              int num_glyphs, int dx, int min_kashida, int *justify)
+ {
+-    int i;
++    /* PiXP: written for the port (Wine copies the widths and justifies nothing). The difference dx goes,
++       when the line is to grow: to the places of an Arabic word where a kashida may stand, the best class
++       of them the line has, in whole kashidas (if the caller gives the width of one); what is left to the
++       blanks; without blanks, between the characters. When it is to shrink: out of the blanks, down to half
++       of each, then out of the characters. */
++    int i, count, rest, each, best;
+ 
+-    FIXME("(%p, %p, %d, %d, %d, %p)\n", sva, advance, num_glyphs, dx, min_kashida, justify);
++    TRACE("(%p, %p, %d, %d, %d, %p)\n", sva, advance, num_glyphs, dx, min_kashida, justify);
+ 
++    if (!sva || !advance || !justify || num_glyphs < 1) return E_INVALIDARG;
+     for (i = 0; i < num_glyphs; i++) justify[i] = advance[i];
++    rest = dx;
++
++    if (rest > 0 && min_kashida > 0)
++    {
++        for (i = 0, best = 0; i < num_glyphs; i++)
++            if (sva[i].uJustification >= SCRIPT_JUSTIFY_ARABIC_NORMAL && sva[i].uJustification > best)
++                best = sva[i].uJustification;
++        for (i = 0, count = 0; best && i < num_glyphs; i++)
++            if (sva[i].uJustification == best) count++;
++        if (count && rest / min_kashida)
++        {
++            int units = rest / min_kashida;
++
++            for (i = 0; i < num_glyphs && units; i++)
++            {
++                if (sva[i].uJustification != best) continue;
++                each = (units + count - 1) / count;
++                justify[i] += each * min_kashida;
++                rest -= each * min_kashida;
++                units -= each;
++                count--;
++            }
++        }
++    }
++
++    if (rest > 0)
++    {
++        for (i = 0, count = 0; i < num_glyphs; i++)
++            if (sva[i].uJustification == SCRIPT_JUSTIFY_BLANK || sva[i].uJustification == SCRIPT_JUSTIFY_ARABIC_BLANK) count++;
++        best = count ? 1 : 0;       /* blanks, or else the characters */
++        if (!count)
++            for (i = 0; i < num_glyphs; i++)
++                if (sva[i].uJustification == SCRIPT_JUSTIFY_CHARACTER) count++;
++        if (!count)
++            justify[num_glyphs - 1] += rest;
++        else for (i = 0; i < num_glyphs && count; i++)
++        {
++            BOOL blank = sva[i].uJustification == SCRIPT_JUSTIFY_BLANK || sva[i].uJustification == SCRIPT_JUSTIFY_ARABIC_BLANK;
++
++            if (best ? !blank : sva[i].uJustification != SCRIPT_JUSTIFY_CHARACTER) continue;
++            each = (rest + count - 1) / count;
++            justify[i] += each;
++            rest -= each;
++            count--;
++        }
++    }
++    else if (rest < 0)
++    {
++        int take = -rest, room;
++
++        for (i = 0, room = 0; i < num_glyphs; i++)
++            if (sva[i].uJustification == SCRIPT_JUSTIFY_BLANK || sva[i].uJustification == SCRIPT_JUSTIFY_ARABIC_BLANK)
++                room += justify[i] / 2;
++        if (room)
++        {
++            int from_blanks = min(take, room), given = 0;
++
++            for (i = 0; i < num_glyphs; i++)
++            {
++                if (sva[i].uJustification != SCRIPT_JUSTIFY_BLANK && sva[i].uJustification != SCRIPT_JUSTIFY_ARABIC_BLANK) continue;
++                each = (justify[i] / 2) * from_blanks / room;
++                justify[i] -= each;
++                given += each;
++            }
++            /* what the division left: a pixel from each blank that still has room */
++            for (i = 0; i < num_glyphs && given < from_blanks; i++)
++            {
++                if (sva[i].uJustification != SCRIPT_JUSTIFY_BLANK && sva[i].uJustification != SCRIPT_JUSTIFY_ARABIC_BLANK) continue;
++                if (justify[i] > (advance[i] + 1) / 2) { justify[i]--; given++; }
++            }
++            take -= given;
++        }
++        while (take > 0)
++        {
++            int before = take;
++
++            for (i = 0; i < num_glyphs && take; i++)
++                if (sva[i].uJustification != SCRIPT_JUSTIFY_NONE && justify[i] > 1) { justify[i]--; take--; }
++            if (take == before) break;      /* nothing left to take from */
++        }
++    }
+     return S_OK;
+ }
+ 
+--- /dev/null
++++ b/dlls/gdi32/uniscribe/pixp_lpk.c	2026-12-17 03:31:56.179943232 -0500
+@@ -0,0 +1,39 @@
++/*
++ * PiXP: the private exports of usp10.dll that XP's language pack, lpk.dll, imports (usp10p.h of the XP
++ * tree): its memory for the font caches and for the length of a call, and the notice that the language
++ * pack is there. Wine has LpkPresent in gdi32 (a no-op) and leaves the others as stubs: Wine has no
++ * lpk.dll. Not from Wine: written for this port (the functions are what their names and usp10p.h say).
++ *
++ * This file is in the public domain as far as the port is concerned; it is compiled into the usp10.dll
++ * built of Wine's Uniscribe (GNU LGPL 2.1 or later).
++ */
++
++#include <stdarg.h>
++#include "windef.h"
++#include "winbase.h"
++#include "winerror.h"
++
++/* Used by LPK to disable cleanup at PROCESS_DETACH time: this Uniscribe frees nothing of a client's then. */
++void WINAPI LpkPresent(void)
++{
++}
++
++/* Long term memory, for caching font tables. */
++HRESULT WINAPI UspAllocCache(int size, void **ppv)
++{
++    if (!ppv) return E_INVALIDARG;
++    *ppv = HeapAlloc(GetProcessHeap(), 0, size > 0 ? size : 1);
++    return *ppv ? S_OK : E_OUTOFMEMORY;
++}
++
++/* Short term memory, with a lifetime of no more than an API call. */
++HRESULT WINAPI UspAllocTemp(int size, void **ppv)
++{
++    return UspAllocCache(size, ppv);
++}
++
++HRESULT WINAPI UspFreeMem(void *pv)
++{
++    if (pv) HeapFree(GetProcessHeap(), 0, pv);
++    return S_OK;
++}

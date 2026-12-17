@@ -35,8 +35,8 @@
    especially those whose name start with YY_ or yy_.  They are
    private implementation details that can be changed or removed.  */
 
-#ifndef YY_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_VBSCRIPT_PARSER_TAB_H_INCLUDED
-# define YY_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_VBSCRIPT_PARSER_TAB_H_INCLUDED
+#ifndef YY_PARSER_HOME_DANI_PIXP_SRC_WINE_GEN_MOD_DLLS_VBSCRIPT_PARSER_TAB_H_INCLUDED
+# define YY_PARSER_HOME_DANI_PIXP_SRC_WINE_GEN_MOD_DLLS_VBSCRIPT_PARSER_TAB_H_INCLUDED
 /* Debug traces.  */
 #ifndef PARSER_DEBUG
 # if defined YYDEBUG
@@ -143,7 +143,7 @@ extern int parser_debug;
 #if ! defined PARSER_STYPE && ! defined PARSER_STYPE_IS_DECLARED
 union PARSER_STYPE
 {
-#line 96 "/run/media/dani/BigDisk/src/wine/dlls/vbscript/parser.y"
+#line 96 "/home/dani/pixp-src/wine/dlls/vbscript/parser.y"
 
     const WCHAR *string;
     statement_t *statement;
@@ -164,7 +164,7 @@ union PARSER_STYPE
     double dbl;
     DATE date;
 
-#line 168 "/run/media/dani/BigDisk/src/wine-gen/mod/dlls/vbscript/parser.tab.h"
+#line 168 "/home/dani/pixp-src/wine-gen/mod/dlls/vbscript/parser.tab.h"
 
 };
 typedef union PARSER_STYPE PARSER_STYPE;
@@ -192,4 +192,4 @@ struct PARSER_LTYPE
 int parser_parse (parser_ctx_t *ctx);
 
 
-#endif /* !YY_PARSER_RUN_MEDIA_DANI_BIGDISK_SRC_WINE_GEN_MOD_DLLS_VBSCRIPT_PARSER_TAB_H_INCLUDED  */
+#endif /* !YY_PARSER_HOME_DANI_PIXP_SRC_WINE_GEN_MOD_DLLS_VBSCRIPT_PARSER_TAB_H_INCLUDED  */
