@@ -71,18 +71,28 @@ fi
 # (from a whole tree of Wine: the changes of the port, third_party/wine/patches, which the copies of the
 # repository have applied already, are laid over the files they change, each a copy mounted in place of
 # the file of the tree, which stays as Wine released it)
-PMOUNTS=()
+PMOUNTS=(); PDIRS=
 if [ -z "$VENDORED" ]; then
     PT=$(mktemp -d); trap 'rm -rf "$PT"' EXIT
     for p in ../third_party/wine/patches/*.patch; do
         [ -f "$p" ] || continue
         for f in $(sed -n 's|^+++ b/\([^[:space:]]*\).*|\1|p' "$p"); do
-            [ -f "$WINE/$f" ] || continue
+            # (a file the patch adds, author.c of jscript: a file that is not in the tree cannot be mounted
+            # into it, so the whole directory is copied and mounted in place of the tree's)
+            if [ ! -f "$WINE/$f" ]; then
+                d=$(dirname "$f"); [ -d "$WINE/$d" ] || continue
+                case " $PDIRS " in *" $d "*) ;; *) mkdir -p "$PT/$d"; cp -n "$WINE/$d"/* "$PT/$d/" 2> /dev/null; PDIRS="$PDIRS $d" ;; esac
+                continue
+            fi
             mkdir -p "$PT/$(dirname "$f")"; [ -f "$PT/$f" ] || cp "$WINE/$f" "$PT/$f"
         done
         patch -s -p1 -d "$PT" < "$p" > /dev/null 2>&1 || echo "   $(basename "$p") does not apply to this tree of Wine"
     done
-    for f in $(cd "$PT" && find . -type f ! -name "*.orig" ! -name "*.rej" | sed 's|^\./||'); do PMOUNTS+=(-v "$PT/$f":"/work/wine/$f":ro); done
+    for d in $PDIRS; do PMOUNTS+=(-v "$PT/$d":"/work/wine/$d":ro); done
+    for f in $(cd "$PT" && find . -type f ! -name "*.orig" ! -name "*.rej" | sed 's|^\./||'); do
+        case " $PDIRS " in *" $(dirname "$f") "*) continue ;; esac
+        PMOUNTS+=(-v "$PT/$f":"/work/wine/$f":ro)
+    done
 fi
 
 docker run --rm -e CJ="${CJ:-4}" -e MOD="$MOD" -e XLIBS="$*" -e ONLY="${ONLY:-}" -v "$W/../nt35/msvc":/opt/msvc -v "$W":/work \
@@ -108,6 +118,10 @@ GM=/work/winegen/mod/$MOD; [ "${PIXP_ARCH:-arm}" = arm64 ] && GM=/work/winegen/m
 INC="-I$D -I$GM -I$WS/include -I/work/winegen/include -I$WS/include/msvcrt"
 for l in $XLIBS; do INC="$INC -I$WS/$l"; done
 DEFS="-D__WINESRC__ $ADEF -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
+# (and the EXTRADEFS of a program: cscript.exe is wscript.exe compiled with -DCSCRIPT_BUILD, and without it
+# was the windowed host under the other name: its Echo was a message box. Not of a DLL so far: those the port
+# builds were all made without theirs.)
+case $MOD in programs/*) DEFS="$DEFS $(mkvar EXTRADEFS)" ;; esac
 # (what the configure of Wine gives the users of one of its libraries: ZLIB_PE_CFLAGS)
 for l in $XLIBS; do case $l in libs/zlib) DEFS="$DEFS -DFAR= -DZ_SOLO" ;; esac; done
 # (TOMCRYPT_PE_CFLAGS, and the EXTRADEFS of the library itself: its sources and those of rsaenh; the

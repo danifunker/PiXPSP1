@@ -19,3 +19,8 @@ programs/wscript
 programs/cscript
 dlls/scrrun
 dlls/wshom.ocx
+# (scrobj.dll: Windows Script Components, the .wsc files; XP's own administration scripts (eventquery.vbs and
+# the others of system32) include CmdLib.wsc through it. xmllite.dll: what scrobj reads a component with;
+# not a file of Windows XP, added beside it)
+dlls/scrobj
+dlls/xmllite
