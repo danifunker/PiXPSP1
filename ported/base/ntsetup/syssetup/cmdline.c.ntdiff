@@ -15,4 +15,14 @@
 +        ProcessorName = L"ARM64";
 +        PlatformName = L"arm64";
 +        PrinterPlatform = L"w32arm64";
-=1 1620 1955
+=1 1620 609
++    // PiXP: the developer test root (sdk\driversign), when the source lists
++    // it (pixpdev.cer in layout.inf): a second root, whose key is public, for
++    // the catalogs of drivers that are not the port's own. Its absence or a
++    // failure to add it is not an error of setup.
++    //
++    if(SetupGetSourceFileLocation(SyssetupInf, NULL, L"pixpdev.cer", &SourceId, NULL, 0, NULL)) {
++        DWORD DevErr = SetupAddOrRemoveTestCertificate(L"pixpdev.cer", SyssetupInf);
++        if(DevErr != NO_ERROR) {
++            SetupDebugPrint1(L"SETUP: SetupAddOrRemoveTestCertificate(pixpdev.cer) failed. Error = %d \n", DevErr );
+=1 2225 1350
