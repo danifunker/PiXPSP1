@@ -1,0 +1,9 @@
+#ntdiff nt/admin/pchealth/helpctr/service/database/installeddatabasestore.cpp
+#sha256 21ccfeb937cc9bf2edb23b1ee76a5e02467a988357c194f1dbf58234e4c1f868
+#crlf
+=1 1 511
++// (PiXP: nor on ARM64. The build of the port defines _WIN64 and not WIN64, so the package was added:
++// its support channel does not register (80004005), the package was marked bad, and with it the
++// whole help database, which Help and Support Center then waited for.)
++#if !defined(WIN64) && !defined(_WIN64)	
+=1 513 1186
