@@ -98,3 +98,48 @@ long __stdcall PathAllocCombine(const wchar *first, const wchar *second, unsigne
     return 0;
 }
 void *__imp_PathAllocCombine = (void *)PathAllocCombine;
+
+/*
+ * RegDeleteTreeW (scrobj.dll, when a script component is unregistered): the keys below a key, or below a
+ * key under it, and its values. The key itself stays when no subkey is named, as the routine has it.
+ */
+__declspec(dllimport) long __stdcall RegEnumKeyExW(void *key, unsigned long index, wchar *name, unsigned long *len, unsigned long *reserved,
+                                                   wchar *cls, unsigned long *clslen, void *time);
+__declspec(dllimport) long __stdcall RegEnumValueW(void *key, unsigned long index, wchar *name, unsigned long *len, unsigned long *reserved,
+                                                   unsigned long *type, unsigned char *data, unsigned long *size);
+__declspec(dllimport) long __stdcall RegDeleteKeyW(void *key, const wchar *subkey);
+__declspec(dllimport) long __stdcall RegDeleteValueW(void *key, const wchar *value);
+
+long __stdcall RegDeleteTreeW(void *key, const wchar *subkey)
+{
+    void *opened = 0, *parent = key;
+    wchar name[256];
+    unsigned long len;
+    long ret = 0;
+
+    if (subkey && subkey[0]) {
+        ret = RegOpenKeyExW(key, subkey, 0, 0x0001 | 0x0002 | 0x0008 | 0x00010000 /* query, set, enumerate, DELETE */, &opened);
+        if (ret) return ret;
+        key = opened;
+    }
+    for (;;) {
+        len = 256;
+        ret = RegEnumKeyExW(key, 0, name, &len, 0, 0, 0, 0);
+        if (ret) { if (ret == 259 /* ERROR_NO_MORE_ITEMS */) ret = 0; break; }
+        ret = RegDeleteTreeW(key, name);
+        if (!ret) ret = RegDeleteKeyW(key, name);
+        if (ret) break;
+    }
+    while (!ret) {
+        len = 256;
+        ret = RegEnumValueW(key, 0, name, &len, 0, 0, 0, 0);
+        if (ret) { if (ret == 259) ret = 0; break; }
+        ret = RegDeleteValueW(key, name);
+    }
+    if (opened) {
+        RegCloseKey(opened);
+        if (!ret) ret = RegDeleteKeyW(parent, subkey);
+    }
+    return ret;
+}
+void *__imp_RegDeleteTreeW = (void *)RegDeleteTreeW;
