@@ -205,6 +205,14 @@ if [ -f "$KEYFILE" ]; then
 else
     echo "a64txt: no product key ($KEYFILE): setup asks for it"
 fi
+# the developer test root (sdk/driversign: a second root, its key public, for the drivers of others), which GUI
+# setup adds after the port's own when layout.inf lists it; in the source before the catalogs are made of it
+DEVROOT=$HERE/../../sdk/driversign/keys/pixp-dev-root.cer
+if [ -s "$DEVROOT" ] && grep -qi "^pixpdev.cer " "$S/layout.inf"; then
+    rm -f "$S/pixpdev.cer"; cp "$DEVROOT" "$S/pixpdev.cer" || exit 1
+else
+    echo "a64txt: without the developer test root (sdk/driversign/keys/pixp-dev-root.cer, or no line of it in layout.inf)"
+fi
 # the catalogs of the source, as the kernel test signs them (the port's test root)
 K=$PIXP_BUILD/work/RASPI/obj/xp/sign
 if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ]; then
@@ -261,20 +269,17 @@ if [ -f "$I/sysprep.exe" ] && [ -f "$I/setupcl.exe" ] && [ ! -s "$I/sysprep.unre
     [ ! -f "$I/pixpgrow.exe" ] || mcopy -i "$D@@1M" "$I/pixpgrow.exe" ::/SUPPORT/TOOLS/SYSPREP/ || exit 1
 fi
 [ -z "$EXTRA64" ] || { mcopy -i "$D@@1M" -s "$EXTRA64"/* ::/ || exit 1; echo "a64txt: with $(ls "$EXTRA64" | tr '\n' ' ')of $EXTRA64"; }
-# WinCDEmu (APPS64.md), which setup does not install: beside its files, a catalog of the port's test root for its
+# WinCDEmu (APPS64.md), which setup does not install: beside its files, a catalog of the developer test key (sdk/driversign) for its
 # driver (the INF names it, CatalogFile=BazisVirtualCDBus.cat: the INF and the driver are then signed files to
 # setupapi) and install.cmd, which runs "wcdsetup /install" (the root device of the driver, the Explorer
 # extension, the image file types). Run on the rig 2026-12-17: exit code 0, the driver installed.
 W=${EXTRA64:+$EXTRA64/NT4APPS/APPS/WINCDEMU}
 if [ -n "$W" ] && [ -f "$W/wcdsetup.exe" ] && [ -f "$W/BazisVirtualCDBus.inf" ] && [ -f "$W/arm64/BazisVirtualCDBus.sys" ]; then
     rm -rf "$T/wcd"; mkdir -p "$T/wcd"
-    if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ]; then
-        perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$T/wcd/BazisVirtualCDBus.cat" \
-            "$W/BazisVirtualCDBus.inf" "$W/arm64/BazisVirtualCDBus.sys" || { echo "a64txt: the catalog of WinCDEmu was not made"; exit 1; }
-        mcopy -o -i "$D@@1M" "$T/wcd/BazisVirtualCDBus.cat" ::/NT4APPS/APPS/WINCDEMU/ || exit 1
-    else
-        echo "a64txt: no signing key: WinCDEmu's driver without a catalog"
-    fi
+    # (signed as any driver that is not the port's own: with the developer key, by the script of the SDK)
+    bash "$HERE/../../sdk/driversign/sign-driver.sh" "$T/wcd/BazisVirtualCDBus.cat" "$W/BazisVirtualCDBus.inf" "$W/arm64/BazisVirtualCDBus.sys" > /dev/null ||
+        { echo "a64txt: the catalog of WinCDEmu was not made"; exit 1; }
+    mcopy -o -i "$D@@1M" "$T/wcd/BazisVirtualCDBus.cat" ::/NT4APPS/APPS/WINCDEMU/ || exit 1
     printf '@echo off\r\nrem Installs WinCDEmu: the virtual CD drive bus, the Explorer menu and the image file types\r\nrem (wcdsetup /uninstall removes them). Run as an administrator; it takes two or three minutes.\r\necho Installing WinCDEmu ...\r\n"%%~dp0wcdsetup.exe" /install\r\nif errorlevel 1 goto failed\r\necho WinCDEmu is installed. Double-click an image file (.iso, .cue, .img, .nrg, .mds, .ccd) to mount it.\r\ngoto end\r\n:failed\r\necho WinCDEmu was not installed: error %%errorlevel%%.\r\n:end\r\npause\r\n' > "$T/wcd/install.cmd"
     mcopy -o -i "$D@@1M" "$T/wcd/install.cmd" ::/NT4APPS/APPS/WINCDEMU/ || exit 1
     echo "a64txt: WinCDEmu with install.cmd$([ -f "$T/wcd/BazisVirtualCDBus.cat" ] && echo " and a signed catalog of its driver")"
