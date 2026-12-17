@@ -32,8 +32,9 @@
 +#if defined(_ARM_) || defined(_ARM64_)
 +
 +    //
-+    // PiXP: with a shadow the bits of the surface are system memory, and every
-+    // drawing call is hooked (shadow.c). Without one, as below.
++    // PiXP: with a shadow the surface is one of the device alone, with no bits
++    // GDI could draw in past the driver; every drawing call is hooked and
++    // draws in the shadow bitmap (shadow.c). Without one, as below.
 +    //
 +
 +    if (bShadowEnable(ppdev))
@@ -41,10 +42,13 @@
 +        ppdev->flHooks = SHADOW_HOOKS;
 +
 =1 301 3 4
-+                               0,
++                               MS_NOTSYSTEMMEMORY,     // (GDI takes a surface without bits only so)
 +                               (DHSURF)ppdev,
-+                               ppdev->pjShadow,
-=1 307 3 4
++                               NULL,
++                               0,
++                               NULL) ||
++             !bShadowSurface(ppdev, sizl, ulBitmapType))
++        {
 +            RIP("DISP DrvEnableSurface failed EngModifySurface (shadow)\n");
 +            vShadowDisable(ppdev);
 =1 311 4 4
