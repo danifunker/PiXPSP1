@@ -17,7 +17,8 @@ R=$(cd "$H/../.." && pwd)
 [ -f "$R/build/local.conf" ] && . "$R/build/local.conf"
 PB=${PIXP_BUILD:-/home/dani/pixp-build}
 A=${APPS64:-/run/media/dani/BigDisk/pixp-apps64}
-K=${APPS64_KIT:-$A/kit}
+# (A64_CPU=arm: the 32-bit ARM port, with its own kit, kit32: mkkit.sh with A64_CPU=arm)
+K=${APPS64_KIT:-$A/kit}; [ "${A64_CPU:-arm64}" != arm ] || K=${APPS64_KIT:-$A/kit32}
 [ -d "$K/lib" ] || { echo "a64: no kit at $K (tools/apps64/mkkit.sh)"; exit 1; }
 [ $# -gt 0 ] || { echo "usage: a64.sh COMMAND..."; exit 2; }
 P=$(pwd -P)
@@ -25,11 +26,11 @@ m=(-v "$(readlink -f "$PB/nt35/msvc")":/opt/msvc:ro -v "$H":/a64:ro -v "$(readli
 case $P/ in "$(readlink -f "$A")"/*|"$A"/*) ;; *) m+=(-v "$P":"$P") ;; esac
 for d in ${A64_MOUNT:-}; do m+=(-v "$(readlink -f "$d")":"$d":ro); done
 docker run --rm -i --network none "${m[@]}" -w "$P" -e KIT="$K" -e A64_CL="${A64_CL:-}" -e A64_LINK="${A64_LINK:-}" \
-    -e A64_MSVCINC="${A64_MSVCINC:-1}" -e U="$(id -u):$(id -g)" -e CMD="$*" --entrypoint bash tenox7/msvc-arm32 -c '
+    -e A64_MSVCINC="${A64_MSVCINC:-1}" -e A64_CPU="${A64_CPU:-arm64}" -e U="$(id -u):$(id -g)" -e CMD="$*" --entrypoint bash tenox7/msvc-arm32 -c '
 . /a64/env.sh || exit 1
 touch /tmp/a64.start
 bash -c "$CMD"; st=$?
 find . -newer /tmp/a64.start -type f \( -iname "*.exe" -o -iname "*.dll" -o -iname "*.cpl" -o -iname "*.scr" -o -iname "*.sfx" -o -iname "*.ocx" \) -print0 |
-    xargs -0 -r perl /a64/pever.pl -arm64 2> /dev/null
+    xargs -0 -r perl /a64/pever.pl -$A64_CPU 2> /dev/null
 find . -user 0 -exec chown -h "$U" {} + 2> /dev/null
 exit $st'

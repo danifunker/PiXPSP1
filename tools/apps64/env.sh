@@ -16,7 +16,9 @@
 # The linker for ARM64 writes subsystem version 6.02 whatever it is told: a64.sh stamps 5.01 on every image the
 # command made (pever.pl).
 M=/opt/msvc
-case $(uname -m) in aarch64) HB=$(ls -d $M/VC/Tools/MSVC/*/bin/Hostarm64/arm64 2> /dev/null | tail -1) ;; *) HB=$(ls -d $M/VC/Tools/MSVC/*/bin/Hostx64/arm64 2> /dev/null | tail -1) ;; esac
+# (A64_CPU=arm: the same for the 32-bit ARM port, with the 32-bit kit (a64.sh), Microsoft C for ARM and -D_ARM_)
+C=arm64; [ "${A64_CPU:-arm64}" != arm ] || C=arm
+case $(uname -m) in aarch64) HB=$(ls -d $M/VC/Tools/MSVC/*/bin/Hostarm64/$C 2> /dev/null | tail -1) ;; *) HB=$(ls -d $M/VC/Tools/MSVC/*/bin/Hostx64/$C 2> /dev/null | tail -1) ;; esac
 [ -n "$HB" ] || { echo "a64: no Microsoft C for ARM64 in $M (build/get-msvc-arm64.sh)" >&2; exit 1; }
 V=${HB%/bin/*}
 # (the Windows PATH of what Wine runs: nmake runs cl, link and rc itself, by their Windows names)
@@ -24,9 +26,11 @@ KB=$(ls -d $M/kits/bin/*/x64 2> /dev/null | tail -1)
 B=/tmp/a64bin
 if [ ! -x $B/cl ]; then
     mkdir -p $B
+    if [ $C = arm ]; then cp /usr/local/bin/wine-msvc $B/wine-msvc; else
     sed -e 's#bin/Host\$h/arm 2>#bin/Host$h/arm64 2>#' -e 's#lib/arm)#lib/arm64)#' /usr/local/bin/wine-msvc > $B/wine-msvc
     grep -q "bin/Host\$h/arm64 2>" $B/wine-msvc || { echo "a64: the wrapper of the image is not as expected (wine-msvc)" >&2; exit 1; }
-    for t in cl link lib dumpbin editbin cvtres nmake undname rc mt armasm64; do printf '#!/bin/sh\nexec %s/wine-msvc %s "$@"\n' $B $t > $B/$t; done
+    fi
+    for t in cl link lib dumpbin editbin cvtres nmake undname rc mt armasm armasm64; do printf '#!/bin/sh\nexec %s/wine-msvc %s "$@"\n' $B $t > $B/$t; done
     # (CL.EXE, LINK.EXE and the rest by those names too: some makefiles say them so)
     for t in cl link lib rc; do ln -sf $t $B/$(echo $t | tr a-z A-Z); ln -sf $t $B/$t.exe; done
     chmod +x $B/*
@@ -44,7 +48,11 @@ if [ "${A64_MSVCINC:-1}" != 0 ]; then
     INCLUDE="$INCLUDE;$(w /tmp/a64msvcinc)"
 fi
 export INCLUDE LIB="$(w $KIT/lib)" WINEPATH="$(w $HB)${KB:+;$(w $KB)}"
-export CL="-D_ARM64_ -MD -GS- -d2FH4- -Zc:threadSafeInit- -Zc:sizedDealloc- -Zc:tlsGuards- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -D_WIN32_IE=0x0600 ${A64_CL:-}"
+D=-D_ARM64_; [ $C = arm64 ] || D=-D_ARM_
+export CL="$D -MD -GS- -d2FH4- -Zc:threadSafeInit- -Zc:sizedDealloc- -Zc:tlsGuards- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -D_WIN32_IE=0x0600 ${A64_CL:-}"
 export _LINK_="-defaultlib:a64rt.lib -nodefaultlib:vcruntime.lib -nodefaultlib:ucrt.lib -nodefaultlib:libcmt.lib -nodefaultlib:libvcruntime.lib -nodefaultlib:libucrt.lib -nodefaultlib:msvcrtd.lib -osversion:5.01 ${A64_LINK:-}"
+# (the 32-bit mirror has no oldnames.lib of ARM, the aliases of the C run-time's POSIX names, which every object
+# of Microsoft C asks for: none, there; a program that uses those names fails to link, and says which)
+[ $C = arm64 ] || _LINK_="$_LINK_ -nodefaultlib:oldnames.lib"
 ulimit -n "$(ulimit -Hn)" 2> /dev/null || true
 wineserver -p 2> /dev/null
