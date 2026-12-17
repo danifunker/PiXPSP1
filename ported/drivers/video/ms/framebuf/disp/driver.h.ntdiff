@@ -1,0 +1,26 @@
+#ntdiff nt/drivers/video/ms/framebuf/disp/driver.h
+#sha256 0256463f400dd339dad65b22b5e41ac66af65b16df31af043c2c90763848093b
+#crlf
+=1 1 53
++#if defined(_ARM_) || defined(_ARM64_)
++    PBYTE   pjShadow;                   // PiXP: the bits of the screen surface, in system memory (shadow.c)
++    BOOL    bShadowOnScreen;            // the shadow is copied to the frame buffer as it is drawn in
++#endif
+=1 54 11
++#if defined(_ARM_) || defined(_ARM64_)
++
++//
++// PiXP: the shadow of the frame buffer (shadow.c).
++//
++
++#define SHADOW_HOOKS (HOOK_BITBLT | HOOK_STRETCHBLT | HOOK_PLGBLT | HOOK_TEXTOUT | HOOK_PAINT |    \
++                      HOOK_STROKEPATH | HOOK_FILLPATH | HOOK_STROKEANDFILLPATH | HOOK_LINETO |  \
++                      HOOK_COPYBITS | HOOK_STRETCHBLTROP | HOOK_TRANSPARENTBLT |                \
++                      HOOK_ALPHABLEND | HOOK_GRADIENTFILL)
++
++BOOL bShadowEnable(PPDEV);
++VOID vShadowDisable(PPDEV);
++VOID vShadowUpdate(PPDEV, RECTL *, CLIPOBJ *);
++
++#endif
+=1 64 15
