@@ -1,9 +1,12 @@
 # build-app.sh: run by a64.sh in the directory that holds WinCDEmu, BazisLib and wtl80 (WTL 8.0); makes the
-# user-mode programs of WinCDEmu for ARM64, as its "Release (User-mode)" configuration builds them for x64:
-# vmnt64.exe (the mounter, its settings and the dialogs), batchmnt64.exe (the command line), the Explorer
+# user-mode programs of WinCDEmu for ARM64 (and with A64_CPU=arm for ARM), as its "Release (User-mode)" configuration builds them for x64:
+# vmnt64.exe (vmnt.exe for ARM: the mounter, its settings and the dialogs), batchmnt64.exe (the command line), the Explorer
 # extension WinCDEmuContextMenu.dll and VirtualAutorunDisabler.exe. ATL is XP's own (ATL 3.0 of the kit,
 # linked in statically); WTL is 8.0, the version WinCDEmu names, the last for ATL 3.0.
 set -e
+# (A64_CPU=arm: for the 32-bit ARM port, with kit32, under the names of the x86 build: vmnt.exe, batchmnt.exe, and
+# arm\ for what x86\ has)
+if [ "${A64_CPU:-arm64}" = arm ]; then MC=arm X=; else MC=arm64 X=64; fi
 w() { printf 'Z:%s' "$1" | tr / '\\'; }
 T=$(pwd)
 export INCLUDE="$(w $T/inc);$(w $T/wtl80/include);$(w $KIT/inc/atl30);$INCLUDE;$(w $T/BazisLib);$(w $T)"
@@ -57,11 +60,11 @@ rcc() { (cd WinCDEmu/$1 && rc -nologo -i"$(w $T/wtl80/include)" -i"$(w $KIT/inc/
 # sources ask for by #pragma comment)
 SYS="msvcprt.lib kernel32.lib user32.lib gdi32.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comctl32.lib"
 rcc vmnt vmnt.rc
-link -nologo -machine:arm64 -subsystem:windows -opt:ref -opt:icf -out:vmnt64.exe uobj/vmnt/*.obj uobj/vmnt.res uobj/VirtualCDCtl.lib \
+link -nologo -machine:$MC -subsystem:windows -opt:ref -opt:icf -out:vmnt$X.exe uobj/vmnt/*.obj uobj/vmnt.res uobj/VirtualCDCtl.lib \
     uobj/ImageFormats.lib uobj/bzshlp.lib uobj/bzscore.lib $SYS
-link -nologo -machine:arm64 -subsystem:console -opt:ref -opt:icf -out:batchmnt64.exe uobj/batchmnt/*.obj uobj/VirtualCDCtl.lib \
+link -nologo -machine:$MC -subsystem:console -opt:ref -opt:icf -out:batchmnt$X.exe uobj/batchmnt/*.obj uobj/VirtualCDCtl.lib \
     uobj/ImageFormats.lib uobj/bzshlp.lib uobj/bzscore.lib $SYS
-# The two COM servers and the proxy of the second, as the x64 build names them, in arm64\ beside vmnt64.exe (where x64\ is),
+# The two COM servers and the proxy of the second, as the x64 build names them, in arm64\ (arm\) beside the mounter, where x64\ (x86\) is,
 # with ATL 7's module classes on ATL 3.0 (inc/a64atl7.h); they register by XP's atl.dll, the registrar of ATL
 # 3.0 (ATL 3.0's static one, statreg.h, opens a second namespace ATL inside the first). WINCDEMU_NO_WIC: the
 # icons of the menu items are made by the Windows Imaging Component, which XP has not (patches/WinCDEmu.diff)
@@ -76,13 +79,17 @@ PI="-IWinCDEmu/VirtualAutorunDisabler -DREGISTER_PROXY_DLL -D_WIN32_WINNT=0x0501
     compile VirtualAutorunDisablerPS $(src WinCDEmu/VirtualAutorunDisabler/VirtualAutorunDisablerPS.vcxproj "Release|x64")
 echo ">> $n sources, $bad failed"
 [ "$bad" = 0 ]
-mkdir -p arm64
+mkdir -p $MC
 rcc WinCDEmuContextMenu WinCDEmuContextMenu.rc
-link -nologo -machine:arm64 -dll -subsystem:windows -opt:ref -opt:icf -def:WinCDEmu/WinCDEmuContextMenu/WinCDEmuContextMenu.def \
-    -out:arm64/WinCDEmuContextMenu.dll uobj/WinCDEmuContextMenu/*.obj uobj/WinCDEmuContextMenu.res uobj/VirtualCDCtl.lib \
+link -nologo -machine:$MC -dll -subsystem:windows -opt:ref -opt:icf -def:WinCDEmu/WinCDEmuContextMenu/WinCDEmuContextMenu.def \
+    -out:$MC/WinCDEmuContextMenu.dll uobj/WinCDEmuContextMenu/*.obj uobj/WinCDEmuContextMenu.res uobj/VirtualCDCtl.lib \
     uobj/ImageFormats.lib uobj/bzshlp.lib uobj/bzscore.lib $SYS rpcrt4.lib shlwapi.lib
 rcc VirtualAutorunDisabler VirtualAutorunDisabler.rc
-link -nologo -machine:arm64 -subsystem:windows -opt:ref -opt:icf -out:arm64/VirtualAutorunDisabler.exe uobj/VirtualAutorunDisabler/*.obj \
+link -nologo -machine:$MC -subsystem:windows -opt:ref -opt:icf -out:$MC/VirtualAutorunDisabler.exe uobj/VirtualAutorunDisabler/*.obj \
     uobj/VirtualAutorunDisabler.res uobj/VirtualCDCtl.lib uobj/ImageFormats.lib uobj/bzshlp.lib uobj/bzscore.lib $SYS
-link -nologo -machine:arm64 -dll -subsystem:windows -opt:ref -opt:icf -def:WinCDEmu/VirtualAutorunDisabler/VirtualAutorunDisablerps.def \
-    -out:arm64/VirtualAutorunDisablerPS.dll uobj/VirtualAutorunDisablerPS/*.obj kernel32.lib rpcrt4.lib oleaut32.lib uuid.lib
+link -nologo -machine:$MC -dll -subsystem:windows -opt:ref -opt:icf -def:WinCDEmu/VirtualAutorunDisabler/VirtualAutorunDisablerps.def \
+    -out:$MC/VirtualAutorunDisablerPS.dll uobj/VirtualAutorunDisablerPS/*.obj kernel32.lib rpcrt4.lib oleaut32.lib uuid.lib
+# wcdsetup.exe: what WinCDEmu's installer does, for the card (wcdsetup.cpp)
+cl -c -Fouobj/wcdsetup.obj wcdsetup.cpp
+link -nologo -machine:$MC -subsystem:console -opt:ref -out:wcdsetup.exe uobj/wcdsetup.obj setupapi.lib newdev.lib \
+    advapi32.lib ole32.lib kernel32.lib

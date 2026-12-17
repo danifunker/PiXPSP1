@@ -18,9 +18,13 @@ R=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PB=${PIXP_BUILD:-/home/dani/pixp-build}
 A=${APPS64:-/run/media/dani/BigDisk/pixp-apps64}
 W=$PB/work64/RASPI
+# (A64_CPU=arm: the kit of the 32-bit ARM port, kit32, from its mirror, work/RASPI; no interlocked routines, which
+# Microsoft C for ARM makes inline)
+[ "${A64_CPU:-arm64}" != arm ] || W=$PB/work/RASPI
 [ -d "$(dirname "$A")" ] || { echo "mkkit: $(dirname "$A") is not there (BigDisk: udisksctl mount -b /dev/sda1)"; exit 1; }
-[ -d "$W/obj/xp/tree/public/sdk/inc" ] || { echo "mkkit: no ARM64 build mirror at $W"; exit 1; }
-K=$A/kit N=$A/kit.new
+[ -d "$W/obj/xp/tree/public/sdk/inc" ] || { echo "mkkit: no build mirror at $W"; exit 1; }
+K=$A/kit; [ "${A64_CPU:-arm64}" != arm ] || K=$A/kit32
+N=$K.new
 rm -rf "${N:?}"; mkdir -p "$N"
 # (the view is of links that name the container paths of the build: /work/nt the XP tree, /work/RASPI the mirror)
 docker run --rm --network none -v "$(readlink -f "$PB/XPSP1")":/work/nt:ro -v "$(readlink -f "$W")":/work/RASPI:ro \
@@ -42,9 +46,9 @@ find "$N/lib" -name "*.err" -delete
 # with them the interlocked routines the compiler calls for ARMv8.0, all of them, made by rt/ilkgen.pl: the port's
 # ntdll.dll exports only the plain ones)
 mkdir -p "$N/rtobj"
-perl "$H/rt/ilkgen.pl" > "$N/rtobj/ilk.asm" 2> /dev/null
-(cd "$N" && APPS64_KIT="$N" "$H/a64.sh" 'cl -nologo -c -O2 -Zl -Fortobj/ /a64/rt/*.c && armasm64 -nologo rtobj/ilk.asm rtobj/ilk.obj &&
-lib -nologo -out:lib/a64rt.lib rtobj/*.obj') || { echo "mkkit: a64rt.lib not made"; exit 1; }
+ILK=; if [ "${A64_CPU:-arm64}" != arm ]; then perl "$H/rt/ilkgen.pl" > "$N/rtobj/ilk.asm" 2> /dev/null; ILK="armasm64 -nologo rtobj/ilk.asm rtobj/ilk.obj &&"; fi
+(cd "$N" && APPS64_KIT="$N" "$H/a64.sh" "cl -nologo -c -O2 -Zl -Fortobj/ /a64/rt/*.c && $ILK
+lib -nologo -out:lib/a64rt.lib rtobj/*.obj") || { echo "mkkit: a64rt.lib not made"; exit 1; }
 rm -rf "${N:?}/rtobj"
 for l in msvcrt kernel32 user32 gdi32; do [ -s "$N/lib/$l.lib" ] || { echo "mkkit: no $l.lib in the mirror"; exit 1; }; done
 rm -rf "${K:?}.old"; [ ! -d "$K" ] || mv "$K" "$K.old"; mv "$N" "$K"; rm -rf "${K:?}.old"

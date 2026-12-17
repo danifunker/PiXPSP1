@@ -1,5 +1,7 @@
 /* a64wcdk.c: for the driver build (build-sys.sh), what BazisLib calls in the kernel that XP's kernel has not:
-   SecLookupWellKnownSid (ksecdd.sys of Vista on), _itoa_s and _snprintf_s (the kernel run-time of Vista on) */
+   SecLookupWellKnownSid (ksecdd.sys of Vista on), _itoa_s and _snprintf_s (the kernel run-time of Vista on), and
+   _memicmp, which the 32-bit port's ntoskrnl.exe does not export and its tree has no kernel run-time library for
+   (libcntpr.lib of the ARM64 one has it) */
 #include <ntddk.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -73,3 +75,16 @@ int __cdecl _snprintf_s(char *buffer, size_t size, size_t count, const char *for
     }
     return r;
 }
+
+#ifdef _M_ARM
+int __cdecl _memicmp(const void *a, const void *b, size_t n)
+{
+    const unsigned char *p = (const unsigned char *)a, *q = (const unsigned char *)b;
+    for (; n; n--, p++, q++) {
+        int x = *p >= 'A' && *p <= 'Z' ? *p + 32 : *p, y = *q >= 'A' && *q <= 'Z' ? *q + 32 : *q;
+        if (x != y)
+            return x - y;
+    }
+    return 0;
+}
+#endif

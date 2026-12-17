@@ -21,6 +21,14 @@ the end for the XP session.
 | `env.sh` | The settings, sourced in the container: `INCLUDE` = `tools/apps64/inc`, the kit's headers, its `crt`, and last a few of the compiler's own (intrin.h, arm_neon.h, vcruntime.h, sal.h); `LIB` = the kit's libraries only; `CL` = `-D_ARM64_ -MD -GS- -d2FH4- -Zc:threadSafeInit- -Zc:sizedDealloc- -Zc:tlsGuards-` and XP as the target version; `_LINK_` refuses the compiler's own run-time libraries by name. `A64_CL` and `A64_LINK` add options. |
 | `pever.pl` | Sets operating system and subsystem version 5.01 and the checksum in an ARM64 image (the ARM64 linker writes 6.02 whatever it is told, and XP runs no image of a later version than its own). `pever.pl -check FILE...` reports machine, PE32+, versions and subsystem. |
 | `inc/` | Headers an outside program expects that XP's SDK lacks: `stdint.h`, `inttypes.h` (I64 formats, as msvcrt.dll prints them), `stdbool.h`. |
+| `mkddk.sh` | Adds `kit/ddk`: XP's DDK headers as the build sees them (`obj/xp/tree/public/ddk/inc`) and the kernel import libraries (ntoskrnl, hal, ksecdd), the kernel C run-time (libcntpr) and `a64krt.lib` (the interlocked routines of `rt/ilkgen.pl` alone, nothing of msvcrt): what a driver outside the build links to. Its own stamp, `ddk/DDK`, so that a new ddk does not rebuild every program. |
+| `mkmidl.sh` | Adds `kit/host`: XP's MIDL as the port builds it (`build/make-xpmidl.sh`: XPMIDL, MIDLC, MIDLCPP of the shared host tools, `work/RASPI/obj/host`, an ARM program on the image's ARM Wine), laid out so that its tools find each other, and `stdole2.tlb`. Its 64-bit stubs are those the port's NDR engine takes on ARM64; the MIDL of the Windows SDK writes a format of its own for ARM64. |
+
+`A64_CPU=arm` gives every script of the kit the 32-bit ARM port instead: `mkkit.sh`, `mkddk.sh`, `mkmidl.sh` make
+`kit32` from `pixp-build/work/RASPI` (read-only, as for ARM64), `a64.sh` runs Microsoft C for ARM with `-D_ARM_`
+against it and stamps ARM images (`pever.pl -arm`), `build/get-extras64.sh` puts its sources in `src32` (give it a
+`DISK64` of its own). kit32 has no interlocked routines (Microsoft C for ARM makes them inline), no `libcntpr.lib`
+and no `oldnames.lib` of ARM (the 32-bit mirror has neither; `env.sh` links without oldnames there).
 
 The choices in `CL`, and why:
 
@@ -140,6 +148,37 @@ file is made from the product key, which this work does not read).
 | ScummVM 2.9.1 (all the 32-bit card's engines; 50 MB) | yes | no | `extras64/scummvm.sh` | — (nt4ports/scummvm-2.9/arm64/build.sh; SDL_config.h and pint_crt.cpp made 64-bit aware; no pointer truncation warning in its 3216 sources) |
 | Internet Explorer 1.5 | no | no | — | built from NT 4.0's private source (`private/net/sockets/internet/ui/mosaic`) with PINT's `apps/ie` edit scripts, by PINT's build: needs that tree and build for ARM64 (or the component brought into make-xplib); 1995 Mosaic code, 64-bit cleanliness unknown |
 | vintrdp | no | no | — | Rust: needs an `aarch64` target for XP in danifunker/ruststdwinnt4 (its std patch is for NT 4.0 on ARM and x86 today; `cargo-nt4`, import libraries of XP ARM64) — a project of its own |
+| WinCDEmu 4.1 (new, not on the 32-bit card: the virtual CD/DVD drive; driver, mounter, Explorer menu, autorun disabler, `wcdsetup.exe`) | yes, ARM64 and ARM | no | `extras64/wincdemu.sh` (`A64_CPU=arm` for the 32-bit port) | not installed on a card yet: see "WinCDEmu" below |
+
+## WinCDEmu
+
+sysprogs/WinCDEmu at 07e0924 (2018, the last), with BazisLib 7363a16 and STLport-kernel a0ad014 of sysprogs, and WTL
+8.0 (sourceforge, sha256 checked), each patched by `extras64/wincdemu.build/patches/*.diff`. The x64 build of
+upstream was 64-bit clean already; what the port needed was XP's DDK and SDK in place of Windows 7's:
+
+- The driver (`build-sys.sh`, 61 sources: BazisLib's kernel half, ImageFormats, BazisVirtualCDBus): against `kit/ddk`.
+  `inc/a64wcd.h` declares what XP keeps in ntifs.h (ZwWaitForSingleObject, ZwDuplicateObject, ZwOpenProcess, ...),
+  the MMC-5 feature descriptors and profiles WinCDEmu reports (BD, HD DVD, DVD+R DL; XP's ntddmmc.h is MMC-3, with
+  shorter structures under the same names), and the SAL annotations; `a64wcdk.c` makes SecLookupWellKnownSid (Vista's
+  ksecdd), `_itoa_s`, `_snprintf_s`, and `_memicmp` for ARM. STLport-kernel learned `_M_ARM64`; BazisLib's constructor
+  table uses `#pragma section` on ARM64 as on AMD64. It imports from ntoskrnl.exe alone.
+- The programs (`build-app.sh`, 97 sources): XP's ATL 3.0 and WTL 8.0, `-Zc:wchar_t-` for msvcp60.dll's strings.
+  The two COM servers are written for ATL 7's module classes: `inc/a64atl7.h` gives them CAtlDllModuleT,
+  CAtlExeModuleT (with ATL 7's shutdown of a local server), OBJECT_ENTRY_AUTO and the rest on ATL 3.0; they register
+  by XP's atl.dll. Their stubs are XP MIDL's (`kit/host`). vmnt_lng.h/.cpp, which upstream makes with BazisLib's
+  Windows-only strgen.exe, are made by `strgen.pl` (the same 71 IDs; the English .lng of upstream has 63 of them, the
+  rest are newer).
+- `wcdsetup.exe /install` (`wcdsetup.cpp`) does what upstream's installer does, whose stub and packager are not in
+  its source: the root device `root\\BazisVirtualCDBus` from `BazisVirtualCDBus.inf` (now with `.NTarm64` and `.NTarm`
+  models and `arm64`/`arm` source disks), the COM registrations, the six image types. `/uninstall` undoes it.
+
+Not there: the menu items have no icon (made with WIC, which came with Vista); "Create ISO" from a folder runs
+`mkisofs.exe` (cdrtools, a separate download upstream ships with its installer), not built here; registration for the
+user alone (`regsvr32 /i:user`, ATL 9) registers for the machine.
+
+For a card: the driver must be in the port's catalogs (pixpcat, `obj/xp/sign`: the XP session's), and setup must run
+`C:\\NT4APPS\\APPS\\WINCDEMU\\wcdsetup.exe /install` once (CMDLINES.TXT), with a Start menu item for
+`vmnt64.exe /settings`. Built, not run: nothing of it has run on the port yet.
 
 ## Gaps of the port
 
