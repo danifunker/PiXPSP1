@@ -61,6 +61,13 @@ typedef struct {
     const_decl_t *const_decls;
     const_decl_t *global_consts;
 
+    /* PiXP: the constants of the code being compiled that its Const statements declare, known from its
+     * start: a constant may be used above the statement that declares it (evtquery.vbs of XP builds its
+     * messages of constants declared sixty lines further down) */
+    const_decl_t **early_consts;
+    unsigned early_const_cnt;
+    BOOL early_consts_off;
+
     function_t *func;
     function_decl_t *func_decls;
 } compile_ctx_t;
@@ -412,6 +419,14 @@ static expression_t *lookup_const_decls(compile_ctx_t *ctx, const WCHAR *name, B
     for(decl = ctx->const_decls; decl; decl = decl->next) {
         if(!wcsicmp(decl->name, name))
             return decl->value_expr;
+    }
+
+    if(!ctx->early_consts_off) {
+        unsigned i;
+        for(i = 0; i < ctx->early_const_cnt; i++) {
+            if(!wcsicmp(ctx->early_consts[i]->name, name))
+                return ctx->early_consts[i]->value_expr;
+        }
     }
 
     if(!lookup_global)
@@ -1199,11 +1214,14 @@ static HRESULT compile_const_statement(compile_ctx_t *ctx, const_statement_t *st
     do {
         decl = next_decl;
 
+        ctx->early_consts_off = TRUE;   /* (the statement itself is in that list) */
         if(lookup_const_decls(ctx, decl->name, FALSE) || lookup_args_name(ctx, decl->name)
                 || lookup_dim_decls(ctx, decl->name)) {
+            ctx->early_consts_off = FALSE;
             FIXME("%s redefined\n", debugstr_w(decl->name));
             return E_FAIL;
         }
+        ctx->early_consts_off = FALSE;
 
         if(ctx->func->type == FUNC_GLOBAL) {
             HRESULT hres;
@@ -1529,8 +1547,34 @@ static HRESULT compile_func(compile_ctx_t *ctx, statement_t *stat, function_t *f
     ctx->func = func;
     ctx->dim_decls = ctx->dim_decls_tail = NULL;
     ctx->const_decls = NULL;
+
+    /* PiXP: the Const statements of this code, before any of it is compiled */
+    {
+        statement_t *s;
+        const_decl_t *d;
+        unsigned cnt = 0;
+
+        free(ctx->early_consts);
+        ctx->early_consts = NULL;
+        ctx->early_const_cnt = 0;
+        for(s = stat; s; s = s->next) {
+            if(s->type != STAT_CONST) continue;
+            for(d = ((const_statement_t*)s)->decls; d; d = d->next) cnt++;
+        }
+        if(cnt && (ctx->early_consts = malloc(cnt * sizeof(*ctx->early_consts)))) {
+            for(s = stat; s; s = s->next) {
+                if(s->type != STAT_CONST) continue;
+                for(d = ((const_statement_t*)s)->decls; d; d = d->next)
+                    ctx->early_consts[ctx->early_const_cnt++] = d;
+            }
+        }
+    }
+
     hres = compile_statement(ctx, NULL, stat);
     ctx->func = NULL;
+    free(ctx->early_consts);
+    ctx->early_consts = NULL;
+    ctx->early_const_cnt = 0;
     if(FAILED(hres))
         return hres;
 

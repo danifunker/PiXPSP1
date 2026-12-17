@@ -1,0 +1,86 @@
+VBScript: a constant is known in all of the code that declares it, above its Const statement too. Wine learnt a
+constant when it compiled the statement, so "x = L_Message & vbCRLF" above "Const L_Message = ..." looked for a
+variable, then for a member of the host, and raised error 438; evtquery.vbs of XP (eventquery.vbs) does that in
+its first lines under On Error Resume Next and takes the error for a failure to load its script component.
+
+--- a/dlls/vbscript/compile.c	2026-12-17 08:40:24.916010852 -0500
++++ b/dlls/vbscript/compile.c	2026-12-17 08:40:24.938159912 -0500
+@@ -61,6 +61,13 @@
+     const_decl_t *const_decls;
+     const_decl_t *global_consts;
+ 
++    /* PiXP: the constants of the code being compiled that its Const statements declare, known from its
++     * start: a constant may be used above the statement that declares it (evtquery.vbs of XP builds its
++     * messages of constants declared sixty lines further down) */
++    const_decl_t **early_consts;
++    unsigned early_const_cnt;
++    BOOL early_consts_off;
++
+     function_t *func;
+     function_decl_t *func_decls;
+ } compile_ctx_t;
+@@ -414,6 +421,14 @@
+             return decl->value_expr;
+     }
+ 
++    if(!ctx->early_consts_off) {
++        unsigned i;
++        for(i = 0; i < ctx->early_const_cnt; i++) {
++            if(!wcsicmp(ctx->early_consts[i]->name, name))
++                return ctx->early_consts[i]->value_expr;
++        }
++    }
++
+     if(!lookup_global)
+         return NULL;
+ 
+@@ -1199,11 +1214,14 @@
+     do {
+         decl = next_decl;
+ 
++        ctx->early_consts_off = TRUE;   /* (the statement itself is in that list) */
+         if(lookup_const_decls(ctx, decl->name, FALSE) || lookup_args_name(ctx, decl->name)
+                 || lookup_dim_decls(ctx, decl->name)) {
++            ctx->early_consts_off = FALSE;
+             FIXME("%s redefined\n", debugstr_w(decl->name));
+             return E_FAIL;
+         }
++        ctx->early_consts_off = FALSE;
+ 
+         if(ctx->func->type == FUNC_GLOBAL) {
+             HRESULT hres;
+@@ -1529,8 +1547,34 @@
+     ctx->func = func;
+     ctx->dim_decls = ctx->dim_decls_tail = NULL;
+     ctx->const_decls = NULL;
++
++    /* PiXP: the Const statements of this code, before any of it is compiled */
++    {
++        statement_t *s;
++        const_decl_t *d;
++        unsigned cnt = 0;
++
++        free(ctx->early_consts);
++        ctx->early_consts = NULL;
++        ctx->early_const_cnt = 0;
++        for(s = stat; s; s = s->next) {
++            if(s->type != STAT_CONST) continue;
++            for(d = ((const_statement_t*)s)->decls; d; d = d->next) cnt++;
++        }
++        if(cnt && (ctx->early_consts = malloc(cnt * sizeof(*ctx->early_consts)))) {
++            for(s = stat; s; s = s->next) {
++                if(s->type != STAT_CONST) continue;
++                for(d = ((const_statement_t*)s)->decls; d; d = d->next)
++                    ctx->early_consts[ctx->early_const_cnt++] = d;
++            }
++        }
++    }
++
+     hres = compile_statement(ctx, NULL, stat);
+     ctx->func = NULL;
++    free(ctx->early_consts);
++    ctx->early_consts = NULL;
++    ctx->early_const_cnt = 0;
+     if(FAILED(hres))
+         return hres;
+ 

@@ -21,5 +21,26 @@ int wmain(int argc, wchar_t **argv)
     hr = install(TRUE, argv[1]);
     printf("DllInstall(%ls) = %08lx\n", argv[1], (unsigned long)hr);
     fflush(stdout);
+    if (argc > 2)
+    {
+        /* wscreg FILE.wsc PROGID: and an object of it */
+        CLSID clsid;
+        IDispatch *disp = NULL;
+        HRESULT hr2 = CLSIDFromProgID(argv[2], &clsid);
+        printf("CLSIDFromProgID(%ls) = %08lx\n", argv[2], (unsigned long)hr2);
+        if (SUCCEEDED(hr2))
+        {
+            hr2 = CoCreateInstance(&clsid, NULL, CLSCTX_INPROC_SERVER, &IID_IDispatch, (void **)&disp);
+            printf("CoCreateInstance = %08lx\n", (unsigned long)hr2);
+            if (SUCCEEDED(hr2))
+            {
+                OLECHAR *name = L"getHostName";
+                DISPID id;
+                hr2 = disp->lpVtbl->GetIDsOfNames(disp, &IID_NULL, &name, 1, 0, &id);
+                printf("GetIDsOfNames(getHostName) = %08lx\n", (unsigned long)hr2);
+            }
+        }
+        fflush(stdout);
+    }
     return FAILED(hr) ? 1 : 0;
 }
