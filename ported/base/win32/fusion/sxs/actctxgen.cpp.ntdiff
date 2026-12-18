@@ -1,6 +1,14 @@
 #ntdiff nt/base/win32/fusion/sxs/actctxgen.cpp
 #sha256 903e66a1ae8b90f7b68f437262604734456c711b3a027880be7680524febb362
 #crlf
-=1 1 504
+=1 1 455
++        // PiXP: a processorArchitecture="*" bind of an x86 process on the 64-bit port. The architecture tried
++        // first is ia32-on-win64 ("wow64"), and 64-bit Windows has its side by side assemblies for x86 programs
++        // under that name; this port has them as the x86 CD has them, under "x86". Without this step the wildcard
++        // went from wow64 straight to data-only: WindowsShell.Manifest, which asks for the common controls of
++        // version 6 with "*", found none in any x86 program (the setup of Office 2003, card 25).
++        if (fWildcardedProcessorArchitecture && (wCurrentProcessorArchitecture == PROCESSOR_ARCHITECTURE_IA32_ON_WIN64))
+=1 446 3
+=1 450 55
 +            CEventLogString((pszAssemblyName != NULL) ? static_cast<PCWSTR>(pszAssemblyName) : L"Assembly Name Unknown"),
 =1 506 1221
