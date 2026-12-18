@@ -1,0 +1,19 @@
+#ntdiff nt/base/wow64/regremap/wowhndl.c
+#sha256 07a677ae39c0486a33ff0c9e8058c2974d55806c59dd71b874a4cf675d6778e2
+#crlf
+=1 1 1242
++        //
++        // PiXP: interfaces and type libraries too. Without the rule, an x86 program that deleted
++        // Classes\Wow6432Node\Interface\{iid} (an x86 proxy DLL or type library registered again: delete,
++        // then create) took the 64-bit key of the interface with it, whoever had registered that one, and
++        // nothing made it again: with the 32-bit view filled at setup (hivcls32.inf) most interface keys
++        // of the 64-bit view were gone when GUI setup ended, and every COM client failed with
++        // E_NOINTERFACE (WMI, the event system; card 26). The key on the other side now goes only when
++        // the reflector made it, as for CLSID and AppID.
++        //
++        if ( ( wcsistr (SrcNode, L"Classes\\Interface\\{") != NULL ) ||
++            ( wcsistr (SrcNode, L"Classes\\Wow6432Node\\Interface\\{") != NULL ) ||
++            ( wcsistr (SrcNode, L"Classes\\TypeLib\\{") != NULL ) ||
++            ( wcsistr (SrcNode, L"Classes\\Wow6432Node\\TypeLib\\{") != NULL ) )
++            return TRUE;
+=1 1243 1515

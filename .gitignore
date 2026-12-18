@@ -1631,3 +1631,4 @@ kernel/rtl/arm64/chandler.c
 /ported/multimedia/directx/dplay/dvoice/guids/guids.cpp
 /ported/ds/ese98/src/ese/_oswinnt/memory.cxx
 /ported/mergedcomponents/setupinfs/cdrom.inx
+/ported/base/wow64/regremap/wowhndl.c
