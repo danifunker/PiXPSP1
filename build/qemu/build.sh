@@ -56,4 +56,5 @@ ninja -j "${CJ:-$(nproc)}" >> "$LOG" 2>&1 || { say "the build failed: see the lo
 [ -x "$OUT/build/qemu-system-aarch64" ] || { say "no qemu-system-aarch64 was made"; exit 1; }
 say "built $OUT/build/qemu-system-aarch64: $("$OUT/build/qemu-system-aarch64" --version | head -1)"
 "$OUT/build/qemu-system-aarch64" -M help | grep -q "^raspi4b" && say "machine raspi4b present" || { say "no raspi4b machine in the result"; exit 1; }
-"$OUT/build/qemu-system-aarch64" -netdev help 2>&1 | grep -q "^user" && say "user networking (slirp) present" || { say "no user networking in the result"; exit 1; }
+"$OUT/build/qemu-system-aarch64" -M virt -netdev help 2>&1 | grep -qx "user" && say "user networking (slirp) present" || { say "no user networking in the result (libslirp development files?)"; exit 1; }
+strings "$OUT/build/qemu-system-aarch64" | grep -q "vl805" && say "the Pi 4 PCI Express bridge and USB 3 host present" || { say "the project's Pi 4 changes are not in the result"; exit 1; }
