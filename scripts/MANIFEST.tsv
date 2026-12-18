@@ -1,0 +1,101 @@
+# The scripts kept from the working directory pixp-build/scratch (survey of 2026-12-17): where each came from,
+# where it is now, what it does and why it was written. README.md of each folder is generated from
+# this list by mkreadme.pl. Fields, separated by "|": source | destination | what | why
+a64/nd.sh|build/nd.sh|Makes a patched file editable from its `.ntdiff` (`begin`), writes the patch back (`end`), makes a new patch over tree files (`new`), updates every stale patch (`sync`).|The repository holds only patches against the source trees; this is the edit cycle for every changed tree file.
+a64/ov.sh|build/ov.sh|The same cycle by a path of the XP tree: copies the tree file to `ported/` for a new overlay, or opens its existing patch.|Starting a new overlay by hand (copy, chmod, `nd.sh new`) was three steps that were easy to get wrong.
+a64/a64lib.sh|build/lib.sh|Syncs the repository to a build mirror (arm64, arm or x86) and builds one component; one result line and the first compiler errors; the log in the logs directory.|Every change is tried with a build of one component; replaces three near-identical copies (a64lib, a32lib, x86lib).
+a64/runlist.sh|build/runlist.sh|Builds each component of a list with `lib.sh`, one summary line each into a result file.|Rebuilding dozens of components after a header or library change, unattended.
+a64/kernel.sh|build/kernel.sh|Builds the named kernel libraries (or all of them with `mp`) and links the ARM64 kernel, uniprocessor or multiprocessor.|The kernel is linked from two dozen libraries; replaces kernel.sh and kernelmp.sh.
+a64/closure.sh|build/closure.sh|Builds components together with the components their logs show they still need.|Bringing up a component whose libraries were not built yet, without working out the order by hand.
+a64/closure2.pl|build/closure2.pl|Lists the components of the component list that the given targets need, by their `sources` files.|The static form of closure.sh, to plan a build before running it.
+a64/needs.pl|build/needs.pl|Lists the components that would make the libraries the builds of a list still lack.|Finding what to build next during the first ARM64 pass over the tree.
+a64/pass0.pl|build/pass0.pl|Lists the directories whose generated headers and stubs the components of a list include.|A header edit removes generated headers; this names what must run its first pass again.
+a64/rellibs.pl|build/rellibs.pl|Lists the components whose library another component names by a relative path.|Such libraries are found only if built first; needed to order the build lists.
+a64/parity.sh|build/parity.sh|Compares the images the 32-bit build has with those of the ARM64 build: missing or unresolved ones.|ARM64 is to match the 32-bit port; this is the measure.
+a64/restamp.sh|build/restamp.sh|Gives every image of the ARM64 mirror the subsystem version and debug record its build should have set.|Images built before the linker options were right loaded with the wrong subsystem version.
+a64/depcheck.sh|build/depcheck.sh|Follows the DLLs an image imports (delay-loaded too) and reports those a disk list lacks.|An image with a missing import crashes at load; checked before a card is made.
+x86/cdget.sh|build/cdget.sh|Extracts x86 files of the XP CD by name, optionally with everything they import.|The x86 side of WOW64 uses the CD's own DLLs; needed to look at or stage them.
+a64/argcast.pl|build/porting/argcast.pl|For each C2664 error of a build log, shows the call and the types involved.|64-bit porting: hundreds of pointer-size argument errors had to be reviewed in bulk.
+a64/c4312.pl|build/porting/c4312.pl|Lists, and optionally fixes, the C4312 errors of a build log (a 32-bit value cast to a pointer).|The same, for the most common 64-bit truncation error.
+a64/mfcsync.pl|build/porting/mfcsync.pl|Brings the definitions in MFC's sources to the declarations of newer headers.|MFC 4.2 comes from the VC6 media and had to match XP's headers.
+mfcdef.pl|build/porting/mfcdef.pl|Makes MFC's export lists for the port from its sources.|MFC's own `.def` files name x86 decorated names.
+a64/ed.pl|build/porting/ed.pl|Literal, line-ending-preserving replacements in a file from a small spec on standard input.|Tree files mix CRLF and LF; sed and editors kept breaking them.
+a64/ktype.pl|runtime/ktype.pl|Turns text into the key names of the QEMU monitor's `sendkey` (US keyboard).|Every rig types commands into the guest through the monitor.
+a64/typ.pl|runtime/typ.pl|Types text into a guest through its monitor socket; can take the text from an environment file.|Typing a value (a product key) without it appearing in a command line or a log.
+vm/evt.pl|runtime/evt.pl|Prints the records of an NT 5 event log file taken off a disk, optionally filtered by source.|The guest's event logs are the first thing to read after a failed run; no Windows needed.
+instreg.sh|runtime/instreg.sh|Merges a `.reg` file into the SYSTEM hive of an installed disk image, offline.|Changing a service or driver setting on a test image without booting it.
+a64/rbpull.sh|runtime/rbpull.sh|Copies files out of (or one file into) the Windows partition of a card image with `rb-cli`: hives, event logs, setup logs by default.|Reading results after a run without loop devices or mounts.
+a64/iisrepro.sh|runtime/iisrepro.sh|On an installed rig image, adds the IIS components with `sysocmgr`, screenshots every 30 s, then tries `cmd` and shuts down.|Reproduced the lost file types and the stall a user saw when installing IIS (card 22).
+vm/mkavirle.pl|runtime/mkavirle.pl|Writes a small AVI with Microsoft RLE frames.|Test media for the multimedia stack that contains nothing copyrighted.
+vm/sampler.sh|hardware/arm32/sampler.sh|Every few seconds logs which process each processor of the emulator runs.|Seeing what a guest is busy with over minutes, without stopping it for long.
+vm/watch.sh|hardware/arm32/watch.sh|Looks at the guest's screen every 15 s and returns once it shows something new or a named state.|Replaces fixed waits: a stage is noticed when it happens.
+a64/kbrk.sh|debug/kbrk.sh|Runs the kernel test under gdb and reports every call of the named kernel functions up to a bug check.|The kernel runs relocated; breakpoints at map addresses never hit, so the displacement is worked out here.
+a64/kgdb.sh|debug/kgdb.sh|Runs the kernel test's emulator with a gdb command file attached.|The plain way to script one gdb session against the kernel test.
+a64/khang.sh|debug/khang.sh|Lets the kernel test run freely for a time, then attaches gdb and shows where it is.|For hangs: a breakpoint run changes the timing.
+a64/ksym.pl|debug/ksym.pl|Names run-time addresses of a relocated image from its link map and one known symbol's address.|Turning a bug check's addresses into function names.
+a64/ksw.pl|debug/ksw.pl|Names the words of a kernel stack dump that are code addresses.|A stack walk by eye when the unwinder had nothing.
+a64/msym.pl|debug/msym.pl|Names addresses inside a module loaded at a given base from its link map.|Drivers load at run-time bases; same need as ksym.pl.
+a64/sym.pl|debug/sym.pl|Names the function of a link map that holds each relative address.|Small helper for addresses already made relative.
+a64/bls.pl|debug/bls.pl|Lists the `bl` instructions of a range of an ARM64 image with their targets named.|Finding which call of a function fails, one level at a time.
+a64/ubrk-mk.sh|debug/ubrk-mk.sh|Writes a gdb file that reports the return value at given user addresses.|Used with bls.pl to see which step of a user-mode initialisation fails.
+a64/stkname.pl|debug/stkname.pl|Names the words of a stack dump that point into loaded modules.|Reading a kernel or driver stack from a gdb memory dump.
+a64/uname.pl|debug/uname.pl|Names the words of a memory dump that point into user-mode images at their preferred bases.|The same for a user stack.
+a64/ures.pl|debug/ures.pl|Names the words of a stack dump that fall in the images of given maps.|Earlier form of uname.pl, kept because notes refer to it for single images.
+a64/st.gdb|debug/st.gdb|At a stop: the vector base, registers and the stack.|First look at any stop of the ARM64 kernel.
+a64/stop4.gdb|debug/stop4.gdb|At a bug check: its code and parameters, then the stack words.|Reading a stop that the screen does not show.
+a64/mods.gdb|debug/mods.gdb|The loaded modules with base, size and name.|Needed to name driver addresses.
+a64/sched.py|debug/sched.py|The scheduler's view at a stall: idle, ready and sleeping summaries, each processor's current and next thread, timers.|Told a scheduling fault from "everything waits on one thread" (the ESENT stall, card 22).
+a64/hang2.py|debug/hang2.py|The user-mode stacks of every thread of chosen processes, including blocked ones, read through the page tables.|Finding what a hung or busy process is doing without a debugger inside the guest.
+a64/stk2.py|debug/stk2.py|Names the addresses of hang2.py's dump with each process's module list and the link maps.|Turns the raw stacks into function names.
+a64/sample.py|debug/sample.py|What each processor runs now; for one in user mode, its stack.|A quick profile by repeated stops.
+a64/exonly.py|debug/exonly.py|Logs every exception of a chosen process with its stack and the modules involved.|Finding the first fault of a program that only shows a generic error.
+a64/exsx.py|debug/exsx.py|Logs the exceptions and system calls of the x86 processes under WOW64.|Bring-up of x86 programs on ARM64.
+a64/sx.py|debug/sx.py|Logs the system services a chosen process calls.|Seeing how far a program gets before it stops.
+a64/sxerr.py|debug/sxerr.py|Logs the system services of a process that end with an error status, once per status and caller.|Finding the failing call without wading through all of them.
+a64/mem.py|debug/mem.py|Reads quadwords at user addresses of one process.|Checking a structure of another process at a stop.
+a64/ps.py|debug/ps.py|Lists the processes with their threads' states.|Is the process there, and is it waiting or running.
+a64/rv.py|debug/rv.py|Reports the return values at chosen addresses as a program runs.|Following a failure through nested calls.
+a64/cnt.py|debug/cnt.py|Counts the hits of chosen kernel addresses per process.|Finding who calls a kernel routine in a loop.
+a64/st.py|debug/st.py|Dumps the threads of chosen processes with their wait reasons.|What a stuck thread waits for.
+a64/wt.py|debug/wt.py|Follows a thread's waits and wake-ups.|A wait that never ended (the audio bring-up).
+kpc.py|debug/kpc.py|The per-processor control blocks of the 32-bit ARM kernel.|Multiprocessor bring-up of the 32-bit port.
+vm/exlog.py|hardware/arm32/exlog.py|Logs exceptions and process exits of a 32-bit guest without stopping it for long.|A fault that appeared once in several boots (used by bootloop.sh).
+vm/ipstrace.py|hardware/arm32/ipstrace.py|Traces the TCP/IP stack's entry points in a 32-bit guest.|The network bring-up.
+vm/vread.pl|hardware/arm32/vread.pl|Reads words of a process's user memory through the emulator's monitor and the page tables.|Looking at user memory when no gdb was attached.
+vm/threads.sh|hardware/arm32/threads.sh|The threads of processes named by image-name prefix, on a 32-bit guest.|Same question as st.py, from the shell.
+vm/poolwatch.sh|hardware/arm32/poolwatch.sh|Watches nonpaged pool use and the worker threads of each svchost.|A pool leak in a service host.
+a64/devtree.gdb|drivers/devtree.gdb|The Plug and Play device tree at a stop: state, flags, problem, instance path, service.|Why a device did not start, before any Device Manager could show it.
+a64/irp.py|drivers/irp.py|Logs the I/O requests that fail in chosen drivers.|The WDM audio stack bring-up.
+a64/obnames.sh|drivers/obnames.sh|The object names opened and created during a run of the kernel test.|Which device or symbolic link a driver failed to find.
+a64/runt.sh|drivers/runt.sh|Copies a numbered test script to the guest, boots, logs on, runs it, screenshots and fetches its output.|Repeatable driver tests (audio) on the ARM64 virtual machine; its gdb-attached variants (runt2 to runt4) were not kept.
+a64/pitest.sh|hardware/pi4/pitest.sh|Starts the Pi rig, waits for the desktop by looking at the screen, then runs steps: commands, sleeps, screenshots, shutdown.|The standard emulator pass on an installed Pi image.
+a64/piinst.sh|hardware/pi4/piinst.sh|A full install from a card image in the Pi rig, restarting the emulator between the stages of setup.|Verifying a card by installing it, unattended.
+a64/pikey.sh|hardware/pi4/pikey.sh|Sends keys to the running Pi rig.|Answering a prompt by hand in the middle of a run.
+a64/pihang.sh|hardware/pi4/pihang.sh|Runs the Pi rig, then stops it several times a second apart and shows where each processor is.|A hang on the Pi machine model.
+a64/pi4bug.sh|hardware/pi4/pi4bug.sh|Runs the Pi 4 test under gdb up to the kernel's bug check and shows it.|The Pi's screen shows no stop code early in boot.
+a64/pi4brk.sh|hardware/pi4/pi4brk.sh|Runs the Pi 4 test with breakpoints at kernel symbols.|Board-only kernel paths, forced in the emulator before a hardware test.
+a64/qrun.sh|hardware/arm64/qrun.sh|Keeps the kernel test's virtual machine running: start, screenshot, keys, wait, stop.|Interactive work with the ARM64 system on the generic virtual machine.
+a64/trun.sh|hardware/arm64/trun.sh|The same for the text setup test's machine.|Driving text setup on the virtual machine.
+a64/keys.sh|hardware/arm64/keys.sh|Runs the kernel test again, waits, presses keys, waits, takes a screenshot.|One-shot checks that need a key press at a known time.
+a64/shot.sh|hardware/arm64/shot.sh|Runs the kernel test for a time and takes a screenshot.|The cheapest "does it still boot" check.
+a64/pslist.sh|hardware/arm64/pslist.sh|Runs the machine, sends keys, then attaches a gdb file.|Looking at the guest's state after it was driven to a point.
+a64/gauto.sh|hardware/arm64/gauto.sh|Stops the guest, copies files to its disk, writes a command script the guest runs at logon.|Running a batch of commands in the guest without typing them.
+a64/x86run.sh|hardware/arm64/x86run.sh|Copies files to the guest, boots, attaches the x86 tracer and starts a program.|The test loop for x86 programs under WOW64.
+a64/wiz64.sh|hardware/arm64/wiz64.sh|Drives ARM64 GUI setup through its first wizard pages.|Setup in the virtual machine without an answer file.
+a64/wizrest.sh|hardware/arm64/wizrest.sh|Presses Enter on each remaining wizard page that stays unchanged.|The rest of that wizard.
+a64/a32.sh|hardware/arm32/a32.sh|Keeps the installed 32-bit ARM system running beside the ARM64 work: start, screenshot, keys, stop.|Comparing behaviour with the 32-bit port.
+vm/env.sh|hardware/arm32/env.sh|The names of one emulated 32-bit machine by its slot (disk, serial log, monitor, pid).|Up to four machines side by side without stepping on each other.
+vm/boot.sh|hardware/arm32/boot.sh|Starts the emulator of a slot on its disk as it is.|Base of every 32-bit run.
+vm/install.sh|hardware/arm32/install.sh|A whole installation from the setup card in a slot.|Verifying a 32-bit card.
+vm/wiz.sh|hardware/arm32/wiz.sh|Answers the pages of XP's GUI setup wizard, each recognised by its picture.|Setup's real wizard had to be driven, not bypassed.
+vm/cmds.sh|hardware/arm32/cmds.sh|Boots an installation, waits for the desktop and runs commands, each with a screenshot.|The standard pass on an installed 32-bit image.
+vm/bootloop.sh|hardware/arm32/bootloop.sh|Boots an installation N times, logging exceptions and process exits each time.|Faults that showed in one boot of several.
+vm/sdtime.sh|hardware/arm32/sdtime.sh|Times a shutdown of the running installation.|A shutdown that took minutes.
+vm/keys.sh|hardware/arm32/keys.sh|Sends keys to the machine of a slot.|As pikey.sh.
+vm/shot.sh|hardware/arm32/shot.sh|Takes a screenshot of the machine of a slot.|As above.
+vm/kill.sh|hardware/arm32/kill.sh|Stops the emulator of a slot, and only that one, by its recorded pid.|Other emulators on the host must not be touched.
+a64/xr.sh|hardware/x86/xr.sh|Keeps an x86 Windows XP machine with Microsoft's own Remote Desktop running: start, screenshot, keys, stop.|The reference client and server for the Terminal Services work.
+vm/desktop.sh|hardware/arm32/desktop.sh|Waits until the screen of a slot shows the desktop (by its colours) or a time runs out.|Every pass on an installed image starts by knowing the desktop is there.
+vm/type.sh|hardware/arm32/type.sh|Types a string into the machine of a slot, key by key.|Commands for the Run dialog.
+vm/look.pl|hardware/arm32/look.pl|Reduces a screen dump to a few numbers and a signature of the dialog shown.|How the wizard answerer and the watcher recognise a page without reading text.
+(new)|build/ntroot.sh|Makes the directory of links to the reference source trees that the patches are read against, from `build/local.conf`.|That directory existed only by hand on one machine; without it no patch can be opened.
