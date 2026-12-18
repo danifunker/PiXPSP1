@@ -1,6 +1,6 @@
 Changes to QEMU 11.1.1 for this project's tests (the private build, pixp-build/qemu-slirp/build; the
-system's QEMU has none of them). Apply in the QEMU source tree with patch -p1, then ninja in the build
-directory.
+system's QEMU has none of them). build/qemu/build.sh does it all: unpack or copy the release, apply the patches, configure as the
+tests expect (aarch64, slirp) and build; checked 2026-12-17 from an unchanged 11.1.1 tree.
 
 hcd-dwc2-chdis.patch    DWC2: a disabled channel drops its transfer (it wrote to memory the guest had
                         released).
@@ -11,3 +11,7 @@ bcm2711_pcie.c          USB 3 host behind it (nec-usb-xhci with the id vl805, wh
                         The model has what the firmware (arcfw/arm/pcie.c) and the HALs use: the bridge's
                         configuration space, the index and data window to the link's, the link status,
                         one memory window at 0x6_00000000, INTA to INTD on GIC SPI 143 to 146. No MSI.
+
+Not here any more: eepro100-rfd-eof.patch, which older notes name. It made the emulated Intel network card
+set two status bits the driver insisted on; the driver was changed to do without them (GAPS.md), and the
+patch was dropped from the build.
