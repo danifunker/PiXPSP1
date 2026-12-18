@@ -1,0 +1,20 @@
+#ntdiff nt/com/ole32/com/catalog/class.cxx
+#sha256 9c3c6bca8deea36af809ff01c34666ee611d3111864df206f18e876356642a30
+#crlf
+=1 1 170
++    //
++    // PiXP: by the magic of the optional header (PE32 or PE32+), not by the machine. The test was
++    // "Machine & IMAGE_FILE_32BIT_MACHINE" (a flag of Characteristics, which happens to be set in the
++    // numbers of i386 and ARM) and then IA64 or AXP64 for 64 bits: an ARM64 program (0xAA64) was neither,
++    // so in RPCSS the LocalServer32 key of every native .exe server was dropped as invalid, and activating
++    // it failed with REGDB_E_CLASSNOTREG (wmiprvse.exe, the WMI provider host: wmic on card 27).
+=1 171 2
++    switch (pImage->OptionalHeader.Magic)
++    {
++    case IMAGE_NT_OPTIONAL_HDR32_MAGIC:
+=1 175 1
++        break;
++
++    case IMAGE_NT_OPTIONAL_HDR64_MAGIC:
+=1 183 8 -4
+=1 192 1630

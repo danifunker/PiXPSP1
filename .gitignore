@@ -1632,3 +1632,4 @@ kernel/rtl/arm64/chandler.c
 /ported/ds/ese98/src/ese/_oswinnt/memory.cxx
 /ported/mergedcomponents/setupinfs/cdrom.inx
 /ported/base/wow64/regremap/wowhndl.c
+/ported/com/ole32/com/catalog/class.cxx
