@@ -303,7 +303,9 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     export WINEPREFIX=$W/../wine-x86tools WINEDEBUG=-all
     [ -d "$WINEPREFIX" ] || (unset WINEARCH; wine cmd /c exit > /dev/null 2>&1)
     : > $X/sysx86.reg; rm -f $X/dropped.txt
-    for w in wowfrego:OleControlDlls wowfrege:EarlyOleControlDlls wowfregc:CryptoDlls; do
+    # (in XP's order: the early list first, which has atl.dll, whose registrar the ATL DLLs of the main list register
+    # themselves through; in the other order 27 x86 DLLs failed with 0x80040154 on card 28)
+    for w in wowfrege:EarlyOleControlDlls wowfrego:OleControlDlls wowfregc:CryptoDlls; do
         (cd $X && WINEDLLOVERRIDES=setupapi=n wine wowlist.exe -i layx86.inf -c wowlist.inf -l sysx86.inf -s ${w#*:} -o ${w%%:*}.out -ao -h ${w%%:*}.inf -f w > wowlist.log 2>&1)
         [ -s $X/${w%%:*}.out ] || { tr -d '\r' < $X/wowlist.log | head -20; echo "wowlist: the x86 list of ${w#*:} was not made"; exit 1; }
         cat $X/${w%%:*}.out >> $X/sysx86.reg
@@ -329,9 +331,9 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # side, left out; msjetoledb40.dll of MDAC, deferred; mpgcodec.ax, which the x86 CD does not have. GAPS.md.)
     XF=$W/../work86/RASPI/obj/xp/x86sys/files
     [ -d "$XF" ] || { echo "make-xptxtsetup: no $XF (build/make-wow64x86.sh in the x86 mirror)"; exit 1; }
-    ls "$XF" | tr A-Z a-z > $X/x86files.txt
+    (cd "$XF" && find . -type f -printf "%P\n") | tr A-Z a-z > $X/x86files.txt
     tr -d '\r' < $X/sysx86.reg | while IFS= read -r l; do
-        case $l in 16425,*) f=$(echo "$l" | cut -d, -f3 | tr A-Z a-z); grep -qxF "$f" $X/x86files.txt || { echo "$f" >> $X/dropped.txt; continue; } ;; esac
+        case $l in 16425,*) d=$(echo "$l" | cut -d, -f2 | tr "A-Z\\\\" "a-z/"); f=$(echo "$l" | cut -d, -f3 | tr A-Z a-z); [ -z "$d" ] || f=$d/$f; grep -qxF "$f" $X/x86files.txt || { echo "$f" >> $X/dropped.txt; continue; } ;; esac
         printf "%s\r\n" "$l"
     done > $X/sysx86.kept
     mv $X/sysx86.kept $X/sysx86.reg

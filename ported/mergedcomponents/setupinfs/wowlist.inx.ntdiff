@@ -1,0 +1,10 @@
+#ntdiff nt/mergedcomponents/setupinfs/wowlist.inx
+#sha256 09afe9fbf70564f80732385ec8d42b8ef24a0279cf4dbf0eaac266ed249720c5
+#crlf
+=1 1 801
++; PiXP: webvw.dll converts %windir%\Web\Wallpaper\default.jpg to Bliss.bmp as it registers, deleting the .bmp
++; first (SHConvertGraphicsFile, SHCGF_REPLACEFILE). XP SP1's x86 webvw.dll has no WOW64 check (Server 2003's has):
++; registered after the native one it deleted the Bliss.bmp that one had made, and the desktop had no wallpaper
++; (card 28). The x86 classes of webvw are left unregistered.
++webvw.dll
+=1 801 115
