@@ -28,7 +28,7 @@ Everything is compiled for ARM from source; no x86 code of the XP CD is on the c
 | Visual C++ 6.0 | The source of MFC 4.2 (`mfc42.dll`, `mfc42u.dll`). |
 | The XP SP1 CD | Data only: INFs, fonts, code page tables, help, sounds, bitmaps, the type libraries inside its programs, the content of IIS (`IIS6.CAB`, written again without the two cabinets of code it holds). |
 | MZ-IME (https://github.com/katahiromz/mzimeja) | The Japanese input method, built for ARM. |
-| The repositories of `extras/` | The programs for NT 4.0 on ARM in `\NT4APPS` (see "Apps and games"). |
+| The repositories of `apps/` | The programs for NT 4.0 on ARM in `\NT4APPS` (see "Apps and games"). |
 | Written for the port | `rsa32` (MD4, MD5, SHA-1, RC4, DES, 3DES, RC2, AES, RSA: the tree has it as x86 libraries only), route, arp, nslookup, ftp and the other TCP/IP tools the tree lacks, the ARM kernel and HAL code, the replacement of the activation DLL, the build and card tools. |
 
 ### Missing (work that is open)
@@ -604,14 +604,14 @@ Quirks:
 
 The setup card carries programs built for Windows NT 4.0 on ARM, of PINT (https://github.com/tenox7/PINT) and of
 ports made for it, in `\NT4APPS`; XP runs them as they are. They are taken the way PINT takes them, and from the
-same recipes: each program has `extras/NAME.sh`, which names its GitHub repository (`REPO`), what to take of the
-newest release that has it (`GET`), and where it goes under `\NT4APPS` (`DEST`, `FILES`). `build/get-extras.sh`
+same recipes: each program has `apps/NAME.sh`, which names its GitHub repository (`REPO`), what to take of the
+newest release that has it (`GET`), and where it goes under `\NT4APPS` (`DEST`, `FILES`). `build/get-apps.sh arm32`
 downloads them into `pixp-build/nt4apps/disk`, each file checked against the SHA-256 GitHub has of it, and
 fetches a program again only when its release changes. The card build copies that directory to the card and only
 reports a newer release (`CHECK=1`); the download is started by hand:
 
-    build/get-extras.sh            # every recipe
-    build/get-extras.sh vintrdp    # one
+    build/get-apps.sh arm32            # every recipe
+    build/get-apps.sh arm32 vintrdp    # one
 
 Each `.exe` gets an item in the Start menu when the system is installed (Programs > PiNT Apps; PiNT Games for what
 is under `GAMES`), made from the directories by `tools/xpstartmenu.pl`: a recipe is all a program needs.
@@ -626,8 +626,8 @@ is under `GAMES`), made from the directories by `tools/xpstartmenu.pl`: a recipe
 ### Adding a program
 
 As in PINT: the program's own GitHub repository builds it for NT 4.0 on ARM and puts it in a release; a pull
-request here adds `extras/NAME.sh` and a line in the list above. The recipe format is PINT's (the comments of
-`build/get-extras.sh`; PINT's README, "Adding a program to PINT"), so a recipe written for one works for the
+request here adds `apps/NAME.sh` and a line in the list above. The recipe format is PINT's (the comments of
+`build/get-apps.sh arm32`; PINT's README, "Adding a program to PINT"), so a recipe written for one works for the
 other; PINT's two setup INF lines are not needed here. When PINT's list gains a program, its recipe is copied.
 
 ## Windows Server 2003 source (reference)

@@ -2219,7 +2219,7 @@ probe's result for the shortcut object in the step of the component INFs.
   - **The programs of \NT4APPS by recipes, as PINT has them now** (the user, 2026-11-29: "the upstream project is
     now using a PR system to take application requests, I want to adopt that and copy their list"):
     `extras/NAME.sh` (PINT's 19 recipes without ntrdps: Terminal Services has that port),
-    `build/release.pl` (PINT's), `build/get-extras.sh` (the download half of PINT's build-extras.sh, with a
+    `build/release.pl` (PINT's), `build/get-apps.sh arm32` (the download half of PINT's build-extras.sh, with a
     report-only mode the card build runs); README, "Apps and games". All 18 fetched at their newest release
     (vintrdp v1.0.27; new here: Archaic, OpenTTD, Prince of Persia, Sabre; Neko Project II and ScummVM now
     from releases), in PINT's directories (`APPS\NAME`, `GAMES\NAME`); 48 Start menu items. The directories
@@ -4105,6 +4105,6 @@ Open:
   `DiskController` of the configuration tree no device ID there. Shown in QEMU's virt machine (devcon lists
   none after the change). The kernels are relinked; on no card yet. The 32-bit kernel is not rebuilt.
 - **Notepad++ (ARM64) ends with an access violation as it starts**, without a message; open.
-- **Programs with an x86 manifest**: build/get-extras64.sh rewrites the manifests of the sources (arm64 for
+- **Programs with an x86 manifest**: build/get-apps.sh arm64 rewrites the manifests of the sources (arm64 for
   the program, any architecture for what it depends on). FileZilla and CoolPlayer start with it. A program
   from elsewhere, compiled for ARM64 with such a manifest, still fails: by design of side by side.

@@ -9,7 +9,7 @@
 #   tlb/              the type libraries an importlib names, as the ARM64 build takes them (those of ia64):
 #                     stdole2.tlb
 #   MIDL              where and when it was taken
-# Run a tool with: NTROOT=$KIT/host bash $KIT/host/RASPI/tools/host.sh xpmidl ... (extras64/wincdemu.build/build-app.sh).
+# Run a tool with: NTROOT=$KIT/host bash $KIT/host/RASPI/tools/host.sh xpmidl ... (apps/wincdemu.build/build-app.sh).
 # The programs are taken read-only from the host tools of the 32-bit build mirror (work/RASPI/obj/host, which
 # both builds share), the type library from XP's own tree, the scripts from here.
 #
