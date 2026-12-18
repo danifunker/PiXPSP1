@@ -153,7 +153,7 @@ file is made from the product key, which this work does not read).
 ## WinCDEmu
 
 sysprogs/WinCDEmu at 07e0924 (2018, the last), with BazisLib 7363a16 and STLport-kernel a0ad014 of sysprogs, and WTL
-8.0 (sourceforge, sha256 checked), each patched by `apps/wincdemu.build/patches/*.diff`. The x64 build of
+8.0 (sourceforge, sha256 checked), each patched by `wincdemu/patches/*.diff` of danifunker/pixpports. The x64 build of
 upstream was 64-bit clean already; what the port needed was XP's DDK and SDK in place of Windows 7's:
 
 - The driver (`build-sys.sh`, 61 sources: BazisLib's kernel half, ImageFormats, BazisVirtualCDBus): against `kit/ddk`.

@@ -3,12 +3,12 @@
 PORTS="arm32 arm64"
 case $PORT in
 arm32|arm64)
-    # WinCDEmu 4.1 (sysprogs/WinCDEmu, LGPL) for the ARM64 port: the virtual CD/DVD drive of ISO, CUE, NRG, MDS, CCD and
+    # WinCDEmu 4.1 (sysprogs/WinCDEmu, LGPL) for both ports: the virtual CD/DVD drive of ISO, CUE, NRG, MDS, CCD and
     # IMG images, with BazisLib and STLport-kernel (sysprogs, the libraries its build names) and WTL 8.0 (the version
-    # it names, the last for XP's ATL 3.0). Not on the 32-bit card. The changes: patches/*.diff (the ARM64 and ARM
-    # sections of the INF, ATL 3.0, XP's SDK and DDK); the builds: wincdemu.build/build-sys.sh (the driver, against the
-    # port's DDK: tools/apps64/mkddk.sh) and wincdemu.build/build-app.sh (the programs; their COM stubs by the port's XP
-    # MIDL: tools/apps64/mkmidl.sh). wcdsetup.exe does what WinCDEmu's installer does (wincdemu.build/wcdsetup.cpp).
+    # it names, the last for XP's ATL 3.0). The changes: patches/*.diff of the port in pixpports (the ARM64 and ARM
+    # sections of the INF, ATL 3.0, XP's SDK and DDK); the builds: wincdemu/build-sys.sh of pixpports (the driver, against the
+    # port's DDK: tools/apps64/mkddk.sh) and build-app.sh (the programs; their COM stubs by the port's XP
+    # MIDL: tools/apps64/mkmidl.sh). wcdsetup.exe does what WinCDEmu's installer does (wcdsetup.cpp there).
     # WINCDEMU\  vmnt64.exe (the mounter: double-click an image, "vmnt64 /settings"), batchmnt64.exe,
     # wcdsetup.exe, BazisVirtualCDBus.inf, readme.txt, langfiles\
     # WINCDEMU\arm64\  BazisVirtualCDBus.sys, WinCDEmuContextMenu.dll, VirtualAutorunDisabler.exe,
@@ -16,8 +16,12 @@ arm32|arm64)
     # For the 32-bit ARM port (A64_CPU=arm DISK64=... build/get-apps.sh arm64 wincdemu): vmnt.exe, batchmnt.exe and arm\,
     # as WinCDEmu's x86 build names them.
     DEST=NT4APPS/APPS/WINCDEMU
-    W=$E/wincdemu.build
+    # (the port itself, the patches, the build scripts and wcdsetup, is in danifunker/pixpports, wincdemu/: taken
+    # at a fixed commit like the sources. fetch and build run in the source directory of the recipe)
+    PORTREV=5d1770d2d598dca6af0ba38c74aa2056a97d2d18
     fetch() {
+        W=$PWD/pixpports/wincdemu
+        git clone -q https://github.com/danifunker/pixpports pixpports && git -C pixpports checkout -q $PORTREV || return 1
         for r in WinCDEmu:07e0924d51f6e7fdfb316143de810be085123c6d BazisLib:7363a16ad27b8b79d1d13855befe686ad3abb534 \
                  stlport-kernel:a0ad0144bc4bccd3d6990512415157b383870670; do
             git clone -q https://github.com/sysprogs/${r%%:*} ${r%%:*} && git -C ${r%%:*} checkout -q ${r#*:} || return 1
@@ -28,6 +32,7 @@ arm32|arm64)
         mkdir wtl80 && (cd wtl80 && unzip -q ../wtl.zip include/*) && rm wtl.zip
     }
     build() {
+        W=$PWD/pixpports/wincdemu
         rm -rf inc && cp -r "$W/inc" "$W"/build-sys.sh "$W"/build-app.sh "$W"/a64wcdk.c "$W"/vcxfiles.pl "$W"/strgen.pl "$W"/wcdsetup.cpp .
         "$A64" 'bash build-sys.sh' || return 1
         "$A64" 'bash build-app.sh' || return 1
