@@ -1,0 +1,41 @@
+diff --git a/bzscore/WinKernel/init.cpp b/bzscore/WinKernel/init.cpp
+index eee3a3e..d504201 100644
+--- a/bzscore/WinKernel/init.cpp
++++ b/bzscore/WinKernel/init.cpp
+@@ -3,7 +3,7 @@
+ #include "init.h"
+ #include "memdbg.h"
+ 
+-#if defined(_IA64_) || defined(_AMD64_)
++#if defined(_IA64_) || defined(_AMD64_) || defined(_ARM64_)
+ #pragma section(".CRT$XCA",long,read)
+ __declspec(allocate(".CRT$XCA")) void (*__ctors_begin__[1])(void)={0};
+ #pragma section(".CRT$XCZ",long,read)
+diff --git a/bzshlp/Win32/stdafx.h b/bzshlp/Win32/stdafx.h
+index 205c118..8cdfe1a 100644
+--- a/bzshlp/Win32/stdafx.h
++++ b/bzshlp/Win32/stdafx.h
+@@ -13,7 +13,9 @@
+ #define WIN32_LEAN_AND_MEAN		// Exclude rarely-used stuff from Windows headers
+ #define _CRT_SECURE_NO_WARNINGS
+ 
++#ifndef _SECURE_ATL
+ #define _SECURE_ATL 1
++#endif
+ 
+ #include <windows.h>
+ #include <tchar.h>
+diff --git a/bzshlp/WinKernel/irp.h b/bzshlp/WinKernel/irp.h
+index ffa2817..63570ad 100644
+--- a/bzshlp/WinKernel/irp.h
++++ b/bzshlp/WinKernel/irp.h
+@@ -5,7 +5,9 @@
+ extern "C" 
+ {
+ 	NTKERNELAPI PEPROCESS IoGetRequestorProcess( __in PIRP Irp);
++#if !defined(_WIN64) || !defined(_A64_XPDDK_)
+ 	NTKERNELAPI BOOLEAN IoIs32bitProcess(IN PIRP  Irp  OPTIONAL);
++#endif
+ }
+ 
+ namespace BazisLib

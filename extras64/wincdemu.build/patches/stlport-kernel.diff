@@ -1,0 +1,33 @@
+diff --git a/stlport/stl/config/_windows.h b/stlport/stl/config/_windows.h
+index a8dbf99..2111f2c 100644
+--- a/stlport/stl/config/_windows.h
++++ b/stlport/stl/config/_windows.h
+@@ -31,8 +31,8 @@
+ #define _STLP_NO_BAD_ALLOC
+ 
+ //The following two are not really used as long as custom _STLP_THROW_MSG is defined and are provided to satisfy the using statements in the STLPort headers.
+-void abort();
+-void exit(int);
++__declspec(noreturn) void __cdecl abort();
++__declspec(noreturn) void __cdecl exit(int);
+ 
+ #ifndef InterlockedExchange
+ #define InterlockedExchange _InterlockedExchange
+@@ -64,7 +64,7 @@ inline void *__CRTDECL operator new(size_t, void *_P) {return _P;}
+ #  if defined (_MIPSEB)
+ #    define _STLP_BIG_ENDIAN 1
+ #  endif
+-#  if defined (__i386) || defined (_M_IX86) || defined (_M_ARM) || \
++#  if defined (__i386) || defined (_M_IX86) || defined (_M_ARM) || defined (_M_ARM64) || \
+       defined (__amd64__) || defined (_M_AMD64) || defined (__x86_64__) || \
+       defined (__alpha__) || defined(_AMD64_)
+ #    define _STLP_LITTLE_ENDIAN 1
+@@ -93,7 +93,7 @@ inline void *__CRTDECL operator new(size_t, void *_P) {return _P;}
+ #    if defined (__cplusplus)
+ extern "C" {
+ #    endif
+-#    if (defined (_M_AMD64) || defined (_M_IA64) || (!defined (_STLP_WCE) && defined (_M_MRX000)) || defined (_M_ALPHA) || \
++#    if (defined (_M_AMD64) || defined (_M_IA64) || defined (_M_ARM64) || (!defined (_STLP_WCE) && defined (_M_MRX000)) || defined (_M_ALPHA) || \
+         (defined (_M_PPC) && (_STLP_MSVC_LIB >= 1000))) && !defined (RC_INVOKED)
+ #      define InterlockedIncrement       _InterlockedIncrement
+ #      define InterlockedDecrement       _InterlockedDecrement
