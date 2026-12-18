@@ -62,6 +62,34 @@ Log (
 }
 
 static
+VOID
+MakeDirectories (
+    PCWSTR Path
+    )
+
+/*++
+
+    The directories of Path below Target (the last part of Path is the file).
+
+--*/
+
+{
+    WCHAR Directory[MAX_PATH];
+    PWSTR p;
+    size_t Skip = wcslen(Target);
+
+    wcsncpy(Directory, Path, MAX_PATH - 1);
+    Directory[MAX_PATH - 1] = 0;
+    for (p = Directory + Skip + 1; (p = wcschr(p, L'\\')) != NULL; p += 1) {
+        *p = 0;
+        if (!CreateDirectoryW(Directory, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
+            Log(L"%s cannot be made: error %lu", Directory, GetLastError());
+        }
+        *p = L'\\';
+    }
+}
+
+static
 UINT
 CALLBACK
 CabinetCallback (
@@ -79,11 +107,22 @@ CabinetCallback (
 
     switch (Notification) {
     case SPFILENOTIFY_FILEINCABINET:
+        //
+        // (with the directories its name has in the cabinet: the x86 files of SysWOW64\wbem, as XP x64 has them,
+        // build/make-wow64x86.sh. Each directory is made as its first file comes.)
+        //
         Info = (PFILE_IN_CABINET_INFO_W)Param1;
-        Name = wcsrchr(Info->NameInCabinet, L'\\');
-        Name = Name ? Name + 1 : Info->NameInCabinet;
+        Name = Info->NameInCabinet;
+        while (*Name == L'\\') {
+            Name += 1;
+        }
+        if (wcsstr(Name, L"..") != NULL) {
+            Log(L"%s: not expanded (a name with \"..\")", Info->NameInCabinet);
+            return FILEOP_SKIP;
+        }
         _snwprintf(Info->FullTargetName, MAX_PATH - 1, L"%s\\%s", Target, Name);
         Info->FullTargetName[MAX_PATH - 1] = 0;
+        MakeDirectories(Info->FullTargetName);
         Files += 1;
         return FILEOP_DOIT;
 
@@ -181,26 +220,38 @@ Install (
 }
 
 static
-int
-Remove (
-    VOID
+ULONG
+RemoveTree (
+    PCWSTR Directory
     )
+
+/*++
+
+    Deletes the files of Directory and of its subdirectories (SysWOW64\wbem ...), then the directories
+    themselves. Returns the number of files that could not be deleted.
+
+--*/
+
 {
     WCHAR Pattern[MAX_PATH], Name[MAX_PATH];
     WIN32_FIND_DATAW Find;
     HANDLE Handle;
     ULONG Failed = 0;
 
-    _snwprintf(Pattern, MAX_PATH - 1, L"%s\\*", Target);
+    _snwprintf(Pattern, MAX_PATH - 1, L"%s\\*", Directory);
     Pattern[MAX_PATH - 1] = 0;
     Handle = FindFirstFileW(Pattern, &Find);
     if (Handle != INVALID_HANDLE_VALUE) {
         do {
-            if (Find.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if (wcscmp(Find.cFileName, L".") == 0 || wcscmp(Find.cFileName, L"..") == 0) {
                 continue;
             }
-            _snwprintf(Name, MAX_PATH - 1, L"%s\\%s", Target, Find.cFileName);
+            _snwprintf(Name, MAX_PATH - 1, L"%s\\%s", Directory, Find.cFileName);
             Name[MAX_PATH - 1] = 0;
+            if (Find.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                Failed += RemoveTree(Name);
+                continue;
+            }
             SetFileAttributesW(Name, FILE_ATTRIBUTE_NORMAL);
             if (DeleteFileW(Name)) {
                 Files += 1;
@@ -211,7 +262,18 @@ Remove (
         FindClose(Handle);
     }
 
-    RemoveDirectoryW(Target);
+    RemoveDirectoryW(Directory);
+    return Failed;
+}
+
+static
+int
+Remove (
+    VOID
+    )
+{
+    ULONG Failed = RemoveTree(Target);
+
     Log(L"removed: %lu files of %s (%lu could not be deleted: an x86 program is running)", Files, Target, Failed);
     return Failed ? 1 : 0;
 }

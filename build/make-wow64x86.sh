@@ -9,6 +9,12 @@
 #   obj/xp/x86sys/asms/       the x86 assemblies of the CD (a copy of the 32-bit mirror's)
 # in the x86 mirror (its obj is on the big disk). Nothing of this is in the repository.
 #
+# Since card 28 also, as XP x64 has them: SysWOW64\wowreg32.exe, through which setupapi registers x86 DLLs (from
+# the tree, base\pnp\setupapi\wowreg32); the x86 files of the subdirectories of system32 in those of SysWOW64
+# (wbem: the places wowlist gives in obj/xp/setup/wow/x86dirs.txt of the ARM64 mirror, build/make-xptxtsetup.sh),
+# moved there, or copied when the x86 LAYOUT.INF puts the file in system32 as well; and the code page and locale
+# tables of the CD (*.nls, *.uce), which x86 programs open in their system32, that is SysWOW64.
+#
 # Usage:  build/make-wow64x86.sh      (in the x86 mirror, pixp-build/work86/RASPI/build)
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,7 +24,7 @@ B=${PIXP_BUILD:-$(cd ../../.. && pwd)}
 SRC=$B/work/RASPI/obj/xp/x86sys; I=$T/obj/xp/image; O=$T/obj/xp/x86sys
 [ -d "$SRC/files" ] || { echo "make-wow64x86: no $SRC/files (build/make-arm32x86.sh in the 32-bit mirror)"; exit 1; }
 # the DLLs of the tree: the name in the image directory, the name in SysWOW64
-OWN="ntdll.dll:ntdll.dll kernel32.dll:kernel32.dll user32.dll:user32.dll gdi32.dll:gdi32.dll imm32.dll:imm32.dll lpk.dll:lpk.dll secur32.dll:secur32.dll UxTheme.dll:uxtheme.dll"
+OWN="ntdll.dll:ntdll.dll kernel32.dll:kernel32.dll user32.dll:user32.dll gdi32.dll:gdi32.dll imm32.dll:imm32.dll lpk.dll:lpk.dll secur32.dll:secur32.dll UxTheme.dll:uxtheme.dll wowreg32.exe:wowreg32.exe"
 for p in $OWN; do [ -s "$I/${p%%:*}" ] || { echo "make-wow64x86: not built: $I/${p%%:*}"; exit 1; }; done
 rm -rf "$O"; mkdir -p "$O/files" || exit 1
 cp -a "$SRC/files/." "$O/files/" || exit 1
@@ -28,6 +34,28 @@ for p in $OWN; do
     old=$(ls "$O/files" | grep -ixF -- "$n" | head -1); [ -z "$old" ] || rm -f "$O/files/$old"
     cp "$I/${p%%:*}" "$O/files/$n" || exit 1
 done
+# the subdirectories (wbem ...): the places of the x86 files that wowlist gives for SysWOW64
+M=$B/work64/RASPI/obj/xp/setup/wow/x86dirs.txt; S32=$SRC/inf/system32.txt
+[ -f "$M" ] || { echo "make-wow64x86: no $M (build/make-xptxtsetup.sh in the ARM64 mirror)"; exit 1; }
+nd=0
+while IFS=$'\t' read -r f d; do
+    old=$(ls "$O/files" | grep -ixF -- "$f" | head -1); [ -n "$old" ] || continue
+    mkdir -p "$O/files/$d" || exit 1
+    if [ -f "$S32" ] && grep -qixF -- "$f" "$S32"; then cp -p "$O/files/$old" "$O/files/$d/$old"; else mv "$O/files/$old" "$O/files/$d/$old"; fi || exit 1
+    nd=$((nd + 1))
+done < "$M"
+# the code page and locale tables of the CD (I386\*.NL_, *.UC_ expanded)
+ISO=${XPISO:-}; [ -f "$ISO" ] || ISO=$B/xp-cd.iso
+[ -f "$ISO" ] || { echo "make-wow64x86: no image of the XP CD (XPISO of build/local.conf)"; exit 1; }
+mkdir -p "$O/nls" && (cd "$O/nls" && 7z e -y "$ISO" "I386/*.NL_" "I386/*.NLS" "I386/*.UC_" "I386/*.UCE" > /dev/null 2>&1)
+nn=0
+for f in "$O/nls"/*; do
+    [ -f "$f" ] || continue
+    case $f in *_) 7z e -y -o"$O/files" "$f" > /dev/null 2>&1 || { echo "make-wow64x86: cannot expand $(basename "$f")"; exit 1; } ;; *) cp -p "$f" "$O/files/" ;; esac
+    nn=$((nn + 1))
+done
+rm -rf "$O/nls"
+[ "$nn" -gt 50 ] || { echo "make-wow64x86: only $nn code page and locale tables on the CD"; exit 1; }
 [ ! -d "$SRC/asms" ] || cp -a "$SRC/asms" "$O/asms"
-(cd "$O/files" && find . -maxdepth 1 -type f -printf '%f\0' | sort -z | xargs -0 perl "$T/tools/xpmkcab.pl" "$O/x86sys.cab") || exit 1
-echo "   wrote obj/xp/x86sys/x86sys.cab ($(( $(stat -c %s "$O/x86sys.cab") / 1048576 )) MB, $(ls "$O/files" | wc -l) files, $(echo $OWN | wc -w) of them built from the tree)"
+(cd "$O/files" && find . -type f -printf '%P\0' | sort -z | xargs -0 perl "$T/tools/xpmkcab.pl" "$O/x86sys.cab") || exit 1
+echo "   wrote obj/xp/x86sys/x86sys.cab ($(( $(stat -c %s "$O/x86sys.cab") / 1048576 )) MB, $(find "$O/files" -type f | wc -l) files, $(echo $OWN | wc -w) of them built from the tree, $nd in subdirectories, $nn code page and locale tables)"
