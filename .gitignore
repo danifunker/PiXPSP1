@@ -1633,3 +1633,4 @@ kernel/rtl/arm64/chandler.c
 /ported/mergedcomponents/setupinfs/cdrom.inx
 /ported/base/wow64/regremap/wowhndl.c
 /ported/com/ole32/com/catalog/class.cxx
+/ported/mergedcomponents/setupinfs/wowlist.inx
