@@ -96,6 +96,11 @@ filt $T/mchgr.tmp1 $O/mchgr.inf r
 # @i in [Optional Components], so the OC manager never sees them; those of the CD are the x86 ones
 # (and wbemoc.inf, the optional component of WMI, which the port builds: for ARM without licwmi.dll, which XP itself
 # installs on x86 only (@i of wbemoc.inx) and no tree has the source of; that of the CD asked for it as GUI setup began)
+# (and cdrom.inf, the class INF of CD-ROM drives, which makefile.inc makes without any filter: here by platform, for
+# ARM without imapi.sys, which cdrom.inx.ntdiff tags @i; that of the CD made the installation of a drive ask for it)
+cpp $L/cdrom.txt $T/cdrom.txt
+cat $S/cdrom.inx $T/cdrom.txt > $T/cdrom.tmp1
+filt $T/cdrom.tmp1 $O/cdrom.inf r
 for c in games communic wbemoc; do
     cpp $L/$c.txt $T/$c.txt
     cat $S/$c.inx $T/$c.txt > $T/$c.tmp1

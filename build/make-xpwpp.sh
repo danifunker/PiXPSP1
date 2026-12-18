@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 R="$(cd .. && pwd)"
-NT=${NTROOT:-$(cd ../../.. && pwd)/scratch/ntroot}/nt
+NT=${NTROOT:-${PIXP_NTROOT:-$(cd ../../.. && pwd)/ntroot}}/nt
 [ -f $NT/tools/x86/tracewpp.exe ] || { echo "make-xpwpp: no $NT/tools/x86/tracewpp.exe (NTROOT=)"; exit 1; }
 command -v wine > /dev/null || { echo "make-xpwpp: no wine on this host"; exit 1; }
 export WINEDEBUG=-all

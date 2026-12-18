@@ -1,0 +1,11 @@
+#ntdiff nt/mergedcomponents/setupinfs/cdrom.inx
+#sha256 78dbc41fdfbda84487bfc127a0ea3d2159f0ae4e2276238ac0654e039bf73c9d
+#crlf
+=1 1 31
++; PiXP: imapi.sys (the CD burning filter) on x86 alone, here and in the services of cdrom_install below. No
++; tree has its source, and Windows attaches it on x86 only (syssetup storinst.c, DISABLE_IMAPI): on ARM the
++; installation of any CD-ROM drive, a virtual one of WinCDEmu too, stopped asking for the file (card 25).
+=1 32 1 0 @i:
+=1 33 399
+=1 432 1 0 @i:
+=1 433 410

@@ -1773,6 +1773,8 @@ base/fs/utils/chkdsk/usa
 admin/activec/controls/cic/unicode
 shell/themes/themedir/shellstyle/classic
 drivers/storage/classpnp
+drivers/storage/cdrom
+drivers/storage/redbook
 base/fs/utils/wintools/clb
 shell/applets/cleanup/cleanmgr/winnt
 base/cmd/cmd
