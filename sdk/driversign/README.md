@@ -2,15 +2,16 @@
 
 Windows XP checks every driver package it installs against a security catalog (`.cat`): a signed list of the
 hashes of the package's files. The files of a PiXP card are in catalogs signed under the project's own test
-root, whose private key stays with the project. This directory is for everybody else: a second root and signer
-whose private key is **published here on purpose**, the way the Windows DDK shipped a test certificate, and a
-script that makes a catalog with it. Nobody has to ask the project for anything.
+root (`sign/` at the top of the repository; its private key is public too). This directory is for everybody
+else: a second root and signer whose private key is **published here on purpose**, the way the Windows DDK
+shipped a test certificate, and a script that makes a catalog with it. Nobody has to ask the project for
+anything, and what the port ships stays distinguishable from the drivers of others by its signer.
 
 ## What a signature from this key means
 
 Only that the files are the ones the catalog was made of. The key is public, so the signature says nothing
-about who built the driver or whether it can be trusted: anyone can make one. PiXP's own files stay
-distinguishable, since they are signed under the other root. Do not treat "signed" in Device Manager as an
+about who built the driver or whether it can be trusted: anyone can make one (the same holds for the
+port's own root). Do not treat "signed" in Device Manager as an
 endorsement when the signer is *PiXP Developer Test Signer*.
 
 ## Signing a driver package
