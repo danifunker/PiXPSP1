@@ -4108,3 +4108,15 @@ Open:
 - **Programs with an x86 manifest**: build/get-apps.sh arm64 rewrites the manifests of the sources (arm64 for
   the program, any architecture for what it depends on). FileZilla and CoolPlayer start with it. A program
   from elsewhere, compiled for ARM64 with such a manifest, still fails: by design of side by side.
+
+## No crash record on either port: Dr. Watson is not on the card (2026-12-18)
+
+- **drwtsn32.exe is built but left off both cards**: it links with `DebugCreate` unresolved (dbgeng.dll is not
+  built for either port; see dbghelp above), and the card leaves out images with unresolved names. dwwin.exe
+  is not built either. So a program that faults leaves no Dr. Watson log and no dump; Winlogon's event 1002
+  ("The shell stopped unexpectedly") was the only trace of an Explorer fault on card 27. For x86 programs
+  under WOW64, AeDebug in Wow6432Node names `drwtsn32` too, which resolves to the x86 copy in SysWOW64 (with
+  the CD's x86 dbgeng.dll); whether it can attach to a WOW64 process is not verified, and an x86 Notepad that
+  vanished on File > Open on card 27 left no log. What would close it: dbgeng.dll for the port (XP's `sdktools\debuggers\ntsd64`,
+  which has machine code for x86, IA64 and AMD64 only: an ARM and ARM64 machine, disassembler and stack walk
+  are to be written). Until then, faults are caught with gdb on the emulator (clanker/docs/debugging.md).
