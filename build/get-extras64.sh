@@ -18,6 +18,8 @@
 #   APPS64     BigDisk/pixp-apps64: src/NAME (the sources and builds), repos/ (local clones), kit/
 #   DISK64     where the ARM64 tree goes (default APPS64/disk): DISK64/NT4APPS/..., DISK64/PIXPPORTS/...
 #   NT4APPS    the 32-bit tree's parent (default pixp-build/nt4apps)
+#   A64_CPU=arm  the same for the 32-bit ARM port (kit32, tools/apps64/a64.sh): sources in APPS64/src32, the images
+#              checked as ARM's; give DISK64 another directory (a recipe that knows both, wincdemu.sh)
 #   FORCE=1    fetch and build again (else a source is fetched once, and built again when its recipe or the kit
 #              is newer than its .built mark)
 #
@@ -32,7 +34,7 @@ D32=${NT4APPS:-$PB/nt4apps}/disk
 E=$R/extras64
 export A64=$R/tools/apps64/a64.sh REPOS=$APPS64/repos APPS64
 [ -f "$APPS64/kit/KIT" ] || { echo "!! no kit at $APPS64/kit (tools/apps64/mkkit.sh)"; exit 1; }
-mkdir -p "$DISK64" "$APPS64/src"
+mkdir -p "$DISK64" "$APPS64/src" "$APPS64/src32"
 isPE() { [ "$(head -c 2 "$1" 2> /dev/null | tr -d '\0')" = MZ ]; }
 ok=0 bad=0
 [ $# -gt 0 ] || set -- $(cd "$E" && ls *.sh | sed "s/\.sh$//")
@@ -40,7 +42,7 @@ for n in "$@"; do
     DEST= ONLY= DROP=; unset -f fetch build put
     . "$E/$n.sh" || { echo "!! extras64/$n.sh does not read"; bad=$((bad + 1)); continue; }
     [ -n "$DEST" ] && declare -F fetch build put > /dev/null || { echo "!! extras64/$n.sh: no DEST, fetch, build or put"; bad=$((bad + 1)); continue; }
-    S=$APPS64/src/$n
+    S=$APPS64/src/$n; [ "${A64_CPU:-arm64}" != arm ] || S=$APPS64/src32/$n
     if [ "${FORCE:-0}" = 1 ] || [ ! -f "$S/.fetched" ]; then
         rm -rf "${S:?}"; mkdir -p "$S"
         (cd "$S" && set -e && fetch) > "$S.fetch.log" 2>&1 || { echo "!! extras64/$n: fetch failed ($S.fetch.log)"; bad=$((bad + 1)); continue; }
@@ -84,7 +86,7 @@ for n in "$@"; do
         done < <(cd "$D32/$DEST" && find . -type f -print0)
     fi
     pes=(); while IFS= read -r -d "" f; do isPE "$f" && pes+=("$f"); done < <(find "$O" -type f -print0)
-    chk=$(perl "$R/tools/apps64/pever.pl" -check "${pes[@]}" 2>&1 | grep -v "^ok ")
+    chk=$(perl "$R/tools/apps64/pever.pl" -check $( [ "${A64_CPU:-arm64}" != arm ] || echo -arm) "${pes[@]}" 2>&1 | grep -v "^ok ")
     if [ -n "$miss" ] || [ -n "$chk" ] || [ ${#pes[@]} = 0 ]; then
         [ -z "$miss" ] || echo "!! extras64/$n: no ARM64 build of$miss"
         [ -z "$chk" ] || echo "$chk" | sed "s/^/!! extras64\/$n: /"

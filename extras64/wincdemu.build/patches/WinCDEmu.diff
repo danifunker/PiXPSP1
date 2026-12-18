@@ -1,0 +1,208 @@
+diff --git a/BazisVirtualCDBus/BazisVirtualCDBus.inf b/BazisVirtualCDBus/BazisVirtualCDBus.inf
+index 89b5ab9..417ea19 100644
+--- a/BazisVirtualCDBus/BazisVirtualCDBus.inf
++++ b/BazisVirtualCDBus/BazisVirtualCDBus.inf
+@@ -15,14 +15,26 @@ DefaultDestDir = 12
+ [SourceDisksNames.amd64]
+ 1 = %DiskId1%,,,
+ 
++[SourceDisksNames.arm64]
++1 = %DiskId1%,,,
++
++[SourceDisksNames.arm]
++1 = %DiskId1%,,,
++
+ [SourceDisksFiles.x86]
+ BazisVirtualCDBus.sys  = 1,\x86
+ 
+ [SourceDisksFiles.amd64]
+ BazisVirtualCDBus.sys  = 1,\x64
+ 
++[SourceDisksFiles.arm64]
++BazisVirtualCDBus.sys  = 1,\arm64
++
++[SourceDisksFiles.arm]
++BazisVirtualCDBus.sys  = 1,\arm
++
+ [Manufacturer]
+-%BAZIS%=Standard, NTamd64
++%BAZIS%=Standard, NTamd64, NTarm64, NTarm
+ 
+ [Standard]
+ %BazisVirtualCDBus.DeviceDesc%=BazisVirtualCDBus_Device, root\BazisVirtualCDBus
+@@ -30,6 +42,12 @@ BazisVirtualCDBus.sys  = 1,\x64
+ [Standard.NTamd64]
+ %BazisVirtualCDBus.DeviceDesc%=BazisVirtualCDBus_Device, root\BazisVirtualCDBus
+ 
++[Standard.NTarm64]
++%BazisVirtualCDBus.DeviceDesc%=BazisVirtualCDBus_Device, root\BazisVirtualCDBus
++
++[Standard.NTarm]
++%BazisVirtualCDBus.DeviceDesc%=BazisVirtualCDBus_Device, root\BazisVirtualCDBus
++
+ [BazisVirtualCDBus_Device.NT]
+ CopyFiles=Drivers_Dir
+ 
+diff --git a/WinCDEmuContextMenu/DriveContextMenu.cpp b/WinCDEmuContextMenu/DriveContextMenu.cpp
+index ea79804..ac7ce67 100644
+--- a/WinCDEmuContextMenu/DriveContextMenu.cpp
++++ b/WinCDEmuContextMenu/DriveContextMenu.cpp
+@@ -75,6 +75,7 @@ HRESULT STDMETHODCALLTYPE CDriveContextMenu::QueryContextMenu(/* [in] */ __in HM
+ 
+ 	WINCDEMU_LOG_LINE(L"CDriveContextMenu: loading icon...");
+ 	HICON hIcon = (HICON) LoadImage(g_hModule, MAKEINTRESOURCE(IDI_MAINICON), IMAGE_ICON, 16, 16, LR_SHARED);
++#ifndef WINCDEMU_NO_WIC
+ 	if (hIcon)
+ 	{
+ 		CComPtr<IWICImagingFactory> pFactory;
+@@ -84,6 +85,7 @@ HRESULT STDMETHODCALLTYPE CDriveContextMenu::QueryContextMenu(/* [in] */ __in HM
+ 			AddIconToMenuItem(pFactory, hmenu, indexMenu, TRUE, hIcon, FALSE, NULL);
+ 		}
+ 	}
++#endif
+ 
+ 	WINCDEMU_LOG_LINE(L"CDriveContextMenu::QueryContextMenu() returning...");
+ 	return MAKE_HRESULT(SEVERITY_SUCCESS, 0, USHORT(lastID + 1));
+diff --git a/WinCDEmuContextMenu/TransparentMenuBitmap.cpp b/WinCDEmuContextMenu/TransparentMenuBitmap.cpp
+index 123aa72..8c2da87 100644
+--- a/WinCDEmuContextMenu/TransparentMenuBitmap.cpp
++++ b/WinCDEmuContextMenu/TransparentMenuBitmap.cpp
+@@ -1,4 +1,5 @@
+ #include "stdafx.h"
++#ifndef WINCDEMU_NO_WIC
+ 
+ //Based on the sample code from http://msdn.microsoft.com/en-us/library/bb757020.aspx
+ 
+@@ -192,4 +193,5 @@ BOOL TrackPopupIconMenuEx(__in IWICImagingFactory *pFactory,
+ 	}
+ 
+ 	return fRet;
+-}
+\ No newline at end of file
++}
++#endif
+diff --git a/WinCDEmuContextMenu/TransparentMenuBitmap.h b/WinCDEmuContextMenu/TransparentMenuBitmap.h
+index 5dfce8a..bf42f3c 100644
+--- a/WinCDEmuContextMenu/TransparentMenuBitmap.h
++++ b/WinCDEmuContextMenu/TransparentMenuBitmap.h
+@@ -1,4 +1,8 @@
+ #pragma once
++// (WINCDEMU_NO_WIC: an SDK without the Windows Imaging Component, which came with Vista, XP's: the menu items
++// then have no icon, as they have none where WIC is not installed)
++#ifndef WINCDEMU_NO_WIC
+ 
+ #include <wincodec.h>           // WIC
+ HRESULT AddIconToMenuItem(__in IWICImagingFactory *pFactory, HMENU hmenu, int iMenuItem, BOOL fByPosition, HICON hicon, BOOL fAutoDestroy, __out_opt HBITMAP *phbmp);
++#endif
+diff --git a/WinCDEmuContextMenu/VCDImgContextMenu.cpp b/WinCDEmuContextMenu/VCDImgContextMenu.cpp
+index d6ea056..2926587 100644
+--- a/WinCDEmuContextMenu/VCDImgContextMenu.cpp
++++ b/WinCDEmuContextMenu/VCDImgContextMenu.cpp
+@@ -65,6 +65,7 @@ HRESULT STDMETHODCALLTYPE CVCDImgContextMenu::QueryContextMenu(/* [in] */ __in H
+ 
+ 	WINCDEMU_LOG_LINE(L"CVCDImgContextMenu: loading icon...");
+ 	HICON hIcon = (HICON)LoadImage(g_hModule, MAKEINTRESOURCE(IDI_MAINICON), IMAGE_ICON, 16, 16, LR_SHARED);
++#ifndef WINCDEMU_NO_WIC
+ 	if (hIcon)
+ 	{
+ 		CComPtr<IWICImagingFactory> pFactory;
+@@ -74,6 +75,7 @@ HRESULT STDMETHODCALLTYPE CVCDImgContextMenu::QueryContextMenu(/* [in] */ __in H
+ 			AddIconToMenuItem(pFactory, hmenu, indexMenu, TRUE, hIcon, FALSE, NULL);
+ 		}
+ 	}
++#endif
+ 
+ 	WINCDEMU_LOG_LINE(L"CVCDImgContextMenu: querying devices...");
+ 	VirtualCDClient clt;
+diff --git a/WinCDEmuContextMenu/WinCDEmuContextMenu.idl b/WinCDEmuContextMenu/WinCDEmuContextMenu.idl
+index 6442952..4493a6d 100644
+--- a/WinCDEmuContextMenu/WinCDEmuContextMenu.idl
++++ b/WinCDEmuContextMenu/WinCDEmuContextMenu.idl
+@@ -41,8 +41,10 @@ library WinCDEmuContextMenuLib
+ 	coclass VCDImgContextMenu
+ 	{
+ 		[default] interface IVCDImgContextMenu;
++#ifndef XP_SHOBJIDL
+ 		interface IContextMenu;
+ 		interface IShellExtInit;
++#endif
+ 	};
+ 	[
+ 		uuid(A9901FCD-B4DF-43A1-BD5D-6C9F88679497),
+@@ -51,7 +53,9 @@ library WinCDEmuContextMenuLib
+ 	coclass DriveContextMenu
+ 	{
+ 		[default] interface IDriveContextMenu;
++#ifndef XP_SHOBJIDL
+ 		interface IContextMenu;
+ 		interface IShellExtInit;
++#endif
+ 	};
+ };
+diff --git a/vmnt/ISOBuildProgressDialog.cpp b/vmnt/ISOBuildProgressDialog.cpp
+index 96ddbd7..56a7bfb 100644
+--- a/vmnt/ISOBuildProgressDialog.cpp
++++ b/vmnt/ISOBuildProgressDialog.cpp
+@@ -89,7 +89,7 @@ LRESULT CISOBuildProgressDialog::OnTimer(UINT /*uMsg*/, WPARAM /*wParam*/, LPARA
+ 		textChanged = true;
+ 	}
+ 
+-	CEdit txtProgress(GetDlgItem(IDC_PROGRESSTEXT).m_hWnd);
++	CEdit txtProgress(GetDlgItem(IDC_PROGRESSTEXT));
+ 	if (textChanged)
+ 	{
+ 		txtProgress.SetWindowText(BazisLib::ANSIStringToString(m_AllOutput).c_str());
+@@ -154,7 +154,7 @@ LRESULT CISOBuildProgressDialog::OnTimer(UINT /*uMsg*/, WPARAM /*wParam*/, LPARA
+ 			{
+ 				MessageBox(_TR(IDS_ISOCREATED, "The ISO image has been created successfully"), _TR(IDS_INFORMATION, "Information"), MB_ICONINFORMATION);
+ 				m_Succeeded = true;
+-				GetDlgItem(IDCANCEL).SetWindowText(_TR(IDS_CLOSE, "Close"));
++				CWindow(GetDlgItem(IDCANCEL)).SetWindowText(_TR(IDS_CLOSE, "Close"));
+ 				keepWindow = true;
+ 			}
+ 
+@@ -210,25 +210,25 @@ LRESULT CISOBuildProgressDialog::OnBnClickedDetails(WORD /*wNotifyCode*/, WORD /
+ 	LONG style = GetWindowLong(GWL_STYLE);
+ 
+ 	RECT progressTextRect, mainWindowRect;
+-	GetDlgItem(IDC_PROGRESSTEXT).GetWindowRect(&progressTextRect);
++	CWindow(GetDlgItem(IDC_PROGRESSTEXT)).GetWindowRect(&progressTextRect);
+ 	GetWindowRect(&mainWindowRect);
+ 
+ 	if (m_DetailsShown)
+ 	{
+-		GetDlgItem(IDC_DETAILS).SetWindowText(L"<<<");
++		CWindow(GetDlgItem(IDC_DETAILS)).SetWindowText(L"<<<");
+ 		//style |= WS_SIZEBOX;
+ 		mainWindowRect.bottom = mainWindowRect.top + m_ExpandedHeight;
+ 	}
+ 	else
+ 	{
+-		GetDlgItem(IDC_DETAILS).SetWindowText(L">>>");
++		CWindow(GetDlgItem(IDC_DETAILS)).SetWindowText(L">>>");
+ 		m_ExpandedHeight = mainWindowRect.bottom - mainWindowRect.top;
+ 		mainWindowRect.bottom = mainWindowRect.top + (progressTextRect.top - mainWindowRect.top) + GetSystemMetrics(SM_CYFRAME) + GetSystemMetrics(SM_CYSMCAPTION);
+ 		//style &= ~WS_SIZEBOX;
+ 		//m_ptMinTrackSize.y = mainWindowRect.bottom - mainWindowRect.top;
+ 	}
+ 
+-	GetDlgItem(IDC_PROGRESSTEXT).ShowWindow(m_DetailsShown ? SW_SHOW : SW_HIDE);
++	CWindow(GetDlgItem(IDC_PROGRESSTEXT)).ShowWindow(m_DetailsShown ? SW_SHOW : SW_HIDE);
+ 	MoveWindow(&mainWindowRect);
+ 	SetWindowLong(GWL_STYLE, style);
+ 	return 0;
+diff --git a/vmnt/stdafx.h b/vmnt/stdafx.h
+index 2b612bd..82b1bcf 100644
+--- a/vmnt/stdafx.h
++++ b/vmnt/stdafx.h
+@@ -9,7 +9,9 @@
+ #define _WIN32_IE	0x0501
+ #define _RICHEDIT_VER	0x0200
+ 
+-#define _SECURE_ATL 1
++#ifndef _SECURE_ATL
++#define _SECURE_ATL 1
++#endif
+ 
+ #include <atlbase.h>
+ #include <atlapp.h>
