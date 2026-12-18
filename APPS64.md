@@ -1,7 +1,7 @@
 # The extra programs of the card, for ARM64
 
 The 32-bit card carries programs beside Windows: `\NT4APPS` (builds for NT 4.0 on ARM, fetched by
-`build/get-extras.sh` from the recipes `extras/*.sh`, and a few built locally) and `\PIXPPORTS\GAMES`
+`build/get-apps.sh arm32` from the recipes `apps/*.sh`, and a few built locally) and `\PIXPPORTS\GAMES`
 (DOOM, QUAKE). All are 32-bit ARM. The ARM64 system has no 32-bit layer, so the user decided
 (2026-12-14) to build every one of them again, natively, as programs of XP for ARM64 (PE32+, AArch64,
 operating system and subsystem version 5.01, linked against the port's own msvcrt.dll).
@@ -26,7 +26,7 @@ the end for the XP session.
 
 `A64_CPU=arm` gives every script of the kit the 32-bit ARM port instead: `mkkit.sh`, `mkddk.sh`, `mkmidl.sh` make
 `kit32` from `pixp-build/work/RASPI` (read-only, as for ARM64), `a64.sh` runs Microsoft C for ARM with `-D_ARM_`
-against it and stamps ARM images (`pever.pl -arm`), `build/get-extras64.sh` puts its sources in `src32` (give it a
+against it and stamps ARM images (`pever.pl -arm`), `build/get-apps.sh arm64` puts its sources in `src32` (give it a
 `DISK64` of its own). kit32 has no interlocked routines (Microsoft C for ARM makes them inline), no `libcntpr.lib`
 and no `oldnames.lib` of ARM (the 32-bit mirror has neither; `env.sh` links without oldnames there).
 
@@ -100,11 +100,11 @@ Not built: the pixpports `irrlicht`/`irrtest` (a test, not on the card).
 
 ## Where the ARM64 programs go
 
-`build/get-extras64.sh` writes them to `BigDisk/pixp-apps64/disk` (`DISK64`), laid out as the 32-bit
+`build/get-apps.sh arm64` writes them to `BigDisk/pixp-apps64/disk` (`DISK64`), laid out as the 32-bit
 `pixp-build/nt4apps/disk`: `NT4APPS/APPS/...`, `NT4APPS/GAMES/...`, `NT4APPS/UBENCH`, `PIXPPORTS/GAMES/...`.
 Each program directory holds the ARM64 builds under the names the 32-bit card has, and the rest of that
 directory (licences, data, configuration, saves) taken from the 32-bit card; where a 32-bit README describes
-the PINT build, the ARM64 recipe lays its own over it (`extras64/NAME/`). So `tools/xpstartmenu.pl` and
+the PINT build, the ARM64 recipe lays its own over it (`apps/NAME/`). So `tools/xpstartmenu.pl` and
 `pintapps.inf` apply as they are.
 
 What the ARM64 card builds (the XP session's files, not changed here) would need, in
@@ -126,34 +126,34 @@ file is made from the product key, which this work does not read).
 | Program | Built | Run | Recipe | Blocking |
 |---|---|---|---|---|
 | (kit) hello, hellow, hellopp | yes | no | — | — |
-| 7-Zip 9.20 (9 images: 7z, 7za, 7zFM, 7zG, 7z.dll, 7-zip.dll, 7z.sfx, 7zCon.sfx, Formats\\Rar5.dll) | yes | no | `extras64/7zip.sh` | — (change: nt4ports, on GitHub main since 2026-12-14) |
-| PuTTY 0.85 (8 programs) | yes | no | `extras64/puttyNT.sh` | — (change: pointer-sized window words; local clone `repos/puttyNT` branch arm64; PINT build checked unbroken) |
-| ntfetch | yes | no | `extras64/ntfetch.sh` | — (unchanged upstream) |
-| TenoxVNC | yes | no | `extras64/tenoxvnc.sh` | — (unchanged upstream) |
-| ntgames (11 games) | yes | no | `extras64/ntgames.sh` | — (change: `pint.sh arm64`, local clone branch arm64) |
-| WiNTown | yes | no | `extras64/wintown.sh` | — (unchanged upstream: the subclassing first changed is only compiled for NT 3.x, OLD_NT; found by the review) |
-| ntldd, ntlddgui, vncsclnt, PicView, 16Edit, GreenPad | yes | no | `extras64/roytam.sh` | — (unchanged upstream, same commits as the 32-bit card) |
-| Archaic | yes | no | `extras64/archaic.sh` | — (unchanged upstream) |
-| CoolPlayer 2.19 | yes | no | `extras64/coolplayer.sh` | — (pointer-sized window words; and, after the review, the codec cookies, which hold a pointer for WinAmp plug-ins, and the wave/mixer callbacks as DWORD_PTR) |
-| ntrdpc | yes | no | `extras64/ntrdpc.sh` | — (unchanged upstream) |
-| PINTBALL | yes | no | `extras64/PINTBALL.sh` | — (change: DWORD_PTR for MCI/wave, INT_PTR dialog procedures, SetWindowLongPtrW; local clone branch arm64. The PINT build was not tried again: the local PINT SDK copy lacks stdint.h even for the unchanged source) |
-| SABRE | yes | no | `extras64/sabreNT.sh` | — (change: WPARAM/LPARAM window procedures) |
-| OpenTTD (2004 C version) | yes | no | `extras64/openttdNT.sh` | — (station widget swap; after the review: the window's custom area was 16 bytes and a rename window wrote a 24-byte struct into it on 64-bit, now 24; settings offsets and minilzo's pointer type 64-bit. Its saves come from the 32-bit card; loading them was not tried) |
-| Prince of Persia (SDLPoP + SDL4NT) | yes | no | `extras64/popNT.sh` | — (change: popNT 64-bit intptr_t; SDL4NT's NT 4.0 mode 64-bit aware and the real InterlockedCompareExchange in place of a stub that is not atomic) |
-| UnixBench | yes | no | `extras64/ubench.sh` | — (unchanged; the PINT-named second copy left out) |
-| Neko Project II | yes | no | `extras64/np2.sh` | — (64-bit patch in nt4ports/np2_gdi/patches: INTPTR, COM messages, state file, waveOut callback, HINSTANCE) |
-| Notepad++ 3.3 | yes | no | `extras64/notepadpp.sh` | — (64-bit patch in nt4ports/notepad++/patches; Scintilla's NotifyHeader.idFrom pointer-sized) |
-| Chocolate Doom 2.3.0, SDL Quake 1.0.9 (pixpports) | yes | no | `extras64/doom.sh`, `extras64/quake.sh` (take the images make-xplib made, kept in `BigDisk/pixp-apps64/built/pixpports`) | — (built with make-xplib in work64 on 2026-12-14, in a window the XP session gave; Quake needed 64-bit fixes: alignment casts, and QuakeC string offsets of static strings moved into the hunk. pixpports local clone branch arm64) |
-| FileZilla 2.2.32 (FileZilla, FzSFtp) | yes | no | `extras64/filezilla.sh` | — (nt4ports/filezilla: CPU=arm64 in nt4/Makefile against XP's own mfc42.dll; 64-bit fixes to item data, layer callbacks, the crash log. The builds for the other CPUs were not tried again) |
-| ScummVM 2.9.1 (all the 32-bit card's engines; 50 MB) | yes | no | `extras64/scummvm.sh` | — (nt4ports/scummvm-2.9/arm64/build.sh; SDL_config.h and pint_crt.cpp made 64-bit aware; no pointer truncation warning in its 3216 sources) |
+| 7-Zip 9.20 (9 images: 7z, 7za, 7zFM, 7zG, 7z.dll, 7-zip.dll, 7z.sfx, 7zCon.sfx, Formats\\Rar5.dll) | yes | no | `apps/7zip.sh` | — (change: nt4ports, on GitHub main since 2026-12-14) |
+| PuTTY 0.85 (8 programs) | yes | no | `apps/puttyNT.sh` | — (change: pointer-sized window words; local clone `repos/puttyNT` branch arm64; PINT build checked unbroken) |
+| ntfetch | yes | no | `apps/ntfetch.sh` | — (unchanged upstream) |
+| TenoxVNC | yes | no | `apps/tenoxvnc.sh` | — (unchanged upstream) |
+| ntgames (11 games) | yes | no | `apps/ntgames.sh` | — (change: `pint.sh arm64`, local clone branch arm64) |
+| WiNTown | yes | no | `apps/wintown.sh` | — (unchanged upstream: the subclassing first changed is only compiled for NT 3.x, OLD_NT; found by the review) |
+| ntldd, ntlddgui, vncsclnt, PicView, 16Edit, GreenPad | yes | no | `apps/roytam.sh` | — (unchanged upstream, same commits as the 32-bit card) |
+| Archaic | yes | no | `apps/archaic.sh` | — (unchanged upstream) |
+| CoolPlayer 2.19 | yes | no | `apps/coolplayer.sh` | — (pointer-sized window words; and, after the review, the codec cookies, which hold a pointer for WinAmp plug-ins, and the wave/mixer callbacks as DWORD_PTR) |
+| ntrdpc | yes | no | `apps/ntrdpc.sh` | — (unchanged upstream) |
+| PINTBALL | yes | no | `apps/PINTBALL.sh` | — (change: DWORD_PTR for MCI/wave, INT_PTR dialog procedures, SetWindowLongPtrW; local clone branch arm64. The PINT build was not tried again: the local PINT SDK copy lacks stdint.h even for the unchanged source) |
+| SABRE | yes | no | `apps/sabreNT.sh` | — (change: WPARAM/LPARAM window procedures) |
+| OpenTTD (2004 C version) | yes | no | `apps/openttdNT.sh` | — (station widget swap; after the review: the window's custom area was 16 bytes and a rename window wrote a 24-byte struct into it on 64-bit, now 24; settings offsets and minilzo's pointer type 64-bit. Its saves come from the 32-bit card; loading them was not tried) |
+| Prince of Persia (SDLPoP + SDL4NT) | yes | no | `apps/popNT.sh` | — (change: popNT 64-bit intptr_t; SDL4NT's NT 4.0 mode 64-bit aware and the real InterlockedCompareExchange in place of a stub that is not atomic) |
+| UnixBench | yes | no | `apps/ubench.sh` | — (unchanged; the PINT-named second copy left out) |
+| Neko Project II | yes | no | `apps/np2.sh` | — (64-bit patch in nt4ports/np2_gdi/patches: INTPTR, COM messages, state file, waveOut callback, HINSTANCE) |
+| Notepad++ 3.3 | yes | no | `apps/notepadpp.sh` | — (64-bit patch in nt4ports/notepad++/patches; Scintilla's NotifyHeader.idFrom pointer-sized) |
+| Chocolate Doom 2.3.0, SDL Quake 1.0.9 (pixpports) | yes | no | `apps/doom.sh`, `apps/quake.sh` (take the images make-xplib made, kept in `BigDisk/pixp-apps64/built/pixpports`) | — (built with make-xplib in work64 on 2026-12-14, in a window the XP session gave; Quake needed 64-bit fixes: alignment casts, and QuakeC string offsets of static strings moved into the hunk. pixpports local clone branch arm64) |
+| FileZilla 2.2.32 (FileZilla, FzSFtp) | yes | no | `apps/filezilla.sh` | — (nt4ports/filezilla: CPU=arm64 in nt4/Makefile against XP's own mfc42.dll; 64-bit fixes to item data, layer callbacks, the crash log. The builds for the other CPUs were not tried again) |
+| ScummVM 2.9.1 (all the 32-bit card's engines; 50 MB) | yes | no | `apps/scummvm.sh` | — (nt4ports/scummvm-2.9/arm64/build.sh; SDL_config.h and pint_crt.cpp made 64-bit aware; no pointer truncation warning in its 3216 sources) |
 | Internet Explorer 1.5 | no | no | — | built from NT 4.0's private source (`private/net/sockets/internet/ui/mosaic`) with PINT's `apps/ie` edit scripts, by PINT's build: needs that tree and build for ARM64 (or the component brought into make-xplib); 1995 Mosaic code, 64-bit cleanliness unknown |
 | vintrdp | no | no | — | Rust: needs an `aarch64` target for XP in danifunker/ruststdwinnt4 (its std patch is for NT 4.0 on ARM and x86 today; `cargo-nt4`, import libraries of XP ARM64) — a project of its own |
-| WinCDEmu 4.1 (new, not on the 32-bit card: the virtual CD/DVD drive; driver, mounter, Explorer menu, autorun disabler, `wcdsetup.exe`) | yes, ARM64 and ARM | no | `extras64/wincdemu.sh` (`A64_CPU=arm` for the 32-bit port) | not installed on a card yet: see "WinCDEmu" below |
+| WinCDEmu 4.1 (new, not on the 32-bit card: the virtual CD/DVD drive; driver, mounter, Explorer menu, autorun disabler, `wcdsetup.exe`) | yes, ARM64 and ARM | no | `apps/wincdemu.sh` (`A64_CPU=arm` for the 32-bit port) | not installed on a card yet: see "WinCDEmu" below |
 
 ## WinCDEmu
 
 sysprogs/WinCDEmu at 07e0924 (2018, the last), with BazisLib 7363a16 and STLport-kernel a0ad014 of sysprogs, and WTL
-8.0 (sourceforge, sha256 checked), each patched by `extras64/wincdemu.build/patches/*.diff`. The x64 build of
+8.0 (sourceforge, sha256 checked), each patched by `apps/wincdemu.build/patches/*.diff`. The x64 build of
 upstream was 64-bit clean already; what the port needed was XP's DDK and SDK in place of Windows 7's:
 
 - The driver (`build-sys.sh`, 61 sources: BazisLib's kernel half, ImageFormats, BazisVirtualCDBus): against `kit/ddk`.

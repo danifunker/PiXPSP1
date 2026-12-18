@@ -18,7 +18,7 @@ on ARM64 (PE32+, AArch64, subsystem 5.01, against XP's own msvcrt.dll) with a ki
 `tools/apps64/` (`a64.sh` runs a command with Microsoft C for ARM64 in Docker against the kit on
 `/run/media/dani/BigDisk/pixp-apps64/kit`). That work is on PiXPSP1's branch `claude/apps-arm64-0f4db9`
 (worktree `/home/dani/repos/PiXPSP1/.claude/worktrees/apps-arm64-0f4db9`); its `APPS64.md` has the status of
-every program, the recipes are in its `extras64/`. My own repositories (nt4ports, pixpports) are already
+every program, the recipes are in its `apps/`. My own repositories (nt4ports, pixpports) are already
 merged and pushed. Nothing has been run on hardware or in an emulator: built, not run.
 
 ## The nine repositories
@@ -39,7 +39,7 @@ two for SDL4NT) on top of tenox7's default branch (`origin`):
 | SDL4NT | NT 4.0 shims of pointer-sized types only without basetsd.h; 64-bit uintptr_t; Get/SetWindowLongPtr stubs and the non-atomic InterlockedCompareExchange / TryEnterCriticalSection redirections left out on _WIN64 |
 
 `git -C REPO log -p origin/HEAD..arm64` shows each. How each is built for ARM64: the recipe
-`/home/dani/repos/PiXPSP1/.claude/worktrees/apps-arm64-0f4db9/extras64/NAME.sh`.
+`/home/dani/repos/PiXPSP1/.claude/worktrees/apps-arm64-0f4db9/apps/NAME.sh`.
 
 A review was done on 2026-12-14; read its results first: `/run/media/dani/BigDisk/pixp-apps64/pr-review/`
 (`SUMMARY.md`, and `REPO.md` per repository with the verdict, findings, a reworded commit message and a

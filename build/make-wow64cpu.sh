@@ -3,7 +3,7 @@
 # wow64cpu.dll links:
 #
 #   obj/xp/box64cpu/box64cpu.lib    Box64's interpreter and its translator of x86 code to ARM64 (MIT licence; the
-#                              source in BOX64, by default pixp-src/box64: the user approved it on 2026-12-10),
+#                              source in third_party/box64, a copy of the files used: the user approved Box64 on 2026-12-10),
 #                              the files its own build takes for its Windows module (wine/wow64/CMakeLists.txt)
 #
 # Box64 is GNU C, so the library is compiled with clang (the image pixp-clang, as build/make-arm32lib.sh says)
@@ -17,7 +17,9 @@
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 T="$(cd .. && pwd)"
-BOX64=${BOX64:-$HOME/pixp-src/box64}
+# (the source: the copy in the repository, third_party/box64, made by tools/box64-vendor.sh; BOX64= names a whole
+# checkout instead, to try a newer one)
+BOX64=${BOX64:-$T/third_party/box64}
 [ -f "$BOX64/src/dynarec/arm64/dynarec_arm64_00.c" ] || { echo "make-wow64cpu: no sources of Box64 in $BOX64"; exit 1; }
 docker image inspect pixp-clang > /dev/null 2>&1 || { echo "make-wow64cpu: no image pixp-clang (see build/make-arm32lib.sh)"; exit 1; }
 # (the directory of the objects belongs to the user who builds: obj/xp is the build image's, made by root)

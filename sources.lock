@@ -1,0 +1,22 @@
+# What the build of PiXP expects from outside this repository, and what each was when the port was last built
+# from it. tools/srccheck.sh checks them (and writes this file with --update). The repository holds patches
+# against the source trees, the hash of each patched file being in its .ntdiff; this list is the same idea for
+# the trees and media as wholes.
+#
+# NAME | KIND | WHERE (a variable of build/local.conf, or @path below the build directory) | FINGERPRINT | WHAT
+#
+# The source trees the patches are read against
+xpsp1          | tree  | XPSP1          | 277863:b00950bfe766e149f88ea408d486ce92002fa1131264598ef7be7e15b7662bbe | Windows XP SP1 source tree: the tree the port is built from
+ws03           | tree  | WS03           | 248740:f534beb4c3040286ac151c3467cdb5253ba52fa73738594c5cc40cb53ad5e786 | Windows Server 2003 source tree: components XP's lacks (the RDP client and drivers)
+w2k            | tree  | W2K            | 28782:962b010fb8e9dd35557834f778cfcbdb0adb92d35f6dfd62969ef81ad20168bb | Windows 2000 source tree: winlogon and other gaps of XP's
+nt40-private   | tree  | NT40_PRIVATE   | 87008:df66fa80a8137cf40cf5ed8a47aa6282dd8fcfceda3fb94d1ec530b9f9758c92 | Windows NT 4.0 source, private: the ARM-era kernel and HAL files the ports started from
+nt40-public    | tree  | NT40_PUBLIC    | 1307:112f65bfe2aa95827398fb5a71a729ba070e36274560338fef074688de7d9e7b | Windows NT 4.0 source, public
+nt35           | tree  | NT35           | 58770:3bae1b96c937fa95fbf4bd0aa225277c197d6dc84af6168f0c220a29858fd7f5 | Windows NT 3.5 source: reference only
+# Media
+xp-iso         | iso   | XPISO          | e35ae065d311d11c6023fa42bd449db7c99f04d56aac876106afba794a592db2 | Windows XP SP1 English CD: x86 system files of WOW64, type libraries, data files without source
+mfc-vc6        | tree  | @work/vc6      | 548:f7da813128aa724db1c9d87bae3917233f4739b430a2ffeda6412d694d515f9d | MFC 4.2 source extracted from the Visual C++ 6.0 media
+# Other projects, taken whole
+wine           | tree  | WINE           | 11069:2ab234fcb8fe5827e9e75df41f2cbccb45aebc845624d7419f39771148c1c3ed | Wine source: modules without Microsoft source (the used part is vendored in third_party/wine)
+mzimeja        | git   | MZIMEJA        | f6d163317f0ece4f04561b66eac9b1429e536182 | mzimeja: the Japanese input method
+nt4ports       | git   | NT4PORTS       | 8ce217ab6ecc59d13a1f49f2fd1463c1a4cfa02f | nt4ports: PiBGInfo and other programs the cards install
+pint-system32  | files | PINT_SYSTEM32  | 194b9c41f61e3624b5fc9f7a2aa383a7e6884b55094ee9149b8966dcfc44d611 | system32 of PiNT: ARM NT 4.0 run-time files of the NT 4.0 programs on the card
