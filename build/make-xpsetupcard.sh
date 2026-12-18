@@ -225,11 +225,18 @@ fi
 # of drivers and system components), verifies syssetup.inf against nt5inf.cat and installs nt5.cat,
 # ntprint.cat and nt5iis.cat ([ProductCatalogsToInstall]); setupapi checks what it copies and installs
 # against them. They replace the CD's, which are of its x86 files (tools/xpmakecat.pl; GAPS.md). The
-# key and the certificates are made once, in obj/xp/sign, never in the repository: the root (CA, no
+# key and the certificates are those of the repository (sign/: public, private keys and all, the user,
+# 2026-12-17: every build signs under the one root, and anybody can; a signature of the port says what
+# the files are, not who made them), copied to obj/xp/sign; made there once where the repository has
+# none: the root (CA, no
 # usage of its own) and the signer (the usages of the driver policy, softpub drvprov.cpp: Windows
 # System Component Verification, WHQL; and code signing), RSA 2048 and SHA-1 (XP SP1 has no SHA-2),
 # valid from 2000 to 2049 (a Pi has no clock that keeps the time while it is off)
 K=$O/xp/sign
+if [ -s $R/sign/signer.key ] && [ -s $R/sign/signer.cer ] && [ -s $R/sign/testroot.cer ] && ! cmp -s $R/sign/signer.key $K/signer.key; then
+    mkdir -p $K; cp $R/sign/testroot.cer $R/sign/signer.cer $R/sign/signer.key $K/ && { [ ! -s $R/sign/testroot.key ] || cp $R/sign/testroot.key $K/; } || exit 1
+    echo "   the test root and its signer of the repository (sign/)"
+fi
 if [ ! -s $K/signer.key ] || [ ! -s $K/signer.cer ] || [ ! -s $K/testroot.cer ]; then
     mkdir -p $K; rm -f $K/*
     printf "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n" > $K/root.ext
