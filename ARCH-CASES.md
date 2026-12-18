@@ -608,3 +608,24 @@ DEFINE_KSCREATE_ITEM and was opened by nobody: GAPS.md, "Sound plays". Fixed the
 base\ntos for `sizeof(&` and for DEFINE_KSCREATE_ITEM with an address found no second case; macros that take
 sizeof of an argument (DEFINE_KSCREATE_ITEM, RTL_CONSTANT_STRING-like ones) are where to look in other trees.
 
+
+## COM's catalog told 64-bit servers by the machine; Wow64Info above 4 GB (2026-12-18)
+
+Two more of the kind "64-bit images told by the machine" (2026-12-10) and "64-bit DLLs above 4 GB", both
+found on card 27:
+
+- `com\ole32\com\catalog\class.cxx`, InternalGetFileType: under `_WIN64`, RPCSS checks the image of every
+  LocalServer32 and drops the key when the type is unknown. The type came from `Machine & IMAGE_FILE_32BIT_MACHINE`
+  (a Characteristics flag, set by chance in 0x14c and 0x1c0/0x1c4), then IA64 or AXP64. ARM64 (0xAA64) was
+  neither: every native .exe COM server was "not registered" (REGDB_E_CLASSNOTREG), among them wmiprvse.exe,
+  the WMI provider host (wmic: "Class not registered"). Now by the magic of the optional header. The 32-bit
+  port does not compile this code, which is why wmic works there.
+- `base\wow64\wow64\wow64.c`: the TLS slot WOW64_TLS_WOW64INFO, which 32-bit code reads as a 32-bit pointer
+  (Wow64GetSystemNativePageSize, wow64t.h), held &Wow64SharedInfo inside wow64.dll, based at 0x1_6b000000
+  on ARM64 (below 4 GB on IA64). x86 kernel32's GlobalMemoryStatus(Ex) read 0x6b0304d8 and faulted: x86 Notepad
+  vanished on File > Open. Now a copy allocated below 4 GB. Other values handed to 32-bit code as 32-bit
+  pointers into a 64-bit DLL would fail the same way. Searched: the 32-bit side reaches 64-bit data through
+  NtCurrentTeb64() (wow64t.h, w32wow64.h, kernel32 pathmisc.c). The 64-bit TEB of a WOW64 thread is below 4 GB
+  (x18 = 0x7fffb000 in the fault record), so the TEB itself is fine; of its TLS slots, 32-bit code dereferences
+  only this one (WOW64_TLS_FILESYSREDIR is written by 32-bit code). NtCurrentPeb64() (w32wow64.h) also keeps 32
+  bits of the 64-bit PEB address: not checked where that PEB is.

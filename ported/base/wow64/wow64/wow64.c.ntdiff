@@ -1,6 +1,56 @@
 #ntdiff nt/base/wow64/wow64/wow64.c
 #sha256 ec080fb56e061bb3eed896549528528773312b6d4d58032ca6c0d186dd4cb167
-=1 1 221
+=1 1 42
++//
++// PiXP: the copy of Wow64Info the 32-bit code is given. 32-bit code reads the TLS slot as a 32-bit pointer
++// (Wow64GetSystemNativePageSize in wow64t.h: kernel32's GlobalMemoryStatus(Ex), VirtualAlloc ...), and the
++// 64-bit DLLs of ARM64 are based above 4 GB: &Wow64SharedInfo in wow64.dll (0x1_6b0304d8) became 0x6b0304d8
++// there and x86 Notepad faulted on File > Open (card 27). On IA64, wow64.dll was based below 4 GB. The copy is
++// allocated as the process parameters of the 32-bit side are (ThunkProcessParameters), below 4 GB.
++//
++PWOW64INFO Wow64SharedInfo32;
++
++PWOW64INFO
++Wow64pSharedInfoFor32 (
++    VOID
++    )
++{
++    NTSTATUS st;
++    PVOID Base;
++    SIZE_T RegionSize;
++
++    if (Wow64SharedInfo32 == NULL) {
++        Base = NULL;
++        RegionSize = sizeof (WOW64INFO);
++        st = NtAllocateVirtualMemory (NtCurrentProcess (),
++                                      &Base,
++                                      0,
++                                      &RegionSize,
++                                      MEM_COMMIT | MEM_RESERVE,
++                                      PAGE_READWRITE);
++        if (!NT_SUCCESS (st)) {
++            LOGPRINT((ERRORLOG, "Wow64pSharedInfoFor32: NtAllocateVirtualMemory failed, error %x.\n", st));
++            return &Wow64SharedInfo;
++        }
++        if ((ULONG_PTR)Base > 0xffffffff - sizeof (WOW64INFO)) {
++            LOGPRINT((ERRORLOG, "Wow64pSharedInfoFor32: allocated above 4 GB (%p).\n", Base));
++            RegionSize = 0;
++            NtFreeVirtualMemory (NtCurrentProcess (), &Base, &RegionSize, MEM_RELEASE);
++            return &Wow64SharedInfo;
++        }
+=1 74 1 4
++        *(PWOW64INFO)Base = Wow64SharedInfo;
++        Wow64SharedInfo32 = (PWOW64INFO)Base;
++    }
++    return Wow64SharedInfo32;
+=1 77 4
+=1 45 30
++    if (Wow64SharedInfo32 != NULL) {
++        Wow64SharedInfo32->NativeSystemPageSize = PAGE_SIZE;
++    }
+=1 75 53
++    Wow64TlsSetValue(WOW64_TLS_WOW64INFO, Wow64pSharedInfoFor32 ());
+=1 129 93
 +#elif defined(_ARM64_)
 +    CpuSetInstructionPointer((ULONG)Context->Pc);
 =1 222 1213
