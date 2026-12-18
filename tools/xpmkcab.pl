@@ -1,3 +1,7 @@
+        # (a relative path keeps its directories, as the cabinet stores them, with backslashes: the x86 files of
+        # SysWOW64\wbem, build/make-wow64x86.sh; an absolute path is stored under its name alone)
+        my $name = $f;
+        if ($name =~ m{^/} || $name =~ m{(^|/)\.\.(/|$)}) { $name =~ s|.*/||; } else { $name =~ s{^(\./)+}{}; $name =~ s{/}{\\}g; }
 #!/usr/bin/perl
 # xpmkcab.pl OUT.cab FILE...      a cabinet of the files, compressed (MSZIP), one folder
 # xpmkcab.pl -split BYTES PREFIX FILE...
@@ -10,7 +14,8 @@
 #
 # MSZIP: the data of the folder in blocks of 32768 bytes, each deflated by itself with the block before
 # it as the dictionary, and "CK" in front. The checksums of the blocks are left zero ("not checked").
-# A file is stored under its name without directories, with the date of the file and the archive attribute.
+# A file is stored under its name (with the directories of a relative path), with the date of the file and the
+# archive attribute.
 use strict;
 use Compress::Raw::Zlib;
 
@@ -46,7 +51,15 @@ sub write_cab {
         open my $h, '<:raw', $f or die "$f: $!";
         local $/;
         my $c = <$h>;
-        (my $name = $f) =~ s|.*/||;
+        # (a relative path keeps its directories, which the cabinet stores with backslashes: the x86 files of
+        # SysWOW64\wbem, build/make-wow64x86.sh. An absolute path, or one with "..", is stored under its name alone.)
+        my $name = $f;
+        if ($name =~ m{^/} || $name =~ m{(^|/)\.\.(/|$)}) {
+            $name =~ s|.*/||;
+        } else {
+            $name =~ s{^(\./)+}{};
+            $name =~ s{/}{\\}g;
+        }
         my ($date, $time) = dosdate((stat $f)[9]);
         $cffile .= pack('VVvvvv', length($c), length($data), 0, $date, $time, 0x20) . $name . "\0";
         $data .= $c;

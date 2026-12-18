@@ -4120,3 +4120,22 @@ Open:
   vanished on File > Open on card 27 left no log. What would close it: dbgeng.dll for the port (XP's `sdktools\debuggers\ntsd64`,
   which has machine code for x86, IA64 and AMD64 only: an ARM and ARM64 machine, disassembler and stack walk
   are to be written). Until then, faults are caught with gdb on the emulator (clanker/docs/debugging.md).
+
+## ARM64: the x86 side measured against XP x64 (2026-12-18)
+
+Compared with an installed XP x64 (BigDisk winxp-x64, read with rb-cli; it is built from Server 2003 SP1, so
+files newer than XP SP1 are not counted as missing). Fixed for card 28:
+- **x86 DLLs registered**: build/make-xptxtsetup.sh runs XP's wowlist (x86, built in the x86 mirror, on the host's
+  Wine with the CD's x86 setupapi.dll) as setupinfs\makefile.inc does on WIN64, and syssetup.inf gets 250 x86
+  registrations; setupapi makes them through SysWOW64\wowreg32.exe, now built and shipped. Before, the 32-bit
+  view had 183 classes against 2,319 on XP x64 (x86 file dialogs without "My Documents"). All of them run in
+  RegistrationPhase2, after the component arm32 has put the x86 files in place.
+- **SysWOW64\wbem**: the x86 WMI client files where XP x64 has them, and their 7 registrations (wowlist -as of
+  wbemoc.inf). a32setup.exe now keeps the directories of the cabinet.
+- **Code page and locale tables** (*.nls, *.uce of the CD) in SysWOW64.
+Still not done: the other subdirectories XP x64 has in SysWOW64 (usmt, com\comexp.msc, ias\*.mdb, the ime
+dictionaries, inetsrv\iisadmpwd, drivers\hfile.txt, the empty language and mui directories); the x86 copies of the
+other component INFs' files (wowlist -as of intl, accessor, communic, games, apcompat, vgx, icwnt5 ...); and the
+x86 registrations they carry. Not registered for x86 on purpose: ntvdm64.dll (16-bit, skipped), msjetoledb40.dll
+(MDAC, deferred), mpgcodec.ax (not on the x86 CD). The x86 copies of the console tools XP x64 has
+(schtasks, systeminfo, driverquery, gpresult, eventcreate ...) are not on the x86 CD the card is made from.

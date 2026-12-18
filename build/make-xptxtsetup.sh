@@ -223,6 +223,23 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     [ "$(grep -c "^AddReg = hivcls32.inf,AddReg" $O/txtsetup.sif)" = 2 ] && grep -q "^hivsft32.inf " $O/txtsetup.sif && grep -q "^hivsft32.inf " $O/layout.inf ||
         { echo "hivcls32.inf and hivsft32.inf were not entered in txtsetup.sif and layout.inf"; exit 1; }
     echo "   wrote obj/xp/setup/hivcls32.inf ($(wc -l < $O/hivcls32.inf) lines), hivsft32.inf ($(wc -l < $O/hivsft32.inf) lines)"
+    # (the inputs of wowlist for the x86 DLLs GUI setup registers, as setupinfs\makefile.inc makes them on WIN64:
+    # the x86 syssetup.inf and layout.inf, wowlist.inf and the three header INFs. wowlist itself runs after this
+    # container, on the host, below.)
+    W6=$O/wow; rm -rf $W6; mkdir -p $W6
+    cpp $L/wowlist.txt $T/wowlist.txt; cat $S/wowlist.inx $T/wowlist.txt > $W6/wowlist.inf
+    for w in wowfrego wowfrege wowfregc; do
+        cpp $L/$w.txt $T/$w.txt
+        { printf "[OleControlDlls]\r\n"; cat $S/$w.inx $T/$w.txt; } > $W6/$w.inf
+    done
+    cat $T/syssetup.inx $T/syssetup.txt > $T/sysx86.tmp1
+    filt $T/sysx86.tmp1 $T/sysx86.tmp2 w
+    filt $T/sysx86.tmp2 $W6/sysx86.inf i
+    filt $T/layout.tmp1 $T/layx86.tmp2 @
+    filt $T/layx86.tmp2 $W6/layx86.inf i
+    filt $T/wbemoc.tmp1 $T/wbemx86.tmp2 i
+    filt $T/wbemx86.tmp2 $W6/wbemx86.inf @
+    chmod -R a+rwX $W6; chmod a+w $O/syssetup.inf
 fi
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # (the base drivers of the ARM64 port in the registry of a new system: drivers\inf\arm64\hivesys.add and
@@ -264,3 +281,62 @@ sed -e "s/TOK_BUILDNUM/$IB/g" -e "s/TOK_FULLQFE/.$IQ/g" -e "s/TOK_QFE/$IQ/g" -e 
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
 echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf, games.inf, communic.inf, wbemoc.inf, ie.inf"
 '
+
+# The x86 DLLs GUI setup registers on ARM64 (setupinfs\makefile.inc on WIN64): wowlist takes the registration lists
+# of the x86 syssetup.inf, keeps the DLLs the x86 layout.inf has and wowlist.inx does not exclude, and writes them
+# for SysWOW64 (16425); setupapi registers each through SysWOW64\wowreg32.exe. Until card 28 no x86 DLL was
+# registered: the 32-bit view had 183 classes against 2,319 on XP x64 (x86 dialogs without "My Documents"; the
+# classes of the shell missing to x86 programs). wowlist is XP's x86 program (base\ntsetup\inf\win4\tools\wowlist,
+# built in the x86 mirror with XP's sputilsu.lib) and runs on the host's Wine with the setupapi.dll of the x86 CD:
+# the ARM Wine of the build image has no setupapi with SetupGetInfSections, and the ARM setupapi of the 32-bit build
+# imports Interlocked functions that Wine exports for i386 only.
+# The x86 files reach SysWOW64 only with the component arm32 (a32setup.exe), which the OC manager installs before
+# RegistrationPhase2 ([OleControlDlls]) but after RegistrationPhase1 ([EarlyOleControlDlls]) and RegistrationCrypto
+# ([CryptoDlls]): the x86 lines of all three lists go to [OleControlDlls] (the header INFs above).
+if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+    O=$W/RASPI/obj/xp/setup; X=$O/wow
+    WL=$W/../work86/RASPI/obj/xp/image/wowlist.exe
+    SA=$(ls -d $W/../work/RASPI/obj/xp/x86sys/files/* 2>/dev/null | grep -i '/setupapi\.dll$' | head -1)
+    [ -f "$WL" ] || { echo "make-xptxtsetup: no x86 wowlist.exe (lib.sh x86 base/ntsetup/inf/win4/tools/wowlist)"; exit 1; }
+    [ -n "$SA" ] || { echo "make-xptxtsetup: no x86 setupapi.dll of the CD (build/make-arm32x86.sh in the 32-bit mirror)"; exit 1; }
+    cp -p "$WL" $X/wowlist.exe && cp -p "$SA" $X/setupapi.dll || exit 1
+    export WINEPREFIX=$W/../wine-x86tools WINEDEBUG=-all
+    [ -d "$WINEPREFIX" ] || (unset WINEARCH; wine cmd /c exit > /dev/null 2>&1)
+    : > $X/sysx86.reg; rm -f $X/dropped.txt
+    for w in wowfrego:OleControlDlls wowfrege:EarlyOleControlDlls wowfregc:CryptoDlls; do
+        (cd $X && WINEDLLOVERRIDES=setupapi=n wine wowlist.exe -i layx86.inf -c wowlist.inf -l sysx86.inf -s ${w#*:} -o ${w%%:*}.out -ao -h ${w%%:*}.inf -f w > wowlist.log 2>&1)
+        [ -s $X/${w%%:*}.out ] || { tr -d '\r' < $X/wowlist.log | head -20; echo "wowlist: the x86 list of ${w#*:} was not made"; exit 1; }
+        cat $X/${w%%:*}.out >> $X/sysx86.reg
+    done
+    # (and WMI's: wowlist -as over the x86 wbemoc.inf, as makefile.inc makes wbemoc.inf on WIN64, gives the x86 DLLs
+    # of SysWOW64\wbem to register (its RegisterDlls) and where its x86 files go (its CopyFiles and DestinationDirs).
+    # The registrations join [OleControlDlls] (WMI's component may install before arm32's); the places go to
+    # wow/x86dirs.txt, which build/make-wow64x86.sh lays the x86 files out by. XP x64 has them in SysWOW64\wbem.)
+    (cd $X && WINEDLLOVERRIDES=setupapi=n wine wowlist.exe -i wbemx86.inf -c wowlist.inf -g WbemOC -as -f w -d wbemoc.wow -o wbemoc.out > wowlist.log 2>&1)
+    [ -s $X/wbemoc.out ] || { tr -d '\r' < $X/wowlist.log | head -20; echo "wowlist: the x86 sections of wbemoc.inf were not made"; exit 1; }
+    perl -e '
+        my (%sec, %dir, $s, @reg);
+        open my $h, "<", $ARGV[0] or die; while (<$h>) { s/\r?\n//; next if /^\s*(;|$)/;
+            if (/^\[(.+)\]$/) { $s = lc $1; next }
+            if ($s eq "destinationdirs" && /^\s*(\S+)\s*=\s*16425\s*,\s*(.+?)\s*$/) { $dir{lc $1} = lc $2; next }
+            if (/^16425,/) { push @reg, "$_\r\n"; next }
+            push @{$sec{$s}}, (split /,/)[0] if defined $s }
+        open my $r, ">>", $ARGV[1] or die; print $r "[OleControlDlls]\r\n", @reg;
+        open my $m, ">", $ARGV[2] or die;
+        for my $k (sort keys %dir) { (my $d = $dir{$k}) =~ s{\\}{/}g; print $m lc($_), "\t$d\n" for @{$sec{$k} || []} }
+    ' $X/wbemoc.out $X/sysx86.reg $X/x86dirs.txt || exit 1
+    # (not the DLLs that are not among the x86 files of SysWOW64 (build/make-wow64x86.sh): ntvdm64.dll, the 16-bit
+    # side, left out; msjetoledb40.dll of MDAC, deferred; mpgcodec.ax, which the x86 CD does not have. GAPS.md.)
+    XF=$W/../work86/RASPI/obj/xp/x86sys/files
+    [ -d "$XF" ] || { echo "make-xptxtsetup: no $XF (build/make-wow64x86.sh in the x86 mirror)"; exit 1; }
+    ls "$XF" | tr A-Z a-z > $X/x86files.txt
+    tr -d '\r' < $X/sysx86.reg | while IFS= read -r l; do
+        case $l in 16425,*) f=$(echo "$l" | cut -d, -f3 | tr A-Z a-z); grep -qxF "$f" $X/x86files.txt || { echo "$f" >> $X/dropped.txt; continue; } ;; esac
+        printf "%s\r\n" "$l"
+    done > $X/sysx86.kept
+    mv $X/sysx86.kept $X/sysx86.reg
+    [ ! -s $X/dropped.txt ] || echo "   wowlist: not registered, not among the x86 files: $(sort -u $X/dropped.txt | tr '\n' ' ')"
+    tr -d '\r' < $X/sysx86.reg | grep -qi "^16425,,shell32\.dll," || { tr -d '\r' < $X/sysx86.reg | head -20; echo "wowlist: no x86 shell32.dll among the registrations"; exit 1; }
+    cat $X/sysx86.reg >> $O/syssetup.inf
+    echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist)"
+fi
