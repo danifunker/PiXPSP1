@@ -127,6 +127,11 @@ struct textstream {
     BOOL eof;
     WCHAR *read_buf;
     size_t read_buf_size;
+
+    /* PiXP: where the stream is, for Line and Column (1-based, as Microsoft's), and whether it is a pipe (the StdIn,
+     * StdOut and StdErr of WshExec), whose short reads are no end of the stream. WINE-PARITY.md, step 3. */
+    LONG line, column;
+    BOOL pipe;
 };
 
 enum iotype {
@@ -185,6 +190,7 @@ static inline HRESULT create_error(DWORD err)
     case ERROR_FILE_NOT_FOUND: return CTL_E_FILENOTFOUND;
     case ERROR_PATH_NOT_FOUND: return CTL_E_PATHNOTFOUND;
     case ERROR_ACCESS_DENIED: return CTL_E_PERMISSIONDENIED;
+    case ERROR_SHARING_VIOLATION: return CTL_E_PERMISSIONDENIED; /* PiXP: a file in use, as Microsoft's */
     case ERROR_FILE_EXISTS: return CTL_E_FILEALREADYEXISTS;
     case ERROR_ALREADY_EXISTS: return CTL_E_FILEALREADYEXISTS;
     default:
@@ -391,18 +397,45 @@ static HRESULT WINAPI textstream_Invoke(ITextStream *iface, DISPID dispIdMember,
     return hr;
 }
 
+static void advance_position(struct textstream *stream, const WCHAR *text, size_t len)
+{
+    size_t i;
+
+    for (i = 0; i < len; i++)
+    {
+        if (text[i] == '\n')
+        {
+            stream->line++;
+            stream->column = 1;
+        }
+        else stream->column++;
+    }
+}
+
+static HRESULT read_more_data(struct textstream *stream);
+
 static HRESULT WINAPI textstream_get_Line(ITextStream *iface, LONG *line)
 {
     struct textstream *This = impl_from_ITextStream(iface);
-    FIXME("(%p)->(%p): stub\n", This, line);
-    return E_NOTIMPL;
+
+    TRACE("(%p)->(%p)\n", This, line);
+
+    if (!line)
+        return E_POINTER;
+    *line = This->line;
+    return S_OK;
 }
 
 static HRESULT WINAPI textstream_get_Column(ITextStream *iface, LONG *column)
 {
     struct textstream *This = impl_from_ITextStream(iface);
-    FIXME("(%p)->(%p): stub\n", This, column);
-    return E_NOTIMPL;
+
+    TRACE("(%p)->(%p)\n", This, column);
+
+    if (!column)
+        return E_POINTER;
+    *column = This->column;
+    return S_OK;
 }
 
 static HRESULT WINAPI textstream_get_AtEndOfStream(ITextStream *iface, VARIANT_BOOL *eos)
@@ -419,6 +452,13 @@ static HRESULT WINAPI textstream_get_AtEndOfStream(ITextStream *iface, VARIANT_B
         return CTL_E_BADFILEMODE;
     }
 
+    /* PiXP: with nothing read ahead, look (a pipe waits for its writer, as Microsoft's does) */
+    while (!This->read_buf_size && !This->eof)
+    {
+        HRESULT hr = read_more_data(This);
+        if (FAILED(hr)) return hr;
+    }
+
     *eos = (This->eof && !This->read_buf_size) ? VARIANT_TRUE : VARIANT_FALSE;
     return S_OK;
 }
@@ -426,8 +466,25 @@ static HRESULT WINAPI textstream_get_AtEndOfStream(ITextStream *iface, VARIANT_B
 static HRESULT WINAPI textstream_get_AtEndOfLine(ITextStream *iface, VARIANT_BOOL *eol)
 {
     struct textstream *This = impl_from_ITextStream(iface);
-    FIXME("(%p)->(%p): stub\n", This, eol);
-    return E_NOTIMPL;
+
+    TRACE("(%p)->(%p)\n", This, eol);
+
+    if (!eol)
+        return E_POINTER;
+
+    if (textstream_check_iomode(This, IORead)) {
+        *eol = VARIANT_TRUE;
+        return CTL_E_BADFILEMODE;
+    }
+
+    while (!This->read_buf_size && !This->eof)
+    {
+        HRESULT hr = read_more_data(This);
+        if (FAILED(hr)) return hr;
+    }
+
+    *eol = (!This->read_buf_size || This->read_buf[0] == '\r' || This->read_buf[0] == '\n') ? VARIANT_TRUE : VARIANT_FALSE;
+    return S_OK;
 }
 
 static HRESULT append_read_data(struct textstream *stream, const char *buf, size_t buf_size)
@@ -486,11 +543,17 @@ static HRESULT read_more_data(struct textstream *stream)
 
     if (!ReadFile(stream->file, buf, sizeof(buf), &read, NULL))
     {
+        /* PiXP: a pipe ends when its writer has closed it */
+        if (stream->pipe && GetLastError() == ERROR_BROKEN_PIPE)
+        {
+            stream->eof = TRUE;
+            return S_OK;
+        }
         ITextStream_Release(&stream->ITextStream_iface);
         return create_error(GetLastError());
     }
 
-    stream->eof = read != sizeof(buf);
+    stream->eof = stream->pipe ? !read : read != sizeof(buf);
     return append_read_data(stream, buf, read);
 }
 
@@ -501,6 +564,7 @@ static BOOL read_from_buffer(struct textstream *stream, size_t len, BSTR *ret, s
     if (!(*ret = SysAllocStringLen(stream->read_buf, len))) return FALSE;
 
     len += skip;
+    advance_position(stream, stream->read_buf, len);
     stream->read_buf_size -= len;
     if (stream->read_buf_size)
         memmove(stream->read_buf, stream->read_buf + len, stream->read_buf_size * sizeof(WCHAR));
@@ -618,6 +682,7 @@ static HRESULT textstream_write(struct textstream *stream, BSTR text)
     if (textstream_check_iomode(stream, IOWrite))
         return CTL_E_BADFILEMODE;
 
+    advance_position(stream, text, SysStringLen(text));
     if (stream->unicode) {
         ret = WriteFile(stream->file, text, SysStringByteLen(text), &written, NULL);
         return (ret && written == SysStringByteLen(text)) ? S_OK : create_error(GetLastError());
@@ -664,6 +729,8 @@ static HRESULT textstream_writecrlf(struct textstream *stream)
         len = sizeof(crlfA);
     }
 
+    stream->line++;
+    stream->column = 1;
     ret = WriteFile(stream->file, ptr, len, &written, NULL);
     return (ret && written == len) ? S_OK : create_error(GetLastError());
 }
@@ -696,18 +763,33 @@ static HRESULT WINAPI textstream_WriteBlankLines(ITextStream *iface, LONG lines)
     return hr;
 }
 
+/* PiXP: Skip and SkipLine: read and drop, through Read and ReadLine (the same errors at the end of the stream) */
 static HRESULT WINAPI textstream_Skip(ITextStream *iface, LONG count)
 {
-    FIXME("%p, %ld stub\n", iface, count);
+    BSTR text = NULL;
+    HRESULT hr;
 
-    return E_NOTIMPL;
+    TRACE("%p, %ld\n", iface, count);
+
+    if (count < 0)
+        return E_INVALIDARG;
+    if (!count)
+        return S_OK;
+    hr = ITextStream_Read(iface, count, &text);
+    SysFreeString(text);
+    return FAILED(hr) ? hr : S_OK;
 }
 
 static HRESULT WINAPI textstream_SkipLine(ITextStream *iface)
 {
-    struct textstream *This = impl_from_ITextStream(iface);
-    FIXME("(%p): stub\n", This);
-    return E_NOTIMPL;
+    BSTR text = NULL;
+    HRESULT hr;
+
+    TRACE("%p\n", iface);
+
+    hr = ITextStream_ReadLine(iface, &text);
+    SysFreeString(text);
+    return FAILED(hr) ? hr : S_OK;
 }
 
 static HRESULT WINAPI textstream_Close(ITextStream *iface)
@@ -749,94 +831,10 @@ static const ITextStreamVtbl textstreamvtbl =
     textstream_Close
 };
 
-static HRESULT WINAPI pipestream_get_Line(ITextStream *iface, LONG *line)
-{
-    FIXME("%p, %p.\n", iface, line);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_get_Column(ITextStream *iface, LONG *column)
-{
-    FIXME("%p, %p.\n", iface, column);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_get_AtEndOfStream(ITextStream *iface, VARIANT_BOOL *eos)
-{
-    FIXME("%p, %p.\n", iface, eos);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_get_AtEndOfLine(ITextStream *iface, VARIANT_BOOL *eol)
-{
-    FIXME("%p, %p.\n", iface, eol);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_Read(ITextStream *iface, LONG len, BSTR *text)
-{
-    FIXME("%p, %ld, %p.\n", iface, len, text);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_ReadLine(ITextStream *iface, BSTR *text)
-{
-    FIXME("%p, %p.\n", iface, text);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_ReadAll(ITextStream *iface, BSTR *text)
-{
-    FIXME("%p, %p.\n", iface, text);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_Write(ITextStream *iface, BSTR text)
-{
-    struct textstream *stream = impl_from_ITextStream(iface);
-
-    TRACE("%p, %s.\n", iface, debugstr_w(text));
-
-    return textstream_write(stream, text);
-}
-
-static HRESULT WINAPI pipestream_WriteLine(ITextStream *iface, BSTR text)
-{
-    FIXME("%p, %s.\n", iface, debugstr_w(text));
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_WriteBlankLines(ITextStream *iface, LONG lines)
-{
-    FIXME("%p, %ld.\n", iface, lines);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_Skip(ITextStream *iface, LONG count)
-{
-    FIXME("%p, %ld.\n", iface, count);
-
-    return E_NOTIMPL;
-}
-
-static HRESULT WINAPI pipestream_SkipLine(ITextStream *iface)
-{
-    FIXME("%p.\n", iface);
-
-    return E_NOTIMPL;
-}
-
 static const ITextStreamVtbl pipestreamvtbl =
 {
+    /* PiXP: a pipe is read and written as a file is (read_more_data knows its end); Wine had stubs here, and
+     * WScript.Shell.Exec's StdOut.ReadAll failed with E_NOTIMPL */
     textstream_QueryInterface,
     textstream_AddRef,
     textstream_Release,
@@ -844,18 +842,18 @@ static const ITextStreamVtbl pipestreamvtbl =
     textstream_GetTypeInfo,
     textstream_GetIDsOfNames,
     textstream_Invoke,
-    pipestream_get_Line,
-    pipestream_get_Column,
-    pipestream_get_AtEndOfStream,
-    pipestream_get_AtEndOfLine,
-    pipestream_Read,
-    pipestream_ReadLine,
-    pipestream_ReadAll,
-    pipestream_Write,
-    pipestream_WriteLine,
-    pipestream_WriteBlankLines,
-    pipestream_Skip,
-    pipestream_SkipLine,
+    textstream_get_Line,
+    textstream_get_Column,
+    textstream_get_AtEndOfStream,
+    textstream_get_AtEndOfLine,
+    textstream_Read,
+    textstream_ReadLine,
+    textstream_ReadAll,
+    textstream_Write,
+    textstream_WriteLine,
+    textstream_WriteBlankLines,
+    textstream_Skip,
+    textstream_SkipLine,
     textstream_Close
 };
 
@@ -888,6 +886,7 @@ static HRESULT create_textstream(const WCHAR *filename, DWORD disposition, IOMod
     stream->ITextStream_iface.lpVtbl = &textstreamvtbl;
     stream->ref = 1;
     stream->mode = mode;
+    stream->line = stream->column = 1;
 
     stream->file = CreateFileW(filename, access, 0, NULL, disposition, FILE_ATTRIBUTE_NORMAL, NULL);
     if (stream->file == INVALID_HANDLE_VALUE)
@@ -982,6 +981,8 @@ HRESULT WINAPI DoOpenPipeStream(HANDLE pipe, IOMode mode, ITextStream **ret)
     stream->ref = 1;
     stream->mode = mode;
     stream->file = pipe;
+    stream->pipe = TRUE;
+    stream->line = stream->column = 1;
 
     init_classinfo(&CLSID_TextStream, (IUnknown *)&stream->ITextStream_iface, &stream->classinfo);
     *ret = &stream->ITextStream_iface;
@@ -1094,11 +1095,18 @@ static HRESULT WINAPI drive_Invoke(IDrive *iface, DISPID dispIdMember,
     return hr;
 }
 
+/* PiXP: Path ("C:"), ShareName (of a network drive, else empty) and RootFolder ("C:\\"), as Microsoft's
+ * scrrun; Wine had stubs. WINE-PARITY.md, step 3. */
 static HRESULT WINAPI drive_get_Path(IDrive *iface, BSTR *path)
 {
     struct drive *This = impl_from_IDrive(iface);
-    FIXME("(%p)->(%p): stub\n", This, path);
-    return E_NOTIMPL;
+
+    TRACE("(%p)->(%p)\n", This, path);
+
+    if (!path)
+        return E_POINTER;
+    *path = SysAllocStringLen(This->root, 2);
+    return *path ? S_OK : E_OUTOFMEMORY;
 }
 
 static HRESULT WINAPI drive_get_DriveLetter(IDrive *iface, BSTR *letter)
@@ -1120,8 +1128,25 @@ static HRESULT WINAPI drive_get_DriveLetter(IDrive *iface, BSTR *letter)
 static HRESULT WINAPI drive_get_ShareName(IDrive *iface, BSTR *share_name)
 {
     struct drive *This = impl_from_IDrive(iface);
-    FIXME("(%p)->(%p): stub\n", This, share_name);
-    return E_NOTIMPL;
+    DWORD (WINAPI *pWNetGetConnectionW)(const WCHAR*, WCHAR*, DWORD*);
+    WCHAR local[3], remote[MAX_PATH];
+    DWORD size = ARRAY_SIZE(remote);
+    HMODULE mpr;
+
+    TRACE("(%p)->(%p)\n", This, share_name);
+
+    if (!share_name)
+        return E_POINTER;
+    remote[0] = 0;
+    if (GetDriveTypeW(This->root) == DRIVE_REMOTE && (mpr = LoadLibraryW(L"mpr.dll")))
+    {
+        lstrcpynW(local, This->root, 3);
+        pWNetGetConnectionW = (void *)GetProcAddress(mpr, "WNetGetConnectionW");
+        if (!pWNetGetConnectionW || pWNetGetConnectionW(local, remote, &size)) remote[0] = 0;
+        FreeLibrary(mpr);
+    }
+    *share_name = SysAllocString(remote);
+    return *share_name ? S_OK : E_OUTOFMEMORY;
 }
 
 static HRESULT WINAPI drive_get_DriveType(IDrive *iface, DriveTypeConst *type)
@@ -1158,8 +1183,12 @@ static HRESULT WINAPI drive_get_DriveType(IDrive *iface, DriveTypeConst *type)
 static HRESULT WINAPI drive_get_RootFolder(IDrive *iface, IFolder **folder)
 {
     struct drive *This = impl_from_IDrive(iface);
-    FIXME("(%p)->(%p): stub\n", This, folder);
-    return E_NOTIMPL;
+
+    TRACE("(%p)->(%p)\n", This, folder);
+
+    if (!folder)
+        return E_POINTER;
+    return create_folder(This->root, folder);
 }
 
 static HRESULT variant_from_largeint(const ULARGE_INTEGER *src, VARIANT *v)

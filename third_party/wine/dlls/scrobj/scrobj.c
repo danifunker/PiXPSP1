@@ -2624,18 +2624,11 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, void *reserved)
 /***********************************************************************
  *      DllInstall (scrobj.@)
  */
-HRESULT WINAPI DllInstall(BOOL install, const WCHAR *arg)
+/* (un)registers the script component of a file */
+static HRESULT install_scriptlet(BOOL install, const WCHAR *arg)
 {
     struct scriptlet_factory *factory;
     HRESULT hres;
-
-    if (install)
-    {
-        hres = DllRegisterServer();
-        if (!arg || FAILED(hres)) return hres;
-    }
-    else if (!arg)
-        return DllUnregisterServer();
 
     hres = create_scriptlet_factory(arg, &factory);
     if (SUCCEEDED(hres))
@@ -2662,6 +2655,68 @@ HRESULT WINAPI DllInstall(BOOL install, const WCHAR *arg)
     }
 
     return hres;
+}
+
+HRESULT WINAPI DllInstall(BOOL install, const WCHAR *arg)
+{
+    HRESULT hres;
+
+    if (install)
+    {
+        hres = DllRegisterServer();
+        if (!arg || FAILED(hres)) return hres;
+    }
+    else if (!arg)
+        return DllUnregisterServer();
+
+    return install_scriptlet(install, arg);
+}
+
+/***********************************************************************
+ *      DllRegisterServerExW, DllRegisterServerEx(A), DllUnregisterServerEx (scrobj.@)
+ *
+ * PiXP: how regsvr32 of XP registers a script component given by its file name ("regsvr32 /s cmdlib.wsc", as
+ * XP's setup does): the file type's AutoRegister key names this DLL, and regsvr32 calls DllRegisterServerExW,
+ * else DllRegisterServerEx, with the file (DllUnregisterServerEx for /u); it does not call DllInstall. Wine has
+ * none of them, so CmdLib was never registered and XP's administration scripts that include it failed
+ * (eventquery.vbs, pagefileconfig.vbs; WINE-PARITY.md, step 2a). The exports of XP's scrobj.dll.
+ */
+static HRESULT install_scriptlet_a(BOOL install, const char *file)
+{
+    WCHAR *wfile;
+    HRESULT hres;
+    int len;
+
+    if (!file) return E_INVALIDARG;
+    len = MultiByteToWideChar(CP_ACP, 0, file, -1, NULL, 0);
+    if (!(wfile = malloc(len * sizeof(WCHAR)))) return E_OUTOFMEMORY;
+    MultiByteToWideChar(CP_ACP, 0, file, -1, wfile, len);
+    hres = install_scriptlet(install, wfile);
+    free(wfile);
+    return hres;
+}
+
+HRESULT WINAPI DllRegisterServerExW(const WCHAR *file)
+{
+    TRACE("(%s)\n", debugstr_w(file));
+    return file ? install_scriptlet(TRUE, file) : E_INVALIDARG;
+}
+
+HRESULT WINAPI DllRegisterServerExA(const char *file)
+{
+    TRACE("(%s)\n", debugstr_a(file));
+    return install_scriptlet_a(TRUE, file);
+}
+
+HRESULT WINAPI DllRegisterServerEx(const char *file)
+{
+    return DllRegisterServerExA(file);
+}
+
+HRESULT WINAPI DllUnregisterServerEx(const char *file)
+{
+    TRACE("(%s)\n", debugstr_a(file));
+    return install_scriptlet_a(FALSE, file);
 }
 
 static HRESULT WINAPI scriptlet_typelib_CreateInstance(IClassFactory *factory, IUnknown *outer, REFIID riid, void **obj)
@@ -2786,7 +2841,7 @@ HRESULT WINAPI DllGetClassObject(REFCLSID rclsid, REFIID riid, void **ppv)
  * PiXP: with the classes of the resources, what regsvr32 of Windows XP needs to register a script component
  * given by its file name ("regsvr32 /s cmdlib.wsc", as XP's setup does for the component its administration
  * scripts include): the file types .wsc and .sct as "scriptletfile", and its AutoRegister key, which names
- * this DLL; regsvr32 then calls DllInstall with the file.
+ * this DLL; regsvr32 then calls DllRegisterServerExW (above) with the file.
  */
 extern HRESULT __wine_register_resources(void);
 

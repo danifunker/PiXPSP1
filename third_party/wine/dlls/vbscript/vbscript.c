@@ -91,7 +91,7 @@ static inline BOOL is_started(VBScript *This)
         || This->state == SCRIPTSTATE_DISCONNECTED;
 }
 
-static HRESULT exec_global_code(script_ctx_t *ctx, vbscode_t *code, VARIANT *res)
+HRESULT exec_global_code(script_ctx_t *ctx, vbscode_t *code, VARIANT *res) /* PiXP: also for Execute, Eval (global.c) */
 {
     ScriptDisp *obj = ctx->script_obj;
     function_t *func_iter, **new_funcs;
@@ -435,6 +435,21 @@ static HRESULT WINAPI vbcaller_QueryService(IServiceProvider *iface, REFGUID gui
         if(!This->caller)
             return S_OK;
         return (This->caller == SP_CALLER_UNINITIALIZED) ? E_NOINTERFACE : IServiceProvider_QueryInterface(This->caller, riid, ppv);
+    }
+
+    /* PiXP: as in Microsoft's VBScript (and JScript, jscript/jsutils.c), a service the caller object does not know
+     * itself goes to the host, through the IServiceProvider of the script site: MSHTML answers SID_SContainerDispatch
+     * there with the calling document, which the Help Center needs to trust a page's calls; WMI's scripting asks
+     * for an IWbemContext (seen from prnmngr.vbs). WINE-PARITY.md, step 3. */
+    if(This->ctx->site) {
+        IServiceProvider *sp;
+        HRESULT hres;
+
+        if(SUCCEEDED(IActiveScriptSite_QueryInterface(This->ctx->site, &IID_IServiceProvider, (void**)&sp))) {
+            hres = IServiceProvider_QueryService(sp, guidService, riid, ppv);
+            IServiceProvider_Release(sp);
+            return hres;
+        }
     }
 
     FIXME("(%p)->(%s %s %p)\n", This, debugstr_guid(guidService), debugstr_guid(riid), ppv);

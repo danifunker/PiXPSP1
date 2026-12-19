@@ -2183,8 +2183,23 @@ static HRESULT Global_Second(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt,
 
 static HRESULT Global_SetLocale(BuiltinDisp *This, VARIANT *args, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    LCID prev = This->ctx->lcid;
+    int lcid = 0;
+    HRESULT hres;
+
+    TRACE("\n");
+
+    if(args_cnt && V_VT(args) != VT_ERROR && V_VT(args) != VT_EMPTY) {
+        hres = to_int(args, &lcid);
+        if(FAILED(hres))
+            return MAKE_VBSERROR(VBSE_ILLEGAL_FUNC_CALL);
+    }
+    if(!lcid)
+        lcid = GetUserDefaultLCID();
+    if(!IsValidLocale(lcid, LCID_INSTALLED))
+        return MAKE_VBSERROR(VBSE_ILLEGAL_FUNC_CALL);
+    This->ctx->lcid = lcid;
+    return return_int(res, prev);
 }
 
 static HRESULT Global_DateValue(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
@@ -2575,10 +2590,91 @@ static HRESULT Global_Erase(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, 
     return E_NOTIMPL;
 }
 
+/* PiXP: Filter(InputStrings, Value[, Include[, Compare]]): the strings of the array that contain Value (or, with
+ * Include False, that do not), as a new array; Compare 1 ignores case */
 static HRESULT Global_Filter(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    BSTR value = NULL, *strs = NULL;
+    SAFEARRAYBOUND bounds;
+    SAFEARRAY *sa, *out;
+    LONG lbound, ubound, i, n = 0;
+    BOOL include = TRUE;
+    int compare = 0;
+    VARIANT *data;
+    HRESULT hres;
+
+    TRACE("%s %u\n", debugstr_variant(arg), args_cnt);
+
+    switch(V_VT(arg)) {
+    case VT_NULL: return MAKE_VBSERROR(VBSE_ILLEGAL_NULL_USE);
+    case VT_VARIANT|VT_ARRAY: sa = V_ARRAY(arg); break;
+    case VT_VARIANT|VT_ARRAY|VT_BYREF: sa = *V_ARRAYREF(arg); break;
+    default: return MAKE_VBSERROR(VBSE_TYPE_MISMATCH);
+    }
+    if(!sa || SafeArrayGetDim(sa) != 1)
+        return MAKE_VBSERROR(VBSE_TYPE_MISMATCH);
+    if(V_VT(arg + 1) == VT_NULL)
+        return MAKE_VBSERROR(VBSE_ILLEGAL_NULL_USE);
+    if(FAILED(hres = to_string(arg + 1, &value)))
+        return hres;
+    if(args_cnt > 2 && V_VT(arg + 2) != VT_ERROR) {
+        VARIANT b;
+        V_VT(&b) = VT_EMPTY;
+        if(FAILED(hres = VariantChangeType(&b, arg + 2, 0, VT_BOOL))) goto done;
+        include = V_BOOL(&b) != VARIANT_FALSE;
+    }
+    if(args_cnt > 3 && V_VT(arg + 3) != VT_ERROR && FAILED(hres = to_int(arg + 3, &compare)))
+        goto done;
+
+    if(FAILED(hres = SafeArrayGetLBound(sa, 1, &lbound)) || FAILED(hres = SafeArrayGetUBound(sa, 1, &ubound)))
+        goto done;
+    if(ubound >= lbound && !(strs = calloc(ubound - lbound + 1, sizeof(*strs)))) {
+        hres = E_OUTOFMEMORY;
+        goto done;
+    }
+    if(FAILED(hres = SafeArrayAccessData(sa, (void**)&data)))
+        goto done;
+    for(i = 0; i <= ubound - lbound; i++) {
+        BSTR s;
+        BOOL found = FALSE;
+        unsigned j, vl = SysStringLen(value);
+
+        if(FAILED(hres = to_string(data + i, &s))) break;
+        for(j = 0; !found && j + vl <= SysStringLen(s); j++)
+            found = !(compare ? _wcsnicmp(s + j, value, vl) : wcsncmp(s + j, value, vl));
+        if(found == include) strs[n++] = s;
+        else SysFreeString(s);
+    }
+    SafeArrayUnaccessData(sa);
+    if(FAILED(hres)) goto done;
+
+    bounds.lLbound = 0;
+    bounds.cElements = n;
+    if(!(out = SafeArrayCreate(VT_VARIANT, 1, &bounds))) {
+        hres = E_OUTOFMEMORY;
+        goto done;
+    }
+    SafeArrayAccessData(out, (void**)&data);
+    for(i = 0; i < n; i++) {
+        V_VT(data + i) = VT_BSTR;
+        V_BSTR(data + i) = strs[i];
+        strs[i] = NULL;
+    }
+    SafeArrayUnaccessData(out);
+    if(res) {
+        V_VT(res) = VT_ARRAY|VT_VARIANT;
+        V_ARRAY(res) = out;
+    }else {
+        SafeArrayDestroy(out);
+    }
+    hres = S_OK;
+done:
+    if(strs) {
+        for(i = 0; i < n; i++) SysFreeString(strs[i]);
+        free(strs);
+    }
+    SysFreeString(value);
+    return hres;
 }
 
 static HRESULT Global_Join(BuiltinDisp *This, VARIANT *args, unsigned args_cnt, VARIANT *res)
@@ -3169,10 +3265,11 @@ static HRESULT Global_FormatPercent(BuiltinDisp *This, VARIANT *args, unsigned a
     return return_bstr(res, str);
 }
 
+/* PiXP: GetLocale and SetLocale: the locale of the script context (WINE-PARITY.md; evtquery.vbs of XP calls GetLocale) */
 static HRESULT Global_GetLocale(BuiltinDisp *This, VARIANT *args, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    TRACE("\n");
+    return return_int(res, This->ctx->lcid);
 }
 
 static HRESULT Global_FormatDateTime(BuiltinDisp *This, VARIANT *args, unsigned args_cnt, VARIANT *res)
@@ -3309,40 +3406,245 @@ static HRESULT Global_Round(BuiltinDisp *This, VARIANT *args, unsigned args_cnt,
     return return_double(res, d);
 }
 
+/* PiXP: Escape and Unescape, as JScript's escape/unescape: every character but A-Z a-z 0-9 @ * _ + - . / as %XX,
+ * or %uXXXX above 0xff */
+static BOOL escape_keep(WCHAR c)
+{
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c && wcschr(L"@*_+-./", c));
+}
+
 static HRESULT Global_Escape(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    static const WCHAR hex[] = L"0123456789ABCDEF";
+    BSTR str, ret;
+    unsigned len = 0, i;
+    WCHAR *p;
+    HRESULT hres;
+
+    TRACE("%s\n", debugstr_variant(arg));
+
+    if(V_VT(arg) == VT_NULL)
+        return return_null(res);
+    hres = to_string(arg, &str);
+    if(FAILED(hres))
+        return hres;
+    for(i = 0; i < SysStringLen(str); i++)
+        len += escape_keep(str[i]) ? 1 : str[i] > 0xff ? 6 : 3;
+    if(!(ret = SysAllocStringLen(NULL, len))) {
+        SysFreeString(str);
+        return E_OUTOFMEMORY;
+    }
+    for(p = ret, i = 0; i < SysStringLen(str); i++) {
+        WCHAR c = str[i];
+        if(escape_keep(c)) {
+            *p++ = c;
+        }else if(c > 0xff) {
+            *p++ = '%'; *p++ = 'u';
+            *p++ = hex[c >> 12]; *p++ = hex[(c >> 8) & 0xf]; *p++ = hex[(c >> 4) & 0xf]; *p++ = hex[c & 0xf];
+        }else {
+            *p++ = '%'; *p++ = hex[c >> 4]; *p++ = hex[c & 0xf];
+        }
+    }
+    SysFreeString(str);
+    return return_bstr(res, ret);
+}
+
+static int hex_digit(WCHAR c)
+{
+    if(c >= '0' && c <= '9') return c - '0';
+    if(c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if(c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
 }
 
 static HRESULT Global_Unescape(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    BSTR str, ret;
+    unsigned i, len;
+    WCHAR *p;
+    HRESULT hres;
+
+    TRACE("%s\n", debugstr_variant(arg));
+
+    if(V_VT(arg) == VT_NULL)
+        return return_null(res);
+    hres = to_string(arg, &str);
+    if(FAILED(hres))
+        return hres;
+    len = SysStringLen(str);
+    if(!(ret = SysAllocStringLen(NULL, len))) {
+        SysFreeString(str);
+        return E_OUTOFMEMORY;
+    }
+    for(p = ret, i = 0; i < len; i++) {
+        if(str[i] == '%' && i + 5 < len && str[i+1] == 'u' && hex_digit(str[i+2]) >= 0 && hex_digit(str[i+3]) >= 0
+           && hex_digit(str[i+4]) >= 0 && hex_digit(str[i+5]) >= 0) {
+            *p++ = (hex_digit(str[i+2]) << 12) | (hex_digit(str[i+3]) << 8) | (hex_digit(str[i+4]) << 4) | hex_digit(str[i+5]);
+            i += 5;
+        }else if(str[i] == '%' && i + 2 < len && hex_digit(str[i+1]) >= 0 && hex_digit(str[i+2]) >= 0) {
+            *p++ = (hex_digit(str[i+1]) << 4) | hex_digit(str[i+2]);
+            i += 2;
+        }else {
+            *p++ = str[i];
+        }
+    }
+    *p = 0;
+    SysFreeString(str);
+    hres = return_string(res, ret);
+    SysFreeString(ret);
+    return hres;
+}
+
+/* PiXP: Eval, Execute and ExecuteGlobal: the text compiled and run as a script block of the context, an expression
+ * for Eval. Execute runs at global scope here; Microsoft's runs in the scope of its caller, which differs inside a
+ * Sub or Function (WINE-PARITY.md). */
+static HRESULT run_text(BuiltinDisp *This, VARIANT *arg, DWORD flags, VARIANT *res)
+{
+    vbscode_t *code;
+    BSTR text;
+    HRESULT hres;
+
+    hres = to_string(arg, &text);
+    if(FAILED(hres))
+        return hres;
+    hres = compile_script(This->ctx, text, NULL, NULL, 0, 0, flags, &code);
+    SysFreeString(text);
+    if(FAILED(hres))
+        return hres;
+    hres = exec_global_code(This->ctx, code, (flags & SCRIPTTEXT_ISEXPRESSION) ? res : NULL);
+    if(SUCCEEDED(hres) && res && !(flags & SCRIPTTEXT_ISEXPRESSION))
+        V_VT(res) = VT_EMPTY;
+    return hres;
 }
 
 static HRESULT Global_Eval(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    TRACE("%s\n", debugstr_variant(arg));
+    return run_text(This, arg, SCRIPTTEXT_ISEXPRESSION, res);
 }
 
 static HRESULT Global_Execute(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    TRACE("%s\n", debugstr_variant(arg));
+    return run_text(This, arg, 0, res);
 }
 
 static HRESULT Global_ExecuteGlobal(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
+    TRACE("%s\n", debugstr_variant(arg));
+    return run_text(This, arg, 0, res);
+}
+
+/* PiXP: GetRef: an object whose default member calls the script's global function of that name (event handlers:
+ * window.onload = GetRef("Init")) */
+#define FUNCREF_FUNCTION_MASK 0x20000000 /* DISPID_FUNCTION_MASK of vbdisp.c: a global function's DISPID */
+
+typedef struct {
+    IDispatch IDispatch_iface;
+    LONG ref;
+    IDispatchEx *script;
+    DISPID id;
+} FuncRef;
+
+static inline FuncRef *funcref_from_IDispatch(IDispatch *iface)
+{
+    return CONTAINING_RECORD(iface, FuncRef, IDispatch_iface);
+}
+
+static HRESULT WINAPI FuncRef_QueryInterface(IDispatch *iface, REFIID riid, void **ppv)
+{
+    if(IsEqualGUID(riid, &IID_IUnknown) || IsEqualGUID(riid, &IID_IDispatch)) {
+        *ppv = iface;
+        IDispatch_AddRef(iface);
+        return S_OK;
+    }
+    *ppv = NULL;
+    return E_NOINTERFACE;
+}
+
+static ULONG WINAPI FuncRef_AddRef(IDispatch *iface)
+{
+    return InterlockedIncrement(&funcref_from_IDispatch(iface)->ref);
+}
+
+static ULONG WINAPI FuncRef_Release(IDispatch *iface)
+{
+    FuncRef *This = funcref_from_IDispatch(iface);
+    LONG ref = InterlockedDecrement(&This->ref);
+
+    if(!ref) {
+        IDispatchEx_Release(This->script);
+        free(This);
+    }
+    return ref;
+}
+
+static HRESULT WINAPI FuncRef_GetTypeInfoCount(IDispatch *iface, UINT *pctinfo)
+{
+    *pctinfo = 0;
+    return S_OK;
+}
+
+static HRESULT WINAPI FuncRef_GetTypeInfo(IDispatch *iface, UINT iTInfo, LCID lcid, ITypeInfo **ppTInfo)
+{
     return E_NOTIMPL;
 }
 
+static HRESULT WINAPI FuncRef_GetIDsOfNames(IDispatch *iface, REFIID riid, LPOLESTR *names, UINT cnt, LCID lcid, DISPID *ids)
+{
+    return DISP_E_UNKNOWNNAME;
+}
+
+static HRESULT WINAPI FuncRef_Invoke(IDispatch *iface, DISPID id, REFIID riid, LCID lcid, WORD flags,
+        DISPPARAMS *dp, VARIANT *res, EXCEPINFO *ei, UINT *err)
+{
+    FuncRef *This = funcref_from_IDispatch(iface);
+    DISPPARAMS empty = {NULL, NULL, 0, 0};
+
+    if(id != DISPID_VALUE)
+        return DISP_E_MEMBERNOTFOUND;
+    return IDispatchEx_InvokeEx(This->script, This->id, lcid, DISPATCH_METHOD, dp ? dp : &empty, res, ei, NULL);
+}
+
+static const IDispatchVtbl FuncRefVtbl = {
+    FuncRef_QueryInterface, FuncRef_AddRef, FuncRef_Release,
+    FuncRef_GetTypeInfoCount, FuncRef_GetTypeInfo, FuncRef_GetIDsOfNames, FuncRef_Invoke
+};
+
 static HRESULT Global_GetRef(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
 {
-    FIXME("\n");
-    return E_NOTIMPL;
+    IDispatchEx *script;
+    FuncRef *ref;
+    DISPID id;
+    BSTR name;
+    HRESULT hres;
+
+    TRACE("%s\n", debugstr_variant(arg));
+
+    if(!This->ctx->script_obj)
+        return E_UNEXPECTED;
+    hres = to_string(arg, &name);
+    if(FAILED(hres))
+        return hres;
+    script = &This->ctx->script_obj->IDispatchEx_iface;
+    hres = IDispatchEx_GetDispID(script, name, fdexNameCaseInsensitive, &id);
+    SysFreeString(name);
+    if(FAILED(hres) || !(id & FUNCREF_FUNCTION_MASK))
+        return MAKE_VBSERROR(VBSE_ILLEGAL_FUNC_CALL);
+    if(!(ref = malloc(sizeof(*ref))))
+        return E_OUTOFMEMORY;
+    ref->IDispatch_iface.lpVtbl = &FuncRefVtbl;
+    ref->ref = 1;
+    ref->script = script;
+    IDispatchEx_AddRef(script);
+    ref->id = id;
+    if(res) {
+        V_VT(res) = VT_DISPATCH;
+        V_DISPATCH(res) = &ref->IDispatch_iface;
+    }else {
+        IDispatch_Release(&ref->IDispatch_iface);
+    }
+    return S_OK;
 }
 
 static HRESULT Global_Err(BuiltinDisp *This, VARIANT *arg, unsigned args_cnt, VARIANT *res)
