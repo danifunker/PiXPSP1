@@ -1,0 +1,11 @@
+#ntdiff nt/inetcore/mshtml/src/site/download/dwnutil.cxx
+#sha256 8c4b380f830d3653b049eb595180dfda6493a912972effcc0af0353d29a304d8
+#crlf
+=1 1 410
++    // PiXP: REGKIND_NONE. With a bare file name LoadTypeLib registers the library at every call (oleaut32 of the
++    // ARM64 port, Wine's, as REGKIND_DEFAULT is documented): hundreds of interface keys at the start of every
++    // download thread, each reflected to the 32-bit view by the WOW64 registry code, and Help and Support gave
++    // up waiting for its first page (5 seconds, HelpHost::Main::WaitUntilLoaded) and closed without a window
++    // (card 29). Setup registers MSHTML.TLB; holding it loaded, the purpose here, needs no registration.
++    if (FAILED(LoadTypeLibEx(TEXT("MSHTML.TLB"), REGKIND_NONE, &pMSHTMLTypeLib)))
+=1 412 2376
