@@ -4166,7 +4166,7 @@ Also seen: rb-cli wrote a 659-byte file onto the NTFS volume that Windows (and r
 and unreadable, run Chkdsk"); files of 167 and 421 bytes and of 4 KB and more were fine. To be reported to rb-cli;
 pad small test files to more than 4 KB meanwhile.
 
-## ARM64: x86 programs cannot call 64-bit COM servers; Office 2003 setup stops (2026-12-19, open)
+## ARM64: Office 2003 setup (2026-12-19, open)
 
 Office Professional Enterprise 2003 from its ISO (mounted with WinCDEmu, card 29): SETUP.EXE runs, starts the x86
 msiexec, and stops with "The Windows Installer Service could not be accessed" (exit 1601). Verbose logs:
@@ -4181,3 +4181,17 @@ msiexec, and stops with "The Windows Installer Service could not be accessed" (e
   runs the same script, WMI included. To be traced.
 Fixed on the way: the COM+ Event System (event 4609 / 7023 error 193) and the services the x86 registrations took
 over (36c23283, c428d7f6; scripts/runtime/pixp-fix-wow64-services.cmd repairs cards 28-30).
+
+Update, same day: fixed on the way to the product key page.
+- x86 programs reach 64-bit COM servers: SysWOW64\rpcrt4.dll is now XP's WOW6432 build (37a2032a).
+- msi treats an Intel package as x86, as XP's 64-bit Installer does (0b52d363). Before, every install failed at its
+  first script operation with 1711. Office 2003 Web Components (native msiexec) and Office XP Web Components
+  (x86 msiexec) now install from the Office ISO.
+- Office 2003 setup accepts the product key (on the second try: the rig's keyboard path dropped the first keystroke),
+  then shows "the installation source has been corrupted". Its log: ValidatePID passes (PIDRET 0), SKURED fails
+  (SkuredFailed 1). SKURED is SetSKUProp of the package's CADLL (x86, Office 11.0.5606): it reads skured.xml and
+  checks the XML's signature with its own code on CryptoAPI (LicCryptCreateHash, LicCryptDecryptSignedData).
+  The same ISO and key pass on XP x64 (Microsoft's WOW64), and the ISO on the card is identical to the NAS copy.
+  So the x86 XML or crypto path under the port's WOW64 fails; to be traced.
+- x86 cscript runs now, and says "There is no script engine for file extension .vbs": the x86 view lacks the .vbs
+  file type registration.
