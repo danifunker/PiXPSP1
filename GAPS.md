@@ -4218,3 +4218,14 @@ Update, same day: fixed on the way to the product key page.
   some installs, not all, and the header check of piinst.sh found every hive clean after phase 2 of the first
   install. The rest of the gap to XP x64 (1473 against 2319 classes) is to be listed per DLL; much of it is left-out
   components (Media Player, COM+ catalog).
+- Office 2003 installs (2026-12-19, card 31 in the rig, the install without the recovery notice): the key passes
+  SKURED, Typical into D:\Program Files (x86)\Microsoft Office, "Microsoft Office 2003 Setup has completed
+  successfully" (MsiInstaller 11707).
+  - Error 1919 ×5 (ODBC data sources MS Access Database, Excel Files, Visual FoxPro Database and Tables, dBASE
+    Files: "ODBC error 6: Component not found in the registry"), answered Ignore: the x86 ODBC drivers of
+    MDAC/Jet are not on the port (deferred-components). Only those data sources are missing.
+  - The first attempt sat 30 minutes on "Waiting for cabinets to be cached to local installation source"
+    (O1561415.CAB) before the rig's time limit ended it; resumed, setup went on without the cache. The caching
+    goes through Office's x86 Source Engine service (ose.exe): to be traced, the board would meet it too.
+  - Open: WINWORD.EXE starts and exits at once, with no window, no message and nothing in the event logs.
+  The user's board with card 31 showed no Registry Recovery notice.
