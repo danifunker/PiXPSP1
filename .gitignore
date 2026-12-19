@@ -1634,3 +1634,5 @@ kernel/rtl/arm64/chandler.c
 /ported/base/wow64/regremap/wowhndl.c
 /ported/com/ole32/com/catalog/class.cxx
 /ported/mergedcomponents/setupinfs/wowlist.inx
+/ported/inetcore/mshtml/src/site/download/dwnutil.cxx
+/ported/inetcore/mshtml/src/core/wrappers/oleaut32.cxx

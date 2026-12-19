@@ -1,0 +1,9 @@
+#ntdiff nt/inetcore/mshtml/src/core/wrappers/oleaut32.cxx
+#sha256 2b941b08947ee18df842c3ac249be99ac6abbb600ce98819f1d0e0894c830340
+#crlf
+=1 1 123
++// PiXP: for the 64-bit load of MSHTML.TLB without registering it (site\download\dwnutil.cxx).
++WRAP_HR(LoadTypeLibEx,
++    (LPCOLESTR szFile, REGKIND regkind, ITypeLib **pptlib),
++    (szFile, regkind, pptlib))
+=1 123 330
