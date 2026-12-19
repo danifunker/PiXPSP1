@@ -1,0 +1,71 @@
+# Wine modules against Microsoft's
+
+The port builds 21 modules of Wine 11.0 (`third_party/wine/MODULES`) where no Microsoft source tree has the
+component. Two failures of Help and Support on ARM64 (2026-12-19) came from places where Wine does less than
+Microsoft's module and says so only in a FIXME nobody sees: JScript's caller object refused
+`SID_SContainerDispatch`, and `function window::onload()` could not be bound because XP's MSHTML has no
+`IBindEventHandler`. This file is the plan for finding the rest before they show, and the record of what was found.
+
+## Plan
+
+1. **Reference list** (host): for each module, the Microsoft file it stands in for and the versions
+   (`scripts/wine/parity-ref.sh`).
+2. **Static checks** (host): exports and ordinals against the CD's file (`tools/xpcompare.pl`); the COM classes,
+   ProgIDs, interfaces and type libraries Microsoft's file registers against Wine's; every FIXME and stub of a
+   module set against its callers in the XP, Server 2003 and Windows 2000 trees and the CD's pages and scripts;
+   the CD's scripts and pages scanned for constructs Wine's engines lack, and compiled with the port's engines.
+3. **Runtime checks** (emulator): Wine's FIXME and ERR output written to a log on the image while a fixed list of
+   XP scenarios runs; Wine's own conformance tests (`dlls/*/tests`) on the port and, as the baseline, on the
+   x86 references; the same small scripts on PiXP and on XP with Microsoft's modules, outputs compared.
+4. **Fixes**, by how much XP uses the module: jscript, vbscript, oleaut32, msxml3, scrrun, wshom, scrobj, then
+   the rest. Each as a `PiXP:` edit, tried in the emulator; what is left goes to GAPS.md.
+5. **Repository**: the five modules built from the Wine tree on BigDisk (hlink, dispex, msscript.ocx, qdvd,
+   qcap with libs/strmbase) vendored into `third_party/wine` like the others.
+
+## References
+
+| Name | What | Note |
+|---|---|---|
+| xpcd | the XP SP1 CD (`XPISO`), `I386` | the baseline: the files XP SP1 has |
+| xpx86 | an installed x86 XP (`BigDisk/cdv-xp/x86/disk.qcow2`) | **SP3** (5.1.2600.5512, JScript 5.7): Microsoft's code, newer than SP1 |
+| xp64 / xp64-wow | an installed XP x64 (`BigDisk/winxp-x64`), system32 and SysWOW64 | Server 2003 SP1 files (5.2.3790.1830) |
+
+Copies of the files are in `BigDisk/pixp-wineref`, one folder each.
+
+## Step 1: the modules and versions (2026-12-19)
+
+"?" is a file without a version resource; "-" no file.
+
+| Module | ARM64 | ARM | XP SP1 CD | x86 XP (SP3) | XP x64 | XP x64 WOW |
+|---|---|---|---|---|---|---|
+| cabinet.dll | 5.0.2147.1 | 1100.62016.1025.62145 | 5.1.2600.1106 | 5.1.2600.5512 | 5.2.3790.1830 | 5.2.3790.1830 |
+| jscript.dll | 5.8.7601.16982 | 5.8.7601.16982 | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| vbscript.dll | 5.8.7601.16978 | 5.8.7601.16978 | 5.6.0.7426 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| oleaut32.dll | 10.0.19043.1466 | 10.0.19043.1466 | 3.50.5016.0 | 5.1.2600.5512 | 5.2.3790.1830 | 5.2.3790.1830 |
+| usp10.dll | ? | ? | 1.409.2600.1106 | 1.420.2600.5512 | 1.422.3790.1830 | 1.422.3790.1830 |
+| rsaenh.dll | 5.1.2600.2180 | 5.1.2600.2180 | 5.1.2600.1029 | 5.1.2600.5507 | 5.2.3790.1830 | 5.2.3790.1830 |
+| msxml3.dll | 8.110.7601.24402 | 8.110.7601.24402 | 8.30.9926.0 | 8.90.1101.0 | 8.70.1104.0 | 8.70.1104.0 |
+| msxml2.dll | ? | ? | 8.30.8709.0 | 8.30.9529.0 | - | 8.30.9528.0 |
+| mciqtz32.dll | 6.5.1.900 | 6.5.1.900 | 6.4.2600.0 | 6.5.2600.5512 | 6.5.3790.1830 | 6.5.3790.1830 |
+| wscript.exe | ? | - | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| cscript.exe | ? | - | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| scrrun.dll | 5.8.7600.16385 | - | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| wshom.ocx | ? | - | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| scrobj.dll | ? | - | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| xmllite.dll | ? | - | - | 1.0.1018.0 | - | - |
+| hlink.dll | ? | 5.1.2600.1106 | 5.0.0.4513 | 5.2.3790.2748 | 5.2.3790.1830 | 5.2.3790.1830 |
+| dispex.dll | ? | - | 5.6.0.6626 | 5.7.0.16599 | 5.6.0.8827 | 5.6.0.8827 |
+| msscript.ocx | ? | - | 1.0.0.7615 | 1.0.0.16599 | - | 1.0.0.8827 |
+| qdvd.dll | 6.5.1.904 | - | 6.4.2600.1106 | 6.5.2600.5512 | 6.5.3790.1830 | 6.5.3790.1830 |
+| qcap.dll | 6.5.1.900 | - | 6.4.2600.1106 | 6.5.2600.5512 | 6.5.3790.1830 | 6.5.3790.1830 |
+
+Found:
+- **The 32-bit port lacks ten of these modules** that ARM64 has: scrrun, wshom.ocx, wscript, cscript, scrobj,
+  xmllite, dispex, msscript.ocx, qdvd, qcap. They were added on ARM64 only (from 2026-12-15).
+  Its hlink.dll is XP's own (5.1.2600.1106: the exports-only DLL of `enduser\stuff\hlink`, which has no object),
+  where ARM64 has Wine's. This is the 32-bit side of the parity goal: to be built there too.
+- **Version numbers** are Wine's: JScript and VBScript say 5.8.7601 (Windows 7), oleaut32 10.0.19043, msxml3
+  8.110.7601; XP SP1 has 5.6, 3.50 and 8.30. Nine ARM64 modules have no version resource. Programs and
+  setup checks that read a version see a newer, or no, component.
+- msxml2.dll is in XP x64's SysWOW64 only; xmllite.dll is in no XP SP1 (the SP3 install has it).
+- cabinet.dll of the 32-bit port reports 1100.62016.1025.62145, a version resource that is not one: to be looked at.
