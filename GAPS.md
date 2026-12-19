@@ -4139,3 +4139,20 @@ other component INFs' files (wowlist -as of intl, accessor, communic, games, apc
 x86 registrations they carry. Not registered for x86 on purpose: ntvdm64.dll (16-bit, skipped), msjetoledb40.dll
 (MDAC, deferred), mpgcodec.ax (not on the x86 CD). The x86 copies of the console tools XP x64 has
 (schtasks, systeminfo, driverquery, gpresult, eventcreate ...) are not on the x86 CD the card is made from.
+
+## ARM64: Help and Support closes without a window (2026-12-18, open)
+
+Traced with gdb on the card 29 rig (scratchpad ftrace.py: entries and returns of HelpCtr, pchshell/Mars, mshtml and
+oleaut32). HelpCtr starts, the service is running, the critical hcp:// files are there, Mars creates its window
+and panels; then OnHostNotify(MARSHOST_ON_WIN_READY) fails and Mars destroys the window, and HelpCtr exits with
+code 0 and no message (RunUI's error is not reported).
+- Fixed: the first page missed HelpHost::Main::WaitUntilLoaded's 5 seconds, because mshtml registered MSHTML.TLB
+  at every download thread (64-bit only code; commit 480d8798). Every wait now succeeds.
+- Open: ChangeContext(HSCCONTEXT_STARTUP) -> CallFunctionOnPanel(NAVBAR, "onClick_ChangeView") returns
+  DISP_E_MEMBERNOTFOUND. NavBar.htm defines the function in its inline script; that block compiles under the
+  port's JScript (Wine's, cscript); an HTA calling a function of its own page and of an iframe's page by name works.
+  So the difference is in how the NavBar panel hosts its script: a trusted HTA document Mars creates through
+  mshtml's CLSID_HTADoc class factory (pchmars\marscore\panel.cpp, CreateControlObject).
+Also seen: rb-cli wrote a 659-byte file onto the NTFS volume that Windows (and rb-cli) could not read ("corrupt
+and unreadable, run Chkdsk"); files of 167 and 421 bytes and of 4 KB and more were fine. To be reported to rb-cli;
+pad small test files to more than 4 KB meanwhile.
