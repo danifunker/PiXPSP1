@@ -191,3 +191,18 @@ tree (hlink, dispex, msscript.ocx, qdvd, qcap) use that tree's unchanged winecrt
 | prnmngr.vbs -l, prncnfg.vbs -g | run (no printers: 0, "not found" as expected) |
 | wmic /format:list | works |
 | wmic /format:htable | output to compare with Microsoft's: empty `<H1>`, a row nested in a row |
+
+**The FIXME log, second run** (FIXMEs compiled in; 44 lines; copy in `BigDisk/pixp-wineref/pixp-wine-card29-1219.log`):
+
+| Module | Message | Seen in | Weight |
+|---|---|---|---|
+| vbscript | `vbcaller_QueryService` refuses `{44aca674-…}` (IWbemContext, asked for by WMI scripting) | prnmngr.vbs, prncnfg.vbs | **high**: the JScript caller bug of c69aa1e2 in VBScript; VBScript pages calling the Help Center's objects are refused the same way |
+| vbscript | Global_GetLocale, Execute, Eval, GetRef, Escape | pscrrun.vbs | high (GetLocale: evtquery.vbs) |
+| scrrun | textstream_SkipLine, get_Line, get_AtEndOfLine; drive_get_Path, get_RootFolder; pipestream_ReadAll | pscrrun.vbs, pjs.js | high |
+| scrrun | create_error: unsupported error code 32 (sharing violation) | pjs.js | medium: the script gets a wrong error |
+| wshom | WshExec has no IDispatchEx | both | low |
+| wscript | `//nologo` ignored; Host_Quit does not clean up its engine | every cscript run | low |
+| jscript | SetScriptState(SCRIPTSTATE_INITIALIZED) unimplemented | pjs.js | medium |
+| jscript | SetProperty 0x70000001 unimplemented (MSHTML sets it) | HelpCtr | to look at |
+| msxml3 | domdoc readyState stub, parseError a dummy | HelpCtr | medium: pages that wait on readyState |
+| msxml3 | class factory has no IClassFactoryEx (`{342d1ea0-…}`) | pjs.js | low (JScript falls back) |
