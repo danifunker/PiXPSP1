@@ -4195,3 +4195,15 @@ Update, same day: fixed on the way to the product key page.
   So the x86 XML or crypto path under the port's WOW64 fails; to be traced.
 - x86 cscript runs now, and says "There is no script engine for file extension .vbs": the x86 view lacks the .vbs
   file type registration.
+- Traced further (2026-12-19): SKURED runs in the x86 msiexec client, writes nothing to the verbose log, and uses
+  COM (CLSIDFromProgID, CoCreateInstance: MSXML for skured.xml). The 32-bit view of HKCR on card 29 holds 512 of the
+  2182 x86 COM classes XP x64 has (1718 missing; 867 of them have a 64-bit class of the same CLSID), and lacks the
+  file types and ProgIDs x86 programs look up (`.vbs` → VBSFile → VBScript: x86 cscript "no script engine").
+  An x86 registration made by hand (SysWOW64\regsvr32 vbscript.dll) lands and survives two restarts.
+  Causes found in XP SP1's WOW64 registry (the IA64 design the port has):
+  HKCR is redirected as a whole for 32-bit programs, and only the reflector copies keys across. The reflector is
+  off during setup, so setup-time registrations of file types and ProgIDs never reach the 32-bit view.
+  The check that keeps classes with an InprocServer32 out of reflection is commented out in wowhndl.c, so a later
+  64-bit registration of a class overwrites or deletes the x86 one.
+  XP x64 (Server 2003 SP1's WOW64) shares file types and ProgIDs between the views, and does not reflect in-process
+  classes. To decide: make the port's WOW64 registry behave as XP x64's, or keep XP SP1's and patch both holes.
