@@ -4140,7 +4140,7 @@ x86 registrations they carry. Not registered for x86 on purpose: ntvdm64.dll (16
 (MDAC, deferred), mpgcodec.ax (not on the x86 CD). The x86 copies of the console tools XP x64 has
 (schtasks, systeminfo, driverquery, gpresult, eventcreate ...) are not on the x86 CD the card is made from.
 
-## ARM64: Help and Support closes without a window (2026-12-18, open)
+## ARM64: Help and Support closed without a window (2026-12-18, fixed 2026-12-19)
 
 Traced with gdb on the card 29 rig (scratchpad ftrace.py: entries and returns of HelpCtr, pchshell/Mars, mshtml and
 oleaut32). HelpCtr starts, the service is running, the critical hcp:// files are there, Mars creates its window
@@ -4148,11 +4148,14 @@ and panels; then OnHostNotify(MARSHOST_ON_WIN_READY) fails and Mars destroys the
 code 0 and no message (RunUI's error is not reported).
 - Fixed: the first page missed HelpHost::Main::WaitUntilLoaded's 5 seconds, because mshtml registered MSHTML.TLB
   at every download thread (64-bit only code; commit 480d8798). Every wait now succeeds.
-- Open: ChangeContext(HSCCONTEXT_STARTUP) -> CallFunctionOnPanel(NAVBAR, "onClick_ChangeView") returns
-  DISP_E_MEMBERNOTFOUND. NavBar.htm defines the function in its inline script; that block compiles under the
-  port's JScript (Wine's, cscript); an HTA calling a function of its own page and of an iframe's page by name works.
-  So the difference is in how the NavBar panel hosts its script: a trusted HTA document Mars creates through
-  mshtml's CLSID_HTADoc class factory (pchmars\marscore\panel.cpp, CreateControlObject).
+- Fixed: ChangeContext(HSCCONTEXT_STARTUP) -> CallFunctionOnPanel(NAVBAR, "onClick_ChangeView") returned
+  DISP_E_MEMBERNOTFOUND. The function ran; its first line, pchealth.UI_NavBar, failed: get_UI_Panel's
+  INTERNETSECURITY__CHECK_SYSTEM refused, because SetTLSAndInvoke could not learn the calling page.
+  It asks the caller's IServiceProvider (JScript's, passed through mshtml's InvokeEx) for
+  SID_SContainerDispatch; Wine's JSCaller_QueryService answered only three services of its own.
+  It now hands the rest to the script site, as Microsoft's JScript does (third_party/wine/dlls/jscript/jsutils.c).
+  Both ports use that JScript. Verified on card 29 from the Start menu: the window is up within 60 s.
+- Open: the "Pick a Help topic" column stays empty (seen at 60 s and 180 s).
 Also seen: rb-cli wrote a 659-byte file onto the NTFS volume that Windows (and rb-cli) could not read ("corrupt
 and unreadable, run Chkdsk"); files of 167 and 421 bytes and of 4 KB and more were fine. To be reported to rb-cli;
 pad small test files to more than 4 KB meanwhile.

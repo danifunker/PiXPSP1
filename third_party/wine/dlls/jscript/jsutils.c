@@ -1076,6 +1076,21 @@ static HRESULT WINAPI JSCaller_QueryService(IServiceProvider *iface, REFGUID gui
         return IActiveScript_QueryInterface(This->ctx->active_script, riid, ppv);
     }
 
+    /* PiXP: as in Microsoft's JScript, a service the caller object does not know itself goes to the host,
+     * through the IServiceProvider of the script site. MSHTML answers SID_SContainerDispatch there with the
+     * calling document; the Help Center (CPCHHelpCenterExternal::SetTLSAndInvoke) takes its URL to decide
+     * whether the caller is one of its own pages, and refused UI_NavBar and the like without it. */
+    if(This->ctx && This->ctx->site) {
+        IServiceProvider *sp;
+        HRESULT hres;
+
+        if(SUCCEEDED(IActiveScriptSite_QueryInterface(This->ctx->site, &IID_IServiceProvider, (void**)&sp))) {
+            hres = IServiceProvider_QueryService(sp, guidService, riid, ppv);
+            IServiceProvider_Release(sp);
+            return hres;
+        }
+    }
+
     FIXME("(%p)->(%s %s %p)\n", This, debugstr_guid(guidService), debugstr_guid(riid), ppv);
 
     *ppv = NULL;
