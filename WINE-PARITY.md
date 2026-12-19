@@ -168,3 +168,26 @@ scripts; copies in `BigDisk/pixp-wineref/corpus-card29`; OOBE's folder still to 
   itself, through the engine's IActiveScriptParseProcedure (Wine's engines have it; their AddScriptlet stubs are not used).
 - No conditional compilation (`@cc_on`), `.caller` or `execScript`; `new Enumerator` 119 times in 20 files and
   `VBArray` 6 times (both in Wine's JScript; to be exercised in step 3); `On Error Resume Next` in 22 files.
+
+## Step 3: runtime (2026-12-19, ARM64, card 29)
+
+**The FIXME log.** winecrt0 now writes FIXME and ERR lines to the file the environment variable PIXP_WINELOG
+names (8d1cd71c). The first run produced no file, and showed that **no Wine module of the port has ever printed
+a FIXME**: build/make-winelib.sh compiled them with `-DWINE_NO_DEBUG_MSGS`, which in Wine's debug.h removes
+FIXME and WARN, though its comment said fixmes stayed. Removed. The modules are rebuilt, and the run is repeated.
+wscript.exe and cscript.exe do not link Wine's debug output at all. The five modules built from the full Wine
+tree (hlink, dispex, msscript.ocx, qdvd, qcap) use that tree's unchanged winecrt0 until step 5.
+
+**Scenarios** (`pixp-build/scratch/card29/parity`: pscrrun.vbs, pjs.js, prun.cmd; outputs in `out/`):
+
+| Scenario | Result on the port |
+|---|---|
+| eventquery.vbs, pagefileconfig.vbs | **fail**: "Unable to include the common module CmdLib.Wsc" (CmdLib not registered, step 2a) |
+| VBScript: GetLocale, Execute, Eval, GetRef, Escape | **fail**: error 445 or the statement fails ("Object doesn't support this action") |
+| scrrun TextStream: SkipLine, Line, AtEndOfLine | **fail** (445) |
+| scrrun Drive.Path, Drive.RootFolder | **fail** |
+| WScript.Shell.Exec | starts the program; **StdOut.ReadAll / Status fail** (E_NOTIMPL, 0x80004001) |
+| JScript: Microsoft.XMLDOM, Msxml2.DOMDocument with XPath, Enumerator, VBArray, MSScriptControl (VBScript Eval inside) | work |
+| prnmngr.vbs -l, prncnfg.vbs -g | run (no printers: 0, "not found" as expected) |
+| wmic /format:list | works |
+| wmic /format:htable | output to compare with Microsoft's: empty `<H1>`, a row nested in a row |
