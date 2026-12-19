@@ -14,6 +14,7 @@ survey on 2026-12-17 kept the ones below and brought them here.
 | [`hardware/arm64/`](hardware/arm64/README.md) | the generic ARM64 virtual machine (QEMU `virt`) | 9 |
 | [`hardware/arm32/`](hardware/arm32/README.md) | the 32-bit ARM port in QEMU, by numbered slots | 21 |
 | [`hardware/x86/`](hardware/x86/README.md) | a reference x86 Windows XP machine | 1 |
+| [`wine/`](wine/README.md) | checking the Wine modules against the Microsoft files they stand in for ([WINE-PARITY.md](../WINE-PARITY.md)) | 2 |
 
 Each folder's `README.md` is a table of its scripts: what each does and why it was written. The tables are
 generated from [`MANIFEST.tsv`](MANIFEST.tsv) by `mkreadme.pl`; change the manifest, not the tables.
