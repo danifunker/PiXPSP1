@@ -113,11 +113,14 @@ echo ">> $MOD ($MODULE of Wine $(cat $WS/VERSION | sed "s/.* //"))"
 ADEF="-D_ARM_ -D__arm__" UCRT=/work/RASPI/obj/um/msvcrt.lib KCRT=/work/RASPI/obj/libcntpr.lib
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then ADEF="-D_ARM64_ -D__aarch64__" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
 # the options: as the images of the port (no default libraries, Thumb-2), the headers of Wine, its
-# sources marked as such, no trace and debug messages (errors and fixmes stay: winecrt0 prints them)
+# sources marked as such, no trace messages. Errors, fixmes and warnings stay (WINE_NO_DEBUG_MSGS, set here
+# until 2026-12-19, removed fixmes and warnings as well, though this said they stayed: no module of the port ever
+# printed a FIXME). winecrt0 prints them to stderr, or to the file PIXP_WINELOG names; the warn channel is off
+# unless WINEDEBUG turns it on.
 GM=/work/winegen/mod/$MOD; [ "${PIXP_ARCH:-arm}" = arm64 ] && GM=/work/winegen/mod64/$MOD
 INC="-I$D -I$GM -I$WS/include -I/work/winegen/include -I$WS/include/msvcrt"
 for l in $XLIBS; do INC="$INC -I$WS/$l"; done
-DEFS="-D__WINESRC__ $ADEF -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -DWINE_NO_DEBUG_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
+DEFS="-D__WINESRC__ $ADEF -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
 # (and the EXTRADEFS of a program: cscript.exe is wscript.exe compiled with -DCSCRIPT_BUILD, and without it
 # was the windowed host under the other name: its Echo was a message box. Not of a DLL so far: those the port
 # builds were all made without theirs.)
