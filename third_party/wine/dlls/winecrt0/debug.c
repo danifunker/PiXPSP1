@@ -172,13 +172,58 @@ static const char * __cdecl fallback__wine_dbg_strdup( const char *str )
     return ret;
 }
 
+/* PiXP: the messages of a module go to stderr, which a program without a console (HelpCtr, Explorer, mshta, a
+ * service) does not have. When the environment variable PIXP_WINELOG names a file, they are appended to it
+ * instead, each line headed with the process's name and id: set system-wide on a test image (Session Manager\
+ * Environment), every process's FIXMEs and ERRs of every Wine module land in one file (WINE-PARITY.md, step 3). */
+static HANDLE log_file = INVALID_HANDLE_VALUE;
+static LONG log_state;  /* 0: not looked at, 1: being opened, 2: decided */
+static char log_process[64];
+
+static void open_log(void)
+{
+    char path[MAX_PATH], image[MAX_PATH], *name;
+    DWORD err = GetLastError();
+
+    if (InterlockedCompareExchange( &log_state, 1, 0 ))
+    {
+        while (log_state != 2) Sleep( 0 );
+        return;
+    }
+    if (GetEnvironmentVariableA( "PIXP_WINELOG", path, sizeof(path) ) - 1 < sizeof(path) - 1)
+    {
+        log_file = CreateFileA( path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+        image[0] = 0;
+        GetModuleFileNameA( NULL, image, sizeof(image) );
+        image[sizeof(image) - 1] = 0;
+        name = strrchr( image, '\\' );
+        lstrcpynA( log_process, name ? name + 1 : image, sizeof(log_process) );
+    }
+    InterlockedExchange( &log_state, 2 );
+    SetLastError( err );
+}
+
+static int write_out( const char *str, size_t len )
+{
+    if (log_state != 2) open_log();
+    if (log_file != INVALID_HANDLE_VALUE)
+    {
+        DWORD done, err = GetLastError();
+        WriteFile( log_file, str, (DWORD)len, &done, NULL );
+        SetLastError( err );
+        return (int)len;
+    }
+    return fwrite( str, 1, len, stderr );
+}
+
 static int __cdecl fallback__wine_dbg_output( const char *str )
 {
     size_t len = strlen( str );
 
     if (!len) return 0;
     InterlockedExchange( (LONG *)&partial_line_tid, str[len - 1] != '\n' ? GetCurrentThreadId() : 0 );
-    return fwrite( str, 1, len, stderr );
+    return write_out( str, len );
 }
 
 static int __cdecl fallback__wine_dbg_header( enum __wine_debug_class cls,
@@ -197,13 +242,16 @@ static int __cdecl fallback__wine_dbg_header( enum __wine_debug_class cls,
         UINT ticks = GetTickCount();
         pos += sprintf( pos, "%3u.%03u:", ticks / 1000, ticks % 1000 );
     }
-    if (TRACE_ON(pid)) pos += sprintf( pos, "%04x:", (UINT)GetCurrentProcessId() );
+    if (log_state != 2) open_log();
+    if (log_file != INVALID_HANDLE_VALUE)  /* PiXP: the file is shared by every process */
+        pos += snprintf( pos, 96, "%s:%04x:", log_process, (UINT)GetCurrentProcessId() );
+    else if (TRACE_ON(pid)) pos += sprintf( pos, "%04x:", (UINT)GetCurrentProcessId() );
     pos += sprintf( pos, "%04x:", (UINT)GetCurrentThreadId() );
     if (function && cls < ARRAY_SIZE( debug_classes ))
         snprintf( pos, sizeof(buffer) - (pos - buffer), "%s:%s:%s ",
                   debug_classes[cls], channel->name, function );
 
-    return fwrite( buffer, 1, strlen(buffer), stderr );
+    return write_out( buffer, strlen(buffer) );
 }
 
 static unsigned char __cdecl fallback__wine_dbg_get_channel_flags( struct __wine_debug_channel *channel )
