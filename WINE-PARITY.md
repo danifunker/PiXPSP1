@@ -122,3 +122,33 @@ JScript.Compact, which is not in SP1 or XP x64), vbscript, oleaut32, hlink, disp
 
 Threading models that differ: oleaut32's Obsolete Font and PSSupportErrorInfo (none on Microsoft's, Both on the
 port); msxml3's SAXAttributes and SAXAttributes 3.0 (Apartment on Microsoft's, Both on the port).
+
+## Step 2c: stubs against XP's callers (2026-12-19)
+
+`scripts/wine/parity-stubs.py`: functions of a module whose body only says FIXME and fails, and the files of the
+XP tree that call a method of that name (scripts: `.Name`; C/C++: `->Name(`), log
+`pixp-build/logs/wine-parity-stubs-1219.tsv`. Matching by name is coarse: common names (Clone, Reset,
+GetTypeInfo, value) match hundreds of unrelated files, so a hit is a lead, confirmed by reading the caller.
+
+| Module | Stubs | With a name match in the tree |
+|---|---|---|
+| msxml3 | 239 | 156 |
+| vbscript | 67 | 44 |
+| scrrun | 51 | 42 |
+| scrobj | 38 | 35 |
+| wshom.ocx | 31 | 20 |
+| oleaut32 | 25 | 9 |
+| jscript | 22 | 20 |
+
+Confirmed so far:
+- **VBScript built-ins that are stubs** (E_NOTIMPL): Execute, ExecuteGlobal, Eval, GetRef, Escape, Unescape,
+  Filter, SetLocale, GetLocale, Erase. Of the scripts XP ships (layout.inf), **evtquery.vbs calls GetLocale()**
+  (line 1925). The rest of the shipped scripts (cmdlib.wsc, pagefile.vbs, the prn*.vbs, pubprn.vbs) use none
+  (Execute in cmdlib.wsc is RegExp.Execute). Scripts of users and other programs commonly use Execute, Eval and GetRef.
+- **scrrun's TextStream**: Line, Column, AtEndOfLine, Skip, SkipLine are stubs, as are Drive.Path,
+  Drive.ShareName and Drive.RootFolder; the pipe stream of WshExec (StdOut/StdIn of WScript.Shell.Exec) has
+  no reading or writing at all.
+- jscript: the IActiveScript thread calls (GetScriptThreadID, GetCurrentScriptThreadID,
+  GetScriptThreadState, InterruptScriptThread) and AddTypeLib: the Help Center's trusted scripts
+  (`admin\pchealth\helpctr\service\trustedscripts\scriptwrapper_serverside.cpp`) call them; WMI's script
+  consumer (scrcons) calls GetScriptThreadID. To be confirmed at run time (step 3).
