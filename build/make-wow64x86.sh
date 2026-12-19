@@ -24,7 +24,16 @@ B=${PIXP_BUILD:-$(cd ../../.. && pwd)}
 SRC=$B/work/RASPI/obj/xp/x86sys; I=$T/obj/xp/image; O=$T/obj/xp/x86sys
 [ -d "$SRC/files" ] || { echo "make-wow64x86: no $SRC/files (build/make-arm32x86.sh in the 32-bit mirror)"; exit 1; }
 # the DLLs of the tree: the name in the image directory, the name in SysWOW64
-OWN="ntdll.dll:ntdll.dll kernel32.dll:kernel32.dll user32.dll:user32.dll gdi32.dll:gdi32.dll imm32.dll:imm32.dll lpk.dll:lpk.dll secur32.dll:secur32.dll UxTheme.dll:uxtheme.dll wowreg32.exe:wowreg32.exe"
+# Since 2026-12-19 also rpcrt4.dll, XP's WOW6432 build (BUILD_WOW6432, USE_LPC6432: local RPC messages in the 64-bit
+# layout): the CD's wrote them for a 32-bit system, and an x86 program got 0x800706BA (RPC server unavailable) from
+# every 64-bit COM server it called (Windows Installer: Office 2003 setup failed with 1601). In the x86 mirror, in order
+# (lib.sh x86 ...): com/rpc/runtime/rtifs (its MIDL writes DbgIdl_s.c into ../epmap/obj/i386, which must exist:
+# mkdir -p obj/xp/tree/com/rpc/runtime/epmap/obj/i386), com/rpc/ndrlib/daytona, com/rpc/ndr20/daytona,
+# com/rpc/runtime/charconv/daytona, com/rpc/runtime/mtrt/wow6432, com/rpc/runtime/dbglib/wow6432,
+# com/rpc/runtime/trans/common/wow6432, com/rpc/runtime/dll/wow6432. XP builds two more things for WOW64 that are
+# still the CD's here: comctl32 v6 with its policy (an assembly of its own version; no source of it reads
+# BUILD_WOW6432) and the keyboard layouts (GAPS.md).
+OWN="ntdll.dll:ntdll.dll kernel32.dll:kernel32.dll user32.dll:user32.dll gdi32.dll:gdi32.dll imm32.dll:imm32.dll lpk.dll:lpk.dll secur32.dll:secur32.dll rpcrt4.dll:rpcrt4.dll UxTheme.dll:uxtheme.dll wowreg32.exe:wowreg32.exe"
 for p in $OWN; do [ -s "$I/${p%%:*}" ] || { echo "make-wow64x86: not built: $I/${p%%:*}"; exit 1; }; done
 rm -rf "$O"; mkdir -p "$O/files" || exit 1
 cp -a "$SRC/files/." "$O/files/" || exit 1
