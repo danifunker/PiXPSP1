@@ -4155,7 +4155,13 @@ code 0 and no message (RunUI's error is not reported).
   SID_SContainerDispatch; Wine's JSCaller_QueryService answered only three services of its own.
   It now hands the rest to the script site, as Microsoft's JScript does (third_party/wine/dlls/jscript/jsutils.c).
   Both ports use that JScript. Verified on card 29 from the Start menu: the window is up within 60 s.
-- Open: the "Pick a Help topic" column stays empty (seen at 60 s and 180 s).
+- Fixed 2026-12-19: the "Pick a Help topic" column was empty. HomePage__DESKTOP.htm fills it in
+  "function window::onload()". Wine's JScript bound such a function only through IBindEventHandler, which
+  XP's MSHTML does not have. The failed binding then aborted the whole script block.
+  It now binds through the object's default source interface and connection point, as Microsoft's JScript does
+  (engine.c bind_event_cp; sinks unadvised when the script is reset); a binding it cannot make is
+  logged and no longer an error. Compared with XP x64: its help data (database, package store,
+  hcupdate.log) has the same shape as card 29's, with no errors in either log.
 Also seen: rb-cli wrote a 659-byte file onto the NTFS volume that Windows (and rb-cli) could not read ("corrupt
 and unreadable, run Chkdsk"); files of 167 and 421 bytes and of 4 KB and more were fine. To be reported to rb-cli;
 pad small test files to more than 4 KB meanwhile.

@@ -28,6 +28,7 @@
 #include "ole2.h"
 #include "dispex.h"
 #include "activscp.h"
+#include "ocidl.h" /* PiXP: connection points of "function object::event()" (engine.c) */
 #include "jsdisp.h"
 
 #include "resource.h"
@@ -401,6 +402,7 @@ struct _script_ctx_t {
     cc_ctx_t *cc;
     JSCaller *jscaller;
     jsexcept_t *ei;
+    struct list event_sinks; /* PiXP: sinks of "function object::event()" advised on a connection point */
 
     heap_pool_t tmp_heap;
 
@@ -483,6 +485,7 @@ HRESULT create_vbarray_constr(script_ctx_t*,jsdisp_t*,jsdisp_t**);
 
 IUnknown *create_ax_site(script_ctx_t*);
 HRESULT create_jscaller(script_ctx_t*);
+void release_event_sinks(script_ctx_t*); /* PiXP */
 
 #define REM_CHECK_GLOBAL   0x0001
 #define REM_RESET_INDEX    0x0002
