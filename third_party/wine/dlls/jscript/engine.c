@@ -3310,6 +3310,227 @@ static HRESULT enter_bytecode(script_ctx_t *ctx, jsval_t *r)
     return S_OK;
 }
 
+/* PiXP: "function object::event()" on an object without IBindEventHandler (all of MSHTML of XP: its window,
+ * document and elements). Microsoft's JScript binds such a function as an event sink: the object's default source
+ * interface (IProvideClassInfo2), the DISPID of the event in that interface's type information, and a sink advised
+ * on the object's connection point for it, which calls the function when that DISPID fires. Without it the binding
+ * failed and with it the whole script block (the Help Center's pages: "function window::onload()"). */
+typedef struct {
+    IDispatch IDispatch_iface;
+    LONG ref;
+    IID iid;
+    DISPID dispid;
+    IDispatch *func;
+    IConnectionPoint *cp;
+    DWORD cookie;
+    struct list entry;
+} event_sink_t;
+
+static inline event_sink_t *event_sink_from_IDispatch(IDispatch *iface)
+{
+    return CONTAINING_RECORD(iface, event_sink_t, IDispatch_iface);
+}
+
+static HRESULT WINAPI EventSink_QueryInterface(IDispatch *iface, REFIID riid, void **ppv)
+{
+    event_sink_t *This = event_sink_from_IDispatch(iface);
+
+    if(IsEqualGUID(riid, &IID_IUnknown) || IsEqualGUID(riid, &IID_IDispatch) || IsEqualGUID(riid, &This->iid)) {
+        *ppv = &This->IDispatch_iface;
+        IDispatch_AddRef(iface);
+        return S_OK;
+    }
+    *ppv = NULL;
+    return E_NOINTERFACE;
+}
+
+static ULONG WINAPI EventSink_AddRef(IDispatch *iface)
+{
+    event_sink_t *This = event_sink_from_IDispatch(iface);
+    return InterlockedIncrement(&This->ref);
+}
+
+static ULONG WINAPI EventSink_Release(IDispatch *iface)
+{
+    event_sink_t *This = event_sink_from_IDispatch(iface);
+    LONG ref = InterlockedDecrement(&This->ref);
+
+    if(!ref) {
+        if(This->func)
+            IDispatch_Release(This->func);
+        free(This);
+    }
+    return ref;
+}
+
+static HRESULT WINAPI EventSink_GetTypeInfoCount(IDispatch *iface, UINT *pctinfo)
+{
+    *pctinfo = 0;
+    return S_OK;
+}
+
+static HRESULT WINAPI EventSink_GetTypeInfo(IDispatch *iface, UINT iTInfo, LCID lcid, ITypeInfo **ppTInfo)
+{
+    return E_NOTIMPL;
+}
+
+static HRESULT WINAPI EventSink_GetIDsOfNames(IDispatch *iface, REFIID riid, LPOLESTR *rgszNames, UINT cNames,
+        LCID lcid, DISPID *rgDispId)
+{
+    return E_NOTIMPL;
+}
+
+static HRESULT WINAPI EventSink_Invoke(IDispatch *iface, DISPID dispIdMember, REFIID riid, LCID lcid, WORD wFlags,
+        DISPPARAMS *pDispParams, VARIANT *pVarResult, EXCEPINFO *pExcepInfo, UINT *puArgErr)
+{
+    event_sink_t *This = event_sink_from_IDispatch(iface);
+    DISPPARAMS dp = {NULL, NULL, 0, 0};
+
+    if(dispIdMember != This->dispid || !This->func)
+        return S_OK; /* another event of the interface: nothing is bound to it here */
+
+    TRACE("(%p) event %ld\n", This, dispIdMember);
+    return IDispatch_Invoke(This->func, DISPID_VALUE, &IID_NULL, lcid, DISPATCH_METHOD,
+            pDispParams ? pDispParams : &dp, pVarResult, pExcepInfo, puArgErr);
+}
+
+static const IDispatchVtbl EventSinkVtbl = {
+    EventSink_QueryInterface,
+    EventSink_AddRef,
+    EventSink_Release,
+    EventSink_GetTypeInfoCount,
+    EventSink_GetTypeInfo,
+    EventSink_GetIDsOfNames,
+    EventSink_Invoke
+};
+
+static HRESULT bind_event_cp(script_ctx_t *ctx, IDispatch *disp, const WCHAR *event, jsdisp_t *func_obj)
+{
+    IProvideClassInfo2 *pci2 = NULL;
+    IProvideClassInfo *pci = NULL;
+    IConnectionPointContainer *cpc = NULL;
+    IConnectionPoint *cp = NULL;
+    ITypeInfo *cls = NULL, *src = NULL;
+    ITypeLib *tl = NULL;
+    event_sink_t *sink;
+    LPOLESTR name = (LPOLESTR)event;
+    UINT idx;
+    DISPID dispid;
+    IID iid;
+    HRESULT hres;
+
+    hres = IDispatch_QueryInterface(disp, &IID_IProvideClassInfo2, (void**)&pci2);
+    if(SUCCEEDED(hres)) {
+        hres = IProvideClassInfo2_GetGUID(pci2, GUIDKIND_DEFAULT_SOURCE_DISP_IID, &iid);
+        if(SUCCEEDED(hres))
+            hres = IProvideClassInfo2_GetClassInfo(pci2, &cls);
+        IProvideClassInfo2_Release(pci2);
+    }else {
+        /* no IProvideClassInfo2: the coclass's default source interface */
+        hres = IDispatch_QueryInterface(disp, &IID_IProvideClassInfo, (void**)&pci);
+        if(SUCCEEDED(hres)) {
+            TYPEATTR *attr;
+            hres = IProvideClassInfo_GetClassInfo(pci, &cls);
+            IProvideClassInfo_Release(pci);
+            if(SUCCEEDED(hres) && SUCCEEDED(hres = ITypeInfo_GetTypeAttr(cls, &attr))) {
+                UINT i, n = attr->cImplTypes;
+                ITypeInfo_ReleaseTypeAttr(cls, attr);
+                hres = E_FAIL;
+                for(i = 0; i < n; i++) {
+                    INT flags;
+                    HREFTYPE href;
+                    if(FAILED(ITypeInfo_GetImplTypeFlags(cls, i, &flags)) ||
+                       (flags & (IMPLTYPEFLAG_FSOURCE|IMPLTYPEFLAG_FDEFAULT)) != (IMPLTYPEFLAG_FSOURCE|IMPLTYPEFLAG_FDEFAULT))
+                        continue;
+                    if(SUCCEEDED(ITypeInfo_GetRefTypeOfImplType(cls, i, &href)) &&
+                       SUCCEEDED(ITypeInfo_GetRefTypeInfo(cls, href, &src))) {
+                        TYPEATTR *sattr;
+                        if(SUCCEEDED(hres = ITypeInfo_GetTypeAttr(src, &sattr))) {
+                            iid = sattr->guid;
+                            ITypeInfo_ReleaseTypeAttr(src, sattr);
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if(FAILED(hres)) {
+        WARN("no source interface for %s: %08lx\n", debugstr_w(event), hres);
+        goto done;
+    }
+
+    if(!src) {
+        hres = ITypeInfo_GetContainingTypeLib(cls, &tl, &idx);
+        if(SUCCEEDED(hres))
+            hres = ITypeLib_GetTypeInfoOfGuid(tl, &iid, &src);
+        if(FAILED(hres)) {
+            WARN("no type information of %s: %08lx\n", debugstr_guid(&iid), hres);
+            goto done;
+        }
+    }
+
+    hres = ITypeInfo_GetIDsOfNames(src, &name, 1, &dispid);
+    if(FAILED(hres)) {
+        WARN("no event %s in %s: %08lx\n", debugstr_w(event), debugstr_guid(&iid), hres);
+        goto done;
+    }
+
+    hres = IDispatch_QueryInterface(disp, &IID_IConnectionPointContainer, (void**)&cpc);
+    if(SUCCEEDED(hres))
+        hres = IConnectionPointContainer_FindConnectionPoint(cpc, &iid, &cp);
+    if(FAILED(hres)) {
+        WARN("no connection point for %s: %08lx\n", debugstr_guid(&iid), hres);
+        goto done;
+    }
+
+    sink = calloc(1, sizeof(*sink));
+    if(!sink) {
+        hres = E_OUTOFMEMORY;
+        goto done;
+    }
+    sink->IDispatch_iface.lpVtbl = &EventSinkVtbl;
+    sink->ref = 1;
+    sink->iid = iid;
+    sink->dispid = dispid;
+    sink->func = to_disp(jsdisp_addref(func_obj));
+
+    hres = IConnectionPoint_Advise(cp, (IUnknown*)&sink->IDispatch_iface, &sink->cookie);
+    if(FAILED(hres)) {
+        WARN("Advise failed: %08lx\n", hres);
+        IDispatch_Release(&sink->IDispatch_iface);
+        goto done;
+    }
+    sink->cp = cp;
+    cp = NULL;
+    list_add_tail(&ctx->event_sinks, &sink->entry);
+    TRACE("bound %s (dispid %ld of %s)\n", debugstr_w(event), dispid, debugstr_guid(&iid));
+
+done:
+    if(cp) IConnectionPoint_Release(cp);
+    if(cpc) IConnectionPointContainer_Release(cpc);
+    if(src) ITypeInfo_Release(src);
+    if(tl) ITypeLib_Release(tl);
+    if(cls) ITypeInfo_Release(cls);
+    return hres;
+}
+
+void release_event_sinks(script_ctx_t *ctx)
+{
+    event_sink_t *sink, *next;
+
+    LIST_FOR_EACH_ENTRY_SAFE(sink, next, &ctx->event_sinks, event_sink_t, entry) {
+        list_remove(&sink->entry);
+        IConnectionPoint_Unadvise(sink->cp, sink->cookie);
+        IConnectionPoint_Release(sink->cp);
+        if(sink->func) {
+            IDispatch_Release(sink->func);
+            sink->func = NULL;
+        }
+        IDispatch_Release(&sink->IDispatch_iface);
+    }
+}
+
 static HRESULT bind_event_target(script_ctx_t *ctx, function_code_t *func, jsdisp_t *func_obj)
 {
     IBindEventHandler *target;
@@ -3329,6 +3550,7 @@ static HRESULT bind_event_target(script_ctx_t *ctx, function_code_t *func, jsdis
     if(!is_object_instance(v)) {
         FIXME("Can't bind to %s\n", debugstr_jsval(v));
         jsval_release(v);
+        return S_OK; /* PiXP: not on to get_object() of a value that is no object */
     }
 
     disp = get_object(v);
@@ -3347,7 +3569,11 @@ static HRESULT bind_event_target(script_ctx_t *ctx, function_code_t *func, jsdis
         if(FAILED(hres))
             WARN("BindEvent failed: %08lx\n", hres);
     }else {
-        FIXME("No IBindEventHandler, not yet supported binding\n");
+        /* PiXP: through the connection point, as Microsoft's JScript; a binding it cannot make is not an error
+         * of the script block */
+        if(FAILED(bind_event_cp(ctx, disp, func->name, func_obj)))
+            WARN("could not bind %s\n", debugstr_w(func->name));
+        hres = S_OK;
     }
 
     IDispatch_Release(disp);
