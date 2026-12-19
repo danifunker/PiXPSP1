@@ -4209,3 +4209,12 @@ Update, same day: fixed on the way to the product key page.
   64-bit registration of a class overwrites or deletes the x86 one.
   XP x64 (Server 2003 SP1's WOW64) shares file types and ProgIDs between the views, and does not reflect in-process
   classes. To decide: make the port's WOW64 registry behave as XP x64's, or keep XP SP1's and patch both holes.
+- Correction, same day (two installs of card 31 in the rig, the second with the software hive kept after each phase,
+  `PIINST_KEEP=1`): the 32-bit view held 1473 x86 classes after GUI setup and still 1473 at the desktop of the
+  install that showed no "Registry Recovery" notice, against 506 in the install that did show it. The x86
+  registrations are not deleted by the reflector: the recovery at the first boot rolls the software hive back from
+  its log to a state before the late x86 registrations of GUI setup. Cards 26 and 29 showed the notice too.
+  The defect to fix is the hive left mid-write at the end of GUI setup (seen on the board as well). It happens in
+  some installs, not all, and the header check of piinst.sh found every hive clean after phase 2 of the first
+  install. The rest of the gap to XP x64 (1473 against 2319 classes) is to be listed per DLL; much of it is left-out
+  components (Media Player, COM+ catalog).
