@@ -152,3 +152,19 @@ Confirmed so far:
   GetScriptThreadState, InterruptScriptThread) and AddTypeLib: the Help Center's trusted scripts
   (`admin\pchealth\helpctr\service\trustedscripts\scriptwrapper_serverside.cpp`) call them; WMI's script
   consumer (scrcons) calls GetScriptThreadID. To be confirmed at run time (step 3).
+
+## Step 2d: the pages and scripts XP ships (2026-12-19)
+
+Corpus: card 29's `PCHealth\HelpCtr\System` and `Vendors`, `Web`, and system32's scripts (101 pages and
+scripts; copies in `BigDisk/pixp-wineref/corpus-card29`; OOBE's folder still to add).
+
+- **Objects created** (`ActiveXObject`, `CreateObject`, `GetObject` by ProgID; `<OBJECT classid>`): 30, of which
+  29 are registered on the port. The missing one is Microsoft.CmdLib (eventquery.vbs, pagefileconfig.vbs): step 2a's bug
+  (log `pixp-build/logs/wine-parity-progids-1219.log`).
+- **Languages**: JavaScript 32 blocks, JScript 22, VBScript 6.
+- **`function object::event()`**: 26 in 21 files, every one on `window` (onload 11, onbeforeunload 9, onunload 3,
+  onresize 3). All failed before 239f5ceb, which aborted their whole script blocks. They now bind through the window's connection point.
+- **`<SCRIPT FOR EVENT>`**: 7 in 4 files (Remote Assistance's program lists, the NavBar toolbar): MSHTML binds these
+  itself, through the engine's IActiveScriptParseProcedure (Wine's engines have it; their AddScriptlet stubs are not used).
+- No conditional compilation (`@cc_on`), `.caller` or `execScript`; `new Enumerator` 119 times in 20 files and
+  `VBArray` 6 times (both in Wine's JScript; to be exercised in step 3); `On Error Resume Next` in 22 files.
