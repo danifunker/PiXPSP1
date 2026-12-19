@@ -69,3 +69,35 @@ Found:
   setup checks that read a version see a newer, or no, component.
 - msxml2.dll is in XP x64's SysWOW64 only; xmllite.dll is in no XP SP1 (the SP3 install has it).
 - cabinet.dll of the 32-bit port reports 1100.62016.1025.62145, a version resource that is not one: to be looked at.
+
+## Step 2a: exports (2026-12-19, ARM64)
+
+`tools/xpcompare.pl` against the XP SP1 CD's files (log: `pixp-build/logs/wine-parity-exports-arm64-1219.log`).
+jscript, vbscript, rsaenh, wshom.ocx and qdvd have every export. Missing:
+
+| Module | Missing | Used by XP? |
+|---|---|---|
+| scrobj.dll | DllRegisterServerEx(A/W), DllUnregisterServerEx, GenerateTypeLib(W) | **yes**: regsvr32 registers a `.wsc` through `DllRegisterServerEx` (below) |
+| hlink.dll | 12: HlinkCreateShortcut*, HlinkResolveShortcut*, HlinkPreprocessMoniker, HlinkOnRenameDocument, HlinkSetSpecialReference, HlinkGetValueFromParams, HlinkResolveStringForData, OleSaveToStreamEx | no importer or lookup in the trees |
+| oleaut32.dll | OACreateTypeLib2, OleLoadPictureFileEx, Get/SetVarConversionLocaleSetting | none found |
+| msxml3.dll, msxml2.dll | private #6–#12, DllMain | none found |
+| qcap.dll | AudioGetCaptureDeviceInfo, AudioReleaseCaptureDeviceInfo | callers take them from dxmrtp.dll |
+| cabinet.dll | DeleteExtractedFiles, GetDllVersion | none (fax's GetDllVersion is its own) |
+| mciqtz32 | MCIEntry32 | none found |
+| dispex | GetProxyDllInfo | none found |
+| msscript.ocx, scrrun.dll | DLLGetDocumentation | none found |
+| usp10.dll | UspDllControl | none found |
+
+Ordinals differ (usp10: 27; msscript, scrobj, scrrun: 5; msxml3, msxml2, hlink, qcap: 4). None of the
+build's 357 images that import a Wine module imports one of these by ordinal or misses a name
+(`tools/xpimports.pl`, log `wine-parity-importers-arm64-1219.log`). Lookups at run time (`GetProcAddress` by name)
+were searched in the XP tree as strings.
+
+**Found, to fix:**
+- **CmdLib is not registered on ARM64** (card 29: no `Microsoft.CmdLib` in the software hive). Setup runs
+  `regsvr32 /s %11%\cmdlib.wsc`; XP's regsvr32 finds `.wsc` → `scriptletfile\AutoRegister` → scrobj.dll and calls
+  its `DllRegisterServerEx(W)` with the file, which Wine's scrobj does not export ("entry point not found",
+  silently with /s). The note in scrobj.c that regsvr32 "then calls DllInstall" is wrong for XP's regsvr32.
+  XP's administration scripts that include CmdLib (eventquery.vbs and the others) fail without it.
+- **The x86 registration of cmdlib.wsc names `C:\windows\system32`**: wowlist.exe, run under the host's Wine by
+  build/make-xptxtsetup.sh, expanded `%11%` with the host Wine's directory. The only such line of the 249.
