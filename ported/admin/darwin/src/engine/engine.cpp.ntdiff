@@ -4,5 +4,13 @@
 =1 1 3095
 +		const ICHAR* pchCmdLine = szCommandLine;
 =1 3097 1006
-+#if defined(_ALPHA_) || defined(_ARM_) || defined(_ARM64_)  // ARM and ARM64: as on Alpha
-=1 4104 14657
++#if defined(_ALPHA_) || defined(_ARM_)  // ARM: as on Alpha
++	// (PiXP, ARM64: as XP's 64-bit Installer, the IA64 build, not as Alpha: an Intel package is an x86 package,
++	// installed in the 32-bit views of the registry and the folders with its custom actions in the x86 helper,
++	// as on XP x64. As on Alpha the platform was the machine's, which InitializeScript knows not: every install
++	// failed at its first script operation with 1711 (Office 2003, OWC, card 29, 2026-12-19).)
+=1 4104 37
++#ifdef _ARM64_
++		return ieiPlatformUnsupported;  // PiXP: an Itanium package does not run on ARM64
++#endif
+=1 4141 14620
