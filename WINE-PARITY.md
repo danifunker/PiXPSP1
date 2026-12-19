@@ -101,3 +101,24 @@ were searched in the XP tree as strings.
   XP's administration scripts that include CmdLib (eventquery.vbs and the others) fail without it.
 - **The x86 registration of cmdlib.wsc names `C:\windows\system32`**: wowlist.exe, run under the host's Wine by
   build/make-xptxtsetup.sh, expanded `%11%` with the host Wine's directory. The only such line of the 249.
+
+## Step 2b: COM classes (2026-12-19, ARM64)
+
+`scripts/wine/parity-com.pl`: the classes and type libraries registered to each module in the software hive of
+XP x64 (64-bit view) and of the installed x86 XP, against card 29's (logs `wine-parity-com-x64ref-1219.log`,
+`wine-parity-com-x86ref-1219.log`; hives in `BigDisk/pixp-wineref/hives`). Same classes for jscript (but
+JScript.Compact, which is not in SP1 or XP x64), vbscript, oleaut32, hlink, dispex, msscript.ocx, wshom.ocx
+(Wine has WshExec registered besides).
+
+| Module | Microsoft registers, the port does not | In Wine? |
+|---|---|---|
+| msxml3.dll | Microsoft.XMLDOM(.1.0), Microsoft.FreeThreadedXMLDOM, Microsoft.XMLHTTP(.1.0), Microsoft.XMLParser, Msxml (XMLDocument) | **implemented, not registered**: on the port XP's old msxml.dll (MSXML 2.0) serves these ProgIDs, on XP msxml3 does |
+| msxml3.dll | XML islands (MsxmlIsland, XML Island 3.0), XML data source objects (Microsoft.XMLDSO, Msxml2.DSOControl(.3.0)), XML Viewer Moniker, XML Moniker 3.0, XML Document 3.0 (`xmlfile`: how IE shows an .xml file), XML Script Engine, two unnamed | no |
+| scrobj.dll | Scriptlet.Context, .Constructor, .Factory, .HostEncode, the `script:` moniker, ScriptletHandler.Automation/.Event/.ASP/.Behavior, **Microsoft.CmdLib.1** | no (CmdLib: the regsvr32 failure of step 2a) |
+| scrrun.dll | HTML.HostEncode, ASP.HostEncode, JSFile.HostEncode, VBSFile.HostEncode (the script encoder) | no |
+| qdvd.dll | DVD State and four unnamed DVD classes | to check |
+| qcap.dll | AVI mux property pages, AudioInputMixer property page, Infinite Pin Tee Filter (Wine has VFW Capture and Audio Capture Filter besides) | to check |
+| wscript.exe | WSHRemote (LocalServer32) | no |
+
+Threading models that differ: oleaut32's Obsolete Font and PSSupportErrorInfo (none on Microsoft's, Both on the
+port); msxml3's SAXAttributes and SAXAttributes 3.0 (Apartment on Microsoft's, Both on the port).
