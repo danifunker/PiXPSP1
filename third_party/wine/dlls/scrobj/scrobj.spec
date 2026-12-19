@@ -3,3 +3,7 @@
 @ stdcall -private DllInstall(long wstr)
 @ stdcall -private DllRegisterServer()
 @ stdcall -private DllUnregisterServer()
+@ stdcall DllRegisterServerEx(str)
+@ stdcall DllRegisterServerExA(str)
+@ stdcall DllRegisterServerExW(wstr)
+@ stdcall DllUnregisterServerEx(str)

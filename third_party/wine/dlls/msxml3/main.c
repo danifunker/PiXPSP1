@@ -38,6 +38,7 @@
 #include "windef.h"
 #include "winbase.h"
 #include "winuser.h"
+#include "winreg.h" /* PiXP: DllRegisterServer */
 #include "ole2.h"
 #include "rpcproxy.h"
 #include "msxml.h"
@@ -404,4 +405,83 @@ BOOL WINAPI DllMain(HINSTANCE hInstDLL, DWORD fdwReason, LPVOID reserved)
         break;
     }
     return TRUE;
+}
+
+/***********************************************************************
+ *      DllRegisterServer (msxml3.@)
+ *
+ * PiXP: what the resources register, then the classes of MSXML 2.0's names that msxml3.dll of Windows XP takes
+ * over from msxml.dll when it registers (after it, in syssetup.inf): Microsoft.XMLDOM, Microsoft.FreeThreadedXMLDOM,
+ * Microsoft.XMLHTTP and Msxml. Wine's msxml3 implements them (factory.c) but registers them nowhere, so on the
+ * port XP's own msxml.dll answered these ProgIDs. The keys are those of XP x64's registry. Not Microsoft.XMLParser
+ * ({D2423620-...}): Wine's factory has only Msxml2.XMLParser's class, so msxml.dll keeps that one.
+ * WINE-PARITY.md, step 2b.
+ */
+extern HRESULT __wine_register_resources(void);
+
+static void set_class_value(const WCHAR *key, const WCHAR *name, const WCHAR *value)
+{
+    HKEY hkey;
+
+    if (RegCreateKeyExW(HKEY_CLASSES_ROOT, key, 0, NULL, 0, KEY_SET_VALUE, NULL, &hkey, NULL)) return;
+    RegSetValueExW(hkey, name, 0, REG_SZ, (const BYTE *)value, (lstrlenW(value) + 1) * sizeof(WCHAR));
+    RegCloseKey(hkey);
+}
+
+static void register_xp_class(const WCHAR *clsid, const WCHAR *desc, const WCHAR *threading, const WCHAR *progid,
+                              const WCHAR *indep, const WCHAR *version, BOOL typelib, const WCHAR *path)
+{
+    WCHAR key[128];
+
+    swprintf(key, ARRAY_SIZE(key), L"CLSID\\%s", clsid);
+    set_class_value(key, NULL, desc);
+    swprintf(key, ARRAY_SIZE(key), L"CLSID\\%s\\InprocServer32", clsid);
+    set_class_value(key, NULL, path);
+    set_class_value(key, L"ThreadingModel", threading);
+    swprintf(key, ARRAY_SIZE(key), L"CLSID\\%s\\ProgID", clsid);
+    set_class_value(key, NULL, progid);
+    if (typelib)
+    {
+        swprintf(key, ARRAY_SIZE(key), L"CLSID\\%s\\TypeLib", clsid);
+        set_class_value(key, NULL, L"{D63E0CE2-A0A2-11D0-9C02-00C04FC99C8E}");
+    }
+    if (version)
+    {
+        swprintf(key, ARRAY_SIZE(key), L"CLSID\\%s\\Version", clsid);
+        set_class_value(key, NULL, version);
+    }
+    swprintf(key, ARRAY_SIZE(key), L"%s", progid);
+    set_class_value(key, NULL, desc);
+    swprintf(key, ARRAY_SIZE(key), L"%s\\CLSID", progid);
+    set_class_value(key, NULL, clsid);
+    if (indep)
+    {
+        swprintf(key, ARRAY_SIZE(key), L"CLSID\\%s\\VersionIndependentProgID", clsid);
+        set_class_value(key, NULL, indep);
+        set_class_value(indep, NULL, desc);
+        swprintf(key, ARRAY_SIZE(key), L"%s\\CLSID", indep);
+        set_class_value(key, NULL, clsid);
+        swprintf(key, ARRAY_SIZE(key), L"%s\\CurVer", indep);
+        set_class_value(key, NULL, progid);
+    }
+}
+
+HRESULT WINAPI DllRegisterServer(void)
+{
+    WCHAR path[MAX_PATH];
+    HRESULT hr;
+
+    hr = __wine_register_resources();
+    if (FAILED(hr)) return hr;
+
+    if (!GetModuleFileNameW(MSXML_hInstance, path, ARRAY_SIZE(path))) return S_OK;
+    register_xp_class(L"{2933BF90-7B36-11D2-B20E-00C04F983E60}", L"XML DOM Document", L"Both",
+                      L"Microsoft.XMLDOM.1.0", L"Microsoft.XMLDOM", L"1.0", TRUE, path);
+    register_xp_class(L"{2933BF91-7B36-11D2-B20E-00C04F983E60}", L"Free Threaded XML DOM Document", L"Both",
+                      L"Microsoft.FreeThreadedXMLDOM.1.0", L"Microsoft.FreeThreadedXMLDOM", L"1.0", TRUE, path);
+    register_xp_class(L"{ED8C108E-4349-11D2-91A4-00C04F7969E8}", L"XML HTTP Request", L"Apartment",
+                      L"Microsoft.XMLHTTP.1.0", L"Microsoft.XMLHTTP", NULL, TRUE, path);
+    register_xp_class(L"{CFC399AF-D876-11D0-9C10-00C04FC99C8E}", L"Msxml", L"Both",
+                      L"Msxml", NULL, NULL, TRUE, path);
+    return S_OK;
 }

@@ -332,13 +332,30 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     XF=$W/../work86/RASPI/obj/xp/x86sys/files
     [ -d "$XF" ] || { echo "make-xptxtsetup: no $XF (build/make-wow64x86.sh in the x86 mirror)"; exit 1; }
     (cd "$XF" && find . -type f -printf "%P\n") | tr A-Z a-z > $X/x86files.txt
-    tr -d '\r' < $X/sysx86.reg | while IFS= read -r l; do
+    # (wowlist runs under the host's Wine, which expands %11% in an argument to its own C:\windows\system32:
+    # "regsvr32 /s C:\windows\system32\cmdlib.wsc" on card 29, where Windows is D:\WINDOWS. Written back as the
+    # directory id of SysWOW64, which setupapi expands on the machine.)
+    tr -d '\r' < $X/sysx86.reg | sed 's/[Cc]:\\[Ww][Ii][Nn][Dd][Oo][Ww][Ss]\\[Ss][Yy][Ss][Tt][Ee][Mm]32/%16425%/g' | while IFS= read -r l; do
         case $l in 16425,*) d=$(echo "$l" | cut -d, -f2 | tr "A-Z\\\\" "a-z/"); f=$(echo "$l" | cut -d, -f3 | tr A-Z a-z); [ -z "$d" ] || f=$d/$f; grep -qxF "$f" $X/x86files.txt || { echo "$f" >> $X/dropped.txt; continue; } ;; esac
         printf "%s\r\n" "$l"
     done > $X/sysx86.kept
     mv $X/sysx86.kept $X/sysx86.reg
     [ ! -s $X/dropped.txt ] || echo "   wowlist: not registered, not among the x86 files: $(sort -u $X/dropped.txt | tr '\n' ' ')"
     tr -d '\r' < $X/sysx86.reg | grep -qi "^16425,,shell32\.dll," || { tr -d '\r' < $X/sysx86.reg | head -20; echo "wowlist: no x86 shell32.dll among the registrations"; exit 1; }
+    # (the native registration again, after the x86 one, of the files whose x86 build of XP SP1 writes the settings of
+    # a service in HKLM\SYSTEM, which WOW64 does not redirect: the x86 es.dll made EventSystem's ServiceDll
+    # SysWOW64\es.dll, which the 64-bit svchost cannot load (7023, error 193; event 4609 0x80080005 for every client of
+    # COM+ events, card 29 and the user's board, 2026-12-19); imapi.exe and tlntsvr.exe their services' ImagePath,
+    # the IAS DLLs RemoteAccess\Policy's ProductDir, msiexec and es.dll event log message files. XP x64 has Server
+    # 2003's x86 builds of these, which skip the service settings under WOW64 (IsWow64Process); the end state is
+    # the same when the native registration comes last. The lines are the native ones of syssetup.inf itself.)
+    REREG="es.dll imapi.exe tlntsvr.exe msiexec.exe iassvcs.dll iasacct.dll iasads.dll iashlpr.dll iasnap.dll iaspolcy.dll iasrad.dll iassam.dll iassdo.dll"
+    for f in $REREG; do
+        n=$(tr -d '\r' < $O/syssetup.inf | grep -i -m1 "^11,,${f//./\\.},")
+        [ -n "$n" ] || { echo "make-xptxtsetup: no native registration of $f in syssetup.inf to repeat"; exit 1; }
+        printf "%s\r\n" "$n"
+    done > $X/rereg.txt
     cat $X/sysx86.reg >> $O/syssetup.inf
-    echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist)"
+    { printf "\r\n[OleControlDlls]\r\n"; cat $X/rereg.txt; } >> $O/syssetup.inf
+    echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist), then $(wc -l < $X/rereg.txt) native ones again"
 fi
