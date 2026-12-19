@@ -27,6 +27,9 @@ b = open(sys.argv[1], "rb").read(512)
 if b[:4] != b"regf": print(sys.argv[2], "not a hive"); sys.exit()
 s1, s2 = struct.unpack_from("<II", b, 4)
 print(sys.argv[2], "seq", s1, s2, "DIRTY" if s1 != s2 else "clean")' $o "$f" >> $T/hives-ph$n.txt
+    # (PIINST_KEEP=1: the software hive of each phase kept as tmp/pi4/software-phN, to follow a key through setup:
+    # the x86 registrations of the 32-bit view were gone at the desktop of card 31, 2026-12-19)
+    case $f in */software) [ "${PIINST_KEEP:-0}" = 1 ] && cp $o $T/software-ph$n ;; esac
   done
   rm -f $T/hive.tmp; grep DIRTY $T/hives-ph$n.txt | sed "s/^/piinst: after phase $n: /"
 }
