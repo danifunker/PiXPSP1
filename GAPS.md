@@ -4165,6 +4165,8 @@ code 0 and no message (RunUI's error is not reported).
 Also seen: rb-cli wrote a 659-byte file onto the NTFS volume that Windows (and rb-cli) could not read ("corrupt
 and unreadable, run Chkdsk"); files of 167 and 421 bytes and of 4 KB and more were fine. To be reported to rb-cli;
 pad small test files to more than 4 KB meanwhile.
+Resolved 2026-12-19: rb-cli rebuilt from rusty-backup main (full NTFS support); a 659-byte and a 300-byte file
+written to an installed volume read back identical and its fsck passes. The padding is no longer needed.
 
 ## ARM64: Office 2003 setup (2026-12-19, open)
 
