@@ -418,7 +418,9 @@ static HRESULT WshExec_create(BSTR command, IWshExec **ret)
 
     if (SUCCEEDED(hr))
     {
-        if (!CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &si, &object->info))
+        /* PiXP: the handles are inherited, else Windows gives the child none of STARTUPINFO's std handles: it wrote
+         * nowhere and StdOut.ReadAll met the end at once (card 29, WINE-PARITY.md step 3) */
+        if (!CreateProcessW(NULL, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &object->info))
             hr = HRESULT_FROM_WIN32(GetLastError());
     }
 

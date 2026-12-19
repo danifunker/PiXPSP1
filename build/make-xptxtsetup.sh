@@ -336,6 +336,9 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # "regsvr32 /s C:\windows\system32\cmdlib.wsc" on card 29, where Windows is D:\WINDOWS. Written back as the
     # directory id of SysWOW64, which setupapi expands on the machine.)
     tr -d '\r' < $X/sysx86.reg | sed 's/[Cc]:\\[Ww][Ii][Nn][Dd][Oo][Ww][Ss]\\[Ss][Yy][Ss][Tt][Ee][Mm]32/%16425%/g' | while IFS= read -r l; do
+        # (not imapi.exe: the IMAPI service is left out of the port (GAPS.md, no CD burning); its x86 registration made
+        # an IMAPIService of SysWOW64\imapi.exe, where XP x64's is the 64-bit one)
+        case $l in 16425,,imapi.exe,*) echo "imapi.exe (service left out)" >> $X/dropped.txt; continue ;; esac
         case $l in 16425,*) d=$(echo "$l" | cut -d, -f2 | tr "A-Z\\\\" "a-z/"); f=$(echo "$l" | cut -d, -f3 | tr A-Z a-z); [ -z "$d" ] || f=$d/$f; grep -qxF "$f" $X/x86files.txt || { echo "$f" >> $X/dropped.txt; continue; } ;; esac
         printf "%s\r\n" "$l"
     done > $X/sysx86.kept
@@ -345,11 +348,11 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # (the native registration again, after the x86 one, of the files whose x86 build of XP SP1 writes the settings of
     # a service in HKLM\SYSTEM, which WOW64 does not redirect: the x86 es.dll made EventSystem's ServiceDll
     # SysWOW64\es.dll, which the 64-bit svchost cannot load (7023, error 193; event 4609 0x80080005 for every client of
-    # COM+ events, card 29 and the user's board, 2026-12-19); imapi.exe and tlntsvr.exe their services' ImagePath,
+    # COM+ events, card 29 and the user's board, 2026-12-19); tlntsvr.exe its service's ImagePath (imapi.exe's x86 registration is left out above),
     # the IAS DLLs RemoteAccess\Policy's ProductDir, msiexec and es.dll event log message files. XP x64 has Server
     # 2003's x86 builds of these, which skip the service settings under WOW64 (IsWow64Process); the end state is
     # the same when the native registration comes last. The lines are the native ones of syssetup.inf itself.)
-    REREG="es.dll imapi.exe tlntsvr.exe msiexec.exe iassvcs.dll iasacct.dll iasads.dll iashlpr.dll iasnap.dll iaspolcy.dll iasrad.dll iassam.dll iassdo.dll"
+    REREG="es.dll tlntsvr.exe msiexec.exe iassvcs.dll iasacct.dll iasads.dll iashlpr.dll iasnap.dll iaspolcy.dll iasrad.dll iassam.dll iassdo.dll"
     for f in $REREG; do
         n=$(tr -d '\r' < $O/syssetup.inf | grep -i -m1 "^11,,${f//./\\.},")
         [ -n "$n" ] || { echo "make-xptxtsetup: no native registration of $f in syssetup.inf to repeat"; exit 1; }
