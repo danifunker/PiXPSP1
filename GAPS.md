@@ -4165,3 +4165,19 @@ code 0 and no message (RunUI's error is not reported).
 Also seen: rb-cli wrote a 659-byte file onto the NTFS volume that Windows (and rb-cli) could not read ("corrupt
 and unreadable, run Chkdsk"); files of 167 and 421 bytes and of 4 KB and more were fine. To be reported to rb-cli;
 pad small test files to more than 4 KB meanwhile.
+
+## ARM64: x86 programs cannot call 64-bit COM servers; Office 2003 setup stops (2026-12-19, open)
+
+Office Professional Enterprise 2003 from its ISO (mounted with WinCDEmu, card 29): SETUP.EXE runs, starts the x86
+msiexec, and stops with "The Windows Installer Service could not be accessed" (exit 1601). Verbose logs:
+- x86 msiexec (SysWOW64): `Failed to connect to server. Error: 0x800706BA` (RPC server unavailable), with or without
+  the MSIServer service running. COM activation itself is not the failure (the service starts when the native client
+  asks); the x86 client does not get through to the 64-bit server's endpoint. WOW64's thunking of local RPC/LPC is
+  the place to look.
+- native msiexec: the service starts and runs the install, which fails in the custom action SetOfficeProps with
+  Error 1719. Office's custom actions are x86 DLLs, run in an x86 process that calls back to the 64-bit service:
+  the same failure.
+- x86 cscript.exe (SysWOW64, XP SP1's) exits without any output, before the first line of its script; 64-bit cscript
+  runs the same script, WMI included. To be traced.
+Fixed on the way: the COM+ Event System (event 4609 / 7023 error 193) and the services the x86 registrations took
+over (36c23283, c428d7f6; scripts/runtime/pixp-fix-wow64-services.cmd repairs cards 28-30).
