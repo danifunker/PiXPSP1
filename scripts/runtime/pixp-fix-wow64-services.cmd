@@ -6,7 +6,7 @@ rem administrator, from a 64-bit command prompt. Then registers CmdLib (eventque
 rem which needs the scrobj.dll of 2026-12-19 or later. Cards from card 31 on do this in setup.
 echo Re-registering the 64-bit service DLLs...
 regsvr32 /s %windir%\system32\es.dll
-%windir%\system32\imapi.exe /regserver
+if exist %windir%\system32\imapi.exe %windir%\system32\imapi.exe /regserver
 %windir%\system32\tlntsvr.exe /Service
 %windir%\system32\msiexec.exe /regserver /q
 for %%f in (iassvcs iasacct iasads iashlpr iasnap iaspolcy iasrad iassam iassdo) do regsvr32 /s %windir%\system32\%%f.dll
