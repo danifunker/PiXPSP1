@@ -1,0 +1,24 @@
+--- a/hw/arm/bcm2838_peripherals.c
++++ b/hw/arm/bcm2838_peripherals.c
+@@ -20,6 +20,12 @@
+ 
+ /* Capabilities for SD controller: no DMA, high-speed, default clocks etc. */
+ #define BCM2835_SDHC_CAPAREG 0x52134b4
++/*
++ * The EMMC2 of the BCM2711 is an SDHCI 3.0 controller that has DMA (Linux: "using ADMA"), unlike
++ * the BCM2835's EMMC whose capabilities the model gave it: the same with ADMA2 Support (bit 19) and
++ * SDMA Support (bit 22), without which the model clears the DMA enable bit of every transfer.
++ */
++#define BCM2711_EMMC2_CAPAREG (BCM2835_SDHC_CAPAREG | (1 << 19) | (1 << 22))
+ 
+ static void bcm2838_peripherals_init(Object *obj)
+ {
+@@ -83,7 +89,7 @@
+     object_property_set_uint(OBJECT(&s->emmc2), "sd-spec-version", 3,
+                              &error_abort);
+     object_property_set_uint(OBJECT(&s->emmc2), "capareg",
+-                             BCM2835_SDHC_CAPAREG, &error_abort);
++                             BCM2711_EMMC2_CAPAREG, &error_abort);
+     object_property_set_bool(OBJECT(&s->emmc2), "pending-insert-quirk", true,
+                              &error_abort);
+     if (!sysbus_realize(SYS_BUS_DEVICE(&s->emmc2), errp)) {

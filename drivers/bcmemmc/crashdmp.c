@@ -188,6 +188,30 @@ BcmEmmcLoadOption(
 // not a real one.
 //
 
+//
+// What the EMMC2 of ARM64 runs with this boot (bcmemmc.c, BCMEMMC_FAST), under the driver's service
+// key, for a board's speed test to show: SdClockMHz 25 or 50, SdDmaState 0 for ADMA2 (otherwise why
+// not: 1 no ADMA2, 2 an unknown board, 3 and 4 a read of the check failed, 5 the check's reads differ,
+// 7 the load option SDPIO), SdBoardRevision, SdBusBase. Written as the driver starts: a transfer that
+// fails later, after which the boot goes on by programmed I/O, is told by the trace only (SDTRACE).
+//
+
+#define SERVICE_PATH        L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\bcmemmc"
+
+VOID
+BcmEmmcReport(
+    IN ULONG ClockMHz,
+    IN ULONG DmaState,
+    IN ULONG BoardRevision,
+    IN ULONG BusBase
+    )
+{
+    WriteValue(SERVICE_PATH, L"SdClockMHz", REG_DWORD, &ClockMHz, sizeof(ULONG));
+    WriteValue(SERVICE_PATH, L"SdDmaState", REG_DWORD, &DmaState, sizeof(ULONG));
+    WriteValue(SERVICE_PATH, L"SdBoardRevision", REG_DWORD, &BoardRevision, sizeof(ULONG));
+    WriteValue(SERVICE_PATH, L"SdBusBase", REG_DWORD, &BusBase, sizeof(ULONG));
+}
+
 #define AUDIO_PATH          L"\\Registry\\Machine\\Hardware\\Description\\System\\MultifunctionAdapter\\0\\AudioController\\0"
 #define AUDIO_DATA_SIZE     24
 #define AUDIO_FLAGS_OFFSET  20

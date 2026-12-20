@@ -4246,3 +4246,27 @@ Update, same day: fixed on the way to the product key page.
     by PendingFileRenameOperations at the next restart, ntdll also into dllcache) and ODBCX86.CMD; both tried on
     the rig: the files replaced at the restart, the drivers registered, Word started.
   The user's board with card 31 showed no Registry Recovery notice.
+
+## The SD card on the Pi 4: High Speed, DMA, larger transfers (2026-12-20)
+
+The user's card (>30 MB/s writes, 90 MB/s reads on a PC) gave 2-3 MB/s under XP: bcmemmc ran the EMMC2 at
+25 MHz and moved every 512-byte block by the processor on its own interrupt, 64 KB per command. Now, ARM64
+only (BCMEMMC_FAST), on the EMMC2, not in the crash dump copy:
+  - High Speed: CMD6 asks for and switches to function 1 of group 1, then the controller's high speed timing
+    and 50 MHz. Load option /SDNOHS keeps 25 MHz; a failed transfer at 50 MHz drops the boot to 25 MHz.
+  - ADMA2: a descriptor table in the uncached extension, page runs from MmGetPhysicalAddress, the buffer
+    written back (HalFlushDcacheRange) before and, for a read, taken out of the caches again after
+    (IoFlushAdapterBuffers of the HAL does nothing). Only buffers aligned to a cache line, below 1 GB.
+    Bus address by the board revision: Pi 4B 1.1/1.2 (B0) +0xC0000000, Pi 4B 1.4+, 400, CM4 (C0) 1:1;
+    another board, no DMA. A check at start-up reads sector 0 by programmed I/O and by DMA and compares;
+    a transfer that fails turns DMA off for the boot. Load option /SDPIO turns it off.
+  - 256 KB per command, ACMD23 before a write of several blocks.
+  - The mode chosen goes to Services\bcmemmc (SdClockMHz, SdDmaState, SdBoardRevision, SdBusBase).
+  - A read left half done (the controller holds the card's clock with a block in its buffer) is drained
+    before giving up: without it a failed DMA check in QEMU left every later read failing (STOP 0x7B).
+Tried in QEMU's raspi4b with the card on the EMMC2 (PI4_EMMC2=1): the failed check (as the model was: no
+DMA) boots; with DMA (build/qemu/raspi4b-emmc2-adma.patch: the model now reports ADMA2 and SDMA, as the
+BCM2711 does) 50 MHz and ADMA2, a 410 MB copy and compare without a difference. Not on a board yet: the
+speed, the B0 bus address and the cache maintenance only show there. Update for an installed card:
+pixp-build/pi-update/sdfast-arm64 (INSTALL.CMD, SPEEDTEST.CMD). Not done: UHS-I (1.8 V, tuning), and the
+32-bit port.

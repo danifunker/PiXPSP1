@@ -4,6 +4,8 @@ tests expect (aarch64, slirp) and build; checked 2026-12-17 from an unchanged 11
 
 hcd-dwc2-chdis.patch    DWC2: a disabled channel drops its transfer (it wrote to memory the guest had
                         released).
+raspi4b-emmc2-adma.patch raspi4b: the EMMC2 has ADMA2 and SDMA (capabilities bits 19, 22), as the BCM2711's does; the model
+                        gave it the BCM2835 EMMC's capabilities, without DMA. For bcmemmc's DMA path (2026-12-20).
 raspi4b-pcie.patch      raspi4b: the PCI Express root complex of the BCM2711 and, unless -nodefaults, a
 bcm2711_pcie.c          USB 3 host behind it (nec-usb-xhci with the id vl805, where the board has a VL805).
                         bcm2711_pcie.c is a new file: copy it to hw/arm/. A keyboard goes on the host with

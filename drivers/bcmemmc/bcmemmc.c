@@ -89,6 +89,7 @@ Environment:
 #define SD_DATA_WRITE       0x00002000
 #define SD_DATA_MULTIPLE    0x00004000
 #define SD_APP              0x00008000
+#define SD_DATA_DMA         0x00010000
 
 #define CMD(n)              (n)
 #define APP                 SD_APP
@@ -117,11 +118,21 @@ Environment:
 #define INTERRUPT           0x30
 #define IRPT_MASK           0x34
 #define IRPT_EN             0x38
+#define CAPABILITIES        0x40
+#define ADMA_ERROR          0x54
+#define ADMA_ADDRESS        0x58
+#define ADMA_ADDRESS_HIGH   0x5C
 
 #define STATUS_CMD_INHIBIT  0x00000001
 #define STATUS_DAT_INHIBIT  0x00000002
 
 #define C0_HCTL_DWIDTH      0x00000002
+#define C0_HCTL_HS_EN       0x00000004
+#define C0_DMA_ADMA2_32     0x00000010
+#define C0_DMA_MASK         0x00000018
+
+#define CAP_ADMA2           0x00080000
+#define CAP_HIGH_SPEED      0x00200000
 #define C0_POWER_330        0x00000F00
 
 #define C1_CLK_INTLEN       0x00000001
@@ -137,8 +148,10 @@ Environment:
 #define INT_WRITE_RDY       0x00000010
 #define INT_READ_RDY        0x00000020
 #define INT_ERR             0x00008000
-#define INT_ERRORS          0x017F0000
+#define INT_ERRORS          0x037F0000      // and the ADMA error (bit 25), reserved on the EMMC
+#define INT_ADMA_ERROR      0x02000000
 
+#define TM_DMA_EN           0x00000001
 #define TM_BLKCNT_EN        0x00000002
 #define TM_AUTO_CMD12       0x00000004
 #define TM_DAT_DIR_READ     0x00000010
@@ -283,6 +296,7 @@ typedef struct _DMA_CONTROL_BLOCK {
 #define TAG_GET_CLOCK_RATE  0x00030002
 #define TAG_GET_MAX_CLOCK_RATE 0x00030004
 #define TAG_GET_DMA_CHANNELS 0x00060001
+#define TAG_GET_BOARD_REVISION 0x00010002
 #define DMA_CHANNELS_DEFAULT 0x7F35
 #define DMA_CHANNEL_SOUND   5
 #define CLOCK_EMMC          1
@@ -299,6 +313,29 @@ typedef struct _DMA_CONTROL_BLOCK {
 #define MAXIMUM_TRANSFER    0x10000
 #define TRANSFER_PAGES      (MAXIMUM_TRANSFER / 0x1000)
 #define TIMEOUT_US          1000000
+
+//
+// ARM64, the EMMC2 of a BCM2711 (PiXPSP1, 2026-12-20; the user's card read
+// 2-3 MB/s): High Speed (50 MHz, CMD6), the blocks moved by the controller's
+// own DMA (ADMA2) and transfers of 256 KB, with ACMD23 before a write of
+// several blocks. Not in the copy of the driver that writes a crash dump,
+// nor with the load option SDPIO (DMA) or SDNOHS (High Speed).
+//
+
+#if defined(_ARM64_)
+#define BCMEMMC_FAST        1
+#endif
+
+#define HIGH_SPEED_CLOCK    50000000
+#define FAST_TRANSFER       0x40000
+#define FAST_PAGES          (FAST_TRANSFER / 0x1000)
+#define ADMA_DESCRIPTORS    (FAST_PAGES + 2)
+#define ADMA_VALID          0x00000001
+#define ADMA_END            0x00000002
+#define ADMA_TRAN           0x00000020
+#define ADMA_MAX_LENGTH     0x8000
+#define ADMA_MEMORY_LIMIT   0x40000000
+#define CACHE_LINE          64
 #define BLOCK_TIMEOUT_US    100000
 
 //
@@ -318,7 +355,9 @@ typedef struct _DMA_CONTROL_BLOCK {
 #define UNCACHED_PROPERTY   0
 #define UNCACHED_CONFIG     32
 #define UNCACHED_BLOCKS     64
-#define UNCACHED_SIZE       (UNCACHED_BLOCKS + DMA_CONTROL_BLOCKS * sizeof(DMA_CONTROL_BLOCK))
+#define UNCACHED_ADMA       ((UNCACHED_BLOCKS + DMA_CONTROL_BLOCKS * sizeof(DMA_CONTROL_BLOCK) + 31) & ~31)
+#define UNCACHED_SCRATCH    ((UNCACHED_ADMA + ADMA_DESCRIPTORS * 8 + 63) & ~63)
+#define UNCACHED_SIZE       (UNCACHED_SCRATCH + SECTOR_SIZE)
 
 typedef struct _HW_DEVICE_EXTENSION {
     PULONG Registers;
@@ -350,6 +389,18 @@ typedef struct _HW_DEVICE_EXTENSION {
     ULONG DmaLastBlock;
     BOOLEAN DmaEnabled;
     BOOLEAN DmaActive;
+    BOOLEAN Emmc2;
+    BOOLEAN HighSpeed;
+    BOOLEAN Adma;
+    BOOLEAN AdmaActive;
+    ULONG AdmaBusBase;
+    ULONG UncachedPhysical;
+    PULONG AdmaTable;
+    PULONG Scratch;
+    PUCHAR AdmaBuffer;
+    ULONG AdmaBytes;
+    ULONG AdmaState;
+    ULONG BoardRevision;
     ULONG Bounce[SECTOR_ULONGS];
 } HW_DEVICE_EXTENSION, *PHW_DEVICE_EXTENSION;
 
@@ -367,6 +418,24 @@ BcmEmmcResetBus(
 //
 
 static BOOLEAN BcmEmmcDma = FALSE;
+static BOOLEAN BcmEmmcNoAdma = FALSE;
+static BOOLEAN BcmEmmcNoHighSpeed = FALSE;
+
+#if defined(BCMEMMC_FAST)
+
+//
+// The kernel's physical address of a page, and the HAL's flush of a range
+// from the data caches (DC CIVAC and a barrier): a buffer the controller
+// moves by DMA is written back before the transfer and, for a read, taken
+// out of the caches again after it, since the processor may have brought
+// lines of it back in meanwhile (the HAL's IoFlushAdapterBuffers does
+// nothing).
+//
+
+__declspec(dllimport) PHYSICAL_ADDRESS MmGetPhysicalAddress(IN PVOID BaseAddress);
+__declspec(dllimport) VOID HalFlushDcacheRange(IN PVOID BaseAddress, IN ULONG Length);
+
+#endif
 
 //
 // The trace of the steps (crashdmp.c: load option SDTRACE).
@@ -374,6 +443,7 @@ static BOOLEAN BcmEmmcDma = FALSE;
 
 extern BOOLEAN BcmEmmcTracing;
 VOID BcmEmmcTraceStart(VOID);
+VOID BcmEmmcReport(ULONG ClockMHz, ULONG DmaState, ULONG BoardRevision, ULONG BusBase);
 
 //
 // What a start that failed stops the system with (crashdmp.c, BcmEmmcFail):
@@ -398,7 +468,7 @@ static ULONG BcmEmmcStage;
 // not written anew shows the old one).
 //
 
-#define BCMEMMC_DIAGNOSTIC 10
+#define BCMEMMC_DIAGNOSTIC 11
 
 static ULONG BcmEmmcMailboxFault;
 static ULONG BcmEmmcMailboxStray;
@@ -697,6 +767,10 @@ EmmcCommand(
         if ((Command & SD_DATA_MULTIPLE) != 0) {
             Cmdtm |= TM_MULTI_BLOCK | TM_BLKCNT_EN | TM_AUTO_CMD12;
         }
+
+        if ((Command & SD_DATA_DMA) != 0) {
+            Cmdtm |= TM_DMA_EN;
+        }
     }
 
     if ((Cmdtm & (CMD_ISDATA | RSP_48_BUSY)) != 0) {
@@ -746,6 +820,301 @@ EmmcSetBusWidth(
     EmmcWrite(DeviceExtension, CONTROL0,
               Bits == 4 ? Control | C0_HCTL_DWIDTH : Control & ~C0_HCTL_DWIDTH);
 }
+
+#if defined(BCMEMMC_FAST)
+
+//
+// End a read that stopped half way: the controller stops the card's clock
+// while its buffer holds a block nobody read, and the card stays in the
+// middle of sending it, refusing every command after (a failed check by DMA
+// in QEMU left every later read failing: STOP 0x7B). The blocks waiting are
+// read out and thrown away, then the lines are reset.
+//
+
+static VOID
+EmmcDrain(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Block;
+    ULONG Word;
+
+    for (Block = 0; Block < 4; Block += 1) {
+        if ((HostRead(DeviceExtension, INTERRUPT) & INT_READ_RDY) == 0) {
+            ScsiPortStallExecution(100);
+            if ((HostRead(DeviceExtension, INTERRUPT) & INT_READ_RDY) == 0) {
+                break;
+            }
+        }
+
+        EmmcWrite(DeviceExtension, INTERRUPT, INT_READ_RDY);
+        for (Word = 0; Word < SECTOR_ULONGS; Word += 1) {
+            HostRead(DeviceExtension, DATA);
+        }
+    }
+
+    EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+    EmmcResetLines(DeviceExtension, C1_SRST_CMD | C1_SRST_DATA);
+}
+
+//
+// A command that reads one short block (Bytes, a multiple of four) by
+// programmed I/O, polled: CMD6's status, and the block the DMA check
+// compares with. The interrupts are off then (FindAdapter).
+//
+
+static BOOLEAN
+EmmcReadPolled(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Index,
+    IN ULONG Argument,
+    IN ULONG Bytes,
+    OUT PULONG Buffer
+    )
+{
+    ULONG Word;
+
+    if (!HostWait(DeviceExtension, STATUS, STATUS_CMD_INHIBIT | STATUS_DAT_INHIBIT, 0)) {
+        return FALSE;
+    }
+
+    EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+    EmmcWrite(DeviceExtension, BLKSIZECNT, (1 << 16) | Bytes);
+    EmmcWrite(DeviceExtension, ARG1, Argument);
+    EmmcWrite(DeviceExtension, CMDTM, (Index << 24) | RSP_48 | CMD_CRCCHK | CMD_IXCHK | CMD_ISDATA | TM_DAT_DIR_READ);
+    if (!HostWait(DeviceExtension, INTERRUPT, INT_CMD_DONE | INT_ERR, INT_CMD_DONE) ||
+        !HostWait(DeviceExtension, INTERRUPT, INT_READ_RDY | INT_ERR, INT_READ_RDY)) {
+        goto Failed;
+    }
+
+    for (Word = 0; Word < Bytes / sizeof(ULONG); Word += 1) {
+        Buffer[Word] = HostRead(DeviceExtension, DATA);
+    }
+
+    if (!HostWait(DeviceExtension, INTERRUPT, INT_DATA_DONE | INT_ERR, INT_DATA_DONE)) {
+        goto Failed;
+    }
+
+    EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+    return TRUE;
+
+Failed:
+    TRACE(("polled CMD%lu (%08lx) failed: interrupt %08lx status %08lx", Index, Argument,
+           HostRead(DeviceExtension, INTERRUPT), HostRead(DeviceExtension, STATUS)));
+    EmmcDrain(DeviceExtension);
+    return FALSE;
+}
+
+//
+// High Speed (SD physical layer 1.10, CMD6): ask whether the card has
+// function 1 of group 1, switch to it, and run the bus at 50 MHz with the
+// controller's high speed timing. The 512-bit status comes most significant
+// byte first: bits 415:400 (bytes 12 and 13) the functions group 1 has,
+// bits 379:376 (the low half of byte 16) the function it is now in. On any
+// failure the card stays at the default speed, 25 MHz.
+//
+
+static VOID
+EmmcSetHighSpeed(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Status[16];
+    PUCHAR Bytes = (PUCHAR)Status;
+
+    if (!DeviceExtension->Emmc2 || BcmEmmcNoHighSpeed ||
+        (HostRead(DeviceExtension, CAPABILITIES) & CAP_HIGH_SPEED) == 0) {
+        return;
+    }
+
+    if (!EmmcReadPolled(DeviceExtension, 6, 0x00FFFFF1, sizeof(Status), Status) || (Bytes[13] & 0x02) == 0) {
+        TRACE(("high speed: not offered (%02x)", Bytes[13]));
+        return;
+    }
+
+    if (!EmmcReadPolled(DeviceExtension, 6, 0x80FFFFF1, sizeof(Status), Status) || (Bytes[16] & 0x0F) != 1) {
+        TRACE(("high speed: switch failed (%02x)", Bytes[16]));
+        return;
+    }
+
+    ScsiPortStallExecution(10);
+    EmmcWrite(DeviceExtension, CONTROL0, HostRead(DeviceExtension, CONTROL0) | C0_HCTL_HS_EN);
+    if (!EmmcSetClock(DeviceExtension, HIGH_SPEED_CLOCK)) {
+        EmmcWrite(DeviceExtension, CONTROL0, HostRead(DeviceExtension, CONTROL0) & ~C0_HCTL_HS_EN);
+        EmmcSetClock(DeviceExtension, TRANSFER_CLOCK);
+        return;
+    }
+
+    DeviceExtension->HighSpeed = TRUE;
+}
+
+//
+// The bus address the EMMC2 has for physical memory: on a BCM2711 of the
+// B0 stepping the VideoCore's view, 0xC0000000 above it (Linux: dma-ranges
+// of emmc2bus); on the C0 stepping the physical address itself (the firmware
+// changes those dma-ranges). The stepping by the board revision: a Pi 4B of
+// revisions 1.1 and 1.2 is a B0, of 1.4 and later, a Pi 400 and a Compute
+// Module 4 C0. Any other board, or no answer, and no DMA.
+//
+
+static BOOLEAN
+EmmcAdmaBusBase(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    OUT PULONG Base
+    )
+{
+    ULONG Revision = HostProperty(DeviceExtension, TAG_GET_BOARD_REVISION, 0, 0);
+    ULONG Type = (Revision >> 4) & 0xFF;
+    ULONG Step = Revision & 0xF;
+
+    DeviceExtension->BoardRevision = Revision;
+    if ((Revision & (1 << 23)) == 0) {
+        return FALSE;
+    }
+
+    if (Type == 0x11 && Step <= 2) {
+        *Base = 0xC0000000;
+        return TRUE;
+    }
+
+    if ((Type == 0x11 && Step >= 4) || Type == 0x13 || Type == 0x14) {
+        *Base = 0;
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+//
+// Describe Bytes of Buffer in the ADMA2 table: a descriptor for each run of
+// physically contiguous pages, at most ADMA_MAX_LENGTH each. FALSE (the
+// transfer then moves by programmed I/O) for memory the EMMC2 cannot reach.
+//
+
+static BOOLEAN
+EmmcBuildAdma(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN PUCHAR Buffer,
+    IN ULONG Bytes
+    )
+{
+    PULONG Table = DeviceExtension->AdmaTable;
+    ULONG Count = 0;
+    ULONG RunStart = 0;
+    ULONG RunLength = 0;
+    ULONG Physical;
+    ULONG Length;
+    ULONGLONG Address;
+
+    while (Bytes != 0) {
+        Address = (ULONGLONG)MmGetPhysicalAddress(Buffer).QuadPart;
+        Length = 0x1000 - ((ULONG)(ULONG_PTR)Buffer & 0xFFF);
+        if (Length > Bytes) {
+            Length = Bytes;
+        }
+
+        if (Address == 0 || Address + Length > ADMA_MEMORY_LIMIT) {
+            return FALSE;
+        }
+
+        Physical = (ULONG)Address;
+        if (RunLength != 0 && Physical == RunStart + RunLength && RunLength + Length <= ADMA_MAX_LENGTH) {
+            RunLength += Length;
+        } else {
+            if (RunLength != 0) {
+                if (Count + 1 >= ADMA_DESCRIPTORS) {
+                    return FALSE;
+                }
+
+                ScsiPortWriteRegisterUlong(&Table[2 * Count], (RunLength << 16) | ADMA_TRAN | ADMA_VALID);
+                ScsiPortWriteRegisterUlong(&Table[2 * Count + 1], DeviceExtension->AdmaBusBase + RunStart);
+                Count += 1;
+            }
+
+            RunStart = Physical;
+            RunLength = Length;
+        }
+
+        Buffer += Length;
+        Bytes -= Length;
+    }
+
+    if (RunLength == 0 || Count >= ADMA_DESCRIPTORS) {
+        return FALSE;
+    }
+
+    ScsiPortWriteRegisterUlong(&Table[2 * Count], (RunLength << 16) | ADMA_TRAN | ADMA_END | ADMA_VALID);
+    ScsiPortWriteRegisterUlong(&Table[2 * Count + 1], DeviceExtension->AdmaBusBase + RunStart);
+    return TRUE;
+}
+
+//
+// Whether the EMMC2's DMA reaches memory as the bus address says: sector 0
+// read by programmed I/O, then by ADMA2 into the uncached extension, the two
+// compared. Only then are transfers moved by DMA (AdmaState says why not:
+// 1 no ADMA2, 2 an unknown board, 3 the read by programmed I/O failed, 4
+// the read by DMA failed, 5 they differ).
+//
+
+static VOID
+EmmcCheckAdma(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    PULONG Scratch = DeviceExtension->Scratch;
+    ULONG Physical = DeviceExtension->UncachedPhysical + UNCACHED_SCRATCH;
+    ULONG Index;
+
+    DeviceExtension->Adma = FALSE;
+    if ((HostRead(DeviceExtension, CAPABILITIES) & CAP_ADMA2) == 0) {
+        DeviceExtension->AdmaState = 1;
+        return;
+    }
+
+    if (!EmmcAdmaBusBase(DeviceExtension, &DeviceExtension->AdmaBusBase) ||
+        Physical + SECTOR_SIZE > ADMA_MEMORY_LIMIT) {
+        DeviceExtension->AdmaState = 2;
+        return;
+    }
+
+    if (!EmmcReadPolled(DeviceExtension, 17, 0, SECTOR_SIZE, DeviceExtension->Bounce)) {
+        DeviceExtension->AdmaState = 3;
+        return;
+    }
+
+    for (Index = 0; Index < SECTOR_ULONGS; Index += 1) {
+        ScsiPortWriteRegisterUlong(&Scratch[Index], 0xA5A5A5A5 ^ DeviceExtension->Bounce[Index]);
+    }
+
+    ScsiPortWriteRegisterUlong(&DeviceExtension->AdmaTable[0], (SECTOR_SIZE << 16) | ADMA_TRAN | ADMA_END | ADMA_VALID);
+    ScsiPortWriteRegisterUlong(&DeviceExtension->AdmaTable[1], DeviceExtension->AdmaBusBase + Physical);
+    HalFlushDcacheRange(DeviceExtension->AdmaTable, 8);
+    EmmcWrite(DeviceExtension, CONTROL0, (HostRead(DeviceExtension, CONTROL0) & ~C0_DMA_MASK) | C0_DMA_ADMA2_32);
+    EmmcWrite(DeviceExtension, ADMA_ADDRESS, DeviceExtension->AdmaBusBase + DeviceExtension->UncachedPhysical + UNCACHED_ADMA);
+    EmmcWrite(DeviceExtension, ADMA_ADDRESS_HIGH, 0);
+    if (!EmmcCommand(DeviceExtension, CMD(17) | R1 | SD_DATA_READ | SD_DATA_DMA, 0, 1) ||
+        !HostWait(DeviceExtension, INTERRUPT, INT_DATA_DONE | INT_ERR, INT_DATA_DONE)) {
+        TRACE(("ADMA check: the read failed: interrupt %08lx status %08lx ADMA %08lx", HostRead(DeviceExtension, INTERRUPT),
+               HostRead(DeviceExtension, STATUS), HostRead(DeviceExtension, ADMA_ERROR)));
+        EmmcDrain(DeviceExtension);
+        EmmcWrite(DeviceExtension, CONTROL0, HostRead(DeviceExtension, CONTROL0) & ~C0_DMA_MASK);
+        DeviceExtension->AdmaState = 4;
+        return;
+    }
+
+    EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+    for (Index = 0; Index < SECTOR_ULONGS; Index += 1) {
+        if (ScsiPortReadRegisterUlong(&Scratch[Index]) != DeviceExtension->Bounce[Index]) {
+            EmmcWrite(DeviceExtension, CONTROL0, HostRead(DeviceExtension, CONTROL0) & ~C0_DMA_MASK);
+            DeviceExtension->AdmaState = 5;
+            return;
+        }
+    }
+
+    DeviceExtension->Adma = TRUE;
+}
+
+#endif
 
 //
 // The SDHOST.
@@ -1422,6 +1791,11 @@ HostInitializeCard(
 
     if (HostCommand(DeviceExtension, APP | CMD(6) | R1, 2, 0)) {
         HostSetBusWidth(DeviceExtension, 4);
+#if defined(BCMEMMC_FAST)
+        if (!DeviceExtension->Sdhost) {
+            EmmcSetHighSpeed(DeviceExtension);
+        }
+#endif
     }
 
     if (!DeviceExtension->HighCapacity &&
@@ -1503,6 +1877,34 @@ HostReadWrite(
     DeviceExtension->BlocksLeft = Count;
     DeviceExtension->Read = Read;
     DeviceExtension->Stopping = FALSE;
+
+#if defined(BCMEMMC_FAST)
+    //
+    // The EMMC2: a write of several blocks says their number first (ACMD23,
+    // so the card can erase ahead); a buffer aligned to a cache line, in
+    // memory the controller reaches, moves by ADMA2, written back from the
+    // caches first, and the request ends on the transfer complete interrupt.
+    //
+
+    if (DeviceExtension->Emmc2 && DeviceExtension->Adma) {
+        if (!Read && Count > 1) {
+            HostCommand(DeviceExtension, APP | CMD(23) | R1, Count, 0);
+        }
+
+        if (((ULONG_PTR)Srb->DataBuffer & (CACHE_LINE - 1)) == 0 &&
+            EmmcBuildAdma(DeviceExtension, Srb->DataBuffer, Count * SECTOR_SIZE)) {
+            HalFlushDcacheRange(Srb->DataBuffer, Count * SECTOR_SIZE);
+            EmmcWrite(DeviceExtension, ADMA_ADDRESS,
+                      DeviceExtension->AdmaBusBase + DeviceExtension->UncachedPhysical + UNCACHED_ADMA);
+            EmmcWrite(DeviceExtension, ADMA_ADDRESS_HIGH, 0);
+            DeviceExtension->AdmaActive = TRUE;
+            DeviceExtension->AdmaBuffer = Srb->DataBuffer;
+            DeviceExtension->AdmaBytes = Count * SECTOR_SIZE;
+            DeviceExtension->BlocksLeft = 0;
+            Command |= SD_DATA_DMA;
+        }
+    }
+#endif
     if (DeviceExtension->Sdhost) {
 
         //
@@ -1527,6 +1929,7 @@ HostReadWrite(
             SdhostRecover(DeviceExtension);
         }
 
+        DeviceExtension->AdmaActive = FALSE;
         DeviceExtension->CurrentSrb = NULL;
         return SRB_STATUS_ERROR;
     }
@@ -1732,6 +2135,34 @@ EmmcInterrupt(
     if ((Status & (INT_ERR | INT_ERRORS)) != 0) {
         EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
         EmmcResetLines(DeviceExtension, C1_SRST_CMD | C1_SRST_DATA);
+
+        //
+        // A transfer by DMA that failed: the rest of this boot moves blocks
+        // by programmed I/O (the class driver tries the request again).
+        //
+
+        if (DeviceExtension->AdmaActive) {
+            TRACE(("ADMA transfer failed (%08lx, ADMA %08lx): programmed I/O from now on", Status,
+                   HostRead(DeviceExtension, ADMA_ERROR)));
+            DeviceExtension->AdmaActive = FALSE;
+            DeviceExtension->Adma = FALSE;
+            DeviceExtension->AdmaState = 6;
+        }
+
+#if defined(BCMEMMC_FAST)
+        //
+        // A transfer at 50 MHz that failed: the rest of this boot runs the
+        // bus at 25 MHz (the card stays in high speed mode, which allows any
+        // clock up to 50 MHz).
+        //
+
+        if (DeviceExtension->HighSpeed) {
+            TRACE(("transfer failed at 50 MHz (%08lx): 25 MHz from now on", Status));
+            DeviceExtension->HighSpeed = FALSE;
+            EmmcSetClock(DeviceExtension, TRANSFER_CLOCK);
+        }
+#endif
+
         DeviceExtension->CurrentSrb = NULL;
         HostComplete(DeviceExtension, Srb, SRB_STATUS_ERROR);
         return TRUE;
@@ -1764,6 +2195,16 @@ EmmcInterrupt(
     }
 
     if ((Status & INT_DATA_DONE) != 0) {
+#if defined(BCMEMMC_FAST)
+        if (DeviceExtension->AdmaActive) {
+            if (DeviceExtension->Read) {
+                HalFlushDcacheRange(DeviceExtension->AdmaBuffer, DeviceExtension->AdmaBytes);
+            }
+
+            DeviceExtension->AdmaActive = FALSE;
+        }
+#endif
+
         DeviceExtension->CurrentSrb = NULL;
         HostComplete(DeviceExtension, Srb,
                      DeviceExtension->BlocksLeft == 0 ? SRB_STATUS_SUCCESS : SRB_STATUS_ERROR);
@@ -1995,6 +2436,7 @@ Return Value:
     } else {
         EmmcResetLines(DeviceExtension, C1_SRST_CMD | C1_SRST_DATA);
         EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+        DeviceExtension->AdmaActive = FALSE;
     }
 
     DeviceExtension->CurrentSrb = NULL;
@@ -2146,6 +2588,9 @@ Return Value:
 
     DeviceExtension->PropertyAddress = ScsiPortConvertPhysicalAddressToUlong(
         ScsiPortGetPhysicalAddress(DeviceExtension, NULL, DeviceExtension->Property, &Length));
+    DeviceExtension->UncachedPhysical = DeviceExtension->PropertyAddress;
+    DeviceExtension->AdmaTable = DeviceExtension->Property + UNCACHED_ADMA / sizeof(ULONG);
+    DeviceExtension->Scratch = DeviceExtension->Property + UNCACHED_SCRATCH / sizeof(ULONG);
 
     //
     // The VideoCore reads it through its bus, which sees memory at 0xC0000000
@@ -2162,6 +2607,9 @@ Return Value:
     DeviceExtension->Sdhost = (BOOLEAN)(Offset == SDHOST_OFFSET);
     DeviceExtension->ClockId = DeviceExtension->Sdhost ? CLOCK_CORE :
                                Offset == EMMC2_OFFSET ? CLOCK_EMMC2 : CLOCK_EMMC;
+#if defined(BCMEMMC_FAST)
+    DeviceExtension->Emmc2 = (BOOLEAN)(Offset == EMMC2_OFFSET && BcmEmmcSystemCopy);
+#endif
 
     //
     // The SDHOST runs from the core clock, which the VideoCore may raise with
@@ -2264,6 +2712,25 @@ Return Value:
                     BcmEmmcFailCommand, BcmEmmcFailInterrupt, BcmEmmcFailStatus);
     }
 
+#if defined(BCMEMMC_FAST)
+    if (DeviceExtension->CardPresent && DeviceExtension->Emmc2) {
+        if (BcmEmmcNoAdma) {
+            DeviceExtension->AdmaState = 7;
+        } else {
+            EmmcCheckAdma(DeviceExtension);
+        }
+
+        ConfigInfo->MaximumTransferLength = FAST_TRANSFER;
+        ConfigInfo->NumberOfPhysicalBreaks = FAST_PAGES;
+        BcmEmmcReport(DeviceExtension->HighSpeed ? 50 : 25, DeviceExtension->Adma ? 0 : DeviceExtension->AdmaState,
+                      DeviceExtension->BoardRevision, DeviceExtension->AdmaBusBase);
+        TRACE(("EMMC2: %s, %s (state %lu, board %08lx, bus base %08lx), transfers of %lu KB",
+               DeviceExtension->HighSpeed ? "high speed 50 MHz" : "default speed 25 MHz",
+               DeviceExtension->Adma ? "ADMA2" : "programmed I/O", DeviceExtension->AdmaState,
+               DeviceExtension->BoardRevision, DeviceExtension->AdmaBusBase, FAST_TRANSFER / 1024));
+    }
+#endif
+
     TRACE(("card %s: %s, %lu sectors, RCA %lx, control0 %08lx control1 %08lx",
            DeviceExtension->CardPresent ? "ready" : "NOT READY", DeviceExtension->HighCapacity ? "SDHC" : "SD",
            DeviceExtension->Sectors, DeviceExtension->Rca, HostRead(DeviceExtension, CONTROL0),
@@ -2332,6 +2799,14 @@ Return Value:
 
         BcmEmmcDma = (BOOLEAN)(!BcmEmmcLoadOption(L"SDPIO") &&
                                (BcmEmmcLoadOption(L"SDDMA") || BcmEmmcEmulated()));
+
+        //
+        // (the EMMC2 of ARM64: SDPIO keeps its blocks to programmed I/O as
+        // well, SDNOHS its card to the default speed)
+        //
+
+        BcmEmmcNoAdma = BcmEmmcLoadOption(L"SDPIO");
+        BcmEmmcNoHighSpeed = BcmEmmcLoadOption(L"SDNOHS");
     }
 
     for (Index = 0; Index < sizeof(HW_INITIALIZATION_DATA); Index += 1) {
