@@ -192,9 +192,9 @@ BcmEmmcLoadOption(
 // What the EMMC2 of ARM64 runs with this boot (bcmemmc.c, BCMEMMC_FAST), under the driver's service
 // key, for a board's speed test to show: SdClockMHz the card's clock; SdDmaState 0 for ADMA2 (otherwise
 // why not: 1 no ADMA2, 2 an unknown board, 3 and 4 a read of the check failed, 5 the check's reads differ,
-// 7 the load option SDPIO); SdUhsMode 1 SDR25, 2 SDR50, 3 SDR104 at 1.8 V, or 0x10 and why not (0x11 not a
-// Pi 4B, 0x12 the controller lacks it, 0x13 the card asked for none, 0x14 the switch to 1.8 V failed, 0x16
-// the load option SDNOUHS); SdBaseClockMHz the controller's; SdBoardRevision, SdBusBase. Written as the
+// 7 the load option SDPIO); SdUhsMode 4 DDR50 or 1 SDR25 at 1.8 V, or 0x10 and why not (0x11 not a Pi 4B,
+// 0x12 the controller lacks it, 0x13 the card asked for none, 0x14 the switch to 1.8 V failed, 0x16 the load
+// option SDNOUHS); SdBaseClockMHz the controller's; SdBoardRevision, SdBusBase. Written as the
 // driver starts: a transfer that fails later, after which the boot goes on more slowly, is told by the
 // trace only (SDTRACE).
 //

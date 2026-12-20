@@ -138,12 +138,13 @@ Environment:
 #define CAP_VOLTAGE_18      0x04000000
 #define CAP2_SDR50          0x00000001
 #define CAP2_SDR104         0x00000002
-#define CAP2_TUNING_SDR50   0x00002000
+#define CAP2_DDR50          0x00000004
 
 #define HC2_UHS_MASK        0x00070000
 #define HC2_UHS_SDR25       0x00010000
 #define HC2_UHS_SDR50       0x00020000
 #define HC2_UHS_SDR104      0x00030000
+#define HC2_UHS_DDR50       0x00040000
 #define HC2_SIGNAL_18       0x00080000
 #define HC2_EXECUTE_TUNING  0x00400000
 #define HC2_SAMPLING_CLOCK  0x00800000
@@ -429,6 +430,7 @@ typedef struct _HW_DEVICE_EXTENSION {
     BOOLEAN UhsBoard;
     BOOLEAN UhsOff;
     BOOLEAN Signal18;
+    BOOLEAN Recover;
     ULONG UhsMode;
     ULONG UhsState;
     ULONG ClockHz;
@@ -1013,13 +1015,13 @@ EmmcSetHighSpeed(
 //
 // UHS-I (SD physical layer 3.01; the user's Pi 4B, 2026-12-20). The card's signals go from 3.3 V to 1.8 V
 // (ACMD41 asks with S18R, the card agrees with S18A, CMD11 and the switch of the board's regulator and of the
-// controller), then SDR104 or SDR50 (CMD6), the controller's UHS mode, its clock and tuning (CMD19). A card
+// controller), then DDR50 (CMD6), the controller's UHS mode and its clock. A card
 // only returns to 3.3 V when its power goes, which the Pi 4B's expander has (SD_PWR_ON): the card is
 // powered down and up at every start of the driver, both copies, so that a card left at 1.8 V answers again,
 // and before a restart (SRB_FUNCTION_SHUTDOWN), so that the boot ROM finds it at 3.3 V. UhsState (the
 // registry's SdUhsState): 0 in use, 1 not this board, 2 the controller has no 1.8 V or no SDR50, 3 the card
-// asked for none, 4 the switch to 1.8 V failed (the card powered down and set up at 3.3 V), 5 tuning failed
-// (SDR25 at 1.8 V), 6 the load option SDNOUHS.
+// asked for none, 4 the switch to 1.8 V failed (the card powered down and set up at 3.3 V), 5 no DDR50 (SDR25
+// at 1.8 V), 6 the load option SDNOUHS, 7 transfers failed at 1.8 V (the card set up again at 3.3 V).
 //
 
 static BOOLEAN
@@ -1081,7 +1083,8 @@ EmmcPowerCycle(
     }
 
     EmmcSetGpio(DeviceExtension, EXPGPIO_SD_IO_SEL, 0);
-    EmmcWrite(DeviceExtension, HOST_CONTROL2, HostRead(DeviceExtension, HOST_CONTROL2) & ~(HC2_SIGNAL_18 | HC2_UHS_MASK) & 0xFFFF0000);
+    EmmcWrite(DeviceExtension, HOST_CONTROL2,
+              HostRead(DeviceExtension, HOST_CONTROL2) & ~(HC2_SIGNAL_18 | HC2_UHS_MASK | HC2_EXECUTE_TUNING | HC2_SAMPLING_CLOCK) & 0xFFFF0000);
     EmmcStall(50);
     EmmcSetGpio(DeviceExtension, EXPGPIO_SD_PWR_ON, 1);
     EmmcStall(50);
@@ -1115,7 +1118,7 @@ EmmcAskUhs(
     }
 
     if ((HostRead(DeviceExtension, CAPABILITIES) & CAP_VOLTAGE_18) == 0 ||
-        (HostRead(DeviceExtension, CAPABILITIES2) & (CAP2_SDR50 | CAP2_SDR104)) == 0) {
+        (HostRead(DeviceExtension, CAPABILITIES2) & (CAP2_SDR50 | CAP2_SDR104 | CAP2_DDR50)) == 0) {
         DeviceExtension->UhsState = 2;
         return FALSE;
     }
@@ -1169,45 +1172,13 @@ EmmcSwitch18(
 }
 
 //
-// Tuning (SDHCI 3.00): Execute Tuning set, then CMD19 until the controller clears it; it has tuned when it
-// then sets Sampling Clock Select. The blocks of CMD19 are not read.
-//
-
-static BOOLEAN
-EmmcTune(
-    IN PHW_DEVICE_EXTENSION DeviceExtension
-    )
-{
-    ULONG Index;
-    ULONG Control2;
-
-    EmmcWrite(DeviceExtension, HOST_CONTROL2, (HostRead(DeviceExtension, HOST_CONTROL2) & 0xFFFF0000) | HC2_EXECUTE_TUNING);
-    for (Index = 0; Index < 40; Index += 1) {
-        if (!HostWait(DeviceExtension, STATUS, STATUS_CMD_INHIBIT | STATUS_DAT_INHIBIT, 0)) {
-            break;
-        }
-
-        EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
-        EmmcWrite(DeviceExtension, BLKSIZECNT, (1 << 16) | 64);
-        EmmcWrite(DeviceExtension, ARG1, 0);
-        EmmcWrite(DeviceExtension, CMDTM, (19 << 24) | RSP_48 | CMD_CRCCHK | CMD_IXCHK | CMD_ISDATA | TM_DAT_DIR_READ);
-        HostWait(DeviceExtension, INTERRUPT, INT_READ_RDY, INT_READ_RDY);
-        EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
-        if ((HostRead(DeviceExtension, HOST_CONTROL2) & HC2_EXECUTE_TUNING) == 0) {
-            break;
-        }
-    }
-
-    Control2 = HostRead(DeviceExtension, HOST_CONTROL2);
-    EmmcResetLines(DeviceExtension, C1_SRST_CMD | C1_SRST_DATA);
-    TRACE(("UHS: tuning after %lu commands, host control 2 %04lx", Index + 1, Control2 >> 16));
-    return (BOOLEAN)((Control2 & (HC2_EXECUTE_TUNING | HC2_SAMPLING_CLOCK)) == HC2_SAMPLING_CLOCK);
-}
-
-//
-// At 1.8 V, the fastest mode both have: CMD6 asks (bits 407:400, byte 13: 2 SDR25, 4 SDR50, 8 SDR104)
-// and switches, then the controller's mode, clock and tuning. SDR25 at 50 MHz, which needs no tuning,
-// when tuning fails.
+// At 1.8 V: DDR50 (50 MHz, data on both edges of the clock), as the Pi 4's own setup has it (Linux,
+// bcm2711-rpi-4-b: sd-uhs-ddr50; its cards come up "ultra high speed DDR50"), which needs no tuning;
+// SDR25 (50 MHz) when the card or the controller has no DDR50. CMD6 asks (bits 407:400, byte 13: 2 SDR25,
+// 0x10 DDR50) and switches function group 1 (bits 379:376, the low half of byte 16).
+//   (Tried first, card 34, 2026-12-20: SDR50 with tuning on the user's board, base clock 500 MHz. The tuning
+// stopped after two CMD19 with Execute Tuning still set, and SDR25 ran on with the tuning bits left in Host
+// Control 2: data CRC errors after a few reads, then none read at all. SDR50 and SDR104 are for the Pi 5.)
 //
 
 static VOID
@@ -1217,32 +1188,24 @@ EmmcSetUhsMode(
 {
     ULONG Status[16];
     PUCHAR Bytes = (PUCHAR)Status;
-    ULONG Caps2 = HostRead(DeviceExtension, CAPABILITIES2);
     ULONG Mode = 1;
-    BOOLEAN Tune;
-    static const ULONG Hz[4] = { 25000000, 50000000, 100000000, 208000000 };
-    static const ULONG Bits[4] = { 0, HC2_UHS_SDR25, HC2_UHS_SDR50, HC2_UHS_SDR104 };
+    ULONG Control2;
 
-    if (EmmcReadPolled(DeviceExtension, 6, 0x00FFFFFF, sizeof(Status), Status)) {
-        if ((Bytes[13] & 0x08) != 0 && (Caps2 & CAP2_SDR104) != 0) {
-            Mode = 3;
-        } else if ((Bytes[13] & 0x04) != 0 && (Caps2 & CAP2_SDR50) != 0) {
-            Mode = 2;
-        }
+    if (EmmcReadPolled(DeviceExtension, 6, 0x00FFFFFF, sizeof(Status), Status) && (Bytes[13] & 0x10) != 0 &&
+        (HostRead(DeviceExtension, CAPABILITIES2) & CAP2_DDR50) != 0) {
+        Mode = 4;
     }
 
     for (;;) {
         if (EmmcReadPolled(DeviceExtension, 6, 0x80FFFFF0 | Mode, sizeof(Status), Status) && (Bytes[16] & 0x0F) == Mode) {
-            EmmcWrite(DeviceExtension, HOST_CONTROL2,
-                      ((HostRead(DeviceExtension, HOST_CONTROL2) & ~HC2_UHS_MASK) & 0xFFFF0000) | Bits[Mode]);
+            Control2 = HostRead(DeviceExtension, HOST_CONTROL2) &
+                       ~(HC2_UHS_MASK | HC2_EXECUTE_TUNING | HC2_SAMPLING_CLOCK) & 0xFFFF0000;
+            EmmcWrite(DeviceExtension, HOST_CONTROL2, Control2 | (Mode == 4 ? HC2_UHS_DDR50 : HC2_UHS_SDR25));
             EmmcWrite(DeviceExtension, CONTROL0, HostRead(DeviceExtension, CONTROL0) | C0_HCTL_HS_EN);
-            if (EmmcSetClock(DeviceExtension, Hz[Mode])) {
-                Tune = (BOOLEAN)(Mode == 3 || (Mode == 2 && (Caps2 & CAP2_TUNING_SDR50) != 0));
-                if (!Tune || EmmcTune(DeviceExtension)) {
-                    DeviceExtension->UhsMode = Mode;
-                    DeviceExtension->HighSpeed = TRUE;
-                    return;
-                }
+            if (EmmcSetClock(DeviceExtension, HIGH_SPEED_CLOCK)) {
+                DeviceExtension->UhsMode = Mode;
+                DeviceExtension->HighSpeed = TRUE;
+                return;
             }
         }
 
@@ -1250,7 +1213,7 @@ EmmcSetUhsMode(
             break;
         }
 
-        TRACE(("UHS: mode %lu not taken, SDR25", Mode));
+        TRACE(("UHS: DDR50 not taken, SDR25"));
         DeviceExtension->UhsState = 5;
         Mode = 1;
     }
@@ -1259,8 +1222,34 @@ EmmcSetUhsMode(
     // (not even SDR25: the default speed, 25 MHz, still at 1.8 V)
     //
 
-    EmmcWrite(DeviceExtension, HOST_CONTROL2, (HostRead(DeviceExtension, HOST_CONTROL2) & ~HC2_UHS_MASK) & 0xFFFF0000);
+    EmmcWrite(DeviceExtension, HOST_CONTROL2,
+              HostRead(DeviceExtension, HOST_CONTROL2) & ~(HC2_UHS_MASK | HC2_EXECUTE_TUNING | HC2_SAMPLING_CLOCK) & 0xFFFF0000);
     EmmcSetClock(DeviceExtension, TRANSFER_CLOCK);
+}
+
+//
+// The card set up again at 3.3 V, without asking for 1.8 V (powered down and up: the card only leaves 1.8 V
+// so), with the controller's interrupts and DMA as they were: before a restart, and after transfers failed
+// at 1.8 V. Called from StartIo.
+//
+
+static BOOLEAN HostInitializeCard(IN PHW_DEVICE_EXTENSION DeviceExtension);
+
+static VOID
+EmmcBackTo33(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    DeviceExtension->UhsOff = TRUE;
+    DeviceExtension->Recover = FALSE;
+    DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
+    BcmEmmcInitialize(DeviceExtension);
+    if (DeviceExtension->Adma) {
+        EmmcWrite(DeviceExtension, CONTROL0, (HostRead(DeviceExtension, CONTROL0) & ~C0_DMA_MASK) | C0_DMA_ADMA2_32);
+    }
+
+    TRACE(("the card again at 3.3 V: %s, %lu MHz", DeviceExtension->CardPresent ? "ready" : "NOT READY",
+           DeviceExtension->ClockHz / 1000000));
 }
 
 //
@@ -2412,6 +2401,13 @@ Return Value:
     PHW_DEVICE_EXTENSION DeviceExtension = HwDeviceExtension;
     UCHAR Status;
 
+#if defined(BCMEMMC_FAST)
+    if (DeviceExtension->Recover && DeviceExtension->Signal18) {
+        DeviceExtension->UhsState = 7;
+        EmmcBackTo33(DeviceExtension);
+    }
+#endif
+
     switch (Srb->Function) {
 
     case SRB_FUNCTION_EXECUTE_SCSI:
@@ -2435,12 +2431,7 @@ Return Value:
     case SRB_FUNCTION_SHUTDOWN:
 
         if (DeviceExtension->Signal18) {
-            DeviceExtension->UhsOff = TRUE;
-            DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
-            BcmEmmcInitialize(DeviceExtension);
-            if (DeviceExtension->Adma) {
-                EmmcWrite(DeviceExtension, CONTROL0, (HostRead(DeviceExtension, CONTROL0) & ~C0_DMA_MASK) | C0_DMA_ADMA2_32);
-            }
+            EmmcBackTo33(DeviceExtension);
         }
 
         Status = SRB_STATUS_SUCCESS;
@@ -2547,6 +2538,14 @@ EmmcInterrupt(
             TRACE(("transfer failed at 50 MHz (%08lx): 25 MHz from now on", Status));
             DeviceExtension->HighSpeed = FALSE;
             EmmcSetClock(DeviceExtension, TRANSFER_CLOCK);
+        } else if (DeviceExtension->Signal18) {
+
+            //
+            // (and at 25 MHz, at 1.8 V: the next request sets the card up again at 3.3 V, as without UHS)
+            //
+
+            TRACE(("transfer failed at 25 MHz, 1.8 V (%08lx): the card again at 3.3 V", Status));
+            DeviceExtension->Recover = TRUE;
         }
 #endif
 

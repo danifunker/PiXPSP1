@@ -4300,3 +4300,10 @@ Registry: SdUhsMode (1-3 the mode, 0x1N why not), SdBaseClockMHz, SdClockMHz the
 Not tried anywhere: QEMU has no UHS (its EMMC2 reports no SDR50/SDR104; the start-up power cycle and the rest of
 the path ran there). Known gap: a restart after a crash without a crash dump leaves the card at 1.8 V, and the
 board may not start until it is unplugged (unless its EEPROM bootloader powers the card down, as Linux relies on).
+- **Card 34 on the board (the user's trace, 2026-12-20): UHS hung text setup.** The switch to 1.8 V worked (base
+  clock 500 MHz); SDR50's tuning stopped after two CMD19 with Execute Tuning still set, and SDR25 ran on with the
+  tuning bits left in Host Control 2: data CRC errors after a few reads, then nothing read. Now (card 35): DDR50
+  at 50 MHz, as the Pi 4's Linux setup has it (sd-uhs-ddr50), no tuning, SDR25 without DDR50; Host Control 2
+  written with the tuning bits cleared; and a failure at 25 MHz at 1.8 V sets the card up again at 3.3 V on
+  the next request (EmmcBackTo33, as at SRB_FUNCTION_SHUTDOWN). SdUhsMode 4 is DDR50. SDR50/SDR104 with tuning
+  are left for the Pi 5.
