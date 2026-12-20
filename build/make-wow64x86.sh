@@ -65,6 +65,12 @@ for f in "$O/nls"/*; do
 done
 rm -rf "$O/nls"
 [ "$nn" -gt 50 ] || { echo "make-wow64x86: only $nn code page and locale tables on the CD"; exit 1; }
+# the response file of the x86 ODBC drivers (I386\ODBCCONF.RS_), which GUI setup gives SysWOW64\odbcconf.exe, as XP x64's
+# mdacwx86.inf does (build/make-xptxtsetup.sh): without it the x86 side had one ODBC driver against XP x64's 22, and
+# Office 2003 setup failed to make its data sources (error 1919, five times; card 31, 2026-12-19)
+mkdir -p "$O/rsp" && (cd "$O/rsp" && 7z e -y "$ISO" "I386/ODBCCONF.RS_" > /dev/null 2>&1) && 7z e -y -o"$O/files" "$O/rsp/ODBCCONF.RS_" > /dev/null 2>&1
+rm -rf "$O/rsp"
+[ -f "$O/files/odbcconf.rsp" ] || { echo "make-wow64x86: no I386\ODBCCONF.RS_ on the CD"; exit 1; }
 [ ! -d "$SRC/asms" ] || cp -a "$SRC/asms" "$O/asms"
 (cd "$O/files" && find . -type f -printf '%P\0' | sort -z | xargs -0 perl "$T/tools/xpmkcab.pl" "$O/x86sys.cab") || exit 1
 echo "   wrote obj/xp/x86sys/x86sys.cab ($(( $(stat -c %s "$O/x86sys.cab") / 1048576 )) MB, $(find "$O/files" -type f | wc -l) files, $(echo $OWN | wc -w) of them built from the tree, $nd in subdirectories, $nn code page and locale tables)"

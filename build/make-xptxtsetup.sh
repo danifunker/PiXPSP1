@@ -358,6 +358,12 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         [ -n "$n" ] || { echo "make-xptxtsetup: no native registration of $f in syssetup.inf to repeat"; exit 1; }
         printf "%s\r\n" "$n"
     done > $X/rereg.txt
+    # (and the x86 ODBC drivers, as XP x64's mdacwx86.inf registers them: odbcconf of SysWOW64 over the response file
+    # of the CD there (build/make-wow64x86.sh), in the x86 ODBCINST.INI of the 32-bit view. mdacwx86.inf does it from
+    # RunOnce at the first logon; here in the same list as the x86 DLLs, run by setup. Without it Office 2003 setup
+    # failed to make its x86 data sources: error 1919 five times on card 31, 2026-12-19.)
+    grep -qxF odbcconf.rsp $X/x86files.txt && grep -qxF odbcconf.exe $X/x86files.txt || { echo "make-xptxtsetup: no x86 odbcconf.exe and odbcconf.rsp (build/make-wow64x86.sh)"; exit 1; }
+    printf '16425,,odbcconf.exe,,,"/S @%%16425%%\\odbcconf.rsp"\r\n' >> $X/sysx86.reg
     cat $X/sysx86.reg >> $O/syssetup.inf
     { printf "\r\n[OleControlDlls]\r\n"; cat $X/rereg.txt; } >> $O/syssetup.inf
     echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist), then $(wc -l < $X/rereg.txt) native ones again"

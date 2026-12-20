@@ -4237,7 +4237,12 @@ Update, same day: fixed on the way to the product key page.
     entry. The glue retries only writes to pages Box64 protected itself (PROT_DYNAREC), as its Linux signal
     handler does; any other write goes to the x86 handlers. Word and Excel 2003 open, take typing and run
     the spell checker on the rig (card 31 with ntdll.dll, wow64.dll and wow64cpu.dll replaced).
-  - Open: Office's x86 ODBC data sources (error 1919 x5 during setup) fail because the x86 ODBC drivers are
-    never registered: XP x64 runs mdacwx86.inf (odbcconf @%16425%\odbcconf.rsp, from RunOnce), the port
-    neither ships odbcconf.rsp in SysWOW64 nor runs it. Registering by hand gives the 22 drivers of XP x64.
+  - Fixed in setup (2026-12-19, from the next card): Office's x86 ODBC data sources (error 1919 x5 during setup)
+    failed because the x86 ODBC drivers were never registered. XP x64 runs mdacwx86.inf (odbcconf
+    @%16425%\odbcconf.rsp, from RunOnce); the port now ships the CD's odbcconf.rsp in SysWOW64
+    (make-wow64x86.sh) and runs SysWOW64\odbcconf.exe over it last among the x86 registrations of GUI setup
+    (make-xptxtsetup.sh). By hand on card 31 it gave the 22 drivers of XP x64. Not yet seen in a full install.
+  - For installed cards (31 and before): pixp-build/pi-update/officefix-arm64.zip, INSTALL.CMD (the three DLLs
+    by PendingFileRenameOperations at the next restart, ntdll also into dllcache) and ODBCX86.CMD; both tried on
+    the rig: the files replaced at the restart, the drivers registered, Word started.
   The user's board with card 31 showed no Registry Recovery notice.
