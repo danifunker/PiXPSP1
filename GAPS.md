@@ -4227,5 +4227,17 @@ Update, same day: fixed on the way to the product key page.
   - The first attempt sat 30 minutes on "Waiting for cabinets to be cached to local installation source"
     (O1561415.CAB) before the rig's time limit ended it; resumed, setup went on without the cache. The caching
     goes through Office's x86 Source Engine service (ose.exe): to be traced, the board would meet it too.
-  - Open: WINWORD.EXE starts and exits at once, with no window, no message and nothing in the event logs.
+  - Fixed (2026-12-19): WINWORD.EXE and EXCEL.EXE ended at once with exit code 128, no window and no message.
+    A write from code Box64 translated (to a page Box64 had made read-only because it held translated code)
+    faulted, and the fault was never handled: the ARM64 KiUserExceptionDispatcher did not call
+    Wow64PrepareForException (AMD64's does), and ours was an empty stub, so the dispatcher had to unwind from
+    the translated code, which has no unwind data, and the kernel ended the process. Now the dispatcher calls
+    it (kernel/rtl/arm64/trampoln.asm), and it resets the CPU as Wine's WOW64 does, for a fault outside any
+    image while the CPU runs (wow64.c): the write is done again, or the dispatcher unwinds from the CPU's
+    entry. The glue retries only writes to pages Box64 protected itself (PROT_DYNAREC), as its Linux signal
+    handler does; any other write goes to the x86 handlers. Word and Excel 2003 open, take typing and run
+    the spell checker on the rig (card 31 with ntdll.dll, wow64.dll and wow64cpu.dll replaced).
+  - Open: Office's x86 ODBC data sources (error 1919 x5 during setup) fail because the x86 ODBC drivers are
+    never registered: XP x64 runs mdacwx86.inf (odbcconf @%16425%\odbcconf.rsp, from RunOnce), the port
+    neither ships odbcconf.rsp in SysWOW64 nor runs it. Registering by hand gives the 22 drivers of XP x64.
   The user's board with card 31 showed no Registry Recovery notice.

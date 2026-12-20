@@ -27,6 +27,7 @@
         IMPORT  RtlDispatchException
         IMPORT  RtlRaiseException
         IMPORT  RtlRaiseStatus
+        IMPORT  Wow64PrepareForException        ; ldrinit.c: set in a WOW64 process
 
         TEXTAREA
 
@@ -180,7 +181,21 @@
         NESTED_ENTRY KiUserExceptionDispatcher
         PROLOG_PUSH_CONTEXT
 
+;
+; In a WOW64 process, wow64.dll sees the exception first (as on AMD64): a
+; fault in code its CPU translated has no unwind data, and is turned into a
+; state the dispatcher can unwind from.
+;
+
+        adrp    x9, Wow64PrepareForException
+        add     x9, x9, Wow64PrepareForException
+        ldr     x9, [x9]
+        cbz     x9, %F5
         mov     x0, x19                         ; exception record
+        mov     x1, x20                         ; context record
+        blr     x9
+
+5       mov     x0, x19                         ; exception record
         mov     x1, x20                         ; context record
         bl      RtlDispatchException
         cbz     w0, %F10

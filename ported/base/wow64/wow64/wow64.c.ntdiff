@@ -53,4 +53,49 @@
 =1 129 93
 +#elif defined(_ARM64_)
 +    CpuSetInstructionPointer((ULONG)Context->Pc);
-=1 222 1213
+=1 222 250
++#if defined(_ARM64_)
++
++VOID
++Wow64PrepareForException(
+=1 559 1
++    IN PCONTEXT ContextRecord
+=1 89 5
++    PiXPSP1, ARM64: called by KiUserExceptionDispatcher in ntdll before it
++    looks for a handler, as on the AMD64. The 32-bit code is run by
++    wow64cpu.dll, which translates it into native code that has no unwind
++    data: from a fault in that code the dispatcher could not unwind to the
++    handler around the CPU (Wow64DispatchExceptionTo32), and the process
++    would end without a word. Here the CPU is reset first, as Wine's WOW64
++    does: a write to a page whose code it translated is done again, and any
++    other fault gets the context of the CPU's entry, from which the
++    dispatcher unwinds. Faults in native code (in no image: only translated
++    code is outside one) go the way of the XP design.
+=1 62 3
++    ExceptionRecord - Supplies the exception record.
++
++    ContextRecord - Supplies the context of the fault; replaced.
+=1 371 7
++    EXCEPTION_POINTERS ExInfo;
++    PVOID ImageBase;
++    ULONG_PTR Pc;
++
++    if (!Wow64TlsGetValue(WOW64_TLS_INCPUSIMULATION)) {
++        return;
++    }
++
++    Pc = ContextRecord->Pc;
++    if (RtlPcToFileHeader((PVOID)Pc, &ImageBase) != NULL) {
++        return;
++    }
++
++    ExInfo.ExceptionRecord = ExceptionRecord;
++    ExInfo.ContextRecord = ContextRecord;
++    CpuResetToConsistentState(&ExInfo);
++
++    if (ContextRecord->Pc != Pc) {
+=1 512 2
++}
++
++#endif
+=1 471 964

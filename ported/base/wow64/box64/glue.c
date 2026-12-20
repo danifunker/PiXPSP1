@@ -482,7 +482,8 @@ VOID CpuResetToConsistentState(PEXCEPTION_POINTERS ptrs)
         if (rec->NumberParameters == 2 && rec->ExceptionInformation[0] == 1)
             addr = ULongToPtr(rec->ExceptionInformation[1]);
 
-        if (addr) {
+        /* only a page Box64 protected itself, as its Linux signal handler checks: any other write goes to the x86 handlers */
+        if (addr && (getProtection((uintptr_t)addr) & PROT_DYNAREC)) {
             /* a write to a page whose code was translated: the page is given back, and the write is done again */
             unprotectDB((uintptr_t)addr, 1, 1);
             NtContinue(ctx, FALSE);

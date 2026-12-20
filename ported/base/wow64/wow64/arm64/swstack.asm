@@ -7,7 +7,7 @@
 ; Abstract:
 ;
 ;    The machine code of wow64.dll for ARM64 (PiXPSP1): the switch of the
-;    stack of a thread that ends, and the preparation for an exception.
+;    stack of a thread that ends. (Wow64PrepareForException is in wow64.c.)
 ;
 ;--
 
@@ -56,28 +56,5 @@
         mov     x30, #0
         b       Wow64BaseFreeStackAndTerminate
         LEAF_END Wow64BaseSwitchStackThenTerminate
-
-;++
-;
-; VOID
-; Wow64PrepareForException (
-;    IN PEXCEPTION_RECORD ExceptionRecord,
-;    IN PCONTEXT ContextRecord
-;    )
-;
-; Routine Description:
-;
-;    Called by the exception dispatcher of ntdll before it looks for a
-;    handler. On the Itanium, whose processor runs the 32-bit code itself,
-;    the exception may have come on the 32-bit stack, and this routine moves
-;    it to the 64-bit one. Here the 32-bit code is run by a program
-;    (wow64cpu.dll) on the 64-bit stack of the thread: there is nothing to
-;    move.
-;
-;--
-
-        LEAF_ENTRY Wow64PrepareForException
-        ret
-        LEAF_END Wow64PrepareForException
 
         END
