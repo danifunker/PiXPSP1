@@ -4307,3 +4307,10 @@ board may not start until it is unplugged (unless its EEPROM bootloader powers t
   written with the tuning bits cleared; and a failure at 25 MHz at 1.8 V sets the card up again at 3.3 V on
   the next request (EmmcBackTo33, as at SRB_FUNCTION_SHUTDOWN). SdUhsMode 4 is DDR50. SDR50/SDR104 with tuning
   are left for the Pi 5.
+- **Card 35 on the board: x86 programs found no user32.dll** (Office 2003's setup; then x86 msi.dll stopped on an
+  access violation). The first file the cabinet places outside SysWOW64 is in Program Files (x86)\Common
+  Files\..., and a32setup made the directories below Program Files (x86) only: very likely that folder was not
+  there yet, the file failed, SetupIterateCabinet stopped, and the 885 files after it (user32.dll among them)
+  were never expanded (not confirmed from the board's arm32setup.log). a32setup now makes the whole path from
+  the drive's root and leaves out, logged, a file whose directory it cannot make, so that one never stops the
+  rest (card 36, not installed in the rig).

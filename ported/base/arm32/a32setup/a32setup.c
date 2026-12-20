@@ -81,8 +81,10 @@ MakeDirectories (
 
 /*++
 
-    The directories of Path below its first Skip characters, the directory it is placed in (the last part
-    of Path is the file).
+    The directories of Path (the last part of Path is the file), from the root of its drive: the place it
+    goes below need not exist yet either (Program Files (x86) does not, while GUI setup runs this: on the
+    user's Pi, card 34, 2026-12-20, the first file there failed, the cabinet's expansion stopped, and the x86
+    files after it, user32.dll among them, were never there). Skip: unused, kept for the caller.
 
 --*/
 
@@ -90,9 +92,11 @@ MakeDirectories (
     WCHAR Directory[MAX_PATH];
     PWSTR p;
 
+    UNREFERENCED_PARAMETER(Skip);
     wcsncpy(Directory, Path, MAX_PATH - 1);
     Directory[MAX_PATH - 1] = 0;
-    for (p = Directory + Skip + 1; (p = wcschr(p, L'\\')) != NULL; p += 1) {
+    p = wcschr(Directory, L'\\');
+    for (p = p != NULL ? p + 1 : Directory; (p = wcschr(p, L'\\')) != NULL; p += 1) {
         *p = 0;
         if (!CreateDirectoryW(Directory, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
             Log(L"%s cannot be made: error %lu", Directory, GetLastError());
@@ -206,6 +210,29 @@ CabinetCallback (
             return FILEOP_SKIP;
         }
         MakeDirectories(Info->FullTargetName, Skip);
+
+        //
+        // (a file whose directory could not be made is left out, and the cabinet goes on: a failed file
+        // ends the whole expansion)
+        //
+
+        {
+            WCHAR Directory[MAX_PATH];
+            PWSTR Last;
+
+            wcsncpy(Directory, Info->FullTargetName, MAX_PATH - 1);
+            Directory[MAX_PATH - 1] = 0;
+            Last = wcsrchr(Directory, L'\\');
+            if (Last != NULL) {
+                *Last = 0;
+                if (!(GetFileAttributesW(Directory) != INVALID_FILE_ATTRIBUTES &&
+                      (GetFileAttributesW(Directory) & FILE_ATTRIBUTE_DIRECTORY) != 0)) {
+                    Log(L"%s: not expanded (no directory %s)", Info->NameInCabinet, Directory);
+                    return FILEOP_SKIP;
+                }
+            }
+        }
+
         Files += 1;
         return FILEOP_DOIT;
 
