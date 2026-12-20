@@ -4284,3 +4284,19 @@ Speech, Outlook Express, NetMeeting, Internet Explorer, Accessories, Pinball ...
 and @PFX86\, which a32setup expands (and /remove deletes). The x86 MDAC registered as XP's mdacwx86.inf does
 (27 of its 28 DLLs; oledb32x.dll is not in the x86 set). 145 data files XP x64 has there are not in the x86
 set (Pinball's sounds, stationery, ICW data, ADO include files). Not installed and checked yet.
+
+## UHS-I on the Pi 4B (2026-12-20)
+
+bcmemmc (ARM64, EMMC2, Pi 4B only: board type 0x11): ACMD41 asks for 1.8 V (S18R); with S18A, CMD11, the clock
+stopped, DAT0-3 checked low, the board's VDD_SD_IO_SEL (expander line 4, firmware GPIO 132, mailbox
+SET_GPIO_STATE) and the controller's 1.8 V signalling, 5 ms, the clock again, DAT0-3 high; then CMD6 to SDR104
+or SDR50 (what the card and Capabilities 2 have), Host Control 2's UHS mode, the clock (208 or 100 MHz, at most
+the base clock: divisor 0) and tuning (CMD19, Execute Tuning / Sampling Clock Select); SDR25 at 50 MHz when
+tuning fails. A failed switch powers the card down (SD_PWR_ON, line 6) and sets it up again at 3.3 V. Both
+copies of the driver power the card down and up as they start (a card left at 1.8 V answers again, the crash
+dump's too), and SRB_FUNCTION_SHUTDOWN (disk.sys sends it at every shutdown and restart) sets the card up again
+at 3.3 V for the boot ROM. A failed transfer above 50 MHz goes to 50 MHz. /SDNOUHS (or /SDNOHS) leaves it out.
+Registry: SdUhsMode (1-3 the mode, 0x1N why not), SdBaseClockMHz, SdClockMHz the clock in use.
+Not tried anywhere: QEMU has no UHS (its EMMC2 reports no SDR50/SDR104; the start-up power cycle and the rest of
+the path ran there). Known gap: a restart after a crash without a crash dump leaves the card at 1.8 V, and the
+board may not start until it is unplugged (unless its EEPROM bootloader powers the card down, as Linux relies on).

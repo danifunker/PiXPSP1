@@ -118,7 +118,9 @@ Environment:
 #define INTERRUPT           0x30
 #define IRPT_MASK           0x34
 #define IRPT_EN             0x38
+#define HOST_CONTROL2       0x3C            // (bits 31:16 of the word: Host Control 2; 15:0 Auto CMD error)
 #define CAPABILITIES        0x40
+#define CAPABILITIES2       0x44
 #define ADMA_ERROR          0x54
 #define ADMA_ADDRESS        0x58
 #define ADMA_ADDRESS_HIGH   0x5C
@@ -133,6 +135,20 @@ Environment:
 
 #define CAP_ADMA2           0x00080000
 #define CAP_HIGH_SPEED      0x00200000
+#define CAP_VOLTAGE_18      0x04000000
+#define CAP2_SDR50          0x00000001
+#define CAP2_SDR104         0x00000002
+#define CAP2_TUNING_SDR50   0x00002000
+
+#define HC2_UHS_MASK        0x00070000
+#define HC2_UHS_SDR25       0x00010000
+#define HC2_UHS_SDR50       0x00020000
+#define HC2_UHS_SDR104      0x00030000
+#define HC2_SIGNAL_18       0x00080000
+#define HC2_EXECUTE_TUNING  0x00400000
+#define HC2_SAMPLING_CLOCK  0x00800000
+
+#define STATUS_DAT_LEVEL    0x00F00000
 #define C0_POWER_330        0x00000F00
 
 #define C1_CLK_INTLEN       0x00000001
@@ -297,6 +313,15 @@ typedef struct _DMA_CONTROL_BLOCK {
 #define TAG_GET_MAX_CLOCK_RATE 0x00030004
 #define TAG_GET_DMA_CHANNELS 0x00060001
 #define TAG_GET_BOARD_REVISION 0x00010002
+#define TAG_SET_GPIO_STATE  0x00038041
+
+//
+// The GPIO expander of a Pi 4B, through the firmware (its lines from 128): VDD_SD_IO_SEL, the card's signal
+// voltage (1: 1.8 V, 0: 3.3 V), and SD_PWR_ON, the card's power (Linux: bcm2711-rpi-4-b.dts, expgpio 4, 6).
+//
+
+#define EXPGPIO_SD_IO_SEL   (128 + 4)
+#define EXPGPIO_SD_PWR_ON   (128 + 6)
 #define DMA_CHANNELS_DEFAULT 0x7F35
 #define DMA_CHANNEL_SOUND   5
 #define CLOCK_EMMC          1
@@ -401,6 +426,12 @@ typedef struct _HW_DEVICE_EXTENSION {
     ULONG AdmaBytes;
     ULONG AdmaState;
     ULONG BoardRevision;
+    BOOLEAN UhsBoard;
+    BOOLEAN UhsOff;
+    BOOLEAN Signal18;
+    ULONG UhsMode;
+    ULONG UhsState;
+    ULONG ClockHz;
     ULONG Bounce[SECTOR_ULONGS];
 } HW_DEVICE_EXTENSION, *PHW_DEVICE_EXTENSION;
 
@@ -408,6 +439,11 @@ BOOLEAN
 BcmEmmcResetBus(
     IN PVOID HwDeviceExtension,
     IN ULONG PathId
+    );
+
+BOOLEAN
+BcmEmmcInitialize(
+    IN PVOID HwDeviceExtension
     );
 
 //
@@ -420,6 +456,7 @@ BcmEmmcResetBus(
 static BOOLEAN BcmEmmcDma = FALSE;
 static BOOLEAN BcmEmmcNoAdma = FALSE;
 static BOOLEAN BcmEmmcNoHighSpeed = FALSE;
+static BOOLEAN BcmEmmcNoUhs = FALSE;
 
 #if defined(BCMEMMC_FAST)
 
@@ -443,7 +480,7 @@ __declspec(dllimport) VOID HalFlushDcacheRange(IN PVOID BaseAddress, IN ULONG Le
 
 extern BOOLEAN BcmEmmcTracing;
 VOID BcmEmmcTraceStart(VOID);
-VOID BcmEmmcReport(ULONG ClockMHz, ULONG DmaState, ULONG BoardRevision, ULONG BusBase);
+VOID BcmEmmcReport(ULONG ClockMHz, ULONG DmaState, ULONG BoardRevision, ULONG BusBase, ULONG Uhs, ULONG BaseMHz);
 
 //
 // What a start that failed stops the system with (crashdmp.c, BcmEmmcFail):
@@ -468,7 +505,7 @@ static ULONG BcmEmmcStage;
 // not written anew shows the old one).
 //
 
-#define BCMEMMC_DIAGNOSTIC 11
+#define BCMEMMC_DIAGNOSTIC 12
 
 static ULONG BcmEmmcMailboxFault;
 static ULONG BcmEmmcMailboxStray;
@@ -564,10 +601,12 @@ MailboxWait(
 //
 
 static ULONG
-HostProperty(
+HostPropertyEx(
     IN PHW_DEVICE_EXTENSION DeviceExtension,
     IN ULONG Tag,
     IN ULONG Input,
+    IN ULONG Input2,
+    IN ULONG InputWords,
     IN ULONG Word
     )
 {
@@ -580,9 +619,9 @@ HostProperty(
     Request[1] = 0;
     Request[2] = Tag;
     Request[3] = 2 * sizeof(ULONG);
-    Request[4] = sizeof(ULONG);
+    Request[4] = InputWords * sizeof(ULONG);
     Request[5] = Input;
-    Request[6] = 0;
+    Request[6] = Input2;
     Request[7] = 0;
     //
     // What the mailbox still holds for the processor is not the answer to
@@ -642,6 +681,17 @@ HostProperty(
     return ScsiPortReadRegisterUlong(&Buffer[5 + Word]);
 }
 
+static ULONG
+HostProperty(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Tag,
+    IN ULONG Input,
+    IN ULONG Word
+    )
+{
+    return HostPropertyEx(DeviceExtension, Tag, Input, 0, 1, Word);
+}
+
 //
 // Ask the VideoCore for a rate of the controller's clock: its rate, or its
 // maximum rate (Tag).
@@ -672,10 +722,21 @@ EmmcSetClock(
 {
     ULONG Divisor = (DeviceExtension->BaseClock + 2 * Hz - 1) / (2 * Hz);
     ULONG Control;
+    ULONG Rate;
+
+    //
+    // (the base clock itself, divisor 0, for a rate at or above it: UHS-I)
+    //
+
+    if (Hz >= DeviceExtension->BaseClock) {
+        Divisor = 0;
+    }
 
     if (Divisor > 0x3FF) {
         Divisor = 0x3FF;
     }
+
+    Rate = Divisor == 0 ? DeviceExtension->BaseClock : DeviceExtension->BaseClock / (2 * Divisor);
 
     Control = HostRead(DeviceExtension, CONTROL1) & ~(C1_CLK_EN | 0xFFE0);
     EmmcWrite(DeviceExtension, CONTROL1, Control);
@@ -686,7 +747,8 @@ EmmcSetClock(
     }
 
     EmmcWrite(DeviceExtension, CONTROL1, Control | C1_CLK_EN);
-    DeviceExtension->WriteDelay = 2 * 1000000 / (DeviceExtension->BaseClock / (2 * Divisor)) + 1;
+    DeviceExtension->WriteDelay = 2 * 1000000 / Rate + 1;
+    DeviceExtension->ClockHz = Rate;
     return TRUE;
 }
 
@@ -946,6 +1008,259 @@ EmmcSetHighSpeed(
     }
 
     DeviceExtension->HighSpeed = TRUE;
+}
+
+//
+// UHS-I (SD physical layer 3.01; the user's Pi 4B, 2026-12-20). The card's signals go from 3.3 V to 1.8 V
+// (ACMD41 asks with S18R, the card agrees with S18A, CMD11 and the switch of the board's regulator and of the
+// controller), then SDR104 or SDR50 (CMD6), the controller's UHS mode, its clock and tuning (CMD19). A card
+// only returns to 3.3 V when its power goes, which the Pi 4B's expander has (SD_PWR_ON): the card is
+// powered down and up at every start of the driver, both copies, so that a card left at 1.8 V answers again,
+// and before a restart (SRB_FUNCTION_SHUTDOWN), so that the boot ROM finds it at 3.3 V. UhsState (the
+// registry's SdUhsState): 0 in use, 1 not this board, 2 the controller has no 1.8 V or no SDR50, 3 the card
+// asked for none, 4 the switch to 1.8 V failed (the card powered down and set up at 3.3 V), 5 tuning failed
+// (SDR25 at 1.8 V), 6 the load option SDNOUHS.
+//
+
+static BOOLEAN
+HostCommand(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Command,
+    IN ULONG Argument,
+    IN ULONG Blocks
+    );
+
+static BOOLEAN
+EmmcSetGpio(
+    IN PHW_DEVICE_EXTENSION DeviceExtension,
+    IN ULONG Gpio,
+    IN ULONG State
+    )
+{
+    ULONG Saved = BcmEmmcMailboxFault;
+    ULONG Answer;
+    BOOLEAN Done;
+
+    BcmEmmcMailboxFault = 0;
+    Answer = HostPropertyEx(DeviceExtension, TAG_SET_GPIO_STATE, Gpio, State, 2, 0);
+    Done = (BOOLEAN)(BcmEmmcMailboxFault == 0 && Answer == 0);
+    BcmEmmcMailboxFault |= Saved;
+    return Done;
+}
+
+static VOID
+EmmcStall(
+    IN ULONG Milliseconds
+    )
+{
+    while (Milliseconds-- != 0) {
+        ScsiPortStallExecution(1000);
+    }
+}
+
+//
+// The card's power down and up again, its signals at 3.3 V: the card then is as after power on. The
+// controller's 1.8 V and UHS mode are cleared too, and its clock stopped meanwhile.
+//
+
+static BOOLEAN
+EmmcPowerCycle(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Control1 = HostRead(DeviceExtension, CONTROL1);
+
+    if (!DeviceExtension->UhsBoard) {
+        return FALSE;
+    }
+
+    EmmcWrite(DeviceExtension, CONTROL1, Control1 & ~C1_CLK_EN);
+    if (!EmmcSetGpio(DeviceExtension, EXPGPIO_SD_PWR_ON, 0)) {
+        EmmcWrite(DeviceExtension, CONTROL1, Control1);
+        return FALSE;
+    }
+
+    EmmcSetGpio(DeviceExtension, EXPGPIO_SD_IO_SEL, 0);
+    EmmcWrite(DeviceExtension, HOST_CONTROL2, HostRead(DeviceExtension, HOST_CONTROL2) & ~(HC2_SIGNAL_18 | HC2_UHS_MASK) & 0xFFFF0000);
+    EmmcStall(50);
+    EmmcSetGpio(DeviceExtension, EXPGPIO_SD_PWR_ON, 1);
+    EmmcStall(50);
+    EmmcWrite(DeviceExtension, CONTROL1, Control1);
+    DeviceExtension->Signal18 = FALSE;
+    DeviceExtension->UhsMode = 0;
+    return TRUE;
+}
+
+//
+// Whether ACMD41 asks the card for 1.8 V.
+//
+
+static BOOLEAN
+EmmcAskUhs(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    if (!DeviceExtension->Emmc2 || DeviceExtension->UhsOff) {
+        return FALSE;
+    }
+
+    if (!DeviceExtension->UhsBoard) {
+        DeviceExtension->UhsState = 1;
+        return FALSE;
+    }
+
+    if (BcmEmmcNoUhs) {
+        DeviceExtension->UhsState = 6;
+        return FALSE;
+    }
+
+    if ((HostRead(DeviceExtension, CAPABILITIES) & CAP_VOLTAGE_18) == 0 ||
+        (HostRead(DeviceExtension, CAPABILITIES2) & (CAP2_SDR50 | CAP2_SDR104)) == 0) {
+        DeviceExtension->UhsState = 2;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+//
+// The signal voltage switch, after ACMD41 has said S18A: CMD11, the clock stopped, DAT0-3 low, the
+// regulator and the controller at 1.8 V, 5 ms, the clock again, DAT0-3 high.
+//
+
+static BOOLEAN
+EmmcSwitch18(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Control1;
+
+    if (!HostCommand(DeviceExtension, CMD(11) | R1, 0, 0)) {
+        return FALSE;
+    }
+
+    Control1 = HostRead(DeviceExtension, CONTROL1);
+    EmmcWrite(DeviceExtension, CONTROL1, Control1 & ~C1_CLK_EN);
+    ScsiPortStallExecution(100);
+    if ((HostRead(DeviceExtension, STATUS) & STATUS_DAT_LEVEL) != 0) {
+        TRACE(("UHS: DAT0-3 not low after CMD11 (status %08lx)", HostRead(DeviceExtension, STATUS)));
+        return FALSE;
+    }
+
+    if (!EmmcSetGpio(DeviceExtension, EXPGPIO_SD_IO_SEL, 1)) {
+        return FALSE;
+    }
+
+    EmmcWrite(DeviceExtension, HOST_CONTROL2, (HostRead(DeviceExtension, HOST_CONTROL2) & 0xFFFF0000) | HC2_SIGNAL_18);
+    EmmcStall(5);
+    if ((HostRead(DeviceExtension, HOST_CONTROL2) & HC2_SIGNAL_18) == 0) {
+        return FALSE;
+    }
+
+    EmmcWrite(DeviceExtension, CONTROL1, Control1 | C1_CLK_EN);
+    EmmcStall(1);
+    if ((HostRead(DeviceExtension, STATUS) & STATUS_DAT_LEVEL) != STATUS_DAT_LEVEL) {
+        TRACE(("UHS: DAT0-3 not high at 1.8 V (status %08lx)", HostRead(DeviceExtension, STATUS)));
+        return FALSE;
+    }
+
+    DeviceExtension->Signal18 = TRUE;
+    return TRUE;
+}
+
+//
+// Tuning (SDHCI 3.00): Execute Tuning set, then CMD19 until the controller clears it; it has tuned when it
+// then sets Sampling Clock Select. The blocks of CMD19 are not read.
+//
+
+static BOOLEAN
+EmmcTune(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Index;
+    ULONG Control2;
+
+    EmmcWrite(DeviceExtension, HOST_CONTROL2, (HostRead(DeviceExtension, HOST_CONTROL2) & 0xFFFF0000) | HC2_EXECUTE_TUNING);
+    for (Index = 0; Index < 40; Index += 1) {
+        if (!HostWait(DeviceExtension, STATUS, STATUS_CMD_INHIBIT | STATUS_DAT_INHIBIT, 0)) {
+            break;
+        }
+
+        EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+        EmmcWrite(DeviceExtension, BLKSIZECNT, (1 << 16) | 64);
+        EmmcWrite(DeviceExtension, ARG1, 0);
+        EmmcWrite(DeviceExtension, CMDTM, (19 << 24) | RSP_48 | CMD_CRCCHK | CMD_IXCHK | CMD_ISDATA | TM_DAT_DIR_READ);
+        HostWait(DeviceExtension, INTERRUPT, INT_READ_RDY, INT_READ_RDY);
+        EmmcWrite(DeviceExtension, INTERRUPT, 0xFFFFFFFF);
+        if ((HostRead(DeviceExtension, HOST_CONTROL2) & HC2_EXECUTE_TUNING) == 0) {
+            break;
+        }
+    }
+
+    Control2 = HostRead(DeviceExtension, HOST_CONTROL2);
+    EmmcResetLines(DeviceExtension, C1_SRST_CMD | C1_SRST_DATA);
+    TRACE(("UHS: tuning after %lu commands, host control 2 %04lx", Index + 1, Control2 >> 16));
+    return (BOOLEAN)((Control2 & (HC2_EXECUTE_TUNING | HC2_SAMPLING_CLOCK)) == HC2_SAMPLING_CLOCK);
+}
+
+//
+// At 1.8 V, the fastest mode both have: CMD6 asks (bits 407:400, byte 13: 2 SDR25, 4 SDR50, 8 SDR104)
+// and switches, then the controller's mode, clock and tuning. SDR25 at 50 MHz, which needs no tuning,
+// when tuning fails.
+//
+
+static VOID
+EmmcSetUhsMode(
+    IN PHW_DEVICE_EXTENSION DeviceExtension
+    )
+{
+    ULONG Status[16];
+    PUCHAR Bytes = (PUCHAR)Status;
+    ULONG Caps2 = HostRead(DeviceExtension, CAPABILITIES2);
+    ULONG Mode = 1;
+    BOOLEAN Tune;
+    static const ULONG Hz[4] = { 25000000, 50000000, 100000000, 208000000 };
+    static const ULONG Bits[4] = { 0, HC2_UHS_SDR25, HC2_UHS_SDR50, HC2_UHS_SDR104 };
+
+    if (EmmcReadPolled(DeviceExtension, 6, 0x00FFFFFF, sizeof(Status), Status)) {
+        if ((Bytes[13] & 0x08) != 0 && (Caps2 & CAP2_SDR104) != 0) {
+            Mode = 3;
+        } else if ((Bytes[13] & 0x04) != 0 && (Caps2 & CAP2_SDR50) != 0) {
+            Mode = 2;
+        }
+    }
+
+    for (;;) {
+        if (EmmcReadPolled(DeviceExtension, 6, 0x80FFFFF0 | Mode, sizeof(Status), Status) && (Bytes[16] & 0x0F) == Mode) {
+            EmmcWrite(DeviceExtension, HOST_CONTROL2,
+                      ((HostRead(DeviceExtension, HOST_CONTROL2) & ~HC2_UHS_MASK) & 0xFFFF0000) | Bits[Mode]);
+            EmmcWrite(DeviceExtension, CONTROL0, HostRead(DeviceExtension, CONTROL0) | C0_HCTL_HS_EN);
+            if (EmmcSetClock(DeviceExtension, Hz[Mode])) {
+                Tune = (BOOLEAN)(Mode == 3 || (Mode == 2 && (Caps2 & CAP2_TUNING_SDR50) != 0));
+                if (!Tune || EmmcTune(DeviceExtension)) {
+                    DeviceExtension->UhsMode = Mode;
+                    DeviceExtension->HighSpeed = TRUE;
+                    return;
+                }
+            }
+        }
+
+        if (Mode == 1) {
+            break;
+        }
+
+        TRACE(("UHS: mode %lu not taken, SDR25", Mode));
+        DeviceExtension->UhsState = 5;
+        Mode = 1;
+    }
+
+    //
+    // (not even SDR25: the default speed, 25 MHz, still at 1.8 V)
+    //
+
+    EmmcWrite(DeviceExtension, HOST_CONTROL2, (HostRead(DeviceExtension, HOST_CONTROL2) & ~HC2_UHS_MASK) & 0xFFFF0000);
+    EmmcSetClock(DeviceExtension, TRANSFER_CLOCK);
 }
 
 //
@@ -1745,18 +2060,35 @@ HostInitializeCard(
     ULONG Index;
     BOOLEAN Version2;
 
+    BOOLEAN Uhs = FALSE;
+
+Again:
     DeviceExtension->WriteDelay = 2 * 1000000 / IDENT_CLOCK + 1;
     if (!HostReset(DeviceExtension)) {
         return FAIL_STAGE(1);
     }
 
+#if defined(BCMEMMC_FAST)
+    //
+    // (a Pi 4B: the card powered down and up, at 3.3 V, whatever an earlier start left it at; and whether
+    // it is asked for 1.8 V)
+    //
+
+    if (!DeviceExtension->Sdhost) {
+        EmmcPowerCycle(DeviceExtension);
+        Uhs = EmmcAskUhs(DeviceExtension);
+    }
+#endif
+
     DeviceExtension->Rca = 0;
     HostCommand(DeviceExtension, CMD(0) | SD_RESP_NONE, 0, 0);
     Version2 = HostCommand(DeviceExtension, CMD(8) | R7, 0x1AA, 0) &&
                (HostResponse(DeviceExtension, 0) & 0xFFF) == 0x1AA;
+    Uhs = (BOOLEAN)(Uhs && Version2);
 
     for (Index = 0; Index < 1000; Index += 1) {
-        if (!HostCommand(DeviceExtension, APP | CMD(41) | R3, (Version2 ? 0x40000000 : 0) | 0x00FF8000, 0)) {
+        if (!HostCommand(DeviceExtension, APP | CMD(41) | R3,
+                         (Version2 ? 0x40000000 : 0) | (Uhs ? 0x01000000 : 0) | 0x00FF8000, 0)) {
             return FAIL_STAGE(2);
         }
 
@@ -1773,6 +2105,25 @@ HostInitializeCard(
     }
 
     DeviceExtension->HighCapacity = (BOOLEAN)((Ocr & 0x40000000) != 0);
+
+#if defined(BCMEMMC_FAST)
+    //
+    // (the card agreed to 1.8 V: the switch, or, failing it, the card powered down and set up again at
+    // 3.3 V without asking)
+    //
+
+    if (Uhs) {
+        if ((Ocr & 0x01000000) == 0) {
+            DeviceExtension->UhsState = 3;
+        } else if (!EmmcSwitch18(DeviceExtension)) {
+            TRACE(("UHS: the switch to 1.8 V failed: again at 3.3 V"));
+            DeviceExtension->UhsState = 4;
+            DeviceExtension->UhsOff = TRUE;
+            goto Again;
+        }
+    }
+#endif
+
     if (!HostCommand(DeviceExtension, CMD(2) | R2, 0, 0) ||
         !HostCommand(DeviceExtension, CMD(3) | R6, 0, 0)) {
         return FAIL_STAGE(4);
@@ -1792,7 +2143,9 @@ HostInitializeCard(
     if (HostCommand(DeviceExtension, APP | CMD(6) | R1, 2, 0)) {
         HostSetBusWidth(DeviceExtension, 4);
 #if defined(BCMEMMC_FAST)
-        if (!DeviceExtension->Sdhost) {
+        if (DeviceExtension->Signal18) {
+            EmmcSetUhsMode(DeviceExtension);
+        } else if (!DeviceExtension->Sdhost) {
             EmmcSetHighSpeed(DeviceExtension);
         }
 #endif
@@ -2072,6 +2425,33 @@ Return Value:
         Status = HostExecuteScsi(DeviceExtension, Srb);
         break;
 
+#if defined(BCMEMMC_FAST)
+    //
+    // (the system's last request before it restarts or stops: a card at 1.8 V is powered down and set up
+    // again at 3.3 V, without asking for 1.8 V, so that the boot ROM of the next start finds it; it stays
+    // usable for whatever still comes)
+    //
+
+    case SRB_FUNCTION_SHUTDOWN:
+
+        if (DeviceExtension->Signal18) {
+            DeviceExtension->UhsOff = TRUE;
+            DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
+            BcmEmmcInitialize(DeviceExtension);
+            if (DeviceExtension->Adma) {
+                EmmcWrite(DeviceExtension, CONTROL0, (HostRead(DeviceExtension, CONTROL0) & ~C0_DMA_MASK) | C0_DMA_ADMA2_32);
+            }
+        }
+
+        Status = SRB_STATUS_SUCCESS;
+        break;
+
+    case SRB_FUNCTION_FLUSH:
+
+        Status = SRB_STATUS_SUCCESS;
+        break;
+#endif
+
     case SRB_FUNCTION_ABORT_COMMAND:
     case SRB_FUNCTION_RESET_BUS:
 
@@ -2156,7 +2536,14 @@ EmmcInterrupt(
         // clock up to 50 MHz).
         //
 
-        if (DeviceExtension->HighSpeed) {
+        //
+        // (and above 50 MHz, UHS-I: 50 MHz first, the mode the card is in allowing any clock below its own)
+        //
+
+        if (DeviceExtension->ClockHz > HIGH_SPEED_CLOCK) {
+            TRACE(("transfer failed at %lu Hz (%08lx): 50 MHz from now on", DeviceExtension->ClockHz, Status));
+            EmmcSetClock(DeviceExtension, HIGH_SPEED_CLOCK);
+        } else if (DeviceExtension->HighSpeed) {
             TRACE(("transfer failed at 50 MHz (%08lx): 25 MHz from now on", Status));
             DeviceExtension->HighSpeed = FALSE;
             EmmcSetClock(DeviceExtension, TRANSFER_CLOCK);
@@ -2706,6 +3093,18 @@ Return Value:
         }
     }
 
+#if defined(BCMEMMC_FAST)
+    //
+    // (a Pi 4B, whose expander switches the card's power and signal voltage: both copies of the driver)
+    //
+
+    if (!DeviceExtension->Sdhost && Offset == EMMC2_OFFSET) {
+        DeviceExtension->BoardRevision = HostProperty(DeviceExtension, TAG_GET_BOARD_REVISION, 0, 0);
+        DeviceExtension->UhsBoard = (BOOLEAN)((DeviceExtension->BoardRevision & (1 << 23)) != 0 &&
+                                              ((DeviceExtension->BoardRevision >> 4) & 0xFF) == 0x11);
+    }
+#endif
+
     DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
     if (!DeviceExtension->CardPresent) {
         BcmEmmcFail(BcmEmmcStage | (BcmEmmcMailboxFault << 8) | (BCMEMMC_DIAGNOSTIC << 16),
@@ -2722,10 +3121,13 @@ Return Value:
 
         ConfigInfo->MaximumTransferLength = FAST_TRANSFER;
         ConfigInfo->NumberOfPhysicalBreaks = FAST_PAGES;
-        BcmEmmcReport(DeviceExtension->HighSpeed ? 50 : 25, DeviceExtension->Adma ? 0 : DeviceExtension->AdmaState,
-                      DeviceExtension->BoardRevision, DeviceExtension->AdmaBusBase);
-        TRACE(("EMMC2: %s, %s (state %lu, board %08lx, bus base %08lx), transfers of %lu KB",
-               DeviceExtension->HighSpeed ? "high speed 50 MHz" : "default speed 25 MHz",
+        BcmEmmcReport(DeviceExtension->ClockHz / 1000000, DeviceExtension->Adma ? 0 : DeviceExtension->AdmaState,
+                      DeviceExtension->BoardRevision, DeviceExtension->AdmaBusBase,
+                      DeviceExtension->Signal18 ? DeviceExtension->UhsMode : 0x10 + DeviceExtension->UhsState,
+                      DeviceExtension->BaseClock / 1000000);
+        TRACE(("EMMC2: %lu MHz of %lu, %s, UHS mode %lu state %lu, %s (state %lu, board %08lx, bus base %08lx), transfers of %lu KB",
+               DeviceExtension->ClockHz / 1000000, DeviceExtension->BaseClock / 1000000,
+               DeviceExtension->Signal18 ? "1.8 V" : "3.3 V", DeviceExtension->UhsMode, DeviceExtension->UhsState,
                DeviceExtension->Adma ? "ADMA2" : "programmed I/O", DeviceExtension->AdmaState,
                DeviceExtension->BoardRevision, DeviceExtension->AdmaBusBase, FAST_TRANSFER / 1024));
     }
@@ -2807,6 +3209,7 @@ Return Value:
 
         BcmEmmcNoAdma = BcmEmmcLoadOption(L"SDPIO");
         BcmEmmcNoHighSpeed = BcmEmmcLoadOption(L"SDNOHS");
+        BcmEmmcNoUhs = BcmEmmcLoadOption(L"SDNOUHS") || BcmEmmcNoHighSpeed;
     }
 
     for (Index = 0; Index < sizeof(HW_INITIALIZATION_DATA); Index += 1) {
