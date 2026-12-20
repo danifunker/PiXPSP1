@@ -36,6 +36,17 @@ Abstract:
 
 static WCHAR Target[MAX_PATH];
 static ULONG Files;
+
+//
+// (ARM64, 2026-12-20: the x86 files XP x64 has outside SysWOW64 come in the cabinet under @WINDIR\ and @PFX86\,
+// build/make-wow64x86.sh: %SystemRoot%\msagent, ime (x86), srchasst\x86, and Program Files (x86)\Common Files\
+// System\ado, msadc, Ole DB, Outlook Express, NetMeeting ... /remove deletes them by the cabinet again.)
+//
+
+static WCHAR WindowsDirectory[MAX_PATH];
+static WCHAR ProgramFilesX86[MAX_PATH];
+static BOOL Removing;
+static ULONG Failures;
 static FILE *LogFile;
 
 static
@@ -64,19 +75,20 @@ Log (
 static
 VOID
 MakeDirectories (
-    PCWSTR Path
+    PCWSTR Path,
+    size_t Skip
     )
 
 /*++
 
-    The directories of Path below Target (the last part of Path is the file).
+    The directories of Path below its first Skip characters, the directory it is placed in (the last part
+    of Path is the file).
 
 --*/
 
 {
     WCHAR Directory[MAX_PATH];
     PWSTR p;
-    size_t Skip = wcslen(Target);
 
     wcsncpy(Directory, Path, MAX_PATH - 1);
     Directory[MAX_PATH - 1] = 0;
@@ -86,6 +98,71 @@ MakeDirectories (
             Log(L"%s cannot be made: error %lu", Directory, GetLastError());
         }
         *p = L'\\';
+    }
+}
+
+static
+size_t
+PlaceName (
+    PCWSTR Name,
+    PWSTR Path
+    )
+
+/*++
+
+    The full path of the file Name of the cabinet: below %SystemRoot% for @WINDIR\, below Program Files (x86)
+    for @PFX86\, below SysWOW64 otherwise. Returns the length of the directory it is placed in, which is not
+    made or removed.
+
+--*/
+
+{
+    PCWSTR Base = Target;
+
+    if (_wcsnicmp(Name, L"@WINDIR\\", 8) == 0) {
+        Base = WindowsDirectory;
+        Name += 8;
+    } else if (_wcsnicmp(Name, L"@PFX86\\", 7) == 0) {
+        Base = ProgramFilesX86;
+        Name += 7;
+    }
+
+    _snwprintf(Path, MAX_PATH - 1, L"%s\\%s", Base, Name);
+    Path[MAX_PATH - 1] = 0;
+    return wcslen(Base);
+}
+
+static
+VOID
+RemovePlaced (
+    PCWSTR Path,
+    size_t Skip
+    )
+
+/*++
+
+    Deletes a file placed outside SysWOW64, then the directories below the place that it leaves empty.
+
+--*/
+
+{
+    WCHAR Directory[MAX_PATH];
+    PWSTR p;
+
+    SetFileAttributesW(Path, FILE_ATTRIBUTE_NORMAL);
+    if (DeleteFileW(Path)) {
+        Files += 1;
+    } else if (GetLastError() != ERROR_FILE_NOT_FOUND) {
+        Failures += 1;
+    }
+
+    wcsncpy(Directory, Path, MAX_PATH - 1);
+    Directory[MAX_PATH - 1] = 0;
+    while ((p = wcsrchr(Directory, L'\\')) != NULL && (size_t)(p - Directory) > Skip) {
+        *p = 0;
+        if (!RemoveDirectoryW(Directory)) {
+            break;
+        }
     }
 }
 
@@ -101,6 +178,7 @@ CabinetCallback (
 {
     PFILE_IN_CABINET_INFO_W Info;
     PCWSTR Name;
+    size_t Skip;
 
     UNREFERENCED_PARAMETER(Context);
     UNREFERENCED_PARAMETER(Param2);
@@ -120,9 +198,14 @@ CabinetCallback (
             Log(L"%s: not expanded (a name with \"..\")", Info->NameInCabinet);
             return FILEOP_SKIP;
         }
-        _snwprintf(Info->FullTargetName, MAX_PATH - 1, L"%s\\%s", Target, Name);
-        Info->FullTargetName[MAX_PATH - 1] = 0;
-        MakeDirectories(Info->FullTargetName);
+        Skip = PlaceName(Name, Info->FullTargetName);
+        if (Removing) {
+            if (Name[0] == L'@') {
+                RemovePlaced(Info->FullTargetName, Skip);
+            }
+            return FILEOP_SKIP;
+        }
+        MakeDirectories(Info->FullTargetName, Skip);
         Files += 1;
         return FILEOP_DOIT;
 
@@ -272,9 +355,22 @@ Remove (
     VOID
     )
 {
-    ULONG Failed = RemoveTree(Target);
+    WCHAR Cabinet[MAX_PATH];
+    ULONG Failed;
 
-    Log(L"removed: %lu files of %s (%lu could not be deleted: an x86 program is running)", Files, Target, Failed);
+    //
+    // (first the files outside SysWOW64, by the names in the cabinet)
+    //
+
+    if (FindCabinet(Cabinet)) {
+        Removing = TRUE;
+        SetupIterateCabinetW(Cabinet, 0, CabinetCallback, NULL);
+        Removing = FALSE;
+    }
+
+    Failed = RemoveTree(Target) + Failures;
+    Log(L"removed: %lu files of %s and its other places (%lu could not be deleted: an x86 program is running)",
+        Files, Target, Failed);
     return Failed ? 1 : 0;
 }
 
@@ -295,10 +391,40 @@ wWinMain (
     UNREFERENCED_PARAMETER(Show);
 
     GetWindowsDirectoryW(Target, MAX_PATH - 16);
+    wcscpy(WindowsDirectory, Target);
     _snwprintf(LogName, MAX_PATH - 1, L"%s\\arm32setup.log", Target);
     LogName[MAX_PATH - 1] = 0;
     LogFile = _wfopen(LogName, L"a");
     wcscat(Target, L"\\" X86_DIRECTORY);
+
+    //
+    // (Program Files (x86): as setup records it, ProgramFilesDir (x86); or beside Program Files)
+    //
+
+    {
+        HKEY Key;
+        DWORD Size = sizeof(ProgramFilesX86);
+        DWORD Type;
+
+        ProgramFilesX86[0] = 0;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion", 0, KEY_READ, &Key) == ERROR_SUCCESS) {
+            if (RegQueryValueExW(Key, L"ProgramFilesDir (x86)", NULL, &Type, (LPBYTE)ProgramFilesX86, &Size) != ERROR_SUCCESS ||
+                Type != REG_SZ) {
+                Size = sizeof(ProgramFilesX86) - 16 * sizeof(WCHAR);
+                if (RegQueryValueExW(Key, L"ProgramFilesDir", NULL, &Type, (LPBYTE)ProgramFilesX86, &Size) == ERROR_SUCCESS &&
+                    Type == REG_SZ) {
+                    wcscat(ProgramFilesX86, L" (x86)");
+                } else {
+                    ProgramFilesX86[0] = 0;
+                }
+            }
+            RegCloseKey(Key);
+        }
+        if (ProgramFilesX86[0] == 0) {
+            _snwprintf(ProgramFilesX86, MAX_PATH - 1, L"%.2s\\Program Files (x86)", WindowsDirectory);
+        }
+        ProgramFilesX86[MAX_PATH - 1] = 0;
+    }
 
     if (wcsstr(CommandLine, L"/install") != NULL) {
         Result = Install();

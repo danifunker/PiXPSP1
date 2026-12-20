@@ -18,7 +18,7 @@
 #   [SystemPartitionFiles]      the loader, osloader.efi, copied under the name the firmware starts,
 #                               BOOTAA64.EFI (the third field of the line; text setup puts
 #                               these files in \EFI\BOOT of the system partition, sputil.c)
-#   [WinntDirectories]          SysWOW64
+#   [WinntDirectories]          SysWOW64; the native Agent in msagent64 (52, 24), the x86 one in msagent
 #   the files                   symc810.sys, efifb.sys and osloader.efi in the lists text setup copies by
 # The hardware identifiers of these devices are in [HardwareIdsDatabase] already.
 use strict;
@@ -63,6 +63,14 @@ spit($sif, $t);
 for my $f ($sif, $layout) {
     my $x = slurp($f);
     section(\$x, 'WinntDirectories', ['82 = SysWOW64']);
+    # (and the native Agent in msagent64, as XP's 64-bit setup has it: the x86 Agent goes to msagent, where
+    # x86 programs find it (build/make-wow64x86.sh, make-xptxtsetup.sh). The characters, msagent\chars, shared.)
+    $x =~ s{(^\[WinntDirectories\]\r?\n)(.*?)(?=^\[)}{
+        my ($head, $body) = ($1, $2);
+        $body =~ s/^(\s*52\s*=\s*)msagent(\s*)$/${1}msagent64$2/mi or die "xptxt64: no folder 52 msagent in $f\n";
+        $body =~ s/^(\s*24\s*=\s*)msagent\\intl(\s*)$/${1}msagent64\\intl$2/mi or die "xptxt64: no folder 24 msagent\\intl in $f\n";
+        $head . $body
+    }mse unless $x =~ /^\s*52\s*=\s*msagent64\s*$/mi;
     spit($f, $x);
 }
 

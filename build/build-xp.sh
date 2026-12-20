@@ -178,6 +178,11 @@ card)
         for h in wks per; do
             perl tools/xpsfclist.pl $X/x86_$h.h obj/xp/card-files.txt > /tmp/arm_$h.h.$$ 2>/dev/null
             cmp -s /tmp/arm_$h.h.$$ $P/arm_$h.h || { cp /tmp/arm_$h.h.$$ $P/arm_$h.h; cp $P/arm_$h.h "$REPO/$P/arm_$h.h"; ch=1; }
+            # (ARM64: the same with the native Agent in %SystemRoot%\msagent64, as XP's 64-bit list has it; the x86
+            # Agent of msagent is not protected. build/make-xptxtsetup.sh)
+            sed 's/%systemroot%\\\\msagent\\\\/%systemroot%\\\\msagent64\\\\/' $P/arm_$h.h > /tmp/arm64_$h.h.$$
+            cmp -s /tmp/arm64_$h.h.$$ "$REPO/$P/arm64_$h.h" || { cp /tmp/arm64_$h.h.$$ $P/arm64_$h.h; cp $P/arm64_$h.h "$REPO/$P/arm64_$h.h"; }
+            rm -f /tmp/arm64_$h.h.$$
             rm -f /tmp/arm_$h.h.$$
         done
         [ $ch = 0 ] || { echo ">> the list of protected files changed: sfcfiles.dll"; (cd build && bash make-xplib.sh base/subsys/sm/sfc/files/usa | tail -1); }

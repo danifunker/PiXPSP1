@@ -364,7 +364,28 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # failed to make its x86 data sources: error 1919 five times on card 31, 2026-12-19.)
     grep -qxF odbcconf.rsp $X/x86files.txt && grep -qxF odbcconf.exe $X/x86files.txt || { echo "make-xptxtsetup: no x86 odbcconf.exe and odbcconf.rsp (build/make-wow64x86.sh)"; exit 1; }
     printf '16425,,odbcconf.exe,,,"/S @%%16425%%\\odbcconf.rsp"\r\n' >> $X/sysx86.reg
+    # (the native Agent in %SystemRoot%\msagent64 and the x86 one in msagent, as XP's 64-bit setup has them
+    # (ia64_wks.h: msagent64 the native files, msagent the x86 ones; XP x64 the same): the folders 52 and 24 of the
+    # layout and of text setup, and the native registrations, which come before the x86 ones appended below. The
+    # characters (53, msagent\chars) are shared. Until 2026-12-20 both were registered from msagent, whose files
+    # were the native ones, and x86 programs had no Agent: Office 2003 asked for Microsoft Agent 2.0.)
+    # (the folders 52 and 24: tools/xptxt64.pl, in the build image, whose files these are)
+    perl -pe 's/^10,msagent,/10,msagent64,/i' $O/syssetup.inf > $X/syssetup.tmp && cat $X/syssetup.tmp > $O/syssetup.inf && rm -f $X/syssetup.tmp || exit 1
+    # (and the x86 MDAC: the RegisterDlls of XP's mdacwx86.inf (ADO, RDS, OLE DB in Program Files (x86)\Common
+    # Files\System, 16428), which XP x64's setup runs and nothing ran here: x86 database programs had no ADO.
+    # Each line only where the file is among the x86 files, at its place there, @PFX86 (build/make-wow64x86.sh).)
+    MI=$W/../XPSP1/mergedcomponents/setupinfs/mdacwx86.inx
+    [ -f "$MI" ] || { echo "make-xptxtsetup: no $MI"; exit 1; }
+    perl -ne 'BEGIN { %v = (MSADC => "msadc", ADO => "ado", OLDDB => "Ole DB") }
+        if (/^\[(\w+)\.RegSvr\]/i) { $in = 1; next } if (/^\[/) { $in = 0 } next unless $in;
+        s/;.*//; s/^\s*(\@[^:]*:)*//; s/\s+$//; next unless /\S/; s/%(\w+)%/$v{$1}/g;
+        my @f = map { s/^\s+|\s+$//gr } split /,/; print join(",", @f), "\n"' "$MI" | while IFS=, read -r d sub file flag; do
+        t=$(echo "@pfx86/common files/$sub/$file" | tr 'A-Z\\' 'a-z/')
+        if grep -qxF "$t" $X/x86files.txt; then printf '%s,"%s",%s,%s\r\n' "$d" "$sub" "$file" "$flag"; else echo "$t" >> $X/dropped.txt; fi
+    done > $X/mdacx86.reg
+    [ -s $X/mdacx86.reg ] || { echo "make-xptxtsetup: no x86 MDAC registration (the files not placed: build/make-wow64x86.sh)"; exit 1; }
+    cat $X/mdacx86.reg >> $X/sysx86.reg
     cat $X/sysx86.reg >> $O/syssetup.inf
     { printf "\r\n[OleControlDlls]\r\n"; cat $X/rereg.txt; } >> $O/syssetup.inf
-    echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist), then $(wc -l < $X/rereg.txt) native ones again"
+    echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist), $(wc -l < $X/mdacx86.reg) of x86 MDAC, then $(wc -l < $X/rereg.txt) native ones again"
 fi

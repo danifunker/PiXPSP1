@@ -3,14 +3,15 @@
 #crlf
 =1 1 38
 +#elif defined(_ARM64_)
++// (PiXPSP1, ARM64: the native Agent in msagent64, the x86 one of msagent not protected, as XP's 64-bit lists have it)
 +
-+#include "arm_per.h"
++#include "arm64_per.h"
 =1 42 3
-+#include "arm_wks.h"
++#include "arm64_wks.h"
 =1 46 2
-+#include "arm_wks.h"
++#include "arm64_wks.h"
 =1 49 3
-+#include "arm_wks.h"
++#include "arm64_wks.h"
 +
 +#elif defined(_ARM_)    // (the port: of the list of x86, the files the setup source has: tools/xpsfclist.pl)
 +

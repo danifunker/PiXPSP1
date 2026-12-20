@@ -4270,3 +4270,17 @@ BCM2711 does) 50 MHz and ADMA2, a 410 MB copy and compare without a difference. 
 speed, the B0 bus address and the cache maintenance only show there. Update for an installed card:
 pixp-build/pi-update/sdfast-arm64 (INSTALL.CMD, SPEEDTEST.CMD). Not done: UHS-I (1.8 V, tuning), and the
 32-bit port.
+
+## The x86 files in XP x64's places; x86 Agent and MDAC (2026-12-20)
+
+Office 2003's Assistant asked for Microsoft Agent 2.0 on the user's Pi: the x86 Agent was registered from
+%SystemRoot%\msagent, whose files were the native ones, while the x86 files lay in SysWOW64; and every x86
+file of the CD was flat in SysWOW64, where XP x64 keeps many elsewhere (a comparison of its installed system).
+Now as XP's 64-bit setup has it: the native Agent in msagent64 (layout and text setup folders 52 and 24,
+tools/xptxt64.pl; its registrations; the protected list arm64_wks.h / arm64_per.h, from arm_*.h by
+build/build-xp.sh), the x86 Agent in msagent; and 143 x86 files at XP x64's places (build/wow64-x86places.txt:
+msagent, ime (x86), srchasst\x86, Program Files (x86)\Common Files\System\ado, msadc, Ole DB, DAO, VGX, Triedit,
+Speech, Outlook Express, NetMeeting, Internet Explorer, Accessories, Pinball ...), in x86sys.cab under @WINDIR\
+and @PFX86\, which a32setup expands (and /remove deletes). The x86 MDAC registered as XP's mdacwx86.inf does
+(27 of its 28 DLLs; oledb32x.dll is not in the x86 set). 145 data files XP x64 has there are not in the x86
+set (Pinball's sounds, stationery, ICW data, ADO include files). Not installed and checked yet.

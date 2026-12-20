@@ -1,0 +1,295 @@
+# The places of x86 files outside SysWOW64, as Windows XP Professional x64 Edition has them (its
+# installed system: rb-cli listings of \WINDOWS and \Program Files (x86), 2026-12-20). Read by
+# build/make-wow64x86.sh, which moves each file the x86 set has flat into its place in the cabinet;
+# a32setup expands @WINDIR into %SystemRoot% and @PFX86 into ProgramFilesDir (x86). Columns: root,
+# directory, file, 1 when XP x64 has the file in SysWOW64 as well (copied, not moved). Not here: MSN,
+# Movie Maker and Windows Media Player (left out of the port), wbem (wowlist gives it), msagent\chars
+# (the characters, shared with the native Agent).
+@PFX86	Common Files/Microsoft Shared/DAO	dao360.dll	0
+@PFX86	Common Files/Microsoft Shared/MSInfo	IEFILES5.INF	0
+@PFX86	Common Files/Microsoft Shared/MSInfo	IEINFO5.OCX	0
+@PFX86	Common Files/Microsoft Shared/MSInfo	msinfo32.exe	0
+@PFX86	Common Files/Microsoft Shared/Speech	sapi.cpl	0
+@PFX86	Common Files/Microsoft Shared/Speech	sapi.dll	0
+@PFX86	Common Files/Microsoft Shared/Speech	sapisvr.exe	0
+@PFX86	Common Files/Microsoft Shared/Speech/1033	spcplui.dll	0
+@PFX86	Common Files/Microsoft Shared/Stationery	aleabanr.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	amaizrul.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	anabnr2.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	aswrule.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Blank Bkgrd.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Blank.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Btzhsepa.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	citbannA.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Citrus Punch Bkgrd.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Citrus Punch.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Clear Day Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Clear Day.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	fieruled.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Fiesta Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Fiesta.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Glacier Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Glacier.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Ivy.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Ivy.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Leaves Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Leaves.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Maize Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Maize.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Nature Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Nature.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Network Blitz Bkgrd.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Network Blitz.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Pie Charts Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Pie Charts.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	sunbannA.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Sunflower Bkgrd.jpg	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Sunflower.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Sweets Bkgrd.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Sweets.htm	0
+@PFX86	Common Files/Microsoft Shared/Stationery	tech.gif	0
+@PFX86	Common Files/Microsoft Shared/Stationery	Technical.htm	0
+@PFX86	Common Files/Microsoft Shared/TextConv	html32.cnv	0
+@PFX86	Common Files/Microsoft Shared/TextConv	msconv97.dll	0
+@PFX86	Common Files/Microsoft Shared/TextConv	mswrd632.wpc	0
+@PFX86	Common Files/Microsoft Shared/TextConv	mswrd832.cnv	0
+@PFX86	Common Files/Microsoft Shared/TextConv	write32.wpc	0
+@PFX86	Common Files/Microsoft Shared/Triedit	DHTMLED.OCX	0
+@PFX86	Common Files/Microsoft Shared/Triedit	TRIEDIT.DLL	0
+@PFX86	Common Files/Microsoft Shared/VGX	vgx.dll	0
+@PFX86	Common Files/Services	bigfoot.bmp	0
+@PFX86	Common Files/Services	verisign.bmp	0
+@PFX86	Common Files/Services	whowhere.bmp	0
+@PFX86	Common Files/SpeechEngines/Microsoft	spcommon.dll	0
+@PFX86	Common Files/SpeechEngines/Microsoft/Lexicon/1033	ltts1033.lxa	0
+@PFX86	Common Files/SpeechEngines/Microsoft/Lexicon/1033	r1033tts.lxa	0
+@PFX86	Common Files/SpeechEngines/Microsoft/TTS/1033	sam.sdf	0
+@PFX86	Common Files/SpeechEngines/Microsoft/TTS/1033	sam.spd	0
+@PFX86	Common Files/SpeechEngines/Microsoft/TTS/1033	spttseng.dll	0
+@PFX86	Common Files/System	directdb.dll	0
+@PFX86	Common Files/System	wab32.dll	0
+@PFX86	Common Files/System	wab32res.dll	0
+@PFX86	Common Files/System/ado	adojavas.inc	0
+@PFX86	Common Files/System/ado	adovbs.inc	0
+@PFX86	Common Files/System/ado	MDACReadme.htm	0
+@PFX86	Common Files/System/ado	msader15.dll	0
+@PFX86	Common Files/System/ado	msado15.dll	0
+@PFX86	Common Files/System/ado	msado20.tlb	0
+@PFX86	Common Files/System/ado	msado21.tlb	0
+@PFX86	Common Files/System/ado	msado25.tlb	0
+@PFX86	Common Files/System/ado	msado26.tlb	0
+@PFX86	Common Files/System/ado	msado27.tlb	0
+@PFX86	Common Files/System/ado	msadomd.dll	0
+@PFX86	Common Files/System/ado	msador15.dll	0
+@PFX86	Common Files/System/ado	msadox.dll	0
+@PFX86	Common Files/System/ado	msadrh15.dll	0
+@PFX86	Common Files/System/ado	msjro.dll	0
+@PFX86	Common Files/System/msadc	adcjavas.inc	0
+@PFX86	Common Files/System/msadc	adcvbs.inc	0
+@PFX86	Common Files/System/msadc	handler.reg	0
+@PFX86	Common Files/System/msadc	handsafe.reg	0
+@PFX86	Common Files/System/msadc	msadce.dll	0
+@PFX86	Common Files/System/msadc	msadcer.dll	0
+@PFX86	Common Files/System/msadc	msadcf.dll	0
+@PFX86	Common Files/System/msadc	msadcfr.dll	0
+@PFX86	Common Files/System/msadc	msadco.dll	0
+@PFX86	Common Files/System/msadc	msadcor.dll	0
+@PFX86	Common Files/System/msadc	msadcs.dll	0
+@PFX86	Common Files/System/msadc	msadds.dll	0
+@PFX86	Common Files/System/msadc	msaddsr.dll	0
+@PFX86	Common Files/System/msadc	msdaprsr.dll	0
+@PFX86	Common Files/System/msadc	msdaprst.dll	0
+@PFX86	Common Files/System/msadc	msdarem.dll	0
+@PFX86	Common Files/System/msadc	msdaremr.dll	0
+@PFX86	Common Files/System/msadc	msdfmap.dll	0
+@PFX86	Common Files/System/Ole DB	msdadc.dll	0
+@PFX86	Common Files/System/Ole DB	msdaenum.dll	0
+@PFX86	Common Files/System/Ole DB	msdaer.dll	0
+@PFX86	Common Files/System/Ole DB	msdaora.dll	0
+@PFX86	Common Files/System/Ole DB	msdaorar.dll	0
+@PFX86	Common Files/System/Ole DB	msdaosp.dll	0
+@PFX86	Common Files/System/Ole DB	msdaps.dll	0
+@PFX86	Common Files/System/Ole DB	msdasc.dll	0
+@PFX86	Common Files/System/Ole DB	msdasql.dll	0
+@PFX86	Common Files/System/Ole DB	msdasqlr.dll	0
+@PFX86	Common Files/System/Ole DB	msdatl3.dll	0
+@PFX86	Common Files/System/Ole DB	msdatt.dll	0
+@PFX86	Common Files/System/Ole DB	msdaurl.dll	0
+@PFX86	Common Files/System/Ole DB	msxactps.dll	0
+@PFX86	Common Files/System/Ole DB	oledb32.dll	0
+@PFX86	Common Files/System/Ole DB	oledb32r.dll	0
+@PFX86	Common Files/System/Ole DB	oledbjvs.inc	0
+@PFX86	Common Files/System/Ole DB	oledbvbs.inc	0
+@PFX86	Common Files/System/Ole DB	sqloledb.dll	0
+@PFX86	Common Files/System/Ole DB	sqloledb.rll	0
+@PFX86	Common Files/System/Ole DB	sqlsoldb.chm	0
+@PFX86	Common Files/System/Ole DB	sqlxmlx.dll	0
+@PFX86	Common Files/System/Ole DB	sqlxmlx.rll	0
+@PFX86	Internet Explorer	HMMAPI.DLL	0
+@PFX86	Internet Explorer	iedw.exe	0
+@PFX86	Internet Explorer	IEXPLORE.EXE	0
+@PFX86	Internet Explorer/Connection Wizard	icwconn.dll	0
+@PFX86	Internet Explorer/Connection Wizard	icwconn1.exe	0
+@PFX86	Internet Explorer/Connection Wizard	icwconn2.exe	0
+@PFX86	Internet Explorer/Connection Wizard	icwdl.dll	0
+@PFX86	Internet Explorer/Connection Wizard	icwhelp.dll	0
+@PFX86	Internet Explorer/Connection Wizard	icwip.dun	0
+@PFX86	Internet Explorer/Connection Wizard	icwres.dll	0
+@PFX86	Internet Explorer/Connection Wizard	icwrmind.exe	0
+@PFX86	Internet Explorer/Connection Wizard	icwtutor.exe	0
+@PFX86	Internet Explorer/Connection Wizard	icwutil.dll	0
+@PFX86	Internet Explorer/Connection Wizard	icwx25a.dun	0
+@PFX86	Internet Explorer/Connection Wizard	icwx25b.dun	0
+@PFX86	Internet Explorer/Connection Wizard	icwx25c.dun	0
+@PFX86	Internet Explorer/Connection Wizard	inetwiz.exe	0
+@PFX86	Internet Explorer/Connection Wizard	isignup.exe	0
+@PFX86	Internet Explorer/Connection Wizard	msicw.isp	0
+@PFX86	Internet Explorer/Connection Wizard	msn.isp	0
+@PFX86	Internet Explorer/Connection Wizard	phone.icw	0
+@PFX86	Internet Explorer/Connection Wizard	phone.ver	0
+@PFX86	Internet Explorer/Connection Wizard	state.icw	0
+@PFX86	Internet Explorer/Connection Wizard	support.icw	0
+@PFX86	Internet Explorer/Connection Wizard	trialoc.dll	0
+@PFX86	Internet Explorer/SIGNUP	INSTALL.INS	0
+@PFX86	NetMeeting	Blip.wav	0
+@PFX86	NetMeeting	callcont.dll	0
+@PFX86	NetMeeting	cb32.exe	0
+@PFX86	NetMeeting	conf.exe	0
+@PFX86	NetMeeting	confmrsl.dll	0
+@PFX86	NetMeeting	dcap32.dll	0
+@PFX86	NetMeeting	h323cc.dll	0
+@PFX86	NetMeeting	MST120.DLL	0
+@PFX86	NetMeeting	MST123.DLL	0
+@PFX86	NetMeeting	nac.dll	0
+@PFX86	NetMeeting	netmeet.htm	0
+@PFX86	NetMeeting	nmas.dll	0
+@PFX86	NetMeeting	nmasnt.dll	0
+@PFX86	NetMeeting	nmchat.dll	0
+@PFX86	NetMeeting	nmcom.dll	0
+@PFX86	NetMeeting	nmft.dll	0
+@PFX86	NetMeeting	nmoldwb.dll	0
+@PFX86	NetMeeting	nmwb.dll	0
+@PFX86	NetMeeting	rrcm.dll	0
+@PFX86	NetMeeting	TestSnd.wav	0
+@PFX86	NetMeeting	wb32.exe	0
+@PFX86	Outlook Express	csapi3t1.dll	0
+@PFX86	Outlook Express	msimn.exe	0
+@PFX86	Outlook Express	msoe.dll	0
+@PFX86	Outlook Express	msoe.txt	0
+@PFX86	Outlook Express	msoeres.dll	0
+@PFX86	Outlook Express	oeimport.dll	0
+@PFX86	Outlook Express	oemig50.exe	0
+@PFX86	Outlook Express	oemiglib.dll	0
+@PFX86	Outlook Express	setup50.exe	0
+@PFX86	Outlook Express	wab.exe	0
+@PFX86	Outlook Express	wabfind.dll	0
+@PFX86	Outlook Express	wabimp.dll	0
+@PFX86	Outlook Express	wabmig.exe	0
+@PFX86	Windows NT/Accessories	mswrd6.wpc	0
+@PFX86	Windows NT/Accessories	mswrd8.wpc	0
+@PFX86	Windows NT/Accessories	wordpad.exe	0
+@PFX86	Windows NT/Accessories	write.wpc	0
+@PFX86	Windows NT/Pinball	FONT.DAT	0
+@PFX86	Windows NT/Pinball	PINBALL.DAT	0
+@PFX86	Windows NT/Pinball	PINBALL.EXE	0
+@PFX86	Windows NT/Pinball	PINBALL.MID	0
+@PFX86	Windows NT/Pinball	PINBALL2.MID	0
+@PFX86	Windows NT/Pinball	SOUND1.WAV	0
+@PFX86	Windows NT/Pinball	SOUND104.WAV	0
+@PFX86	Windows NT/Pinball	SOUND105.WAV	0
+@PFX86	Windows NT/Pinball	SOUND108.WAV	0
+@PFX86	Windows NT/Pinball	SOUND111.WAV	0
+@PFX86	Windows NT/Pinball	SOUND112.WAV	0
+@PFX86	Windows NT/Pinball	SOUND12.WAV	0
+@PFX86	Windows NT/Pinball	SOUND13.WAV	0
+@PFX86	Windows NT/Pinball	SOUND131.WAV	0
+@PFX86	Windows NT/Pinball	SOUND136.WAV	0
+@PFX86	Windows NT/Pinball	SOUND14.WAV	0
+@PFX86	Windows NT/Pinball	SOUND16.WAV	0
+@PFX86	Windows NT/Pinball	SOUND17.WAV	0
+@PFX86	Windows NT/Pinball	SOUND18.WAV	0
+@PFX86	Windows NT/Pinball	SOUND181.WAV	0
+@PFX86	Windows NT/Pinball	SOUND19.WAV	0
+@PFX86	Windows NT/Pinball	SOUND20.WAV	0
+@PFX86	Windows NT/Pinball	SOUND21.WAV	0
+@PFX86	Windows NT/Pinball	SOUND22.WAV	0
+@PFX86	Windows NT/Pinball	SOUND24.WAV	0
+@PFX86	Windows NT/Pinball	SOUND240.WAV	0
+@PFX86	Windows NT/Pinball	SOUND243.WAV	0
+@PFX86	Windows NT/Pinball	SOUND25.WAV	0
+@PFX86	Windows NT/Pinball	SOUND26.WAV	0
+@PFX86	Windows NT/Pinball	SOUND27.WAV	0
+@PFX86	Windows NT/Pinball	SOUND28.WAV	0
+@PFX86	Windows NT/Pinball	SOUND29.WAV	0
+@PFX86	Windows NT/Pinball	SOUND3.WAV	0
+@PFX86	Windows NT/Pinball	SOUND30.WAV	0
+@PFX86	Windows NT/Pinball	SOUND34.WAV	0
+@PFX86	Windows NT/Pinball	SOUND35.WAV	0
+@PFX86	Windows NT/Pinball	SOUND36.WAV	0
+@PFX86	Windows NT/Pinball	SOUND38.WAV	0
+@PFX86	Windows NT/Pinball	SOUND39.WAV	0
+@PFX86	Windows NT/Pinball	SOUND4.WAV	0
+@PFX86	Windows NT/Pinball	SOUND42.WAV	0
+@PFX86	Windows NT/Pinball	SOUND43.WAV	0
+@PFX86	Windows NT/Pinball	SOUND45.WAV	0
+@PFX86	Windows NT/Pinball	SOUND49.WAV	0
+@PFX86	Windows NT/Pinball	SOUND49D.WAV	0
+@PFX86	Windows NT/Pinball	SOUND5.WAV	0
+@PFX86	Windows NT/Pinball	SOUND50.WAV	0
+@PFX86	Windows NT/Pinball	SOUND528.WAV	0
+@PFX86	Windows NT/Pinball	SOUND53.WAV	0
+@PFX86	Windows NT/Pinball	SOUND54.WAV	0
+@PFX86	Windows NT/Pinball	SOUND55.WAV	0
+@PFX86	Windows NT/Pinball	SOUND560.WAV	0
+@PFX86	Windows NT/Pinball	SOUND563.WAV	0
+@PFX86	Windows NT/Pinball	SOUND57.WAV	0
+@PFX86	Windows NT/Pinball	SOUND58.WAV	0
+@PFX86	Windows NT/Pinball	SOUND6.WAV	0
+@PFX86	Windows NT/Pinball	SOUND65.WAV	0
+@PFX86	Windows NT/Pinball	SOUND68.WAV	0
+@PFX86	Windows NT/Pinball	SOUND7.WAV	0
+@PFX86	Windows NT/Pinball	SOUND713.WAV	0
+@PFX86	Windows NT/Pinball	SOUND735.WAV	0
+@PFX86	Windows NT/Pinball	SOUND8.WAV	0
+@PFX86	Windows NT/Pinball	SOUND827.WAV	0
+@PFX86	Windows NT/Pinball	SOUND9.WAV	0
+@PFX86	Windows NT/Pinball	SOUND999.WAV	0
+@PFX86	Windows NT/Pinball	table.bmp	0
+@PFX86	Windows NT/Pinball	wavemix.inf	0
+@WINDIR	ime (x86)	mscandui.dll	0
+@WINDIR	ime (x86)	SOFTKBD.DLL	0
+@WINDIR	ime (x86)	spgrmr.dll	0
+@WINDIR	ime (x86)	SPTIP.dll	0
+@WINDIR	msagent	agentanm.dll	0
+@WINDIR	msagent	agentctl.dll	0
+@WINDIR	msagent	agentdp2.dll	0
+@WINDIR	msagent	agentdpv.dll	0
+@WINDIR	msagent	agentmpx.dll	0
+@WINDIR	msagent	agentpsh.dll	0
+@WINDIR	msagent	agentsr.dll	0
+@WINDIR	msagent	agentsvr.exe	0
+@WINDIR	msagent	agtctl15.tlb	0
+@WINDIR	msagent	agtintl.dll	0
+@WINDIR	msagent	mslwvtts.dll	0
+@WINDIR	msagent/intl	agt0405.dll	0
+@WINDIR	msagent/intl	agt0406.dll	0
+@WINDIR	msagent/intl	agt0407.dll	0
+@WINDIR	msagent/intl	agt0408.dll	0
+@WINDIR	msagent/intl	agt0409.dll	0
+@WINDIR	msagent/intl	agt040b.dll	0
+@WINDIR	msagent/intl	agt040c.dll	0
+@WINDIR	msagent/intl	agt040e.dll	0
+@WINDIR	msagent/intl	agt0410.dll	0
+@WINDIR	msagent/intl	agt0413.dll	0
+@WINDIR	msagent/intl	agt0414.dll	0
+@WINDIR	msagent/intl	agt0415.dll	0
+@WINDIR	msagent/intl	agt0416.dll	0
+@WINDIR	msagent/intl	agt0419.dll	0
+@WINDIR	msagent/intl	agt041d.dll	0
+@WINDIR	msagent/intl	agt041f.dll	0
+@WINDIR	msagent/intl	agt0816.dll	0
+@WINDIR	msagent/intl	agt0c0a.dll	0
+@WINDIR	srchasst/x86	msgr3en.dll	0
+@WINDIR	srchasst/x86	nls302en.lex	0
+@WINDIR	srchasst/x86	srchctls.dll	0
+@WINDIR	srchasst/x86	srchui.dll	0

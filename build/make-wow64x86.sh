@@ -53,6 +53,36 @@ while IFS=$'\t' read -r f d; do
     if [ -f "$S32" ] && grep -qixF -- "$f" "$S32"; then cp -p "$O/files/$old" "$O/files/$d/$old"; else mv "$O/files/$old" "$O/files/$d/$old"; fi || exit 1
     nd=$((nd + 1))
 done < "$M"
+# the x86 files XP x64 has outside SysWOW64 (build/wow64-x86places.txt: %SystemRoot%\msagent, ime (x86),
+# srchasst\x86; Program Files (x86)\Common Files\System\ado, msadc, Ole DB, Outlook Express, NetMeeting ...),
+# in the cabinet under @WINDIR\ and @PFX86\, which a32setup expands there. Until 2026-12-20 they were all in
+# SysWOW64, where nothing looked for them: the x86 Agent was registered from %SystemRoot%\msagent, whose files
+# were the native ones (Office 2003 asked for Microsoft Agent 2.0), and x86 MDAC not at all. A file XP x64 has in
+# SysWOW64 too is copied. The names it has that the x86 set lacks: obj/xp/x86sys/placed-missing.txt.
+np=$(python3 - "$T/build/wow64-x86places.txt" "$O/files" "$O/placed-missing.txt" <<'PY'
+import os, shutil, sys
+places, files, missing = sys.argv[1:]
+flat = {n.lower(): n for n in os.listdir(files) if os.path.isfile(os.path.join(files, n))}
+moved, keep, lack, n = set(), set(), [], 0
+for line in open(places):
+    if line.startswith('#') or not line.strip():
+        continue
+    root, rel, name, both = line.rstrip('\n').split('\t')
+    src = flat.get(name.lower())
+    if src is None:
+        lack.append(root + '\\' + rel + '\\' + name)
+        continue
+    dest = os.path.join(files, root, *rel.split('/'))
+    os.makedirs(dest, exist_ok=True)
+    shutil.copy2(os.path.join(files, src), os.path.join(dest, src))
+    (keep if both == '1' else moved).add(src)
+    n += 1
+for src in moved - keep:
+    os.remove(os.path.join(files, src))
+open(missing, 'w').write('\n'.join(lack) + ('\n' if lack else ''))
+print(n)
+PY
+) || exit 1
 # the code page and locale tables of the CD (I386\*.NL_, *.UC_ expanded)
 ISO=${XPISO:-}; [ -f "$ISO" ] || ISO=$B/xp-cd.iso
 [ -f "$ISO" ] || { echo "make-wow64x86: no image of the XP CD (XPISO of build/local.conf)"; exit 1; }
@@ -73,4 +103,4 @@ rm -rf "$O/rsp"
 [ -f "$O/files/odbcconf.rsp" ] || { echo "make-wow64x86: no I386\ODBCCONF.RS_ on the CD"; exit 1; }
 [ ! -d "$SRC/asms" ] || cp -a "$SRC/asms" "$O/asms"
 (cd "$O/files" && find . -type f -printf '%P\0' | sort -z | xargs -0 perl "$T/tools/xpmkcab.pl" "$O/x86sys.cab") || exit 1
-echo "   wrote obj/xp/x86sys/x86sys.cab ($(( $(stat -c %s "$O/x86sys.cab") / 1048576 )) MB, $(find "$O/files" -type f | wc -l) files, $(echo $OWN | wc -w) of them built from the tree, $nd in subdirectories, $nn code page and locale tables)"
+echo "   wrote obj/xp/x86sys/x86sys.cab ($(( $(stat -c %s "$O/x86sys.cab") / 1048576 )) MB, $(find "$O/files" -type f | wc -l) files, $(echo $OWN | wc -w) of them built from the tree, $nd in subdirectories, $np outside SysWOW64 ($(wc -l < "$O/placed-missing.txt") of XP x64's not in the set), $nn code page and locale tables)"
