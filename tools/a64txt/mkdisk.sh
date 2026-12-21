@@ -13,6 +13,7 @@
 #   A64TXT_DISK_MB=8192 ...         the size of the disk (the partition and its table)
 #   A64TXT_DISK=nvme ...            the disk on an NVM Express controller, and no other
 #   A64TXT_MACHINE=standard ...     a GIC of version 3, four processors, EHCI and UHCI for the keyboard
+#   A64TXT_MP_ONLY=1 ...           Pi cards use the MP kernel for both Setup and file protection
 #   A64TXT_UNATTENDED=0 ...         an answer file that asks every question (default: none asked)
 # The answer file carries the product key (pixp-build/productkey.txt): it is never printed, and the disk is
 # not to leave this machine.
@@ -41,7 +42,13 @@ put "$PIXP_BUILD/work/RASPI/obj/xp/hives/SETUPREG.HIV" setupreg.hiv
 # (with what the ARM64 port adds to the hive of text setup)
 hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$HERE/../../drivers/inf/arm64/setupreg.reg" || { echo "a64txt: setupreg.reg not merged"; exit 1; }
 put "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" ntkrnlmp.exe
-[ ! -f "$W6/obj/xp/kernel/up/ntoskrnl.exe" ] || put "$W6/obj/xp/kernel/up/ntoskrnl.exe" ntoskrnl.exe
+if [ "${A64TXT_MP_ONLY:-0}" = 1 ]; then
+    # Text Setup renames ntkrnlmp.exe to ntoskrnl.exe. GUI Setup can
+    # restore by destination name, so sign identical bytes under both names.
+    put "$S/ntkrnlmp.exe" ntoskrnl.exe
+elif [ -f "$W6/obj/xp/kernel/up/ntoskrnl.exe" ]; then
+    put "$W6/obj/xp/kernel/up/ntoskrnl.exe" ntoskrnl.exe
+fi
 for f in setupdd.sys spddlang.sys hal.dll kdcom.dll bootvid.dll; do put "$I/$f" $f; done
 # every image of the build that the source of the kernel test has an older copy of (that source is made by
 # tools/a64krn/run.sh and not at every build: a driver linked again since was left out of a card until it
@@ -102,7 +109,12 @@ put "$I/ntdll.dll" system32/ntdll.dll
 CDX=$PIXP_BUILD/xpcd/files/drvindex.inf
 [ -f "$CDX" ] || { echo "a64txt: no $CDX"; exit 1; }
 rm -f "$S/drvindex.inf" "$S/driver.cab" "$S/sp1.cab"
-sed "/^tsbvcap\.sys/Id" "$CDX" > "$T/drvindex.cd.inf"
+# The Pi kernel is supplied loose. Do not also pick up an older image from obj/xp/image.
+filters=(-e '/^tsbvcap\.sys/Id')
+if [ "${A64TXT_MP_ONLY:-0}" = 1 ]; then
+    filters+=(-e '/^[[:space:]]*nt\(krnlmp\|oskrnl\)\.exe[[:space:]]*$/Id')
+fi
+sed "${filters[@]}" "$CDX" > "$T/drvindex.cd.inf" || exit 1
 perl "$HERE/../xpdrivercab.pl" "$T/drvindex.cd.inf" "$I" "$S" || exit 1
 # (and the setup information without the files the source does not have: text setup stops at each, "Setup
 # cannot copy the file". They are listed in tmp/a64txt/SETUP-GAPS.txt, as the 32-bit card's are in the tree)
@@ -215,12 +227,24 @@ else
 fi
 # the catalogs of the source, as the kernel test signs them (the port's test root)
 K=$PIXP_BUILD/work/RASPI/obj/xp/sign
+if [ "${A64TXT_MP_ONLY:-0}" = 1 ]; then
+    cmp -s "$S/ntkrnlmp.exe" "$W6/obj/xp/kernel/mp/ntkrnlmp.exe" &&
+        cmp -s "$S/ntoskrnl.exe" "$S/ntkrnlmp.exe" ||
+        { echo "a64txt: inconsistent Pi kernels before signing" >&2; exit 1; }
+fi
 if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ]; then
     rm -f "$S"/nt5inf.cat "$S"/nt5.cat "$S"/ntprint.cat "$S"/nt5iis.cat "$S"/iasnt4.cat
     find "$S" -maxdepth 1 -type f -iname "*.inf" | sort > "$T/cat.infs"
     find "$S" -maxdepth 1 -type f ! -iname "*.cat" ! -iname "winnt.sif" | sort > "$T/cat.files"
     perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/nt5inf.cat" $(cat "$T/cat.infs") &&
     perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/nt5.cat" $(cat "$T/cat.files") || { echo "a64txt: the catalogs were not made"; exit 1; }
+    if [ "${A64TXT_MP_ONLY:-0}" = 1 ]; then
+        # xpmakecat stores identical binaries as one catalog member.
+        grep -Fxq "$S/ntkrnlmp.exe" "$T/cat.files" &&
+            openssl x509 -inform DER -in "$K/testroot.cer" -out "$T/testroot.pem" &&
+            openssl smime -verify -binary -inform DER -in "$S/nt5.cat" -CAfile "$T/testroot.pem" -purpose any -out /dev/null ||
+            { echo "a64txt: cannot verify the Pi kernel catalog" >&2; exit 1; }
+    fi
     # (ntprint.cat and nt5iis.cat, which the printing and the IIS INFs name as their catalogs: until card 17
     # each was a copy of nt5.cat, over a megabyte that the catalog database took in three times, the slow
     # part of GUI setup. Now each is the catalog of the files its INFs name, which nt5.cat has as well.)
@@ -240,6 +264,9 @@ if [ -s "$K/signer.key" ] && [ -s "$K/signer.cer" ] && [ -s "$K/testroot.cer" ];
     find "$S" -maxdepth 1 -type f -iname "ias*" ! -iname "*.cat" | sort > "$T/cat.ias"
     [ -s "$T/cat.ias" ] || { echo "a64txt: no files of IAS in the source for iasnt4.cat"; exit 1; }
     perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$S/iasnt4.cat" $(cat "$T/cat.ias") || { echo "a64txt: iasnt4.cat was not made"; exit 1; }
+elif [ "${A64TXT_MP_ONLY:-0}" = 1 ]; then
+    echo "a64txt: cannot reuse old catalogs for Pi Setup. Missing signing files in $K" >&2
+    exit 1
 else
     echo "a64txt: no signing key in $K: the catalogs of the source are those of the kernel test"
 fi
@@ -284,6 +311,14 @@ if [ -n "$W" ] && [ -f "$W/wcdsetup.exe" ] && [ -f "$W/BazisVirtualCDBus.inf" ] 
     mcopy -o -i "$D@@1M" "$T/wcd/install.cmd" ::/NT4APPS/APPS/WINCDEMU/ || exit 1
     echo "a64txt: WinCDEmu with install.cmd$([ -f "$T/wcd/BazisVirtualCDBus.cat" ] && echo " and a signed catalog of its driver")"
     rm -rf "$T/wcd"
+fi
+if [ "${A64TXT_MP_ONLY:-0}" = 1 ]; then
+    # Check the FAT copies after adding all optional files.
+    for f in ntkrnlmp.exe ntoskrnl.exe nt5.cat; do
+        mcopy -i "$D@@1M" "::/arm64/$f" - | cmp - "$S/$f" ||
+            { echo "a64txt: packaged arm64/$f differs from the signed source" >&2; exit 1; }
+    done
+    echo "a64txt: verified both Pi kernel names and nt5.cat"
 fi
 rm -rf "$T/src"
 # the machine of the kernel test, with this disk

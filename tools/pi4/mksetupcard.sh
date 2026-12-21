@@ -28,7 +28,8 @@ dtbs=(
 )
 overlay=overlays/bcm2712d0.dtbo
 for f in start4.elf fixup4.dat "$overlay" "${dtbs[@]}"; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
-A64TXT_MB=${PI4_CARD_MB:-fit} A64TXT_SPARE_MB=${PI4_SPARE_MB:-150} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | grep "^a64txt: " || exit 1
+# Pi Setup and Windows File Protection must install the same MP kernel.
+A64TXT_MP_ONLY=1 A64TXT_MB=${PI4_CARD_MB:-fit} A64TXT_SPARE_MB=${PI4_SPARE_MB:-150} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | grep "^a64txt: " || exit 1
 S=$PIXP_BUILD/tmp/a64txt/disk.img
 [ -f "$S" ] || { echo "pi4: mkdisk.sh made no disk"; exit 1; }
 mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"

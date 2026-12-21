@@ -8,7 +8,12 @@ Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a 
 - [x] Added the ARM64 loader option `/PI5KERNEL`. It loads only the kernel from `\EFI\BOOT\PI5KERN.EXE` on the system partition. Windows, HAL, drivers and registry still come from the selected OS partition. The first BOOT.INI entry uses the option. The second entry omits it and will use the old kernel until the installation is repaired. The recovery file is the same MP build used for successful GUI Setup (050047af).
 - [x] Tested with two FAT partitions in memory, the Windows kernel absent on partition 2, and the same HAL as on hardware. The Pi 5 simulation loaded the recovery kernel from partition 1 and completed system page table allocation. The normal path passed the same check with the kernel only on partition 2 and no recovery option. The physical Windows partition is NTFS and was left untouched. Remounted and verified all three FAT files before ejecting.
 - [ ] Boot the first entry and capture UART through the last line. Expect "Pi 5 NT: HAL returned" and "Pi 5 MM: system tables ready". Check for desktop, USB input, storage and repeated restarts. Remove the option only after verifying that System32 and dllcache contain the corrected kernel.
-- [ ] For the next full build, rebuild both kernels before making the setup source and generating nt5.cat. The previous in-place MP change left card39's original catalog and UP kernel on the card. Check both installed copies again after GUI Setup. Keep file protection enabled.
+## Future Pi setup builds
+
+- [x] The Pi card wrapper enables `A64TXT_MP_ONLY=1`. Text Setup gets the MP build as `arm64/ntkrnlmp.exe`. Windows File Protection gets the exact same bytes as `arm64/ntoskrnl.exe`. Exclude both names from driver.cab so it cannot supply a stale third copy. Generic ARM64 builds retain separate UP and MP kernels.
+- [x] Compare both names against the MP build before signing, generate a fresh nt5.cat and verify its signature against the project test root. Pi builds fail if signing files are missing. Check both kernels and nt5.cat on the FAT volume after copying. Keep file protection enabled.
+- [x] Staged the source on danilnxi7 and independently checked the signed catalog for the MP member. Tested the readback check on an in-memory copy of card39. It rejected old media and accepted matching files. No new image was issued.
+- [ ] On the next fresh Pi install, boot without `/PI5KERNEL`, check Setup logs and compare System32/ntoskrnl.exe and any dllcache copy with the MP build. A manual post-signing kernel swap leaves the source catalog stale. Regenerate the catalog when changing install media. The existing NTFS install still uses the recovery entry.
 
 ## Card39 in-place kernel test
 
@@ -135,10 +140,6 @@ bash make-arcfw64.sh &&
 bash make-xplib.sh base/hals/halarm64 &&
 bash make-xplib.sh base/boot/bldr/daytona &&
 bash make-xposloader.sh &&
-bash make-xplib.sh base/ntos/mm/up &&
-bash make-xplib.sh base/ntos/ke/up &&
-bash make-xplib.sh base/ntos/init/up &&
-bash make-xpkernel.sh up &&
 bash make-xplib.sh base/ntos/mm/mp &&
 bash make-xplib.sh base/ntos/ke/mp &&
 bash make-xplib.sh base/ntos/init/mp &&
