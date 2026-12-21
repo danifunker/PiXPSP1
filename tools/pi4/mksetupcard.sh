@@ -21,7 +21,12 @@ R=$(cd "$HERE/../.." && pwd)
 W6=$PIXP_BUILD/work64/RASPI
 OUT=${1:-$PIXP_BUILD/tmp/pi4/setupcard.img}
 [ -f "$W6/obj/arcfw64.bin" ] || { echo "pi4: no obj/arcfw64.bin (build/make-arcfw64.sh)"; exit 1; }
-for f in start4.elf fixup4.dat bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
+# Pi 4 family and Pi 5 Model B (experimental). Keep validation and copying in sync.
+dtbs=(
+    bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb
+    bcm2712-rpi-5-b.dtb bcm2712-d-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb
+)
+for f in start4.elf fixup4.dat "${dtbs[@]}"; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
 A64TXT_MB=${PI4_CARD_MB:-fit} A64TXT_SPARE_MB=${PI4_SPARE_MB:-150} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | grep "^a64txt: " || exit 1
 S=$PIXP_BUILD/tmp/a64txt/disk.img
 [ -f "$S" ] || { echo "pi4: mkdisk.sh made no disk"; exit 1; }
@@ -37,7 +42,9 @@ grep -q '^arm_64bit=1' "$T/config.txt" && grep -q '^kernel=arcfw64.bin' "$T/conf
 # Pi 4 without one, 2026-12-13: the rainbow, and not one instruction of arcfw64.bin run. Circle, which starts
 # 64-bit programs on these boards, lists them as needed, and has kernel_address and initial_turbo=0 in its
 # config.txt as this one has now. The 32-bit card starts on a Pi 4 without them.)
-mcopy -i "$D" -o "$R/sdcard/firmware/bcm2711-rpi-4-b.dtb" "$R/sdcard/firmware/bcm2711-rpi-400.dtb" "$R/sdcard/firmware/bcm2711-rpi-cm4.dtb" ::/ || exit 1
+for f in "${dtbs[@]}"; do
+    mcopy -i "$D" -o "$R/sdcard/firmware/$f" ::/ || exit 1
+done
 mcopy -i "$D" -o "$R/sdcard/firmware/start4.elf" "$R/sdcard/firmware/fixup4.dat" "$T/config.txt" "$W6/obj/arcfw64.bin" ::/ || exit 1
 # The boards with a BCM2837 (Pi 3A+, 3B, 3B+, Zero 2 W; hal\halarm64\halbcm.c): their GPU firmware, and their
 # device trees where sdcard/firmware has them (a 64-bit kernel was not started on a Pi 4 without its tree).
