@@ -1,6 +1,14 @@
 # Pi 5 Model B bring-up
 
-Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. Card39 reached MmInitSystem on hardware. Test the replacement kernel on the existing card. Capture UART10 at 115200 8N1 with the existing debug probe.
+Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. GUI Setup completed on the Pi 5. Test installed Windows using the recovery kernel on the existing card. Capture UART10 at 115200 8N1 with the existing debug probe.
+
+## Card39 installed Windows boot recovery
+
+- [x] GUI Setup finished according to WINDOWS/setupact.log. SetupAPI copied ntkrnlmp.exe to System32/ntoskrnl.exe. File protection later reported restoring that file. Both System32 and dllcache now contain the older uniprocessor kernel (SHA-256 prefix de385dd8), identical to arm64/ntoskrnl.exe. The installed HAL, bcmemmc and bcmusb match the card. The UART trace restarts after "virtual timer armed" without any of the new NT checkpoints.
+- [x] Added the ARM64 loader option `/PI5KERNEL`. It loads only the kernel from `\EFI\BOOT\PI5KERN.EXE` on the system partition. Windows, HAL, drivers and registry still come from the selected OS partition. The first BOOT.INI entry uses the option. The second entry omits it and will use the old kernel until the installation is repaired. The recovery file is the same MP build used for successful GUI Setup (050047af).
+- [x] Tested with two FAT partitions in memory, the Windows kernel absent on partition 2, and the same HAL as on hardware. The Pi 5 simulation loaded the recovery kernel from partition 1 and completed system page table allocation. The normal path passed the same check with the kernel only on partition 2 and no recovery option. The physical Windows partition is NTFS and was left untouched. Remounted and verified all three FAT files before ejecting.
+- [ ] Boot the first entry and capture UART through the last line. Expect "Pi 5 NT: HAL returned" and "Pi 5 MM: system tables ready". Check for desktop, USB input, storage and repeated restarts. Remove the option only after verifying that System32 and dllcache contain the corrected kernel.
+- [ ] For the next full build, rebuild both kernels before making the setup source and generating nt5.cat. The previous in-place MP change left card39's original catalog and UP kernel on the card. Check both installed copies again after GUI Setup. Keep file protection enabled.
 
 ## Card39 in-place kernel test
 
@@ -125,6 +133,12 @@ Use a normal interactive SSH login to danilnxi7. Sync the checkout into the ARM6
 ```sh
 bash make-arcfw64.sh &&
 bash make-xplib.sh base/hals/halarm64 &&
+bash make-xplib.sh base/boot/bldr/daytona &&
+bash make-xposloader.sh &&
+bash make-xplib.sh base/ntos/mm/up &&
+bash make-xplib.sh base/ntos/ke/up &&
+bash make-xplib.sh base/ntos/init/up &&
+bash make-xpkernel.sh up &&
 bash make-xplib.sh base/ntos/mm/mp &&
 bash make-xplib.sh base/ntos/ke/mp &&
 bash make-xplib.sh base/ntos/init/mp &&

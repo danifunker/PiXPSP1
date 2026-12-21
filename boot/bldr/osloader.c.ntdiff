@@ -30,7 +30,36 @@
 +    if (LoaderRedirectionInformation.PortAddress == NULL) {
 +        BlRetrieveBIOSRedirectionInformation();
 =1 1282 3
-=1 1975 980
+=1 1975 111
++#if defined(_ARM64_)
++    //
++    // Opt-in rescue boot for an installed system on a read-only volume.
++    // Only the kernel image comes from the EFI partition. Keep the usual
++    // NT module name and resolve imports and drivers on the Windows volume.
++    //
++    FileName = BlLoaderBlock->LoadOptions;
++    while (FileName && *FileName) {
++        if (!_strnicmp(FileName, "PI5KERNEL", 9) &&
++            (FileName[9] == 0 || FileName[9] == ' ')) {
++            break;
++        }
++        FileName = strchr(FileName, ' ');
++        if (FileName) {
++            ++FileName;
++        }
++    }
++    if (FileName && *FileName) {
++        Status = BlLoadImage(SystemDeviceId,
++                             LoaderSystemCode,
++                             "\\EFI\\BOOT\\PI5KERN.EXE",
++                             TARGET_IMAGE,
++                             &SystemBase);
++    } else
++#endif
++    {
+=1 2086 5
++    }
+=1 2091 864
 +    //
 +    // (ARM64: the kernel is entered on its own stack and its own page tables,
 +    // efi\arm64\ntsetup.c.)
