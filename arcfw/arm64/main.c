@@ -235,6 +235,57 @@ Arguments:
     FwProcessorSystemBoot(Number);
 }
 
+// Use the debug connector only if the firmware already enabled TX.
+// No GPIO mux, clock changes or dependence on a connected receiver.
+static VOID
+FwPi5Trace (
+    IN PCSTR Text
+    )
+{
+    volatile ULONG *Uart = (volatile ULONG *)FW_PI5_UART10;
+    ULONG Poll;
+
+    if ((Uart[0x30 / 4] & 0x101) != 0x101) {
+        return;
+    }
+    while (*Text != 0) {
+        for (Poll = 0; (Uart[0x18 / 4] & 0x20) != 0; Poll++) {
+            if (Poll == 100000) {
+                return;
+            }
+        }
+        Uart[0] = (UCHAR)*Text++;
+    }
+}
+
+static VOID
+FwPi5DisplayTest (
+    VOID
+    )
+{
+    ULONG Revision;
+
+    FwPi5Trace("Pi 5: MMU on, querying VideoCore\r\n");
+    Revision = MailboxGetFirmwareRevision();
+    FwPi5Trace(Revision ? "VideoCore replied\r\n" : "No firmware revision\r\n");
+    DisplayOutput = DisplayBootInitialize() == ESUCCESS;
+    if (DisplayOutput) {
+        FwPrint("\r\nRaspberry Pi 5 - BCM2712 ARM64\r\n");
+        FwPrint("ARC display test passed. MIDR %08lx, firmware %08lx\r\n",
+                FwReadMidr(), Revision);
+        FwPrint("Stopped before SD, USB and Windows startup.\r\n");
+        FwPi5Trace("HDMI framebuffer initialized\r\n");
+    } else {
+        FwPi5Trace("HDMI framebuffer failed\r\n");
+    }
+
+    // The legacy paths would touch Pi 3 registers and release secondaries
+    // through a spin table on a board using PSCI.
+    for (;;) {
+        __wfi();
+    }
+}
+
 VOID
 cmain (
     IN ULONG_PTR DeviceTree
@@ -246,6 +297,10 @@ cmain (
     FwSocInitialize();
     FwMmuInitialize();
     FwSystemBlockInitialize();
+    if (FwBcm2712) {
+        FwPi5DisplayTest();
+        return;
+    }
     FwStartProcessors();
     FwLight(FALSE);
     FwLightDelay(300);

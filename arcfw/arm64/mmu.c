@@ -53,8 +53,10 @@
 
 #define SCTLR_M         0x1ui64
 
+#define CORTEX_A76      0xD0B
 #define CORTEX_A72      0xD08
 
+BOOLEAN FwBcm2712 = FALSE;
 BOOLEAN FwBcm2711 = FALSE;
 ULONG FwPeripheralBase = 0x3F000000;
 
@@ -77,15 +79,17 @@ FwSocInitialize (
 
 Routine Description:
 
-    This routine finds the system on a chip from the part number of the core
-    it runs on: the BCM2711 is the only one with Cortex-A72 cores. (A Pi 3 in
-    its 64-bit state has the BCM2837's map; the ARM64 firmware is not written
-    for it.)
+    Early CPU identification for the Pi firmware targets. The Model B
+    display test runs before the device tree and boot devices are enumerated.
 
 --*/
 
 {
-    if (((_ReadStatusReg(ARM64_MIDR_EL1) >> 4) & 0xFFF) == CORTEX_A72) {
+    ULONG Part = (FwReadMidr() >> 4) & 0xFFF;
+
+    if (Part == CORTEX_A76) {
+        FwBcm2712 = TRUE;
+    } else if (Part == CORTEX_A72) {
         FwBcm2711 = TRUE;
         FwPeripheralBase = 0xFE000000;
     }
@@ -105,6 +109,19 @@ FwMmuInitialize (
     RtlZeroMemory(FwLevel0, sizeof(FwLevel0));
     RtlZeroMemory(FwLevel1, sizeof(FwLevel1));
     RtlZeroMemory(FwLevel2, sizeof(FwLevel2));
+
+    if (FwBcm2712) {
+        // Only the low GiB (image, stack, DTB and VideoCore framebuffer)
+        // and the 64 MiB SoC window are needed for the display test.
+        FwLevel1[0] = PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
+        FwLevel1[FW_PI5_IO / GB] = (ULONG64)(ULONG_PTR)FwLevel2 | PTE_TABLE;
+        for (Address = FW_PI5_IO; Address < FW_PI5_IO + 0x4000000; Address += MB2) {
+            FwLevel2[(Address % GB) / MB2] = Address | PTE_BLOCK | PTE_ACCESSED |
+                                              PTE_DEVICE | PTE_UXN | PTE_PXN;
+        }
+        FwMmuInitializeProcessor();
+        return;
+    }
 
     //
     // Memory in 1 GB blocks up to the gigabyte the devices begin in, that

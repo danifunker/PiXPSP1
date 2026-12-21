@@ -17,7 +17,11 @@ Abstract:
 
 #include "fwp.h"
 
+#ifdef _ARM64_
+#define MAILBOX_BASE            (FwBcm2712 ? FW_PI5_MAILBOX : (PERIPHERAL_BASE + 0xB880))
+#else
 #define MAILBOX_BASE            (PERIPHERAL_BASE + 0xB880)
+#endif
 #define MAILBOX_READ            (*(volatile ULONG *)(MAILBOX_BASE + 0x00))
 #define MAILBOX_STATUS          (*(volatile ULONG *)(MAILBOX_BASE + 0x18))
 #define MAILBOX_WRITE           (*(volatile ULONG *)(MAILBOX_BASE + 0x20))
@@ -115,6 +119,31 @@ Return Value:
 {
     ULONG Message = (MailboxPhysicalToBus((ULONG)Buffer & ~FW_KSEG0_BASE) &
                      ~MAILBOX_CHANNEL_MASK) | MAILBOX_PROPERTY;
+
+#ifdef _ARM64_
+    if (FwBcm2712) {
+        // Mailbox 1 is the write FIFO, mailbox 0 the read FIFO. Keep a
+        // single deadline even if other channels are continuously active.
+        ULONG64 Start = _ReadStatusReg(ARM64_CNTVCT_EL0);
+        ULONG64 Limit = 2 * (ULONG64)_ReadStatusReg(ARM64_CNTFRQ_EL0);
+        volatile ULONG *WriteStatus = (volatile ULONG *)(FW_PI5_MAILBOX + 0x38);
+
+        while ((*WriteStatus & MAILBOX_FULL) != 0) {
+            if (_ReadStatusReg(ARM64_CNTVCT_EL0) - Start >= Limit) {
+                return 1;
+            }
+        }
+        __dsb(_ARM_BARRIER_SY);
+        MAILBOX_WRITE = Message;
+        do {
+            if (((MAILBOX_STATUS & MAILBOX_EMPTY) == 0) && (MAILBOX_READ == Message)) {
+                __dsb(_ARM_BARRIER_SY);
+                return Buffer[1] == MAILBOX_SUCCESS ? 0 : 1;
+            }
+        } while (_ReadStatusReg(ARM64_CNTVCT_EL0) - Start < Limit);
+        return 1;
+    }
+#endif
 
     while ((MAILBOX_STATUS & MAILBOX_FULL) != 0) {
     }

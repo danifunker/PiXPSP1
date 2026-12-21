@@ -6,6 +6,13 @@
 #ifndef _FWARM64_
 #define _FWARM64_
 
+extern BOOLEAN FwBcm2712;
+
+// BCM2712 SoC bus translated through the Model B device tree's ranges.
+#define FW_PI5_IO       0x107C000000ui64
+#define FW_PI5_MAILBOX  (FW_PI5_IO + 0x13880)
+#define FW_PI5_UART10   (FW_PI5_IO + 0x1001000)
+
 //
 // The barriers and the processor's own registers by the names of the ARM64
 // compiler.

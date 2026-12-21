@@ -26,7 +26,8 @@ dtbs=(
     bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb
     bcm2712-rpi-5-b.dtb bcm2712-d-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb
 )
-for f in start4.elf fixup4.dat "${dtbs[@]}"; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
+overlay=overlays/bcm2712d0.dtbo
+for f in start4.elf fixup4.dat "$overlay" "${dtbs[@]}"; do [ -f "$R/sdcard/firmware/$f" ] || { echo "pi4: no sdcard/firmware/$f"; exit 1; }; done
 A64TXT_MB=${PI4_CARD_MB:-fit} A64TXT_SPARE_MB=${PI4_SPARE_MB:-150} A64TXT_UNATTENDED=${PI4_UNATTENDED:-0} bash "$R/tools/a64txt/mkdisk.sh" | grep "^a64txt: " || exit 1
 S=$PIXP_BUILD/tmp/a64txt/disk.img
 [ -f "$S" ] || { echo "pi4: mkdisk.sh made no disk"; exit 1; }
@@ -42,6 +43,11 @@ grep -q '^arm_64bit=1' "$T/config.txt" && grep -q '^kernel=arcfw64.bin' "$T/conf
 # Pi 4 without one, 2026-12-13: the rainbow, and not one instruction of arcfw64.bin run. Circle, which starts
 # 64-bit programs on these boards, lists them as needed, and has kernel_address and initial_turbo=0 in its
 # config.txt as this one has now. The 32-bit card starts on a Pi 4 without them.)
+# Let the EEPROM select the stepping. Never force the D0 overlay on C0.
+if ! mdir -i "$D" ::/overlays >/dev/null 2>&1; then
+    mmd -i "$D" ::/overlays || exit 1
+fi
+mcopy -i "$D" -o "$R/sdcard/firmware/$overlay" "::/$overlay" || exit 1
 for f in "${dtbs[@]}"; do
     mcopy -i "$D" -o "$R/sdcard/firmware/$f" ::/ || exit 1
 done
