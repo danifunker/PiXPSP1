@@ -23,6 +23,7 @@ Environment:
 --*/
 
 #include "halp.h"
+#include <stdio.h>
 
 #define HAL_CLOCK_INCREMENT 100000              // ten milliseconds, in units of 100 ns
 
@@ -55,6 +56,7 @@ Routine Description:
 
     UNREFERENCED_PARAMETER(Routine);
 
+    __isb(_ARM64_BARRIER_SY);
     Next = _ReadStatusReg(HAL_CNTV_CVAL_EL0) + HalpClockInterval;
     Now = _ReadStatusReg(HAL_CNTVCT_EL0);
     if (Next <= Now) {
@@ -62,6 +64,7 @@ Routine Description:
     }
 
     _WriteStatusReg(HAL_CNTV_CVAL_EL0, Next);
+    __isb(_ARM64_BARRIER_SY);
 
     //
     // The first processor keeps the time of the system; each keeps the run
@@ -78,6 +81,48 @@ Routine Description:
     } else {
         KeUpdateRunTime(TrapFrame);
     }
+}
+
+
+static
+VOID
+HalpTracePi5Timer (
+    VOID
+    )
+{
+    CHAR Text[160];
+    ULONG64 Deadline, Now, Psr;
+    ULONG Control, Poll, Priority;
+
+    // Observe one expiry while boot IRQs are still masked. Bound the
+    // wait even if the counter stops. HPPIR does not acknowledge the IRQ.
+    __dsb(_ARM64_BARRIER_SY);
+    __isb(_ARM64_BARRIER_SY);
+    Psr = _ReadStatusReg(ARM64_SYSREG(3, 3, 4, 2, 1));
+    Deadline = _ReadStatusReg(HAL_CNTV_CVAL_EL0);
+    if (Psr & 0x80) {
+        for (Poll = 0; Poll < 2000000; Poll++) {
+            if ((ULONG64)_ReadStatusReg(HAL_CNTVCT_EL0) >= Deadline) {
+                break;
+            }
+        }
+    }
+
+    __isb(_ARM64_BARRIER_SY);
+    Now = _ReadStatusReg(HAL_CNTVCT_EL0);
+    Control = (ULONG)_ReadStatusReg(HAL_CNTV_CTL_EL0);
+    Priority = HAL_REG(HAL_GICD_IPRIORITYR(HalpClockVector & ~3));
+    Priority = (Priority >> (8 * (HalpClockVector & 3))) & 0xff;
+    sprintf(Text, "Pi 5 HAL: PPI=%lu prio=%02lx group0=%08lx en0=%08lx pend0=%08lx active0=%08lx HPPIR=%lu\n",
+            HalpClockVector, Priority, HAL_REG(HAL_GICD_IGROUPR(0)),
+            HAL_REG(HAL_GICD_ISENABLER(0)), HAL_REG(HAL_GICD_ISPENDR0),
+            HAL_REG(HAL_GICD_ISACTIVER0), HAL_REG(HAL_GICC_HPPIR));
+    HalpSerialOutput(Text);
+    sprintf(Text, "Pi 5 HAL: CNTFRQ=%lu CVAL=%08lx%08lx CNTVCT=%08lx%08lx CTL=%lx DAIF=%lx IRQL=%lu GICD=%lx GICC=%lx PMR=%lx\n",
+            (ULONG)HalpCounterFrequency, (ULONG)(Deadline >> 32), (ULONG)Deadline,
+            (ULONG)(Now >> 32), (ULONG)Now, Control, (ULONG)Psr, (ULONG)PCR->CurrentIrql,
+            HAL_REG(HAL_GICD_CTLR), HAL_REG(HAL_GICC_CTLR), HAL_REG(HAL_GICC_PMR));
+    HalpSerialOutput(Text);
 }
 
 
@@ -100,9 +145,13 @@ Routine Description:
     HalpClockInterval = HalpCounterFrequency / 100;
     HalpClockVector = HalpTimerVector;
     HalpStartProcessorClock();
-    HalEnableSystemInterrupt(DEVICE_VECTORS + HalpClockVector,
-                             CLOCK2_LEVEL,
-                             (HalpTimerLatched != FALSE) ? Latched : LevelSensitive);
+    if (!HalEnableSystemInterrupt(DEVICE_VECTORS + HalpClockVector,
+                                  CLOCK2_LEVEL,
+                                  HalpTimerLatched ? Latched : LevelSensitive)) {
+        HalpSerialOutput("HAL: timer interrupt enable failed\n");
+    } else if (HalpBcm2712) {
+        HalpTracePi5Timer();
+    }
 }
 
 
@@ -123,8 +172,10 @@ Routine Description:
 
 {
     PCR->InterruptRoutine[DEVICE_VECTORS + HalpClockVector] = (PKINTERRUPT_ROUTINE)HalpClockInterrupt;
+    __isb(_ARM64_BARRIER_SY);
     _WriteStatusReg(HAL_CNTV_CVAL_EL0, _ReadStatusReg(HAL_CNTVCT_EL0) + HalpClockInterval);
     _WriteStatusReg(HAL_CNTV_CTL_EL0, 1);
+    __isb(_ARM64_BARRIER_SY);
 }
 
 

@@ -96,6 +96,30 @@ static ULONG HalpLevelSources[HIGH_LEVEL + 1][HAL_PI5_BANKS];
 
 static
 VOID
+HalpSetGicPriority (
+    ULONG Vector,
+    KIRQL Irql
+    )
+{
+    ULONG Shift;
+    ULONG Value;
+
+    if (!HalpBcm2712) {
+        HAL_REG8(HAL_GICD_IPRIORITYR(Vector)) = HalpGicPriority(Irql);
+        return;
+    }
+
+    // Use aligned distributor accesses. Shared priorities are updated
+    // under HalpSystemInterruptLock. The first 32 IDs are per CPU.
+    Shift = (Vector & 3) * 8;
+    Value = HAL_REG(HAL_GICD_IPRIORITYR(Vector & ~3));
+    Value = (Value & ~(0xffUL << Shift)) | ((ULONG)HalpGicPriority(Irql) << Shift);
+    HAL_REG(HAL_GICD_IPRIORITYR(Vector & ~3)) = Value;
+}
+
+
+static
+VOID
 HalpComputeLevelSources (
     VOID
     )
@@ -333,6 +357,18 @@ Arguments:
 
     UNREFERENCED_PARAMETER(Routine);
 
+    if (HalpBcm2712 && PCR->Number == 0) {
+        static BOOLEAN FirstAck = TRUE;
+        if (FirstAck) {
+            CHAR Text[80];
+
+            FirstAck = FALSE;
+            sprintf(Text, "Pi 5 HAL: first GIC ack ID=%lu IRQL=%lu\n",
+                    Vector, (ULONG)PCR->CurrentIrql);
+            HalpSerialOutput(Text);
+        }
+    }
+
     if (Vector >= HAL_GIC_SPURIOUS) {
         return;
     }
@@ -438,7 +474,7 @@ Routine Description:
     // The shared interrupts, which all go to the first processor.
     //
 
-    for (Bank = 1; (Number == 0) && (Bank < HAL_VECTOR_BANKS); Bank += 1) {
+    for (Bank = 1; (Number == 0) && (Bank < HalpBankCount); Bank += 1) {
         Unmask = HalpRequested[Bank] & ~HalpLevelSources[Irql][Bank];
         HalpRequested[Bank] &= ~Unmask;
         HalpMasked[Bank] &= ~Unmask;
@@ -565,7 +601,7 @@ Return Value:
 
     HalpVectorIrql[HAL_IPI_VECTOR] = IPI_LEVEL;
     HalpEnabled[0] |= 1 << HAL_IPI_VECTOR;
-    HAL_REG8(HAL_GICD_IPRIORITYR(HAL_IPI_VECTOR)) = HalpGicPriority(IPI_LEVEL);
+    HalpSetGicPriority(HAL_IPI_VECTOR, IPI_LEVEL);
     HalpComputeLevelSources();
     Pcr->InterruptRoutine[DEVICE_VECTORS + HAL_IPI_VECTOR] = (PKINTERRUPT_ROUTINE)HalpIpiInterrupt;
 
@@ -644,7 +680,7 @@ Routine Description:
     HalpRequestedPrivate[Number] = 0;
     for (Vector = 0; Vector < HAL_GIC_FIRST_SPI; Vector += 1) {
         if ((HalpEnabled[0] & (1 << Vector)) != 0) {
-            HAL_REG8(HAL_GICD_IPRIORITYR(Vector)) = HalpGicPriority(HalpVectorIrql[Vector]);
+            HalpSetGicPriority(Vector, HalpVectorIrql[Vector]);
         }
     }
 
@@ -776,7 +812,7 @@ Return Value:
     KiAcquireSpinLock(&HalpSystemInterruptLock);
     HalpVectorIrql[Irq] = Irql;
     HalpEnabled[Irq / 32] |= Bit;
-    HAL_REG8(HAL_GICD_IPRIORITYR(Irq)) = HalpGicPriority(Irql);
+    HalpSetGicPriority(Irq, Irql);
     if (Irq >= HAL_GIC_FIRST_SPI) {
         if (HAL_GIC_V3) {
             *(volatile ULONG64 *)HAL_GICD_IROUTER(Irq) = HalpGicAffinity[0];

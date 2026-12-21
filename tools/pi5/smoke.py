@@ -148,6 +148,10 @@ class Boot:
         self.gic = False
         self.serial_line = ""
         self.timer_armed = False
+        self.hal_returned = False
+        self.timer_ctl = 0
+        self.deadline = None
+        self.expired = False
         self.mem = mmap.mmap(-1, RAM_SIZE)
         self.ptr = ctypes.addressof(ctypes.c_ubyte.from_buffer(self.mem))
         m = self.cpu = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
@@ -179,8 +183,8 @@ class Boot:
         self.write(UART + 0x18, 0x90)
         # Exercise a running firmware UART and the unprogrammed fallback.
         if rp1:
-            self.write(UART + 0x24, 26)
-            self.write(UART + 0x28, 3)
+            self.write(UART + 0x24, 24)
+            self.write(UART + 0x28, 0)
             self.write(UART + 0x2C, 0x70)
             self.write(UART + 0x30, 0x301)
         m.hook_add(
@@ -190,6 +194,7 @@ class Boot:
         m.hook_add(
             uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, self.sd, begin=SD, end=SD + 4095
         )
+        m.hook_add(uc.UC_HOOK_INSN, self.syswrite, None, 1, 0, arm.UC_ARM64_INS_MSR)
         m.hook_add(uc.UC_HOOK_INSN, self.sysreg, None, 1, 0, arm.UC_ARM64_INS_MRS)
         m.hook_add(uc.UC_HOOK_MEM_INVALID, self.translate)
         self.hook = m.hook_add(
@@ -208,13 +213,38 @@ class Boot:
         if char == "\n":
             if self.serial_line.rstrip() == "Pi 5 HAL: virtual timer armed":
                 self.timer_armed = True
+            if self.serial_line.rstrip() == "Pi 5 NT: HAL returned":
+                self.hal_returned = True
                 cpu.emu_stop()
             self.serial_line = ""
         else:
             self.serial_line += char
 
+    def syswrite(self, cpu, reg, cp, data):
+        if (cp.op0, cp.op1, cp.crn, cp.crm) != (3, 3, 14, 3):
+            return False
+        if cp.op2 == 2:
+            self.deadline = cpu.reg_read(reg)
+        elif cp.op2 == 1:
+            self.timer_ctl = cpu.reg_read(reg) & 3
+        else:
+            return False
+        return True
+
     def sysreg(self, cpu, reg, cp, data):
-        if cp.crn == 14:
+        if (cp.op0, cp.op1, cp.crn, cp.crm) == (3, 3, 14, 3):
+            if cp.op2 == 2 and self.deadline is not None:
+                cpu.reg_write(reg, self.deadline)
+            elif cp.op2 == 1:
+                self.expired = (
+                    self.timer_ctl == 1
+                    and self.deadline is not None
+                    and self.ticks >= self.deadline
+                )
+                cpu.reg_write(reg, self.timer_ctl | (4 if self.expired else 0))
+            else:
+                return False
+        elif cp.crn == 14 and cp.crm == 0:
             cpu.reg_write(reg, 54000000 if cp.op2 == 0 else self.ticks)
             self.ticks += 1000
         elif (cp.crn, cp.crm, cp.op0, cp.op1, cp.op2) == (0, 0, 3, 0, 0):
@@ -323,9 +353,10 @@ class Boot:
         if pa == GICD and address - va == 4 and access == uc.UC_MEM_READ_UNMAPPED:
             self.gic = True
             cpu.mem_map(va, 4096)
-            # Synthetic 512-line distributor. Only model the register
+            # Synthetic 320-line distributor. Only model the register
             # accesses needed to arm the clock. No IRQ is injected.
-            self.write(va + 4, 15)
+            self.write(va + 4, 9)
+            self.distributor = va
             return True
         if pa == GICD + 4096:
             cpu.mem_map(va, 4096)
@@ -336,7 +367,11 @@ class Boot:
         self.cpu.emu_start(0x80000, RAM_SIZE, count=1500000000)
         if not (self.loader_frame and self.gic and self.timer_armed and self.reads):
             raise RuntimeError("did not reach the HAL timer checkpoint")
-        expected_divisor = (26, 3) if self.hosts else (5, 0)
+        if not (self.hal_returned and self.expired):
+            raise RuntimeError("missing virtual timer expiry or HAL return")
+        if not self.read(self.distributor + 0x100) & (1 << 27):
+            raise RuntimeError("PPI 27 was not enabled")
+        expected_divisor = (24, 0) if self.hosts else (5, 0)
         if (self.read(UART + 0x24), self.read(UART + 0x28)) != expected_divisor:
             raise RuntimeError("wrong UART10 divisor")
         if self.hosts:
@@ -360,7 +395,7 @@ class Boot:
                     f"USB {host.base:#x}: running={host.running}, queued={host.reports}"
                 )
             print(f"USB {host.base:#x} consumed HID report and halted")
-        print(f"Passed through {self.reads} SD read commands to HAL timer setup")
+        print(f"Passed through {self.reads} SD read commands to NT phase 0")
 
 
 if __name__ == "__main__":

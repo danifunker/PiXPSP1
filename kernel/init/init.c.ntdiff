@@ -1,6 +1,31 @@
 #ntdiff nt/base/ntos/init/init.c
 #sha256 2341ac3102896b22876417e6bbbe3759c0a9ac6e58911a230d60b11e6b16ec07
-=1 1 1365
+=1 1 798
++#if defined(_ARM64_)
++#define PI5_PHASE0(Message) \
++        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) { \
++            HalDisplayString((PUCHAR)"Pi 5 NT: " Message "\n"); \
++        }
++        PI5_PHASE0("HAL returned")
++#endif
+=1 799 160
++#if defined(_ARM64_)
++        PI5_PHASE0("enter MmInitSystem")
++#endif
+=1 959 1
++#if defined(_ARM64_)
++        PI5_PHASE0("memory ready")
++#endif
+=1 960 346
++#if defined(_ARM64_)
++        PI5_PHASE0("enter ObInitSystem")
++#endif
+=1 1306 21
++#if defined(_ARM64_)
++        PI5_PHASE0("processes and PnP ready")
++#undef PI5_PHASE0
++#endif
+=1 1327 39
 +#elif defined(_ARM_)
 +
 +        SharedUserData->ImageNumberLow = IMAGE_FILE_MACHINE_ARMNT;

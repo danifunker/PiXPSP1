@@ -1,6 +1,6 @@
 # Pi 5 Model B bring-up
 
-Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. Card37 reached the Windows Setup startup screen on hardware. The next test targets the transition into the kernel. Capture UART10 at 115200 8N1 with the existing debug probe.
+Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. Card38 reached HAL phase 0 on hardware. Card39 traces the transition into NT memory initialization. Capture UART10 at 115200 8N1 with the existing debug probe.
 
 ## Card37 observations and card38 diagnostics
 
@@ -10,7 +10,17 @@ Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a 
 - [LiberNT's serial driver](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/ntos/kd/arm64/kdserial.c) keeps the firmware baud. Preserve the live PL011 divisors and log them. Only use mailbox clock ID 2 and the stock DT fallback when unprogrammed. [Circle](https://github.com/rsta2/circle/blob/20bc3101116de089a9a6deb6d5d909725cbf26be/lib/machineinfo.cpp) also queries the clock.
 - [LiberNT's generic timer](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/ntos/hal/armcommon/timer.c) uses virtual PPI 27. Keep that choice. Synchronize the CPU interface after initialization as in [its GICv2 driver](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/ntos/hal/armcommon/gic/gicv2.c). Avoid copying group masks from a different firmware environment.
 - [x] Compared the Pi 5 boot settings to LiberNT, rebuilt ARC, the HAL and the storage driver and added card38 diagnostics. The virtual timer checkpoint confirms programming only. Delivery of the first timer IRQ needs hardware.
-- [ ] Capture card38 from power on. Look for UART divisors, FB mode, RP1 ports, EFI entry, USB halt and disk close, HAL boot CPU, GIC bank count, timer armed, first timer IRQ, CPU_ON and secondary startup, phase 1 and bcmemmc resources/card status. The order can vary across CPUs. Compare the monitor's own white menu with the displayed whites. If still tinted, try direct HDMI or another cable/display.
+- [x] Card38 on revision d04170 restored correct whites and readable serial with UART10 divisors 24/0. ARC reported 1920×1080, 32 bpp, pitch 7680 and both RP1 controllers with three ports each. The loader stopped USB and closed the disk. GICv2 reported ten banks. Setup cleared the startup message to blue and UART ended at "virtual timer armed". No stop code or first timer IRQ was recorded.
+
+## Card39 interrupt and kernel checks
+
+- ARC and config.txt are unchanged from card38. Both boards use the same ARC menu and select a 10×20 font at widths of 800 or more, 8×12 below that. USB status starts two rows below the countdown and Pi 5 can list two hosts. Check for clipping or overlapping text in a photo if the menu looks wrong.
+- [x] Compared timer ordering and aligned GIC priority accesses with LiberNT at the revision above. Kept PPI 27 and the existing nonsecure CPU interface setup. ARM64 starts with IRQs masked. The enable immediately after HalInitSystem in the common kernel source is x86 only. A missing tick at this point alone cannot diagnose timer failure.
+- [x] Fixed deferred interrupt unmasking to include bank 9 for SD ID 305. This is a separate issue from PPI 27 in bank 0. Tested the compiled HAL with 20 vector lookups and four unmask cases covering the bank count, CPU number and IRQL mask.
+- [x] Rebuilt the HAL, MP initialization library and kernel on danilnxi7. The init library build reported missing bugcodes.rc during its resource step. The kernel link generated its resources separately and all 20 resource payloads matched card38. Verified 6,418 FAT paths, the packaged binaries, XZ round trip and SHA-256. Pi 4 QEMU reached XP Setup and accepted F3.
+- [x] An extended Unicorn run entered MmInitSystem. I stopped the run after two minutes without observing its return. The simulation maps kernel pages on demand and does not inject IRQs. Use hardware UART to establish whether this is also where the board stops.
+- [ ] Cold boot card39 and save UART through the last line. With IRQs masked the HAL waits up to two million polls for one 10 ms deadline. Compare CNTVCT with CVAL and check CTL bit 2 for expiry. Check bit 27 in en0 and pend0, plus HPPIR, priority and PMR. Group readback alone can be misleading from nonsecure code. The first GIC acknowledgement comes from normal dispatch. The probe never reads IAR or forces IRQs on.
+- [ ] Locate the last "Pi 5 NT" line. Markers cover HAL return, entry and return of MmInitSystem, object manager entry and completion of early process and PnP initialization. These diagnostics use the A76 part ID and print to both UART and the HAL display. Capture first timer IRQ, CPU_ON, secondary startup, phase 1 and storage messages if reached.
 
 ## Current build
 
@@ -24,7 +34,7 @@ Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a 
 ## Test results and next hardware run
 
 - [x] Build ARM64 firmware, HAL, storage miniport, setup INFs and a setup card. Verify the packaged binaries, INF and D0 overlay byte for byte. The build stages the [Circle boot files](https://github.com/rsta2/circle/blob/20bc3101116de089a9a6deb6d5d909725cbf26be/boot/README) for Model B without forcing the D0 overlay.
-- [x] Simulate ARC with a synthetic A76 ID, mailbox, SDHCI and counter. Read a real setup image through the guest FAT driver and enter BOOTAA64.EFI. The card38 software test supplies a synthetic 512-line GICv2 and runs through HAL timer setup. It checks both inherited and fallback UART divisors. It checks ARC device descriptors and the trusted firmware reservation. The emulator supplies direct mappings and resolves additional kernel aliases with a software page-table walk. It does not validate CPU translation permissions, interrupt delivery, NT storage I/O or secondary CPU execution.
+- [x] Simulate ARC with a synthetic A76 ID, mailbox, SDHCI and counter. Read a real setup image through the guest FAT driver and enter BOOTAA64.EFI. The card39 software test supplies a synthetic 320-line GICv2, checks virtual timer expiry and PPI 27 enable and runs through HAL return to NT with and without RP1. It checks both inherited and fallback UART divisors. It checks ARC device descriptors and the trusted firmware reservation. The emulator supplies direct mappings and resolves additional kernel aliases with a software page-table walk. It does not validate CPU translation permissions, interrupt delivery, NT storage I/O or secondary CPU execution.
 - [x] Exercise the compiled HAL vector lookup for Pi 4 and Pi 5 at IDs 0, 27, 158, 222, 223, 224, 304, 305, 306 and 1023. Run Pi 4 QEMU with a snapshot and check the interactive XP Setup welcome screen.
 - [x] Built the RP1 image on danilnxi7 in `~/pixp-build/tmp/pi5/rp1-test/pi5.img`. Verified the packaged ARC, HAL, storage driver and bcmusb against the builds. Retained the earlier image in `loader-test`.
 - [x] Ran ARC with simulated PCIe2 disconnected and with two synthetic xHCI hosts. Both paths reached the first Windows HAL GIC distributor read on card37. The dual-host check verifies PCIe windows, DMA pointers, HID report consumption and halt at handoff.
@@ -106,6 +116,8 @@ Use a normal interactive SSH login to danilnxi7. Sync the checkout into the ARM6
 ```sh
 bash make-arcfw64.sh &&
 bash make-xplib.sh base/hals/halarm64 &&
+bash make-xplib.sh base/ntos/init/mp &&
+bash make-xpkernel.sh mp &&
 bash make-xplib.sh drivers/raspi/bcmemmc &&
 bash make-xplib.sh drivers/raspi/bcmusb &&
 bash make-xptxtsetup.sh
