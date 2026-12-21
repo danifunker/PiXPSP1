@@ -1,6 +1,15 @@
 # Pi 5 Model B bring-up
 
-Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. Card38 reached HAL phase 0 on hardware. Card39 traces the transition into NT memory initialization. Capture UART10 at 115200 8N1 with the existing debug probe.
+Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. Card39 reached MmInitSystem on hardware. Test the replacement kernel on the existing card. Capture UART10 at 115200 8N1 with the existing debug probe.
+
+## Card39 in-place kernel test
+
+- [x] Hardware confirmed the keyboard works in ARC. UART showed timer CTL=5, pending bit 27 and HPPIR=27 with IRQs masked. HAL returned to NT and the last line was "enter MmInitSystem". This is a progress marker. Hardware IRQ delivery and Windows keyboard input still need testing.
+- [x] Reproduced allocation failure in an extended simulation with X0 pointing to the DT at 0x02000000 as on the board. With 130,069 visible pages, the inherited sizing rule crossed the 0x1f000 threshold and requested a 128 GiB nonpaged pool reservation. Populating the system range needed 69,601 leaf tables. The largest free run contained 62,436 pages. MxGetNextPage exhausted it.
+- [x] On the A76 path cap automatic nonpaged pool sizing to visible RAM before the existing minimum and PFN checks. Synchronize new page table descriptors before accessing their recursive mappings. With the same layout, the request fell to 4,319 tables and 58,107 pages remained in the run. The smoke test now passes the DT address and checks system table completion with RP1 present and absent.
+- [x] An extended simulation with batched page mappings reached "paged pool ready" and stopped on the first write at the paged pool base 0xfffffa8000000000. The test harness does not deliver page faults to NT. A first abort on hardware may be resolved normally. Look for subsequent progress before diagnosing it as fatal.
+- [x] Rebuilt the MP kernel on danilnxi7. Verified the PE checksum, all 20 embedded resources against card39 and Pi 4 QEMU Setup including F3. Replaced only arm64/ntkrnlmp.exe on PIXP64, verified after remount and ejected. Test SHA-256 is `050047affd79d9a40ccbdf7358f542b6ef345a65055a677a973fed3759c0cd54`. The published card39 image still contains the original kernel.
+- [ ] Cold boot and record UART through the last line. Check the largest run, system table count, pool progress, first abort if any, NT memory ready, first timer IRQ, SMP, phase 1 and storage. Keep using the existing card for kernel iterations until Setup works.
 
 ## Card37 observations and card38 diagnostics
 
@@ -19,8 +28,8 @@ Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a 
 - [x] Fixed deferred interrupt unmasking to include bank 9 for SD ID 305. This is a separate issue from PPI 27 in bank 0. Tested the compiled HAL with 20 vector lookups and four unmask cases covering the bank count, CPU number and IRQL mask.
 - [x] Rebuilt the HAL, MP initialization library and kernel on danilnxi7. The init library build reported missing bugcodes.rc during its resource step. The kernel link generated its resources separately and all 20 resource payloads matched card38. Verified 6,418 FAT paths, the packaged binaries, XZ round trip and SHA-256. Pi 4 QEMU reached XP Setup and accepted F3.
 - [x] An extended Unicorn run entered MmInitSystem. I stopped the run after two minutes without observing its return. The simulation maps kernel pages on demand and does not inject IRQs. Use hardware UART to establish whether this is also where the board stops.
-- [ ] Cold boot card39 and save UART through the last line. With IRQs masked the HAL waits up to two million polls for one 10 ms deadline. Compare CNTVCT with CVAL and check CTL bit 2 for expiry. Check bit 27 in en0 and pend0, plus HPPIR, priority and PMR. Group readback alone can be misleading from nonsecure code. The first GIC acknowledgement comes from normal dispatch. The probe never reads IAR or forces IRQs on.
-- [ ] Locate the last "Pi 5 NT" line. Markers cover HAL return, entry and return of MmInitSystem, object manager entry and completion of early process and PnP initialization. These diagnostics use the A76 part ID and print to both UART and the HAL display. Capture first timer IRQ, CPU_ON, secondary startup, phase 1 and storage messages if reached.
+- [x] Cold boot card39 and save UART through the last line. With IRQs masked the HAL waits up to two million polls for one 10 ms deadline. Compare CNTVCT with CVAL and check CTL bit 2 for expiry. Check bit 27 in en0 and pend0, plus HPPIR, priority and PMR. Group readback alone can be misleading from nonsecure code. The first GIC acknowledgement comes from normal dispatch. The probe never reads IAR or forces IRQs on.
+- [x] Locate the last "Pi 5 NT" line. Markers cover HAL return, entry and return of MmInitSystem, object manager entry and completion of early process and PnP initialization. These diagnostics use the A76 part ID and print to both UART and the HAL display. Capture first timer IRQ, CPU_ON, secondary startup, phase 1 and storage messages if reached.
 
 ## Current build
 
@@ -116,6 +125,8 @@ Use a normal interactive SSH login to danilnxi7. Sync the checkout into the ARM6
 ```sh
 bash make-arcfw64.sh &&
 bash make-xplib.sh base/hals/halarm64 &&
+bash make-xplib.sh base/ntos/mm/mp &&
+bash make-xplib.sh base/ntos/ke/mp &&
 bash make-xplib.sh base/ntos/init/mp &&
 bash make-xpkernel.sh mp &&
 bash make-xplib.sh drivers/raspi/bcmemmc &&

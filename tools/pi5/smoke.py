@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run ARM64 ARC through Pi 5 HAL timer setup (Unicorn 2.1.4).
+"""Run ARM64 ARC through Pi 5 system page table allocation (Unicorn 2.1.4).
 
 Supply arcfw64.bin and a full setup SD image with ARC auto-boot enabled.
 The disk is opened read-only. This is a software integration check, with
@@ -149,6 +149,7 @@ class Boot:
         self.serial_line = ""
         self.timer_armed = False
         self.hal_returned = False
+        self.tables_ready = False
         self.timer_ctl = 0
         self.deadline = None
         self.expired = False
@@ -179,6 +180,9 @@ class Boot:
             self.write(PCIE + 0x8000, 0x00011DE4)
             self.write(PCIE + 0x8008, 0x02000000)
             self.hosts = [Host(self, base) for base in USB]
+        # The firmware passes the DT address in X0. Reserving its range
+        # changes the largest free run available to MmInitSystem.
+        m.reg_write(arm.UC_ARM64_REG_X0, 0x2000000)
         m.mem_write(0x80000, firmware)
         self.write(UART + 0x18, 0x90)
         # Exercise a running firmware UART and the unprogrammed fallback.
@@ -215,6 +219,10 @@ class Boot:
                 self.timer_armed = True
             if self.serial_line.rstrip() == "Pi 5 NT: HAL returned":
                 self.hal_returned = True
+            if self.serial_line.startswith("Pi 5 MM: out of contiguous pages"):
+                raise RuntimeError("bootstrap page allocation exhausted its free run")
+            if self.serial_line.startswith("Pi 5 MM: system tables ready"):
+                self.tables_ready = True
                 cpu.emu_stop()
             self.serial_line = ""
         else:
@@ -369,6 +377,8 @@ class Boot:
             raise RuntimeError("did not reach the HAL timer checkpoint")
         if not (self.hal_returned and self.expired):
             raise RuntimeError("missing virtual timer expiry or HAL return")
+        if not self.tables_ready:
+            raise RuntimeError("system page table allocation did not complete")
         if not self.read(self.distributor + 0x100) & (1 << 27):
             raise RuntimeError("PPI 27 was not enabled")
         expected_divisor = (24, 0) if self.hosts else (5, 0)
@@ -395,7 +405,9 @@ class Boot:
                     f"USB {host.base:#x}: running={host.running}, queued={host.reports}"
                 )
             print(f"USB {host.base:#x} consumed HID report and halted")
-        print(f"Passed through {self.reads} SD read commands to NT phase 0")
+        print(
+            f"Passed through {self.reads} SD read commands to system page table setup"
+        )
 
 
 if __name__ == "__main__":

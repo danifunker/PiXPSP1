@@ -3,6 +3,18 @@
 #crlf
 =1 1 455
 +#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))
-=1 457 1664
+=1 457 888
++#if defined(_ARM64_)
++        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) {
++            HalDisplayString((PUCHAR)"Pi 5 MM: machine initialization returned\n");
++        }
++#endif
+=1 1345 657
++#if defined(_ARM64_)
++        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) {
++            HalDisplayString((PUCHAR)"Pi 5 MM: paged pool ready\n");
++        }
++#endif
+=1 2002 119
 +#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))
 =1 2122 2691

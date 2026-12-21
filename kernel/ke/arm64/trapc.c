@@ -28,6 +28,9 @@ Environment:
 --*/
 
 #include "ki.h"
+#include <stdio.h>
+
+BOOLEAN KiTraceBootAbort;
 
 //
 // The exception syndrome: the class of the exception, and for an abort the
@@ -255,6 +258,18 @@ Return Value:
     ULONG Esr = TrapFrame->FaultStatus;
     ULONG Fsc = ESR_ABORT_STATUS(Esr);
     ULONG_PTR FaultStatus;
+
+    // Capture the first abort during Pi 5 phase zero before the fault
+    // handler needs the very memory manager being initialized.
+    if (KiTraceBootAbort) {
+        CHAR Text[128];
+
+        KiTraceBootAbort = FALSE;
+        sprintf(Text, "Pi 5 MM: abort ESR=%08lx PC=%p FAR=%p KiAbort=%p\n",
+                Esr, (PVOID)TrapFrame->Pc, (PVOID)TrapFrame->FaultAddress,
+                (PVOID)KiAbortException);
+        HalDisplayString((PUCHAR)Text);
+    }
 
     //
     // A cache maintenance operation faults as a write, but it reads: memory
