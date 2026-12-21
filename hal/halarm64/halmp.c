@@ -193,6 +193,10 @@ Return Value:
                          (ULONG64)MmGetPhysicalAddress(&HalpStartBlock).QuadPart) ? 0 : (ULONG64)-1;
 
         } else {
+            if (HalpBcm2712) {
+                sprintf(Text, "Pi 5 HAL: PSCI CPU_ON %lx\n", (ULONG)HalpProcessorMpidr[HalpNextProcessor]);
+                HalpSerialOutput(Text);
+            }
             Result = HalpPsciCall(PSCI_CPU_ON,
                                   HalpProcessorMpidr[HalpNextProcessor] & HAL_MPIDR_AFFINITY,
                                   Entry,
@@ -202,6 +206,9 @@ Return Value:
 
         HalpNextProcessor += 1;
         if (Result == 0) {
+            if (HalpBcm2712) {
+                HalpSerialOutput("Pi 5 HAL: CPU_ON accepted\n");
+            }
             HalpStartedProcessors += 1;
             return TRUE;
         }

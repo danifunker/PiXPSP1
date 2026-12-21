@@ -1,6 +1,16 @@
 # Pi 5 Model B bring-up
 
-Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. The next hardware test targets interactive ARC and Windows Setup. No debugger is required. Physical results are pending.
+Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. Card37 reached the Windows Setup startup screen on hardware. The next test targets the transition into the kernel. Capture UART10 at 115200 8N1 with the existing debug probe.
+
+## Card37 observations and card38 diagnostics
+
+- Model B revision d04170, 8 GiB, EEPROM 1accd665. The EEPROM loaded the base Model B DTB at 0x02000000 and 903168 bytes of ARC at 0x80000. BL31 printed normally. Missing cmdline.txt and armstub8-2712.bin messages did not prevent this handoff.
+- The user saw purple-tinted whites and Setup stopped at “Setup is starting Windows”. Serial became unreadable immediately after BL31. Reaching that screen confirms the loader ran. It leaves the EFI exit, interrupt delivery, SMP and NT disk access unconfirmed.
+- [LiberNT's Pi 5 configuration](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/media/boot/rpi/config.txt) uses RPI5_EFI.fd, a 32-bit framebuffer and one display. We keep ARC and the EEPROM-selected DTB. The EEPROM reported 1920×1080 with a 3840-byte stride before ARC reallocated the framebuffer. Check the ARC depth and pitch after allocation (at least 7680 bytes for 1920 pixels). Red/blue order cannot explain tinted whites by itself.
+- [LiberNT's serial driver](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/ntos/kd/arm64/kdserial.c) keeps the firmware baud. Preserve the live PL011 divisors and log them. Only use mailbox clock ID 2 and the stock DT fallback when unprogrammed. [Circle](https://github.com/rsta2/circle/blob/20bc3101116de089a9a6deb6d5d909725cbf26be/lib/machineinfo.cpp) also queries the clock.
+- [LiberNT's generic timer](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/ntos/hal/armcommon/timer.c) uses virtual PPI 27. Keep that choice. Synchronize the CPU interface after initialization as in [its GICv2 driver](https://github.com/LiberNT/LiberNT/blob/0a60d992239c2887cda8e24b0c310f4c4addd2d9/ntos/hal/armcommon/gic/gicv2.c). Avoid copying group masks from a different firmware environment.
+- [x] Compared the Pi 5 boot settings to LiberNT, rebuilt ARC, the HAL and the storage driver and added card38 diagnostics. The virtual timer checkpoint confirms programming only. Delivery of the first timer IRQ needs hardware.
+- [ ] Capture card38 from power on. Look for UART divisors, FB mode, RP1 ports, EFI entry, USB halt and disk close, HAL boot CPU, GIC bank count, timer armed, first timer IRQ, CPU_ON and secondary startup, phase 1 and bcmemmc resources/card status. The order can vary across CPUs. Compare the monitor's own white menu with the displayed whites. If still tinted, try direct HDMI or another cable/display.
 
 ## Current build
 
@@ -14,10 +24,10 @@ Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a 
 ## Test results and next hardware run
 
 - [x] Build ARM64 firmware, HAL, storage miniport, setup INFs and a setup card. Verify the packaged binaries, INF and D0 overlay byte for byte. The build stages the [Circle boot files](https://github.com/rsta2/circle/blob/20bc3101116de089a9a6deb6d5d909725cbf26be/boot/README) for Model B without forcing the D0 overlay.
-- [x] Simulate ARC with a synthetic A76 ID, mailbox, SDHCI and counter. Read a real setup image through the guest FAT driver and enter BOOTAA64.EFI. The software test reaches the Windows HAL read of GICD_TYPER at 0x107fff9004. It checks ARC device descriptors and the trusted firmware reservation. The emulator supplies direct mappings and resolves additional kernel aliases with a software page-table walk. It does not validate CPU translation permissions, interrupt delivery, NT storage I/O or secondary CPU execution.
+- [x] Simulate ARC with a synthetic A76 ID, mailbox, SDHCI and counter. Read a real setup image through the guest FAT driver and enter BOOTAA64.EFI. The card38 software test supplies a synthetic 512-line GICv2 and runs through HAL timer setup. It checks both inherited and fallback UART divisors. It checks ARC device descriptors and the trusted firmware reservation. The emulator supplies direct mappings and resolves additional kernel aliases with a software page-table walk. It does not validate CPU translation permissions, interrupt delivery, NT storage I/O or secondary CPU execution.
 - [x] Exercise the compiled HAL vector lookup for Pi 4 and Pi 5 at IDs 0, 27, 158, 222, 223, 224, 304, 305, 306 and 1023. Run Pi 4 QEMU with a snapshot and check the interactive XP Setup welcome screen.
 - [x] Built the RP1 image on danilnxi7 in `~/pixp-build/tmp/pi5/rp1-test/pi5.img`. Verified the packaged ARC, HAL, storage driver and bcmusb against the builds. Retained the earlier image in `loader-test`.
-- [x] Ran ARC with simulated PCIe2 disconnected and with two synthetic xHCI hosts. Both paths reached the first Windows HAL GIC distributor read. The dual-host check verifies PCIe windows, DMA pointers, HID report consumption and halt at handoff.
+- [x] Ran ARC with simulated PCIe2 disconnected and with two synthetic xHCI hosts. Both paths reached the first Windows HAL GIC distributor read on card37. The dual-host check verifies PCIe windows, DMA pointers, HID report consumption and halt at handoff.
 - [x] Ran the ARM64 bcmusb.sys entry point and polling thread with mock NT services and two simulated boot HIDs. Checked the keyboard A scan code, left button and signed X/Y motion in the class queues. Repeated with each host unavailable. Pi 4 QEMU accepted F3 at XP text Setup. These are separate tests. End-to-end Pi 5 Setup remains unverified.
 - [ ] Use a spare card and the matching setup image. The previous PIXP64 override still selects the old arcfw5.bin. Changing only that binary on an installed card leaves the old HAL and storage driver in Windows. Never overwrite the installed volume for this experiment.
 - [ ] Boot with HDMI already attached. Record the last screen from the Pi 5 banner, SD capacity, ARC menu, loader, “Setup is starting Windows” and the first kernel screen. Look for the RP1 endpoint, USB0 and USB1 status, then test the menu before the timeout. If a crash occurs, capture the stop code and parameters. Use section 1 only if necessary.
@@ -32,7 +42,7 @@ I decoded all three blobs with dtc and compared them with Raspberry Pi Linux [BC
 
 | Resource | CPU physical address or method | Interrupt or observation |
 |---|---|---|
-| Debug PL011 UART10 | `0x107D001000` | SPI 121 → 153. Stock clock 9,216,000 Hz. Chosen stdout is serial10,115200n8 |
+| Debug PL011 UART10 | `0x107D001000` | SPI 121 → 153. Stock DT clock 9,216,000 Hz, live clock unconfirmed. Chosen stdout is serial10,115200n8 |
 | VideoCore mailbox | `0x107C013880` | SPI 33 → 65. Separate from the RP1 mailbox |
 | GIC-400 distributor / CPU | `0x107FFF9000` / `0x107FFFA000` | GICv2. Virtual timer PPI 11 → 27 |
 | microSD mmc0 / sdio1 | `0x1000FFF000` host, `0x1000FFF400` cfg | SPI 273 → **305**, level high |
@@ -112,4 +122,4 @@ python3 tools/pi5/smoke.py "$HOME/pixp-build/work64/RASPI/obj/arcfw64.bin" \
 python3 tools/pi5/input_test.py "$HOME/pixp-build/work64/RASPI/obj/xp/image/bcmusb.sys"
 ```
 
-Keep generated images, logs, config backups and keys outside Git. On the earlier PIXP64 test card, restoring config.pre-pi5 as config.txt returns to the previous arcfw64.bin.
+Issue disk images as .img.xz with a matching .sha256 file. Verify the decompressed bytes against the original before release. Keep generated images, logs, config backups and keys outside Git. On the earlier PIXP64 test card, restoring config.pre-pi5 as config.txt returns to the previous arcfw64.bin.

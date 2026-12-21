@@ -140,14 +140,24 @@
 +    ULONG Select;
 +
 +    if (FwBcm2712) {
-+        // Dedicated PL011, 9.216 MHz / (16 * 115200) = 5.
-+        UART_CR(SP) = 0;
-+        UART_ICR(SP) = 0x7FF;
-+        UART_IBRD(SP) = 5;
-+        UART_FBRD(SP) = 0;
-+        UART_LCRH(SP) = LCRH_WLEN8 | LCRH_FEN;
++        // BL31 already printed on UART10. Preserve its live baud divisors
++        // and framing. The fixed clock in the disk DTB can be stale.
 +        UART_IMSC(SP) = 0;
-+        UART_CR(SP) = CR_UARTEN | CR_TXE | CR_RXE;
++        if (UART_IBRD(SP) == 0) {
++            // No firmware setup. Use clock ID 2, with the stock DT rate
++            // as a last resort. Divisor in 64ths = clock / 28800.
++            Select = MailboxGetClockRate(2);
++            if (Select < 1843200) {
++                Select = 9216000;
++            }
++            Select = (Select + 14400) / 28800;
++            UART_CR(SP) = 0;
++            UART_IBRD(SP) = Select >> 6;
++            UART_FBRD(SP) = Select & 63;
++            UART_LCRH(SP) = LCRH_WLEN8 | LCRH_FEN;
++        }
++        UART_ICR(SP) = 0x7FF;
++        UART_CR(SP) |= CR_UARTEN | CR_TXE | CR_RXE;
 +        return;
 +    }
 +    Select = GPFSEL1 & ~((7 << 12) | (7 << 15));

@@ -49,6 +49,7 @@ Routine Description:
 
 {
 
+    static BOOLEAN FirstTick = TRUE;
     ULONG64 Next;
     ULONG64 Now;
 
@@ -68,6 +69,10 @@ Routine Description:
     //
 
     if (PCR->Number == 0) {
+        if (HalpBcm2712 && FirstTick) {
+            FirstTick = FALSE;
+            HalpSerialOutput("Pi 5 HAL: first timer IRQ\n");
+        }
         KeUpdateSystemTime(TrapFrame, HAL_CLOCK_INCREMENT);
 
     } else {

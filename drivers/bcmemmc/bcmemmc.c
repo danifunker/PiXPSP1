@@ -516,7 +516,7 @@ static ULONG BcmEmmcFailCommand = 0xFFFFFFFF;
 static ULONG BcmEmmcFailInterrupt;
 static ULONG BcmEmmcFailStatus;
 #define FAIL_STAGE(n) (BcmEmmcStage = (n), FALSE)
-VOID BcmEmmcTraceUart(ULONG PeripheralBase);
+VOID BcmEmmcTraceUart(ULONG PeripheralBase, BOOLEAN Bcm2712);
 VOID BcmEmmcTrace(PCHAR Format, ...);
 #define TRACE(x) do { if (BcmEmmcTracing) { BcmEmmcTrace x; } } while (0)
 static ULONG BcmEmmcTraceCount = 0;
@@ -2932,6 +2932,11 @@ Return Value:
 
 #if defined(_ARM64_)
     DeviceExtension->Bcm2712 = (BOOLEAN)(Range[0].RangeStart.QuadPart == 0x1000FFF000UI64);
+    if (DeviceExtension->Bcm2712 && BcmEmmcSystemCopy) {
+        BcmEmmcTraceUart(0, TRUE);
+        BcmEmmcTrace("Pi 5 SD resources, interrupt %lu/%lu", ConfigInfo->BusInterruptLevel,
+                     ConfigInfo->BusInterruptVector);
+    }
     if (DeviceExtension->Bcm2712 && Range[0].RangeLength < 0x448) {
         return SP_RETURN_ERROR;
     }
@@ -3037,7 +3042,7 @@ Return Value:
     }
 
     if (!DeviceExtension->Bcm2712) {
-        BcmEmmcTraceUart(ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart) & 0xFF000000);
+        BcmEmmcTraceUart(ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart) & 0xFF000000, FALSE);
     }
     TRACE(("controller %08lx (%lu bytes), mailbox %08lx, interrupt %lu/%lu, clock %lu: %lu Hz",
            ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart), Range[0].RangeLength,
@@ -3128,6 +3133,10 @@ Return Value:
 #endif
 
     DeviceExtension->CardPresent = HostInitializeCard(DeviceExtension);
+    if (DeviceExtension->Bcm2712 && BcmEmmcSystemCopy) {
+        BcmEmmcTrace("Pi 5 SD %s, stage %lu, sectors %lu",
+                     DeviceExtension->CardPresent ? "ready" : "failed", BcmEmmcStage, DeviceExtension->Sectors);
+    }
     if (!DeviceExtension->CardPresent) {
         BcmEmmcFail(BcmEmmcStage | (BcmEmmcMailboxFault << 8) | (BCMEMMC_DIAGNOSTIC << 16),
                     BcmEmmcFailCommand, BcmEmmcFailInterrupt, BcmEmmcFailStatus);

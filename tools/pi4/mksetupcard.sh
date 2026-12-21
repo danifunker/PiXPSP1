@@ -38,6 +38,8 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # config.txt: the template of the 32-bit card with the 64-bit firmware named, and where it is loaded said
 # outright (the firmware of the GPU has put 64-bit kernels at 0x80000 and at 0x200000 over the years)
 sed 's/^arm_64bit=0/arm_64bit=1/; s/^kernel=arcfw\.bin/kernel=arcfw64.bin\nkernel_address=0x80000\ninitial_turbo=0/; s/(ARM32)/(ARM64)/' "$R/sdcard/config.txt" > "$T/config.txt"
+# Match ARC's framebuffer depth before the first Pi 5 mailbox modeset.
+printf '\n[pi5]\nframebuffer_depth=32\nmax_framebuffers=1\n[all]\n' >> "$T/config.txt" || exit 1
 grep -q '^arm_64bit=1' "$T/config.txt" && grep -q '^kernel=arcfw64.bin' "$T/config.txt" || { echo "pi4: config.txt not made 64-bit"; exit 1; }
 # (the device trees of the BCM2711 boards: the firmware of the GPU did not start a 64-bit kernel on the user's
 # Pi 4 without one, 2026-12-13: the rainbow, and not one instruction of arcfw64.bin run. Circle, which starts

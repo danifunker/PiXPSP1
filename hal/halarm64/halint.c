@@ -47,6 +47,7 @@ Environment:
 --*/
 
 #include "halp.h"
+#include "stdio.h"
 
 PUCHAR HalpGicDistributor;
 PUCHAR HalpGicInterface;
@@ -179,6 +180,10 @@ Routine Description:
     HAL_REG(HAL_GICC_PMR) = 0xF0;
     HAL_REG(HAL_GICC_BPR) = 0;
     HAL_REG(HAL_GICC_CTLR) = 1;
+    if (HalpBcm2712) {
+        __dsb(_ARM64_BARRIER_SY);
+        __isb(_ARM64_BARRIER_SY);
+    }
 }
 
 #define HalpGicAcknowledge() \
@@ -515,7 +520,12 @@ Return Value:
     }
 
     if (HalpBcm2712) {
-        if ((HAL_REG(HAL_GICD_TYPER) & 31) + 1 < HAL_PI5_BANKS) {
+        ULONG Banks = (HAL_REG(HAL_GICD_TYPER) & 31) + 1;
+        CHAR Text[64];
+
+        sprintf(Text, "Pi 5 HAL: GICD has %lu banks, need %lu for SD\n", Banks, (ULONG)HAL_PI5_BANKS);
+        HalpSerialOutput(Text);
+        if (Banks < HAL_PI5_BANKS) {
             return FALSE;
         }
         HalpBankCount = HAL_PI5_BANKS;

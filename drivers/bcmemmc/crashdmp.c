@@ -372,19 +372,19 @@ BcmEmmcTraceStart(
 
 VOID
 BcmEmmcTraceUart(
-    IN ULONG PeripheralBase
+    IN ULONG PeripheralBase,
+    IN BOOLEAN Bcm2712
     )
 
 //
-// Map the UART of the peripherals the controller is among (0x3F000000 on a Pi 2 or 3, 0xFE000000 on
-// a Pi 4).
+// UART10 is outside the GPIO peripheral window on Pi 5.
 //
 
 {
     PHYSICAL_ADDRESS Address;
 
-    if (BcmEmmcTracing && BcmEmmcUart == NULL) {
-        Address.QuadPart = PeripheralBase + UART_OFFSET;
+    if ((BcmEmmcTracing || Bcm2712) && BcmEmmcUart == NULL) {
+        Address.QuadPart = Bcm2712 ? 0x107D001000UI64 : PeripheralBase + UART_OFFSET;
         BcmEmmcUart = (volatile ULONG *)MmMapIoSpace(Address, PAGE_SIZE, MmNonCached);
     }
 }
@@ -400,6 +400,9 @@ BcmEmmcTraceText(
         for (Wait = 0; Wait < 100000 && (BcmEmmcUart[UART_FR / 4] & UART_FR_TXFF) != 0; Wait += 1) {
         }
 
+        if (Wait == 100000) {
+            return;
+        }
         BcmEmmcUart[UART_DR / 4] = (UCHAR)*Text;
     }
 }
@@ -414,7 +417,7 @@ BcmEmmcTrace(
     va_list Arguments;
     LONG Length;
 
-    if (!BcmEmmcTracing || BcmEmmcUart == NULL) {
+    if (BcmEmmcUart == NULL) {
         return;
     }
 
@@ -482,4 +485,3 @@ BcmEmmcFail(
 
 #endif
 }
-

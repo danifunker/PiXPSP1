@@ -1658,6 +1658,18 @@ static EFI_RUNTIME_SERVICES FwEfiRuntimeServices;
 static EFI_LOADED_IMAGE FwEfiLoadedImage;
 static BOOLEAN FwEfiBootServicesEnded;
 
+// FwPrint follows the console once the menu opens. Keep handoff markers
+// on UART10 even when USB and HDMI are the selected console.
+static VOID
+FwEfiPi5Trace(PCHAR Text)
+{
+    while (*Text) {
+        if (SerialBootWrite(*Text++, SERIAL_PORT0_BASE) != ESUCCESS) {
+            break;
+        }
+    }
+}
+
 
 static
 VOID
@@ -1800,10 +1812,17 @@ Routine Description:
         return EFI_INVALID_PARAMETER;
     }
 
-    if (FwBcm2712 && !UsbHaltRp1()) {
-        return EFI_DEVICE_ERROR;
+    if (FwBcm2712) {
+        FwEfiPi5Trace("Pi 5: ExitBootServices, stopping USB\r\n");
+        if (!UsbHaltRp1()) {
+            FwEfiPi5Trace("Pi 5: xHCI halt failed\r\n");
+            return EFI_DEVICE_ERROR;
+        }
     }
     FwEfiCloseDisk();
+    if (FwBcm2712) {
+        FwEfiPi5Trace("Pi 5: USB stopped, disk closed, leaving EFI\r\n");
+    }
     FwEfiBootServicesEnded = TRUE;
     return EFI_SUCCESS;
 }
@@ -2400,6 +2419,7 @@ Return Value:
     }
 
     if (FwBcm2712) {
+        FwEfiPi5Trace("Pi 5: entering Windows loader\r\n");
         FwPrint("Pi 5: entering EFI loader at %08lx\r\n", (ULONG)(ULONG_PTR)EntryPoint);
     }
     ArcFlushAllCaches();

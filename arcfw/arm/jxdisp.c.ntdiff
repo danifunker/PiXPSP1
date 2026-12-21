@@ -173,6 +173,7 @@
 +    static __declspec(align(16)) volatile ULONG Message[36];
 +    ULONG Index = 2;
 +    ULONG SizeIndex;
++    ULONG DepthIndex;
 +    ULONG OrderIndex;
 +    ULONG BufferIndex;
 +    ULONG PitchIndex;
@@ -204,6 +205,7 @@
 +    Message[Index++] = 8;
 +    Message[Index++] = Width;
 +    Message[Index++] = Height;
++    DepthIndex = Index;
 +    Message[Index++] = TAG_SET_DEPTH;
 +    Message[Index++] = 4;
 +    Message[Index++] = 4;
@@ -248,13 +250,25 @@
 +#endif
 +    VideoData.FrameSize = Message[BufferIndex + 4];
 +    VideoData.BytesPerScanLine = Message[PitchIndex + 3];
-+    VideoData.BitsPerPixel = 32;
++    VideoData.BitsPerPixel = (USHORT)Message[DepthIndex + 3];
 +    VideoData.PixelOrder = (USHORT)Message[OrderIndex + 3];
 +    MonitorData.Version = 1;
 +    MonitorData.Revision = 0;
 +    MonitorData.HorizontalResolution = (USHORT)Message[SizeIndex + 3];
 +    MonitorData.VerticalResolution = (USHORT)Message[SizeIndex + 4];
 +
++    if (FwBcm2712) {
++        FwPrint("Pi 5: FB %lux%lu depth %lu pitch %lu order %lu base %08lx size %lu\r\n",
++                Message[SizeIndex + 3], Message[SizeIndex + 4], Message[DepthIndex + 3],
++                VideoData.BytesPerScanLine, Message[OrderIndex + 3],
++                VideoData.FrameBase, VideoData.FrameSize);
++        // Both the ARC renderer and EFI GOP write four bytes per pixel.
++        if (VideoData.BitsPerPixel != 32 || MonitorData.VerticalResolution == 0 ||
++            VideoData.BytesPerScanLine < MonitorData.HorizontalResolution * 4UL ||
++            VideoData.BytesPerScanLine > VideoData.FrameSize / MonitorData.VerticalResolution) {
++            return EINVAL;
++        }
++    }
 +    if ((VideoData.FrameBase == 0) || (VideoData.BytesPerScanLine == 0) ||
 +        (MonitorData.HorizontalResolution == 0)) {
 =2 1133 3 4

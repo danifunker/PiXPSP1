@@ -598,22 +598,28 @@ Arguments:
 
 {
 
+    ULONG Poll;
+    BOOLEAN Prefix;
+
     if (HalpUart == NULL) {
         return;
     }
 
+    Prefix = FALSE;
     while (*String != 0) {
-        if (*String == '\n') {
-            while ((HAL_REG(HalpUart + PL011_FR) & PL011_FR_TXFF) != 0) {
-            }
-
-            HAL_REG(HalpUart + PL011_DR) = '\r';
-        }
-
+        Poll = 0;
         while ((HAL_REG(HalpUart + PL011_FR) & PL011_FR_TXFF) != 0) {
+            if (HalpBcm2712 && ++Poll == 100000) {
+                return;
+            }
         }
 
-        HAL_REG(HalpUart + PL011_DR) = (UCHAR)*String;
-        String += 1;
+        if (*String == '\n' && !Prefix) {
+            HAL_REG(HalpUart + PL011_DR) = '\r';
+            Prefix = TRUE;
+        } else {
+            HAL_REG(HalpUart + PL011_DR) = (UCHAR)*String++;
+            Prefix = FALSE;
+        }
     }
 }

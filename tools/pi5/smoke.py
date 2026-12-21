@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run ARM64 ARC through the first Pi 5 HAL GIC access (Unicorn 2.1.4).
+"""Run ARM64 ARC through Pi 5 HAL timer setup (Unicorn 2.1.4).
 
 Supply arcfw64.bin and a full setup SD image with ARC auto-boot enabled.
 The disk is opened read-only. This is a software integration check, with
@@ -146,6 +146,8 @@ class Boot:
         self.ticks = self.irq = self.reads = self.words = self.blocks = 0
         self.loader_frame = None
         self.gic = False
+        self.serial_line = ""
+        self.timer_armed = False
         self.mem = mmap.mmap(-1, RAM_SIZE)
         self.ptr = ctypes.addressof(ctypes.c_ubyte.from_buffer(self.mem))
         m = self.cpu = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
@@ -175,6 +177,12 @@ class Boot:
             self.hosts = [Host(self, base) for base in USB]
         m.mem_write(0x80000, firmware)
         self.write(UART + 0x18, 0x90)
+        # Exercise a running firmware UART and the unprogrammed fallback.
+        if rp1:
+            self.write(UART + 0x24, 26)
+            self.write(UART + 0x28, 3)
+            self.write(UART + 0x2C, 0x70)
+            self.write(UART + 0x30, 0x301)
         m.hook_add(
             uc.UC_HOOK_MEM_WRITE, self.mailbox, begin=MAILBOX + 32, end=MAILBOX + 32
         )
@@ -195,7 +203,15 @@ class Boot:
         self.cpu.mem_write(address, struct.pack("<I", value))
 
     def serial(self, cpu, access, address, size, value, data):
-        print(chr(value & 255), end="")
+        char = chr(value & 255)
+        print(char, end="")
+        if char == "\n":
+            if self.serial_line.rstrip() == "Pi 5 HAL: virtual timer armed":
+                self.timer_armed = True
+                cpu.emu_stop()
+            self.serial_line = ""
+        else:
+            self.serial_line += char
 
     def sysreg(self, cpu, reg, cp, data):
         if cp.crn == 14:
@@ -300,17 +316,29 @@ class Boot:
         if pa < RAM_SIZE:
             cpu.mem_map_ptr(va, 4096, uc.UC_PROT_ALL, self.ptr + pa)
             return True
+        if pa == UART:
+            cpu.mem_map(va, 4096)
+            cpu.hook_add(uc.UC_HOOK_MEM_WRITE, self.serial, begin=va, end=va)
+            return True
         if pa == GICD and address - va == 4 and access == uc.UC_MEM_READ_UNMAPPED:
             self.gic = True
             cpu.mem_map(va, 4096)
-            cpu.emu_stop()
+            # Synthetic 512-line distributor. Only model the register
+            # accesses needed to arm the clock. No IRQ is injected.
+            self.write(va + 4, 15)
+            return True
+        if pa == GICD + 4096:
+            cpu.mem_map(va, 4096)
             return True
         raise RuntimeError(f"unexpected device {pa:#x} at {va:#x}")
 
     def run(self):
         self.cpu.emu_start(0x80000, RAM_SIZE, count=1500000000)
-        if not (self.loader_frame and self.gic and self.reads):
-            raise RuntimeError("did not reach the BCM2712 GIC distributor")
+        if not (self.loader_frame and self.gic and self.timer_armed and self.reads):
+            raise RuntimeError("did not reach the HAL timer checkpoint")
+        expected_divisor = (26, 3) if self.hosts else (5, 0)
+        if (self.read(UART + 0x24), self.read(UART + 0x28)) != expected_divisor:
+            raise RuntimeError("wrong UART10 divisor")
         if self.hosts:
             for reg, expected in {
                 0x4034: 21,
@@ -332,7 +360,7 @@ class Boot:
                     f"USB {host.base:#x}: running={host.running}, queued={host.reports}"
                 )
             print(f"USB {host.base:#x} consumed HID report and halted")
-        print(f"Passed through {self.reads} SD read commands to HAL GICD_TYPER")
+        print(f"Passed through {self.reads} SD read commands to HAL timer setup")
 
 
 if __name__ == "__main__":
