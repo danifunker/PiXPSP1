@@ -25,8 +25,122 @@ STRIDE = 800 * 4
 MASK = 0xFFFFFFFFF000
 
 
+PCIE = 0x1000120000
+RESCAL = 0x1000119500
+RESET = 0x1001504330
+USB = (0x1F00200000, 0x1F00300000)
+
+
+class Host:
+    """One full-speed boot HID. Consume guest TRBs, checking DMA addresses."""
+
+    def __init__(self, boot, base):
+        self.boot, self.base = boot, base
+        self.report = bytes([1, 0, 0]) if base == USB[1] else bytes(8)
+        self.running = False
+        self.reports = self.events = 0
+        self.rings = {}
+        boot.cpu.mem_map(base, 65536)
+        for offset, value in {
+            0: 0x1100040,
+            4: 0x01000110,
+            8: 1 << 27,
+            16: 5,
+            20: 0x2000,
+            24: 0x1000,
+            0x44: 1,
+            0x48: 1,
+        }.items():
+            boot.write(base + offset, value)
+        boot.cpu.hook_add(
+            uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE,
+            self.mmio,
+            begin=base,
+            end=base + 65535,
+        )
+
+    def dma(self, addr):
+        bus = self.boot.read(addr, 8)
+        if not 0x1000000000 <= bus < 0x1000000000 + FRAME:
+            raise RuntimeError(f"bad DMA pointer {bus:#x} at {addr:#x}")
+        return bus & 0xFFFFFFF0
+
+    def mmio(self, cpu, access, addr, size, value, data):
+        offset = addr - self.base
+        if access == uc.UC_MEM_READ:
+            if offset == 0x40:
+                self.boot.write(addr, int(self.running))
+            elif offset == 0x440:
+                self.boot.write(addr, 0x603)  # connected, enabled, powered
+        elif offset == 0x40:
+            self.running = bool(value & 1)
+            self.boot.write(addr + 4, int(not self.running))
+            if self.running:
+                self.rings[0] = self.dma(self.base + 0x58)
+                self.dcbaa = self.dma(self.base + 0x70)
+                self.dma(self.dma(self.dcbaa))
+                self.event = self.dma(self.dma(self.base + 0x1030))
+                if self.dma(self.base + 0x1038) != self.event:
+                    raise RuntimeError("unexpected event dequeue pointer")
+        elif offset in (0x2000, 0x2004):
+            self.doorbell(value)
+
+    def doorbell(self, ep):
+        read = self.boot.read
+        for _ in range(5):
+            trb = self.rings[ep]
+            kind = (read(trb + 12) >> 10) & 63
+            self.rings[ep] += 16
+            if kind == 6:
+                self.rings[ep] = self.dma(trb)
+                continue
+            if ep == 0:
+                if kind in (11, 12, 13):  # address, configure, evaluate
+                    context = self.dma(trb)
+                    self.boot.write(self.dma(self.dcbaa + 8) + 12, 1)
+                    for target in (1, 3):
+                        if (
+                            read(context + 4) & (1 << target)
+                            and target not in self.rings
+                        ):
+                            self.rings[target] = self.dma(
+                                context + 64 * (target + 1) + 8
+                            )
+                break
+            if kind == 2:  # immediate setup packet
+                descriptor = read(trb) >> 24
+            elif kind == 3:
+                buf = self.dma(trb)
+                if descriptor == 1:
+                    payload = bytes.fromhex("120100020000004034127856000100000001")
+                else:
+                    payload = bytes.fromhex("09021900010100803209040000010301") + bytes(
+                        [2 if self.base == USB[1] else 1, 0, 7, 5, 0x81, 3, 8, 0, 10]
+                    )
+                self.boot.cpu.mem_write(buf, payload[: read(trb + 8) & 0xFFFF])
+            elif kind == 4:
+                break
+            elif kind == 1:
+                buf = self.dma(trb)
+                self.reports += 1
+                if self.reports > 1:
+                    return  # leave the next read pending
+                self.boot.cpu.mem_write(buf, self.report)
+                break
+            else:
+                raise RuntimeError(f"unexpected TRB {kind}")
+        else:
+            raise RuntimeError("unterminated transfer")
+        control = (1 << 24) | (ep << 16) | ((32 if ep else 33) << 10) | 1
+        self.boot.cpu.mem_write(
+            self.event + self.events * 16,
+            struct.pack("<IIII", trb, 16, 1 << 24, control),
+        )
+        self.events += 1
+
+
 class Boot:
-    def __init__(self, firmware, disk):
+    def __init__(self, firmware, disk, rp1):
         self.disk = disk
         self.capacity = disk.seek(0, 2) // (512 * 1024)
         self.ticks = self.irq = self.reads = self.words = self.blocks = 0
@@ -41,6 +155,24 @@ class Boot:
             m.mem_map_ptr(va, RAM_SIZE, uc.UC_PROT_ALL, self.ptr)
         for base in (SD, MAILBOX & ~4095, UART):
             m.mem_map(base, 4096)
+        m.mem_map(PCIE, 0x10000)
+        m.mem_map(RESCAL & ~4095, 4096)
+        m.mem_map(RESET & ~4095, 4096)
+        self.write(RESCAL + 8, 1)
+        m.hook_add(
+            uc.UC_HOOK_MEM_READ,
+            lambda *args: self.write(PCIE + 0x1104, 0),
+            begin=PCIE + 0x1104,
+            end=PCIE + 0x1104,
+        )
+        self.hosts = []
+        if rp1:
+            m.mem_map(0x1F00000000, 4096)
+            self.write(0x1F00000000, 0x20001927)
+            self.write(PCIE + 0x4068, 0xB0)
+            self.write(PCIE + 0x8000, 0x00011DE4)
+            self.write(PCIE + 0x8008, 0x02000000)
+            self.hosts = [Host(self, base) for base in USB]
         m.mem_write(0x80000, firmware)
         self.write(UART + 0x18, 0x90)
         m.hook_add(
@@ -141,7 +273,7 @@ class Boot:
 
     def loader(self, cpu, pc, size, data):
         root = cpu.reg_read(arm.UC_ARM64_REG_TTBR0_EL1)
-        for addr in (SD, UART, MAILBOX):
+        for addr in (SD, UART, MAILBOX, PCIE, RESET, RESCAL, *USB):
             pa, desc = self.walk(root, addr, (30, 21, 12))
             if pa != addr or (desc & 28) != 4 or not desc & (1 << 53):
                 raise RuntimeError(f"bad firmware device mapping for {addr:#x}")
@@ -179,6 +311,27 @@ class Boot:
         self.cpu.emu_start(0x80000, RAM_SIZE, count=1500000000)
         if not (self.loader_frame and self.gic and self.reads):
             raise RuntimeError("did not reach the BCM2712 GIC distributor")
+        if self.hosts:
+            for reg, expected in {
+                0x4034: 21,
+                0x4038: 16,
+                0x40B4: 1,
+                0x4070: 7 << 20,
+                0x4080: 31,
+                0x4084: 31,
+                0x8004: 0x406,
+                0x8010: 0x410000,
+                0x8014: 0,
+                0x8018: 0x400000,
+            }.items():
+                if self.read(PCIE + reg) != expected:
+                    raise RuntimeError(f"unexpected PCIe2 register {reg:#x}")
+        for host in self.hosts:
+            if host.running or host.reports < 2:
+                raise RuntimeError(
+                    f"USB {host.base:#x}: running={host.running}, queued={host.reports}"
+                )
+            print(f"USB {host.base:#x} consumed HID report and halted")
         print(f"Passed through {self.reads} SD read commands to HAL GICD_TYPER")
 
 
@@ -191,9 +344,14 @@ if __name__ == "__main__":
         type=Path,
         help="save the loader screen at ExitBootServices as a new BMP",
     )
+    parser.add_argument(
+        "--rp1",
+        action="store_true",
+        help="simulate keyboard and mouse on separate RP1 hosts",
+    )
     args = parser.parse_args()
     with args.image.open("rb") as stream:
-        run = Boot(args.firmware.read_bytes(), stream)
+        run = Boot(args.firmware.read_bytes(), stream, args.rp1)
         try:
             run.run()
         finally:

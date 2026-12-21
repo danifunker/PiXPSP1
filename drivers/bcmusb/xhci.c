@@ -8,7 +8,8 @@ Abstract:
 
     This module implements the eXtensible Host Controller of the USB host
     (usbhost.c): on the Raspberry Pi 4 Model B and 400 the VIA VL805 behind
-    the PCI Express link of the BCM2711, the host of their USB-A ports.
+    the PCI Express link of the BCM2711, and on the Pi 5 the two RP1
+    DWC3 hosts. Low RAM has a constant upper DMA word per controller.
 
     The controller runs the transfers itself, from rings of transfer request
     blocks (TRBs) in memory, a ring for each endpoint in use, and reports
@@ -102,6 +103,7 @@ Abstract:
 #define ERSTBA                  0x30
 #define ERDP                    0x38
 
+#define HCCPARAMS1_AC64         0x00000001
 #define HCCPARAMS1_CSZ          0x00000004
 #define HCCPARAMS1_PPC          0x00000008
 #define USBCMD_RUN              0x00000001
@@ -371,7 +373,7 @@ XhciQueue(
     if (Ring->Enqueue == (Ring->Size != 0 ? Ring->Size : XHCI_RING_TRBS) - 1) {
         Trb = Ring->Trbs + Ring->Enqueue * 4;
         Trb[0] = Ring->Address;
-        Trb[1] = 0;
+        Trb[1] = Ring->DmaHigh;
         Trb[2] = 0;
         MEMORY_BARRIER();
         Trb[3] = TRB_TYPE(TYPE_LINK) | TRB_TOGGLE | (Control & TRB_CHAIN) | Ring->Cycle;
@@ -504,7 +506,7 @@ XhciEvents(
 
     if (Read) {
         WRITE_REG(Host, Xhc->Runtime + ERDP, (Event->Address + Event->Enqueue * 16) | ERDP_BUSY);
-        WRITE_REG(Host, Xhc->Runtime + ERDP + 4, 0);
+        WRITE_REG(Host, Xhc->Runtime + ERDP + 4, Host->DmaHigh);
     }
 }
 
@@ -558,7 +560,7 @@ XhciCommand(
 
     Xhc->CommandDone = FALSE;
     Xhc->CommandSlot = 0;
-    Xhc->CommandTrb = XhciQueue(&Xhc->Command, Parameter, 0, 0, Control, FALSE);
+    Xhc->CommandTrb = XhciQueue(&Xhc->Command, Parameter, Parameter ? Host->DmaHigh : 0, 0, Control, FALSE);
     XhciDoorbell(Host, 0, 0);
     if (!XhciWait(Host, &Xhc->CommandDone, UsbClock() + COMMAND_TIMEOUT_MS * Host->ClockRate)) {
         WRITE_REG(Host, Xhc->Operational + CRCR, CRCR_ABORT);
@@ -698,6 +700,17 @@ XhciInputSlot(
 }
 
 BOOLEAN
+XhciHalt(
+    IN PUSB_HOST Host
+    )
+{
+    ULONG Base = Host->Xhc.Operational;
+
+    WRITE_REG(Host, Base + USBCMD, READ_REG(Host, Base + USBCMD) & ~USBCMD_RUN);
+    return XhciWaitRegister(Host, Base + USBSTS, USBSTS_HALTED, TRUE, HALT_TIMEOUT_MS);
+}
+
+BOOLEAN
 XhciInitialize(
     IN PUSB_HOST Host
     )
@@ -757,6 +770,11 @@ Return Value:
     Parameters = READ_REG(Host, HCCPARAMS1);
     Xhc->ContextSize = (Parameters & HCCPARAMS1_CSZ) ? 64 : 32;
     Host->Interrupt = 2;
+    if (Host->DmaHigh && (!(Parameters & HCCPARAMS1_AC64) ||
+        Xhc->Runtime > RP1_USB_SIZE - 0x40 ||
+        Xhc->Doorbells > RP1_USB_SIZE - (Xhc->Slots + 1) * 4)) {
+        return FALSE;
+    }
     if (Xhc->Ports == 0 || Xhc->Slots == 0 || Scratchpads > XHCI_SCRATCHPADS ||
         (READ_REG(Host, Xhc->Operational + PAGESIZE) & PAGESIZE_4K) == 0) {
         return FALSE;
@@ -767,6 +785,9 @@ Return Value:
     //
 
     for (Offset = (Parameters >> 16) * 4; Offset != 0; ) {
+        if (Host->DmaHigh && Offset > RP1_USB_SIZE - 8) {
+            return FALSE;
+        }
         Capability = READ_REG(Host, Offset);
         if ((Capability & 0xFF) == XECP_LEGACY && (Capability & LEGACY_BIOS_OWNED)) {
             WRITE_REG(Host, Offset, Capability | LEGACY_OS_OWNED);
@@ -778,8 +799,7 @@ Return Value:
     }
 
     Host->Interrupt = 3;
-    WRITE_REG(Host, Xhc->Operational + USBCMD, READ_REG(Host, Xhc->Operational + USBCMD) & ~USBCMD_RUN);
-    if (!XhciWaitRegister(Host, Xhc->Operational + USBSTS, USBSTS_HALTED, TRUE, HALT_TIMEOUT_MS)) {
+    if (!XhciHalt(Host)) {
         return FALSE;
     }
 
@@ -793,6 +813,7 @@ Return Value:
 
     RtlZeroMemory(Host->Memory, MEMORY_SCRATCHPADS + Scratchpads * PAGE);
     Xhc->Command.Trbs = (volatile ULONG *)(Host->Memory + MEMORY_COMMAND);
+    Xhc->Command.DmaHigh = Host->DmaHigh;
     Xhc->Command.Address = Host->MemoryAddress + MEMORY_COMMAND;
     Xhc->Command.Cycle = 1;
     Xhc->Event.Trbs = (volatile ULONG *)(Host->Memory + MEMORY_EVENT);
@@ -803,31 +824,35 @@ Return Value:
         Ring->Trbs = (volatile ULONG *)(Host->Memory + MEMORY_RINGS + Index * RING_STRIDE);
         Ring->Address = Host->MemoryAddress + MEMORY_RINGS + Index * RING_STRIDE;
         Ring->Data = Host->Memory + MEMORY_DATA + Index * RING_DATA_SIZE;
+        Ring->DmaHigh = Host->DmaHigh;
         Ring->DataAddress = Host->MemoryAddress + MEMORY_DATA + Index * RING_DATA_SIZE;
     }
 
     for (Index = 0; Index < Scratchpads; Index += 1) {
+        Array[Index * 2 + 1] = Host->DmaHigh;
         Array[Index * 2] = Host->MemoryAddress + MEMORY_SCRATCHPADS + Index * PAGE;
     }
 
     if (Scratchpads != 0) {
+        Dcbaa[1] = Host->DmaHigh;
         Dcbaa[0] = Host->MemoryAddress + MEMORY_SCRATCHPAD_ARRAY;
     }
 
+    Table[1] = Host->DmaHigh;
     Table[0] = Host->MemoryAddress + MEMORY_EVENT;
     Table[2] = XHCI_EVENT_TRBS;
     MEMORY_BARRIER();
     WRITE_REG(Host, Xhc->Operational + CONFIG, (READ_REG(Host, Xhc->Operational + CONFIG) & ~0xFF) | Xhc->Slots);
     WRITE_REG(Host, Xhc->Operational + DCBAAP, Host->MemoryAddress + MEMORY_DCBAA);
-    WRITE_REG(Host, Xhc->Operational + DCBAAP + 4, 0);
+    WRITE_REG(Host, Xhc->Operational + DCBAAP + 4, Host->DmaHigh);
     WRITE_REG(Host, Xhc->Operational + CRCR, Xhc->Command.Address | CRCR_CYCLE);
-    WRITE_REG(Host, Xhc->Operational + CRCR + 4, 0);
+    WRITE_REG(Host, Xhc->Operational + CRCR + 4, Host->DmaHigh);
     WRITE_REG(Host, Xhc->Operational + DNCTRL, 0);
     WRITE_REG(Host, Xhc->Runtime + ERSTSZ, (READ_REG(Host, Xhc->Runtime + ERSTSZ) & ~0xFFFF) | 1);
     WRITE_REG(Host, Xhc->Runtime + ERDP, Xhc->Event.Address);
-    WRITE_REG(Host, Xhc->Runtime + ERDP + 4, 0);
+    WRITE_REG(Host, Xhc->Runtime + ERDP + 4, Host->DmaHigh);
     WRITE_REG(Host, Xhc->Runtime + ERSTBA, Host->MemoryAddress + MEMORY_ERST);
-    WRITE_REG(Host, Xhc->Runtime + ERSTBA + 4, 0);
+    WRITE_REG(Host, Xhc->Runtime + ERSTBA + 4, Host->DmaHigh);
     WRITE_REG(Host, Xhc->Runtime + IMAN, IMAN_PENDING);
 
     Host->Interrupt = 5;
@@ -1039,7 +1064,7 @@ Return Value:
     }
 
     Dcbaa[Slot * 2] = Host->MemoryAddress + MEMORY_CONTEXTS + (Slot - 1) * 32 * Xhc->ContextSize;
-    Dcbaa[Slot * 2 + 1] = 0;
+    Dcbaa[Slot * 2 + 1] = Host->DmaHigh;
     Device->ControlMaximum = Device->Speed == SPEED_LOW ? 8 : Device->Speed == SPEED_SUPER ? 512 : 64;
     Route = XhciRoute(Host, Device, &RootPort, &TtSlot, &TtPort);
     XhciClearInput(Host);
@@ -1051,6 +1076,7 @@ Return Value:
     Input = XhciInputContext(Host, 1 + CONTROL_ENDPOINT);
     Input[1] = ENDPOINT_ERRORS | (ENDPOINT_CONTROL << ENDPOINT_TYPE_SHIFT) |
                ((ULONG)Device->ControlMaximum << ENDPOINT_MAXIMUM_SHIFT);
+    Input[3] = Host->DmaHigh;
     Input[2] = Ring->Address | Ring->Cycle;
     Input[4] = 8;
     if (XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT, TRB_TYPE(TYPE_ADDRESS_DEVICE) | TRB_SLOT(Slot)) !=
@@ -1170,6 +1196,7 @@ Return Value:
     Input = XhciInputContext(Host, 1 + Index);
     Input[0] = Exponent << ENDPOINT_INTERVAL_SHIFT;
     Input[1] = ENDPOINT_ERRORS | (ENDPOINT_INTERRUPT_IN << ENDPOINT_TYPE_SHIFT) | (Maximum << ENDPOINT_MAXIMUM_SHIFT);
+    Input[3] = Host->DmaHigh;
     Input[2] = Ring->Address | Ring->Cycle;
     Input[4] = Maximum | (Maximum << 16);
     return XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT,
@@ -1258,6 +1285,7 @@ Return Value:
     }
 
     XhciCommand(Host, 0, TRB_TYPE(TYPE_DISABLE_SLOT) | TRB_SLOT(Device->Slot));
+    Dcbaa[Device->Slot * 2 + 1] = 0;
     Dcbaa[Device->Slot * 2] = 0;
     for (Ring = Host->Xhc.Rings; Ring < Host->Xhc.Rings + XHCI_RINGS; Ring += 1) {
         if (Ring->Slot == Device->Slot) {
@@ -1334,7 +1362,7 @@ Return Value:
                       Setup[4] | (Setup[5] << 8) | (Setup[6] << 16) | ((ULONG)Setup[7] << 24),
                       8, TRB_TYPE(TYPE_SETUP) | TRB_IDT | Transfer, TRUE);
     if (Length != 0) {
-        Ring->DataTrb = XhciQueue(Ring, Host->BufferAddress, 0, Length,
+        Ring->DataTrb = XhciQueue(Ring, Host->BufferAddress, Host->DmaHigh, Length,
                                   TRB_TYPE(TYPE_DATA) | (In ? TRB_DIR_IN | TRB_ISP : 0), FALSE);
     }
 
@@ -1371,7 +1399,7 @@ XhciQueueRead(
     Ring->Pending = TRUE;
     Ring->Done = FALSE;
     Ring->DataTrb = 0;
-    Ring->LastTrb = XhciQueue(Ring, Ring->DataAddress, 0, Length, TRB_TYPE(TYPE_NORMAL) | TRB_ISP | TRB_IOC, FALSE);
+    Ring->LastTrb = XhciQueue(Ring, Ring->DataAddress, Host->DmaHigh, Length, TRB_TYPE(TYPE_NORMAL) | TRB_ISP | TRB_IOC, FALSE);
     XhciDoorbell(Host, Ring->Slot, Ring->Endpoint);
 }
 
@@ -1514,6 +1542,7 @@ Return Value:
     Input[1] = ENDPOINT_ERRORS | ((In ? ENDPOINT_BULK_IN : ENDPOINT_BULK_OUT) << ENDPOINT_TYPE_SHIFT) |
                (Maximum << ENDPOINT_MAXIMUM_SHIFT);
 
+    Input[3] = Host->DmaHigh;
     Input[2] = Ring->Address | Ring->Cycle;
     Input[4] = 3072;
     if (XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT,
@@ -1573,7 +1602,7 @@ Return Value:
     Ring->Pending = TRUE;
     Ring->Done = FALSE;
     Ring->DataTrb = 0;
-    Ring->LastTrb = XhciQueue(Ring, Address, 0, Length, TRB_TYPE(TYPE_NORMAL) | TRB_ISP | TRB_IOC, FALSE);
+    Ring->LastTrb = XhciQueue(Ring, Address, Host->DmaHigh, Length, TRB_TYPE(TYPE_NORMAL) | TRB_ISP | TRB_IOC, FALSE);
     XhciDoorbell(Host, Ring->Slot, Ring->Endpoint);
     return TRUE;
 }
@@ -1752,6 +1781,7 @@ Return Value:
     Input = XhciInputContext(Host, 1 + Index);
     Input[0] = Exponent << ENDPOINT_INTERVAL_SHIFT;
     Input[1] = ((In ? ENDPOINT_ISO_IN : ENDPOINT_ISO_OUT) << ENDPOINT_TYPE_SHIFT) | (Maximum << ENDPOINT_MAXIMUM_SHIFT);
+    Input[3] = Host->DmaHigh;
     Input[2] = Ring->Address | Ring->Cycle;
     Input[4] = Maximum | (Maximum << 16);
     if (XhciCommand(Host, Host->MemoryAddress + MEMORY_INPUT,
@@ -1916,7 +1946,7 @@ Return Value:
     }
 
     Ring->IsoResults[Ring->Enqueue] = 0;
-    Trb = XhciQueue(Ring, Address, 0, Length,
+    Trb = XhciQueue(Ring, Address, Host->DmaHigh, Length,
                     TRB_TYPE(TYPE_ISOCH) | TRB_SIA | (In ? TRB_ISP : 0) | (Notify ? TRB_IOC : 0), FALSE);
 
     XhciDoorbell(Host, Ring->Slot, Ring->Endpoint);
@@ -2000,4 +2030,3 @@ Routine Description:
         Values[1 + Index] = Index <= Xhc->Ports ? READ_REG(Host, Xhc->Operational + PORTSC(Index)) : 0xFFFFFFFF;
     }
 }
-

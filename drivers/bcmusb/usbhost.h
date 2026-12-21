@@ -22,6 +22,12 @@ Abstract:
 #define _USBHOST_
 
 #define USB_MAXIMUM_DEVICES     16
+// RP1 PCIe2 maps low RAM at bus address 0x10_00000000.
+#define RP1_DMA_HIGH            0x10
+#define RP1_USB0                0x1F00200000ui64
+#define RP1_USB1                0x1F00300000ui64
+#define RP1_USB_SIZE            0x10000
+
 #define USB_MAXIMUM_HIDS        8
 #define USB_MAXIMUM_DEPTH       5
 #define USB_BUFFER_SIZE         1024
@@ -189,6 +195,7 @@ typedef struct _XHCI_RING {
     ULONG Address;
     PUCHAR Data;
     ULONG DataAddress;
+    ULONG DmaHigh;
     USHORT Maximum;
     UCHAR Slot;
     UCHAR Endpoint;
@@ -253,6 +260,7 @@ typedef struct _USB_HOST {
     BOOLEAN Xhci;
     PUCHAR Memory;
     ULONG MemoryAddress;
+    ULONG DmaHigh;
     XHCI_CONTROLLER Xhc;
     UCHAR RootSpeed;
     ULONG Interrupt;

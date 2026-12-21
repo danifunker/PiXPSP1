@@ -7,10 +7,16 @@
 #define _FWARM64_
 
 extern BOOLEAN FwBcm2712;
+extern BOOLEAN FwRp1Ready;
 extern ULONG_PTR FwDeviceTree;
 extern ULONG FwPi5Frame;
 #define FW_PI5_SD       0x1000FFF000ui64
 #define FW_PI5_SD_IRQ   305
+#define FW_PI5_PCIE     0x1000120000ui64
+#define FW_PI5_RESET    0x1001504330ui64
+#define FW_PI5_RP1      0x1F00000000ui64
+BOOLEAN PcieInitializeRp1(VOID);
+BOOLEAN UsbHaltRp1(VOID);
 VOID FwPi5Reset(VOID);
 
 // BCM2712 SoC bus translated through the Model B device tree's ranges.

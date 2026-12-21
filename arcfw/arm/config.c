@@ -24,6 +24,7 @@
 //
 #include "fwp.h"
 #include "fwstring.h"
+#include "../../drivers/bcmusb/usbhost.h"
 #include "bcmvdeo.h"
 #include "bcmethhw.h"
 #include "bcmwlanhw.h"
@@ -39,6 +40,9 @@ static CONFIGURATION_COMPONENT_DATA ArcControllerNode;
 static CONFIGURATION_COMPONENT_DATA ArcDiskNode;
 static CONFIGURATION_COMPONENT_DATA ArcVideoNode;
 static CONFIGURATION_COMPONENT_DATA ArcMonitorNode;
+#ifdef _ARM64_
+BOOLEAN FwRp1Ready;
+#endif
 static CONFIGURATION_COMPONENT_DATA ArcKeyboardControllerNode;
 static CONFIGURATION_COMPONENT_DATA ArcKeyboardNode;
 static CONFIGURATION_COMPONENT_DATA ArcPointerControllerNode;
@@ -420,19 +424,31 @@ MakeInputNodes(
 
     ArcUsbData.List.Version = ARC_VERSION;
     ArcUsbData.List.Revision = ARC_REVISION;
-    ArcUsbData.List.Count = 3;
+#ifdef _ARM64_
+    if (FwBcm2712) {
+        ArcUsbData.List.Count = 2;
+        SetDescriptor(&Partial[0], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
+        Partial[0].u.Memory.Start.QuadPart = RP1_USB0;
+        Partial[0].u.Memory.Length = RP1_USB_SIZE;
+        Partial[1] = Partial[0];
+        Partial[1].u.Memory.Start.QuadPart = RP1_USB1;
+    } else
+#endif
+    {
+        ArcUsbData.List.Count = 3;
 
-    SetDescriptor(&Partial[0], CmResourceTypeInterrupt, CM_RESOURCE_INTERRUPT_LEVEL_SENSITIVE);
-    Partial[0].u.Interrupt.Level = USB_LEVEL;
-    Partial[0].u.Interrupt.Vector = USB_VECTOR;
+        SetDescriptor(&Partial[0], CmResourceTypeInterrupt, CM_RESOURCE_INTERRUPT_LEVEL_SENSITIVE);
+        Partial[0].u.Interrupt.Level = USB_LEVEL;
+        Partial[0].u.Interrupt.Vector = USB_VECTOR;
 
-    SetDescriptor(&Partial[1], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
-    Partial[1].u.Memory.Start.LowPart = USB_PHYSICAL_BASE;
-    Partial[1].u.Memory.Length = USB_REGISTERS_SIZE;
+        SetDescriptor(&Partial[1], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
+        Partial[1].u.Memory.Start.LowPart = USB_PHYSICAL_BASE;
+        Partial[1].u.Memory.Length = USB_REGISTERS_SIZE;
 
-    SetDescriptor(&Partial[2], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
-    Partial[2].u.Memory.Start.LowPart = MAILBOX_PHYSICAL_BASE;
-    Partial[2].u.Memory.Length = MAILBOX_SIZE;
+        SetDescriptor(&Partial[2], CmResourceTypeMemory, CM_RESOURCE_MEMORY_READ_WRITE);
+        Partial[2].u.Memory.Start.LowPart = MAILBOX_PHYSICAL_BASE;
+        Partial[2].u.Memory.Length = MAILBOX_SIZE;
+    }
 
     SetComponent(&ArcKeyboardControllerNode, ControllerClass, KeyboardController, 0);
     SetIdentifier(&ArcKeyboardControllerNode, ArcUsbId);
@@ -440,7 +456,7 @@ MakeInputNodes(
     ArcKeyboardControllerNode.ComponentEntry.Flags.Input = 1;
     ArcKeyboardControllerNode.ConfigurationData = &ArcUsbData;
     ArcKeyboardControllerNode.ComponentEntry.ConfigurationDataLength =
-        sizeof(CM_PARTIAL_RESOURCE_LIST) + 2 * sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR);
+        sizeof(CM_PARTIAL_RESOURCE_LIST) + (ArcUsbData.List.Count - 1) * sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR);
 
     SetComponent(&ArcKeyboardNode, PeripheralClass, KeyboardPeripheral, 0);
     SetIdentifier(&ArcKeyboardNode, ArcKeyboardId);
@@ -884,12 +900,19 @@ FwBuildConfigurationTree(
         Link(&ArcBusNode, &ArcVideoNode);
         Link(&ArcVideoNode, &ArcMonitorNode);
     }
-    if (!FwBcm2712) {
+#ifdef _ARM64_
+    if (!FwBcm2712 || PcieInitializeRp1()) {
+        FwRp1Ready = FwBcm2712;
+#else
+    {
+#endif
         MakeInputNodes();
         Link(&ArcBusNode, &ArcKeyboardControllerNode);
         Link(&ArcKeyboardControllerNode, &ArcKeyboardNode);
         Link(&ArcBusNode, &ArcPointerControllerNode);
         Link(&ArcPointerControllerNode, &ArcPointerNode);
+    }
+    if (!FwBcm2712) {
         FwAddGenet();
         FwAddAudio();
     }

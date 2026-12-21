@@ -15,7 +15,8 @@ Abstract:
     internal bus, with its registers, its interrupt and the VideoCore mailbox
     through which it is powered. On a Raspberry Pi 4 Model B or 400 the host
     is the USB 3 host of the USB-A ports, an xHCI (xhci.c) on the PCI bus,
-    found in the configuration space of its slots.
+    found in the configuration space of its slots. On Pi 5 ARC supplies
+    both RP1 xHCI regions on the internal bus without an OTG mailbox.
 
     The driver powers and brings up the host, which finds the devices, then a
     system thread polls the interrupt endpoints of the keyboards and pointers,
@@ -128,10 +129,13 @@ typedef struct _INPUT_QUEUE {
     ULONG Count;
 } INPUT_QUEUE, *PINPUT_QUEUE;
 
+#define INPUT_INTERFACES (2 * USB_MAXIMUM_HIDS)
+
 typedef struct _DEVICE_EXTENSION {
     PDEVICE_OBJECT DeviceObject;
     PULONG Mailbox;
     USB_HOST Host;
+    PUSB_HOST SecondHost;
     INPUT_QUEUE KeyboardQueue;
     INPUT_QUEUE MouseQueue;
 
@@ -142,11 +146,11 @@ typedef struct _DEVICE_EXTENSION {
     // were given (a key held on two keyboards is down once).
     //
 
-    UCHAR Generation[USB_MAXIMUM_HIDS];
-    UCHAR Keys[USB_MAXIMUM_HIDS][USB_KEY_BYTES];
-    ULONG Buttons[USB_MAXIMUM_HIDS];
-    LONG X[USB_MAXIMUM_HIDS];
-    LONG Y[USB_MAXIMUM_HIDS];
+    UCHAR Generation[INPUT_INTERFACES];
+    UCHAR Keys[INPUT_INTERFACES][USB_KEY_BYTES];
+    ULONG Buttons[INPUT_INTERFACES];
+    LONG X[INPUT_INTERFACES];
+    LONG Y[INPUT_INTERFACES];
     UCHAR KeysDown[USB_KEY_BYTES];
     ULONG ButtonsDown;
 
@@ -623,7 +627,7 @@ UsbProcessPointer(
     ULONG Button;
 
     Extension->Buttons[Index] = Pointer->Buttons & ((1 << MOUSE_BUTTONS) - 1);
-    for (Button = 0; Button < USB_MAXIMUM_HIDS; Button += 1) {
+    for (Button = 0; Button < INPUT_INTERFACES; Button += 1) {
         Buttons |= Extension->Buttons[Button];
     }
 
@@ -690,7 +694,7 @@ UsbProcessKeyboards(
     ULONG Byte;
 
     RtlZeroMemory(Keys, sizeof(Keys));
-    for (Index = 0; Index < USB_MAXIMUM_HIDS; Index += 1) {
+    for (Index = 0; Index < INPUT_INTERFACES; Index += 1) {
         for (Byte = 0; Byte < USB_KEY_BYTES; Byte += 1) {
             Keys[Byte] |= Extension->Keys[Index][Byte];
         }
@@ -718,6 +722,7 @@ UsbPollThread(
     USB_POINTER Pointer;
     PUSB_HID Hid;
     ULONG Scan = UsbClock();
+    ULONG Interfaces = Extension->SecondHost ? INPUT_INTERFACES : USB_MAXIMUM_HIDS;
 
 #if defined(BCMUSB_DIAGNOSTIC)
 
@@ -736,8 +741,9 @@ UsbPollThread(
     for (;;) {
         KeWaitForSingleObject(&Extension->HostLock, Executive, KernelMode, FALSE, NULL);
         Leds = UsbIndicators(Extension, &Changed);
-        for (Index = 0; Index < USB_MAXIMUM_HIDS; Index += 1) {
-            Hid = &Host->Hids[Index];
+        for (Index = 0; Index < Interfaces; Index += 1) {
+            Host = Index < USB_MAXIMUM_HIDS ? &Extension->Host : Extension->SecondHost;
+            Hid = &Host->Hids[Index % USB_MAXIMUM_HIDS];
             if (!Hid->Present || Hid->Generation != Extension->Generation[Index]) {
                 UsbReleaseInterface(Extension, Index);
                 Extension->Generation[Index] = Hid->Present ? Hid->Generation : 0;
@@ -781,7 +787,10 @@ UsbPollThread(
         UsbProcessKeyboards(Extension);
         UsbRepeatKey(Extension);
         if (UsbClock() - Scan >= SCAN_INTERVAL_MS * Host->ClockRate) {
-            UsbHostScan(Host);
+            UsbHostScan(&Extension->Host);
+            if (Extension->SecondHost) {
+                UsbHostScan(Extension->SecondHost);
+            }
             Scan = UsbClock();
             Rescanned = TRUE;
         }
@@ -795,7 +804,8 @@ UsbPollThread(
 #if defined(BCMUSB_DIAGNOSTIC)
 
         for (Index = 0; Index < USB_MAXIMUM_HIDS; Index += 1) {
-            if (Host->Hids[Index].Present) {
+            if (Extension->Host.Hids[Index].Present ||
+                (Extension->SecondHost && Extension->SecondHost->Hids[Index].Present)) {
                 DiagnosticSeen = TRUE;
             }
         }
@@ -1512,6 +1522,46 @@ UsbDiagnosticStop(
 
 #endif
 
+// Each RP1 controller owns separate rings and buffers. If USB0 fails,
+// start USB1 in the primary slot so live ring pointers never need moving.
+static BOOLEAN
+UsbStartRp1(
+    PADAPTER_OBJECT Adapter,
+    PUSB_HOST Host,
+    PHYSICAL_ADDRESS Address,
+    ULONG ClockRate
+    )
+{
+    PHYSICAL_ADDRESS Logical;
+
+    RtlZeroMemory(Host, sizeof(*Host));
+    Host->Registers = MmMapIoSpace(Address, RP1_USB_SIZE, MmNonCached);
+    if (!Host->Registers) {
+        return FALSE;
+    }
+
+    // ARM64 HAL common buffers use uncached low physical pages. Add the
+    // PCIe2 DMA translation in xHCI, without the legacy VideoCore alias.
+    Host->Memory = HalAllocateCommonBuffer(Adapter, XHCI_COMMON_BUFFER_SIZE, &Logical, FALSE);
+    if (Host->Memory) {
+        Host->Xhci = TRUE;
+        Host->ClockRate = ClockRate;
+        Host->MemoryAddress = Logical.LowPart;
+        Host->DmaHigh = RP1_DMA_HIGH;
+        Host->Buffer = Host->Memory + XHCI_MEMORY_SIZE;
+        Host->BufferAddress = Logical.LowPart + XHCI_MEMORY_SIZE;
+        if (UsbHostInitialize(Host)) {
+            return TRUE;
+        }
+        DbgPrint("bcmusb: RP1 %08lx failed at step %lu\n", Address.LowPart, Host->Interrupt);
+        if (Host->Interrupt < 5 || XhciHalt(Host)) {
+            HalFreeCommonBuffer(Adapter, XHCI_COMMON_BUFFER_SIZE, Logical, Host->Memory, FALSE);
+        }
+    }
+    MmUnmapIoSpace((PVOID)Host->Registers, RP1_USB_SIZE);
+    return FALSE;
+}
+
 NTSTATUS
 DriverEntry(
     IN PDRIVER_OBJECT DriverObject,
@@ -1542,6 +1592,8 @@ Return Value:
 
 {
     CONFIGURATION Configuration;
+    BOOLEAN Rp1 = FALSE;
+    BOOLEAN Started;
     INTERFACE_TYPE Interface = Internal;
     CONFIGURATION_TYPE ControllerType = KeyboardController;
     CONFIGURATION_TYPE PeripheralType = KeyboardPeripheral;
@@ -1567,6 +1619,14 @@ Return Value:
         return STATUS_NO_SUCH_DEVICE;
     }
 
+#ifdef _ARM64_
+    Rp1 = (BOOLEAN)(Configuration.Interface == Internal &&
+                    Configuration.Memory[0].QuadPart == RP1_USB0 &&
+                    Configuration.Memory[1].QuadPart == RP1_USB1 &&
+                    Configuration.MemoryLength[0] == RP1_USB_SIZE &&
+                    Configuration.MemoryLength[1] == RP1_USB_SIZE);
+#endif
+
     RtlInitUnicodeString(&DeviceName, DD_KEYBOARD_PORT_DEVICE_NAME_U L"0");
     Status = IoCreateDevice(DriverObject, sizeof(DEVICE_EXTENSION), &DeviceName,
                             FILE_DEVICE_KEYBOARD, 0, FALSE, &DeviceObject);
@@ -1579,55 +1639,61 @@ Return Value:
     RtlZeroMemory(Extension, sizeof(DEVICE_EXTENSION));
     Extension->DeviceObject = DeviceObject;
 
-    Extension->Host.Registers = UsbMapRegisters(Configuration.Interface, Configuration.BusNumber,
-                                                Configuration.Memory[0], Configuration.MemoryLength[0]);
-    if (Configuration.Interface == Internal) {
-        Extension->Mailbox = UsbMapRegisters(Internal, Configuration.BusNumber, Configuration.Memory[1],
-                                             Configuration.MemoryLength[1]);
-    }
-
     RtlZeroMemory(&Description, sizeof(Description));
     Description.Version = DEVICE_DESCRIPTION_VERSION;
     Description.Master = TRUE;
     Description.Dma32BitAddresses = TRUE;
     Description.InterfaceType = Configuration.Interface;
     Description.BusNumber = Configuration.BusNumber;
-    Description.MaximumLength = Configuration.Interface == PCIBus ? XHCI_COMMON_BUFFER_SIZE : COMMON_BUFFER_SIZE;
+    Description.MaximumLength = (Rp1 || Configuration.Interface == PCIBus) ? XHCI_COMMON_BUFFER_SIZE : COMMON_BUFFER_SIZE;
     Adapter = HalGetAdapter(&Description, &MapRegisters);
-    if (Adapter != NULL) {
-        Buffer = HalAllocateCommonBuffer(Adapter, Description.MaximumLength, &Logical, FALSE);
+    if (!Adapter) {
+        IoDeleteDevice(DeviceObject);
+        return STATUS_INSUFFICIENT_RESOURCES;
     }
+
+    if (!Rp1) {
+        Extension->Host.Registers = UsbMapRegisters(Configuration.Interface, Configuration.BusNumber,
+                                                    Configuration.Memory[0], Configuration.MemoryLength[0]);
+        if (Configuration.Interface == Internal) {
+            Extension->Mailbox = UsbMapRegisters(Internal, Configuration.BusNumber, Configuration.Memory[1],
+                                                 Configuration.MemoryLength[1]);
+        }
+
+        Buffer = HalAllocateCommonBuffer(Adapter, Description.MaximumLength, &Logical, FALSE);
 
 #if defined(_ARM64_)
 
-    //
-    // The USB controller of the BCM2835 is a bus master on the VideoCore's
-    // bus, which sees memory at 0xC0000000 plus the physical address. The
-    // 32-bit HAL gives a common buffer that address; the ARM64 HAL gives
-    // the physical one (hals\halarm64\jxhwsup.c says why), which on that
-    // bus is the alias the VideoCore reads through its caches: an emulator
-    // has the aliases alike, and on a Pi 3B and a Pi Zero 2 W the keyboard
-    // and the mouse did nothing (the user, card15, 2026-12-15).
-    //
+        //
+        // The USB controller of the BCM2835 is a bus master on the VideoCore's
+        // bus, which sees memory at 0xC0000000 plus the physical address. The
+        // 32-bit HAL gives a common buffer that address; the ARM64 HAL gives
+        // the physical one (hals\halarm64\jxhwsup.c says why), which on that
+        // bus is the alias the VideoCore reads through its caches: an emulator
+        // has the aliases alike, and on a Pi 3B and a Pi Zero 2 W the keyboard
+        // and the mouse did nothing (the user, card15, 2026-12-15).
+        //
 
-    if (Buffer != NULL && Configuration.Interface != PCIBus && Logical.LowPart < 0x40000000) {
-        Logical.LowPart |= 0xC0000000;
-    }
+        if (Buffer != NULL && Configuration.Interface != PCIBus && Logical.LowPart < 0x40000000) {
+            Logical.LowPart |= 0xC0000000;
+        }
 
 #endif
 
-    if (Buffer != NULL && Configuration.Interface == PCIBus) {
-        Extension->Host.Xhci = TRUE;
-        Extension->Host.Memory = Buffer;
-        Extension->Host.MemoryAddress = Logical.LowPart;
-        Buffer += XHCI_MEMORY_SIZE;
-        Logical.LowPart += XHCI_MEMORY_SIZE;
+        if (Buffer != NULL && Configuration.Interface == PCIBus) {
+            Extension->Host.Xhci = TRUE;
+            Extension->Host.Memory = Buffer;
+            Extension->Host.MemoryAddress = Logical.LowPart;
+            Buffer += XHCI_MEMORY_SIZE;
+            Logical.LowPart += XHCI_MEMORY_SIZE;
+        }
+
+        Extension->Host.Buffer = Buffer;
+        Extension->Host.BufferAddress = Logical.LowPart;
     }
 
-    Extension->Host.Buffer = Buffer;
-    Extension->Host.BufferAddress = Logical.LowPart;
-    if (Extension->Host.Registers == NULL || (Configuration.Interface == Internal && Extension->Mailbox == NULL) ||
-        Extension->Host.Buffer == NULL ||
+    if ((!Rp1 && (Extension->Host.Registers == NULL || Extension->Host.Buffer == NULL ||
+                  (Configuration.Interface == Internal && Extension->Mailbox == NULL))) ||
         !UsbInitializeQueue(&Extension->KeyboardQueue, sizeof(KEYBOARD_INPUT_DATA)) ||
         !UsbInitializeQueue(&Extension->MouseQueue, sizeof(MOUSE_INPUT_DATA))) {
 
@@ -1666,7 +1732,23 @@ Return Value:
         UsbPowerOn(Extension);
     }
 
-    if (!UsbHostInitialize(&Extension->Host)) {
+    if (Rp1) {
+        Started = UsbStartRp1(Adapter, &Extension->Host, Configuration.Memory[0], Frequency.LowPart / 1000);
+        if (!Started) {
+            Started = UsbStartRp1(Adapter, &Extension->Host, Configuration.Memory[1], Frequency.LowPart / 1000);
+        } else {
+            Extension->SecondHost = ExAllocatePool(NonPagedPool, sizeof(USB_HOST));
+            if (Extension->SecondHost &&
+                !UsbStartRp1(Adapter, Extension->SecondHost, Configuration.Memory[1], Frequency.LowPart / 1000)) {
+                ExFreePool(Extension->SecondHost);
+                Extension->SecondHost = NULL;
+            }
+        }
+    } else {
+        Started = UsbHostInitialize(&Extension->Host);
+    }
+
+    if (!Started) {
 
 #if defined(BCMUSB_DIAGNOSTIC)
 

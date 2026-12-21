@@ -1800,6 +1800,9 @@ Routine Description:
         return EFI_INVALID_PARAMETER;
     }
 
+    if (FwBcm2712 && !UsbHaltRp1()) {
+        return EFI_DEVICE_ERROR;
+    }
     FwEfiCloseDisk();
     FwEfiBootServicesEnded = TRUE;
     return EFI_SUCCESS;

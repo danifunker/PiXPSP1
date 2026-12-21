@@ -71,6 +71,7 @@ ULONG FwPeripheralBase = 0x3F000000;
 
 static DECLSPEC_ALIGN(4096) ULONG64 FwLevel1[512];
 static DECLSPEC_ALIGN(4096) ULONG64 FwLevel2[512];
+static DECLSPEC_ALIGN(4096) ULONG64 FwRp1Level2[512];
 static DECLSPEC_ALIGN(4096) ULONG64 FwSdLevel2[512];
 static DECLSPEC_ALIGN(4096) ULONG64 FwLevel0[512];
 
@@ -121,6 +122,17 @@ FwMmuInitialize (
         FwLevel1[FW_PI5_SD / GB] = (ULONG64)(ULONG_PTR)FwSdLevel2 | PTE_TABLE;
         FwSdLevel2[(FW_PI5_SD % GB) / MB2] = (FW_PI5_SD & ~(MB2 - 1)) |
             PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
+        // PCIe2 shares a block with RESCAL. Reset bank 1 is separate.
+        FwSdLevel2[(FW_PI5_PCIE % GB) / MB2] = (FW_PI5_PCIE & ~(MB2 - 1)) |
+            PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
+        FwSdLevel2[(FW_PI5_RESET % GB) / MB2] = (FW_PI5_RESET & ~(MB2 - 1)) |
+            PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
+        RtlZeroMemory(FwRp1Level2, sizeof(FwRp1Level2));
+        FwLevel1[FW_PI5_RP1 / GB] = (ULONG64)(ULONG_PTR)FwRp1Level2 | PTE_TABLE;
+        for (Address = FW_PI5_RP1; Address < FW_PI5_RP1 + 0x800000; Address += MB2) {
+            FwRp1Level2[(Address % GB) / MB2] = Address | PTE_BLOCK | PTE_ACCESSED |
+                                               PTE_DEVICE | PTE_UXN | PTE_PXN;
+        }
         FwLevel0[(KSEG0_BASE >> 39) & 0xFF] = (ULONG64)(ULONG_PTR)FwLevel1 | PTE_TABLE;
         FwLevel1[0] = PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
         FwLevel1[FW_PI5_IO / GB] = (ULONG64)(ULONG_PTR)FwLevel2 | PTE_TABLE;

@@ -37,6 +37,9 @@ Abstract:
 #define PORT_CHANGE_RESET       0x0010
 
 BOOLEAN
+XhciHalt(IN PUSB_HOST Host);
+
+BOOLEAN
 XhciInitialize(
     IN PUSB_HOST Host
     );

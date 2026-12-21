@@ -31,7 +31,12 @@ Abstract:
 
 #include "fwp.h"
 
+#ifdef _ARM64_
+#include "../../drivers/bcmusb/usbhost.h"
+#define PCIE_BASE               (FwBcm2712 ? FW_PI5_PCIE : 0xFD500000)
+#else
 #define PCIE_BASE               0xFD500000
+#endif
 #define PCIE(Offset)            (*(volatile ULONG *)(PCIE_BASE + (Offset)))
 
 #define RC_CFG_VENDOR_SPECIFIC_REG1     0x0188
@@ -344,3 +349,123 @@ Return Value:
 #endif
     return TRUE;
 }
+
+#ifdef _ARM64_
+
+#define RP1_ID                  0x00011DE4
+#define RP1_WINDOW_MB           (FW_PI5_RP1 >> 20)
+#define RP1_DMA_SIZE            21UL    // 64 GiB, log2(bytes) - 15
+#define RP1_RESET               (*(volatile ULONG *)FW_PI5_RESET)
+#define RP1_RELEASE             (*(volatile ULONG *)(FW_PI5_RESET + 4))
+#define RESCAL                  (*(volatile ULONG *)0x1000119500ui64)
+#define RESCAL_STATUS           (*(volatile ULONG *)0x1000119508ui64)
+#define PCIE2_CTRL              0x4064
+#define PCIE2_PERSTB            4
+#define PCIE2_STATUS            (STATUS_PHYLINKUP | STATUS_DL_ACTIVE | STATUS_PORT_RC)
+
+BOOLEAN
+PcieInitializeRp1(VOID)
+{
+    // BCM2712 54 MHz reference clock sequence from Linux brcmstb and Circle.
+    static const USHORT Pll[][2] = {
+        {MDIO_SET_ADDRESS, 0x1600}, {0x16, 0x50B9}, {0x17, 0xBDA1},
+        {0x18, 0x0094}, {0x19, 0x97B4}, {0x1B, 0x5030},
+        {0x1C, 0x5030}, {0x1E, 0x0007}
+    };
+    ULONG Index, Value, Start;
+
+    RESCAL |= 1;
+    Start = FwGetMicroseconds();
+    while (!(RESCAL_STATUS & 1)) {
+        if (FwGetMicroseconds() - Start >= 1000) {
+            RESCAL &= ~1;
+            FwPrint("RP1: RESCAL timeout\r\n");
+            return FALSE;
+        }
+    }
+    RESCAL &= ~1;
+
+    // Reset controller 44, bank 1. Leave the external PCIe port alone.
+    RP1_RESET = 1 << 12;
+    FwStallExecution(100);
+    RP1_RELEASE = 1 << 12;
+    PCIE(0x4304) &= ~HARD_DEBUG_SERDES_IDDQ;
+    FwStallExecution(100);
+    for (Index = 0; Index < sizeof(Pll) / sizeof(Pll[0]); Index++) {
+        Value = Pll[Index][1];
+        if (!PcieMdio(MDIO_WRITE, Pll[Index][0], &Value)) {
+            FwPrint("RP1: PHY timeout %lu\r\n", Index);
+            return FALSE;
+        }
+    }
+    FwStallExecution(100);
+    PCIE(0x184C) = (PCIE(0x184C) & ~0xFF) | 0x12;
+
+    // Inbound RAM, 256-byte bursts and read completion boundary settings.
+    PCIE(MISC_CTRL) = (PCIE(MISC_CTRL) & ~(MISC_CTRL_MAX_BURST_MASK | MISC_CTRL_SCB0_SIZE_MASK)) |
+        MISC_CTRL_SCB_ACCESS_EN | MISC_CTRL_CFG_READ_UR_MODE | 0x100480 |
+        (RP1_DMA_SIZE << MISC_CTRL_SCB0_SIZE_SHIFT);
+    PCIE(MISC_RC_BAR1_CONFIG_LO) &= ~BAR_SIZE_MASK;
+    PCIE(MISC_RC_BAR3_CONFIG_LO) &= ~BAR_SIZE_MASK;
+    PCIE(MISC_RC_BAR2_CONFIG_LO) = RP1_DMA_SIZE;
+    PCIE(MISC_RC_BAR2_CONFIG_HI) = RP1_DMA_HIGH;
+    PCIE(0x40B4) = 1; // UBUS BAR2 remap to physical zero
+    PCIE(0x40B8) = 0;
+
+    // Suppress AXI errors for absent targets, bound config retries, apply
+    // Linux's D0 QoS fixes (reserved bits read back zero on C1).
+    PCIE(0x40A4) |= (1 << 13) | (1 << 19);
+    PCIE(0x4170) = 0xFFFFFFFF;
+    PCIE(0x40A8) = 0x0B2D0000;
+    PCIE(0x405C) = 0x0ABA0000;
+    PCIE(0x416C) = (PCIE(0x416C) & ~0x80) | 0x3800;
+
+    // Route the first 8 MiB of PCI memory to the RP1 window.
+    PCIE(MISC_MEM_WIN0_LO) = 0;
+    PCIE(MISC_MEM_WIN0_HI) = 0;
+    PCIE(MISC_MEM_WIN0_BASE_LIMIT) = 7 << 20;
+    PCIE(MISC_MEM_WIN0_BASE_HI) = RP1_WINDOW_MB >> 12;
+    PCIE(MISC_MEM_WIN0_LIMIT_HI) = RP1_WINDOW_MB >> 12;
+    PCIE(RC_CFG_PRIV1_ID_VAL3) = (PCIE(RC_CFG_PRIV1_ID_VAL3) & ~CLASS_CODE_MASK) | CLASS_BRIDGE_PCI;
+    PCIE(RC_CFG_VENDOR_SPECIFIC_REG1) &= ~ENDIAN_MODE_BAR2_MASK;
+    PCIE(RC_CFG_PRIV1_LINK_CAPABILITY) &= ~LINK_CAPABILITY_ASPM;
+    PCIE(PCIE2_CTRL) |= PCIE2_PERSTB;
+    FwStallExecution(100000);
+    Start = FwGetMicroseconds();
+    while ((PCIE(MISC_PCIE_STATUS) & PCIE2_STATUS) != PCIE2_STATUS) {
+        if (FwGetMicroseconds() - Start >= 500000) {
+            FwPrint("RP1: link down %08lx\r\n", PCIE(MISC_PCIE_STATUS));
+            return FALSE;
+        }
+        FwStallExecution(5000);
+    }
+    PcieConfigWrite(0, PCI_BUS_NUMBERS, 0x10100);
+    PcieConfigWrite(0, PCI_IO_WINDOW, 0xF0);
+    PcieConfigWrite(0, PCI_MEMORY_WINDOW, 7 << 20);
+    PcieConfigWrite(0, PCI_PREFETCH_WINDOW, 0xFFF0);
+    PcieConfigWrite(0, PCI_COMMAND, COMMAND_MEMORY | COMMAND_MASTER);
+    Value = PcieConfigRead(1, PCI_ID);
+    if (Value != RP1_ID || PcieConfigRead(1, PCI_CLASS) >> 8 != 0x020000) {
+        FwPrint("RP1: unexpected endpoint %08lx\r\n", Value);
+        return FALSE;
+    }
+
+    // BAR0 config follows BAR1 peripherals (4 MiB) and BAR2 SRAM (64 KiB).
+    // Both hosts poll their event rings. Keep INTx disabled.
+    PcieConfigWrite(1, PCI_COMMAND, 0x400);
+    PcieConfigWrite(1, PCI_BAR0, 0x410000);
+    PcieConfigWrite(1, PCI_BAR1, 0);
+    PcieConfigWrite(1, 0x18, 0x400000);
+    PcieConfigWrite(1, PCI_COMMAND, 0x400 | COMMAND_MEMORY | COMMAND_MASTER);
+    // Validate the peripheral window before allowing any DWC3 accesses.
+    Value = *(volatile ULONG *)FW_PI5_RP1;
+    if (Value != 0x20001927) {
+        FwPrint("RP1: unexpected SYSINFO %08lx\r\n", Value);
+        PcieConfigWrite(1, PCI_COMMAND, 0x400);
+        return FALSE;
+    }
+    FwPrint("RP1: PCIe2 %08lx chip %08lx\r\n", RP1_ID, Value);
+    return TRUE;
+}
+
+#endif
