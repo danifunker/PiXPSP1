@@ -2,6 +2,13 @@
 
 Goal: boot the existing ARM64 ARC path from microSD through Windows setup and a repeatable desktop boot, preserving Pi 3, Pi 4 and QEMU. GUI Setup completed on the Pi 5. Test installed Windows using the recovery kernel on the existing card. Capture UART10 at 115200 8N1 with the existing debug probe.
 
+## Pi 5 display settings after card40
+
+- [x] The Pi 5 now starts HDMI output in ARC after SD initialization and before the menu. Read framebuffer_width and framebuffer_height from the global, [all] and [pi5] sections of config.txt. Use the firmware size if the pair is incomplete or invalid. Earlier boards keep their original startup order.
+- [x] Log the firmware, configured and granted dimensions on UART. Use the returned framebuffer and stride for the ARC display, memory map and EFI graphics output. The Pi firmware chooses the HDMI signal timing separately.
+- [x] Simulated the card40 setup path at 1280×1024 with both RP1 hosts and at 1920×1080 without RP1. Both reached system page table setup. Inspected the EFI mode at loader entry for global, per-board, malformed, commented and incomplete settings. Pi 4 QEMU reached the Setup welcome screen.
+- [ ] On a 1280×1024 monitor, compare the requested size with "Pi 5: FB" and the monitor's reported input timing. Verify readability in ARC and installed Windows. Card40 itself predates this firmware change.
+
 ## Card39 installed Windows boot recovery
 
 - [x] GUI Setup finished according to WINDOWS/setupact.log. SetupAPI copied ntkrnlmp.exe to System32/ntoskrnl.exe. File protection later reported restoring that file. Both System32 and dllcache now contain the older uniprocessor kernel (SHA-256 prefix de385dd8), identical to arm64/ntoskrnl.exe. The installed HAL, bcmemmc and bcmusb match the card. The UART trace restarts after "virtual timer armed" without any of the new NT checkpoints.

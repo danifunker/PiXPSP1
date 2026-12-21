@@ -10,6 +10,8 @@ extern BOOLEAN FwBcm2712;
 extern BOOLEAN FwRp1Ready;
 extern ULONG_PTR FwDeviceTree;
 extern ULONG FwPi5Frame;
+VOID FwInitializePi5Display(VOID);
+VOID FwPi5DisplaySize(PULONG Width, PULONG Height);
 #define FW_PI5_SD       0x1000FFF000ui64
 #define FW_PI5_SD_IRQ   305
 #define FW_PI5_PCIE     0x1000120000ui64

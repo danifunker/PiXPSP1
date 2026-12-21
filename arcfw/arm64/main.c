@@ -263,13 +263,14 @@ cmain (
     SerialBootSetup(SERIAL_PORT0_BASE);
     SerialOutput = TRUE;
     if (FwBcm2712) {
-        FwPrint("Pi 5: MMU on, UART10 IBRD=%lu FBRD=%lu, initializing HDMI\r\n",
+        FwPrint("Pi 5: MMU on, UART10 IBRD=%lu FBRD=%lu, reading display settings from SD\r\n",
                 *(volatile ULONG *)(FW_PI5_UART10 + 0x24),
                 *(volatile ULONG *)(FW_PI5_UART10 + 0x28));
-    }
-    DisplayOutput = DisplayBootInitialize() == ESUCCESS;
-    if (!DisplayOutput) {
-        FwLightFlash(5, 600);
+    } else {
+        DisplayOutput = DisplayBootInitialize() == ESUCCESS;
+        if (!DisplayOutput) {
+            FwLightFlash(5, 600);
+        }
     }
     FwPrint("\r\n%s\r\n", FW_TITLE_MSG);
     if (FwBcm2712) {

@@ -195,6 +195,12 @@ Routine Description:
     FwConfigurationInitialize();
     FwIoInitialize1();
     FwIoInitialize2();
+#ifdef _ARM64_
+    if (FwBcm2712) {
+        // The FAT driver is available now, before choosing the console.
+        FwInitializePi5Display();
+    }
+#endif
     FwEnvironmentInitialize();
     FwOpenConsole();
     FwConsoleInitialized = TRUE;

@@ -801,6 +801,14 @@ MakeVideoNodes(
     ArcMonitorData = MonitorData;
 }
 
+static VOID
+FwAddDisplay(VOID)
+{
+    MakeVideoNodes();
+    Link(&ArcBusNode, &ArcVideoNode);
+    Link(&ArcVideoNode, &ArcMonitorNode);
+}
+
 //
 // Read the geometry of one cache (CSSELR level/type select, CCSIDR) and encode
 // it as an ARC cache component Key.
@@ -895,10 +903,8 @@ FwBuildConfigurationTree(
     }
 
     Link(&ArcSystemNode, &ArcBusNode);
-    if (DisplayOutput) {
-        MakeVideoNodes();
-        Link(&ArcBusNode, &ArcVideoNode);
-        Link(&ArcVideoNode, &ArcMonitorNode);
+    if (DisplayOutput && !FwBcm2712) {
+        FwAddDisplay();
     }
 #ifdef _ARM64_
     if (!FwBcm2712 || PcieInitializeRp1()) {
@@ -1278,6 +1284,57 @@ FwConfigValue (
     return Line;
 }
 
+#ifdef _ARM64_
+static ULONG FwConfigWidth, FwConfigHeight;
+
+static ULONG
+FwDisplayDimension(PCHAR Value)
+{
+    ULONG Size = 0;
+
+    while (*Value >= '0' && *Value <= '9') {
+        Size = Size * 10 + (*Value++ - '0');
+        if (Size > 4096) {
+            return 0;
+        }
+    }
+    while (*Value == ' ' || *Value == '\t') {
+        Value++;
+    }
+    return (*Value == 0 || *Value == '\r' || *Value == '#') ? Size : 0;
+}
+
+VOID
+FwPi5DisplaySize(PULONG Width, PULONG Height)
+{
+    FwPrint("Pi 5: firmware %lux%lu, config.txt framebuffer %lux%lu\r\n",
+            *Width, *Height, FwConfigWidth, FwConfigHeight);
+    if (FwConfigWidth >= 640 && FwConfigHeight >= 480) {
+        *Width = FwConfigWidth;
+        *Height = FwConfigHeight;
+    }
+}
+
+VOID
+FwInitializePi5Display(VOID)
+{
+    FwCrashDumpRequested();
+    DisplayOutput = DisplayBootInitialize() == ESUCCESS;
+    if (!DisplayOutput && FwConfigWidth && FwConfigHeight) {
+        FwPrint("Pi 5: retrying firmware display size\r\n");
+        FwConfigWidth = FwConfigHeight = 0;
+        DisplayOutput = DisplayBootInitialize() == ESUCCESS;
+    }
+    if (DisplayOutput) {
+        FwAddDisplay();
+        // Include the granted framebuffer in the allocator's exclusions.
+        FwInitializeMemory();
+    } else {
+        FwPrint("Pi 5: display initialization failed\r\n");
+    }
+}
+#endif
+
 static UCHAR FwStatusLights = 0;
 static BOOLEAN FwSdTrace = FALSE;
 static BOOLEAN FwGrowVolume = FALSE;
@@ -1292,6 +1349,9 @@ FwCrashDumpRequested (
     static BOOLEAN Read = FALSE, Requested = FALSE;
     ULONG FileId, Count, Length = 0, TotalMemory = 0;
     BOOLEAN CrashDump = FALSE;
+#ifdef _ARM64_
+    BOOLEAN DisplaySection = TRUE;
+#endif
     PCHAR Line, End, Value;
 
     if (Read) {
@@ -1346,6 +1406,23 @@ FwCrashDumpRequested (
             }
         }
 
+#ifdef _ARM64_
+        if (FwBcm2712) {
+            PCHAR Key = Line;
+
+            while (*Key == ' ' || *Key == '\t') {
+                Key++;
+            }
+            if (*Key == '[') {
+                DisplaySection = (_strnicmp(Key, "[all]", 5) == 0 ||
+                                  _strnicmp(Key, "[pi5]", 5) == 0);
+            } else if (DisplaySection && (Value = FwConfigValue(Key, "framebuffer_width")) != NULL) {
+                FwConfigWidth = FwDisplayDimension(Value);
+            } else if (DisplaySection && (Value = FwConfigValue(Key, "framebuffer_height")) != NULL) {
+                FwConfigHeight = FwDisplayDimension(Value);
+            }
+        }
+#endif
         if ((Value = FwConfigValue(Line, "crash_dump")) != NULL) {
             CrashDump = (BOOLEAN)(*Value == '1' || *Value == 'y' || *Value == 'Y' || *Value == 't' ||
                                   *Value == 'T' ||

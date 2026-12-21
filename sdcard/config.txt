@@ -31,7 +31,10 @@ hdmi_drive=2
 # hdmi_safe=1
 
 # The resolution of NT (firmware, blue screen and Windows): the size of the frame
-# buffer. Without these lines it is the display's mode (hdmi_group/hdmi_mode).
+# buffer. On Pi 5, ARC requests both dimensions after reading this file.
+# Edit the active pair below or put a pair under [pi5] to change only Pi 5.
+# With neither line ARC uses the size reported by the firmware. The framebuffer
+# size does not select the HDMI signal timing.
 framebuffer_width=1920
 framebuffer_height=1080
 

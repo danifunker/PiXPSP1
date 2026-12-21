@@ -21,7 +21,6 @@ SD = 0x1000FFF000
 GICD = 0x107FFF9000
 RAM_SIZE = 0x21000000
 FRAME = 0x20000000
-STRIDE = 800 * 4
 MASK = 0xFFFFFFFFF000
 
 
@@ -145,6 +144,8 @@ class Boot:
         self.capacity = disk.seek(0, 2) // (512 * 1024)
         self.ticks = self.irq = self.reads = self.words = self.blocks = 0
         self.loader_frame = None
+        self.width, self.height = 800, 600
+        self.requested_size = None
         self.gic = False
         self.serial_line = ""
         self.timer_armed = False
@@ -266,9 +267,7 @@ class Boot:
             1: [1234],
             0x10002: [0xC04170],
             0x10005: [0, FRAME],
-            0x40003: [800, 600],
-            0x40001: [0xC0000000 | FRAME, STRIDE * 600],
-            0x40008: [STRIDE],
+            0x40003: [self.width, self.height],
         }
         self.write(MAILBOX, value)
         base = value & 0x3FFFFFF0
@@ -276,6 +275,18 @@ class Boot:
         pos = base + 8
         while pos < base + self.read(base) and self.read(pos):
             tag, length = self.read(pos), self.read(pos + 4)
+            if tag == 0x48003:
+                self.width, self.height = self.read(pos + 12), self.read(pos + 16)
+                self.requested_size = f"{self.width}x{self.height}"
+                if FRAME + self.width * self.height * 4 > RAM_SIZE:
+                    raise RuntimeError("framebuffer exceeds simulated memory")
+                replies[0x40001] = [0xC0000000 | FRAME, self.width * self.height * 4]
+                replies[0x40008] = [self.width * 4]
+            elif tag == 0x48004 and (self.read(pos + 12), self.read(pos + 16)) != (
+                self.width,
+                self.height,
+            ):
+                raise RuntimeError("physical and virtual dimensions differ")
             self.write(pos + 8, length | 0x80000000)
             for i, word in enumerate(replies.get(tag, [])):
                 self.write(pos + 12 + i * 4, word)
@@ -345,7 +356,7 @@ class Boot:
 
     def exit_boot(self, cpu, pc, size, data):
         print("Loader called ExitBootServices")
-        self.loader_frame = self.mem[FRAME : FRAME + STRIDE * 600]
+        self.loader_frame = self.mem[FRAME : FRAME + self.width * self.height * 4]
 
     def translate(self, cpu, access, address, size, value, data):
         root = cpu.reg_read(arm.UC_ARM64_REG_TTBR1_EL1)
@@ -424,14 +435,24 @@ if __name__ == "__main__":
         action="store_true",
         help="simulate keyboard and mouse on separate RP1 hosts",
     )
+    parser.add_argument(
+        "--expect-size", help="expected ARC framebuffer request, e.g. 1280x1024"
+    )
     args = parser.parse_args()
     with args.image.open("rb") as stream:
         run = Boot(args.firmware.read_bytes(), stream, args.rp1)
         try:
             run.run()
+            if args.expect_size and run.requested_size != args.expect_size:
+                raise RuntimeError(
+                    f"unexpected framebuffer request {run.requested_size}"
+                )
         finally:
             if args.frame:
-                pixels = run.loader_frame or run.mem[FRAME : FRAME + STRIDE * 600]
+                pixels = (
+                    run.loader_frame
+                    or run.mem[FRAME : FRAME + run.width * run.height * 4]
+                )
                 header = struct.pack(
                     "<2sIHHIIiiHHIIIIII",
                     b"BM",
@@ -440,8 +461,8 @@ if __name__ == "__main__":
                     0,
                     54,
                     40,
-                    800,
-                    -600,
+                    run.width,
+                    -run.height,
                     1,
                     32,
                     0,

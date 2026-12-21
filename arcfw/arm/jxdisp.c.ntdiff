@@ -193,6 +193,11 @@
 +        Height = Message[6];
 +    }
 +
++#ifdef _ARM64_
++    if (FwBcm2712) {
++        FwPi5DisplaySize(&Width, &Height);
++    }
++#endif
 +    Index = 2;
 +    SizeIndex = Index;
 +    Message[Index++] = TAG_SET_PHYSICAL_SIZE;
@@ -262,6 +267,9 @@
 +                Message[SizeIndex + 3], Message[SizeIndex + 4], Message[DepthIndex + 3],
 +                VideoData.BytesPerScanLine, Message[OrderIndex + 3],
 +                VideoData.FrameBase, VideoData.FrameSize);
++        if (Width != Message[SizeIndex + 3] || Height != Message[SizeIndex + 4]) {
++            FwPrint("Pi 5: firmware changed the requested %lux%lu framebuffer\r\n", Width, Height);
++        }
 +        // Both the ARC renderer and EFI GOP write four bytes per pixel.
 +        if (VideoData.BitsPerPixel != 32 || MonitorData.VerticalResolution == 0 ||
 +            VideoData.BytesPerScanLine < MonitorData.HorizontalResolution * 4UL ||
