@@ -112,7 +112,7 @@
 +#define TRANSFER_CLOCK      25000000
 +#define TIMEOUT_US          1000000
 +
-+static ULONG SdBase;
++static ULONG_PTR SdBase;
 +static ULONG SdBaseClock;
 +static ULONG SdRca;
 +static ULONG SdSectors;
@@ -606,6 +606,10 @@
 +    }
 +    c1 = REG(CONTROL1) & ~(C1_CLK_EN | 0xFFE0);
 +    EmmcWrite(CONTROL1, c1);
++    if (FwBcm2712) {
++        // SDIO_CFG_SD_PIN_SEL in the second SDHCI register bank.
++        REG(0x444) = (REG(0x444) & ~3u) | 2;
++    }
 +    c1 |= ((divisor & 0xFF) << 8) | ((divisor >> 8) << 6) | C1_CLK_INTLEN | C1_TOUNIT_MAX;
 +    EmmcWrite(CONTROL1, c1);
 +    if (!SdWait(CONTROL1, C1_CLK_STABLE, C1_CLK_STABLE)) {
@@ -632,6 +636,9 @@
 +    }
 +
 +    EmmcWrite(CONTROL0, C0_POWER_330);
++    if (FwBcm2712) {
++        FwStallExecution(2000); // VDD1 settling time before the first clock
++    }
 +    if (!EmmcSetClock(IDENT_CLOCK)) {
 +        return FALSE;
 +    }
@@ -949,6 +956,21 @@
 =1 235 4
 +    ULONG i;
 +
++#ifdef _ARM64_
++    if (FwBcm2712) {
++        SdHost = &EmmcHost;
++        SdBase = FW_PI5_SD;
++        *Controller = SdControllerEmmc;
++        // Model B sdio1 uses the 200 MHz fixed clock. SDHCI reports
++        // the configured base frequency in MHz when available.
++        SdBaseClock = ((REG(0x40) >> 8) & 255) * 1000000;
++        if (SdBaseClock == 0) {
++            SdBaseClock = 200000000;
++        }
++        FwPrint("Pi 5: microSD host %lu MHz, PIO\r\n", SdBaseClock / 1000000);
++        return SdCardInitialize("SD (BCM2712)");
++    }
++#endif
 +    if (FwBcm2711) {
 +        SdHost = &EmmcHost;
 +        SdBase = PERIPHERAL_BASE + EMMC2_OFFSET;
@@ -1008,7 +1030,8 @@
 +    )
 +{
 +    PSD_HOST host = SdHost;
-+    ULONG base = SdBase, clock = SdBaseClock, rca = SdRca;
++    ULONG_PTR base = SdBase;
++    ULONG clock = SdBaseClock, rca = SdRca;
 +    BOOLEAN present = FALSE;
 +    ULONG i;
 +

@@ -176,7 +176,11 @@ Routine Description:
     // and is on the screen.
     //
 
-    Rate = MailboxSetArmClockMaximum(&Before);
+    if (FwBcm2712) {
+        Before = Rate = MailboxGetClockRate(3); // ARM clock, leave DVFS alone
+    } else {
+        Rate = MailboxSetArmClockMaximum(&Before);
+    }
     FwProcessorClock = Rate;
     FwProcessorClockBefore = Before;
     if (Rate != 0) {

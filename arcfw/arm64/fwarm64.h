@@ -7,6 +7,11 @@
 #define _FWARM64_
 
 extern BOOLEAN FwBcm2712;
+extern ULONG_PTR FwDeviceTree;
+extern ULONG FwPi5Frame;
+#define FW_PI5_SD       0x1000FFF000ui64
+#define FW_PI5_SD_IRQ   305
+VOID FwPi5Reset(VOID);
 
 // BCM2712 SoC bus translated through the Model B device tree's ranges.
 #define FW_PI5_IO       0x107C000000ui64

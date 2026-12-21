@@ -50,6 +50,7 @@ Environment:
 #include "halp.h"
 
 #define HAL_SYSREG_MIDR_EL1     ARM64_SYSREG(3, 0, 0, 0, 0)
+#define HAL_PART_CORTEX_A76     0xD0B
 #define HAL_PART_CORTEX_A72     0xD08
 #define HAL_PART_CORTEX_A53     0xD03
 
@@ -88,6 +89,7 @@ Environment:
 BOOLEAN HalpRaspberryPi;
 BOOLEAN HalpBcmInterrupts;
 BOOLEAN HalpBcm2711;
+BOOLEAN HalpBcm2712;
 static PUCHAR HalpPowerManager;
 
 //
@@ -123,7 +125,17 @@ Return Value:
 
     ULONG Part = (ULONG)((_ReadStatusReg(HAL_SYSREG_MIDR_EL1) >> 4) & 0xFFF);
 
-    if (Part == HAL_PART_CORTEX_A72) {
+    if (Part == HAL_PART_CORTEX_A76) {
+        RtlCopyMemory(HalpOemId, "RPI5  ", sizeof(HalpOemId));
+        HalpBcm2712 = TRUE;
+        HalpGicDistributorPhysical.QuadPart = 0x107FFF9000UI64;
+        HalpGicInterfacePhysical.QuadPart = 0x107FFFA000UI64;
+        HalpGicVersion = 2;
+        HalpTimerVector = 27;
+        HalpUartPhysical.QuadPart = 0x107D001000UI64;
+        HalpPsciUseHvc = FALSE;
+        Physical.QuadPart = 0;
+    } else if (Part == HAL_PART_CORTEX_A72) {
         RtlCopyMemory(HalpOemId, "RPI4  ", sizeof(HalpOemId));
         HalpBcm2711 = TRUE;
         HalpGicDistributorPhysical.QuadPart = BCM2711_GIC_DISTRIBUTOR;
@@ -149,10 +161,12 @@ Return Value:
 
     HalpProcessorCount = BCM2711_PROCESSORS;
     for (Index = 0; Index < BCM2711_PROCESSORS; Index += 1) {
-        HalpProcessorMpidr[Index] = Index;
+        HalpProcessorMpidr[Index] = HalpBcm2712 ? Index << 8 : Index;
     }
 
-    HalpPowerManager = HalpMapEarly(Physical, PAGE_SIZE, TRUE);
+    if (!HalpBcm2712) {
+        HalpPowerManager = HalpMapEarly(Physical, PAGE_SIZE, TRUE);
+    }
     return TRUE;
 }
 

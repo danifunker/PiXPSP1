@@ -38,12 +38,19 @@
 =1 49 7
 +    This function returns the system timer count, in microseconds.
 =1 65 4
++#ifdef _ARM64_
++    if (FwBcm2712) {
++        ULONG64 ticks = _ReadStatusReg(ARM64_CNTVCT_EL0);
++        ULONG64 hz = _ReadStatusReg(ARM64_CNTFRQ_EL0);
++        return (ULONG)((ticks / hz) * 1000000 + (ticks % hz) * 1000000 / hz);
++    }
++#endif
 +    return SYSTEM_TIMER_CLO;
 +}
 =1 33 4
 =1 152 20
-+    ULONG Start = SYSTEM_TIMER_CLO;
++    ULONG Start = FwGetMicroseconds();
 +
-+    while ((SYSTEM_TIMER_CLO - Start) < MicroSeconds) {
++    while ((FwGetMicroseconds() - Start) < MicroSeconds) {
 +    }
 +}

@@ -196,7 +196,7 @@ Arguments:
 {
 
     HalpDisableInterrupts();
-    if (HalpRaspberryPi) {
+    if (HalpRaspberryPi && !HalpBcm2712) {
         HalpRaspberryPiReset((BOOLEAN)((Routine != HalRestartRoutine) && (Routine != HalRebootRoutine)));
         for (;;) {
         }
@@ -500,7 +500,7 @@ Routine Description:
     Idle.IdleHandler[0].Handler = HalpIdleHandler;
     ZwPowerInformation(ProcessorStateHandler2, &Idle, sizeof(Idle), NULL, 0);
 
-    if (HalpRaspberryPi) {
+    if (HalpRaspberryPi && !HalpBcm2712) {
         return;
     }
 

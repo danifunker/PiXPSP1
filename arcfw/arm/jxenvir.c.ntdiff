@@ -294,7 +294,10 @@
 +    // lists the USB devices found.
 +    //
 +
-+    if (DisplayOutput && UsbKeyboardPresent()) {
++    if (FwBcm2712 && DisplayOutput) {
++        FwEnvironmentChange("CONSOLEIN", "multi(0)serial(0)");
++        FwEnvironmentChange("CONSOLEOUT", "multi()video()monitor()console()");
++    } else if (DisplayOutput && UsbKeyboardPresent()) {
 +        FwEnvironmentChange("CONSOLEIN", "multi()key()keyboard()console()");
 +        FwEnvironmentChange("CONSOLEOUT", "multi()video()monitor()console()");
 +    } else {

@@ -182,11 +182,11 @@ Return Value:
         HalpCleanIdentityTables();
         HalpCleanDcacheRange((PVOID)(ULONG_PTR)HalpProcessorStart, Length);
         //
-        // (The Raspberry Pi's firmware has no power interface: a processor
-        // waits in the firmware for its restart block, halrpi.c.)
+        // The Pi 3 and 4 secondaries wait in ARC for a restart block.
+        // On Pi 5 PSCI starts each core directly at HalpProcessorStart.
         //
 
-        if (HalpRaspberryPi) {
+        if (HalpRaspberryPi && !HalpBcm2712) {
             Result = HalpRaspberryPiStartProcessor(
                          (ULONG)(HalpProcessorMpidr[HalpNextProcessor] & 0xFF),
                          Entry,

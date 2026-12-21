@@ -37,6 +37,13 @@
 +    This routine is the firmware reboot termination function: it resets the
 +    system.
 =1 306 4
++#ifdef _ARM64_
++    if (FwBcm2712) {
++        FwPi5Reset();
++        FwHalt();
++        return;
++    }
++#endif
 +    PM_WDOG = PM_PASSWORD | 10;
 +    PM_RSTC = PM_PASSWORD | (PM_RSTC & PM_RSTC_WRCFG_CLR) | PM_RSTC_WRCFG_FULL_RESET;
 =1 98 3

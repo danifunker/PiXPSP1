@@ -4,6 +4,9 @@
 // on, at exception level 1, with 4 KB pages. The first half of the address space
 // (TTBR0_EL1, 39 bits) maps memory and devices at their physical addresses:
 //
+// BCM2712 uses the first GiB of RAM, the 2 MiB block containing SDIO1
+// and 0x107C000000..0x107FFFFFFF for the SoC. The Pi 4 map follows.
+//
 //   [0x0_0000_0000, 0x0_FC00_0000)  Normal non-cacheable: firmware code and data,
 //                                   loader heap, VideoCore memory
 //   [0x0_FC00_0000, 0x1_0000_0000)  Device: BCM2711 and BCM2835 peripherals, the
@@ -68,6 +71,7 @@ ULONG FwPeripheralBase = 0x3F000000;
 
 static DECLSPEC_ALIGN(4096) ULONG64 FwLevel1[512];
 static DECLSPEC_ALIGN(4096) ULONG64 FwLevel2[512];
+static DECLSPEC_ALIGN(4096) ULONG64 FwSdLevel2[512];
 static DECLSPEC_ALIGN(4096) ULONG64 FwLevel0[512];
 
 VOID
@@ -80,7 +84,7 @@ FwSocInitialize (
 Routine Description:
 
     Early CPU identification for the Pi firmware targets. The Model B
-    display test runs before the device tree and boot devices are enumerated.
+    boot path runs before the device tree and boot devices are enumerated.
 
 --*/
 
@@ -111,8 +115,13 @@ FwMmuInitialize (
     RtlZeroMemory(FwLevel2, sizeof(FwLevel2));
 
     if (FwBcm2712) {
-        // Only the low GiB (image, stack, DTB and VideoCore framebuffer)
-        // and the 64 MiB SoC window are needed for the display test.
+        // ARC allocates from low RAM. The SD host is outside the 64 MiB
+        // SoC window and needs a separate second-level table.
+        RtlZeroMemory(FwSdLevel2, sizeof(FwSdLevel2));
+        FwLevel1[FW_PI5_SD / GB] = (ULONG64)(ULONG_PTR)FwSdLevel2 | PTE_TABLE;
+        FwSdLevel2[(FW_PI5_SD % GB) / MB2] = (FW_PI5_SD & ~(MB2 - 1)) |
+            PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
+        FwLevel0[(KSEG0_BASE >> 39) & 0xFF] = (ULONG64)(ULONG_PTR)FwLevel1 | PTE_TABLE;
         FwLevel1[0] = PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
         FwLevel1[FW_PI5_IO / GB] = (ULONG64)(ULONG_PTR)FwLevel2 | PTE_TABLE;
         for (Address = FW_PI5_IO; Address < FW_PI5_IO + 0x4000000; Address += MB2) {

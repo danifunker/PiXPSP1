@@ -33,6 +33,7 @@
 #include "ksarm64.h"
 
         EXPORT  FwStart
+        EXPORT  FwPi5Reset
         EXPORT  FwInitialStackTop
         IMPORT  cmain
         IMPORT  FwSecondaryStartup
@@ -130,10 +131,13 @@ FwStart4
         bl      FwSecondaryStartup              ; x0 = processor number
         b       FwStart3
 
-;
-; The stack of the firmware, and those of the secondary processors.
-;
+FwPi5Reset
+        movz    x0, #0x8400, lsl #16
+        add     x0, x0, #9                      ; PSCI SYSTEM_RESET
+        smc     #0
+        ret
 
+; The stack of the firmware and those of the secondary processors.
         AREA    |.bss|, NOINIT, READWRITE, ALIGN=4
 FwInitialStack
         SPACE   0x10000

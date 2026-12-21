@@ -42,7 +42,7 @@
 +    // The memory below the firmware, where the GPU left the boot arguments.
 +    //
 +
-+    FwpAddDescriptor(MemoryFree, 2, FirmwareBase - 2);
++    FwpAddDescriptor(FwBcm2712 ? MemoryFirmwarePermanent : MemoryFree, 2, FirmwareBase - 2);
 +
 +    //
 +    // The firmware code, data and stack.
@@ -54,7 +54,35 @@
 +    // The free memory above the firmware.
 +    //
 +
-+    FwpAddDescriptor(MemoryFree, FirmwareEnd, MemoryPages - FirmwareEnd);
++#ifdef _ARM64_
++    if (FwBcm2712) {
++        ULONG Tree = (ULONG)(FwDeviceTree >> PAGE_SHIFT);
++        ULONG End;
++        // Keep the low ARC allocator inside mapped RAM and below the display.
++        // Use a conservative ceiling if GET_ARM_MEMORY is unavailable.
++        if (MemoryPages == 0 || MemoryPages > (0x20000000 >> PAGE_SHIFT)) {
++            MemoryPages = 0x20000000 >> PAGE_SHIFT;
++        }
++        if (FwPi5Frame && MemoryPages > (FwPi5Frame >> PAGE_SHIFT)) {
++            MemoryPages = FwPi5Frame >> PAGE_SHIFT;
++        }
++        if (FwDeviceTree < 0x40000000 && Tree >= FirmwareEnd && Tree < MemoryPages) {
++            // Leave up to 2 MiB around the firmware-supplied tree.
++            End = Tree + (0x200000 >> PAGE_SHIFT);
++            if (End > MemoryPages) {
++                End = MemoryPages;
++            }
++            if (Tree > FirmwareEnd) {
++                FwpAddDescriptor(MemoryFree, FirmwareEnd, Tree - FirmwareEnd);
++            }
++            FwpAddDescriptor(MemoryFirmwarePermanent, Tree, End - Tree);
++            FirmwareEnd = End;
++        }
++    }
++#endif
++    if (MemoryPages > FirmwareEnd) {
++        FwpAddDescriptor(MemoryFree, FirmwareEnd, MemoryPages - FirmwareEnd);
++    }
 +
 +    SYSTEM_BLOCK->FirmwareVector[MemoryRoutine] = (PVOID)FwGetMemoryDescriptor;
 +}

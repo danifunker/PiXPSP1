@@ -2351,6 +2351,9 @@ Return Value:
 
     FwEfiHandleCount = 0;
     FwEfiBootServicesEnded = FALSE;
+    if (FwBcm2712) {
+        FwPrint("Pi 5: ARM64 EFI image found, loading\r\n");
+    }
     FwEfiInitializeMemory();
     FwEfiInitializeTables();
     FwEfiInitializeTree();
@@ -2393,6 +2396,9 @@ Return Value:
         FwEfiLoadedImage.DeviceHandle = (EFI_HANDLE)FwEfiDiskHandles[0];
     }
 
+    if (FwBcm2712) {
+        FwPrint("Pi 5: entering EFI loader at %08lx\r\n", (ULONG)(ULONG_PTR)EntryPoint);
+    }
     ArcFlushAllCaches();
 
     //

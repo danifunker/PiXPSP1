@@ -87,9 +87,10 @@ static PCHAR BoardNames[] = {
     "Raspberry Pi Compute Module", NULL, "Raspberry Pi 3 Model B", "Raspberry Pi Zero",
     "Raspberry Pi Compute Module 3", NULL, "Raspberry Pi Zero W", "Raspberry Pi 3 Model B+",
     "Raspberry Pi 3 Model A+", NULL, "Raspberry Pi Compute Module 3+", "Raspberry Pi 4 Model B",
-    "Raspberry Pi Zero 2 W", "Raspberry Pi 400", "Raspberry Pi Compute Module 4"
+    "Raspberry Pi Zero 2 W", "Raspberry Pi 400", "Raspberry Pi Compute Module 4",
+    NULL, NULL, "Raspberry Pi 5 Model B"
 };
-static PCHAR Processors[] = {"BCM2835", "BCM2836", "BCM2837", "BCM2711"};
+static PCHAR Processors[] = {"BCM2835", "BCM2836", "BCM2837", "BCM2711", "BCM2712"};
 static PCHAR Makers[] = {"Sony UK", "Egoman", "Embest", "Sony Japan", "Embest", "Stadium"};
 
 #define LEAP(y) ((y) % 4 == 0 && ((y) % 100 != 0 || (y) % 400 == 0))
@@ -299,7 +300,7 @@ MakeSystemData(
     SetDescriptor(&ArcSystemData.List.PartialDescriptors[0], CmResourceTypeDeviceSpecific, 0);
     ArcSystemData.List.PartialDescriptors[0].u.DeviceSpecificData.DataSize = sizeof(*Data);
 
-    if ((Revision & (1 << 23)) != 0 && Processor < 4) {
+    if ((Revision & (1 << 23)) != 0 && Processor < sizeof(Processors) / sizeof(Processors[0])) {
         sprintf(ArcBusId, "%s-Internal Bus", Processors[Processor]);
     }
 
@@ -308,7 +309,7 @@ MakeSystemData(
         sprintf(ArcSystemId, "%s v1.%lu", BoardNames[Type], Revision & 0xf);
         Version += sprintf(Version, "%s", ArcSystemId) + 1;
         Version += sprintf(Version, "%s, %lu %s, %s",
-                           Processor < 4 ? Processors[Processor] : "BCM",
+                           Processor < sizeof(Processors) / sizeof(Processors[0]) ? Processors[Processor] : "BCM",
                            Memory >= 1024 ? Memory / 1024 : Memory, Memory >= 1024 ? "GB" : "MB",
                            Maker < 6 ? Makers[Maker] : "") + 1;
     } else {
@@ -364,6 +365,14 @@ MakeScsiData(
     Partial[2].u.Memory.Start.LowPart = MAILBOX_PHYSICAL_BASE;
     Partial[2].u.Memory.Length = MAILBOX_SIZE;
 
+#ifdef _ARM64_
+    if (FwBcm2712) {
+        Partial[0].u.Interrupt.Vector = FW_PI5_SD_IRQ;
+        Partial[1].u.Memory.Start.QuadPart = FW_PI5_SD;
+        Partial[1].u.Memory.Length = 0x600; // host and cfg
+        Partial[2].u.Memory.Start.QuadPart = FW_PI5_MAILBOX;
+    }
+#endif
     SetDescriptor(&Partial[3], CmResourceTypeDeviceSpecific, 0);
     Partial[3].u.DeviceSpecificData.DataSize = sizeof(CM_SCSI_DEVICE_DATA);
     ArcScsiData.ScsiData.Version = ARC_VERSION;
@@ -382,11 +391,14 @@ MakeScsiData(
 
 VOID
 FwSetScsiAdapter(
-    IN ULONG PhysicalBase,
+    IN ULONG_PTR PhysicalBase,
     IN SD_CONTROLLER Controller
     )
 {
-    ArcScsiData.List.PartialDescriptors[1].u.Memory.Start.LowPart = PhysicalBase;
+    ArcScsiData.List.PartialDescriptors[1].u.Memory.Start.QuadPart = PhysicalBase;
+    if (FwBcm2712) {
+        return;
+    }
     ArcScsiData.List.PartialDescriptors[0].u.Interrupt.Vector =
         Controller == SdControllerSdhost ? SDHOST_VECTOR : EMMC_VECTOR;
     ArcScsiId = Controller == SdControllerEmmc2 ? "BCM2711-EMMC2" :
@@ -807,6 +819,8 @@ CpuIdentifier(
         return "ARM-CortexA7";
     case 0xD03:
         return "ARM-CortexA53";
+    case 0xD0B:
+        return "ARM-CortexA76";
     case 0xD08:
         return "ARM-CortexA72";
     default:
@@ -823,7 +837,9 @@ FwBuildConfigurationTree(
     ULONG IcacheKey, DcacheKey, L2Key;
 
     ArcCpuId = CpuIdentifier();
-    if (FwBcm2711) {
+    if (FwBcm2712) {
+        ArcScsiId = "BCM2712-SDHCI";
+    } else if (FwBcm2711) {
         ArcScsiId = "BCM2711-EMMC2";
     }
 
@@ -868,13 +884,15 @@ FwBuildConfigurationTree(
         Link(&ArcBusNode, &ArcVideoNode);
         Link(&ArcVideoNode, &ArcMonitorNode);
     }
-    MakeInputNodes();
-    Link(&ArcBusNode, &ArcKeyboardControllerNode);
-    Link(&ArcKeyboardControllerNode, &ArcKeyboardNode);
-    Link(&ArcBusNode, &ArcPointerControllerNode);
-    Link(&ArcPointerControllerNode, &ArcPointerNode);
-    FwAddGenet();
-    FwAddAudio();
+    if (!FwBcm2712) {
+        MakeInputNodes();
+        Link(&ArcBusNode, &ArcKeyboardControllerNode);
+        Link(&ArcKeyboardControllerNode, &ArcKeyboardNode);
+        Link(&ArcBusNode, &ArcPointerControllerNode);
+        Link(&ArcPointerControllerNode, &ArcPointerNode);
+        FwAddGenet();
+        FwAddAudio();
+    }
 
     Link(&ArcSystemNode, &ArcScsiNode);
     Link(&ArcScsiNode, &ArcControllerNode);

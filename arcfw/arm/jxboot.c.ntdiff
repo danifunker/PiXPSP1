@@ -159,7 +159,7 @@
 +        // identification (the first step of a driver for it, MESA-PORT.md).
 +        //
 +
-+        if (FwProbeV3dRequested()) {
++        if (!FwBcm2712 && FwProbeV3dRequested()) {
 +            static ULONG V3dIdent[3];
 +            static ULONG V3dStatus = 0xFFFFFFFF;
 +

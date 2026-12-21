@@ -391,6 +391,7 @@ typedef struct _HW_DEVICE_EXTENSION {
     PULONG Property;
     ULONG PropertyAddress;
     BOOLEAN Sdhost;
+    BOOLEAN Bcm2712;
     ULONG ClockId;
     ULONG BaseClock;
     ULONG WriteDelay;
@@ -742,6 +743,10 @@ EmmcSetClock(
 
     Control = HostRead(DeviceExtension, CONTROL1) & ~(C1_CLK_EN | 0xFFE0);
     EmmcWrite(DeviceExtension, CONTROL1, Control);
+    if (DeviceExtension->Bcm2712) {
+        // SDIO_CFG_SD_PIN_SEL, cfg + 0x44, with the card clock gated.
+        HostWrite(DeviceExtension, 0x444, (HostRead(DeviceExtension, 0x444) & ~3u) | 2);
+    }
     Control |= ((Divisor & 0xFF) << 8) | ((Divisor >> 8) << 6) | C1_CLK_INTLEN | C1_TOUNIT_MAX;
     EmmcWrite(DeviceExtension, CONTROL1, Control);
     if (!HostWait(DeviceExtension, CONTROL1, C1_CLK_STABLE, C1_CLK_STABLE)) {
@@ -781,6 +786,9 @@ EmmcReset(
     }
 
     EmmcWrite(DeviceExtension, CONTROL0, C0_POWER_330);
+    if (DeviceExtension->Bcm2712) {
+        ScsiPortStallExecution(2000);
+    }
     if (!EmmcSetClock(DeviceExtension, IDENT_CLOCK)) {
         return FALSE;
     }
@@ -2922,6 +2930,12 @@ Return Value:
         return SP_RETURN_NOT_FOUND;
     }
 
+#if defined(_ARM64_)
+    DeviceExtension->Bcm2712 = (BOOLEAN)(Range[0].RangeStart.QuadPart == 0x1000FFF000UI64);
+    if (DeviceExtension->Bcm2712 && Range[0].RangeLength < 0x448) {
+        return SP_RETURN_ERROR;
+    }
+#endif
     DeviceExtension->Registers = ScsiPortGetDeviceBase(DeviceExtension,
                                                        ConfigInfo->AdapterInterfaceType,
                                                        ConfigInfo->SystemIoBusNumber,
@@ -3002,7 +3016,14 @@ Return Value:
     // load: its maximum rate is taken, so that the card's clock stays in range.
     //
 
-    if (DeviceExtension->Sdhost) {
+    if (DeviceExtension->Bcm2712) {
+        // Stay on the SDHCI PIO path. No Pi 4 GPIO voltage switch,
+        // DMA bus aliases or clock property requests on BCM2712.
+        DeviceExtension->BaseClock = ((HostRead(DeviceExtension, 0x40) >> 8) & 255) * 1000000;
+        if (DeviceExtension->BaseClock == 0) {
+            DeviceExtension->BaseClock = 200000000;
+        }
+    } else if (DeviceExtension->Sdhost) {
         DeviceExtension->BaseClock = HostGetClock(DeviceExtension, TAG_GET_MAX_CLOCK_RATE);
         if (DeviceExtension->BaseClock == 0) {
             DeviceExtension->BaseClock = HostGetClock(DeviceExtension, TAG_GET_CLOCK_RATE);
@@ -3015,7 +3036,9 @@ Return Value:
         }
     }
 
-    BcmEmmcTraceUart(ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart) & 0xFF000000);
+    if (!DeviceExtension->Bcm2712) {
+        BcmEmmcTraceUart(ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart) & 0xFF000000);
+    }
     TRACE(("controller %08lx (%lu bytes), mailbox %08lx, interrupt %lu/%lu, clock %lu: %lu Hz",
            ScsiPortConvertPhysicalAddressToUlong(Range[0].RangeStart), Range[0].RangeLength,
            ScsiPortConvertPhysicalAddressToUlong(Range[1].RangeStart), ConfigInfo->BusInterruptLevel,

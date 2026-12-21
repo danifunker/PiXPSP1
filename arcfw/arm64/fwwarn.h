@@ -3,9 +3,11 @@
 // build's warning.h (build\make-arcfw64.sh).
 //
 // C4312, an unsigned 32-bit value made a pointer, is an error in the build of
-// the tree. The firmware computes the addresses of the devices and of
-// everything it places in ULONG, as the 32-bit one does; all of them are below
-// 4 GB and extend with zeros.
+// the tree. Low ARC addresses extend with zeros. Pi 5 MMIO uses
+// pointer-sized addresses. The system block address is selected before
+// any ARC call, including calls from the shared boot library.
 //
+
+extern unsigned __int64 FwArcBlock;
 
 #pragma warning(disable:4312)

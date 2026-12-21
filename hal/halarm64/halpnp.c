@@ -632,7 +632,7 @@ Routine Description:
     // bus, which an arbiter's assignment, a vector alone, does not carry).
     //
 
-    Target->u.Interrupt.Vector = Source->u.Interrupt.Vector - DEVICE_VECTORS;
+    Target->u.Interrupt.Vector = HalpGicId(Source->u.Interrupt.Vector - DEVICE_VECTORS);
     Target->u.Interrupt.Level = HalpFirmwareInterruptLevel(PhysicalDeviceObject,
                                                            Target->u.Interrupt.Vector,
                                                            Source->u.Interrupt.Level);
@@ -740,6 +740,14 @@ Routine Description:
 
     Minimum = Source->u.Interrupt.MinimumVector;
     Maximum = Source->u.Interrupt.MaximumVector;
+    if (HalpBcm2712 && Minimum == HAL_PI5_SD_ID && Maximum == Minimum) {
+        (*Target)->u.Interrupt.MinimumVector = DEVICE_VECTORS + HAL_PI5_SD_SLOT;
+        (*Target)->u.Interrupt.MaximumVector = DEVICE_VECTORS + HAL_PI5_SD_SLOT;
+        return STATUS_TRANSLATION_COMPLETE;
+    }
+    if (HalpBcm2712 && Maximum >= HAL_PI5_SD_SLOT) {
+        Maximum = HAL_PI5_SD_SLOT - 1;
+    }
     if (Maximum > HAL_MAXIMUM_GIC_VECTOR) {
         Maximum = HAL_MAXIMUM_GIC_VECTOR;
     }

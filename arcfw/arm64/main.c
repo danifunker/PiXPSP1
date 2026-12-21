@@ -30,6 +30,10 @@ FwEnableAsynchronousAborts (
 //
 
 ULONG_PTR FwDeviceTree;
+ULONG FwPi5Frame;
+ULONG64 FwArcBlock = 0x1000;
+// The first 512 KiB belong to trusted firmware on BCM2712.
+static DECLSPEC_ALIGN(4096) UCHAR FwPi5SystemPage[4096];
 
 static
 VOID
@@ -235,57 +239,6 @@ Arguments:
     FwProcessorSystemBoot(Number);
 }
 
-// Use the debug connector only if the firmware already enabled TX.
-// No GPIO mux, clock changes or dependence on a connected receiver.
-static VOID
-FwPi5Trace (
-    IN PCSTR Text
-    )
-{
-    volatile ULONG *Uart = (volatile ULONG *)FW_PI5_UART10;
-    ULONG Poll;
-
-    if ((Uart[0x30 / 4] & 0x101) != 0x101) {
-        return;
-    }
-    while (*Text != 0) {
-        for (Poll = 0; (Uart[0x18 / 4] & 0x20) != 0; Poll++) {
-            if (Poll == 100000) {
-                return;
-            }
-        }
-        Uart[0] = (UCHAR)*Text++;
-    }
-}
-
-static VOID
-FwPi5DisplayTest (
-    VOID
-    )
-{
-    ULONG Revision;
-
-    FwPi5Trace("Pi 5: MMU on, querying VideoCore\r\n");
-    Revision = MailboxGetFirmwareRevision();
-    FwPi5Trace(Revision ? "VideoCore replied\r\n" : "No firmware revision\r\n");
-    DisplayOutput = DisplayBootInitialize() == ESUCCESS;
-    if (DisplayOutput) {
-        FwPrint("\r\nRaspberry Pi 5 - BCM2712 ARM64\r\n");
-        FwPrint("ARC display test passed. MIDR %08lx, firmware %08lx\r\n",
-                FwReadMidr(), Revision);
-        FwPrint("Stopped before SD, USB and Windows startup.\r\n");
-        FwPi5Trace("HDMI framebuffer initialized\r\n");
-    } else {
-        FwPi5Trace("HDMI framebuffer failed\r\n");
-    }
-
-    // The legacy paths would touch Pi 3 registers and release secondaries
-    // through a spin table on a board using PSCI.
-    for (;;) {
-        __wfi();
-    }
-}
-
 VOID
 cmain (
     IN ULONG_PTR DeviceTree
@@ -296,22 +249,31 @@ cmain (
     __isb(_ARM64_BARRIER_SY);
     FwSocInitialize();
     FwMmuInitialize();
-    FwSystemBlockInitialize();
     if (FwBcm2712) {
-        FwPi5DisplayTest();
-        return;
+        FwArcBlock = (ULONG_PTR)FwPi5SystemPage;
     }
-    FwStartProcessors();
-    FwLight(FALSE);
-    FwLightDelay(300);
-    FwLightFlash(2, 120);
+    FwSystemBlockInitialize();
+    if (!FwBcm2712) {
+        // Pi 5 secondary CPUs stay off until the HAL calls PSCI CPU_ON.
+        FwStartProcessors();
+        FwLight(FALSE);
+        FwLightDelay(300);
+        FwLightFlash(2, 120);
+    }
     SerialBootSetup(SERIAL_PORT0_BASE);
     SerialOutput = TRUE;
+    if (FwBcm2712) {
+        FwPrint("Pi 5: MMU on, initializing HDMI\r\n");
+    }
     DisplayOutput = DisplayBootInitialize() == ESUCCESS;
     if (!DisplayOutput) {
         FwLightFlash(5, 600);
     }
     FwPrint("\r\n%s\r\n", FW_TITLE_MSG);
+    if (FwBcm2712) {
+        FwPrint("Pi 5: BCM2712 MIDR %08lx board %08lx firmware %08lx\r\n",
+                FwReadMidr(), MailboxGetBoardRevision(), MailboxGetFirmwareRevision());
+    }
     FwEnableAsynchronousAborts();
     FwBootSystem();
 }

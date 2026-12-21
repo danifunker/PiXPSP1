@@ -107,9 +107,8 @@ extern ULONG HalpGicRedistributorLength;
 #define HAL_GIC_FIRST_SPI       32
 
 //
-// A system interrupt vector is DEVICE_VECTORS + the interrupt ID of the GIC,
-// 0-223 (as the 32-bit HAL has it for the GIC-400). The HAL keeps the
-// sources in 32-bit banks.
+// System vectors are DEVICE_VECTORS + a slot from 0 to 223. Most slots
+// are the GIC ID. The BCM2712 SD controller is translated below.
 //
 
 #define HAL_MAXIMUM_GIC_VECTOR  223
@@ -426,6 +425,15 @@ HalpStartProcessorClock (
 
 extern BOOLEAN HalpRaspberryPi;
 extern BOOLEAN HalpBcm2711;
+extern BOOLEAN HalpBcm2712;
+
+// The PCR only has slots for 0..223. On BCM2712 reserve the last
+// slot for the fixed microSD interrupt. Hardware bitmaps still use 305.
+#define HAL_PI5_SD_ID 305
+#define HAL_PI5_SD_SLOT HAL_MAXIMUM_GIC_VECTOR
+#define HAL_PI5_BANKS (HAL_PI5_SD_ID / 32 + 1)
+#define HalpGicId(Slot) ((HalpBcm2712 && (Slot) == HAL_PI5_SD_SLOT) ? HAL_PI5_SD_ID : (Slot))
+#define HalpGicSlot(Id) ((HalpBcm2712 && (Id) == HAL_PI5_SD_ID) ? HAL_PI5_SD_SLOT : (Id))
 
 BOOLEAN
 HalpReadBoard (

@@ -19,14 +19,20 @@
 +// Define the PL011 registers.
 +//
 +
-+#define UART_DR(SP)     (*(volatile ULONG *)((SP) + 0x00))
-+#define UART_FR(SP)     (*(volatile ULONG *)((SP) + 0x18))
-+#define UART_IBRD(SP)   (*(volatile ULONG *)((SP) + 0x24))
-+#define UART_FBRD(SP)   (*(volatile ULONG *)((SP) + 0x28))
-+#define UART_LCRH(SP)   (*(volatile ULONG *)((SP) + 0x2C))
-+#define UART_CR(SP)     (*(volatile ULONG *)((SP) + 0x30))
-+#define UART_IMSC(SP)   (*(volatile ULONG *)((SP) + 0x38))
-+#define UART_ICR(SP)    (*(volatile ULONG *)((SP) + 0x44))
++// The ARC file table holds a 32-bit port token. Resolve UART10 here.
++#ifdef _ARM64_
++#define UART_ADDRESS(SP) (FwBcm2712 ? FW_PI5_UART10 : (ULONG_PTR)(SP))
++#else
++#define UART_ADDRESS(SP) (SP)
++#endif
++#define UART_DR(SP)     (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x00))
++#define UART_FR(SP)     (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x18))
++#define UART_IBRD(SP)   (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x24))
++#define UART_FBRD(SP)   (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x28))
++#define UART_LCRH(SP)   (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x2C))
++#define UART_CR(SP)     (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x30))
++#define UART_IMSC(SP)   (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x38))
++#define UART_ICR(SP)    (*(volatile ULONG *)(UART_ADDRESS(SP) + 0x44))
 +
 +#define FR_TXFF         0x20
 +#define FR_RXFE         0x10
@@ -67,7 +73,11 @@
 +    // wait for room in the transmit fifo
 +    //
 +
++    ULONG Poll = 0;
 +    while ((UART_FR(SP) & FR_TXFF) != 0) {
++        if (FwBcm2712 && ++Poll == 100000) {
++            return EIO;
++        }
 =1 359 3
 =1 198 2
 +
@@ -129,6 +139,17 @@
 +{
 +    ULONG Select;
 +
++    if (FwBcm2712) {
++        // Dedicated PL011, 9.216 MHz / (16 * 115200) = 5.
++        UART_CR(SP) = 0;
++        UART_ICR(SP) = 0x7FF;
++        UART_IBRD(SP) = 5;
++        UART_FBRD(SP) = 0;
++        UART_LCRH(SP) = LCRH_WLEN8 | LCRH_FEN;
++        UART_IMSC(SP) = 0;
++        UART_CR(SP) = CR_UARTEN | CR_TXE | CR_RXE;
++        return;
++    }
 +    Select = GPFSEL1 & ~((7 << 12) | (7 << 15));
 +    GPFSEL1 = Select | (4 << 12) | (4 << 15);
 +    Select = GPFSEL3;

@@ -130,6 +130,9 @@ Return Value:
     ULONG_PTR Registers;
     ULONG Start;
 
+    if (FwBcm2712) {
+        return FALSE;  // RP1 is not the legacy OTG host.
+    }
     if (FwBcm2711 && PcieInitialize(&Registers)) {
         UsbHost.Xhci = TRUE;
         UsbHost.Registers = (PUCHAR)Registers;

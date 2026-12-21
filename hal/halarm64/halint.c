@@ -65,10 +65,12 @@ KSPIN_LOCK HalpSystemInterruptLock;
 // for each IRQL, the enabled sources at or below it.
 //
 
-static KIRQL HalpVectorIrql[HAL_MAXIMUM_GIC_VECTOR + 1];
-static ULONG HalpEnabled[HAL_VECTOR_BANKS];
-static ULONG HalpMasked[HAL_VECTOR_BANKS];
-static ULONG HalpRequested[HAL_VECTOR_BANKS];
+// Index by hardware ID until crossing the NT interrupt routine boundary.
+static KIRQL HalpVectorIrql[HAL_PI5_BANKS * 32];
+static ULONG HalpBankCount = HAL_VECTOR_BANKS;
+static ULONG HalpEnabled[HAL_PI5_BANKS];
+static ULONG HalpMasked[HAL_PI5_BANKS];
+static ULONG HalpRequested[HAL_PI5_BANKS];
 static ULONG HalpMaskedPrivate[MAXIMUM_PROCESSORS];
 static ULONG HalpRequestedPrivate[MAXIMUM_PROCESSORS];
 
@@ -81,7 +83,7 @@ static UCHAR HalpGicProcessor[MAXIMUM_PROCESSORS];
 
 #define HAL_GIC_SOFTWARE_VECTORS 0x0000FFFF     // of the first bank
 #define HAL_IPI_VECTOR 0                        // the software interrupt of the IPI
-static ULONG HalpLevelSources[HIGH_LEVEL + 1][HAL_VECTOR_BANKS];
+static ULONG HalpLevelSources[HIGH_LEVEL + 1][HAL_PI5_BANKS];
 
 //
 // The GIC's priority of an IRQL (a lower value is a higher priority; the
@@ -103,7 +105,7 @@ HalpComputeLevelSources (
     ULONG Irql;
 
     RtlZeroMemory(HalpLevelSources, sizeof(HalpLevelSources));
-    for (Vector = 0; Vector <= HAL_MAXIMUM_GIC_VECTOR; Vector += 1) {
+    for (Vector = 0; Vector < HalpBankCount * 32; Vector += 1) {
         if ((HalpEnabled[Vector / 32] & (1 << HAL_VECTOR_BIT(Vector))) == 0) {
             continue;
         }
@@ -331,7 +333,8 @@ Arguments:
     }
 
     Bit = 1 << HAL_VECTOR_BIT(Vector);
-    if ((Vector > HAL_MAXIMUM_GIC_VECTOR) || ((HalpEnabled[Vector / 32] & Bit) == 0)) {
+    if ((HalpGicSlot(Vector) > HAL_MAXIMUM_GIC_VECTOR) ||
+        (Vector >= HalpBankCount * 32) || ((HalpEnabled[Vector / 32] & Bit) == 0)) {
         HalpGicEndOfInterrupt(Acknowledge);
         return;
     }
@@ -364,7 +367,7 @@ Arguments:
         return;
     }
 
-    Service = (PHALP_INTERRUPT_ROUTINE)PCR->InterruptRoutine[DEVICE_VECTORS + Vector];
+    Service = (PHALP_INTERRUPT_ROUTINE)PCR->InterruptRoutine[DEVICE_VECTORS + HalpGicSlot(Vector)];
     KeRaiseIrql(Irql, &OldIrql);
     _enable();
     Service((PVOID)Service, TrapFrame);
@@ -511,8 +514,14 @@ Return Value:
         HalpGicPrivateInitialize();
     }
 
+    if (HalpBcm2712) {
+        if ((HAL_REG(HAL_GICD_TYPER) & 31) + 1 < HAL_PI5_BANKS) {
+            return FALSE;
+        }
+        HalpBankCount = HAL_PI5_BANKS;
+    }
     KeInitializeSpinLock(&HalpSystemInterruptLock);
-    for (Bank = 0; Bank < HAL_VECTOR_BANKS; Bank += 1) {
+    for (Bank = 0; Bank < HalpBankCount; Bank += 1) {
         HAL_REG(HAL_GICD_ICENABLER(Bank)) =
             (HAL_GIC_V3 && (Bank == 0)) ? ~(ULONG)HAL_GIC_SOFTWARE_VECTORS : 0xFFFFFFFF;
         if (HAL_GIC_V3 && (Bank != 0)) {
@@ -687,6 +696,7 @@ Arguments:
         return;
     }
 
+    Irq = HalpGicId(Irq);
     Bit = 1 << HAL_VECTOR_BIT(Irq);
     Psr = HalpDisableInterrupts();
     KiAcquireSpinLock(&HalpSystemInterruptLock);
@@ -750,6 +760,7 @@ Return Value:
         return HalpBcmEnableSystemInterrupt(Irq, Irql);
     }
 
+    Irq = HalpGicId(Irq);
     Bit = 1 << HAL_VECTOR_BIT(Irq);
     Psr = HalpDisableInterrupts();
     KiAcquireSpinLock(&HalpSystemInterruptLock);
@@ -813,7 +824,8 @@ Return Value:
     UNREFERENCED_PARAMETER(InterfaceType);
     UNREFERENCED_PARAMETER(BusNumber);
 
-    if (BusInterruptVector > HAL_MAXIMUM_GIC_VECTOR) {
+    if ((HalpBcm2712 && BusInterruptVector == HAL_PI5_SD_SLOT) ||
+        (HalpGicSlot(BusInterruptVector) > HAL_MAXIMUM_GIC_VECTOR)) {
         *Affinity = 0;
         *Irql = 0;
         return 0;
@@ -823,7 +835,7 @@ Return Value:
     *Irql = ((BusInterruptLevel > DISPATCH_LEVEL) && (BusInterruptLevel < CLOCK_LEVEL)) ?
                 (KIRQL)BusInterruptLevel : DEVICE_LEVEL;
 
-    return DEVICE_VECTORS + BusInterruptVector;
+    return DEVICE_VECTORS + HalpGicSlot(BusInterruptVector);
 }
 
 

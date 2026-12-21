@@ -39,8 +39,8 @@ INCS="-I$F/arm64 -I$F/arm -I$D/bcmvideo -I$D/bcmeth -I$D/bcmwlan -I$D/bcmsound -
 # (but _DLL: the firmware links the static C run-time)
 DEFS="$(macro CDEFINES | sed "s/ -D_DLL=1//")"
 # (fwwarn.h: C4312, an unsigned 32-bit value made a pointer, is no error in the firmware)
-# (ARC_SYSTEM_BLOCK: the system parameter block at a fixed address, arc.h)
-DEFS="$DEFS -FI$F/arm64/fwwarn.h -DARC_SYSTEM_BLOCK=0x1000"
+# (ARC_SYSTEM_BLOCK: the system parameter block address selected at startup, arc.h)
+DEFS="$DEFS -FI$F/arm64/fwwarn.h -DARC_SYSTEM_BLOCK=FwArcBlock"
 # (a source of arcfw/arm64 in place of the one of arcfw/arm)
 src() { if [ -f $F/arm64/$1.c ]; then echo $F/arm64/$1.c; else echo $F/arm/$1.c; fi; }
 fail=0

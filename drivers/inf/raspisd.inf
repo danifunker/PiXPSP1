@@ -19,6 +19,7 @@ ExcludeFromSelect = *
 [Raspi]
 %sdhost.DeviceDesc% = bcmemmc_Inst, ARC\BCM2835-SDHOST
 %emmc.DeviceDesc%   = bcmemmc_Inst, ARC\BCM2835-EMMC
+%sd5.DeviceDesc%    = bcmemmc_Inst, ARC\BCM2712-SDHCI
 %emmc2.DeviceDesc%  = bcmemmc_Inst, ARC\BCM2711-EMMC2
 %sd.DeviceDesc%     = bcmemmc_Inst, ARC\ScsiAdapter
 
@@ -40,5 +41,6 @@ Provider = "PiXPSP1"
 Raspi = "Raspberry Pi"
 sdhost.DeviceDesc = "Raspberry Pi SD Host Controller (SDHOST)"
 emmc.DeviceDesc = "Raspberry Pi SD Host Controller (EMMC)"
+sd5.DeviceDesc = "Raspberry Pi 5 SD Host Controller (BCM2712)"
 emmc2.DeviceDesc = "Raspberry Pi SD Host Controller (EMMC2)"
 sd.DeviceDesc = "Raspberry Pi SD Host Controller"

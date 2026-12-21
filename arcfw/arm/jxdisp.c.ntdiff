@@ -243,6 +243,9 @@
 +    VideoData.Version = 1;
 +    VideoData.Revision = 0;
 +    VideoData.FrameBase = MailboxBusToPhysical(Message[BufferIndex + 3]);
++#ifdef _ARM64_
++    FwPi5Frame = VideoData.FrameBase;
++#endif
 +    VideoData.FrameSize = Message[BufferIndex + 4];
 +    VideoData.BytesPerScanLine = Message[PitchIndex + 3];
 +    VideoData.BitsPerPixel = 32;
