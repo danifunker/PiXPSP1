@@ -786,6 +786,56 @@ Return Value:
         return FALSE;
     }
 
+    if (Hdmi->Vc6) {
+
+        //
+        // The pixel clock of a BCM2712, which the clock recovery (CTS) must
+        // be made of. The firmware's "pixel BVB" clock is not it there: on
+        // the user's Pi 5 it gave a rate that made the sound choppy on one
+        // start and 0 on the next (2026-12-22). So the rate is taken from
+        // the mode the HDMI core is in: its totals (HORZA, HORZB, VERTA0,
+        // VERTB0, laid out as Linux's vc5 code writes them) times a refresh
+        // rate. A rate of the firmware (clock 14, then 9) is believed where
+        // it gives those totals one of the usual refresh rates to a part in
+        // two thousand; otherwise the mode is taken to be at 60 Hz.
+        //
+
+        static const ULONG Rates[] = {23976, 24000, 25000, 29970, 30000, 50000, 59940, 60000, 75000, 85000,
+                                      100000, 119880, 120000};
+        ULONG HorzA = READ_REGISTER(Hdmi->Core, 0xEC);
+        ULONG HorzB = READ_REGISTER(Hdmi->Core, 0xF0);
+        ULONG VertA = READ_REGISTER(Hdmi->Core, 0xF4);
+        ULONG VertB = READ_REGISTER(Hdmi->Core, 0xF8);
+        ULONG Chosen = 0;
+        ULONG Rate;
+
+        Horizontal = (HorzA & 0x3FFF) + ((HorzA >> 16) & 0x1FFF) + ((HorzB >> 16) & 0x7FF) + (HorzB & 0x7FF);
+        Vertical = (VertA & 0x1FFF) + ((VertA >> 16) & 0x7F) + ((VertA >> 24) & 0x1F) + (VertB & 0x1FF);
+        Total = Horizontal * Vertical;
+        Candidate[0] = Hdmi->PixelClock;
+        Candidate[1] = MailboxClockRate(Hdmi, CLOCK_PIXEL);
+        Candidate[2] = 0;
+        BcmSoundLog(GlobalInfo, "HDMI: timing %08X %08X %08X %08X: mode %ux%u, total %ux%u; firmware's clocks %u and %u Hz",
+                    HorzA, HorzB, VertA, VertB, HorzA & 0x3FFF, VertA & 0x1FFF, Horizontal, Vertical, Candidate[0],
+                    Candidate[1]);
+        if (Horizontal >= 300 && Horizontal <= 9000 && Vertical >= 200 && Vertical <= 5000) {
+            for (Index = 0; Index < 2 && Chosen == 0; Index += 1) {
+                Refresh = (ULONG)(((ULONGLONG)Candidate[Index] * 1000) / Total);
+                for (Rate = 0; Rate < sizeof(Rates) / sizeof(Rates[0]); Rate += 1) {
+                    if (Refresh + Rates[Rate] / 2000 >= Rates[Rate] && Refresh <= Rates[Rate] + Rates[Rate] / 2000) {
+                        Chosen = Candidate[Index];
+                        break;
+                    }
+                }
+            }
+
+            Hdmi->PixelClock = Chosen != 0 ? Chosen : Total * 60;
+        }
+
+        BcmSoundLog(GlobalInfo, "HDMI: pixel clock %u Hz (%s)", Hdmi->PixelClock,
+                    Chosen != 0 ? "the firmware's" : "the mode's totals at 60 Hz");
+    }
+
     Scheduler = READ_REGISTER(Hdmi->Core, Hdmi->Scheduler);
     Packet = READ_REGISTER(Hdmi->Core, Hdmi->RamConfig);
     BcmSoundLog(GlobalInfo, "HDMI: scheduler %08X, packet RAM %08X, MAI %08X, pixel clock %u Hz", Scheduler, Packet,

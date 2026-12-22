@@ -4275,6 +4275,15 @@ Update, same day: fixed on the way to the product key page.
   stays, Office setup starts by itself. *Open, and wider than this*: every interface that carries an address
   or a handle above 4 GB as `__int3264` between two native processes is cut the same way; they were not
   looked for. (Found with `scratch/pi5/ex5.py`: gdb at KiDispatchException, the modules of the process.)
+- **Pi 5 HDMI sound on the board (2026-12-22): choppy on one start, none on the next.** SOUND.LOG of the
+  second: the core in HDMI mode with packets (scheduler 000CB00B, packet RAM 00010014), but the firmware's
+  "pixel BVB" clock 0 Hz, and the driver gives HDMI up without a pixel clock. That clock is not the pixel
+  clock on a BCM2712 (my reading: a bus clock in steps, 150 MHz for a 148.5 MHz mode, which would make the
+  clock recovery 1 % wrong: the choppy start). The driver now takes the rate from the totals of the mode
+  the core is in, believing a firmware rate only where it gives them a usual refresh rate, else 60 Hz.
+  Not heard yet. The firmware answers the DMA channel mask with 0 there (channel 10 is taken anyway).
+  *Also from the user, older and maybe on the 32-bit port too*: sound about a second late in games.
+  Not looked at.
 - **Pi 5 fan (2026-12-22).** Nothing drove it: Linux runs it from the RP1's second PWM (GPIO 45, polarity
   inverted) by the chip's temperature, the boot firmware does not, and the port had nothing (the user:
   "it smells kind of hot"). The firmware now makes GPIO 45 an output driven low, the active level of that
