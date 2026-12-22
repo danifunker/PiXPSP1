@@ -4264,6 +4264,12 @@ Update, same day: fixed on the way to the product key page.
   user's network and the Internet works over it (with no network in config.txt it shows the yellow mark,
   as on every board); the sound device is installed (its icon in the tray), sound itself not heard yet;
   Ethernet not tried yet (no cable there).
+- **Pi 5 fan (2026-12-22).** Nothing drove it: Linux runs it from the RP1's second PWM (GPIO 45, polarity
+  inverted) by the chip's temperature, the boot firmware does not, and the port had nothing (the user:
+  "it smells kind of hot"). The firmware now makes GPIO 45 an output driven low, the active level of that
+  PWM: the fan full on from the start. *Not seen on a board yet*, and the level is read out of Linux's
+  driver and device tree, not measured. *Open*: speed by temperature (the PWM with its clock, a reader of
+  the temperature in Windows), so that it is not at full speed always.
 - **Pi 5 HDMI sound and wireless (2026-12-22), written without a machine to try them on.** *Sound*:
   bcmsound.sys drives HDMI audio of the BCM2712 as it does the BCM2711's (the registers of the core are
   moved by 8, `hdmi.c`), fed by a 40-bit DMA channel (10, interrupt 80 + channel), whose control blocks

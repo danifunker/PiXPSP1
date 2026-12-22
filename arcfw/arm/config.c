@@ -965,6 +965,40 @@ FwTreeMacAddress (
 #undef TREE_LONG
 }
 
+//
+// The fan of a Raspberry Pi 5, whose control is GPIO 45 of the RP1 (pin 11 of
+// bank 2). Linux runs it from the second PWM of the RP1, with the polarity
+// inverted, by the temperature of the chip (off below 50 degrees, full speed
+// from 75: the board's device tree and pwm-rp1.c); the boot firmware leaves
+// it alone, and nothing in Windows drives it yet. So that the board is not
+// left without cooling the fan is turned full on here: the pin an output
+// driven low, which is the active level of that inverted PWM. It stays so
+// until something better takes the pin (GAPS.md).
+//
+
+#define RP1_IO_BANK2            0x0D8000
+#define RP1_RIO2                0x0E8000
+#define RP1_PADS2               0x0F8000
+#define RP1_FAN_PIN             11
+
+static VOID
+FwPi5FanOn (
+    VOID
+    )
+{
+    if (!FwRp1Ready) {
+        return;
+    }
+
+    RP1_REGISTER(RP1_RIO2 + RP1_RIO_CLEAR + RP1_RIO_OUT) = 1 << RP1_FAN_PIN;
+    RP1_REGISTER(RP1_RIO2 + RP1_RIO_SET + RP1_RIO_OE) = 1 << RP1_FAN_PIN;
+    RP1_REGISTER(RP1_PADS2 + 4 + RP1_FAN_PIN * 4) =
+        (RP1_REGISTER(RP1_PADS2 + 4 + RP1_FAN_PIN * 4) & ~RP1_PADS_OD) | RP1_PADS_IE;
+    RP1_REGISTER(RP1_IO_BANK2 + RP1_FAN_PIN * 8 + 4) =
+        (RP1_REGISTER(RP1_IO_BANK2 + RP1_FAN_PIN * 8 + 4) & ~RP1_FUNCSEL_MASK) | RP1_FUNCSEL_RIO;
+    FwPrint("Pi 5: fan on (RP1 GPIO 45 low, control %08lx)\r\n", RP1_REGISTER(RP1_IO_BANK2 + RP1_FAN_PIN * 8 + 4));
+}
+
 static VOID
 FwAddGem (
     VOID
@@ -1224,6 +1258,7 @@ FwBuildConfigurationTree(
     FwAddAudio();
 #ifdef _ARM64_
     if (FwBcm2712) {
+        FwPi5FanOn();
         FwAddGem();
         FwAddWlanPi5();
     }
