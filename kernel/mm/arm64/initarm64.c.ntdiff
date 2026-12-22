@@ -1,6 +1,5 @@
 #ntdiff nt/base/ntos/mm/amd64/initamd.c
 #sha256 8c3d44cc81810fc776c2d052aa5a539232cde5752f5e4f30f832f6935584efe6
-#crlf
 =1 1 6
 +    initarm64.c
 =1 8 7
@@ -19,9 +18,8 @@
 +    if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) {
 +        sprintf(Text, "Pi 5 MM: %s base=%lx pages=%lu\n", Stage, Base, Count);
 +        HalDisplayString((PUCHAR)Text);
-+    }
-+}
-=1 24 87
+=1 559 3 -8
+=1 25 86
 +ULONG MxMapLargePages = 0;
 =1 112 48
 +        MiTracePi5Boot("out of contiguous pages", (ULONG)PagesNeeded,
@@ -72,17 +70,21 @@
 =1 713 185
 +    MiTracePi5Boot("largest run", (ULONG)MxFreeDescriptor->BasePage,
 +                   (ULONG)MxFreeDescriptor->PageCount);
-=1 898 130
+=1 898 108
++        // (the port) One formula for every size of memory, as Windows Server
++        // 2003 has it (mm\amd64\initamd.c). The source had a second one for
++        // machines of 496 MB and more that raised the result to
++        // MM_MAX_ADDITIONAL_NONPAGED_POOL where it was below it (the test
++        // reads "<"): 128 GB of nonpaged pool on any such machine, whose
++        // 65,536 page table pages, 256 MB, are taken from the largest free
++        // run before the PFN database exists. A machine of 1 GB lost a
++        // quarter of its memory to them; the Raspberry Pi 5, given 512 MB
++        // then, had no run that long and stopped (it had a limit of its own
++        // here, by processor model, until 2026-12-22).
+=1 1000 3
++                        ((SIZE_T)((MmNumberOfPhysicalPages - 1024)/256) *
++                        MmMaxAdditionNonPagedPoolPerMb);
 +
-+        // On the Pi 5 the loader exposes at most 512 MiB, split by the
-+        // firmware DT and loader allocations. The 128 GiB default above
-+        // needs 65536 leaf tables from a single free run before the PFN
-+        // database exists. Limit automatic expansion to visible RAM.
-+        // The minimum for the initial pool and PFN database still applies.
-+        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b &&
-+            MmMaximumNonPagedPoolInBytes > ((SIZE_T)MmNumberOfPhysicalPages << PAGE_SHIFT)) {
-+            MmMaximumNonPagedPoolInBytes = (SIZE_T)MmNumberOfPhysicalPages << PAGE_SHIFT;
-+        }
 =1 1028 48
 +        //
 +        // (ARM64: the PCR has the size of the second level cache and not its

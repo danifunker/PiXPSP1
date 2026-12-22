@@ -22,8 +22,175 @@
 +    Descriptor->MemoryEntry.BasePage = BasePage;
 +    Descriptor->MemoryEntry.PageCount = PageCount;
 +    InsertTailList(&FwMemoryListHead, &Descriptor->ListEntry);
-=1 343 3
-=1 38 11
++}
++
++#ifdef _ARM64_
++
++//
++// The memory of a Raspberry Pi 5, from the device tree its boot firmware
++// passes (the /memory node, which that firmware fills in with what the ARM
++// has: all of the board's memory less the VideoCore's at the end of the first
++// gigabyte). The VideoCore answers the mailbox with the first range only.
++//
++
++#define FDT_MAGIC           0xD00DFEED
++#define FDT_BEGIN_NODE      1
++#define FDT_END_NODE        2
++#define FDT_PROP            3
++#define FDT_NOP             4
++#define FDT_MAXIMUM_SIZE    0x200000
++#define FW_TREE_RANGES      8
++
++extern ULONG FrameSize;
++
++static ULONG
++FwpTreeLong (
++    IN PUCHAR Bytes
++    )
++{
++    return ((ULONG)Bytes[0] << 24) | ((ULONG)Bytes[1] << 16) | ((ULONG)Bytes[2] << 8) | Bytes[3];
++}
++
++static ULONG64
++FwpTreeCells (
++    IN PUCHAR Bytes,
++    IN ULONG Cells
++    )
++{
++    ULONG64 Value = 0;
++
++    while (Cells-- != 0) {
++        Value = (Value << 32) | FwpTreeLong(Bytes);
++        Bytes += 4;
++    }
++    return Value;
++}
++
++static ULONG
++FwpTreeMemory (
++    OUT PULONG64 Base,
++    OUT PULONG64 Size
+=1 40 6
++    This routine reads the ranges of the memory nodes of the device tree
++    (the nodes "memory" and "memory@..." below the root, their "reg").
+=1 52 3
++    The number of ranges, in ascending order of address; 0 with no tree or
++    one that is not understood.
+=1 56 4
++    PUCHAR Tree = (PUCHAR)FwDeviceTree;
++    PUCHAR Structure, Strings, End, Data;
++    PCHAR Name;
++    ULONG Total, Token, Length, Depth = 0, Count = 0;
++    ULONG AddressCells = 2, SizeCells = 1, i, j;
++    BOOLEAN MemoryNode = FALSE;
++    ULONG64 Swap;
++
++    if (FwDeviceTree == 0 || FwDeviceTree >= 0x100000000ui64 || FwpTreeLong(Tree) != FDT_MAGIC) {
++        return 0;
++    }
++    Total = FwpTreeLong(Tree + 4);
++    if (Total > FDT_MAXIMUM_SIZE || FwpTreeLong(Tree + 8) >= Total || FwpTreeLong(Tree + 12) >= Total) {
++        return 0;
++    }
++    Structure = Tree + FwpTreeLong(Tree + 8);
++    Strings = Tree + FwpTreeLong(Tree + 12);
++    End = Tree + Total;
++
++    while (Structure + 4 <= End) {
++        Token = FwpTreeLong(Structure);
++        Structure += 4;
++        if (Token == FDT_BEGIN_NODE) {
++            Name = (PCHAR)Structure;
++            while (Structure < End && *Structure != 0) {
++                Structure += 1;
++            }
++            Structure = Tree + (((ULONG)(Structure + 1 - Tree) + 3) & ~3);
++            Depth += 1;
++            if (Depth == 2) {
++                MemoryNode = (BOOLEAN)(strncmp(Name, "memory", 6) == 0 && (Name[6] == 0 || Name[6] == '@'));
++            }
++        } else if (Token == FDT_END_NODE) {
++            if (Depth == 0) {
++                break;
++            }
++            if (Depth == 2) {
++                MemoryNode = FALSE;
++            }
++            Depth -= 1;
++            if (Depth == 0) {
++                break;
++            }
++        } else if (Token == FDT_PROP) {
++            if (Structure + 8 > End) {
++                return 0;
++            }
++            Length = FwpTreeLong(Structure);
++            Name = (PCHAR)Strings + FwpTreeLong(Structure + 4);
++            Data = Structure + 8;
++            if (Length > Total || Data + Length > End || (PUCHAR)Name >= End) {
++                return 0;
++            }
++            Structure = Tree + (((ULONG)(Data + Length - Tree) + 3) & ~3);
++            if (Depth == 1 && Length == 4 && strcmp(Name, "#address-cells") == 0) {
++                AddressCells = FwpTreeLong(Data);
++            } else if (Depth == 1 && Length == 4 && strcmp(Name, "#size-cells") == 0) {
++                SizeCells = FwpTreeLong(Data);
++            } else if (Depth == 2 && MemoryNode && strcmp(Name, "reg") == 0) {
++                if (AddressCells == 0 || AddressCells > 2 || SizeCells == 0 || SizeCells > 2) {
++                    return 0;
++                }
++                while (Length >= (AddressCells + SizeCells) * 4 && Count < FW_TREE_RANGES) {
++                    Base[Count] = FwpTreeCells(Data, AddressCells);
++                    Size[Count] = FwpTreeCells(Data + AddressCells * 4, SizeCells);
++                    Data += (AddressCells + SizeCells) * 4;
++                    Length -= (AddressCells + SizeCells) * 4;
++                    if (Size[Count] != 0) {
++                        Count += 1;
++                    }
++                }
++            }
++        } else if (Token != FDT_NOP) {
++            break;
+=1 339 3
++    for (i = 1; i < Count; i += 1) {
++        for (j = i; j != 0 && Base[j] < Base[j - 1]; j -= 1) {
++            Swap = Base[j]; Base[j] = Base[j - 1]; Base[j - 1] = Swap;
++            Swap = Size[j]; Size[j] = Size[j - 1]; Size[j - 1] = Swap;
++        }
++    }
++    return Count;
++}
++
++static VOID
++FwpAddFree (
++    IN ULONG Start,
++    IN ULONG End
+=1 40 6
++    This routine describes the pages from Start to End as free, less those
++    of the frame buffer of the display where it lies among them (it is the
++    VideoCore's, out of the memory the tree names, on the boards seen).
+=1 56 4
++    ULONG FrameStart = FwPi5Frame >> PAGE_SHIFT;
++    ULONG FrameEnd = (ULONG)(((ULONG64)FwPi5Frame + FrameSize + PAGE_SIZE - 1) >> PAGE_SHIFT);
++
++    if (FwPi5Frame != 0 && FrameEnd == FrameStart) {
++        FrameEnd = FrameStart + (0x1000000 >> PAGE_SHIFT);
++    }
++    if (FwPi5Frame != 0 && FrameStart < End && FrameEnd > Start) {
++        if (FrameStart > Start) {
++            FwpAddDescriptor(MemoryFree, Start, FrameStart - Start);
++        }
++        FwpAddDescriptor(MemoryFirmwarePermanent,
++                         FrameStart > Start ? FrameStart : Start,
++                         (FrameEnd < End ? FrameEnd : End) - (FrameStart > Start ? FrameStart : Start));
++        Start = FrameEnd;
++    }
++    if (End > Start) {
++        FwpAddDescriptor(MemoryFree, Start, End - Start);
+=1 339 3 -4
++#endif
++
+=1 37 12
 =1 57 3
 +    ULONG Image = (ULONG)FwStart & ~3;
 +    ULONG FirmwareBase = Image >> PAGE_SHIFT;
@@ -56,29 +223,55 @@
 +
 +#ifdef _ARM64_
 +    if (FwBcm2712) {
++        ULONG64 Base[FW_TREE_RANGES], Size[FW_TREE_RANGES];
++        ULONG Ranges = FwpTreeMemory(Base, Size);
 +        ULONG Tree = (ULONG)(FwDeviceTree >> PAGE_SHIFT);
 +        ULONG End;
-+        // Keep the low ARC allocator inside mapped RAM and below the display.
-+        // Use a conservative ceiling if GET_ARM_MEMORY is unavailable.
-+        if (MemoryPages == 0 || MemoryPages > (0x20000000 >> PAGE_SHIFT)) {
-+            MemoryPages = 0x20000000 >> PAGE_SHIFT;
++        ULONG Index;
++
++        //
++        // The first range is the tree's, when it starts at 0 as on every
++        // board, and without a tree what the VideoCore says, 512 MB at the
++        // most (until 2026-12-22 that was all a Pi 5 gave the system).
++        //
++
++        if (Ranges != 0 && Base[0] == 0 && Size[0] <= 0x100000000ui64 &&
++            (Size[0] >> PAGE_SHIFT) > FirmwareEnd) {
++            MemoryPages = (ULONG)(Size[0] >> PAGE_SHIFT);
++        } else {
++            Ranges = 0;
++            if (MemoryPages == 0 || MemoryPages > (0x20000000 >> PAGE_SHIFT)) {
++                MemoryPages = 0x20000000 >> PAGE_SHIFT;
++            }
 +        }
-+        if (FwPi5Frame && MemoryPages > (FwPi5Frame >> PAGE_SHIFT)) {
-+            MemoryPages = FwPi5Frame >> PAGE_SHIFT;
-+        }
-+        if (FwDeviceTree < 0x40000000 && Tree >= FirmwareEnd && Tree < MemoryPages) {
++        if (FwDeviceTree < 0x100000000ui64 && Tree >= FirmwareEnd && Tree < MemoryPages) {
 +            // Leave up to 2 MiB around the firmware-supplied tree.
 +            End = Tree + (0x200000 >> PAGE_SHIFT);
 +            if (End > MemoryPages) {
 +                End = MemoryPages;
 +            }
 +            if (Tree > FirmwareEnd) {
-+                FwpAddDescriptor(MemoryFree, FirmwareEnd, Tree - FirmwareEnd);
++                FwpAddFree(FirmwareEnd, Tree);
 +            }
 +            FwpAddDescriptor(MemoryFirmwarePermanent, Tree, End - Tree);
 +            FirmwareEnd = End;
 +        }
-+    }
++        FwpAddFree(FirmwareEnd, MemoryPages);
++
++        //
++        // The ranges above it, to 16 TB (a page number is 32 bits here).
++        //
++
++        for (Index = 1; Index < Ranges; Index += 1) {
++            if (((Base[Index] + Size[Index]) >> PAGE_SHIFT) > 0xFFFFFFFFui64 ||
++                (Base[Index] >> PAGE_SHIFT) < MemoryPages) {
++                continue;
++            }
++            FwpAddFree((ULONG)((Base[Index] + PAGE_SIZE - 1) >> PAGE_SHIFT),
++                       (ULONG)((Base[Index] + Size[Index]) >> PAGE_SHIFT));
++            MemoryPages = (ULONG)((Base[Index] + Size[Index]) >> PAGE_SHIFT);
++        }
++    } else
 +#endif
 +    if (MemoryPages > FirmwareEnd) {
 +        FwpAddDescriptor(MemoryFree, FirmwareEnd, MemoryPages - FirmwareEnd);

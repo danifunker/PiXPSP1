@@ -378,8 +378,10 @@ a board; the loader's menu and keys; the frame buffer (QEMU ran without a displa
 - The loader: no ACPI root is no error on ARM64 (`sumain.c`); **the caches**: the firmware runs without
   them, as the 32-bit one does, and the ARM64 kernel never turns them on, so the loader does when the
   boot services have ended (`BlArm64EnableCaches`, miscs.asm; nothing to do after EDK2).
-- Memory is what the board's firmware reports as the ARM's below 1 GB, as on the 32-bit port; the rest
-  of a 2, 4 or 8 GB board is not given to the system yet.
+- Memory on a Pi 4 is what the board's firmware reports as the ARM's below 1 GB, as on the 32-bit port;
+  the rest of a 2, 4 or 8 GB Pi 4 is not given to the system yet (its older devices address the first
+  gigabyte only). A Pi 5 gives all of it since 2026-12-22 (`arcfw/arm/jxmemory.c`: the `/memory` node of
+  the device tree; the firmware maps the first 4 GB, `arcfw/arm64/mmu.c`).
 
 **Reached on 2026-12-12 (stage 3, first part):** `hals\halarm64\halrpi.c`: with no ACPI root in the
 loader block and Cortex-A72 cores the HAL takes the BCM2711's fixed map (GIC-400 at 0xFF841000 and

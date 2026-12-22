@@ -4,7 +4,7 @@
 // on, at exception level 1, with 4 KB pages. The first half of the address space
 // (TTBR0_EL1, 39 bits) maps memory and devices at their physical addresses:
 //
-// BCM2712 uses the first GiB of RAM, the 2 MiB block containing SDIO1
+// BCM2712 uses the first 4 GiB of RAM, the 2 MiB block containing SDIO1
 // and 0x107C000000..0x107FFFFFFF for the SoC. The Pi 4 map follows.
 //
 //   [0x0_0000_0000, 0x0_FC00_0000)  Normal non-cacheable: firmware code and data,
@@ -134,7 +134,16 @@ FwMmuInitialize (
                                                PTE_DEVICE | PTE_UXN | PTE_PXN;
         }
         FwLevel0[(KSEG0_BASE >> 39) & 0xFF] = (ULONG64)(ULONG_PTR)FwLevel1 | PTE_TABLE;
-        FwLevel1[0] = PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
+        //
+        // Memory starts at 0 and has no gap; every device is above 64 GB. The
+        // firmware and the loader take memory below 4 GB only (fwefi.c), from
+        // the highest free range down, so all of that is mapped (to 2026-12-22
+        // the first gigabyte was, and the board gave the system 512 MB).
+        //
+
+        for (Index = 0; Index < 4; Index += 1) {
+            FwLevel1[Index] = (Index * GB) | PTE_BLOCK | PTE_ACCESSED | PTE_NORMAL_NC | PTE_UXN;
+        }
         FwLevel1[FW_PI5_IO / GB] = (ULONG64)(ULONG_PTR)FwLevel2 | PTE_TABLE;
         for (Address = FW_PI5_IO; Address < FW_PI5_IO + 0x4000000; Address += MB2) {
             FwLevel2[(Address % GB) / MB2] = Address | PTE_BLOCK | PTE_ACCESSED |

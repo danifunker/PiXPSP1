@@ -4225,6 +4225,21 @@ Update, same day: fixed on the way to the product key page.
   some installs, not all, and the header check of piinst.sh found every hive clean after phase 2 of the first
   install. The rest of the gap to XP x64 (1473 against 2319 classes) is to be listed per DLL; much of it is left-out
   components (Media Player, COM+ catalog).
+- **ARM64 memory (2026-12-22).** Two things. (1) *The kernel took 256 MB for page tables it never used*, on
+  every ARM64 machine of 496 MB or more: XP SP1's sizing of nonpaged pool (`mm\arm64\initarm64.c`, from
+  the AMD64 file) has a second formula for such machines that raises the maximum to 128 GB where it is
+  *below* that, and the page tables of the whole range are made at boot. Server 2003 has one formula; the
+  port has it now (and the Pi 5's limit by processor model at that place is gone). QEMU's Pi 4 (1 GB) at the
+  desktop, Task Manager: 267,972 K available and a commit limit of 1,127,416 K before, 523,720 K and
+  1,389,300 K after. (2) *A Pi 5 gave Windows 512 MB*: its firmware took the VideoCore's answer, at most
+  512 MB, and mapped one gigabyte. It reads the `/memory` node of the boot firmware's device tree now
+  (`arcfw/arm/jxmemory.c`) and maps 4 GB (the loader allocates below 4 GB, from the top). QEMU's Pi 5 with
+  8 GB: 2,095,122 pages, desktop. Common buffers stay in the first gigabyte (the HAL, as before). *Not
+  tried*: a board; memory above 4 GB under load (the emulated Pi 5 has no keyboard to start anything
+  with); a Pi 5 of 16 GB. *Still open*: a Pi 4 of 2 GB or more gets the first gigabyte only.
+  The update for an installed system: `tools/pi5upd` (kernel, HAL, firmware, their catalog; run in QEMU's
+  Pi 4, then booted on the Pi 5 machine). The Pi 5 also keeps the kernel's "safe to turn off" screen now
+  (`halmisc.c`; not tried, for the same lack of a keyboard).
 - Office 2003 installs (2026-12-19, card 31 in the rig, the install without the recovery notice): the key passes
   SKURED, Typical into D:\Program Files (x86)\Microsoft Office, "Microsoft Office 2003 Setup has completed
   successfully" (MsiInstaller 11707).

@@ -498,7 +498,9 @@ Routine Description:
     turned off: one with PSCI. The Raspberry Pi keeps the kernel's handler
     and its "It is now safe to turn off your computer": the board cannot cut
     its power, and the user, asked on 2026-12-14, liked the screen (the
-    32-bit HAL halts the board there instead, the screen gone dark).
+    32-bit HAL halts the board there instead, the screen gone dark). The Pi 5
+    as well (the user, 2026-12-22): its firmware can turn the board off, and
+    did, leaving a black screen; it shows the screen as the other boards do.
 
 --*/
 
@@ -524,7 +526,7 @@ Routine Description:
     Idle.IdleHandler[0].Handler = HalpIdleHandler;
     ZwPowerInformation(ProcessorStateHandler2, &Idle, sizeof(Idle), NULL, 0);
 
-    if (HalpRaspberryPi && !HalpBcm2712) {
+    if (HalpRaspberryPi) {
         return;
     }
 

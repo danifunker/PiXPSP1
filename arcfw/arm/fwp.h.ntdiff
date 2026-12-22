@@ -42,7 +42,10 @@
 =1 208 34
 +// Define the memory allocation structure.
 =3 40 6
-=3 28 4
++
++#define FW_MEMORY_TABLE_SIZE 24
++
++//
 +// Define the firmware pool.
 +//
 +

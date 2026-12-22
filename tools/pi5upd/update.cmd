@@ -1,0 +1,73 @@
+@echo off
+rem PiXP update of 2026-12-22 for ARM64 on the Raspberry Pi: all of the board's memory on a Pi 5, the pool
+rem sizing of the kernel, the shutdown screen on a Pi 5.
+rem Run as Administrator from the folder it was unpacked to, then restart.
+rem   update.cmd            installs; finds the card's first partition (the one with arcfw64.bin) by itself
+rem   update.cmd X:         the drive of that partition, if it is not found
+setlocal
+cd /d "%~dp0"
+set LOG=%~dp0update.log
+set S32=%windir%\system32
+echo PiXP update of 2026-12-22, %date% %time% > "%LOG%"
+if not exist arm64\ntoskrnl.exe (
+    echo The files of the update are not beside this script.
+    goto :end
+)
+set FAT=
+if not "%~1"=="" set FAT=%~1
+rem (the last one found stays: C: before D:)
+if "%FAT%"=="" for %%d in (H G F E D C) do if exist %%d:\arcfw64.bin set FAT=%%d:
+if "%FAT%"=="" (
+    echo The partition with arcfw64.bin was not found. Give its drive: update.cmd X:
+    echo no arcfw64.bin on C: to H: >> "%LOG%"
+    goto :end
+)
+echo firmware partition %FAT% >> "%LOG%"
+
+echo Adding the catalog of the update...
+"%~dp0pixpcat.exe" add "%~dp0pi5upd.cat" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\ntoskrnl.exe" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\hal.dll" >> "%LOG%" 2>&1
+
+echo Keeping the files in use as *.before-1222 ...
+if not exist "%S32%\ntoskrnl.before-1222" copy /y "%S32%\ntoskrnl.exe" "%S32%\ntoskrnl.before-1222" >> "%LOG%" 2>&1
+if not exist "%S32%\hal.before-1222" copy /y "%S32%\hal.dll" "%S32%\hal.before-1222" >> "%LOG%" 2>&1
+if not exist "%FAT%\arcfw64.before-1222" copy /y "%FAT%\arcfw64.bin" "%FAT%\arcfw64.before-1222" >> "%LOG%" 2>&1
+
+rem The Windows source first, then the cache of file protection, then the files themselves: file
+rem protection then finds the new file wherever it looks, and the catalog above says it is the port's.
+if exist "%FAT%\arm64\layout.inf" (
+    echo Copying to the Windows source %FAT%\arm64 ...
+    copy /y arm64\ntoskrnl.exe "%FAT%\arm64\ntoskrnl.exe" >> "%LOG%" 2>&1
+    copy /y arm64\ntkrnlmp.exe "%FAT%\arm64\ntkrnlmp.exe" >> "%LOG%" 2>&1
+    copy /y arm64\hal.dll "%FAT%\arm64\hal.dll" >> "%LOG%" 2>&1
+) else (
+    echo no Windows source at %FAT%\arm64 >> "%LOG%"
+)
+if exist "%S32%\dllcache\ntoskrnl.exe" copy /y arm64\ntoskrnl.exe "%S32%\dllcache\ntoskrnl.exe" >> "%LOG%" 2>&1
+if exist "%S32%\dllcache\hal.dll" copy /y arm64\hal.dll "%S32%\dllcache\hal.dll" >> "%LOG%" 2>&1
+echo Copying the kernel and the HAL...
+copy /y arm64\ntoskrnl.exe "%S32%\ntoskrnl.exe" >> "%LOG%" 2>&1
+copy /y arm64\hal.dll "%S32%\hal.dll" >> "%LOG%" 2>&1
+echo Copying the firmware to %FAT%\ ...
+copy /y arcfw64.bin "%FAT%\arcfw64.bin" >> "%LOG%" 2>&1
+
+set BAD=
+fc /b arm64\ntoskrnl.exe "%S32%\ntoskrnl.exe" > nul
+if errorlevel 1 set BAD=%BAD% ntoskrnl.exe
+fc /b arm64\hal.dll "%S32%\hal.dll" > nul
+if errorlevel 1 set BAD=%BAD% hal.dll
+fc /b arcfw64.bin "%FAT%\arcfw64.bin" > nul
+if errorlevel 1 set BAD=%BAD% arcfw64.bin
+if not "%BAD%"=="" (
+    echo NOT REPLACED:%BAD%. See update.log.
+    echo not replaced:%BAD% >> "%LOG%"
+    goto :end
+)
+echo done >> "%LOG%"
+echo.
+echo Done. Restart Windows.
+echo To go back: copy the *.before-1222 files over ntoskrnl.exe and hal.dll in %S32%
+echo and over arcfw64.bin on %FAT%, and restart.
+:end
+endlocal
