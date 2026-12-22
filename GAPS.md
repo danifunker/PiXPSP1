@@ -4294,8 +4294,12 @@ Update, same day: fixed on the way to the product key page.
   streams in the kernel, as it does on the AC97 of QEMU).
 - **Quake silent (the user, 2026-12-22; pixpports 3fe13b7).** Since the mixer of sdlquake got a ring of its
   own (2026-12-16) nothing painted into it: `S_Update_` is inside `#ifndef SDL`. Put back; the image for
-  cards (`pixp-apps64/built/pixpports`) replaced. Not heard: the emulated Pi 5 has no sound, and SDL's disk
-  writer gave 20 KB of zeros before the demo had loaded there.
+  cards (`pixp-apps64/built/pixpports`) replaced. The first build of it ended at the first sound on the
+  user's board: `S_Update_` calls `SNDDMA_Submit`, which the SDL build had not, and the program linked
+  with the name unresolved (the call goes to the image's base). Added (pixpports 8550fbb). Not heard yet.
+  *On the emulated Pi 5 both builds, the one of 2026-12-16 too, end when the first demo starts*: an access
+  violation in TlsGetValue with x18, the TEB, holding a return address inside msvcrt's `_read`. Not on the
+  board, where the old build plays its demos. Open; not looked into further.
 - **Remote Desktop from the user's Pi 5 (2026-12-22): "sets itself back to 640x480", "a user needs to have
   logged in before".** Not reproduced on the emulated Pi 5 (`scratch/pi5/rdp5.sh`, `vt5.sh`): rdesktop and
   vintrdp 1.0.33 (Linux x64, the release of 2026-12-16) connect with nobody logged on since the start, and
