@@ -4214,7 +4214,14 @@ Update, same day: fixed on the way to the product key page.
   install that showed no "Registry Recovery" notice, against 506 in the install that did show it. The x86
   registrations are not deleted by the reflector: the recovery at the first boot rolls the software hive back from
   its log to a state before the late x86 registrations of GUI setup. Cards 26 and 29 showed the notice too.
-  The defect to fix is the hive left mid-write at the end of GUI setup (seen on the board as well). It happens in
+  The defect to fix is the hive left mid-write at the end of GUI setup (seen on the board as well).
+  **Found 2026-12-22 (c1c462e4):** not a hive left mid-write. XP SP1's 64-bit `sysptes.c` kept the TB flush
+  time stamp of freed system PTEs in a signed 16-bit field (Server 2003 has it unsigned): after 32768 flushes of
+  the whole translation buffer, system PTEs were given out again without a flush for half of the time, and a
+  driver's mapping of a transfer read or wrote the pages of an earlier one. In QEMU's Pi 5 machine (512 MB)
+  the SOFTWARE hive that GUI setup saves had pages holding copies of other pages (`scratch/pi5/hivechk.py`
+  walks a hive file and says so), csrss exited with c0000034 at the next boot and the screen stayed black.
+  Fixed in both ARM64 kernels; whether the Pi 4 notice is gone is to be seen on the next installs there. It happens in
   some installs, not all, and the header check of piinst.sh found every hive clean after phase 2 of the first
   install. The rest of the gap to XP x64 (1473 against 2319 classes) is to be listed per DLL; much of it is left-out
   components (Media Player, COM+ catalog).
