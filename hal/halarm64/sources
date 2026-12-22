@@ -16,6 +16,7 @@ ARM64_SOURCES=armdma.c     \
               halasm.asm   \
               halbcm.c     \
               halclock.c   \
+              halfan.c     \
               haldisp.c    \
               halfw.c      \
               halint.c     \

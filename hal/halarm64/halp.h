@@ -430,6 +430,11 @@ extern BOOLEAN HalpRaspberryPi;
 extern BOOLEAN HalpBcm2711;
 extern BOOLEAN HalpBcm2712;
 
+VOID
+HalpFanInitialize (
+    VOID
+    );
+
 // The PCR only has slots for 0..223. On BCM2712 reserve the last
 // slot for the fixed microSD interrupt. Hardware bitmaps still use 305.
 #define HAL_PI5_SD_ID 305

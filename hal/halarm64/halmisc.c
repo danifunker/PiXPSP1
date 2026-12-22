@@ -526,6 +526,10 @@ Routine Description:
     Idle.IdleHandler[0].Handler = HalpIdleHandler;
     ZwPowerInformation(ProcessorStateHandler2, &Idle, sizeof(Idle), NULL, 0);
 
+    if (HalpBcm2712) {
+        HalpFanInitialize();
+    }
+
     if (HalpRaspberryPi) {
         return;
     }

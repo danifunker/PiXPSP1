@@ -4262,8 +4262,9 @@ Update, same day: fixed on the way to the product key page.
 - **On the user's Pi 5 (8 GB, revision d04170), 2026-12-22, installed from card42's files:** the system
   installed and boots; Task Manager shows 8,372,292 K of physical memory; the wireless adapter joined the
   user's network and the Internet works over it (with no network in config.txt it shows the yellow mark,
-  as on every board); the sound device is installed (its icon in the tray), sound itself not heard yet;
-  Ethernet not tried yet (no cable there).
+  as on every board); Ethernet got an address (later that day; no ping time yet, so the interrupt is not
+  shown); sound plays over HDMI but "really choppy" (SOUND.LOG asked for); the fan runs with the firmware
+  of that day.
 - **Explorer ended when a disc arrived (the user's Pi 5, 2026-12-22: the Office 2003 image mounted with
   WinCDEmu).** The shell gives the hardware detection service (shsvcs) the routine the service queues as an
   APC to Explorer's thread, `CMountPoint::_EventAPCProc`, as a `ULONG_PTR` of `IHardwareDevices::Advise`. A
@@ -4278,8 +4279,12 @@ Update, same day: fixed on the way to the product key page.
   inverted) by the chip's temperature, the boot firmware does not, and the port had nothing (the user:
   "it smells kind of hot"). The firmware now makes GPIO 45 an output driven low, the active level of that
   PWM: the fan full on from the start. *Not seen on a board yet*, and the level is read out of Linux's
-  driver and device tree, not measured. *Open*: speed by temperature (the PWM with its clock, a reader of
-  the temperature in Windows), so that it is not at full speed always.
+  driver and device tree, not measured. On the user's board the fan then ran, at full
+  speed. *By temperature* (`hal/halarm64/halfan.c`, later that day): the HAL turns the clock of the RP1's
+  second PWM on, gives the pin to it and sets Linux's levels at Linux's trips every two seconds from the
+  AVS monitor's temperature; from 75 degrees, and with no reading, it takes the pin back and drives it low,
+  the way seen to work. The emulator has no PWM and no fan: there it starts and the system runs. *Not seen
+  on a board*: that the PWM drives the fan at all, and the levels.
 - **Pi 5 HDMI sound and wireless (2026-12-22), written without a machine to try them on.** *Sound*:
   bcmsound.sys drives HDMI audio of the BCM2712 as it does the BCM2711's (the registers of the core are
   moved by 8, `hdmi.c`), fed by a 40-bit DMA channel (10, interrupt 80 + channel), whose control blocks
