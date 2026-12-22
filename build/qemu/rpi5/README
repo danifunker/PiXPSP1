@@ -1,0 +1,13 @@
+The Raspberry Pi 5 emulator of the test rig is swva's rpi5_machine (a QEMU 11.1 fork, machine raspi5b; the
+source in pixp-src/rpi5_machine, built in pixp-build/qemu-rpi5 with --enable-slirp). It models no RP1, so
+no USB and no Ethernet. pixp_rp1.c here adds a small RP1: the PCI function behind PCIe2 with SYSINFO, the
+Ethernet controller (QEMU's cadence_gem) and both USB hosts (QEMU's xHCI). No interrupts, clocks or pins.
+
+  cp pixp_rp1.c  <rpi5_machine>/qemu/hw/misc/
+  echo "system_ss.add(when: 'CONFIG_BCM2712', if_true: files('pixp_rp1.c'))" >> <rpi5_machine>/qemu/hw/misc/meson.build
+  ninja -C <build> qemu-system-aarch64
+
+  ... -device pixp-rp1,bus=pcie2.0,netdev=n0 -netdev user,id=n0 -device usb-kbd -device usb-tablet
+
+With it the firmware finds the RP1 and both USB hosts, bcmusb.sys gives Windows the keyboard and pointer,
+and bcmeth.sys the network (2026-12-22). The rig's wrapper is scratch/pi5/rp1run.sh.

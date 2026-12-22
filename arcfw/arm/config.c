@@ -740,6 +740,143 @@ FwAddGenet (
     }
 }
 
+#ifdef _ARM64_
+
+//
+// The Ethernet controller of a Raspberry Pi 5: the Cadence GEM of the RP1, at
+// 0x100000 of its peripherals, with a BCM54213PE on its MDIO bus whose reset
+// is GPIO 32 of the RP1 (pin 4 of bank 1), active low. The PHY is taken out
+// of reset here, as Linux does from the tree (phy-reset-gpios, 5 ms) and
+// Circle in its driver; the miniport resets it again through its registers.
+// The node has no interrupt: the RP1 signals through MSI-X and the MIP, which
+// the HAL does not route yet, and the miniport polls (GAPS.md).
+//
+// The station address is the VideoCore's; where it gives none, the
+// local-mac-address the boot firmware wrote into the device tree.
+//
+
+#define RP1_GEM                 0x100000
+#define RP1_GEM_SIZE            0x4000
+#define RP1_GEM_MID             0x00FC
+#define RP1_IO_BANK1            0x0D4000
+#define RP1_RIO1                0x0E4000
+#define RP1_PADS1               0x0F4000
+#define RP1_RIO_OUT             0x0
+#define RP1_RIO_OE              0x4
+#define RP1_RIO_SET             0x2000
+#define RP1_RIO_CLEAR           0x3000
+#define RP1_PHY_RESET_PIN       4
+#define RP1_FUNCSEL_MASK        0x1F
+#define RP1_FUNCSEL_RIO         5
+#define RP1_PADS_OD             0x80
+#define RP1_PADS_IE             0x40
+#define RP1_REGISTER(Offset)    (*(volatile ULONG *)(FW_PI5_RP1 + (Offset)))
+
+static BOOLEAN
+FwTreeMacAddress (
+    OUT PUCHAR Address
+    )
+{
+    PUCHAR Tree = (PUCHAR)FwDeviceTree;
+    PUCHAR Structure, Strings, End;
+    ULONG Total, Token, Length;
+
+#define TREE_LONG(p) (((ULONG)(p)[0] << 24) | ((ULONG)(p)[1] << 16) | ((ULONG)(p)[2] << 8) | (p)[3])
+
+    if (FwDeviceTree == 0 || FwDeviceTree >= 0x100000000ui64 || TREE_LONG(Tree) != 0xD00DFEED) {
+        return FALSE;
+    }
+    Total = TREE_LONG(Tree + 4);
+    if (Total > 0x200000 || TREE_LONG(Tree + 8) >= Total || TREE_LONG(Tree + 12) >= Total) {
+        return FALSE;
+    }
+    Structure = Tree + TREE_LONG(Tree + 8);
+    Strings = Tree + TREE_LONG(Tree + 12);
+    End = Tree + Total;
+    while (Structure + 4 <= End) {
+        Token = TREE_LONG(Structure);
+        Structure += 4;
+        if (Token == 1) {
+            while (Structure < End && *Structure != 0) {
+                Structure += 1;
+            }
+            Structure = Tree + (((ULONG)(Structure + 1 - Tree) + 3) & ~3);
+        } else if (Token == 3) {
+            if (Structure + 8 > End) {
+                break;
+            }
+            Length = TREE_LONG(Structure);
+            if (Length > Total || Structure + 8 + Length > End || TREE_LONG(Structure + 4) >= Total) {
+                break;
+            }
+            if (Length == 6 && strcmp((PCHAR)Strings + TREE_LONG(Structure + 4), "local-mac-address") == 0 &&
+                (Structure[8] | Structure[9] | Structure[10] | Structure[11] | Structure[12] | Structure[13]) != 0) {
+                memcpy(Address, Structure + 8, 6);
+                return TRUE;
+            }
+            Structure = Tree + (((ULONG)(Structure + 8 + Length - Tree) + 3) & ~3);
+        } else if (Token != 2 && Token != 4) {
+            break;
+        }
+    }
+    return FALSE;
+
+#undef TREE_LONG
+}
+
+static VOID
+FwAddGem (
+    VOID
+    )
+{
+    PUCHAR Address = ArcNetworkData.EthernetData.EthernetAddress;
+    ULONG Identification;
+    ULONG Serial, High;
+
+    if (!FwRp1Ready) {
+        return;
+    }
+    Identification = RP1_REGISTER(RP1_GEM + RP1_GEM_MID);
+    if (((Identification >> 16) & 0xFFF) < 2) {
+        FwPrint("RP1: no Ethernet controller (%08lx)\r\n", Identification);
+        return;
+    }
+
+    RP1_REGISTER(RP1_RIO1 + RP1_RIO_SET + RP1_RIO_OUT) = 1 << RP1_PHY_RESET_PIN;
+    RP1_REGISTER(RP1_RIO1 + RP1_RIO_SET + RP1_RIO_OE) = 1 << RP1_PHY_RESET_PIN;
+    RP1_REGISTER(RP1_PADS1 + 4 + RP1_PHY_RESET_PIN * 4) =
+        (RP1_REGISTER(RP1_PADS1 + 4 + RP1_PHY_RESET_PIN * 4) & ~RP1_PADS_OD) | RP1_PADS_IE;
+    RP1_REGISTER(RP1_IO_BANK1 + RP1_PHY_RESET_PIN * 8 + 4) =
+        (RP1_REGISTER(RP1_IO_BANK1 + RP1_PHY_RESET_PIN * 8 + 4) & ~RP1_FUNCSEL_MASK) | RP1_FUNCSEL_RIO;
+    RP1_REGISTER(RP1_RIO1 + RP1_RIO_CLEAR + RP1_RIO_OUT) = 1 << RP1_PHY_RESET_PIN;
+    FwStallExecution(10000);
+    RP1_REGISTER(RP1_RIO1 + RP1_RIO_SET + RP1_RIO_OUT) = 1 << RP1_PHY_RESET_PIN;
+    FwStallExecution(10000);
+
+    MakeNetworkNode(BCMETH_ID_GEM, 0, 0, RP1_GEM, RP1_GEM_SIZE, SYSTEM_BUS_CHANNEL);
+    ArcNetworkData.List.PartialDescriptors[1].u.Memory.Start.QuadPart = FW_PI5_RP1 + RP1_GEM;
+    if ((Address[0] | Address[1] | Address[2] | Address[3] | Address[4] | Address[5]) == 0 &&
+        !FwTreeMacAddress(Address)) {
+
+        //
+        // None from either: one made of the serial number of the board, of
+        // the locally administered kind, so that the adapter starts.
+        //
+
+        Serial = MailboxGetBoardSerial(&High);
+        Address[0] = 0x02;
+        Address[1] = 0x50;
+        Address[2] = 0x49;
+        Address[3] = (UCHAR)(Serial >> 16);
+        Address[4] = (UCHAR)(Serial >> 8);
+        Address[5] = (UCHAR)Serial;
+    }
+    FwPrint("RP1: Ethernet %02x:%02x:%02x:%02x:%02x:%02x\r\n", Address[0], Address[1], Address[2], Address[3],
+            Address[4], Address[5]);
+}
+
+#endif
+
 //
 // The PCI buses behind the PCI Express root complex of a BCM2711, once the
 // link is up and the devices have their memory and interrupt lines (pcie.c):
@@ -936,6 +1073,11 @@ FwBuildConfigurationTree(
         FwAddGenet();
         FwAddAudio();
     }
+#ifdef _ARM64_
+    if (FwBcm2712) {
+        FwAddGem();
+    }
+#endif
 
     Link(&ArcSystemNode, &ArcScsiNode);
     Link(&ArcScsiNode, &ArcControllerNode);

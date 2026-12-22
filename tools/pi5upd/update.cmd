@@ -28,6 +28,8 @@ echo Adding the catalog of the update...
 "%~dp0pixpcat.exe" add "%~dp0pi5upd.cat" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\ntoskrnl.exe" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\hal.dll" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\bcmeth.sys" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\raspinet.inf" >> "%LOG%" 2>&1
 
 echo Keeping the files in use as *.before-1222 ...
 if not exist "%S32%\ntoskrnl.before-1222" copy /y "%S32%\ntoskrnl.exe" "%S32%\ntoskrnl.before-1222" >> "%LOG%" 2>&1
@@ -41,6 +43,8 @@ if exist "%FAT%\arm64\layout.inf" (
     copy /y arm64\ntoskrnl.exe "%FAT%\arm64\ntoskrnl.exe" >> "%LOG%" 2>&1
     copy /y arm64\ntkrnlmp.exe "%FAT%\arm64\ntkrnlmp.exe" >> "%LOG%" 2>&1
     copy /y arm64\hal.dll "%FAT%\arm64\hal.dll" >> "%LOG%" 2>&1
+    copy /y arm64\bcmeth.sys "%FAT%\arm64\bcmeth.sys" >> "%LOG%" 2>&1
+    copy /y arm64\raspinet.inf "%FAT%\arm64\raspinet.inf" >> "%LOG%" 2>&1
 ) else (
     echo no Windows source at %FAT%\arm64 >> "%LOG%"
 )
@@ -49,6 +53,10 @@ if exist "%S32%\dllcache\hal.dll" copy /y arm64\hal.dll "%S32%\dllcache\hal.dll"
 echo Copying the kernel and the HAL...
 copy /y arm64\ntoskrnl.exe "%S32%\ntoskrnl.exe" >> "%LOG%" 2>&1
 copy /y arm64\hal.dll "%S32%\hal.dll" >> "%LOG%" 2>&1
+echo Copying the Ethernet driver and its setup information...
+copy /y arm64\raspinet.inf "%windir%\inf\raspinet.inf" >> "%LOG%" 2>&1
+if exist "%windir%\inf\raspinet.PNF" del /f /q "%windir%\inf\raspinet.PNF" >> "%LOG%" 2>&1
+copy /y arm64\bcmeth.sys "%S32%\drivers\bcmeth.sys" >> "%LOG%" 2>&1
 echo Copying the firmware to %FAT%\ ...
 copy /y arcfw64.bin "%FAT%\arcfw64.bin" >> "%LOG%" 2>&1
 

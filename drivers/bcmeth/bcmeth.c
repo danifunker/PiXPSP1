@@ -83,6 +83,7 @@ static const UCHAR Lan9500Description[] = "SMSC LAN9500 USB Ethernet Controller"
 static const UCHAR Lan7800Description[] = "Microchip LAN7800 USB Gigabit Ethernet Controller";
 static const UCHAR CdcDescription[] = "USB CDC Ethernet Controller";
 static const UCHAR GenetDescription[] = "Broadcom GENET Gigabit Ethernet Controller";
+static const UCHAR GemDescription[] = "Raspberry Pi RP1 Gigabit Ethernet Controller";
 
 NTSTATUS
 DriverEntry(
@@ -152,6 +153,8 @@ typedef struct _BCMETH_HARDWARE {
     BOOLEAN Found;
     BOOLEAN AddressValid;
     BOOLEAN Genet;
+    BOOLEAN Gem;
+    ULONG MemoryBaseHigh;
     ULONG InterruptVector;
     ULONG InterruptLevel;
     ULONG MemoryBase;
@@ -178,6 +181,8 @@ BcmethSaveIdentifier(
         RtlInitUnicodeString(&Identifier, ValueData);
         RtlInitUnicodeString(&Genet, L"GENET");
         Hardware->Genet = RtlEqualUnicodeString(&Identifier, &Genet, TRUE);
+        RtlInitUnicodeString(&Genet, L"RP1-GEM");
+        Hardware->Gem = RtlEqualUnicodeString(&Identifier, &Genet, TRUE);
     }
 
     return STATUS_SUCCESS;
@@ -213,6 +218,7 @@ BcmethSaveHardware(
             Hardware->Found = TRUE;
         } else if (Partial->Type == CmResourceTypeMemory) {
             Hardware->MemoryBase = Partial->u.Memory.Start.LowPart;
+            Hardware->MemoryBaseHigh = Partial->u.Memory.Start.HighPart;
             Hardware->MemoryLength = Partial->u.Memory.Length;
         } else if (Partial->Type == CmResourceTypeDma) {
             Hardware->DmaChannel = Partial->u.Dma.Channel;
@@ -636,7 +642,9 @@ BcmethThread(
         }
 
         if (Work & WORK_FILTER) {
-            if (Adapter->Chip == CHIP_GENET) {
+            if (Adapter->Chip == CHIP_GEM) {
+                GemSetFilter(Adapter);
+            } else if (Adapter->Chip == CHIP_GENET) {
                 GenetSetFilter(Adapter);
             } else {
                 ChipSetFilter(Adapter);
@@ -663,7 +671,9 @@ BcmethThread(
             NdisMSetTimer(&Adapter->RequestTimer, 0);
         }
 
-        if (Adapter->Chip == CHIP_GENET) {
+        if (Adapter->Chip == CHIP_GEM) {
+            GemCheckLink(Adapter);
+        } else if (Adapter->Chip == CHIP_GENET) {
             GenetCheckLink(Adapter);
         } else {
             ChipCheckLink(Adapter);
@@ -792,6 +802,49 @@ BcmethStartGenet(
     return NDIS_STATUS_SUCCESS;
 }
 
+//
+// The GEM of the RP1 (the Raspberry Pi 5), likewise; gem.c starts it.
+//
+
+static NDIS_STATUS
+BcmethStartGem(
+    IN PBCMETH_ADAPTER Adapter,
+    IN PBCMETH_HARDWARE Hardware,
+    IN BOOLEAN AddressConfigured
+    )
+{
+    NDIS_STATUS Status;
+    ULONG Step;
+
+    Adapter->Chip = CHIP_GEM;
+    if (!Hardware->AddressValid) {
+        BcmethLogFailure(Adapter, 3, NDIS_STATUS_ADAPTER_NOT_FOUND);
+        BcmethFreeAdapter(Adapter);
+        return NDIS_STATUS_ADAPTER_NOT_FOUND;
+    }
+
+    NdisMoveMemory(Adapter->PermanentAddress, Hardware->EthernetAddress, ETH_LENGTH_OF_ADDRESS);
+    if (!AddressConfigured) {
+        NdisMoveMemory(Adapter->CurrentAddress, Adapter->PermanentAddress, ETH_LENGTH_OF_ADDRESS);
+    }
+
+    Adapter->RegistersPhysical = Hardware->MemoryBase;
+    Adapter->RegistersPhysicalHigh = Hardware->MemoryBaseHigh;
+    Adapter->RegistersLength = Hardware->MemoryLength;
+    Adapter->DmaChannel = Hardware->DmaChannel;
+    Adapter->PacketFilter = 0;
+    NdisMInitializeTimer(&Adapter->RequestTimer, Adapter->MiniportAdapterHandle, BcmethTimer, Adapter);
+    Status = GemInitialize(Adapter, &Step);
+    if (Status != NDIS_STATUS_SUCCESS) {
+        BcmethLogFailure(Adapter, Step, Status);
+        BcmethFreeAdapter(Adapter);
+        return Status;
+    }
+
+    BcmethStartThread(Adapter);
+    return NDIS_STATUS_SUCCESS;
+}
+
 static NDIS_STATUS
 BcmethInitialize(
     OUT PNDIS_STATUS OpenErrorStatus,
@@ -894,6 +947,10 @@ Return Value:
         BcmethLogFailure(Adapter, 1, NDIS_STATUS_ADAPTER_NOT_FOUND);
         BcmethFreeAdapter(Adapter);
         return NDIS_STATUS_ADAPTER_NOT_FOUND;
+    }
+
+    if (Hardware.Gem) {
+        return BcmethStartGem(Adapter, &Hardware, AddressConfigured);
     }
 
     if (Hardware.Genet) {
@@ -1001,7 +1058,11 @@ BcmethHalt(
         ObDereferenceObject(Adapter->Thread);
     }
 
-    if (Adapter->Chip == CHIP_GENET) {
+    if (Adapter->Chip == CHIP_GEM) {
+        GemHalt(Adapter);
+        BcmethFreeAdapter(Adapter);
+        return;
+    } else if (Adapter->Chip == CHIP_GENET) {
         GenetHalt(Adapter);
         BcmethFreeAdapter(Adapter);
         return;
@@ -1030,7 +1091,9 @@ BcmethReset(
     PBCMETH_ADAPTER Adapter = MiniportAdapterContext;
 
     *AddressingReset = FALSE;
-    if (Adapter->Chip == CHIP_GENET) {
+    if (Adapter->Chip == CHIP_GEM) {
+        return GemReset(Adapter);
+    } else if (Adapter->Chip == CHIP_GENET) {
         return GenetReset(Adapter);
     }
 
@@ -1052,7 +1115,9 @@ BcmethCheckForHang(
     PBCMETH_ADAPTER Adapter = MiniportAdapterContext;
     ULONG Transmits = Adapter->TransmitOk + Adapter->TransmitError;
 
-    if (Adapter->Chip == CHIP_GENET) {
+    if (Adapter->Chip == CHIP_GEM) {
+        return GemCheckForHang(Adapter);
+    } else if (Adapter->Chip == CHIP_GENET) {
         return GenetCheckForHang(Adapter);
     }
 
@@ -1087,7 +1152,9 @@ BcmethSend(
     UINT Copied = 0;
     UINT Frame;
 
-    if (Adapter->Chip == CHIP_GENET) {
+    if (Adapter->Chip == CHIP_GEM) {
+        return GemSend(Adapter, Packet);
+    } else if (Adapter->Chip == CHIP_GENET) {
         return GenetSend(Adapter, Packet);
     }
 
@@ -1236,12 +1303,12 @@ BcmethQueryInformation(
         break;
 
     case OID_GEN_TRANSMIT_BUFFER_SPACE:
-        Value = Adapter->Chip == CHIP_GENET ? GENET_TRANSMIT_BUFFERS * GENET_BUFFER_SIZE :
+        Value = Adapter->Chip >= CHIP_GENET ? GENET_TRANSMIT_BUFFERS * GENET_BUFFER_SIZE :
                                               TRANSMIT_SLOTS * TRANSMIT_SLOT_SIZE;
         break;
 
     case OID_GEN_RECEIVE_BUFFER_SPACE:
-        Value = Adapter->Chip == CHIP_GENET ? GENET_RECEIVE_BUFFERS * GENET_BUFFER_SIZE : RECEIVE_BUFFER_SIZE;
+        Value = Adapter->Chip >= CHIP_GENET ? GENET_RECEIVE_BUFFERS * GENET_BUFFER_SIZE : RECEIVE_BUFFER_SIZE;
         break;
 
     case OID_GEN_VENDOR_ID:
@@ -1254,10 +1321,12 @@ BcmethQueryInformation(
     case OID_GEN_VENDOR_DESCRIPTION:
         Source = (PVOID)(Adapter->Chip == CHIP_LAN9500 ? Lan9500Description :
                          Adapter->Chip == CHIP_LAN7800 ? Lan7800Description :
-                         Adapter->Chip == CHIP_GENET ? GenetDescription : CdcDescription);
+                         Adapter->Chip == CHIP_GENET ? GenetDescription :
+                         Adapter->Chip == CHIP_GEM ? GemDescription : CdcDescription);
         SourceLength = Adapter->Chip == CHIP_LAN9500 ? sizeof(Lan9500Description) :
                        Adapter->Chip == CHIP_LAN7800 ? sizeof(Lan7800Description) :
-                       Adapter->Chip == CHIP_GENET ? sizeof(GenetDescription) : sizeof(CdcDescription);
+                       Adapter->Chip == CHIP_GENET ? sizeof(GenetDescription) :
+                       Adapter->Chip == CHIP_GEM ? sizeof(GemDescription) : sizeof(CdcDescription);
         break;
 
     case OID_GEN_DRIVER_VERSION:

@@ -15,4 +15,5 @@ C_DEFINES=-DNDIS_MINIPORT_DRIVER
 SOURCES=bcmeth.c \
         chip.c \
         genet.c \
+        gem.c \
         bcmeth.rc

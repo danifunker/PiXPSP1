@@ -37,6 +37,7 @@ Abstract:
 #define CHIP_LAN7800                2
 #define CHIP_CDC                    3
 #define CHIP_GENET                  4
+#define CHIP_GEM                    5
 
 #define RECEIVE_BUFFER_SIZE         2048
 #define TRANSMIT_SLOTS              16
@@ -186,6 +187,22 @@ typedef struct _BCMETH_ADAPTER {
     ULONG TransmitConsumer;
 
     //
+    // The GEM of the RP1 (gem.c), which uses the areas above for its
+    // buffers, not cached: the high part of the address of its registers,
+    // its rings (the receive ring, the transmit ring and the descriptor of
+    // the queues that are not used, in one piece of shared memory), the
+    // copy a received frame is indicated from, and the timer that looks at
+    // the rings in the place of an interrupt.
+    //
+
+    ULONG RegistersPhysicalHigh;
+    PUCHAR GemRing;
+    NDIS_PHYSICAL_ADDRESS GemRingPhysical;
+    PUCHAR GemFrame;
+    NDIS_MINIPORT_TIMER GemTimer;
+    BOOLEAN GemStopped;
+
+    //
     // Restarts of stalled pipes, which the thread asks the timer for once it
     // cleared their halts, and what a transmit moved before a NAK.
     //
@@ -274,6 +291,47 @@ ChipNextFrame(
     OUT PULONG FrameOffset,
     OUT PULONG FrameLength,
     OUT PBOOLEAN Error
+    );
+
+//
+// The GEM of the RP1 (gem.c).
+//
+
+NDIS_STATUS
+GemInitialize(
+    IN PBCMETH_ADAPTER Adapter,
+    OUT PULONG Step
+    );
+
+VOID
+GemHalt(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+NDIS_STATUS
+GemReset(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+BOOLEAN
+GemCheckForHang(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+NDIS_STATUS
+GemSend(
+    IN PBCMETH_ADAPTER Adapter,
+    IN PNDIS_PACKET Packet
+    );
+
+VOID
+GemSetFilter(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+VOID
+GemCheckLink(
+    IN PBCMETH_ADAPTER Adapter
     );
 
 //

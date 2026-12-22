@@ -24,6 +24,7 @@ ExcludeFromSelect = *
 %eth.DeviceDesc%  = bcmeth.ndi,  ARC\LAN9500
 %eth.DeviceDesc%  = bcmeth.ndi,  ARC\LAN7800
 %eth.DeviceDesc%  = bcmeth.ndi,  ARC\GENET
+%eth.DeviceDesc%  = bcmeth.ndi,  ARC\RP1-GEM
 %eth.DeviceDesc%  = bcmeth.ndi,  ARC\CDC-ETHERNET
 %wlan.DeviceDesc% = bcmwlan.ndi, ARC\BCM43XX-WLAN
 

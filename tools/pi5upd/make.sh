@@ -20,6 +20,10 @@ rm -rf "$U"; mkdir -p "$U/arm64"
 cp "$T/xp/kernel/mp/ntkrnlmp.exe" "$U/arm64/ntkrnlmp.exe"
 cp "$T/xp/kernel/mp/ntkrnlmp.exe" "$U/arm64/ntoskrnl.exe"
 cp "$T/xp/image/hal.dll" "$U/arm64/hal.dll"
+# the Ethernet driver with the RP1's controller, and the setup information that names its device
+cp "$T/xp/image/bcmeth.sys" "$U/arm64/bcmeth.sys"
+[ ! -s "$T/xp/image/bcmeth.unresolved" ] || { echo "pi5upd: bcmeth.sys has unresolved names"; exit 1; }
+sed -e 's/\r$//' -e 's/$/\r/' "$R/drivers/inf/raspinet.inf" > "$U/arm64/raspinet.inf"
 cp "$T/arcfw64.bin" "$U/arcfw64.bin"
 for f in ntkrnlmp.exe hal.dll; do
     n=$(dirname "$T/xp/kernel/mp/$f"); [ $f = hal.dll ] && n=$T/xp/image

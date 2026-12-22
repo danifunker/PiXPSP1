@@ -4240,6 +4240,16 @@ Update, same day: fixed on the way to the product key page.
   The update for an installed system: `tools/pi5upd` (kernel, HAL, firmware, their catalog; run in QEMU's
   Pi 4, then booted on the Pi 5 machine). The Pi 5 also keeps the kernel's "safe to turn off" screen now
   (`halmisc.c`; not tried, for the same lack of a keyboard).
+- **Pi 5 Ethernet (2026-12-22).** `drivers/bcmeth/gem.c`: the Cadence GEM of the RP1 with the BCM54213PE,
+  beside the Pi 4's GENET in bcmeth.sys; the firmware releases the PHY's reset (RP1 GPIO 32) and describes
+  the controller as `RP1-GEM` (raspinet.inf: `ARC\RP1-GEM`), with the station address of the VideoCore or of
+  the device tree. In the Pi 5 emulator with the RP1 model of `build/qemu/rpi5`: installed by Plug and Play
+  after the update, DHCP lease, ping, DNS, time. *Polled*: the RP1 signals through MSI-X and the MIP of the
+  BCM2712, which the HAL does not route; a miniport timer looks at the rings each clock tick (10 ms), so a
+  ping of the gateway takes 9 to 12 ms. Interrupts are the thing to do next here. *Not tried*: a board (the
+  emulator's PHY is not the Broadcom one: the RGMII delays and the lamps are written for that only; the
+  PHY reset pin; the clock change with the speed, which the RP1 is said to do by itself); 10 and 100 Mbit;
+  throughput.
 - Office 2003 installs (2026-12-19, card 31 in the rig, the install without the recovery notice): the key passes
   SKURED, Typical into D:\Program Files (x86)\Microsoft Office, "Microsoft Office 2003 Setup has completed
   successfully" (MsiInstaller 11707).
