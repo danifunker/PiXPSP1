@@ -21,6 +21,12 @@ Abstract:
         ds      DirectSound: the device's capabilities, the primary buffer, a secondary buffer with
                 a 2 second tone of 660 Hz played to its end while the play cursor is read
         dscap   DirectSoundCapture: a 1 second capture buffer, the capture cursor read while it runs
+        lat [MS [RATE]]   how far ahead of the sound a program is that plays the way games do: buffers of
+                MS milliseconds (default 46) at RATE Hz (default 22050), 16 bit, stereo, two with the
+                device at a time, the next written when one comes back, for 6 seconds. Each buffer
+                should come back when its sound has played: the time by which they come back early
+                is sound queued out of the program's sight, which the listener hears as a delay.
+                Also the position the device reports, against the clock.
 
 --*/
 
@@ -565,6 +571,102 @@ DirectSoundCaptureTest (
     printf("DirectSoundCapture Release: %lu\n", IDirectSoundCapture_Release(dc));
 }
 
+static void
+LatencyTest (
+    UINT Ms,
+    UINT Rate
+    )
+{
+    WAVEFORMATEX Format;
+    WAVEHDR Header[2];
+    HWAVEOUT Wave;
+    HANDLE Event = CreateEvent(NULL, FALSE, FALSE, NULL);
+    MMTIME Position;
+    DWORD Bytes = (Rate * Ms / 1000) * 4;
+    DWORD Start, Now, Written = 0, Done = 0, Next = 0, Worst = 0, Last = 0;
+    UINT Index;
+
+    Format.wFormatTag = WAVE_FORMAT_PCM;
+    Format.nChannels = 2;
+    Format.nSamplesPerSec = Rate;
+    Format.wBitsPerSample = 16;
+    Format.nBlockAlign = 4;
+    Format.nAvgBytesPerSec = Rate * 4;
+    Format.cbSize = 0;
+    if (waveOutOpen(&Wave, WAVE_MAPPER, &Format, (DWORD_PTR)Event, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) {
+        printf("lat: waveOutOpen failed\n");
+        Failures += 1;
+        return;
+    }
+
+    printf("lat: buffers of %u ms (%lu bytes) at %u Hz, two at a time\n", Ms, Bytes, Rate);
+    for (Index = 0; Index < 2; Index += 1) {
+        memset(&Header[Index], 0, sizeof(WAVEHDR));
+        Header[Index].lpData = calloc(1, Bytes);
+        Header[Index].dwBufferLength = Bytes;
+        waveOutPrepareHeader(Wave, &Header[Index], sizeof(WAVEHDR));
+        Header[Index].dwFlags |= WHDR_DONE;
+    }
+
+    Start = GetTickCount();
+    for (;;) {
+        Now = GetTickCount() - Start;
+        for (Index = 0; Index < 2; Index += 1) {
+            if (Header[Index].dwFlags & WHDR_DONE) {
+                if (Written != 0 || Index != 0) {
+                    Done += Written > Done ? 1 : 0;
+                }
+
+                if (Now < 6000) {
+                    Header[Index].dwFlags &= ~WHDR_DONE;
+                    waveOutWrite(Wave, &Header[Index], sizeof(WAVEHDR));
+                    Written += 1;
+                }
+            }
+        }
+
+        //
+        // The sound written so far, less two buffers the device may rightly hold, against the clock.
+        //
+
+        if (Written > 2 && Written * Ms > Now + 2 * Ms && Written * Ms - Now - 2 * Ms > Worst) {
+            Worst = Written * Ms - Now - 2 * Ms;
+        }
+
+        if (Now >= Next) {
+            Position.wType = TIME_BYTES;
+            waveOutGetPosition(Wave, &Position, sizeof(Position));
+            printf("lat: %5lu ms: written %4lu buffers (%5lu ms of sound), position %5lu ms\n", Now, Written,
+                   Written * Ms, Position.u.cb / (Rate * 4 / 1000));
+            Next += 500;
+        }
+
+        if (Now >= 6000 && (Header[0].dwFlags & WHDR_DONE) && (Header[1].dwFlags & WHDR_DONE)) {
+            break;
+        }
+
+        if (Now > 20000) {
+            printf("lat: the buffers did not come back\n");
+            Failures += 1;
+            break;
+        }
+
+        WaitForSingleObject(Event, 20);
+        Last = Now;
+    }
+
+    Now = GetTickCount() - Start;
+    printf("lat: %lu buffers (%lu ms of sound) in %lu ms; the program was up to %lu ms ahead of the sound\n",
+           Written, Written * Ms, Now, Worst);
+    waveOutReset(Wave);
+    for (Index = 0; Index < 2; Index += 1) {
+        waveOutUnprepareHeader(Wave, &Header[Index], sizeof(WAVEHDR));
+    }
+
+    waveOutClose(Wave);
+    CloseHandle(Event);
+}
+
 int
 __cdecl
 main (
@@ -577,6 +679,11 @@ main (
 
     setvbuf(stdout, NULL, _IONBF, 0);
     CoInitialize(NULL);
+    if (strcmp(what, "lat") == 0) {
+        LatencyTest(argc > 2 ? (UINT)atoi(argv[2]) : 46, argc > 3 ? (UINT)atoi(argv[3]) : 22050);
+        return Failures;
+    }
+
     if (all || strcmp(what, "wave") == 0) {
         printf("== wave\n");
         WaveTest(argc > 2 && !all ? (UINT)atoi(argv[2]) : WAVE_MAPPER);

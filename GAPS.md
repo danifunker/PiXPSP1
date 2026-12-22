@@ -4282,8 +4282,16 @@ Update, same day: fixed on the way to the product key page.
   clock recovery 1 % wrong: the choppy start). The driver now takes the rate from the totals of the mode
   the core is in, believing a firmware rate only where it gives them a usual refresh rate, else 60 Hz.
   Not heard yet. The firmware answers the DMA channel mask with 0 there (channel 10 is taken anyway).
-  *Also from the user, older and maybe on the 32-bit port too*: sound about a second late in games.
-  Not looked at.
+  **On the board with this (the user, later that day): "sound is working again".** The fan by the PWM: "is
+  quiet". The disc image mounted with WinCDEmu: autorun, no Explorer crash.
+  *Also from the user, older and maybe on the 32-bit port too*: sound about a second late in every game.
+  Measured in the emulator (`sndtest lat`: buffers written two at a time as games write them): the wave
+  output keeps nothing back, a program is 0 ms ahead of the sound at 22050 and 44100 Hz, and the position
+  follows the clock. DirectSound on this driver is emulated (over waveOut; `sndtest ds`: a 2 second buffer
+  takes 2410 ms to end), and SDL 1.2 as built takes DirectSound first: the delay is above the driver, in
+  that emulation and what a game's library queues into it. Not fixed. To try: `SDL_AUDIODRIVER=waveout`
+  for the SDL games; the cure for all of them is a WDM miniport for the Pi's audio (DirectSound then
+  streams in the kernel, as it does on the AC97 of QEMU).
 - **Pi 5 fan (2026-12-22).** Nothing drove it: Linux runs it from the RP1's second PWM (GPIO 45, polarity
   inverted) by the chip's temperature, the boot firmware does not, and the port had nothing (the user:
   "it smells kind of hot"). The firmware now makes GPIO 45 an output driven low, the active level of that
