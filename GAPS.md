@@ -4292,6 +4292,15 @@ Update, same day: fixed on the way to the product key page.
   that emulation and what a game's library queues into it. Not fixed. To try: `SDL_AUDIODRIVER=waveout`
   for the SDL games; the cure for all of them is a WDM miniport for the Pi's audio (DirectSound then
   streams in the kernel, as it does on the AC97 of QEMU).
+- **Quake silent (the user, 2026-12-22; pixpports 3fe13b7).** Since the mixer of sdlquake got a ring of its
+  own (2026-12-16) nothing painted into it: `S_Update_` is inside `#ifndef SDL`. Put back; the image for
+  cards (`pixp-apps64/built/pixpports`) replaced. Not heard: the emulated Pi 5 has no sound, and SDL's disk
+  writer gave 20 KB of zeros before the demo had loaded there.
+- **Remote Desktop from the user's Pi 5 (2026-12-22): "sets itself back to 640x480", "a user needs to have
+  logged in before".** Not reproduced on the emulated Pi 5 (`scratch/pi5/rdp5.sh`, `vt5.sh`): rdesktop and
+  vintrdp 1.0.33 (Linux x64, the release of 2026-12-16) connect with nobody logged on since the start, and
+  get 1024x768, 1280x1024 and 1920x1080, taking a console session over as well. Open: which build of the
+  client the user runs, and what it shows.
 - **Pi 5 fan (2026-12-22).** Nothing drove it: Linux runs it from the RP1's second PWM (GPIO 45, polarity
   inverted) by the chip's temperature, the boot firmware does not, and the port had nothing (the user:
   "it smells kind of hot"). The firmware now makes GPIO 45 an output driven low, the active level of that
