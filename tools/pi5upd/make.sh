@@ -32,6 +32,12 @@ for f in ntkrnlmp.exe hal.dll; do
     n=$(dirname "$T/xp/kernel/mp/$f"); [ $f = hal.dll ] && n=$T/xp/image
     [ ! -s "$n/${f%.*}.unresolved" ] || { echo "pi5upd: $f has unresolved names"; exit 1; }
 done
+# system DLLs replaced while they are in use (update.cmd renames the old one away first): the shell and the
+# hardware detection service, whose interface carries the mount point callback as 64 bits (2026-12-22)
+for d in shell32.dll shsvcs.dll ActXPrxy.dll; do
+    cp "$T/xp/image/$d" "$U/arm64/$(echo $d | tr A-Z a-z)"
+    [ ! -s "$T/xp/image/${d%.*}.unresolved" ] || { echo "pi5upd: $d has unresolved names"; exit 1; }
+done
 cp "$T/xp/image/pixpcat.exe" "$U/pixpcat.exe"
 for f in update.cmd README.txt; do sed -e 's/\r$//' -e 's/$/\r/' "$HERE/$f" > "$U/$f"; done
 perl "$R/tools/xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$U/pi5upd.cat" "$U"/arm64/* > /dev/null

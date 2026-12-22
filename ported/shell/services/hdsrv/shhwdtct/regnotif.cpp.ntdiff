@@ -1,0 +1,8 @@
+#ntdiff nt/shell/services/hdsrv/shhwdtct/regnotif.cpp
+#sha256 b09ae8005f789d0a2d9defa3724de8132bbb2060e6cc702db332d51fece101ee
+#crlf
+=1 1 213
++    ULONG_PTR hThread, ULONGLONG pfctCallback, DWORD* pdwToken)
+=1 215 30
++                        hThread, (ULONG_PTR)pfctCallback);
+=1 246 1178

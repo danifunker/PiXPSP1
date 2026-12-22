@@ -1,0 +1,7 @@
+#ntdiff nt/shell/shell32/mtptmgmt2.cpp
+#sha256 e552b8ad43e1ad947c5f728a4c15af15d90282627d8b06ed7cd8fbe23416814d
+#crlf
+=1 1 1609
++                (ULONGLONG)(ULONG_PTR)CMountPoint::_EventAPCProc, &_dwAdviseToken);
+=1 1611 59
+#noeol

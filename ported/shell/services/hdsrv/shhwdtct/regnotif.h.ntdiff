@@ -1,0 +1,7 @@
+#ntdiff nt/shell/services/hdsrv/shhwdtct/regnotif.h
+#sha256 7317b8d1b797a10239eee37437d98cbb5cc1fe2c49ccfea3b26928a10ef37465
+#crlf
+=1 1 22
++        ULONGLONG pfctCallback, DWORD* pdwToken);
+=1 24 120
+#noeol

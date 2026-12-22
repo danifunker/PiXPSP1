@@ -4264,6 +4264,16 @@ Update, same day: fixed on the way to the product key page.
   user's network and the Internet works over it (with no network in config.txt it shows the yellow mark,
   as on every board); the sound device is installed (its icon in the tray), sound itself not heard yet;
   Ethernet not tried yet (no cable there).
+- **Explorer ended when a disc arrived (the user's Pi 5, 2026-12-22: the Office 2003 image mounted with
+  WinCDEmu).** The shell gives the hardware detection service (shsvcs) the routine the service queues as an
+  APC to Explorer's thread, `CMountPoint::_EventAPCProc`, as a `ULONG_PTR` of `IHardwareDevices::Advise`. A
+  `ULONG_PTR` (`__int3264`) is 32 bits on the wire of the stubs the port has (NDR, not NDR64), and the port's
+  native DLLs are above 4 GB: the service queued 0x6964dbc8 for 0x16964dbc8 and Explorer jumped there on the
+  first disc with something to announce. The parameter is an `unsigned hyper` now (shpriv.idl; shell32,
+  shsvcs and actxprxy.dll, which has the proxy and stub, rebuilt). Emulated Pi 5: the image mounts, Explorer
+  stays, Office setup starts by itself. *Open, and wider than this*: every interface that carries an address
+  or a handle above 4 GB as `__int3264` between two native processes is cut the same way; they were not
+  looked for. (Found with `scratch/pi5/ex5.py`: gdb at KiDispatchException, the modules of the process.)
 - **Pi 5 fan (2026-12-22).** Nothing drove it: Linux runs it from the RP1's second PWM (GPIO 45, polarity
   inverted) by the chip's temperature, the boot firmware does not, and the port had nothing (the user:
   "it smells kind of hot"). The firmware now makes GPIO 45 an output driven low, the active level of that

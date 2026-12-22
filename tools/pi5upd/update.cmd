@@ -32,6 +32,9 @@ echo Adding the catalog of the update...
 "%~dp0pixpcat.exe" verify "%~dp0arm64\bcmsound.sys" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\bcmwlan.sys" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\raspinet.inf" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\shell32.dll" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\shsvcs.dll" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\actxprxy.dll" >> "%LOG%" 2>&1
 
 echo Keeping the files in use as *.before-1222 ...
 if not exist "%S32%\ntoskrnl.before-1222" copy /y "%S32%\ntoskrnl.exe" "%S32%\ntoskrnl.before-1222" >> "%LOG%" 2>&1
@@ -63,6 +66,8 @@ if exist "%windir%\inf\raspinet.PNF" del /f /q "%windir%\inf\raspinet.PNF" >> "%
 copy /y arm64\bcmeth.sys "%S32%\drivers\bcmeth.sys" >> "%LOG%" 2>&1
 copy /y arm64\bcmsound.sys "%S32%\drivers\bcmsound.sys" >> "%LOG%" 2>&1
 copy /y arm64\bcmwlan.sys "%S32%\drivers\bcmwlan.sys" >> "%LOG%" 2>&1
+echo Replacing the shell and the hardware detection service...
+for %%f in (shell32.dll shsvcs.dll actxprxy.dll) do call :sysdll %%f
 echo Copying the firmware to %FAT%\ ...
 copy /y arcfw64.bin "%FAT%\arcfw64.bin" >> "%LOG%" 2>&1
 
@@ -85,3 +90,18 @@ echo To go back: copy the *.before-1222 files over ntoskrnl.exe and hal.dll in %
 echo and over arcfw64.bin on %FAT%, and restart.
 :end
 endlocal
+goto :eof
+
+rem A system DLL that is in use: the Windows source and the cache of file protection get the new file, the
+rem old one is renamed away (a loaded DLL can be renamed, not written), then the new one takes its name.
+:sysdll
+if exist "%FAT%\arm64\layout.inf" copy /y arm64\%1 "%FAT%\arm64\%1" >> "%LOG%" 2>&1
+if exist "%S32%\dllcache\%1" copy /y arm64\%1 "%S32%\dllcache\%1" >> "%LOG%" 2>&1
+fc /b arm64\%1 "%S32%\%1" > nul
+if not errorlevel 1 goto :eof
+if exist "%S32%\%1.before-1222" del /f /q "%S32%\%1.before-1222" >> "%LOG%" 2>&1
+ren "%S32%\%1" %1.before-1222 >> "%LOG%" 2>&1
+copy /y arm64\%1 "%S32%\%1" >> "%LOG%" 2>&1
+fc /b arm64\%1 "%S32%\%1" > nul
+if errorlevel 1 echo NOT REPLACED: %1 & echo not replaced: %1 >> "%LOG%"
+goto :eof

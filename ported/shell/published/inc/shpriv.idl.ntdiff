@@ -1,0 +1,9 @@
+#ntdiff nt/shell/published/inc/shpriv.idl
+#sha256 5f2ffae48e8388ed535f8158ea6f6ec48982c6682a76bed0b2fdf466d850e159
+#crlf
+=1 1 745
++        // (the port) The routine is an address of the caller, 64 bits there, which a ULONG_PTR
++        // does not carry: it is 32 bits on the wire of these stubs. Explorer started a
++        // truncated address when a disc arrived (2026-12-22).
++        [in] ULONG_PTR hThread, [in] unsigned hyper pfctCallback, [out] DWORD* pdwToken);
+=1 747 1624
