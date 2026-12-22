@@ -452,6 +452,11 @@ BcmethIsr(
     PBCMETH_ADAPTER Adapter = MiniportAdapterContext;
     BOOLEAN Recognized = FALSE;
 
+    if (Adapter->Chip == CHIP_GEM) {
+        GemIsr(InterruptRecognized, QueueMiniportHandleInterrupt, Adapter);
+        return;
+    }
+
     if (Adapter->Chip == CHIP_GENET) {
         GenetIsr(InterruptRecognized, QueueMiniportHandleInterrupt, Adapter);
         return;
@@ -477,6 +482,11 @@ BcmethHandleInterrupt(
     )
 {
     PBCMETH_ADAPTER Adapter = MiniportAdapterContext;
+
+    if (Adapter->Chip == CHIP_GEM) {
+        GemHandleInterrupt(Adapter);
+        return;
+    }
 
     if (Adapter->Chip == CHIP_GENET) {
         GenetHandleInterrupt(Adapter);
@@ -507,6 +517,11 @@ BcmethDisableInterrupt(
 {
     PBCMETH_ADAPTER Adapter = MiniportAdapterContext;
 
+    if (Adapter->Chip == CHIP_GEM) {
+        GemDisableInterrupt(Adapter);
+        return;
+    }
+
     if (Adapter->Chip == CHIP_GENET) {
         GenetDisableInterrupt(Adapter);
         return;
@@ -522,6 +537,11 @@ BcmethEnableInterrupt(
     )
 {
     PBCMETH_ADAPTER Adapter = MiniportAdapterContext;
+
+    if (Adapter->Chip == CHIP_GEM) {
+        GemEnableInterrupt(Adapter);
+        return;
+    }
 
     if (Adapter->Chip == CHIP_GENET) {
         GenetEnableInterrupt(Adapter);
@@ -834,7 +854,7 @@ BcmethStartGem(
     Adapter->DmaChannel = Hardware->DmaChannel;
     Adapter->PacketFilter = 0;
     NdisMInitializeTimer(&Adapter->RequestTimer, Adapter->MiniportAdapterHandle, BcmethTimer, Adapter);
-    Status = GemInitialize(Adapter, &Step);
+    Status = GemInitialize(Adapter, Hardware->InterruptVector, Hardware->InterruptLevel, &Step);
     if (Status != NDIS_STATUS_SUCCESS) {
         BcmethLogFailure(Adapter, Step, Status);
         BcmethFreeAdapter(Adapter);

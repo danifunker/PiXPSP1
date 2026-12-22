@@ -363,6 +363,98 @@ Return Value:
 #define PCIE2_PERSTB            4
 #define PCIE2_STATUS            (STATUS_PHYLINKUP | STATUS_DL_ACTIVE | STATUS_PORT_RC)
 
+//
+// The interrupt of the RP1's Ethernet controller. The RP1 signals its
+// peripherals' interrupts as MSI-X messages, one vector each (the Ethernet
+// controller's is 6): a write of the vector's data to its address. On the
+// BCM2712 the messages of this link go to the MIP (0x10_00130000), which
+// raises shared peripheral interrupt 128 + n of the GIC for a write of n to
+// its first register; the device tree of Linux has the address of the
+// messages at 0xFF_FFFFF000 of the PCI bus, which an inbound window of the
+// root complex (the third) leads to the MIP.
+//
+// Here: that window, entry 6 of the RP1's MSI-X table (in its BAR0) and
+// MSI-X on, and vector 6 of the MIP an edge for the host, not masked. The
+// miniport enables the vector at the RP1 (MSIX_CFG) and the controller's
+// sources. The other vectors stay masked in the table: the USB hosts are
+// polled. PcieRp1EthernetVector is the GIC interrupt, 0 if there is none.
+//
+
+#define MIP0                    0x1000130000ui64
+#define MIP_INT_CLEAR           0x10
+#define MIP_INT_CFGL_HOST       0x20
+#define MIP_INT_MASKL_HOST      0x40
+#define MIP_INT_MASKL_VPU       0x60
+#define MIP_REGISTER(Offset)    (*(volatile ULONG *)(MIP0 + (Offset)))
+#define MIP_MESSAGE_LOW         0xFFFFF000
+#define MIP_MESSAGE_HIGH        0xFF
+#define MIP_FIRST_SPI           128
+#define MISC_RC_BAR3_CONFIG_HI  0x4040
+#define MISC_UBUS_BAR3_REMAP    0x40BC
+#define MISC_UBUS_BAR3_REMAP_HI 0x40C0
+#define INBOUND_SIZE_4K         0x1C
+#define UBUS_ACCESS_EN          1
+#define RP1_INT_ETH             6
+#define RP1_BAR0                0x410000
+#define PCI_STATUS_CAPABILITIES 0x00100000
+#define PCI_CAPABILITY_POINTER  0x34
+#define PCI_CAPABILITY_MSIX     0x11
+#define MSIX_ENABLE             0x80000000
+#define MSIX_FUNCTION_MASK      0x40000000
+#define MSIX_ENTRY_SIZE         16
+
+ULONG PcieRp1EthernetVector;
+
+static VOID
+PcieRp1EthernetInterrupt(VOID)
+{
+    volatile ULONG *Entry;
+    ULONG Capability, Header, Table, Index;
+
+    PcieRp1EthernetVector = 0;
+    if ((PcieConfigRead(1, PCI_COMMAND) & PCI_STATUS_CAPABILITIES) == 0) {
+        FwPrint("RP1: no capabilities, Ethernet is polled\r\n");
+        return;
+    }
+    Capability = PcieConfigRead(1, PCI_CAPABILITY_POINTER) & 0xFC;
+    for (Index = 0; Capability != 0 && Index < 48; Index++) {
+        Header = PcieConfigRead(1, Capability);
+        if ((Header & 0xFF) == PCI_CAPABILITY_MSIX) {
+            break;
+        }
+        Capability = (Header >> 8) & 0xFC;
+    }
+    if (Capability == 0 || Index == 48 || ((Header >> 16) & 0x7FF) < RP1_INT_ETH) {
+        FwPrint("RP1: no MSI-X, Ethernet is polled\r\n");
+        return;
+    }
+    Table = PcieConfigRead(1, Capability + 4);
+    if ((Table & 7) != 0 || (Table & ~7UL) + (RP1_INT_ETH + 1) * MSIX_ENTRY_SIZE > 0x10000) {
+        FwPrint("RP1: MSI-X table at %08lx, Ethernet is polled\r\n", Table);
+        return;
+    }
+
+    PCIE(MISC_RC_BAR3_CONFIG_LO) = MIP_MESSAGE_LOW | INBOUND_SIZE_4K;
+    PCIE(MISC_RC_BAR3_CONFIG_HI) = MIP_MESSAGE_HIGH;
+    PCIE(MISC_UBUS_BAR3_REMAP_HI) = (ULONG)(MIP0 >> 32);
+    PCIE(MISC_UBUS_BAR3_REMAP) = (ULONG)MIP0 | UBUS_ACCESS_EN;
+
+    MIP_REGISTER(MIP_INT_MASKL_VPU) |= 1UL << RP1_INT_ETH;
+    MIP_REGISTER(MIP_INT_CFGL_HOST) |= 1UL << RP1_INT_ETH;
+    MIP_REGISTER(MIP_INT_CLEAR) = RP1_INT_ETH;
+    MIP_REGISTER(MIP_INT_MASKL_HOST) &= ~(1UL << RP1_INT_ETH);
+
+    Entry = (volatile ULONG *)(FW_PI5_RP1 + RP1_BAR0 + (Table & ~7UL) + RP1_INT_ETH * MSIX_ENTRY_SIZE);
+    Entry[0] = MIP_MESSAGE_LOW;
+    Entry[1] = MIP_MESSAGE_HIGH;
+    Entry[2] = RP1_INT_ETH;
+    Entry[3] = 0;
+    PcieConfigWrite(1, Capability, (Header | MSIX_ENABLE) & ~MSIX_FUNCTION_MASK);
+    PcieRp1EthernetVector = 32 + MIP_FIRST_SPI + RP1_INT_ETH;
+    FwPrint("RP1: Ethernet interrupt %lu (MSI-X %08lx, table %08lx)\r\n", PcieRp1EthernetVector,
+            PcieConfigRead(1, Capability), Table);
+}
+
 BOOLEAN
 PcieInitializeRp1(VOID)
 {
@@ -465,6 +557,7 @@ PcieInitializeRp1(VOID)
         return FALSE;
     }
     FwPrint("RP1: PCIe2 %08lx chip %08lx\r\n", RP1_ID, Value);
+    PcieRp1EthernetInterrupt();
     return TRUE;
 }
 

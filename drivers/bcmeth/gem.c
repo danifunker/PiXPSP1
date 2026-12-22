@@ -22,11 +22,17 @@ Abstract:
     has marked it used. The descriptors of the other queues the controller
     has point at one that says "used", so nothing moves there.
 
-    The controller has no interrupt here: the RP1 signals through MSI-X and
-    the MIP of the BCM2712, which the HAL does not route (GAPS.md). A timer
-    of the miniport looks at the rings each clock tick instead, as the USB
-    host driver polls the RP1's USB hosts. The interrupts of the controller
-    stay disabled.
+    The RP1 signals the controller's interrupt as an MSI-X message, which
+    the firmware routed through the MIP of the BCM2712 to an interrupt of the
+    GIC, an edge. The RP1 sends one message and no other until the vector is
+    acknowledged (MSIX_CFG, IACK), and one more then if the controller's line
+    is still high: so the handler runs with the controller's sources off,
+    and they are turned on again, then the vector acknowledged, when it is
+    done. A timer of the miniport looks at the rings each clock tick as well,
+    as the USB host driver polls the RP1's USB hosts: it is all there is
+    where the firmware gives no interrupt or it cannot be connected, and with
+    the interrupt it costs a few register reads and keeps a lost message
+    from stopping the adapter.
 
     The PHY, which the firmware took out of reset (GPIO 32 of the RP1), is
     reset through its registers and autonegotiates; the thread of the
@@ -88,6 +94,37 @@ Environment:
 #define GEM_TBQPH                   0x04C8
 #define GEM_RBQPH                   0x04D4
 #define GEM_QUEUE_IDR               0x0620
+#define GEM_IER                     0x0028
+
+//
+// The sources of the interrupt: a frame received, no receive buffer, a
+// transmit done or failed, an overrun, a bus error.
+//
+
+#define INT_RCOMP                   0x00000002
+#define INT_RXUBR                   0x00000004
+#define INT_RLEX                    0x00000020
+#define INT_TFC                     0x00000040
+#define INT_TCOMP                   0x00000080
+#define INT_ROVR                    0x00000400
+#define INT_HRESP                   0x00000800
+#define GEM_INTERRUPTS              (INT_RCOMP | INT_RXUBR | INT_RLEX | INT_TFC | INT_TCOMP | INT_ROVR | INT_HRESP)
+
+//
+// The RP1's configuration of its MSI-X vectors, 0x8000 after the registers
+// of the controller: a register a vector from 8, written through its "set"
+// and "clear" places. The controller's vector is 6.
+//
+
+#define RP1_MSIX_OFFSET             0x8000
+#define RP1_MSIX_SIZE               0x1000
+#define RP1_MSIX_CFG(Vector)        (0x008 + 4 * (Vector))
+#define RP1_MSIX_SET                0x800
+#define RP1_MSIX_CLEAR              0xC00
+#define RP1_MSIX_ENABLE             0x00000001
+#define RP1_MSIX_IACK               0x00000004
+#define RP1_MSIX_IACK_EN            0x00000008
+#define RP1_INT_ETH                 6
 
 #define NCR_RE                      0x00000004
 #define NCR_TE                      0x00000008
@@ -612,6 +649,7 @@ GemRelease(
         NdisFreeMemory(Adapter->GemFrame, GENET_BUFFER_SIZE, 0);
     }
 
+    Adapter->GemMsix = NULL;
     if (Adapter->Registers != NULL) {
         NdisMUnmapIoSpace(Adapter->MiniportAdapterHandle, Adapter->Registers, Adapter->RegistersLength);
     }
@@ -744,25 +782,23 @@ GemReceive(
 }
 
 static VOID
-GemPoll(
-    IN PVOID SystemSpecific1,
-    IN PVOID FunctionContext,
-    IN PVOID SystemSpecific2,
-    IN PVOID SystemSpecific3
+GemService(
+    IN PBCMETH_ADAPTER Adapter
     )
 
 /*++
 
 Routine Description:
 
-    This routine is the timer of the controller, in the place of its
-    interrupt: it indicates the frames received and reclaims the transmits
+    This routine indicates the frames received and reclaims the transmits
     sent, telling the wrapper when there is room for a transmit again, and
     starts the transmitter again where it stopped with frames in the ring.
+    The interrupt handler and the timer call it, both in the miniport's
+    context.
 
 Arguments:
 
-    FunctionContext - Supplies the adapter.
+    Adapter - Supplies the adapter.
 
 Return Value:
 
@@ -771,12 +807,7 @@ Return Value:
 --*/
 
 {
-    PBCMETH_ADAPTER Adapter = FunctionContext;
     ULONG Status;
-
-    if (Adapter->Halting || Adapter->GemStopped) {
-        return;
-    }
 
     Status = GemRead(Adapter, GEM_RSR);
     if (Status != 0) {
@@ -806,9 +837,176 @@ Return Value:
     }
 }
 
+VOID
+GemEnableInterrupt(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+static VOID
+GemPoll(
+    IN PVOID SystemSpecific1,
+    IN PVOID FunctionContext,
+    IN PVOID SystemSpecific2,
+    IN PVOID SystemSpecific3
+    )
+
+/*++
+
+Routine Description:
+
+    This routine is the timer of the controller: it looks at the rings each
+    clock tick, with the interrupt or without it.
+
+Arguments:
+
+    FunctionContext - Supplies the adapter.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    PBCMETH_ADAPTER Adapter = FunctionContext;
+
+    if (Adapter->Halting || Adapter->GemStopped) {
+        return;
+    }
+
+    Adapter->GemPolls += 1;
+    GemService(Adapter);
+
+    //
+    // No interrupt since the last tick: the sources on and the vector
+    // acknowledged once more. That is nothing when the adapter is idle, and
+    // starts the interrupt again should a message have been lost (the RP1
+    // sends no other until the acknowledge).
+    //
+
+    if (Adapter->GemInterrupt && Adapter->GemInterrupts == Adapter->GemPollInterrupts) {
+        GemEnableInterrupt(Adapter);
+    }
+
+    Adapter->GemPollInterrupts = Adapter->GemInterrupts;
+}
+
+VOID
+GemDisableInterrupt(
+    IN PBCMETH_ADAPTER Adapter
+    )
+{
+    GemWrite(Adapter, GEM_IDR, 0xFFFFFFFF);
+}
+
+VOID
+GemEnableInterrupt(
+    IN PBCMETH_ADAPTER Adapter
+    )
+
+/*++
+
+Routine Description:
+
+    This routine turns the sources of the controller on again and
+    acknowledges its vector at the RP1, in that order: a source that is up
+    by then is one more message.
+
+Arguments:
+
+    Adapter - Supplies the adapter.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    if (!Adapter->GemInterrupt || Adapter->GemStopped) {
+        return;
+    }
+
+    GemWrite(Adapter, GEM_IER, GEM_INTERRUPTS);
+    NdisWriteRegisterUlong((PULONG)(Adapter->GemMsix + RP1_MSIX_SET + RP1_MSIX_CFG(RP1_INT_ETH)), RP1_MSIX_IACK);
+}
+
+VOID
+GemIsr(
+    OUT PBOOLEAN InterruptRecognized,
+    OUT PBOOLEAN QueueMiniportHandleInterrupt,
+    IN PBCMETH_ADAPTER Adapter
+    )
+
+/*++
+
+Routine Description:
+
+    This routine is the interrupt service routine, which the wrapper calls
+    only while the adapter initializes or halts (it turns the sources off
+    itself otherwise). The interrupt is the controller's alone.
+
+Arguments:
+
+    InterruptRecognized - Receives TRUE.
+
+    QueueMiniportHandleInterrupt - Receives TRUE: the handler runs.
+
+    Adapter - Supplies the adapter.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    GemWrite(Adapter, GEM_IDR, 0xFFFFFFFF);
+    *InterruptRecognized = TRUE;
+    *QueueMiniportHandleInterrupt = TRUE;
+}
+
+VOID
+GemHandleInterrupt(
+    IN PBCMETH_ADAPTER Adapter
+    )
+
+/*++
+
+Routine Description:
+
+    This routine is the interrupt handler, which runs with the sources of
+    the controller off: it clears what they said, then does what the timer
+    does. The wrapper turns the sources on again after it.
+
+Arguments:
+
+    Adapter - Supplies the adapter.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    ULONG Status;
+
+    if (Adapter->GemStopped) {
+        return;
+    }
+
+    Status = GemRead(Adapter, GEM_ISR);
+    GemWrite(Adapter, GEM_ISR, Status);
+    Adapter->GemInterrupts += 1;
+    GemService(Adapter);
+}
+
 NDIS_STATUS
 GemInitialize(
     IN PBCMETH_ADAPTER Adapter,
+    IN ULONG InterruptVector,
+    IN ULONG InterruptLevel,
     OUT PULONG Step
     )
 
@@ -824,6 +1022,9 @@ Arguments:
 
     Adapter - Supplies the adapter, with the registers, the DMA channel and
         the current address of the controller.
+
+    InterruptVector, InterruptLevel - Supply the interrupt of the controller;
+        vector 0 if the firmware routed none.
 
     Step - Receives the step that failed: 2 the controller or its PHY did not
         answer, 4 the resources, 5 the start of the PHY.
@@ -900,6 +1101,30 @@ Return Value:
     Adapter->Pause = FALSE;
     GemStart(Adapter);
     Adapter->GemStopped = FALSE;
+
+    //
+    // The interrupt, where the firmware routed one: the RP1's page of vector
+    // configuration, the interrupt of the GIC (an edge, the controller's
+    // alone), then the vector on, with the acknowledge that makes it one
+    // message an interrupt. Without any of it the timer alone does the work.
+    // (The page is 0x8000 after the controller, within the registers the
+    // firmware describes when it gives the interrupt: the wrapper maps
+    // nothing outside a device's resources.)
+    //
+
+    if (InterruptVector != 0 && Adapter->RegistersLength >= RP1_MSIX_OFFSET + RP1_MSIX_SIZE) {
+        Adapter->GemMsix = Adapter->Registers + RP1_MSIX_OFFSET;
+    }
+
+    if (Adapter->GemMsix != NULL &&
+        NdisMRegisterInterrupt(&Adapter->Interrupt, Adapter->MiniportAdapterHandle, InterruptVector, InterruptLevel,
+                               FALSE, FALSE, NdisInterruptLatched) == NDIS_STATUS_SUCCESS) {
+        Adapter->GemInterrupt = TRUE;
+        NdisWriteRegisterUlong((PULONG)(Adapter->GemMsix + RP1_MSIX_SET + RP1_MSIX_CFG(RP1_INT_ETH)),
+                               RP1_MSIX_ENABLE | RP1_MSIX_IACK_EN);
+        GemEnableInterrupt(Adapter);
+    }
+
     NdisMInitializeTimer(&Adapter->GemTimer, Adapter->MiniportAdapterHandle, GemPoll, Adapter);
     NdisMSetPeriodicTimer(&Adapter->GemTimer, GEM_POLL_MS);
     return NDIS_STATUS_SUCCESS;
@@ -932,6 +1157,13 @@ Return Value:
     Adapter->GemStopped = TRUE;
     NdisMCancelTimer(&Adapter->GemTimer, &Cancelled);
     GemStop(Adapter);
+    if (Adapter->GemInterrupt) {
+        NdisWriteRegisterUlong((PULONG)(Adapter->GemMsix + RP1_MSIX_CLEAR + RP1_MSIX_CFG(RP1_INT_ETH)),
+                               RP1_MSIX_ENABLE);
+        NdisMDeregisterInterrupt(&Adapter->Interrupt);
+        Adapter->GemInterrupt = FALSE;
+    }
+
     GemRelease(Adapter);
 }
 
@@ -964,6 +1196,7 @@ Return Value:
     GemStart(Adapter);
     Adapter->ResourcesNeeded = FALSE;
     Adapter->GemStopped = FALSE;
+    GemEnableInterrupt(Adapter);
     return NDIS_STATUS_SUCCESS;
 }
 

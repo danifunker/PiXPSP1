@@ -10,7 +10,9 @@ What it changes
     tables it never used (a Pi 4 of 1 GB had 268 MB available at the desktop, now 524 MB).
   - Shutdown: a Pi 5 shows "It is now safe to turn off your computer", as the other boards do. Tried.
   - Ethernet on a Pi 5 (the RP1's controller). Tried in the emulator: address by DHCP, ping, names.
-    The controller is polled each clock tick (10 ms), so a ping answers in about 10 ms.
+    With its interrupt (through the RP1's MSI-X and the Pi 5's MSI controller): a ping of the gateway
+    answers in under 1 ms there. A timer looks at the controller each 10 ms as well, so the adapter
+    works, slower, should the interrupt not arrive on a board.
   - HDMI sound on a Pi 5. Not tried: the emulator has no HDMI audio. The driver starts there.
   - Wireless on a Pi 5 (the same chip as the Pi 4's, on another controller). Not tried: the emulator has
     no chip. The driver reaches the controller there. The network is set in config.txt as on a Pi 4:

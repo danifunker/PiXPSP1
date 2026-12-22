@@ -882,16 +882,19 @@ FwAddGenet (
 // is GPIO 32 of the RP1 (pin 4 of bank 1), active low. The PHY is taken out
 // of reset here, as Linux does from the tree (phy-reset-gpios, 5 ms) and
 // Circle in its driver; the miniport resets it again through its registers.
-// The node has no interrupt: the RP1 signals through MSI-X and the MIP, which
-// the HAL does not route yet, and the miniport polls (GAPS.md).
+// The interrupt of the node is the one pcie.c routed (the RP1's MSI-X vector
+// through the MIP to the GIC), an edge; vector 0 says there is none, and the
+// miniport then only polls.
 //
 // The station address is the VideoCore's; where it gives none, the
 // local-mac-address the boot firmware wrote into the Ethernet node of the
 // device tree (the wireless node has one of its own).
 //
 
+extern ULONG PcieRp1EthernetVector;
+
 #define RP1_GEM                 0x100000
-#define RP1_GEM_SIZE            0x4000
+#define RP1_GEM_SIZE            0x9000      // with the page of the MSI-X vectors, 0x8000 after it
 #define RP1_GEM_MID             0x00FC
 #define RP1_IO_BANK1            0x0D4000
 #define RP1_RIO1                0x0E4000
@@ -991,8 +994,16 @@ FwAddGem (
     RP1_REGISTER(RP1_RIO1 + RP1_RIO_SET + RP1_RIO_OUT) = 1 << RP1_PHY_RESET_PIN;
     FwStallExecution(10000);
 
-    MakeNetworkNode(BCMETH_ID_GEM, 0, 0, RP1_GEM, RP1_GEM_SIZE, SYSTEM_BUS_CHANNEL);
+    MakeNetworkNode(BCMETH_ID_GEM, GENET_LEVEL, PcieRp1EthernetVector, RP1_GEM, RP1_GEM_SIZE, SYSTEM_BUS_CHANNEL);
     ArcNetworkData.List.PartialDescriptors[1].u.Memory.Start.QuadPart = FW_PI5_RP1 + RP1_GEM;
+
+    //
+    // The MIP gives the GIC a pulse for a message: the interrupt is latched
+    // (the wrapper of the miniport takes the mode from this descriptor, not
+    // from what the miniport asks for; as a level the pulse was not seen).
+    //
+
+    ArcNetworkData.List.PartialDescriptors[0].Flags = CM_RESOURCE_INTERRUPT_LATCHED;
     if ((Address[0] | Address[1] | Address[2] | Address[3] | Address[4] | Address[5]) == 0 &&
         !FwTreeMacAddress(Address)) {
 

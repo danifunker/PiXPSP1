@@ -4244,12 +4244,21 @@ Update, same day: fixed on the way to the product key page.
   beside the Pi 4's GENET in bcmeth.sys; the firmware releases the PHY's reset (RP1 GPIO 32) and describes
   the controller as `RP1-GEM` (raspinet.inf: `ARC\RP1-GEM`), with the station address of the VideoCore or of
   the device tree. In the Pi 5 emulator with the RP1 model of `build/qemu/rpi5`: installed by Plug and Play
-  after the update, DHCP lease, ping, DNS, time. *Polled*: the RP1 signals through MSI-X and the MIP of the
-  BCM2712, which the HAL does not route; a miniport timer looks at the rings each clock tick (10 ms), so a
-  ping of the gateway takes 9 to 12 ms. Interrupts are the thing to do next here. *Not tried*: a board (the
+  after the update, DHCP lease, ping, DNS, time. *Interrupt* (later that day): the firmware gives the RP1's MSI-X
+  vector 6 the MIP's address (an inbound window of the root complex leads there) and the MIP raises GIC
+  interrupt 166, an edge; the miniport enables the vector and acknowledges it after each pass (the RP1
+  sends no second message before that). A ping of the gateway: 9 to 12 ms polled, under 1 ms with the
+  interrupt. The timer of 10 ms stays, and re-arms the vector when a tick saw no interrupt. Three things
+  cost a run each: the wrapper maps nothing outside the device's resources (the vector page is inside the
+  node's registers now); the mode of the interrupt comes from the firmware's descriptor (latched), not
+  from what the miniport asks; and `make-arcfw64.sh` run by itself builds the mirror as it is (`lib.sh`
+  syncs it). Reading a GIC register through QEMU's monitor (`xp`) ends that QEMU. *Not tried*: a board (the
   emulator's PHY is not the Broadcom one: the RGMII delays and the lamps are written for that only; the
   PHY reset pin; the clock change with the speed, which the RP1 is said to do by itself); 10 and 100 Mbit;
-  throughput.
+  throughput; the interrupt on a board. *A fresh install* (two on 2026-12-22, the emulated Pi 5 with the RP1
+  model): the first left the adapter without a driver, the card had raspinet.inf from `obj/xp/setup` as
+  `make-xptxtsetup.sh` last made it, before the new device name; made again, the second installed the
+  adapter in GUI setup (20 minutes, hives clean both times) with sound and wireless devices installed too.
 - **Pi 5 HDMI sound and wireless (2026-12-22), written without a machine to try them on.** *Sound*:
   bcmsound.sys drives HDMI audio of the BCM2712 as it does the BCM2711's (the registers of the core are
   moved by 8, `hdmi.c`), fed by a 40-bit DMA channel (10, interrupt 80 + channel), whose control blocks

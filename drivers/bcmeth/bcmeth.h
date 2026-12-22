@@ -201,6 +201,11 @@ typedef struct _BCMETH_ADAPTER {
     PUCHAR GemFrame;
     NDIS_MINIPORT_TIMER GemTimer;
     BOOLEAN GemStopped;
+    BOOLEAN GemInterrupt;
+    PUCHAR GemMsix;
+    ULONG GemInterrupts;
+    ULONG GemPolls;
+    ULONG GemPollInterrupts;
 
     //
     // Restarts of stalled pipes, which the thread asks the timer for once it
@@ -300,7 +305,31 @@ ChipNextFrame(
 NDIS_STATUS
 GemInitialize(
     IN PBCMETH_ADAPTER Adapter,
+    IN ULONG InterruptVector,
+    IN ULONG InterruptLevel,
     OUT PULONG Step
+    );
+
+VOID
+GemIsr(
+    OUT PBOOLEAN InterruptRecognized,
+    OUT PBOOLEAN QueueMiniportHandleInterrupt,
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+VOID
+GemHandleInterrupt(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+VOID
+GemDisableInterrupt(
+    IN PBCMETH_ADAPTER Adapter
+    );
+
+VOID
+GemEnableInterrupt(
+    IN PBCMETH_ADAPTER Adapter
     );
 
 VOID
