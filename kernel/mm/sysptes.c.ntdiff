@@ -4,7 +4,19 @@
 +#elif (defined(_AMD64_) || defined(_ARM64_))
 =1 93 125
 +#if (defined(_AMD64_) || defined(_ARM64_))
-=1 219 10
+=1 219 4
++
++        //
++        // (the port) Unsigned, as Windows Server 2003 has it: read back signed, a stamp of
++        // 0x8000 or more never equals the 16 bits of the flush time stamp it is compared
++        // with in MiReserveSystemPtes, and from the 32768th flush of the whole translation
++        // buffer on, entries taken from the lists were given out again without a flush for
++        // half of the time: a driver's mapping of a transfer (MmMapLockedPages) then read
++        // or wrote the pages of an earlier one. Seen as hive pages written to the wrong
++        // places of the card at the end of GUI setup (2026-12-21).
++        //
++
+=1 246 6
 +#elif defined(_X86_) || defined(_ARM_)
 =1 230 31
 +#if (defined(_AMD64_) || defined(_ARM64_))

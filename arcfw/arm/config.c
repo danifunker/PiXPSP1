@@ -791,6 +791,20 @@ MakeVideoNodes(
     ArcVideoData.ControlBase = MAILBOX_PHYSICAL_BASE;
     ArcVideoData.ControlSize = MAILBOX_SIZE;
 
+#if defined(_ARM64_)
+    //
+    // The mailbox of a Pi 5 is above 4 GB (FW_PI5_MAILBOX) and the display driver takes a
+    // 32-bit address: PERIPHERAL_BASE is not set for the board, and the driver would poll
+    // and write ordinary memory at the mailbox's place of a Pi 2. No mailbox for it there:
+    // it then offers the mode of the firmware alone.
+    //
+
+    if (FwBcm2712) {
+        ArcVideoData.ControlBase = 0;
+        ArcVideoData.ControlSize = 0;
+    }
+#endif
+
     SetComponent(&ArcMonitorNode, PeripheralClass, MonitorPeripheral, 0);
     sprintf(ArcMonitorId, "%dx%d", MonitorData.HorizontalResolution, MonitorData.VerticalResolution);
     SetIdentifier(&ArcMonitorNode, ArcMonitorId);
