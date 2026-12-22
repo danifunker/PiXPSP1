@@ -4259,6 +4259,11 @@ Update, same day: fixed on the way to the product key page.
   model): the first left the adapter without a driver, the card had raspinet.inf from `obj/xp/setup` as
   `make-xptxtsetup.sh` last made it, before the new device name; made again, the second installed the
   adapter in GUI setup (20 minutes, hives clean both times) with sound and wireless devices installed too.
+- **On the user's Pi 5 (8 GB, revision d04170), 2026-12-22, installed from card42's files:** the system
+  installed and boots; Task Manager shows 8,372,292 K of physical memory; the wireless adapter joined the
+  user's network and the Internet works over it (with no network in config.txt it shows the yellow mark,
+  as on every board); the sound device is installed (its icon in the tray), sound itself not heard yet;
+  Ethernet not tried yet (no cable there).
 - **Pi 5 HDMI sound and wireless (2026-12-22), written without a machine to try them on.** *Sound*:
   bcmsound.sys drives HDMI audio of the BCM2712 as it does the BCM2711's (the registers of the core are
   moved by 8, `hdmi.c`), fed by a 40-bit DMA channel (10, interrupt 80 + channel), whose control blocks
