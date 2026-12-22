@@ -123,6 +123,8 @@ MapRegisters(
     return MmMapIoSpace(Address, Length, FALSE);
 }
 
+#define Bcm2712(GlobalInfo) (((GlobalInfo)->Hardware.Flags & BCMSOUND_BCM2712) != 0)
+
 static VOID
 StallUntil(
     IN PUCHAR Base,
@@ -266,7 +268,22 @@ Return Value:
     ULONG MapRegisterCount;
 
     GlobalInfo->BoardType = BOARD_TYPE(GlobalInfo->Hardware.BoardRevision);
-    GlobalInfo->HasJack = BoardHasJack(GlobalInfo->BoardType);
+    GlobalInfo->HasJack = BoardHasJack(GlobalInfo->BoardType) && !Bcm2712(GlobalInfo);
+    if (Bcm2712(GlobalInfo)) {
+
+        //
+        // A Raspberry Pi 5: the DMA channel alone (no jack, so no PWM, clock
+        // manager or pins; the controller has no enable register).
+        //
+
+        Logical.HighPart = BCM2712_PERIPHERALS_HIGH;
+        Logical.LowPart = BCM2712_DMA_LOW + GlobalInfo->Hardware.DmaChannel * DMA_CHANNEL_SIZE;
+        GlobalInfo->DmaChannel = MmMapIoSpace(Logical, DMA_CHANNEL_SIZE, FALSE);
+        if (GlobalInfo->DmaChannel == NULL) {
+            BcmSoundLog(GlobalInfo, "Cannot map the registers");
+            return FALSE;
+        }
+    } else {
     GlobalInfo->DmaChannel = MapRegisters(Base + DMA_OFFSET + GlobalInfo->Hardware.DmaChannel * DMA_CHANNEL_SIZE,
                                           DMA_CHANNEL_SIZE);
     GlobalInfo->DmaEnable = MapRegisters(Base + DMA_OFFSET + DMA_ENABLE, sizeof(ULONG));
@@ -277,6 +294,7 @@ Return Value:
         GlobalInfo->Clock == NULL || GlobalInfo->Gpio == NULL) {
         BcmSoundLog(GlobalInfo, "Cannot map the registers");
         return FALSE;
+    }
     }
 
     GlobalInfo->PwmFifoBus = BUS_PERIPHERAL_BASE + (Bcm2711 ? PWM1_OFFSET : PWM_OFFSET) + PWM_FIF1;
@@ -372,9 +390,10 @@ Return Value:
     // address the engine read the ring through the VideoCore's caches: no
     // sound on a Pi 4 with every driver started (the user, card15,
     // 2026-12-15).
+    // (A Pi 5's 40-bit channel takes the processor's address.)
     //
 
-    if (GlobalInfo->RingBus < 0x40000000) {
+    if (GlobalInfo->RingBus < 0x40000000 && !Bcm2712(GlobalInfo)) {
         GlobalInfo->RingBus |= 0xC0000000;
     }
 
@@ -583,6 +602,11 @@ PlayingHalf(
     IN PGLOBAL_DEVICE_INFO GlobalInfo
     )
 {
+    if (Bcm2712(GlobalInfo)) {
+        return READ_REGISTER(GlobalInfo->DmaChannel, DMA4_CONBLK_AD) ==
+               (GlobalInfo->ControlBlocksBus + sizeof(DMA4_CONTROL_BLOCK)) >> DMA4_ADDRESS_SHIFT ? 1 : 0;
+    }
+
     return READ_REGISTER(GlobalInfo->DmaChannel, DMA_CONBLK_AD) ==
            GlobalInfo->ControlBlocksBus + sizeof(DMA_CONTROL_BLOCK) ? 1 : 0;
 }
@@ -592,6 +616,16 @@ DmaStop(
     IN PGLOBAL_DEVICE_INFO GlobalInfo
     )
 {
+    if (Bcm2712(GlobalInfo)) {
+        WRITE_REGISTER(GlobalInfo->DmaChannel, DMA4_CS, 0);
+        StallUntil(GlobalInfo->DmaChannel, DMA4_CS, DMA4_CS_ACTIVE, 0);
+        WRITE_REGISTER(GlobalInfo->DmaChannel, DMA4_CONBLK_AD, 0);
+        WRITE_REGISTER(GlobalInfo->DmaChannel, DMA4_DEBUG, DMA4_DEBUG_RESET);
+        KeStallExecutionProcessor(10);
+        WRITE_REGISTER(GlobalInfo->DmaChannel, DMA4_CS, DMA4_CS_INT | DMA4_CS_END);
+        return;
+    }
+
     WRITE_REGISTER(GlobalInfo->DmaChannel, DMA_CS, 0);
     StallUntil(GlobalInfo->DmaChannel, DMA_CS, DMA_CS_ACTIVE, 0);
     WRITE_REGISTER(GlobalInfo->DmaChannel, DMA_CS, DMA_CS_RESET);
@@ -632,6 +666,37 @@ Return Value:
 
 {
     ULONG Half;
+
+    if (Bcm2712(GlobalInfo)) {
+
+        //
+        // The 40-bit channel: the same two halves in its control blocks. It
+        // reads the ring 128 bits at a time and writes the FIFO a word at a
+        // time when the MAI asks; Destination is the low part of the FIFO's
+        // address there, and the request line comes in TransferInformation.
+        //
+
+        PDMA4_CONTROL_BLOCK Blocks = (PDMA4_CONTROL_BLOCK)GlobalInfo->ControlBlocks;
+
+        for (Half = 0; Half < 2; Half += 1) {
+            Blocks[Half].TransferInformation = TransferInformation;
+            Blocks[Half].SourceAddress = GlobalInfo->RingBus + Half * RING_HALF_SIZE;
+            Blocks[Half].SourceInformation = DMA4_INFO_SIZE_128 | DMA4_INFO_INC;
+            Blocks[Half].DestinationAddress = Destination;
+            Blocks[Half].DestinationInformation = BCM2712_PERIPHERALS_HIGH;
+            Blocks[Half].TransferLength = RING_HALF_SIZE;
+            Blocks[Half].NextControlBlock = (GlobalInfo->ControlBlocksBus +
+                                             (1 - Half) * sizeof(DMA4_CONTROL_BLOCK)) >> DMA4_ADDRESS_SHIFT;
+            Blocks[Half].Reserved = 0;
+        }
+
+        MEMORY_BARRIER();
+        DmaStop(GlobalInfo);
+        WRITE_REGISTER(GlobalInfo->DmaChannel, DMA4_CONBLK_AD, GlobalInfo->ControlBlocksBus >> DMA4_ADDRESS_SHIFT);
+        WRITE_REGISTER(GlobalInfo->DmaChannel, DMA4_CS, DMA4_CS_ACTIVE | DMA4_CS_QOS(1) | DMA4_CS_PANIC_QOS(15) |
+                                                        DMA4_CS_WAIT_WRITES);
+        return;
+    }
 
     for (Half = 0; Half < 2; Half += 1) {
         GlobalInfo->ControlBlocks[Half].TransferInformation = TransferInformation;
@@ -695,6 +760,10 @@ EngineStart(
         TransferInformation = DMA_TI_INTEN | DMA_TI_WAIT_RESP | DMA_TI_DEST_DREQ | DMA_TI_SRC_INC | DMA_TI_SRC_WIDTH |
                               DMA_TI_PERMAP(HdmiDreq(GlobalInfo));
         Destination = HdmiFifoBus(GlobalInfo);
+        if (Bcm2712(GlobalInfo)) {
+            TransferInformation = DMA4_TI_INTEN | DMA4_TI_WAIT_RESP | DMA4_TI_WAIT_RD_RESP | DMA4_TI_DEST_DREQ |
+                                  DMA4_TI_PERMAP(HdmiDreq(GlobalInfo));
+        }
     } else {
         WRITE_REGISTER(GlobalInfo->Pwm, PWM_STA, PWM_STA_ERRORS);
         TransferInformation = DMA_TI_INTEN | DMA_TI_WAIT_RESP | DMA_TI_DEST_DREQ | DMA_TI_SRC_INC |
@@ -943,7 +1012,9 @@ OutputShutdown(
 
     KeReleaseSpinLock(&GlobalInfo->EngineLock, Irql);
     if (GlobalInfo->Output == OUTPUT_JACK) {
-        WRITE_REGISTER(GlobalInfo->Pwm, PWM_DMAC, 0);
+        if (GlobalInfo->Pwm != NULL) {
+            WRITE_REGISTER(GlobalInfo->Pwm, PWM_DMAC, 0);
+        }
     }
 }
 
@@ -1171,7 +1242,7 @@ Return Value:
                     READ_REGISTER(GlobalInfo->DmaChannel, DMA_DEBUG),
                     GlobalInfo->Output == OUTPUT_HDMI ? "MAI_CTL" : "PWM STA",
                     GlobalInfo->Output == OUTPUT_HDMI ? HdmiReadControl(GlobalInfo) :
-                    READ_REGISTER(GlobalInfo->Pwm, PWM_STA));
+                    GlobalInfo->Pwm != NULL ? READ_REGISTER(GlobalInfo->Pwm, PWM_STA) : 0);
     }
 }
 
@@ -1236,7 +1307,7 @@ Return Value:
             if (GlobalInfo->Output == OUTPUT_HDMI) {
                 BcmSoundLog(GlobalInfo, "    MAI_CTL %08X", HdmiReadControl(GlobalInfo));
             } else {
-                BcmSoundLog(GlobalInfo, "    PWM STA %08X", READ_REGISTER(GlobalInfo->Pwm, PWM_STA));
+                BcmSoundLog(GlobalInfo, "    PWM STA %08X", GlobalInfo->Pwm != NULL ? READ_REGISTER(GlobalInfo->Pwm, PWM_STA) : 0);
             }
         }
     }

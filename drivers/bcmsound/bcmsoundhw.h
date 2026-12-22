@@ -28,6 +28,17 @@ Abstract:
 #define BCMSOUND_EMULATED       0x00000002
 
 //
+// A BCM2712 (Raspberry Pi 5), and its D0 stepping. No jack; HDMI audio as on
+// the BCM2711 at other addresses (the peripherals are at 0x10_7C000000 and the
+// DMA controller at 0x10_00010000, which a 32-bit PeripheralBase cannot say:
+// the driver has them), fed by one of the 40-bit DMA channels (6 to 11),
+// whose control blocks have another layout. DmaChannel is that channel.
+//
+
+#define BCMSOUND_BCM2712        0x00000004
+#define BCMSOUND_BCM2712_D0     0x00000008
+
+//
 // The revision code of the board, the ARM physical address of the
 // peripherals, the DMA channel of the outputs, the channels the VideoCore
 // left to the ARM and the flags.

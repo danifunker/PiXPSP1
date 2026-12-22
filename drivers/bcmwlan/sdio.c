@@ -93,6 +93,19 @@ Environment:
 
 #define R5_ERRORS           0xCB00
 
+//
+// The configuration block of the second SDHCI controller of a BCM2712 (the
+// wireless chip's host on a Raspberry Pi 5), after the registers.
+//
+
+#define SDIO2_CFG                   0x400
+#define SDIO2_CFG_CTRL              0x00
+#define SDIO2_CFG_CTRL_TEST_EN      0x80000000
+#define SDIO2_CFG_CTRL_TEST_LEV     0x40000000
+#define SDIO2_CFG_SD_PIN_SEL        0x44
+#define SDIO2_CFG_SD_PIN_SEL_MASK   0x00000003
+#define SDIO2_CFG_SD_PIN_SEL_SD     0x00000002
+
 #define IDENT_CLOCK         400000
 #define TIMEOUT_US          1000000
 
@@ -653,6 +666,27 @@ Return Value:
     UCHAR Value;
 
     Adapter->WriteDelay = 2 * 1000000 / IDENT_CLOCK + 1;
+    if (Adapter->Bcm2712) {
+
+        //
+        // The configuration block of the BCM2712's controller, as Linux sets
+        // it for a card that is not removable (sdhci-brcmstb.c): the card
+        // detect forced to "present", and the pins as an SD card's. The
+        // firmware powered the chip and gave the pins to the controller.
+        //
+
+        PULONG Control = (PULONG)(Adapter->Registers + SDIO2_CFG + SDIO2_CFG_CTRL);
+        PULONG PinSelect = (PULONG)(Adapter->Registers + SDIO2_CFG + SDIO2_CFG_SD_PIN_SEL);
+
+        WRITE_REGISTER_ULONG(Control, (READ_REGISTER_ULONG(Control) & ~SDIO2_CFG_CTRL_TEST_LEV) |
+                                      SDIO2_CFG_CTRL_TEST_EN);
+        WRITE_REGISTER_ULONG(PinSelect, (READ_REGISTER_ULONG(PinSelect) & ~SDIO2_CFG_SD_PIN_SEL_MASK) |
+                                        SDIO2_CFG_SD_PIN_SEL_SD);
+        WlanLog(Adapter, "SDIO: BCM2712 controller, configuration %08lx, pins %08lx, capabilities %08lx, state %08lx",
+                READ_REGISTER_ULONG(Control), READ_REGISTER_ULONG(PinSelect), HostRead(Adapter, 0x40),
+                HostRead(Adapter, STATUS));
+    }
+
     HostWrite(Adapter, CONTROL0, 0);
     HostWrite(Adapter, CONTROL1, C1_SRST_HC);
     if (!HostWait(Adapter, CONTROL1, C1_SRST_HC, 0)) {

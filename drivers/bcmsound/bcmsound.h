@@ -169,6 +169,51 @@ typedef struct _DMA_CONTROL_BLOCK {
 } DMA_CONTROL_BLOCK, *PDMA_CONTROL_BLOCK;
 
 //
+// The 40-bit DMA channels of a BCM2712 (the Raspberry Pi 5): the registers
+// of a channel, which the controller has at 0x10_00010000 as the older ones
+// (channel n at n * 0x100), and its control block: eight words, read by the
+// channel from an address given shifted right by 5. Addresses are those of
+// the processor, their bits 39:32 in the low byte of the information word.
+//
+
+#define BCM2712_PERIPHERALS_HIGH        0x10
+#define BCM2712_PERIPHERALS_LOW         0x7C000000
+#define BCM2712_DMA_LOW                 0x00010000
+
+#define DMA4_CS                         0x00
+#define DMA4_CONBLK_AD                  0x04
+#define DMA4_DEBUG                      0x0C
+#define DMA4_LEN                        0x24
+
+#define DMA4_CS_ACTIVE                  0x00000001
+#define DMA4_CS_END                     0x00000002
+#define DMA4_CS_INT                     0x00000004
+#define DMA4_CS_QOS(Level)              ((Level) << 16)
+#define DMA4_CS_PANIC_QOS(Level)        ((Level) << 20)
+#define DMA4_CS_WAIT_WRITES             0x10000000
+#define DMA4_DEBUG_RESET                0x00800000
+#define DMA4_ADDRESS_SHIFT              5
+
+#define DMA4_TI_INTEN                   0x00000001
+#define DMA4_TI_WAIT_RESP               0x00000004
+#define DMA4_TI_WAIT_RD_RESP            0x00000008
+#define DMA4_TI_DEST_DREQ               0x00008000
+#define DMA4_TI_PERMAP(Peripheral)      ((Peripheral) << 9)
+#define DMA4_INFO_SIZE_128              0x00004000
+#define DMA4_INFO_INC                   0x00001000
+
+typedef struct _DMA4_CONTROL_BLOCK {
+    ULONG TransferInformation;
+    ULONG SourceAddress;
+    ULONG SourceInformation;
+    ULONG DestinationAddress;
+    ULONG DestinationInformation;
+    ULONG TransferLength;
+    ULONG NextControlBlock;
+    ULONG Reserved;
+} DMA4_CONTROL_BLOCK, *PDMA4_CONTROL_BLOCK;
+
+//
 // The VideoCore bus address of a peripheral, which the DMA controller uses.
 //
 

@@ -1,6 +1,6 @@
 @echo off
 rem PiXP update of 2026-12-22 for ARM64 on the Raspberry Pi: all of the board's memory on a Pi 5, the pool
-rem sizing of the kernel, the shutdown screen on a Pi 5.
+rem sizing of the kernel, the shutdown screen on a Pi 5, and Ethernet, HDMI sound and wireless on a Pi 5.
 rem Run as Administrator from the folder it was unpacked to, then restart.
 rem   update.cmd            installs; finds the card's first partition (the one with arcfw64.bin) by itself
 rem   update.cmd X:         the drive of that partition, if it is not found
@@ -29,6 +29,8 @@ echo Adding the catalog of the update...
 "%~dp0pixpcat.exe" verify "%~dp0arm64\ntoskrnl.exe" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\hal.dll" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\bcmeth.sys" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\bcmsound.sys" >> "%LOG%" 2>&1
+"%~dp0pixpcat.exe" verify "%~dp0arm64\bcmwlan.sys" >> "%LOG%" 2>&1
 "%~dp0pixpcat.exe" verify "%~dp0arm64\raspinet.inf" >> "%LOG%" 2>&1
 
 echo Keeping the files in use as *.before-1222 ...
@@ -44,6 +46,8 @@ if exist "%FAT%\arm64\layout.inf" (
     copy /y arm64\ntkrnlmp.exe "%FAT%\arm64\ntkrnlmp.exe" >> "%LOG%" 2>&1
     copy /y arm64\hal.dll "%FAT%\arm64\hal.dll" >> "%LOG%" 2>&1
     copy /y arm64\bcmeth.sys "%FAT%\arm64\bcmeth.sys" >> "%LOG%" 2>&1
+    copy /y arm64\bcmsound.sys "%FAT%\arm64\bcmsound.sys" >> "%LOG%" 2>&1
+    copy /y arm64\bcmwlan.sys "%FAT%\arm64\bcmwlan.sys" >> "%LOG%" 2>&1
     copy /y arm64\raspinet.inf "%FAT%\arm64\raspinet.inf" >> "%LOG%" 2>&1
 ) else (
     echo no Windows source at %FAT%\arm64 >> "%LOG%"
@@ -53,10 +57,12 @@ if exist "%S32%\dllcache\hal.dll" copy /y arm64\hal.dll "%S32%\dllcache\hal.dll"
 echo Copying the kernel and the HAL...
 copy /y arm64\ntoskrnl.exe "%S32%\ntoskrnl.exe" >> "%LOG%" 2>&1
 copy /y arm64\hal.dll "%S32%\hal.dll" >> "%LOG%" 2>&1
-echo Copying the Ethernet driver and its setup information...
+echo Copying the Ethernet, sound and wireless drivers...
 copy /y arm64\raspinet.inf "%windir%\inf\raspinet.inf" >> "%LOG%" 2>&1
 if exist "%windir%\inf\raspinet.PNF" del /f /q "%windir%\inf\raspinet.PNF" >> "%LOG%" 2>&1
 copy /y arm64\bcmeth.sys "%S32%\drivers\bcmeth.sys" >> "%LOG%" 2>&1
+copy /y arm64\bcmsound.sys "%S32%\drivers\bcmsound.sys" >> "%LOG%" 2>&1
+copy /y arm64\bcmwlan.sys "%S32%\drivers\bcmwlan.sys" >> "%LOG%" 2>&1
 echo Copying the firmware to %FAT%\ ...
 copy /y arcfw64.bin "%FAT%\arcfw64.bin" >> "%LOG%" 2>&1
 

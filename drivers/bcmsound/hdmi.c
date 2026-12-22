@@ -93,6 +93,21 @@ Abstract:
 #define VC5_PHY_OFFSET(Port)        (0xF00F00 + (Port) * 0x5000)
 #define VC5_PACKET_OFFSET(Port)     (0xF01B00 + (Port) * 0x5000)
 #define VC5_HD_OFFSET               0xF20000
+//
+// A BCM2712 (the Raspberry Pi 5): the blocks at 0x10_7C000000 and on, the
+// second port 0x5000 after the first, one HD block. The registers of the
+// core are those of the BCM2711 moved by 8 (Linux, vc6_hdmi_hdmi0_fields);
+// the PHY has no power-down of the RNG to release. The mailbox of the
+// VideoCore is at 0x13880, and says in the status of its second half (0x38)
+// whether it takes a message.
+//
+
+#define VC6_CORE_OFFSET(Port)       (0x701400 + (Port) * 0x5000)
+#define VC6_PACKET_OFFSET(Port)     (0x703800 + (Port) * 0x5000)
+#define VC6_HD_OFFSET               0x720000
+#define VC6_MAILBOX_OFFSET          0x013880
+#define VC6_MAILBOX_WRITE_STATUS    0x38
+
 #define VC4_CORE_SIZE               0x600
 #define VC5_CORE_SIZE               0x300
 #define VC5_PHY_SIZE                0x80
@@ -130,6 +145,8 @@ Abstract:
 
 typedef struct _HDMI_STATE {
     BOOLEAN Vc5;
+    BOOLEAN Vc6;
+    ULONG MailboxWriteStatus;
     ULONG Port;
     PUCHAR Core;
     PUCHAR Hd;
@@ -193,6 +210,19 @@ MapRegisters(
     return MmMapIoSpace(Address, Length, FALSE);
 }
 
+static PUCHAR
+MapRegisters2712(
+    IN ULONG Offset,
+    IN ULONG Length
+    )
+{
+    PHYSICAL_ADDRESS Address;
+
+    Address.HighPart = BCM2712_PERIPHERALS_HIGH;
+    Address.LowPart = BCM2712_PERIPHERALS_LOW + Offset;
+    return MmMapIoSpace(Address, Length, FALSE);
+}
+
 //
 // The mailbox: a property message of one tag, at PASSIVE_LEVEL (the start).
 // The display driver uses the mailbox too, but not while drivers start.
@@ -223,7 +253,7 @@ MailboxTag(
 
     Buffer[5 + Words] = 0;
     MEMORY_BARRIER();
-    for (Count = 0; (READ_REGISTER(Hdmi->Mailbox, MAILBOX_STATUS) & MAILBOX_FULL) != 0; Count += 1) {
+    for (Count = 0; (READ_REGISTER(Hdmi->Mailbox, Hdmi->MailboxWriteStatus) & MAILBOX_FULL) != 0; Count += 1) {
         if (Count > 100000) {
             return FALSE;
         }
@@ -465,7 +495,7 @@ HdmiFree(
             MmUnmapIoSpace(Hdmi->Packet, VC5_PACKET_SIZE);
         }
 
-        if (Hdmi->Phy != NULL) {
+        if (Hdmi->Phy != NULL && !Hdmi->Vc6) {
             MmUnmapIoSpace(Hdmi->Phy, VC5_PHY_SIZE);
         }
     }
@@ -572,8 +602,11 @@ Return Value:
     }
 
     RtlZeroMemory(Hdmi, sizeof(HDMI_STATE));
-    Hdmi->Vc5 = (GlobalInfo->Hardware.Flags & BCMSOUND_BCM2711) != 0;
-    Hdmi->Mailbox = MapRegisters(Base + MAILBOX_OFFSET, MAILBOX_SIZE);
+    Hdmi->Vc6 = (GlobalInfo->Hardware.Flags & BCMSOUND_BCM2712) != 0;
+    Hdmi->Vc5 = Hdmi->Vc6 || (GlobalInfo->Hardware.Flags & BCMSOUND_BCM2711) != 0;
+    Hdmi->MailboxWriteStatus = Hdmi->Vc6 ? VC6_MAILBOX_WRITE_STATUS : MAILBOX_STATUS;
+    Hdmi->Mailbox = Hdmi->Vc6 ? MapRegisters2712(VC6_MAILBOX_OFFSET, MAILBOX_SIZE) :
+                                MapRegisters(Base + MAILBOX_OFFSET, MAILBOX_SIZE);
     RtlZeroMemory(&Description, sizeof(Description));
     Description.Version = DEVICE_DESCRIPTION_VERSION;
     Description.Master = TRUE;
@@ -656,7 +689,43 @@ Return Value:
         return FALSE;
     }
 
-    if (Hdmi->Vc5) {
+    if (Hdmi->Vc6) {
+        BOOLEAN D0 = (GlobalInfo->Hardware.Flags & BCMSOUND_BCM2712_D0) != 0;
+
+        Hdmi->Core = MapRegisters2712(VC6_CORE_OFFSET(Hdmi->Port), VC5_CORE_SIZE);
+        Hdmi->Hd = MapRegisters2712(VC6_HD_OFFSET, HD_SIZE);
+        Hdmi->Packet = MapRegisters2712(VC6_PACKET_OFFSET(Hdmi->Port), VC5_PACKET_SIZE);
+        Hdmi->Phy = Hdmi->Core;
+        Hdmi->MaiCtl = Hdmi->Port == 0 ? 0x10 : 0x30;
+        Hdmi->MaiThr = Hdmi->MaiCtl + 0x04;
+        Hdmi->MaiFmt = Hdmi->MaiCtl + 0x08;
+        Hdmi->MaiData = Hdmi->MaiCtl + 0x0C;
+        Hdmi->MaiSmp = Hdmi->MaiCtl + 0x10;
+        Hdmi->ChannelMap = 0xA4;
+        Hdmi->MaiConfig = 0xA8;
+        Hdmi->AudioPacket = 0xC0;
+        Hdmi->RamConfig = 0xC4;
+        Hdmi->RamStatus = 0xCC;
+        Hdmi->Crp = 0xD0;
+        Hdmi->Cts0 = 0xD4;
+        Hdmi->Cts1 = 0xD8;
+        Hdmi->Scheduler = 0xE8;
+        Hdmi->PhyControl = 0;
+        Hdmi->PhyRngBit = 0;
+
+        //
+        // The thresholds of the FIFO, whose fields the D0 stepping moved
+        // (as Circle sets them), and the request line of the port: 10 and
+        // 17, on a D0 12 and 13 (the device trees of Linux).
+        //
+
+        Hdmi->ThresholdValue = D0 ? (0x10 << 23) | (0x10 << 15) | (0x1C << 7) | 0x1C : 0x10101010;
+        Hdmi->ChannelMapValue = 0x10;
+        Hdmi->AudioClock = 108000000;
+        Hdmi->PixelClock = MailboxClockRate(Hdmi, CLOCK_PIXEL_BVB);
+        Hdmi->Dreq = D0 ? (Hdmi->Port == 0 ? 12 : 13) : (Hdmi->Port == 0 ? 10 : 17);
+        Hdmi->FifoBus = BCM2712_PERIPHERALS_LOW + VC6_HD_OFFSET + Hdmi->MaiData;
+    } else if (Hdmi->Vc5) {
         Hdmi->Core = MapRegisters(Base + VC5_CORE_OFFSET(Hdmi->Port), VC5_CORE_SIZE);
         Hdmi->Hd = MapRegisters(Base + VC5_HD_OFFSET, HD_SIZE);
         Hdmi->Packet = MapRegisters(Base + VC5_PACKET_OFFSET(Hdmi->Port), VC5_PACKET_SIZE);
@@ -983,7 +1052,10 @@ Return Value:
 {
     PHDMI_STATE Hdmi = GlobalInfo->Hdmi;
 
-    WRITE_REGISTER(Hdmi->Phy, Hdmi->PhyControl, READ_REGISTER(Hdmi->Phy, Hdmi->PhyControl) & ~Hdmi->PhyRngBit);
+    if (Hdmi->PhyRngBit != 0) {
+        WRITE_REGISTER(Hdmi->Phy, Hdmi->PhyControl, READ_REGISTER(Hdmi->Phy, Hdmi->PhyControl) & ~Hdmi->PhyRngBit);
+    }
+
     WRITE_REGISTER(Hdmi->Hd, Hdmi->MaiCtl, MAI_CTL_CHNUM(2) | MAI_CTL_WHOLSMP | MAI_CTL_CHALIGN | MAI_CTL_ENABLE);
 }
 
@@ -995,7 +1067,10 @@ HdmiStop(
     PHDMI_STATE Hdmi = GlobalInfo->Hdmi;
 
     WRITE_REGISTER(Hdmi->Hd, Hdmi->MaiCtl, MAI_CTL_DLATE | MAI_CTL_ERRORE | MAI_CTL_ERRORF);
-    WRITE_REGISTER(Hdmi->Phy, Hdmi->PhyControl, READ_REGISTER(Hdmi->Phy, Hdmi->PhyControl) | Hdmi->PhyRngBit);
+    if (Hdmi->PhyRngBit != 0) {
+        WRITE_REGISTER(Hdmi->Phy, Hdmi->PhyControl, READ_REGISTER(Hdmi->Phy, Hdmi->PhyControl) | Hdmi->PhyRngBit);
+    }
+
     WRITE_REGISTER(Hdmi->Core, Hdmi->RamConfig, READ_REGISTER(Hdmi->Core, Hdmi->RamConfig) & ~RAM_PACKET_AUDIO);
     WRITE_REGISTER(Hdmi->Hd, Hdmi->MaiCtl, MAI_CTL_RESET);
     WRITE_REGISTER(Hdmi->Hd, Hdmi->MaiCtl, MAI_CTL_ERRORF);

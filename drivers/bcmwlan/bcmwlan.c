@@ -418,6 +418,7 @@ typedef struct _WLAN_HARDWARE {
     ULONG InterruptVector;
     ULONG InterruptLevel;
     ULONG MemoryBase;
+    ULONG MemoryBaseHigh;
     ULONG MemoryLength;
     ULONG BoardRevision;
     ULONG BaseClock;
@@ -477,6 +478,7 @@ WlanSaveHardware(
             Hardware->Found = TRUE;
         } else if (Partial->Type == CmResourceTypeMemory) {
             Hardware->MemoryBase = Partial->u.Memory.Start.LowPart;
+            Hardware->MemoryBaseHigh = Partial->u.Memory.Start.HighPart;
             Hardware->MemoryLength = Partial->u.Memory.Length;
         } else if (Partial->Type == CmResourceTypeDeviceSpecific && Index == List->Count - 1 &&
                    Partial->u.DeviceSpecificData.DataSize >= sizeof(CM_BCMWLAN_DEVICE_DATA)) {
@@ -1251,6 +1253,8 @@ Return Value:
     }
 
     Adapter->RegistersPhysical = Hardware.MemoryBase;
+    Adapter->RegistersPhysicalHigh = Hardware.MemoryBaseHigh;
+    Adapter->Bcm2712 = (BOOLEAN)(Hardware.MemoryBaseHigh != 0);
     Adapter->RegistersLength = Hardware.MemoryLength;
     Adapter->InterruptVector = Hardware.InterruptVector;
     Adapter->InterruptLevel = Hardware.InterruptLevel;
@@ -1274,7 +1278,7 @@ Return Value:
     }
 
     NdisMSetAttributes(MiniportAdapterHandle, (NDIS_HANDLE)Adapter, FALSE, NdisInterfaceInternal);
-    NdisSetPhysicalAddressHigh(Physical, 0);
+    NdisSetPhysicalAddressHigh(Physical, Adapter->RegistersPhysicalHigh);
     NdisSetPhysicalAddressLow(Physical, Adapter->RegistersPhysical);
     Status = NdisMMapIoSpace((PVOID *)&Adapter->Registers, MiniportAdapterHandle, Physical,
                              Adapter->RegistersLength);
@@ -1296,7 +1300,13 @@ Return Value:
     }
 
     NdisMoveMemory(Adapter->CurrentAddress, Adapter->PermanentAddress, ETH_LENGTH_OF_ADDRESS);
-    Status = NdisMRegisterInterrupt(&Adapter->Interrupt, MiniportAdapterHandle, Adapter->InterruptVector,
+    //
+    // (A Pi 5's controller interrupts on a line the HAL has no vector for:
+    // not asked for, the chip is polled.)
+    //
+
+    Status = Adapter->Bcm2712 ? NDIS_STATUS_NOT_SUPPORTED :
+             NdisMRegisterInterrupt(&Adapter->Interrupt, MiniportAdapterHandle, Adapter->InterruptVector,
                                     Adapter->InterruptLevel, TRUE, TRUE, NdisInterruptLevelSensitive);
     if (Status == NDIS_STATUS_SUCCESS) {
         Adapter->InterruptConnected = TRUE;

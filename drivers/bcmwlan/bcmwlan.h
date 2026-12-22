@@ -87,6 +87,15 @@ typedef struct _WLAN_ADAPTER {
 
     PUCHAR Registers;
     ULONG RegistersPhysical;
+
+    //
+    // A Raspberry Pi 5: the host is the second SDHCI controller of the
+    // BCM2712, above 4 GB (the high part of its address), with a
+    // configuration block 0x400 after its registers; no interrupt.
+    //
+
+    ULONG RegistersPhysicalHigh;
+    BOOLEAN Bcm2712;
     ULONG RegistersLength;
     ULONG InterruptVector;
     ULONG InterruptLevel;

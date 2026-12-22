@@ -636,6 +636,101 @@ FwAddWlan (
     Link(&ArcBusNode, &ArcWlanNode);
 }
 
+#ifdef _ARM64_
+
+//
+// The wireless chip of a Raspberry Pi 5: the same CYW43455, on the second
+// SDHCI controller of the BCM2712 (SDIO2, 0x10_01100000, with its
+// configuration block 0x400 after it), base clock 200 MHz. The boot firmware
+// does not use it, so what Linux takes from the board's device tree is done
+// here: GPIO 28 (WL_ON) made an output and driven high, which powers the
+// chip, and GPIO 30 to 35 given to the controller (function "sd2"), the
+// command and data lines pulled up. The pin controller is at 0x10_7D504100
+// and its layout is the stepping's (Linux, pinctrl-bcm2712.c): a pin has a
+// nibble of a function register and two bits of a pull register. The GPIO
+// block is at 0x10_7D508500 (ODEN, DATA, IODIR of bank 0).
+//
+// The controller interrupts on shared peripheral interrupt 274, which the HAL
+// has no vector for: the miniport polls the chip, as it does without an
+// interrupt on any board. It is described on every Pi 5 (the Model B has the
+// chip); a board without it fails the miniport's start, which says so.
+//
+
+#define PI5_PINCTRL             (FW_PI5_IO + 0x1504100)
+#define PI5_GIO                 (FW_PI5_IO + 0x1508500)
+#define PI5_GIO_DATA            0x04
+#define PI5_GIO_IODIR           0x08
+#define PI5_WL_ON               28
+#define PI5_SDIO2               0x1001100000ui64
+#define PI5_SDIO2_SIZE          0x600
+#define PI5_SDIO2_VECTOR        (32 + 274)
+#define PI5_SDIO2_CLOCK         200000000
+#define PI5_PULL_UP             2
+
+static VOID
+FwPi5Pin (
+    IN ULONG MuxRegister,
+    IN ULONG MuxNibble,
+    IN ULONG Function,
+    IN ULONG PullRegister,
+    IN ULONG PullField,
+    IN ULONG Pull
+    )
+{
+    volatile ULONG *Mux = (volatile ULONG *)(PI5_PINCTRL + MuxRegister * 4);
+    volatile ULONG *Pad = (volatile ULONG *)(PI5_PINCTRL + PullRegister * 4);
+
+    *Pad = (*Pad & ~(3UL << (PullField * 2))) | (Pull << (PullField * 2));
+    *Mux = (*Mux & ~(0xFUL << (MuxNibble * 4))) | (Function << (MuxNibble * 4));
+}
+
+static VOID
+FwAddWlanPi5 (
+    VOID
+    )
+{
+    ULONG Stepping = *(volatile ULONG *)0x1001504004ui64;
+    BOOLEAN D0 = (BOOLEAN)((Stepping >> 16) == 0x2712 && (Stepping & 0xFF) >= 0x30);
+    volatile ULONG *Gio = (volatile ULONG *)PI5_GIO;
+    ULONG Pin;
+
+    if (D0) {
+        FwPi5Pin(2, 4, 0, 5, 10, 0);                // GPIO 28: a GPIO
+        FwPi5Pin(2, 6, 1, 5, 12, 0);                // GPIO 30: the clock
+        FwPi5Pin(2, 7, 1, 5, 13, PI5_PULL_UP);      // GPIO 31: the command line
+        FwPi5Pin(3, 0, 1, 5, 14, PI5_PULL_UP);      // GPIO 32 to 35: the data lines
+        for (Pin = 33; Pin <= 35; Pin += 1) {
+            FwPi5Pin(3, Pin - 32, 1, 6, Pin - 33, PI5_PULL_UP);
+        }
+    } else {
+        FwPi5Pin(3, 4, 0, 9, 5, 0);
+        FwPi5Pin(3, 6, 4, 9, 7, 0);
+        FwPi5Pin(3, 7, 4, 9, 8, PI5_PULL_UP);
+        for (Pin = 32; Pin <= 35; Pin += 1) {
+
+            //
+            // (The function is the fourth choice of pins 32 and 34 and the
+            // third of pins 33 and 35 on this stepping.)
+            //
+
+            FwPi5Pin(4, Pin - 32, (Pin & 1) ? 3 : 4, 9, Pin - 23, PI5_PULL_UP);
+        }
+    }
+
+    Gio[PI5_GIO_DATA / 4] |= 1UL << PI5_WL_ON;
+    Gio[PI5_GIO_IODIR / 4] &= ~(1UL << PI5_WL_ON);
+    Gio[PI5_GIO_DATA / 4] |= 1UL << PI5_WL_ON;
+
+    FwAddWlan(PI5_SDIO2_CLOCK);
+    ArcWlanData.List.PartialDescriptors[0].u.Interrupt.Vector = PI5_SDIO2_VECTOR;
+    ArcWlanData.List.PartialDescriptors[1].u.Memory.Start.QuadPart = PI5_SDIO2;
+    ArcWlanData.List.PartialDescriptors[1].u.Memory.Length = PI5_SDIO2_SIZE;
+    FwPrint("Pi 5: wireless chip powered (GPIO %08lx, direction %08lx), SDIO2 pins set for stepping %s\r\n",
+            Gio[PI5_GIO_DATA / 4], Gio[PI5_GIO_IODIR / 4], D0 ? "D0" : "C1");
+}
+
+#endif
+
 //
 // The sound hardware, an audio controller of the internal bus (bcmsoundhw.h):
 // the DMA channel that feeds the 3.5 mm jack (the PWM) or HDMI, its interrupt
@@ -677,6 +772,24 @@ FwAddAudio (
     }
 
     Mask = MailboxGetDmaChannels();
+#ifdef _ARM64_
+    if (FwBcm2712) {
+
+        //
+        // A Raspberry Pi 5: HDMI audio is fed by one of the 40-bit DMA
+        // channels, 6 to 11 (11 is the VideoCore's, Linux leaves 6 to 10 to
+        // the ARM): 10, or the highest of them the VideoCore says is free.
+        // Channel n interrupts on shared peripheral interrupt 80 + n.
+        //
+
+        Channel = 10;
+        if ((Mask & 0x07C0) != 0 && (Mask & (1 << Channel)) == 0) {
+            for (Channel = 9; (Mask & (1 << Channel)) == 0; Channel -= 1) {
+            }
+        }
+    } else
+#endif
+    {
     if (Mask == 0) {
         Mask = AUDIO_DMA_MASK;
     }
@@ -689,6 +802,7 @@ FwAddAudio (
         if (Channel == 0) {
             return;
         }
+    }
     }
 
     ArcAudioData.List.Version = ARC_VERSION;
@@ -710,6 +824,26 @@ FwAddAudio (
     ArcAudioData.AudioData.Flags = (FwBcm2711 ? BCMSOUND_BCM2711 : 0) |
                                    (MailboxGetFirmwareRevision() < AUDIO_REAL_FIRMWARE ?
                                     BCMSOUND_EMULATED : 0);
+#ifdef _ARM64_
+    if (FwBcm2712) {
+
+        //
+        // The stepping of the chip (0x2712 in the high half of the word,
+        // 0x21 for C1 and 0x30 for D0 in its low byte), which moved the
+        // request lines and the FIFO thresholds of HDMI audio.
+        //
+
+        ULONG Stepping = *(volatile ULONG *)0x1001504004ui64;
+
+        Partial[0].u.Interrupt.Vector = 32 + 80 + Channel;
+        ArcAudioData.AudioData.PeripheralBase = 0x7C000000;
+        ArcAudioData.AudioData.Flags |= BCMSOUND_BCM2712;
+        if ((Stepping >> 16) == 0x2712 && (Stepping & 0xFF) >= 0x30) {
+            ArcAudioData.AudioData.Flags |= BCMSOUND_BCM2712_D0;
+        }
+        FwPrint("Pi 5: audio on DMA channel %lu (mask %04lx), stepping %08lx\r\n", Channel, Mask, Stepping);
+    }
+#endif
 
     SetComponent(&ArcAudioNode, ControllerClass, AudioController, 0);
     SetIdentifier(&ArcAudioNode, BCMSOUND_ID);
@@ -752,7 +886,8 @@ FwAddGenet (
 // the HAL does not route yet, and the miniport polls (GAPS.md).
 //
 // The station address is the VideoCore's; where it gives none, the
-// local-mac-address the boot firmware wrote into the device tree.
+// local-mac-address the boot firmware wrote into the Ethernet node of the
+// device tree (the wireless node has one of its own).
 //
 
 #define RP1_GEM                 0x100000
@@ -779,6 +914,7 @@ FwTreeMacAddress (
 {
     PUCHAR Tree = (PUCHAR)FwDeviceTree;
     PUCHAR Structure, Strings, End;
+    PCHAR Node = "";
     ULONG Total, Token, Length;
 
 #define TREE_LONG(p) (((ULONG)(p)[0] << 24) | ((ULONG)(p)[1] << 16) | ((ULONG)(p)[2] << 8) | (p)[3])
@@ -797,6 +933,7 @@ FwTreeMacAddress (
         Token = TREE_LONG(Structure);
         Structure += 4;
         if (Token == 1) {
+            Node = (PCHAR)Structure;
             while (Structure < End && *Structure != 0) {
                 Structure += 1;
             }
@@ -809,7 +946,8 @@ FwTreeMacAddress (
             if (Length > Total || Structure + 8 + Length > End || TREE_LONG(Structure + 4) >= Total) {
                 break;
             }
-            if (Length == 6 && strcmp((PCHAR)Strings + TREE_LONG(Structure + 4), "local-mac-address") == 0 &&
+            if (Length == 6 && strncmp(Node, "ethernet", 8) == 0 &&
+                strcmp((PCHAR)Strings + TREE_LONG(Structure + 4), "local-mac-address") == 0 &&
                 (Structure[8] | Structure[9] | Structure[10] | Structure[11] | Structure[12] | Structure[13]) != 0) {
                 memcpy(Address, Structure + 8, 6);
                 return TRUE;
@@ -1071,11 +1209,12 @@ FwBuildConfigurationTree(
     }
     if (!FwBcm2712) {
         FwAddGenet();
-        FwAddAudio();
     }
+    FwAddAudio();
 #ifdef _ARM64_
     if (FwBcm2712) {
         FwAddGem();
+        FwAddWlanPi5();
     }
 #endif
 

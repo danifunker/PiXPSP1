@@ -4250,6 +4250,20 @@ Update, same day: fixed on the way to the product key page.
   emulator's PHY is not the Broadcom one: the RGMII delays and the lamps are written for that only; the
   PHY reset pin; the clock change with the speed, which the RP1 is said to do by itself); 10 and 100 Mbit;
   throughput.
+- **Pi 5 HDMI sound and wireless (2026-12-22), written without a machine to try them on.** *Sound*:
+  bcmsound.sys drives HDMI audio of the BCM2712 as it does the BCM2711's (the registers of the core are
+  moved by 8, `hdmi.c`), fed by a 40-bit DMA channel (10, interrupt 80 + channel), whose control blocks
+  have another layout (`output.c`, as Circle's dma4channel sets them); request lines and FIFO thresholds
+  of the D0 stepping from Linux's device tree and Circle. No jack on the board. *Wireless*: bcmwlan.sys on
+  the second SDHCI controller of the BCM2712; the firmware makes GPIO 28 (WL_ON) an output and high and
+  gives GPIO 30 to 35 to the controller (pin controller layouts of C1 and D0 from Linux), the driver
+  forces the controller's card detect; no interrupt (SPI 274 has no vector in the HAL), the chip is
+  polled. The signalling voltage is not switched (Linux asks the chip for 1.8 V signalling there). In the
+  emulator both drivers start: the sound driver on its silent output, the wireless one as far as CMD5
+  with no card. *To be seen on a board*: everything else; `debug_sound=1` and `debug_wifi=1` in config.txt
+  give C:\SOUND.LOG and C:\WLAN.LOG. The Pi 4 emulator of the rig has no Ethernet controller and no
+  wireless chip, so the Pi 4 paths of bcmeth and bcmwlan were not run again after these changes (the
+  sound driver was: unchanged there).
 - Office 2003 installs (2026-12-19, card 31 in the rig, the install without the recovery notice): the key passes
   SKURED, Typical into D:\Program Files (x86)\Microsoft Office, "Microsoft Office 2003 Setup has completed
   successfully" (MsiInstaller 11707).
