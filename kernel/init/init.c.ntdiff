@@ -7,6 +7,20 @@
 +            HalDisplayString((PUCHAR)"Pi 5 NT: " Message "\n"); \
 +        }
 +        PI5_PHASE0("HAL returned")
++        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b && Options) {
++            extern BOOLEAN KiPi5TraceReset;
++            PCHAR Token = Options;
++            while (*Token) {
++                if (!strncmp(Token, "PI5TRACE", 8) && (!Token[8] || Token[8] == ' ')) {
++                    KiPi5TraceReset = TRUE;
++                    PI5_PHASE0("PI5TRACE active, stop on bugcheck")
++                    break;
++                }
++                Token = strchr(Token, ' ');
++                if (!Token) break;
++                Token++;
++            }
++        }
 +#endif
 =1 799 160
 +#if defined(_ARM64_)

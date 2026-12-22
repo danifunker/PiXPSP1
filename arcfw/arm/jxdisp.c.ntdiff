@@ -267,6 +267,13 @@
 +                Message[SizeIndex + 3], Message[SizeIndex + 4], Message[DepthIndex + 3],
 +                VideoData.BytesPerScanLine, Message[OrderIndex + 3],
 +                VideoData.FrameBase, VideoData.FrameSize);
++#ifdef _ARM64_
++        if (FwPi5RetainedFrame(Width, Height, VideoData.BytesPerScanLine,
++                               VideoData.FrameSize)) {
++            FwPrint("Pi 5: original framebuffer layout retained\r\n");
++            return EINVAL;
++        }
++#endif
 +        if (Width != Message[SizeIndex + 3] || Height != Message[SizeIndex + 4]) {
 +            FwPrint("Pi 5: firmware changed the requested %lux%lu framebuffer\r\n", Width, Height);
 +        }

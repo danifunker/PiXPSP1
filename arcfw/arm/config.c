@@ -1286,6 +1286,7 @@ FwConfigValue (
 
 #ifdef _ARM64_
 static ULONG FwConfigWidth, FwConfigHeight;
+static ULONG FwInitialWidth, FwInitialHeight;
 
 static ULONG
 FwDisplayDimension(PCHAR Value)
@@ -1307,6 +1308,14 @@ FwDisplayDimension(PCHAR Value)
 VOID
 FwPi5DisplaySize(PULONG Width, PULONG Height)
 {
+    if (FwInitialWidth && FwInitialHeight) {
+        // A second GET_PHYSICAL_SIZE can echo the failed request.
+        *Width = FwInitialWidth;
+        *Height = FwInitialHeight;
+        return;
+    }
+    FwInitialWidth = *Width;
+    FwInitialHeight = *Height;
     FwPrint("Pi 5: firmware %lux%lu, config.txt framebuffer %lux%lu\r\n",
             *Width, *Height, FwConfigWidth, FwConfigHeight);
     if (FwConfigWidth >= 640 && FwConfigHeight >= 480) {
@@ -1315,9 +1324,19 @@ FwPi5DisplaySize(PULONG Width, PULONG Height)
     }
 }
 
+BOOLEAN
+FwPi5RetainedFrame(ULONG Width, ULONG Height, ULONG Pitch, ULONG Size)
+{
+    // A padded scanline alone is valid. Check the entire original layout.
+    return Width < FwInitialWidth && Height <= FwInitialHeight &&
+           Pitch == FwInitialWidth * 4 && Pitch != 0 &&
+           Size / Pitch == FwInitialHeight && Size % Pitch == 0;
+}
+
 VOID
 FwInitializePi5Display(VOID)
 {
+    FwInitialWidth = FwInitialHeight = 0;
     FwCrashDumpRequested();
     DisplayOutput = DisplayBootInitialize() == ESUCCESS;
     if (!DisplayOutput && FwConfigWidth && FwConfigHeight) {

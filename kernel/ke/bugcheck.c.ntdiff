@@ -4,4 +4,26 @@
 +#elif defined(_ARM_) || defined(_ARM64_)
 +
 +#define PROGRAM_COUNTER(_trapframe) ((_trapframe)->Pc)
-=1 56 1854
+=1 56 429
++#if defined(_ARM64_)
++BOOLEAN KiPi5TraceReset;
++#endif
++
+=1 485 57
++#if defined(_ARM64_)
++    if (KiPi5TraceReset) {
++        CHAR Text[160];
++        sprintf(Text, "Pi 5 NT: STOP %08lx %p %p %p %p\n",
++                BugCheckCode, (PVOID)BugCheckParameter1, (PVOID)BugCheckParameter2,
++                (PVOID)BugCheckParameter3, (PVOID)BugCheckParameter4);
++        HalDisplayString((PUCHAR)Text);
++    }
++#endif
+=1 542 773
++#if defined(_ARM64_)
++    // Preserve the usual dump path, then keep the stop screen for diagnosis.
++    if (KiPi5TraceReset) {
++        Reboot = FALSE;
++    }
++#endif
+=1 1315 595

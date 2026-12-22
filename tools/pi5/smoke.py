@@ -139,12 +139,13 @@ class Host:
 
 
 class Boot:
-    def __init__(self, firmware, disk, rp1):
+    def __init__(self, firmware, disk, rp1, retain_frame=False):
         self.disk = disk
         self.capacity = disk.seek(0, 2) // (512 * 1024)
         self.ticks = self.irq = self.reads = self.words = self.blocks = 0
         self.loader_frame = None
-        self.width, self.height = 800, 600
+        self.retain_frame = retain_frame
+        self.width, self.height = (1920, 1080) if retain_frame else (800, 600)
         self.requested_size = None
         self.gic = False
         self.serial_line = ""
@@ -278,10 +279,13 @@ class Boot:
             if tag == 0x48003:
                 self.width, self.height = self.read(pos + 12), self.read(pos + 16)
                 self.requested_size = f"{self.width}x{self.height}"
-                if FRAME + self.width * self.height * 4 > RAM_SIZE:
+                # On hardware the size tags can echo the request while the
+                # allocation and scanline pitch still describe the boot mode.
+                w, h = (1920, 1080) if self.retain_frame else (self.width, self.height)
+                if FRAME + w * h * 4 > RAM_SIZE:
                     raise RuntimeError("framebuffer exceeds simulated memory")
-                replies[0x40001] = [0xC0000000 | FRAME, self.width * self.height * 4]
-                replies[0x40008] = [self.width * 4]
+                replies[0x40001] = [0xC0000000 | FRAME, w * h * 4]
+                replies[0x40008] = [w * 4]
             elif tag == 0x48004 and (self.read(pos + 12), self.read(pos + 16)) != (
                 self.width,
                 self.height,
@@ -438,9 +442,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--expect-size", help="expected ARC framebuffer request, e.g. 1280x1024"
     )
+    parser.add_argument(
+        "--retain-frame", action="store_true", help="keep the original 1080p pitch and allocation"
+    )
     args = parser.parse_args()
     with args.image.open("rb") as stream:
-        run = Boot(args.firmware.read_bytes(), stream, args.rp1)
+        run = Boot(args.firmware.read_bytes(), stream, args.rp1, args.retain_frame)
         try:
             run.run()
             if args.expect_size and run.requested_size != args.expect_size:

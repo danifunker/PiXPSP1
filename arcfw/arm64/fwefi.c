@@ -1508,7 +1508,8 @@ Routine Description:
     }
 
     Key->ScanCode = SCAN_NULL;
-    Key->UnicodeChar = Byte;
+    // ARC keyboards send LF for Enter. The EFI loader expects CR.
+    Key->UnicodeChar = (Byte == '\n') ? '\r' : Byte;
 
     if (Byte == ASCII_ESC) {
         if (!FwEfiNextByte(&Byte)) {

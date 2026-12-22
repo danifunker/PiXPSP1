@@ -1,0 +1,30 @@
+#ntdiff nt/base/ntos/ps/psdelete.c
+#sha256 5beada9b740aa71fab2d52b2bc0a8f107920813465c3d48163e3be87eadaa87b
+=1 1 288
++#if defined(_ARM64_)
++// Capture the requested status before the critical break can stop the
++// machine. The target's stored exit status may not have been set yet.
++static VOID
++PspTraceCriticalTermination(PEPROCESS Target, NTSTATUS Status, PCSTR Routine)
++{
++    if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) {
++        PEPROCESS Caller = PsGetCurrentProcess();
++        CHAR Text[192];
++
++        sprintf(Text, "Pi 5 NT: %s target=%.16s pid=%p status=%08lx caller=%.16s pid=%p\n",
++                Routine, Target->ImageFileName, Target->UniqueProcessId,
++                (ULONG)Status, Caller->ImageFileName, Caller->UniqueProcessId);
++        HalDisplayString((PUCHAR)Text);
++    }
++}
++#endif
++
+=1 289 57
++#if defined(_ARM64_)
++        PspTraceCriticalTermination(Process, ExitStatus, "NtTerminateProcess");
++#endif
+=1 346 113
++#if defined(_ARM64_)
++      PspTraceCriticalTermination(Process, ExitStatus, "PspTerminateProcess");
++#endif
+=1 459 1730

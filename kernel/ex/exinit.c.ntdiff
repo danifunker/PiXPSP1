@@ -86,6 +86,20 @@
 =1 1332 1 4
 +    }
 +
++#if defined(_ARM64_)
++    {
++        extern BOOLEAN KiPi5TraceReset;
++        if (KiPi5TraceReset) {
++            CHAR Text[128];
++            PEPROCESS Caller = PsGetCurrentProcess();
++            sprintf(Text, "Pi 5 NT: NtShutdownSystem request=%s caller=%.16s pid=%p\n",
++                    Action == ShutdownReboot ? "reboot" :
++                    (Action == ShutdownPowerOff ? "poweroff" : "shutdown"),
++                    Caller->ImageFileName, Caller->UniqueProcessId);
++            HalDisplayString((PUCHAR)Text);
++        }
++    }
++#endif
 +    return NtSetSystemPowerState (SystemAction,
 +                                  PowerSystemSleeping3,
 +                                  POWER_ACTION_OVERRIDE_APPS |
