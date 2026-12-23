@@ -394,6 +394,54 @@ Routine Description:
 }
 
 
+static
+ULONG
+HalpPciIoRegisters (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function
+    )
+
+/*++
+
+Routine Description:
+
+    Says which base address registers of a function are for I/O: a bit for
+    each of the six (two of a bridge), by what they hold.
+
+--*/
+
+{
+    UCHAR Header = 0;
+    ULONG Registers;
+    ULONG Index;
+    ULONG Raw;
+    ULONG Set = 0;
+
+    HalpPciReadConfig(Bus, Device, Function, &Header, 0x0E, 1);
+    Header &= ~PCI_MULTIFUNCTION;
+    if (Header == PCI_BRIDGE_TYPE) {
+        Registers = 2;
+    } else if (Header == PCI_DEVICE_TYPE) {
+        Registers = 6;
+    } else {
+        return 0;
+    }
+
+    for (Index = 0; Index < Registers; Index += 1) {
+        Raw = 0;
+        HalpPciReadConfig(Bus, Device, Function, &Raw, 0x10 + Index * 4, sizeof(Raw));
+        if ((Raw & PCI_ADDRESS_IO_SPACE) != 0) {
+            Set |= 1 << Index;
+        } else if ((Raw & PCI_ADDRESS_MEMORY_TYPE_MASK) == PCI_TYPE_64BIT) {
+            Index += 1;
+        }
+    }
+
+    return Set;
+}
+
+
 BOOLEAN
 HalpPciWithoutIo (
     VOID
@@ -621,7 +669,7 @@ Return Value:
         return 0;
     }
 
-    if (HalpVmwareTrace && (Offset <= 4) && (Offset + Length >= 6)) {
+    if (HalpVmwareTrace && (BusNumber != 0) && (Offset <= 4) && (Offset + Length >= 6)) {
         static ULONG Written;
 
         if (Written < 48) {
@@ -632,6 +680,51 @@ Return Value:
                     (ULONG)Slot.u.bits.FunctionNumber, *(USHORT UNALIGNED *)((PUCHAR)Buffer + 4 - Offset));
             HalpSerialOutput(Text);
         }
+    }
+
+    //
+    // On a machine without I/O space a function's I/O stays as the
+    // firmware left it and off: a write does not reach an I/O base address
+    // register (they read as absent, HalpPciHideIo, and the PCI driver,
+    // which sizes a function by writing its registers and putting back
+    // what it read, put zero into them), and does not set the I/O bit of
+    // the command register. With several functions' I/O at port 0 and
+    // enabled the virtual machine itself gave up (VMware Fusion: an
+    // unrecoverable error in its I/O space, 2026-12-23).
+    //
+
+    if (HalpPciWithoutIo() && (Offset < 0x28) && (Length <= 256)) {
+        UCHAR Copy[256];
+        ULONG Hidden = HalpPciIoRegisters(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber);
+        ULONG At;
+        ULONG Start;
+
+        RtlCopyMemory(Copy, Buffer, Length);
+        if ((Offset <= 4) && (Offset + Length > 4)) {
+            Copy[4 - Offset] &= ~PCI_ENABLE_IO_SPACE;
+        }
+
+        for (At = 0; At < Length; ) {
+            ULONG Register = Offset + At;
+
+            if ((Register >= 0x10) && (Register < 0x28) && ((Hidden & (1 << ((Register - 0x10) / 4))) != 0)) {
+                At += 1;
+                continue;
+            }
+
+            Start = At;
+            while ((At < Length) &&
+                   !((Offset + At >= 0x10) && (Offset + At < 0x28) &&
+                     ((Hidden & (1 << ((Offset + At - 0x10) / 4))) != 0))) {
+
+                At += 1;
+            }
+
+            HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber, Copy + Start,
+                               Offset + Start, At - Start);
+        }
+
+        return Length;
     }
 
     return HalpPciWriteConfig(BusNumber,
@@ -1002,6 +1095,13 @@ Routine Description:
                     }
 
                     continue;
+                }
+
+                if ((Config.Command & PCI_ENABLE_IO_SPACE) != 0) {
+                    USHORT Command = Config.Command & ~PCI_ENABLE_IO_SPACE;
+
+                    HalpPciWriteConfig(Bus, Device, Function, &Command, FIELD_OFFSET(PCI_COMMON_CONFIG, Command),
+                                       sizeof(Command));
                 }
 
                 if (((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_BRIDGE_TYPE) &&
