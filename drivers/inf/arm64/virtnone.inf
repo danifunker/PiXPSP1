@@ -4,13 +4,19 @@
 ; Hardware wizard came up at every logon of an administrator and held back every other installation
 ; until it was closed. Here it is installed with no driver, as machine.inf installs the devices that
 ; need none. A driver for VirtIO is not written: GAPS.md.
+;
+; The same for the VirtIO devices a virtual machine of UTM has beside those this system drives: the serial
+; device of its guest agent (clipboard, "PCI Simple Communications Controller" in Device Manager), the
+; source of random numbers and the memory balloon ("PCI Device"), and the VirtIO half of its display card
+; ("Video Controller"; the picture is the frame buffer the firmware set up). They stood under "Other
+; devices" with a yellow mark (the user, 2026-12-23).
 
 [Version]
 Signature="$Windows NT$"
 Class=System
 ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
 Provider=%Provider%
-DriverVer=12/11/2026,5.1.2600.1106
+DriverVer=12/23/2026,5.1.2600.1107
 
 [ControlFlags]
 ExcludeFromSelect = *
@@ -21,6 +27,13 @@ ExcludeFromSelect = *
 [Qemu]
 %VirtBlk.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1001
 %VirtBlk.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1042
+%VirtSerial.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1003
+%VirtSerial.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1043
+%VirtRng.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1005
+%VirtRng.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1044
+%VirtBalloon.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1002
+%VirtBalloon.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1045
+%VirtGpu.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1050
 
 [NoDrv]
 
@@ -31,3 +44,7 @@ AddService = , 2
 Provider = "PiXPSP1"
 Qemu = "QEMU"
 VirtBlk.DeviceDesc = "VirtIO disk of the firmware (no driver on this system)"
+VirtSerial.DeviceDesc = "VirtIO serial device of the host's guest agent (no driver on this system)"
+VirtRng.DeviceDesc = "VirtIO random number source (no driver on this system)"
+VirtBalloon.DeviceDesc = "VirtIO memory balloon (no driver on this system)"
+VirtGpu.DeviceDesc = "VirtIO display device (no driver on this system; the picture is the firmware's frame buffer)"
