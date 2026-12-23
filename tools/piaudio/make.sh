@@ -19,7 +19,7 @@ echo "== $(date '+%F %T') piaudio/make.sh -> $U"
 rm -rf "$U"; mkdir -p "$U"
 [ ! -s "$T/xp/image/bcmaudio.unresolved" ] || { echo "piaudio: bcmaudio.sys has unresolved names"; exit 1; }
 cp "$T/xp/image/bcmaudio.sys" "$U/bcmaudio.sys"
-sed -e 's/\r$//' -e 's/$/\r/' "$R/drivers/inf/arm64/raspiaud.inf" > "$U/raspiaud.inf"
+sed -e 's/\r$//' -e 's/$/\r/' "$HERE/raspiaud.inf" > "$U/raspiaud.inf"
 cp "$T/xp/image/devcon.exe" "$T/xp/image/pixpcat.exe" "$U/"
 # The files of ks.inf and wdmaudio.inf that the driver's INF asks for (Needs=KS.Registration,
 # WDMAUDIO.Registration): for an INF outside the Windows directory setup looks for them beside that INF, in

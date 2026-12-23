@@ -1,0 +1,62 @@
+; pixpe1k.inf: Intel's 82574 gigabit Ethernet controller (PCI 8086:10D3), the "e1000e" network adapter of a
+; virtual machine (VMware Fusion on Apple silicon, QEMU, UTM), with the port's own miniport (drivers\pixpe1k):
+; XP has no driver for it.
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = Net
+ClassGUID   = {4d36e972-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+LayoutFile  = layout.inf
+DriverVer   = 12/23/2026,5.1.2600.1106
+
+[Manufacturer]
+%Intel%     = Intel
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Intel]
+%e1k.DeviceDesc% = pixpe1k.ndi, PCI\VEN_8086&DEV_10D3
+%e1k.DeviceDesc% = pixpe1k.ndi, PCI\VEN_8086&DEV_10F6
+
+[pixpe1k.ndi]
+Characteristics = 0x84
+BusType         = 5
+AddReg          = pixpe1k.reg
+CopyFiles       = pixpe1k.CopyFiles
+
+[pixpe1k.ndi.Services]
+AddService = pixpe1k, 2, pixpe1k.Service, common.EventLog
+
+[pixpe1k.reg]
+HKR, Ndi,                       Service,    0, "pixpe1k"
+HKR, Ndi\Interfaces,            UpperRange, 0, "ndis5"
+HKR, Ndi\Interfaces,            LowerRange, 0, "ethernet"
+
+[pixpe1k.Service]
+DisplayName     = %e1k.Service.DispName%
+ServiceType     = 1
+StartType       = 3
+ErrorControl    = 1
+ServiceBinary   = %12%\pixpe1k.sys
+LoadOrderGroup  = NDIS
+
+[common.EventLog]
+AddReg = common.AddEventLog.reg
+
+[common.AddEventLog.reg]
+HKR, , EventMessageFile, 0x00020000, "%%SystemRoot%%\System32\netevent.dll"
+HKR, , TypesSupported,   0x00010001, 7
+
+[pixpe1k.CopyFiles]
+pixpe1k.sys,,,2
+
+[DestinationDirs]
+pixpe1k.CopyFiles = 12
+
+[Strings]
+Provider = "PiXPSP1"
+Intel    = "Intel"
+e1k.DeviceDesc       = "Intel 82574 Gigabit Ethernet"
+e1k.Service.DispName = "Intel 82574 Gigabit Ethernet Driver"

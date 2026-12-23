@@ -148,6 +148,12 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         grep -qi "^nete100x\.inf *=" $O/$f || sed -i "0,/^raspinet\.inf *=.*/s//&\nnete100x.inf = 1,,,,,,,20,0,0\r\ne100bex.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
         grep -qi "^nete100x\.inf *=" $O/$f || { echo "   no line of raspinet.inf in $f to put nete100x.inf after"; exit 1; }
     done
+    # (and the network adapter of VMware Fusion on Apple silicon, which QEMU and UTM offer too: the Intel 82574,
+    # e1000e, with the own miniport of the port, drivers\pixpe1k, and drivers\inf\arm64\pixpe1k.inf)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^pixpe1k\.inf *=" $O/$f || sed -i "0,/^nete100x\.inf *=.*/s//&\npixpe1k.inf = 1,,,,,,,20,0,0\r\npixpe1k.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
+        grep -qi "^pixpe1k\.inf *=" $O/$f || { echo "   no line of nete100x.inf in $f to put pixpe1k.inf after"; exit 1; }
+    done
     # (and the sound card of that machine, the AC97 of an Intel ICH, with the WDM sample driver of the DDK,
     # drivers\ddk\wdmaudio\ac97\driver: wdma_a97.inf of drivers\inf\arm64, made of ac97smpl.inf of the sample.
     # The rest of the WDM audio stack has its lines in the layout of XP already.)

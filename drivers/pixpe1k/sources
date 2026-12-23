@@ -1,0 +1,15 @@
+MAJORCOMP=ntos
+MINORCOMP=ndis
+
+TARGETNAME=pixpe1k
+TARGETPATH=\nt\public\sdk\lib
+TARGETTYPE=DRIVER
+
+INCLUDES=..\..\inc
+
+TARGETLIBS=\nt\public\sdk\lib\*\ndis.lib
+
+C_DEFINES=-DNDIS_MINIPORT_DRIVER
+
+SOURCES=pixpe1k.c \
+        pixpe1k.rc
