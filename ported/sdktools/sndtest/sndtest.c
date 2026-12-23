@@ -41,6 +41,7 @@ Abstract:
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdio.h>
+#include <conio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -913,6 +914,104 @@ GateTest (
     Index = 0;
 }
 
+//
+// key: a beep for every key pressed, for measuring from outside (the key is sent at a known moment, the beep
+// found in a recording): how long the system takes from input to sound. "cold" writes the beep to a device
+// that plays nothing else; "warm" has the device play silence in buffers of 23 ms, two queued, as a game's
+// mixer does, and puts the beep into the next buffer it writes. q ends it.
+//
+
+static void
+KeyTest (
+    int Warm
+    )
+{
+    WAVEFORMATEX Format;
+    WAVEHDR Header[2], BeepHeader;
+    HWAVEOUT Wave;
+    HANDLE Event = CreateEvent(NULL, FALSE, FALSE, NULL);
+    const UINT Rate = 22050, Ms = 23;
+    DWORD Frames = Rate * Ms / 1000, Bytes = Frames * 4;
+    DWORD BeepFrames = Rate * 150 / 1000, ToneLeft = 0, Phase = 0, i;
+    UINT Index;
+    short *Samples;
+    int Key = 0;
+
+    Format.wFormatTag = WAVE_FORMAT_PCM;
+    Format.nChannels = 2;
+    Format.nSamplesPerSec = Rate;
+    Format.wBitsPerSample = 16;
+    Format.nBlockAlign = 4;
+    Format.nAvgBytesPerSec = Rate * 4;
+    Format.cbSize = 0;
+    if (waveOutOpen(&Wave, WAVE_MAPPER, &Format, (DWORD_PTR)Event, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) {
+        printf("key: waveOutOpen failed\n");
+        Failures += 1;
+        return;
+    }
+
+    memset(&BeepHeader, 0, sizeof(BeepHeader));
+    BeepHeader.lpData = calloc(1, BeepFrames * 4);
+    BeepHeader.dwBufferLength = BeepFrames * 4;
+    FillTone((short *)BeepHeader.lpData, BeepFrames, 2, Rate, 1000.0);
+    waveOutPrepareHeader(Wave, &BeepHeader, sizeof(WAVEHDR));
+    BeepHeader.dwFlags |= WHDR_DONE;
+    for (Index = 0; Index < 2; Index += 1) {
+        memset(&Header[Index], 0, sizeof(WAVEHDR));
+        Header[Index].lpData = calloc(1, Bytes);
+        Header[Index].dwBufferLength = Bytes;
+        waveOutPrepareHeader(Wave, &Header[Index], sizeof(WAVEHDR));
+        Header[Index].dwFlags |= WHDR_DONE;
+    }
+
+    printf("key (%s): a beep for every key, q ends\n", Warm ? "warm" : "cold");
+    while (Key != 'q') {
+        if (_kbhit()) {
+            Key = _getch();
+            if (Warm) {
+                ToneLeft = BeepFrames;
+                Phase = 0;
+            } else if ((BeepHeader.dwFlags & WHDR_DONE) != 0) {
+                BeepHeader.dwFlags &= ~WHDR_DONE;
+                waveOutWrite(Wave, &BeepHeader, sizeof(WAVEHDR));
+            }
+        }
+
+        if (!Warm) {
+            Sleep(1);
+            continue;
+        }
+
+        for (Index = 0; Index < 2; Index += 1) {
+            if ((Header[Index].dwFlags & WHDR_DONE) == 0) {
+                continue;
+            }
+
+            Samples = (short *)Header[Index].lpData;
+            for (i = 0; i < Frames; i += 1) {
+                short v = 0;
+
+                if (ToneLeft != 0) {
+                    v = (short)(10000.0 * sin(2.0 * 3.14159265358979 * 1000.0 * (double)Phase / (double)Rate));
+                    Phase += 1;
+                    ToneLeft -= 1;
+                }
+
+                Samples[i * 2] = v;
+                Samples[i * 2 + 1] = v;
+            }
+
+            Header[Index].dwFlags &= ~WHDR_DONE;
+            waveOutWrite(Wave, &Header[Index], sizeof(WAVEHDR));
+        }
+
+        WaitForSingleObject(Event, 5);
+    }
+
+    waveOutReset(Wave);
+    waveOutClose(Wave);
+}
+
 int
 __cdecl
 main (
@@ -925,6 +1024,11 @@ main (
 
     setvbuf(stdout, NULL, _IONBF, 0);
     CoInitialize(NULL);
+    if (strcmp(what, "key") == 0) {
+        KeyTest(argc > 2 && strcmp(argv[2], "warm") == 0);
+        return Failures;
+    }
+
     if (strcmp(what, "gate") == 0) {
         GateTest();
         return Failures;
