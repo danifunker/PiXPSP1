@@ -29,6 +29,52 @@ Environment:
 
 ULONG HalpClockVector;
 
+static
+VOID
+HalpTraceWhere (
+    IN PKTRAP_FRAME TrapFrame,
+    IN ULONG Number
+    )
+
+/*++
+
+Routine Description:
+
+    Says in the log of a VMware machine where the processor was when the
+    clock interrupted it: the program counter, the link register, the
+    interrupt level, and the return addresses up the chain of frames, with
+    the addresses of a routine of the kernel and one of the HAL to place
+    them by (the images are where the loader put them). For a system that
+    stands still with its clock running.
+
+--*/
+
+{
+    CHAR Text[320];
+    ULONG At;
+    ULONG Depth;
+    PULONG64 Frame = (PULONG64)TrapFrame->Fp;
+
+    At = sprintf(Text, "HAL: cpu %lu at pc %I64X lr %I64X irql %u mode %u (KeUpdateSystemTime %I64X, HalpStartClock %I64X) frames",
+                 Number, TrapFrame->Pc, TrapFrame->Lr, (ULONG)TrapFrame->OldIrql, (ULONG)TrapFrame->PreviousMode,
+                 (ULONG64)(ULONG_PTR)KeUpdateSystemTime, (ULONG64)(ULONG_PTR)HalpStartClock);
+    for (Depth = 0; Depth < 8; Depth += 1) {
+        if (((ULONG64)(ULONG_PTR)Frame < 0xFFFF000000000000UI64) || (((ULONG_PTR)Frame & 7) != 0) ||
+            !MmIsAddressValid(Frame) || !MmIsAddressValid(Frame + 1)) {
+
+            break;
+        }
+
+        At += sprintf(Text + At, " %I64X", Frame[1]);
+        Frame = (PULONG64)Frame[0];
+    }
+
+    Text[At] = '\n';
+    Text[At + 1] = 0;
+    HalpSerialOutput(Text);
+}
+
+
 static ULONG64 HalpCounterFrequency;
 static ULONG64 HalpClockInterval;
 
@@ -83,7 +129,7 @@ Routine Description:
         // 500 ticks for the first two minutes.)
         //
 
-        if (HalpVmware) {
+        if (HalpVmwareTrace) {
             static ULONG Ticks;
 
             Ticks += 1;
@@ -92,11 +138,21 @@ Routine Description:
 
                 sprintf(Text, "HAL: %lu clock ticks (5 seconds each 500), counter %I64X\n", Ticks, Now);
                 HalpSerialOutput(Text);
+                HalpTraceWhere(TrapFrame, 0);
             }
         }
         KeUpdateSystemTime(TrapFrame, HAL_CLOCK_INCREMENT);
 
     } else {
+        if (HalpVmwareTrace) {
+            static ULONG Ticks;
+
+            Ticks += 1;
+            if (((Ticks % 500) == 0) && (Ticks <= 12000)) {
+                HalpTraceWhere(TrapFrame, PCR->Number);
+            }
+        }
+
         KeUpdateRunTime(TrapFrame);
     }
 }

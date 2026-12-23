@@ -450,6 +450,15 @@ extern BOOLEAN HalpBcm2712;
 
 extern BOOLEAN HalpVmware;
 
+//
+// The heartbeat of the clock and where the processors are, in the log: on
+// a VMware machine, and on one that only carries its name (QEMU's virt
+// machine with that name, where these lines can be tried on the serial
+// port).
+//
+
+extern BOOLEAN HalpVmwareTrace;
+
 #define HAL_TRACE (HalpBcm2712 || HalpVmware)
 
 VOID

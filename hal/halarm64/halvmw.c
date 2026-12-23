@@ -56,6 +56,7 @@ HalpVmwareCall (
     );
 
 BOOLEAN HalpVmware;
+BOOLEAN HalpVmwareTrace;
 
 
 static
@@ -116,6 +117,7 @@ Routine Description:
     Registers[5] = 0;
     HalpVmwareCall(Registers);
     HalpVmware = (BOOLEAN)((ULONG)Registers[1] == VMW_MAGIC);
+    HalpVmwareTrace = (BOOLEAN)(HalpVmware || (RtlCompareMemory(HalpOemId, "VMWARE", 6) == 6));
 }
 
 

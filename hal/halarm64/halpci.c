@@ -53,7 +53,7 @@ Environment:
 #include "pci.h"
 #include <stdio.h>
 
-#define HAL_PCI_MAPPED_BUSES    16
+#define HAL_PCI_MAPPED_BUSES    256
 #define HAL_PCI_BUS_SIZE        0x100000
 
 //
@@ -1348,6 +1348,7 @@ Routine Description:
     PHYSICAL_ADDRESS Physical;
     ULONG Index;
     ULONG Buses;
+    ULONG Needed;
     PCONFIGURATION_COMPONENT_DATA Adapter;
 
     if (HalpRaspberryPi) {
@@ -1413,14 +1414,43 @@ Routine Description:
         HalpPciLastBus = HalpPciFirstBus + Buses - 1;
     }
 
-    for (Index = 0; Index < Buses; Index += 1) {
+    //
+    // The configuration space of the buses that are there, a megabyte
+    // each: the first, and those the bridges found so far lead to (their
+    // subordinate bus numbers, as the firmware set them). A fixed 16 buses
+    // were mapped before, and a VMware machine has its disk controller on
+    // bus 18, behind the third of its four root ports: Windows did not
+    // see its disk (Fusion, 2026-12-23).
+    //
+
+    Needed = 1;
+    for (Index = 0; Index < Buses && Index < Needed; Index += 1) {
+        PUCHAR Space;
+        ULONG Slot;
+
         Physical.QuadPart = HalpPciEcamPhysical.QuadPart + (ULONG64)Index * HAL_PCI_BUS_SIZE;
-        HalpPciConfiguration[Index] = MmMapIoSpace(Physical, HAL_PCI_BUS_SIZE, MmNonCached);
-        if (HalpPciConfiguration[Index] == NULL) {
-            HalpPciLastBus = HalpPciFirstBus + Index - 1;
+        Space = MmMapIoSpace(Physical, HAL_PCI_BUS_SIZE, MmNonCached);
+        HalpPciConfiguration[Index] = Space;
+        if (Space == NULL) {
             break;
         }
+
+        for (Slot = 0; Slot < PCI_MAX_DEVICES * PCI_MAX_FUNCTION; Slot += 1) {
+            PUCHAR Function = Space + (Slot << 12);
+
+            if ((READ_REGISTER_USHORT((PUSHORT)Function) != PCI_INVALID_VENDORID) &&
+                ((READ_REGISTER_UCHAR(Function + 0x0E) & ~PCI_MULTIFUNCTION) != PCI_DEVICE_TYPE)) {
+
+                ULONG Subordinate = READ_REGISTER_UCHAR(Function + 0x1A);
+
+                if ((Subordinate >= HalpPciFirstBus) && (Subordinate - HalpPciFirstBus + 1 > Needed)) {
+                    Needed = Subordinate - HalpPciFirstBus + 1;
+                }
+            }
+        }
     }
+
+    HalpPciLastBus = HalpPciFirstBus + Index - 1;
 
     if (HalpPciConfiguration[0] == NULL) {
         return;
