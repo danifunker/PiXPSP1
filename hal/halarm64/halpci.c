@@ -51,6 +51,7 @@ Environment:
 
 #include "halp.h"
 #include "pci.h"
+#include <stdio.h>
 
 #define HAL_PCI_MAPPED_BUSES    16
 #define HAL_PCI_BUS_SIZE        0x100000
@@ -78,6 +79,20 @@ static const HALP_PCI_MACHINE HalpPciMachines[] = {
 
     { "BOCHS ", 0x3eff0000, 0x10000, 0x10000000, 0x3efeffff, 32 + 3 }
 };
+
+//
+// A machine that is not in the table (VMware Fusion, and whatever else has
+// ACPI tables and the memory mapped configuration space): its windows are
+// what holds the memory the firmware gave the devices, below 4 GB and
+// above, it has no I/O space, and the interrupt ID of each pin of each
+// device of the root bus is read out of the DSDT (HalpPciReadRouting):
+// zero where it is not known.
+//
+
+static HALP_PCI_MACHINE HalpPciGeneric;
+static UCHAR HalpPciRoute[PCI_MAX_DEVICES][4];
+static ULONG64 HalpPciLow[2];
+static ULONG64 HalpPciHigh[2];
 
 BOOLEAN HalpPciPresent;
 ULONG HalpPciFirstBus;
@@ -613,7 +628,16 @@ Arguments:
                     Number = Bridges[Level - 1];
                 }
 
-                Line = (UCHAR)(HalpPciMachine->InterruptBase + ((Pin + Number) & 3));
+                if (HalpPciMachine == &HalpPciGeneric) {
+                    Line = HalpPciRoute[Number & (PCI_MAX_DEVICES - 1)][Pin];
+                    if (Line == 0) {
+                        Line = 0xFF;
+                    }
+
+                } else {
+                    Line = (UCHAR)(HalpPciMachine->InterruptBase + ((Pin + Number) & 3));
+                }
+
                 HalpPciWriteConfig(Bus,
                                    Device,
                                    Function,
@@ -636,6 +660,642 @@ Arguments:
     }
 }
 
+
+static
+VOID
+HalpPciNoteMemory (
+    IN ULONG64 Base,
+    IN ULONG64 Length
+    )
+{
+    PULONG64 Window = (Base >= 0x100000000UI64) ? HalpPciHigh : HalpPciLow;
+
+    if ((Base == 0) || (Length == 0)) {
+        return;
+    }
+
+    if ((Window[1] == 0) || (Base < Window[0])) {
+        Window[0] = Base;
+    }
+
+    if ((Base + Length) > Window[1]) {
+        Window[1] = Base + Length;
+    }
+}
+
+static
+VOID
+HalpPciScanWindows (
+    IN ULONG Bus,
+    IN ULONG Depth
+    )
+
+/*++
+
+Routine Description:
+
+    Notes the memory the firmware gave the functions of a bus and of the
+    buses below it: each memory base register (its length found as the PCI
+    driver finds it, by writing ones) and the memory windows of a bridge.
+
+Arguments:
+
+    Bus - Supplies the number of the bus.
+
+    Depth - Supplies the number of bridges between the root and the bus.
+
+--*/
+
+{
+    PCI_COMMON_CONFIG Config;
+    ULONG Device;
+    ULONG Function;
+    ULONG Index;
+    ULONG Count;
+    ULONG Offset;
+    ULONG Low;
+    ULONG High;
+    ULONG Ones;
+    ULONG Mask;
+    ULONG64 Base;
+    ULONG64 Limit;
+    BOOLEAN Wide;
+
+    for (Device = 0; Device < PCI_MAX_DEVICES; Device += 1) {
+        for (Function = 0; Function < PCI_MAX_FUNCTION; Function += 1) {
+            if ((HalpPciReadConfig(Bus, Device, Function, &Config, 0, PCI_COMMON_HDR_LENGTH) == 0) ||
+                (Config.VendorID == PCI_INVALID_VENDORID)) {
+
+                if (Function == 0) {
+                    break;
+                }
+
+                continue;
+            }
+
+            Count = ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_BRIDGE_TYPE) ? 2 :
+                    ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_DEVICE_TYPE) ? 6 : 0;
+
+            for (Index = 0; Index < Count; Index += 1) {
+                Offset = FIELD_OFFSET(PCI_COMMON_CONFIG, u.type0.BaseAddresses) + Index * sizeof(ULONG);
+                Low = Config.u.type0.BaseAddresses[Index];
+                if ((Low & PCI_ADDRESS_IO_SPACE) != 0) {
+                    continue;
+                }
+
+                Wide = (BOOLEAN)((Low & PCI_ADDRESS_MEMORY_TYPE_MASK) == PCI_TYPE_64BIT);
+                High = (Wide && (Index + 1 < Count)) ? Config.u.type0.BaseAddresses[Index + 1] : 0;
+                Base = ((ULONG64)High << 32) | (Low & ~0xFUL);
+                if (Base != 0) {
+                    Ones = 0xFFFFFFFF;
+                    HalpPciWriteConfig(Bus, Device, Function, &Ones, Offset, sizeof(ULONG));
+                    HalpPciReadConfig(Bus, Device, Function, &Mask, Offset, sizeof(ULONG));
+                    HalpPciWriteConfig(Bus, Device, Function, &Low, Offset, sizeof(ULONG));
+                    Mask &= ~0xFUL;
+                    if (Mask != 0) {
+                        HalpPciNoteMemory(Base, (ULONG64)(~Mask + 1));
+                    }
+                }
+
+                if (Wide) {
+                    Index += 1;
+                }
+            }
+
+            if ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_BRIDGE_TYPE) {
+                Base = (ULONG64)(Config.u.type1.MemoryBase & 0xFFF0) << 16;
+                Limit = ((ULONG64)(Config.u.type1.MemoryLimit & 0xFFF0) << 16) | 0xFFFFF;
+                if ((Base != 0) && (Limit > Base)) {
+                    HalpPciNoteMemory(Base, Limit - Base + 1);
+                }
+
+                Base = ((ULONG64)Config.u.type1.PrefetchBaseUpper32 << 32) |
+                       ((ULONG64)(Config.u.type1.PrefetchBase & 0xFFF0) << 16);
+
+                Limit = ((ULONG64)Config.u.type1.PrefetchLimitUpper32 << 32) |
+                        ((ULONG64)(Config.u.type1.PrefetchLimit & 0xFFF0) << 16) | 0xFFFFF;
+
+                if ((Base != 0) && (Limit > Base)) {
+                    HalpPciNoteMemory(Base, Limit - Base + 1);
+                }
+
+                if ((Config.u.type1.SecondaryBus > Bus) && (Config.u.type1.SecondaryBus <= HalpPciLastBus) &&
+                    (Depth < 8)) {
+
+                    HalpPciScanWindows(Config.u.type1.SecondaryBus, Depth + 1);
+                }
+            }
+
+            if ((Function == 0) && ((Config.HeaderType & PCI_MULTIFUNCTION) == 0)) {
+                break;
+            }
+        }
+    }
+}
+
+//
+// The byte code of ACPI, as far as HalpPciReadRouting reads it: a package
+// length, an integer, a name.
+//
+
+static
+ULONG
+HalpAmlLength (
+    IN PUCHAR Code,
+    IN ULONG Remaining,
+    OUT PULONG Value
+    )
+
+/*++
+
+Return Value:
+
+    The number of bytes of the package length at Code, zero if it does not
+    fit; Value receives the length, which counts those bytes.
+
+--*/
+
+{
+    ULONG Bytes;
+    ULONG Index;
+
+    if (Remaining == 0) {
+        return 0;
+    }
+
+    Bytes = Code[0] >> 6;
+    if (Remaining < Bytes + 1) {
+        return 0;
+    }
+
+    if (Bytes == 0) {
+        *Value = Code[0] & 0x3F;
+        return 1;
+    }
+
+    *Value = Code[0] & 0x0F;
+    for (Index = 0; Index < Bytes; Index += 1) {
+        *Value |= (ULONG)Code[1 + Index] << (4 + 8 * Index);
+    }
+
+    return Bytes + 1;
+}
+
+static
+ULONG
+HalpAmlInteger (
+    IN PUCHAR Code,
+    IN ULONG Remaining,
+    OUT PULONG Value
+    )
+
+/*++
+
+Return Value:
+
+    The number of bytes of the integer at Code, zero if there is none.
+
+--*/
+
+{
+    if (Remaining == 0) {
+        return 0;
+    }
+
+    switch (Code[0]) {
+    case 0x00:
+    case 0x01:
+        *Value = Code[0];
+        return 1;
+
+    case 0xFF:
+        *Value = 0xFFFFFFFF;
+        return 1;
+
+    case 0x0A:
+        if (Remaining < 2) {
+            return 0;
+        }
+
+        *Value = Code[1];
+        return 2;
+
+    case 0x0B:
+        if (Remaining < 3) {
+            return 0;
+        }
+
+        *Value = *(USHORT UNALIGNED *)(Code + 1);
+        return 3;
+
+    case 0x0C:
+        if (Remaining < 5) {
+            return 0;
+        }
+
+        *Value = *(ULONG UNALIGNED *)(Code + 1);
+        return 5;
+
+    case 0x0E:
+        if (Remaining < 9) {
+            return 0;
+        }
+
+        *Value = *(ULONG UNALIGNED *)(Code + 1);
+        return 9;
+    }
+
+    return 0;
+}
+
+static
+ULONG
+HalpAmlName (
+    IN PUCHAR Code,
+    IN ULONG Remaining,
+    OUT PUCHAR *Last
+    )
+
+/*++
+
+Return Value:
+
+    The number of bytes of the name at Code, zero if there is none; Last
+    receives its last segment (four characters).
+
+--*/
+
+{
+    ULONG Offset = 0;
+    ULONG Segments;
+
+    while ((Offset < Remaining) && ((Code[Offset] == '\\') || (Code[Offset] == '^'))) {
+        Offset += 1;
+    }
+
+    if (Offset >= Remaining) {
+        return 0;
+    }
+
+    if (Code[Offset] == 0x2E) {
+        Segments = 2;
+        Offset += 1;
+
+    } else if (Code[Offset] == 0x2F) {
+        if (Offset + 1 >= Remaining) {
+            return 0;
+        }
+
+        Segments = Code[Offset + 1];
+        Offset += 2;
+
+    } else {
+        Segments = 1;
+    }
+
+    if ((Segments == 0) || (Offset + Segments * 4 > Remaining)) {
+        return 0;
+    }
+
+    *Last = Code + Offset + (Segments - 1) * 4;
+    if (!((((*Last)[0] >= 'A') && ((*Last)[0] <= 'Z')) || ((*Last)[0] == '_'))) {
+        return 0;
+    }
+
+    return Offset + Segments * 4;
+}
+
+static
+ULONG
+HalpAmlLinkInterrupt (
+    IN PUCHAR Dsdt,
+    IN ULONG Length,
+    IN PUCHAR Segment
+    )
+
+/*++
+
+Routine Description:
+
+    Finds the interrupt of an interrupt link device: the device of that
+    name, and in it the first extended interrupt descriptor after the name
+    of its current or its possible resources.
+
+Return Value:
+
+    The interrupt, or zero.
+
+--*/
+
+{
+    ULONG Offset;
+    ULONG Bytes;
+    ULONG Package;
+    ULONG Named;
+    ULONG End;
+    ULONG Scan;
+    PUCHAR Last;
+
+    for (Offset = 36; Offset + 8 < Length; Offset += 1) {
+        if ((Dsdt[Offset] != 0x5B) || (Dsdt[Offset + 1] != 0x82)) {
+            continue;
+        }
+
+        Bytes = HalpAmlLength(Dsdt + Offset + 2, Length - Offset - 2, &Package);
+        if ((Bytes == 0) || (Package < Bytes + 4) || (Offset + 2 + Package > Length)) {
+            continue;
+        }
+
+        Named = HalpAmlName(Dsdt + Offset + 2 + Bytes, Package - Bytes, &Last);
+        if ((Named == 0) || (RtlCompareMemory(Last, Segment, 4) != 4)) {
+            continue;
+        }
+
+        End = Offset + 2 + Package;
+        for (Scan = Offset + 2 + Bytes + Named; Scan + 12 < End; Scan += 1) {
+            if ((RtlCompareMemory(Dsdt + Scan, "_CRS", 4) != 4) && (RtlCompareMemory(Dsdt + Scan, "_PRS", 4) != 4)) {
+                continue;
+            }
+
+            for (Scan += 4; Scan + 9 <= End; Scan += 1) {
+                if ((Dsdt[Scan] == 0x89) && (*(USHORT UNALIGNED *)(Dsdt + Scan + 1) >= 6) && (Dsdt[Scan + 4] >= 1) &&
+                    (*(ULONG UNALIGNED *)(Dsdt + Scan + 5) != 0) && (*(ULONG UNALIGNED *)(Dsdt + Scan + 5) < 1020)) {
+
+                    return *(ULONG UNALIGNED *)(Dsdt + Scan + 5);
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
+static
+ULONG
+HalpAmlRouting (
+    IN PUCHAR Dsdt,
+    IN ULONG Length,
+    IN ULONG Offset,
+    OUT UCHAR Route[PCI_MAX_DEVICES][4]
+    )
+
+/*++
+
+Routine Description:
+
+    Reads a routing table at Offset, if one is there: a package of packages
+    of four (the address of a device, a pin, an interrupt link device or
+    zero, an interrupt).
+
+Return Value:
+
+    The number of entries whose interrupt was found.
+
+--*/
+
+{
+    ULONG Bytes;
+    ULONG Package;
+    ULONG End;
+    ULONG Entries;
+    ULONG Entry;
+    ULONG Inner;
+    ULONG InnerEnd;
+    ULONG Address;
+    ULONG Pin;
+    ULONG Source;
+    ULONG Interrupt;
+    ULONG Taken;
+    ULONG Found = 0;
+    PUCHAR Last;
+
+    BOOLEAN Variable;
+
+    //
+    // A package, or one whose number of elements is an integer (more than
+    // 255 of them, or as the compiler of the table wrote it).
+    //
+
+    if ((Offset + 3 >= Length) || ((Dsdt[Offset] != 0x12) && (Dsdt[Offset] != 0x13))) {
+        return 0;
+    }
+
+    Variable = (BOOLEAN)(Dsdt[Offset] == 0x13);
+
+    Bytes = HalpAmlLength(Dsdt + Offset + 1, Length - Offset - 1, &Package);
+    if ((Bytes == 0) || (Offset + 1 + Package > Length) || (Package < Bytes + 1)) {
+        return 0;
+    }
+
+    End = Offset + 1 + Package;
+    Offset += 1 + Bytes;
+    if (Variable) {
+        Taken = HalpAmlInteger(Dsdt + Offset, End - Offset, &Entries);
+        if (Taken == 0) {
+            return 0;
+        }
+
+        Offset += Taken;
+
+    } else {
+        Entries = Dsdt[Offset];
+        Offset += 1;
+    }
+
+    for (Entry = 0; (Entry < Entries) && (Offset + 3 < End); Entry += 1) {
+        if (Dsdt[Offset] != 0x12) {
+            break;
+        }
+
+        Bytes = HalpAmlLength(Dsdt + Offset + 1, End - Offset - 1, &Inner);
+        if ((Bytes == 0) || (Offset + 1 + Inner > End) || (Dsdt[Offset + 1 + Bytes] != 4)) {
+            break;
+        }
+
+        InnerEnd = Offset + 1 + Inner;
+        Offset += 1 + Bytes + 1;
+        Taken = HalpAmlInteger(Dsdt + Offset, InnerEnd - Offset, &Address);
+        if (Taken == 0) {
+            break;
+        }
+
+        Offset += Taken;
+        Taken = HalpAmlInteger(Dsdt + Offset, InnerEnd - Offset, &Pin);
+        if (Taken == 0) {
+            break;
+        }
+
+        Offset += Taken;
+        Interrupt = 0;
+        Taken = HalpAmlInteger(Dsdt + Offset, InnerEnd - Offset, &Source);
+        if (Taken != 0) {
+
+            //
+            // No link device: the interrupt itself follows.
+            //
+
+            Offset += Taken;
+            if (HalpAmlInteger(Dsdt + Offset, InnerEnd - Offset, &Interrupt) == 0) {
+                break;
+            }
+
+        } else {
+            Taken = HalpAmlName(Dsdt + Offset, InnerEnd - Offset, &Last);
+            if (Taken == 0) {
+                break;
+            }
+
+            Interrupt = HalpAmlLinkInterrupt(Dsdt, Length, Last);
+        }
+
+        if ((Pin < 4) && ((Address >> 16) < PCI_MAX_DEVICES) && (Interrupt != 0) && (Interrupt < 255)) {
+            Route[Address >> 16][Pin] = (UCHAR)Interrupt;
+            Found += 1;
+        }
+
+        Offset = InnerEnd;
+    }
+
+    return Found;
+}
+
+static
+VOID
+HalpPciReadRouting (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Reads the routing of the interrupt pins of the root bus out of the
+    DSDT, without running its byte code: the routing table (_PRT) that
+    says the most, where it is a package written out (as a name, or as what
+    a method returns), with the interrupts in it or by link devices whose
+    resources are written out. A table that is computed is not read: the
+    pins of the bus have no interrupt then, and the drivers that can do
+    without run without.
+
+--*/
+
+{
+    UCHAR Route[PCI_MAX_DEVICES][4];
+    PUCHAR Header;
+    PUCHAR Dsdt;
+    ULONG Length;
+    ULONG Offset;
+    ULONG Scan;
+    ULONG Found;
+    ULONG Best = 0;
+
+    if (HalpDsdtPhysical.QuadPart == 0) {
+        return;
+    }
+
+    Header = MmMapIoSpace(HalpDsdtPhysical, PAGE_SIZE, MmCached);
+    if (Header == NULL) {
+        return;
+    }
+
+    Length = *(ULONG UNALIGNED *)(Header + 4);
+    if ((RtlCompareMemory(Header, "DSDT", 4) != 4) || (Length < 40) || (Length > 0x400000)) {
+        MmUnmapIoSpace(Header, PAGE_SIZE);
+        return;
+    }
+
+    MmUnmapIoSpace(Header, PAGE_SIZE);
+    Dsdt = MmMapIoSpace(HalpDsdtPhysical, Length, MmCached);
+    if (Dsdt == NULL) {
+        return;
+    }
+
+    for (Offset = 36; Offset + 8 < Length; Offset += 1) {
+        if (RtlCompareMemory(Dsdt + Offset, "_PRT", 4) != 4) {
+            continue;
+        }
+
+        //
+        // The package follows the name, or a return in a method of the
+        // name.
+        //
+
+        for (Scan = Offset + 4; (Scan < Offset + 12) && (Scan < Length); Scan += 1) {
+            if ((Dsdt[Scan] != 0x12) && (Dsdt[Scan] != 0x13)) {
+                continue;
+            }
+
+            RtlZeroMemory(Route, sizeof(Route));
+            Found = HalpAmlRouting(Dsdt, Length, Scan, Route);
+            if (Found > Best) {
+                Best = Found;
+                RtlCopyMemory(HalpPciRoute, Route, sizeof(Route));
+            }
+
+            break;
+        }
+    }
+
+    //
+    // The windows of the root bus, where its resources are written out in
+    // the table: address space descriptors of 32 or 64 bits. The first of
+    // I/O space is the bus's I/O space, in memory at its translation; one
+    // of memory that holds what the firmware gave the devices, below 4 GB
+    // or above, is that window of the bus (others describe other things:
+    // the configuration space).
+    //
+
+    for (Offset = 36; Offset + 46 <= Length; Offset += 1) {
+        ULONG64 Minimum;
+        ULONG64 Maximum;
+        ULONG64 Translation;
+        ULONG64 Range;
+
+        if ((Dsdt[Offset] == 0x87) && (*(USHORT UNALIGNED *)(Dsdt + Offset + 1) == 0x17)) {
+            Minimum = *(ULONG UNALIGNED *)(Dsdt + Offset + 10);
+            Maximum = *(ULONG UNALIGNED *)(Dsdt + Offset + 14);
+            Translation = *(ULONG UNALIGNED *)(Dsdt + Offset + 18);
+            Range = *(ULONG UNALIGNED *)(Dsdt + Offset + 22);
+
+        } else if ((Dsdt[Offset] == 0x8A) && (*(USHORT UNALIGNED *)(Dsdt + Offset + 1) == 0x2B)) {
+            Minimum = *(ULONG64 UNALIGNED *)(Dsdt + Offset + 14);
+            Maximum = *(ULONG64 UNALIGNED *)(Dsdt + Offset + 22);
+            Translation = *(ULONG64 UNALIGNED *)(Dsdt + Offset + 30);
+            Range = *(ULONG64 UNALIGNED *)(Dsdt + Offset + 38);
+
+        } else {
+            continue;
+        }
+
+        if ((Maximum < Minimum) || (Range == 0) || (Range != Maximum - Minimum + 1)) {
+            continue;
+        }
+
+        if (Dsdt[Offset + 3] == 1) {
+            if ((HalpPciGeneric.IoLength == 0) && (Minimum == 0) && (Translation != 0)) {
+                HalpPciGeneric.IoPhysical = Translation;
+                HalpPciGeneric.IoLength = (Range > 0x10000) ? 0x10000 : (ULONG)Range;
+            }
+
+        } else if ((Dsdt[Offset + 3] == 0) && (Translation == 0)) {
+            if ((HalpPciLow[1] != 0) && (Maximum < 0x100000000UI64) && (Minimum <= HalpPciLow[0]) &&
+                (Maximum >= HalpPciLow[1] - 1)) {
+
+                HalpPciGeneric.MemoryBase = (ULONG)Minimum;
+                HalpPciGeneric.MemoryLimit = (ULONG)Maximum;
+
+            } else if ((HalpPciHigh[1] != 0) && (Minimum >= 0x100000000UI64) && (Minimum <= HalpPciHigh[0]) &&
+                       (Maximum >= HalpPciHigh[1] - 1)) {
+
+                HalpPciHigh[0] = Minimum;
+                HalpPciHigh[1] = Maximum + 1;
+            }
+        }
+    }
+
+    MmUnmapIoSpace(Dsdt, Length);
+    HalpPciGeneric.InterruptBase = Best;
+}
 
 VOID
 HalpInitializePci (
@@ -709,7 +1369,8 @@ Routine Description:
     }
 
     if (HalpPciMachine == NULL) {
-        return;
+        RtlCopyMemory(HalpPciGeneric.OemId, HalpOemId, 6);
+        HalpPciMachine = &HalpPciGeneric;
     }
 
     KeInitializeSpinLock(&HalpPciConfigLock);
@@ -735,7 +1396,73 @@ Routine Description:
     }
 
     HalpPciPresent = TRUE;
+    if (HalpPciMachine == &HalpPciGeneric) {
+        HalpPciScanWindows(HalpPciFirstBus, 0);
+        if (HalpPciLow[1] != 0) {
+            HalpPciGeneric.MemoryBase = (ULONG)(HalpPciLow[0] & ~0xFFFFFUI64);
+            HalpPciGeneric.MemoryLimit = (ULONG)(((HalpPciLow[1] + 0xFFFFF) & ~0xFFFFFUI64) - 1);
+        }
+
+        if (HalpPciHigh[1] != 0) {
+            HalpPciHigh[0] &= ~0xFFFFFUI64;
+            HalpPciHigh[1] = (HalpPciHigh[1] + 0xFFFFF) & ~0xFFFFFUI64;
+        }
+
+        HalpPciReadRouting();
+
+        //
+        // On the serial port, for a machine that is new: what was found.
+        //
+
+        {
+            CHAR Text[160];
+            ULONG Device;
+
+            sprintf(Text, "HAL: PCI of \"%.6s\": memory %08X-%08X, above 4 GB %I64X-%I64X, I/O %u at %I64X, %u pins\n",
+                    HalpOemId, HalpPciGeneric.MemoryBase, HalpPciGeneric.MemoryLimit, HalpPciHigh[0], HalpPciHigh[1],
+                    HalpPciGeneric.IoLength, HalpPciGeneric.IoPhysical, HalpPciGeneric.InterruptBase);
+
+            HalpSerialOutput(Text);
+            for (Device = 0; Device < PCI_MAX_DEVICES; Device += 1) {
+                if ((HalpPciRoute[Device][0] | HalpPciRoute[Device][1] | HalpPciRoute[Device][2] |
+                     HalpPciRoute[Device][3]) != 0) {
+
+                    sprintf(Text, "HAL: PCI device %u pins: %u %u %u %u\n", Device, HalpPciRoute[Device][0],
+                            HalpPciRoute[Device][1], HalpPciRoute[Device][2], HalpPciRoute[Device][3]);
+
+                    HalpSerialOutput(Text);
+                    if (Device >= 3) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     HalpPciRouteBus(HalpPciFirstBus, 0, NULL);
+}
+
+VOID
+HalpPciHighWindow (
+    OUT PULONG64 Base,
+    OUT PULONG64 Length
+    )
+
+/*++
+
+Routine Description:
+
+    Returns the memory of the PCI root bus above 4 GB, if it has any
+    (a machine that is not in the table, whose firmware put devices there).
+
+--*/
+
+{
+    *Base = HalpPciHigh[0];
+    *Length = (HalpPciHigh[1] > HalpPciHigh[0]) ? HalpPciHigh[1] - HalpPciHigh[0] : 0;
+    if (*Length > 0xFFF00000UI64) {
+        *Length = 0xFFF00000UI64;
+    }
 }
 
 
@@ -767,7 +1494,8 @@ Return Value:
 
     *IoLength = HalpPciMachine->IoLength;
     *MemoryBase = HalpPciMachine->MemoryBase;
-    *MemoryLength = HalpPciMachine->MemoryLimit - HalpPciMachine->MemoryBase + 1;
+    *MemoryLength = (HalpPciMachine->MemoryLimit > HalpPciMachine->MemoryBase) ?
+                        HalpPciMachine->MemoryLimit - HalpPciMachine->MemoryBase + 1 : 0;
     return TRUE;
 }
 

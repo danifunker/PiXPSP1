@@ -58,6 +58,14 @@ PHYSICAL_ADDRESS HalpUartPhysical;
 ULONG HalpGicVersion;
 PHYSICAL_ADDRESS HalpGicRedistributorPhysical;
 ULONG HalpGicRedistributorLength;
+
+//
+// The differentiated system description table (its address in the fixed
+// table): halpci.c reads the routing of the PCI interrupts out of it on a
+// machine it does not know.
+//
+
+PHYSICAL_ADDRESS HalpDsdtPhysical;
 ULONG HalpTimerVector;
 BOOLEAN HalpTimerLatched;
 BOOLEAN HalpPsciUseHvc;
@@ -278,6 +286,9 @@ Routine Description:
 
     ULONG Offset = 44;
     PUCHAR Entry;
+    ULONG64 FirstFrames = 0;
+    ULONG64 LastFrames = 0;
+    ULONG64 Frames;
 
     while ((Offset + 2) <= Length) {
         Entry = Table + Offset;
@@ -295,6 +306,22 @@ Routine Description:
 
             HalpProcessorMpidr[HalpProcessorCount] = *(ULONG64 UNALIGNED *)(Entry + 68);
             HalpProcessorCount += 1;
+
+            //
+            // Its redistributor, where the table gives one with each
+            // processor and no range of them (VMware Fusion).
+            //
+
+            Frames = *(ULONG64 UNALIGNED *)(Entry + 60);
+            if (Frames != 0) {
+                if ((FirstFrames == 0) || (Frames < FirstFrames)) {
+                    FirstFrames = Frames;
+                }
+
+                if (Frames > LastFrames) {
+                    LastFrames = Frames;
+                }
+            }
         }
 
         if ((Entry[0] == 0x0b) && (Entry[1] >= 40) &&
@@ -331,6 +358,16 @@ Routine Description:
         }
 
         Offset += Entry[1];
+    }
+
+    //
+    // No range of redistributors: the frames the processors gave, taken as
+    // one range from the lowest to the highest (two frames of 64 KB each).
+    //
+
+    if ((HalpGicRedistributorPhysical.QuadPart == 0) && (FirstFrames != 0)) {
+        HalpGicRedistributorPhysical.QuadPart = FirstFrames;
+        HalpGicRedistributorLength = (ULONG)(LastFrames - FirstFrames) + 0x20000;
     }
 }
 
@@ -481,6 +518,12 @@ Return Value:
             //
 
             HalpPsciUseHvc = (BOOLEAN)((*(USHORT UNALIGNED *)(Table + 129) & 2) != 0);
+            if ((Length >= 148) && (*(ULONG64 UNALIGNED *)(Table + 140) != 0)) {
+                HalpDsdtPhysical.QuadPart = *(ULONG64 UNALIGNED *)(Table + 140);
+
+            } else {
+                HalpDsdtPhysical.QuadPart = *(ULONG UNALIGNED *)(Table + 40);
+            }
         }
     }
 

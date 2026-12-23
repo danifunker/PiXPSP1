@@ -306,6 +306,14 @@ HalpPciRootResources (
     OUT PULONG MemoryLength
     );
 
+VOID
+HalpPciHighWindow (
+    OUT PULONG64 Base,
+    OUT PULONG64 Length
+    );
+
+extern PHYSICAL_ADDRESS HalpDsdtPhysical;
+
 //
 // The serial port of the debug output, mapped (halacpi.c), or NULL.
 //

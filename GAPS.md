@@ -4302,6 +4302,26 @@ Update, same day: fixed on the way to the product key page.
   HDMI path or the display; not told apart). DirectSound, emulated on this driver, adds about 0.5 s (a 2 s
   buffer ends after 2.5 s): what a game on DirectSound has, about 0.8 s, is the "second" the user hears.
   Open: the emulation (a WDM miniport would end it), and the 0.2 s behind the driver.
+- **VMware Fusion on Apple silicon (the user's try, card29, 2026-12-19; work of 2026-12-22).** Its log: with
+  the disk on NVMe the firmware starts the loader ("About to do EFI boot: EFI VMware Virtual NVME Namespace",
+  "Firmware has transitioned to runtime") and the screen stays black; on SATA or SCSI the firmware finds no
+  media. Its machine: a GIC of version 3, NVMe, xHCI (and UHCI, EHCI), an e1000e, HD Audio, SVGA, no serial
+  port unless one is added, 512 MB as the user set it. What the HAL had against it: a PCI bus only on a
+  machine of its table (QEMU's "BOCHS "), and the redistributors of the GIC only as a range of the MADT.
+  Done in the HAL (halacpi.c, halpci.c), for any machine with ACPI tables and no table entry:
+  - the redistributors from the processors' entries of the MADT where it has no range of them;
+  - the windows of the root bus: what holds the memory the firmware gave the devices (base registers and
+    bridge windows, below 4 GB and above: a second memory resource of the root), widened to the address
+    space descriptors of the DSDT that hold it; the I/O space from the DSDT's descriptor with a translation;
+  - the routing of the pins from the DSDT without an interpreter: the _PRT with the most entries, as a
+    package or a variable package written out, interrupts in it or by link devices whose _CRS or _PRS is
+    written out. A _PRT that is computed is not read: no interrupts then.
+  Tried in QEMU's virt machine under another maker's name (`-M virt,gic-version=3,x-oem-id=VMWARE`,
+  scratch/vmw/run.sh on the saved guest of 12-15): the HAL reports memory 10000000-3EFEFFFF, I/O at
+  3EFF0000 and 128 pins (35 to 38 as the table entry has them), and the guest reaches the desktop on its
+  LSI disk, with the mouse. Not run in VMware. Open there: VMware's own tables (never seen: the
+  redistributor layout, how its _PRT is written), the display after the PCI driver has the SVGA device,
+  no driver for the e1000e or for HD Audio, text setup on that machine.
 - **WDM audio driver for the Pi (drivers/bcmaudio, 2026-12-22; ARM64 only so far).** bcmaudio.sys: an adapter
   driver of PortCls on ARC\AudioController, a WaveCyclic miniport (one render stream, 48 kHz 16-bit stereo,
   the stream itself the DMA channel: a pool buffer of 85 ms the engine reads) and a topology miniport (wave

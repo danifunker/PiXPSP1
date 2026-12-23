@@ -364,6 +364,8 @@ Routine Description:
     ULONG IoLength;
     ULONG MemoryBase;
     ULONG MemoryLength;
+    ULONG64 HighBase;
+    ULONG64 HighLength;
 
     if (HalpPciRootResources(&IoLength, &MemoryBase, &MemoryLength) == FALSE) {
         return;
@@ -409,6 +411,23 @@ Routine Description:
     Resource->u.Memory.Length = MemoryLength;
 
     Extension->Count = 3;
+
+    //
+    // The memory of the bus above 4 GB, where the firmware put devices
+    // there (a machine the HAL has no table entry for).
+    //
+
+    HalpPciHighWindow(&HighBase, &HighLength);
+    if (HighLength != 0) {
+        Resource += 1;
+        Resource->Type = CmResourceTypeMemory;
+        Resource->ShareDisposition = CmResourceShareShared;
+        Resource->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
+        Resource->u.Memory.Start.QuadPart = HighBase;
+        Resource->u.Memory.Length = (ULONG)HighLength;
+        Extension->Count = 4;
+    }
+
     Pdo->Flags &= ~DO_DEVICE_INITIALIZING;
     Extension->Next = FdoExtension->Children;
     FdoExtension->Children = Extension;
