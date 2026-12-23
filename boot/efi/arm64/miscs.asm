@@ -439,6 +439,23 @@
         movz    x5, #0x00ff, lsl #32            ; (ARM64_MAIR_VALUE)
         movk    x5, #0x0044, lsl #48
         msr     MAIR_EL1, x5
+
+;
+; What the firmware may have set and the kernel does not reckon with: in
+; the system control register "write implies execute never" (WXN, bit 19:
+; the kernel has pages that are written and run, and with it a thread that
+; started in one faulted without end: VMware Fusion, 2026-12-23); in the
+; translation control register the hardware's own keeping of the accessed
+; and dirty bits (HA and HD, bits 39 and 40: the memory manager keeps them).
+; (TCR_EL1 was written above; it is read again here.)
+;
+
+        mrs     x4, SCTLR_EL1
+        bic     x4, x4, #0x80000
+        msr     SCTLR_EL1, x4
+        mrs     x4, TCR_EL1
+        bic     x4, x4, #0x18000000000
+        msr     TCR_EL1, x4
         isb
 
         tlbi    vmalle1

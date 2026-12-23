@@ -72,6 +72,20 @@ Routine Description:
     Text[At] = '\n';
     Text[At + 1] = 0;
     HalpSerialOutput(Text);
+
+    //
+    // (The last exception the processor took, and how it runs: a fault
+    // that comes again and again shows here.)
+    //
+
+    sprintf(Text, "HAL: cpu %lu last exception: syndrome %I64X address %I64X; SCTLR %I64X TCR %I64X MMFR1 %I64X\n",
+            Number,
+            (ULONG64)_ReadStatusReg(ARM64_SYSREG(3, 0, 5, 2, 0)),
+            (ULONG64)_ReadStatusReg(ARM64_SYSREG(3, 0, 6, 0, 0)),
+            (ULONG64)_ReadStatusReg(ARM64_SYSREG(3, 0, 1, 0, 0)),
+            (ULONG64)_ReadStatusReg(ARM64_SYSREG(3, 0, 2, 0, 2)),
+            (ULONG64)_ReadStatusReg(ARM64_SYSREG(3, 0, 0, 7, 1)));
+    HalpSerialOutput(Text);
 }
 
 
