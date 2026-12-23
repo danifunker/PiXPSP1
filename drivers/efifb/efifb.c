@@ -143,6 +143,61 @@ MmGetPhysicalAddress(
 #define EFI_MEMORY_NOT_CACHED           0
 
 //
+// Of the kernel, for the settings of the display the window manager reads.
+//
+
+typedef struct _EFI_QUERY_TABLE {
+    PVOID QueryRoutine;
+    ULONG Flags;
+    PWSTR Name;
+    PVOID EntryContext;
+    ULONG DefaultType;
+    PVOID DefaultData;
+    ULONG DefaultLength;
+} EFI_QUERY_TABLE, *PEFI_QUERY_TABLE;
+
+typedef struct _EFI_STRING {
+    USHORT Length;
+    USHORT MaximumLength;
+    PWSTR Buffer;
+} EFI_STRING, *PEFI_STRING;
+
+#define EFI_REGISTRY_ABSOLUTE           0
+#define EFI_QUERY_REQUIRED              0x04
+#define EFI_QUERY_DIRECT                0x20
+#define EFI_REG_DWORD                   4
+
+LONG
+RtlQueryRegistryValues(
+    ULONG RelativeTo,
+    PWSTR Path,
+    PEFI_QUERY_TABLE QueryTable,
+    PVOID Context,
+    PVOID Environment
+    );
+
+LONG
+RtlCreateRegistryKey(
+    ULONG RelativeTo,
+    PWSTR Path
+    );
+
+LONG
+RtlWriteRegistryValue(
+    ULONG RelativeTo,
+    PWSTR Path,
+    PWSTR ValueName,
+    ULONG ValueType,
+    PVOID ValueData,
+    ULONG ValueLength
+    );
+
+#define EFI_DEVICE_MAP          L"\\Registry\\Machine\\HARDWARE\\DEVICEMAP\\VIDEO"
+#define EFI_CONTROL_SET         L"\\Registry\\Machine\\System\\CurrentControlSet\\"
+#define EFI_PROFILE             L"\\Registry\\Machine\\System\\CurrentControlSet\\Hardware Profiles\\Current\\System\\CurrentControlSet\\"
+#define EFI_MARK                L"PixpDisplayModes"
+
+//
 // Of the HAL: the configuration of the functions on PCI bus 0 (the port
 // driver reads none for a driver whose adapter is not on that bus).
 //
@@ -751,10 +806,7 @@ Arguments:
 
     //
     // The modes: the firmware's first, as the firmware gave it, then the
-    // others with lines of four bytes a pixel. With no setting of a user
-    // the window manager looks for 640 by 480 and, finding none, takes the
-    // first mode: so that the system starts as the firmware left the
-    // screen, 640 by 480 is not offered beside the firmware's mode.
+    // others with lines of four bytes a pixel.
     //
 
     mode = &hwDeviceExtension->Modes[0];
@@ -1129,6 +1181,13 @@ Routine Description:
     This routine does one time initialization of the device. The firmware
     left the display showing the frame buffer, so there is nothing to set.
 
+    With more modes than the firmware's, the firmware's is made the setting
+    of the display where there is none: with no setting the window manager
+    takes the mode nearest 640 by 480, and the screen would start smaller
+    than the firmware left it. The settings are in the key of the hardware
+    profile that goes with the key of this adapter, which is found in the
+    device map by the mark EfiFindDevice left in it.
+
 Arguments:
 
     HwDeviceExtension - Supplies a pointer to the miniport's device extension.
@@ -1140,6 +1199,108 @@ Return Value:
 --*/
 
 {
+    static WCHAR ValueNames[5][32] = {
+        L"DefaultSettings.XResolution", L"DefaultSettings.YResolution", L"DefaultSettings.BitsPerPel",
+        L"DefaultSettings.VRefresh", L"DefaultSettings.Flags"
+    };
+
+    PHW_DEVICE_EXTENSION hwDeviceExtension = HwDeviceExtension;
+    EFI_QUERY_TABLE Query[2];
+    EFI_STRING String;
+    WCHAR Device[] = L"\\Device\\Video0";
+    WCHAR Key[300];
+    WCHAR Profile[420];
+    LONG Binary[5];
+    ULONG Values[5];
+    ULONG Number;
+    ULONG Index;
+    ULONG Length;
+    ULONG Prefix = sizeof(EFI_CONTROL_SET) / sizeof(WCHAR) - 1;
+    ULONG Base = sizeof(EFI_PROFILE) / sizeof(WCHAR) - 1;
+
+    if (hwDeviceExtension->ModeCount < 2) {
+        return TRUE;
+    }
+
+    for (Number = 0; Number < 8; Number += 1) {
+        Device[sizeof(Device) / sizeof(WCHAR) - 2] = (WCHAR)(L'0' + Number);
+        VideoPortZeroMemory(Query, sizeof(Query));
+        VideoPortZeroMemory(Key, sizeof(Key));
+        String.Length = 0;
+        String.MaximumLength = sizeof(Key) - sizeof(WCHAR);
+        String.Buffer = Key;
+        Query[0].Flags = EFI_QUERY_DIRECT | EFI_QUERY_REQUIRED;
+        Query[0].Name = Device;
+        Query[0].EntryContext = &String;
+        if (RtlQueryRegistryValues(EFI_REGISTRY_ABSOLUTE, EFI_DEVICE_MAP, Query, NULL, NULL) < 0) {
+            continue;
+        }
+
+        Length = String.Length / sizeof(WCHAR);
+        Key[Length] = 0;
+
+        //
+        // This adapter's key has the mark, and is of the control set.
+        //
+
+        Binary[0] = -(LONG)sizeof(Binary);
+        Query[0].Name = EFI_MARK;
+        Query[0].EntryContext = Binary;
+        if (RtlQueryRegistryValues(EFI_REGISTRY_ABSOLUTE, Key, Query, NULL, NULL) < 0) {
+            continue;
+        }
+
+        if (Length <= Prefix || Base + Length - Prefix >= sizeof(Profile) / sizeof(WCHAR)) {
+            break;
+        }
+
+        for (Index = 0; Index < Prefix; Index += 1) {
+            if ((Key[Index] | 0x20) != (EFI_CONTROL_SET[Index] | 0x20)) {
+                break;
+            }
+        }
+
+        if (Index != Prefix) {
+            break;
+        }
+
+        VideoPortMoveMemory(Profile, EFI_PROFILE, Base * sizeof(WCHAR));
+        VideoPortMoveMemory(&Profile[Base], &Key[Prefix], (Length - Prefix + 1) * sizeof(WCHAR));
+        Query[0].Name = ValueNames[0];
+        Query[0].EntryContext = &Values[0];
+        if (RtlQueryRegistryValues(EFI_REGISTRY_ABSOLUTE, Profile, Query, NULL, NULL) >= 0) {
+            break;
+        }
+
+        //
+        // No setting: the keys below the profile's control set are made,
+        // one after the other, and the firmware's mode written.
+        //
+
+        Length = Base + Length - Prefix;
+        for (Index = Base; Index <= Length; Index += 1) {
+            if ((Profile[Index] == L'\\') || (Index == Length)) {
+                Profile[Index] = 0;
+                RtlCreateRegistryKey(EFI_REGISTRY_ABSOLUTE, Profile);
+                if (Index != Length) {
+                    Profile[Index] = L'\\';
+                }
+            }
+        }
+
+        Values[0] = hwDeviceExtension->Modes[hwDeviceExtension->FirmwareMode].Width;
+        Values[1] = hwDeviceExtension->Modes[hwDeviceExtension->FirmwareMode].Height;
+        Values[2] = 32;
+        Values[3] = 1;
+        Values[4] = 0;
+        for (Index = 0; Index < 5; Index += 1) {
+            RtlWriteRegistryValue(EFI_REGISTRY_ABSOLUTE, Profile, ValueNames[Index], EFI_REG_DWORD, &Values[Index],
+                                  sizeof(ULONG));
+        }
+
+        break;
+    }
+
     return TRUE;
 
 } // end EfiInitialize()

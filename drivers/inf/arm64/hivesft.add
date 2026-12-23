@@ -7,3 +7,10 @@ HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","wave9",0x00000002
 HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","midi9",0x00000002,"bcmsnd32.dll"
 HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux9",0x00000002,"bcmsnd32.dll"
 HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer9",0x00000002,"bcmsnd32.dll"
+; MIDI files open in Media Player (mplay32.exe): XP leaves the verbs of MIDFile to Windows Media Player, which
+; this port does not have, so a double click found no program. As NT 4 had it: played, then closed.
+HKLM,"SOFTWARE\Classes\.midi","",0x00000002,"MIDFile"
+HKLM,"SOFTWARE\Classes\.rmi","",0x00000002,"MIDFile"
+HKLM,"SOFTWARE\Classes\MIDFile\shell","",0x00000002,"play"
+HKLM,"SOFTWARE\Classes\MIDFile\shell\play\command","",0x00000002,"mplay32.exe /play /close ""%1"""
+HKLM,"SOFTWARE\Classes\MIDFile\shell\open\command","",0x00000002,"mplay32.exe ""%1"""

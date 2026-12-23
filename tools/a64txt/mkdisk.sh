@@ -149,6 +149,8 @@ fi
 for f in stdole2.tlb stdole32.tlb; do
     [ -f "$PIXP_BUILD/xpcd/code/files/$f" ] && put "$PIXP_BUILD/xpcd/code/files/$f" $f || echo "a64txt: not in the source: $f"
 done
+# canyon.mid of NT 4 for the Media directory, if the owner of the build has put it in xpcd/extra.
+[ ! -f "$PIXP_BUILD/xpcd/extra/canyon.mid" ] || put "$PIXP_BUILD/xpcd/extra/canyon.mid" canyon.mid
 rm -f "$S/txtsetup.sif"
 perl "$HERE/../xpsetupgaps.pl" "$W6/obj/xp/setup/txtsetup.sif" "$S" "$PIXP_BUILD/xpcd/report/code-components2.txt" "$S/txtsetup.sif" "$T/SETUP-GAPS.txt" || exit 1
 # PiBGInfo, a program of the port the lists of setup name (system32): its sources are in nt4ports (pibginfo/,

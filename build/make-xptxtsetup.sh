@@ -176,6 +176,13 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     grep -q "^arm64_mp *= *\"ARM64 computer" $O/txtsetup.sif || { echo "   arm64_mp not put into txtsetup.sif"; exit 1; }
     # (and the drivers text setup loads on a machine with a PCI bus and UEFI, beside those of the Pi: tools/xptxt64.pl)
     perl /work/RASPI/tools/xptxt64.pl $O/txtsetup.sif $O/layout.inf || exit 1
+    # (and canyon.mid of NT 4 in the Media directory, where the owner of the build has put the file in
+    # xpcd/extra of the build directory: tools/a64txt/mkdisk.sh copies it, and a card without it marks the
+    # line "not copied")
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^canyon\.mid *=" $O/$f || sed -i "0,/^town\.mid *=.*/s//&\ncanyon.mid   = 1,,,,,,,26,0,0\r/" $O/$f
+        grep -qi "^canyon\.mid *=" $O/$f || { echo "   no line of town.mid in $f to put canyon.mid after"; exit 1; }
+    done
     # (and the High Definition Audio device of VMware Fusion, which QEMU and UTM offer too, with the own
     # driver of the port, drivers\pixphda, and drivers\inf\arm64\pixphda.inf)
     for f in layout.inf txtsetup.sif; do
