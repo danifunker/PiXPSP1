@@ -14,8 +14,8 @@ Abstract:
       a size ("Resolution_Set"), the service writes it where the frame
       buffer driver (efifb) reads its one mode of free size, has the list of
       modes read again and sets the mode.
-    - The clock is set from the host's at the start and, where the host
-      asks for it, every minute.
+    - The clock is set from the host's at the start and whenever the two
+      are more than a second apart, looked at every half minute.
     - Shut Down and Restart of the virtual machine's menu end the system
       in order.
     - The text of the clipboard goes both ways.
@@ -481,6 +481,13 @@ Routine Description:
     DWORD Index;
     BOOL Listed = FALSE;
 
+    //
+    // Whole groups of eight pixels across, an even number of lines (as the
+    // frame buffer driver takes them).
+    //
+
+    Width &= ~7UL;
+    Height &= ~1UL;
     if (Width < 640 || Height < 480 || Width > 4096 || Height > 4096) {
         Log("size %lux%lu not taken", Width, Height);
         return;
@@ -928,7 +935,13 @@ Routine Description:
             Wait = 200;
         }
 
-        if (SyncTime && GetTickCount() - LastClock > 60000) {
+        //
+        // The clock is compared with the host's every half minute, asked
+        // for or not: a host that slept leaves the guest behind and says
+        // nothing (a Mac's sleep cost 12 minutes: Fusion, 2026-12-23).
+        //
+
+        if (GetTickCount() - LastClock > 30000) {
             LastClock = GetTickCount();
             SetClock();
         }

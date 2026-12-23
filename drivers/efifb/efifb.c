@@ -719,13 +719,15 @@ Arguments:
 
                 hwDeviceExtension->Device = EFI_DEVICE_SVGA;
                 hwDeviceExtension->PhysicalFrameBase.QuadPart = Frame.QuadPart - Offset;
-                hwDeviceExtension->VideoMemory = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_FRAME_SIZE);
-                if ((hwDeviceExtension->VideoMemory == 0) ||
-                    (hwDeviceExtension->VideoMemory > EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_VIDEO_MEMORY))) {
 
-                    hwDeviceExtension->VideoMemory = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_VIDEO_MEMORY);
-                }
+                //
+                // The memory for a picture is the video memory of the
+                // device: its register of the frame buffer's size gives
+                // that of the present picture (1024 by 768 was all a VMware
+                // machine then offered: Fusion, 2026-12-23).
+                //
 
+                hwDeviceExtension->VideoMemory = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_VIDEO_MEMORY);
                 MaximumWidth = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_MAXIMUM_WIDTH);
                 MaximumHeight = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_MAXIMUM_HEIGHT);
 
@@ -905,6 +907,13 @@ Routine Description:
         return;
     }
 
+    //
+    // Whole groups of eight pixels: with a width of 973 the picture of a
+    // VMware machine was skewed and the system stopped soon after (0xEA;
+    // Fusion, 2026-12-23).
+    //
+
+    Width &= ~7UL;
     for (Index = 0; Index < hwDeviceExtension->ListedModes; Index += 1) {
         if ((hwDeviceExtension->Modes[Index].Width == Width) && (hwDeviceExtension->Modes[Index].Height == Height)) {
             return;
