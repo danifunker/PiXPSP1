@@ -1,0 +1,20 @@
+MAJORCOMP=ntos
+MINORCOMP=dd
+
+TARGETNAME=bcmaudio
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+
+TARGETLIBS=$(DDK_LIB_PATH)\portcls.lib \
+           $(DDK_LIB_PATH)\stdunk.lib \
+           $(SDK_LIB_PATH)\libcntpr.lib
+
+INCLUDES=..\..\inc;..\bcmsound
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE -DUNDER_NT -DBCMSOUND_WDM -DPC_IMPLEMENTATION
+
+SOURCES=bcmaudio.cpp \
+        einit.c \
+        eoutput.c \
+        ehdmi.c \
+        bcmaudio.rc

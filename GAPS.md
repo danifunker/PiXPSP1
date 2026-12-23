@@ -4302,6 +4302,28 @@ Update, same day: fixed on the way to the product key page.
   HDMI path or the display; not told apart). DirectSound, emulated on this driver, adds about 0.5 s (a 2 s
   buffer ends after 2.5 s): what a game on DirectSound has, about 0.8 s, is the "second" the user hears.
   Open: the emulation (a WDM miniport would end it), and the 0.2 s behind the driver.
+- **WDM audio driver for the Pi (drivers/bcmaudio, 2026-12-22; ARM64 only so far).** bcmaudio.sys: an adapter
+  driver of PortCls on ARC\AudioController, a WaveCyclic miniport (one render stream, 48 kHz 16-bit stereo,
+  the stream itself the DMA channel: a pool buffer of 85 ms the engine reads) and a topology miniport (wave
+  and master volume and mute, 0 to -48 dB, applied as the gains of the engine). The engine is output.c,
+  hdmi.c and init.c of drivers/bcmsound built with BCMSOUND_WDM (no soundlib, no OPL3, no soundlib mixer).
+  Installed by hand on an installed system: tools/piaudio (install.cmd: catalog, the older service disabled,
+  wave9..mixer9 of Drivers32 removed, devcon update; remove.cmd goes back). In the emulated Pi 5 (silent
+  output): "Driver is running", sysaudio, kmixer, wdmaud, swmidi and splitter install, DirectSound says
+  "emulated driver: no" and a 2 s buffer ends after 2100 ms (2410 to 2500 emulated), the mixer has the four
+  controls, MIDI plays through the GS Wavetable synthesizer.
+  - Setup looked for the files of Needs=KS.Registration, WDMAUDIO.Registration beside the INF
+    (c:\piaudio\arm64, tag driver.cab), not in the Windows source: an INF outside %windir%\inf is an OEM
+    location for all it copies, and the port has no driver cache, where XP finds them first. The package
+    carries the seven files in arm64\ and its catalog names them. The software devices (ksfilter.inf,
+    wdmaudio.inf) come from the Windows source as before.
+  - Open: `sndtest lat` in the emulator with two small wave buffers runs slow through the kernel mixer (23 ms
+    buffers: one each 32 ms; 10 ms buffers: one each 20 ms; 46 and 100 ms buffers in time). The silent output
+    moves in bursts of a clock tick there; not measured on a board, where a half of the ring is 5 ms. A
+    program with two small waveOut buffers would break up; DirectSound is not affected.
+  - Open: not on a card (the older driver is what setup installs); not on the 32-bit port; no FM
+    synthesizer device (the older driver's OPL3); the output is not stopped at shutdown (the older driver
+    registered for it); no power management; sample rates other than 48 kHz are the kernel mixer's.
 - **Quake silent (the user, 2026-12-22; pixpports 3fe13b7).** Since the mixer of sdlquake got a ring of its
   own (2026-12-16) nothing painted into it: `S_Update_` is inside `#ifndef SDL`. Put back; the image for
   cards (`pixp-apps64/built/pixpports`) replaced. The first build of it ended at the first sound on the

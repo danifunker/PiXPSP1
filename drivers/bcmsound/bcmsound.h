@@ -24,15 +24,29 @@ Abstract:
 #ifndef _BCMSOUND_
 #define _BCMSOUND_
 
+//
+// BCMSOUND_WDM: the same output as the engine of the WDM audio driver
+// (drivers\bcmaudio, a miniport of PortCls), which has no soundlib: the wave
+// output is the buffer of its stream, in the output's own format, and it has
+// no synthesizer and no mixer of soundlib's (the gains are set by its
+// topology).
+//
+
 #include <stdarg.h>
+#ifdef BCMSOUND_WDM
+#include <ntddk.h>
+#else
 #include <soundlib.h>
 #include <wave.h>
 #include <synth.h>
 #include <synthdrv.h>
+#endif
 #include "piarm64.h"
 #include "bcmsoundhw.h"
+#ifndef BCMSOUND_WDM
 #include "bcmsndid.h"
 #include "opl3.h"
+#endif
 
 #define BCMSOUND_KEY                    (*(ULONG *)"BcmS")
 
@@ -227,11 +241,25 @@ typedef struct _GLOBAL_DEVICE_INFO {
     ULONG Key;
     PDRIVER_OBJECT DriverObject;
     PWSTR RegistryPathName;
+#ifdef BCMSOUND_WDM
+
+    //
+    // The interrupt of the DMA channel, the buffer of the stream the wave
+    // output is read from, and the routine told of each half of the ring
+    // that was mixed while it was read (the position moved), at DISPATCH_LEVEL.
+    //
+
+    PKINTERRUPT Interrupt;
+    PUCHAR WaveBuffer;
+    VOID (*WaveNotify)(PVOID Context);
+    PVOID WaveNotifyContext;
+#else
     PDEVICE_OBJECT DeviceObject[NUMBER_OF_DEVICES];
     KMUTEX WaveMutex;
     BOOLEAN DeviceInUse;
     BOOLEAN ShutdownRegistered;
     WAVE_INFO WaveInfo;
+#endif
 
     //
     // The hardware: what the firmware described, the board, the output and
@@ -316,9 +344,11 @@ typedef struct _GLOBAL_DEVICE_INFO {
 
     BOOLEAN SynthOpen;
     ULONG SelfTestFrames;
+#ifndef BCMSOUND_WDM
     OPL3 Synth;
     ULONG SynthAddress;
     SHORT SynthFrames[RING_FRAMES * 2];
+#endif
 
     //
     // The mixer: soundlib's mixer, the controls (left, right), their
@@ -327,10 +357,12 @@ typedef struct _GLOBAL_DEVICE_INFO {
     // settings of the mixer are kept.
     //
 
+#ifndef BCMSOUND_WDM
     MIXER_INFO MixerInfo;
     USHORT MixerValue[MIXER_CONTROLS][2];
     MIXER_DATA_ITEM ControlNotification[MIXER_CONTROLS];
     MIXER_DATA_ITEM LineNotification[MIXER_LINES];
+#endif
     ULONG WaveGain[2];
     ULONG SynthGain[2];
     PWSTR DevicePathName;
@@ -395,19 +427,79 @@ OutputSelfTest(
     IN PGLOBAL_DEVICE_INFO GlobalInfo
     );
 
+BOOLEAN
+OutputInterrupt(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo
+    );
+
 ULONG
 OutputTakeCrossings(
     IN PGLOBAL_DEVICE_INFO GlobalInfo
     );
 
+#ifdef BCMSOUND_WDM
+
+//
+// The wave output of the WDM driver: the buffer of the stream and its format
+// (the reading at its start), the reading run or held, and where it is.
+//
+
+VOID
+OutputWaveSet(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN PUCHAR Buffer,
+    IN ULONG BufferSize,
+    IN ULONG Rate,
+    IN ULONG Bits,
+    IN ULONG Channels
+    );
+
+BOOLEAN
+OutputWaveRun(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN BOOLEAN Run
+    );
+
+ULONG
+OutputWavePosition(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo
+    );
+
+VOID
+OutputWaveGain(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN ULONG Left,
+    IN ULONG Right
+    );
+
+VOID
+OutputWaveNotify(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN VOID (*Routine)(PVOID Context),
+    IN PVOID Context
+    );
+
+//
+// init.c, for the WDM driver: the hardware found and started, and stopped.
+//
+
+NTSTATUS
+BcmSoundStart(
+    IN PUNICODE_STRING RegistryPath,
+    OUT PGLOBAL_DEVICE_INFO *GlobalInfo
+    );
+
+VOID
+BcmSoundStop(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo
+    );
+
+#else
+
 WAVE_INTERFACE_ROUTINE OutputSetFormat;
 WAVE_INTERFACE_ROUTINE OutputStart;
 WAVE_INTERFACE_ROUTINE OutputStop;
 
-BOOLEAN
-OutputInterrupt(
-    IN PGLOBAL_DEVICE_INFO GlobalInfo
-    );
 
 //
 // mixer.c
@@ -431,6 +523,8 @@ SOUND_DISPATCH_ROUTINE MixerDumpConfiguration;
 
 SOUND_DISPATCH_ROUTINE SynthDispatch;
 SOUND_DISPATCH_ROUTINE SynthGetCaps;
+
+#endif
 
 //
 // hdmi.c: HDMI audio on the display the firmware brought up.

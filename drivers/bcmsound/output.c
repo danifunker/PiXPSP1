@@ -350,7 +350,9 @@ Return Value:
     KeInitializeDpc(&GlobalInfo->EngineDpc, OutputEngineDeferred, GlobalInfo);
     KeInitializeTimer(&GlobalInfo->Timer);
     KeInitializeDpc(&GlobalInfo->TimerDpc, OutputEngineDeferred, GlobalInfo);
+#ifndef BCMSOUND_WDM
     Opl3Init(&GlobalInfo->Synth, OUTPUT_RATE);
+#endif
     GlobalInfo->EngineInitialized = TRUE;
 
     if (GlobalInfo->Output == OUTPUT_NONE) {
@@ -463,7 +465,11 @@ Return Value:
 --*/
 
 {
+#ifdef BCMSOUND_WDM
+    PUCHAR Source = GlobalInfo->WaveBuffer + GlobalInfo->WaveOffset;
+#else
     PUCHAR Source = (PUCHAR)GlobalInfo->WaveInfo.DMABuf.VirtualAddress + GlobalInfo->WaveOffset;
+#endif
 
     if (GlobalInfo->Bits == 8) {
         Frame[0] = ((LONG)Source[0] - 128) << 8;
@@ -524,15 +530,19 @@ Return Value:
     // of the sound played): the reading ends with it.
     //
 
+#ifndef BCMSOUND_WDM
     if (GlobalInfo->WaveActive && !GlobalInfo->WaveInfo.DMABusy) {
         GlobalInfo->WaveActive = FALSE;
     }
+#endif
 
     Wave = GlobalInfo->WaveActive;
 
+#ifndef BCMSOUND_WDM
     if (Synth) {
         Opl3Render(&GlobalInfo->Synth, GlobalInfo->SynthFrames, RING_FRAMES);
     }
+#endif
 
     for (Frame = 0; Frame < RING_FRAMES; Frame += 1) {
         Mix[0] = 0;
@@ -562,12 +572,14 @@ Return Value:
             }
         }
 
+#ifndef BCMSOUND_WDM
         if (Synth) {
             for (Channel = 0; Channel < 2; Channel += 1) {
                 Mix[Channel] += ((LONG)GlobalInfo->SynthFrames[2 * Frame + Channel] *
                                  (LONG)GlobalInfo->SynthGain[Channel]) >> 16;
             }
         }
+#endif
 
         //
         // The self-test (debug_sound) keeps the output running for its time,
@@ -847,6 +859,8 @@ Return Value:
 // The end of a half.
 //
 
+#ifndef BCMSOUND_WDM
+
 static BOOLEAN
 RequestWaveDeferred(
     IN PVOID Context
@@ -880,6 +894,8 @@ Return Value:
 
     return TRUE;
 }
+
+#endif
 
 static VOID
 OutputEngineDeferred(
@@ -969,9 +985,25 @@ Return Value:
     Crossed = GlobalInfo->WaveCrossed;
     KeReleaseSpinLockFromDpcLevel(&GlobalInfo->EngineLock);
 
+#ifdef BCMSOUND_WDM
+
+    //
+    // The reading moved by a half of the ring: the port takes the position
+    // and fills the buffer of the stream behind it.
+    //
+
+    KeAcquireSpinLockAtDpcLevel(&GlobalInfo->EngineLock);
+    if (GlobalInfo->WaveActive && GlobalInfo->WaveNotify != NULL) {
+        GlobalInfo->WaveNotify(GlobalInfo->WaveNotifyContext);
+    }
+
+    KeReleaseSpinLockFromDpcLevel(&GlobalInfo->EngineLock);
+
+#else
     if (Crossed != 0 && GlobalInfo->WaveInfo.Interrupt != NULL) {
         KeSynchronizeExecution(GlobalInfo->WaveInfo.Interrupt, RequestWaveDeferred, GlobalInfo);
     }
+#endif
 }
 
 BOOLEAN
@@ -1099,6 +1131,168 @@ Return Value:
 // full whenever a half is programmed.
 //
 
+#ifdef BCMSOUND_WDM
+
+VOID
+OutputWaveSet(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN PUCHAR Buffer,
+    IN ULONG BufferSize,
+    IN ULONG Rate,
+    IN ULONG Bits,
+    IN ULONG Channels
+    )
+
+/*++
+
+Routine Description:
+
+    This routine sets the buffer the wave output is read from and its format,
+    with the reading at the start of the buffer and held. A buffer of NULL
+    ends the wave output.
+
+Arguments:
+
+    GlobalInfo - Supplies the global device information.
+
+    Buffer, BufferSize - Supply the buffer of the stream, a whole number of
+        frames, or NULL.
+
+    Rate, Bits, Channels - Supply the format.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    KIRQL Irql;
+
+    KeAcquireSpinLock(&GlobalInfo->EngineLock, &Irql);
+    GlobalInfo->WaveActive = FALSE;
+    GlobalInfo->WaveBuffer = Buffer;
+    GlobalInfo->BufferSize = BufferSize;
+    if (Buffer != NULL) {
+        GlobalInfo->Rate = Rate;
+        GlobalInfo->Bits = Bits;
+        GlobalInfo->Channels = Channels;
+        GlobalInfo->FrameSize = Bits / 8 * Channels;
+        GlobalInfo->WaveStep = (ULONG)(((ULONGLONG)Rate << 16) / OUTPUT_RATE);
+    }
+
+    GlobalInfo->WaveOffset = 0;
+    GlobalInfo->WavePhase = 0;
+    GlobalInfo->WaveCrossed = 0;
+    GlobalInfo->WavePrevious[0] = GlobalInfo->WavePrevious[1] = 0;
+    GlobalInfo->WaveCurrent[0] = GlobalInfo->WaveCurrent[1] = 0;
+    KeReleaseSpinLock(&GlobalInfo->EngineLock, Irql);
+}
+
+BOOLEAN
+OutputWaveRun(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN BOOLEAN Run
+    )
+
+/*++
+
+Routine Description:
+
+    This routine runs or holds the reading of the stream's buffer, where it
+    is, and starts the engine if it is not running. What was read plays on
+    (at most a ring), and the engine stops by itself when nothing more plays.
+
+Arguments:
+
+    GlobalInfo - Supplies the global device information.
+
+    Run - Supplies whether the reading runs.
+
+Return Value:
+
+    TRUE, or FALSE if the engine could not start.
+
+--*/
+
+{
+    BOOLEAN Started = TRUE;
+    KIRQL Irql;
+
+    KeAcquireSpinLock(&GlobalInfo->EngineLock, &Irql);
+    GlobalInfo->WaveCrossed = 0;
+    if (Run && GlobalInfo->WaveBuffer != NULL) {
+        GlobalInfo->WaveActive = TRUE;
+        if (!GlobalInfo->Running) {
+            Started = EngineStart(GlobalInfo);
+            if (!Started) {
+                GlobalInfo->WaveActive = FALSE;
+            }
+        }
+
+    } else {
+        GlobalInfo->WaveActive = FALSE;
+    }
+
+    KeReleaseSpinLock(&GlobalInfo->EngineLock, Irql);
+    return Started;
+}
+
+VOID
+OutputWaveGain(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN ULONG Left,
+    IN ULONG Right
+    )
+{
+    GlobalInfo->WaveGain[0] = Left;
+    GlobalInfo->WaveGain[1] = Right;
+}
+
+VOID
+OutputWaveNotify(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN VOID (*Routine)(PVOID Context),
+    IN PVOID Context
+    )
+{
+    KIRQL Irql;
+
+    KeAcquireSpinLock(&GlobalInfo->EngineLock, &Irql);
+    GlobalInfo->WaveNotify = NULL;
+    GlobalInfo->WaveNotifyContext = Context;
+    GlobalInfo->WaveNotify = Routine;
+    KeReleaseSpinLock(&GlobalInfo->EngineLock, Irql);
+}
+
+ULONG
+OutputWavePosition(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo
+    )
+
+/*++
+
+Routine Description:
+
+    This routine returns where in the stream's buffer the reading is: what
+    is before it was mixed into the ring, and plays within its two halves.
+
+Arguments:
+
+    GlobalInfo - Supplies the global device information.
+
+Return Value:
+
+    The offset in the buffer, in bytes.
+
+--*/
+
+{
+    return GlobalInfo->WaveOffset;
+}
+
+#else
+
 BOOLEAN
 OutputSetFormat(
     IN PWAVE_INFO WaveInfo
@@ -1195,6 +1389,8 @@ Return Value:
     KeReleaseSpinLock(&GlobalInfo->EngineLock, Irql);
     return TRUE;
 }
+
+#endif
 
 VOID
 OutputLogState(

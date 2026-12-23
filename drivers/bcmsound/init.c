@@ -27,6 +27,8 @@ Environment:
 #include "bcmsound.h"
 #include <stdio.h>
 
+#ifndef BCMSOUND_WDM
+
 static SOUND_EXCLUDE_ROUTINE BcmSoundExclude;
 static SOUND_DISPATCH_ROUTINE BcmSoundWaveOutGetCaps;
 static SOUND_QUERY_FORMAT_ROUTINE BcmSoundQueryFormat;
@@ -88,6 +90,8 @@ static const SOUND_DEVICE_INIT DeviceInit[NUMBER_OF_DEVICES] = {
         0
     }
 };
+
+#endif
 
 static PGLOBAL_DEVICE_INFO BcmSoundGlobal;
 
@@ -600,6 +604,177 @@ BcmSoundReadSettings(
 // formats it takes and its volume.
 //
 
+#ifdef BCMSOUND_WDM
+
+//
+// The WDM driver (drivers\bcmaudio): the same settings, hardware and output,
+// with no devices of soundlib.
+//
+
+static BOOLEAN
+BcmSoundIsr(
+    IN PKINTERRUPT Interrupt,
+    IN PVOID Context
+    )
+{
+    return OutputInterrupt(Context);
+}
+
+NTSTATUS
+BcmSoundStart(
+    IN PUNICODE_STRING RegistryPath,
+    OUT PGLOBAL_DEVICE_INFO *Global
+    )
+
+/*++
+
+Routine Description:
+
+    This routine reads the settings, finds the sound hardware the firmware
+    described, initializes the output and connects the interrupt of its DMA
+    channel.
+
+Arguments:
+
+    RegistryPath - Supplies the key of the service.
+
+    Global - Receives the global device information.
+
+Return Value:
+
+    The status.
+
+--*/
+
+{
+    PGLOBAL_DEVICE_INFO GlobalInfo;
+    SOUND_HARDWARE Hardware;
+    NTSTATUS Status;
+    ULONG Vector;
+    KIRQL Irql;
+    KAFFINITY Affinity;
+
+    *Global = NULL;
+    GlobalInfo = ExAllocatePool(NonPagedPool, sizeof(GLOBAL_DEVICE_INFO));
+    if (GlobalInfo == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    RtlZeroMemory(GlobalInfo, sizeof(GLOBAL_DEVICE_INFO));
+    GlobalInfo->Key = BCMSOUND_KEY;
+    GlobalInfo->WaveGain[0] = GlobalInfo->WaveGain[1] = 0x10000;
+    GlobalInfo->RegistryPathName = ExAllocatePool(PagedPool, RegistryPath->Length + sizeof(WCHAR));
+    if (GlobalInfo->RegistryPathName == NULL) {
+        ExFreePool(GlobalInfo);
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    RtlCopyMemory(GlobalInfo->RegistryPathName, RegistryPath->Buffer, RegistryPath->Length);
+    GlobalInfo->RegistryPathName[RegistryPath->Length / sizeof(WCHAR)] = 0;
+    BcmSoundReadSettings(GlobalInfo);
+    if (GlobalInfo->Debug) {
+        BcmSoundOpenLog(GlobalInfo);
+    }
+
+    BcmSoundLog(GlobalInfo, "Raspberry Pi WDM audio driver, built " __DATE__ " " __TIME__);
+    BcmSoundLog(GlobalInfo, "sound_output=%s",
+                GlobalInfo->Setting == OUTPUT_HDMI ? "HDMI" : GlobalInfo->Setting == OUTPUT_JACK ? "JACK" :
+                GlobalInfo->Setting == OUTPUT_NONE ? "NONE" : "AUTO");
+
+    if (!BcmSoundReadHardware(&Hardware)) {
+        BcmSoundLog(GlobalInfo, "The firmware describes no sound hardware");
+        Status = STATUS_NO_SUCH_DEVICE;
+        goto Fail;
+    }
+
+    GlobalInfo->Hardware = Hardware.Data;
+    GlobalInfo->InterruptVector = Hardware.InterruptVector;
+    GlobalInfo->InterruptLevel = Hardware.InterruptLevel;
+    BcmSoundLog(GlobalInfo, "Board %08X, peripherals at %08X, DMA channel %u (mask %04X), vector %u",
+                GlobalInfo->Hardware.BoardRevision, GlobalInfo->Hardware.PeripheralBase,
+                GlobalInfo->Hardware.DmaChannel, GlobalInfo->Hardware.DmaChannelMask, GlobalInfo->InterruptVector);
+
+    if (!OutputInitialize(GlobalInfo)) {
+        Status = STATUS_INSUFFICIENT_RESOURCES;
+        goto Fail;
+    }
+
+    Vector = HalGetInterruptVector(Internal, 0, GlobalInfo->InterruptLevel, GlobalInfo->InterruptVector, &Irql,
+                                   &Affinity);
+
+    Status = IoConnectInterrupt(&GlobalInfo->Interrupt, BcmSoundIsr, GlobalInfo, NULL, Vector, Irql, Irql,
+                                LevelSensitive, FALSE, Affinity, FALSE);
+
+    if (!NT_SUCCESS(Status)) {
+        BcmSoundLog(GlobalInfo, "No interrupt %u (%08X)", GlobalInfo->InterruptVector, Status);
+        GlobalInfo->Interrupt = NULL;
+        goto Fail;
+    }
+
+    if (GlobalInfo->Debug) {
+        OutputSelfTest(GlobalInfo);
+    }
+
+    OutputEngineUpdate(GlobalInfo);
+    BcmSoundLog(GlobalInfo, "Ready: wave output on %s",
+                GlobalInfo->Output == OUTPUT_HDMI ? "HDMI" : GlobalInfo->Output == OUTPUT_JACK ? "the jack" :
+                "no output (silent)");
+
+    if (GlobalInfo->LogFile != NULL) {
+        ZwClose(GlobalInfo->LogFile);
+        GlobalInfo->LogFile = NULL;
+    }
+
+    *Global = GlobalInfo;
+    return STATUS_SUCCESS;
+
+Fail:
+    if (GlobalInfo->LogFile != NULL) {
+        ZwClose(GlobalInfo->LogFile);
+        GlobalInfo->LogFile = NULL;
+    }
+
+    OutputTerminate(GlobalInfo);
+    ExFreePool(GlobalInfo->RegistryPathName);
+    ExFreePool(GlobalInfo);
+    return Status;
+}
+
+VOID
+BcmSoundStop(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo
+    )
+
+/*++
+
+Routine Description:
+
+    This routine stops the output, disconnects the interrupt and frees what
+    BcmSoundStart made.
+
+Arguments:
+
+    GlobalInfo - Supplies the global device information.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    OutputShutdown(GlobalInfo);
+    if (GlobalInfo->Interrupt != NULL) {
+        IoDisconnectInterrupt(GlobalInfo->Interrupt);
+    }
+
+    OutputTerminate(GlobalInfo);
+    ExFreePool(GlobalInfo->RegistryPathName);
+    ExFreePool(GlobalInfo);
+}
+
+#else
+
 static BOOLEAN
 BcmSoundExclude(
     IN PLOCAL_DEVICE_INFO LocalInfo,
@@ -1069,3 +1244,5 @@ Fail:
     ExFreePool(GlobalInfo);
     return Status;
 }
+
+#endif
