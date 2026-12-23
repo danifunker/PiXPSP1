@@ -13,8 +13,16 @@
 +    // were turned off here when the bus was enumerated, and the keyboard
 +    // of a virtual machine that has it on an xHCI (QEMU's qemu-xhci,
 +    // VMware Fusion) was dead from then on (2026-12-22).
+=1 1316 3 -8
++    // PiXP: nor is a display controller of another kind than VGA turned
++    // off (the rule below is for VGA alone): the frame buffer the firmware
++    // handed over may be on one (QEMU's bochs-display), and the port's
++    // display driver draws into that frame buffer and is not the device's
++    // driver.
 +    //
 +
++    if (baseClass == PCI_CLASS_DISPLAY_CTLR && subClass != PCI_SUBCLASS_VID_VGA_CTLR) {
+=1 1818 3
 +    if (baseClass == PCI_CLASS_SERIAL_BUS_CTLR && subClass == PCI_SUBCLASS_SB_USB) {
 +        UCHAR progIf = ARGUMENT_PRESENT(PdoExtension) ? PdoExtension->ProgIf : Config->ProgIf;
 +

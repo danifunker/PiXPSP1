@@ -4324,6 +4324,15 @@ Update, same day: fixed on the way to the product key page.
     0x80_0000_0000) for no memory. (3) The PCI driver turns the decodes of a device nothing claims off:
     not those of an xHCI now (ported/base/busdrv/pci/utils.c). F3 answers at "Welcome to Setup" from
     card43 on NVMe with 512 MB (scratch/vmw/run.sh, DISK=nvme USB=xhci).
+  - The display: the HAL turns the memory of the PCI function on that holds the firmware's frame buffer
+    (HalpPciKeepDisplay), and the PCI driver leaves a display controller that is not VGA on as it leaves
+    VGA. Run nowhere: this firmware of QEMU has no frame buffer in a PCI range (no driver for the standard
+    VGA: "Connect: PciRoot(0x0)/Pci(0x3,0x0): Not Found"; ramfb and VirtIO are not PCI memory). Why the
+    screen stayed black in VMware with card29 is not known: the HAL of that card would have refused
+    VMware's MADT if it has no range of redistributors, and would have had no PCI bus; neither was seen.
+  - Text setup also starts with QEMU's `-cpu max` (features a Cortex-A72 has not), on NVMe, 512 MB.
+  - For the user: BigDisk fusion-card43 (card43 as a 16 GB VMDK, README.txt with the serial port lines).
+    card43 is the Pi card too (sha256 in pixp-build; delta against card42 beside it).
   - The HAL says on the serial port what it read (the GIC, the windows, the pins, a driver taking a
     device by the bus data) and writes the whole DSDT there in hexadecimal when it read no routing.
   Tried in QEMU's virt machine under another maker's name (`-M virt,gic-version=3,x-oem-id=VMWARE`,

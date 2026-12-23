@@ -90,6 +90,12 @@ static const HALP_PCI_MACHINE HalpPciMachines[] = {
 //
 
 static HALP_PCI_MACHINE HalpPciGeneric;
+
+static
+VOID
+HalpPciKeepDisplay (
+    VOID
+    );
 static UCHAR HalpPciRoute[PCI_MAX_DEVICES][4];
 static ULONG64 HalpPciLow[2];
 static ULONG64 HalpPciHigh[2];
@@ -1421,6 +1427,7 @@ Routine Description:
     }
 
     HalpPciPresent = TRUE;
+    HalpPciKeepDisplay();
     if (HalpPciMachine == &HalpPciGeneric) {
         HalpPciScanWindows(HalpPciFirstBus, 0);
         if (HalpPciLow[1] != 0) {
@@ -1465,6 +1472,101 @@ Routine Description:
     }
 
     HalpPciRouteBus(HalpPciFirstBus, 0, NULL);
+}
+
+static
+VOID
+HalpPciKeepDisplay (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Turns the memory of the PCI function on that holds the frame buffer
+    the firmware handed over, if it is off, and says on the serial port
+    which function that is. A firmware may leave a device with its
+    decoding off when it hands the machine over (QEMU's leaves the xHCI its
+    own driver ran so: command 0000). Whether one does that to its display
+    is not known: no display of QEMU's virt machine has a frame buffer in
+    a PCI range with this firmware, so this has run nowhere; it is here
+    for VMware Fusion, whose frame buffer is its SVGA device's.
+
+--*/
+
+{
+    PCI_COMMON_CONFIG Config;
+    ULONG64 Frame;
+    ULONG64 Base;
+    ULONG Bus;
+    ULONG Device;
+    ULONG Function;
+    ULONG Index;
+    ULONG Low;
+    USHORT Command;
+    CHAR Text[120];
+
+    if ((HalpLoaderBlock == NULL) || (HalpLoaderBlock->u.Arm64.FrameBufferBase == 0)) {
+        return;
+    }
+
+    Frame = HalpLoaderBlock->u.Arm64.FrameBufferBase;
+    for (Bus = HalpPciFirstBus; Bus <= HalpPciLastBus; Bus += 1) {
+        for (Device = 0; Device < PCI_MAX_DEVICES; Device += 1) {
+            for (Function = 0; Function < PCI_MAX_FUNCTION; Function += 1) {
+                if ((HalpPciReadConfig(Bus, Device, Function, &Config, 0, PCI_COMMON_HDR_LENGTH) == 0) ||
+                    (Config.VendorID == PCI_INVALID_VENDORID)) {
+
+                    if (Function == 0) {
+                        break;
+                    }
+
+                    continue;
+                }
+
+                if ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_DEVICE_TYPE) {
+                    for (Index = 0; Index < 6; Index += 1) {
+                        Low = Config.u.type0.BaseAddresses[Index];
+                        if ((Low & PCI_ADDRESS_IO_SPACE) != 0) {
+                            continue;
+                        }
+
+                        Base = Low & ~0xFUL;
+                        if (((Low & PCI_ADDRESS_MEMORY_TYPE_MASK) == PCI_TYPE_64BIT) && (Index < 5)) {
+                            Base |= (ULONG64)Config.u.type0.BaseAddresses[Index + 1] << 32;
+                            Index += 1;
+                        }
+
+                        //
+                        // (The length of the range is not asked for: a frame
+                        // buffer is within 256 MB of the start of its range.)
+                        //
+
+                        if ((Base != 0) && (Frame >= Base) && (Frame < Base + 0x10000000)) {
+                            Command = Config.Command;
+                            if ((Command & PCI_ENABLE_MEMORY_SPACE) == 0) {
+                                Command |= PCI_ENABLE_MEMORY_SPACE;
+                                HalpPciWriteConfig(Bus, Device, Function, &Command,
+                                                   FIELD_OFFSET(PCI_COMMON_CONFIG, Command), sizeof(USHORT));
+                            }
+
+                            sprintf(Text, "HAL: the frame buffer %I64X is PCI %u.%u.%u (%04X:%04X), command %04X -> %04X\n",
+                                    Frame, Bus, Device, Function, Config.VendorID, Config.DeviceID, Config.Command,
+                                    Command);
+
+                            HalpSerialOutput(Text);
+                            return;
+                        }
+                    }
+                }
+
+                if ((Function == 0) && ((Config.HeaderType & PCI_MULTIFUNCTION) == 0)) {
+                    break;
+                }
+            }
+        }
+    }
 }
 
 BOOLEAN
