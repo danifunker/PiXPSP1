@@ -13,9 +13,22 @@ Abstract:
     pixel in the mode it chose; the loader handed it to the kernel, which
     describes it as the display controller of the system: its identifier
     and configuration data (efivdeo.h). That is the one mode: there is
-    nothing here to set another by (the protocol is gone when the system
-    runs). A direct colour frame buffer; no palette and no hardware
+    protocol is gone when the system runs, so the frame buffer alone gives
+    that one mode. A direct colour frame buffer; no palette and no hardware
     pointer. The display driver is XP's framebuf.
+
+    Where the frame buffer is the memory of a display device this driver
+    knows the registers of, it offers the usual sizes of screen as well and
+    sets them by those registers, 32 bits a pixel: the SVGA device of a
+    VMware machine for ARM (15AD:0406: registers of 32 bits by their number
+    in the memory of its first base address; believed when they give the
+    size the firmware handed over) and the frame buffer in the memory of the
+    guest that QEMU and UTM show at the start (ramfb: the configuration
+    device of the machine takes where the picture is and its size; the
+    driver keeps memory of its own for the larger pictures). The devices are
+    looked for on PCI bus 0, QEMU's machine by its host bridge. A bug check
+    and the end of the system get the firmware's mode back, which the HAL
+    draws in.
 
 Environment:
 
@@ -46,10 +59,133 @@ Environment:
 #define CONFIGURATION_DATA_OFFSET 8
 
 //
+// The display devices whose registers set a mode.
+//
+
+#define EFI_DEVICE_NONE         0
+#define EFI_DEVICE_SVGA         1
+#define EFI_DEVICE_RAMFB        2
+
+#define SVGA_REGISTER_ENABLE            1
+#define SVGA_REGISTER_WIDTH             2
+#define SVGA_REGISTER_HEIGHT            3
+#define SVGA_REGISTER_MAXIMUM_WIDTH     4
+#define SVGA_REGISTER_MAXIMUM_HEIGHT    5
+#define SVGA_REGISTER_BITS_PER_PIXEL    7
+#define SVGA_REGISTER_RED_MASK          9
+#define SVGA_REGISTER_GREEN_MASK        10
+#define SVGA_REGISTER_BLUE_MASK         11
+#define SVGA_REGISTER_BYTES_PER_LINE    12
+#define SVGA_REGISTER_FRAME_OFFSET      14
+#define SVGA_REGISTER_VIDEO_MEMORY      15
+#define SVGA_REGISTER_FRAME_SIZE        16
+#define SVGA_REGISTER_TRACES            45
+
+//
+// The configuration device of QEMU's virt machine (fw_cfg): where it is,
+// its registers (big endian), the items of its directory, and what its file
+// "etc/ramfb" takes.
+//
+
+#define QEMU_HOST_BRIDGE                0x00081B36
+#define QEMU_CONFIGURATION_BASE         0x09020000
+#define QEMU_CONFIGURATION_DATA         0x00    // a byte at a time
+#define QEMU_CONFIGURATION_SELECT       0x08    // 16 bits
+#define QEMU_CONFIGURATION_DMA          0x10    // 64 bits, the upper half first
+#define QEMU_ITEM_SIGNATURE             0x0000
+#define QEMU_ITEM_FEATURES              0x0001
+#define QEMU_ITEM_DIRECTORY             0x0019
+#define QEMU_FEATURE_DMA                0x02
+#define QEMU_DMA_ERROR                  0x01
+#define QEMU_DMA_SELECT                 0x08
+#define QEMU_DMA_WRITE                  0x10
+#define QEMU_FORMAT_XRGB8888            0x34325258
+
+#define EFI_SWAP32(Value)               ((((Value) & 0xFF) << 24) | (((Value) & 0xFF00) << 8) | \
+                                         (((Value) >> 8) & 0xFF00) | (((Value) >> 24) & 0xFF))
+
+typedef struct _QEMU_DMA_ACCESS {
+    ULONG Control;
+    ULONG Length;
+    ULONG AddressHigh;
+    ULONG AddressLow;
+} QEMU_DMA_ACCESS, *PQEMU_DMA_ACCESS;
+
+typedef struct _QEMU_RAMFB {
+    ULONG AddressHigh;
+    ULONG AddressLow;
+    ULONG Format;
+    ULONG Flags;
+    ULONG Width;
+    ULONG Height;
+    ULONG Stride;
+} QEMU_RAMFB, *PQEMU_RAMFB;
+
+//
+// Of the kernel, for the memory the configuration device reads and the
+// frame buffer of the larger pictures.
+//
+
+PVOID
+MmAllocateContiguousMemorySpecifyCache(
+    SIZE_T NumberOfBytes,
+    PHYSICAL_ADDRESS LowestAcceptableAddress,
+    PHYSICAL_ADDRESS HighestAcceptableAddress,
+    PHYSICAL_ADDRESS BoundaryAddressMultiple,
+    ULONG CacheType
+    );
+
+PHYSICAL_ADDRESS
+MmGetPhysicalAddress(
+    PVOID BaseAddress
+    );
+
+#define EFI_MEMORY_NOT_CACHED           0
+
+//
+// Of the HAL: the configuration of the functions on PCI bus 0 (the port
+// driver reads none for a driver whose adapter is not on that bus).
+//
+
+ULONG
+HalGetBusDataByOffset(
+    BUS_DATA_TYPE BusDataType,
+    ULONG BusNumber,
+    ULONG SlotNumber,
+    PVOID Buffer,
+    ULONG Offset,
+    ULONG Length
+    );
+
+#define EFI_REGISTERS_LENGTH            0x1000
+#define EFI_MAXIMUM_MODES               24
+
+typedef struct _EFI_MODE {
+    ULONG Width;
+    ULONG Height;
+    ULONG Stride;
+} EFI_MODE, *PEFI_MODE;
+
+//
 // Define device extension structure.
 //
 
 typedef struct _HW_DEVICE_EXTENSION {
+    ULONG Device;
+    PUCHAR Registers;
+    PHYSICAL_ADDRESS PhysicalFrameBase;
+    PHYSICAL_ADDRESS FirmwarePhysicalFrame;
+    PVOID FirmwareFrameAddress;
+    PVOID OwnFrameAddress;
+    PVOID RamFrameAddress;
+    PUCHAR DmaAddress;
+    PHYSICAL_ADDRESS DmaPhysical;
+    ULONG RamfbItem;
+    ULONG VideoMemory;
+    ULONG ModeCount;
+    ULONG CurrentMode;
+    ULONG FirmwareMode;
+    EFI_MODE Modes[EFI_MAXIMUM_MODES];
     PHYSICAL_ADDRESS PhysicalFrameAddress;
     ULONG FrameLength;
     PVOID FrameAddress;
@@ -109,6 +245,13 @@ EfiRegistryCallback(
     ULONG ValueLength
     );
 
+BOOLEAN
+EfiResetHw(
+    PVOID HwDeviceExtension,
+    ULONG Columns,
+    ULONG Rows
+    );
+
 ULONG
 DriverEntry(
     PVOID Context1,
@@ -162,6 +305,7 @@ Return Value:
     hwInitData.HwFindAdapter = EfiFindAdapter;
     hwInitData.HwInitialize = EfiInitialize;
     hwInitData.HwStartIO = EfiStartIO;
+    hwInitData.HwResetHw = EfiResetHw;
     hwInitData.HwDeviceExtensionSize = sizeof(HW_DEVICE_EXTENSION);
 
     //
@@ -176,6 +320,515 @@ Return Value:
                                NULL);
 
 } // end DriverEntry()
+
+
+static
+ULONG
+EfiSvgaRead(
+    PHW_DEVICE_EXTENSION hwDeviceExtension,
+    ULONG Register
+    )
+
+{
+    return VideoPortReadRegisterUlong((PULONG)(hwDeviceExtension->Registers + Register * sizeof(ULONG)));
+}
+
+
+static
+VOID
+EfiSvgaWrite(
+    PHW_DEVICE_EXTENSION hwDeviceExtension,
+    ULONG Register,
+    ULONG Value
+    )
+
+{
+    VideoPortWriteRegisterUlong((PULONG)(hwDeviceExtension->Registers + Register * sizeof(ULONG)), Value);
+}
+
+
+static
+VOID
+EfiQemuRead(
+    PHW_DEVICE_EXTENSION hwDeviceExtension,
+    ULONG Item,
+    PUCHAR Buffer,
+    ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    Reads the start of an item of the configuration device.
+
+--*/
+
+{
+    VideoPortWriteRegisterUshort((PUSHORT)(hwDeviceExtension->Registers + QEMU_CONFIGURATION_SELECT),
+                                 (USHORT)(((Item & 0xFF) << 8) | ((Item >> 8) & 0xFF)));
+
+    while (Length != 0) {
+        *Buffer = VideoPortReadRegisterUchar(hwDeviceExtension->Registers + QEMU_CONFIGURATION_DATA);
+        Buffer += 1;
+        Length -= 1;
+    }
+}
+
+
+static
+BOOLEAN
+EfiQemuSetFrame(
+    PHW_DEVICE_EXTENSION hwDeviceExtension,
+    PHYSICAL_ADDRESS Frame,
+    PEFI_MODE mode
+    )
+
+/*++
+
+Routine Description:
+
+    Tells QEMU where the picture is and what its size is: writes the file
+    "etc/ramfb" of the configuration device, which reads what it is given
+    from memory by itself.
+
+Return Value:
+
+    FALSE if the device reports an error.
+
+--*/
+
+{
+    PQEMU_DMA_ACCESS access = (PQEMU_DMA_ACCESS)hwDeviceExtension->DmaAddress;
+    PQEMU_RAMFB ramfb = (PQEMU_RAMFB)(hwDeviceExtension->DmaAddress + 0x40);
+    ULONG Wait;
+
+    ramfb->AddressHigh = EFI_SWAP32((ULONG)Frame.HighPart);
+    ramfb->AddressLow = EFI_SWAP32(Frame.LowPart);
+    ramfb->Format = EFI_SWAP32(QEMU_FORMAT_XRGB8888);
+    ramfb->Flags = 0;
+    ramfb->Width = EFI_SWAP32(mode->Width);
+    ramfb->Height = EFI_SWAP32(mode->Height);
+    ramfb->Stride = EFI_SWAP32(mode->Stride);
+    access->Length = EFI_SWAP32(sizeof(QEMU_RAMFB));
+    access->AddressHigh = EFI_SWAP32((ULONG)hwDeviceExtension->DmaPhysical.HighPart);
+    access->AddressLow = EFI_SWAP32(hwDeviceExtension->DmaPhysical.LowPart + 0x40);
+    access->Control = EFI_SWAP32((hwDeviceExtension->RamfbItem << 16) | QEMU_DMA_SELECT | QEMU_DMA_WRITE);
+    VideoPortWriteRegisterUlong((PULONG)(hwDeviceExtension->Registers + QEMU_CONFIGURATION_DMA),
+                                EFI_SWAP32((ULONG)hwDeviceExtension->DmaPhysical.HighPart));
+
+    VideoPortWriteRegisterUlong((PULONG)(hwDeviceExtension->Registers + QEMU_CONFIGURATION_DMA + 4),
+                                EFI_SWAP32(hwDeviceExtension->DmaPhysical.LowPart));
+
+    for (Wait = 0; Wait < 10000; Wait += 1) {
+        if ((*(volatile ULONG *)&access->Control & ~EFI_SWAP32(QEMU_DMA_ERROR)) == 0) {
+            break;
+        }
+
+        VideoPortStallExecution(10);
+    }
+
+    return (BOOLEAN)(access->Control == 0);
+}
+
+
+static
+BOOLEAN
+EfiSetDeviceMode(
+    PHW_DEVICE_EXTENSION hwDeviceExtension,
+    ULONG Mode
+    )
+
+/*++
+
+Routine Description:
+
+    Sets a mode by the registers of the display device and takes what the
+    device says of it: the length of a line and where in its memory the
+    picture starts. Nothing but the registers is touched (the routine also
+    runs at a bug check).
+
+Arguments:
+
+    hwDeviceExtension - Supplies the device extension.
+
+    Mode - Supplies the index of the mode.
+
+Return Value:
+
+    FALSE if the device did not take the mode as the list of modes describes
+    it; the mode before it is set again then.
+
+--*/
+
+{
+    PEFI_MODE mode = &hwDeviceExtension->Modes[Mode];
+    PEFI_MODE old = &hwDeviceExtension->Modes[hwDeviceExtension->CurrentMode];
+    ULONG Stride;
+
+    switch (hwDeviceExtension->Device) {
+    case EFI_DEVICE_SVGA:
+        EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_WIDTH, mode->Width);
+        EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_HEIGHT, mode->Height);
+        EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_BITS_PER_PIXEL, 32);
+        EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_ENABLE, 1);
+        Stride = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_BYTES_PER_LINE);
+        if ((Stride != mode->Stride) ||
+            (EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_WIDTH) != mode->Width) ||
+            (EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_HEIGHT) != mode->Height)) {
+
+            EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_WIDTH, old->Width);
+            EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_HEIGHT, old->Height);
+            EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_BITS_PER_PIXEL, 32);
+            EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_ENABLE, 1);
+            EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_TRACES, 1);
+            return FALSE;
+        }
+
+        //
+        // The device follows the writes to its frame buffer by itself: no
+        // command tells it of them.
+        //
+
+        EfiSvgaWrite(hwDeviceExtension, SVGA_REGISTER_TRACES, 1);
+        hwDeviceExtension->PhysicalFrameAddress.QuadPart =
+            hwDeviceExtension->PhysicalFrameBase.QuadPart +
+            EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_FRAME_OFFSET);
+
+        hwDeviceExtension->RedMask = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_RED_MASK);
+        hwDeviceExtension->GreenMask = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_GREEN_MASK);
+        hwDeviceExtension->BlueMask = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_BLUE_MASK);
+        break;
+
+    case EFI_DEVICE_RAMFB:
+
+        //
+        // The firmware's mode in the firmware's frame buffer, the others in
+        // the driver's memory.
+        //
+
+        if (!EfiQemuSetFrame(hwDeviceExtension,
+                             Mode == hwDeviceExtension->FirmwareMode ?
+                                 hwDeviceExtension->FirmwarePhysicalFrame : hwDeviceExtension->PhysicalFrameBase,
+                             mode)) {
+
+            return FALSE;
+        }
+
+        hwDeviceExtension->PhysicalFrameAddress = Mode == hwDeviceExtension->FirmwareMode ?
+            hwDeviceExtension->FirmwarePhysicalFrame : hwDeviceExtension->PhysicalFrameBase;
+
+        break;
+
+    default:
+        break;
+    }
+
+    hwDeviceExtension->CurrentMode = Mode;
+    hwDeviceExtension->Width = mode->Width;
+    hwDeviceExtension->Height = mode->Height;
+    hwDeviceExtension->ScreenStride = mode->Stride;
+    hwDeviceExtension->FrameLength = mode->Stride * mode->Height;
+    return TRUE;
+}
+
+
+static
+VOID
+EfiFindDevice(
+    PHW_DEVICE_EXTENSION hwDeviceExtension
+    )
+
+/*++
+
+Routine Description:
+
+    Looks on PCI bus 0 for a display device this driver sets modes of and
+    that shows the frame buffer of the firmware (its registers give the
+    width and the height handed over), and makes the list of modes: with
+    such a device the usual sizes it has the memory for, the firmware's
+    among them; without one the firmware's alone.
+
+Arguments:
+
+    hwDeviceExtension - Supplies the device extension, with the frame buffer
+        of the firmware in it.
+
+--*/
+
+{
+    static const USHORT Sizes[][2] = {
+        { 800, 600 }, { 1024, 768 }, { 1152, 864 }, { 1280, 720 }, { 1280, 768 }, { 1280, 800 },
+        { 1280, 960 }, { 1280, 1024 }, { 1360, 768 }, { 1400, 1050 }, { 1440, 900 }, { 1600, 900 },
+        { 1600, 1200 }, { 1680, 1050 }, { 1920, 1080 }, { 1920, 1200 }, { 2048, 1536 }, { 2560, 1440 },
+        { 2560, 1600 }
+    };
+
+    UCHAR Config[64];
+    PHYSICAL_ADDRESS Base[6];
+    PHYSICAL_ADDRESS Frame = hwDeviceExtension->PhysicalFrameAddress;
+    PUCHAR Registers;
+    ULONG Slot;
+    ULONG Function;
+    ULONG Index;
+    ULONG Low;
+    ULONG Vendor;
+    ULONG MaximumWidth = 0;
+    ULONG MaximumHeight = 0;
+    ULONG Offset;
+    ULONG Count;
+    ULONG Item;
+    UCHAR Entry[64];
+    PHYSICAL_ADDRESS Lowest;
+    PHYSICAL_ADDRESS Highest;
+    static const ULONG Memories[] = { 2560 * 1600 * 4, 1920 * 1200 * 4, 1680 * 1050 * 4, 1280 * 1024 * 4 };
+    PEFI_MODE mode;
+    ULONG Found[4] = { 0, 0, 0, 0 };
+
+    hwDeviceExtension->FirmwarePhysicalFrame = Frame;
+    hwDeviceExtension->FirmwareFrameAddress = hwDeviceExtension->FrameAddress;
+    for (Slot = 0; Slot < 32 && hwDeviceExtension->Device == EFI_DEVICE_NONE; Slot += 1) {
+        for (Function = 0; Function < 8 && hwDeviceExtension->Device == EFI_DEVICE_NONE; Function += 1) {
+            if (HalGetBusDataByOffset(PCIConfiguration, 0, Slot | (Function << 5), Config, 0, sizeof(Config)) !=
+                sizeof(Config)) {
+
+                continue;
+            }
+
+            Found[0] += 1;
+            Vendor = Config[0] | (Config[1] << 8) | (Config[2] << 16) | ((ULONG)Config[3] << 24);
+            if ((Vendor != 0x040615AD) && (Vendor != QEMU_HOST_BRIDGE)) {
+                continue;
+            }
+
+            Found[1] = Vendor;
+
+            //
+            // The base addresses that are memory, those of 64 bits with
+            // their upper halves.
+            //
+
+            for (Index = 0; Index < 6; Index += 1) {
+                Low = Config[0x10 + Index * 4] | (Config[0x11 + Index * 4] << 8) | (Config[0x12 + Index * 4] << 16) |
+                      ((ULONG)Config[0x13 + Index * 4] << 24);
+
+                Base[Index].QuadPart = 0;
+                if ((Low & 1) == 0) {
+                    Base[Index].LowPart = Low & ~0xFUL;
+                    if (((Low & 6) == 4) && (Index < 5)) {
+                        Base[Index].HighPart = Config[0x14 + Index * 4] | (Config[0x15 + Index * 4] << 8) |
+                                               (Config[0x16 + Index * 4] << 16) |
+                                               ((LONG)Config[0x17 + Index * 4] << 24);
+
+                        Base[Index + 1].QuadPart = 0;
+                        Index += 1;
+                    }
+                }
+            }
+
+            if (Vendor == 0x040615AD) {
+                if (Base[0].QuadPart == 0) {
+                    continue;
+                }
+
+                Registers = VideoPortGetDeviceBase(hwDeviceExtension, Base[0], EFI_REGISTERS_LENGTH, 0);
+                if (Registers == NULL) {
+                    continue;
+                }
+
+                hwDeviceExtension->Registers = Registers;
+                Offset = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_FRAME_OFFSET);
+                Found[2] = (EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_WIDTH) << 16) |
+                           EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_HEIGHT);
+
+                Found[3] = (EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_BITS_PER_PIXEL) << 24) | (Offset & 0xFFFFFF);
+                if ((EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_WIDTH) != hwDeviceExtension->Width) ||
+                    (EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_HEIGHT) != hwDeviceExtension->Height) ||
+                    (EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_BITS_PER_PIXEL) != 32) ||
+                    ((ULONGLONG)Frame.QuadPart < Offset)) {
+
+                    hwDeviceExtension->Registers = NULL;
+                    VideoPortFreeDeviceBase(hwDeviceExtension, Registers);
+                    continue;
+                }
+
+                hwDeviceExtension->Device = EFI_DEVICE_SVGA;
+                hwDeviceExtension->PhysicalFrameBase.QuadPart = Frame.QuadPart - Offset;
+                hwDeviceExtension->VideoMemory = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_FRAME_SIZE);
+                if ((hwDeviceExtension->VideoMemory == 0) ||
+                    (hwDeviceExtension->VideoMemory > EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_VIDEO_MEMORY))) {
+
+                    hwDeviceExtension->VideoMemory = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_VIDEO_MEMORY);
+                }
+
+                MaximumWidth = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_MAXIMUM_WIDTH);
+                MaximumHeight = EfiSvgaRead(hwDeviceExtension, SVGA_REGISTER_MAXIMUM_HEIGHT);
+
+            } else {
+
+                //
+                // QEMU's machine: its configuration device, if it has the
+                // file of the frame buffer and reads memory by itself. The
+                // frame buffer of the firmware is memory of the guest then.
+                //
+
+                Base[0].QuadPart = QEMU_CONFIGURATION_BASE;
+                Registers = VideoPortGetDeviceBase(hwDeviceExtension, Base[0], EFI_REGISTERS_LENGTH, 0);
+                if (Registers == NULL) {
+                    continue;
+                }
+
+                hwDeviceExtension->Registers = Registers;
+                EfiQemuRead(hwDeviceExtension, QEMU_ITEM_SIGNATURE, Entry, 4);
+                Item = 0;
+                if ((Entry[0] == 'Q') && (Entry[1] == 'E') && (Entry[2] == 'M') && (Entry[3] == 'U')) {
+                    EfiQemuRead(hwDeviceExtension, QEMU_ITEM_FEATURES, Entry, 4);
+                    if (Entry[0] & QEMU_FEATURE_DMA) {
+
+                        //
+                        // The directory is read in one run: the count, then
+                        // entries of 64 bytes (size, item, a name of 56).
+                        //
+
+                        EfiQemuRead(hwDeviceExtension, QEMU_ITEM_DIRECTORY, Entry, 4);
+                        Count = ((ULONG)Entry[0] << 24) | (Entry[1] << 16) | (Entry[2] << 8) | Entry[3];
+                        for (Index = 0; Index < Count && Index < 256 && Item == 0; Index += 1) {
+                            for (Offset = 0; Offset < 64; Offset += 1) {
+                                Entry[Offset] = VideoPortReadRegisterUchar(Registers + QEMU_CONFIGURATION_DATA);
+                            }
+
+                            if (VideoPortCompareMemory(&Entry[8], "etc/ramfb", 10) == 10) {
+                                Item = (Entry[4] << 8) | Entry[5];
+                            }
+                        }
+                    }
+                }
+
+                //
+                // A page the device reads the request from, and the frame
+                // buffer of the larger pictures: as much as there is in one
+                // piece, not cached (as the display driver has it mapped).
+                //
+
+                Lowest.QuadPart = 0;
+                Highest.QuadPart = -1;
+                if (Item != 0) {
+                    hwDeviceExtension->DmaAddress = MmAllocateContiguousMemorySpecifyCache(0x1000, Lowest, Highest,
+                                                                                           Lowest,
+                                                                                           EFI_MEMORY_NOT_CACHED);
+                }
+
+                if (hwDeviceExtension->DmaAddress != NULL) {
+                    for (Index = 0; Index < sizeof(Memories) / sizeof(Memories[0]); Index += 1) {
+                        hwDeviceExtension->RamFrameAddress =
+                            MmAllocateContiguousMemorySpecifyCache(Memories[Index], Lowest, Highest, Lowest,
+                                                                   EFI_MEMORY_NOT_CACHED);
+
+                        if (hwDeviceExtension->RamFrameAddress != NULL) {
+                            hwDeviceExtension->VideoMemory = Memories[Index];
+                            break;
+                        }
+                    }
+                }
+
+                Found[2] = Item;
+                Found[3] = (Entry[0] << 8) | (hwDeviceExtension->DmaAddress != NULL);
+                if (hwDeviceExtension->RamFrameAddress == NULL) {
+                    hwDeviceExtension->Registers = NULL;
+                    VideoPortFreeDeviceBase(hwDeviceExtension, Registers);
+                    continue;
+                }
+
+                hwDeviceExtension->Device = EFI_DEVICE_RAMFB;
+                hwDeviceExtension->RamfbItem = Item;
+                hwDeviceExtension->DmaPhysical = MmGetPhysicalAddress(hwDeviceExtension->DmaAddress);
+                hwDeviceExtension->PhysicalFrameBase = MmGetPhysicalAddress(hwDeviceExtension->RamFrameAddress);
+                MaximumWidth = 2560;
+                MaximumHeight = 1600;
+            }
+        }
+    }
+
+    //
+    // The modes: the firmware's first, as the firmware gave it, then the
+    // others with lines of four bytes a pixel. With no setting of a user
+    // the window manager looks for 640 by 480 and, finding none, takes the
+    // first mode: so that the system starts as the firmware left the
+    // screen, 640 by 480 is not offered beside the firmware's mode.
+    //
+
+    mode = &hwDeviceExtension->Modes[0];
+    mode->Width = hwDeviceExtension->Width;
+    mode->Height = hwDeviceExtension->Height;
+    mode->Stride = hwDeviceExtension->ScreenStride;
+    hwDeviceExtension->FirmwareMode = 0;
+    hwDeviceExtension->ModeCount = 1;
+    if (hwDeviceExtension->Device != EFI_DEVICE_NONE) {
+        for (Index = 0; Index < sizeof(Sizes) / sizeof(Sizes[0]); Index += 1) {
+            if ((Sizes[Index][0] > MaximumWidth) || (Sizes[Index][1] > MaximumHeight) ||
+                ((ULONG)Sizes[Index][0] * Sizes[Index][1] * sizeof(ULONG) > hwDeviceExtension->VideoMemory) ||
+                ((Sizes[Index][0] == hwDeviceExtension->Width) && (Sizes[Index][1] == hwDeviceExtension->Height)) ||
+                (hwDeviceExtension->ModeCount >= EFI_MAXIMUM_MODES)) {
+
+                continue;
+            }
+
+            mode = &hwDeviceExtension->Modes[hwDeviceExtension->ModeCount];
+            mode->Width = Sizes[Index][0];
+            mode->Height = Sizes[Index][1];
+            mode->Stride = mode->Width * sizeof(ULONG);
+            hwDeviceExtension->ModeCount += 1;
+        }
+    }
+
+    hwDeviceExtension->CurrentMode = hwDeviceExtension->FirmwareMode;
+
+    //
+    // What was found, for whoever asks why a machine has the one mode:
+    // the functions read on the bus, the device taken for a known one, and
+    // two values of it (SVGA: the size, and the depth with the offset of
+    // the picture; QEMU: the item of the file, and the features).
+    //
+
+    VideoPortSetRegistryParameters(hwDeviceExtension, L"PixpDisplayFound", Found, sizeof(Found));
+    Found[0] = hwDeviceExtension->Device;
+    Found[1] = hwDeviceExtension->ModeCount;
+    Found[2] = hwDeviceExtension->VideoMemory;
+    VideoPortSetRegistryParameters(hwDeviceExtension, L"PixpDisplayModes", Found, 3 * sizeof(ULONG));
+}
+
+
+BOOLEAN
+EfiResetHw(
+    PVOID HwDeviceExtension,
+    ULONG Columns,
+    ULONG Rows
+    )
+
+/*++
+
+Routine Description:
+
+    Called when the system stops or ends (at any IRQL): the mode of the
+    firmware is set again, in which the HAL draws.
+
+Return Value:
+
+    TRUE: there is nothing more for the caller to do.
+
+--*/
+
+{
+    PHW_DEVICE_EXTENSION hwDeviceExtension = HwDeviceExtension;
+
+    if ((hwDeviceExtension->Device != EFI_DEVICE_NONE) &&
+        (hwDeviceExtension->CurrentMode != hwDeviceExtension->FirmwareMode)) {
+
+        EfiSetDeviceMode(hwDeviceExtension, hwDeviceExtension->FirmwareMode);
+    }
+
+    return TRUE;
+}
 
 
 VP_STATUS
@@ -238,10 +891,17 @@ Return Value:
     }
 
     //
-    // The mode the system starts in is the only one. Where the registry does
+    // The mode the system starts in, and those of a display device whose
+    // registers set more.
+    //
+
+    EfiFindDevice(hwDeviceExtension);
+
+    //
+    // Where the registry does
     // not name a whole mode (a size without a depth, or none: the window
-    // manager then takes any mode of 640 by 480, which this one need not
-    // be), the mode of the firmware is written as the default.
+    // manager then takes any mode of 640 by 480, which the firmware's need
+    // not be), the mode of the firmware is written as the default.
     //
 
     if (VideoPortGetRegistryParameters(HwDeviceExtension,
@@ -507,6 +1167,7 @@ static
 VOID
 EfiModeInformation(
     PHW_DEVICE_EXTENSION hwDeviceExtension,
+    ULONG Mode,
     PVIDEO_MODE_INFORMATION modeInformation
     )
 
@@ -514,17 +1175,17 @@ EfiModeInformation(
 
 Routine Description:
 
-    Describes the mode to the display driver.
+    Describes a mode to the display driver.
 
 --*/
 
 {
 
     modeInformation->Length = sizeof(VIDEO_MODE_INFORMATION);
-    modeInformation->ModeIndex = 0;
-    modeInformation->VisScreenWidth = hwDeviceExtension->Width;
-    modeInformation->VisScreenHeight = hwDeviceExtension->Height;
-    modeInformation->ScreenStride = hwDeviceExtension->ScreenStride;
+    modeInformation->ModeIndex = Mode;
+    modeInformation->VisScreenWidth = hwDeviceExtension->Modes[Mode].Width;
+    modeInformation->VisScreenHeight = hwDeviceExtension->Modes[Mode].Height;
+    modeInformation->ScreenStride = hwDeviceExtension->Modes[Mode].Stride;
     modeInformation->NumberOfPlanes = 1;
     modeInformation->BitsPerPlane = 32;
     modeInformation->Frequency = 1;
@@ -572,7 +1233,10 @@ Return Value:
     PHW_DEVICE_EXTENSION hwDeviceExtension = HwDeviceExtension;
     PVIDEO_MEMORY_INFORMATION memoryInformation;
     PVIDEO_POINTER_CAPABILITIES pointerCapabilities;
+    PVIDEO_MODE_INFORMATION modeInformation;
+    PVOID frameAddress;
     ULONG inIoSpace;
+    ULONG mode;
     VP_STATUS status;
 
     switch (RequestPacket->IoControlCode) {
@@ -620,6 +1284,23 @@ Return Value:
         break;
 
     case IOCTL_VIDEO_QUERY_AVAIL_MODES:
+
+        if (RequestPacket->OutputBufferLength <
+            (RequestPacket->StatusBlock->Information =
+                 hwDeviceExtension->ModeCount * sizeof(VIDEO_MODE_INFORMATION))) {
+
+            status = ERROR_INSUFFICIENT_BUFFER;
+            break;
+        }
+
+        modeInformation = RequestPacket->OutputBuffer;
+        for (mode = 0; mode < hwDeviceExtension->ModeCount; mode += 1) {
+            EfiModeInformation(hwDeviceExtension, mode, &modeInformation[mode]);
+        }
+
+        status = NO_ERROR;
+        break;
+
     case IOCTL_VIDEO_QUERY_CURRENT_MODE:
 
         if (RequestPacket->OutputBufferLength <
@@ -630,7 +1311,7 @@ Return Value:
             break;
         }
 
-        EfiModeInformation(hwDeviceExtension, RequestPacket->OutputBuffer);
+        EfiModeInformation(hwDeviceExtension, hwDeviceExtension->CurrentMode, RequestPacket->OutputBuffer);
         status = NO_ERROR;
         break;
 
@@ -643,7 +1324,7 @@ Return Value:
             break;
         }
 
-        ((PVIDEO_NUM_MODES)RequestPacket->OutputBuffer)->NumModes = 1;
+        ((PVIDEO_NUM_MODES)RequestPacket->OutputBuffer)->NumModes = hwDeviceExtension->ModeCount;
         ((PVIDEO_NUM_MODES)RequestPacket->OutputBuffer)->ModeInformationLength =
             sizeof(VIDEO_MODE_INFORMATION);
 
@@ -657,14 +1338,60 @@ Return Value:
             break;
         }
 
-        if ((((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
-             ~(VIDEO_MODE_NO_ZERO_MEMORY | VIDEO_MODE_MAP_MEM_LINEAR)) != 0) {
+        mode = ((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
+               ~(VIDEO_MODE_NO_ZERO_MEMORY | VIDEO_MODE_MAP_MEM_LINEAR);
 
+        if (mode >= hwDeviceExtension->ModeCount) {
             status = ERROR_INVALID_PARAMETER;
             break;
         }
 
-        if (!(((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
+        //
+        // Another mode than the present one is set by the registers of the
+        // display device, and its frame buffer mapped in the place of the
+        // present one's.
+        //
+
+        if (mode != hwDeviceExtension->CurrentMode) {
+            if (!EfiSetDeviceMode(hwDeviceExtension, mode)) {
+                status = ERROR_INVALID_PARAMETER;
+                break;
+            }
+
+            if (hwDeviceExtension->OwnFrameAddress != NULL) {
+                VideoPortFreeDeviceBase(hwDeviceExtension, hwDeviceExtension->OwnFrameAddress);
+                hwDeviceExtension->OwnFrameAddress = NULL;
+            }
+
+            if (mode == hwDeviceExtension->FirmwareMode) {
+                frameAddress = hwDeviceExtension->FirmwareFrameAddress;
+
+            } else if (hwDeviceExtension->Device == EFI_DEVICE_RAMFB) {
+                frameAddress = hwDeviceExtension->RamFrameAddress;
+
+            } else {
+                frameAddress = VideoPortGetDeviceBase(hwDeviceExtension,
+                                                      hwDeviceExtension->PhysicalFrameAddress,
+                                                      hwDeviceExtension->FrameLength,
+                                                      VIDEO_MEMORY_SPACE_P6CACHE);
+
+                hwDeviceExtension->OwnFrameAddress = frameAddress;
+            }
+
+            hwDeviceExtension->FrameAddress = frameAddress;
+            if (frameAddress == NULL) {
+
+                //
+                // Not mapped here, the frame buffer is not cleared here.
+                //
+
+                status = NO_ERROR;
+                break;
+            }
+        }
+
+        if ((hwDeviceExtension->FrameAddress != NULL) &&
+            !(((PVIDEO_MODE)RequestPacket->InputBuffer)->RequestedMode &
               VIDEO_MODE_NO_ZERO_MEMORY)) {
 
             VideoPortZeroDeviceMemory(hwDeviceExtension->FrameAddress,
