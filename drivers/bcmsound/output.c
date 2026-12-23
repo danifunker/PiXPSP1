@@ -1024,6 +1024,14 @@ OutputInterrupt(
 
     WRITE_REGISTER(GlobalInfo->DmaChannel, DMA_CS, Status & ~(DMA_CS_ABORT | DMA_CS_RESET));
     GlobalInfo->HalvesDone += 1;
+    if (GlobalInfo->HalvesDone == 64) {
+        GlobalInfo->RateStart = KeQueryPerformanceCounter(&GlobalInfo->RateFrequency);
+        GlobalInfo->RateHalves = 0;
+    } else if (GlobalInfo->HalvesDone > 64 && (GlobalInfo->HalvesDone & 1023) == 0) {
+        GlobalInfo->RateLast = KeQueryPerformanceCounter(NULL);
+        GlobalInfo->RateHalves = GlobalInfo->HalvesDone - 64;
+    }
+
     KeInsertQueueDpc(&GlobalInfo->EngineDpc, NULL, NULL);
     return TRUE;
 }
@@ -1243,6 +1251,17 @@ Return Value:
     }
 
     KeReleaseSpinLock(&GlobalInfo->EngineLock, Irql);
+
+    //
+    // (With debug_sound: the state at each start and hold of the stream,
+    // the measured pace of the output with it. The port calls this at
+    // passive level.)
+    //
+
+    if (KeGetCurrentIrql() == PASSIVE_LEVEL) {
+        OutputLogState(GlobalInfo, Run ? "Stream runs" : "Stream held");
+    }
+
     return Started;
 }
 
@@ -1439,6 +1458,18 @@ Return Value:
                 GlobalInfo->WaveActive ? "active" : "idle", GlobalInfo->Rate, GlobalInfo->Bits, GlobalInfo->Channels,
                 GlobalInfo->WaveOffset, GlobalInfo->BufferSize, GlobalInfo->SynthOpen ? "open" : "closed",
                 GlobalInfo->WaveGain[0], GlobalInfo->WaveGain[1], GlobalInfo->SynthGain[0], GlobalInfo->SynthGain[1]);
+    if (GlobalInfo->Output != OUTPUT_NONE && GlobalInfo->RateHalves != 0 &&
+        GlobalInfo->RateLast.QuadPart > GlobalInfo->RateStart.QuadPart) {
+
+        ULONGLONG Frames = (ULONGLONG)GlobalInfo->RateHalves * RING_FRAMES;
+        ULONGLONG Ticks = (ULONGLONG)(GlobalInfo->RateLast.QuadPart - GlobalInfo->RateStart.QuadPart);
+        ULONG MilliHertz = (ULONG)(Frames * 1000 * (ULONGLONG)GlobalInfo->RateFrequency.QuadPart / Ticks);
+
+        BcmSoundLog(GlobalInfo, "    measured pace: %u.%03u frames a second over %u s (declared %u)",
+                    MilliHertz / 1000, MilliHertz % 1000,
+                    (ULONG)(Ticks / (ULONGLONG)GlobalInfo->RateFrequency.QuadPart), OUTPUT_RATE);
+    }
+
     if (GlobalInfo->Output != OUTPUT_NONE) {
         BcmSoundLog(GlobalInfo, "    DMA CS %08X CONBLK %08X LEN %08X DEBUG %08X; %s %08X",
                     READ_REGISTER(GlobalInfo->DmaChannel, DMA_CS), READ_REGISTER(GlobalInfo->DmaChannel, DMA_CONBLK_AD),

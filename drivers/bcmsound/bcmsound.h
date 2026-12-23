@@ -313,6 +313,19 @@ typedef struct _GLOBAL_DEVICE_INFO {
     KDPC TimerDpc;
     BOOLEAN Running;
     volatile ULONG HalvesDone;
+
+    //
+    // The pace of the output, measured: the count of the processor's
+    // counter at the 64th half since the start and at the last multiple
+    // of 1024 halves, for the rate the hardware really takes frames at
+    // (the log says it: a display buffers more, or drops, if the rate is
+    // not the one the stream declares).
+    //
+
+    LARGE_INTEGER RateStart;
+    LARGE_INTEGER RateLast;
+    LARGE_INTEGER RateFrequency;
+    ULONG RateHalves;
     ULONGLONG SilentStart;              // the interrupt time the silent output started at
     ULONG IdleHalves;
     ULONG PwmRange;

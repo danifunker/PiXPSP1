@@ -799,6 +799,9 @@ GateTest (
     void
     )
 {
+    LARGE_INTEGER Before, After, Frequency;
+    DWORD Took[8];
+
     WAVEFORMATEX Format;
     WAVEHDR Header[4];
     HWAVEOUT Wave;
@@ -855,6 +858,7 @@ GateTest (
     Details.dwControlID = Control.dwControlID;
     Details.cChannels = 1;
     Details.cbDetails = sizeof(Mute);
+    QueryPerformanceFrequency(&Frequency);
     Details.paDetails = &Mute;
     Mute.fValue = TRUE;
     mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
@@ -896,12 +900,22 @@ GateTest (
         SetConsoleTextAttribute(Console, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
         fflush(stdout);
         Mute.fValue = FALSE;
+        QueryPerformanceCounter(&Before);
         mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
+        QueryPerformanceCounter(&After);
+        Took[Beep] = (DWORD)((After.QuadPart - Before.QuadPart) * 1000 / Frequency.QuadPart);
         Sleep(300);
         Mute.fValue = TRUE;
         mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
         Sleep(1700);
     }
+
+    //
+    // (How long the call that opens the gate took: the tone cannot come before it returns.)
+    //
+
+    printf("gate: the mixer call that opened the gate took %lu %lu %lu %lu %lu %lu ms\n",
+           Took[1], Took[2], Took[3], Took[4], Took[5], Took[6]);
 
     waveOutReset(Wave);
     waveOutUnprepareHeader(Wave, &Header[0], sizeof(WAVEHDR));
@@ -1033,6 +1047,152 @@ KeyTest (
     waveOutClose(Wave);
 }
 
+//
+// key ds / key dswarm: the same through DirectSound. "ds" plays a buffer that holds the beep when a key is
+// pressed; "dswarm" has a looping buffer of two pieces of 1024 frames at 44100 Hz and writes the piece the
+// play cursor is not in, as SDL's DirectSound driver does, with the beep in the next piece written. Prints how
+// far DirectSound's write cursor is ahead of its play cursor: what it holds by itself.
+//
+
+static void
+DsKeyTest (
+    int Warm
+    )
+{
+    LPDIRECTSOUND ds = NULL;
+    LPDIRECTSOUNDBUFFER primary = NULL, buffer = NULL;
+    DSBUFFERDESC desc;
+    DSCAPS caps;
+    WAVEFORMATEX f;
+    HRESULT hr;
+    void *p1, *p2;
+    DWORD n1, n2, play, write, i;
+    const DWORD Rate = 44100, Piece = 1024 * 4, BeepFrames = 44100 * 150 / 1000;
+    DWORD Bytes = Warm ? 2 * Piece : BeepFrames * 4;
+    DWORD Last = 0, ToneLeft = 0, Phase = 0, Lead = 0, Leads = 0;
+    int Key = 0;
+
+    hr = DirectSoundCreate(NULL, &ds, NULL);
+    if (FAILED(hr)) {
+        printf("key: DirectSoundCreate failed 0x%08lx\n", hr);
+        Failures += 1;
+        return;
+    }
+
+    IDirectSound_SetCooperativeLevel(ds, GetDesktopWindow(), DSSCL_PRIORITY);
+    memset(&caps, 0, sizeof(caps));
+    caps.dwSize = sizeof(caps);
+    IDirectSound_GetCaps(ds, &caps);
+    memset(&f, 0, sizeof(f));
+    f.wFormatTag = WAVE_FORMAT_PCM;
+    f.nChannels = 2;
+    f.nSamplesPerSec = Rate;
+    f.wBitsPerSample = 16;
+    f.nBlockAlign = 4;
+    f.nAvgBytesPerSec = Rate * 4;
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DSBCAPS_PRIMARYBUFFER;
+    if (SUCCEEDED(IDirectSound_CreateSoundBuffer(ds, &desc, &primary, NULL))) {
+        IDirectSoundBuffer_SetFormat(primary, &f);
+    }
+
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_GLOBALFOCUS;
+    desc.dwBufferBytes = Bytes;
+    desc.lpwfxFormat = &f;
+    hr = IDirectSound_CreateSoundBuffer(ds, &desc, &buffer, NULL);
+    if (FAILED(hr)) {
+        printf("key: CreateSoundBuffer failed 0x%08lx\n", hr);
+        Failures += 1;
+        return;
+    }
+
+    if (SUCCEEDED(IDirectSoundBuffer_Lock(buffer, 0, Bytes, &p1, &n1, &p2, &n2, 0))) {
+        if (Warm) {
+            memset(p1, 0, n1);
+        } else {
+            FillTone((short *)p1, n1 / 4, 2, Rate, 1000.0);
+        }
+
+        IDirectSoundBuffer_Unlock(buffer, p1, n1, p2, n2);
+    }
+
+    printf("key (DirectSound %s, emulated driver: %s): a beep for every key, q ends\n",
+           Warm ? "warm" : "cold", (caps.dwFlags & DSCAPS_EMULDRIVER) ? "yes" : "no");
+
+    if (Warm) {
+        IDirectSoundBuffer_Play(buffer, 0, 0, DSBPLAY_LOOPING);
+    }
+
+    while (Key != 'q') {
+        if (_kbhit()) {
+            Key = _getch();
+            if (Warm) {
+                ToneLeft = BeepFrames;
+                Phase = 0;
+            } else {
+                IDirectSoundBuffer_Stop(buffer);
+                IDirectSoundBuffer_SetCurrentPosition(buffer, 0);
+                IDirectSoundBuffer_Play(buffer, 0, 0, 0);
+            }
+        }
+
+        Sleep(1);
+        if (!Warm) {
+            continue;
+        }
+
+        if (FAILED(IDirectSoundBuffer_GetCurrentPosition(buffer, &play, &write))) {
+            continue;
+        }
+
+        Lead += (write + Bytes - play) % Bytes;
+        Leads += 1;
+        if (play / Piece == Last) {
+            continue;
+        }
+
+        //
+        // The play cursor is in a new piece: the other one is written.
+        //
+
+        Last = play / Piece;
+        if (SUCCEEDED(IDirectSoundBuffer_Lock(buffer, ((Last + 1) % 2) * Piece, Piece, &p1, &n1, &p2, &n2, 0))) {
+            short *Samples = (short *)p1;
+
+            for (i = 0; i < n1 / 4; i += 1) {
+                short v = 0;
+
+                if (ToneLeft != 0) {
+                    v = (short)(10000.0 * sin(2.0 * 3.14159265358979 * 1000.0 * (double)Phase / (double)Rate));
+                    Phase += 1;
+                    ToneLeft -= 1;
+                }
+
+                Samples[i * 2] = v;
+                Samples[i * 2 + 1] = v;
+            }
+
+            IDirectSoundBuffer_Unlock(buffer, p1, n1, p2, n2);
+        }
+    }
+
+    if (Leads != 0) {
+        printf("key: the write cursor was %lu ms ahead of the play cursor on average\n",
+               (Lead / Leads) * 1000 / (Rate * 4));
+    }
+
+    IDirectSoundBuffer_Stop(buffer);
+    IDirectSoundBuffer_Release(buffer);
+    if (primary != NULL) {
+        IDirectSoundBuffer_Release(primary);
+    }
+
+    IDirectSound_Release(ds);
+}
+
 int
 __cdecl
 main (
@@ -1050,6 +1210,11 @@ main (
         // sndtest key [cold|warm|func [rate [buffers]]]: func is warm with a callback function that sets an
         // event the mixing loop waits for without a time limit, as SDL's wave driver does.
         //
+
+        if (argc > 2 && (strcmp(argv[2], "ds") == 0 || strcmp(argv[2], "dswarm") == 0)) {
+            DsKeyTest(strcmp(argv[2], "dswarm") == 0);
+            return Failures;
+        }
 
         if (argc > 3) {
             KeyRate = (UINT)atoi(argv[3]);
