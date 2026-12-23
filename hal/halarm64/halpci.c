@@ -1476,6 +1476,69 @@ Routine Description:
 
 static
 VOID
+HalpVmwareDisplay (
+    IN PPCI_COMMON_CONFIG Config
+    )
+
+/*++
+
+Routine Description:
+
+    Has the SVGA device of a VMware machine for ARM (15AD:0406, its
+    registers in memory at the first base address, 32 bits each by their
+    number) show what is written to its frame buffer. The firmware's
+    driver sends the device a command for every part of the screen it
+    changes; this system writes to the frame buffer and nothing else, and
+    the screen went black at the hand-over (Fusion, 2026-12-23). With the
+    register "traces" set the device follows the writes to the frame
+    buffer by itself.
+
+    The registers are believed where the width and the height they give
+    are those of the frame buffer the firmware handed over.
+
+--*/
+
+{
+    PHYSICAL_ADDRESS Physical;
+    volatile ULONG *Registers;
+    ULONG Low = Config->u.type0.BaseAddresses[0];
+    CHAR Text[200];
+
+    if (((Low & PCI_ADDRESS_IO_SPACE) != 0) || ((Low & ~0xFUL) == 0) || (HalpLoaderBlock == NULL)) {
+        HalpSerialOutput("HAL: the SVGA device has no registers in memory\n");
+        return;
+    }
+
+    Physical.QuadPart = Low & ~0xFUL;
+    if ((Low & PCI_ADDRESS_MEMORY_TYPE_MASK) == PCI_TYPE_64BIT) {
+        Physical.QuadPart |= (ULONG64)Config->u.type0.BaseAddresses[1] << 32;
+    }
+
+    Registers = (volatile ULONG *)HalpMapEarly(Physical, PAGE_SIZE, TRUE);
+    if (Registers == NULL) {
+        return;
+    }
+
+    sprintf(Text, "HAL: SVGA registers at %I64X: id %08lX enable %lX, %lux%lu, %lu bits, line %lu, config done %lX, traces %lX\n",
+            Physical.QuadPart, Registers[0], Registers[1], Registers[2], Registers[3], Registers[7], Registers[12],
+            Registers[20], Registers[45]);
+    HalpSerialOutput(Text);
+    if ((Registers[2] == HalpLoaderBlock->u.Arm64.FrameBufferWidth) &&
+        (Registers[3] == HalpLoaderBlock->u.Arm64.FrameBufferHeight)) {
+
+        Registers[1] = 1;
+        Registers[45] = 1;
+        sprintf(Text, "HAL: SVGA: traces set: enable %lX, traces %lX\n", Registers[1], Registers[45]);
+        HalpSerialOutput(Text);
+
+    } else {
+        HalpSerialOutput("HAL: SVGA: the registers do not give the size of the frame buffer: left alone\n");
+    }
+}
+
+
+static
+VOID
 HalpPciKeepDisplay (
     VOID
     )
@@ -1505,7 +1568,8 @@ Routine Description:
     ULONG Index;
     ULONG Low;
     USHORT Command;
-    CHAR Text[120];
+    CHAR Text[200];
+    BOOLEAN Found = FALSE;
 
     if ((HalpLoaderBlock == NULL) || (HalpLoaderBlock->u.Arm64.FrameBufferBase == 0)) {
         return;
@@ -1525,7 +1589,23 @@ Routine Description:
                     continue;
                 }
 
-                if ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_DEVICE_TYPE) {
+                //
+                // (In the log of a VMware machine: every function there is,
+                // and behind which bridge.)
+                //
+
+                if (HalpVmware) {
+                    BOOLEAN Bridge = (BOOLEAN)((Config.HeaderType & ~PCI_MULTIFUNCTION) != PCI_DEVICE_TYPE);
+
+                    sprintf(Text, "HAL: PCI %u.%u.%u %04X:%04X class %02X.%02X.%02X command %04X%s, buses %u-%u, pin %u line %u\n",
+                            Bus, Device, Function, Config.VendorID, Config.DeviceID, Config.BaseClass,
+                            Config.SubClass, Config.ProgIf, Config.Command, Bridge ? " bridge" : "",
+                            Bridge ? Config.u.type1.SecondaryBus : 0, Bridge ? Config.u.type1.SubordinateBus : 0,
+                            Config.u.type0.InterruptPin, Config.u.type0.InterruptLine);
+                    HalpSerialOutput(Text);
+                }
+
+                if (!Found && ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_DEVICE_TYPE)) {
                     for (Index = 0; Index < 6; Index += 1) {
                         Low = Config.u.type0.BaseAddresses[Index];
                         if ((Low & PCI_ADDRESS_IO_SPACE) != 0) {
@@ -1556,7 +1636,16 @@ Routine Description:
                                     Command);
 
                             HalpSerialOutput(Text);
-                            return;
+                            Found = TRUE;
+                            if ((Config.VendorID == 0x15AD) && (Config.DeviceID == 0x0406)) {
+                                HalpVmwareDisplay(&Config);
+                            }
+
+                            if (!HalpVmware) {
+                                return;
+                            }
+
+                            break;
                         }
                     }
                 }
