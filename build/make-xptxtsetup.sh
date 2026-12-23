@@ -176,6 +176,12 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     grep -q "^arm64_mp *= *\"ARM64 computer" $O/txtsetup.sif || { echo "   arm64_mp not put into txtsetup.sif"; exit 1; }
     # (and the drivers text setup loads on a machine with a PCI bus and UEFI, beside those of the Pi: tools/xptxt64.pl)
     perl /work/RASPI/tools/xptxt64.pl $O/txtsetup.sif $O/layout.inf || exit 1
+    # (and the High Definition Audio device of VMware Fusion, which QEMU and UTM offer too, with the own
+    # driver of the port, drivers\pixphda, and drivers\inf\arm64\pixphda.inf)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^pixphda\.inf *=" $O/$f || sed -i "0,/^wdma_a97\.inf *=.*/s//&\npixphda.inf = 1,,,,,,,20,0,0\r\npixphda.sys = 1,,,,,,,4,0,0\r/" $O/$f
+        grep -qi "^pixphda\.inf *=" $O/$f || { echo "   no line of wdma_a97.inf in $f to put pixphda.inf after"; exit 1; }
+    done
     # (and virtnone.inf, which installs the VirtIO disk of that machine with no driver: the firmware boots from
     # it, Windows has none for it, and not installed it brought a Found New Hardware wizard at every logon)
     for f in layout.inf txtsetup.sif; do

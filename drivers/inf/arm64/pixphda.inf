@@ -1,0 +1,79 @@
+; pixphda.inf: the WDM audio driver for a High Definition Audio controller (drivers\pixphda, pixphda.sys), an
+; adapter driver of PortCls: a wave filter (one render stream, which the kernel's mixer feeds) and a topology
+; filter (volume and mute). The card form: text setup copies the file (tools\pixphda has the package form). The sound device of VMware Fusion, and of QEMU and UTM with intel-hda.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=MEDIA
+ClassGuid={4D36E96C-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=12/23/2026,5.1.2600.1108
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Maker%=Maker
+
+[Maker]
+%aud.DeviceDesc% = pixphda_Inst, PCI\CC_0403
+
+[pixphda_Inst.NT]
+Include=ks.inf,wdmaudio.inf
+Needs=KS.Registration,WDMAUDIO.Registration
+AddReg=pixphda.AddReg
+
+[pixphda.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,swmidi,redbook"
+HKR,,Driver,,pixphda.sys
+HKR,Drivers,SubClasses,,"wave,midi,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\midi\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%aud.DeviceDesc%
+HKR,Drivers\midi\wdmaud.drv,Description,,%aud.Midi%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%aud.DeviceDesc%
+
+[pixphda_Inst.NT.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Wave%,pixphda.Wave
+AddInterface=%KSCATEGORY_RENDER%,%KSNAME_Wave%,pixphda.Wave
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Topology%,pixphda.Topology
+AddInterface=%KSCATEGORY_TOPOLOGY%,%KSNAME_Topology%,pixphda.Topology
+
+[pixphda.Wave]
+AddReg=pixphda.Wave.AddReg
+
+[pixphda.Wave.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%aud.Wave%
+
+[pixphda.Topology]
+AddReg=pixphda.Topology.AddReg
+
+[pixphda.Topology.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%aud.Topology%
+
+[pixphda_Inst.NT.Services]
+AddService=pixphda,0x00000002,pixphda_Service
+
+[pixphda_Service]
+DisplayName=%aud.DeviceDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\pixphda.sys
+
+[Strings]
+Provider = "PiXPSP1"
+Maker = "PiXPSP1"
+aud.DeviceDesc = "High Definition Audio"
+aud.Wave = "High Definition Audio"
+aud.Topology = "High Definition Audio Mixer"
+aud.Midi = "High Definition Audio MIDI"
+Proxy.CLSID = "{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO = "{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER = "{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_TOPOLOGY = "{DDA54A40-1E4C-11D1-A050-405705C10000}"
+KSNAME_Wave = "Wave"
+KSNAME_Topology = "Topology"

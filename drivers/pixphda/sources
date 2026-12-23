@@ -1,0 +1,17 @@
+MAJORCOMP=ntos
+MINORCOMP=dd
+
+TARGETNAME=pixphda
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+
+TARGETLIBS=$(DDK_LIB_PATH)\portcls.lib \
+           $(DDK_LIB_PATH)\stdunk.lib \
+           $(SDK_LIB_PATH)\libcntpr.lib
+
+INCLUDES=..\..\inc
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE -DUNDER_NT -DPC_IMPLEMENTATION
+
+SOURCES=pixphda.cpp \
+        pixphda.rc

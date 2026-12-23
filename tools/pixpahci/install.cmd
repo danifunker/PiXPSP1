@@ -1,13 +1,12 @@
 @echo off
 rem PiXP AHCI CD/DVD driver for ARM64: installs pixpahci.sys on the Serial ATA (AHCI) controller of the
 rem machine, for the CD and DVD drive on it (VMware Fusion; QEMU and UTM with an AHCI controller).
-rem Run as Administrator from the folder it was unpacked to. The drive appears without a restart if the
+rem Run as Administrator from where the files are, a CD included: the log goes to the hard disk. The drive appears without a restart if the
 rem controller starts; restart if it does not.
 setlocal
-cd /d "%~dp0"
-set LOG=%~dp0install.log
+set LOG=%SystemDrive%\pixpahci-install.log
 echo PiXP AHCI CD/DVD driver, %date% %time% > "%LOG%"
-if not exist pixpahci.sys (
+if not exist "%~dp0pixpahci.sys" (
     echo The files of the driver are not beside this script.
     goto :end
 )
