@@ -1126,12 +1126,15 @@ HalpPciInterfaceReadConfig (
     UNREFERENCED_PARAMETER(Context);
 
     SlotNumber.u.AsULONG = Slot;
-    return HalpPciReadConfig(HalpPciFirstBus + BusOffset,
-                             SlotNumber.u.bits.DeviceNumber,
-                             SlotNumber.u.bits.FunctionNumber,
-                             Buffer,
-                             Offset,
-                             Length);
+    //
+    // (Through the routine the other callers read by: on a machine without
+    // I/O space it hides the I/O of bridges and functions, and this is the
+    // way the PCI driver reads. Until 2026-12-23 it read the space as it
+    // is, and the hiding never reached it.)
+    //
+
+    UNREFERENCED_PARAMETER(SlotNumber);
+    return HalGetBusDataByOffset(PCIConfiguration, HalpPciFirstBus + BusOffset, Slot, Buffer, Offset, Length);
 }
 
 static ULONG
@@ -1149,12 +1152,8 @@ HalpPciInterfaceWriteConfig (
     UNREFERENCED_PARAMETER(Context);
 
     SlotNumber.u.AsULONG = Slot;
-    return HalpPciWriteConfig(HalpPciFirstBus + BusOffset,
-                              SlotNumber.u.bits.DeviceNumber,
-                              SlotNumber.u.bits.FunctionNumber,
-                              Buffer,
-                              Offset,
-                              Length);
+    UNREFERENCED_PARAMETER(SlotNumber);
+    return HalSetBusDataByOffset(PCIConfiguration, HalpPciFirstBus + BusOffset, Slot, Buffer, Offset, Length);
 }
 
 static BOOLEAN

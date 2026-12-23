@@ -450,22 +450,20 @@ Routine Description:
     ULONG Raw;
     ULONG At;
 
-    if ((Offset >= 0x34) || (Offset + Length <= 0x10)) {
+    if ((Offset >= 0x28) || (Offset + Length <= 0x10)) {
         return;
     }
 
     HalpPciReadConfig(Bus, Device, Function, &Header, 0x0E, 1);
     Header &= ~PCI_MULTIFUNCTION;
     if (Header == PCI_BRIDGE_TYPE) {
-        for (At = 0; At < Length; At += 1) {
-            ULONG Register = Offset + At;
 
-            if (Register == 0x1C) {
-                Bytes[At] = 0xF0;
-            } else if ((Register == 0x1D) || ((Register >= 0x30) && (Register <= 0x33))) {
-                Bytes[At] = 0;
-            }
-        }
+        //
+        // (A bridge's I/O window is closed in the bridge itself, once:
+        // HalpPciCloseIo. Read as closed while the registers said
+        // something else, the PCI driver's start of what is behind the
+        // bridge failed.)
+        //
 
         Registers = 2;
 
@@ -563,6 +561,19 @@ Return Value:
         HalpPciHideIo(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber, Buffer, Offset, Length);
     }
 
+    if (HalpVmwareTrace && (BusNumber < 256)) {
+        static UCHAR Seen[32];
+
+        if ((Seen[BusNumber >> 3] & (1 << (BusNumber & 7))) == 0) {
+            CHAR Text[100];
+
+            Seen[BusNumber >> 3] |= (UCHAR)(1 << (BusNumber & 7));
+            sprintf(Text, "HAL: the configuration of PCI bus %lu is read (function %lu.%lu first)\n", BusNumber,
+                    (ULONG)Slot.u.bits.DeviceNumber, (ULONG)Slot.u.bits.FunctionNumber);
+            HalpSerialOutput(Text);
+        }
+    }
+
     return Length;
 }
 
@@ -610,30 +621,16 @@ Return Value:
         return 0;
     }
 
-    //
-    // (On a machine without I/O space a bridge's I/O window is not written:
-    // it reads as closed, HalpPciHideIo. Byte by byte, where the write
-    // reaches the window's registers.)
-    //
+    if (HalpVmwareTrace && (Offset <= 4) && (Offset + Length >= 6)) {
+        static ULONG Written;
 
-    if (HalpPciWithoutIo() && (Offset < 0x34) && (Offset + Length > 0x1C)) {
-        UCHAR Header = 0;
-        ULONG At;
+        if (Written < 48) {
+            CHAR Text[100];
 
-        HalpPciReadConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber, &Header, 0x0E, 1);
-        if ((Header & ~PCI_MULTIFUNCTION) == PCI_BRIDGE_TYPE) {
-            for (At = 0; At < Length; At += 1) {
-                ULONG Register = Offset + At;
-
-                if ((Register == 0x1C) || (Register == 0x1D) || ((Register >= 0x30) && (Register <= 0x33))) {
-                    continue;
-                }
-
-                HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
-                                   (PUCHAR)Buffer + At, Register, 1);
-            }
-
-            return Length;
+            Written += 1;
+            sprintf(Text, "HAL: PCI %lu.%lu.%lu command written: %04X\n", BusNumber, (ULONG)Slot.u.bits.DeviceNumber,
+                    (ULONG)Slot.u.bits.FunctionNumber, *(USHORT UNALIGNED *)((PUCHAR)Buffer + 4 - Offset));
+            HalpSerialOutput(Text);
         }
     }
 
@@ -961,6 +958,68 @@ Return Value:
     *Base = (ULONG)HalpPciWindows[Index][0];
     *Length = (ULONG)(HalpPciWindows[Index][1] - HalpPciWindows[Index][0]);
     return TRUE;
+}
+
+
+static
+VOID
+HalpPciCloseIo (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Closes the I/O window of every bridge, on a machine that has no I/O
+    space: the base above the limit, as a bridge without I/O behind it has
+    it. The firmware of a VMware machine leaves the bridges that have
+    devices behind them with windows (B000, D000, E000, F000) although
+    there is no I/O space for them to be in; the PCI driver took each for
+    what the bridge needs, the root bus had none to give, the bridges did
+    not start and the disk controller behind one was not found (0x7B;
+    Fusion, 2026-12-23).
+
+--*/
+
+{
+    PCI_COMMON_CONFIG Config;
+    ULONG Bus;
+    ULONG Device;
+    ULONG Function;
+    ULONG Zero = 0;
+    USHORT Closed = 0x00F0;
+    CHAR Text[100];
+
+    for (Bus = HalpPciFirstBus; Bus <= HalpPciLastBus; Bus += 1) {
+        for (Device = 0; Device < PCI_MAX_DEVICES; Device += 1) {
+            for (Function = 0; Function < PCI_MAX_FUNCTION; Function += 1) {
+                if ((HalpPciReadConfig(Bus, Device, Function, &Config, 0, PCI_COMMON_HDR_LENGTH) == 0) ||
+                    (Config.VendorID == PCI_INVALID_VENDORID)) {
+
+                    if (Function == 0) {
+                        break;
+                    }
+
+                    continue;
+                }
+
+                if (((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_BRIDGE_TYPE) &&
+                    ((Config.u.type1.IOBase & 0xF0) <= (Config.u.type1.IOLimit & 0xF0))) {
+
+                    HalpPciWriteConfig(Bus, Device, Function, &Closed, 0x1C, sizeof(Closed));
+                    HalpPciWriteConfig(Bus, Device, Function, &Zero, 0x30, sizeof(Zero));
+                    sprintf(Text, "HAL: PCI %lu.%lu.%lu: I/O window %02X-%02X closed\n", Bus, Device, Function,
+                            Config.u.type1.IOBase, Config.u.type1.IOLimit);
+                    HalpSerialOutput(Text);
+                }
+
+                if ((Function == 0) && ((Config.HeaderType & PCI_MULTIFUNCTION) == 0)) {
+                    break;
+                }
+            }
+        }
+    }
 }
 
 
@@ -1749,9 +1808,14 @@ Routine Description:
         HalpPciReadRouting();
         if (HalpVmwareTrace && !HalpVmware) {
             HalpPciWindowOfFirmware = FALSE;
+            HalpPciGeneric.IoLength = 0;
         }
 
         HalpPciMakeWindows();
+        if (HalpPciGeneric.IoLength == 0) {
+            HalpPciCloseIo();
+        }
+
         for (Index = 0; Index < HalpPciWindowCount; Index += 1) {
             CHAR Line[80];
 

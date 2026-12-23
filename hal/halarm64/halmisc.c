@@ -94,6 +94,21 @@ HalpBugCheckCallback (
             (ULONG)KiBugCheckData[0], (ULONG64)KiBugCheckData[1], (ULONG64)KiBugCheckData[2],
             (ULONG64)KiBugCheckData[3], (ULONG64)KiBugCheckData[4], (ULONG)PCR->Number);
     HalpSerialOutput(Text);
+
+    //
+    // (The boot device that was not found, for 0x7B: its name.)
+    //
+
+    if (((ULONG)KiBugCheckData[0] == 0x7B) && (KiBugCheckData[1] != 0)) {
+        PUNICODE_STRING Name = (PUNICODE_STRING)KiBugCheckData[1];
+
+        if (MmIsAddressValid(Name) && (Name->Buffer != NULL) && MmIsAddressValid(Name->Buffer) &&
+            (Name->Length < 300)) {
+
+            sprintf(Text, "HAL: the boot device not found: %.*S\n", (int)(Name->Length / sizeof(WCHAR)), Name->Buffer);
+            HalpSerialOutput(Text);
+        }
+    }
 }
 
 
