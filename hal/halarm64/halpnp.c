@@ -405,12 +405,21 @@ Routine Description:
     Resource->u.BusNumber.Start = HalpPciFirstBus;
     Resource->u.BusNumber.Length = HalpPciLastBus - HalpPciFirstBus + 1;
 
-    Resource += 1;
-    Resource->Type = CmResourceTypePort;
-    Resource->ShareDisposition = CmResourceShareShared;
-    Resource->Flags = CM_RESOURCE_PORT_IO;
-    Resource->u.Port.Start.QuadPart = 0;
-    Resource->u.Port.Length = IoLength;
+    //
+    // (No I/O range on a machine without I/O space: the functions' I/O is
+    // hidden from the PCI driver there, HalpPciHideIo.)
+    //
+
+    Extension->Count = 2;
+    if (IoLength != 0) {
+        Resource += 1;
+        Resource->Type = CmResourceTypePort;
+        Resource->ShareDisposition = CmResourceShareShared;
+        Resource->Flags = CM_RESOURCE_PORT_IO;
+        Resource->u.Port.Start.QuadPart = 0;
+        Resource->u.Port.Length = IoLength;
+        Extension->Count = 3;
+    }
 
     Resource += 1;
     Resource->Type = CmResourceTypeMemory;
@@ -418,8 +427,6 @@ Routine Description:
     Resource->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
     Resource->u.Memory.Start.QuadPart = MemoryBase;
     Resource->u.Memory.Length = MemoryLength;
-
-    Extension->Count = 3;
 
     //
     // The memory of the bus above 4 GB, where the firmware put devices
@@ -434,7 +441,7 @@ Routine Description:
         Resource->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
         Resource->u.Memory.Start.QuadPart = HighBase;
         Resource->u.Memory.Length = (ULONG)HighLength;
-        Extension->Count = 4;
+        Extension->Count += 1;
     }
 
     Pdo->Flags &= ~DO_DEVICE_INITIALIZING;

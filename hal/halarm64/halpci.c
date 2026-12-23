@@ -375,6 +375,111 @@ Routine Description:
 }
 
 
+BOOLEAN
+HalpPciWithoutIo (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Says whether the machine has a PCI bus with no I/O space at all: one
+    the HAL has no table entry for, whose firmware names no I/O window (a
+    VMware machine for ARM).
+
+--*/
+
+{
+    return (BOOLEAN)(HalpPciPresent && (HalpPciMachine == &HalpPciGeneric) && (HalpPciGeneric.IoLength == 0));
+}
+
+
+static
+VOID
+HalpPciHideIo (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    IN OUT PVOID Buffer,
+    IN ULONG Offset,
+    IN ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    Takes the I/O space out of what the PCI driver reads of a function's
+    configuration, on a machine that has none: a bridge's I/O window reads
+    as closed (base above limit), a base address register for I/O as not
+    there (zero, as it also reads when it is sized).
+
+    The firmware of such a machine leaves every bridge with an I/O window
+    of 0 to FFF, which is an open one; the PCI driver took it for what the
+    bridge needs, the root had no I/O to give, the bridges did not start
+    and nothing behind them was found: the disk controller of a VMware
+    machine, whose text setup stopped with 0x7B (Fusion, 2026-12-23).
+
+--*/
+
+{
+    PUCHAR Bytes = Buffer;
+    UCHAR Header = 0;
+    ULONG Registers;
+    ULONG Index;
+    ULONG Raw;
+    ULONG At;
+
+    if ((Offset >= 0x34) || (Offset + Length <= 0x10)) {
+        return;
+    }
+
+    HalpPciReadConfig(Bus, Device, Function, &Header, 0x0E, 1);
+    Header &= ~PCI_MULTIFUNCTION;
+    if (Header == PCI_BRIDGE_TYPE) {
+        for (At = 0; At < Length; At += 1) {
+            ULONG Register = Offset + At;
+
+            if (Register == 0x1C) {
+                Bytes[At] = 0xF0;
+            } else if ((Register == 0x1D) || ((Register >= 0x30) && (Register <= 0x33))) {
+                Bytes[At] = 0;
+            }
+        }
+
+        Registers = 2;
+
+    } else if (Header == PCI_DEVICE_TYPE) {
+        Registers = 6;
+
+    } else {
+        return;
+    }
+
+    for (Index = 0; Index < Registers; Index += 1) {
+        Raw = 0;
+        HalpPciReadConfig(Bus, Device, Function, &Raw, 0x10 + Index * 4, sizeof(Raw));
+        if ((Raw & PCI_ADDRESS_IO_SPACE) != 0) {
+            for (At = 0; At < Length; At += 1) {
+                if ((Offset + At >= 0x10 + Index * 4) && (Offset + At < 0x14 + Index * 4)) {
+                    Bytes[At] = 0;
+                }
+            }
+
+        } else if ((Raw & PCI_ADDRESS_MEMORY_TYPE_MASK) == PCI_TYPE_64BIT) {
+
+            //
+            // (The upper half of a 64-bit memory address is not a register
+            // of its own.)
+            //
+
+            Index += 1;
+        }
+    }
+}
+
+
 ULONG
 HalGetBusDataByOffset (
     IN BUS_DATA_TYPE BusDataType,
@@ -428,12 +533,18 @@ Return Value:
         return 0;
     }
 
-    return HalpPciReadConfig(BusNumber,
-                             Slot.u.bits.DeviceNumber,
-                             Slot.u.bits.FunctionNumber,
-                             Buffer,
-                             Offset,
-                             Length);
+    Length = HalpPciReadConfig(BusNumber,
+                               Slot.u.bits.DeviceNumber,
+                               Slot.u.bits.FunctionNumber,
+                               Buffer,
+                               Offset,
+                               Length);
+
+    if ((Length != 0) && HalpPciWithoutIo()) {
+        HalpPciHideIo(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber, Buffer, Offset, Length);
+    }
+
+    return Length;
 }
 
 
@@ -478,6 +589,33 @@ Return Value:
                            sizeof(Vendor)) == 0) ||
         (Vendor == PCI_INVALID_VENDORID)) {
         return 0;
+    }
+
+    //
+    // (On a machine without I/O space a bridge's I/O window is not written:
+    // it reads as closed, HalpPciHideIo. Byte by byte, where the write
+    // reaches the window's registers.)
+    //
+
+    if (HalpPciWithoutIo() && (Offset < 0x34) && (Offset + Length > 0x1C)) {
+        UCHAR Header = 0;
+        ULONG At;
+
+        HalpPciReadConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber, &Header, 0x0E, 1);
+        if ((Header & ~PCI_MULTIFUNCTION) == PCI_BRIDGE_TYPE) {
+            for (At = 0; At < Length; At += 1) {
+                ULONG Register = Offset + At;
+
+                if ((Register == 0x1C) || (Register == 0x1D) || ((Register >= 0x30) && (Register <= 0x33))) {
+                    continue;
+                }
+
+                HalpPciWriteConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
+                                   (PUCHAR)Buffer + At, Register, 1);
+            }
+
+            return Length;
+        }
     }
 
     return HalpPciWriteConfig(BusNumber,
@@ -1480,6 +1618,17 @@ Routine Description:
             CHAR Text[160];
             ULONG Device;
 
+
+        //
+        // (QEMU's virt machine under the name of a VMware one stands in
+        // for it where the HAL's lines are tried: it is taken to have no
+        // I/O space either, so that this path runs somewhere but in
+        // Fusion.)
+        //
+
+        if (HalpVmwareTrace && !HalpVmware) {
+            HalpPciGeneric.IoLength = 0;
+        }
             sprintf(Text, "HAL: PCI of \"%.6s\": memory %08X-%08X, above 4 GB %I64X-%I64X, I/O %u at %I64X, %u pins\n",
                     HalpOemId, HalpPciGeneric.MemoryBase, HalpPciGeneric.MemoryLimit, HalpPciHigh[0], HalpPciHigh[1],
                     HalpPciGeneric.IoLength, HalpPciGeneric.IoPhysical, HalpPciGeneric.InterruptBase);
@@ -1633,6 +1782,25 @@ Routine Description:
                             Bridge ? Config.u.type1.SecondaryBus : 0, Bridge ? Config.u.type1.SubordinateBus : 0,
                             Config.u.type0.InterruptPin, Config.u.type0.InterruptLine);
                     HalpSerialOutput(Text);
+
+                    //
+                    // (What the firmware gave it: the six base addresses of
+                    // a device; of a bridge its two and the words of its
+                    // windows, 18h to 33h.)
+                    //
+
+                    sprintf(Text, "HAL:     %08lX %08lX %08lX %08lX %08lX %08lX %08lX\n",
+                            Config.u.type0.BaseAddresses[0], Config.u.type0.BaseAddresses[1],
+                            Config.u.type0.BaseAddresses[2], Config.u.type0.BaseAddresses[3],
+                            Config.u.type0.BaseAddresses[4], Config.u.type0.BaseAddresses[5],
+                            Bridge ? *(ULONG UNALIGNED *)((PUCHAR)&Config + 0x28) : 0);
+                    HalpSerialOutput(Text);
+                    if (Bridge) {
+                        sprintf(Text, "HAL:     prefetchable limit high %08lX, I/O high %08lX\n",
+                                *(ULONG UNALIGNED *)((PUCHAR)&Config + 0x2C),
+                                *(ULONG UNALIGNED *)((PUCHAR)&Config + 0x30));
+                        HalpSerialOutput(Text);
+                    }
                 }
 
                 if (!Found && ((Config.HeaderType & ~PCI_MULTIFUNCTION) == PCI_DEVICE_TYPE)) {

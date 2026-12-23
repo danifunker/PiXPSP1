@@ -74,7 +74,7 @@ Arguments:
 }
 
 
-extern ULONG_PTR KiBugCheckData[5];
+__declspec(dllimport) ULONG_PTR KiBugCheckData[5];
 
 static KBUGCHECK_CALLBACK_RECORD HalpBugCheckRecord;
 

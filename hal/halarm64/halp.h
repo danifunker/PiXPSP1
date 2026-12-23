@@ -448,6 +448,11 @@ extern BOOLEAN HalpBcm2712;
 // and whether the HAL says how its start goes.
 //
 
+BOOLEAN
+HalpPciWithoutIo (
+    VOID
+    );
+
 extern BOOLEAN HalpVmware;
 
 //
