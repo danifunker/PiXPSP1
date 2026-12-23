@@ -1642,3 +1642,4 @@ kernel/rtl/arm64/chandler.c
 /ported/shell/shell32/mtptmgmt2.cpp
 /ported/base/busdrv/pci/utils.c
 /drivers/pixpahci/sources
+/ported/net/netbt/sys/nt/ntutil.c

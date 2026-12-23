@@ -1,0 +1,19 @@
+#ntdiff nt/net/netbt/sys/nt/ntutil.c
+#sha256 1d5c34ce5ced883aa8d6d8b19e83fb2779840d79557fabd53c618f3bf537245f
+#crlf
+=1 1 2714
++
++    //
++    // (The length of a string is in bytes: as the index of the terminator it
++    // put the zero at twice the distance, 44 bytes past a buffer of 44 for
++    // a name of 17 characters. On ARM64 that is in the registers this
++    // routine saved for its caller: the worker thread's pointer to its work
++    // queue lost 16 bits and the system stopped with 0xA at the next item,
++    // whenever another machine on the network had this one's name: VMware
++    // Fusion, two installs of one unattended card, 2026-12-23.)
++    //
+=1 583 3
+=1 2711 1 4
++    }
++    UnicodeString.Buffer[UnicodeString.Length / sizeof(WCHAR)] = L'\0';
+=1 2716 358
