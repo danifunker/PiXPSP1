@@ -17,6 +17,12 @@ Abstract:
     that one mode. A direct colour frame buffer; no palette and no hardware
     pointer. The display driver is XP's framebuf.
 
+    One more mode has the size that the values CustomWidth and CustomHeight
+    of the driver's Parameters key name, read each time the modes are
+    counted: a program that makes the screen fit a window of any size (the
+    guest service for a VMware machine, pixpvmt) writes it there, has the
+    modes listed again and sets it.
+
     Where the frame buffer is the memory of a display device this driver
     knows the registers of, it offers the usual sizes of screen as well and
     sets them by those registers, 32 bits a pixel: the SVGA device of a
@@ -196,6 +202,7 @@ RtlWriteRegistryValue(
 #define EFI_CONTROL_SET         L"\\Registry\\Machine\\System\\CurrentControlSet\\"
 #define EFI_PROFILE             L"\\Registry\\Machine\\System\\CurrentControlSet\\Hardware Profiles\\Current\\System\\CurrentControlSet\\"
 #define EFI_MARK                L"PixpDisplayModes"
+#define EFI_PARAMETERS          L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\efifb\\Parameters"
 
 //
 // Of the HAL: the configuration of the functions on PCI bus 0 (the port
@@ -237,6 +244,9 @@ typedef struct _HW_DEVICE_EXTENSION {
     PHYSICAL_ADDRESS DmaPhysical;
     ULONG RamfbItem;
     ULONG VideoMemory;
+    ULONG MaximumWidth;
+    ULONG MaximumHeight;
+    ULONG ListedModes;
     ULONG ModeCount;
     ULONG CurrentMode;
     ULONG FirmwareMode;
@@ -820,7 +830,7 @@ Arguments:
             if ((Sizes[Index][0] > MaximumWidth) || (Sizes[Index][1] > MaximumHeight) ||
                 ((ULONG)Sizes[Index][0] * Sizes[Index][1] * sizeof(ULONG) > hwDeviceExtension->VideoMemory) ||
                 ((Sizes[Index][0] == hwDeviceExtension->Width) && (Sizes[Index][1] == hwDeviceExtension->Height)) ||
-                (hwDeviceExtension->ModeCount >= EFI_MAXIMUM_MODES)) {
+                (hwDeviceExtension->ModeCount >= EFI_MAXIMUM_MODES - 1)) {
 
                 continue;
             }
@@ -834,6 +844,9 @@ Arguments:
     }
 
     hwDeviceExtension->CurrentMode = hwDeviceExtension->FirmwareMode;
+    hwDeviceExtension->ListedModes = hwDeviceExtension->ModeCount;
+    hwDeviceExtension->MaximumWidth = MaximumWidth;
+    hwDeviceExtension->MaximumHeight = MaximumHeight;
 
     //
     // What was found, for whoever asks why a machine has the one mode:
@@ -847,6 +860,62 @@ Arguments:
     Found[1] = hwDeviceExtension->ModeCount;
     Found[2] = hwDeviceExtension->VideoMemory;
     VideoPortSetRegistryParameters(hwDeviceExtension, L"PixpDisplayModes", Found, 3 * sizeof(ULONG));
+}
+
+
+static
+VOID
+EfiCustomMode(
+    PHW_DEVICE_EXTENSION hwDeviceExtension
+    )
+
+/*++
+
+Routine Description:
+
+    Puts the mode of free size after the listed ones, if the registry names
+    a size the display device can show that is not listed already.
+
+--*/
+
+{
+    EFI_QUERY_TABLE Query[3];
+    ULONG Width = 0;
+    ULONG Height = 0;
+    ULONG Index;
+    PEFI_MODE mode;
+
+    if ((hwDeviceExtension->Device == EFI_DEVICE_NONE) || (hwDeviceExtension->ListedModes >= EFI_MAXIMUM_MODES)) {
+        return;
+    }
+
+    hwDeviceExtension->ModeCount = hwDeviceExtension->ListedModes;
+    VideoPortZeroMemory(Query, sizeof(Query));
+    Query[0].Flags = EFI_QUERY_DIRECT | EFI_QUERY_REQUIRED;
+    Query[0].Name = L"CustomWidth";
+    Query[0].EntryContext = &Width;
+    Query[1].Flags = EFI_QUERY_DIRECT | EFI_QUERY_REQUIRED;
+    Query[1].Name = L"CustomHeight";
+    Query[1].EntryContext = &Height;
+    if ((RtlQueryRegistryValues(EFI_REGISTRY_ABSOLUTE, EFI_PARAMETERS, Query, NULL, NULL) < 0) ||
+        (Width < 640) || (Height < 480) ||
+        (Width > hwDeviceExtension->MaximumWidth) || (Height > hwDeviceExtension->MaximumHeight) ||
+        ((ULONGLONG)Width * Height * sizeof(ULONG) > hwDeviceExtension->VideoMemory)) {
+
+        return;
+    }
+
+    for (Index = 0; Index < hwDeviceExtension->ListedModes; Index += 1) {
+        if ((hwDeviceExtension->Modes[Index].Width == Width) && (hwDeviceExtension->Modes[Index].Height == Height)) {
+            return;
+        }
+    }
+
+    mode = &hwDeviceExtension->Modes[hwDeviceExtension->ListedModes];
+    mode->Width = Width;
+    mode->Height = Height;
+    mode->Stride = Width * sizeof(ULONG);
+    hwDeviceExtension->ModeCount = hwDeviceExtension->ListedModes + 1;
 }
 
 
@@ -1485,6 +1554,7 @@ Return Value:
             break;
         }
 
+        EfiCustomMode(hwDeviceExtension);
         ((PVIDEO_NUM_MODES)RequestPacket->OutputBuffer)->NumModes = hwDeviceExtension->ModeCount;
         ((PVIDEO_NUM_MODES)RequestPacket->OutputBuffer)->ModeInformationLength =
             sizeof(VIDEO_MODE_INFORMATION);
@@ -1513,7 +1583,10 @@ Return Value:
         // present one's.
         //
 
-        if (mode != hwDeviceExtension->CurrentMode) {
+        if ((mode != hwDeviceExtension->CurrentMode) ||
+            (hwDeviceExtension->Modes[mode].Width != hwDeviceExtension->Width) ||
+            (hwDeviceExtension->Modes[mode].Height != hwDeviceExtension->Height)) {
+
             if (!EfiSetDeviceMode(hwDeviceExtension, mode)) {
                 status = ERROR_INVALID_PARAMETER;
                 break;

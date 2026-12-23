@@ -2452,6 +2452,7 @@ sdktools/cptest
 sdktools/v3dinfo
 sdktools/glinfo
 sdktools/pixpcat
+sdktools/pixpvmt
 multimedia/directx/dxg/swrast/pixpd3d
 sdktools/dsplay
 drivers/raspi/bcmv3d

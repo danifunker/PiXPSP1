@@ -1,0 +1,15 @@
+#
+# pixpvmt.exe: the guest service of the port for a VMware virtual machine: the screen follows the window of
+# the machine, the clock is the host's, the machine's menu ends the system in order, and the text of the
+# clipboard goes both ways. The port's own (GAPS.md).
+#
+
+TARGETNAME=pixpvmt
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib
+SOURCES=pixpvmt.c
