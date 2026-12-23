@@ -50,6 +50,38 @@
 ;++
 ;
 ; VOID
+; HalpVmwareCall (
+;    IN OUT PULONG64 Registers
+;    )
+;
+; Routine Description:
+;
+;    The guest call of a VMware hypervisor (halvmw.c): six registers in,
+;    the same six out. x7 says what port instruction of an x86 machine
+;    this stands for (a 32-bit read with the port in x3), with 0x86 in
+;    its upper half; the read of MDCCSR_EL0 (written out, since it reads
+;    into the zero register) is what the hypervisor intercepts. On a
+;    machine without that hypervisor the read does nothing.
+;
+;--
+
+        LEAF_ENTRY HalpVmwareCall
+        mov     x8, x0
+        ldp     x0, x1, [x8]
+        ldp     x2, x3, [x8, #16]
+        ldp     x4, x5, [x8, #32]
+        mov     x7, #0xE
+        movk    x7, #0x86, lsl #32
+        DCD     0xD533011F
+        stp     x0, x1, [x8]
+        stp     x2, x3, [x8, #16]
+        stp     x4, x5, [x8, #32]
+        ret
+        LEAF_END HalpVmwareCall
+
+;++
+;
+; VOID
 ; HalpWaitForInterrupt (
 ;    VOID
 ;    )

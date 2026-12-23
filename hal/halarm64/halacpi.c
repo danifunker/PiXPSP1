@@ -441,6 +441,7 @@ Return Value:
     //
 
     RtlCopyMemory(HalpOemId, Table + 10, sizeof(HalpOemId));
+    HalpVmwareProbe();
     Count = (Length - 36) / 8;
     if (Count > 64) {
         Count = 64;
@@ -455,6 +456,24 @@ Return Value:
         Length = *(ULONG UNALIGNED *)(Table + 4);
         if (Length > (HAL_WINDOW_PAGES - 1) * PAGE_SIZE) {
             Length = (HAL_WINDOW_PAGES - 1) * PAGE_SIZE;
+        }
+
+        //
+        // (In the log of a VMware machine: every table by name, and those
+        // of the processors, the timer and the serial port whole.)
+        //
+
+        if (HalpVmware) {
+            CHAR Text[80];
+
+            sprintf(Text, "HAL: table %.4s at %I64X, %u bytes\n", Table, Tables[Index], *(ULONG UNALIGNED *)(Table + 4));
+            HalpVmwareOutput(Text);
+            if ((RtlCompareMemory(Table, "APIC", 4) == 4) || (RtlCompareMemory(Table, "GTDT", 4) == 4) ||
+                (RtlCompareMemory(Table, "SPCR", 4) == 4) || (RtlCompareMemory(Table, "DBG2", 4) == 4) ||
+                (RtlCompareMemory(Table, "MCFG", 4) == 4)) {
+
+                HalpVmwareDump((PCHAR)Table, Table, Length);
+            }
         }
 
         if (RtlCompareMemory(Table, "APIC", 4) == 4) {
@@ -549,7 +568,7 @@ Return Value:
     // On the serial port, if there is one: what the tables gave.
     //
 
-    if (HalpUart != NULL) {
+    if ((HalpUart != NULL) || HalpVmware) {
         CHAR Text[200];
 
         sprintf(Text,
@@ -666,6 +685,10 @@ Arguments:
 
     ULONG Poll;
     BOOLEAN Prefix;
+
+    if (HalpVmware) {
+        HalpVmwareOutput(String);
+    }
 
     if (HalpUart == NULL) {
         return;

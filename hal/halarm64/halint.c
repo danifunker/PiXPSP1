@@ -298,6 +298,14 @@ Return Value:
             }
 
             HalpGicPrivate[Number] = Frame + HAL_GICR_FRAME;
+            if (HalpVmware) {
+                CHAR Text[120];
+
+                sprintf(Text, "HAL: processor %lu (affinity %I64X): redistributor at offset %lX, type %lX\n",
+                        Number, Affinity, Offset, TypeLow);
+                HalpSerialOutput(Text);
+            }
+
             HAL_REG(HAL_GICD_IGROUPR(0)) = 0xFFFFFFFF;
             
             //
@@ -314,6 +322,15 @@ Return Value:
         if ((TypeLow & 0x10) != 0) {
             break;
         }
+    }
+
+    if (HalpVmware) {
+        CHAR Text[120];
+
+        sprintf(Text, "HAL: processor %lu (affinity %I64X): no redistributor in %lX bytes, the first one is of %lX:%lX\n",
+                Number, Affinity, HalpGicRedistributorLength,
+                HAL_REG(HalpGicRedistributors + HAL_GICR_TYPER + 4), HAL_REG(HalpGicRedistributors + HAL_GICR_TYPER));
+        HalpSerialOutput(Text);
     }
 
     return FALSE;
@@ -357,13 +374,13 @@ Arguments:
 
     UNREFERENCED_PARAMETER(Routine);
 
-    if (HalpBcm2712 && PCR->Number == 0) {
+    if (HAL_TRACE && PCR->Number == 0) {
         static BOOLEAN FirstAck = TRUE;
         if (FirstAck) {
             CHAR Text[80];
 
             FirstAck = FALSE;
-            sprintf(Text, "Pi 5 HAL: first GIC ack ID=%lu IRQL=%lu\n",
+            sprintf(Text, "HAL: first GIC ack ID=%lu IRQL=%lu\n",
                     Vector, (ULONG)PCR->CurrentIrql);
             HalpSerialOutput(Text);
         }

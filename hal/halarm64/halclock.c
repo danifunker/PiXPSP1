@@ -72,9 +72,27 @@ Routine Description:
     //
 
     if (PCR->Number == 0) {
-        if (HalpBcm2712 && FirstTick) {
+        if (HAL_TRACE && FirstTick) {
             FirstTick = FALSE;
-            HalpSerialOutput("Pi 5 HAL: first timer IRQ\n");
+            HalpSerialOutput("HAL: first timer IRQ\n");
+        }
+
+        //
+        // (In the log of a VMware machine, which stamps its lines with the
+        // time: how the clock of the system runs against the host's, every
+        // 500 ticks for the first two minutes.)
+        //
+
+        if (HalpVmware) {
+            static ULONG Ticks;
+
+            Ticks += 1;
+            if (((Ticks % 500) == 0) && (Ticks <= 12000)) {
+                CHAR Text[80];
+
+                sprintf(Text, "HAL: %lu clock ticks (5 seconds each 500), counter %I64X\n", Ticks, Now);
+                HalpSerialOutput(Text);
+            }
         }
         KeUpdateSystemTime(TrapFrame, HAL_CLOCK_INCREMENT);
 
@@ -151,6 +169,15 @@ Routine Description:
         HalpSerialOutput("HAL: timer interrupt enable failed\n");
     } else if (HalpBcm2712) {
         HalpTracePi5Timer();
+    }
+
+    if (HalpVmware) {
+        CHAR Text[120];
+
+        sprintf(Text, "HAL: counter frequency %I64u, clock interval %I64u, timer interrupt %lu (%s)\n",
+                (ULONG64)HalpCounterFrequency, (ULONG64)HalpClockInterval, HalpClockVector,
+                HalpTimerLatched ? "edge" : "level");
+        HalpSerialOutput(Text);
     }
 }
 

@@ -58,8 +58,8 @@ Arguments:
 
     if (Number == 0) {
         HalpTablesRead = HalpReadFirmwareTables(LoaderBlock);
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: boot CPU, UART10 mapped\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: boot CPU, UART10 mapped\n");
         }
 
         //
@@ -110,8 +110,8 @@ Return Value:
 
     if (PCR->Number != 0) {
         HalpInitializeProcessorInterrupts();
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: secondary interrupts initialized\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: secondary interrupts initialized\n");
         }
         return TRUE;
     }
@@ -124,8 +124,8 @@ Return Value:
         // The display first, for what is said from here on to be seen.
         //
 
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: phase 0, display\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: phase 0, display\n");
         }
         HalpInitializeDisplay0(LoaderBlock);
         if (HalpTablesRead == FALSE) {
@@ -143,17 +143,17 @@ Return Value:
         HalGetDmaAdapter = HaliGetDmaAdapter;
         HalGetInterruptTranslator = HaliGetInterruptTranslator;
         HalpLoaderBlock = LoaderBlock;
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: initializing GICv2\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: initializing GICv2\n");
         }
         if (HalpInitializeInterrupts() == FALSE) {
-            if (HalpBcm2712) {
-                HalpSerialOutput("Pi 5 HAL: GIC initialization failed\n");
+            if (HAL_TRACE) {
+                HalpSerialOutput("HAL: GIC initialization failed\n");
             }
             return FALSE;
         }
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: virtual timer armed\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: virtual timer armed\n");
         }
 
     } else {
@@ -162,14 +162,14 @@ Return Value:
         // Phase 1: memory management is up, the PCI bus can be mapped.
         //
 
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: phase 1\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: phase 1\n");
         }
         HalpInitializePci();
         HalpInitializeDisplay1(LoaderBlock);
         HalpInitializeFirmwareCalls(LoaderBlock);
-        if (HalpBcm2712) {
-            HalpSerialOutput("Pi 5 HAL: phase 1 complete\n");
+        if (HAL_TRACE) {
+            HalpSerialOutput("HAL: phase 1 complete\n");
         }
     }
 

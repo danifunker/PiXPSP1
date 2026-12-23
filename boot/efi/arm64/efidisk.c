@@ -110,6 +110,20 @@ Routine Description:
             if (Media->RemovableMedia && Media->ReadOnly && (Media->BlockSize == 2048)) {
                 continue;
             }
+
+            //
+            // (Not a disk at all: a block device whose blocks are not 512
+            // bytes. The firmware of QEMU's "virt" machine has its flash
+            // memory, where it keeps its variables, as one with blocks of
+            // 256 KB, and the shared sources of the loader read a sector
+            // of every disk into a buffer of 512 bytes: the firmware then
+            // wrote 256 KB over the loader's stack.)
+            //
+
+            if (Media->BlockSize != 512) {
+                continue;
+            }
+
             Handles[Disks] = Handles[i];
             Disks += 1;
         }

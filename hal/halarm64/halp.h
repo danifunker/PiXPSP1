@@ -443,6 +443,32 @@ extern BOOLEAN HalpRaspberryPi;
 extern BOOLEAN HalpBcm2711;
 extern BOOLEAN HalpBcm2712;
 
+//
+// A VMware virtual machine, whose log takes what the HAL says (halvmw.c),
+// and whether the HAL says how its start goes.
+//
+
+extern BOOLEAN HalpVmware;
+
+#define HAL_TRACE (HalpBcm2712 || HalpVmware)
+
+VOID
+HalpVmwareProbe (
+    VOID
+    );
+
+VOID
+HalpVmwareOutput (
+    IN PCHAR String
+    );
+
+VOID
+HalpVmwareDump (
+    IN PCHAR Name,
+    IN PUCHAR Data,
+    IN ULONG Length
+    );
+
 VOID
 HalpFanInitialize (
     VOID
