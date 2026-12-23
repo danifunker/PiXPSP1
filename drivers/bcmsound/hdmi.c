@@ -549,6 +549,58 @@ Return Value:
     }
 }
 
+static
+ULONG
+HdmiStandardTotal(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo,
+    IN ULONG Width,
+    IN ULONG Height,
+    IN ULONG Horizontal,
+    IN ULONG Vertical
+    )
+
+/*++
+
+Routine Description:
+
+    The vertical total read from the HDMI core came out short on a Pi 5 at
+    1920x1080: 1121 lines for the 1125 of the mode (the front porch read as
+    none; 2026-12-23), so that the pixel clock, and with it the CTS the
+    display rebuilds the audio clock from, was 0.36 % low: the display ran
+    at 48171 Hz with 48000 frames a second coming. This routine gives the
+    total of a standard mode, known by its size and its horizontal total,
+    where the one read is a few lines short of it.
+
+Return Value:
+
+    The vertical total to reckon the pixel clock with.
+
+--*/
+
+{
+    static const struct { USHORT Width, Height, HorizontalTotal, VerticalTotal; } Standard[] = {
+        { 640, 480, 800, 525 }, { 720, 480, 858, 525 }, { 720, 576, 864, 625 },
+        { 1280, 720, 1650, 750 }, { 1280, 720, 1980, 750 }, { 1280, 720, 3300, 750 },
+        { 1920, 1080, 2200, 1125 }, { 1920, 1080, 2640, 1125 }, { 1920, 1080, 2750, 1125 },
+        { 3840, 2160, 4400, 2250 }, { 3840, 2160, 5280, 2250 }, { 3840, 2160, 5500, 2250 }
+    };
+    ULONG Mode;
+
+    for (Mode = 0; Mode < sizeof(Standard) / sizeof(Standard[0]); Mode += 1) {
+        if (Width == Standard[Mode].Width && Height == Standard[Mode].Height &&
+            Horizontal == Standard[Mode].HorizontalTotal && Vertical < Standard[Mode].VerticalTotal &&
+            Vertical + 16 >= Standard[Mode].VerticalTotal) {
+
+            BcmSoundLog(GlobalInfo, "HDMI: vertical total %u read, %u of the standard mode taken", Vertical,
+                        Standard[Mode].VerticalTotal);
+            return Standard[Mode].VerticalTotal;
+        }
+    }
+
+    return Vertical;
+}
+
+
 BOOLEAN
 HdmiInitialize(
     IN PGLOBAL_DEVICE_INFO GlobalInfo
@@ -812,6 +864,7 @@ Return Value:
 
         Horizontal = (HorzA & 0x3FFF) + ((HorzA >> 16) & 0x1FFF) + ((HorzB >> 16) & 0x7FF) + (HorzB & 0x7FF);
         Vertical = (VertA & 0x1FFF) + ((VertA >> 16) & 0x7F) + ((VertA >> 24) & 0x1F) + (VertB & 0x1FF);
+        Vertical = HdmiStandardTotal(GlobalInfo, HorzA & 0x3FFF, VertA & 0x1FFF, Horizontal, Vertical);
         Total = Horizontal * Vertical;
         Candidate[0] = Hdmi->PixelClock;
         Candidate[1] = MailboxClockRate(Hdmi, CLOCK_PIXEL);
@@ -861,6 +914,7 @@ Return Value:
         BcmSoundLog(GlobalInfo, "HDMI: timing %08X %08X %08X %08X", HorzA, HorzB, VertA, VertB);
         Horizontal = (HorzA & 0x1FFF) + (HorzB & 0x3FF) + ((HorzB >> 10) & 0x3FF) + ((HorzB >> 20) & 0x3FF);
         Vertical = (VertA & 0x1FFF) + ((VertA >> 13) & 0x7F) + ((VertA >> 20) & 0x1F) + (VertB & 0x1FF);
+        Vertical = HdmiStandardTotal(GlobalInfo, HorzA & 0x3FFF, VertA & 0x1FFF, Horizontal, Vertical);
         Total = Horizontal * Vertical;
         Candidate[0] = Hdmi->PixelClock;
         Candidate[1] = FirmwarePixel;
