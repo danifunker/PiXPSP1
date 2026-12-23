@@ -449,6 +449,13 @@ extern BOOLEAN HalpBcm2712;
 //
 
 BOOLEAN
+HalpPciLowWindow (
+    IN ULONG Index,
+    OUT PULONG Base,
+    OUT PULONG Length
+    );
+
+BOOLEAN
 HalpPciWithoutIo (
     VOID
     );

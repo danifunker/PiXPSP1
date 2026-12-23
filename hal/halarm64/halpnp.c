@@ -66,7 +66,7 @@ typedef struct _HALP_PDO_EXTENSION {
     PCWSTR Text;                            // what it is, until an INF names it
     WCHAR Identifier[32];                   // the component's identifier
     ULONG Count;                            // the resources: memory and interrupts
-    CM_PARTIAL_RESOURCE_DESCRIPTOR Resources[4];
+    CM_PARTIAL_RESOURCE_DESCRIPTOR Resources[12];
 } HALP_PDO_EXTENSION, *PHALP_PDO_EXTENSION;
 
 typedef struct _HALP_FDO_EXTENSION {
@@ -410,7 +410,7 @@ Routine Description:
     // hidden from the PCI driver there, HalpPciHideIo.)
     //
 
-    Extension->Count = 2;
+    Extension->Count = 1;
     if (IoLength != 0) {
         Resource += 1;
         Resource->Type = CmResourceTypePort;
@@ -418,7 +418,7 @@ Routine Description:
         Resource->Flags = CM_RESOURCE_PORT_IO;
         Resource->u.Port.Start.QuadPart = 0;
         Resource->u.Port.Length = IoLength;
-        Extension->Count = 3;
+        Extension->Count = 2;
     }
 
     Resource += 1;
@@ -427,6 +427,31 @@ Routine Description:
     Resource->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
     Resource->u.Memory.Start.QuadPart = MemoryBase;
     Resource->u.Memory.Length = MemoryLength;
+    Extension->Count += 1;
+
+    //
+    // (A machine the HAL has no table entry for: the windows made of what
+    // its firmware set up, HalpPciMakeWindows, in place of the one range.)
+    //
+
+    {
+        ULONG Window;
+        ULONG WindowBase;
+        ULONG WindowLength;
+
+        for (Window = 0; HalpPciLowWindow(Window, &WindowBase, &WindowLength); Window += 1) {
+            if (Window != 0) {
+                Resource += 1;
+                Resource->Type = CmResourceTypeMemory;
+                Resource->ShareDisposition = CmResourceShareShared;
+                Resource->Flags = CM_RESOURCE_MEMORY_READ_WRITE;
+                Extension->Count += 1;
+            }
+
+            Resource->u.Memory.Start.QuadPart = WindowBase;
+            Resource->u.Memory.Length = WindowLength;
+        }
+    }
 
     //
     // The memory of the bus above 4 GB, where the firmware put devices

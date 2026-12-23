@@ -100,6 +100,25 @@ static UCHAR HalpPciRoute[PCI_MAX_DEVICES][4];
 static ULONG64 HalpPciLow[2];
 static ULONG64 HalpPciHigh[2];
 
+//
+// The ranges of memory the functions and bridges of an unknown machine
+// have below 4 GB, as the scan met them, and the windows made of them for
+// the root bus: ranges near each other together, the others apart. One
+// window from the lowest to the highest covered, on a VMware machine, its
+// memory and the configuration space of its PCI bus (3D500000 to FFCFFFFF
+// with memory at 80000000): the bus did not come up and text setup found
+// no disk (0x7B; Fusion, 2026-12-23).
+//
+
+#define HAL_PCI_NOTED       160
+#define HAL_PCI_WINDOWS     6
+
+static ULONG64 HalpPciNoted[HAL_PCI_NOTED][2];
+static ULONG HalpPciNotedCount;
+static ULONG64 HalpPciWindows[HAL_PCI_WINDOWS][2];
+static ULONG HalpPciWindowCount;
+static BOOLEAN HalpPciWindowOfFirmware;
+
 BOOLEAN HalpPciPresent;
 ULONG HalpPciFirstBus;
 ULONG HalpPciLastBus;
@@ -818,6 +837,12 @@ HalpPciNoteMemory (
         return;
     }
 
+    if ((Window == HalpPciLow) && (HalpPciNotedCount < HAL_PCI_NOTED)) {
+        HalpPciNoted[HalpPciNotedCount][0] = Base & ~0xFFFFFUI64;
+        HalpPciNoted[HalpPciNotedCount][1] = (Base + Length + 0xFFFFF) & ~0xFFFFFUI64;
+        HalpPciNotedCount += 1;
+    }
+
     if ((Window[1] == 0) || (Base < Window[0])) {
         Window[0] = Base;
     }
@@ -826,6 +851,118 @@ HalpPciNoteMemory (
         Window[1] = Base + Length;
     }
 }
+
+static
+VOID
+HalpPciMakeWindows (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Makes the windows of the root bus below 4 GB: the one the firmware's
+    tables name, if they name one that holds everything found; else the
+    ranges the scan noted, those within a distance of each other merged,
+    the distance doubled until no more than HAL_PCI_WINDOWS are left.
+
+--*/
+
+{
+    ULONG64 Gap = 0x1000000;
+    ULONG64 Swap;
+    ULONG Index;
+    ULONG Other;
+
+    HalpPciWindowCount = 0;
+    if (HalpPciWindowOfFirmware || (HalpPciNotedCount == 0) || (HalpPciNotedCount == HAL_PCI_NOTED)) {
+        if (HalpPciGeneric.MemoryLimit > HalpPciGeneric.MemoryBase) {
+            HalpPciWindows[0][0] = HalpPciGeneric.MemoryBase;
+            HalpPciWindows[0][1] = (ULONG64)HalpPciGeneric.MemoryLimit + 1;
+            HalpPciWindowCount = 1;
+        }
+
+        return;
+    }
+
+    for (Index = 1; Index < HalpPciNotedCount; Index += 1) {
+        for (Other = Index; (Other != 0) && (HalpPciNoted[Other][0] < HalpPciNoted[Other - 1][0]); Other -= 1) {
+            Swap = HalpPciNoted[Other][0];
+            HalpPciNoted[Other][0] = HalpPciNoted[Other - 1][0];
+            HalpPciNoted[Other - 1][0] = Swap;
+            Swap = HalpPciNoted[Other][1];
+            HalpPciNoted[Other][1] = HalpPciNoted[Other - 1][1];
+            HalpPciNoted[Other - 1][1] = Swap;
+        }
+    }
+
+    for (;;) {
+        ULONG Count = 0;
+        ULONG64 Start = HalpPciNoted[0][0];
+        ULONG64 End = HalpPciNoted[0][1];
+
+        for (Index = 1; Index <= HalpPciNotedCount; Index += 1) {
+            if ((Index < HalpPciNotedCount) && (HalpPciNoted[Index][0] <= End + Gap)) {
+                if (HalpPciNoted[Index][1] > End) {
+                    End = HalpPciNoted[Index][1];
+                }
+
+                continue;
+            }
+
+            if (Count < HAL_PCI_WINDOWS) {
+                HalpPciWindows[Count][0] = Start;
+                HalpPciWindows[Count][1] = End;
+            }
+
+            Count += 1;
+            if (Index < HalpPciNotedCount) {
+                Start = HalpPciNoted[Index][0];
+                End = HalpPciNoted[Index][1];
+            }
+        }
+
+        if (Count <= HAL_PCI_WINDOWS) {
+            HalpPciWindowCount = Count;
+            return;
+        }
+
+        Gap *= 2;
+    }
+}
+
+
+BOOLEAN
+HalpPciLowWindow (
+    IN ULONG Index,
+    OUT PULONG Base,
+    OUT PULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    Gives a window of the root bus below 4 GB, on a machine the HAL has no
+    table entry for.
+
+Return Value:
+
+    FALSE if there is no window of that number.
+
+--*/
+
+{
+    if ((HalpPciMachine != &HalpPciGeneric) || (Index >= HalpPciWindowCount)) {
+        return FALSE;
+    }
+
+    *Base = (ULONG)HalpPciWindows[Index][0];
+    *Length = (ULONG)(HalpPciWindows[Index][1] - HalpPciWindows[Index][0]);
+    return TRUE;
+}
+
 
 static
 VOID
@@ -1427,6 +1564,7 @@ Routine Description:
 
                 HalpPciGeneric.MemoryBase = (ULONG)Minimum;
                 HalpPciGeneric.MemoryLimit = (ULONG)Maximum;
+                HalpPciWindowOfFirmware = TRUE;
 
             } else if ((HalpPciHigh[1] != 0) && (Minimum >= 0x100000000UI64) && (Minimum <= HalpPciHigh[0]) &&
                        (Maximum >= HalpPciHigh[1] - 1)) {
@@ -1609,6 +1747,17 @@ Routine Description:
         }
 
         HalpPciReadRouting();
+        if (HalpVmwareTrace && !HalpVmware) {
+            HalpPciWindowOfFirmware = FALSE;
+        }
+
+        HalpPciMakeWindows();
+        for (Index = 0; Index < HalpPciWindowCount; Index += 1) {
+            CHAR Line[80];
+
+            sprintf(Line, "HAL: PCI window %I64X-%I64X\n", HalpPciWindows[Index][0], HalpPciWindows[Index][1] - 1);
+            HalpSerialOutput(Line);
+        }
 
         //
         // On the serial port, for a machine that is new: what was found.
