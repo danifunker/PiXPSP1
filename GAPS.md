@@ -4321,6 +4321,13 @@ Update, same day: fixed on the way to the product key page.
     buffers: one each 32 ms; 10 ms buffers: one each 20 ms; 46 and 100 ms buffers in time). The silent output
     moves in bursts of a clock tick there; not measured on a board, where a half of the ring is 5 ms. A
     program with two small waveOut buffers would break up; DirectSound is not affected.
+  - On the user's Pi 5 (2026-12-22, HDMI): installed by install.cmd with no prompt, bcmaudio running and
+    bcmsound stopped after the restart, both tones of `sndtest ds` and `sndtest wave` heard, DirectSound
+    "emulated driver: no", 2 s in 2100 ms. `sndtest lat 23 44100` there: 201 buffers in 6030 ms (262 with the
+    older driver), so the slow small wave buffers are the board's too; 46 ms buffers in time, 40 ms ahead.
+    Doom unchanged to the user's ear: the ports' SDL has played through the wave output, not DirectSound,
+    since pixpports b808697 (2026-12-15), so the emulation was never in Doom's or Quake's path; what was said
+    of its half second for games was wrong. With this driver SDL should prefer DirectSound again.
   - Open: not on a card (the older driver is what setup installs); not on the 32-bit port; no FM
     synthesizer device (the older driver's OPL3); the output is not stopped at shutdown (the older driver
     registered for it); no power management; sample rates other than 48 kHz are the kernel mixer's.
