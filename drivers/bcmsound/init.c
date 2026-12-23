@@ -554,6 +554,14 @@ BcmSoundReadSettingsFile(
             GlobalInfo->Setting = BcmSoundParseOutput(Value, Last - Value);
         } else if (Equal - Line == 11 && _strnicmp(Line, "DEBUG_SOUND", 11) == 0) {
             GlobalInfo->Debug = BcmSoundParseBoolean(Value, Last - Value);
+        } else if (Equal - Line == 9 && _strnicmp(Line, "SOUND_CTS", 9) == 0) {
+
+            //
+            // sound_cts=HARDWARE: the HDMI transmitter measures the CTS of
+            // the audio clock itself (hdmi.c, HdmiStart).
+            //
+
+            GlobalInfo->HardwareCts = (BOOLEAN)(Last - Value >= 1 && (Value[0] == 'H' || Value[0] == 'h'));
         }
     }
 

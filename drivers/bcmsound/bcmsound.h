@@ -372,6 +372,7 @@ typedef struct _GLOBAL_DEVICE_INFO {
     //
 
     BOOLEAN Debug;
+    BOOLEAN HardwareCts;
     HANDLE LogFile;
     ULONG LogLines;
 } GLOBAL_DEVICE_INFO, *PGLOBAL_DEVICE_INFO;

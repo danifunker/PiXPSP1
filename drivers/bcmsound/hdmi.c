@@ -134,6 +134,7 @@ Abstract:
 #define RAM_PACKET_AUDIO            0x00000010
 #define AUDIO_SLOT_OFFSET           (4 * 0x24)
 #define CRP_EXTERNAL_CTS_EN         0x01000000
+#define CRP_FIRMWARE_VALUE          0x0C000000
 
 //
 // The audio packets: zero data on flat samples and inactive channels, B
@@ -1054,9 +1055,26 @@ Return Value:
     Cts = (ULONG)(((ULONGLONG)Hdmi->PixelClock * N) / (128 * Rate));
     Hdmi->N = N;
     Hdmi->Cts = Cts;
-    WRITE_REGISTER(Hdmi->Core, Hdmi->Crp, CRP_EXTERNAL_CTS_EN | N);
-    WRITE_REGISTER(Hdmi->Core, Hdmi->Cts0, Cts);
-    WRITE_REGISTER(Hdmi->Core, Hdmi->Cts1, Cts);
+    if (GlobalInfo->HardwareCts) {
+
+        //
+        // sound_cts=HARDWARE of CONFIG.TXT: the transmitter counts the CTS
+        // itself, from the audio clock and the pixel clock as they are (the
+        // register as the firmware leaves it, 0x0C000000, with N). The CTS
+        // above is from a pixel clock and an audio clock the driver takes
+        // for given: where either is a little off, the display makes a
+        // sample clock that is not the one the samples come at, and its
+        // buffer runs full or empty (a late sound, 2026-12-22).
+        //
+
+        WRITE_REGISTER(Hdmi->Core, Hdmi->Crp, CRP_FIRMWARE_VALUE | N);
+
+    } else {
+        WRITE_REGISTER(Hdmi->Core, Hdmi->Crp, CRP_EXTERNAL_CTS_EN | N);
+        WRITE_REGISTER(Hdmi->Core, Hdmi->Cts0, Cts);
+        WRITE_REGISTER(Hdmi->Core, Hdmi->Cts1, Cts);
+    }
+
 
     //
     // The audio InfoFrame (type 0x84, version 1, length 10; two channels,
