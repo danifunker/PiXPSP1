@@ -386,8 +386,19 @@ Return Value:
                                          1,
                                          &accessRange);
 
+    //
+    // A frame buffer that is in the memory of a PCI function cannot be
+    // claimed: the PCI driver holds the range for the function, which has
+    // no driver of its own (the SVGA device of a VMware machine, whose
+    // third base address is the frame buffer; text setup ended there with
+    // "an error while initializing your computer's video", 0xC0000034:
+    // Fusion, 2026-12-23). The range is the firmware's word for where the
+    // picture is, and it is used unclaimed then.
+    //
+
     if (status != NO_ERROR) {
-        return status;
+        accessRange.RangeStart.QuadPart = (LONGLONG)videoData->FrameBase;
+        accessRange.RangeLength = (ULONG)videoData->FrameSize;
     }
 
     hwDeviceExtension->PhysicalFrameAddress = accessRange.RangeStart;
