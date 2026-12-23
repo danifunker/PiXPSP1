@@ -1,0 +1,57 @@
+; The package form of drivers\inf\arm64\pixpahci.inf (tools\pixpahci\make.sh): with the file it copies and its catalog.
+; A Serial ATA controller in AHCI mode on the PCI bus (drivers\pixpahci, a SCSI miniport), for
+; the CD and DVD drives on it: the drive of a virtual machine (VMware Fusion; QEMU and UTM with
+; an AHCI controller). Disks on such a controller are not driven.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=SCSIAdapter
+ClassGuid={4D36E97B-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+CatalogFile=pixpahci.cat
+DriverVer=12/23/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Standard%=Standard
+
+[Standard]
+%ahci.DeviceDesc% = pixpahci_Inst, PCI\CC_010601
+
+[pixpahci_Inst]
+CopyFiles = pixpahci.Copy
+
+[pixpahci.Copy]
+pixpahci.sys
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[SourceDisksNames]
+1 = %Disk%
+
+[SourceDisksFiles]
+pixpahci.sys = 1
+
+[pixpahci_Inst.Services]
+AddService = pixpahci, 0x000001FA, pixpahci_Service
+
+[pixpahci_Service]
+DisplayName    = %ahci.DeviceDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\pixpahci.sys
+LoadOrderGroup = SCSI miniport
+AddReg         = pixpahci_Service.AddReg
+
+[pixpahci_Service.AddReg]
+HKR, "Parameters\PnpInterface", "5", 0x00010001, 1
+
+[Strings]
+Provider = "PiXPSP1"
+Disk = "PiXP AHCI CD/DVD driver"
+Standard = "(Standard Serial ATA controllers)"
+ahci.DeviceDesc = "Standard AHCI Serial ATA Controller (CD and DVD drives)"
