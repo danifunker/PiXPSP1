@@ -921,16 +921,34 @@ GateTest (
 // mixer does, and puts the beep into the next buffer it writes. q ends it.
 //
 
+static UINT KeyRate = 22050;
+static UINT KeyBuffers = 2;
+static HANDLE KeyEvent;
+
+static void CALLBACK
+KeyDone (
+    HWAVEOUT Wave,
+    UINT Message,
+    DWORD_PTR Instance,
+    DWORD_PTR First,
+    DWORD_PTR Second
+    )
+{
+    if (Message == WOM_DONE) {
+        SetEvent(KeyEvent);
+    }
+}
+
 static void
 KeyTest (
     int Warm
     )
 {
     WAVEFORMATEX Format;
-    WAVEHDR Header[2], BeepHeader;
+    WAVEHDR Header[8], BeepHeader;
     HWAVEOUT Wave;
     HANDLE Event = CreateEvent(NULL, FALSE, FALSE, NULL);
-    const UINT Rate = 22050, Ms = 23;
+    const UINT Rate = KeyRate, Ms = 23;
     DWORD Frames = Rate * Ms / 1000, Bytes = Frames * 4;
     DWORD BeepFrames = Rate * 150 / 1000, ToneLeft = 0, Phase = 0, i;
     UINT Index;
@@ -944,7 +962,10 @@ KeyTest (
     Format.nBlockAlign = 4;
     Format.nAvgBytesPerSec = Rate * 4;
     Format.cbSize = 0;
-    if (waveOutOpen(&Wave, WAVE_MAPPER, &Format, (DWORD_PTR)Event, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) {
+    KeyEvent = Event;
+    if (waveOutOpen(&Wave, WAVE_MAPPER, &Format,
+                    (Warm == 2) ? (DWORD_PTR)KeyDone : (DWORD_PTR)Event, 0,
+                    (Warm == 2) ? CALLBACK_FUNCTION : CALLBACK_EVENT) != MMSYSERR_NOERROR) {
         printf("key: waveOutOpen failed\n");
         Failures += 1;
         return;
@@ -956,7 +977,7 @@ KeyTest (
     FillTone((short *)BeepHeader.lpData, BeepFrames, 2, Rate, 1000.0);
     waveOutPrepareHeader(Wave, &BeepHeader, sizeof(WAVEHDR));
     BeepHeader.dwFlags |= WHDR_DONE;
-    for (Index = 0; Index < 2; Index += 1) {
+    for (Index = 0; Index < KeyBuffers; Index += 1) {
         memset(&Header[Index], 0, sizeof(WAVEHDR));
         Header[Index].lpData = calloc(1, Bytes);
         Header[Index].dwBufferLength = Bytes;
@@ -964,7 +985,7 @@ KeyTest (
         Header[Index].dwFlags |= WHDR_DONE;
     }
 
-    printf("key (%s): a beep for every key, q ends\n", Warm ? "warm" : "cold");
+    printf("key (%s, %u Hz, %u buffers of %u frames%s): a beep for every key, q ends\n", Warm ? "warm" : "cold", Rate, KeyBuffers, Frames, (Warm == 2) ? ", callback function" : "");
     while (Key != 'q') {
         if (_kbhit()) {
             Key = _getch();
@@ -982,7 +1003,7 @@ KeyTest (
             continue;
         }
 
-        for (Index = 0; Index < 2; Index += 1) {
+        for (Index = 0; Index < KeyBuffers; Index += 1) {
             if ((Header[Index].dwFlags & WHDR_DONE) == 0) {
                 continue;
             }
@@ -1005,7 +1026,7 @@ KeyTest (
             waveOutWrite(Wave, &Header[Index], sizeof(WAVEHDR));
         }
 
-        WaitForSingleObject(Event, 5);
+        WaitForSingleObject(Event, (Warm == 2) ? INFINITE : 5);
     }
 
     waveOutReset(Wave);
@@ -1025,7 +1046,20 @@ main (
     setvbuf(stdout, NULL, _IONBF, 0);
     CoInitialize(NULL);
     if (strcmp(what, "key") == 0) {
-        KeyTest(argc > 2 && strcmp(argv[2], "warm") == 0);
+        //
+        // sndtest key [cold|warm|func [rate [buffers]]]: func is warm with a callback function that sets an
+        // event the mixing loop waits for without a time limit, as SDL's wave driver does.
+        //
+
+        if (argc > 3) {
+            KeyRate = (UINT)atoi(argv[3]);
+        }
+
+        if (argc > 4 && atoi(argv[4]) >= 1 && atoi(argv[4]) <= 8) {
+            KeyBuffers = (UINT)atoi(argv[4]);
+        }
+
+        KeyTest((argc > 2 && strcmp(argv[2], "func") == 0) ? 2 : (argc > 2 && strcmp(argv[2], "warm") == 0));
         return Failures;
     }
 
