@@ -50,6 +50,57 @@ GetSystemConfigurationTable (
 #define FWTREE_DEPTH 8
 
 
+static
+PCONFIGURATION_COMPONENT_DATA
+BlArm64AddComponent (
+    IN PCONFIGURATION_COMPONENT_DATA Parent,
+    IN CONFIGURATION_CLASS Class,
+    IN CONFIGURATION_TYPE Type,
+    IN PCHAR Identifier
+    )
+
+/*++
+
+Routine Description:
+
+    Adds a component with an identifier and no configuration data as the
+    last child of a component of the loader's tree.
+
+Return Value:
+
+    The component, or NULL.
+
+--*/
+
+{
+    PCONFIGURATION_COMPONENT_DATA Entry;
+    PCONFIGURATION_COMPONENT_DATA *Link;
+    ULONG Length = (ULONG)strlen(Identifier) + 1;
+    PCHAR String;
+
+    Entry = (PCONFIGURATION_COMPONENT_DATA)BlAllocateHeap(sizeof(CONFIGURATION_COMPONENT_DATA));
+    String = (PCHAR)BlAllocateHeap(Length);
+    if ((Entry == NULL) || (String == NULL)) {
+        return NULL;
+    }
+
+    RtlZeroMemory(Entry, sizeof(CONFIGURATION_COMPONENT_DATA));
+    RtlCopyMemory(String, Identifier, Length);
+    Entry->ComponentEntry.Class = Class;
+    Entry->ComponentEntry.Type = Type;
+    Entry->ComponentEntry.Identifier = String;
+    Entry->ComponentEntry.IdentifierLength = Length;
+    Entry->ComponentEntry.AffinityMask = 0xFFFFFFFF;
+    Entry->Parent = Parent;
+    Link = &Parent->Child;
+    while (*Link != NULL) {
+        Link = &(*Link)->Sibling;
+    }
+
+    *Link = Entry;
+    return Entry;
+}
+
 VOID
 BlArm64FirmwareTree (
     IN PCONFIGURATION_COMPONENT_DATA Root
@@ -92,6 +143,32 @@ Arguments:
     FlipToVirtual();
 
     if ((Table == NULL) || (Table->Signature != ARC_TREE_TABLE_SIGNATURE)) {
+
+        //
+        // No tree of the firmware's: a machine with standard firmware (a
+        // virtual machine). Its keyboard and its pointer are USB devices,
+        // and the port's keyboard port driver has those of an xHCI; text
+        // setup takes the type of the keyboard from a keyboard peripheral
+        // of the hardware description where no driver of XP's reports one,
+        // and stopped for want of it ("Setup cannot continue until it
+        // knows the type of your keyboard", 2026-12-23). The names are those
+        // the firmware of a Raspberry Pi gives ([Map.Keyboard], [Map.Mouse]
+        // of txtsetup.sif).
+        //
+
+        Parent = BlArm64AddComponent(Root, AdapterClass, MultiFunctionAdapter, "USB");
+        if (Parent != NULL) {
+            Entry = BlArm64AddComponent(Parent, ControllerClass, KeyboardController, "USB");
+            if (Entry != NULL) {
+                BlArm64AddComponent(Entry, PeripheralClass, KeyboardPeripheral, "USB KEYBOARD");
+            }
+
+            Entry = BlArm64AddComponent(Parent, ControllerClass, PointerController, "USB");
+            if (Entry != NULL) {
+                BlArm64AddComponent(Entry, PeripheralClass, PointerPeripheral, "USB MOUSE");
+            }
+        }
+
         return;
     }
 

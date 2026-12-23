@@ -4331,6 +4331,19 @@ Update, same day: fixed on the way to the product key page.
     screen stayed black in VMware with card29 is not known: the HAL of that card would have refused
     VMware's MADT if it has no range of redistributors, and would have had no PCI bus; neither was seen.
   - Text setup also starts with QEMU's `-cpu max` (features a Cortex-A72 has not), on NVMe, 512 MB.
+  - Network: drivers/pixpe1k, an NDIS miniport of the port's own for the Intel 82574 (PCI 8086:10D3, the
+    "e1000e" of VMware, QEMU and UTM): legacy descriptor rings, copied frames, the pin's interrupt, the
+    address from the receive address register. On the card (layout lines, drivers/inf/arm64/pixpe1k.inf).
+    Written for a virtual machine's adapter: no PHY handling, no offloads, no wake-up; not run on hardware.
+  - Text setup stopped at "Setup cannot continue until it knows the type of your keyboard": it takes the
+    type from a keyboard peripheral of the hardware description where no driver of XP's reports one. The
+    EFI loader now puts a USB keyboard and a USB mouse into its tree on a machine whose firmware hands
+    over none (boot/efi/arm64/fwtree.c), by the names the Pi's firmware uses.
+  - **A whole install on that machine (2026-12-23, the first of the day's two):** card43's files, unattended
+    but for the partition (unpartitioned space, quick NTFS), QEMU virt as "VMWARE" with a GIC of version 3,
+    NVMe alone, qemu-xhci keyboard and tablet, e1000e, 1 GB: text setup, a restart, GUI setup, a restart,
+    the desktop; "Intel 82574 Gigabit Ethernet" with 10.0.2.15 by DHCP and three pings answered. The image:
+    BigDisk pixp-vm/vmw-inst.img.
   - For the user: BigDisk fusion-card43 (card43 as a 16 GB VMDK, README.txt with the serial port lines).
     card43 is the Pi card too (sha256 in pixp-build; delta against card42 beside it).
   - The HAL says on the serial port what it read (the GIC, the windows, the pins, a driver taking a
