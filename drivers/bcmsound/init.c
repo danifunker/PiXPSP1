@@ -95,6 +95,13 @@ static const SOUND_DEVICE_INIT DeviceInit[NUMBER_OF_DEVICES] = {
 
 static PGLOBAL_DEVICE_INFO BcmSoundGlobal;
 
+//
+// Whether CONFIG.TXT could be opened: the WDM driver starts with its device,
+// before the file systems, and reads it again later.
+//
+
+static BOOLEAN BcmSoundConfigRead;
+
 NTSTATUS
 DriverEntry(
     IN PDRIVER_OBJECT DriverObject,
@@ -493,6 +500,7 @@ BcmSoundReadSettingsFile(
         return;
     }
 
+    BcmSoundConfigRead = TRUE;
     if (NT_SUCCESS(ZwQueryInformationFile(File, &Iosb, &Information, sizeof(Information), FileStandardInformation)) &&
         Information.EndOfFile.HighPart == 0 && Information.EndOfFile.LowPart < 0x100000) {
         Text = ExAllocatePool(PagedPool, Information.EndOfFile.LowPart + 1);
@@ -628,6 +636,124 @@ BcmSoundIsr(
     return OutputInterrupt(Context);
 }
 
+static NTSTATUS
+BcmSoundConnect(
+    IN PGLOBAL_DEVICE_INFO GlobalInfo
+    )
+{
+    NTSTATUS Status;
+    ULONG Vector;
+    KIRQL Irql;
+    KAFFINITY Affinity;
+
+    Vector = HalGetInterruptVector(Internal, 0, GlobalInfo->InterruptLevel, GlobalInfo->InterruptVector, &Irql,
+                                   &Affinity);
+
+    Status = IoConnectInterrupt(&GlobalInfo->Interrupt, BcmSoundIsr, GlobalInfo, NULL, Vector, Irql, Irql,
+                                LevelSensitive, FALSE, Affinity, FALSE);
+
+    if (!NT_SUCCESS(Status)) {
+        BcmSoundLog(GlobalInfo, "No interrupt %u (%08X)", GlobalInfo->InterruptVector, Status);
+        GlobalInfo->Interrupt = NULL;
+    }
+
+    return Status;
+}
+
+static VOID
+BcmSoundSettingsThread(
+    IN PVOID Context
+    )
+
+/*++
+
+Routine Description:
+
+    This routine is the thread of a driver that started before CONFIG.TXT
+    could be read (the device starts with the system, before the file
+    systems): it tries again each second, and when the file says something
+    other than the defaults it was started with, and no stream is open, it
+    initializes the output again with the settings (and writes the log of
+    debug_sound).
+
+Arguments:
+
+    Context - Supplies the global device information.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    PGLOBAL_DEVICE_INFO GlobalInfo = Context;
+    LARGE_INTEGER Second;
+    ULONG Try;
+
+    Second.QuadPart = -10000000;
+    for (Try = 0; Try < 300; Try += 1) {
+        if (KeWaitForSingleObject(&GlobalInfo->StopEvent, Executive, KernelMode, FALSE, &Second) != STATUS_TIMEOUT) {
+            break;
+        }
+
+        if (!BcmSoundConfigRead) {
+            BcmSoundReadSettings(GlobalInfo);
+            if (!BcmSoundConfigRead) {
+                continue;
+            }
+
+            if (GlobalInfo->Setting == SETTING_AUTO && !GlobalInfo->Debug && !GlobalInfo->HardwareCts) {
+                break;
+            }
+        }
+
+        if (GlobalInfo->WaveBuffer != NULL) {
+            continue;
+        }
+
+        if (GlobalInfo->Debug) {
+            BcmSoundOpenLog(GlobalInfo);
+        }
+
+        BcmSoundLog(GlobalInfo, "Raspberry Pi WDM audio driver, built " __DATE__ " " __TIME__);
+        BcmSoundLog(GlobalInfo, "CONFIG.TXT read %u s after the start: sound_output=%s, sound_cts=%s", Try + 1,
+                    GlobalInfo->Setting == OUTPUT_HDMI ? "HDMI" : GlobalInfo->Setting == OUTPUT_JACK ? "JACK" :
+                    GlobalInfo->Setting == OUTPUT_NONE ? "NONE" : "AUTO",
+                    GlobalInfo->HardwareCts ? "HARDWARE" : "COMPUTED");
+
+        OutputShutdown(GlobalInfo);
+        if (GlobalInfo->Interrupt != NULL) {
+            IoDisconnectInterrupt(GlobalInfo->Interrupt);
+            GlobalInfo->Interrupt = NULL;
+        }
+
+        OutputTerminate(GlobalInfo);
+        if (OutputInitialize(GlobalInfo) && NT_SUCCESS(BcmSoundConnect(GlobalInfo))) {
+            if (GlobalInfo->Debug) {
+                OutputSelfTest(GlobalInfo);
+            }
+
+            OutputEngineUpdate(GlobalInfo);
+            BcmSoundLog(GlobalInfo, "Ready: wave output on %s",
+                        GlobalInfo->Output == OUTPUT_HDMI ? "HDMI" : GlobalInfo->Output == OUTPUT_JACK ? "the jack" :
+                        "no output (silent)");
+
+        } else {
+            BcmSoundLog(GlobalInfo, "The output did not start again");
+        }
+
+        if (GlobalInfo->LogFile != NULL) {
+            ZwClose(GlobalInfo->LogFile);
+            GlobalInfo->LogFile = NULL;
+        }
+
+        break;
+    }
+
+    PsTerminateSystemThread(STATUS_SUCCESS);
+}
+
 NTSTATUS
 BcmSoundStart(
     IN PUNICODE_STRING RegistryPath,
@@ -671,6 +797,8 @@ Return Value:
     RtlZeroMemory(GlobalInfo, sizeof(GLOBAL_DEVICE_INFO));
     GlobalInfo->Key = BCMSOUND_KEY;
     GlobalInfo->WaveGain[0] = GlobalInfo->WaveGain[1] = 0x10000;
+    KeInitializeEvent(&GlobalInfo->StopEvent, NotificationEvent, FALSE);
+    BcmSoundConfigRead = FALSE;
     GlobalInfo->RegistryPathName = ExAllocatePool(PagedPool, RegistryPath->Length + sizeof(WCHAR));
     if (GlobalInfo->RegistryPathName == NULL) {
         ExFreePool(GlobalInfo);
@@ -707,15 +835,8 @@ Return Value:
         goto Fail;
     }
 
-    Vector = HalGetInterruptVector(Internal, 0, GlobalInfo->InterruptLevel, GlobalInfo->InterruptVector, &Irql,
-                                   &Affinity);
-
-    Status = IoConnectInterrupt(&GlobalInfo->Interrupt, BcmSoundIsr, GlobalInfo, NULL, Vector, Irql, Irql,
-                                LevelSensitive, FALSE, Affinity, FALSE);
-
+    Status = BcmSoundConnect(GlobalInfo);
     if (!NT_SUCCESS(Status)) {
-        BcmSoundLog(GlobalInfo, "No interrupt %u (%08X)", GlobalInfo->InterruptVector, Status);
-        GlobalInfo->Interrupt = NULL;
         goto Fail;
     }
 
@@ -731,6 +852,19 @@ Return Value:
     if (GlobalInfo->LogFile != NULL) {
         ZwClose(GlobalInfo->LogFile);
         GlobalInfo->LogFile = NULL;
+    }
+
+    if (!BcmSoundConfigRead) {
+        HANDLE Thread;
+
+        if (NT_SUCCESS(PsCreateSystemThread(&Thread, THREAD_ALL_ACCESS, NULL, NULL, NULL, BcmSoundSettingsThread,
+                                            GlobalInfo))) {
+
+            ObReferenceObjectByHandle(Thread, THREAD_ALL_ACCESS, NULL, KernelMode, &GlobalInfo->SettingsThread,
+                                      NULL);
+
+            ZwClose(Thread);
+        }
     }
 
     *Global = GlobalInfo;
@@ -771,6 +905,13 @@ Return Value:
 --*/
 
 {
+    if (GlobalInfo->SettingsThread != NULL) {
+        KeSetEvent(&GlobalInfo->StopEvent, 0, FALSE);
+        KeWaitForSingleObject(GlobalInfo->SettingsThread, Executive, KernelMode, FALSE, NULL);
+        ObDereferenceObject(GlobalInfo->SettingsThread);
+        GlobalInfo->SettingsThread = NULL;
+    }
+
     OutputShutdown(GlobalInfo);
     if (GlobalInfo->Interrupt != NULL) {
         IoDisconnectInterrupt(GlobalInfo->Interrupt);

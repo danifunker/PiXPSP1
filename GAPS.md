@@ -4347,6 +4347,17 @@ Update, same day: fixed on the way to the product key page.
     `sndtest gate` (a tone played all the time, let through by the mute of the destination line, which is
     the engine's gain, as a line is printed) times what is behind every buffer of Windows; on the Pi, to
     be filmed.
+  - `sndtest gate` filmed on the Pi 5: the tone 0.30 s after its line, twice. So what is late is behind
+    the engine's gain (ring, HDMI, display), on a TV that plays a Windows 11 machine's Doom 0.13 s after
+    its flash. Tried: sound_cts=HARDWARE of CONFIG.TXT (the transmitter counts the CTS; hdmi.c) — but the
+    WDM driver had not read CONFIG.TXT at all: its device starts before the file systems, and neither
+    the setting nor debug_sound took (no SOUND.LOG since it was installed). It now reads the file again
+    from a thread, each second, and initializes the output again with what it says
+    (BcmSoundSettingsThread). Not run anywhere: in the emulated Pi 5 neither driver finds CONFIG.TXT (no
+    SOUND.LOG there with the older driver either; not looked into). On the Pi the package is uploaded,
+    not installed. The delay stands unexplained.
+  - Remote Desktop to the Pi 5 from here (rdesktop, account without a password): the desktop comes, and
+    at 16 bits a pixel red and blue are exchanged (right at 24). Not looked into.
   - Open: not on a card (the older driver is what setup installs); not on the 32-bit port; no FM
     synthesizer device (the older driver's OPL3); no power management; sample rates other than 48 kHz are the kernel mixer's.
 - **Quake silent (the user, 2026-12-22; pixpports 3fe13b7).** Since the mixer of sdlquake got a ring of its

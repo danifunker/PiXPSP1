@@ -1219,6 +1219,14 @@ Return Value:
     BOOLEAN Started = TRUE;
     KIRQL Irql;
 
+    //
+    // Not while the output is initialized again (BcmSoundSettingsThread).
+    //
+
+    if (!GlobalInfo->EngineInitialized) {
+        return !Run;
+    }
+
     KeAcquireSpinLock(&GlobalInfo->EngineLock, &Irql);
     GlobalInfo->WaveCrossed = 0;
     if (Run && GlobalInfo->WaveBuffer != NULL) {

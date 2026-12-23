@@ -250,6 +250,8 @@ typedef struct _GLOBAL_DEVICE_INFO {
     //
 
     PKINTERRUPT Interrupt;
+    KEVENT StopEvent;
+    PVOID SettingsThread;
     PUCHAR WaveBuffer;
     VOID (*WaveNotify)(PVOID Context);
     PVOID WaveNotifyContext;
