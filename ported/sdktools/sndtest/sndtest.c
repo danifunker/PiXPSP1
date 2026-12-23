@@ -27,6 +27,10 @@ Abstract:
                 should come back when its sound has played: the time by which they come back early
                 is sound queued out of the program's sight, which the listener hears as a delay.
                 Also the position the device reports, against the clock.
+        sync    for the ear: five beeps put into a stream that is already playing, each at the moment a
+                bright line is printed, then three with the device opened for each. A beep that comes
+                after its line is a delay behind the wave output; one late or cut only when the device
+                was just opened is the display starting its sound again.
 
 --*/
 
@@ -667,6 +671,125 @@ LatencyTest (
     CloseHandle(Event);
 }
 
+static void
+SyncTest (
+    void
+    )
+{
+    WAVEFORMATEX Format;
+    WAVEHDR Header[2];
+    HWAVEOUT Wave;
+    HANDLE Event = CreateEvent(NULL, FALSE, FALSE, NULL);
+    HANDLE Console = GetStdHandle(STD_OUTPUT_HANDLE);
+    const UINT Rate = 22050, Ms = 23;
+    DWORD Frames = Rate * Ms / 1000, Bytes = Frames * 4;
+    DWORD Start, Now, NextBeep = 3000, ToneLeft = 0, Phase = 0;
+    UINT Index, Beep = 0, i;
+    short *Samples;
+
+    Format.wFormatTag = WAVE_FORMAT_PCM;
+    Format.nChannels = 2;
+    Format.nSamplesPerSec = Rate;
+    Format.wBitsPerSample = 16;
+    Format.nBlockAlign = 4;
+    Format.nAvgBytesPerSec = Rate * 4;
+    Format.cbSize = 0;
+
+    //
+    // Warm: the device plays silence all the time, and a tone goes into it at the moment the line is printed.
+    //
+
+    printf("sync: 5 beeps into a running stream. Is each beep WITH its line, or after it?\n");
+    if (waveOutOpen(&Wave, WAVE_MAPPER, &Format, (DWORD_PTR)Event, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) {
+        printf("sync: waveOutOpen failed\n");
+        Failures += 1;
+        return;
+    }
+
+    for (Index = 0; Index < 2; Index += 1) {
+        memset(&Header[Index], 0, sizeof(WAVEHDR));
+        Header[Index].lpData = calloc(1, Bytes);
+        Header[Index].dwBufferLength = Bytes;
+        waveOutPrepareHeader(Wave, &Header[Index], sizeof(WAVEHDR));
+        Header[Index].dwFlags |= WHDR_DONE;
+    }
+
+    Start = GetTickCount();
+    while (Beep < 5 || ToneLeft != 0) {
+        Now = GetTickCount() - Start;
+        if (Beep < 5 && Now >= NextBeep) {
+            Beep += 1;
+            NextBeep += 2500;
+            ToneLeft = Rate * 200 / 1000;
+            SetConsoleTextAttribute(Console, BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE | BACKGROUND_INTENSITY);
+            printf("   >>>>>>>>   BEEP %u NOW   <<<<<<<<   \n", Beep);
+            SetConsoleTextAttribute(Console, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
+            fflush(stdout);
+        }
+
+        for (Index = 0; Index < 2; Index += 1) {
+            if (Header[Index].dwFlags & WHDR_DONE) {
+                Samples = (short *)Header[Index].lpData;
+                for (i = 0; i < Frames; i += 1) {
+                    short v = 0;
+                    if (ToneLeft != 0) {
+                        v = (short)(12000.0 * sin(6.283185307 * 880.0 * (double)Phase / Rate));
+                        Phase += 1;
+                        ToneLeft -= 1;
+                    }
+                    Samples[i * 2] = Samples[i * 2 + 1] = v;
+                }
+                Header[Index].dwFlags &= ~WHDR_DONE;
+                waveOutWrite(Wave, &Header[Index], sizeof(WAVEHDR));
+            }
+        }
+
+        WaitForSingleObject(Event, 10);
+    }
+
+    Sleep(1500);
+    waveOutReset(Wave);
+    for (Index = 0; Index < 2; Index += 1) {
+        waveOutUnprepareHeader(Wave, &Header[Index], sizeof(WAVEHDR));
+    }
+    waveOutClose(Wave);
+
+    //
+    // Cold: the device is opened for each beep, after a pause in which the output stops.
+    //
+
+    printf("sync: 3 beeps, the device opened for each. Is each beep WITH its line, late, or cut short?\n");
+    for (Beep = 1; Beep <= 3; Beep += 1) {
+        WAVEHDR One;
+        DWORD ToneFrames = Rate * 400 / 1000;
+
+        Sleep(4000);
+        memset(&One, 0, sizeof(One));
+        One.lpData = malloc(ToneFrames * 4);
+        One.dwBufferLength = ToneFrames * 4;
+        Samples = (short *)One.lpData;
+        for (i = 0; i < ToneFrames; i += 1) {
+            Samples[i * 2] = Samples[i * 2 + 1] = (short)(12000.0 * sin(6.283185307 * 660.0 * (double)i / Rate));
+        }
+        SetConsoleTextAttribute(Console, BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE | BACKGROUND_INTENSITY);
+        printf("   >>>>>>>>   COLD BEEP %u NOW   <<<<<<<<   \n", Beep);
+        SetConsoleTextAttribute(Console, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
+        fflush(stdout);
+        if (waveOutOpen(&Wave, WAVE_MAPPER, &Format, 0, 0, 0) == MMSYSERR_NOERROR) {
+            waveOutPrepareHeader(Wave, &One, sizeof(One));
+            waveOutWrite(Wave, &One, sizeof(One));
+            Sleep(1500);
+            waveOutReset(Wave);
+            waveOutUnprepareHeader(Wave, &One, sizeof(One));
+            waveOutClose(Wave);
+        }
+        free(One.lpData);
+    }
+
+    printf("sync: done\n");
+    CloseHandle(Event);
+}
+
 int
 __cdecl
 main (
@@ -679,6 +802,11 @@ main (
 
     setvbuf(stdout, NULL, _IONBF, 0);
     CoInitialize(NULL);
+    if (strcmp(what, "sync") == 0) {
+        SyncTest();
+        return Failures;
+    }
+
     if (strcmp(what, "lat") == 0) {
         LatencyTest(argc > 2 ? (UINT)atoi(argv[2]) : 46, argc > 3 ? (UINT)atoi(argv[3]) : 22050);
         return Failures;

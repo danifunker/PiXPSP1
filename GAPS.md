@@ -4292,6 +4292,16 @@ Update, same day: fixed on the way to the product key page.
   that emulation and what a game's library queues into it. Not fixed. To try: `SDL_AUDIODRIVER=waveout`
   for the SDL games; the cure for all of them is a WDM miniport for the Pi's audio (DirectSound then
   streams in the kernel, as it does on the AC97 of QEMU).
+- **How late the sound is, on the user's Pi 5 over HDMI (2026-12-22).** `sndtest lat` there: the wave output
+  takes sound in real time (a program at most 4 ms ahead, at 11025, 22050 and 44100 Hz). `sndtest sync`
+  filmed by the user (a beep put into a running stream at the moment a line is printed; 60 frames a
+  second, the sound track against the frames): the line appears at 3.25 to 3.30 s and the beep starts at
+  3.56 s, and so for the others (2.5 s apart); with the device opened for each beep, line at about 18.9 s,
+  beep at 19.24 s. About 0.3 s either way, nothing more for a cold start, no beep cut short. Of that the
+  test's two buffers and the driver's ring and buffer are about 0.08 s; the rest is behind the driver (the
+  HDMI path or the display; not told apart). DirectSound, emulated on this driver, adds about 0.5 s (a 2 s
+  buffer ends after 2.5 s): what a game on DirectSound has, about 0.8 s, is the "second" the user hears.
+  Open: the emulation (a WDM miniport would end it), and the 0.2 s behind the driver.
 - **Quake silent (the user, 2026-12-22; pixpports 3fe13b7).** Since the mixer of sdlquake got a ring of its
   own (2026-12-16) nothing painted into it: `S_Update_` is inside `#ifndef SDL`. Put back; the image for
   cards (`pixp-apps64/built/pixpports`) replaced. The first build of it ended at the first sound on the
