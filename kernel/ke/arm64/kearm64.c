@@ -46,12 +46,26 @@ extern UCHAR KiArm64VectorTable[];
 #define SCTLR_NTWI      (1UI64 << 16)
 #define SCTLR_NTWE      (1UI64 << 18)
 #define SCTLR_WXN       (1UI64 << 19)
+#define SCTLR_SPAN      (1UI64 << 23)
 #define SCTLR_E0E       (1UI64 << 24)
 #define SCTLR_EE        (1UI64 << 25)
 #define SCTLR_UCI       (1UI64 << 26)
 
+//
+// SPAN: an exception leaves "privileged access never" (PSTATE.PAN) as it
+// was. Without it a processor that has PAN sets it at every exception, and
+// the kernel, which reads the memory of user mode and the page table
+// entries of it in its handlers, faults there for good: the firmware of
+// VMware Fusion hands the processor over with SPAN clear, and the first
+// fault of a system thread never ended (2026-12-23; the firmware of QEMU
+// and the port's own for the Raspberry Pi have it set).
+//
+
 #define SCTLR_SET       (SCTLR_SA | SCTLR_SA0 | SCTLR_DZE | SCTLR_UCT | \
-                         SCTLR_NTWI | SCTLR_NTWE | SCTLR_UCI)
+                         SCTLR_NTWI | SCTLR_NTWE | SCTLR_UCI | SCTLR_SPAN)
+
+#define ARM64_ID_AA64MMFR1_EL1  ARM64_SYSREG(3,0, 0, 7,1)   // Memory model features: PAN in bits 23:20
+#define ARM64_PAN               ARM64_SYSREG(3,0, 4, 2,3)   // PSTATE.PAN
 
 #define SCTLR_CLEAR     (SCTLR_A | SCTLR_WXN | SCTLR_E0E | SCTLR_EE)
 
@@ -181,6 +195,17 @@ Arguments:
     _WriteStatusReg(ARM64_CPACR_EL1, CPACR_FPEN);
     _WriteStatusReg(ARM64_SCTLR_EL1,
                     (_ReadStatusReg(ARM64_SCTLR_EL1) | SCTLR_SET) & ~SCTLR_CLEAR);
+
+    //
+    // (PAN itself off, on a processor that has it: whoever ran before may
+    // have left it on.)
+    //
+
+    if (((_ReadStatusReg(ARM64_ID_AA64MMFR1_EL1) >> 20) & 0xF) != 0) {
+        _WriteStatusReg(ARM64_PAN, 0);
+    }
+
+    __isb(_ARM64_BARRIER_SY);
 
     //
     // The counter of the generic timer and its frequency (CNTVCT_EL0,

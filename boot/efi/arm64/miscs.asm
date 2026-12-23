@@ -452,6 +452,7 @@
 
         mrs     x4, SCTLR_EL1
         bic     x4, x4, #0x80000
+        orr     x4, x4, #0x800000               ; SPAN: exceptions leave PAN alone (kernel\ke\arm64\kearm64.c)
         msr     SCTLR_EL1, x4
         mrs     x4, TCR_EL1
         bic     x4, x4, #0x18000000000
