@@ -1293,6 +1293,31 @@ Routine Description:
         }
     }
 
+    //
+    // No routing read: the table goes to the serial port, in hexadecimal,
+    // for whoever teaches this routine the way it is written.
+    //
+
+    if (Best == 0) {
+        static const CHAR Digits[] = "0123456789ABCDEF";
+        CHAR Line[80];
+        ULONG Column;
+
+        HalpSerialOutput("HAL: no PCI interrupt routing read; the DSDT:\n");
+        for (Offset = 0; Offset < Length; Offset += 32) {
+            for (Column = 0; (Column < 32) && (Offset + Column < Length); Column += 1) {
+                Line[Column * 2] = Digits[Dsdt[Offset + Column] >> 4];
+                Line[Column * 2 + 1] = Digits[Dsdt[Offset + Column] & 15];
+            }
+
+            Line[Column * 2] = '\n';
+            Line[Column * 2 + 1] = 0;
+            HalpSerialOutput(Line);
+        }
+
+        HalpSerialOutput("HAL: end of the DSDT\n");
+    }
+
     MmUnmapIoSpace(Dsdt, Length);
     HalpPciGeneric.InterruptBase = Best;
 }
@@ -1442,6 +1467,57 @@ Routine Description:
     HalpPciRouteBus(HalpPciFirstBus, 0, NULL);
 }
 
+BOOLEAN
+HalpPciHasXhci (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Says whether a function of the PCI buses is a USB 3 host controller
+    (class 0C, subclass 03, interface 30).
+
+--*/
+
+{
+    PCI_COMMON_CONFIG Config;
+    ULONG Bus;
+    ULONG Device;
+    ULONG Function;
+
+    if ((HalpPciPresent == FALSE) || (HalpPciConfiguration[0] == NULL)) {
+        return FALSE;
+    }
+
+    for (Bus = HalpPciFirstBus; Bus <= HalpPciLastBus; Bus += 1) {
+        for (Device = 0; Device < PCI_MAX_DEVICES; Device += 1) {
+            for (Function = 0; Function < PCI_MAX_FUNCTION; Function += 1) {
+                if ((HalpPciReadConfig(Bus, Device, Function, &Config, 0, PCI_COMMON_HDR_LENGTH) == 0) ||
+                    (Config.VendorID == PCI_INVALID_VENDORID)) {
+
+                    if (Function == 0) {
+                        break;
+                    }
+
+                    continue;
+                }
+
+                if ((Config.BaseClass == 0x0C) && (Config.SubClass == 0x03) && (Config.ProgIf == 0x30)) {
+                    return TRUE;
+                }
+
+                if ((Function == 0) && ((Config.HeaderType & PCI_MULTIFUNCTION) == 0)) {
+                    break;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+
 VOID
 HalpPciHighWindow (
     OUT PULONG64 Base,
@@ -1546,6 +1622,13 @@ Return Value:
         return STATUS_NOT_SUPPORTED;
     }
 
+    {
+        CHAR Trace[80];
+
+        sprintf(Trace, "HAL: PCI bus %u slot %X asked for by a driver\n", BusNumber, SlotNumber);
+        HalpSerialOutput(Trace);
+    }
+
     Slot.u.AsULONG = SlotNumber;
     if ((HalpPciReadConfig(BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber,
                            &Config, 0, PCI_COMMON_HDR_LENGTH) != PCI_COMMON_HDR_LENGTH) ||
@@ -1554,8 +1637,15 @@ Return Value:
         return STATUS_NO_SUCH_DEVICE;
     }
 
+    //
+    // (A 64-bit range that starts at a multiple of 4 GB has a low half of
+    // zero: QEMU's firmware puts the first such range at 0x80_0000_0000,
+    // and an xHCI that got it was taken for one with no memory.)
+    //
+
     Base = Config.u.type0.BaseAddresses[0];
-    if (((Base & 1) != 0) || ((Base & ~0xFUL) == 0)) {
+    if (((Base & 1) != 0) ||
+        (((Base & ~0xFUL) == 0) && (((Base & 6) != 4) || (Config.u.type0.BaseAddresses[1] == 0)))) {
         return STATUS_NO_SUCH_DEVICE;
     }
 
@@ -1622,5 +1712,20 @@ Return Value:
     Partial->u.Interrupt.Affinity = Affinity;
 
     *AllocatedResources = List;
+
+    //
+    // On the serial port: who took what (a driver that finds its device by
+    // the bus data: the keyboard port driver and its xHCI).
+    //
+
+    {
+        CHAR Text[120];
+
+        sprintf(Text, "HAL: PCI %u.%u.%u taken by a driver: memory %08X%08X (%X), interrupt %u, command %04X\n",
+                BusNumber, Slot.u.bits.DeviceNumber, Slot.u.bits.FunctionNumber, High, Base & ~0xFUL, ~Mask + 1,
+                Config.u.type0.InterruptLine, Command);
+
+        HalpSerialOutput(Text);
+    }
     return STATUS_SUCCESS;
 }

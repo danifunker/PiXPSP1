@@ -31,6 +31,7 @@ Environment:
 --*/
 
 #include "halp.h"
+#include <stdio.h>
 
 #if !defined(PTE_BASE)
 #define PTE_BASE 0xFFFFF68000000000UI64
@@ -542,6 +543,28 @@ Return Value:
 
     if (HalpGicVersion > 3) {
         HalpGicVersion = 3;
+    }
+
+    //
+    // On the serial port, if there is one: what the tables gave.
+    //
+
+    if (HalpUart != NULL) {
+        CHAR Text[200];
+
+        sprintf(Text,
+                "HAL: \"%.6s\": GIC version %u, distributor %I64X, redistributors %I64X (%X), interface %I64X, "
+                "%u processor(s), timer %u\n",
+                HalpOemId,
+                HalpGicVersion,
+                HalpGicDistributorPhysical.QuadPart,
+                HalpGicRedistributorPhysical.QuadPart,
+                HalpGicRedistributorLength,
+                HalpGicInterfacePhysical.QuadPart,
+                HalpProcessorCount,
+                HalpTimerVector);
+
+        HalpSerialOutput(Text);
     }
 
     return (BOOLEAN)((HalpGicDistributorPhysical.QuadPart != 0) &&

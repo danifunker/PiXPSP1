@@ -1,0 +1,25 @@
+#ntdiff nt/base/busdrv/pci/utils.c
+#sha256 6fa0a0a85d139b9e4ad83910769e5914f41a14d4c467c8892b064e3b4df3597c
+=1 1 3360
++#if defined(_ARM_) || defined(_ARM64_)
++
++    //
++    // PiXP: a USB 3 host controller (xHCI) is left as it is. XP has no
++    // driver for one; the keyboard port driver of the port (bcmusb) runs
++    // the controller it finds on the bus by the HAL's bus data, as it runs
++    // the one of a Raspberry Pi 4, and is not the device's Plug and Play
++    // driver. In an installed system an INF names the device and it is
++    // started with no driver; in text setup nothing claims it, its decodes
++    // were turned off here when the bus was enumerated, and the keyboard
++    // of a virtual machine that has it on an xHCI (QEMU's qemu-xhci,
++    // VMware Fusion) was dead from then on (2026-12-22).
++    //
++
++    if (baseClass == PCI_CLASS_SERIAL_BUS_CTLR && subClass == PCI_SUBCLASS_SB_USB) {
++        UCHAR progIf = ARGUMENT_PRESENT(PdoExtension) ? PdoExtension->ProgIf : Config->ProgIf;
++
++        if (progIf == 0x30) {
++            return FALSE;
+=1 384 3
++#endif
+=1 3360 1463

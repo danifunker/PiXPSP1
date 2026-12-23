@@ -229,6 +229,14 @@ Routine Description:
     return HalpAddDevice(DriverObject, DetectedDevice);
 }
 
+//
+// Set while HalpAddChild makes a device the firmware's configuration tree has
+// no component for (the keyboard and the pointer of a machine with ACPI
+// tables).
+//
+
+static BOOLEAN HalpChildWithoutComponent;
+
 static VOID
 HalpAddChild (
     IN PHALP_FDO_EXTENSION FdoExtension,
@@ -275,7 +283,8 @@ Routine Description:
     }
 
     Component = KeFindConfigurationEntry(HalpLoaderBlock->ConfigurationRoot, Class, Type, Key);
-    if ((Component == NULL) || (Resources && (Component->ConfigurationData == NULL))) {
+    if (((Component == NULL) && (Resources || (HalpChildWithoutComponent == FALSE))) ||
+        ((Component != NULL) && Resources && (Component->ConfigurationData == NULL))) {
         return;
     }
 
@@ -301,7 +310,7 @@ Routine Description:
         Extension->Unique = TRUE;
     }
 
-    Identifier = Component->ComponentEntry.Identifier;
+    Identifier = (Component != NULL) ? Component->ComponentEntry.Identifier : NULL;
     for (Index = 0;
          (Identifier != NULL) && (Identifier[Index] != 0) &&
          (Index < sizeof(Extension->Identifier) / sizeof(WCHAR) - 1);
@@ -314,7 +323,7 @@ Routine Description:
             ((Identifier[Index] <= ' ') || (Identifier[Index] == ',')) ? L'_' : (WCHAR)Identifier[Index];
     }
 
-    List = (PCM_PARTIAL_RESOURCE_LIST)Component->ConfigurationData;
+    List = (Component != NULL) ? (PCM_PARTIAL_RESOURCE_LIST)Component->ConfigurationData : NULL;
     for (Index = 0; Resources && (Index < List->Count); Index += 1) {
         if (((List->PartialDescriptors[Index].Type == CmResourceTypeMemory) ||
              (List->PartialDescriptors[Index].Type == CmResourceTypeInterrupt)) &&
@@ -486,6 +495,28 @@ Routine Description:
     //
 
     HalpAddPciRoot(Extension);
+
+    //
+    // A machine with a USB 3 host controller on its PCI bus and no USB
+    // driver of XP's for one (a virtual machine: QEMU's qemu-xhci, VMware
+    // Fusion): the keyboard and the pointer behind it are the devices of
+    // the port's keyboard port driver (bcmusb), which finds the controller
+    // by the bus data, as on a Raspberry Pi 4. In an installed system that
+    // driver starts by itself; text setup starts a keyboard driver for a
+    // device alone, and had no keyboard on such a machine (2026-12-22).
+    //
+
+    if ((HalpRaspberryPi == FALSE) && HalpPciHasXhci()) {
+        HalpChildWithoutComponent = TRUE;
+        HalpAddChild(Extension, ControllerClass, KeyboardController, L"KeyboardController", NULL,
+                     L"USB keyboard", FALSE, FALSE);
+
+        HalpAddChild(Extension, ControllerClass, PointerController, L"PointerController", NULL,
+                     L"USB mouse", FALSE, FALSE);
+
+        HalpChildWithoutComponent = FALSE;
+        HalpSerialOutput("HAL: an xHCI on the PCI bus: keyboard and pointer devices offered\n");
+    }
 
     //
     // The Raspberry Pi: the devices of the board, which its firmware

@@ -4316,6 +4316,16 @@ Update, same day: fixed on the way to the product key page.
   - the routing of the pins from the DSDT without an interpreter: the _PRT with the most entries, as a
     package or a variable package written out, interrupts in it or by link devices whose _CRS or _PRS is
     written out. A _PRT that is computed is not read: no interrupts then.
+  - Text setup had no keyboard on a machine whose keyboard is on an xHCI (QEMU's qemu-xhci; VMware Fusion
+    has its keyboard there): three causes, found in QEMU. (1) The HAL offered the keyboard and pointer
+    devices on a Raspberry Pi alone, and text setup starts a keyboard driver for a device only: now
+    offered where the PCI bus has an xHCI, with no component of the configuration tree behind them.
+    (2) HalAssignSlotResources took a 64-bit range with a low half of zero (the firmware's first one, at
+    0x80_0000_0000) for no memory. (3) The PCI driver turns the decodes of a device nothing claims off:
+    not those of an xHCI now (ported/base/busdrv/pci/utils.c). F3 answers at "Welcome to Setup" from
+    card43 on NVMe with 512 MB (scratch/vmw/run.sh, DISK=nvme USB=xhci).
+  - The HAL says on the serial port what it read (the GIC, the windows, the pins, a driver taking a
+    device by the bus data) and writes the whole DSDT there in hexadecimal when it read no routing.
   Tried in QEMU's virt machine under another maker's name (`-M virt,gic-version=3,x-oem-id=VMWARE`,
   scratch/vmw/run.sh on the saved guest of 12-15): the HAL reports memory 10000000-3EFEFFFF, I/O at
   3EFF0000 and 128 pins (35 to 38 as the table entry has them), and the guest reaches the desktop on its

@@ -306,6 +306,11 @@ HalpPciRootResources (
     OUT PULONG MemoryLength
     );
 
+BOOLEAN
+HalpPciHasXhci (
+    VOID
+    );
+
 VOID
 HalpPciHighWindow (
     OUT PULONG64 Base,
