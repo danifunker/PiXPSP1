@@ -147,10 +147,10 @@ Routine Description:
             static ULONG Ticks;
 
             Ticks += 1;
-            if (((Ticks % 500) == 0) && (Ticks <= 12000)) {
+            if ((((Ticks % 500) == 0) && (Ticks <= 12000)) || (((Ticks % 50) == 0) && (Ticks <= 1000))) {
                 CHAR Text[80];
 
-                sprintf(Text, "HAL: %lu clock ticks (5 seconds each 500), counter %I64X\n", Ticks, Now);
+                sprintf(Text, "HAL: %lu clock ticks (100 a second), counter %I64X\n", Ticks, Now);
                 HalpSerialOutput(Text);
                 HalpTraceWhere(TrapFrame, 0);
             }
@@ -162,7 +162,7 @@ Routine Description:
             static ULONG Ticks;
 
             Ticks += 1;
-            if (((Ticks % 500) == 0) && (Ticks <= 12000)) {
+            if ((((Ticks % 500) == 0) && (Ticks <= 12000)) || (((Ticks % 50) == 0) && (Ticks <= 1000))) {
                 HalpTraceWhere(TrapFrame, PCR->Number);
             }
         }

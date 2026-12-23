@@ -19,6 +19,7 @@ Environment:
 --*/
 
 #include "halp.h"
+#include <stdio.h>
 #include "arccodes.h"
 
 //
@@ -70,6 +71,29 @@ Arguments:
         KdGetAcpiTablePhase0 = HalpKdGetAcpiTablePhase0;
         KdMapPhysicalMemory64 = HalpKdMapPhysicalMemory64;
     }
+}
+
+
+extern ULONG_PTR KiBugCheckData[5];
+
+static KBUGCHECK_CALLBACK_RECORD HalpBugCheckRecord;
+
+static
+VOID
+HalpBugCheckCallback (
+    IN PVOID Buffer,
+    IN ULONG Length
+    )
+{
+    CHAR Text[200];
+
+    UNREFERENCED_PARAMETER(Buffer);
+    UNREFERENCED_PARAMETER(Length);
+
+    sprintf(Text, "HAL: *** STOP: 0x%08lX (0x%I64X, 0x%I64X, 0x%I64X, 0x%I64X) on processor %lu\n",
+            (ULONG)KiBugCheckData[0], (ULONG64)KiBugCheckData[1], (ULONG64)KiBugCheckData[2],
+            (ULONG64)KiBugCheckData[3], (ULONG64)KiBugCheckData[4], (ULONG)PCR->Number);
+    HalpSerialOutput(Text);
 }
 
 
@@ -168,6 +192,16 @@ Return Value:
         HalpInitializePci();
         HalpInitializeDisplay1(LoaderBlock);
         HalpInitializeFirmwareCalls(LoaderBlock);
+
+        //
+        // (A bug check says its numbers where the HAL writes, the serial
+        // port or the log of a VMware machine: text setup and the boot
+        // screen show a bug check on the display alone, and a machine
+        // whose display shows nothing left no trace of one.)
+        //
+
+        KeInitializeCallbackRecord(&HalpBugCheckRecord);
+        KeRegisterBugCheckCallback(&HalpBugCheckRecord, HalpBugCheckCallback, NULL, 0, (PUCHAR)"HAL");
         if (HAL_TRACE) {
             HalpSerialOutput("HAL: phase 1 complete\n");
         }
