@@ -154,6 +154,12 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         grep -qi "^pixpe1k\.inf *=" $O/$f || sed -i "0,/^nete100x\.inf *=.*/s//&\npixpe1k.inf = 1,,,,,,,20,0,0\r\npixpe1k.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
         grep -qi "^pixpe1k\.inf *=" $O/$f || { echo "   no line of nete100x.inf in $f to put pixpe1k.inf after"; exit 1; }
     done
+    # (and the Serial ATA controller that carries the CD drive of that machine: AHCI, with the own miniport
+    # of the port for the ATAPI devices on it, drivers\pixpahci, and drivers\inf\arm64\pixpahci.inf)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^pixpahci\.inf *=" $O/$f || sed -i "0,/^pixpe1k\.inf *=.*/s//&\npixpahci.inf = 1,,,,,,,20,0,0\r\npixpahci.sys = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
+        grep -qi "^pixpahci\.inf *=" $O/$f || { echo "   no line of pixpe1k.inf in $f to put pixpahci.inf after"; exit 1; }
+    done
     # (and the sound card of that machine, the AC97 of an Intel ICH, with the WDM sample driver of the DDK,
     # drivers\ddk\wdmaudio\ac97\driver: wdma_a97.inf of drivers\inf\arm64, made of ac97smpl.inf of the sample.
     # The rest of the WDM audio stack has its lines in the layout of XP already.)
