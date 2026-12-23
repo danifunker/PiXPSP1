@@ -4328,6 +4328,12 @@ Update, same day: fixed on the way to the product key page.
     Doom unchanged to the user's ear: the ports' SDL has played through the wave output, not DirectSound,
     since pixpports b808697 (2026-12-15), so the emulation was never in Doom's or Quake's path; what was said
     of its half second for games was wrong. With this driver SDL should prefer DirectSound again.
+  - Chocolate Doom filmed on that Pi 5 with bcmaudio (60 frames a second, muzzle flash against the shot in
+    the sound track): through the wave output (SDL's choice then) 0.57 and 0.70 s, menu sounds 1.0 s;
+    started with SDL_AUDIODRIVER=dsound 0.31 and 0.31 s, menu 0.33 s: what a beep of `sndtest sync` takes.
+    pixpports d33532d: SDL takes DirectSound first unless GetCaps says DSCAPS_EMULDRIVER, then the wave
+    output. Built into Doom and Quake and put on the Pi; not heard yet. The 0.3 s that stay: about 0.2 s
+    behind the driver, not told apart between the Pi's HDMI and the display.
   - Open: not on a card (the older driver is what setup installs); not on the 32-bit port; no FM
     synthesizer device (the older driver's OPL3); the output is not stopped at shutdown (the older driver
     registered for it); no power management; sample rates other than 48 kHz are the kernel mixer's.
