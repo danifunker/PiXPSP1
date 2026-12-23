@@ -10,13 +10,19 @@
 ; source of random numbers and the memory balloon ("PCI Device"), and the VirtIO half of its display card
 ; ("Video Controller"; the picture is the frame buffer the firmware set up). They stood under "Other
 ; devices" with a yellow mark (the user, 2026-12-23).
+;
+; And for devices of a VMware Fusion machine for ARM that this system does not drive (first installed there
+; 2026-12-23, card55): the host's communication device (VMCI), the paravirtual SCSI controller (nothing is
+; on it; the disk is on NVMe), the UHCI controller (its one base address is for I/O, and the machine has no
+; I/O space: it cannot work), and the SVGA device (the picture is its frame buffer, through efifb). The
+; sound device (HD Audio) and the SATA controller of the CD drive are not here: they are gaps, GAPS.md.
 
 [Version]
 Signature="$Windows NT$"
 Class=System
 ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
 Provider=%Provider%
-DriverVer=12/23/2026,5.1.2600.1107
+DriverVer=12/23/2026,5.1.2600.1108
 
 [ControlFlags]
 ExcludeFromSelect = *
@@ -34,6 +40,10 @@ ExcludeFromSelect = *
 %VirtBalloon.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1002
 %VirtBalloon.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1045
 %VirtGpu.DeviceDesc% = NoDrv, PCI\VEN_1AF4&DEV_1050
+%VmwVmci.DeviceDesc% = NoDrv, PCI\VEN_15AD&DEV_0740
+%VmwScsi.DeviceDesc% = NoDrv, PCI\VEN_15AD&DEV_07C0
+%VmwUhci.DeviceDesc% = NoDrv, PCI\VEN_15AD&DEV_0774
+%VmwSvga.DeviceDesc% = NoDrv, PCI\VEN_15AD&DEV_0406
 
 [NoDrv]
 
@@ -48,3 +58,7 @@ VirtSerial.DeviceDesc = "VirtIO serial device of the host's guest agent (no driv
 VirtRng.DeviceDesc = "VirtIO random number source (no driver on this system)"
 VirtBalloon.DeviceDesc = "VirtIO memory balloon (no driver on this system)"
 VirtGpu.DeviceDesc = "VirtIO display device (no driver on this system; the picture is the firmware's frame buffer)"
+VmwVmci.DeviceDesc = "VMware host communication device (no driver on this system)"
+VmwScsi.DeviceDesc = "VMware paravirtual SCSI controller (no driver on this system)"
+VmwUhci.DeviceDesc = "VMware USB 1.1 controller (needs I/O space this machine does not have)"
+VmwSvga.DeviceDesc = "VMware SVGA device (the picture is its frame buffer; no driver on this system)"
