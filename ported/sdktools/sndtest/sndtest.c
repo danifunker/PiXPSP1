@@ -27,6 +27,9 @@ Abstract:
                 should come back when its sound has played: the time by which they come back early
                 is sound queued out of the program's sight, which the listener hears as a delay.
                 Also the position the device reports, against the clock.
+        gate    for a camera: a tone that plays all the time, let through by the mute of the device's
+                output for 0.3 s as a bright line is printed. The beep after its line is what lies
+                behind every buffer of Windows: the driver's ring, HDMI and the display.
         sync    for the ear: five beeps put into a stream that is already playing, each at the moment a
                 bright line is printed, then three with the device opened for each. A beep that comes
                 after its line is a delay behind the wave output; one late or cut only when the device
@@ -790,6 +793,126 @@ SyncTest (
     CloseHandle(Event);
 }
 
+static void
+GateTest (
+    void
+    )
+{
+    WAVEFORMATEX Format;
+    WAVEHDR Header[4];
+    HWAVEOUT Wave;
+    HMIXER Mixer;
+    MIXERLINEA Line;
+    MIXERLINECONTROLSA Controls;
+    MIXERCONTROLA Control;
+    MIXERCONTROLDETAILS Details;
+    MIXERCONTROLDETAILS_BOOLEAN Mute;
+    HANDLE Console = GetStdHandle(STD_OUTPUT_HANDLE);
+    const UINT Rate = 48000;
+    DWORD Frames = Rate * 17, i;
+    UINT Index, Beep;
+    short *Samples;
+
+    //
+    // A tone that plays all the time, muted at the last stage of the device (the mute of its
+    // destination line: the gain of the driver's own output), and let through for a moment as a
+    // line is printed. What lies between the line and the beep is behind every buffer of Windows.
+    //
+
+    printf("gate: 6 beeps let through by the device's mute. Is each beep WITH its line?\n");
+    if (mixerOpen(&Mixer, 0, 0, 0, MIXER_OBJECTF_MIXER) != MMSYSERR_NOERROR) {
+        printf("gate: no mixer\n");
+        Failures += 1;
+        return;
+    }
+
+    memset(&Line, 0, sizeof(Line));
+    Line.cbStruct = sizeof(Line);
+    Line.dwComponentType = MIXERLINE_COMPONENTTYPE_DST_SPEAKERS;
+    memset(&Controls, 0, sizeof(Controls));
+    memset(&Control, 0, sizeof(Control));
+    if (mixerGetLineInfoA((HMIXEROBJ)Mixer, &Line, MIXER_GETLINEINFOF_COMPONENTTYPE) == MMSYSERR_NOERROR) {
+        Controls.cbStruct = sizeof(Controls);
+        Controls.dwLineID = Line.dwLineID;
+        Controls.dwControlType = MIXERCONTROL_CONTROLTYPE_MUTE;
+        Controls.cControls = 1;
+        Controls.cbmxctrl = sizeof(Control);
+        Controls.pamxctrl = &Control;
+    }
+
+    if (Controls.cbStruct == 0 ||
+        mixerGetLineControlsA((HMIXEROBJ)Mixer, &Controls, MIXER_GETLINECONTROLSF_ONEBYTYPE) != MMSYSERR_NOERROR) {
+        printf("gate: the speakers have no mute\n");
+        Failures += 1;
+        mixerClose(Mixer);
+        return;
+    }
+
+    printf("gate: mute control \"%s\" of \"%s\"\n", Control.szName, Line.szName);
+    memset(&Details, 0, sizeof(Details));
+    Details.cbStruct = sizeof(Details);
+    Details.dwControlID = Control.dwControlID;
+    Details.cChannels = 1;
+    Details.cbDetails = sizeof(Mute);
+    Details.paDetails = &Mute;
+    Mute.fValue = TRUE;
+    mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
+
+    Format.wFormatTag = WAVE_FORMAT_PCM;
+    Format.nChannels = 2;
+    Format.nSamplesPerSec = Rate;
+    Format.wBitsPerSample = 16;
+    Format.nBlockAlign = 4;
+    Format.nAvgBytesPerSec = Rate * 4;
+    Format.cbSize = 0;
+    if (waveOutOpen(&Wave, WAVE_MAPPER, &Format, 0, 0, 0) != MMSYSERR_NOERROR) {
+        printf("gate: waveOutOpen failed\n");
+        Failures += 1;
+        Mute.fValue = FALSE;
+        mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
+        mixerClose(Mixer);
+        return;
+    }
+
+    //
+    // One buffer of 17 seconds of the tone.
+    //
+
+    memset(&Header[0], 0, sizeof(WAVEHDR));
+    Samples = malloc(Frames * 4);
+    for (i = 0; i < Frames; i += 1) {
+        Samples[i * 2] = Samples[i * 2 + 1] = (short)(12000.0 * sin(6.283185307 * 880.0 * (double)i / Rate));
+    }
+
+    Header[0].lpData = (LPSTR)Samples;
+    Header[0].dwBufferLength = Frames * 4;
+    waveOutPrepareHeader(Wave, &Header[0], sizeof(WAVEHDR));
+    waveOutWrite(Wave, &Header[0], sizeof(WAVEHDR));
+    Sleep(3000);
+    for (Beep = 1; Beep <= 6; Beep += 1) {
+        SetConsoleTextAttribute(Console, BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE | BACKGROUND_INTENSITY);
+        printf("   >>>>>>>>   GATE %u OPEN   <<<<<<<<   \n", Beep);
+        SetConsoleTextAttribute(Console, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
+        fflush(stdout);
+        Mute.fValue = FALSE;
+        mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
+        Sleep(300);
+        Mute.fValue = TRUE;
+        mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
+        Sleep(1700);
+    }
+
+    waveOutReset(Wave);
+    waveOutUnprepareHeader(Wave, &Header[0], sizeof(WAVEHDR));
+    waveOutClose(Wave);
+    free(Samples);
+    Mute.fValue = FALSE;
+    mixerSetControlDetails((HMIXEROBJ)Mixer, &Details, MIXER_SETCONTROLDETAILSF_VALUE);
+    mixerClose(Mixer);
+    printf("gate: done\n");
+    Index = 0;
+}
+
 int
 __cdecl
 main (
@@ -802,6 +925,11 @@ main (
 
     setvbuf(stdout, NULL, _IONBF, 0);
     CoInitialize(NULL);
+    if (strcmp(what, "gate") == 0) {
+        GateTest();
+        return Failures;
+    }
+
     if (strcmp(what, "sync") == 0) {
         SyncTest();
         return Failures;

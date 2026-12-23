@@ -4334,9 +4334,21 @@ Update, same day: fixed on the way to the product key page.
     pixpports d33532d: SDL takes DirectSound first unless GetCaps says DSCAPS_EMULDRIVER, then the wave
     output. Built into Doom and Quake and put on the Pi; not heard yet. The 0.3 s that stay: about 0.2 s
     behind the driver, not told apart between the Pi's HDMI and the display.
+  - The slow small wave buffers, more sizes in the emulator: a buffer takes its length or about 32 ms,
+    whichever is more (23 and 30 ms: 32 ms each; 40, 46, 100 ms: in time; 10 ms: 20 ms), at any rate
+    (11025 to 48000 Hz). The older driver (soundlib, no kernel mixer) has none of it, so it is in wdmaud
+    and the kernel mixer, XP's own; SDL's source says the same of NT ("higher latencies than the audio
+    buffers used by many SDL applications, so there are gaps"). Not compared with an XP machine.
+  - The output is stopped at shutdown (IRP_MJ_SHUTDOWN, registered for the device; built, not run yet).
+  - The same TV from a Windows 11 machine (Doom filmed, 2026-12-22): shot 0.12 to 0.15 s after the flash,
+    against 0.31 s from the Pi. The display is then 0.07 s at most, and about 0.1 s of the Pi's is not
+    accounted for by the buffers known (SDL 0.05, kernel mixer 0.03, port 0.04, ring 0.01); the beep of
+    `sndtest sync` on the older driver had as much left over, so the engine and HDMI are suspected.
+    `sndtest gate` (a tone played all the time, let through by the mute of the destination line, which is
+    the engine's gain, as a line is printed) times what is behind every buffer of Windows; on the Pi, to
+    be filmed.
   - Open: not on a card (the older driver is what setup installs); not on the 32-bit port; no FM
-    synthesizer device (the older driver's OPL3); the output is not stopped at shutdown (the older driver
-    registered for it); no power management; sample rates other than 48 kHz are the kernel mixer's.
+    synthesizer device (the older driver's OPL3); no power management; sample rates other than 48 kHz are the kernel mixer's.
 - **Quake silent (the user, 2026-12-22; pixpports 3fe13b7).** Since the mixer of sdlquake got a ring of its
   own (2026-12-16) nothing painted into it: `S_Update_` is inside `#ifndef SDL`. Put back; the image for
   cards (`pixp-apps64/built/pixpports`) replaced. The first build of it ended at the first sound on the

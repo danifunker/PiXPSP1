@@ -46,6 +46,34 @@ DECLARE_INTERFACE_(IBcmAdapter, IUnknown)
 
 typedef IBcmAdapter *PBCMADAPTER;
 
+//
+// The engine and the device, for the shutdown of the system (the output is
+// stopped then, as the older driver stops it).
+//
+
+extern "C" {
+
+//
+// Of ntddk.h, which PortCls's headers do not include (they are on wdm.h).
+//
+
+NTKERNELAPI
+NTSTATUS
+IoRegisterShutdownNotification(
+    IN PDEVICE_OBJECT DeviceObject
+    );
+
+NTKERNELAPI
+VOID
+IoUnregisterShutdownNotification(
+    IN PDEVICE_OBJECT DeviceObject
+    );
+
+}
+
+static PGLOBAL_DEVICE_INFO ShutdownEngine;
+static PDEVICE_OBJECT ShutdownDevice;
+
 class CAdapter : public IBcmAdapter, public CUnknown
 {
 private:
@@ -93,6 +121,11 @@ CAdapter::NonDelegatingQueryInterface(
 CAdapter::~CAdapter()
 {
     if (m_Engine != NULL) {
+        if (ShutdownEngine == m_Engine) {
+            IoUnregisterShutdownNotification(ShutdownDevice);
+            ShutdownEngine = NULL;
+        }
+
         BcmSoundStop(m_Engine);
     }
 }
@@ -1307,6 +1340,11 @@ StartDevice(
 
     Adapter->AddRef();
     Adapter->Init(Engine);
+    if (ShutdownEngine == NULL && NT_SUCCESS(IoRegisterShutdownNotification(DeviceObject))) {
+        ShutdownDevice = DeviceObject;
+        ShutdownEngine = Engine;
+    }
+
     UnknownAdapter = PUNKNOWN(PBCMADAPTER(Adapter));
     Status = InstallSubdevice(DeviceObject, Irp, L"Topology", CLSID_PortTopology, CreateTopology, UnknownAdapter,
                               &Topology);
@@ -1346,6 +1384,22 @@ AddDevice(
     return PcAddAdapterDevice(DriverObject, PhysicalDeviceObject, PCPFNSTARTDEVICE(StartDevice), 2, 0);
 }
 
+static NTSTATUS
+Shutdown(
+    PDEVICE_OBJECT DeviceObject,
+    PIRP Irp
+    )
+{
+    if (ShutdownEngine != NULL) {
+        OutputShutdown(ShutdownEngine);
+    }
+
+    Irp->IoStatus.Status = STATUS_SUCCESS;
+    Irp->IoStatus.Information = 0;
+    IoCompleteRequest(Irp, IO_NO_INCREMENT);
+    return STATUS_SUCCESS;
+}
+
 extern "C"
 NTSTATUS
 DriverEntry(
@@ -1353,6 +1407,8 @@ DriverEntry(
     PUNICODE_STRING RegistryPath
     )
 {
+    NTSTATUS Status;
+
     ServicePath.Buffer = (PWSTR)ExAllocatePoolWithTag(PagedPool, RegistryPath->Length + sizeof(WCHAR), BCMAUDIO_TAG);
     if (ServicePath.Buffer == NULL) {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -1362,5 +1418,15 @@ DriverEntry(
     ServicePath.Buffer[RegistryPath->Length / sizeof(WCHAR)] = 0;
     ServicePath.Length = RegistryPath->Length;
     ServicePath.MaximumLength = RegistryPath->Length + sizeof(WCHAR);
-    return PcInitializeAdapterDriver(DriverObject, RegistryPath, PDRIVER_ADD_DEVICE(AddDevice));
+    Status = PcInitializeAdapterDriver(DriverObject, RegistryPath, PDRIVER_ADD_DEVICE(AddDevice));
+    if (NT_SUCCESS(Status)) {
+
+        //
+        // PortCls has no use for the shutdown request: it is the driver's.
+        //
+
+        DriverObject->MajorFunction[IRP_MJ_SHUTDOWN] = Shutdown;
+    }
+
+    return Status;
 }
