@@ -34,6 +34,13 @@ Abstract:
 
     One size and one rate: those the camera has first.
 
+    The strength of the colours can be set: the value Saturation of the
+    driver's Parameters key, in percent (100 leaves them as the camera
+    gives them), read each time a stream starts. (VMware Fusion shows the
+    guest's screen on a wide-gamut display of a Mac without colour
+    management, which makes skin and walls pinker than the Mac's own
+    picture of the same camera.)
+
     What the driver did last is kept as values of its service key (the
     status of each step of the start of a stream, the pictures received and
     dropped at its stop), for a camera it does not get a picture from.
@@ -140,6 +147,7 @@ typedef struct _UVC_DEVICE {
     ULONGLONG Pictures;
     ULONGLONG Dropped;
     ULONG Packets;
+    UCHAR Chroma[256];
     ULONG ReadsAsked;
     ULONG ReadsGiven;
     ULONG StateHighest;
@@ -565,7 +573,11 @@ Routine Description:
     ULONG Column;
 
     if (Device->Source == UVC_SOURCE_YUY2) {
-        RtlCopyMemory(To, Device->Frame, Device->ImageSize);
+        for (Row = 0; Row < Device->ImageSize; Row += 2) {
+            To[Row] = Y[Row];
+            To[Row + 1] = Device->Chroma[Y[Row + 1]];
+        }
+
         return;
     }
 
@@ -573,9 +585,9 @@ Routine Description:
         Colour = Device->Frame + Device->Width * Device->Height + (Row / 2) * Device->Width;
         for (Column = 0; Column < Device->Width; Column += 2) {
             To[0] = Y[0];
-            To[1] = Colour[0];
+            To[1] = Device->Chroma[Colour[0]];
             To[2] = Y[1];
-            To[3] = Colour[1];
+            To[3] = Device->Chroma[Colour[1]];
             To += 4;
             Y += 2;
             Colour += 2;
@@ -853,13 +865,37 @@ Routine Description:
 
 {
     UCHAR Block[UVC_CONTROL_SIZE + 8];
+    RTL_QUERY_REGISTRY_TABLE Query[2];
     PUVC_TRANSFER Transfer;
+    ULONG Saturation = 100;
     NTSTATUS Status;
     ULONG Index;
+    LONG Value;
 
     if (Device->Streaming) {
         return STATUS_SUCCESS;
     }
+
+    //
+    // The strength of the colours: each colour value keeps so many percent of its distance from
+    // the middle (grey).
+    //
+
+    RtlZeroMemory(Query, sizeof(Query));
+    Query[0].Flags = RTL_QUERY_REGISTRY_DIRECT;
+    Query[0].Name = L"Saturation";
+    Query[0].EntryContext = &Saturation;
+    RtlQueryRegistryValues(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters", Query, NULL, NULL);
+    if (Saturation > 200) {
+        Saturation = 200;
+    }
+
+    for (Index = 0; Index < 256; Index += 1) {
+        Value = 128 + ((LONG)Index - 128) * (LONG)Saturation / 100;
+        Device->Chroma[Index] = (UCHAR)(Value < 0 ? 0 : Value > 255 ? 255 : Value);
+    }
+
+    UvcNote(L"SaturationUsed", Saturation);
 
     RtlZeroMemory(Block, sizeof(Block));
     Block[0] = 1;                               // the interval is what is to be kept
