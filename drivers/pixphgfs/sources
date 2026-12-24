@@ -1,0 +1,11 @@
+MAJORCOMP=ntos
+MINORCOMP=fs
+
+TARGETNAME=pixphgfs
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+
+INCLUDES=..\..\inc;$(BASEDIR)\public\ifskit\inc
+
+SOURCES=pixphgfs.c \
+        pixphgfs.rc

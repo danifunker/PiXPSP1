@@ -16,7 +16,7 @@
  *
  * Off unless the environment has PIXP_VMW=1. PIXP_VMW_SHARE=DIR names the
  * directory of the share, PIXP_VMW_SIZE="W H" a size to ask the guest for,
- * PIXP_VMW_AFTER=SECONDS a time from the start of QEMU before which the
+ * PIXP_VMW_DEBUG=1 prints each file system request, PIXP_VMW_AFTER=SECONDS a time from the start of QEMU before which the
  * guest gets no answer (so that the HAL of the guest, which asks once at
  * its start, takes the machine for the QEMU machine it is).
  *
@@ -361,6 +361,10 @@ static uint32_t hgfs_request(const uint8_t *in, uint32_t size, uint8_t *out)
         break;
     }
     put32(out + 4, status);
+    if (getenv("PIXP_VMW_DEBUG")) {
+        fprintf(stderr, "pixp-vmw: hgfs op %u, %u bytes: status %u, answer %u bytes (word at 8: %x, at 12: %x)\n", op, size,
+                status, status ? 8 : length, size >= 12 ? get32(in + 8) : 0, size >= 16 ? get32(in + 12) : 0);
+    }
     return status ? 8 : length;
 }
 
