@@ -7086,7 +7086,7 @@ setup50.exe	source	gap:not built	gap:not built
 setup_w.bmp	system32	cd	cd	
 setup_wm.exe	source	gap:not built	gap:not built	
 setupapi.dll	system32	comp:base/pnp/setupapi/unicode	comp:base/pnp/setupapi/unicode	
-setupdd.sys	source	comp:base/ntsetup/textmode/kernel/daytona	comp:base/ntsetup/textmode/kernel/daytona	
+setupdd.sys	source	comp:base/ntsetup/textmode/kernel/daytona	comp:base/ntsetup/textmode/kernel/daytona	unresolved-ok: the cabinet compressors (FCI, MCI, QCI) text setup would make cabinets with; it makes none on a new installation
 setupdll.dll	system32	comp:base/ntsetup/legacy/dll	comp:base/ntsetup/legacy/dll	
 setupldr	source	comp:? (image with no owner recorded)	-	the firmware, loaders and device tree of the 32-bit card
 setupldr.efi	source	-	comp:? (image with no owner recorded)	the firmware, loaders and device trees of the ARM64 card

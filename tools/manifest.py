@@ -15,6 +15,8 @@ column:  where the file comes from on that platform, or why it is not there:
          tree           a directory of the card taken whole (the note says of what)
          gap:REASON     the platform is to have it and has not: "unresolved", "not built", or words of a person
          -              not a file of this platform (the note says why)
+note:    words of a person. "unresolved-ok: REASON" in it lets the file ship though its image links with names
+         unresolved (check passes it).
 
 Commands (PLATFORM: a name of build/platforms; every path comes from its .conf):
     manifest.py seed  [--card PLATFORM=IMAGE ...]    write the manifest from what the cards and trees hold now;
@@ -214,7 +216,7 @@ def check(args):
         if s.startswith(('comp:', 'wine:', 'driver:')):
             if base not in names: bad.append('%s\tno image (%s)' % (n, s)); continue
             u = names.get(stem + '.unresolved')
-            if u and os.path.getsize(os.path.join(img, u)) > 0: bad.append('%s\tunresolved names (%s)' % (n, s))
+            if u and os.path.getsize(os.path.join(img, u)) > 0 and 'unresolved-ok' not in r.get('note', ''): bad.append('%s\tunresolved names (%s)' % (n, s))
         elif s == 'cd':
             if base not in cd and base not in names: bad.append('%s\tno data file of the CD' % n)
         elif s.startswith('port:'):

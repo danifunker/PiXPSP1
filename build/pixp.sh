@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# The one entry point of the build: build/pixp.sh --platform NAME STAGE...
+#
+# A platform is a file of build/platforms (arm: the 32-bit ARM port; arm64: the ARM64 port); what each platform
+# is to ship is build/manifest/files.tsv (tools/manifest.py). The stages, in the order "all" runs them:
+#   sync        the repository into the build tree of the platform (patches written first)
+#   gen         what is generated on the host before a compiler runs: the parser of DirectUI, trace headers
+#   components  every component of build/xp-components.lst (and the IIS and language queues), twice: the second
+#               pass links what waited for an import library of the first
+#   wine        the modules of third_party/wine/MODULES the tree has no image of (FORCE=1: all)
+#   drivers     the drivers of the port the platform names
+#   firmware    its firmware and loaders
+#   kernels     its kernels
+#   lists       the lists of setup and what goes with them
+#   check       the manifest against the tree: every file the platform ships is built and whole. Stops the run.
+#   card        the card
+#   verify      the card against the manifest: nothing missing, nothing the manifest does not know. Stops the run.
+#   diff        what this platform ships that another has as a gap, and the other way (--against NAME, or all)
+# and beside them:
+#   one COMPONENT [ENV=VAL...]   one component (scripts/build/lib.sh)
+#   status      the manifest's counts for the platform
+#   platforms   the platforms there are
+# Each stage logs to $PIXP_LOGS/pixp/PLATFORM/STAGE-DATE.log and prints its last lines; a stage that fails ends
+# the run with its status. CJ: compilers at once (10). One run at a time for a platform (a lock in its tree).
+#
+# The stages that differ between platforms (firmware, kernels, lists, card) are the commands its .conf gives;
+# everything else is the same code for all. A new platform: a .conf, a column of the manifest (manifest.py seed).
+set -uo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../scripts/common.sh"
+P=; AGAINST=; STAGES=()
+while [ $# -gt 0 ]; do
+    case $1 in
+    --platform|-p) P=${2:-}; shift 2 ;;
+    --platform=*) P=${1#*=}; shift ;;
+    --against) AGAINST=${2:-}; shift 2 ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
+    *) STAGES+=("$1"); shift ;;
+    esac
+done
+[ "${STAGES[0]:-}" = platforms ] && { for f in "$PIXP_REPO"/build/platforms/*.conf; do n=$(basename "$f" .conf); echo "$n: $(sed -n 's/^TITLE="\(.*\)"/\1/p' "$f")"; done; exit 0; }
+[ -n "$P" ] && [ -f "$PIXP_REPO/build/platforms/$P.conf" ] || { echo "pixp: --platform NAME, one of: $(ls "$PIXP_REPO/build/platforms" | sed -n 's/\.conf$//p' | tr '\n' ' ')"; exit 2; }
+[ ${#STAGES[@]} -gt 0 ] || { sed -n '2,29p' "$0"; exit 2; }
+. "$PIXP_REPO/build/platforms/$P.conf"
+export CJ=${CJ:-10} PIXP_PLATFORM=$P
+L=$PIXP_LOGS/pixp/$P; mkdir -p "$L"
+M="python3 $PIXP_REPO/tools/manifest.py"
+[ -d "$MIRROR/build" ] || { echo "pixp: no build tree at $MIRROR"; exit 1; }
+exec 9> "$MIRROR/.pixp.lock"; flock -n 9 || { echo "pixp: another run works on $P ($MIRROR/.pixp.lock)"; exit 1; }
+
+# stage NAME COMMAND...: run with a log, the last lines shown; status of the command
+stage() {
+    local n=$1 log=$L/$1-$(date +%Y%m%d-%H%M%S).log r; shift
+    echo ">> $P: $n ($(date +%H:%M))"
+    ( "$@" ) > "$log" 2>&1; r=$?
+    tail -n "${PIXP_TAIL:-6}" "$log" | cut -c1-220 | sed 's/^/   /'
+    [ $r = 0 ] || echo ">> $P: $n FAILED ($r): $log"
+    return $r
+}
+in_tree() { ( cd "$MIRROR/build" && eval "$1" ); }
+all_list() { cat "$PIXP_REPO/build/xp-components.lst" "$PIXP_REPO/build/xp-iis-queue.lst" "$PIXP_REPO/build/xp-lang-queue.lst" 2> /dev/null | grep . | awk '!s[tolower($0)]++' > "$MIRROR/obj/xp/all-components.lst"; }
+s_sync() { pixp_sync "$PIXP_ARCH"; }
+s_gen() { [ -z "${WPP:-}" ] || in_tree "bash make-xpwpp.sh $WPP"; }
+s_components() { all_list; for pass in 1 2; do PIXP_TREE=$MIRROR bash "$PIXP_REPO/build/build-xp.sh" list "$MIRROR/obj/xp/all-components.lst" || return 1; done; }
+s_wine() { PIXP_TREE=$MIRROR bash "$PIXP_REPO/build/build-xp.sh" wine; }
+s_drivers() { local d f=0; for d in $DRIVERS; do bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" drivers/raspi/$d | tee /dev/stderr | grep -q "wrote obj" || f=1; done; return $f; }
+
+rc=0
+for s in "${STAGES[@]}"; do
+    [ "$s" = all ] && { set -- sync gen components wine drivers firmware kernels lists check card verify diff; } || set -- "$s"
+    [ "$s" = one ] && { shift; bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" "${STAGES[@]:1}"; exit $?; }
+    for t; do
+        case $t in
+        sync|gen|components|wine|drivers) stage $t s_$t || rc=$? ;;
+        firmware) stage $t in_tree "$FIRMWARE" || rc=$? ;;
+        kernels)  stage $t in_tree "$KERNELS" || rc=$? ;;
+        lists)    stage $t in_tree "$LISTS" || rc=$? ;;
+        card)     stage $t in_tree "$CARD" || rc=$? ;;
+        check)    PIXP_TAIL=45 stage $t $M check $P || rc=$? ;;
+        verify)   PIXP_TAIL=12 stage $t $M verify $P "$CARD_IMAGE" || rc=$? ;;
+        diff)     for o in $(ls "$PIXP_REPO/build/platforms" | sed -n 's/\.conf$//p'); do [ "$o" = "$P" ] || { [ -n "$AGAINST" ] && [ "$o" != "$AGAINST" ]; } || PIXP_TAIL=30 stage diff-$o $M diff $P $o; done ;;
+        status)   $M stats | grep "^$P " ;;
+        *) echo "pixp: no stage $t"; exit 2 ;;
+        esac
+        [ $rc = 0 ] || { echo ">> $P: stopped at $t"; exit $rc; }
+    done
+done
+exit 0
