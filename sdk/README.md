@@ -74,9 +74,13 @@ time. Name only libraries of `lib\arm64` to have the linker check.
 (`obj/xp/sdk`), with the tests; `DEFS=1` writes `defs/arm64` anew from the libraries of the build
 first. Do that when a DLL gains exports.
 
-Seen running on the ARM64 port (QEMU), built by `make-xpsdk.sh`: `ctest`, `cpptest`, `stltest`,
-`wintest` and `dlltest` with its DLL (a static object of a DLL constructed at load and destroyed
-at unload).
+Seen running on the ARM64 port (QEMU): `ctest`, `cpptest`, `stltest`, `wintest` and `dlltest`
+with its DLL (a static object of a DLL constructed at load and destroyed at unload), built both
+ways: by `make-xpsdk.sh` with the cross compiler (MSVC 14.44), and by the workflow on a hosted
+runner (`windows-latest`, Visual C++ 19.52), whose artifact was copied to the guest.
+
+Not tried: the tools on a Windows machine outside a runner, a Windows runner that is itself
+ARM64, CMake or MSBuild projects (only `xpcc` and the command lines above).
 
 ## With the cross compiler
 
