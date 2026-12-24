@@ -38,9 +38,18 @@ WIDL=${WIDL:-$(dirname "$WINE")/wine-build/tools/widl/widl}
 # mod64 and tlb64 beside mod and tlb; the headers, wine-gen/include, are the same for both)
 case $PIXP_ARCH in arm64) WTGT=aarch64-windows GSUF=64 ;; *) WTGT=arm-windows GSUF= ;; esac
 GENM=$WINEGEN/mod$GSUF/$MOD
-if [ -z "$VENDORED" ]; then
+# (a vendored module the repository has nothing generated of for this machine: scrrun, wshom, scrobj and the two
+# script hosts were vendored from the ARM64 mirror alone, gen/mod64, and did not build for 32-bit ARM,
+# 2026-12-24. Generated then as for a whole tree, with the widl and the stdole2.tlb beside that tree; the result,
+# third_party/wine/gen/mod of the mirror, is to be copied to the repository.)
+FULL=$(dirname "$(readlink -f "$W/../wine" 2>/dev/null || echo /nonexistent/wine)"); XL=
+if [ -n "$VENDORED" ] && [ -z "$(ls "$GENM"/*.h 2>/dev/null)" ] && [ -n "$(ls "$WINE/$MOD"/*.idl "$WINE/$MOD"/*.y 2>/dev/null; sed -n "s/^PARENTSRC[ \t]*=//p" "$WINE/$MOD/Makefile.in")" ] && [ -x "$FULL/wine-build/tools/widl/widl" ]; then
+    WIDL=$FULL/wine-build/tools/widl/widl; XL="-L$FULL/wine-gen/tlb$GSUF -I$FULL/wine/include -I$FULL/wine-gen/include"; GENV=1
+    echo "   generating gen/mod$GSUF/$MOD of the vendored tree (copy it to the repository)"
+fi
+if [ -z "$VENDORED" ] || [ -n "${GENV:-}" ]; then
 rm -rf "$GENM"; mkdir -p "$GENM" "$WINEGEN/tlb$GSUF"
-widl() { "$WIDL" -b $WTGT -I"$WINE/$MOD" -I"$GENM" -I"$WINE/include" -I"$WINEGEN/include" -L"$WINEGEN/tlb$GSUF" -D__WINESRC__ "$@"; }
+widl() { "$WIDL" -b $WTGT -I"$WINE/$MOD" -I"$GENM" -I"$WINE/include" -I"$WINEGEN/include" -L"$WINEGEN/tlb$GSUF" $XL -D__WINESRC__ "$@"; }
 # (the type library the others import: stdole2.tlb)
 [ -s "$WINEGEN/tlb$GSUF/stdole2.tlb" ] || "$WIDL" -b $WTGT -I"$WINE/include" -I"$WINEGEN/include" -D__WINESRC__ -t -o "$WINEGEN/tlb$GSUF/stdole2.tlb" "$WINE/dlls/stdole2.tlb/stdole2.idl" 2> /dev/null || true
 SRCS=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$WINE/$MOD/Makefile.in" | sed -n 's/^\(SOURCES\|C_SRCS\|IDL_SRCS\|BISON_SRCS\)[ \t]*=[ \t]*//p' | tr -s ' \t\n' ' ')

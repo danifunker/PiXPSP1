@@ -331,6 +331,7 @@ PROTECT_FILE_ENTRY PerFiles[] =
     {NULL, L"%systemroot%\\system32\\drivers\\fs_rec.sys", NULL},
     {NULL, L"%systemroot%\\system32\\fsutil.exe", NULL},
     {NULL, L"%systemroot%\\system32\\drivers\\ftdisk.sys", NULL},
+    {NULL, L"%systemroot%\\system32\\ftp.exe", NULL},
     {NULL, L"%systemroot%\\system32\\wbem\\fwdprov.dll", NULL},
     {NULL, L"%systemroot%\\system32\\g711codc.ax", NULL},
     {NULL, L"%systemroot%\\system32\\gcdef.dll", NULL},

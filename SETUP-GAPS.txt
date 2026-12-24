@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 438 files
+# 415 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -39,7 +39,6 @@ cidaemon.exe             inetsrv/query/daemon
 cinemst2.sys             
 ciodm.dll                inetsrv/query/ciodm
 cisvc.exe                inetsrv/query/cisvc
-ckcnv.exe                inetcore/wininet/ckcnv inetcore/wininet/urlcache/ckcnv
 cliconfg.dll             
 cliconfg.exe             
 cliconfg.rll             
@@ -51,10 +50,8 @@ cmutil.dll               net/rras/cm/cmutil
 cnbjmon.dll              
 compatui.dll             windows/appcompat/compatui
 comsetup.dll             
-convert.exe              base/fs/utils/convert base/mvdm/softpc.new/convert base/fs/utils/convert/usa
 cpqdap01.sys             
 crtdll.dll               
-cscript.exe              
 csseqchk.dll             
 cyycoins.chm             
 cyzcoins.chm             
@@ -75,7 +72,6 @@ digiras.chm
 dimap.dll                multimedia/directx/dinput/dx8/dimap multimedia/directx/dinput/dx8/dimap/daytona multimedia/directx/dinput/dx8/dimap/bcnt multimedia/directx/dinput/dx8/dimap/bc9x multimedia/directx/dinput/dx8/dimap/win9x
 diskcopy.dll             shell/ext/diskcopy
 diskpart.exe             
-dispex.dll               
 dmadmin.exe              
 dmboot.sys               
 dmconfig.dll             
@@ -90,7 +86,6 @@ dmserver.dll
 dmutil.dll               
 dmview.ocx               
 dplay.dll                multimedia/media/dplay/dplay multimedia/directx/dplay/oldbin
-dplaysvr.exe             multimedia/directx/dplay/dplay/dplaysvr multimedia/directx/dplay/dplay/dplaysvr/daytona multimedia/directx/dplay/dplay/dplaysvr/win9x multimedia/media/dplayx/dplay/dplaysvr multimedia/media/dplayx/dplay/dplaysvr/daytona
 dplayx.dll               multimedia/media/dplayx/dplay/dplay multimedia/media/dplayx/dplay/dplay/daytona
 dpmodemx.dll             multimedia/directx/dplay/dplay/serial multimedia/directx/dplay/dplay/serial/win9x multimedia/directx/dplay/dplay/serial/daytona multimedia/media/dplayx/dplay/serial multimedia/media/dplayx/dplay/serial/daytona
 dpserial.dll             multimedia/media/dplay/serial
@@ -157,14 +152,12 @@ langwrbk.dll             inetsrv/intlwb/enu/wordbreaker
 laprxy.dll               
 locator.exe              com/rpc/locator/nsserver/src
 logagent.exe             
-logman.exe               sdktools/trace/logman sdktools/trace/logman/win2000
 lpq.exe                  
 lpr.exe                  
 lprhelp.dll              
 lprmonui.dll             
 makecab.exe              
 mcdsrv32.dll             
-mciole32.dll             multimedia/media/mciole
 mdwmdmsp.dll             
 mfc40.dll                
 mfc40u.dll               
@@ -233,7 +226,6 @@ msrd3x40.dll
 mssap.dll                
 msscds32.ax              
 msscp.dll                
-msscript.ocx             
 msuni11.dll              
 msvbvm50.dll             
 msvbvm60.dll             
@@ -256,7 +248,6 @@ ndisuio.sys              net/ndis/uio/sys
 ndptsp.tsp               net/tapi/sp/ndptsp/tsp
 netdde.exe               windows/netdde/src/netdde
 netsetup.exe             
-netsh.exe                
 nic1394.sys              net/1394/nic/sys
 nikedrv.sys              
 nlhtml.dll               inetsrv/query/filters/html/source
@@ -290,16 +281,11 @@ osuninst.dll             base/ntsetup/win95upg/undo/dll base/ntsetup/undostub
 packager.exe             shell/ext/pack/packexe/base
 pciidex.sys              drivers/storage/ide/pciidex
 plugin.ocx               
-plustab.dll              shell/cpls/plus shell/cpls/plus/old_src
 processr.sys             base/hals/processor/generic
-proxycfg.exe             inetsrv/msmq/src/tools/proxycfg inetcore/winhttp/proxycfg
-pschdprf.dll             net/qos/psched/pschdprf
 psnppagn.dll             
 ptilink.sys              
 qasf.dll                 multimedia/dshow/filters/asf/qasf
-qcap.dll                 
 qdv.dll                  
-qdvd.dll                 
 qosname.dll              
 query.dll                inetsrv/query/query/ci
 rasmans.dll              net/rras/ras/rasman/rasman
@@ -307,7 +293,6 @@ rasmontr.dll             net/rras/netsh/ras
 rasppp.dll               net/rras/ras/ppp/engine
 raspti.sys               net/rras/ndis/raspti
 rcp.exe                  
-relog.exe                sdktools/trace/relog sdktools/trace/relog/win2000
 remotesp.tsp             net/tapi/sp/remotesp
 rexec.exe                
 rio8drv.sys              
@@ -332,10 +317,7 @@ scardssp.dll             ds/security/services/smartcrd/newssp/scardssp
 scardsvr.exe             ds/security/services/smartcrd/server/scardsvr
 sccbase.dll              
 sccsccp.dll              
-scrobj.dll               
-scrrun.dll               
 secdrv.sys               
-shdoclc.dll              
 simpdata.tlb             
 sl_anet.acm              
 slayerxp.dll             windows/appcompat/slayerui/whistler
@@ -388,10 +370,7 @@ syncapp.exe
 sysinv.dll               shell/osshell/regwiz/sysinv
 t2embed.dll              
 tcpip6.sys               net/tcpip/tpipv6/tcpip6/sys
-tdc.ocx                  inetcore/datacab/tdc
 tlntadmn.exe             net/tcpip/services/telnet/admin
-tlntsess.exe             net/tcpip/services/telnet/server/tlntsess
-tlntsvr.exe              net/tcpip/services/telnet/server/tlntsvr
 tosdvd.sys               drivers/wdm/dvd/mini/toshiba
 tsd32.dll                
 tssoft32.acm             
@@ -434,8 +413,6 @@ wmvcore.dll
 wmvdmod.dll              
 wmvdmoe.dll              
 wmvds32.ax               
-wscript.exe              
 wshcon.dll               
 wshext.dll               
-wshom.ocx                
 xenroll.dll              ds/security/cryptoapi/pki/activex/xenroll

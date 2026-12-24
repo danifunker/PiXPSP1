@@ -18,6 +18,7 @@
 #                                     made (each component of them joins the list), then those images again
 #   build/build-xp.sh all             the whole list, twice (the second pass links what waited for an import
 #                                     library of the first), then "card"
+#   build/build-xp.sh wine            the modules of Wine of third_party/wine/MODULES this tree has no image of
 #   build/build-xp.sh card            what follows the components: both kernels, the signatures of the
 #                                     Terminal Services stack, the setup INFs, the data of the CD, the card
 #                                     then the card against the last good one (compare); regressions stop it
@@ -176,6 +177,24 @@ all)
     bash "$REPO/build/xp-check.sh" -t "$W" view || echo ">> the view has lost files of the port: the images of this run are suspect"
     bash "$REPO/build/xp-check.sh" -t "$W" regress || echo ">> components that built before this run fail in it (listed above)"
     "$0" card; status ;;
+wine)
+    # build/build-xp.sh wine: the modules of Wine the port has (third_party/wine/MODULES, each with the libraries of
+    # Wine compiled into it) that this tree has no image of yet (FORCE=1: all of them), from the files the
+    # repository carries or, for a module not vendored, the whole tree of Wine beside the build directory.
+    # Until 2026-12-24 nothing built this list: each module was built by hand in the mirror it was wanted in, and
+    # the 32-bit port lacked the thirteen the ARM64 port had got since (the Script Host among them).
+    sync_tree; cd "$W" || exit 1; mkdir -p obj/xp/wine-log; f=0
+    while read -r mod libs; do
+        case $mod in ""|"#"*) continue ;; esac
+        name=$(basename $mod); name=${name%.ocx}
+        # (built: its image and the list of the files it was built of; a failed build leaves the list alone)
+        [ "${FORCE:-0}" = 1 ] || [ -z "$(ls obj/xp/image 2>/dev/null | grep -ix "$name.wine-files")" ] || [ -z "$(ls obj/xp/image 2>/dev/null | grep -ix "$name\.\(dll\|exe\|ocx\|drv\)")" ] || continue
+        (cd build && bash make-winelib.sh $mod $libs) > obj/xp/wine-log/$name.log 2>&1
+        r=$(grep -E "wrote obj/xp/image|CC FAIL|LINK FAILED|unresolved:" obj/xp/wine-log/$name.log | tail -2 | tr "\n" " " | cut -c1-200)
+        echo "   $mod: ${r:-$(tail -1 obj/xp/wine-log/$name.log | cut -c1-160)}"
+        grep -q "wrote obj/xp/image" obj/xp/wine-log/$name.log || f=$((f + 1))
+    done < "$REPO/third_party/wine/MODULES"
+    [ $f = 0 ] || { echo ">> $f modules of Wine did not build (obj/xp/wine-log)"; exit 1; } ;;
 card)
     sync_tree; cd "$W" || exit 1
     # (the list of protected files, of what the last card had: built again when it changes)

@@ -386,6 +386,7 @@ PROTECT_FILE_ENTRY WksFiles[] =
     {NULL, L"%systemroot%\\system32\\drivers\\fs_rec.sys", NULL},
     {NULL, L"%systemroot%\\system32\\fsutil.exe", NULL},
     {NULL, L"%systemroot%\\system32\\drivers\\ftdisk.sys", NULL},
+    {NULL, L"%systemroot%\\system32\\ftp.exe", NULL},
     {NULL, L"%systemroot%\\system32\\ftpctrs2.dll", L"iis.inf"},
     {NULL, L"%systemroot%\\system32\\inetsrv\\ftpmib.dll", L"iis.inf"},
     {L"ftpsv251.dll", L"%systemroot%\\system32\\inetsrv\\ftpsvc2.dll", L"iis.inf"},
