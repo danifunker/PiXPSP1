@@ -183,7 +183,10 @@ wine)
     # repository carries or, for a module not vendored, the whole tree of Wine beside the build directory.
     # Until 2026-12-24 nothing built this list: each module was built by hand in the mirror it was wanted in, and
     # the 32-bit port lacked the thirteen the ARM64 port had got since (the Script Host among them).
-    sync_tree; cd "$W" || exit 1; mkdir -p obj/xp/wine-log; f=0
+    # (the logs outside obj/xp, which belongs to the build container in the ARM64 tree: the first run there could
+    # write none and counted every module as failed, 2026-12-24)
+    WL=${PIXP_LOGS:-$(dirname "$(dirname "$W")")/logs}/wine/$(basename "$(dirname "$W")"); mkdir -p "$WL"
+    sync_tree; cd "$W" || exit 1; f=0
     while read -r mod libs; do
         case $mod in ""|"#"*) continue ;; esac
         name=$(basename $mod); name=${name%.ocx}
@@ -194,12 +197,12 @@ wine)
         # had rsaenh, oleaut32, msxml3 and the script engines of November, without the changes made since)
         new=; [ -z "$img" ] || new=$(find third_party/wine/$mod $(for l in $libs; do echo third_party/wine/$l; done) third_party/wine/dlls/winecrt0 build/make-winelib.sh -newer obj/xp/image/$img -type f 2>/dev/null | head -1)
         [ "${FORCE:-0}" = 1 ] || [ -n "$new" ] || [ -z "$(ls obj/xp/image 2>/dev/null | grep -ix "$name.wine-files")" ] || [ -z "$img" ] || continue
-        (cd build && bash make-winelib.sh $mod $libs) > obj/xp/wine-log/$name.log 2>&1
-        r=$(grep -E "wrote obj/xp/image|CC FAIL|LINK FAILED|unresolved:" obj/xp/wine-log/$name.log | tail -2 | tr "\n" " " | cut -c1-200)
-        echo "   $mod: ${r:-$(tail -1 obj/xp/wine-log/$name.log | cut -c1-160)}"
-        grep -q "wrote obj/xp/image" obj/xp/wine-log/$name.log || f=$((f + 1))
+        (cd build && bash make-winelib.sh $mod $libs) > $WL/$name.log 2>&1
+        r=$(grep -E "wrote obj/xp/image|CC FAIL|LINK FAILED|unresolved:" $WL/$name.log | tail -2 | tr "\n" " " | cut -c1-200)
+        echo "   $mod: ${r:-$(tail -1 $WL/$name.log | cut -c1-160)}"
+        grep -q "wrote obj/xp/image" $WL/$name.log || f=$((f + 1))
     done < "$REPO/third_party/wine/MODULES"
-    [ $f = 0 ] || { echo ">> $f modules of Wine did not build (obj/xp/wine-log)"; exit 1; } ;;
+    [ $f = 0 ] || { echo ">> $f modules of Wine did not build ($WL)"; exit 1; } ;;
 card)
     sync_tree; cd "$W" || exit 1
     # (the list of protected files, of what the last card had: built again when it changes)
