@@ -7529,7 +7529,7 @@ sseriffe.fon	Fonts	cd	cd
 sseriffg.fon	Fonts	cd	cd	
 sseriffr.fon	Fonts	cd	cd	
 sserifft.fon	Fonts	cd	cd	
-ssflwbox.scr	system32	comp:shell/osshell/control/scrnsave/flowerbox	comp:shell/osshell/control/scrnsave/flowerbox	
+ssflwbox.scr	system32	gap:links without the RGB rasterizer library (multimedia/directx/dxg/swrast/rgb/lib does not compile for 32-bit ARM) and D3DX; the one of card 90 was a build made by hand in November	comp:shell/osshell/control/scrnsave/flowerbox	
 ssinc51.dll	source	comp:inetsrv/iis/svcs/w3/gateways/ssinc	comp:inetsrv/iis/svcs/w3/gateways/ssinc	
 ssmarque.scr	system32	comp:shell/osshell/control/scrnsave/marquee	comp:shell/osshell/control/scrnsave/marquee	
 ssmaze.scr	system32	comp:multimedia/opengl/scrsave/maze/km	comp:multimedia/opengl/scrsave/maze/km	
