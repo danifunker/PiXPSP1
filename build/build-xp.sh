@@ -188,7 +188,12 @@ wine)
         case $mod in ""|"#"*) continue ;; esac
         name=$(basename $mod); name=${name%.ocx}
         # (built: its image and the list of the files it was built of; a failed build leaves the list alone)
-        [ "${FORCE:-0}" = 1 ] || [ -z "$(ls obj/xp/image 2>/dev/null | grep -ix "$name.wine-files")" ] || [ -z "$(ls obj/xp/image 2>/dev/null | grep -ix "$name\.\(dll\|exe\|ocx\|drv\)")" ] || continue
+        img=$(ls obj/xp/image 2>/dev/null | grep -ix "$name\.\(dll\|exe\|ocx\|drv\)" | head -1)
+        # (and built again when a file of the module, of a library compiled into it, of winecrt0 or the script is
+        # newer than its image: until 2026-12-24 a module once built was never built again, and the 32-bit tree
+        # had rsaenh, oleaut32, msxml3 and the script engines of November, without the changes made since)
+        new=; [ -z "$img" ] || new=$(find third_party/wine/$mod $(for l in $libs; do echo third_party/wine/$l; done) third_party/wine/dlls/winecrt0 build/make-winelib.sh -newer obj/xp/image/$img -type f 2>/dev/null | head -1)
+        [ "${FORCE:-0}" = 1 ] || [ -n "$new" ] || [ -z "$(ls obj/xp/image 2>/dev/null | grep -ix "$name.wine-files")" ] || [ -z "$img" ] || continue
         (cd build && bash make-winelib.sh $mod $libs) > obj/xp/wine-log/$name.log 2>&1
         r=$(grep -E "wrote obj/xp/image|CC FAIL|LINK FAILED|unresolved:" obj/xp/wine-log/$name.log | tail -2 | tr "\n" " " | cut -c1-200)
         echo "   $mod: ${r:-$(tail -1 obj/xp/wine-log/$name.log | cut -c1-160)}"

@@ -4,7 +4,10 @@
 =1 1 29
 +# PiXP: an x86 build of uxtheme.dll is the one of WOW64 on ARM64 (the x86 CD has the native one): it talks
 +# to the 64-bit theme server and reads the theme section that one made (lpcthemes.h, parser.h).
-+!ifdef 386
++# (by the processor the build is for: "!ifdef 386" was true for every machine, the build defines 386 as 0 where
++# it is not x86, and the 32-bit ARM DLL was built with the wide handles of that side: the theme server and the
++# DLL then disagreed about every message and about the section, and no visual style loaded, 2026-12-24.)
++!if "$(TARGETCPU)" == "I386"
 +C_DEFINES = $(C_DEFINES) -DBUILD_WOW6432 -DUSE_LPC6432
 +!endif
 =1 29 70

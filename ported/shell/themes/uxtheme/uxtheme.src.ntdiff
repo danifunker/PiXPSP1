@@ -4,5 +4,10 @@
 =1 1 110
 +    ;---- PiXP: the initialization of the USER API hook, by name: the x86 user32.dll of WOW64 finds it so,
 +    ;---- where the offset the kernel has is that of the 64-bit uxtheme.dll (ntuser\client\clmsg.c)
++    ;---- (in the x86 build of WOW64 alone: with its number, 64, the export took the number the first export by
++    ;---- name gets by itself in the native DLL, and the visual style was not offered on the 32-bit port,
++    ;---- 2026-12-24. The native DLL registers the routine by its address and needs no export.)
++#ifdef BUILD_WOW6432
 +    ThemeInitApiHook                    @64                 PRIVATE
++#endif
 =1 110 7
