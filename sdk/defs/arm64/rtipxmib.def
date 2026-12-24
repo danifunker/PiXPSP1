@@ -1,0 +1,7 @@
+; rtipxmib.lib: what a program imports from mipxmib.exe (made by sdk/tools/lib2def.py)
+LIBRARY mipxmib.exe
+EXPORTS
+    SnmpExtensionInit
+    SnmpExtensionInitEx
+    SnmpExtensionQuery
+    SnmpExtensionTrap

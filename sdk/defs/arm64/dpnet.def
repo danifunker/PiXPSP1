@@ -1,0 +1,4 @@
+; dpnet.lib: what a program imports from DPNet.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPNet.dll
+EXPORTS
+    DirectPlay8Create @1 NONAME

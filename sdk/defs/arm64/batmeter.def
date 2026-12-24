@@ -1,0 +1,8 @@
+; batmeter.lib: what a program imports from BatMeter.dll (made by sdk/tools/lib2def.py)
+LIBRARY BatMeter.dll
+EXPORTS
+    BatMeterCapabilities
+    CreateBatMeter
+    DestroyBatMeter
+    PowerCapabilities
+    UpdateBatMeter

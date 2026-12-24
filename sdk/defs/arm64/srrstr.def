@@ -1,0 +1,21 @@
+; srrstr.lib: what a program imports from SRRSTR.dll (made by sdk/tools/lib2def.py)
+LIBRARY SRRSTR.dll
+EXPORTS
+    ??0CCounter@@QEAA@XZ
+    ??1CCounter@@QEAA@XZ
+    ??4CCounter@@QEAAAEAV0@AEBV0@@Z
+    ?Down@CCounter@@QEAAKXZ
+    ?GetCount@CCounter@@QEAAJXZ
+    ?Init@CCounter@@QEAAKXZ
+    ?Up@CCounter@@QEAAXXZ
+    ?WaitForZero@CCounter@@QEAAKXZ
+    CheckPrivilegesForRestore @3 NONAME
+    DllMain @1 NONAME
+    InitializeChangeNotify @8 NONAME
+    InitiateRestore @6 NONAME
+    InvokeDiskCleanup @10 NONAME
+    IsSRFrozen @2 NONAME
+    PasswordChangeNotify @9 NONAME
+    PrepareRestore @5 NONAME
+    ResumeRestore @7 NONAME
+    SRGetCplPropPage @4 NONAME

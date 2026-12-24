@@ -1,0 +1,4 @@
+; kbdaze.lib: what a program imports from KBDAZE.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDAZE.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

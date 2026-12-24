@@ -1,0 +1,13 @@
+; srsvc.lib: what a program imports from SRSVC.dll (made by sdk/tools/lib2def.py)
+LIBRARY SRSVC.dll
+EXPORTS
+    ??0CCounter@@QEAA@XZ
+    ??1CCounter@@QEAA@XZ
+    ??4CCounter@@QEAAAEAV0@AEBV0@@Z
+    ?Down@CCounter@@QEAAKXZ
+    ?GetCount@CCounter@@QEAAJXZ
+    ?Init@CCounter@@QEAAKXZ
+    ?Up@CCounter@@QEAAXXZ
+    ?WaitForZero@CCounter@@QEAAKXZ
+    DllMain @1 NONAME
+    ServiceMain @2 NONAME

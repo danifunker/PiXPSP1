@@ -1,0 +1,4 @@
+; dpvoice.lib: what a program imports from DPVOICE.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPVOICE.dll
+EXPORTS
+    DirectPlayVoiceCreate @1 NONAME

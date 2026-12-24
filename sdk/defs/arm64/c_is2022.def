@@ -1,0 +1,4 @@
+; c_is2022.lib: what a program imports from c_is2022.dll (made by sdk/tools/lib2def.py)
+LIBRARY c_is2022.dll
+EXPORTS
+    NlsDllCodePageTranslation

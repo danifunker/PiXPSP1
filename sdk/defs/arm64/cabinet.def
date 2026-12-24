@@ -1,0 +1,14 @@
+; cabinet.lib: what a program imports from cabinet.dll (made by sdk/tools/lib2def.py)
+LIBRARY cabinet.dll
+EXPORTS
+    Extract @3 NONAME
+    FCIAddFile @11 NONAME
+    FCICreate @10 NONAME
+    FCIDestroy @14 NONAME
+    FCIFlushCabinet @13 NONAME
+    FCIFlushFolder @12 NONAME
+    FDICopy @22 NONAME
+    FDICreate @20 NONAME
+    FDIDestroy @23 NONAME
+    FDIIsCabinet @21 NONAME
+    FDITruncateCabinet @24 NONAME

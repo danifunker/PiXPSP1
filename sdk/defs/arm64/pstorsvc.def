@@ -1,0 +1,6 @@
+; pstorsvc.lib: what a program imports from PSTORSVC.dll (made by sdk/tools/lib2def.py)
+LIBRARY PSTORSVC.dll
+EXPORTS
+    PSTOREServiceMain
+    ServiceEntry
+    Start

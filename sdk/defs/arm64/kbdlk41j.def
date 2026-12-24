@@ -1,0 +1,5 @@
+; kbdlk41j.lib: what a program imports from KBDLK41J.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDLK41J.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME
+    KbdNlsLayerDescriptor @2 NONAME

@@ -1,0 +1,53 @@
+; msgina.lib: what a program imports from MSGINA.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSGINA.dll
+EXPORTS
+    ShellACPIPowerButtonPressed @3 NONAME
+    ShellAcquireLogonMutex @24 NONAME
+    ShellDimScreen @16 NONAME
+    ShellEnableFriendlyUI @6 NONAME
+    ShellEnableMultipleUsers @7 NONAME
+    ShellEnableRemoteConnections @8 NONAME
+    ShellGetUserList @1 NONAME
+    ShellInstallAccountFilterData @17 NONAME
+    ShellIsFriendlyUIActive @2 NONAME
+    ShellIsMultipleUsersEnabled @20 NONAME
+    ShellIsRemoteConnectionsEnabled @5 NONAME
+    ShellIsSingleUserNoPassword @14 NONAME
+    ShellIsSuspendAllowed @13 NONAME
+    ShellIsUserInteractiveLogonAllowed @19 NONAME
+    ShellNotifyThemeUserChange @10 NONAME
+    ShellReleaseLogonMutex @25 NONAME
+    ShellReturnToWelcome @21 NONAME
+    ShellShutdownDialog
+    ShellSignalShutdown @26 NONAME
+    ShellStartCredentialServer @23 NONAME
+    ShellStatusHostBegin @11 NONAME
+    ShellStatusHostEnd @12 NONAME
+    ShellStatusHostHide @27 NONAME
+    ShellStatusHostPowerEvent @22 NONAME
+    ShellStatusHostShow @28 NONAME
+    ShellStatusHostShuttingDown @18 NONAME
+    ShellSwitchUser @4 NONAME
+    ShellSwitchWhenInteractiveReady @15 NONAME
+    ShellTurnOffDialog @9 NONAME
+    WlxActivateUserShell
+    WlxDisconnectNotify
+    WlxDisplayLockedNotice
+    WlxDisplaySASNotice
+    WlxDisplayStatusMessage
+    WlxGetConsoleSwitchCredentials
+    WlxGetStatusMessage
+    WlxInitialize
+    WlxIsLockOk
+    WlxIsLogoffOk
+    WlxLoggedOnSAS
+    WlxLoggedOutSAS
+    WlxLogoff
+    WlxNegotiate
+    WlxNetworkProviderLoad
+    WlxReconnectNotify
+    WlxRemoveStatusMessage
+    WlxScreenSaverNotify
+    WlxShutdown
+    WlxStartApplication
+    WlxWkstaLockedSAS

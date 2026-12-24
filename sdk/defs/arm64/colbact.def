@@ -1,0 +1,7 @@
+; colbact.lib: what a program imports from colbact.dll (made by sdk/tools/lib2def.py)
+LIBRARY colbact.dll
+EXPORTS
+    GetClassInfoForCurrentUser
+    GetDefaultPartitionForCurrentUser
+    GetDefaultPartitionForSid
+    PartitionAccessCheck

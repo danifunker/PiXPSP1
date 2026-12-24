@@ -1,0 +1,7 @@
+; quartz.lib: what a program imports from QUARTZ.dll (made by sdk/tools/lib2def.py)
+LIBRARY QUARTZ.dll
+EXPORTS
+    AMGetErrorTextA @1 NONAME
+    AMGetErrorTextW @2 NONAME
+    AmpFactorToDB @3 NONAME
+    DBToAmpFactor @4 NONAME

@@ -1,0 +1,14 @@
+; olepro32.lib: what a program imports from olepro32.dll (made by sdk/tools/lib2def.py)
+LIBRARY olepro32.dll
+EXPORTS
+    DllCanUnloadNow
+    DllGetClassObject
+    DllRegisterServer
+    DllUnregisterServer
+    OleCreateFontIndirect @253 NONAME
+    OleCreatePictureIndirect @252 NONAME
+    OleCreatePropertyFrame @250 NONAME
+    OleCreatePropertyFrameIndirect @249 NONAME
+    OleIconToCursor @248 NONAME
+    OleLoadPicture @251 NONAME
+    OleTranslateColor @254 NONAME

@@ -1,0 +1,4 @@
+; kbdit.lib: what a program imports from KBDIT.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDIT.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

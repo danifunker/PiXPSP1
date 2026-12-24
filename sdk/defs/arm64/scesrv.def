@@ -1,0 +1,5 @@
+; scesrv.lib: what a program imports from SCESRV.dll (made by sdk/tools/lib2def.py)
+LIBRARY SCESRV.dll
+EXPORTS
+    ScesrvInitializeServer
+    ScesrvTerminateServer

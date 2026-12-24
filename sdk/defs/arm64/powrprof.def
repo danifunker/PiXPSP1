@@ -1,0 +1,27 @@
+; powrprof.lib: what a program imports from POWRPROF.dll (made by sdk/tools/lib2def.py)
+LIBRARY POWRPROF.dll
+EXPORTS
+    CallNtPowerInformation
+    CanUserWritePwrScheme
+    DebugPrintA
+    DeletePwrScheme
+    EnumPwrSchemes
+    GetActivePwrScheme
+    GetCurrentPowerPolicies
+    GetPwrCapabilities
+    GetPwrDiskSpindownRange
+    IsAdminOverrideActive
+    IsPwrHibernateAllowed
+    IsPwrShutdownAllowed
+    IsPwrSuspendAllowed
+    LoadCurrentPwrScheme
+    MergeLegacyPwrScheme
+    ReadGlobalPwrPolicy
+    ReadProcessorPwrScheme
+    ReadPwrScheme
+    SetActivePwrScheme
+    SetSuspendState
+    ValidatePowerPolicies
+    WriteGlobalPwrPolicy
+    WriteProcessorPwrScheme
+    WritePwrScheme

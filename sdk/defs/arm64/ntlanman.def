@@ -1,0 +1,34 @@
+; ntlanman.lib: what a program imports from NTLANMAN.dll (made by sdk/tools/lib2def.py)
+LIBRARY NTLANMAN.dll
+EXPORTS
+    ?NPCancelConnection@@YAKPEBGH@Z @18 NONAME
+    ?NPDirectoryNotify@@YAKPEAUHWND__@@PEAGI@Z @31 NONAME
+    ?NPEnumResource@@YAKPEAXPEAI01@Z @34 NONAME
+    ?NPGetCaps@@YAKI@Z @13 NONAME
+    ?NPGetConnection@@YAIPEAG0PEAI@Z @12 NONAME
+    ?NPGetPropertyText@@YAKIIPEAG0II@Z @32 NONAME
+    ?NPGetUniversalName@@YAIPEBGIPEAXPEAI@Z @40 NONAME
+    ?NPOpenEnum@@YAKIIIPEAU_NETRESOURCEW@@PEAPEAX@Z @33 NONAME
+    ?NPPropertyDialog@@YAKPEAUHWND__@@IIPEAGI@Z @29 NONAME
+    DllMain
+    I_SystemFocusDialog
+    IsDfsPathEx
+    NPAddConnection @17 NONAME
+    NPAddConnection3 @38 NONAME
+    NPAddConnection3ForCSCAgent
+    NPCancelConnectionForCSCAgent
+    NPCloseEnum @35 NONAME
+    NPFormatNetworkName @36 NONAME
+    NPGetConnection3 @54 NONAME
+    NPGetConnectionPerformance @49 NONAME
+    NPGetDirectoryType @30 NONAME
+    NPGetReconnectFlags @53 NONAME
+    NPGetResourceInformation @52 NONAME
+    NPGetResourceParent @41 NONAME
+    NPGetUser @16 NONAME
+    ServerBrowseDialogA0
+    ShareAsDialogA0
+    ShareCreate
+    ShareManage
+    ShareStop
+    StopShareDialogA0

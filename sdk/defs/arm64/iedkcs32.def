@@ -1,0 +1,18 @@
+; iedkcs32.lib: what a program imports from iedkcs32.dll (made by sdk/tools/lib2def.py)
+LIBRARY iedkcs32.dll
+EXPORTS
+    BrandCleanInstallStubs
+    BrandExternal
+    BrandICW
+    BrandICW2
+    BrandIE4
+    BrandInfAndOutlookExpress
+    BrandInternetExplorer
+    BrandIntra
+    BrandMe
+    Clear
+    CloseRASConnections
+    GenerateGroupPolicy
+    InternetInitializeAutoProxyDll
+    ProcessGroupPolicy
+    ProcessGroupPolicyEx

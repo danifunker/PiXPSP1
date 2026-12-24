@@ -1,0 +1,7 @@
+; igmpagnt.lib: what a program imports from IGMPAGNT.dll (made by sdk/tools/lib2def.py)
+LIBRARY IGMPAGNT.dll
+EXPORTS
+    SnmpExtensionClose
+    SnmpExtensionInit
+    SnmpExtensionQuery
+    SnmpExtensionTrap

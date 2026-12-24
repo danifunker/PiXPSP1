@@ -1,0 +1,4 @@
+; msinfo32.lib: what a program imports from MSInfo.DLL (made by sdk/tools/lib2def.py)
+LIBRARY MSInfo.DLL
+EXPORTS
+    GetTemplate

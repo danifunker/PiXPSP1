@@ -1,0 +1,18 @@
+; appmgmts.lib: what a program imports from APPMGMTS.dll (made by sdk/tools/lib2def.py)
+LIBRARY APPMGMTS.dll
+EXPORTS
+    CsCreateClassStore
+    CsEnumApps
+    CsGetAppCategories
+    CsGetClassAccess
+    CsGetClassStore
+    CsGetClassStorePath
+    CsRegisterAppCategory
+    CsUnregisterAppCategory
+    GenerateGroupPolicy
+    IID_IClassAdmin
+    ProcessGroupPolicyObjectsEx
+    ReleaseAppCategoryInfoList
+    ReleasePackageDetail
+    ReleasePackageInfo
+    ServiceMain

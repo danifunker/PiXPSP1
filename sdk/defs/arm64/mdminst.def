@@ -1,0 +1,4 @@
+; mdminst.lib: what a program imports from MDMINST.dll (made by sdk/tools/lib2def.py)
+LIBRARY MDMINST.dll
+EXPORTS
+    ClassInstall32

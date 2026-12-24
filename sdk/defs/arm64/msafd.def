@@ -1,0 +1,4 @@
+; msafd.lib: what a program imports from MSAFD.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSAFD.dll
+EXPORTS
+    WSPStartup

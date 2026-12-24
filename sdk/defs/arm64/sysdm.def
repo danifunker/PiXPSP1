@@ -1,0 +1,4 @@
+; sysdm.lib: what a program imports from SYSDM.dll (made by sdk/tools/lib2def.py)
+LIBRARY SYSDM.dll
+EXPORTS
+    CPlApplet

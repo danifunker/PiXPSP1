@@ -1,0 +1,4 @@
+; dhcpmon.lib: what a program imports from DHCPMON.dll (made by sdk/tools/lib2def.py)
+LIBRARY DHCPMON.dll
+EXPORTS
+    InitHelperDll

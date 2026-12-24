@@ -1,0 +1,29 @@
+; netsh.lib: what a program imports from NETSH.EXE (made by sdk/tools/lib2def.py)
+LIBRARY NETSH.EXE
+EXPORTS
+    ConvertGuidToString
+    ConvertStringToGuid
+    DisplayMessageM
+    DisplayMessageToConsole
+    FreeQuotedString
+    FreeString
+    GenericMonitor
+    GetEnumString
+    GetHostMachineInfo
+    InitializeConsole
+    MakeQuotedString
+    MakeString
+    MatchCmdLine
+    MatchEnumTag
+    MatchTagsInCmdLine
+    MatchToken
+    NsGetFriendlyNameFromIfName
+    NsGetIfNameFromFriendlyName
+    PreprocessCommand
+    PrintError
+    PrintEventLog
+    PrintMessage
+    PrintMessageFromModule
+    RefreshConsole
+    RegisterContext
+    RegisterHelper

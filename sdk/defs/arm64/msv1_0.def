@@ -1,0 +1,18 @@
+; msv1_0.lib: what a program imports from msv1_0.dll (made by sdk/tools/lib2def.py)
+LIBRARY msv1_0.dll
+EXPORTS
+    LsaApCallPackage
+    LsaApCallPackagePassthrough
+    LsaApCallPackageUntrusted
+    LsaApInitializePackage
+    LsaApLogonTerminated
+    LsaApLogonUserEx2
+    Msv1_0ExportSubAuthenticationRoutine
+    Msv1_0SubAuthenticationPresent
+    MsvGetLogonAttemptCount
+    MsvSamLogoff
+    MsvSamValidate
+    SpInitialize @1 NONAME
+    SpInstanceInit @32 NONAME
+    SpLsaModeInitialize
+    SpUserModeInitialize

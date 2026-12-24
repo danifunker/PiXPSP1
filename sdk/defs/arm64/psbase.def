@@ -1,0 +1,24 @@
+; psbase.lib: what a program imports from PSBASE.dll (made by sdk/tools/lib2def.py)
+LIBRARY PSBASE.dll
+EXPORTS
+    FPasswordChangeNotify
+    SPAcquireContext
+    SPCloseItem
+    SPCreateSubtype
+    SPCreateType
+    SPDeleteItem
+    SPDeleteSubtype
+    SPDeleteType
+    SPEnumItems
+    SPEnumSubtypes
+    SPEnumTypes
+    SPGetProvInfo
+    SPGetProvParam
+    SPGetSubtypeInfo
+    SPGetTypeInfo
+    SPOpenItem
+    SPProviderInitialize
+    SPReadItem
+    SPReleaseContext
+    SPSetProvParam
+    SPWriteItem

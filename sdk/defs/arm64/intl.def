@@ -1,0 +1,4 @@
+; intl.lib: what a program imports from INTL.dll (made by sdk/tools/lib2def.py)
+LIBRARY INTL.dll
+EXPORTS
+    CPlApplet

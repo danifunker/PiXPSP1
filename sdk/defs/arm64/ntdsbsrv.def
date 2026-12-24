@@ -1,0 +1,14 @@
+; ntdsbsrv.lib: what a program imports from ntdsbsrv.dll (made by sdk/tools/lib2def.py)
+LIBRARY ntdsbsrv.dll
+EXPORTS
+    ??0CVssJetWriter@@QEAA@XZ
+    DllEntryPoint
+    ErrGetBackupUsnFromDatabase
+    ErrGetNewInvocationId
+    ErrRecoverAfterRestoreA
+    ErrRecoverAfterRestoreW
+    ErrRestoreRegister
+    ErrRestoreUnregister
+    HrBackupRegister
+    HrBackupUnregister
+    SetNTDSOnlineStatus

@@ -1,0 +1,6 @@
+; perfdisk.lib: what a program imports from PerfDisk.dll (made by sdk/tools/lib2def.py)
+LIBRARY PerfDisk.dll
+EXPORTS
+    CloseDiskObject
+    CollectDiskObjectData
+    OpenDiskObject

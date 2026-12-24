@@ -1,0 +1,105 @@
+; userenv.lib: what a program imports from USERENV.dll (made by sdk/tools/lib2def.py)
+LIBRARY USERENV.dll
+EXPORTS
+    ?MyGetPrivateProfileInt@@YAIPEBG0H0@Z @133 NONAME
+    ?MyGetPrivateProfileString@@YAKPEBG00PEAGK0@Z @132 NONAME
+    ?MyWritePrivateProfileString@@YAKPEBG0PEAG0@Z @134 NONAME
+    ?RsopSidsFromToken@@YAJPEAXPEAPEAU_TOKEN_GROUPS@@@Z @141 NONAME
+    AddDesktopItemA @113 NONAME
+    AddDesktopItemW @114 NONAME
+    AddItemA @105 NONAME
+    AddItemW @106 NONAME
+    ApplyGroupPolicy @131 NONAME
+    ApplySystemPolicyA @129 NONAME
+    ApplySystemPolicyW @130 NONAME
+    CheckAccessForPolicyGeneration @146 NONAME
+    CopyProfileDirectoryA @111 NONAME
+    CopyProfileDirectoryExA @123 NONAME
+    CopyProfileDirectoryExW @124 NONAME
+    CopyProfileDirectoryW @112 NONAME
+    CopySystemProfile @155 NONAME
+    CreateEnvironmentBlock
+    CreateGroupA @101 NONAME
+    CreateGroupExA @136 NONAME
+    CreateGroupExW @137 NONAME
+    CreateGroupW @102 NONAME
+    CreateLinkFileA @119 NONAME
+    CreateLinkFileExA @138 NONAME
+    CreateLinkFileExW @139 NONAME
+    CreateLinkFileW @120 NONAME
+    CreateUserProfileA @109 NONAME
+    CreateUserProfileExA @153 NONAME
+    CreateUserProfileExW @154 NONAME
+    CreateUserProfileW @110 NONAME
+    DeleteDesktopItemA @115 NONAME
+    DeleteDesktopItemW @116 NONAME
+    DeleteGroupA @103 NONAME
+    DeleteGroupW @104 NONAME
+    DeleteItemA @107 NONAME
+    DeleteItemW @108 NONAME
+    DeleteLinkFileA @121 NONAME
+    DeleteLinkFileW @122 NONAME
+    DeleteProfileA
+    DeleteProfileW
+    DestroyEnvironmentBlock
+    DetermineProfilesLocation @140 NONAME
+    EnterCriticalPolicySection
+    EnterUserProfileLock @144 NONAME
+    ExpandEnvironmentStringsForUserA
+    ExpandEnvironmentStringsForUserW
+    ForceSyncFgPolicy
+    FreeGPOListA
+    FreeGPOListW
+    GenerateRsopPolicy
+    GetAllUsersProfileDirectoryA
+    GetAllUsersProfileDirectoryW
+    GetAppliedGPOListA
+    GetAppliedGPOListW
+    GetDefaultUserProfileDirectoryA
+    GetDefaultUserProfileDirectoryW
+    GetGPOListA
+    GetGPOListW
+    GetGroupPolicyNetworkName @147 NONAME
+    GetNextFgPolicyRefreshInfo
+    GetPreviousFgPolicyRefreshInfo
+    GetProfileType
+    GetProfilesDirectoryA
+    GetProfilesDirectoryW
+    GetSystemTempDirectoryA @125 NONAME
+    GetSystemTempDirectoryW @126 NONAME
+    GetUserAppDataPathA @148 NONAME
+    GetUserAppDataPathW @149 NONAME
+    GetUserProfileDirFromSidA @156 NONAME
+    GetUserProfileDirFromSidW @157 NONAME
+    GetUserProfileDirectoryA
+    GetUserProfileDirectoryW
+    GetUserSid @142 NONAME
+    InitializeProfiles @100 NONAME
+    InitializeUserProfile @118 NONAME
+    IsSyncForegroundPolicyRefresh @152 NONAME
+    LeaveCriticalPolicySection
+    LeaveUserProfileLock @145 NONAME
+    LoadUserProfileA
+    LoadUserProfileW
+    MigrateNT4ToNT5 @127 NONAME
+    PingComputer @135 NONAME
+    ProcessGroupPolicyCompleted
+    ProcessGroupPolicyCompletedEx
+    RefreshPolicy
+    RefreshPolicyEx
+    RegisterGPNotification
+    ResetUserSpecialFolderPaths @128 NONAME
+    RsopAccessCheckByType
+    RsopFileAccessCheck
+    RsopLoggingEnabled
+    RsopResetPolicySettingStatus
+    RsopSetPolicySettingStatus
+    SecureUserProfiles @143 NONAME
+    SetNextFgPolicyRefreshInfo @158 NONAME
+    ShutdownGPOProcessing @117 NONAME
+    SignalMachinePolicyForegroundProcessingDone @151 NONAME
+    SignalUserPolicyForegroundProcessingDone @150 NONAME
+    UnloadUserProfile
+    UnregisterGPNotification
+    WaitForMachinePolicyForegroundProcessing
+    WaitForUserPolicyForegroundProcessing

@@ -1,0 +1,4 @@
+; mcicda.lib: what a program imports from MCICDA.dll (made by sdk/tools/lib2def.py)
+LIBRARY MCICDA.dll
+EXPORTS
+    DriverProc

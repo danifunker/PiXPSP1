@@ -1,0 +1,26 @@
+; netshell.lib: what a program imports from netshell.dll (made by sdk/tools/lib2def.py)
+LIBRARY netshell.dll
+EXPORTS
+    ?DoInitialCleanup@@YAHPEAUHWND__@@PEAU_INTERNAL_SETUP_DATA@@@Z
+    DoInitialCleanup
+    HrCreateDesktopIcon
+    HrGetAnswerFileParametersForNetCard
+    HrGetIconFromMediaType
+    HrGetInstanceGuidOfPreNT5NetCardInstance
+    HrLaunchConnection
+    HrLaunchConnectionEx
+    HrLaunchNetworkOptionalComponents
+    HrOemUpgrade
+    HrRenameConnection
+    HrRunWizard
+    InvokeDunFile
+    NcFreeNetconProperties
+    NcIsValidConnectionName
+    NetSetupAddRasConnection
+    NetSetupFinishInstall
+    NetSetupInstallSoftware
+    NetSetupPrepareSysPrep
+    NetSetupRequestWizardPages
+    NetSetupSetProgressCallback
+    RepairConnection
+    StartNCW

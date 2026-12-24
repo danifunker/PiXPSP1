@@ -1,0 +1,36 @@
+; dsuiext.lib: what a program imports from dsuiext.dll (made by sdk/tools/lib2def.py)
+LIBRARY dsuiext.dll
+EXPORTS
+    CheckDsPolicy @575 NONAME
+    DsBrowseForContainerA @9 NONAME
+    DsBrowseForContainerW @10 NONAME
+    DsGetFriendlyClassName @259 NONAME
+    DsGetIcon @257 NONAME
+    FormatDirectoryName @578 NONAME
+    FormatMsgBox @571 NONAME
+    FormatMsgResource @570 NONAME
+    GetArrayContents @576 NONAME
+    GetDisplayNameFromADsPath @574 NONAME
+    GetStringElementA @562 NONAME
+    GetStringElementW @563 NONAME
+    LocalAllocStringA @520 NONAME
+    LocalAllocStringA2W @544 NONAME
+    LocalAllocStringLenA @521 NONAME
+    LocalAllocStringLenW @541 NONAME
+    LocalAllocStringW @540 NONAME
+    LocalAllocStringW2A @524 NONAME
+    LocalFreeStringA @522 NONAME
+    LocalFreeStringW @542 NONAME
+    LocalQueryStringA @523 NONAME
+    LocalQueryStringW @543 NONAME
+    ObjectClassFromSearchColumn @573 NONAME
+    PutStringElementA @560 NONAME
+    PutStringElementW @561 NONAME
+    ShowDirectoryUI @577 NONAME
+    StringDPA_AppendStringA @514 NONAME
+    StringDPA_AppendStringW @515 NONAME
+    StringDPA_DeleteString @516 NONAME
+    StringDPA_Destroy @517 NONAME
+    StringDPA_InsertStringA @512 NONAME
+    StringDPA_InsertStringW @513 NONAME
+    StringFromSearchColumn @572 NONAME

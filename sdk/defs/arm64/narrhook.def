@@ -1,0 +1,31 @@
+; narrhook.lib: what a program imports from NARRHOOK.dll (made by sdk/tools/lib2def.py)
+LIBRARY NARRHOOK.dll
+EXPORTS
+    ?BackToApplication@@YAXXZ
+    ?GetAnnounceMenu@@YAHXZ
+    ?GetAnnouncePopup@@YAHXZ
+    ?GetAnnounceToolTips@@YAHXZ
+    ?GetAnnounceWindow@@YAHXZ
+    ?GetCurrentText@@YAXPEAGH@Z
+    ?GetEchoChars@@YAHXZ
+    ?GetReviewLevel@@YAHXZ
+    ?GetReviewStyle@@YAHXZ
+    ?GetTrackCaret@@YAHXZ
+    ?GetTrackInputFocus@@YAHXZ
+    ?GetTrackSecondary@@YAHXZ
+    ?InitKeys@@YAHPEAUHWND__@@@Z
+    ?InitMSAA@@YAHXZ
+    ?SetAnnounceMenu@@YAXH@Z
+    ?SetAnnouncePopup@@YAXH@Z
+    ?SetAnnounceToolTips@@YAXH@Z
+    ?SetAnnounceWindow@@YAXH@Z
+    ?SetCurrentText@@YAXPEBG@Z
+    ?SetEchoChars@@YAXH@Z
+    ?SetReviewLevel@@YAXH@Z
+    ?SetReviewStyle@@YAXH@Z
+    ?SetTrackCaret@@YAXH@Z
+    ?SetTrackInputFocus@@YAXH@Z
+    ?SetTrackSecondary@@YAXH@Z
+    ?UnInitMSAA@@YAHXZ
+    ?UninitKeys@@YAHXZ
+    ?lstrcatn@@YAPEAGPEAG0H@Z

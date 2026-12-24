@@ -1,0 +1,7 @@
+; ksuser.lib: what a program imports from ksuser.dll (made by sdk/tools/lib2def.py)
+LIBRARY ksuser.dll
+EXPORTS
+    KsCreateAllocator
+    KsCreateClock
+    KsCreatePin
+    KsCreateTopologyNode

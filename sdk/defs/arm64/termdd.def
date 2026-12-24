@@ -1,0 +1,36 @@
+; termdd.lib: what a program imports from TERMDD.SYS (made by sdk/tools/lib2def.py)
+LIBRARY TERMDD.SYS
+EXPORTS
+    IcaAllocateWorkItem
+    IcaBreakOnDebugger
+    IcaBufferAlloc
+    IcaBufferError
+    IcaBufferFree
+    IcaBufferGetUsableSpace
+    IcaCallNextDriver
+    IcaChannelInput
+    IcaCloseHandle
+    IcaCreateHandle
+    IcaCreateThread
+    IcaFlowControlSleep
+    IcaFlowControlWait
+    IcaGetSizeForNoLowWaterMark
+    IcaLogError
+    IcaQueueWorkItem
+    IcaQueueWorkItemEx
+    IcaRawInput
+    IcaReturnHandle
+    IcaSleep
+    IcaStackAllocatePool
+    IcaStackAllocatePoolWithTag
+    IcaStackFreePool
+    IcaStackTrace
+    IcaStackTraceBuffer
+    IcaSystemTrace
+    IcaSystemTraceBuffer
+    IcaTimerCancel
+    IcaTimerClose
+    IcaTimerCreate
+    IcaTimerStart
+    IcaWaitForMultipleObjects
+    IcaWaitForSingleObject

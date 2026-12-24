@@ -1,0 +1,9 @@
+; gpedit.lib: what a program imports from GPEDIT.DLL (made by sdk/tools/lib2def.py)
+LIBRARY GPEDIT.DLL
+EXPORTS
+    BrowseForGPO
+    CreateGPOLink
+    DeleteAllGPOLinks
+    DeleteGPOLink
+    ExportRSoPData
+    ImportRSoPData

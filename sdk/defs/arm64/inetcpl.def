@@ -1,0 +1,16 @@
+; inetcpl.lib: what a program imports from INETCPL.dll (made by sdk/tools/lib2def.py)
+LIBRARY INETCPL.dll
+EXPORTS
+    AddInternetPropertySheets
+    AddInternetPropertySheetsEx
+    ImportExportPFX
+    LaunchConnectionDialog
+    LaunchInternetControlPanel
+    LaunchPrivacyDialog
+    LaunchSecurityDialog
+    LaunchSecurityDialogEx
+    LaunchSiteCertDialog
+    OpenFontsDialog
+    OpenFontsDialogEx
+    OpenLanguageDialog
+    SiteCert_RunFromCmdLine

@@ -1,0 +1,26 @@
+; oledlg.lib: what a program imports from oledlg.dll (made by sdk/tools/lib2def.py)
+LIBRARY oledlg.dll
+EXPORTS
+    OleUIAddVerbMenuA @1 NONAME
+    OleUIAddVerbMenuW
+    OleUIBusyA @8 NONAME
+    OleUIBusyW
+    OleUICanConvertOrActivateAs @2 NONAME
+    OleUIChangeIconA @6 NONAME
+    OleUIChangeIconW
+    OleUIChangeSourceA @12 NONAME
+    OleUIChangeSourceW
+    OleUIConvertA @7 NONAME
+    OleUIConvertW
+    OleUIEditLinksA @5 NONAME
+    OleUIEditLinksW
+    OleUIInsertObjectA @3 NONAME
+    OleUIInsertObjectW
+    OleUIObjectPropertiesA @11 NONAME
+    OleUIObjectPropertiesW
+    OleUIPasteSpecialA @4 NONAME
+    OleUIPasteSpecialW
+    OleUIPromptUserA @10 NONAME
+    OleUIPromptUserW
+    OleUIUpdateLinksA @9 NONAME
+    OleUIUpdateLinksW

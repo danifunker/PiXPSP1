@@ -1,0 +1,29 @@
+; rasppp.lib: what a program imports from rasppp.dll (made by sdk/tools/lib2def.py)
+LIBRARY rasppp.dll
+EXPORTS
+    HelperResetDefaultInterfaceNet
+    HelperResetDefaultInterfaceNetEx
+    HelperSetDefaultInterfaceNet
+    HelperSetDefaultInterfaceNetEx
+    IpxCpInit
+    IpxcpBind
+    PppDdmBapCallbackResult
+    PppDdmCallbackDone
+    PppDdmChangeNotification
+    PppDdmDeInit
+    PppDdmInit
+    PppDdmSendInterfaceInfo
+    PppDdmStart
+    PppDdmStop
+    PppStop
+    RasCpEnumProtocolIds
+    RasCpGetInfo
+    RasSrvrAcquireAddress
+    RasSrvrActivateIp
+    RasSrvrInitialize
+    RasSrvrQueryServerAddresses
+    RasSrvrReleaseAddress
+    RasSrvrUninitialize
+    SendPPPMessageToEngine
+    StartPPP
+    StopPPP

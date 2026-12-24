@@ -1,0 +1,26 @@
+; ws2help.lib: what a program imports from WS2HELP.dll (made by sdk/tools/lib2def.py)
+LIBRARY WS2HELP.dll
+EXPORTS
+    WahCloseApcHelper
+    WahCloseHandleHelper
+    WahCloseNotificationHandleHelper
+    WahCloseSocketHandle
+    WahCloseThread
+    WahCompleteRequest
+    WahCreateHandleContextTable
+    WahCreateNotificationHandle
+    WahCreateSocketHandle
+    WahDestroyHandleContextTable
+    WahDisableNonIFSHandleSupport
+    WahEnableNonIFSHandleSupport
+    WahEnumerateHandleContexts
+    WahInsertHandleContext
+    WahNotifyAllProcesses
+    WahOpenApcHelper
+    WahOpenCurrentThread
+    WahOpenHandleHelper
+    WahOpenNotificationHandleHelper
+    WahQueueUserApc
+    WahReferenceContextByHandle
+    WahRemoveHandleContext
+    WahWaitForNotification

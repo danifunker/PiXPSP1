@@ -1,0 +1,11 @@
+; appwiz.lib: what a program imports from appwiz.cpl (made by sdk/tools/lib2def.py)
+LIBRARY appwiz.cpl
+EXPORTS
+    AppWizard
+    CPlApplet
+    ConfigStartMenu
+    InstallOnTerminalServerWithUI
+    NewLinkHere
+    NewLinkHereA
+    NewLinkHereW
+    SingleMSDOSWizard

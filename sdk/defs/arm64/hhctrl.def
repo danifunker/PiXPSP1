@@ -1,0 +1,9 @@
+; hhctrl.lib: what a program imports from HHCTRL.OCX (made by sdk/tools/lib2def.py)
+LIBRARY HHCTRL.OCX
+EXPORTS
+    AuthorMsg @3 NONAME
+    HhWindowThread @16 NONAME
+    HtmlHelpA @14 NONAME
+    HtmlHelpW @15 NONAME
+    LoadHHA @1 NONAME
+    doWinMain @13 NONAME

@@ -1,0 +1,5 @@
+; rpcss.lib: what a program imports from RPCSS.dll (made by sdk/tools/lib2def.py)
+LIBRARY RPCSS.dll
+EXPORTS
+    GetRPCSSInfo
+    ServiceMain

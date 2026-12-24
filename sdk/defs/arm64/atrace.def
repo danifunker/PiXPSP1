@@ -1,0 +1,10 @@
+; atrace.lib: what a program imports from atrace.dll (made by sdk/tools/lib2def.py)
+LIBRARY atrace.dll
+EXPORTS
+    INTERNAL__AsyncBinaryTrace
+    INTERNAL__AsyncStringTrace
+    INTERNAL__DebugAssert
+    INTERNAL__FlushAsyncTrace
+    INTERNAL__InitAsyncTrace
+    INTERNAL__SetAsyncTraceParams
+    INTERNAL__TermAsyncTrace

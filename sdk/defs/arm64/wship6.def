@@ -1,0 +1,21 @@
+; wship6.lib: what a program imports from WSHIP6.dll (made by sdk/tools/lib2def.py)
+LIBRARY WSHIP6.dll
+EXPORTS
+    WSHAddressToString
+    WSHEnumProtocols
+    WSHGetProviderGuid
+    WSHGetSockaddrType
+    WSHGetSocketInformation
+    WSHGetWSAProtocolInfo
+    WSHGetWildcardSockaddr
+    WSHGetWinsockMapping
+    WSHIoctl
+    WSHJoinLeaf
+    WSHNotify
+    WSHOpenSocket
+    WSHOpenSocket2
+    WSHSetSocketInformation
+    WSHStringToAddress
+    freeaddrinfo
+    getaddrinfo
+    getnameinfo

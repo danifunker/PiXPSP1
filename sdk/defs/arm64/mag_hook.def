@@ -1,0 +1,8 @@
+; mag_hook.lib: what a program imports from Mag_Hook.dll (made by sdk/tools/lib2def.py)
+LIBRARY Mag_Hook.dll
+EXPORTS
+    FakeCursorMove
+    GetCursorHack
+    GetPopupInfo
+    InstallEventHook
+    SetZoomRect

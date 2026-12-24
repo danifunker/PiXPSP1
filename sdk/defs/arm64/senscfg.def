@@ -1,0 +1,5 @@
+; senscfg.lib: what a program imports from SensCfg.dll (made by sdk/tools/lib2def.py)
+LIBRARY SensCfg.dll
+EXPORTS
+    SensRegister
+    SensUnregister

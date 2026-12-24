@@ -1,0 +1,4 @@
+; kbdir.lib: what a program imports from KBDIR.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDIR.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

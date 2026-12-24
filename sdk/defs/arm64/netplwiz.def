@@ -1,0 +1,12 @@
+; netplwiz.lib: what a program imports from NETPLWIZ.dll (made by sdk/tools/lib2def.py)
+LIBRARY NETPLWIZ.dll
+EXPORTS
+    AddNetPlaceRunDll
+    ClearAutoLogon
+    DllMain
+    NetAccessWizard
+    NetPlacesWizardDoModal
+    PassportWizardRunDll
+    PublishRunDll
+    SHDisconnectNetDrives
+    UsersRunDll

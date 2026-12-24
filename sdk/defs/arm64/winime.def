@@ -1,0 +1,24 @@
+; winime.lib: what a program imports from WINIME.IME (made by sdk/tools/lib2def.py)
+LIBRARY WINIME.IME
+EXPORTS
+    CandWndProc
+    CompWndProc
+    ContextMenuWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    OffCaretWndProc
+    StatusWndProc
+    UIWndProc

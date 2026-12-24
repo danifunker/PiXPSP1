@@ -1,0 +1,12 @@
+; mlang.lib: what a program imports from MLANG.dll (made by sdk/tools/lib2def.py)
+LIBRARY MLANG.dll
+EXPORTS
+    ConvertINetMultiByteToUnicode @113 NONAME
+    ConvertINetReset @114 NONAME
+    ConvertINetString @111 NONAME
+    ConvertINetUnicodeToMultiByte @112 NONAME
+    IsConvertINetStringAvailable @110 NONAME
+    LcidToRfc1766A @120 NONAME
+    LcidToRfc1766W @121 NONAME
+    Rfc1766ToLcidA @122 NONAME
+    Rfc1766ToLcidW @123 NONAME

@@ -1,0 +1,4 @@
+; efsadu.lib: what a program imports from EFSADU.dll (made by sdk/tools/lib2def.py)
+LIBRARY EFSADU.dll
+EXPORTS
+    EfsDetail

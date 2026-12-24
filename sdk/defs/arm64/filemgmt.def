@@ -1,0 +1,4 @@
+; filemgmt.lib: what a program imports from FILEMGMT.DLL (made by sdk/tools/lib2def.py)
+LIBRARY FILEMGMT.DLL
+EXPORTS
+    CacheSettingsDlg @5 NONAME

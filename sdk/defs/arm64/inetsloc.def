@@ -1,0 +1,12 @@
+; inetsloc.lib: what a program imports from INETSLOC.dll (made by sdk/tools/lib2def.py)
+LIBRARY INETSLOC.dll
+EXPORTS
+    DLLSvclocEntry
+    INetDeregisterService
+    INetDiscoverServers
+    INetFreeDiscoverServersList
+    INetFreeServerInfo
+    INetGetServerInfo
+    INetRegisterService
+    InitSvcLocator
+    TerminateSvcLocator

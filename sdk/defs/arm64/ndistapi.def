@@ -1,0 +1,7 @@
+; ndistapi.lib: what a program imports from NDISTAPI.SYS (made by sdk/tools/lib2def.py)
+LIBRARY NDISTAPI.SYS
+EXPORTS
+    NdisTapiCompleteRequest
+    NdisTapiDeregisterProvider
+    NdisTapiIndicateStatus
+    NdisTapiRegisterProvider

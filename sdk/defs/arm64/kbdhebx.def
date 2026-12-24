@@ -1,0 +1,4 @@
+; kbdhebx.lib: what a program imports from KBDHEBX.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDHEBX.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

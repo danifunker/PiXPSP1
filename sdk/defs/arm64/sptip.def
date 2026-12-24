@@ -1,0 +1,4 @@
+; sptip.lib: what a program imports from SPTIP.dll (made by sdk/tools/lib2def.py)
+LIBRARY SPTIP.dll
+EXPORTS
+    TF_CreateLangProfileUtil

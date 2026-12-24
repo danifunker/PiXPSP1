@@ -1,0 +1,22 @@
+; winpy.lib: what a program imports from WINPY.dll (made by sdk/tools/lib2def.py)
+LIBRARY WINPY.dll
+EXPORTS
+    CandWndProc
+    CompWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    StatusWndProc
+    UIWndProc

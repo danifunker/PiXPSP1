@@ -1,0 +1,24 @@
+# The SDK of the ARM64 port (PiXP64) as a step of a workflow of GitHub Actions: makes the SDK on
+# the runner (sdk/build-sdk.ps1: a Windows runner with Visual Studio's C++ tools for ARM64, which
+# the hosted windows-latest has) and puts its compiler driver, xpcc, on the path of the steps
+# that follow. See sdk/README.md.
+#
+#     - uses: OWNER/REPOSITORY/sdk@BRANCH
+#     - run: xpcc -windows -o app.exe app.c winmm.lib
+name: PiXP64 SDK
+description: Build programs for the ARM64 port of Windows XP (PiXP64) with Visual C++
+outputs:
+  sdk:
+    description: The directory of the SDK on the runner (also the environment variable PIXP64_SDK)
+    value: ${{ steps.build.outputs.sdk }}
+runs:
+  using: composite
+  steps:
+    - id: build
+      shell: pwsh
+      run: |
+        $out = Join-Path $env:RUNNER_TEMP 'pixp64-sdk'
+        & "$env:GITHUB_ACTION_PATH\build-sdk.ps1" -Out $out
+        "PIXP64_SDK=$out" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "$out\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        "sdk=$out" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append

@@ -1,0 +1,4 @@
+; inetppui.lib: what a program imports from INETPPUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY INETPPUI.dll
+EXPORTS
+    InitializePrintMonitorUI

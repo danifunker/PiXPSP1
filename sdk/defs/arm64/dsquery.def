@@ -1,0 +1,16 @@
+; dsquery.lib: what a program imports from dsquery.dll (made by sdk/tools/lib2def.py)
+LIBRARY dsquery.dll
+EXPORTS
+    ClassListAlloc @512 NONAME
+    EnablePageControls @517 NONAME
+    GetFilterString @519 NONAME
+    GetPatternString @520 NONAME
+    GetQueryString @515 NONAME
+    OpenQueryWindow @258 NONAME
+    OpenSavedDsQuery @256 NONAME
+    OpenSavedDsQueryW @257 NONAME
+    PersistQuery @518 NONAME
+    QueryParamsAddQueryString @514 NONAME
+    QueryParamsAlloc @513 NONAME
+    ResetPageControls @516 NONAME
+    SetDlgItemFromProperty @521 NONAME

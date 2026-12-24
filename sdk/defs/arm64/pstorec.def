@@ -1,0 +1,5 @@
+; pstorec.lib: what a program imports from PSTOREC.DLL (made by sdk/tools/lib2def.py)
+LIBRARY PSTOREC.DLL
+EXPORTS
+    PStoreCreateInstance
+    PStoreEnumProviders

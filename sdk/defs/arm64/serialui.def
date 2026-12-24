@@ -1,0 +1,9 @@
+; serialui.lib: what a program imports from SERIALUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY SERIALUI.dll
+EXPORTS
+    drvCommConfigDialogA @3 NONAME
+    drvCommConfigDialogW @2 NONAME
+    drvGetDefaultCommConfigA @7 NONAME
+    drvGetDefaultCommConfigW @6 NONAME
+    drvSetDefaultCommConfigA @5 NONAME
+    drvSetDefaultCommConfigW @4 NONAME

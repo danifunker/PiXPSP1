@@ -1,0 +1,16 @@
+; credui.lib: what a program imports from credui.dll (made by sdk/tools/lib2def.py)
+LIBRARY credui.dll
+EXPORTS
+    CredUICmdLinePromptForCredentialsA
+    CredUICmdLinePromptForCredentialsW
+    CredUIConfirmCredentialsA
+    CredUIConfirmCredentialsW
+    CredUIInitControls
+    CredUIParseUserNameA
+    CredUIParseUserNameW
+    CredUIPromptForCredentialsA
+    CredUIPromptForCredentialsW
+    CredUIReadSSOCredA
+    CredUIReadSSOCredW
+    CredUIStoreSSOCredA
+    CredUIStoreSSOCredW

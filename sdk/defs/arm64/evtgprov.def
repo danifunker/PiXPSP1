@@ -1,0 +1,4 @@
+; evtgprov.lib: what a program imports from EvTgProv.dll (made by sdk/tools/lib2def.py)
+LIBRARY EvTgProv.dll
+EXPORTS
+    ?m_dwNextTriggerID@@3KA DATA

@@ -1,0 +1,4 @@
+; actxprxy.lib: what a program imports from SWEEPRX.dll (made by sdk/tools/lib2def.py)
+LIBRARY SWEEPRX.dll
+EXPORTS
+    GetProxyDllInfo @3 NONAME

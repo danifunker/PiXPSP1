@@ -1,0 +1,4 @@
+; kbdhe220.lib: what a program imports from KBDHE220.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDHE220.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

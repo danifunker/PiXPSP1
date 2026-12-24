@@ -1,0 +1,14 @@
+; mciole32.lib: what a program imports from MCIOLE32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MCIOLE32.dll
+EXPORTS
+    DllCreate @6 NONAME
+    DllCreateFromClip @3 NONAME
+    DllCreateFromFile @7 NONAME
+    DllCreateFromTemplate @5 NONAME
+    DllCreateLinkFromClip @4 NONAME
+    DllCreateLinkFromFile @8 NONAME
+    DllLoadFromStream @2 NONAME
+    GetMessageHook
+    InstallHook
+    OleQueryObjPos @10 NONAME
+    RemoveHook

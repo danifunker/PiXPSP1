@@ -1,0 +1,32 @@
+; netlogon.lib: what a program imports from NETLOGON.dll (made by sdk/tools/lib2def.py)
+LIBRARY NETLOGON.dll
+EXPORTS
+    DsrGetDcName
+    DsrGetDcNameEx2
+    I_DsGetDcCache
+    I_NetLogonAddressToSiteName
+    I_NetLogonAppendChangeLog
+    I_NetLogonCloseChangeLog
+    I_NetLogonFree
+    I_NetLogonGetAuthDataEx
+    I_NetLogonGetDirectDomain
+    I_NetLogonGetIpAddresses
+    I_NetLogonGetSerialNumber
+    I_NetLogonLdapLookup
+    I_NetLogonLdapLookupEx
+    I_NetLogonMixedDomain
+    I_NetLogonNewChangeLog
+    I_NetLogonReadChangeLog
+    I_NetLogonSendToSamOnPdc
+    I_NetLogonSetServiceBits
+    I_NetNotifyDelta
+    I_NetNotifyDsChange
+    I_NetNotifyMachineAccount
+    I_NetNotifyNetlogonDllHandle
+    I_NetNotifyNtdsDsaDeletion
+    I_NetNotifyRole
+    I_NetNotifyTrustedDomain
+    InitSecurityInterfaceW
+    NetrLogonSamLogoff
+    NetrLogonSamLogon
+    NlNetlogonMain

@@ -1,0 +1,6 @@
+; midimap.lib: what a program imports from MIDIMAP.dll (made by sdk/tools/lib2def.py)
+LIBRARY MIDIMAP.dll
+EXPORTS
+    DriverProc @2 NONAME
+    modMessage @3 NONAME
+    modmCallback @4 NONAME

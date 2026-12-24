@@ -1,0 +1,5 @@
+; cnvfat.lib: what a program imports from CUFAT.dll (made by sdk/tools/lib2def.py)
+LIBRARY CUFAT.dll
+EXPORTS
+    ConvertFAT
+    IsConversionAvailable

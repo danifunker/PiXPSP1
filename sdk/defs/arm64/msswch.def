@@ -1,0 +1,17 @@
+; msswch.lib: what a program imports from MSSWCH.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSSWCH.dll
+EXPORTS
+    RegisterHookSendWindow @1 NONAME
+    XswchEndAll @2 NONAME
+    XswchPollSwitches @3 NONAME
+    XswchRegHelperWnd @4 NONAME
+    XswchSetSwitchConfig @5 NONAME
+    XswchTimerProc @6 NONAME
+    swcKeyboardHookProc @7 NONAME
+    swchCheckForScanChar @8 NONAME
+    swchCloseSwitchPort @9 NONAME
+    swchGetDeviceType @10 NONAME
+    swchGetSwitchConfig @11 NONAME
+    swchGetSwitchDevice @12 NONAME
+    swchOpenSwitchPort @13 NONAME
+    swchSetSwitchConfig @14 NONAME

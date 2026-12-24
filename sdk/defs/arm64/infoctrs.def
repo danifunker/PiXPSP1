@@ -1,0 +1,6 @@
+; infoctrs.lib: what a program imports from INFOCTRS.dll (made by sdk/tools/lib2def.py)
+LIBRARY INFOCTRS.dll
+EXPORTS
+    CloseINFOPerformanceData @3 NONAME
+    CollectINFOPerformanceData @2 NONAME
+    OpenINFOPerformanceData @1 NONAME

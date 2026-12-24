@@ -1,0 +1,17 @@
+; loadperf.lib: what a program imports from loadperf.dll (made by sdk/tools/lib2def.py)
+LIBRARY loadperf.dll
+EXPORTS
+    BackupPerfRegistryToFileW
+    InstallPerfDllA
+    InstallPerfDllW
+    LoadMofFromInstalledServiceA
+    LoadMofFromInstalledServiceW
+    LoadPerfCounterTextStringsA
+    LoadPerfCounterTextStringsW
+    RestorePerfRegistryFromFileW
+    SetServiceAsTrustedA
+    SetServiceAsTrustedW
+    UnloadPerfCounterTextStringsA
+    UnloadPerfCounterTextStringsW
+    UpdatePerfNameFilesA
+    UpdatePerfNameFilesW

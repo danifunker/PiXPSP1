@@ -1,0 +1,6 @@
+; perfproc.lib: what a program imports from PerfProc.dll (made by sdk/tools/lib2def.py)
+LIBRARY PerfProc.dll
+EXPORTS
+    CloseSysProcessObject
+    CollectSysProcessObjectData
+    OpenSysProcessObject

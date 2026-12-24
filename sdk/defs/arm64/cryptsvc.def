@@ -1,0 +1,4 @@
+; cryptsvc.lib: what a program imports from CRYPTSVC.dll (made by sdk/tools/lib2def.py)
+LIBRARY CRYPTSVC.dll
+EXPORTS
+    CryptServiceMain

@@ -1,0 +1,7 @@
+; compstui.lib: what a program imports from COMPSTUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY COMPSTUI.dll
+EXPORTS
+    CommonPropertySheetUIA
+    CommonPropertySheetUIW
+    GetCPSUIUserData
+    SetCPSUIUserData

@@ -1,0 +1,26 @@
+; printui.lib: what a program imports from PRINTUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY PRINTUI.dll
+EXPORTS
+    ?AddPrinterConnectionNoUI@@YAPEAXPEBGPEAH@Z @200 NONAME
+    ConnectToPrinterDlg
+    ConnectToPrinterPropertyPage
+    ConstructPrinterFriendlyName @1 NONAME
+    DllMain
+    DocumentPropertiesWrap
+    PnPInterface
+    PrintNotifyTray_Exit
+    PrintNotifyTray_Init
+    PrintUIEntryW
+    PrinterPropPageProvider
+    RegisterPrintNotify
+    ShowErrorMessageHR
+    ShowErrorMessageSC
+    UnregisterPrintNotify
+    bFolderEnumPrinters
+    bFolderGetPrinter
+    bFolderRefresh
+    bPrinterSetup
+    vDocumentDefaults
+    vPrinterPropPages
+    vQueueCreate
+    vServerPropPages

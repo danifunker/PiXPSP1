@@ -1,0 +1,22 @@
+; forms3p.lib: what a program imports from MSHTML.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSHTML.dll
+EXPORTS
+    CreateHTMLPropertyPage
+    DllCanUnloadNow
+    DllEnumClassObjects
+    DllGetClassObject
+    DllInstall
+    DllRegisterServer
+    DllUnregisterServer
+    MatchExactGetIDsOfNames
+    PrintHTML
+    RNIGetCompatibleVersion
+    RunHTMLApplication
+    ShowHTMLDialog
+    ShowHTMLDialogEx
+    ShowModalDialog
+    ShowModelessHTMLDialog
+    com_ms_osp_ospmrshl_classInit
+    com_ms_osp_ospmrshl_copyToExternal64
+    com_ms_osp_ospmrshl_releaseByValExternal64
+    com_ms_osp_ospmrshl_toJava64

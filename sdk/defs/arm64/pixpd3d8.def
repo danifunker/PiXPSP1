@@ -1,0 +1,10 @@
+; pixpd3d8.lib: what a program imports from pixpd3d8.dll (made by sdk/tools/lib2def.py)
+LIBRARY pixpd3d8.dll
+EXPORTS
+    D3D8GetSWInfo
+    PixpGetHalProvider6
+    PixpGetHalProvider7
+    PixpGetTextureFormats7
+    PixpGetZBufferFormats7
+    PixpPresent
+    PixpSurfaceSync

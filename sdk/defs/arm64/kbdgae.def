@@ -1,0 +1,4 @@
+; kbdgae.lib: what a program imports from KBDGAE.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDGAE.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

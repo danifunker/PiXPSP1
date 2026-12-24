@@ -1,0 +1,35 @@
+; advpack.lib: what a program imports from ADVPACK.dll (made by sdk/tools/lib2def.py)
+LIBRARY ADVPACK.dll
+EXPORTS
+    AddDelBackupEntry
+    AdvInstallFile
+    CloseINFEngine
+    DelNode
+    DelNodeRunDLL32
+    DllMain
+    DoInfInstall
+    ExecuteCab
+    ExtractFiles
+    FileSaveMarkNotExist
+    FileSaveRestore
+    FileSaveRestoreOnINF
+    GetVersionFromFile
+    GetVersionFromFileEx
+    IsNTAdmin
+    LaunchINFSection
+    LaunchINFSectionEx
+    NeedReboot
+    NeedRebootInit
+    OpenINFEngine
+    RebootCheckOnInstall
+    RegInstall
+    RegRestoreAll
+    RegSaveRestore
+    RegSaveRestoreOnINF
+    RegisterOCX
+    RunSetupCommand
+    SetPerUserSecValues
+    TranslateInfString
+    TranslateInfStringEx
+    UserInstStubWrapper
+    UserUnInstStubWrapper

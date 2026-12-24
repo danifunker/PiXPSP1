@@ -1,0 +1,5 @@
+; usbport.lib: what a program imports from USBPORT.SYS (made by sdk/tools/lib2def.py)
+LIBRARY USBPORT.SYS
+EXPORTS
+    USBPORT_GetHciMn
+    USBPORT_RegisterUSBPortDriver

@@ -1,0 +1,17 @@
+; netrap.lib: what a program imports from NETRAP.dll (made by sdk/tools/lib2def.py)
+LIBRARY NETRAP.dll
+EXPORTS
+    RapArrayLength
+    RapAsciiToDecimal
+    RapAuxDataCount
+    RapAuxDataCountOffset
+    RapConvertSingleEntry
+    RapConvertSingleEntryEx
+    RapExamineDescriptor
+    RapGetFieldSize
+    RapIsValidDescriptorSmb
+    RapLastPointerOffset
+    RapParmNumDescriptor
+    RapStructureAlignment
+    RapStructureSize
+    RapTotalSize

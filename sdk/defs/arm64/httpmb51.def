@@ -1,0 +1,7 @@
+; httpmb51.lib: what a program imports from HTTPMIB.dll (made by sdk/tools/lib2def.py)
+LIBRARY HTTPMIB.dll
+EXPORTS
+    DllLibMain
+    SnmpExtensionInit
+    SnmpExtensionQuery
+    SnmpExtensionTrap

@@ -1,0 +1,4 @@
+; umdmxfrm.lib: what a program imports from umdmxfrm.dll (made by sdk/tools/lib2def.py)
+LIBRARY umdmxfrm.dll
+EXPORTS
+    GetXformInfo @2 NONAME

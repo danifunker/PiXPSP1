@@ -1,0 +1,4 @@
+; console.lib: what a program imports from Console.dll (made by sdk/tools/lib2def.py)
+LIBRARY Console.dll
+EXPORTS
+    CPlApplet

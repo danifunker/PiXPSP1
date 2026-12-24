@@ -1,0 +1,4 @@
+; webcheck.lib: what a program imports from WebCheck.dll (made by sdk/tools/lib2def.py)
+LIBRARY WebCheck.dll
+EXPORTS
+    XMLScheduleElementToTaskTrigger

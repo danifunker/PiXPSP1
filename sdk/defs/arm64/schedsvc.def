@@ -1,0 +1,4 @@
+; schedsvc.lib: what a program imports from schedsvc.dll (made by sdk/tools/lib2def.py)
+LIBRARY schedsvc.dll
+EXPORTS
+    SchedServiceMain

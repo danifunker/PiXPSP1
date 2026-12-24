@@ -1,0 +1,4 @@
+; kbdinmar.lib: what a program imports from KBDINMAR.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINMAR.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

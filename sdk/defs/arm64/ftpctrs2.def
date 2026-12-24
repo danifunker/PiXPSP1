@@ -1,0 +1,6 @@
+; ftpctrs2.lib: what a program imports from FTPCTRS2.dll (made by sdk/tools/lib2def.py)
+LIBRARY FTPCTRS2.dll
+EXPORTS
+    CloseFtpPerformanceData @3 NONAME
+    CollectFtpPerformanceData @2 NONAME
+    OpenFtpPerformanceData @1 NONAME

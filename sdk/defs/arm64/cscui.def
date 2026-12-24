@@ -1,0 +1,7 @@
+; cscui.lib: what a program imports from CSCUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY CSCUI.dll
+EXPORTS
+    ?CSCUIOptionsPropertySheet@@YAKPEAUHWND__@@@Z
+    CSCUIInitialize
+    CSCUIRemoveFolderFromCache
+    CSCUISetState

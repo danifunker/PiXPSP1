@@ -1,0 +1,4 @@
+; skdll.lib: what a program imports from SKDLL.dll (made by sdk/tools/lib2def.py)
+LIBRARY SKDLL.dll
+EXPORTS
+    SKEY_SystemParametersInfo @2 NONAME

@@ -1,0 +1,4 @@
+; svcpack.lib: what a program imports from SVCPACK.dll (made by sdk/tools/lib2def.py)
+LIBRARY SVCPACK.dll
+EXPORTS
+    SvcPackCallbackRoutine

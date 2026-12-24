@@ -1,0 +1,16 @@
+; kdcsvc.lib: what a program imports from KDCSVC.dll (made by sdk/tools/lib2def.py)
+LIBRARY KDCSVC.dll
+EXPORTS
+    CredentialUpdateFree
+    CredentialUpdateNotify
+    CredentialUpdateRegister
+    InitializeChangeNotify
+    KdcAccountChangeNotification
+    KdcChangePassword
+    KdcFreeMemory
+    KdcGetTicket
+    KdcGetUserPac
+    KdcServiceMain
+    KdcUpdateKrbtgtPassword
+    KdcVerifyPac
+    PasswordChangeNotify

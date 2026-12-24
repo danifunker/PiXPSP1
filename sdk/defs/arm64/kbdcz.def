@@ -1,0 +1,4 @@
+; kbdcz.lib: what a program imports from KBDCZ.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDCZ.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

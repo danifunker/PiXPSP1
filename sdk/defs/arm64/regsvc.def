@@ -1,0 +1,5 @@
+; regsvc.lib: what a program imports from regsvc.dll (made by sdk/tools/lib2def.py)
+LIBRARY regsvc.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

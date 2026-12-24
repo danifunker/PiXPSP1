@@ -1,0 +1,9 @@
+; msobdl.lib: what a program imports from MSOBDL.DLL (made by sdk/tools/lib2def.py)
+LIBRARY MSOBDL.DLL
+EXPORTS
+    DownLoadCancel @7 NONAME
+    DownLoadClose @9 NONAME
+    DownLoadExecute @8 NONAME
+    DownLoadInit @6 NONAME
+    DownLoadProcess @11 NONAME
+    DownLoadSetStatusCallback @10 NONAME

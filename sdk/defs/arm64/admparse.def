@@ -1,0 +1,22 @@
+; admparse.lib: what a program imports from admparse.dll (made by sdk/tools/lib2def.py)
+LIBRARY admparse.dll
+EXPORTS
+    AdmClose
+    AdmFinishedA
+    AdmFinishedW
+    AdmInitA
+    AdmInitW
+    AdmResetA
+    AdmResetW
+    AdmSaveData
+    CheckDuplicateKeysA
+    CheckDuplicateKeysW
+    CreateAdmUiA
+    CreateAdmUiW
+    DllMain @12 NONAME
+    GetAdmCategoriesA
+    GetAdmCategoriesW
+    GetFontInfoA
+    GetFontInfoW
+    IsAdmDirty
+    ResetAdmDirtyFlag

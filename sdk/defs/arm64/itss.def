@@ -1,0 +1,4 @@
+; itss.lib: what a program imports from ITSS.dll (made by sdk/tools/lib2def.py)
+LIBRARY ITSS.dll
+EXPORTS
+    DllMain

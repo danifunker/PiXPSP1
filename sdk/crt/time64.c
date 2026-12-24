@@ -4,20 +4,20 @@
  */
 #include "xpcrt.h"
 
-static int xp_time32(const __int64 *t, long *out)
+static int xp_time32(const __int64 *t, xp_time_t *out)
 {
     if (t == NULL || *t < 0 || *t > 0x7fffffff) {
         *_errno() = XP_EINVAL;
         return 0;
     }
 
-    *out = (long)*t;
+    *out = (xp_time_t)*t;
     return 1;
 }
 
 __int64 __cdecl _time64(__int64 *t)
 {
-    __int64 now = (unsigned long)time(NULL);
+    __int64 now = (__int64)(unsigned __int64)(unsigned long)time(NULL);
 
     if (t != NULL) *t = now;
     return now;
@@ -25,14 +25,14 @@ __int64 __cdecl _time64(__int64 *t)
 
 struct xp_tm * __cdecl _localtime64(const __int64 *t)
 {
-    long t32;
+    xp_time_t t32;
 
     return xp_time32(t, &t32) ? localtime(&t32) : NULL;
 }
 
 struct xp_tm * __cdecl _gmtime64(const __int64 *t)
 {
-    long t32;
+    xp_time_t t32;
 
     return xp_time32(t, &t32) ? gmtime(&t32) : NULL;
 }
@@ -61,14 +61,14 @@ int __cdecl _gmtime64_s(struct xp_tm *tm, const __int64 *t)
 
 __int64 __cdecl _mktime64(struct xp_tm *tm)
 {
-    long r = mktime(tm);
+    xp_time_t r = mktime(tm);
 
     return r == -1 ? -1 : (__int64)(unsigned long)r;
 }
 
 char * __cdecl _ctime64(const __int64 *t)
 {
-    long t32;
+    xp_time_t t32;
 
     return xp_time32(t, &t32) ? ctime(&t32) : NULL;
 }
@@ -124,11 +124,11 @@ int __cdecl _ftime64_s(struct xp_timeb64 *tb)
 }
 
 /* (the names for a program built with _USE_32BIT_TIME_T) */
-long __cdecl _time32(long *t) { return time(t); }
-struct xp_tm * __cdecl _localtime32(const long *t) { return localtime(t); }
-struct xp_tm * __cdecl _gmtime32(const long *t) { return gmtime(t); }
-long __cdecl _mktime32(struct xp_tm *tm) { return mktime(tm); }
-char * __cdecl _ctime32(const long *t) { return ctime(t); }
+long __cdecl _time32(long *t) { long now = (long)time(NULL); if (t != NULL) *t = now; return now; }
+struct xp_tm * __cdecl _localtime32(const long *t) { xp_time_t v = *t; return localtime(&v); }
+struct xp_tm * __cdecl _gmtime32(const long *t) { xp_time_t v = *t; return gmtime(&v); }
+long __cdecl _mktime32(struct xp_tm *tm) { return (long)mktime(tm); }
+char * __cdecl _ctime32(const long *t) { xp_time_t v = *t; return ctime(&v); }
 double __cdecl _difftime32(long a, long b) { return (double)a - (double)b; }
 
 /* file status: struct _stat64i32 (stat, _stat, fstat of the headers) and struct _stat64 */

@@ -1,0 +1,6 @@
+; aclui.lib: what a program imports from ACLUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY ACLUI.dll
+EXPORTS
+    CreateSecurityPage @1 NONAME
+    EditSecurity @2 NONAME
+    IID_ISecurityInformation @16 NONAME

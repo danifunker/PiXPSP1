@@ -1,0 +1,6 @@
+; sens.lib: what a program imports from Sens.dll (made by sdk/tools/lib2def.py)
+LIBRARY Sens.dll
+EXPORTS
+    SensNotifyNetconEvent
+    SensNotifyRasEvent
+    SensNotifyWinlogonEvent

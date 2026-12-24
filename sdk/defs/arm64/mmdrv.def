@@ -1,0 +1,9 @@
+; mmdrv.lib: what a program imports from MMDRV.dll (made by sdk/tools/lib2def.py)
+LIBRARY MMDRV.dll
+EXPORTS
+    DriverProc
+    auxMessage
+    midMessage
+    modMessage
+    widMessage
+    wodMessage

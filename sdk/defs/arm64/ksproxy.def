@@ -1,0 +1,9 @@
+; ksproxy.lib: what a program imports from ksproxy.ax (made by sdk/tools/lib2def.py)
+LIBRARY ksproxy.ax
+EXPORTS
+    KsGetMediaType
+    KsGetMediaTypeCount
+    KsGetMultiplePinFactoryItems
+    KsOpenDefaultDevice
+    KsResolveRequiredAttributes
+    KsSynchronousDeviceControl

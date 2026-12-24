@@ -1,0 +1,6 @@
+; cdmodem.lib: what a program imports from CDMODEM.dll (made by sdk/tools/lib2def.py)
+LIBRARY CDMODEM.dll
+EXPORTS
+    CdClose
+    CdIoControl
+    CdOpen

@@ -1,0 +1,4 @@
+; pchshell.lib: what a program imports from marscore.dll (made by sdk/tools/lib2def.py)
+LIBRARY marscore.dll
+EXPORTS
+    ?MarsThreadProc@@YAJPEAUIMarsHost@@PEAU__MIDL___MIDL_itf_marscore_0000_0001@@@Z @5 NONAME

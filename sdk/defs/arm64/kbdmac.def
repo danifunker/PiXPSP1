@@ -1,0 +1,4 @@
+; kbdmac.lib: what a program imports from KBDMAC.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDMAC.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

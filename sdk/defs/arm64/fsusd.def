@@ -1,0 +1,4 @@
+; fsusd.lib: what a program imports from FSUSD.dll (made by sdk/tools/lib2def.py)
+LIBRARY FSUSD.dll
+EXPORTS
+    DllEntryPoint

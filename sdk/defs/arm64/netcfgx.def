@@ -1,0 +1,17 @@
+; netcfgx.lib: what a program imports from netcfgx.dll (made by sdk/tools/lib2def.py)
+LIBRARY netcfgx.dll
+EXPORTS
+    ??4WLBS_REG_PARAMS@@QEAAAEAU0@$$QEAU0@@Z
+    ??4WLBS_REG_PARAMS@@QEAAAEAU0@AEBU0@@Z
+    HrDiAddComponentToINetCfg
+    LanaCfgFromCommandArgs
+    ModemClassCoInstaller
+    NetCfgDiagFromCommandArgs
+    NetCfgDiagRepairRegistryBindings
+    NetClassInstaller
+    NetPropPageProvider
+    RasAddBindings
+    RasCountBindings
+    RasRemoveBindings
+    SvchostChangeSvchostGroup
+    UpdateLanaConfigUsingAnswerfile

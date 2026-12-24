@@ -1,0 +1,10 @@
+; scarddlg.lib: what a program imports from SCARDDLG.dll (made by sdk/tools/lib2def.py)
+LIBRARY SCARDDLG.dll
+EXPORTS
+    GetOpenCardNameA @1 NONAME
+    GetOpenCardNameW @2 NONAME
+    SCardDlgExtendedError @3 NONAME
+    SCardUIDlgChangePINA @7 NONAME
+    SCardUIDlgGetPINA @6 NONAME
+    SCardUIDlgSelectCardA @4 NONAME
+    SCardUIDlgSelectCardW @5 NONAME

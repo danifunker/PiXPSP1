@@ -1,0 +1,4 @@
+; hidclass.lib: what a program imports from HIDCLASS.SYS (made by sdk/tools/lib2def.py)
+LIBRARY HIDCLASS.SYS
+EXPORTS
+    HidRegisterMinidriver

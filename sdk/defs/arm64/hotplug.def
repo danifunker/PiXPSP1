@@ -1,0 +1,14 @@
+; hotplug.lib: what a program imports from hotplug.DLL (made by sdk/tools/lib2def.py)
+LIBRARY hotplug.DLL
+EXPORTS
+    CPlApplet
+    CreateLocalServerW
+    HotPlugDeviceTree
+    HotPlugDriverBlockedW
+    HotPlugEjectDevice
+    HotPlugEjectVetoedW
+    HotPlugHibernateVetoedW
+    HotPlugRemovalVetoedW
+    HotPlugSafeRemovalNotificationW
+    HotPlugStandbyVetoedW
+    HotPlugWarmEjectVetoedW

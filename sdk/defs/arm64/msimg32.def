@@ -1,0 +1,6 @@
+; msimg32.lib: what a program imports from MSIMG32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSIMG32.dll
+EXPORTS
+    AlphaBlend
+    GradientFill
+    TransparentBlt

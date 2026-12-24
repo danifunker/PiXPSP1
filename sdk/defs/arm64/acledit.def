@@ -1,0 +1,11 @@
+; acledit.lib: what a program imports from ACLEDIT.dll (made by sdk/tools/lib2def.py)
+LIBRARY ACLEDIT.dll
+EXPORTS
+    DllMain
+    EditAuditInfo
+    EditOwnerInfo
+    EditPermissionInfo
+    FMExtensionProcW
+    SedDiscretionaryAclEditor
+    SedSystemAclEditor
+    SedTakeOwnership

@@ -1,0 +1,90 @@
+; wamreg.lib: what a program imports from wamreg.DLL (made by sdk/tools/lib2def.py)
+LIBRARY wamreg.DLL
+EXPORTS
+    ??0BUFFER@@QEAA@I@Z
+    ??0BUFFER@@QEAA@PEAEI@Z
+    ??0BUFFER_CHAIN@@QEAA@XZ
+    ??0BUFFER_CHAIN_ITEM@@QEAA@I@Z
+    ??0MULTISZ@@QEAA@AEBV0@@Z
+    ??0MULTISZ@@QEAA@PEAGK@Z
+    ??0MULTISZ@@QEAA@PEBG@Z
+    ??0MULTISZ@@QEAA@XZ
+    ??0STRU@@AEAA@AEBV0@@Z
+    ??0STRU@@AEAA@PEAG@Z
+    ??0STRU@@AEAA@PEBG@Z
+    ??0STRU@@QEAA@PEAGK@Z
+    ??0STRU@@QEAA@XZ
+    ??1BUFFER@@QEAA@XZ
+    ??1BUFFER_CHAIN@@QEAA@XZ
+    ??1BUFFER_CHAIN_ITEM@@QEAA@XZ
+    ??1MULTISZ@@QEAA@XZ
+    ??1STRU@@QEAA@XZ
+    ??4BUFFER@@QEAAAEAV0@AEBV0@@Z
+    ??4BUFFER_CHAIN@@QEAAAEAV0@AEBV0@@Z
+    ??4BUFFER_CHAIN_ITEM@@QEAAAEAV0@AEBV0@@Z
+    ??4MULTISZ@@QEAAAEAV0@AEBV0@@Z
+    ??4STRU@@AEAAAEAV0@AEBV0@@Z
+    ??_FBUFFER@@QEAAXXZ
+    ??_FBUFFER_CHAIN_ITEM@@QEAAXXZ
+    ?Append@MULTISZ@@QEAAHAEAVSTRU@@@Z
+    ?Append@MULTISZ@@QEAAHPEBG@Z
+    ?Append@MULTISZ@@QEAAHPEBGK@Z
+    ?Append@STRU@@QEAAJAEBV1@@Z
+    ?Append@STRU@@QEAAJPEBG@Z
+    ?Append@STRU@@QEAAJPEBGK@Z
+    ?AppendA@STRU@@QEAAJPEBD@Z
+    ?Clone@MULTISZ@@QEBAHPEAV1@@Z
+    ?Copy@MULTISZ@@QEAAHAEBV1@@Z
+    ?Copy@MULTISZ@@QEAAHPEBGK@Z
+    ?Copy@STRU@@QEAAJAEBV1@@Z
+    ?Copy@STRU@@QEAAJPEBG@Z
+    ?Copy@STRU@@QEAAJPEBGK@Z
+    ?CopyA@STRU@@QEAAJPEBD@Z
+    ?CopyA@STRU@@QEAAJPEBDK@Z
+    ?CreateCOMPlusApplication@@YAJPEBG00PEAH@Z
+    ?CreateIISPackage@@YAJXZ
+    ?DeleteIISPackage@@YAJXZ
+    ?Equals@STRU@@QEBAHAEBV1@@Z
+    ?Equals@STRU@@QEBAHPEBG@Z
+    ?EqualsNoCase@STRU@@QEBAHAEBV1@@Z
+    ?EqualsNoCase@STRU@@QEBAHPEBG@Z
+    ?FindString@MULTISZ@@QEAAHAEAVSTRU@@@Z
+    ?First@MULTISZ@@QEBAPEBGXZ
+    ?InstallWam@@YAJPEAUHINSTANCE__@@@Z
+    ?IsDynAlloced@BUFFER@@AEBAHXZ
+    ?IsEmpty@MULTISZ@@QEBAHXZ
+    ?IsEmpty@STRU@@QEBAHXZ
+    ?IsValid@BUFFER@@QEBAHXZ
+    ?IsValid@MULTISZ@@QEBAHXZ
+    ?Next@MULTISZ@@QEBAPEBGPEBG@Z
+    ?QueryBuffer@STRU@@QEAAPEAVBUFFER@@XZ
+    ?QueryCB@MULTISZ@@QEBAIXZ
+    ?QueryCB@STRU@@QEBAIXZ
+    ?QueryCCH@MULTISZ@@QEBAIXZ
+    ?QueryCCH@STRU@@QEBAIXZ
+    ?QueryPtr@BUFFER@@QEBAPEAXXZ
+    ?QuerySize@BUFFER@@QEBAIXZ
+    ?QueryStr@MULTISZ@@QEBAPEAGXZ
+    ?QueryStr@STRU@@QEAAPEAGXZ
+    ?QueryStr@STRU@@QEBAPEBGXZ
+    ?QueryStrA@MULTISZ@@QEBAPEAGXZ
+    ?QueryStringCount@MULTISZ@@QEBAKXZ
+    ?QueryUsed@BUFFER_CHAIN_ITEM@@QEBAKXZ
+    ?RecalcLen@MULTISZ@@QEAAXXZ
+    ?Reset@MULTISZ@@QEAAXXZ
+    ?Reset@STRU@@QEAAXXZ
+    ?Resize@BUFFER@@QEAAHI@Z
+    ?Resize@BUFFER@@QEAAHII@Z
+    ?SetLen@STRU@@QEAAHK@Z
+    ?SetUsed@BUFFER_CHAIN_ITEM@@QEAAXK@Z
+    ?SetValid@BUFFER@@QEAAXH@Z
+    ?SyncWithBuffer@STRU@@QEAAXXZ
+    ?UnInstallWam@@YAJPEAUHINSTANCE__@@@Z
+    ?WamReg_RegisterSinkNotify@@YAJP6AJPEBDKPEAK@Z@Z
+    ?WamReg_UnRegisterSinkNotify@@YAJXZ
+    CreateIISPackage @5 NONAME
+    DeleteIISPackage @6 NONAME
+    InstallWam @9 NONAME
+    UnInstallWam @10 NONAME
+    WamReg_RegisterSinkNotify @7 NONAME
+    WamReg_UnRegisterSinkNotify @8 NONAME

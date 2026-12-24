@@ -1,0 +1,8 @@
+; iaspolcy.lib: what a program imports from iaspolcy.dll (made by sdk/tools/lib2def.py)
+LIBRARY iaspolcy.dll
+EXPORTS
+    IASAttributeAddRef
+    IASAttributeAlloc
+    IASAttributeAnsiAlloc
+    IASAttributeRelease
+    IASAttributeUnicodeAlloc

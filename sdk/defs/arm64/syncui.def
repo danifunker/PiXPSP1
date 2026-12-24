@@ -1,0 +1,7 @@
+; syncui.lib: what a program imports from SYNCUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY SYNCUI.dll
+EXPORTS
+    Briefcase_Create @4 NONAME
+    Briefcase_CreateA @7 NONAME
+    Briefcase_CreateW @6 NONAME
+    Briefcase_Intro @5 NONAME

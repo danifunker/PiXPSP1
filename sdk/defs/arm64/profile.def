@@ -1,0 +1,7 @@
+; profile.lib: what a program imports from Profile.dll (made by sdk/tools/lib2def.py)
+LIBRARY Profile.dll
+EXPORTS
+    CPlApplet
+    DllInitialize
+    NamesDlgProc
+    ProfileDlgProc

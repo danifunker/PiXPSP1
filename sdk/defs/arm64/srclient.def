@@ -1,0 +1,26 @@
+; srclient.lib: what a program imports from SRCLIENT.dll (made by sdk/tools/lib2def.py)
+LIBRARY SRCLIENT.dll
+EXPORTS
+    CreateFirstRunRp
+    CreateSnapshot
+    DisableFIFO
+    DisableSR
+    EnableFIFO
+    EnableSR
+    EnableSREx
+    ResetSR
+    RestoreSnapshot
+    SRCompress
+    SRFifo
+    SRFreeze
+    SRNotify
+    SRPrintState
+    SRRegisterSnapshotCallback
+    SRRemoveRestorePoint
+    SRSetRestorePointA
+    SRSetRestorePointW
+    SRSwitchLog
+    SRUnregisterSnapshotCallback
+    SRUpdateDSSize
+    SRUpdateMonitoredListA
+    SRUpdateMonitoredListW

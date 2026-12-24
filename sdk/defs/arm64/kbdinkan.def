@@ -1,0 +1,4 @@
+; kbdinkan.lib: what a program imports from KBDINKAN.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINKAN.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

@@ -1,0 +1,4 @@
+; pjlmon.lib: what a program imports from PJLMON.dll (made by sdk/tools/lib2def.py)
+LIBRARY PJLMON.dll
+EXPORTS
+    InitializePrintMonitor

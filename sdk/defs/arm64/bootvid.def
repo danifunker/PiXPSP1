@@ -1,0 +1,14 @@
+; bootvid.lib: what a program imports from BOOTVID.dll (made by sdk/tools/lib2def.py)
+LIBRARY BOOTVID.dll
+EXPORTS
+    VidBitBlt
+    VidBufferToScreenBlt
+    VidCleanUp
+    VidDisplayString
+    VidDisplayStringXY
+    VidInitialize
+    VidResetDisplay
+    VidScreenToBufferBlt
+    VidSetScrollRegion
+    VidSetTextColor
+    VidSolidColorFill

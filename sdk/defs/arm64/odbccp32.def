@@ -1,0 +1,4 @@
+; odbccp32.lib: what a program imports from ODBCCP32.CPL (made by sdk/tools/lib2def.py)
+LIBRARY ODBCCP32.CPL
+EXPORTS
+    CPlApplet @101 NONAME

@@ -1,0 +1,138 @@
+; certclip.lib: what a program imports from certcli.dll (made by sdk/tools/lib2def.py)
+LIBRARY certcli.dll
+EXPORTS
+    ?CSPrintAssert@@YAXPEBD0K0@Z @201 NONAME
+    ?CSPrintError@@YAXPEBDPEBG0KJJ@Z @202 NONAME
+    ?DbgIsSSActive@@YAHK@Z @205 NONAME
+    ?DbgLogStringInit@@YAXP6AXPEBD@Z@Z @242 NONAME
+    ?DbgPrintfInit@@YAXPEBD@Z @204 NONAME
+    ?DecodeFileW@@YAJPEBGPEAPEAEPEAKK@Z @223 NONAME
+    ?EncodeToFileW@@YAJPEBGPEBEKK@Z @225 NONAME
+    ?ObsoleteBase64DecodeA@@YAJPEBDKPEAEPEAK@Z @232 NONAME
+    ?ObsoleteBase64DecodeW@@YAJPEBGKPEAEPEAK@Z @233 NONAME
+    ?ObsoleteBase64EncodeA@@YAJPEBEKPEADPEAK@Z @234 NONAME
+    ?ObsoleteBase64EncodeW@@YAJPEBEKPEAGPEAK@Z @235 NONAME
+    ?ObsoleteDecodeCertA@@YAJPEBDKKPEAPEAEPEAK@Z @226 NONAME
+    ?ObsoleteDecodeCertW@@YAJPEBDKKPEAPEAEPEAK@Z @227 NONAME
+    ?ObsoleteDecodeFileA@@YAJPEBDPEAPEAEPEAKK@Z @222 NONAME
+    ?ObsoleteEncodeCertA@@YAJPEBEKKPEAPEADPEAK@Z @228 NONAME
+    ?ObsoleteEncodeCertW@@YAJPEBEKKPEAPEAGPEAK@Z @229 NONAME
+    ?ObsoleteEncodeToFileA@@YAJPEBDPEBEKK@Z @224 NONAME
+    ?ObsoleteHexDecodeA@@YAJPEBDKKPEAEPEAK@Z @236 NONAME
+    ?ObsoleteHexDecodeW@@YAJPEBGKKPEAEPEAK@Z @237 NONAME
+    ?ObsoleteHexEncodeA@@YAJPEBEKKPEADPEAK@Z @238 NONAME
+    ?ObsoleteHexEncodeW@@YAJPEBEKKPEAGPEAK@Z @239 NONAME
+    ?ObsoleteMultiByteIntegerToBstr@@YAJHKPEBEPEAPEAG@Z @244 NONAME
+    ?ObsoleteMultiByteIntegerToWszBuf@@YAJHKPEBEPEAKPEAG@Z @243 NONAME
+    ?ObsoleteSizeBase64HeaderA@@YAKPEBDKHPEAK@Z @230 NONAME
+    ?ObsoleteSizeBase64HeaderW@@YAKPEBGKHPEAK@Z @231 NONAME
+    ?WszToMultiByteInteger@@YAJHPEBGPEAKPEAPEAE@Z @246 NONAME
+    ?WszToMultiByteIntegerBuf@@YAJHPEBGPEAKPEAE@Z @245 NONAME
+    ?myAddShare@@YAJPEBG00HPEAH@Z @240 NONAME
+    ?myCAPropGetDisplayName@@YAJJPEAPEBG@Z @249 NONAME
+    ?myCAPropInfoLookup@@YAJPEBU_CAPROP@@JJPEAPEBU1@@Z @251 NONAME
+    ?myCAPropInfoUnmarshal@@YAJPEAU_CAPROP@@JK@Z @250 NONAME
+    ?myCryptBinaryToString@@YAJPEBEKKPEAPEAG@Z @254 NONAME
+    ?myCryptBinaryToStringA@@YAJPEBEKKPEAPEAD@Z @255 NONAME
+    ?myCryptStringToBinary@@YAJPEBGKKPEAPEAEPEAK22@Z @256 NONAME
+    ?myCryptStringToBinaryA@@YAJPEBDKKPEAPEAEPEAK22@Z @257 NONAME
+    ?myDoesDSExist@@YAJH@Z @209 NONAME
+    ?myFreeColumnDisplayNames@@YAXXZ @213 NONAME
+    ?myGetColumnDisplayName@@YAJPEBGPEAPEBG@Z @211 NONAME
+    ?myGetColumnName@@YAJKHPEAPEBG@Z @212 NONAME
+    ?myGetConfigFromPicker@@YAJPEAUHWND__@@PEBG11HHPEAKPEAPEBU_CRYPTUI_CA_CONTEXT@@@Z @210 NONAME
+    ?myGetErrorMessageText1@@YAPEBGJHPEBG@Z @247 NONAME
+    ?myGetErrorMessageText@@YAPEBGJH@Z @207 NONAME
+    ?myGetErrorMessageTextEx@@YAPEBGJHPEBQEBG@Z @248 NONAME
+    ?myHExceptionCode@@YAJPEBU_EXCEPTION_POINTERS@@@Z @216 NONAME
+    ?myHExceptionCodePrint@@YAJPEBU_EXCEPTION_POINTERS@@PEBDKK@Z @260 NONAME
+    ?myHResultToString@@YAPEBGPEAGJ@Z @206 NONAME
+    ?myHResultToStringRaw@@YAPEBGPEAGJ@Z @208 NONAME
+    ?myIsDelayLoadHResult@@YAHJ@Z @215 NONAME
+    ?myJetHResult@@YAJJ@Z @217 NONAME
+    ?myLogExceptionInit@@YAXP6AXJPEBU_EXCEPTION_POINTERS@@PEBDKK@Z@Z @259 NONAME
+    ?myModifyVirtualRootsAndFileShares@@YAJKW4ENUM_CATYPES@@HKPEAK1@Z @218 NONAME
+    ?myOIDHashOIDToString@@YAJPEBGPEAPEAG@Z @258 NONAME
+    ?myRobustLdapBind@@YAJPEAPEAUldap@@H@Z @214 NONAME
+    ?myRobustLdapBindEx@@YAJHHKPEBGPEAPEAUldap@@PEAPEAG@Z @252 NONAME
+    CAAccessCheck
+    CAAccessCheckEx
+    CAAddCACertificateType
+    CACertTypeAccessCheck
+    CACertTypeAccessCheckEx
+    CACertTypeGetSecurity
+    CACertTypeQuery
+    CACertTypeRegisterQuery
+    CACertTypeSetSecurity
+    CACertTypeUnregisterQuery
+    CACloneCertType
+    CACloseCA
+    CACloseCertType
+    CACountCAs
+    CACountCertTypes
+    CACreateAutoEnrollmentObjectEx
+    CACreateCertType
+    CACreateLocalAutoEnrollmentObject
+    CACreateNewCA
+    CADeleteCA
+    CADeleteCertType
+    CADeleteLocalAutoEnrollmentObject
+    CAEnumCertTypes
+    CAEnumCertTypesEx
+    CAEnumCertTypesForCA
+    CAEnumCertTypesForCAEx
+    CAEnumFirstCA
+    CAEnumNextCA
+    CAEnumNextCertType
+    CAFindByCertType
+    CAFindByIssuerDN
+    CAFindByName
+    CAFindCertTypeByName
+    CAFreeCAProperty
+    CAFreeCertTypeExtensions
+    CAFreeCertTypeProperty
+    CAGetCACertificate
+    CAGetCAExpiration
+    CAGetCAFlags
+    CAGetCAProperty
+    CAGetCASecurity
+    CAGetCertTypeExpiration
+    CAGetCertTypeExtensions
+    CAGetCertTypeExtensionsEx
+    CAGetCertTypeFlags
+    CAGetCertTypeFlagsEx
+    CAGetCertTypeKeySpec
+    CAGetCertTypeProperty
+    CAGetCertTypePropertyEx
+    CAGetDN
+    CAInstallDefaultCertType
+    CAIsCertTypeCurrent
+    CAOIDAdd
+    CAOIDCreateNew
+    CAOIDDelete
+    CAOIDFreeLdapURL
+    CAOIDFreeProperty
+    CAOIDGetLdapURL
+    CAOIDGetProperty
+    CAOIDSetProperty
+    CARemoveCACertificateType
+    CASetCACertificate
+    CASetCAExpiration
+    CASetCAFlags
+    CASetCAProperty
+    CASetCASecurity
+    CASetCertTypeExpiration
+    CASetCertTypeExtension
+    CASetCertTypeFlags
+    CASetCertTypeFlagsEx
+    CASetCertTypeKeySpec
+    CASetCertTypeProperty
+    CASetCertTypePropertyEx
+    CAUpdateCA
+    CAUpdateCertType
+    CertServerFreeMemory @221 NONAME
+    CertServerRetrievePending @220 NONAME
+    CertServerSubmitRequest @219 NONAME
+    CertificateInterfaceInit @241 NONAME
+    DbgPrintf @203 NONAME
+    caTranslateFileTimePeriodToPeriodUnits @253 NONAME

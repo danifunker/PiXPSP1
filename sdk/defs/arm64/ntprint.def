@@ -1,0 +1,44 @@
+; ntprint.lib: what a program imports from NTPRINT.dll (made by sdk/tools/lib2def.py)
+LIBRARY NTPRINT.dll
+EXPORTS
+    ClassInstall32
+    NtPrintUpgradePrinters @1 NONAME
+    PSetupAssociateICMProfiles
+    PSetupBuildDriversFromPath
+    PSetupCreateDrvSetupPage
+    PSetupCreateMonitorInfo
+    PSetupCreatePrinterDeviceInfoList
+    PSetupDestroyDriverInfo3
+    PSetupDestroyMonitorInfo
+    PSetupDestroyPrinterDeviceInfoList
+    PSetupDestroySelectedDriverInfo
+    PSetupDriverInfoFromName
+    PSetupEnumMonitor
+    PSetupFindMappedDriver
+    PSetupFreeDrvField
+    PSetupFreeMem
+    PSetupGetDriverInfForPrinter
+    PSetupGetDriverInfo3
+    PSetupGetLocalDataField
+    PSetupGetPathToSearch
+    PSetupGetSelectedDriverInfo
+    PSetupInstallICMProfiles
+    PSetupInstallInboxDriverSilently
+    PSetupInstallMonitor
+    PSetupInstallPrinterDriver
+    PSetupInstallPrinterDriverFromTheWeb
+    PSetupIsCompatibleDriver
+    PSetupIsDriverInstalled
+    PSetupIsOemDriver
+    PSetupIsTheDriverFoundInInfInstalled
+    PSetupKillBadUserConnections
+    PSetupPreSelectDriver
+    PSetupProcessPrinterAdded
+    PSetupRefreshDriverList
+    PSetupSelectDeviceButtons
+    PSetupSelectDriver
+    PSetupSetSelectDevTitleAndInstructions
+    PSetupShowBlockedDriverUI
+    PSetupThisPlatform
+    PSetupUpgradeClusterDriversW
+    ServerInstallW

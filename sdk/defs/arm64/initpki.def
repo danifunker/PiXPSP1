@@ -1,0 +1,4 @@
+; initpki.lib: what a program imports from INITPKI.dll (made by sdk/tools/lib2def.py)
+LIBRARY INITPKI.dll
+EXPORTS
+    InitializePKI

@@ -1,0 +1,6 @@
+; cfgbkend.lib: what a program imports from CfgBkEnd.DLL (made by sdk/tools/lib2def.py)
+LIBRARY CfgBkEnd.DLL
+EXPORTS
+    CLSID_CfgComp DATA
+    IID_ICfgComp DATA
+    IID_ISettingsComp DATA

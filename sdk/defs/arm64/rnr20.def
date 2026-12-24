@@ -1,0 +1,4 @@
+; rnr20.lib: what a program imports from RNR20.dll (made by sdk/tools/lib2def.py)
+LIBRARY RNR20.dll
+EXPORTS
+    NSPStartup

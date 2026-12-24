@@ -1,0 +1,23 @@
+; stream.lib: what a program imports from STREAM.SYS (made by sdk/tools/lib2def.py)
+LIBRARY STREAM.SYS
+EXPORTS
+    StreamClassAbortOutstandingRequests
+    StreamClassCallAtNewPriority
+    StreamClassCompleteRequestAndMarkQueueReady
+    StreamClassDebugAssert
+    StreamClassDebugPrint
+    StreamClassDeviceNotification
+    StreamClassFilterReenumerateStreams
+    StreamClassGetDmaBuffer
+    StreamClassGetNextEvent
+    StreamClassGetPhysicalAddress
+    StreamClassLogError
+    StreamClassPnPAddDeviceWorker
+    StreamClassQueryMasterClock
+    StreamClassQueryMasterClockSync
+    StreamClassReadWriteConfig
+    StreamClassReenumerateStreams
+    StreamClassRegisterAdapter
+    StreamClassRegisterFilterWithNoKSPins
+    StreamClassScheduleTimer
+    StreamClassStreamNotification

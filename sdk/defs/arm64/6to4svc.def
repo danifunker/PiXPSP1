@@ -1,0 +1,4 @@
+; 6to4svc.lib: what a program imports from 6to4Svc.dll (made by sdk/tools/lib2def.py)
+LIBRARY 6to4Svc.dll
+EXPORTS
+    ServiceMain

@@ -1,0 +1,12 @@
+; iashlpr.lib: what a program imports from iashlpr.dll (made by sdk/tools/lib2def.py)
+LIBRARY iashlpr.dll
+EXPORTS
+    AllocateAttributes
+    ConfigureIas
+    DoRequest
+    FreeAttributes
+    InitializeIas
+    MemAllocIas
+    MemFreeIas
+    MemReallocIas
+    ShutdownIas

@@ -1,0 +1,9 @@
+; es.lib: what a program imports from ES.dll (made by sdk/tools/lib2def.py)
+LIBRARY ES.dll
+EXPORTS
+    LCEControlServer @9 NONAME
+    NotifyLogoffUser @6 NONAME
+    NotifyLogonUser @7 NONAME
+    RegisterTheEventServiceAfterSetup @11 NONAME
+    RegisterTheEventServiceDuringSetup @10 NONAME
+    ServiceMain @8 NONAME

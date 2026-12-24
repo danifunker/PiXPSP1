@@ -1,0 +1,12 @@
+; netman.lib: what a program imports from netman.dll (made by sdk/tools/lib2def.py)
+LIBRARY netman.dll
+EXPORTS
+    GetClientAdvises
+    HrGetPnpDeviceStatus
+    HrLanConnectionNameFromGuidOrPath
+    HrPnpInstanceIdFromGuid
+    HrQueryLanMediaState
+    HrRasConnectionNameFromGuid
+    NetManDiagFromCommandArgs
+    ProcessQueue
+    RasEventNotify

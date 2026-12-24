@@ -1,0 +1,10 @@
+; winstrm.lib: what a program imports from WINSTRM.dll (made by sdk/tools/lib2def.py)
+LIBRARY WINSTRM.dll
+EXPORTS
+    OpenStream
+    getmsg
+    poll
+    putmsg
+    s_ioctl
+    s_open
+    s_perror

@@ -1,0 +1,24 @@
+; traffic.lib: what a program imports from TRAFFIC.dll (made by sdk/tools/lib2def.py)
+LIBRARY TRAFFIC.dll
+EXPORTS
+    TcAddClassMap
+    TcAddFilter
+    TcAddFlow
+    TcCloseInterface
+    TcDeleteFilter
+    TcDeleteFlow
+    TcDeregisterClient
+    TcEnumerateFlows
+    TcEnumerateInterfaces
+    TcGetFlowNameA
+    TcGetFlowNameW
+    TcModifyFlow
+    TcOpenInterfaceA
+    TcOpenInterfaceW
+    TcQueryFlowA
+    TcQueryFlowW
+    TcQueryInterface
+    TcRegisterClient
+    TcSetFlowA
+    TcSetFlowW
+    TcSetInterface

@@ -1,0 +1,5 @@
+; joy.lib: what a program imports from JOY.dll (made by sdk/tools/lib2def.py)
+LIBRARY JOY.dll
+EXPORTS
+    CPlApplet @1 NONAME
+    ShowJoyCPL @2 NONAME

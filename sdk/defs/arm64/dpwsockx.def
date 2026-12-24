@@ -1,0 +1,6 @@
+; dpwsockx.lib: what a program imports from DPWSOCKX.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPWSOCKX.dll
+EXPORTS
+    DPWS_BuildIPMessageHeader @4 NONAME
+    DPWS_GetEnumPort @3 NONAME
+    SPInit @1 NONAME

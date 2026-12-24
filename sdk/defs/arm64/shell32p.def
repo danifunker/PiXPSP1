@@ -1,0 +1,468 @@
+; shell32p.lib: what a program imports from SHELL32.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHELL32.dll
+EXPORTS
+    Activate_RunDLL
+    AddCommasW @203 NONAME
+    AppCompat_RunDLLW
+    ArrangeWindows @184 NONAME
+    CDefFolderMenu_Create @700 NONAME
+    CDefFolderMenu_Create2 @701 NONAME
+    CDefFolderMenu_MergeMenu @702 NONAME
+    CIDLData_CreateFromIDArray @83 NONAME
+    CallCPLEntry16 @166 NONAME
+    CheckDiskSpace @733 NONAME
+    CheckEscapesA
+    CheckEscapesW
+    CheckStagingArea @753 NONAME
+    CheckWinIniForAssocs @711 NONAME
+    CommandLineToArgvW
+    Control_FillCache_RunDLL
+    Control_FillCache_RunDLLA
+    Control_FillCache_RunDLLW
+    Control_RunDLL
+    Control_RunDLLA
+    Control_RunDLLAsUserW
+    Control_RunDLLW
+    CopyStreamUI @726 NONAME
+    Create_IEnumUICommand @744 NONAME
+    Create_IUIElement @745 NONAME
+    DAD_AutoScroll @129 NONAME
+    DAD_DragEnter @130 NONAME
+    DAD_DragEnterEx @131 NONAME
+    DAD_DragEnterEx2 @22 NONAME
+    DAD_DragLeave @132 NONAME
+    DAD_DragMove @134 NONAME
+    DAD_SetDragImage @136 NONAME
+    DAD_SetDragImageFromListView @177 NONAME
+    DAD_ShowDragImage @137 NONAME
+    DDECreatePostNotify @82 NONAME
+    DDEHandleViewFolderNotify @202 NONAME
+    DeleteFileThumbnail @756 NONAME
+    DisconnectWindowsDialog @254 NONAME
+    DllCanUnloadNow
+    DllGetClassObject
+    DllGetVersion
+    DllInstall
+    DllRegisterServer
+    DllUnregisterServer
+    DoEnvironmentSubstA
+    DoEnvironmentSubstW
+    DragAcceptFiles
+    DragFinish
+    DragQueryFile
+    DragQueryFileA
+    DragQueryFileAorW
+    DragQueryFileW
+    DragQueryInfo @76 NONAME
+    DragQueryPoint
+    DriveType @64 NONAME
+    DuplicateIcon
+    ExitWindowsDialog @60 NONAME
+    ExtractAssociatedIconA
+    ExtractAssociatedIconExA
+    ExtractAssociatedIconExW
+    ExtractAssociatedIconW
+    ExtractIconA
+    ExtractIconEx
+    ExtractIconExA
+    ExtractIconExW
+    ExtractIconResInfoA
+    ExtractIconResInfoW
+    ExtractIconW
+    ExtractVersionResource16W
+    FileIconInit @660 NONAME
+    FindExeDlgProc
+    FindExecutableA
+    FindExecutableW
+    FirstUserLogon @230 NONAME
+    FreeIconList
+    GUIDFromStringA @703 NONAME
+    GUIDFromStringW @704 NONAME
+    GetFileDescriptor @725 NONAME
+    GetFileNameFromBrowse @63 NONAME
+    ILAppendID @154 NONAME
+    ILClone @18 NONAME
+    ILCloneFirst @19 NONAME
+    ILCombine @25 NONAME
+    ILCreateFromPath @157 NONAME
+    ILCreateFromPathA @189 NONAME
+    ILCreateFromPathW @190 NONAME
+    ILFindChild @24 NONAME
+    ILFindLastID @16 NONAME
+    ILFree @155 NONAME
+    ILGetDisplayName @15 NONAME
+    ILGetDisplayNameEx @186 NONAME
+    ILGetNext @153 NONAME
+    ILGetPseudoNameW @187 NONAME
+    ILGetSize @152 NONAME
+    ILGlobalClone @20 NONAME
+    ILGlobalFree @156 NONAME
+    ILIsEqual @21 NONAME
+    ILIsParent @23 NONAME
+    ILLoadFromStream @26 NONAME
+    ILRemoveLastID @17 NONAME
+    ILSaveToStream @27 NONAME
+    Int64ToString @209 NONAME
+    InternalExtractIconListA
+    InternalExtractIconListW
+    InvalidateDriveType @65 NONAME
+    IsLFNDrive @119 NONAME
+    IsLFNDriveA @41 NONAME
+    IsLFNDriveW @42 NONAME
+    IsNetDrive @66 NONAME
+    IsSuspendAllowed @53 NONAME
+    IsUserAnAdmin @680 NONAME
+    LargeIntegerToString @210 NONAME
+    LinkWindow_RegisterClass @258 NONAME
+    LinkWindow_UnregisterClass @259 NONAME
+    LogoffWindowsDialog @54 NONAME
+    MakeShellURLFromPathA @720 NONAME
+    MakeShellURLFromPathW @721 NONAME
+    NTSHChangeNotifyDeregister @641 NONAME
+    NTSHChangeNotifyRegister @640 NONAME
+    OldReadCabinetState @651 NONAME
+    OleStrToStrN @78 NONAME
+    OpenAs_RunDLL
+    OpenAs_RunDLLA
+    OpenAs_RunDLLW
+    OpenRegStream @85 NONAME
+    Options_RunDLL
+    Options_RunDLLA
+    Options_RunDLLW
+    ParseField @58 NONAME
+    PathAddBackslash @32 NONAME
+    PathAppend @36 NONAME
+    PathBuildRoot @30 NONAME
+    PathCleanupSpec @171 NONAME
+    PathCombine @37 NONAME
+    PathFileExists @45 NONAME
+    PathFindExtension @31 NONAME
+    PathFindFileName @34 NONAME
+    PathFindOnPath @145 NONAME
+    PathGetArgs @52 NONAME
+    PathGetDriveNumber @57 NONAME
+    PathGetExtension @158 NONAME
+    PathGetShortPath @92 NONAME
+    PathIsDirectory @159 NONAME
+    PathIsEqualOrSubFolder @755 NONAME
+    PathIsExe @43 NONAME
+    PathIsRelative @40 NONAME
+    PathIsRoot @29 NONAME
+    PathIsSameRoot @650 NONAME
+    PathIsSlowA @240 NONAME
+    PathIsSlowW @239 NONAME
+    PathIsTemporaryA @713 NONAME
+    PathIsTemporaryW @714 NONAME
+    PathIsUNC @39 NONAME
+    PathIsURL @252 NONAME
+    PathMakeUniqueName @47 NONAME
+    PathMatchSpec @46 NONAME
+    PathParseIconLocation @249 NONAME
+    PathProcessCommand @653 NONAME
+    PathQualify @49 NONAME
+    PathQuoteSpaces @55 NONAME
+    PathRemoveArgs @251 NONAME
+    PathRemoveBlanks @33 NONAME
+    PathRemoveExtension @250 NONAME
+    PathRemoveFileSpec @35 NONAME
+    PathResolve @51 NONAME
+    PathSetDlgItemPath @48 NONAME
+    PathStripPath @38 NONAME
+    PathStripToRoot @50 NONAME
+    PathUnquoteSpaces @56 NONAME
+    PathYetAnotherMakeUniqueName @75 NONAME
+    PickIconDlg @62 NONAME
+    PifMgr_CloseProperties @13 NONAME
+    PifMgr_GetProperties @10 NONAME
+    PifMgr_OpenProperties @9 NONAME
+    PifMgr_SetProperties @11 NONAME
+    Printer_AddPrinterPropPages @212 NONAME
+    Printer_LoadIconsW @205 NONAME
+    PrintersGetCommand_RunDLL
+    PrintersGetCommand_RunDLLA
+    PrintersGetCommand_RunDLLW
+    Printers_GetPidl @211 NONAME
+    Printers_RegisterWindowW @213 NONAME
+    Printers_UnregisterWindow @214 NONAME
+    RLBuildListOfPaths @146 NONAME
+    ReadCabinetState @654 NONAME
+    RealDriveType @524 NONAME
+    RealDriveTypeFlags @525 NONAME
+    RealShellExecuteA
+    RealShellExecuteExA
+    RealShellExecuteExW
+    RealShellExecuteW
+    RegenerateUserEnvironment
+    RegisterShellHook @181 NONAME
+    RestartDialog @59 NONAME
+    RestartDialogEx @730 NONAME
+    RunDll_CallEntry16 @122 NONAME
+    RunFileDlg @61 NONAME
+    SHAbortInvokeCommand @198 NONAME
+    SHAddFromPropSheetExtArray @167 NONAME
+    SHAddToRecentDocs
+    SHAlloc @196 NONAME
+    SHAllocShared @520 NONAME
+    SHAppBarMessage
+    SHBindToParent
+    SHBrowseForFolder
+    SHBrowseForFolderA
+    SHBrowseForFolderW
+    SHCLSIDFromString @147 NONAME
+    SHChangeNotification_Lock @644 NONAME
+    SHChangeNotification_Unlock @645 NONAME
+    SHChangeNotify
+    SHChangeNotifyDeregister @4 NONAME
+    SHChangeNotifyReceive @643 NONAME
+    SHChangeNotifyRegister @2 NONAME
+    SHChangeNotifySuspendResume
+    SHChangeNotifyUpdateEntryList @5 NONAME
+    SHChangeRegistrationReceive @646 NONAME
+    SHCloneSpecialIDList @89 NONAME
+    SHCoCreateInstance @102 NONAME
+    SHCopyMonikerToTemp @712 NONAME
+    SHCreateDefClassObject @70 NONAME
+    SHCreateDesktop @200 NONAME
+    SHCreateDirectory @165 NONAME
+    SHCreateDirectoryExA
+    SHCreateDirectoryExW
+    SHCreateFileDataObject @740 NONAME
+    SHCreateFileExtractIconW @743 NONAME
+    SHCreateInstance @722 NONAME
+    SHCreateLinks @172 NONAME
+    SHCreateLocalServerRunDll
+    SHCreateProcessAsUserW
+    SHCreatePropSheetExtArray @168 NONAME
+    SHCreatePropSheetExtArrayEx @194 NONAME
+    SHCreatePropertyBag @715 NONAME
+    SHCreateQueryCancelAutoPlayMoniker
+    SHCreateSessionKey @723 NONAME
+    SHCreateShellFolderView @256 NONAME
+    SHCreateShellFolderViewEx @174 NONAME
+    SHCreateShellItem
+    SHCreateStdEnumFmtEtc @74 NONAME
+    SHDefExtractIconA @3 NONAME
+    SHDefExtractIconW @6 NONAME
+    SHDesktopMessageLoop @201 NONAME
+    SHDestroyPropSheetExtArray @169 NONAME
+    SHDllGetClassObject @128 NONAME
+    SHDoDragDrop @88 NONAME
+    SHEmptyRecycleBinA
+    SHEmptyRecycleBinW
+    SHEnableServiceObject
+    SHEnumerateUnreadMailAccountsW
+    SHExtractIconsW
+    SHFileOperation
+    SHFileOperationA
+    SHFileOperationW
+    SHFileSysBindToStorage @691 NONAME
+    SHFindComputer @91 NONAME
+    SHFindFiles @90 NONAME
+    SHFind_InitMenuPopup @149 NONAME
+    SHFlushClipboard @121 NONAME
+    SHFlushSFCache @526 NONAME
+    SHFormatDrive
+    SHFree @195 NONAME
+    SHFreeNameMappings
+    SHFreeShared @523 NONAME
+    SHFreeUnusedLibraries @123 NONAME
+    SHGetActiveConsoleSessionId @247 NONAME
+    SHGetAppCompatFlags @681 NONAME
+    SHGetAttributesFromDataObject @750 NONAME
+    SHGetComputerDisplayNameW @752 NONAME
+    SHGetDataFromIDListA
+    SHGetDataFromIDListW
+    SHGetDesktopFolder
+    SHGetDiskFreeSpaceA
+    SHGetDiskFreeSpaceExA
+    SHGetDiskFreeSpaceExW
+    SHGetFileInfo
+    SHGetFileInfoA
+    SHGetFileInfoW
+    SHGetFolderLocation
+    SHGetFolderPathA
+    SHGetFolderPathAndSubDirA
+    SHGetFolderPathAndSubDirW
+    SHGetFolderPathW
+    SHGetIconOverlayIndexA
+    SHGetIconOverlayIndexW
+    SHGetImageList @727 NONAME
+    SHGetInstanceExplorer
+    SHGetMalloc
+    SHGetNetResource @69 NONAME
+    SHGetNewLinkInfo
+    SHGetNewLinkInfoA @179 NONAME
+    SHGetNewLinkInfoW @180 NONAME
+    SHGetPathFromIDList
+    SHGetPathFromIDListA
+    SHGetPathFromIDListW
+    SHGetProcessDword @242 NONAME
+    SHGetRealIDL @98 NONAME
+    SHGetSetFolderCustomSettingsA @708 NONAME
+    SHGetSetFolderCustomSettingsW @709 NONAME
+    SHGetSetSettings @68 NONAME
+    SHGetSettings
+    SHGetShellFolderViewCB @257 NONAME
+    SHGetShellStyleHInstance @749 NONAME
+    SHGetSpecialFolderLocation
+    SHGetSpecialFolderPath @175 NONAME
+    SHGetSpecialFolderPathA
+    SHGetSpecialFolderPathW
+    SHGetUnreadMailCountW
+    SHGetUserDisplayName @241 NONAME
+    SHGetUserPicturePathW @233 NONAME
+    SHGetUserSessionId @248 NONAME
+    SHGlobalDefect @197 NONAME
+    SHHandleDiskFull @185 NONAME
+    SHHandleUpdateImage @193 NONAME
+    SHHelpShortcuts_RunDLL
+    SHHelpShortcuts_RunDLLA
+    SHHelpShortcuts_RunDLLW
+    SHILCreateFromPath @28 NONAME
+    SHInvokePrinterCommandA
+    SHInvokePrinterCommandW
+    SHInvokePrivilegedFunctionW @246 NONAME
+    SHIsBadInterfacePtr @84 NONAME
+    SHIsCurrentProcessConsoleSession @253 NONAME
+    SHIsFileAvailableOffline
+    SHIsLegacyAnsiProperty @690 NONAME
+    SHIsTempDisplayMode @724 NONAME
+    SHLimitInputCombo @748 NONAME
+    SHLimitInputEdit @747 NONAME
+    SHLimitInputEditWithFlags @754 NONAME
+    SHLoadInProc
+    SHLoadNonloadedIconOverlayIdentifiers
+    SHLoadOLE @151 NONAME
+    SHLockShared @521 NONAME
+    SHLogILFromFSIL @95 NONAME
+    SHLookupIconIndexA @7 NONAME
+    SHLookupIconIndexW @8 NONAME
+    SHMapIDListToImageListIndexAsync @148 NONAME
+    SHMapPIDLToSystemImageListIndex @77 NONAME
+    SHMultiFileProperties @716 NONAME
+    SHNetConnectionDialog @160 NONAME
+    SHObjectProperties @178 NONAME
+    SHOpenEffectiveToken @235 NONAME
+    SHOpenFolderAndSelectItems
+    SHOpenPropSheetA @707 NONAME
+    SHOpenPropSheetW @80 NONAME
+    SHOutOfMemoryMessageBox @126 NONAME
+    SHParseDarwinIDFromCacheW @719 NONAME
+    SHParseDisplayName
+    SHPathPrepareForWriteA
+    SHPathPrepareForWriteW
+    SHPropStgCreate @685 NONAME
+    SHPropStgReadMultiple @688 NONAME
+    SHPropStgWriteMultiple @689 NONAME
+    SHQueryRecycleBinA
+    SHQueryRecycleBinW
+    SHReValidateDarwinCache @732 NONAME
+    SHRegisterDarwinLink @731 NONAME
+    SHRegisterDragDrop @86 NONAME
+    SHReplaceFromPropSheetExtArray @170 NONAME
+    SHRestricted @100 NONAME
+    SHRevokeDragDrop @87 NONAME
+    SHRunControlPanel @161 NONAME
+    SHSetFolderPathA @231 NONAME
+    SHSetFolderPathW @232 NONAME
+    SHSetInstanceExplorer @176 NONAME
+    SHSetLocalizedName
+    SHSetShellWindowEx @243 NONAME
+    SHSetUnreadMailCountW
+    SHSetUserPicturePathW @234 NONAME
+    SHSettingsChanged @244 NONAME
+    SHShellFolderView_Message @73 NONAME
+    SHShouldShowWizards @237 NONAME
+    SHSimpleIDListFromPath @162 NONAME
+    SHSimulateDropOnClsid @751 NONAME
+    SHStartNetConnectionDialog @215 NONAME
+    SHStartNetConnectionDialogA @12 NONAME
+    SHStartNetConnectionDialogW @14 NONAME
+    SHStgOpenStorageA @684 NONAME
+    SHStgOpenStorageW @683 NONAME
+    SHTestTokenMembership @245 NONAME
+    SHTestTokenPrivilegeW @236 NONAME
+    SHUnlockShared @522 NONAME
+    SHUpdateImageA @191 NONAME
+    SHUpdateImageW @192 NONAME
+    SHUpdateRecycleBinIcon
+    SHValidateUNC @173 NONAME
+    SHWaitForFileToOpen @97 NONAME
+    SHWaitOp_Operate @648 NONAME
+    SHWinHelp @127 NONAME
+    SetAppStartingCursor @99 NONAME
+    SheChangeDirA
+    SheChangeDirExA
+    SheChangeDirExW
+    SheChangeDirW
+    SheConvertPathW
+    SheFullPathA
+    SheFullPathW
+    SheGetCurDrive
+    SheGetDirA
+    SheGetDirExW
+    SheGetDirW
+    SheGetPathOffsetW
+    SheRemoveQuotesA
+    SheRemoveQuotesW
+    SheSetCurDrive
+    SheShortenPathA
+    SheShortenPathW
+    ShellAboutA
+    ShellAboutW
+    ShellDDEInit @188 NONAME
+    ShellExec_RunDLL
+    ShellExec_RunDLLA
+    ShellExec_RunDLLW
+    ShellExecuteA
+    ShellExecuteEx
+    ShellExecuteExA
+    ShellExecuteExW
+    ShellExecuteW
+    ShellHookProc
+    ShellMessageBoxA @183 NONAME
+    ShellMessageBoxW @182 NONAME
+    Shell_GetCachedImageIndex @72 NONAME
+    Shell_GetImageLists @71 NONAME
+    Shell_MergeMenus @67 NONAME
+    Shell_NotifyIcon
+    Shell_NotifyIconA
+    Shell_NotifyIconW
+    ShortSizeFormatW @204 NONAME
+    SignalFileOpen @103 NONAME
+    StrChrA
+    StrChrIA
+    StrChrIW
+    StrChrW
+    StrCmpNA
+    StrCmpNIA
+    StrCmpNIW
+    StrCmpNW
+    StrCpyNA
+    StrCpyNW
+    StrNCmpA
+    StrNCmpIA
+    StrNCmpIW
+    StrNCmpW
+    StrNCpyA
+    StrNCpyW
+    StrRChrA
+    StrRChrIA
+    StrRChrIW
+    StrRChrW
+    StrRStrA
+    StrRStrIA
+    StrRStrIW
+    StrRStrW
+    StrRetToStrN @96 NONAME
+    StrStrA
+    StrStrIA
+    StrStrIW
+    StrStrW
+    StrToOleStr @163 NONAME
+    StrToOleStrN @79 NONAME
+    WOWShellExecute
+    Win32CreateDirectory @93 NONAME
+    Win32DeleteFile @164 NONAME
+    Win32RemoveDirectory @94 NONAME
+    WriteCabinetState @652 NONAME

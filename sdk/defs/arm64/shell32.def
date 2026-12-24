@@ -1,0 +1,251 @@
+; shell32.lib: what a program imports from SHELL32.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHELL32.dll
+EXPORTS
+    CDefFolderMenu_Create @700 NONAME
+    CDefFolderMenu_Create2 @701 NONAME
+    CallCPLEntry16 @166 NONAME
+    CheckEscapesA
+    CheckEscapesW
+    CommandLineToArgvW
+    DAD_AutoScroll @129 NONAME
+    DAD_DragEnterEx @131 NONAME
+    DAD_DragEnterEx2 @22 NONAME
+    DAD_DragLeave @132 NONAME
+    DAD_DragMove @134 NONAME
+    DAD_SetDragImage @136 NONAME
+    DAD_ShowDragImage @137 NONAME
+    DoEnvironmentSubstA
+    DoEnvironmentSubstW
+    DragAcceptFiles
+    DragFinish
+    DragQueryFile
+    DragQueryFileA
+    DragQueryFileAorW
+    DragQueryFileW
+    DragQueryPoint
+    DriveType @64 NONAME
+    DuplicateIcon
+    ExtractAssociatedIconA
+    ExtractAssociatedIconExA
+    ExtractAssociatedIconExW
+    ExtractAssociatedIconW
+    ExtractIconA
+    ExtractIconEx
+    ExtractIconExA
+    ExtractIconExW
+    ExtractIconResInfoA
+    ExtractIconResInfoW
+    ExtractIconW
+    ExtractVersionResource16W
+    FindExeDlgProc
+    FindExecutableA
+    FindExecutableW
+    FreeIconList
+    GetFileNameFromBrowse @63 NONAME
+    ILAppendID @154 NONAME
+    ILClone @18 NONAME
+    ILCloneFirst @19 NONAME
+    ILCombine @25 NONAME
+    ILCreateFromPath @157 NONAME
+    ILCreateFromPathA @189 NONAME
+    ILCreateFromPathW @190 NONAME
+    ILFindChild @24 NONAME
+    ILFindLastID @16 NONAME
+    ILFree @155 NONAME
+    ILGetNext @153 NONAME
+    ILGetSize @152 NONAME
+    ILIsEqual @21 NONAME
+    ILIsParent @23 NONAME
+    ILLoadFromStream @26 NONAME
+    ILRemoveLastID @17 NONAME
+    ILSaveToStream @27 NONAME
+    InternalExtractIconListA
+    InternalExtractIconListW
+    IsLFNDrive @119 NONAME
+    IsLFNDriveA @41 NONAME
+    IsLFNDriveW @42 NONAME
+    IsNetDrive @66 NONAME
+    IsUserAnAdmin @680 NONAME
+    OpenRegStream @85 NONAME
+    PathCleanupSpec @171 NONAME
+    PathGetShortPath @92 NONAME
+    PathIsExe @43 NONAME
+    PathIsSlowA @240 NONAME
+    PathIsSlowW @239 NONAME
+    PathMakeUniqueName @47 NONAME
+    PathProcessCommand @653 NONAME
+    PathQualify @49 NONAME
+    PathResolve @51 NONAME
+    PathYetAnotherMakeUniqueName @75 NONAME
+    PickIconDlg @62 NONAME
+    PifMgr_CloseProperties @13 NONAME
+    PifMgr_GetProperties @10 NONAME
+    PifMgr_OpenProperties @9 NONAME
+    PifMgr_SetProperties @11 NONAME
+    ReadCabinetState @654 NONAME
+    RealDriveType @524 NONAME
+    RealShellExecuteA
+    RealShellExecuteExA
+    RealShellExecuteExW
+    RealShellExecuteW
+    RegenerateUserEnvironment
+    RestartDialog @59 NONAME
+    RestartDialogEx @730 NONAME
+    SHAddFromPropSheetExtArray @167 NONAME
+    SHAddToRecentDocs
+    SHAlloc @196 NONAME
+    SHAllocShared @520 NONAME
+    SHAppBarMessage
+    SHBindToParent
+    SHBrowseForFolder
+    SHBrowseForFolderA
+    SHBrowseForFolderW
+    SHCLSIDFromString @147 NONAME
+    SHChangeNotification_Lock @644 NONAME
+    SHChangeNotification_Unlock @645 NONAME
+    SHChangeNotify
+    SHChangeNotifyDeregister @4 NONAME
+    SHChangeNotifyRegister @2 NONAME
+    SHCloneSpecialIDList @89 NONAME
+    SHCoCreateInstance @102 NONAME
+    SHCreateDirectory @165 NONAME
+    SHCreateDirectoryExA
+    SHCreateDirectoryExW
+    SHCreateFileExtractIconW @743 NONAME
+    SHCreateProcessAsUserW
+    SHCreatePropSheetExtArray @168 NONAME
+    SHCreateQueryCancelAutoPlayMoniker
+    SHCreateShellFolderView @256 NONAME
+    SHCreateShellFolderViewEx @174 NONAME
+    SHCreateShellItem
+    SHCreateStdEnumFmtEtc @74 NONAME
+    SHDefExtractIconA @3 NONAME
+    SHDefExtractIconW @6 NONAME
+    SHDestroyPropSheetExtArray @169 NONAME
+    SHDoDragDrop @88 NONAME
+    SHEmptyRecycleBinA
+    SHEmptyRecycleBinW
+    SHEnumerateUnreadMailAccountsW
+    SHExtractIconsW
+    SHFileOperation
+    SHFileOperationA
+    SHFileOperationW
+    SHFindFiles @90 NONAME
+    SHFind_InitMenuPopup @149 NONAME
+    SHFlushClipboard @121 NONAME
+    SHFlushSFCache @526 NONAME
+    SHFormatDrive
+    SHFree @195 NONAME
+    SHFreeNameMappings
+    SHFreeShared @523 NONAME
+    SHGetAttributesFromDataObject @750 NONAME
+    SHGetDataFromIDListA
+    SHGetDataFromIDListW
+    SHGetDesktopFolder
+    SHGetDiskFreeSpaceA
+    SHGetDiskFreeSpaceExA
+    SHGetDiskFreeSpaceExW
+    SHGetFileInfo
+    SHGetFileInfoA
+    SHGetFileInfoW
+    SHGetFolderLocation
+    SHGetFolderPathA
+    SHGetFolderPathAndSubDirA
+    SHGetFolderPathAndSubDirW
+    SHGetFolderPathW
+    SHGetIconOverlayIndexA
+    SHGetIconOverlayIndexW
+    SHGetInstanceExplorer
+    SHGetMalloc
+    SHGetNewLinkInfo
+    SHGetNewLinkInfoA @179 NONAME
+    SHGetNewLinkInfoW @180 NONAME
+    SHGetPathFromIDList
+    SHGetPathFromIDListA
+    SHGetPathFromIDListW
+    SHGetRealIDL @98 NONAME
+    SHGetSetFolderCustomSettingsW @709 NONAME
+    SHGetSetSettings @68 NONAME
+    SHGetSettings
+    SHGetShellStyleHInstance @749 NONAME
+    SHGetSpecialFolderLocation
+    SHGetSpecialFolderPath @175 NONAME
+    SHGetSpecialFolderPathA
+    SHGetSpecialFolderPathW
+    SHGetUnreadMailCountW
+    SHHandleUpdateImage @193 NONAME
+    SHILCreateFromPath @28 NONAME
+    SHInvokePrinterCommandA
+    SHInvokePrinterCommandW
+    SHIsFileAvailableOffline
+    SHLimitInputEdit @747 NONAME
+    SHLoadInProc
+    SHLoadNonloadedIconOverlayIdentifiers
+    SHLoadOLE @151 NONAME
+    SHLockShared @521 NONAME
+    SHMapIDListToImageListIndexAsync @148 NONAME
+    SHMapPIDLToSystemImageListIndex @77 NONAME
+    SHMultiFileProperties @716 NONAME
+    SHObjectProperties @178 NONAME
+    SHOpenFolderAndSelectItems
+    SHOpenPropSheetW @80 NONAME
+    SHParseDisplayName
+    SHPathPrepareForWriteA
+    SHPathPrepareForWriteW
+    SHPropStgCreate @685 NONAME
+    SHPropStgReadMultiple @688 NONAME
+    SHPropStgWriteMultiple @689 NONAME
+    SHQueryRecycleBinA
+    SHQueryRecycleBinW
+    SHReplaceFromPropSheetExtArray @170 NONAME
+    SHRestricted @100 NONAME
+    SHRunControlPanel @161 NONAME
+    SHSetInstanceExplorer @176 NONAME
+    SHSetLocalizedName
+    SHSetUnreadMailCountW
+    SHShellFolderView_Message @73 NONAME
+    SHSimpleIDListFromPath @162 NONAME
+    SHStartNetConnectionDialogW @14 NONAME
+    SHTestTokenMembership @245 NONAME
+    SHUnlockShared @522 NONAME
+    SHUpdateImageA @191 NONAME
+    SHUpdateImageW @192 NONAME
+    SHUpdateRecycleBinIcon
+    SHValidateUNC @173 NONAME
+    SheChangeDirA
+    SheChangeDirExA
+    SheChangeDirExW
+    SheChangeDirW
+    SheConvertPathW
+    SheFullPathA
+    SheFullPathW
+    SheGetCurDrive
+    SheGetDirA
+    SheGetDirExW
+    SheGetDirW
+    SheGetPathOffsetW
+    SheRemoveQuotesA
+    SheRemoveQuotesW
+    SheSetCurDrive
+    SheShortenPathA
+    SheShortenPathW
+    ShellAboutA
+    ShellAboutW
+    ShellExecuteA
+    ShellExecuteEx
+    ShellExecuteExA
+    ShellExecuteExW
+    ShellExecuteW
+    ShellHookProc
+    ShellMessageBoxA @183 NONAME
+    ShellMessageBoxW @182 NONAME
+    Shell_GetCachedImageIndex @72 NONAME
+    Shell_GetImageLists @71 NONAME
+    Shell_MergeMenus @67 NONAME
+    Shell_NotifyIcon
+    Shell_NotifyIconA
+    Shell_NotifyIconW
+    SignalFileOpen @103 NONAME
+    WOWShellExecute
+    Win32DeleteFile @164 NONAME
+    WriteCabinetState @652 NONAME

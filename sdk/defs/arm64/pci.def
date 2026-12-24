@@ -1,0 +1,4 @@
+; pci.lib: what a program imports from PCI.SYS (made by sdk/tools/lib2def.py)
+LIBRARY PCI.SYS
+EXPORTS
+    DriverEntry

@@ -1,0 +1,6 @@
+; c_g18030.lib: what a program imports from c_gb18030.dll (made by sdk/tools/lib2def.py)
+LIBRARY c_gb18030.dll
+EXPORTS
+    BytesToUnicode
+    NlsDllCodePageTranslation
+    UnicodeToBytes

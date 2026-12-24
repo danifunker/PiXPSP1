@@ -1,0 +1,11 @@
+; tape.lib: what a program imports from TAPE.SYS (made by sdk/tools/lib2def.py)
+LIBRARY TAPE.SYS
+EXPORTS
+    TapeClassAllocateSrbBuffer
+    TapeClassCompareMemory
+    TapeClassInitialize
+    TapeClassLiDiv
+    TapeClassLogicalBlockToPhysicalBlock
+    TapeClassPhysicalBlockToLogicalBlock
+    TapeClassZeroMemory
+    TapeDebugPrint

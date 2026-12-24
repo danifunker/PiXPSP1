@@ -1,0 +1,13 @@
+; mgmtapi.lib: what a program imports from mgmtapi.dll (made by sdk/tools/lib2def.py)
+LIBRARY mgmtapi.dll
+EXPORTS
+    SnmpMgrClose
+    SnmpMgrCtl
+    SnmpMgrGetTrap
+    SnmpMgrGetTrapEx
+    SnmpMgrOidToStr
+    SnmpMgrOpen
+    SnmpMgrRequest
+    SnmpMgrStrToOid
+    SnmpMgrTrapListen
+    serverTrapThread

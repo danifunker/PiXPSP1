@@ -1,0 +1,4 @@
+; kbdblr.lib: what a program imports from KBDBLR.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDBLR.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

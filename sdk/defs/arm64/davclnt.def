@@ -1,0 +1,19 @@
+; davclnt.lib: what a program imports from davclnt.dll (made by sdk/tools/lib2def.py)
+LIBRARY davclnt.dll
+EXPORTS
+    DavFreeUsedDiskSpace
+    DavGetDiskSpaceUsage
+    DllMain
+    NPAddConnection
+    NPAddConnection3
+    NPCancelConnection
+    NPCloseEnum
+    NPEnumResource
+    NPFormatNetworkName
+    NPGetCaps
+    NPGetConnection
+    NPGetResourceInformation
+    NPGetResourceParent
+    NPGetUniversalName
+    NPGetUser
+    NPOpenEnum

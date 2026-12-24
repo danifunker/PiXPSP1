@@ -1,0 +1,11 @@
+; drmk.lib: what a program imports from drmk.sys (made by sdk/tools/lib2def.py)
+LIBRARY drmk.sys
+EXPORTS
+    DrmAddContentHandlers
+    DrmCreateContentMixed
+    DrmDestroyContent
+    DrmForwardContentToDeviceObject
+    DrmForwardContentToFileObject
+    DrmForwardContentToInterface
+    DrmGetContentRights
+    DrmGetFilterDescriptor

@@ -1,0 +1,11 @@
+; raschap.lib: what a program imports from RASCHAP.dll (made by sdk/tools/lib2def.py)
+LIBRARY RASCHAP.dll
+EXPORTS
+    RasCpEnumProtocolIds
+    RasCpGetInfo
+    RasEapFreeMemory
+    RasEapGetCredentials
+    RasEapGetIdentity
+    RasEapGetInfo
+    RasEapInvokeConfigUI
+    RasEapInvokeInteractiveUI

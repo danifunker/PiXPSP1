@@ -1,0 +1,4 @@
+; kbdmon.lib: what a program imports from KBDMON.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDMON.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

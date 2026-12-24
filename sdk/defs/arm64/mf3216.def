@@ -1,0 +1,5 @@
+; mf3216.lib: what a program imports from mf3216.dll (made by sdk/tools/lib2def.py)
+LIBRARY mf3216.dll
+EXPORTS
+    ConvertEmfToWmf
+    Mf3216DllInitialize

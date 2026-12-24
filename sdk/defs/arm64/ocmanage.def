@@ -1,0 +1,11 @@
+; ocmanage.lib: what a program imports from OCMANAGE.dll (made by sdk/tools/lib2def.py)
+LIBRARY OCMANAGE.dll
+EXPORTS
+    OcComponentState
+    OcCreateOcPage
+    OcCreateSetupPage
+    OcGetWizardPages
+    OcInitialize
+    OcRememberWizardDialogHandle
+    OcSubComponentsPresent
+    OcTerminate

@@ -1,0 +1,8 @@
+; tsoc.lib: what a program imports from tsoc.dll (made by sdk/tools/lib2def.py)
+LIBRARY tsoc.dll
+EXPORTS
+    ?SysPrepBackup@@YAXXZ
+    ?SysPrepRestore@@YAXXZ
+    HydraOc
+    SysPrepBackup
+    SysPrepRestore

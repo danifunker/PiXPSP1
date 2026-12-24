@@ -1,0 +1,7 @@
+; webclnt.lib: what a program imports from webclnt.dll (made by sdk/tools/lib2def.py)
+LIBRARY webclnt.dll
+EXPORTS
+    DavClose
+    DavInit
+    ServiceMain
+    SvchostPushServiceGlobals

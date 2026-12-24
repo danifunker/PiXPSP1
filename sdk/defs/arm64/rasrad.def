@@ -1,0 +1,18 @@
+; rasrad.lib: what a program imports from RASRAD.dll (made by sdk/tools/lib2def.py)
+LIBRARY RASRAD.dll
+EXPORTS
+    Close @3 NONAME
+    Collect @2 NONAME
+    Open @1 NONAME
+    RasAcctConfigChangeNotification
+    RasAcctProviderFreeAttributes
+    RasAcctProviderInitialize
+    RasAcctProviderInterimAccounting
+    RasAcctProviderStartAccounting
+    RasAcctProviderStopAccounting
+    RasAcctProviderTerminate
+    RasAuthConfigChangeNotification
+    RasAuthProviderAuthenticateUser
+    RasAuthProviderFreeAttributes
+    RasAuthProviderInitialize
+    RasAuthProviderTerminate

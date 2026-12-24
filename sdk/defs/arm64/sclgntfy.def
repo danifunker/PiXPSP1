@@ -1,0 +1,12 @@
+; sclgntfy.lib: what a program imports from SCLGNTFY.dll (made by sdk/tools/lib2def.py)
+LIBRARY SCLGNTFY.dll
+EXPORTS
+    WLEventLock
+    WLEventLogoff
+    WLEventLogon
+    WLEventShutdown
+    WLEventStartScreenSaver
+    WLEventStartShell
+    WLEventStartup
+    WLEventStopScreenSaver
+    WLEventUnlock

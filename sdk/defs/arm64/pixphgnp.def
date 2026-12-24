@@ -1,0 +1,8 @@
+; pixphgnp.lib: what a program imports from pixphgnp.dll (made by sdk/tools/lib2def.py)
+LIBRARY pixphgnp.dll
+EXPORTS
+    NPCloseEnum @35 NONAME
+    NPEnumResource @34 NONAME
+    NPGetCaps @13 NONAME
+    NPGetConnection @12 NONAME
+    NPOpenEnum @33 NONAME

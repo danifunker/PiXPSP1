@@ -1,0 +1,4 @@
+; main.lib: what a program imports from MAIN.dll (made by sdk/tools/lib2def.py)
+LIBRARY MAIN.dll
+EXPORTS
+    CPlApplet

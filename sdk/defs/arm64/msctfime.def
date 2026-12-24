@@ -1,0 +1,33 @@
+; msctfime.lib: what a program imports from msctfime.ime (made by sdk/tools/lib2def.py)
+LIBRARY msctfime.ime
+EXPORTS
+    CtfImeCreateInputContext
+    CtfImeCreateThreadMgr
+    CtfImeDestroyInputContext
+    CtfImeDestroyThreadMgr
+    CtfImeDispatchDefImeMessage
+    CtfImeEscapeEx
+    CtfImeGetGuidAtom
+    CtfImeInquireExW
+    CtfImeIsGuidMapEnable
+    CtfImeIsIME
+    CtfImeProcessCicHotkey
+    CtfImeSelectEx
+    CtfImeSetActiveContextAlways
+    CtfImeThreadDetach
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    UIWndProc

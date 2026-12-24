@@ -1,0 +1,23 @@
+; dxgthk.lib: what a program imports from dxgthk.sys (made by sdk/tools/lib2def.py)
+LIBRARY dxgthk.sys
+EXPORTS
+    DriverEntry
+    EngAcquireSemaphore
+    EngAllocMem
+    EngAllocUserMem
+    EngCopyBits
+    EngCreateBitmap
+    EngCreatePalette
+    EngCreateSemaphore
+    EngDeletePalette
+    EngDeleteSemaphore
+    EngDeleteSurface
+    EngFindImageProcAddress
+    EngFreeMem
+    EngFreeUserMem
+    EngLoadImage
+    EngLockSurface
+    EngReleaseSemaphore
+    EngSetLastError
+    EngUnloadImage
+    EngUnlockSurface

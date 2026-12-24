@@ -1,0 +1,6 @@
+; wmilib.lib: what a program imports from WMILIB.SYS (made by sdk/tools/lib2def.py)
+LIBRARY WMILIB.SYS
+EXPORTS
+    WmiCompleteRequest
+    WmiFireEvent
+    WmiSystemControl

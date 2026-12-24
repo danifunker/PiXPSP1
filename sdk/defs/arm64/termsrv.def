@@ -1,0 +1,4 @@
+; termsrv.lib: what a program imports from TERMSRV.dll (made by sdk/tools/lib2def.py)
+LIBRARY TERMSRV.dll
+EXPORTS
+    ServiceMain

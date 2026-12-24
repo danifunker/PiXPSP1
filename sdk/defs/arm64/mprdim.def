@@ -1,0 +1,4 @@
+; mprdim.lib: what a program imports from mprdim.dll (made by sdk/tools/lib2def.py)
+LIBRARY mprdim.dll
+EXPORTS
+    ServiceMain

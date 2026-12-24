@@ -1,0 +1,17 @@
+; iassvcs.lib: what a program imports from iassvcs.dll (made by sdk/tools/lib2def.py)
+LIBRARY iassvcs.dll
+EXPORTS
+    IASAdler32
+    IASAllocateUniqueID
+    IASGetDictionary
+    IASGetHostByName
+    IASGetLocalDictionary
+    IASInitialize
+    IASRadiusCrypt
+    IASRegisterComponent
+    IASReportEvent
+    IASRequestThread
+    IASSetMaxNumberOfThreads
+    IASSetMaxThreadIdle
+    IASUninitialize
+    IASVariantChangeType

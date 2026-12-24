@@ -1,0 +1,6 @@
+; iprtprio.lib: what a program imports from iprtprio.dll (made by sdk/tools/lib2def.py)
+LIBRARY iprtprio.dll
+EXPORTS
+    ComputeRouteMetric
+    GetPriorityInfo
+    SetPriorityInfo

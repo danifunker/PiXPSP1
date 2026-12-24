@@ -1,0 +1,7 @@
+; mmfutil.lib: what a program imports from MMFUtil.DLL (made by sdk/tools/lib2def.py)
+LIBRARY MMFUtil.DLL
+EXPORTS
+    ?DisplayAVIBox@@YA_JPEAUHWND__@@PEBG1PEAPEAU1@@Z
+    ?DisplayUserMessage@@YAHPEAUHWND__@@PEAUHINSTANCE__@@IIW4ERROR_SRC@@JI@Z
+    ?DisplayUserMessage@@YAHPEAUHWND__@@PEBG1W4ERROR_SRC@@JI@Z
+    ErrorStringEx

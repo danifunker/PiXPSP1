@@ -1,0 +1,31 @@
+; mssign32.lib: what a program imports from MSSIGN32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSSIGN32.dll
+EXPORTS
+    FreeCryptProvFromCert
+    GetCryptProvFromCert
+    PvkFreeCryptProv
+    PvkGetCryptProv
+    PvkPrivateKeyAcquireContext
+    PvkPrivateKeyAcquireContextA
+    PvkPrivateKeyAcquireContextFromMemory
+    PvkPrivateKeyAcquireContextFromMemoryA
+    PvkPrivateKeyLoad
+    PvkPrivateKeyLoadA
+    PvkPrivateKeyLoadFromMemory
+    PvkPrivateKeyLoadFromMemoryA
+    PvkPrivateKeyReleaseContext
+    PvkPrivateKeyReleaseContextA
+    PvkPrivateKeySave
+    PvkPrivateKeySaveA
+    PvkPrivateKeySaveToMemory
+    PvkPrivateKeySaveToMemoryA
+    SignError
+    SignerAddTimeStampResponse
+    SignerAddTimeStampResponseEx
+    SignerCreateTimeStampRequest
+    SignerFreeSignerContext
+    SignerSign
+    SignerSignEx
+    SignerTimeStamp
+    SignerTimeStampEx
+    SpcGetCertFromKey

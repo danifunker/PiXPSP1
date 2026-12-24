@@ -1,0 +1,2 @@
+; type_info::name of msvcrt.dll, under its name on a 64-bit machine (added to msvcrt.def)
+    xpi_type_info_name EXPORTAS ?name@type_info@@QEBAPEBDXZ

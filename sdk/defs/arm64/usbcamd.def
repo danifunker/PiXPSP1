@@ -1,0 +1,10 @@
+; usbcamd.lib: what a program imports from USBCAMD.SYS (made by sdk/tools/lib2def.py)
+LIBRARY USBCAMD.SYS
+EXPORTS
+    USBCAMD_AdapterReceivePacket
+    USBCAMD_ControlVendorCommand
+    USBCAMD_Debug_LogEntry
+    USBCAMD_DriverEntry
+    USBCAMD_GetRegistryKeyValue
+    USBCAMD_InitializeNewInterface
+    USBCAMD_SelectAlternateInterface

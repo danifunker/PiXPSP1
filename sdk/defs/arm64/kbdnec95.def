@@ -1,0 +1,5 @@
+; kbdnec95.lib: what a program imports from KBDNEC95.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDNEC95.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME
+    KbdNlsLayerDescriptor @2 NONAME

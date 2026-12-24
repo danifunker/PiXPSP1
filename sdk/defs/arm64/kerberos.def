@@ -1,0 +1,13 @@
+; kerberos.lib: what a program imports from Kerberos.dll (made by sdk/tools/lib2def.py)
+LIBRARY Kerberos.dll
+EXPORTS
+    KerbCreateTokenFromTicket
+    KerbDomainChangeCallback
+    KerbFree
+    KerbIsInitialized
+    KerbKdcCallBack
+    KerbMakeKdcCall
+    SpInitialize @1 NONAME
+    SpInstanceInit @32 NONAME
+    SpLsaModeInitialize
+    SpUserModeInitialize

@@ -1,0 +1,19 @@
+; wshatm.lib: what a program imports from wshatm.dll (made by sdk/tools/lib2def.py)
+LIBRARY wshatm.dll
+EXPORTS
+    WSHAddressToString
+    WSHEnumProtocols
+    WSHGetBroadcastSockaddr
+    WSHGetProviderGuid
+    WSHGetSockaddrType
+    WSHGetSocketInformation
+    WSHGetWSAProtocolInfo
+    WSHGetWildcardSockaddr
+    WSHGetWinsockMapping
+    WSHIoctl
+    WSHJoinLeaf
+    WSHNotify
+    WSHOpenSocket
+    WSHOpenSocket2
+    WSHSetSocketInformation
+    WSHStringToAddress

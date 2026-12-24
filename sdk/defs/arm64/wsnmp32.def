@@ -1,0 +1,51 @@
+; wsnmp32.lib: what a program imports from wsnmp32.dll (made by sdk/tools/lib2def.py)
+LIBRARY wsnmp32.dll
+EXPORTS
+    SnmpCancelMsg @222 NONAME
+    SnmpCleanup @201 NONAME
+    SnmpClose @203 NONAME
+    SnmpContextToStr @401 NONAME
+    SnmpConveyAgentAddress
+    SnmpCountVbl @603 NONAME
+    SnmpCreatePdu @500 NONAME
+    SnmpCreateSession @220 NONAME
+    SnmpCreateVbl @600 NONAME
+    SnmpDecodeMsg @902 NONAME
+    SnmpDeleteVb @606 NONAME
+    SnmpDuplicatePdu @503 NONAME
+    SnmpDuplicateVbl @601 NONAME
+    SnmpEncodeMsg @901 NONAME
+    SnmpEntityToStr @301 NONAME
+    SnmpFreeContext @402 NONAME
+    SnmpFreeDescriptor @900 NONAME
+    SnmpFreeEntity @302 NONAME
+    SnmpFreePdu @504 NONAME
+    SnmpFreeVbl @602 NONAME
+    SnmpGetLastError @999 NONAME
+    SnmpGetPduData @501 NONAME
+    SnmpGetRetransmitMode @102 NONAME
+    SnmpGetRetry @106 NONAME
+    SnmpGetTimeout @104 NONAME
+    SnmpGetTranslateMode @100 NONAME
+    SnmpGetVb @604 NONAME
+    SnmpGetVendorInfo @120 NONAME
+    SnmpListen @221 NONAME
+    SnmpOidCompare @906 NONAME
+    SnmpOidCopy @905 NONAME
+    SnmpOidToStr @904 NONAME
+    SnmpOpen @202 NONAME
+    SnmpRecvMsg @205 NONAME
+    SnmpRegister @206 NONAME
+    SnmpSendMsg @204 NONAME
+    SnmpSetAgentAddress
+    SnmpSetPduData @502 NONAME
+    SnmpSetPort @320 NONAME
+    SnmpSetRetransmitMode @103 NONAME
+    SnmpSetRetry @107 NONAME
+    SnmpSetTimeout @105 NONAME
+    SnmpSetTranslateMode @101 NONAME
+    SnmpSetVb @605 NONAME
+    SnmpStartup @200 NONAME
+    SnmpStrToContext @400 NONAME
+    SnmpStrToEntity @300 NONAME
+    SnmpStrToOid @903 NONAME

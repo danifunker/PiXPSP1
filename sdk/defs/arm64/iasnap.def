@@ -1,0 +1,7 @@
+; iasnap.lib: what a program imports from iasnap.dll (made by sdk/tools/lib2def.py)
+LIBRARY iasnap.dll
+EXPORTS
+    IASEvaluateExpression
+    IASEvaluateTimeOfDay
+    IASParseExpression
+    IASParseExpressionEx

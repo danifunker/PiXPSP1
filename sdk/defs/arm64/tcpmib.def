@@ -1,0 +1,31 @@
+; tcpmib.lib: what a program imports from TCPMIB.dll (made by sdk/tools/lib2def.py)
+LIBRARY TCPMIB.dll
+EXPORTS
+    ??0CTcpMib@@QEAA@AEBV0@@Z
+    ??0CTcpMib@@QEAA@XZ
+    ??0CTcpMibABC@@QEAA@AEBV0@@Z
+    ??0CTcpMibABC@@QEAA@XZ
+    ??1CTcpMib@@UEAA@XZ
+    ??1CTcpMibABC@@UEAA@XZ
+    ??4CTcpMib@@QEAAAEAV0@AEBV0@@Z
+    ??4CTcpMibABC@@QEAAAEAV0@AEBV0@@Z
+    ??_7CTcpMib@@6B@ DATA
+    ??_7CTcpMibABC@@6B@ DATA
+    ?EnterCSection@CTcpMib@@AEAAXXZ
+    ?ExitCSection@CTcpMib@@AEAAXXZ
+    ?GetDeviceDescription@CTcpMib@@UEAAKPEBD0KPEAGK@Z
+    ?GetDeviceHWAddress@CTcpMib@@UEAAKPEBD0KKPEAG@Z
+    ?GetDeviceName@CTcpMib@@UEAAKPEBD0KKPEAG@Z
+    ?GetDeviceStatus@CTcpMib@@UEAAKPEBD0K@Z
+    ?GetJobStatus@CTcpMib@@UEAAKPEBD0K@Z
+    ?SNMPToPortStatus@CTcpMib@@UEAAHKPEAU_PORT_INFO_3W@@@Z
+    ?SNMPToPrinterStatus@CTcpMib@@UEAAKK@Z
+    ?SnmpGet@CTcpMib@@QEAAKPEBD0KPEAUSnmpVarBindList@@@Z
+    ?SnmpGet@CTcpMib@@UEAAKPEBD0KPEAUAsnObjectIdentifier@@PEAUSnmpVarBindList@@@Z
+    ?SnmpGetNext@CTcpMib@@QEAAKPEBD0KPEAUSnmpVarBindList@@@Z
+    ?SnmpGetNext@CTcpMib@@UEAAKPEBD0KPEAUAsnObjectIdentifier@@PEAUSnmpVarBindList@@@Z
+    ?SnmpWalk@CTcpMib@@QEAAKPEBD0KPEAUSnmpVarBindList@@@Z
+    ?SnmpWalk@CTcpMib@@UEAAKPEBD0KPEAUAsnObjectIdentifier@@PEAUSnmpVarBindList@@@Z
+    ?SupportsPrinterMib@CTcpMib@@UEAAHPEBD0KPEAH@Z
+    GetTcpMibPtr
+    Ping

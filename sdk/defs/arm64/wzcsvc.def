@@ -1,0 +1,6 @@
+; wzcsvc.lib: what a program imports from WZCSvc.DLL (made by sdk/tools/lib2def.py)
+LIBRARY WZCSvc.DLL
+EXPORTS
+    WZCQueryGUIDNCSState
+    WZCSvcMain
+    WZCTrayIconReady

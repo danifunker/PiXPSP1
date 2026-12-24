@@ -1,0 +1,4 @@
+; regwizc.lib: what a program imports from RegWizCtrl.DLL (made by sdk/tools/lib2def.py)
+LIBRARY RegWizCtrl.DLL
+EXPORTS
+    PhbkGenericDlgProc

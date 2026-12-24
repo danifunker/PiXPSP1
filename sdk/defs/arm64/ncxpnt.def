@@ -1,0 +1,26 @@
+; ncxpnt.lib: what a program imports from NCXP.dll (made by sdk/tools/lib2def.py)
+LIBRARY NCXP.dll
+EXPORTS
+    DisableUserLevelAccessControl
+    EnableAutodial
+    EnumMatchingNetBindings
+    EnumNetAdapters
+    GetDefaultDialupConnection
+    HrEnableDhcp
+    HrFromLastWin32Error
+    HrWideCharToMultiByte
+    InstallMSClient
+    InstallSharing
+    InstallTCPIP
+    IsAccessControlUserLevel
+    IsAdapterDisconnected
+    IsAutodialEnabled
+    IsClientInstalled
+    IsMSClientInstalled
+    IsProtocolInstalled
+    IsSharingInstalled
+    NetConnAlloc
+    NetConnFree
+    RestartNetAdapter
+    SetDefaultDialupConnection
+    TestRunDll

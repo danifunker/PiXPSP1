@@ -1,0 +1,14 @@
+; spoolsv.lib: what a program imports from spoolsv.exe (made by sdk/tools/lib2def.py)
+LIBRARY spoolsv.exe
+EXPORTS
+    YDriverUnloadComplete
+    YEndDocPrinter
+    YFlushPrinter
+    YGetPrinterDriver2
+    YGetPrinterDriverDirectory
+    YReadPrinter
+    YSeekPrinter
+    YSetJob
+    YSetPort
+    YSplReadPrinter
+    YWritePrinter

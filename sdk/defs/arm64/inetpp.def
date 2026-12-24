@@ -1,0 +1,4 @@
+; inetpp.lib: what a program imports from INETPP.dll (made by sdk/tools/lib2def.py)
+LIBRARY INETPP.dll
+EXPORTS
+    InitializePrintProvidor

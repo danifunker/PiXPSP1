@@ -1,0 +1,4 @@
+; netoc.lib: what a program imports from netoc.dll (made by sdk/tools/lib2def.py)
+LIBRARY netoc.dll
+EXPORTS
+    NetOcSetupProc

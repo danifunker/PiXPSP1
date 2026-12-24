@@ -1,0 +1,4 @@
+; hccoin.lib: what a program imports from HCCOIN.DLL (made by sdk/tools/lib2def.py)
+LIBRARY HCCOIN.DLL
+EXPORTS
+    HCCOIN_Entry

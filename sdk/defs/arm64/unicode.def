@@ -1,0 +1,20 @@
+; unicode.lib: what a program imports from UNICDIME.IME (made by sdk/tools/lib2def.py)
+LIBRARY UNICDIME.IME
+EXPORTS
+    CompWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    UIWndProc

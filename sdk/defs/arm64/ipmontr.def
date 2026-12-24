@@ -1,0 +1,18 @@
+; ipmontr.lib: what a program imports from IPMONTR.dll (made by sdk/tools/lib2def.py)
+LIBRARY IPMONTR.dll
+EXPORTS
+    InitHelperDll
+    IpmontrCreateInterface
+    IpmontrDeleteInfoBlockFromInterfaceInfo
+    IpmontrDeleteInterface
+    IpmontrDeleteProtocol
+    IpmontrGetFriendlyNameFromIfIndex
+    IpmontrGetFriendlyNameFromIfName
+    IpmontrGetIfIndexFromFriendlyName
+    IpmontrGetIfNameFromFriendlyName
+    IpmontrGetInfoBlockFromGlobalInfo
+    IpmontrGetInfoBlockFromInterfaceInfo
+    IpmontrGetInterfaceType
+    IpmontrInterfaceEnum
+    IpmontrSetInfoBlockInGlobalInfo
+    IpmontrSetInfoBlockInInterfaceInfo

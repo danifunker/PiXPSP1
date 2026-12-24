@@ -1,0 +1,6 @@
+; perfts.lib: what a program imports from PerfTS.dll (made by sdk/tools/lib2def.py)
+LIBRARY PerfTS.dll
+EXPORTS
+    CloseTSObject
+    CollectTSObjectData
+    OpenTSObject

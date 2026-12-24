@@ -1,0 +1,6 @@
+; tapiperf.lib: what a program imports from TAPIPERF.dll (made by sdk/tools/lib2def.py)
+LIBRARY TAPIPERF.dll
+EXPORTS
+    CloseTapiPerformanceData
+    CollectTapiPerformanceData
+    OpenTapiPerformanceData

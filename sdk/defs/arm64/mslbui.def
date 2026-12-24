@@ -1,0 +1,4 @@
+; mslbui.lib: what a program imports from MSLBUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSLBUI.dll
+EXPORTS
+    CTFGetLangBarAddIn

@@ -1,0 +1,4 @@
+; dpnhupnp.lib: what a program imports from DPNHUPNP.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPNHUPNP.dll
+EXPORTS
+    DirectPlayNATHelpCreate @1 NONAME

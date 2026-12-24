@@ -1,0 +1,4 @@
+; msg711.lib: what a program imports from MSG711.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSG711.dll
+EXPORTS
+    DriverProc

@@ -1,0 +1,30 @@
+; winhttp.lib: what a program imports from WINHTTP.dll (made by sdk/tools/lib2def.py)
+LIBRARY WINHTTP.dll
+EXPORTS
+    WinHttpAddRequestHeaders
+    WinHttpCheckPlatform
+    WinHttpCloseHandle
+    WinHttpConnect
+    WinHttpCrackUrl
+    WinHttpCreateUrl
+    WinHttpDetectAutoProxyConfigUrl
+    WinHttpGetDefaultProxyConfiguration
+    WinHttpGetIEProxyConfigForCurrentUser
+    WinHttpGetProxyForUrl
+    WinHttpOpen
+    WinHttpOpenRequest
+    WinHttpQueryAuthSchemes
+    WinHttpQueryDataAvailable
+    WinHttpQueryHeaders
+    WinHttpQueryOption
+    WinHttpReadData
+    WinHttpReceiveResponse
+    WinHttpSendRequest
+    WinHttpSetCredentials
+    WinHttpSetDefaultProxyConfiguration
+    WinHttpSetOption
+    WinHttpSetStatusCallback
+    WinHttpSetTimeouts
+    WinHttpTimeFromSystemTime
+    WinHttpTimeToSystemTime
+    WinHttpWriteData

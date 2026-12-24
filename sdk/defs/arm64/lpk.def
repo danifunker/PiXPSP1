@@ -1,0 +1,14 @@
+; lpk.lib: what a program imports from LPK.dll (made by sdk/tools/lib2def.py)
+LIBRARY LPK.dll
+EXPORTS
+    LpkDllInitialize
+    LpkDrawTextEx
+    LpkEditControl
+    LpkExtTextOut
+    LpkGetCharacterPlacement
+    LpkGetTextExtentExPoint
+    LpkInitialize
+    LpkPSMTextOut
+    LpkTabbedTextOut
+    LpkUseGDIWidthCache
+    ftsWordBreak

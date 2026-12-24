@@ -1,0 +1,22 @@
+; unimdmat.lib: what a program imports from UNIMDMAT.dll (made by sdk/tools/lib2def.py)
+LIBRARY UNIMDMAT.dll
+EXPORTS
+    UmAbortCurrentModemCommand @112 NONAME
+    UmAnswerModem @106 NONAME
+    UmCloseModem @103 NONAME
+    UmDeinitializeModemDriver @101 NONAME
+    UmDialModem @107 NONAME
+    UmDuplicateDeviceHandle @111 NONAME
+    UmGenerateDigit @109 NONAME
+    UmGetDiagnostics @117 NONAME
+    UmHangupModem @108 NONAME
+    UmInitModem @104 NONAME
+    UmInitializeModemDriver @100 NONAME
+    UmIssueCommand @114 NONAME
+    UmLogDiagnostics @118 NONAME
+    UmLogStringA @116 NONAME
+    UmMonitorModem @105 NONAME
+    UmOpenModem @102 NONAME
+    UmSetPassthroughMode @113 NONAME
+    UmSetSpeakerPhoneState @110 NONAME
+    UmWaveAction @115 NONAME

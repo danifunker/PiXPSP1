@@ -1,0 +1,6 @@
+; serwvdrv.lib: what a program imports from SERWVDRV.dll (made by sdk/tools/lib2def.py)
+LIBRARY SERWVDRV.dll
+EXPORTS
+    DriverProc
+    widMessage
+    wodMessage

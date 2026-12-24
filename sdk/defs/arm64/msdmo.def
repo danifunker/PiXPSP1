@@ -1,0 +1,18 @@
+; msdmo.lib: what a program imports from msdmo.dll (made by sdk/tools/lib2def.py)
+LIBRARY msdmo.dll
+EXPORTS
+    DMOEnum
+    DMOGetName
+    DMOGetTypes
+    DMOGuidToStrA
+    DMOGuidToStrW
+    DMORegister
+    DMOStrToGuidA
+    DMOStrToGuidW
+    DMOUnregister
+    MoCopyMediaType
+    MoCreateMediaType
+    MoDeleteMediaType
+    MoDuplicateMediaType
+    MoFreeMediaType
+    MoInitMediaType

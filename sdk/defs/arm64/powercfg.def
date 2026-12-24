@@ -1,0 +1,4 @@
+; powercfg.lib: what a program imports from PowerCfg.dll (made by sdk/tools/lib2def.py)
+LIBRARY PowerCfg.dll
+EXPORTS
+    CPlApplet

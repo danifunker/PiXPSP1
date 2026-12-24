@@ -1,0 +1,11 @@
+; kdcom.lib: what a program imports from KDCOM.dll (made by sdk/tools/lib2def.py)
+LIBRARY KDCOM.dll
+EXPORTS
+    KdD0Transition
+    KdD3Transition
+    KdDebuggerInitialize0
+    KdDebuggerInitialize1
+    KdReceivePacket
+    KdRestore
+    KdSave
+    KdSendPacket

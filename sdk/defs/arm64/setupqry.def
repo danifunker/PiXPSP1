@@ -1,0 +1,4 @@
+; setupqry.lib: what a program imports from setupqry.dll (made by sdk/tools/lib2def.py)
+LIBRARY setupqry.dll
+EXPORTS
+    IndexSrv

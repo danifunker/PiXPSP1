@@ -1,0 +1,11 @@
+; iprop.lib: what a program imports from IPROP.dll (made by sdk/tools/lib2def.py)
+LIBRARY IPROP.dll
+EXPORTS
+    FmtIdToPropStgName
+    FreePropVariantArray
+    PropStgNameToFmtId
+    PropVariantClear
+    PropVariantCopy
+    StgCreatePropSetStg
+    StgCreatePropStg
+    StgOpenPropStg

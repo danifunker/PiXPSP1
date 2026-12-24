@@ -1,0 +1,4 @@
+; msyuv.lib: what a program imports from MSYUV.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSYUV.dll
+EXPORTS
+    DriverProc

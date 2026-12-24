@@ -1,0 +1,4 @@
+; tsbyuv.lib: what a program imports from TSBYUV.dll (made by sdk/tools/lib2def.py)
+LIBRARY TSBYUV.dll
+EXPORTS
+    DriverProc

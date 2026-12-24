@@ -1,0 +1,5 @@
+; kbd101c.lib: what a program imports from KBD101C.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBD101C.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME
+    KbdNlsLayerDescriptor @2 NONAME

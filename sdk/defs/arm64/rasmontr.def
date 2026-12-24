@@ -1,0 +1,16 @@
+; rasmontr.lib: what a program imports from RASMONTR.dll (made by sdk/tools/lib2def.py)
+LIBRARY RASMONTR.dll
+EXPORTS
+    InitHelperDll
+    RutlAlloc
+    RutlAssignmentFromTokenAndDword
+    RutlAssignmentFromTokens
+    RutlCloseDumpFile
+    RutlCreateDumpFile
+    RutlDwordDup
+    RutlFree
+    RutlGetOsVersion
+    RutlGetTagToken
+    RutlIsHelpToken
+    RutlParse
+    RutlStrDup

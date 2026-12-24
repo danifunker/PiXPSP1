@@ -1,0 +1,5 @@
+; netid.lib: what a program imports from NETID.DLL (made by sdk/tools/lib2def.py)
+LIBRARY NETID.DLL
+EXPORTS
+    CreateNetIDPropertyPage @1 NONAME
+    ShowDcNotFoundErrorDialog @2 NONAME

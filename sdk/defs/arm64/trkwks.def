@@ -1,0 +1,5 @@
+; trkwks.lib: what a program imports from trkwks.dll (made by sdk/tools/lib2def.py)
+LIBRARY trkwks.dll
+EXPORTS
+    ServiceEntry
+    ServiceMain

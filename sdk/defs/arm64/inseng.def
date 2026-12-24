@@ -1,0 +1,10 @@
+; inseng.lib: what a program imports from inseng.dll (made by sdk/tools/lib2def.py)
+LIBRARY inseng.dll
+EXPORTS
+    CheckForVersionConflict
+    CheckTrust
+    CheckTrustEx
+    DownloadFile
+    GetICifFileFromFile
+    GetICifRWFileFromFile
+    PurgeDownloadDirectory

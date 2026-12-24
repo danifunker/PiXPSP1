@@ -1,0 +1,11 @@
+; streamci.lib: what a program imports from streamci.dll (made by sdk/tools/lib2def.py)
+LIBRARY streamci.dll
+EXPORTS
+    StreamingDeviceClassInstaller
+    StreamingDeviceRemove
+    StreamingDeviceRemoveA
+    StreamingDeviceRemoveW
+    StreamingDeviceSetup
+    StreamingDeviceSetupA
+    StreamingDeviceSetupW
+    SwEnumCoInstaller

@@ -1,0 +1,4 @@
+; tapisrv.lib: what a program imports from tapisrv.dll (made by sdk/tools/lib2def.py)
+LIBRARY tapisrv.dll
+EXPORTS
+    ServiceMain

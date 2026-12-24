@@ -1,0 +1,4 @@
+; kbdinori.lib: what a program imports from KBDINORI.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINORI.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

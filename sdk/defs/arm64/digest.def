@@ -1,0 +1,25 @@
+; digest.lib: what a program imports from DIGEST.dll (made by sdk/tools/lib2def.py)
+LIBRARY DIGEST.dll
+EXPORTS
+    AcceptSecurityContext
+    AcquireCredentialsHandleA
+    AcquireCredentialsHandleW
+    ApplyControlToken
+    CompleteAuthToken
+    DeleteSecurityContext
+    EnumerateSecurityPackagesA
+    EnumerateSecurityPackagesW
+    FreeContextBuffer
+    FreeCredentialsHandle
+    ImpersonateSecurityContext
+    InitSecurityInterfaceA
+    InitSecurityInterfaceW
+    InitializeSecurityContextA
+    InitializeSecurityContextW
+    MakeSignature
+    QueryContextAttributesA
+    QueryContextAttributesW
+    QuerySecurityPackageInfoA
+    QuerySecurityPackageInfoW
+    RevertSecurityContext
+    VerifySignature

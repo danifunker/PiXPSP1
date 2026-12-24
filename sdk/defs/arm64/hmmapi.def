@@ -1,0 +1,28 @@
+; hmmapi.lib: what a program imports from HMMAPI.dll (made by sdk/tools/lib2def.py)
+LIBRARY HMMAPI.dll
+EXPORTS
+    AddService @302 NONAME
+    BMAPIAddress @225 NONAME
+    BMAPIDetails @227 NONAME
+    BMAPIFindNext @224 NONAME
+    BMAPIGetAddress @226 NONAME
+    BMAPIGetReadMail @223 NONAME
+    BMAPIReadMail @222 NONAME
+    BMAPIResolveName @228 NONAME
+    BMAPISaveMail @221 NONAME
+    BMAPISendMail @220 NONAME
+    MAPIAddress @217 NONAME
+    MAPIDeleteMail @215 NONAME
+    MAPIDetails @218 NONAME
+    MAPIFindNext @214 NONAME
+    MAPIFreeBuffer @16 NONAME
+    MAPILogoff @210 NONAME
+    MAPILogon @209 NONAME
+    MAPIReadMail @213 NONAME
+    MAPIResolveName @219 NONAME
+    MAPISaveMail @212 NONAME
+    MAPISendDocuments @208 NONAME
+    MAPISendMail @211 NONAME
+    MailToProtocolHandler @300 NONAME
+    OpenInboxHandler @301 NONAME
+    RemoveService @303 NONAME

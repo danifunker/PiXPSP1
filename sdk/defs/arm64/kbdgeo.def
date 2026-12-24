@@ -1,0 +1,4 @@
+; kbdgeo.lib: what a program imports from KBDGeo.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDGeo.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

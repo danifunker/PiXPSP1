@@ -1,0 +1,4 @@
+; iissuba.lib: what a program imports from SUBAUTH.dll (made by sdk/tools/lib2def.py)
+LIBRARY SUBAUTH.dll
+EXPORTS
+    Msv1_0SubAuthenticationRoutineEx

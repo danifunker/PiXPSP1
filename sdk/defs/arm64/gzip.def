@@ -1,0 +1,15 @@
+; gzip.lib: what a program imports from gzip.dll (made by sdk/tools/lib2def.py)
+LIBRARY gzip.dll
+EXPORTS
+    Compress
+    CreateCompression
+    CreateDecompression
+    DeInitCompression
+    DeInitDecompression
+    Decompress
+    DestroyCompression
+    DestroyDecompression
+    InitCompression
+    InitDecompression
+    ResetCompression
+    ResetDecompression

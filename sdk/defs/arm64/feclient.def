@@ -1,0 +1,4 @@
+; feclient.lib: what a program imports from FeClient.dll (made by sdk/tools/lib2def.py)
+LIBRARY FeClient.dll
+EXPORTS
+    FeClientInitialize

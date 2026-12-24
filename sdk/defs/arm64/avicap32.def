@@ -1,0 +1,9 @@
+; avicap32.lib: what a program imports from AVICAP32.dll (made by sdk/tools/lib2def.py)
+LIBRARY AVICAP32.dll
+EXPORTS
+    AppCleanup
+    capCreateCaptureWindowA
+    capCreateCaptureWindowW
+    capGetDriverDescriptionA
+    capGetDriverDescriptionW
+    videoThunk32

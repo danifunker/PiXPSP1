@@ -1,0 +1,6 @@
+; browser.lib: what a program imports from browser.dll (made by sdk/tools/lib2def.py)
+LIBRARY browser.dll
+EXPORTS
+    I_BrowserServerEnumForXactsrv
+    ServiceMain
+    SvchostPushServiceGlobals

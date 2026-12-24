@@ -1,0 +1,18 @@
+; msftedit.lib: what a program imports from MSFTEDIT.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSFTEDIT.dll
+EXPORTS
+    ?REExtendedRegisterClass@@YAHXZ
+    CreateTextServices @4 NONAME
+    DllGetVersion @12 NONAME
+    IID_IRichEditOle @2 NONAME
+    IID_IRichEditOleCallback @3 NONAME
+    IID_ITextHost @6 NONAME
+    IID_ITextHost2 @7 NONAME
+    IID_ITextServices @5 NONAME
+    REExtendedRegisterClass @8 NONAME
+    RichComboBoxWndProc @15 NONAME
+    RichEdit10ANSIWndProc @10 NONAME
+    RichEditANSIWndProc @9 NONAME
+    RichEditWndProc @13 NONAME
+    RichListBoxWndProc @14 NONAME
+    SetCustomTextOutHandlerEx @11 NONAME

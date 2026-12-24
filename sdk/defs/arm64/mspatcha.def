@@ -1,0 +1,15 @@
+; mspatcha.lib: what a program imports from mspatcha.dll (made by sdk/tools/lib2def.py)
+LIBRARY mspatcha.dll
+EXPORTS
+    ApplyPatchToFileA
+    ApplyPatchToFileByHandles
+    ApplyPatchToFileByHandlesEx
+    ApplyPatchToFileExA
+    ApplyPatchToFileExW
+    ApplyPatchToFileW
+    GetFilePatchSignatureA
+    GetFilePatchSignatureByHandle
+    GetFilePatchSignatureW
+    TestApplyPatchToFileA
+    TestApplyPatchToFileByHandles
+    TestApplyPatchToFileW

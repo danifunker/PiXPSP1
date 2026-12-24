@@ -1,0 +1,10 @@
+; lonsint.lib: what a program imports from LONSINT.dll (made by sdk/tools/lib2def.py)
+LIBRARY LONSINT.dll
+EXPORTS
+    DllEntry
+    IISGetDefaultDomainName
+    IISLogon32Initialize
+    IISLogonDigestUserA
+    IISLogonNetUserA
+    IISLogonNetUserW
+    IISNetUserCookieA

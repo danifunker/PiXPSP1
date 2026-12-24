@@ -1,0 +1,126 @@
+; shdocvwp.lib: what a program imports from SHDOCVW.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHDOCVW.dll
+EXPORTS
+    AddUrlToFavorites
+    CDDEAuto_Navigate @162 NONAME
+    CShellUIHelper_CreateInstance2 @152 NONAME
+    ClearAutoSuggestForForms @211 NONAME
+    CreateFromDesktop @115 NONAME
+    CreateShortcutInDirA @102 NONAME
+    CreateShortcutInDirEx @105 NONAME
+    CreateShortcutInDirW @103 NONAME
+    DDECreatePostNotify @116 NONAME
+    DDEHandleViewFolderNotify @117 NONAME
+    DetectAndFixAssociations @175 NONAME
+    DllCanUnloadNow
+    DllGetClassObject
+    DllGetVersion
+    DllInstall
+    DllRegisterServer
+    DllRegisterWindowClasses
+    DllUnregisterServer
+    DoAddToFavDlg
+    DoAddToFavDlgW
+    DoFileDownload
+    DoFileDownloadEx
+    DoOrganizeFavDlg
+    DoOrganizeFavDlgW
+    DoPrivacyDlg
+    DragDrop @140 NONAME
+    EnsureWebViewRegSettings @176 NONAME
+    FireEvent_Quit @185 NONAME
+    GetDefaultInternetSearchUrlA @217 NONAME
+    GetDefaultInternetSearchUrlW @216 NONAME
+    GetLeakDetectionFunctionTable @161 NONAME
+    GetLinkInfo @212 NONAME
+    GetSearchAssistantUrlA @215 NONAME
+    GetSearchAssistantUrlW @214 NONAME
+    HlinkFindFrame
+    HlinkFrameNavigate
+    HlinkFrameNavigateNHL
+    IEBindToObject @146 NONAME
+    IEBindToObjectEx @149 NONAME
+    IECleanUpAutomationObject @194 NONAME
+    IECreateFromPathCPWithBCA @221 NONAME
+    IECreateFromPathCPWithBCW @222 NONAME
+    IEDDE_NewWindow @197 NONAME
+    IEDDE_WindowDestroyed @196 NONAME
+    IEGetAttributesOf @145 NONAME
+    IEGetDisplayName @148 NONAME
+    IEGetDisplayNameW @189 NONAME
+    IEGetNameAndFlags @147 NONAME
+    IEILIsEqual @219 NONAME
+    IEInvalidateImageList @141 NONAME
+    IEIsLinkSafe @226 NONAME
+    IEMapPIDLToSystemImageListIndex @142 NONAME
+    IEOnFirstBrowserCreation @195 NONAME
+    IEParseDisplayNameWithBCW @218 NONAME
+    IEWinMain @101 NONAME
+    IEWriteErrorLog
+    ILIsWeb @143 NONAME
+    IURLQualify @172 NONAME
+    ImportPrivacySettings
+    IsErrorUrl @198 NONAME
+    IsFileUrl @135 NONAME
+    IsFileUrlW @136 NONAME
+    IsIEDefaultBrowser @167 NONAME
+    IsResetWebSettingsRequired @224 NONAME
+    IsURLChild @153 NONAME
+    JITCoCreateInstance @209 NONAME
+    NavToUrlUsingIEA @203 NONAME
+    NavToUrlUsingIEW @204 NONAME
+    OpenPidlOrderStream @139 NONAME
+    OpenURL
+    ParseURLFromOutsideSourceA @169 NONAME
+    ParseURLFromOutsideSourceW @170 NONAME
+    PathIsFilePath @137 NONAME
+    PrepareURLForDisplayUTF8W @225 NONAME
+    ResetProfileSharing @164 NONAME
+    ResetWebSettings @223 NONAME
+    RunInstallUninstallStubs @125 NONAME
+    RunInstallUninstallStubs2 @130 NONAME
+    SHAddSubscribeFavorite @163 NONAME
+    SHCreateDesktop @119 NONAME
+    SHCreateSplashScreen @131 NONAME
+    SHDGetPageLocation @187 NONAME
+    SHDesktopMessageLoop @120 NONAME
+    SHGetHistoryPIDL @192 NONAME
+    SHGetIDispatchForFolder
+    SHGetViewStream @200 NONAME
+    SHIEErrorMsgBox @188 NONAME
+    SHIsGlobalOffline @174 NONAME
+    SHIsRegisteredClient @191 NONAME
+    SHIsRestricted @173 NONAME
+    SHIsRestricted2W @160 NONAME
+    SHMapNbspToSp @183 NONAME
+    SHRestricted2A @158 NONAME
+    SHRestricted2W @159 NONAME
+    SHRunIndirectRegClientCommand @190 NONAME
+    SHUseClassicToolbarGlyphs @227 NONAME
+    SafeOpenPromptForPackager @229 NONAME
+    SafeOpenPromptForShellExec @228 NONAME
+    SearchForElementInHead @208 NONAME
+    SetQueryNetSessionCount
+    SetShellOfflineState
+    ShellDDEInit @118 NONAME
+    SoftwareUpdateMessageBox
+    StopWatch @123 NONAME
+    StopWatchFlush @122 NONAME
+    StopWatchMode @121 NONAME
+    URLQualifyA
+    URLQualifyW
+    URLSubLoadString @138 NONAME
+    URLSubRegQueryA @151 NONAME
+    URLSubstitution @165 NONAME
+    UrlHitsNetW @210 NONAME
+    UseCustomInternetSearch @213 NONAME
+    WhichPlatform @104 NONAME
+    WinList_FindFolderWindow @178 NONAME
+    WinList_GetShellWindows @179 NONAME
+    WinList_Init @110 NONAME
+    WinList_NotifyNewLocation @177 NONAME
+    WinList_RegisterPending @180 NONAME
+    WinList_Revoke @181 NONAME
+    WinList_Terminate @111 NONAME
+    _DeletePidlDPA @171 NONAME
+    _GetStdLocation @150 NONAME

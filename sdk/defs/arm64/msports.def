@@ -1,0 +1,15 @@
+; msports.lib: what a program imports from MSPORTS.DLL (made by sdk/tools/lib2def.py)
+LIBRARY MSPORTS.DLL
+EXPORTS
+    ComDBClaimNextFreePort
+    ComDBClaimPort
+    ComDBClose
+    ComDBGetCurrentPortUsage
+    ComDBOpen
+    ComDBReleasePort
+    ComDBResizeDatabase
+    LibMain
+    ParallelPortPropPageProvider
+    PortsClassInstaller
+    SerialDisplayAdvancedSettings
+    SerialPortPropPageProvider

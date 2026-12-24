@@ -1,0 +1,8 @@
+; mcd.lib: what a program imports from MCD.SYS (made by sdk/tools/lib2def.py)
+LIBRARY MCD.SYS
+EXPORTS
+    ChangerClassAllocatePool
+    ChangerClassDebugPrint
+    ChangerClassFreePool
+    ChangerClassInitialize
+    ChangerClassSendSrbSynchronous

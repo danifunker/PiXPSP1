@@ -1,0 +1,8 @@
+; inetmib1.lib: what a program imports from inetmib1.dll (made by sdk/tools/lib2def.py)
+LIBRARY inetmib1.dll
+EXPORTS
+    Mib2DLLEntry
+    SnmpExtensionInit
+    SnmpExtensionInitEx
+    SnmpExtensionQuery
+    SnmpExtensionTrap

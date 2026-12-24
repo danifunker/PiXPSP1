@@ -1,0 +1,4 @@
+; kbdhept.lib: what a program imports from KBDHEPT.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDHEPT.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

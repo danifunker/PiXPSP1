@@ -1,0 +1,108 @@
+; comctlv5.lib: what a program imports from COMCTL32.dll (made by sdk/tools/lib2def.py)
+LIBRARY COMCTL32.dll
+EXPORTS
+    AddMRUStringW @401 NONAME
+    CreateMRUListW @400 NONAME
+    CreateMappedBitmap @8 NONAME
+    CreatePropertySheetPage
+    CreatePropertySheetPageA
+    CreatePropertySheetPageW
+    CreateStatusWindow
+    CreateStatusWindowA @6 NONAME
+    CreateStatusWindowW
+    CreateToolbar @7 NONAME
+    CreateToolbarEx
+    CreateUpDownControl @16 NONAME
+    DPA_Create @328 NONAME
+    DPA_DeleteAllPtrs @337 NONAME
+    DPA_DeletePtr @336 NONAME
+    DPA_Destroy @329 NONAME
+    DPA_DestroyCallback @386 NONAME
+    DPA_EnumCallback @385 NONAME
+    DPA_GetPtr @332 NONAME
+    DPA_InsertPtr @334 NONAME
+    DPA_Search @339 NONAME
+    DPA_SetPtr @335 NONAME
+    DPA_Sort @338 NONAME
+    DSA_Create @320 NONAME
+    DSA_DeleteAllItems @327 NONAME
+    DSA_Destroy @321 NONAME
+    DSA_DestroyCallback @388 NONAME
+    DSA_GetItemPtr @323 NONAME
+    DSA_InsertItem @324 NONAME
+    DefSubclassProc @413 NONAME
+    DestroyPropertySheetPage
+    DrawInsert @15 NONAME
+    DrawStatusText
+    DrawStatusTextA @5 NONAME
+    DrawStatusTextW
+    EnumMRUListW @403 NONAME
+    FlatSB_EnableScrollBar
+    FlatSB_GetScrollInfo
+    FlatSB_GetScrollPos
+    FlatSB_GetScrollProp
+    FlatSB_GetScrollPropPtr
+    FlatSB_GetScrollRange
+    FlatSB_SetScrollInfo
+    FlatSB_SetScrollPos
+    FlatSB_SetScrollProp
+    FlatSB_SetScrollRange
+    FlatSB_ShowScrollBar
+    FreeMRUList @152 NONAME
+    GetEffectiveClientRect @4 NONAME
+    GetMUILanguage
+    ImageList_Add
+    ImageList_AddIcon
+    ImageList_AddMasked
+    ImageList_BeginDrag
+    ImageList_Copy
+    ImageList_Create
+    ImageList_Destroy
+    ImageList_DragEnter
+    ImageList_DragLeave
+    ImageList_DragMove
+    ImageList_DragShowNolock
+    ImageList_Draw
+    ImageList_DrawEx
+    ImageList_DrawIndirect
+    ImageList_Duplicate
+    ImageList_EndDrag
+    ImageList_GetBkColor
+    ImageList_GetDragImage
+    ImageList_GetIcon
+    ImageList_GetIconSize
+    ImageList_GetImageCount
+    ImageList_GetImageInfo
+    ImageList_GetImageRect
+    ImageList_LoadImage
+    ImageList_LoadImageA
+    ImageList_LoadImageW
+    ImageList_Merge
+    ImageList_Read
+    ImageList_Remove
+    ImageList_Replace
+    ImageList_ReplaceIcon
+    ImageList_SetBkColor
+    ImageList_SetDragCursorImage
+    ImageList_SetFilter
+    ImageList_SetFlags
+    ImageList_SetIconSize
+    ImageList_SetImageCount
+    ImageList_SetOverlayImage
+    ImageList_Write
+    InitCommonControls @17 NONAME
+    InitCommonControlsEx
+    InitMUILanguage
+    InitializeFlatSB
+    LBItemFromPt @14 NONAME
+    MakeDragList @13 NONAME
+    MenuHelp @2 NONAME
+    PropertySheet
+    PropertySheetA
+    PropertySheetW
+    RemoveWindowSubclass @412 NONAME
+    SetWindowSubclass @410 NONAME
+    ShowHideMenuCtl @3 NONAME
+    Str_SetPtrW @236 NONAME
+    UninitializeFlatSB
+    _TrackMouseEvent

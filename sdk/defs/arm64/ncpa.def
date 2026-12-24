@@ -1,0 +1,5 @@
+; ncpa.lib: what a program imports from ncpa.cpl (made by sdk/tools/lib2def.py)
+LIBRARY ncpa.cpl
+EXPORTS
+    CPlApplet
+    DllMain

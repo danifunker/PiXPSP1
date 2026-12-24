@@ -1,0 +1,6 @@
+; hdwwiz.lib: what a program imports from HDWWIZ.dll (made by sdk/tools/lib2def.py)
+LIBRARY HDWWIZ.dll
+EXPORTS
+    AddHardwareWizard
+    CPlApplet
+    InstallNewDevice

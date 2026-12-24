@@ -1,0 +1,6 @@
+; d3dref8.lib: what a program imports from d3dref8.dll (made by sdk/tools/lib2def.py)
+LIBRARY d3dref8.dll
+EXPORTS
+    ?D3D8CreateDebugMonitor@@YAJ_KHPEAPEAVD3DDebugMonitor@@@Z
+    ?RefRastSetMemif@@YAXP6APEAX_K@ZP6AXPEAX@ZP6APEAX20@Z@Z
+    D3D8GetSWInfo

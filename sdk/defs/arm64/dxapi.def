@@ -1,0 +1,10 @@
+; dxapi.lib: what a program imports from Dxapi.sys (made by sdk/tools/lib2def.py)
+LIBRARY Dxapi.sys
+EXPORTS
+    DxApi
+    DxApiGetVersion
+    DxApiInitialize
+    DxAutoflipUpdate
+    DxEnableIRQ
+    DxLoseObject
+    DxUpdateCapture

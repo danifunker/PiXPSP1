@@ -1,0 +1,4 @@
+; wmiprop.lib: what a program imports from WmiProp.dll (made by sdk/tools/lib2def.py)
+LIBRARY WmiProp.dll
+EXPORTS
+    WmiPropCoInstaller

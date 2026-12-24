@@ -1,0 +1,21 @@
+; perfctrs.lib: what a program imports from perfctrs.dll (made by sdk/tools/lib2def.py)
+LIBRARY perfctrs.dll
+EXPORTS
+    CloseDhcpPerformanceData @18 NONAME
+    CloseIPXPerformanceData @9 NONAME
+    CloseNWNBPerformanceData @15 NONAME
+    CloseNbfPerformanceData @3 NONAME
+    CloseSPXPerformanceData @12 NONAME
+    CloseTcpIpPerformanceData @6 NONAME
+    CollectDhcpPerformanceData @17 NONAME
+    CollectIPXPerformanceData @8 NONAME
+    CollectNWNBPerformanceData @14 NONAME
+    CollectNbfPerformanceData @2 NONAME
+    CollectSPXPerformanceData @11 NONAME
+    CollectTcpIpPerformanceData @5 NONAME
+    OpenDhcpPerformanceData @16 NONAME
+    OpenIPXPerformanceData @7 NONAME
+    OpenNWNBPerformanceData @13 NONAME
+    OpenNbfPerformanceData @1 NONAME
+    OpenSPXPerformanceData @10 NONAME
+    OpenTcpIpPerformanceData @4 NONAME

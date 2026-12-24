@@ -1,0 +1,24 @@
+; winar30.lib: what a program imports from WINAR30.IME (made by sdk/tools/lib2def.py)
+LIBRARY WINAR30.IME
+EXPORTS
+    CandWndProc
+    CompWndProc
+    ContextMenuWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    OffCaretWndProc
+    StatusWndProc
+    UIWndProc

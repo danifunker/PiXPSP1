@@ -1,0 +1,10 @@
+; faultrep.lib: what a program imports from faultrep.DLL (made by sdk/tools/lib2def.py)
+LIBRARY faultrep.DLL
+EXPORTS
+    AddERExcludedApplicationA
+    AddERExcludedApplicationW
+    CreateMinidumpA
+    CreateMinidumpW
+    ReportEREvent
+    ReportFault
+    ReportKernelFaultW

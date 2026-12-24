@@ -1,0 +1,5 @@
+; dnsrslvr.lib: what a program imports from dnsrslvr.dll (made by sdk/tools/lib2def.py)
+LIBRARY dnsrslvr.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

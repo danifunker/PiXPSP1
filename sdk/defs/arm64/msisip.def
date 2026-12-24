@@ -1,0 +1,9 @@
+; msisip.lib: what a program imports from msisip.dll (made by sdk/tools/lib2def.py)
+LIBRARY msisip.dll
+EXPORTS
+    MsiSIPCreateIndirectData @9 NONAME
+    MsiSIPGetSignedDataMsg @6 NONAME
+    MsiSIPIsMyTypeOfFile @5 NONAME
+    MsiSIPPutSignedDataMsg @7 NONAME
+    MsiSIPRemoveSignedDataMsg @8 NONAME
+    MsiSIPVerifyIndirectData @10 NONAME

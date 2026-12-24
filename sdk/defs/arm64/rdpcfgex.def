@@ -1,0 +1,9 @@
+; rdpcfgex.lib: what a program imports from RDPCFGEX.dll (made by sdk/tools/lib2def.py)
+LIBRARY RDPCFGEX.dll
+EXPORTS
+    ExGetCfgVersionInfo
+    ExtEncryptionLevels
+    ExtEnd
+    ExtGetCapabilities
+    ExtGetEncryptionLevelDescr
+    ExtStart

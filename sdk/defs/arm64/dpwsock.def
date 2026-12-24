@@ -1,0 +1,4 @@
+; dpwsock.lib: what a program imports from dpwsock.dll (made by sdk/tools/lib2def.py)
+LIBRARY dpwsock.dll
+EXPORTS
+    CreateNewDirectPlay @1 NONAME

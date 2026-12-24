@@ -1,0 +1,11 @@
+; ftpsapi2.lib: what a program imports from FTPSAPI2.dll (made by sdk/tools/lib2def.py)
+LIBRARY FTPSAPI2.dll
+EXPORTS
+    FtpGetAdminInformation
+    FtpSetAdminInformation
+    I_FtpClearStatistics
+    I_FtpDisconnectUser
+    I_FtpEnumerateUsers
+    I_FtpQueryStatistics
+    I_FtpQueryVolumeSecurity
+    I_FtpSetVolumeSecurity

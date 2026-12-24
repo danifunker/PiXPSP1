@@ -51,4 +51,4 @@ EXPORTS
     xpi_wcsftime EXPORTAS wcsftime
     xpi_strtod EXPORTAS strtod
     xpi__pctype DATA EXPORTAS _pctype
-    xpi_type_info_name EXPORTAS ?name@type_info@@QBAPBDXZ
+    xpi__onexit EXPORTAS _onexit

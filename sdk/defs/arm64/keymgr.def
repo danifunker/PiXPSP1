@@ -1,0 +1,11 @@
+; keymgr.lib: what a program imports from KEYMGR.dll (made by sdk/tools/lib2def.py)
+LIBRARY KEYMGR.dll
+EXPORTS
+    CPlApplet
+    DllMain
+    KRShowKeyMgr
+    PRShowRestoreFromMsginaW
+    PRShowRestoreWizardExW
+    PRShowRestoreWizardW
+    PRShowSaveFromMsginaW
+    PRShowSaveWizardExW

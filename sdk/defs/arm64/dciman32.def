@@ -1,0 +1,23 @@
+; dciman32.lib: what a program imports from DCIMAN32.dll (made by sdk/tools/lib2def.py)
+LIBRARY DCIMAN32.dll
+EXPORTS
+    DCIBeginAccess
+    DCICloseProvider
+    DCICreateOffscreen
+    DCICreateOverlay
+    DCICreatePrimary
+    DCIDestroy
+    DCIDraw
+    DCIEndAccess
+    DCIEnum
+    DCIOpenProvider
+    DCISetClipList
+    DCISetDestination
+    DCISetSrcDestClip
+    GetDCRegionData
+    GetWindowRegionData
+    WinWatchClose
+    WinWatchDidStatusChange
+    WinWatchGetClipList
+    WinWatchNotify
+    WinWatchOpen

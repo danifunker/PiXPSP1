@@ -1,0 +1,4 @@
+; input.lib: what a program imports from INPUT.dll (made by sdk/tools/lib2def.py)
+LIBRARY INPUT.dll
+EXPORTS
+    CPlApplet @100 NONAME

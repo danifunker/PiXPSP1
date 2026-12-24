@@ -1,0 +1,16 @@
+; wiashext.lib: what a program imports from wiashext.dll (made by sdk/tools/lib2def.py)
+LIBRARY wiashext.dll
+EXPORTS
+    DoDeleteAllItems
+    GetDeviceFromDeviceId
+    GetDeviceIdFromDevice
+    GetDeviceUIKey
+    GetGeneralUIKey
+    IMCreateCameraItemIDL
+    IMGetDeviceIdFromIDL
+    IMGetFullPathNameFromIDL
+    IMGetItemFromIDL
+    MakeFullPidlForDevice
+    PropertySheetFromDevice
+    PropertySheetFromItem
+    TakeAPicture

@@ -1,0 +1,5 @@
+; icmui.lib: what a program imports from ICMUI.DLL (made by sdk/tools/lib2def.py)
+LIBRARY ICMUI.DLL
+EXPORTS
+    SetupColorMatchingA
+    SetupColorMatchingW

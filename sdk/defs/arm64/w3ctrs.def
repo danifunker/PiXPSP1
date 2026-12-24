@@ -1,0 +1,31 @@
+; w3ctrs.lib: what a program imports from W3CTRS.dll (made by sdk/tools/lib2def.py)
+LIBRARY W3CTRS.dll
+EXPORTS
+    ??0BUFFER@@QEAA@I@Z
+    ??0BUFFER@@QEAA@PEAEI@Z
+    ??0BUFFER_CHAIN@@QEAA@XZ
+    ??0BUFFER_CHAIN_ITEM@@QEAA@I@Z
+    ??1BUFFER@@QEAA@XZ
+    ??1BUFFER_CHAIN@@QEAA@XZ
+    ??1BUFFER_CHAIN_ITEM@@QEAA@XZ
+    ??4BUFFER@@QEAAAEAV0@AEBV0@@Z
+    ??4BUFFER_CHAIN@@QEAAAEAV0@AEBV0@@Z
+    ??4BUFFER_CHAIN_ITEM@@QEAAAEAV0@AEBV0@@Z
+    ??4CSecurityDispenser@@QEAAAEAV0@AEBV0@@Z
+    ??4EVENT_LOG@@QEAAAEAV0@AEBV0@@Z
+    ??_FBUFFER@@QEAAXXZ
+    ??_FBUFFER_CHAIN_ITEM@@QEAAXXZ
+    ?GetErrorCode@EVENT_LOG@@QEBAKXZ
+    ?IsDynAlloced@BUFFER@@AEBAHXZ
+    ?IsValid@BUFFER@@QEBAHXZ
+    ?QueryPtr@BUFFER@@QEBAPEAXXZ
+    ?QuerySize@BUFFER@@QEBAIXZ
+    ?QueryUsed@BUFFER_CHAIN_ITEM@@QEBAKXZ
+    ?Resize@BUFFER@@QEAAHI@Z
+    ?Resize@BUFFER@@QEAAHII@Z
+    ?SetUsed@BUFFER_CHAIN_ITEM@@QEAAXK@Z
+    ?SetValid@BUFFER@@QEAAXH@Z
+    ?Success@EVENT_LOG@@QEBAHXZ
+    CloseW3PerformanceData @3 NONAME
+    CollectW3PerformanceData @2 NONAME
+    OpenW3PerformanceData @1 NONAME

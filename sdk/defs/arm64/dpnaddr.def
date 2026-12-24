@@ -1,0 +1,4 @@
+; dpnaddr.lib: what a program imports from dpnaddr.dll (made by sdk/tools/lib2def.py)
+LIBRARY dpnaddr.dll
+EXPORTS
+    DirectPlay8AddressCreate @1 NONAME

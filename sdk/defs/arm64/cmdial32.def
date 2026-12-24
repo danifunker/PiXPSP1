@@ -1,0 +1,13 @@
+; cmdial32.lib: what a program imports from cmdial32.dll (made by sdk/tools/lib2def.py)
+LIBRARY cmdial32.dll
+EXPORTS
+    AutoDialFunc
+    CmCustomDialDlg
+    CmCustomHangUp
+    CmReConnect
+    InetDialHandler
+    RasCustomDeleteEntryNotify
+    RasCustomDial
+    RasCustomDialDlg
+    RasCustomEntryDlg
+    RasCustomHangUp

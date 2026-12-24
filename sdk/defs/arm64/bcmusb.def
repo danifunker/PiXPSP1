@@ -1,0 +1,11 @@
+; bcmusb.lib: what a program imports from BCMUSB.SYS (made by sdk/tools/lib2def.py)
+LIBRARY BCMUSB.SYS
+EXPORTS
+    UsbFunctionClosePipe
+    UsbFunctionControl
+    UsbFunctionOpenPipe
+    UsbFunctionPipeHalted
+    UsbFunctionPipeInterrupt
+    UsbFunctionPipeResult
+    UsbFunctionStartPipe
+    UsbGetFunction

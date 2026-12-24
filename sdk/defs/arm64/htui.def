@@ -1,0 +1,10 @@
+; htui.lib: what a program imports from htUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY htUI.dll
+EXPORTS
+    HTUI_ColorAdjustment
+    HTUI_ColorAdjustmentA
+    HTUI_ColorAdjustmentW
+    HTUI_DeviceColorAdjustment
+    HTUI_DeviceColorAdjustmentA
+    HTUI_DeviceColorAdjustmentW
+    HalftoneUI_DLLInit

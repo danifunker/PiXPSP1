@@ -1,0 +1,4 @@
+; kbdest.lib: what a program imports from KBDEST.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDEST.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

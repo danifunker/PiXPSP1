@@ -1,0 +1,5 @@
+; seclogon.lib: what a program imports from seclogon.dll (made by sdk/tools/lib2def.py)
+LIBRARY seclogon.dll
+EXPORTS
+    SvcEntry_Seclogon
+    SvchostPushServiceGlobals

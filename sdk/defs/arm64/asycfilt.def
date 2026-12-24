@@ -1,0 +1,4 @@
+; asycfilt.lib: what a program imports from asycfilt.dll (made by sdk/tools/lib2def.py)
+LIBRARY asycfilt.dll
+EXPORTS
+    FilterCreateInstance

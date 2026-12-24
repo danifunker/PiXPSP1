@@ -1,0 +1,6 @@
+; winrnr.lib: what a program imports from WINRNR.dll (made by sdk/tools/lib2def.py)
+LIBRARY WINRNR.dll
+EXPORTS
+    InstallNTDSProvider
+    NSPStartup
+    RemoveNTDSProvider

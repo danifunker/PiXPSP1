@@ -1,0 +1,31 @@
+; browseuip.lib: what a program imports from BROWSEUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY BROWSEUI.dll
+EXPORTS
+    ChannelBand_Create @129 NONAME
+    Channel_GetFolderPidl @128 NONAME
+    Channel_QuickLaunch @133 NONAME
+    Channels_SetBandInfoSFB @130 NONAME
+    DllCanUnloadNow
+    DllGetClassObject
+    DllGetVersion
+    DllInstall
+    DllRegisterServer
+    DllUnregisterServer
+    GetInfoTip @135 NONAME
+    IDataObject_GetDeskBandState @122 NONAME
+    IUnknown_SetBandInfoSFB @131 NONAME
+    InitOCHostClass @101 NONAME
+    SHCloneIETHREADPARAM @124 NONAME
+    SHCreateBandForPidl @120 NONAME
+    SHCreateFromDesktop @106 NONAME
+    SHCreateIETHREADPARAM @123 NONAME
+    SHCreateSavedWindows @105 NONAME
+    SHDestroyIETHREADPARAM @126 NONAME
+    SHExplorerParseCmdLine @107 NONAME
+    SHGetNavigateTarget @134 NONAME
+    SHOnCWMCommandLine @127 NONAME
+    SHOpenFolderWindow @102 NONAME
+    SHOpenNewFrame @103 NONAME
+    SHParseIECommandLine @125 NONAME
+    SHPidlFromDataObject @121 NONAME
+    UEMRegisterNotify @118 NONAME

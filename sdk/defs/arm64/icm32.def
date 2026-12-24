@@ -1,0 +1,24 @@
+; icm32.lib: what a program imports from ICM32.dll (made by sdk/tools/lib2def.py)
+LIBRARY ICM32.dll
+EXPORTS
+    CMCheckColors @1 NONAME
+    CMCheckColorsInGamut @2 NONAME
+    CMCheckRGBs @3 NONAME
+    CMConvertColorNameToIndex @19 NONAME
+    CMConvertIndexToColorName @20 NONAME
+    CMCreateDeviceLinkProfile @4 NONAME
+    CMCreateMultiProfileTransform @5 NONAME
+    CMCreateProfile @6 NONAME
+    CMCreateProfileW @7 NONAME
+    CMCreateTransform @8 NONAME
+    CMCreateTransformExt @9 NONAME
+    CMCreateTransformExtW @10 NONAME
+    CMCreateTransformW @11 NONAME
+    CMDeleteTransform @12 NONAME
+    CMGetInfo @13 NONAME
+    CMGetNamedProfileInfo @21 NONAME
+    CMIsProfileValid @14 NONAME
+    CMTranslateColors @15 NONAME
+    CMTranslateRGB @16 NONAME
+    CMTranslateRGBs @17 NONAME
+    CMTranslateRGBsExt @18 NONAME

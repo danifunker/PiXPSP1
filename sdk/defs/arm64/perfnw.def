@@ -1,0 +1,6 @@
+; perfnw.lib: what a program imports from PerfNW.dll (made by sdk/tools/lib2def.py)
+LIBRARY PerfNW.dll
+EXPORTS
+    CloseNetWarePerformanceData @4 NONAME
+    CollectNetWarePerformanceData @3 NONAME
+    OpenNetWarePerformanceData @2 NONAME

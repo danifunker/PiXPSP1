@@ -1,0 +1,4 @@
+; kbda2.lib: what a program imports from KBDA2.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDA2.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

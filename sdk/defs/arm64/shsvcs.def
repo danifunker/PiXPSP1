@@ -1,0 +1,17 @@
+; shsvcs.lib: what a program imports from SHSVCS.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHSVCS.dll
+EXPORTS
+    ?BadApplicationServiceMain@@YAXKPEAPEAG@Z
+    ?HardwareDetectionServiceMain@@YAXKPEAPEAG@Z
+    ?ThemeServiceMain@@YAXKPEAPEAG@Z
+    BadApplicationServiceMain
+    CreateHardwareEventMoniker
+    FUSCompatibilityEntryW
+    HardwareDetectionServiceMain
+    ThemeServiceMain
+    ThemeUserLogoff @3 NONAME
+    ThemeUserLogon @4 NONAME
+    ThemeUserStartShell @5 NONAME
+    ThemeUserTSReconnect @6 NONAME
+    ThemeWaitForServiceReady @2 NONAME
+    ThemeWatchForStart @1 NONAME

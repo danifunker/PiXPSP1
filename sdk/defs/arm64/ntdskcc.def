@@ -1,0 +1,8 @@
+; ntdskcc.lib: what a program imports from NTDSKCC.dll (made by sdk/tools/lib2def.py)
+LIBRARY NTDSKCC.dll
+EXPORTS
+    KccExecuteTask
+    KccGetFailureCache
+    KccInitialize
+    KccUnInitializeTrigger
+    KccUnInitializeWait

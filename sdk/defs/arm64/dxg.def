@@ -1,0 +1,6 @@
+; dxg.lib: what a program imports from dxg.sys (made by sdk/tools/lib2def.py)
+LIBRARY dxg.sys
+EXPORTS
+    DriverEntry
+    DxDdCleanupDxGraphics
+    DxDdStartupDxGraphics

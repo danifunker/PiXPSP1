@@ -1,0 +1,6 @@
+; rndismp.lib: what a program imports from RNDISMP.SYS (made by sdk/tools/lib2def.py)
+LIBRARY RNDISMP.SYS
+EXPORTS
+    RndisMIndicateReceive
+    RndisMInitializeWrapper
+    RndisMSendComplete

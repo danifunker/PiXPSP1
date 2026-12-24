@@ -1,0 +1,4 @@
+; mydocs.lib: what a program imports from mydocs.dll (made by sdk/tools/lib2def.py)
+LIBRARY mydocs.dll
+EXPORTS
+    PerUserInit @7 NONAME

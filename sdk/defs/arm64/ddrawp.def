@@ -1,0 +1,25 @@
+; ddrawp.lib: what a program imports from DDRAW.dll (made by sdk/tools/lib2def.py)
+LIBRARY DDRAW.dll
+EXPORTS
+    AcquireDDThreadLock
+    CompleteCreateSysmemSurface
+    D3DParseUnknownCommand
+    DDGetAttachedSurfaceLcl
+    DDInternalLock
+    DDInternalUnlock
+    DDPixpRegister
+    DSoundHelp
+    DirectDrawCreate
+    DirectDrawCreateClipper
+    DirectDrawCreateEx
+    DirectDrawEnumerateA
+    DirectDrawEnumerateExA
+    DirectDrawEnumerateExW
+    DirectDrawEnumerateW
+    DllCanUnloadNow
+    DllGetClassObject
+    GetDDSurfaceLocal
+    GetOLEThunkData
+    GetSurfaceFromDC
+    RegisterSpecialCase
+    ReleaseDDThreadLock

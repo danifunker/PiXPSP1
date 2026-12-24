@@ -1,0 +1,5 @@
+; hnetwiz.lib: what a program imports from HNETWIZ.dll (made by sdk/tools/lib2def.py)
+LIBRARY HNETWIZ.dll
+EXPORTS
+    DllMain
+    HomeNetWizardRunDll

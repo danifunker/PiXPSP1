@@ -1,0 +1,7 @@
+; dssec.lib: what a program imports from DSSEC.dll (made by sdk/tools/lib2def.py)
+LIBRARY DSSEC.dll
+EXPORTS
+    DSCreateISecurityInfoObject @1 NONAME
+    DSCreateISecurityInfoObjectEx @4 NONAME
+    DSCreateSecurityPage @2 NONAME
+    DSEditSecurity @3 NONAME

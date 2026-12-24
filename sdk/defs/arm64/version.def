@@ -1,0 +1,15 @@
+; version.lib: what a program imports from VERSION.dll (made by sdk/tools/lib2def.py)
+LIBRARY VERSION.dll
+EXPORTS
+    GetFileVersionInfoA
+    GetFileVersionInfoSizeA
+    GetFileVersionInfoSizeW
+    GetFileVersionInfoW
+    VerFindFileA
+    VerFindFileW
+    VerInstallFileA
+    VerInstallFileW
+    VerQueryValueA
+    VerQueryValueIndexA
+    VerQueryValueIndexW
+    VerQueryValueW

@@ -1,0 +1,20 @@
+; fmifs.lib: what a program imports from FMIFS.dll (made by sdk/tools/lib2def.py)
+LIBRARY FMIFS.dll
+EXPORTS
+    Chkdsk
+    ChkdskEx
+    ComputeFmMediaType
+    DiskCopy
+    EnableVolumeCompression
+    Extend
+    Format
+    FormatEx
+    FormatEx2
+    InitializeFmIfs
+    QueryAvailableFileSystemFormat
+    QueryDeviceInformation
+    QueryDeviceInformationByHandle
+    QueryFileSystemName
+    QueryLatestFileSystemVersion
+    QuerySupportedMedia
+    SetLabel

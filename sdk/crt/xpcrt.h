@@ -54,20 +54,25 @@ IMP char * __cdecl _ui64toa(unsigned __int64, char *, int);
 IMP void __cdecl _splitpath(const char *, char *, char *, char *, char *);
 IMP void __cdecl _makepath(char *, const char *, const char *, const char *, const char *);
 
-/* time, 32 bits wide in msvcrt.dll */
+/* time, 32 bits wide in msvcrt.dll of a 32-bit system and 64 bits wide in that of a 64-bit one (xp_time_t) */
+#ifdef _WIN64
+typedef __int64 xp_time_t;
+#else
+typedef long xp_time_t;
+#endif
 struct xp_tm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
-struct xp_timeb { long time; unsigned short millitm; short timezone; short dstflag; };
-IMP long __cdecl time(long *);
-IMP struct xp_tm * __cdecl localtime(const long *);
-IMP struct xp_tm * __cdecl gmtime(const long *);
-IMP long __cdecl mktime(struct xp_tm *);
-IMP char * __cdecl ctime(const long *);
+struct xp_timeb { xp_time_t time; unsigned short millitm; short timezone; short dstflag; };
+IMP xp_time_t __cdecl time(xp_time_t *);
+IMP struct xp_tm * __cdecl localtime(const xp_time_t *);
+IMP struct xp_tm * __cdecl gmtime(const xp_time_t *);
+IMP xp_time_t __cdecl mktime(struct xp_tm *);
+IMP char * __cdecl ctime(const xp_time_t *);
 IMP char * __cdecl asctime(const struct xp_tm *);
 IMP void __cdecl _ftime(struct xp_timeb *);
 
 /* struct _stat and struct _stati64 of msvcrt.dll */
-struct xp_stat { unsigned dev; unsigned short ino, mode; short nlink, uid, gid; unsigned rdev; long size; long atime, mtime, ctime; };
-struct xp_stati64 { unsigned dev; unsigned short ino, mode; short nlink, uid, gid; unsigned rdev; __int64 size; long atime, mtime, ctime; };
+struct xp_stat { unsigned dev; unsigned short ino, mode; short nlink, uid, gid; unsigned rdev; long size; xp_time_t atime, mtime, ctime; };
+struct xp_stati64 { unsigned dev; unsigned short ino, mode; short nlink, uid, gid; unsigned rdev; __int64 size; xp_time_t atime, mtime, ctime; };
 IMP int __cdecl _stat(const char *, struct xp_stat *);
 IMP int __cdecl _wstat(const xwchar *, struct xp_stat *);
 IMP int __cdecl _fstat(int, struct xp_stat *);

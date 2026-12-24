@@ -1,0 +1,5 @@
+; shfolder.lib: what a program imports from SHFOLDER.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHFOLDER.dll
+EXPORTS
+    SHGetFolderPathA
+    SHGetFolderPathW

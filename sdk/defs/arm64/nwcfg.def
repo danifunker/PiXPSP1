@@ -1,0 +1,15 @@
+; nwcfg.lib: what a program imports from NWCFG.dll (made by sdk/tools/lib2def.py)
+LIBRARY NWCFG.dll
+EXPORTS
+    AddNetwarePrinterProvidor @1 NONAME
+    AppendSzToFile @3 NONAME
+    CleanupRegistryForNWCS @11 NONAME
+    DeleteGatewayPassword @9 NONAME
+    DeleteNetwarePrinterProvidor @2 NONAME
+    GetKernelVersion @5 NONAME
+    RemoveSzFromFile @4 NONAME
+    SetEverybodyPermission @6 NONAME
+    SetFileSysChangeValue @10 NONAME
+    SetupRegistryForNWCS @12 NONAME
+    lodctr @7 NONAME
+    unlodctr @8 NONAME

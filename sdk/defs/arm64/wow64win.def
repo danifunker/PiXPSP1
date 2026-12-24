@@ -1,0 +1,6 @@
+; wow64win.lib: what a program imports from wow64win.dll (made by sdk/tools/lib2def.py)
+LIBRARY wow64win.dll
+EXPORTS
+    Win32kCallbackTable DATA
+    sdwhcon DATA
+    sdwhwin32 DATA

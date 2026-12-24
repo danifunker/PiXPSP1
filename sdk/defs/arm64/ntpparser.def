@@ -1,0 +1,10 @@
+; ntpparser.lib: what a program imports from ntpparser.dll (made by sdk/tools/lib2def.py)
+LIBRARY ntpparser.dll
+EXPORTS
+    ?Ntp_Register@@YAXPEAU_PROTOCOL@@@Z
+    Ntp_AttachProperties
+    Ntp_Deregister
+    Ntp_FormatProperties
+    Ntp_RecognizeFrame
+    Ntp_Register
+    ParserAutoInstallInfo

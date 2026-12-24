@@ -1,0 +1,8 @@
+; cryptnet.lib: what a program imports from CRYPTNET.dll (made by sdk/tools/lib2def.py)
+LIBRARY CRYPTNET.dll
+EXPORTS
+    CryptGetObjectUrl
+    CryptInstallCancelRetrieval
+    CryptRetrieveObjectByUrlA
+    CryptRetrieveObjectByUrlW
+    CryptUninstallCancelRetrieval

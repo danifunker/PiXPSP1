@@ -1,0 +1,20 @@
+; ntdsetup.lib: what a program imports from NTDSETUP.dll (made by sdk/tools/lib2def.py)
+LIBRARY NTDSETUP.dll
+EXPORTS
+    NtdsDemote
+    NtdsFreeDnsRRInfo
+    NtdsGetDefaultDnsName
+    NtdsInstall
+    NtdsInstallCancel
+    NtdsInstallReplicateFull
+    NtdsInstallShutdown
+    NtdsInstallUndo
+    NtdsPrepareForDemotion
+    NtdsPrepareForDemotionUndo
+    NtdsPrepareForDsUpgrade
+    NtdsSetReplicaMachineAccount
+    NtdspConfigRegistry
+    NtdspDNStoRFC1779Name
+    NtdspFindSite
+    NtdspValidateInstallParameters
+    NtdspVerifyDsEnvironment

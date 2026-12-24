@@ -1,0 +1,4 @@
+; lmhsvc.lib: what a program imports from lmhsvc.exe (made by sdk/tools/lib2def.py)
+LIBRARY lmhsvc.exe
+EXPORTS
+    ServiceMain

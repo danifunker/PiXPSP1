@@ -1,0 +1,4 @@
+; kbdsw.lib: what a program imports from KBDSW.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDSW.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

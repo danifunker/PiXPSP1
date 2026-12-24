@@ -1,0 +1,16 @@
+; dgnet.lib: what a program imports from Dgnet.DLL (made by sdk/tools/lib2def.py)
+LIBRARY Dgnet.DLL
+EXPORTS
+    ??0COutput@@QEAA@$$QEAV0@@Z
+    ??0COutput@@QEAA@AEBV0@@Z
+    ??0COutput@@QEAA@XZ
+    ??1COutput@@QEAA@XZ
+    ??4COutput@@QEAAAEAV0@$$QEAV0@@Z
+    ??4COutput@@QEAAAEAV0@AEBV0@@Z
+    ??YCOutput@@QEAAAEAV0@AEBV0@@Z
+    ?Reset@COutput@@QEAAXXZ
+    ?Status@COutput@@QEAAPEBGXZ
+    ?err@COutput@@QEAAXPEBGZZ
+    ?good@COutput@@QEAAXPEBGZZ
+    ?warnErr@COutput@@QEAAXPEBGZZ
+    InitHelperDll

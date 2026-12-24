@@ -1,0 +1,7 @@
+; d3d8.lib: what a program imports from d3d8.dll (made by sdk/tools/lib2def.py)
+LIBRARY d3d8.dll
+EXPORTS
+    ?ValidatePixelShader@@YAJPEBKPEBU_D3DCAPS8@@KQEAPEAD@Z
+    ?ValidateVertexShader@@YAJPEBK0PEBU_D3DCAPS8@@KQEAPEAD@Z
+    DebugSetMute
+    Direct3DCreate8

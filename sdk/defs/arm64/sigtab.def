@@ -1,0 +1,4 @@
+; sigtab.lib: what a program imports from SIGTAB.DLL (made by sdk/tools/lib2def.py)
+LIBRARY SIGTAB.DLL
+EXPORTS
+    DllMain

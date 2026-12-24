@@ -1,0 +1,93 @@
+; uxthemep.lib: what a program imports from UxTheme.dll (made by sdk/tools/lib2def.py)
+LIBRARY UxTheme.dll
+EXPORTS
+    ApplyTheme @4 NONAME
+    AreThemeHooksActive @24 NONAME
+    CheckThemeSignature @29 NONAME
+    ClassicAdjustWindowRectEx @46 NONAME
+    ClassicGetSystemMetrics @43 NONAME
+    ClassicSystemParametersInfoA @44 NONAME
+    ClassicSystemParametersInfoW @45 NONAME
+    CloseThemeData
+    CloseThemeFile @3 NONAME
+    CreateThemeDataFromObjects @60 NONAME
+    DrawNCPreview @13 NONAME
+    DrawThemeBackground
+    DrawThemeBackgroundEx @47 NONAME
+    DrawThemeEdge
+    DrawThemeIcon
+    DrawThemeParentBackground
+    DrawThemeText
+    DumpLoadedThemeToTextFile @15 NONAME
+    EnableThemeDialogTexture
+    EnableTheming
+    EnumThemeColors @9 NONAME
+    EnumThemeSizes @10 NONAME
+    EnumThemes @8 NONAME
+    GetCurrentChangeNumber @25 NONAME
+    GetCurrentThemeName
+    GetGlobalTheme @28 NONAME
+    GetNewChangeNumber @26 NONAME
+    GetThemeAppProperties
+    GetThemeBackgroundContentRect
+    GetThemeBackgroundExtent
+    GetThemeBackgroundRegion
+    GetThemeBool
+    GetThemeColor
+    GetThemeDefaults @7 NONAME
+    GetThemeDocumentationProperty
+    GetThemeEnumValue
+    GetThemeFilename
+    GetThemeFont
+    GetThemeInt
+    GetThemeIntList
+    GetThemeMargins
+    GetThemeMetric
+    GetThemeParseErrorInfo @48 NONAME
+    GetThemePartSize
+    GetThemePosition
+    GetThemePropertyOrigin
+    GetThemeRect
+    GetThemeString
+    GetThemeSysBool
+    GetThemeSysColor
+    GetThemeSysColorBrush
+    GetThemeSysFont
+    GetThemeSysFont96 @19 NONAME
+    GetThemeSysInt
+    GetThemeSysSize
+    GetThemeSysSize96 @18 NONAME
+    GetThemeSysString
+    GetThemeTextExtent
+    GetThemeTextMetrics
+    GetWindowTheme
+    HitTestThemeBackground
+    InitUserRegistry @32 NONAME
+    InitUserTheme @31 NONAME
+    IsAppThemed
+    IsThemeActive
+    IsThemeBackgroundPartiallyTransparent
+    IsThemeDialogTextureEnabled
+    IsThemePartDefined
+    LoadTheme @30 NONAME
+    MarkSection @63 NONAME
+    OpenThemeData
+    OpenThemeDataEx @61 NONAME
+    OpenThemeDataFromFile @16 NONAME
+    OpenThemeFile @2 NONAME
+    OpenThemeFileFromData @17 NONAME
+    ParseThemeIniFile @11 NONAME
+    QueryThemeServices @1 NONAME
+    ReestablishServerConnection @33 NONAME
+    RefreshThemeForTS @36 NONAME
+    RegisterDefaultTheme @14 NONAME
+    ServerClearStockObjects @62 NONAME
+    SessionAllocate @20 NONAME
+    SessionFree @21 NONAME
+    SetGlobalTheme @27 NONAME
+    SetThemeAppProperties
+    SetWindowTheme
+    ThemeHooksInstall @34 NONAME
+    ThemeHooksOff @23 NONAME
+    ThemeHooksOn @22 NONAME
+    ThemeHooksRemove @35 NONAME

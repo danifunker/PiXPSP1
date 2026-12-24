@@ -1,0 +1,14 @@
+; drprov.lib: what a program imports from drprov.dll (made by sdk/tools/lib2def.py)
+LIBRARY drprov.dll
+EXPORTS
+    NPAddConnection @1 NONAME
+    NPAddConnection3 @2 NONAME
+    NPCancelConnection @3 NONAME
+    NPCloseEnum @4 NONAME
+    NPEnumResource @5 NONAME
+    NPGetCaps @6 NONAME
+    NPGetConnection @7 NONAME
+    NPGetResourceInformation @8 NONAME
+    NPGetResourceParent @9 NONAME
+    NPGetUniversalName @10 NONAME
+    NPOpenEnum @12 NONAME

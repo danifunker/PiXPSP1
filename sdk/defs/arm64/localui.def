@@ -1,0 +1,4 @@
+; localui.lib: what a program imports from LOCALUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY LOCALUI.dll
+EXPORTS
+    InitializePrintMonitorUI

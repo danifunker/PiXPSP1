@@ -1,0 +1,11 @@
+; usbui.lib: what a program imports from usbui.dll (made by sdk/tools/lib2def.py)
+LIBRARY usbui.dll
+EXPORTS
+    CPlApplet
+    USBControllerBandwidthPage
+    USBControllerPropPageProvider
+    USBDevicePropPageProvider
+    USBErrorHandler
+    USBHubPowerPage
+    USBHubPropPageProvider
+    UsbControlPanelApplet

@@ -1,0 +1,18 @@
+; linkinfo.lib: what a program imports from LINKINFO.dll (made by sdk/tools/lib2def.py)
+LIBRARY LINKINFO.dll
+EXPORTS
+    CompareLinkInfoReferents
+    CompareLinkInfoVolumes
+    CreateLinkInfo
+    CreateLinkInfoA
+    CreateLinkInfoW
+    DestroyLinkInfo
+    DisconnectLinkInfo
+    GetCanonicalPathInfo
+    GetCanonicalPathInfoA
+    GetCanonicalPathInfoW
+    GetLinkInfoData
+    IsValidLinkInfo
+    ResolveLinkInfo
+    ResolveLinkInfoA
+    ResolveLinkInfoW

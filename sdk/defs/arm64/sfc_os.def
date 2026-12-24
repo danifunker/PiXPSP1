@@ -1,0 +1,14 @@
+; sfc_os.lib: what a program imports from sfc_os.dll (made by sdk/tools/lib2def.py)
+LIBRARY sfc_os.dll
+EXPORTS
+    SfcClose @4 NONAME
+    SfcConnectToServer @3 NONAME
+    SfcFileException @5 NONAME
+    SfcGetNextProtectedFile
+    SfcInitProt @1 NONAME
+    SfcInitiateScan @6 NONAME
+    SfcInstallProtectedFiles @7 NONAME
+    SfcIsFileProtected
+    SfcTerminateWatcherThread @2 NONAME
+    SfcWLEventLogoff
+    SfcWLEventLogon

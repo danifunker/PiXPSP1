@@ -1,0 +1,21 @@
+; ntshrui.lib: what a program imports from ntshrui.dll (made by sdk/tools/lib2def.py)
+LIBRARY ntshrui.dll
+EXPORTS
+    ?GetLocalPathFromNetResource@@YAHPEBDKPEADKPEAH@Z
+    ?GetNetResourceFromLocalPath@@YAHPEBDPEADKPEAK@Z
+    ?IsPathShared@@YAHPEBDH@Z
+    ?SharingDialog@@YAHPEAUHWND__@@PEAD1@Z
+    CanShareFolderW
+    GetLocalPathFromNetResource
+    GetLocalPathFromNetResourceA
+    GetLocalPathFromNetResourceW
+    GetNetResourceFromLocalPath
+    GetNetResourceFromLocalPathA
+    GetNetResourceFromLocalPathW
+    IsPathShared
+    IsPathSharedA
+    IsPathSharedW
+    SharingDialog
+    SharingDialogA
+    SharingDialogW
+    ShowShareFolderUIW

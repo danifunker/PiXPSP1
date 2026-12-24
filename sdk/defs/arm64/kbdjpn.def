@@ -1,0 +1,8 @@
+; kbdjpn.lib: what a program imports from KBD101.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBD101.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME
+    KbdLayerMultiDescriptor @6 NONAME
+    KbdLayerRealDllFile @5 NONAME
+    KbdLayerRealDllFileNT4 @3 NONAME
+    KbdNlsLayerDescriptor @2 NONAME

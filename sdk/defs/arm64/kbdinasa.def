@@ -1,0 +1,4 @@
+; kbdinasa.lib: what a program imports from KBDINASA.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINASA.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

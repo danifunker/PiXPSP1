@@ -1,0 +1,22 @@
+; mobsyncp.lib: what a program imports from mobsync.dll (made by sdk/tools/lib2def.py)
+LIBRARY mobsync.dll
+EXPORTS
+    ?SyncMgrRasProc@@YA_JI_K_J@Z
+    DisplayOptions
+    MobsyncGetClassObject
+    RegGetHandlerRegistrationInfo
+    RegGetHandlerTopLevelKey
+    RegGetProgressDetailsState
+    RegGetSchedConnectionName
+    RegGetSchedSyncSettings
+    RegGetSyncItemSettings
+    RegGetSyncSettings
+    RegQueryLoadHandlerOnEvent
+    RegRemoveManualSyncSettings
+    RegSchedHandlerItemsChecked
+    RegSetProgressDetailsState
+    RegSetSyncItemSettings
+    RegSetUserDefaults
+    RunDllRegister @6 NONAME
+    SyncMgrResolveConflictA
+    SyncMgrResolveConflictW

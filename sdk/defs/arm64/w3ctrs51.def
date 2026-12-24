@@ -1,0 +1,6 @@
+; w3ctrs51.lib: what a program imports from W3CTRS.dll (made by sdk/tools/lib2def.py)
+LIBRARY W3CTRS.dll
+EXPORTS
+    CloseW3PerformanceData @3 NONAME
+    CollectW3PerformanceData @2 NONAME
+    OpenW3PerformanceData @1 NONAME

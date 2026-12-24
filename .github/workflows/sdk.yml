@@ -1,0 +1,40 @@
+# Builds the SDK of the ARM64 port on a hosted runner and, with it, the test programs of sdk/test:
+# the check that programs for PiXP64 can be built where the port itself is not. The programs are
+# kept as an artifact (they run on the port, not on the runner).
+name: PiXP64 SDK
+on:
+  push:
+    paths:
+      - 'sdk/**'
+      - '.github/workflows/sdk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./sdk
+      - name: Build the test programs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          xpcc -o out\ctest.exe sdk\test\ctest.c
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          xpcc -o out\cpptest.exe sdk\test\cpptest.cpp
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          xpcc -o out\stltest.exe sdk\test\stltest.cpp
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          xpcc -windows -o out\wintest.exe sdk\test\wintest.c
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          xpcc -dll -o out\xpdll.dll sdk\test\dll\xpdll.cpp
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          xpcc -o out\dlltest.exe sdk\test\dll\dlltest.c
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Remove-Item out\*.lib, out\*.exp -ErrorAction SilentlyContinue
+          Get-ChildItem out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixp64-sdk-tests
+          path: out/

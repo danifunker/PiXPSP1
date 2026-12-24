@@ -1,0 +1,4 @@
+; kbdne.lib: what a program imports from KBDNE.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDNE.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

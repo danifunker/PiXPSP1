@@ -1,0 +1,5 @@
+; access.lib: what a program imports from Access.dll (made by sdk/tools/lib2def.py)
+LIBRARY Access.dll
+EXPORTS
+    CPlApplet
+    DebugMain

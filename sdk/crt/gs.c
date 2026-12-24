@@ -20,15 +20,21 @@ __declspec(dllimport) void __stdcall OutputDebugStringA(const char *);
 
 #define XP_DEFAULT_COOKIE 0xBB40E64E
 
-unsigned __security_cookie = XP_DEFAULT_COOKIE;
-unsigned __security_cookie_complement = ~XP_DEFAULT_COOKIE;
+/* (a word of the machine: the compiler reads it as one; on a 64-bit machine the upper half stays as it is) */
+#ifdef _WIN64
+#define XP_DEFAULT_COOKIE_WORD 0x00002B992DDFA232
+#else
+#define XP_DEFAULT_COOKIE_WORD XP_DEFAULT_COOKIE
+#endif
+size_t __security_cookie = XP_DEFAULT_COOKIE_WORD;
+size_t __security_cookie_complement = ~(size_t)XP_DEFAULT_COOKIE_WORD;
 
 void __cdecl __security_init_cookie(void)
 {
     __int64 counter = 0, now = 0;
-    unsigned cookie;
+    size_t cookie;
 
-    if (__security_cookie != XP_DEFAULT_COOKIE) {
+    if (__security_cookie != XP_DEFAULT_COOKIE_WORD) {
         return;
     }
 
@@ -36,8 +42,11 @@ void __cdecl __security_init_cookie(void)
     QueryPerformanceCounter(&counter);
     cookie = (unsigned)now ^ (unsigned)(now >> 32) ^ (unsigned)counter ^ (unsigned)(counter >> 32);
     cookie ^= GetCurrentProcessId() ^ GetCurrentThreadId() ^ GetTickCount() ^ (unsigned)(size_t)&cookie;
-    if (cookie == XP_DEFAULT_COOKIE || cookie == 0) {
-        cookie = XP_DEFAULT_COOKIE + 1;
+#ifdef _WIN64
+    cookie = (cookie ^ ((size_t)counter << 16)) & 0x0000FFFFFFFFFFFF;       /* (as the newer run-time: 48 bits) */
+#endif
+    if (cookie == XP_DEFAULT_COOKIE_WORD || cookie == 0) {
+        cookie = XP_DEFAULT_COOKIE_WORD + 1;
     }
 
     __security_cookie = cookie;
@@ -54,7 +63,7 @@ static int __cdecl xp_init_cookie(void)
 __declspec(allocate(".CRT$XIAA")) int (__cdecl *xp_init_cookie_entry)(void) = xp_init_cookie;
 
 /* a cookie that is not the one put there: the stack was overrun, and the program ends */
-void __cdecl __report_gsfailure(unsigned cookie)
+void __cdecl __report_gsfailure(size_t cookie)
 {
     OutputDebugStringA("xpcrt: stack buffer overrun detected (/GS), the program is terminated\n");
     TerminateProcess(GetCurrentProcess(), 0xC0000409);      /* STATUS_STACK_BUFFER_OVERRUN */
@@ -67,7 +76,7 @@ void __cdecl __report_rangecheckfailure(void)
     TerminateProcess(GetCurrentProcess(), 0xC0000409);      /* STATUS_STACK_BUFFER_OVERRUN */
 }
 
-void __cdecl __security_check_cookie(unsigned cookie)
+void __cdecl __security_check_cookie(size_t cookie)
 {
     if (cookie != __security_cookie) {
         __report_gsfailure(cookie);

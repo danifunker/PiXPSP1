@@ -1,0 +1,4 @@
+; telnetcr.lib: what a program imports from telnetcr.dll (made by sdk/tools/lib2def.py)
+LIBRARY telnetcr.dll
+EXPORTS
+    DllMain @1 NONAME

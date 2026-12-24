@@ -1,0 +1,4 @@
+; kbdhela3.lib: what a program imports from KBDHELA3.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDHELA3.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

@@ -1,0 +1,9 @@
+; rastls.lib: what a program imports from rastls.dll (made by sdk/tools/lib2def.py)
+LIBRARY rastls.dll
+EXPORTS
+    RasEapFreeMemory
+    RasEapGetCredentials
+    RasEapGetIdentity
+    RasEapGetInfo
+    RasEapInvokeConfigUI
+    RasEapInvokeInteractiveUI

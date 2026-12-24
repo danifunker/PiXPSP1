@@ -1,0 +1,4 @@
+; kbdbene.lib: what a program imports from KBDBENE.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDBENE.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

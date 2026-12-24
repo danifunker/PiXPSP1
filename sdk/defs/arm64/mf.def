@@ -1,0 +1,4 @@
+; mf.lib: what a program imports from MF.SYS (made by sdk/tools/lib2def.py)
+LIBRARY MF.SYS
+EXPORTS
+    DriverEntry

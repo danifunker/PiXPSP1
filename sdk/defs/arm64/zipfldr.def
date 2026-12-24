@@ -1,0 +1,5 @@
+; zipfldr.lib: what a program imports from zipfldr.dll (made by sdk/tools/lib2def.py)
+LIBRARY zipfldr.dll
+EXPORTS
+    RegisterSendto @6 NONAME
+    RouteTheCall @1 NONAME

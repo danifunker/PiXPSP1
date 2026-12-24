@@ -1,0 +1,63 @@
+; winscard.lib: what a program imports from WinSCard.dll (made by sdk/tools/lib2def.py)
+LIBRARY WinSCard.dll
+EXPORTS
+    ClassInstall32
+    SCardAccessStartedEvent
+    SCardAddReaderToGroupA
+    SCardAddReaderToGroupW
+    SCardBeginTransaction
+    SCardCancel
+    SCardConnectA
+    SCardConnectW
+    SCardControl
+    SCardDisconnect
+    SCardEndTransaction
+    SCardEstablishContext
+    SCardForgetCardTypeA
+    SCardForgetCardTypeW
+    SCardForgetReaderA
+    SCardForgetReaderGroupA
+    SCardForgetReaderGroupW
+    SCardForgetReaderW
+    SCardFreeMemory
+    SCardGetAttrib
+    SCardGetCardTypeProviderNameA
+    SCardGetCardTypeProviderNameW
+    SCardGetProviderIdA
+    SCardGetProviderIdW
+    SCardGetStatusChangeA
+    SCardGetStatusChangeW
+    SCardIntroduceCardTypeA
+    SCardIntroduceCardTypeW
+    SCardIntroduceReaderA
+    SCardIntroduceReaderGroupA
+    SCardIntroduceReaderGroupW
+    SCardIntroduceReaderW
+    SCardIsValidContext
+    SCardListCardsA
+    SCardListCardsW
+    SCardListInterfacesA
+    SCardListInterfacesW
+    SCardListReaderGroupsA
+    SCardListReaderGroupsW
+    SCardListReadersA
+    SCardListReadersW
+    SCardLocateCardsA
+    SCardLocateCardsByATRA
+    SCardLocateCardsByATRW
+    SCardLocateCardsW
+    SCardReconnect
+    SCardReleaseContext
+    SCardReleaseStartedEvent
+    SCardRemoveReaderFromGroupA
+    SCardRemoveReaderFromGroupW
+    SCardSetAttrib
+    SCardSetCardTypeProviderNameA
+    SCardSetCardTypeProviderNameW
+    SCardState
+    SCardStatusA
+    SCardStatusW
+    SCardTransmit
+    g_rgSCardRawPci DATA
+    g_rgSCardT0Pci DATA
+    g_rgSCardT1Pci DATA

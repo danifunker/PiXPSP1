@@ -1,0 +1,26 @@
+; watchdog.lib: what a program imports from watchdog.sys (made by sdk/tools/lib2def.py)
+LIBRARY watchdog.sys
+EXPORTS
+    WdAllocateDeferredWatchdog
+    WdAllocateWatchdog
+    WdCompleteEvent
+    WdDdiWatchdogDpcCallback
+    WdDereferenceObject
+    WdEnterMonitoredSection
+    WdExitMonitoredSection
+    WdFreeDeferredWatchdog
+    WdFreeWatchdog
+    WdGetDeviceObject
+    WdGetLastEvent
+    WdGetLowestDeviceObject
+    WdReferenceObject
+    WdResetDeferredWatch
+    WdResetWatch
+    WdResumeDeferredWatch
+    WdResumeWatch
+    WdStartDeferredWatch
+    WdStartWatch
+    WdStopDeferredWatch
+    WdStopWatch
+    WdSuspendDeferredWatch
+    WdSuspendWatch

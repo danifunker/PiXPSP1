@@ -1,0 +1,6 @@
+; win32spl.lib: what a program imports from WIN32SPL.dll (made by sdk/tools/lib2def.py)
+LIBRARY WIN32SPL.dll
+EXPORTS
+    DllMain
+    InitializePrintMonitor
+    InitializePrintProvidor

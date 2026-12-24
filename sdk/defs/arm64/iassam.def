@@ -1,0 +1,8 @@
+; iassam.lib: what a program imports from iassam.dll (made by sdk/tools/lib2def.py)
+LIBRARY iassam.dll
+EXPORTS
+    IASParmsFreeUserParms
+    IASParmsQueryRasUser0
+    IASParmsQueryUserProperty
+    IASParmsSetRasUser0
+    IASParmsSetUserProperty

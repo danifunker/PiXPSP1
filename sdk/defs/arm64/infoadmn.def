@@ -1,0 +1,21 @@
+; infoadmn.lib: what a program imports from INFOADMN.dll (made by sdk/tools/lib2def.py)
+LIBRARY INFOADMN.dll
+EXPORTS
+    CollectW3PerfData
+    FtpClearStatistics2
+    FtpQueryStatistics2
+    IISDisconnectUser
+    IISEnumerateUsers
+    InetInfoClearStatistics
+    InetInfoFlushMemoryCache
+    InetInfoGetAdminInformation
+    InetInfoGetGlobalAdminInformation
+    InetInfoGetServerCapabilities
+    InetInfoGetSites
+    InetInfoGetVersion
+    InetInfoQueryStatistics
+    InetInfoSetAdminInformation
+    InetInfoSetGlobalAdminInformation
+    InitW3CounterStructure
+    W3ClearStatistics2
+    W3QueryStatistics2

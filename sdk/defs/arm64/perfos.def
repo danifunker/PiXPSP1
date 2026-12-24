@@ -1,0 +1,7 @@
+; perfos.lib: what a program imports from PerfOS.dll (made by sdk/tools/lib2def.py)
+LIBRARY PerfOS.dll
+EXPORTS
+    CloseOSObject
+    CollectOSObjectData
+    OpenOSObject
+    QueryOSObjectData

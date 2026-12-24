@@ -1,0 +1,187 @@
+; comctlp.lib: what a program imports from COMCTL32.dll (made by sdk/tools/lib2def.py)
+LIBRARY COMCTL32.dll
+EXPORTS
+    AddMRUData @167 NONAME
+    AddMRUStringA @153 NONAME
+    AddMRUStringW @401 NONAME
+    Alloc @71 NONAME
+    CreateMRUListA @151 NONAME
+    CreateMRUListLazyA @157 NONAME
+    CreateMRUListLazyW @404 NONAME
+    CreateMRUListW @400 NONAME
+    CreateMappedBitmap @8 NONAME
+    CreatePage @163 NONAME
+    CreatePropertySheetPage
+    CreatePropertySheetPageA
+    CreatePropertySheetPageW
+    CreateProxyPage @164 NONAME
+    CreateStatusWindow
+    CreateStatusWindowA @6 NONAME
+    CreateStatusWindowW
+    CreateToolbar @7 NONAME
+    CreateToolbarEx
+    CreateUpDownControl @16 NONAME
+    DPA_Clone @331 NONAME
+    DPA_Create @328 NONAME
+    DPA_CreateEx @340 NONAME
+    DPA_DeleteAllPtrs @337 NONAME
+    DPA_DeletePtr @336 NONAME
+    DPA_Destroy @329 NONAME
+    DPA_DestroyCallback @386 NONAME
+    DPA_EnumCallback @385 NONAME
+    DPA_GetPtr @332 NONAME
+    DPA_GetPtrIndex @333 NONAME
+    DPA_Grow @330 NONAME
+    DPA_InsertPtr @334 NONAME
+    DPA_LoadStream @9 NONAME
+    DPA_Merge @11 NONAME
+    DPA_SaveStream @10 NONAME
+    DPA_Search @339 NONAME
+    DPA_SetPtr @335 NONAME
+    DPA_Sort @338 NONAME
+    DSA_Create @320 NONAME
+    DSA_DeleteAllItems @327 NONAME
+    DSA_DeleteItem @326 NONAME
+    DSA_Destroy @321 NONAME
+    DSA_DestroyCallback @388 NONAME
+    DSA_EnumCallback @387 NONAME
+    DSA_GetItem @322 NONAME
+    DSA_GetItemPtr @323 NONAME
+    DSA_InsertItem @324 NONAME
+    DSA_SetItem @325 NONAME
+    DefSubclassProc @413 NONAME
+    DelMRUString @156 NONAME
+    DestroyPropertySheetPage
+    DllGetVersion
+    DllInstall
+    DoReaderMode @383 NONAME
+    DrawInsert @15 NONAME
+    DrawShadowText
+    DrawStatusText
+    DrawStatusTextA @5 NONAME
+    DrawStatusTextW
+    DrawTextExPrivWrap @416 NONAME
+    DrawTextWrap @415 NONAME
+    EnumMRUListA @154 NONAME
+    EnumMRUListW @403 NONAME
+    ExtTextOutWrap @417 NONAME
+    FindMRUData @169 NONAME
+    FindMRUStringA @155 NONAME
+    FindMRUStringW @402 NONAME
+    FlatSB_EnableScrollBar
+    FlatSB_GetScrollInfo
+    FlatSB_GetScrollPos
+    FlatSB_GetScrollProp
+    FlatSB_GetScrollPropPtr
+    FlatSB_GetScrollRange
+    FlatSB_SetScrollInfo
+    FlatSB_SetScrollPos
+    FlatSB_SetScrollProp
+    FlatSB_SetScrollRange
+    FlatSB_ShowScrollBar
+    Free @73 NONAME
+    FreeMRUList @152 NONAME
+    GetCharWidthWrap @418 NONAME
+    GetEffectiveClientRect @4 NONAME
+    GetMUILanguage
+    GetSize @74 NONAME
+    GetTextExtentPoint32Wrap @420 NONAME
+    GetTextExtentPointWrap @419 NONAME
+    GetWindowSubclass @411 NONAME
+    HIMAGELIST_QueryInterface
+    ImageList_Add
+    ImageList_AddIcon
+    ImageList_AddMasked
+    ImageList_BeginDrag
+    ImageList_Copy
+    ImageList_Create
+    ImageList_Destroy
+    ImageList_DragEnter
+    ImageList_DragLeave
+    ImageList_DragMove
+    ImageList_DragShowNolock
+    ImageList_Draw
+    ImageList_DrawEx
+    ImageList_DrawIndirect
+    ImageList_Duplicate
+    ImageList_EndDrag
+    ImageList_GetBkColor
+    ImageList_GetDragImage
+    ImageList_GetFlags
+    ImageList_GetIcon
+    ImageList_GetIconSize
+    ImageList_GetImageCount
+    ImageList_GetImageInfo
+    ImageList_GetImageRect
+    ImageList_LoadImage
+    ImageList_LoadImageA
+    ImageList_LoadImageW
+    ImageList_Merge
+    ImageList_Read
+    ImageList_ReadEx
+    ImageList_Remove
+    ImageList_Replace
+    ImageList_ReplaceIcon
+    ImageList_SetBkColor
+    ImageList_SetColorTable @390 NONAME
+    ImageList_SetDragCursorImage
+    ImageList_SetFilter
+    ImageList_SetFlags
+    ImageList_SetIconSize
+    ImageList_SetImageCount
+    ImageList_SetOverlayImage
+    ImageList_Write
+    ImageList_WriteEx
+    InitCommonControls @17 NONAME
+    InitCommonControlsEx
+    InitMUILanguage
+    InitializeFlatSB
+    IntlStrEqWorkerA @376 NONAME
+    IntlStrEqWorkerW @377 NONAME
+    LBItemFromPt @14 NONAME
+    MakeDragList @13 NONAME
+    MenuHelp @2 NONAME
+    MirrorIcon @414 NONAME
+    PropertySheet
+    PropertySheetA
+    PropertySheetW
+    ReAlloc @72 NONAME
+    RemoveWindowSubclass @412 NONAME
+    SHGetProcessDword @389 NONAME
+    SendNotify @341 NONAME
+    SendNotifyEx @342 NONAME
+    SetPathWordBreakProc @384 NONAME
+    SetWindowSubclass @410 NONAME
+    ShowHideMenuCtl @3 NONAME
+    SmoothScrollWindow @382 NONAME
+    StrCSpnA @356 NONAME
+    StrCSpnIA @374 NONAME
+    StrCSpnIW @375 NONAME
+    StrCSpnW @364 NONAME
+    StrChrA @350 NONAME
+    StrChrIA @366 NONAME
+    StrChrIW @367 NONAME
+    StrChrW @358 NONAME
+    StrCmpNA @352 NONAME
+    StrCmpNIA @353 NONAME
+    StrCmpNIW @361 NONAME
+    StrCmpNW @360 NONAME
+    StrRChrA @351 NONAME
+    StrRChrIA @368 NONAME
+    StrRChrIW @369 NONAME
+    StrRChrW @359 NONAME
+    StrRStrIA @372 NONAME
+    StrRStrIW @373 NONAME
+    StrStrA @354 NONAME
+    StrStrIA @355 NONAME
+    StrStrIW @363 NONAME
+    StrStrW @362 NONAME
+    StrToIntA @357 NONAME
+    StrToIntW @365 NONAME
+    Str_GetPtrA @233 NONAME
+    Str_GetPtrW @235 NONAME
+    Str_SetPtrA @234 NONAME
+    Str_SetPtrW @236 NONAME
+    TextOutWrap @421 NONAME
+    UninitializeFlatSB
+    _TrackMouseEvent

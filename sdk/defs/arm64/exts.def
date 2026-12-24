@@ -1,0 +1,27 @@
+; exts.lib: what a program imports from exts.dll (made by sdk/tools/lib2def.py)
+LIBRARY exts.dll
+EXPORTS
+    DebugExtensionInitialize
+    DebugExtensionNotify
+    DebugExtensionUninitialize
+    acl
+    analyzeexcep
+    atom
+    avrf
+    cs
+    cxr
+    dlls
+    exr
+    gflag
+    heap
+    help
+    kuser
+    list
+    obja
+    peb
+    psr
+    sd
+    sid
+    str
+    teb
+    ustr

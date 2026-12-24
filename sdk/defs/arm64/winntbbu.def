@@ -1,0 +1,18 @@
+; winntbbu.lib: what a program imports from WIN95BB.dll (made by sdk/tools/lib2def.py)
+LIBRARY WIN95BB.dll
+EXPORTS
+    BB_Refresh
+    GetBBHwnd
+    GetBBMainHwnd
+    GetPanelCount
+    InitBillBoard
+    ProgressGaugeMsg
+    SetInfoText
+    SetProgress
+    SetProgressText
+    SetStep
+    SetTimeEstimate
+    ShowProgressGaugeWindow
+    StartBillBoard
+    StopBillBoard
+    TermBillBoard

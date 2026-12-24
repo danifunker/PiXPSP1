@@ -1,0 +1,5 @@
+; usbmon.lib: what a program imports from USBMON.DLL (made by sdk/tools/lib2def.py)
+LIBRARY USBMON.DLL
+EXPORTS
+    DllMain
+    InitializePrintMonitor

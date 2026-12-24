@@ -1,0 +1,23 @@
+; devmgr.lib: what a program imports from DEVMGR.DLL (made by sdk/tools/lib2def.py)
+LIBRARY DEVMGR.DLL
+EXPORTS
+    DeviceAdvancedPropertiesA @17 NONAME
+    DeviceAdvancedPropertiesW @18 NONAME
+    DeviceCreateHardwarePage @19 NONAME
+    DeviceCreateHardwarePageEx @20 NONAME
+    DeviceManagerPrintA @15 NONAME
+    DeviceManagerPrintW @16 NONAME
+    DeviceManager_ExecuteA @9 NONAME
+    DeviceManager_ExecuteW @10 NONAME
+    DeviceProblemTextA @11 NONAME
+    DeviceProblemTextW @12 NONAME
+    DeviceProblemWizardA @13 NONAME
+    DeviceProblemWizardW @14 NONAME
+    DeviceProblenWizard_RunDLLA @23 NONAME
+    DeviceProblenWizard_RunDLLW @24 NONAME
+    DevicePropertiesA @7 NONAME
+    DevicePropertiesExA @21 NONAME
+    DevicePropertiesExW @22 NONAME
+    DevicePropertiesW @8 NONAME
+    DeviceProperties_RunDLLA @5 NONAME
+    DeviceProperties_RunDLLW @6 NONAME

@@ -1,0 +1,10 @@
+; wdigest.lib: what a program imports from wdigest.dll (made by sdk/tools/lib2def.py)
+LIBRARY wdigest.dll
+EXPORTS
+    CredentialUpdateFree
+    CredentialUpdateNotify
+    CredentialUpdateRegister
+    SpInitialize @1 NONAME
+    SpInstanceInit @32 NONAME
+    SpLsaModeInitialize
+    SpUserModeInitialize

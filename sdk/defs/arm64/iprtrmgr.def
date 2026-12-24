@@ -1,0 +1,7 @@
+; iprtrmgr.lib: what a program imports from iprtrmgr.dll (made by sdk/tools/lib2def.py)
+LIBRARY iprtrmgr.dll
+EXPORTS
+    MapAddressToAdapter
+    MapInterfaceToAdapter
+    MapInterfaceToRouterIfType
+    StartRouter

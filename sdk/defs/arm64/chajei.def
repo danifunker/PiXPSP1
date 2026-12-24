@@ -1,0 +1,24 @@
+; chajei.lib: what a program imports from CHAJEI.IME (made by sdk/tools/lib2def.py)
+LIBRARY CHAJEI.IME
+EXPORTS
+    CandWndProc
+    CompWndProc
+    ContextMenuWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    OffCaretWndProc
+    StatusWndProc
+    UIWndProc

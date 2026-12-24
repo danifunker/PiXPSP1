@@ -1,0 +1,17 @@
+; modemui.lib: what a program imports from modemui.dll (made by sdk/tools/lib2def.py)
+LIBRARY modemui.dll
+EXPORTS
+    CountryRunOnce
+    InvokeControlPanel
+    ModemCplDlgProc
+    ModemPropPagesProvider
+    QueryModemForCountrySettings
+    UnimodemDevConfigDialog @8 NONAME
+    UnimodemGetDefaultCommConfig @10 NONAME
+    UnimodemGetExtendedCaps @11 NONAME
+    drvCommConfigDialogA @3 NONAME
+    drvCommConfigDialogW @2 NONAME
+    drvGetDefaultCommConfigA @7 NONAME
+    drvGetDefaultCommConfigW @6 NONAME
+    drvSetDefaultCommConfigA @5 NONAME
+    drvSetDefaultCommConfigW @4 NONAME

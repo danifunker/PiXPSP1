@@ -1,0 +1,25 @@
+; dsprop.lib: what a program imports from dsprop.dll (made by sdk/tools/lib2def.py)
+LIBRARY dsprop.dll
+EXPORTS
+    ?CrackName@@YAJPEAGPEAPEAGW4CRACK_NAME_OPR@@PEAUHWND__@@@Z
+    ?DSPROP_GetGCSearchOnDomain@@YAJPEAGAEBU_GUID@@PEAPEAX@Z
+    ?Smart_PADS_ATTR_INFO__Empty@@YAXPEAPEAU_ads_attr_info@@@Z
+    ADsPropCheckIfWritable
+    ADsPropCreateNotifyObj
+    ADsPropGetInitInfo
+    ADsPropSendErrorMessage
+    ADsPropSetHwnd
+    ADsPropSetHwndWithTitle
+    ADsPropShowErrorDialog
+    BringSheetToForeground
+    CheckADsError
+    CrackName
+    DSPROP_GetGCSearchOnDomain
+    ErrMsg
+    ErrMsgParam
+    FindSheet
+    IsSheetAlreadyUp
+    MsgBox
+    PostADsPropSheet
+    ReportError
+    Smart_PADS_ATTR_INFO__Empty

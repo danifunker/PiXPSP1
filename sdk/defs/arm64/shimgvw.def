@@ -1,0 +1,12 @@
+; shimgvw.lib: what a program imports from shimgvw.DLL (made by sdk/tools/lib2def.py)
+LIBRARY shimgvw.DLL
+EXPORTS
+    ConvertDIBSECTIONToThumbnail
+    ImageView_COMServer
+    ImageView_Fullscreen
+    ImageView_FullscreenA
+    ImageView_FullscreenW
+    ImageView_PrintTo
+    ImageView_PrintToA
+    ImageView_PrintToW
+    imageview_fullscreenW

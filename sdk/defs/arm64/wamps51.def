@@ -1,0 +1,4 @@
+; wamps51.lib: what a program imports from WAMPS.DLL (made by sdk/tools/lib2def.py)
+LIBRARY WAMPS.DLL
+EXPORTS
+    GetProxyDllInfo @3 NONAME

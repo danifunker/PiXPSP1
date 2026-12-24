@@ -1,0 +1,13 @@
+; dsound.lib: what a program imports from DSOUND.dll (made by sdk/tools/lib2def.py)
+LIBRARY DSOUND.dll
+EXPORTS
+    DirectSoundCaptureCreate @6 NONAME
+    DirectSoundCaptureCreate8 @12 NONAME
+    DirectSoundCaptureEnumerateA @7 NONAME
+    DirectSoundCaptureEnumerateW @8 NONAME
+    DirectSoundCreate @1 NONAME
+    DirectSoundCreate8 @11 NONAME
+    DirectSoundEnumerateA @2 NONAME
+    DirectSoundEnumerateW @3 NONAME
+    DirectSoundFullDuplexCreate @10 NONAME
+    GetDeviceID @9 NONAME

@@ -1,0 +1,10 @@
+; mssip32.lib: what a program imports from MSSIP32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSSIP32.dll
+EXPORTS
+    CryptSIPCreateIndirectData
+    CryptSIPGetInfo
+    CryptSIPGetRegWorkingFlags
+    CryptSIPGetSignedDataMsg
+    CryptSIPPutSignedDataMsg
+    CryptSIPRemoveSignedDataMsg
+    CryptSIPVerifyIndirectData

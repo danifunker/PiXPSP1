@@ -1,0 +1,4 @@
+; mciwave.lib: what a program imports from MCIWAVE.dll (made by sdk/tools/lib2def.py)
+LIBRARY MCIWAVE.dll
+EXPORTS
+    DriverProc

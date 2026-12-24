@@ -1,0 +1,7 @@
+; jsproxy.lib: what a program imports from JSProxy.dll (made by sdk/tools/lib2def.py)
+LIBRARY JSProxy.dll
+EXPORTS
+    DllMain @12 NONAME
+    InternetDeInitializeAutoProxyDll @102 NONAME
+    InternetGetProxyInfo @103 NONAME
+    InternetInitializeAutoProxyDll @101 NONAME

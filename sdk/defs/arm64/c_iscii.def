@@ -1,0 +1,4 @@
+; c_iscii.lib: what a program imports from c_iscii.dll (made by sdk/tools/lib2def.py)
+LIBRARY c_iscii.dll
+EXPORTS
+    NlsDllCodePageTranslation

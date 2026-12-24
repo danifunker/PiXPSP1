@@ -1,0 +1,30 @@
+; tcpip.lib: what a program imports from tcpip.sys (made by sdk/tools/lib2def.py)
+LIBRARY tcpip.sys
+EXPORTS
+    FreeIprBuff
+    GetIFAndLink
+    IPAddInterface
+    IPAllocBuff
+    IPDelInterface
+    IPDelayedNdisReEnumerateBindings
+    IPDeregisterARP
+    IPDisableSniffer
+    IPEnableSniffer
+    IPFreeBuff
+    IPGetAddrType
+    IPGetBestInterface
+    IPGetInfo
+    IPInjectPkt
+    IPProxyNdisRequest
+    IPRegisterARP
+    IPRegisterProtocol
+    IPSetIPSecStatus
+    IPTransmit
+    LookupRoute
+    LookupRouteInformation
+    LookupRouteInformationWithBuffer
+    SendICMPErr
+    SetIPSecPtr
+    UnSetIPSecPtr
+    UnSetIPSecSendPtr
+    tcpxsum

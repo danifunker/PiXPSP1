@@ -1,0 +1,14 @@
+; iisfecnv.lib: what a program imports from IISFECNV.dll (made by sdk/tools/lib2def.py)
+LIBRARY IISFECNV.dll
+EXPORTS
+    DLLEntry
+    DetectJPNCode
+    EUC_to_ShiftJIS
+    FCC_GetCurrentEncodingMode
+    FCC_Init
+    JIS_to_ShiftJIS
+    PC_to_UNIX
+    SJISCheckLastChar
+    ShiftJIS_to_EUC
+    ShiftJIS_to_JIS
+    UNIX_to_PC

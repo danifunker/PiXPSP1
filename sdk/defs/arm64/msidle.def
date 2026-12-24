@@ -1,0 +1,10 @@
+; msidle.lib: what a program imports from msidle.dll (made by sdk/tools/lib2def.py)
+LIBRARY msidle.dll
+EXPORTS
+    ?BeginIdleDetection@@YAKP6AXK@ZKK@Z @3 NONAME
+    ?EndIdleDetection@@YAHK@Z @4 NONAME
+    ?GetIdleMinutes@@YAKK@Z @8 NONAME
+    ?SetBusyNotify@@YAXHK@Z @7 NONAME
+    ?SetIdleNotify@@YAXHK@Z @6 NONAME
+    ?SetIdleTimeout@@YAHKK@Z @5 NONAME
+    LibMain

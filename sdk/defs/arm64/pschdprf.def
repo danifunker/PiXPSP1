@@ -1,0 +1,6 @@
+; pschdprf.lib: what a program imports from PschdPrf.dll (made by sdk/tools/lib2def.py)
+LIBRARY PschdPrf.dll
+EXPORTS
+    ClosePschedPerformanceData
+    CollectPschedPerformanceData
+    OpenPschedPerformanceData

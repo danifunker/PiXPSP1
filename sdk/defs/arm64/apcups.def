@@ -1,0 +1,9 @@
+; apcups.lib: what a program imports from apcups.dll (made by sdk/tools/lib2def.py)
+LIBRARY apcups.dll
+EXPORTS
+    UPSCancelWait
+    UPSGetState
+    UPSInit
+    UPSStop
+    UPSTurnOff
+    UPSWaitForStateChange

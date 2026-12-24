@@ -1,0 +1,7 @@
+; ups.lib: what a program imports from ups.cpl (made by sdk/tools/lib2def.py)
+LIBRARY ups.cpl
+EXPORTS
+    ArrowControlProc
+    ArrowTimerProc
+    CPlApplet
+    UPSDlg

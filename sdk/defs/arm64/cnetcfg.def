@@ -1,0 +1,7 @@
+; cnetcfg.lib: what a program imports from CNETCFG.dll (made by sdk/tools/lib2def.py)
+LIBRARY CNETCFG.dll
+EXPORTS
+    InetConfigSystem
+    InetNeedModem
+    InetNeedSystemComponents
+    InetStartServices

@@ -20,6 +20,64 @@ headers and those of its Windows SDK; this SDK adds what it lacks for XP on ARM:
 Make it with `build/make-xpsdk.sh` (after the components are built): the result is
 `obj/xp/sdk`, with the tests of `sdk/test` built the same way.
 
+## The ARM64 port (PiXP64)
+
+For the ARM64 port the SDK is made from the files of this directory alone, so it can be made on
+any Windows machine with Visual Studio's C++ tools for ARM64, a hosted runner of GitHub Actions
+among them. Nothing of the port's build is needed:
+
+- **the import libraries** come from definition files, `defs/arm64` (one per DLL the port builds:
+  the names a program may import, written from the port's libraries by `tools/lib2def.py`), which
+  the librarian turns into libraries;
+- **the startup code** is the SDK's own (`crt/start`): the entry points, the initializers and
+  static constructors, `atexit`, the stack probe and stack cookie helpers of the compiler
+  (`crt/arm64`);
+- **the C run-time** is `msvcrt.dll` of the system, XP's own on this port (`time_t` is 64 bits
+  wide there), with `xpcrt.lib` for what the headers of today expect;
+- `uuid.lib` is that of the compiler's Windows SDK.
+
+### In a workflow of GitHub Actions
+
+    jobs:
+      build:
+        runs-on: windows-latest
+        steps:
+          - uses: actions/checkout@v4
+          - uses: OWNER/REPOSITORY/sdk@BRANCH        # this repository and the branch with the SDK
+          - run: xpcc -windows -o app.exe src\app.c src\more.c app.rc winmm.lib
+          - uses: actions/upload-artifact@v4
+            with: { name: app, path: app.exe }
+
+The step makes the SDK on the runner (about a minute) and puts `xpcc` on the path; `PIXP64_SDK`
+names its directory. `.github/workflows/sdk.yml` of this repository does this for the tests of
+`test`. `xpcc` takes what `xpcc.sh` below takes, and `.rc` files.
+
+### On a Windows machine
+
+    powershell -File sdk\build-sdk.ps1 -Out C:\pixp64-sdk
+    C:\pixp64-sdk\bin\xpcc -o hello.exe hello.c
+
+By hand, in a command prompt of the ARM64 tools (`vcvarsall x64_arm64`):
+
+    cl -c -MT -EHsc -Zc:threadSafeInit- -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 app.c
+    link -machine:arm64 -nodefaultlib -subsystem:console -entry:mainCRTStartup app.obj ^
+         -libpath:%PIXP64_SDK%\lib\arm64 libcpmt.lib xpcrt.lib msvcrt.lib kernel32.lib user32.lib ...
+    powershell -File %PIXP64_SDK%\bin\xpsubsys.ps1 app.exe
+
+A library the SDK does not have is then taken from the Windows SDK of the compiler if it is
+there, and may name functions XP does not have: those show when the program starts, not at link
+time. Name only libraries of `lib\arm64` to have the linker check.
+
+### In the build of the port
+
+`build/make-xpsdk.sh` in the ARM64 mirror makes the same SDK with the cross compiler
+(`obj/xp/sdk`), with the tests; `DEFS=1` writes `defs/arm64` anew from the libraries of the build
+first. Do that when a DLL gains exports.
+
+Seen running on the ARM64 port (QEMU), built by `make-xpsdk.sh`: `ctest`, `cpptest`, `stltest`,
+`wintest` and `dlltest` with its DLL (a static object of a DLL constructed at load and destroyed
+at unload).
+
 ## With the cross compiler
 
     sdk/xpcc.sh hello.c                     # hello.exe, a console program

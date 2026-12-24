@@ -1,0 +1,18 @@
+; authz.lib: what a program imports from AUTHZ.dll (made by sdk/tools/lib2def.py)
+LIBRARY AUTHZ.dll
+EXPORTS
+    AuthzAccessCheck
+    AuthzAddSidsToContext
+    AuthzCachedAccessCheck
+    AuthzFreeAuditEvent
+    AuthzFreeContext
+    AuthzFreeHandle
+    AuthzFreeResourceManager
+    AuthzGetInformationFromContext
+    AuthzInitializeContextFromAuthzContext
+    AuthzInitializeContextFromSid
+    AuthzInitializeContextFromToken
+    AuthzInitializeObjectAccessAuditEvent
+    AuthzInitializeResourceManager
+    AuthzOpenObjectAudit
+    AuthziLogAuditEvent

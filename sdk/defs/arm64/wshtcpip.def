@@ -1,0 +1,19 @@
+; wshtcpip.lib: what a program imports from WSHTCPIP.dll (made by sdk/tools/lib2def.py)
+LIBRARY WSHTCPIP.dll
+EXPORTS
+    WSHAddressToString
+    WSHEnumProtocols
+    WSHGetBroadcastSockaddr
+    WSHGetProviderGuid
+    WSHGetSockaddrType
+    WSHGetSocketInformation
+    WSHGetWSAProtocolInfo
+    WSHGetWildcardSockaddr
+    WSHGetWinsockMapping
+    WSHIoctl
+    WSHJoinLeaf
+    WSHNotify
+    WSHOpenSocket
+    WSHOpenSocket2
+    WSHSetSocketInformation
+    WSHStringToAddress

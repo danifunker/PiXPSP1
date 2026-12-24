@@ -1,0 +1,5 @@
+; telephon.lib: what a program imports from TELEPHON.CPL (made by sdk/tools/lib2def.py)
+LIBRARY TELEPHON.CPL
+EXPORTS
+    CPlApplet @2 NONAME
+    DllMain

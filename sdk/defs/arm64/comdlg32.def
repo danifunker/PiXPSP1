@@ -1,0 +1,30 @@
+; comdlg32.lib: what a program imports from comdlg32.dll (made by sdk/tools/lib2def.py)
+LIBRARY comdlg32.dll
+EXPORTS
+    ChooseColorA
+    ChooseColorW
+    ChooseFontA
+    ChooseFontW
+    CommDlgExtendedError
+    FindTextA
+    FindTextW
+    FormatCharDlgProc @100 NONAME
+    GetFileTitleA
+    GetFileTitleW
+    GetOpenFileNameA
+    GetOpenFileNameW
+    GetSaveFileNameA
+    GetSaveFileNameW
+    LoadAlterBitmap
+    PageSetupDlgA
+    PageSetupDlgW
+    PrintDlgA
+    PrintDlgExA
+    PrintDlgExW
+    PrintDlgW
+    ReplaceTextA
+    ReplaceTextW
+    Ssync_ANSI_UNICODE_Struct_For_WOW
+    WantArrows
+    dwLBSubclass
+    dwOKSubclass

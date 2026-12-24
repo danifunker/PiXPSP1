@@ -1,0 +1,8 @@
+; kbdkor.lib: what a program imports from KBDKOR.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDKOR.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME
+    KbdLayerMultiDescriptor @6 NONAME
+    KbdLayerRealDllFile @5 NONAME
+    KbdLayerRealDllFileNT4 @3 NONAME
+    KbdNlsLayerDescriptor @2 NONAME

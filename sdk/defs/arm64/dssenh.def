@@ -1,0 +1,23 @@
+; dssenh.lib: what a program imports from dssenh.dll (made by sdk/tools/lib2def.py)
+LIBRARY dssenh.dll
+EXPORTS
+    CPAcquireContext
+    CPCreateHash
+    CPDeriveKey
+    CPDestroyHash
+    CPDestroyKey
+    CPDuplicateHash
+    CPDuplicateKey
+    CPExportKey
+    CPGenKey
+    CPGenRandom
+    CPGetHashParam
+    CPGetProvParam
+    CPGetUserKey
+    CPHashData
+    CPImportKey
+    CPReleaseContext
+    CPSetHashParam
+    CPSetKeyParam
+    CPSignHash
+    CPVerifySignature

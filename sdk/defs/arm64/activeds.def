@@ -1,0 +1,29 @@
+; activeds.lib: what a program imports from ACTIVEDS.dll (made by sdk/tools/lib2def.py)
+LIBRARY ACTIVEDS.dll
+EXPORTS
+    ADsBuildEnumerator @4 NONAME
+    ADsBuildVarArrayInt @8 NONAME
+    ADsBuildVarArrayStr @7 NONAME
+    ADsDecodeBinaryData @24 NONAME
+    ADsEncodeBinaryData @20 NONAME
+    ADsEnumerateNext @6 NONAME
+    ADsFreeEnumerator @5 NONAME
+    ADsGetLastError @13 NONAME
+    ADsGetObject @3 NONAME
+    ADsOpenObject @9 NONAME
+    ADsSetLastError @12 NONAME
+    AdsFreeAdsValues @23 NONAME
+    AdsTypeToPropVariant @22 NONAME
+    AdsTypeToPropVariant2 @25 NONAME
+    AllocADsMem @14 NONAME
+    AllocADsStr @17 NONAME
+    BinarySDToSecurityDescriptor @29 NONAME
+    ConvertSecDescriptorToVariant @27 NONAME
+    ConvertSecurityDescriptorToSecDes @28 NONAME
+    FreeADsMem @15 NONAME
+    FreeADsStr @18 NONAME
+    PropVariantToAdsType @21 NONAME
+    PropVariantToAdsType2 @26 NONAME
+    ReallocADsMem @16 NONAME
+    ReallocADsStr @19 NONAME
+    SecurityDescriptorToBinarySD @30 NONAME

@@ -1,0 +1,5 @@
+; alrsvc.lib: what a program imports from alrsvc.dll (made by sdk/tools/lib2def.py)
+LIBRARY alrsvc.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

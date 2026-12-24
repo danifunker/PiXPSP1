@@ -1,0 +1,22 @@
+; cryptdlg.lib: what a program imports from CRYPTDLG.dll (made by sdk/tools/lib2def.py)
+LIBRARY CRYPTDLG.dll
+EXPORTS
+    CertConfigureTrustA
+    CertConfigureTrustW
+    CertModifyCertificatesToTrust
+    CertSelectCertificateA
+    CertSelectCertificateW
+    CertTrustCertPolicy
+    CertTrustCleanup
+    CertTrustFinalPolicy
+    CertTrustInit
+    CertViewPropertiesA
+    CertViewPropertiesW
+    DecodeAttrSequence
+    DecodeRecipientID
+    EncodeAttrSequence
+    EncodeRecipientID
+    FormatPKIXEmailProtection
+    FormatVerisignExtension
+    GetFriendlyNameOfCertA
+    GetFriendlyNameOfCertW

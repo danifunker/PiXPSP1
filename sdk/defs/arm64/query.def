@@ -1,0 +1,40 @@
+; query.lib: what a program imports from query.dll (made by sdk/tools/lib2def.py)
+LIBRARY query.dll
+EXPORTS
+    ?CoTaskAllocator@@3VCCoTaskAllocator@@A @253 NONAME DATA
+    BeginCacheTransaction
+    BindIFilterFromStorage
+    BindIFilterFromStream
+    CIBuildQueryNode
+    CIBuildQueryTree
+    CICreateCommand
+    CIGetGlobalPropertyList
+    CIMakeICommand
+    CIRestrictionToFullTree
+    CIState
+    CITextToFullTree
+    CITextToFullTreeEx
+    CITextToSelectTree
+    CITextToSelectTreeEx
+    CiCreateSecurityDescriptor
+    CiSvcMain
+    CollectCIISAPIPerformanceData
+    CollectCIPerformanceData
+    CollectFILTERPerformanceData
+    DoneCIISAPIPerformanceData
+    DoneCIPerformanceData
+    DoneFILTERPerformanceData
+    EndCacheTransaction
+    InitializeCIISAPIPerformanceData
+    InitializeCIPerformanceData
+    InitializeFILTERPerformanceData
+    LoadBinaryFilter
+    LoadIFilter
+    LoadTextFilter
+    LocateCatalogs
+    LocateCatalogsA
+    LocateCatalogsW
+    SetCatalogState
+    SetupCache
+    SetupCacheEx
+    SvcEntry_CiSvc

@@ -1,0 +1,4 @@
+; dpserial.lib: what a program imports from dpserial.dll (made by sdk/tools/lib2def.py)
+LIBRARY dpserial.dll
+EXPORTS
+    CreateNewDirectPlay @1 NONAME

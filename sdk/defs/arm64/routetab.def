@@ -1,0 +1,13 @@
+; routetab.lib: what a program imports from ROUTETAB.dll (made by sdk/tools/lib2def.py)
+LIBRARY ROUTETAB.dll
+EXPORTS
+    AddRoute
+    DeleteRoute
+    FreeIPAddressTable
+    FreeRouteTable
+    GetIPAddressTable
+    GetIfEntry
+    GetRouteTable
+    RefreshAddresses
+    ReloadIPAddressTable
+    SetAddrChangeNotifyEvent

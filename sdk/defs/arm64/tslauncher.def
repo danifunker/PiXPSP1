@@ -1,0 +1,39 @@
+; tslauncher.lib: what a program imports from DEVMGR.DLL (made by sdk/tools/lib2def.py)
+LIBRARY DEVMGR.DLL
+EXPORTS
+    ?TSLClose@@YAKPEAX@Z
+    ?TSLDeviceInstanceIDA@@YAKPEAXPEBD@Z
+    ?TSLDeviceInstanceIDW@@YAKPEAXPEBG@Z
+    ?TSLLanguageA@@YAKPEAXPEBD@Z
+    ?TSLLanguageW@@YAKPEAXPEBG@Z
+    ?TSLLaunchA@@YAKPEAXPEBD11_N@Z
+    ?TSLLaunchDeviceA@@YAKPEAXPEBD1111_N@Z
+    ?TSLLaunchDeviceW@@YAKPEAXPEBG1111_N@Z
+    ?TSLLaunchKnownTSA@@YAKPEAXPEBD1KPEAPEBDPEAK@Z
+    ?TSLLaunchKnownTSW@@YAKPEAXPEBG1KPEAPEBGPEAK@Z
+    ?TSLLaunchW@@YAKPEAXPEBG11_N@Z
+    ?TSLMachineIDA@@YAKPEAXPEBD@Z
+    ?TSLMachineIDW@@YAKPEAXPEBG@Z
+    ?TSLOpen@@YAPEAXXZ
+    ?TSLPreferOnline@@YAKPEAXH@Z
+    ?TSLReInit@@YAPEAXPEAX@Z
+    ?TSLStatusA@@YAKPEAXKPEAD@Z
+    ?TSLStatusW@@YAKPEAXKPEAG@Z
+    DllMain
+    TSLClose @2 NONAME
+    TSLDeviceInstanceIDA @14 NONAME
+    TSLDeviceInstanceIDW @15 NONAME
+    TSLLanguageA @10 NONAME
+    TSLLanguageW @11 NONAME
+    TSLLaunchA @6 NONAME
+    TSLLaunchDeviceA @8 NONAME
+    TSLLaunchDeviceW @9 NONAME
+    TSLLaunchKnownTSA @4 NONAME
+    TSLLaunchKnownTSW @5 NONAME
+    TSLLaunchW @7 NONAME
+    TSLMachineIDA @12 NONAME
+    TSLMachineIDW @13 NONAME
+    TSLOpen @1 NONAME
+    TSLReInit @3 NONAME
+    TSLStatusA @16 NONAME
+    TSLStatusW @17 NONAME

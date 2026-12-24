@@ -1,0 +1,5 @@
+; directui.lib: what a program imports from DIRECTUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY DIRECTUI.dll
+EXPORTS
+    ?CoCreateValue@@YAJU_GUID@@0PEAXPEAPEAUIValue@@@Z
+    DllMain

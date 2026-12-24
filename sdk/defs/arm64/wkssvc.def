@@ -1,0 +1,5 @@
+; wkssvc.lib: what a program imports from wkssvc.dll (made by sdk/tools/lib2def.py)
+LIBRARY wkssvc.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

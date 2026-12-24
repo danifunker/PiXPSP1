@@ -1,0 +1,4 @@
+; dpnhpast.lib: what a program imports from DPNHPAST.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPNHPAST.dll
+EXPORTS
+    DirectPlayNATHelpCreate @1 NONAME

@@ -1,0 +1,4 @@
+; scrrun.lib: what a program imports from scrrun.dll (made by sdk/tools/lib2def.py)
+LIBRARY scrrun.dll
+EXPORTS
+    DoOpenPipeStream

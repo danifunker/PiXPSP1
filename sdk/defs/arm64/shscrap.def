@@ -1,0 +1,7 @@
+; shscrap.lib: what a program imports from SHSCRAP.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHSCRAP.dll
+EXPORTS
+    OpenScrap_RunDLL
+    OpenScrap_RunDLLA
+    OpenScrap_RunDLLW
+    Scrap_CreateFromDataObject

@@ -1,0 +1,5 @@
+; mofd.lib: what a program imports from mofd.dll (made by sdk/tools/lib2def.py)
+LIBRARY mofd.dll
+EXPORTS
+    CompileFileViaDLL
+    CreateBMOFViaDLL

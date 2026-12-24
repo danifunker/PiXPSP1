@@ -1,0 +1,4 @@
+; kbdhu1.lib: what a program imports from KBDHU1.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDHU1.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

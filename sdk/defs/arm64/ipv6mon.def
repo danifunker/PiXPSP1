@@ -1,0 +1,4 @@
+; ipv6mon.lib: what a program imports from IPV6MON.dll (made by sdk/tools/lib2def.py)
+LIBRARY IPV6MON.dll
+EXPORTS
+    InitHelperDll

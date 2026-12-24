@@ -1,0 +1,4 @@
+; kbdsyr1.lib: what a program imports from KBDSYR1.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDSYR1.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

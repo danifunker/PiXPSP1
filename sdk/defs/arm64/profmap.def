@@ -1,0 +1,9 @@
+; profmap.lib: what a program imports from PROFMAP.dll (made by sdk/tools/lib2def.py)
+LIBRARY PROFMAP.dll
+EXPORTS
+    DllMain
+    InitializeProfileMappingApi
+    RemapAndMoveUserA
+    RemapAndMoveUserW
+    RemapUserProfileA
+    RemapUserProfileW

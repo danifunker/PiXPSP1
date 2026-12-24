@@ -1,0 +1,5 @@
+; msgsvc.lib: what a program imports from msgsvc.dll (made by sdk/tools/lib2def.py)
+LIBRARY msgsvc.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

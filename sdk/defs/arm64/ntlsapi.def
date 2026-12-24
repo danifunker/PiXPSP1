@@ -1,0 +1,6 @@
+; ntlsapi.lib: what a program imports from ntlsapi.dll (made by sdk/tools/lib2def.py)
+LIBRARY ntlsapi.dll
+EXPORTS
+    NtLSFreeHandle
+    NtLicenseRequestA
+    NtLicenseRequestW

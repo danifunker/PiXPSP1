@@ -1,0 +1,5 @@
+; audiosrv.lib: what a program imports from AUDIOSRV.dll (made by sdk/tools/lib2def.py)
+LIBRARY AUDIOSRV.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

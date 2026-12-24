@@ -1,0 +1,6 @@
+; pautoenr.lib: what a program imports from PAUTOENR.dll (made by sdk/tools/lib2def.py)
+LIBRARY PAUTOENR.dll
+EXPORTS
+    CertAutoEnrollment
+    CertAutoRemove
+    ProvAutoEnrollment

@@ -1,0 +1,20 @@
+; sfc.lib: what a program imports from sfc.dll (made by sdk/tools/lib2def.py)
+LIBRARY sfc.dll
+EXPORTS
+    SRSetRestorePoint
+    SRSetRestorePointA
+    SRSetRestorePointW
+    SfcClose @4 NONAME
+    SfcConnectToServer @3 NONAME
+    SfcFileException @5 NONAME
+    SfcGetNextProtectedFile
+    SfcInitProt @1 NONAME
+    SfcInitiateScan @6 NONAME
+    SfcInstallProtectedFiles @7 NONAME
+    SfcIsFileProtected
+    SfcTerminateWatcherThread @2 NONAME
+    SfcWLEventLogoff
+    SfcWLEventLogon
+    SfpDeleteCatalog @9 NONAME
+    SfpInstallCatalog @8 NONAME
+    SfpVerifyFile

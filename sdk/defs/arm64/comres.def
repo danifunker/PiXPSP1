@@ -1,0 +1,4 @@
+; comres.lib: what a program imports from COMRes.dll (made by sdk/tools/lib2def.py)
+LIBRARY COMRes.dll
+EXPORTS
+    COMResModuleInstance

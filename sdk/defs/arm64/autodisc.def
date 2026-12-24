@@ -1,0 +1,5 @@
+; autodisc.lib: what a program imports from AutoDisc.dll (made by sdk/tools/lib2def.py)
+LIBRARY AutoDisc.dll
+EXPORTS
+    AddEmailToAutoComplete
+    AutoDiscoverAndOpenEmail

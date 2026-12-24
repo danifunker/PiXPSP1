@@ -1,0 +1,198 @@
+; winspool.lib: what a program imports from WINSPOOL.DRV (made by sdk/tools/lib2def.py)
+LIBRARY WINSPOOL.DRV
+EXPORTS
+    ADVANCEDSETUPDIALOG
+    AbortPrinter
+    AddDriverCatalog @232 NONAME
+    AddFormA
+    AddFormW
+    AddJobA
+    AddJobW
+    AddMonitorA
+    AddMonitorW
+    AddPerMachineConnectionA @206 NONAME
+    AddPerMachineConnectionW @207 NONAME
+    AddPortA
+    AddPortExA
+    AddPortExW
+    AddPortW
+    AddPrintProcessorA
+    AddPrintProcessorW
+    AddPrintProvidorA
+    AddPrintProvidorW
+    AddPrinterA
+    AddPrinterConnectionA
+    AddPrinterConnectionW
+    AddPrinterDriverA
+    AddPrinterDriverExA
+    AddPrinterDriverExW
+    AddPrinterDriverW
+    AddPrinterW
+    AdvancedDocumentPropertiesA
+    AdvancedDocumentPropertiesW
+    AdvancedSetupDialog
+    CallCommonPropertySheetUI @218 NONAME
+    ClosePrinter
+    CloseSpoolFileHandle
+    ClusterSplClose @102 NONAME
+    ClusterSplIsAlive @103 NONAME
+    ClusterSplOpen @101 NONAME
+    CommitSpoolData
+    ConfigurePortA
+    ConfigurePortW
+    ConnectToLd64In32Server @224 NONAME
+    ConnectToPrinterDlg
+    ConvertAnsiDevModeToUnicodeDevmode
+    ConvertUnicodeDevModeToAnsiDevmode
+    CreatePrinterIC
+    DEVICECAPABILITIES
+    DEVICEMODE
+    DeleteFormA
+    DeleteFormW
+    DeleteMonitorA
+    DeleteMonitorW
+    DeletePerMachineConnectionA @208 NONAME
+    DeletePerMachineConnectionW @209 NONAME
+    DeletePortA
+    DeletePortW
+    DeletePrintProcessorA
+    DeletePrintProcessorW
+    DeletePrintProvidorA
+    DeletePrintProvidorW
+    DeletePrinter
+    DeletePrinterConnectionA
+    DeletePrinterConnectionW
+    DeletePrinterDataA
+    DeletePrinterDataExA
+    DeletePrinterDataExW
+    DeletePrinterDataW
+    DeletePrinterDriverA
+    DeletePrinterDriverExA
+    DeletePrinterDriverExW
+    DeletePrinterDriverW
+    DeletePrinterIC
+    DeletePrinterKeyA
+    DeletePrinterKeyW
+    DevQueryPrint
+    DevQueryPrintEx
+    DeviceCapabilities
+    DeviceCapabilitiesA
+    DeviceCapabilitiesW
+    DeviceMode
+    DevicePropertySheets
+    DocumentEvent
+    DocumentPropertiesA
+    DocumentPropertiesW
+    DocumentPropertySheets
+    EXTDEVICEMODE
+    EndDocPrinter
+    EndPagePrinter
+    EnumFormsA
+    EnumFormsW
+    EnumJobsA
+    EnumJobsW
+    EnumMonitorsA
+    EnumMonitorsW
+    EnumPerMachineConnectionsA @210 NONAME
+    EnumPerMachineConnectionsW @211 NONAME
+    EnumPortsA
+    EnumPortsW
+    EnumPrintProcessorDatatypesA
+    EnumPrintProcessorDatatypesW
+    EnumPrintProcessorsA
+    EnumPrintProcessorsW
+    EnumPrinterDataA
+    EnumPrinterDataExA
+    EnumPrinterDataExW
+    EnumPrinterDataW
+    EnumPrinterDriversA
+    EnumPrinterDriversW
+    EnumPrinterKeyA
+    EnumPrinterKeyW
+    EnumPrinterPropertySheets @100 NONAME
+    EnumPrintersA
+    EnumPrintersW
+    ExtDeviceMode
+    FindClosePrinterChangeNotification
+    FindFirstPrinterChangeNotification
+    FindNextPrinterChangeNotification
+    FlushPrinter
+    ForceUnloadDriver @215 NONAME
+    FreePrinterNotifyInfo
+    GetDefaultPrinterA @201 NONAME
+    GetDefaultPrinterW @203 NONAME
+    GetFormA
+    GetFormW
+    GetJobA
+    GetJobW
+    GetPrintProcessorDirectoryA
+    GetPrintProcessorDirectoryW
+    GetPrinterA
+    GetPrinterDataA
+    GetPrinterDataExA
+    GetPrinterDataExW
+    GetPrinterDataW
+    GetPrinterDriverA
+    GetPrinterDriverDirectoryA
+    GetPrinterDriverDirectoryW
+    GetPrinterDriverW
+    GetPrinterW
+    GetSpoolFileHandle
+    LoadPrinterDriver @212 NONAME
+    OpenPrinterA
+    OpenPrinterW
+    PlayGdiScriptOnPrinterIC
+    PrintUICreateInstance @228 NONAME
+    PrintUIDocumentDefaults @221 NONAME
+    PrintUIDocumentPropertiesWrap @229 NONAME
+    PrintUIPrinterPropPages @220 NONAME
+    PrintUIPrinterSetup @230 NONAME
+    PrintUIQueueCreate @219 NONAME
+    PrintUIServerPropPages @231 NONAME
+    PrintUIWebPnpEntry @226 NONAME
+    PrintUIWebPnpPostEntry @227 NONAME
+    PrinterMessageBoxA
+    PrinterMessageBoxW
+    PrinterProperties
+    PublishPrinterA @216 NONAME
+    PublishPrinterW @217 NONAME
+    QueryColorProfile
+    QueryRemoteFonts
+    QuerySpoolMode
+    ReadPrinter
+    RefCntLoadDriver @213 NONAME
+    RefCntUnloadDriver @214 NONAME
+    ResetPrinterA
+    ResetPrinterW
+    RouterFreeBidiResponseContainer @223 NONAME
+    ScheduleJob
+    SeekPrinter
+    SendRecvBidiData @222 NONAME
+    SetAllocFailCount
+    SetDefaultPrinterA @202 NONAME
+    SetDefaultPrinterW @204 NONAME
+    SetFormA
+    SetFormW
+    SetJobA
+    SetJobW
+    SetPortA
+    SetPortW
+    SetPrinterA
+    SetPrinterDataA
+    SetPrinterDataExA
+    SetPrinterDataExW
+    SetPrinterDataW
+    SetPrinterW
+    SplDriverUnloadComplete
+    SplReadPrinter @205 NONAME
+    SpoolerDevQueryPrintW
+    SpoolerInit
+    SpoolerPrinterEvent
+    StartDocDlgA
+    StartDocDlgW
+    StartDocPrinterA
+    StartDocPrinterW
+    StartPagePrinter
+    WaitForPrinterChange
+    WritePrinter
+    XcvDataW

@@ -1,0 +1,28 @@
+; uniime.lib: what a program imports from UNIIME.DLL (made by sdk/tools/lib2def.py)
+LIBRARY UNIIME.DLL
+EXPORTS
+    UniAttachMiniIME @61 NONAME
+    UniCandWndProc @33 NONAME
+    UniCompWndProc @32 NONAME
+    UniContextMenuWndProc @36 NONAME
+    UniDetachMiniIME @62 NONAME
+    UniImeConfigure @2 NONAME
+    UniImeConversionList @1 NONAME
+    UniImeDestroy @3 NONAME
+    UniImeEnumRegisterWord @15 NONAME
+    UniImeEscape @4 NONAME
+    UniImeGetRegisterWordStyle @14 NONAME
+    UniImeInquire @5 NONAME
+    UniImeProcessKey @6 NONAME
+    UniImeRegisterWord @12 NONAME
+    UniImeSelect @7 NONAME
+    UniImeSetActiveContext @8 NONAME
+    UniImeSetCompositionString @9 NONAME
+    UniImeToAsciiEx @10 NONAME
+    UniImeUnregisterWord @13 NONAME
+    UniNotifyIME @11 NONAME
+    UniOffCaretWndProc @35 NONAME
+    UniSearchPhrasePredictionA
+    UniSearchPhrasePredictionW
+    UniStatusWndProc @34 NONAME
+    UniUIWndProc @31 NONAME

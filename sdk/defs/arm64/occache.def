@@ -1,0 +1,14 @@
+; occache.lib: what a program imports from OCCACHE.dll (made by sdk/tools/lib2def.py)
+LIBRARY OCCACHE.dll
+EXPORTS
+    DllMain
+    FindControlClose
+    FindFirstControl
+    FindNextControl
+    GetControlDependentFile
+    GetControlInfo
+    IsModuleRemovable
+    ReleaseControlHandle
+    RemoveControlByHandle
+    RemoveControlByName
+    SweepControlsByLastAccessDate

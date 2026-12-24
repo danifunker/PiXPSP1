@@ -1,0 +1,22 @@
+; winsp.lib: what a program imports from WINSP.dll (made by sdk/tools/lib2def.py)
+LIBRARY WINSP.dll
+EXPORTS
+    CandWndProc
+    CompWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    StatusWndProc
+    UIWndProc

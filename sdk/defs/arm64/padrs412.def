@@ -1,0 +1,5 @@
+; padrs412.lib: what a program imports from PADRS412.dll (made by sdk/tools/lib2def.py)
+LIBRARY PADRS412.dll
+EXPORTS
+    PadHelp_HandleContextPopup
+    PadHelp_HandleHelp

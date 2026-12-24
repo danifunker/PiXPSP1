@@ -1,0 +1,4 @@
+; kbdintam.lib: what a program imports from KBDINTAM.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINTAM.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

@@ -1,0 +1,12 @@
+; url.lib: what a program imports from URL.dll (made by sdk/tools/lib2def.py)
+LIBRARY URL.dll
+EXPORTS
+    AddMIMEFileTypesPS
+    InetIsOffline
+    MIMEAssociationDialogA
+    MIMEAssociationDialogW
+    SetInetOffline @101 NONAME
+    TranslateURLA
+    TranslateURLW
+    URLAssociationDialogA
+    URLAssociationDialogW

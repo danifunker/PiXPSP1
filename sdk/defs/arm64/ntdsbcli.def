@@ -1,0 +1,34 @@
+; ntdsbcli.lib: what a program imports from ntdsbcli.dll (made by sdk/tools/lib2def.py)
+LIBRARY ntdsbcli.dll
+EXPORTS
+    DllEntryPoint
+    DsBackupClose
+    DsBackupEnd
+    DsBackupFree
+    DsBackupGetBackupLogsA
+    DsBackupGetBackupLogsW
+    DsBackupGetDatabaseNamesA
+    DsBackupGetDatabaseNamesW
+    DsBackupOpenFileA
+    DsBackupOpenFileW
+    DsBackupPrepareA
+    DsBackupPrepareW
+    DsBackupRead
+    DsBackupTruncateLogs
+    DsIsNTDSOnlineA
+    DsIsNTDSOnlineW
+    DsRestoreCheckExpiryToken
+    DsRestoreEnd
+    DsRestoreGetDatabaseLocationsA
+    DsRestoreGetDatabaseLocationsW
+    DsRestorePrepareA
+    DsRestorePrepareW
+    DsRestoreRegisterA
+    DsRestoreRegisterComplete
+    DsRestoreRegisterW
+    DsSetAuthIdentityA
+    DsSetAuthIdentityW
+    DsSetCurrentBackupLogA
+    DsSetCurrentBackupLogW
+    I_DsCheckBackupLogs
+    I_DsRestoreW

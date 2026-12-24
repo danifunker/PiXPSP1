@@ -1,0 +1,6 @@
+; mobsync.lib: what a program imports from mobsync.dll (made by sdk/tools/lib2def.py)
+LIBRARY mobsync.dll
+EXPORTS
+    RunDllRegister @6 NONAME
+    SyncMgrResolveConflictA
+    SyncMgrResolveConflictW

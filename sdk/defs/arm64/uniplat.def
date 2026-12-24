@@ -1,0 +1,39 @@
+; uniplat.lib: what a program imports from uniplat.dll (made by sdk/tools/lib2def.py)
+LIBRARY uniplat.dll
+EXPORTS
+    AllocateOverStructEx @113 NONAME
+    CallBeginning @214 NONAME
+    CallEnding @215 NONAME
+    CancelUnimodemTimer @110 NONAME
+    CreateOverStructPool @111 NONAME
+    CreateUnimodemTimer @107 NONAME
+    DestroyOverStructPool @112 NONAME
+    FreeOverStruct @114 NONAME
+    FreeUnimodemTimer @108 NONAME
+    MonitorHandle @212 NONAME
+    ReinitOverStruct @115 NONAME
+    ResetCallCount @216 NONAME
+    SetUnimodemTimer @109 NONAME
+    StartMonitorThread @210 NONAME
+    StopMonitorThread @211 NONAME
+    StopMonitoringHandle @213 NONAME
+    SyncDeviceIoControl @116 NONAME
+    UmPlatformDeinitialize @101 NONAME
+    UmPlatformInitialize @100 NONAME
+    UnimodemDeviceIoControlEx @104 NONAME
+    UnimodemNotifyTSP @207 NONAME
+    UnimodemQueueUserAPC @106 NONAME
+    UnimodemReadFileEx @102 NONAME
+    UnimodemWaitCommEventEx @105 NONAME
+    UnimodemWriteFileEx @103 NONAME
+    WinntIsWorkstation
+    notifCloseChannel @202 NONAME
+    notifCreateChannel @200 NONAME
+    notifCreateChannelA @220 NONAME
+    notifCreateChannelW @221 NONAME
+    notifGetNewFrame @203 NONAME
+    notifMonitorChannel @205 NONAME
+    notifOpenChannel @201 NONAME
+    notifOpenChannelA @222 NONAME
+    notifOpenChannelW @223 NONAME
+    notifSendFrame @204 NONAME

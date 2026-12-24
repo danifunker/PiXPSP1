@@ -1,0 +1,34 @@
+; srvkd.lib: what a program imports from SRVKD.dll (made by sdk/tools/lib2def.py)
+LIBRARY SRVKD.dll
+EXPORTS
+    CheckVersion
+    ExtensionApiVersion
+    WinDbgExtensionDllInit
+    buffer
+    client
+    connection
+    context
+    df
+    endpoint
+    errcodes
+    globals
+    help
+    lfcb
+    lock
+    mfcb
+    pagedconnection
+    queue
+    rfcb
+    scavenger
+    search
+    session
+    share
+    smb
+    smbdebug
+    srv
+    srvdebug
+    statistics
+    tcon
+    transaction
+    version
+    wksta

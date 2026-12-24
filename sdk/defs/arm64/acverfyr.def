@@ -1,0 +1,7 @@
+; acverfyr.lib: what a program imports from NULL.dll (made by sdk/tools/lib2def.py)
+LIBRARY NULL.dll
+EXPORTS
+    GetHookAPIs
+    GetVerifierMagic
+    NotifyShims
+    QueryShimInfo

@@ -1,0 +1,7 @@
+; iasrad.lib: what a program imports from iasrad.dll (made by sdk/tools/lib2def.py)
+LIBRARY iasrad.dll
+EXPORTS
+    ?initialize@VSAFilter@@QEAAJXZ
+    ?radiusFromIAS@VSAFilter@@QEBAJPEAUIAttributesRaw@@@Z
+    ?radiusToIAS@VSAFilter@@QEBAJPEAUIAttributesRaw@@@Z
+    ?shutdown@VSAFilter@@QEAAJXZ

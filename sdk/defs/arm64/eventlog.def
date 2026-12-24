@@ -1,0 +1,4 @@
+; eventlog.lib: what a program imports from eventlog.dll (made by sdk/tools/lib2def.py)
+LIBRARY eventlog.dll
+EXPORTS
+    SvcEntry_Eventlog

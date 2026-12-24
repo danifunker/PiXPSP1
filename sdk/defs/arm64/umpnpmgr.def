@@ -1,0 +1,12 @@
+; umpnpmgr.lib: what a program imports from umpnpmgr.dll (made by sdk/tools/lib2def.py)
+LIBRARY umpnpmgr.dll
+EXPORTS
+    DeleteServicePlugPlayRegKeys
+    PNP_GetDeviceList
+    PNP_GetDeviceListSize
+    PNP_GetDeviceRegProp
+    PNP_HwProfFlags
+    PNP_SetActiveService
+    RegisterScmCallback
+    RegisterServiceNotification
+    ServiceEntry

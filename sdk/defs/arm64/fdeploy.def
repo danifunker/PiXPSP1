@@ -1,0 +1,5 @@
+; fdeploy.lib: what a program imports from FDEPLOY.dll (made by sdk/tools/lib2def.py)
+LIBRARY FDEPLOY.dll
+EXPORTS
+    GenerateGroupPolicy
+    ProcessGroupPolicyEx

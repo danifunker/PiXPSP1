@@ -1,0 +1,4 @@
+; dpmodemx.lib: what a program imports from DPMODEMX.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPMODEMX.dll
+EXPORTS
+    SPInit @1 NONAME

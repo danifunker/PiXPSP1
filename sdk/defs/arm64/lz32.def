@@ -1,0 +1,17 @@
+; lz32.lib: what a program imports from LZ32.dll (made by sdk/tools/lib2def.py)
+LIBRARY LZ32.dll
+EXPORTS
+    CopyLZFile
+    GetExpandedNameA
+    GetExpandedNameW
+    LZClose
+    LZCloseFile
+    LZCopy
+    LZCreateFileW
+    LZDone
+    LZInit
+    LZOpenFileA
+    LZOpenFileW
+    LZRead
+    LZSeek
+    LZStart

@@ -1,0 +1,21 @@
+; d3dim700.lib: what a program imports from d3dim700.dll (made by sdk/tools/lib2def.py)
+LIBRARY d3dim700.dll
+EXPORTS
+    ?D3DFree@@YAXPEAX@Z
+    ?D3DMalloc@@YAJPEAPEAX_K@Z
+    ?D3DRealloc@@YAJPEAPEAX_K@Z
+    ?Direct3DCreateDevice@@YAJAEBU_GUID@@PEAUIUnknown@@PEAUIDirectDrawSurface@@PEAPEAU2@1@Z
+    CreateTexture
+    D3DBreakVBLock
+    D3DTextureUpdate
+    DestroyTexture
+    Direct3DCreate
+    Direct3D_HALCleanUp
+    FlushD3DDevices
+    GetLOD
+    GetPriority
+    PaletteAssociateNotify
+    PaletteUpdateNotify
+    SetLOD
+    SetPriority
+    SurfaceFlipNotify

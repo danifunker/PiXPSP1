@@ -1,0 +1,7 @@
+; basesrv.lib: what a program imports from BASESRV.dll (made by sdk/tools/lib2def.py)
+LIBRARY BASESRV.dll
+EXPORTS
+    BaseSetProcessCreateNotify
+    BaseSrvNlsLogon
+    BaseSrvNlsUpdateRegistryCache
+    ServerDllInitialization

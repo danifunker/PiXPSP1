@@ -1,0 +1,4 @@
+; trustmon.lib: what a program imports from trustmon.DLL (made by sdk/tools/lib2def.py)
+LIBRARY trustmon.DLL
+EXPORTS
+    DoMofComp

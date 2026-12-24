@@ -1,0 +1,14 @@
+; miglibnt.lib: what a program imports from MIGLIBNT.dll (made by sdk/tools/lib2def.py)
+LIBRARY MIGLIBNT.dll
+EXPORTS
+    MigDllAddDllToListW
+    MigDllApplySystemSettingsW
+    MigDllCloseW
+    MigDllCreateList
+    MigDllEnumFirstW
+    MigDllEnumNextW
+    MigDllFreeList
+    MigDllInit
+    MigDllInitializeDstW
+    MigDllOpenW
+    MigDllShutdown

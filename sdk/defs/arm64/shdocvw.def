@@ -1,0 +1,25 @@
+; shdocvw.lib: what a program imports from SHDOCVW.dll (made by sdk/tools/lib2def.py)
+LIBRARY SHDOCVW.dll
+EXPORTS
+    AddUrlToFavorites
+    DllRegisterWindowClasses
+    DoAddToFavDlg
+    DoAddToFavDlgW
+    DoFileDownload
+    DoFileDownloadEx
+    DoOrganizeFavDlg
+    DoOrganizeFavDlgW
+    DoPrivacyDlg
+    HlinkFindFrame
+    HlinkFrameNavigate
+    HlinkFrameNavigateNHL
+    IEWinMain @101 NONAME
+    IEWriteErrorLog
+    ImportPrivacySettings
+    OpenURL
+    SHGetIDispatchForFolder
+    SetQueryNetSessionCount
+    SetShellOfflineState
+    SoftwareUpdateMessageBox
+    URLQualifyA
+    URLQualifyW

@@ -1,0 +1,6 @@
+; atkctrs.lib: what a program imports from atkctrs.dll (made by sdk/tools/lib2def.py)
+LIBRARY atkctrs.dll
+EXPORTS
+    CloseAtkPerformanceData @3 NONAME
+    CollectAtkPerformanceData @2 NONAME
+    OpenAtkPerformanceData @1 NONAME

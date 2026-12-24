@@ -1,0 +1,5 @@
+; rpcref.lib: what a program imports from RPCREF.dll (made by sdk/tools/lib2def.py)
+LIBRARY RPCREF.dll
+EXPORTS
+    InetinfoStartRpcServerListen
+    InetinfoStopRpcServerListen

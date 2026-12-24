@@ -1,0 +1,7 @@
+; pwsdata.lib: what a program imports from PWSDATA.dll (made by sdk/tools/lib2def.py)
+LIBRARY PWSDATA.dll
+EXPORTS
+    GetFilterVersion
+    GetPwsData
+    HttpFilterProc
+    TerminateFilter

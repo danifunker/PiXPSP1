@@ -1,0 +1,10 @@
+; w32time.lib: what a program imports from w32time.dll (made by sdk/tools/lib2def.py)
+LIBRARY w32time.dll
+EXPORTS
+    W32TimeBufferFree
+    W32TimeGetNetlogonServiceBits
+    W32TimeQueryConfig
+    W32TimeQueryHardwareProviderStatus
+    W32TimeQueryNTPProviderStatus
+    W32TimeSetConfig
+    W32TimeSyncNow

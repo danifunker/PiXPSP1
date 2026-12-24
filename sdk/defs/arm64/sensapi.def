@@ -1,0 +1,6 @@
+; sensapi.lib: what a program imports from SensApi.dll (made by sdk/tools/lib2def.py)
+LIBRARY SensApi.dll
+EXPORTS
+    IsDestinationReachableA
+    IsDestinationReachableW
+    IsNetworkAlive

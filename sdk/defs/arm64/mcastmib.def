@@ -1,0 +1,6 @@
+; mcastmib.lib: what a program imports from MCASTMIB.dll (made by sdk/tools/lib2def.py)
+LIBRARY MCASTMIB.dll
+EXPORTS
+    SnmpExtensionInit
+    SnmpExtensionQuery
+    SnmpExtensionTrap

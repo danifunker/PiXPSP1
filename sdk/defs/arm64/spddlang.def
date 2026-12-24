@@ -1,0 +1,14 @@
+; spddlang.lib: what a program imports from SPDDLANG.SYS (made by sdk/tools/lib2def.py)
+LIBRARY SPDDLANG.SYS
+EXPORTS
+    SplangGetColumnCount
+    SplangGetCursorChar
+    SplangGetLineDrawChar
+    SplangGetVideoFunctionVector
+    SplangInitializeFontSupport
+    SplangPadString
+    SplangQueryMinimizeExtraSpacing
+    SplangReinitializeKeyboard
+    SplangSelectKeyboard
+    SplangSetRegistryData
+    SplangTerminateFontSupport

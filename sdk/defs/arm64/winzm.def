@@ -1,0 +1,22 @@
+; winzm.lib: what a program imports from WINZM.dll (made by sdk/tools/lib2def.py)
+LIBRARY WINZM.dll
+EXPORTS
+    CandWndProc
+    CompWndProc
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeInquire
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME
+    StatusWndProc
+    UIWndProc

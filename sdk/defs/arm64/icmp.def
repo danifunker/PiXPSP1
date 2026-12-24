@@ -1,0 +1,11 @@
+; icmp.lib: what a program imports from icmp.dll (made by sdk/tools/lib2def.py)
+LIBRARY icmp.dll
+EXPORTS
+    IcmpCloseHandle
+    IcmpCreateFile
+    IcmpParseReplies
+    IcmpSendEcho
+    IcmpSendEcho2
+    do_echo_rep
+    do_echo_req
+    register_icmp

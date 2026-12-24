@@ -1,0 +1,17 @@
+; rassapi.lib: what a program imports from RASSAPI.dll (made by sdk/tools/lib2def.py)
+LIBRARY RASSAPI.dll
+EXPORTS
+    RasAdminCompressPhoneNumber @13 NONAME
+    RasAdminDLLInit @1 NONAME
+    RasAdminFreeBuffer @10 NONAME
+    RasAdminGetErrorString @14 NONAME
+    RasAdminGetUserAccountServer @4 NONAME
+    RasAdminGetUserParms @12 NONAME
+    RasAdminPortClearStatistics @7 NONAME
+    RasAdminPortDisconnect @9 NONAME
+    RasAdminPortEnum @5 NONAME
+    RasAdminPortGetInfo @6 NONAME
+    RasAdminServerGetInfo @8 NONAME
+    RasAdminSetUserParms @11 NONAME
+    RasAdminUserGetInfo @3 NONAME
+    RasAdminUserSetInfo @2 NONAME

@@ -1,0 +1,5 @@
+; msimtf.lib: what a program imports from msimtf.dll (made by sdk/tools/lib2def.py)
+LIBRARY msimtf.dll
+EXPORTS
+    MsimtfIsGuidMapEnable
+    MsimtfIsWindowFiltered

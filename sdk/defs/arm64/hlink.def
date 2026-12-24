@@ -1,0 +1,19 @@
+; hlink.lib: what a program imports from hlink.dll (made by sdk/tools/lib2def.py)
+LIBRARY hlink.dll
+EXPORTS
+    HlinkClone @7 NONAME
+    HlinkCreateBrowseContext @6 NONAME
+    HlinkCreateExtensionServices @32 NONAME
+    HlinkCreateFromData @5 NONAME
+    HlinkCreateFromMoniker @3 NONAME
+    HlinkCreateFromString @4 NONAME
+    HlinkGetSpecialReference @22 NONAME
+    HlinkIsShortcut @25 NONAME
+    HlinkNavigate @10 NONAME
+    HlinkNavigateToStringReference @8 NONAME
+    HlinkOnNavigate @9 NONAME
+    HlinkParseDisplayName @18 NONAME
+    HlinkQueryCreateFromData @20 NONAME
+    HlinkResolveMonikerForData @14 NONAME
+    HlinkTranslateURL @31 NONAME
+    HlinkUpdateStackItem @11 NONAME

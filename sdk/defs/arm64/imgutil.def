@@ -1,0 +1,11 @@
+; imgutil.lib: what a program imports from ImgUtil.dll (made by sdk/tools/lib2def.py)
+LIBRARY ImgUtil.dll
+EXPORTS
+    ComputeInvCMAP
+    CreateDDrawSurfaceOnDIB
+    CreateMIMEMap
+    DecodeImage
+    DitherTo8
+    GetMaxMIMEIDBytes
+    IdentifyMIMEType
+    SniffStream

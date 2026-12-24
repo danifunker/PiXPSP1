@@ -1,0 +1,17 @@
+; cryptdll.lib: what a program imports from cryptdll.dll (made by sdk/tools/lib2def.py)
+LIBRARY cryptdll.dll
+EXPORTS
+    CDBuildIntegrityVect
+    CDBuildVect
+    CDFindCommonCSystem
+    CDFindCommonCSystemWithKey
+    CDGenerateRandomBits
+    CDLocateCSystem
+    CDLocateCheckSum
+    CDLocateRng
+    CDRegisterCSystem
+    CDRegisterCheckSum
+    CDRegisterRng
+    MD5Final
+    MD5Init
+    MD5Update

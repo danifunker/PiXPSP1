@@ -1,0 +1,8 @@
+; aspperf.lib: what a program imports from aspperf.dll (made by sdk/tools/lib2def.py)
+LIBRARY aspperf.dll
+EXPORTS
+    CloseASPPerformanceData @3 NONAME
+    CollectASPPerformanceData @2 NONAME
+    OpenASPPerformanceData @1 NONAME
+    RegisterAXS @4 NONAME
+    UnRegisterAXS @5 NONAME

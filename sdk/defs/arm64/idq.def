@@ -1,0 +1,6 @@
+; idq.lib: what a program imports from IDQ.dll (made by sdk/tools/lib2def.py)
+LIBRARY IDQ.dll
+EXPORTS
+    GetExtensionVersion
+    HttpExtensionProc
+    TerminateExtension

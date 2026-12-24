@@ -1,0 +1,4 @@
+; msgsm32.lib: what a program imports from MSGSM32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSGSM32.dll
+EXPORTS
+    DriverProc

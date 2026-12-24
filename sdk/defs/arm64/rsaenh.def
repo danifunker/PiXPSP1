@@ -1,0 +1,28 @@
+; rsaenh.lib: what a program imports from rsaenh.dll (made by sdk/tools/lib2def.py)
+LIBRARY rsaenh.dll
+EXPORTS
+    CPAcquireContext
+    CPCreateHash
+    CPDecrypt
+    CPDeriveKey
+    CPDestroyHash
+    CPDestroyKey
+    CPDuplicateHash
+    CPDuplicateKey
+    CPEncrypt
+    CPExportKey
+    CPGenKey
+    CPGenRandom
+    CPGetHashParam
+    CPGetKeyParam
+    CPGetProvParam
+    CPGetUserKey
+    CPHashData
+    CPHashSessionKey
+    CPImportKey
+    CPReleaseContext
+    CPSetHashParam
+    CPSetKeyParam
+    CPSetProvParam
+    CPSignHash
+    CPVerifySignature

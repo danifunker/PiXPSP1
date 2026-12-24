@@ -1,0 +1,15 @@
+; browseui.lib: what a program imports from BROWSEUI.dll (made by sdk/tools/lib2def.py)
+LIBRARY BROWSEUI.dll
+EXPORTS
+    Channel_QuickLaunch @133 NONAME
+    IDataObject_GetDeskBandState @122 NONAME
+    SHCreateBandForPidl @120 NONAME
+    SHCreateFromDesktop @106 NONAME
+    SHCreateIETHREADPARAM @123 NONAME
+    SHCreateSavedWindows @105 NONAME
+    SHDestroyIETHREADPARAM @126 NONAME
+    SHExplorerParseCmdLine @107 NONAME
+    SHOnCWMCommandLine @127 NONAME
+    SHOpenFolderWindow @102 NONAME
+    SHParseIECommandLine @125 NONAME
+    SHPidlFromDataObject @121 NONAME

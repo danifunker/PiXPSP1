@@ -1,0 +1,25 @@
+; softpub.lib: what a program imports from SOFTPUB.dll (made by sdk/tools/lib2def.py)
+LIBRARY SOFTPUB.dll
+EXPORTS
+    AddPersonalTrustDBPages
+    DriverCleanupPolicy
+    DriverFinalPolicy
+    DriverInitializePolicy
+    FindCertsByIssuer
+    GenericChainCertificateTrust
+    GenericChainFinalProv
+    HTTPSCertificateTrust
+    HTTPSFinalProv
+    OfficeCleanupPolicy
+    OfficeInitializePolicy
+    OpenPersonalTrustDBDialog
+    SoftpubAuthenticode
+    SoftpubCheckCert
+    SoftpubCleanup
+    SoftpubDefCertInit
+    SoftpubDumpStructure
+    SoftpubFreeDefUsageCallData
+    SoftpubInitialize
+    SoftpubLoadDefUsageCallData
+    SoftpubLoadMessage
+    SoftpubLoadSignature

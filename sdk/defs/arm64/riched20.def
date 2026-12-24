@@ -1,0 +1,13 @@
+; riched20.lib: what a program imports from RICHED20.dll (made by sdk/tools/lib2def.py)
+LIBRARY RICHED20.dll
+EXPORTS
+    ?REExtendedRegisterClass@@YAHXZ
+    CreateTextServices @4 NONAME
+    IID_IRichEditOle @2 NONAME
+    IID_IRichEditOleCallback @3 NONAME
+    IID_ITextHost @6 NONAME
+    IID_ITextHost2 @7 NONAME
+    IID_ITextServices @5 NONAME
+    REExtendedRegisterClass @8 NONAME
+    RichEdit10ANSIWndProc
+    RichEditANSIWndProc

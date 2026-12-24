@@ -1,0 +1,4 @@
+; iwrps.lib: what a program imports from IWamRqPs.DLL (made by sdk/tools/lib2def.py)
+LIBRARY IWamRqPs.DLL
+EXPORTS
+    GetProxyDllInfo @3 NONAME

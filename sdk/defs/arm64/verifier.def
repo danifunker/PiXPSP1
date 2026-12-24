@@ -1,0 +1,4 @@
+; verifier.lib: what a program imports from VERIFIER.dll (made by sdk/tools/lib2def.py)
+LIBRARY VERIFIER.dll
+EXPORTS
+    VerifierSetFlags

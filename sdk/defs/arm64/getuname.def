@@ -1,0 +1,4 @@
+; getuname.lib: what a program imports from GetUName.dll (made by sdk/tools/lib2def.py)
+LIBRARY GetUName.dll
+EXPORTS
+    GetUName

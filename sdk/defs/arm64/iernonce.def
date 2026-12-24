@@ -1,0 +1,5 @@
+; iernonce.lib: what a program imports from IERNONCE.dll (made by sdk/tools/lib2def.py)
+LIBRARY IERNONCE.dll
+EXPORTS
+    InitCallback
+    RunOnceExProcess

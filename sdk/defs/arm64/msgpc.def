@@ -1,0 +1,4 @@
+; msgpc.lib: what a program imports from MSGPC.SYS (made by sdk/tools/lib2def.py)
+LIBRARY MSGPC.SYS
+EXPORTS
+    DriverEntry

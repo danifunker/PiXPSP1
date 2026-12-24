@@ -1,0 +1,6 @@
+; esentprf.lib: what a program imports from ESENTPRF.dll (made by sdk/tools/lib2def.py)
+LIBRARY ESENTPRF.dll
+EXPORTS
+    ClosePerformanceData
+    CollectPerformanceData
+    OpenPerformanceData

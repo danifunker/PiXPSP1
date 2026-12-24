@@ -1,0 +1,4 @@
+; kbdinguj.lib: what a program imports from KBDINGUJ.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINGUJ.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

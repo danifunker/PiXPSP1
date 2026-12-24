@@ -1,0 +1,10 @@
+; gptext.lib: what a program imports from GPTEXT.DLL (made by sdk/tools/lib2def.py)
+LIBRARY GPTEXT.DLL
+EXPORTS
+    GenerateScriptsGroupPolicy
+    ProcessIPSECPolicy
+    ProcessPSCHEDPolicy
+    ProcessScriptsGroupPolicy
+    ProcessScriptsGroupPolicyEx
+    ProcessWIRELESSPolicy
+    ScrRegGPOListToWbem

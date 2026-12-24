@@ -1,0 +1,13 @@
+; loghours.lib: what a program imports from LogHours.dll (made by sdk/tools/lib2def.py)
+LIBRARY LogHours.dll
+EXPORTS
+    ConnectionScheduleDialog @2 NONAME
+    ConnectionScheduleDialogEx @9 NONAME
+    DialinHoursDialog @3 NONAME
+    DialinHoursDialogEx @6 NONAME
+    DirSyncScheduleDialog @4 NONAME
+    DirSyncScheduleDialogEx @10 NONAME
+    LogonScheduleDialog @1 NONAME
+    LogonScheduleDialogEx @5 NONAME
+    ReplicationScheduleDialog @7 NONAME
+    ReplicationScheduleDialogEx @8 NONAME

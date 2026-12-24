@@ -1,0 +1,7 @@
+; scrobj.lib: what a program imports from scrobj.dll (made by sdk/tools/lib2def.py)
+LIBRARY scrobj.dll
+EXPORTS
+    DllRegisterServerEx
+    DllRegisterServerExA
+    DllRegisterServerExW
+    DllUnregisterServerEx

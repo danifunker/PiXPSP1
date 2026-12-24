@@ -1,0 +1,4 @@
+; msvidc32.lib: what a program imports from MSVIDC32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSVIDC32.dll
+EXPORTS
+    DriverProc

@@ -1,0 +1,5 @@
+; mciavi32.lib: what a program imports from MCIAVI32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MCIAVI32.dll
+EXPORTS
+    DriverProc
+    KeyboardHookProc

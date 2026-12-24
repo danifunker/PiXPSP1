@@ -1,0 +1,21 @@
+; certadm.lib: what a program imports from certadm.dll (made by sdk/tools/lib2def.py)
+LIBRARY certadm.dll
+EXPORTS
+    CertSrvBackupClose @5 NONAME
+    CertSrvBackupEnd @6 NONAME
+    CertSrvBackupFree @15 NONAME
+    CertSrvBackupGetBackupLogsW @7 NONAME
+    CertSrvBackupGetDatabaseNamesW @8 NONAME
+    CertSrvBackupGetDynamicFileListW @14 NONAME
+    CertSrvBackupOpenFileW @9 NONAME
+    CertSrvBackupPrepareW @10 NONAME
+    CertSrvBackupRead @11 NONAME
+    CertSrvBackupTruncateLogs @12 NONAME
+    CertSrvIsServerOnlineW @13 NONAME
+    CertSrvRestoreEnd @21 NONAME
+    CertSrvRestoreGetDatabaseLocationsW @17 NONAME
+    CertSrvRestorePrepareW @18 NONAME
+    CertSrvRestoreRegisterComplete @20 NONAME
+    CertSrvRestoreRegisterThroughFile @22 NONAME
+    CertSrvRestoreRegisterW @19 NONAME
+    CertSrvServerControlW @16 NONAME

@@ -1,0 +1,31 @@
+; nddeapi.lib: what a program imports from NDdeApi.dll (made by sdk/tools/lib2def.py)
+LIBRARY NDdeApi.dll
+EXPORTS
+    NDdeGetErrorStringA @505 NONAME
+    NDdeGetErrorStringW @605 NONAME
+    NDdeGetShareSecurityA @509 NONAME
+    NDdeGetShareSecurityW @609 NONAME
+    NDdeGetTrustedShareA @511 NONAME
+    NDdeGetTrustedShareW @611 NONAME
+    NDdeIsValidAppTopicListA @507 NONAME
+    NDdeIsValidAppTopicListW @607 NONAME
+    NDdeIsValidShareNameA @506 NONAME
+    NDdeIsValidShareNameW @606 NONAME
+    NDdeSetShareSecurityA @510 NONAME
+    NDdeSetShareSecurityW @610 NONAME
+    NDdeSetTrustedShareA @512 NONAME
+    NDdeSetTrustedShareW @612 NONAME
+    NDdeShareAddA @500 NONAME
+    NDdeShareAddW @600 NONAME
+    NDdeShareDelA @501 NONAME
+    NDdeShareDelW @601 NONAME
+    NDdeShareEnumA @502 NONAME
+    NDdeShareEnumW @602 NONAME
+    NDdeShareGetInfoA @503 NONAME
+    NDdeShareGetInfoW @603 NONAME
+    NDdeShareSetInfoA @504 NONAME
+    NDdeShareSetInfoW @604 NONAME
+    NDdeSpecialCommandA @508 NONAME
+    NDdeSpecialCommandW @608 NONAME
+    NDdeTrustedShareEnumA @513 NONAME
+    NDdeTrustedShareEnumW @613 NONAME

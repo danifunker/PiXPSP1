@@ -1,0 +1,4 @@
+; imaadp32.lib: what a program imports from IMAADP32.dll (made by sdk/tools/lib2def.py)
+LIBRARY IMAADP32.dll
+EXPORTS
+    DriverProc

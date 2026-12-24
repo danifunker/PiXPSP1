@@ -1,0 +1,14 @@
+; storprop.lib: what a program imports from PROPPAGE.DLL (made by sdk/tools/lib2def.py)
+LIBRARY PROPPAGE.DLL
+EXPORTS
+    CdromDisableDigitalPlayback
+    CdromEnableDigitalPlayback
+    CdromIsDigitalPlaybackEnabled
+    CdromKnownGoodDigitalPlayback
+    DiskClassInstaller
+    DllMain
+    DvdClassInstaller
+    DvdLauncher
+    DvdPropPageProvider
+    IdePropPageProvider
+    VolumePropPageProvider

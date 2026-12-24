@@ -1,0 +1,7 @@
+; wzcdlg.lib: what a program imports from wzcdlg.dll (made by sdk/tools/lib2def.py)
+LIBRARY wzcdlg.dll
+EXPORTS
+    WZCCanShowBalloon
+    WZCDlgMain
+    WZCOnBalloonClick
+    WZCQueryConnectionStatusText

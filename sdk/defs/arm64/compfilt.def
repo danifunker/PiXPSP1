@@ -1,0 +1,24 @@
+; compfilt.lib: what a program imports from W3FILTER.dll (made by sdk/tools/lib2def.py)
+LIBRARY W3FILTER.dll
+EXPORTS
+    ??4ALLOC_CACHE_HANDLER@@QEAAAEAV0@AEBV0@@Z
+    ??4TSVC_CACHE@@QEAAAEAV0@$$QEAV0@@Z
+    ??4TSVC_CACHE@@QEAAAEAV0@AEBV0@@Z
+    ?GetInstanceId@TSVC_CACHE@@QEBAKXZ
+    ?GetServerInstance@TSVC_CACHE@@QEBAPEAXXZ
+    ?GetServiceId@TSVC_CACHE@@QEBAKXZ
+    ?IsValid@ALLOC_CACHE_HANDLER@@QEBAHXZ
+    ?IsValid@TS_OPEN_FILE_INFO@@QEBAHXZ
+    ?Lock@ALLOC_CACHE_HANDLER@@AEAAXXZ
+    ?QueryAttributes@TS_OPEN_FILE_INFO@@QEBAKXZ
+    ?QueryETag@TS_OPEN_FILE_INFO@@QEBAPEADXZ
+    ?QueryLastWriteTime@TS_OPEN_FILE_INFO@@QEBAHPEAU_FILETIME@@@Z
+    ?QuerySize@TS_OPEN_FILE_INFO@@QEBAHAEAT_LARGE_INTEGER@@@Z
+    ?QuerySize@TS_OPEN_FILE_INFO@@QEBAHPEAK0@Z
+    ?RetrieveHttpInfo@TS_OPEN_FILE_INFO@@QEAAHPEADPEAH@Z
+    ?SetParameters@TSVC_CACHE@@QEAAXKKPEAX@Z
+    ?Unlock@ALLOC_CACHE_HANDLER@@AEAAXXZ
+    ?WeakETag@TS_OPEN_FILE_INFO@@QEBAHXZ
+    GetFilterVersion
+    HttpFilterProc
+    TerminateFilter

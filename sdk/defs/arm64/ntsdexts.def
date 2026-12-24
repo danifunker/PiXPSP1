@@ -1,0 +1,20 @@
+; ntsdexts.lib: what a program imports from NTSDEXTS.dll (made by sdk/tools/lib2def.py)
+LIBRARY NTSDEXTS.dll
+EXPORTS
+    DebugExtensionInitialize
+    critsec
+    dp
+    dreg
+    dt
+    error
+    gatom
+    gle
+    handle
+    help
+    hleak
+    htrace
+    locks
+    runaway
+    threadtoken
+    version
+    vprot

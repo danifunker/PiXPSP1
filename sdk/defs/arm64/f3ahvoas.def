@@ -1,0 +1,6 @@
+; f3ahvoas.lib: what a program imports from F3AHVOAS.dll (made by sdk/tools/lib2def.py)
+LIBRARY F3AHVOAS.dll
+EXPORTS
+    FujitsuOyayubiControl @16 NONAME
+    KbdLayerDescriptor @1 NONAME
+    KbdNlsLayerDescriptor @2 NONAME

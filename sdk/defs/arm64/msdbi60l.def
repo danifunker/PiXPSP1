@@ -1,0 +1,18 @@
+; msdbi60l.lib: what a program imports from MSDBI60L.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSDBI60L.dll
+EXPORTS
+    DBIClose
+    DBIQueryNextMod
+    DBIQueryTypeServer
+    ModClose
+    ModQueryLines
+    ModQuerySymbols
+    PDBClose
+    PDBCopyTo
+    PDBOpen
+    PDBOpenDBI
+    PDBOpenTpi
+    PDBOpenValidate
+    TypesClose
+    TypesQueryTiMacEx
+    TypesQueryTiMinEx

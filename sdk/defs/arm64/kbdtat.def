@@ -1,0 +1,4 @@
+; kbdtat.lib: what a program imports from KBDTAT.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDTAT.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

@@ -1,0 +1,10 @@
+; pidgen.lib: what a program imports from PIDGen.dll (made by sdk/tools/lib2def.py)
+LIBRARY PIDGen.dll
+EXPORTS
+    PIDGenA @1 NONAME
+    PIDGenSimpA @3 NONAME
+    PIDGenSimpW @4 NONAME
+    PIDGenW @2 NONAME
+    SetupPIDGenA @5 NONAME
+    SetupPIDGenW @6 NONAME
+    VerifyPIDSequenceW @7 NONAME

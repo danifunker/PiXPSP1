@@ -1,0 +1,4 @@
+; dpnlobby.lib: what a program imports from DPNLobby.dll (made by sdk/tools/lib2def.py)
+LIBRARY DPNLobby.dll
+EXPORTS
+    DirectPlay8LobbyCreate @1 NONAME

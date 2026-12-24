@@ -1,0 +1,4 @@
+; kbdinmal.lib: what a program imports from KBDINMAL.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDINMAL.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

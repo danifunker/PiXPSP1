@@ -1,0 +1,7 @@
+; comsvcs.lib: what a program imports from comsvcs.dll (made by sdk/tools/lib2def.py)
+LIBRARY comsvcs.dll
+EXPORTS
+    ComSvcsLogError
+    GetObjectContext
+    MiniDumpW
+    SafeRef

@@ -1,0 +1,4 @@
+; msrle32.lib: what a program imports from MSRLE32.dll (made by sdk/tools/lib2def.py)
+LIBRARY MSRLE32.dll
+EXPORTS
+    DriverProc

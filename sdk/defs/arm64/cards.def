@@ -1,0 +1,9 @@
+; cards.lib: what a program imports from CARDS.dll (made by sdk/tools/lib2def.py)
+LIBRARY CARDS.dll
+EXPORTS
+    WEP
+    cdtAnimate
+    cdtDraw
+    cdtDrawExt
+    cdtInit
+    cdtTerm

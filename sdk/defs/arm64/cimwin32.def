@@ -1,0 +1,11 @@
+; cimwin32.lib: what a program imports from cimwin32.dll (made by sdk/tools/lib2def.py)
+LIBRARY cimwin32.dll
+EXPORTS
+    ??0CTcpMib@@QEAA@AEBV0@@Z
+    ??0CTcpMib@@QEAA@XZ
+    ??1CTcpMib@@UEAA@XZ
+    ??4CTcpMib@@QEAAAEAV0@AEBV0@@Z
+    ??_7CTcpMib@@6B@ DATA
+    ?MySecurityDescriptor@@3VWin32SecurityDescriptor@@A DATA
+    GetSDFromWin32SecurityDescriptor
+    SetWin32SecurityDescriptorFromSD

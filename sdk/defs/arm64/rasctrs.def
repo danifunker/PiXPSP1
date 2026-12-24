@@ -1,0 +1,6 @@
+; rasctrs.lib: what a program imports from rasctrs.dll (made by sdk/tools/lib2def.py)
+LIBRARY rasctrs.dll
+EXPORTS
+    CloseRasPerformanceData @3 NONAME
+    CollectRasPerformanceData @2 NONAME
+    OpenRasPerformanceData @1 NONAME

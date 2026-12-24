@@ -1,0 +1,17 @@
+; desk.lib: what a program imports from Display.dll (made by sdk/tools/lib2def.py)
+LIBRARY Display.dll
+EXPORTS
+    ?DeskSetCurrentScheme@@YAHPEBD@Z
+    ?InstallScreenSaver@@YAXPEAUHWND__@@PEAUHINSTANCE__@@PEADH@Z
+    CPlApplet
+    DeskSetCurrentScheme
+    DeskSetCurrentSchemeA
+    DeskSetCurrentSchemeW
+    DisplayClassInstaller
+    DisplayOcSetupProc
+    DisplaySaveSettings
+    DisplayTestSettingsW
+    InstallScreenSaver
+    InstallScreenSaverA
+    InstallScreenSaverW
+    MonitorClassInstaller

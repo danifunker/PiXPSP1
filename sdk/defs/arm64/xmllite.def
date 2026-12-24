@@ -1,0 +1,9 @@
+; xmllite.lib: what a program imports from xmllite.dll (made by sdk/tools/lib2def.py)
+LIBRARY xmllite.dll
+EXPORTS
+    CreateXmlReader
+    CreateXmlReaderInputWithEncodingCodePage
+    CreateXmlReaderInputWithEncodingName
+    CreateXmlWriter
+    CreateXmlWriterOutputWithEncodingCodePage
+    CreateXmlWriterOutputWithEncodingName

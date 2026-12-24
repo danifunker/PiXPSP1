@@ -1,0 +1,14 @@
+; newdev.lib: what a program imports from newdev.dll (made by sdk/tools/lib2def.py)
+LIBRARY newdev.dll
+EXPORTS
+    ClientSideInstallW
+    DevInstallW
+    InstallDevInst
+    InstallDevInstEx
+    InstallNewDevice
+    InstallSelectedDevice
+    InstallSelectedDriver
+    InstallWindowsUpdateDriver
+    RollbackDriver
+    UpdateDriverForPlugAndPlayDevicesA
+    UpdateDriverForPlugAndPlayDevicesW

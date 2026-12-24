@@ -1,0 +1,9 @@
+; w3svapi.lib: what a program imports from W3SVAPI.dll (made by sdk/tools/lib2def.py)
+LIBRARY W3SVAPI.dll
+EXPORTS
+    W3ClearStatistics
+    W3DisconnectUser
+    W3EnumerateUsers
+    W3GetAdminInformation
+    W3QueryStatistics
+    W3SetAdminInformation

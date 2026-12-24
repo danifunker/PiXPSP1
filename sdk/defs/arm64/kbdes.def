@@ -1,0 +1,4 @@
+; kbdes.lib: what a program imports from KBDES.dll (made by sdk/tools/lib2def.py)
+LIBRARY KBDES.dll
+EXPORTS
+    KbdLayerDescriptor @1 NONAME

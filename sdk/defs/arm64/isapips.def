@@ -1,0 +1,4 @@
+; isapips.lib: what a program imports from isapips.dll (made by sdk/tools/lib2def.py)
+LIBRARY isapips.dll
+EXPORTS
+    GetProxyDllInfo @3 NONAME

@@ -1,0 +1,35 @@
+; wzcsapi.lib: what a program imports from WZCSAPI.DLL (made by sdk/tools/lib2def.py)
+LIBRARY WZCSAPI.DLL
+EXPORTS
+    AddWZCDbLogRecord
+    CloseWZCDbLogSession
+    CreateEapcfgNode
+    DestroyEapcfgNode
+    DtlDestroyList
+    EapcfgNodeFromKey
+    EnumWZCDbLogRecords
+    FlushWZCDbLog
+    GetSpecificLogRecord
+    MIDL_user_allocate @60 NONAME
+    MIDL_user_free @61 NONAME
+    OpenWZCDbLogSession
+    ReadEapcfgList
+    WZCDeleteIntfObj
+    WZCEapolFreeState
+    WZCEapolGetCustomAuthData
+    WZCEapolGetInterfaceParams
+    WZCEapolQueryState
+    WZCEapolReAuthenticate
+    WZCEapolSetCustomAuthData
+    WZCEapolSetInterfaceParams
+    WZCEapolUIResponse
+    WZCEnumInterfaces
+    WZCGetDlgResModule
+    WZCGetEapUserInfo
+    WZCGetSPResModule
+    WZCQueryContext
+    WZCQueryInterface
+    WZCRefreshInterface
+    WZCSetContext
+    WZCSetInterface
+    WZCSvcMain

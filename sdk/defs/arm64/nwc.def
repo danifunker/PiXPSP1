@@ -1,0 +1,4 @@
+; nwc.lib: what a program imports from nwc.cpl (made by sdk/tools/lib2def.py)
+LIBRARY nwc.cpl
+EXPORTS
+    CPlApplet @1 NONAME

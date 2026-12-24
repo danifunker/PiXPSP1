@@ -1,0 +1,4 @@
+; ntoc.lib: what a program imports from NTOC.dll (made by sdk/tools/lib2def.py)
+LIBRARY NTOC.dll
+EXPORTS
+    NtOcSetupProc

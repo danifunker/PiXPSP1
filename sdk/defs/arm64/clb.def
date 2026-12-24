@@ -1,0 +1,8 @@
+; clb.lib: what a program imports from clb.dll (made by sdk/tools/lib2def.py)
+LIBRARY clb.dll
+EXPORTS
+    ClbAddData
+    ClbSetColumnWidths
+    ClbStyleW
+    ClbWndProc
+    CustomControlInfoW

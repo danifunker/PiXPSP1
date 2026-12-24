@@ -1,0 +1,35 @@
+; icaapi.lib: what a program imports from ICAAPI.dll (made by sdk/tools/lib2def.py)
+LIBRARY ICAAPI.dll
+EXPORTS
+    IcaCdCreateThread
+    IcaCdIoControl
+    IcaCdWaitForMultipleObjects
+    IcaCdWaitForSingleObject
+    IcaChannelClose
+    IcaChannelIoControl
+    IcaChannelOpen
+    IcaChannelTrace
+    IcaClose
+    IcaIoControl
+    IcaMemoryAllocate
+    IcaMemoryFree
+    IcaOpen
+    IcaPushConsoleStack
+    IcaStackCallback
+    IcaStackClose
+    IcaStackConnectionAccept
+    IcaStackConnectionClose
+    IcaStackConnectionRequest
+    IcaStackConnectionWait
+    IcaStackCreateShadowEndpoint
+    IcaStackDisconnect
+    IcaStackIoControl
+    IcaStackOpen
+    IcaStackQueryState
+    IcaStackReconnect
+    IcaStackTerminate
+    IcaStackTrace
+    IcaStackUnlock
+    IcaSystemTrace
+    IcaTrace
+    _IcaStackIoControl

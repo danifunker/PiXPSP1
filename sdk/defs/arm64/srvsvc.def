@@ -1,0 +1,5 @@
+; srvsvc.lib: what a program imports from srvsvc.dll (made by sdk/tools/lib2def.py)
+LIBRARY srvsvc.dll
+EXPORTS
+    ServiceMain
+    SvchostPushServiceGlobals

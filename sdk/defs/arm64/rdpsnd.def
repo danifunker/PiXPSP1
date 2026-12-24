@@ -1,0 +1,10 @@
+; rdpsnd.lib: what a program imports from RDPSND.dll (made by sdk/tools/lib2def.py)
+LIBRARY RDPSND.dll
+EXPORTS
+    DriverProc
+    auxMessage
+    midMessage
+    modMessage
+    mxdMessage
+    widMessage
+    wodMessage

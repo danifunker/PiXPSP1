@@ -1,0 +1,24 @@
+; smclib.lib: what a program imports from SMCLIB.SYS (made by sdk/tools/lib2def.py)
+LIBRARY SMCLIB.SYS
+EXPORTS
+    SmartcardAcquireRemoveLock
+    SmartcardAcquireRemoveLockWithTag
+    SmartcardCreateLink
+    SmartcardDeviceControl
+    SmartcardExit
+    SmartcardGetDebugLevel
+    SmartcardInitialize
+    SmartcardInitializeCardCapabilities
+    SmartcardInvertData
+    SmartcardLogError
+    SmartcardRawReply
+    SmartcardRawRequest
+    SmartcardReleaseRemoveLock
+    SmartcardReleaseRemoveLockAndWait
+    SmartcardReleaseRemoveLockWithTag
+    SmartcardSetDebugLevel
+    SmartcardT0Reply
+    SmartcardT0Request
+    SmartcardT1Reply
+    SmartcardT1Request
+    SmartcardUpdateCardCapabilities

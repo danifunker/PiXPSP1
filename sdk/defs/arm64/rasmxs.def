@@ -1,0 +1,10 @@
+; rasmxs.lib: what a program imports from rasmxs.dll (made by sdk/tools/lib2def.py)
+LIBRARY rasmxs.dll
+EXPORTS
+    DeviceConnect
+    DeviceDone
+    DeviceEnum
+    DeviceGetInfo
+    DeviceListen
+    DeviceSetInfo
+    DeviceWork
