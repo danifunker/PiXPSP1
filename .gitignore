@@ -1644,3 +1644,4 @@ kernel/rtl/arm64/chandler.c
 /drivers/pixpahci/sources
 /ported/net/netbt/sys/nt/ntutil.c
 /ported/sdktools/camtest/makefile
+/drivers/pixpuvc/sources

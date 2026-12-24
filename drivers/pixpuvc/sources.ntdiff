@@ -1,0 +1,14 @@
+#ntdiff nt/drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd2/sources
+#sha256 4bd67ff2ea76c46576a083a889574171adfac7ad1c64ed8dbc3935e910024bca
++MAJORCOMP=ntos
++MINORCOMP=dd
++
++TARGETNAME=pixpuvc
++TARGETPATH=obj
++TARGETTYPE=DRIVER
++DRIVERTYPE=WDM
+=1 26 5
++INCLUDES=..\..\inc
++
++SOURCES=pixpuvc.c \
++        pixpuvc.rc
