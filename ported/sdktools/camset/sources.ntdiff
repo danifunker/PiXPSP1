@@ -1,0 +1,21 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/esscomp/stdcons/scrcons/sources
+#sha256 660343c2a2523f9d199f7014fc5c8cd98cd7435a465fb7233eddcbe2d258fc80
++#
++# camset.exe: Camera Settings: the live picture of the video capture device with sliders for its
++# saturation, brightness and contrast (drivers/pixpuvc keeps them). The port's own.
++#
++
++TARGETNAME=camset
+=1 14 2
+=1 69 2
++USE_MSVCRT=1
++INCLUDES=$(BASEDIR)\public\sdk\amovie\inc
++TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
++           $(SDK_LIB_PATH)\gdi32.lib \
++           $(SDK_LIB_PATH)\comctl32.lib \
++           $(SDK_LIB_PATH)\ole32.lib \
++           $(SDK_LIB_PATH)\oleaut32.lib \
++           $(SDK_LIB_PATH)\uuid.lib \
++           $(SDK_LIB_PATH)\strmiids.lib
++SOURCES=camset.c \
++        camset.rc

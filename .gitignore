@@ -1648,3 +1648,4 @@ kernel/rtl/arm64/chandler.c
 /ported/drivers/video/ms/port/videoprt.c
 /ported/base/ntsetup/syssetup/virtmem.c
 /ported/sdktools/camset/makefile
+/ported/sdktools/camset/sources
