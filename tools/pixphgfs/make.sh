@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The shared-folders drive for an installed ARM64 system on a VMware machine: the file system driver
-# (drivers/pixphgfs) and install.cmd beside this script. No INF: the driver is no device's, a service started
+# (drivers/pixphgfs), its network provider (pixphgnp.dll: names the drive for Explorer) and install.cmd beside this script. No INF: the driver is no device's, a service started
 # with the system.
 #
 # Usage:  tools/pixphgfs/make.sh [OUTDIR]      # default: <build>/pi-update/pixphgfs, pixphgfs.zip and .iso beside it
@@ -17,6 +17,7 @@ echo "== $(date '+%F %T') pixphgfs/make.sh -> $U"
 rm -rf "$U"; mkdir -p "$U"
 [ ! -s "$T/xp/image/pixphgfs.unresolved" ] || { echo "pixphgfs: pixphgfs.sys has unresolved names"; exit 1; }
 cp "$T/xp/image/pixphgfs.sys" "$U/pixphgfs.sys"
+cp "$T/xp/image/pixphgnp.dll" "$U/pixphgnp.dll"
 sed -e 's/\r$//' -e 's/$/\r/' "$HERE/install.cmd" > "$U/install.cmd"
 (cd "$U" && sha256sum pixphgfs.sys)
 (cd "$(dirname "$U")" && rm -f "$(basename "$U").zip" && zip -q -r "$(basename "$U").zip" "$(basename "$U")")

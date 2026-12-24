@@ -14,3 +14,7 @@ HKLM,"SOFTWARE\Classes\.rmi","",0x00000002,"MIDFile"
 HKLM,"SOFTWARE\Classes\MIDFile\shell","",0x00000002,"play"
 HKLM,"SOFTWARE\Classes\MIDFile\shell\play\command","",0x00000002,"mplay32.exe /play /close ""%1"""
 HKLM,"SOFTWARE\Classes\MIDFile\shell\open\command","",0x00000002,"mplay32.exe ""%1"""
+
+; Camera Settings makes its entry in the Start menu of all users at the first logon of an administrator
+; (camset /shortcut: a link in All Programs).
+HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","PixpCameraSettings",0x00000000,"camset.exe /shortcut"

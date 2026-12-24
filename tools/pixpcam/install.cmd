@@ -37,7 +37,8 @@ echo devcon update: %errorlevel% >> "%LOG%"
 echo Installing Camera Settings...
 copy /y "%P%\camset.exe" "%S32%\camset.exe" >> "%LOG%" 2>&1
 if exist "%ALLUSERSPROFILE%\Start Menu\Camera Color.lnk" del "%ALLUSERSPROFILE%\Start Menu\Camera Color.lnk" >> "%LOG%" 2>&1
-cscript //nologo "%P%\shortcut.vbs" >> "%LOG%" 2>&1
+"%S32%\camset.exe" /shortcut
+echo Start menu entry: %errorlevel% >> "%LOG%"
 
 echo.
 echo Done. Restart the computer, then open Camera Settings from the Start menu (All Programs).

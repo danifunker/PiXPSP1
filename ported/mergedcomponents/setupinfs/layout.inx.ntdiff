@@ -365,6 +365,7 @@
 +@@:pixpuvc.inf  = 1,,,,,,,20,0,0    ; PiXP: the USB video class camera driver
 +@@:pixpuvc.sys  = 1,,,,,,,4,0,0
 +@@:pixphgfs.sys = 1,,,,,,,4,0,0     ; PiXP: the file system driver of a VMware host's shared folders
++@@:pixphgnp.dll = 1,,,,,,,2,0,0     ; PiXP: its network provider: names the drive for Explorer
 +@@:arm32.dll    = 1,,,,,,,2,0,0     ; PiXP: arm!32, x86 programs on the port (ARM32.md): the layer, with the x86 processor
 +@@:a32setup.exe = 1,,,,,,,2,0,0     ; PiXP: expands the x86 files of the setup source (x86sys.cab) and removes them: arm32.inf
 +@@:arm32.inf    = 1,,,,,,,20,0,0    ; PiXP: the optional component "x86 Program Support"

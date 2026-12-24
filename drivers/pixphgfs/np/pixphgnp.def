@@ -1,0 +1,8 @@
+LIBRARY pixphgnp
+
+EXPORTS
+    NPGetCaps       @13
+    NPGetConnection @12
+    NPOpenEnum      @33
+    NPEnumResource  @34
+    NPCloseEnum     @35

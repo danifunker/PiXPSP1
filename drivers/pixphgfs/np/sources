@@ -1,0 +1,16 @@
+MAJORCOMP=windows
+MINORCOMP=pixphgnp
+
+TARGETNAME=pixphgnp
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+UMTYPE=windows
+DLLDEF=pixphgnp.def
+DLLENTRY=_DllMainCRTStartup
+USE_MSVCRT=1
+
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib
+
+INCLUDES=..\..\..\inc
+
+SOURCES=pixphgnp.c

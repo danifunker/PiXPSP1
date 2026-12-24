@@ -32,6 +32,7 @@ Abstract:
     pixpvmt hgfs list [PATH]    lists the folders the host shares, or one of
                                 them (PATH: share/folder/...)
     pixpvmt hgfs get PATH FILE  copies a file of a shared folder to FILE
+    pixpvmt hgfs name Z:        says what the system takes a drive to be connected to
     pixpvmt hgfs put FILE PATH  copies FILE into a shared folder
 
     The log is %SystemRoot%\pixpvmt.log. The port's own (GAPS.md).
@@ -1272,6 +1273,57 @@ Control(
     }
 }
 
+static void
+ListProvider(
+    void
+    )
+
+/*++
+
+Routine Description:
+
+    Sees to it that the network provider of the shared-folders drive
+    (pixphgnp.dll: it names the drive for Explorer) is in the system's list
+    of providers, if it is installed. Network setup writes that list anew,
+    so it is looked at each time the service starts.
+
+--*/
+
+{
+    static const char OrderKey[] = "SYSTEM\\CurrentControlSet\\Control\\NetworkProvider\\Order";
+    char Order[1024];
+    DWORD Size = sizeof(Order) - 16;
+    DWORD Type;
+    HKEY Key;
+
+    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Services\\pixphgfs\\NetworkProvider", 0, KEY_READ,
+                     &Key) != ERROR_SUCCESS) {
+        return;
+    }
+
+    RegCloseKey(Key);
+    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, OrderKey, 0, KEY_READ | KEY_WRITE, &Key) != ERROR_SUCCESS) {
+        return;
+    }
+
+    Order[0] = 0;
+    if (RegQueryValueEx(Key, "ProviderOrder", NULL, &Type, (BYTE *)Order, &Size) != ERROR_SUCCESS) {
+        Order[0] = 0;
+    }
+
+    Order[sizeof(Order) - 16] = 0;
+    if (strstr(Order, "pixphgfs") == NULL) {
+        if (Order[0] != 0) {
+            strcat(Order, ",");
+        }
+
+        strcat(Order, "pixphgfs");
+        RegSetValueEx(Key, "ProviderOrder", 0, REG_SZ, (BYTE *)Order, (DWORD)strlen(Order) + 1);
+    }
+
+    RegCloseKey(Key);
+}
+
 static void WINAPI
 ServiceMain(
     DWORD Count,
@@ -1284,6 +1336,7 @@ ServiceMain(
     }
 
     Report(SERVICE_RUNNING);
+    ListProvider();
     Run();
     Report(SERVICE_STOPPED);
 }
@@ -1376,6 +1429,15 @@ main(
         if (!Probe()) {
             printf("pixpvmt: not a VMware machine\n");
             return 1;
+        }
+
+        if (Count > 3 && _stricmp(Arguments[2], "name") == 0) {
+            char Remote[MAX_PATH];
+            DWORD Length = sizeof(Remote);
+            DWORD Result = WNetGetConnection(Arguments[3], Remote, &Length);
+
+            printf("hgfs: %s is %s (result %lu)\n", Arguments[3], Result == NO_ERROR ? Remote : "not connected", Result);
+            return Result != NO_ERROR;
         }
 
         if (_stricmp(Arguments[2], "list") == 0) {

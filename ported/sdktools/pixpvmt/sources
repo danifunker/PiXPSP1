@@ -11,5 +11,6 @@ UMTYPE=console
 UMENTRY=main
 USE_MSVCRT=1
 TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
-           $(SDK_LIB_PATH)\advapi32.lib
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\mpr.lib
 SOURCES=pixpvmt.c

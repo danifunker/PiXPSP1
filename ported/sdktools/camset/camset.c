@@ -15,6 +15,7 @@ Abstract:
     sets them back to 100, 0 and 100.
 
     camset [saturation=N] [brightness=N] [contrast=N]      sets values as it starts
+    camset /shortcut        makes its entry in the Start menu of all users (All Programs) and ends
 
     The picture comes through DirectShow: the first video capture device,
     its output pin rendered into a child window. With no camera, or one
@@ -27,6 +28,7 @@ Abstract:
 #define COBJMACROS
 #include <windows.h>
 #include <commctrl.h>
+#include <shlobj.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -403,6 +405,52 @@ WindowProcedure(
     return DefWindowProc(Window, Message, First, Second);
 }
 
+static int
+MakeShortcut(
+    void
+    )
+
+/*++
+
+Routine Description:
+
+    Makes the entry "Camera Settings" in the programs of the Start menu of
+    all users: a link to this program.
+
+--*/
+
+{
+    IShellLinkA *Link = NULL;
+    IPersistFile *File = NULL;
+    char Program[MAX_PATH];
+    char Folder[MAX_PATH];
+    WCHAR Path[MAX_PATH];
+    HRESULT Result;
+
+    GetModuleFileName(NULL, Program, sizeof(Program));
+    if (!SHGetSpecialFolderPathA(NULL, Folder, CSIDL_COMMON_PROGRAMS, TRUE)) {
+        return 1;
+    }
+
+    lstrcat(Folder, "\\Camera Settings.lnk");
+    Result = CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkA, (VOID **)&Link);
+    if (SUCCEEDED(Result)) {
+        IShellLinkA_SetPath(Link, Program);
+        IShellLinkA_SetDescription(Link, "The camera's picture, with its colour, brightness and contrast");
+        IShellLinkA_SetIconLocation(Link, Program, 0);
+        Result = IShellLinkA_QueryInterface(Link, &IID_IPersistFile, (VOID **)&File);
+        if (SUCCEEDED(Result)) {
+            MultiByteToWideChar(CP_ACP, 0, Folder, -1, Path, MAX_PATH);
+            Result = IPersistFile_Save(File, Path, TRUE);
+            IPersistFile_Release(File);
+        }
+
+        IShellLinkA_Release(Link);
+    }
+
+    return SUCCEEDED(Result) ? 0 : 1;
+}
+
 int WINAPI
 WinMain(
     HINSTANCE Instance,
@@ -414,11 +462,20 @@ WinMain(
     INITCOMMONCONTROLSEX Controls;
     WNDCLASS Class;
     RECT Area;
+    RECT Work;
     HWND Window;
     MSG Message;
+    int Width;
+    int Height;
+    int Left;
+    int Top;
 
     Arguments = CommandLine;
     CoInitialize(NULL);
+    if (strstr(CommandLine, "/shortcut") != NULL) {
+        return MakeShortcut();
+    }
+
     Controls.dwSize = sizeof(Controls);
     Controls.dwICC = ICC_BAR_CLASSES;
     InitCommonControlsEx(&Controls);
@@ -438,9 +495,25 @@ WinMain(
     Area.right = MARGIN + PICTURE_WIDTH + 4 + MARGIN;
     Area.bottom = MARGIN + PICTURE_HEIGHT + 4 + MARGIN + ROW_HEIGHT * SETTING_COUNT + MARGIN;
     AdjustWindowRect(&Area, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
+    //
+    // In the middle of the screen's work area, and with its top on it where it is too high for it.
+    //
+
+    Width = Area.right - Area.left;
+    Height = Area.bottom - Area.top;
+    SystemParametersInfo(SPI_GETWORKAREA, 0, &Work, 0);
+    Left = Work.left + ((Work.right - Work.left) - Width) / 2;
+    Top = Work.top + ((Work.bottom - Work.top) - Height) / 2;
+    if (Left < Work.left) {
+        Left = Work.left;
+    }
+
+    if (Top < Work.top) {
+        Top = Work.top;
+    }
+
     Window = CreateWindow("CamSetWindow", "Camera Settings", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
-                          CW_USEDEFAULT, CW_USEDEFAULT, Area.right - Area.left, Area.bottom - Area.top, NULL, NULL,
-                          Instance, NULL);
+                          Left, Top, Width, Height, NULL, NULL, Instance, NULL);
 
     if (Window == NULL) {
         return 1;

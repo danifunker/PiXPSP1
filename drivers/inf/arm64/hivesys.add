@@ -108,6 +108,11 @@ HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Start",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ErrorControl",0x00010001,0
 HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ImagePath",0x00020000,"system32\drivers\pixphgfs.sys"
 HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","DisplayName",0x00000000,"PiXP Shared Folders"
+; Its network provider (pixphgnp.dll) says what the drive is connected to, which is the name Explorer shows;
+; the guest service (pixpvmt) adds it to the list of providers, which network setup writes anew.
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","Name",0x00000000,"PiXP Shared Folders"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","ProviderPath",0x00020000,"%SystemRoot%\System32\pixphgnp.dll"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","DeviceName",0x00000000,"\Device\PixpHgfs"
 HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Type",0x00010001,0x110
 HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Start",0x00010001,2
 HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ErrorControl",0x00010001,0
