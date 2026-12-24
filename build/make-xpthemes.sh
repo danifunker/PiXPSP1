@@ -41,5 +41,9 @@ chmod 666 luna.mst
 (cd $O && wine $X/packthem.exe -s luna.mst > $O/sign.log 2>&1 && wine $X/packthem.exe -c luna.mst >> $O/sign.log 2>&1) || { cat $O/sign.log; echo "make-xpthemes: not signed"; exit 1; }
 grep -q "signature is valid" $O/sign.log || { cat $O/sign.log; echo "make-xpthemes: the signature does not check"; exit 1; }
 # (the directory of the images is written by the container of the build)
-docker run --rm -v "$W":/work --entrypoint cp tenox7/msvc-arm32 /work/RASPI/obj/xp/themes/luna.mst /work/RASPI/obj/xp/image/luna.mst
+# (and the style recorded as the build's own, obj/xp/cache/owner: the 32-bit card takes a data file of the build
+# in place of the CD's only when it has an owner. Without the record card 91 and card 92 carried the luna.mst of
+# the CD, whose signature the uxtheme.dll of the tree does not accept: no visual style, the classic look,
+# 2026-12-24.)
+docker run --rm -v "$W":/work --entrypoint sh tenox7/msvc-arm32 -c "cp /work/RASPI/obj/xp/themes/luna.mst /work/RASPI/obj/xp/image/luna.mst && mkdir -p /work/RASPI/obj/xp/cache/owner && echo build/make-xpthemes.sh > /work/RASPI/obj/xp/cache/owner/luna.mst"
 echo "   wrote obj/xp/image/luna.mst ($(stat -c %s $O/luna.mst) bytes, signed)"

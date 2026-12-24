@@ -359,6 +359,7 @@
 +@@:v3dinfo.exe  = 1,,,,,,,2,0,0     ; PiXP: asks bcmv3d.sys what the 3D core identifies itself as
 +@@:glinfo.exe   = 1,,,,,,,2,0,0     ; PiXP: which OpenGL a window gets, and a triangle on it
 +@@:pixpcat.exe  = 1,,,,,,,2,0,0     ; PiXP: adds a catalog of the port to the system, says whether a file verifies
++@@:xmllite.dll  = 1,,,,,,,2,0,0     ; PiXP: what scrobj.dll (Wine) reads a script component with; not a file of XP
 +@@:arm32.dll    = 1,,,,,,,2,0,0     ; PiXP: arm!32, x86 programs on the port (ARM32.md): the layer, with the x86 processor
 +@@:a32setup.exe = 1,,,,,,,2,0,0     ; PiXP: expands the x86 files of the setup source (x86sys.cab) and removes them: arm32.inf
 +@@:arm32.inf    = 1,,,,,,,20,0,0    ; PiXP: the optional component "x86 Program Support"

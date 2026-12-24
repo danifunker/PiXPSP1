@@ -121,10 +121,10 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # (the optional component of the x86 programs, arm32.inf, was taken out of sysoc.inf here while the ARM64
     # port had no x86 side. Since 2026-12-16 the ARM64 port has its x86 side, the WOW64 of XP with Box64 as the processor: the
     # component stays, and its a32setup.exe expands the x86 files into SysWOW64. The three DLLs of WOW64
-    # itself are files of system32 that the lists of the x86 CD do not have; nor have they xmllite.dll, which the
-    # script component run-time of Wine, scrobj.dll, reads a .wsc with.)
+    # itself are files of system32 that the lists of the x86 CD do not have. (xmllite.dll, which the
+    # script component run-time of Wine reads a .wsc with, is in the layout of both ports since 2026-12-24.)
     for f in layout.inf txtsetup.sif; do
-        for w in wow64cpu.dll wow64win.dll wow64.dll xmllite.dll; do
+        for w in wow64cpu.dll wow64win.dll wow64.dll; do
             grep -qi "^$w *=" $O/$f || sed -i "0,/^a32setup\.exe *=.*/s//&\n$w = 1,,,,,,,2,0,0\r/" $O/$f
         done
     done
@@ -133,9 +133,13 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # which registers the classes MMC asks for and hands them to msxml3.dll, GAPS.md; iasrecst.dll, "32 bits only" in the tree, the Jet
     # record set of IAS; and dx7vb.dll. Setup neither copies nor registers them. GAPS.md.)
     for f in layout.inf txtsetup.sif; do
-        sed -i -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" $O/$f
+        sed -i -e "/^iasrecst\.dll *=/d" -e "/^dx7vb\.dll *=/d" -e "/^msxml\.dll *=/d" $O/$f
     done
-    sed -i -e "/^11,,iasrecst\.dll,1/d" -e "/^11,,dx7vb\.dll,1/d" $O/syssetup.inf
+    sed -i -e "/^11,,iasrecst\.dll,1/d" -e "/^11,,dx7vb\.dll,1/d" -e "/^11,,msxml\.dll,1/d" $O/syssetup.inf
+    # (msxml.dll, 2026-12-24: no native msxml.dll, as on the 64-bit editions of XP, where msxml3.dll serves the
+    # classes of MSXML 2 (read from the hive of XP x64). Until then the ARM64 card had the msxml.dll of Wine, a
+    # module that registers those classes and forwards to msxml3; msxml3 registers them itself now,
+    # third_party/wine/patches/msxml3-legacy-classes.patch.)
     # (and with the network adapter the port has a driver for where the CD has only binaries of Intel: the 8255x
     # of a PCI bus, which is the adapter of the QEMU virt machine. drivers\inf\arm64\nete100x.inf and e100bex.sys of
     # drivers\net\ms\e100bex, with lines of the layout as the INFs and drivers of the Pi have them, so that text

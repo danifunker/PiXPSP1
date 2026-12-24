@@ -23,3 +23,7 @@
 
 /* @makedep: msxml3.manifest */
 WINE_MANIFEST 24 msxml3.manifest
+
+/* the classes of MSXML 2 that msxml3.dll serves on Windows XP (it registers them over those of msxml.dll): PiXP,
+   third_party/wine/patches/msxml3-legacy-classes.patch */
+10 WINE_REGISTRY legacy.rgs

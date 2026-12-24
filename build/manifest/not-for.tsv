@@ -6,3 +6,4 @@
 ^(symc810\.sys|e100bex\.sys|nete100x\.inf|ac97smpl\.sys|wdma_a97\.inf|pci\.sys|hccoin\.dll|usb(ehci|ohci|uhci|port|hub)\.sys|usbui\.dll|kbdhid\.sys|mouhid\.sys|rdpcdd\.inf)$	arm	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
 ^(setupldr\.efi|osloader\.efi|arcfw64\.bin|bcm271[012].*\.dtb|bcm2710-.*\.dtb|overlays/|efi/)$	arm	the firmware, loaders and device trees of the ARM64 card
 ^(setupldr|osloader\.exe|arcfw\.bin|bcm2709-rpi-2-b\.dtb)$	arm64	the firmware, loaders and device tree of the 32-bit card
+^msxml\.dll$	arm64	as on the 64-bit editions of XP: no native msxml.dll; msxml3.dll serves the classes of MSXML 2. The 32-bit port has the parser of the Windows 2000 tree, as XP x86 has its msxml.dll

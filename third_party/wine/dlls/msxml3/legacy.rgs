@@ -1,0 +1,36 @@
+HKCR
+{
+    NoRemove CLSID
+    {
+        ForceRemove '{2933BF90-7B36-11D2-B20E-00C04F983E60}' = s 'XML DOM Document'
+        {
+            InprocServer32 = s '%MODULE%' { val ThreadingModel = s 'Both' }
+            ProgID = s 'Microsoft.XMLDOM.1.0'
+            VersionIndependentProgID = s 'Microsoft.XMLDOM'
+        }
+        ForceRemove '{2933BF91-7B36-11D2-B20E-00C04F983E60}' = s 'Free Threaded XML DOM Document'
+        {
+            InprocServer32 = s '%MODULE%' { val ThreadingModel = s 'Both' }
+            ProgID = s 'Microsoft.FreeThreadedXMLDOM.1.0'
+            VersionIndependentProgID = s 'Microsoft.FreeThreadedXMLDOM'
+        }
+        ForceRemove '{CFC399AF-D876-11D0-9C10-00C04FC99C8E}' = s 'Msxml'
+        {
+            InprocServer32 = s '%MODULE%' { val ThreadingModel = s 'Both' }
+            ProgID = s 'Msxml'
+        }
+        ForceRemove '{ED8C108E-4349-11D2-91A4-00C04F7969E8}' = s 'XML HTTP Request'
+        {
+            InprocServer32 = s '%MODULE%' { val ThreadingModel = s 'Apartment' }
+            ProgID = s 'Microsoft.XMLHTTP.1.0'
+            VersionIndependentProgID = s 'Microsoft.XMLHTTP'
+        }
+    }
+    ForceRemove 'Microsoft.XMLDOM.1.0' = s 'XML DOM Document' { CLSID = s '{2933BF90-7B36-11D2-B20E-00C04F983E60}' }
+    ForceRemove 'Microsoft.XMLDOM' = s 'XML DOM Document' { CLSID = s '{2933BF90-7B36-11D2-B20E-00C04F983E60}' CurVer = s 'Microsoft.XMLDOM.1.0' }
+    ForceRemove 'Microsoft.FreeThreadedXMLDOM.1.0' = s 'Free Threaded XML DOM Document' { CLSID = s '{2933BF91-7B36-11D2-B20E-00C04F983E60}' }
+    ForceRemove 'Microsoft.FreeThreadedXMLDOM' = s 'Free Threaded XML DOM Document' { CLSID = s '{2933BF91-7B36-11D2-B20E-00C04F983E60}' CurVer = s 'Microsoft.FreeThreadedXMLDOM.1.0' }
+    ForceRemove 'Msxml' = s 'Msxml' { CLSID = s '{CFC399AF-D876-11D0-9C10-00C04FC99C8E}' }
+    ForceRemove 'Microsoft.XMLHTTP.1.0' = s 'XML HTTP Request' { CLSID = s '{ED8C108E-4349-11D2-91A4-00C04F7969E8}' }
+    ForceRemove 'Microsoft.XMLHTTP' = s 'XML HTTP Request' { CLSID = s '{ED8C108E-4349-11D2-91A4-00C04F7969E8}' CurVer = s 'Microsoft.XMLHTTP.1.0' }
+}

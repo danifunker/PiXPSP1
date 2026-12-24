@@ -107,7 +107,10 @@ def source_of(name, conf):
     img = os.path.join(obj, 'xp', 'image')
     stem = base.rsplit('.', 1)[0]
     names = conf.setdefault('_images', {n.lower(): n for n in os.listdir(img)} if os.path.isdir(img) else {})
-    if stem + '.wine-files' in names and base.endswith(CODE):
+    # (a module of Wine by the list of the files it was built of, unless a component has made the image since:
+    # msvcp60.dll, Wine's until XP's own library built, kept its list, and read as Wine's on 2026-12-24)
+    oc = open(o).read().strip() if os.path.isfile(o) else ''
+    if stem + '.wine-files' in names and base.endswith(CODE) and (not oc or oc.startswith('wine:')):
         mods = conf.setdefault('_wine', {os.path.basename(l.split()[0]).replace('.ocx', ''): l.split()[0]
                                          for l in open(os.path.join(REPO, 'third_party/wine/MODULES')) if l.strip() and not l.startswith('#')})
         return 'wine:' + mods.get(stem, 'dlls/' + stem + ' (not in MODULES)')
@@ -253,6 +256,13 @@ def diff(args):
         for n, r in rows.items():
             if n in ls: by.setdefault(r[y], []).append(n)
         for k in sorted(by): print('   %s (%d): %s' % (k, len(by[k]), ' '.join(sorted(by[k])[:25]) + (' ...' if len(by[k]) > 25 else '')))
+    # (and a file both ship from different kinds of source: the CD's data on one, the build's own on the other.
+    # luna.mst was such a file on 2026-12-24: the 32-bit card had the CD's, which the port's uxtheme refuses)
+    kind = lambda v: v.split(':')[0]
+    odd = sorted(n for n, r in rows.items() if kind(r.get(a, '-')) in ('cd', 'comp', 'wine', 'driver', 'port')
+                 and kind(r.get(b, '-')) in ('cd', 'comp', 'wine', 'driver', 'port') and kind(r[a]) != kind(r[b]) and 'source-differs-ok' not in r.get('note', ''))
+    print('shipped by both from different kinds of source: %d' % len(odd))
+    for n in odd[:60]: print('   %-22s %s: %s | %s: %s' % (n, a, rows[n][a][:50], b, rows[n][b][:50]))
     return 0
 
 

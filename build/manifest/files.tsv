@@ -112,7 +112,7 @@ ac97smpl.sys	system32\drivers	-	comp:? (image with no owner recorded)	PCI device
 ac97via.sys	source	gap:not built	gap:not built	
 acc_dis.chm	Help	cd	cd	
 access.chm	Help	cd	cd	
-access.cpl	source	comp:? (image with no owner recorded)	comp:shell/osshell/cpls/access	
+access.cpl	source	comp:shell/osshell/cpls/access	comp:shell/osshell/cpls/access	
 access.hlp	source	cd	cd	
 accessib.chm	Help	cd	cd	
 accessor.inf	inf	cd	cd	
@@ -359,7 +359,7 @@ apps_sp.chm	Help	cd	cd
 appstar2.ani	source	cd	cd	
 appstar3.ani	source	cd	cd	
 appstart.ani	source	cd	cd	
-appwiz.cpl	system32	comp:? (image with no owner recorded)	comp:shell/cpls/appwzdui/winnt	
+appwiz.cpl	system32	comp:shell/cpls/appwzdui/winnt	comp:shell/cpls/appwzdui/winnt	
 aps08522.ppd	source	gap:not built	gap:not built	
 aps12522.ppd	source	gap:not built	gap:not built	
 aps26522.ppd	source	gap:not built	gap:not built	
@@ -1054,9 +1054,9 @@ chtskdic.dic	source	cd	cd
 ci1100ue.ppd	source	gap:not built	gap:not built	
 ci8510.gpd	source	gap:not built	gap:not built	
 ciadmin.dll	system32	gap:not built	gap:not built	
-ciadmin.htm	Help	cd	comp:inetsrv/query/admin	
+ciadmin.htm	Help	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
 ciadmin.msc	source	gap:not in the lists of this platform	comp:inetsrv/query/admin	
-ciadv.msc	system32	cd	comp:inetsrv/query/admin	
+ciadv.msc	system32	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
 cic.dll	system32	comp:admin/activec/controls/cic/unicode	comp:admin/activec/controls/cic/unicode	
 cidaemon.exe	system32	gap:unresolved	gap:unresolved	
 cim20.dtd	source	cd	cd	
@@ -1077,7 +1077,7 @@ cintlgu.imd	source	cd	cd
 cintlguc.imd	source	cd	cd	
 ciodm.dll	system32	gap:not built	gap:not built	
 cipher.exe	system32	comp:base/fs/utils/cipher	comp:base/fs/utils/cipher	
-ciquery.htm	Help	cd	comp:inetsrv/query/admin	
+ciquery.htm	Help	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
 cirrus.dll	source	gap:not built	gap:not built	
 cirrus.sys	source	gap:not built	gap:not built	
 cis.ht	source	cd	cd	
@@ -1867,7 +1867,7 @@ defpa.sys	system32\drivers	gap:not built	gap:not built
 defrag.exe	system32	comp:base/fs/utils/dfrg/defrag	comp:base/fs/utils/dfrg/defrag	
 defrag.hlp	Help	cd	cd	
 defragp.chm	Help	cd	cd	
-desk.cpl	system32	comp:? (image with no owner recorded)	comp:shell/cpls/desknt5/winnt	
+desk.cpl	system32	comp:shell/cpls/desknt5/winnt	comp:shell/cpls/desknt5/winnt	
 deskadp.dll	system32	comp:shell/cpls/deskadp/winnt	comp:shell/cpls/deskadp/winnt	
 deskmon.dll	system32	comp:shell/cpls/deskmon/winnt	comp:shell/cpls/deskmon/winnt	
 deskmovr.htt	source	cd	cd	
@@ -2038,7 +2038,7 @@ dpl20804.ppd	source	gap:not built	gap:not built
 dpl85501.ppd	source	gap:not built	gap:not built	
 dpl9605.ppd	source	gap:not built	gap:not built	
 dpl9654.ppd	source	gap:not built	gap:not built	
-dplay.dll	system32	gap:not built	gap:not built	
+dplay.dll	system32	gap:built, not put on the card	gap:not built	
 dplaysvr.exe	system32	comp:multimedia/directx/dplay/dplay/dplaysvr/daytona	comp:multimedia/directx/dplay/dplay/dplaysvr/daytona	
 dplayx.dll	system32	gap:not built	gap:not built	
 dplz2665.ppd	source	gap:not built	gap:not built	
@@ -2858,7 +2858,7 @@ fiestabg.jpg	source	cd	cd
 file_srv.chm	Help	cd	cd	
 filefldw.chm	Help	cd	cd	
 filefold.hlp	Help	cd	cd	
-filelist.xml	source	cd	comp:admin/pchealth/sr/setup	
+filelist.xml	source	comp:admin/pchealth/sr/setup	comp:admin/pchealth/sr/setup	
 filemgmt.dll	system32	comp:admin/snapin/filemgmt	comp:admin/snapin/filemgmt	
 filemgmt.hlp	Help	cd	cd	
 fillitup.ani	source	cd	cd	
@@ -3170,7 +3170,7 @@ hasupnp.inf	source	gap:not in the lists of this platform	comp:shell/ext/hnw/wiza
 hcappres.dll	source	comp:admin/pchealth/helpctr/locres	comp:admin/pchealth/helpctr/locres	
 hccoin.dll	system32	-	comp:? (image with no owner recorded)	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
 hcross.cur	source	cd	cd	
-hdwwiz.cpl	system32	comp:? (image with no owner recorded)	comp:base/pnp/hdwwiz	
+hdwwiz.cpl	system32	comp:base/pnp/hdwwiz	comp:base/pnp/hdwwiz	
 headsp~1.wmz	source	cd	cd	
 heart.wmz	source	cd	cd	
 help.exe	system32	comp:base/fs/utils/help	comp:base/fs/utils/help	
@@ -3214,12 +3214,12 @@ hivesft.inf	source	cd	cd
 hivesys.inf	source	cd	cd	
 hiveusd.inf	source	cd	cd	
 hivsft32.inf	source	-	card	the x86 side of a 64-bit system (WOW64); the 32-bit port has arm32.dll
-hlink.dll	system32	wine:dlls/hlink	wine:dlls/hlink	
+hlink.dll	system32	comp:enduser/stuff/hlink	comp:enduser/stuff/hlink	
 hmmapi.dll	source	comp:shell/ext/hmmapi	comp:shell/ext/hmmapi	
 hmove.cur	source	cd	cd	
 hnesw.cur	source	cd	cd	
 hnetcfg.dll	system32	comp:net/homenet/config/dll	comp:net/homenet/config/dll	
-hnetcfg.mof	system32\wbem	cd	comp:net/homenet/config/mof	
+hnetcfg.mof	system32\wbem	comp:net/homenet/config/mof	comp:net/homenet/config/mof	
 hnetwiz.dll	system32	comp:shell/ext/hnw/wizard/dll	comp:shell/ext/hnw/wizard/dll	
 hnetwiz_selfreg.inf	source	gap:not in the lists of this platform	comp:shell/ext/hnw/wizard/dll	
 hnodrop.cur	source	cd	cd	
@@ -3671,9 +3671,9 @@ hpxl300.gpd	source	gap:not built	gap:not built
 hr1w.dll	source	gap:not built	gap:not built	
 hs.chm	Help	cd	cd	
 hschelpw.chm	Help	cd	cd	
-hscmui.cab	source	cd	comp:admin/pchealth/binary_release	
+hscmui.cab	source	comp:admin/pchealth/binary_release	comp:admin/pchealth/binary_release	
 hscupd.exe	source	comp:admin/pchealth/helpctr/service/hscupd	comp:admin/pchealth/helpctr/service/hscupd	
-hscxpsp1.cab	source	cd	comp:admin/pchealth/binary_release	
+hscxpsp1.cab	source	comp:admin/pchealth/binary_release	comp:admin/pchealth/binary_release	
 htable.xsl	source	comp:admin/wmi/wbem/tools/wmic	comp:admin/wmi/wbem/tools/wmic	
 htblsort.xsl	source	comp:admin/wmi/wbem/tools/wmic	comp:admin/wmi/wbem/tools/wmic	
 hticons.dll	source	gap:not built	gap:not built	
@@ -3875,7 +3875,7 @@ iissync.exe	source	comp:inetsrv/iis/svcs/wp/cmdsync	comp:inetsrv/iis/svcs/wp/cmd
 iisui.dll	source	comp:inetsrv/iis/admin/common	comp:inetsrv/iis/admin/common	
 iiswmmc.chm	Help	cd	cd	
 il21dec.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-imaadp32.acm	system32	comp:? (image with no owner recorded)	comp:multimedia/media/msacm/imaadpcm	
+imaadp32.acm	system32	comp:multimedia/media/msacm/imaadpcm	comp:multimedia/media/msacm/imaadpcm	
 imagehlp.dll	system32	comp:sdktools/debuggers/imagehlp/imagehlp	comp:sdktools/debuggers/imagehlp/imagehlp	
 imapi.exe	system32	gap:not built	gap:not built	
 imapi.sys	system32\drivers	gap:not built	gap:not built	
@@ -3927,7 +3927,7 @@ imsinsnt.dll	system32\Setup	gap:not built	gap:not built
 inetcfg.dll	source	gap:not built	gap:not built	
 inetcomm.dll	source	gap:not built	gap:not built	
 inetcorp.adm	inf	cd	cd	
-inetcpl.cpl	system32	comp:? (image with no owner recorded)	comp:shell/cpls/inetcpl/dll	
+inetcpl.cpl	system32	comp:shell/cpls/inetcpl/dll	comp:shell/cpls/inetcpl/dll	
 inetcplc.dll	system32	comp:shell/cpls/inetcpl/resdll	comp:shell/cpls/inetcpl/resdll	
 inetin51.exe	system32\inetsrv	comp:inetsrv/iis/exe	comp:inetsrv/iis/exe	
 inetmgr.dll	source	comp:inetsrv/iis/admin/snapin	comp:inetsrv/iis/admin/snapin	
@@ -3968,7 +3968,7 @@ instcat.sql	system32	cd	cd
 instntds.exe	source	gap:not in the lists of this platform	comp:ds/ds/src/util/ntdsetup	
 intelide.sys	system32\drivers	gap:not built	gap:not built	
 intellim.chm	Help	cd	cd	
-intl.cpl	system32	comp:? (image with no owner recorded)	comp:shell/osshell/cpls/intl	
+intl.cpl	system32	comp:shell/osshell/cpls/intl	comp:shell/osshell/cpls/intl	
 intl.inf	inf	cd	cd	
 iologmsg.dll	system32	comp:drivers/nlsmsg	comp:drivers/nlsmsg	
 ip5515.sys	source	gap:not built	gap:not built	
@@ -3982,32 +3982,32 @@ ipinip.sys	system32\drivers	comp:net/rras/ip/ipinip	comp:net/rras/ip/ipinip
 ipmontr.dll	system32	gap:unresolved	gap:unresolved	
 ipnat.sys	system32\drivers	gap:not built	gap:not built	
 ipnathlp.dll	system32	gap:not built	gap:not built	
-ipp_0000.inc	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0001.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0002.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0002.gif	Web\printers\images	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0003.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0003.gif	Web\printers\images	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0004.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0004.gif	Web\printers\images	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0005.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0005.gif	Web\printers\images	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0006.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0007.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0008.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0009.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0010.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0011.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0012.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0012.gif	Web\printers\images	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0013.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0014.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0015.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0015.gif	Web\printers\images	cd	comp:printscan/print/spooler/inetsrv	
-ipp_0016.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_adsi.inc	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_res.inc	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
-ipp_util.inc	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
+ipp_0000.inc	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0001.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0002.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0002.gif	Web\printers\images	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0003.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0003.gif	Web\printers\images	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0004.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0004.gif	Web\printers\images	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0005.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0005.gif	Web\printers\images	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0006.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0007.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0008.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0009.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0010.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0011.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0012.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0012.gif	Web\printers\images	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0013.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0014.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0015.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0015.gif	Web\printers\images	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_0016.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_adsi.inc	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_res.inc	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
+ipp_util.inc	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
 ippromon.dll	system32	gap:not built	gap:not built	
 iprip.dll	system32	gap:not built	gap:not built	
 iprop.dll	system32	comp:com/ole32/iprop/daytona	comp:com/ole32/iprop/daytona	
@@ -4065,7 +4065,7 @@ ivy.htm	source	cd	cd
 iwlp51e1.ppd	source	gap:not built	gap:not built	
 iwrps.dll	source	comp:inetsrv/iis/svcs/w3/iwrproxy	comp:inetsrv/iis/svcs/w3/iwrproxy	
 ixhelp.hlp	Help	cd	cd	
-ixqlang.htm	Help	cd	comp:inetsrv/query/admin	
+ixqlang.htm	Help	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
 ixsso.dll	system32	gap:not built	gap:not built	
 j8514fix.fon	source	cd	cd	
 j8514oem.fon	source	cd	cd	
@@ -4513,9 +4513,9 @@ lr5505.gpd	source	gap:not built	gap:not built
 lsasrv.dll	system32	comp:ds/security/base/lsa/server/dsdll	comp:ds/security/base/lsa/server/dsdll	
 lsass.exe	system32	comp:ds/security/base/lsa/server/dsexe	comp:ds/security/base/lsa/server/dsexe	
 ltotape.sys	system32\drivers	gap:not built	gap:not built	
-ltts1033.lxa	source	cd	comp:enduser/speech/tts/msttsdrv/lexicon	
+ltts1033.lxa	source	comp:enduser/speech/tts/msttsdrv/lexicon	comp:enduser/speech/tts/msttsdrv/lexicon	
 lucon.ttf	Fonts	cd	cd	
-luna.mst	Resources\Themes\Luna	cd	cd	
+luna.mst	Resources\Themes\Luna	comp:build/make-xpthemes.sh	comp:build/make-xpthemes.sh	
 luna.the	Resources\Themes	cd	cd	
 lusrmgr.msc	system32	comp:shell/ext/netplwiz/winnt	comp:shell/ext/netplwiz/winnt	
 lut.plg	source	cd	cd	
@@ -4702,7 +4702,7 @@ magnify.chm	Help	cd	cd
 magnify.exe	system32	comp:shell/osshell/accessib/magnify/magnify/winnt	comp:shell/osshell/accessib/magnify/magnify/winnt	
 magnify.hlp	Help	cd	cd	
 mail.chm	Help	cd	cd	
-main.cpl	system32	comp:? (image with no owner recorded)	comp:shell/cpls/main	
+main.cpl	system32	comp:shell/cpls/main	comp:shell/cpls/main	
 maize.htm	source	cd	cd	
 maizebkg.jpg	source	cd	cd	
 makecab.exe	system32	gap:not built	gap:not built	
@@ -4969,7 +4969,7 @@ mmdrv.dll	system32	comp:multimedia/media/mmdrv	comp:multimedia/media/mmdrv
 mmfutil.dll	source	comp:admin/wmi/wbem/shell/atlui/mmfutil	comp:admin/wmi/wbem/shell/atlui/mmfutil	
 mmopt.inf	inf	cd	cd	
 mmstream.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-mmsys.cpl	system32	comp:? (image with no owner recorded)	comp:shell/osshell/control/mmsys	
+mmsys.cpl	system32	comp:shell/osshell/control/mmsys	comp:shell/osshell/control/mmsys	
 mmsys.dll	source	gap:not in the lists of this platform	comp:shell/osshell/control/mmsys_5.1/src	
 mmtask.tsk	source	cd	cd	
 mmutilse.dll	system32	comp:multimedia/danim/src/daxctl/util	comp:multimedia/danim/src/daxctl/util	
@@ -5091,8 +5091,8 @@ mqoa.tlb	system32	gap:not built	gap:not built
 mqoa10.tlb	system32	gap:not built	gap:not built	
 mqoa20.tlb	system32	gap:not built	gap:not built	
 mqperf.dll	system32	gap:not built	gap:not built	
-mqperf.ini	system32	cd	comp:inetsrv/msmq/src/mqperf	
-mqprfsym.h	system32	comp:? (image with no owner recorded)	comp:inetsrv/msmq/src/mqperf	
+mqperf.ini	system32	comp:inetsrv/msmq/src/mqperf	comp:inetsrv/msmq/src/mqperf	
+mqprfsym.h	system32	comp:inetsrv/msmq/src/mqperf	comp:inetsrv/msmq/src/mqperf	
 mqpsui.cnt	source	gap:not built	gap:not built	
 mqpsui.hlp	source	gap:not built	gap:not built	
 mqqm.dll	system32	gap:not built	gap:not built	
@@ -5226,7 +5226,7 @@ ms8_9.png	source	cd	cd
 ms8_g.ini	source	cd	cd	
 msaatext.dll	system32	comp:windows/oleacc/msaatext	comp:windows/oleacc/msaatext	
 msacm.sym	source	gap:not in the lists of this platform	comp:multimedia/media/msacm/msacm	
-msacm32.dll	system32	comp:? (image with no owner recorded)	comp:multimedia/media/msacm/msacm	
+msacm32.dll	system32	comp:multimedia/media/msacm/msacm	comp:multimedia/media/msacm/msacm	
 msacm32.drv	system32	comp:multimedia/media/msacm/msacmmap	comp:multimedia/media/msacm/msacmmap	
 msadce.dll	source	gap:not built	gap:not built	
 msadcer.dll	source	gap:not built	gap:not built	
@@ -5247,9 +5247,9 @@ msado26.tlb	source	gap:not built	gap:not built
 msadomd.dll	source	gap:not built	gap:not built	
 msador15.dll	source	gap:not built	gap:not built	
 msadox.dll	source	gap:not built	gap:not built	
-msadp32.acm	system32	comp:? (image with no owner recorded)	comp:multimedia/media/msacm/msadpcm	
+msadp32.acm	system32	comp:multimedia/media/msacm/msadpcm	comp:multimedia/media/msacm/msadpcm	
 msadrh15.dll	source	gap:not built	gap:not built	
-msafd.dll	system32	comp:? (image with no owner recorded)	comp:net/sockets/winsock2/msafd	
+msafd.dll	system32	comp:net/sockets/winsock2/msafd	comp:net/sockets/winsock2/msafd	
 msapsspc.dll	system32	gap:not built	gap:not built	
 msasn1.dll	system32	comp:enduser/msasn1	comp:enduser/msasn1	
 msaud32.acm	system32	gap:not built	gap:not built	
@@ -5339,13 +5339,13 @@ msfsio.sys	source	gap:not built	gap:not built
 msft.mib	source	cd	cd	
 msftedit.dll	system32	comp:windows/richedit/re41	comp:windows/richedit/re41	
 msg.exe	source	comp:termsrv/admtools/msg	comp:termsrv/admtools/msg	
-msg711.acm	system32	comp:? (image with no owner recorded)	comp:multimedia/media/msacm/g711	
+msg711.acm	system32	comp:multimedia/media/msacm/g711	comp:multimedia/media/msacm/g711	
 msgenbw.ppd	source	gap:not built	gap:not built	
 msgencol.ppd	source	gap:not built	gap:not built	
 msgina.dll	system32	comp:ds/security/gina/msgina	comp:ds/security/gina/msgina	
 msgothic.ttc	source	cd	cd	
 msgpc.sys	system32\drivers	comp:net/qos/pclass/gpc	comp:net/qos/pclass/gpc	
-msgsm32.acm	system32	comp:? (image with no owner recorded)	comp:multimedia/media/msacm/gsm610	
+msgsm32.acm	system32	comp:multimedia/media/msacm/gsm610	comp:multimedia/media/msacm/gsm610	
 msgsvc.dll	system32	comp:ds/netapi/svcdlls/msgsvc/server	comp:ds/netapi/svcdlls/msgsvc/server	
 mshdc.inf	inf	cd	cd	
 mshearts.chm	source	cd	cd	
@@ -5492,7 +5492,7 @@ msvbvm50.dll	system32	gap:not built	gap:not built
 msvbvm60.dll	system32	gap:not built	gap:not built	
 msvcirt.dll	system32	comp:base/crts/crtw32/iostream/dll	comp:base/crts/crtw32/iostream/dll	
 msvcp50.dll	system32	gap:not built	gap:not built	
-msvcp60.dll	system32	wine:dlls/msvcp60 (not in MODULES)	comp:base/crts/crtw32/stdcpp64	
+msvcp60.dll	system32	comp:base/crts/crtw32/stdcpp64	comp:base/crts/crtw32/stdcpp64	
 msvcrt.dll	system32	comp:base/crts/libw32/lib/dll	comp:base/crts/libw32/lib/dll	
 msvcrt40.dll	system32	gap:unresolved	gap:not built	
 msvfw32.dll	system32	comp:multimedia/media/avi/video	comp:multimedia/media/avi/video	
@@ -5503,10 +5503,10 @@ mswdat10.dll	system32	gap:not built	gap:not built
 mswmdm.dll	system32	gap:not built	gap:not built	
 mswrd632.wpc	source	cd	cd	
 mswrd832.cnv	source	cd	cd	
-mswsock.dll	system32	comp:? (image with no owner recorded)	comp:net/sockets/winsock2/mswsock/mswsock	
+mswsock.dll	system32	comp:net/sockets/winsock2/mswsock/mswsock	comp:net/sockets/winsock2/mswsock/mswsock	
 mswstr10.dll	system32	gap:not built	gap:not built	
 msxactps.dll	source	gap:not built	gap:not built	
-msxml.dll	system32	comp:? (image with no owner recorded)	wine:dlls/msxml (not in MODULES)	
+msxml.dll	system32	comp:inetcore/xml/xml/dll	wine:dlls/msxml (not in MODULES)	
 msxml2.dll	system32	wine:dlls/msxml2	wine:dlls/msxml2	
 msxml2r.dll	system32	gap:not built	gap:not built	
 msxml3.dll	system32	wine:dlls/msxml3	wine:dlls/msxml3	
@@ -5660,7 +5660,7 @@ ncp7pls.gpd	source	gap:not built	gap:not built
 ncp90.gpd	source	gap:not built	gap:not built	
 ncp9300.gpd	source	gap:not built	gap:not built	
 ncp9xl.gpd	source	gap:not built	gap:not built	
-ncpa.cpl	system32	comp:? (image with no owner recorded)	comp:net/config/shell/cpl	
+ncpa.cpl	system32	comp:net/config/shell/cpl	comp:net/config/shell/cpl	
 ncpclres.dll	source	gap:not built	gap:not built	
 ncprov.dll	source	comp:admin/wmi/wbem/winmgmt/esscomp/noncom/ncprov	comp:admin/wmi/wbem/winmgmt/esscomp/noncom/ncprov	
 ncprov.mfl	source	comp:admin/wmi/wbem/winmgmt/esscomp/noncom/ncprov	comp:admin/wmi/wbem/winmgmt/esscomp/noncom/ncprov	
@@ -5984,7 +5984,7 @@ odbcbcp.dll	system32	comp:enduser/stuff/odbcbcp	comp:enduser/stuff/odbcbcp
 odbcconf.dll	system32	gap:not built	gap:not built	
 odbcconf.exe	system32	gap:not built	gap:not built	
 odbcconf.rsp	system32	cd	cd	
-odbccp32.cpl	system32	comp:? (image with no owner recorded)	comp:enduser/stuff/odbccp32_cpl	
+odbccp32.cpl	system32	comp:enduser/stuff/odbccp32_cpl	comp:enduser/stuff/odbccp32_cpl	
 odbccp32.dll	system32	gap:not built	gap:not built	
 odbccr32.dll	system32	gap:not built	gap:not built	
 odbccu32.dll	system32	gap:not built	gap:not built	
@@ -6297,7 +6297,7 @@ packager.chm	Help	cd	cd
 packager.exe	system32	gap:unresolved	gap:unresolved	
 pad.inf	system32\ras	cd	cd	
 padrs412.dll	source	comp:windows/feime/kor/ime2k/fecommon/padrs	comp:windows/feime/kor/ime2k/fecommon/padrs	
-page1.asp	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
+page1.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
 pagecnt.dll	source	comp:inetsrv/iis/svcs/cmp/aspcmp/pagecnt	comp:inetsrv/iis/svcs/cmp/aspcmp/pagecnt	
 pagefile.vbs	system32	cd	cd	
 pagefileconfig.vbs	source	gap:not in the lists of this platform	card	
@@ -6517,7 +6517,7 @@ portcls.sys	system32\drivers	comp:drivers/wdm/audio/backpln/portcls/main	comp:? 
 postal.dat	source	card	card	
 potscfg.xml	system32\icsxml	cd	cd	
 power.jpg	source	cd	cd	
-powercfg.cpl	system32	comp:? (image with no owner recorded)	comp:shell/osshell/cpls/powercfg/winnt	
+powercfg.cpl	system32	comp:shell/osshell/cpls/powercfg/winnt	comp:shell/osshell/cpls/powercfg/winnt	
 powerfil.sys	system32\drivers	gap:not built	gap:not built	
 powerpnt.ppt	source	cd	cd	
 powrprof.dll	system32	comp:shell/osshell/cpls/powrprof/winnt	comp:shell/osshell/cpls/powrprof/winnt	
@@ -6552,7 +6552,7 @@ protocol	system32\drivers\etc	cd	cd
 provthrd.dll	source	comp:admin/wmi/wbem/providers/framework/thrdlog/unicode	comp:admin/wmi/wbem/providers/framework/thrdlog/unicode	
 proxycfg.exe	system32	comp:inetsrv/msmq/src/tools/proxycfg	comp:inetsrv/msmq/src/tools/proxycfg	
 prtupg9x.inf	inf	cd	cd	
-prtwebvw.css	Web\printers	cd	comp:printscan/print/spooler/inetsrv	
+prtwebvw.css	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
 ps5ui.dll	source	gap:not built	gap:not built	
 psapi.dll	system32	comp:sdktools/psapi	comp:sdktools/psapi	
 psbase.dll	system32	comp:ds/security/cryptoapi/secstor/prov	comp:ds/security/cryptoapi/secstor/prov	
@@ -6675,7 +6675,7 @@ quser.exe	source	gap:not built	gap:not built
 qv2kux.sys	source	gap:not built	gap:not built	
 qvusd.dll	source	gap:not built	gap:not built	
 qwinsta.exe	source	comp:termsrv/admtools/qwinsta	comp:termsrv/admtools/qwinsta	
-r1033tts.lxa	source	cd	comp:enduser/speech/tts/msttsdrv/lexicon	
+r1033tts.lxa	source	comp:enduser/speech/tts/msttsdrv/lexicon	comp:enduser/speech/tts/msttsdrv/lexicon	
 r6000505.ppd	source	gap:not built	gap:not built	
 raavi.ttf	Fonts	cd	cd	
 racpldlg.dll	source	comp:admin/pchealth/helpctr/rc/racpldlg	comp:admin/pchealth/helpctr/rc/racpldlg	
@@ -6734,13 +6734,13 @@ rcp.exe	system32	gap:not built	gap:not built
 rdbss.sys	system32\drivers	comp:base/fs/rdr2/rdbss/daytona	comp:base/fs/rdr2/rdbss/daytona	
 rdchost.dll	source	comp:termsrv/remdsk/client/rdhost	comp:termsrv/remdsk/client/rdhost	
 rdpcdd.inf	source	-	comp:termsrv/drivers/rdp/rdpmport	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
-rdpcdd.sys	system32\drivers	comp:? (image with no owner recorded)	comp:termsrv/drivers/rdp/rdpmport	
+rdpcdd.sys	system32\drivers	comp:termsrv/drivers/rdp/rdpmport	comp:termsrv/drivers/rdp/rdpmport	
 rdpcfgex.dll	source	comp:termsrv/rdpwsx/rdpcfgex	comp:termsrv/rdpwsx/rdpcfgex	
 rdpclip.exe	source	comp:termsrv/rdpclip	comp:termsrv/rdpclip	
-rdpdd.dll	system32	comp:? (image with no owner recorded)	comp:termsrv/drivers/rdp/rdpdd	
-rdpdr.sys	source	comp:? (image with no owner recorded)	comp:base/fs/rdr2/rdpdr/sys	
+rdpdd.dll	system32	comp:termsrv/drivers/rdp/rdpdd	comp:termsrv/drivers/rdp/rdpdd	
+rdpdr.sys	source	comp:base/fs/rdr2/rdpdr/sys	comp:base/fs/rdr2/rdpdr/sys	
 rdpsnd.dll	source	comp:termsrv/rdpsnd	comp:termsrv/rdpsnd	
-rdpwd.sys	source	comp:? (image with no owner recorded)	comp:termsrv/drivers/rdp/rdpwd	
+rdpwd.sys	source	comp:termsrv/drivers/rdp/rdpwd	comp:termsrv/drivers/rdp/rdpwd	
 rdpwsx.dll	source	comp:termsrv/rdpwsx/rdpex	comp:termsrv/rdpwsx/rdpex	
 rdsaddin.exe	source	comp:termsrv/remdsk/server/sessadd	comp:termsrv/remdsk/server/sessadd	
 rdshost.exe	source	comp:termsrv/remdsk/server/rdhost	comp:termsrv/remdsk/server/rdhost	
@@ -6860,7 +6860,7 @@ riptide.hex	source	gap:not built	gap:not built
 rktools.chm	Help	cd	cd	
 rmcast.sys	system32\drivers	gap:not built	gap:not built	
 rndismp.sys	system32\drivers	gap:not built	comp:? (image with no owner recorded)	
-rnr20.dll	system32	comp:? (image with no owner recorded)	comp:net/sockets/winsock2/rnr20	
+rnr20.dll	system32	comp:net/sockets/winsock2/rnr20	comp:net/sockets/winsock2/rnr20	
 rod.ttf	source	cd	cd	
 rodtr.ttf	source	cd	cd	
 roman.fon	Fonts	cd	cd	
@@ -6935,8 +6935,8 @@ safrcdlg.dll	source	comp:admin/pchealth/helpctr/rc/rctool/safrcfiledlg	comp:admi
 safrconw.chm	Help	cd	cd	
 safrdm.dll	source	comp:admin/pchealth/helpctr/service/saf/remotedesktopmanager	comp:admin/pchealth/helpctr/service/saf/remotedesktopmanager	
 safrslv.dll	source	comp:admin/pchealth/helpctr/rc/sessres	comp:admin/pchealth/helpctr/rc/sessres	
-sam.sdf	source	cd	comp:enduser/speech/tts/msttsdrv/voices	
-sam.spd	source	cd	comp:enduser/speech/tts/msttsdrv/voices	
+sam.sdf	source	comp:enduser/speech/tts/msttsdrv/voices	comp:enduser/speech/tts/msttsdrv/voices	
+sam.spd	source	comp:enduser/speech/tts/msttsdrv/voices	comp:enduser/speech/tts/msttsdrv/voices	
 samlib.dll	system32	comp:ds/ds/src/sam/client	comp:ds/ds/src/sam/client	
 sample.asf	source	cd	cd	
 samsrv.dll	system32	comp:ds/ds/src/sam/server/dll	comp:ds/ds/src/sam/server/dll	
@@ -7080,7 +7080,7 @@ sessmgr.exe	source	comp:termsrv/remdsk/server/sessmgr/winnt	comp:termsrv/remdsk/
 sethc.exe	system32	comp:ds/security/gina/sethc	comp:ds/security/gina/sethc	
 setpaths.cmd	source	cd	cd	
 setup.bmp	source	gap:not in the lists of this platform	card	
-setup.exe	system32	comp:? (image with no owner recorded)	comp:base/ntsetup/legacy/exe	
+setup.exe	system32	comp:base/ntsetup/legacy/exe	comp:base/ntsetup/legacy/exe	
 setup16.inf	system	cd	cd	
 setup50.exe	source	gap:not built	gap:not built	
 setup_w.bmp	system32	cd	cd	
@@ -7104,7 +7104,7 @@ sfmmgr.hlp	Help	cd	cd
 sfmsvc.exe	source	gap:not in the lists of this platform	comp:net/sfm/afp/service/server	
 sh4100p1.ppd	source	gap:not built	gap:not built	
 shadow.exe	source	comp:termsrv/admtools/shadow	comp:termsrv/admtools/shadow	
-shared~1.ini	source	comp:? (image with no owner recorded)	comp:net/rras/ras/ini	
+shared~1.ini	source	comp:net/rras/ras/ini	comp:net/rras/ras/ini	
 shdoclc.dll	system32	comp:shell/shdocvw/resdll	comp:shell/shdocvw/resdll	
 shdocvw.dll	system32	comp:shell/shdocvw/dll	comp:shell/shdocvw/dll	
 shell.hlp	Help	cd	cd	
@@ -7330,7 +7330,7 @@ snmptrap.exe	system32	gap:not built	gap:not built
 snwflake.bmp	source	cd	cd	
 snyaitmc.sys	source	gap:not built	gap:not built	
 soccer.bmp	source	cd	cd	
-softbar.ini	source	cd	comp:shell/ext/webvw/dll	
+softbar.ini	source	comp:shell/ext/webvw/dll	comp:shell/ext/webvw/dll	
 softkbd.dll	ime	comp:windows/advcore/ctf/softkbd	comp:windows/advcore/ctf/softkbd	
 softpub.dll	system32	comp:ds/security/cryptoapi/forwardr/softpub	comp:ds/security/cryptoapi/forwardr/softpub	
 sol.chm	source	cd	cd	
@@ -7567,8 +7567,8 @@ staxmem.dll	source	comp:inetsrv/iis/svcs/staxcore/staxmem	comp:inetsrv/iis/svcs/
 stclient.dll	source	gap:not built	gap:not built	
 stcusb.sys	source	gap:not built	gap:not built	
 stdnames.gpd	source	gap:not built	gap:not built	
-stdole2.tlb	system32	gap:not built	card	
-stdole32.tlb	system32	gap:not built	card	
+stdole2.tlb	system32	card	card	
+stdole32.tlb	system32	card	card	
 stdprov.dll	source	comp:admin/wmi/wbem/winmgmt/stdprov	comp:admin/wmi/wbem/winmgmt/stdprov	
 stfr10.gpd	source	gap:not built	gap:not built	
 stfr15.gpd	source	gap:not built	gap:not built	
@@ -7752,14 +7752,14 @@ syncui.dll	system32	comp:shell/ext/brfcase/filesync/syncui	comp:shell/ext/brfcas
 sys_srv.chm	Help	cd	cd	
 sysaudio.sys	system32\drivers	comp:drivers/wdm/audio/sysaudio	comp:? (image with no owner recorded)	
 syscomp.inf	inf	cd	cd	
-sysdm.cpl	system32	comp:? (image with no owner recorded)	comp:shell/cpls/system	
+sysdm.cpl	system32	comp:shell/cpls/system	comp:shell/cpls/system	
 sysdm.hlp	Help	cd	cd	
 sysdmw.chm	Help	cd	cd	
 sysinfo.exe	system32	comp:sdktools/cmdline/systeminfo	comp:sdktools/cmdline/systeminfo	
 sysinv.dll	system32	gap:not built	gap:not built	
 syskey.exe	system32	comp:ds/security/tools/syskey	comp:ds/security/tools/syskey	
 sysmon.hlp	Help	cd	cd	
-sysmon.ocx	system32	comp:? (image with no owner recorded)	comp:admin/controls/smonctrl	
+sysmon.ocx	system32	comp:admin/controls/smonctrl	comp:admin/controls/smonctrl	
 sysmonw.chm	Help	cd	cd	
 sysoc.inf	inf	cd	cd	
 sysocmgr.exe	system32	comp:base/ntsetup/ocmanage/sysocmgr/unicode	comp:base/ntsetup/ocmanage/sysocmgr/unicode	
@@ -7848,8 +7848,8 @@ tcpip6.sys	system32\drivers	gap:not built	gap:not built
 tcpipw.chm	Help	cd	cd	
 tcpmib.dll	system32	comp:printscan/print/spooler/monitors/tcpmon/tcpmib	comp:printscan/print/spooler/monitors/tcpmon/tcpmib	
 tcpmon.dll	system32	comp:printscan/print/spooler/monitors/tcpmon/tcpmon	comp:printscan/print/spooler/monitors/tcpmon/tcpmon	
-tcpmon.hlp	Help	cd	comp:printscan/print/spooler/monitors/tcpmon/misc	
-tcpmon.ini	system32	cd	comp:printscan/print/spooler/monitors/tcpmon/misc	
+tcpmon.hlp	Help	comp:printscan/print/spooler/monitors/tcpmon/misc	comp:printscan/print/spooler/monitors/tcpmon/misc	
+tcpmon.ini	system32	comp:printscan/print/spooler/monitors/tcpmon/misc	comp:printscan/print/spooler/monitors/tcpmon/misc	
 tcpmonui.dll	system32	comp:printscan/print/spooler/monitors/tcpmon/tcpmonui	comp:printscan/print/spooler/monitors/tcpmon/tcpmonui	
 tcpsvcs.exe	system32	comp:net/tcpip/services/exe	comp:net/tcpip/services/exe	
 tdc.ocx	system32	comp:inetcore/datacab/tdc	comp:? (image with no owner recorded)	
@@ -7863,7 +7863,7 @@ tech.htm	source	cd	cd
 tek3pxi.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
 tekph560.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
 tekph600.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
-telephon.cpl	system32	comp:? (image with no owner recorded)	comp:net/tapi/cpl	
+telephon.cpl	system32	comp:net/tapi/cpl	comp:net/tapi/cpl	
 telnet.exe	system32	comp:net/tcpip/services/telnet/client/usa	comp:net/tcpip/services/telnet/client/usa	
 telnet.hlp	Help	cd	cd	
 telnetcr.dll	source	gap:not in the lists of this platform	comp:net/tcpip/services/telnet/client/resdll	
@@ -7891,7 +7891,7 @@ tim17521.ppd	source	gap:not built	gap:not built
 tim35521.ppd	source	gap:not built	gap:not built	
 timarcam.gpd	source	gap:not built	gap:not built	
 timarclr.gpd	source	gap:not built	gap:not built	
-timedate.cpl	system32	comp:? (image with no owner recorded)	comp:shell/cpls/utc	
+timedate.cpl	system32	comp:shell/cpls/utc	comp:shell/cpls/utc	
 times.ttf	Fonts	cd	cd	
 timesbd.ttf	Fonts	cd	cd	
 timesbi.ttf	Fonts	cd	cd	
@@ -8049,7 +8049,7 @@ tscrtvfy.exe	source	gap:not in the lists of this platform	comp:termsrv/tscert/ts
 tsctl.htm	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/other	
 tscupgrd.exe	source	comp:termsrv/newclient/setup/tscupgrd	comp:termsrv/newclient/setup/tscupgrd	
 tsd32.dll	system32	gap:not built	gap:not built	
-tsddd.dll	system32	comp:? (image with no owner recorded)	comp:termsrv/drivers/rdp/tsddd	
+tsddd.dll	system32	comp:termsrv/drivers/rdp/tsddd	comp:termsrv/drivers/rdp/tsddd	
 tsdiscon.exe	source	comp:termsrv/admtools/disconn	comp:termsrv/admtools/disconn	
 tsep420.gpd	source	gap:not built	gap:not built	
 tsep440.gpd	source	gap:not built	gap:not built	
@@ -8480,7 +8480,7 @@ webdings.ttf	Fonts	cd	cd
 webfldrs.msi	system32	cd	cd	
 webhits.dll	system32	gap:not built	gap:not built	
 webpub.chm	Help	cd	cd	
-webvw.dll	system32	comp:? (image with no owner recorded)	comp:shell/ext/webvw/dll	
+webvw.dll	system32	comp:shell/ext/webvw/dll	comp:shell/ext/webvw/dll	
 weitekp9.dll	source	gap:not built	gap:not built	
 weitekp9.sys	source	gap:not built	gap:not built	
 welcome.osc	source	cd	cd	
@@ -8599,7 +8599,7 @@ wmidcprv.dll	source	comp:admin/wmi/wbem/winmgmt/provsubsys/decoupledclient	comp:
 wmidx.ocx	system32	gap:not built	gap:not built	
 wmifltrw.chm	Help	cd	cd	
 wmilib.sys	system32\drivers	comp:drivers/wmilib	comp:drivers/wmilib	
-wmimgmt.msc	source	cd	comp:admin/wmi/wbem/shell/atlui/wmicntl/msc	
+wmimgmt.msc	source	comp:admin/wmi/wbem/shell/atlui/wmicntl/msc	comp:admin/wmi/wbem/shell/atlui/wmicntl/msc	
 wmimsg.dll	source	comp:admin/wmi/wbem/winmgmt/msg	comp:admin/wmi/wbem/winmgmt/msg	
 wmipcima.dll	source	comp:admin/wmi/wbem/providers/win32provider/cimwin32a/w2k	comp:admin/wmi/wbem/providers/win32provider/cimwin32a/w2k	
 wmipcima.mfl	source	cd	cd	
@@ -8759,7 +8759,7 @@ xeroxdp.hlp	source	gap:not built	gap:not built
 xjis.nls	source	cd	cd	
 xm750.hlp	source	gap:not built	gap:not built	
 xml.xsl	source	comp:admin/wmi/wbem/tools/wmic	comp:admin/wmi/wbem/tools/wmic	
-xmllite.dll	system32	gap:not in the lists of this platform	wine:dlls/xmllite	
+xmllite.dll	system32	wine:dlls/xmllite	wine:dlls/xmllite	
 xnsercom.gpd	source	gap:not built	gap:not built	
 xolehlp.dll	source	gap:not built	gap:not built	
 xpballn.wav	Media	cd	cd	
