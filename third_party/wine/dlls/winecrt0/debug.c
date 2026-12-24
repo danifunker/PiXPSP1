@@ -192,6 +192,7 @@ static void open_log(void)
     }
     if (GetEnvironmentVariableA( "PIXP_WINELOG", path, sizeof(path) ) - 1 < sizeof(path) - 1)
     {
+        if (!lstrcmpiA( path, "con" )) lstrcpyA( path, "CONOUT$" );
         log_file = CreateFileA( path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                                 NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
         image[0] = 0;
@@ -214,7 +215,10 @@ static int write_out( const char *str, size_t len )
         SetLastError( err );
         return (int)len;
     }
-    return fwrite( str, 1, len, stderr );
+    /* (with no file named the messages are dropped: until 2026-12-24 they went to stderr, and every console
+     * program that used a module of Wine, cscript with a script of XP's own, printed "fixme:" lines between
+     * its own. PIXP_WINELOG=con shows them as before.) */
+    return (int)len;
 }
 
 static int __cdecl fallback__wine_dbg_output( const char *str )
