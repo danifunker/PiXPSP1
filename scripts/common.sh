@@ -33,4 +33,6 @@ pixp_sync() {
     local w; w=$(pixp_mirror "$1") || return 1
     bash "$PIXP_SCRIPTS/build/nd.sh" sync > /dev/null 2>&1
     (cd "$PIXP_REPO" && git ls-files -co --exclude-standard | grep -vx "SETUP-GAPS.txt\|BUILD-STATUS.txt" | rsync -a --files-from=- . "$w/")
+    # (the generated parser of DirectUI, when the obj of the mirror has lost it: build/build-xp.sh, gen_parser)
+    [ -f "$w/obj/xp/gen/windows/advcore/duser/directui/engine/parser/parse.cpp" ] || [ ! -d "$w/obj/xp" ] || (cd "$w/build" && bash make-xpduiparser.sh > /dev/null 2>&1) || true
 }

@@ -1,9 +1,9 @@
 # Made by build/build-xp.sh status: the components of build/xp-components.lst and what each has made in the
 # build tree, then what setup copies and nothing makes yet. Not kept by hand.
 #
-# 2507 components: 1 NO IMAGE, 12 NO LIBRARY, 2449 ok, 45 unresolved
-# 447 files setup copies are not made (SETUP-GAPS.txt): 94 components not in the list would make 94 of them,
-#   293 files have no component in any tree
+# 2493 components: 1 NO IMAGE, 9 NO LIBRARY, 2441 ok, 42 unresolved
+# 441 files setup copies are not made (SETUP-GAPS.txt): 91 components not in the list would make 91 of them,
+#   292 files have no component in any tree
 
 NO IMAGE     dhcpsapi.dll           net/dhcp/server/client
 NO LIBRARY   .lib                   drivers/wdm/audio/drm/drmlist
@@ -12,9 +12,6 @@ NO LIBRARY   ?.lib                  base/fs/exfat
 NO LIBRARY   ?.lib                  base/hals/halarm
 NO LIBRARY   ?.lib                  drivers/raspi/bcmv3d
 NO LIBRARY   ?.lib                  drivers/wdm/audio/audstub
-NO LIBRARY   ?.lib                  ds/security/lib
-NO LIBRARY   ?.lib                  printscan/lib
-NO LIBRARY   ?.lib                  printscan/ui/shellext/lib
 NO LIBRARY   aclxlate.lib           admin/netui/acledit/xlate
 NO LIBRARY   msftrsrc.lib           inetcore/mshtml/src/dxt/msft/rsrc
 NO LIBRARY   winnet.lib             admin/netui/shellui/xlate
@@ -24,6 +21,7 @@ unresolved 1 dpwsockx.dll           multimedia/media/dplayx/dplay/wsock/daytona
 unresolved 1 drwtsn32.exe           sdktools/debuggers/drwatson
 unresolved 1 dsdmo.dll              multimedia/directx/dsound/dsdmo/daytona
 unresolved 1 exts.dll               sdktools/debuggers/exts/extsdll
+unresolved 1 ftp.exe                base/ntsetup/win95upg/tools/ftp
 unresolved 1 mimefilt.dll           inetsrv/iis/svcs/staxcore/ifilter/mimefilt
 unresolved 1 packager.exe           shell/ext/pack/packexe/base
 unresolved 1 savedump.exe           sdktools/debuggers/savedump
@@ -37,7 +35,6 @@ unresolved 2 diactfrm.dll           multimedia/directx/dinput/diconfig/daytona
 unresolved 2 dxtmsft.dll            inetcore/mshtml/src/dxt/msft/dll
 unresolved 2 msobweb.dll            base/ntsetup/oobe/msobweb
 unresolved 2 vga.sys                drivers/video/ms/vga/mini
-unresolved 24 audport.sys            drivers/wdm/audio/backpln/portcls/ports/audport
 unresolved 25 rasppp.dll             net/rras/ras/ppp/engine
 unresolved 29 ifmon.dll              net/rras/netsh/if
 unresolved 3 SCardDlg.dll           ds/security/services/smartcrd/controls/scarddlg
@@ -47,10 +44,7 @@ unresolved 33 cmutil.dll             net/rras/cm/cmutil
 unresolved 34 dhcpmon.dll            net/dhcp/netsh/dhcp
 unresolved 4 cmstp.exe              net/rras/cm/cmstp
 unresolved 4 msobcomm.dll           base/ntsetup/oobe/msobcomm
-unresolved 4 netui2.dll             admin/netui/common/src/dll3/dll2
-unresolved 4 ntlanman.dll           admin/netui/shell/bin
 unresolved 4 olepro32.dll           enduser/stuff/olepro32
-unresolved 5 mprui.dll              admin/netui/mprui/mpr
 unresolved 5 msobshel.dll           base/ntsetup/oobe/msobshel
 unresolved 5 raspti.sys             net/rras/ndis/raspti
 unresolved 55 miglibnt.dll           base/ntsetup/migdlls/src/miglib/dll
@@ -73,7 +67,6 @@ ok           ?.lib                  base/crtsup
 ok           ?.lib                  base/delayload
 ok           ?.lib                  base/fdi
 ok           ?.lib                  base/fs/rdr2/rdpdr/dll
-ok           ?.lib                  base/ntsetup/hwdb
 ok           ?.lib                  base/ntsetup/pidgen/lib/shortsig
 ok           ?.lib                  base/ntsetup/pixpsetup
 ok           ?.lib                  com/complus/catsrvps
@@ -90,7 +83,6 @@ ok           ?.lib                  com/complus/comsvcs
 ok           ?.lib                  com/complus/es
 ok           ?.lib                  com/complus/mfcsubs
 ok           ?.lib                  com/complus/util
-ok           ?.lib                  com/ole32/dcomss/lib/daytona
 ok           ?.lib                  drivers/sound/soundlib
 ok           ?.lib                  drivers/wdm/audio/drm/krm/lib
 ok           ?.lib                  ds/security/gina/winlogon
@@ -102,9 +94,7 @@ ok           ?.lib                  enduser/mfc42/mfc42
 ok           ?.lib                  enduser/mfc42/mfc42u
 ok           ?.lib                  enduser/mfc42/mfcs42
 ok           ?.lib                  enduser/mfc42/mfcs42u
-ok           ?.lib                  inetcore/mshtml/src/intl
 ok           ?.lib                  inetcore/permdlg
-ok           ?.lib                  inetcore/wininet/lib
 ok           ?.lib                  inetcore/xml/core/base
 ok           ?.lib                  inetcore/xml/core/com
 ok           ?.lib                  inetcore/xml/core/crt
@@ -112,7 +102,6 @@ ok           ?.lib                  inetcore/xml/core/io
 ok           ?.lib                  inetcore/xml/core/lang
 ok           ?.lib                  inetcore/xml/core/prfdata
 ok           ?.lib                  inetcore/xml/core/util
-ok           ?.lib                  inetcore/xml/debug
 ok           ?.lib                  inetcore/xml/debug/include
 ok           ?.lib                  inetcore/xml/http
 ok           ?.lib                  inetcore/xml/include
@@ -134,7 +123,6 @@ ok           ?.lib                  inetcore/xml/xql/query
 ok           ?.lib                  inetcore/xml/xtl/engine
 ok           ?.lib                  inetcore/xml/xtl/output
 ok           ?.lib                  inetcore/xml/xtl/script
-ok           ?.lib                  inetsrv/iis/svcs/infocomm/spud
 ok           ?.lib                  multimedia/directx/dplay/dnet/common
 ok           ?.lib                  multimedia/directx/dplay/dnet/core/daytona
 ok           ?.lib                  multimedia/directx/dplay/dnet/dnaddress/daytona
@@ -147,6 +135,14 @@ ok           ?.lib                  multimedia/directx/dplay/dnet/sp/serial/dayt
 ok           ?.lib                  multimedia/directx/dplay/dnet/sp/wsock/daytona
 ok           ?.lib                  multimedia/directx/dplay/dpnathlp/dpnhpast/daytona
 ok           ?.lib                  multimedia/directx/dplay/dvoice/codecs/dpvacm/daytona
+ok           ?.lib                  multimedia/directx/dplay/dvoice/codecs/dpvcplib
+ok           ?.lib                  multimedia/directx/dplay/dvoice/dpvxlib
+ok           ?.lib                  multimedia/directx/dplay/dvoice/dxvhelp/daytona
+ok           ?.lib                  multimedia/directx/dplay/dvoice/dxvoice/daytona
+ok           ?.lib                  multimedia/directx/dplay/dvoice/dxvt/daytona
+ok           ?.lib                  multimedia/directx/dplay/dvoice/dxvtlib/daytona
+ok           ?.lib                  multimedia/directx/dplay/dvoice/dxvutils
+ok           ?.lib                  multimedia/directx/dplay/dvoice/guids
 ok           ?.lib                  multimedia/directx/dxdiag/daytona
 ok           ?.lib                  multimedia/directx/dxg/d3dx8
 ok           ?.lib                  multimedia/directx/dxg/dd/ddraw/ddhel
@@ -158,27 +154,14 @@ ok           ?.lib                  net/ipsec/oakley
 ok           ?.lib                  net/sockets/libuemul
 ok           ?.lib                  net/sockets/sockutil
 ok           ?.lib                  net/sockets/winsock2/wsp/msafd
-ok           ?.lib                  public/ddk/lib
-ok           ?.lib                  public/internal/admin/lib
-ok           ?.lib                  public/internal/base/lib
-ok           ?.lib                  public/internal/com/lib
-ok           ?.lib                  public/internal/ds/lib
-ok           ?.lib                  public/internal/enduser/lib
-ok           ?.lib                  public/internal/inetcore/lib
-ok           ?.lib                  public/internal/inetsrv/lib
-ok           ?.lib                  public/internal/multimedia/lib
-ok           ?.lib                  public/internal/net/lib
-ok           ?.lib                  public/internal/printscan/lib
-ok           ?.lib                  public/internal/sdktools/lib
-ok           ?.lib                  public/internal/shell/lib
-ok           ?.lib                  public/internal/termsrv/lib
-ok           ?.lib                  public/internal/windows/lib
-ok           ?.lib                  public/sdk/lib
+ok           ?.lib                  sdktools/camset
+ok           ?.lib                  sdktools/camtest
 ok           ?.lib                  sdktools/cptest
 ok           ?.lib                  sdktools/ddtest
 ok           ?.lib                  sdktools/dsplay
 ok           ?.lib                  sdktools/glinfo
 ok           ?.lib                  sdktools/pixpcat
+ok           ?.lib                  sdktools/pixpvmt
 ok           ?.lib                  sdktools/sndtest
 ok           ?.lib                  sdktools/v3dinfo
 ok           ?.lib                  shell/ext/docpropv3
@@ -614,6 +597,7 @@ ok           cdfvwlc.dll            shell/ext/cdfview/resdll
 ok           cdmodem.dll            termsrv/cdmodem/src
 ok           cdosys.dll             enduser/stuff/cdosys
 ok           cdras.lib              termsrv/cdmodem/rastapi
+ok           cdrom.sys              drivers/storage/cdrom
 ok           cdutil.lib             inetcore/mshtml/src/core/cdutil
 ok           certcli.dll            ds/security/services/ca/certcli
 ok           certclib.lib           ds/security/services/ca/certclib
@@ -1004,7 +988,6 @@ ok           fsutil.exe             base/fs/ntfs/fu
 ok           fsysimp.lib            enduser/stuff/itircl/common/filesys
 ok           ftcomimp.lib           enduser/stuff/itircl/fts/common
 ok           ftdisk.sys             drivers/storage/newft
-ok           ftp.exe                base/ntsetup/win95upg/tools/ftp
 ok           ftp.lib                inetcore/wininet/ftp
 ok           ftpsapi2.dll           inetsrv/iis/svcs/ftp/client
 ok           ftpsv251.dll           inetsrv/iis/svcs/ftp/server51
@@ -1059,7 +1042,6 @@ ok           hidclass.sys           drivers/wdm/input/hidclass
 ok           hidparse.sys           drivers/wdm/input/hidparse
 ok           hidusb.sys             drivers/wdm/input/hidusb
 ok           hist.lib               shell/shdocvw/hist
-ok           hlink.dll              enduser/stuff/hlink
 ok           hmmapi.dll             shell/ext/hmmapi
 ok           hndlobj.lib            inetcore/winhttp/v5.1/handles
 ok           hndlobj.lib            inetcore/wininet/handles
@@ -1487,6 +1469,7 @@ ok           mprapi.dll             net/rras/dim/admindll
 ok           mprcommn.lib           net/rras/common/mprcommn
 ok           mprddm.dll             net/rras/ras/ddm
 ok           mprdim.dll             net/rras/dim/server
+ok           mprui.dll              admin/netui/mprui/mpr
 ok           mqlogmgr.dll           enduser/stuff/mqlogmgr
 ok           mrxdav.sys             base/fs/rdr2/rdbss/dav.mrx/webdav/kernel
 ok           mrxsmb.sys             base/fs/rdr2/rdbss/smb.mrx/daytona
@@ -1621,6 +1604,7 @@ ok           netslow.lib            admin/netui/common/src/mnet32/netslow
 ok           netstat.exe            net/tcpip/commands/netstat
 ok           netui0.dll             admin/netui/common/src/dll3/dll0
 ok           netui1.dll             admin/netui/common/src/dll3/dll1
+ok           netui2.dll             admin/netui/common/src/dll3/dll2
 ok           newdev.dll             base/pnp/newdev
 ok           nile2std.lib           inetcore/mshtml/src/dlay/nile2std
 ok           nlrepl.lib             ds/nlrepl
@@ -1644,6 +1628,7 @@ ok           ntdsbcli.dll           ds/ds/src/jetback/jetbcli
 ok           ntdsetup.dll           ds/ds/src/util/ntdsetup
 ok           ntevt.dll              admin/wmi/wbem/providers/nteventprovider/dll
 ok           ntfs.sys               base/fs/ntfs/mp
+ok           ntlanman.dll           admin/netui/shell/bin
 ok           ntlanui2.dll           shell/osshell/lmui/netobjs
 ok           ntlib.lib              base/fs/utils/ntlib/src/usa
 ok           ntlmkrnl.lib           ds/security/protocols/msv_sspi/kernel
@@ -1860,6 +1845,7 @@ ok           rdskcmn.lib            termsrv/remdsk/common
 ok           rec_mngr.lib           base/fs/rdr2/csc/record.mgr/daytona
 ok           recover.exe            base/fs/utils/recover/usa
 ok           recovery.lib           ds/ds/src/sam/lib/recovery
+ok           redbook.sys            drivers/storage/redbook
 ok           refcomm.lib            multimedia/directx/dxg/ref8/common/daytona
 ok           refdrv.lib             multimedia/directx/dxg/ref8/drv/daytona
 ok           refhop.lib             multimedia/directx/dxg/ref8/hop/daytona
@@ -2522,14 +2508,11 @@ com/rpc/locator/client                               rpcns4.dll
 com/rpc/locator/nsserver/src                         locator.exe
 com/winole/client                                    olecli32.dll
 com/winole/server                                    olesvr32.dll
-drivers/storage/cdrom                                cdrom.sys
 drivers/storage/ide/pciidex                          pciidex.sys
 drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd1    usbcamd.sys
 drivers/wdm/capture/mini/usbcamd/usbcamd/usbcamd2    usbcamd2.sys
 drivers/wdm/dvd/mini/toshiba                         tosdvd.sys
 ds/security/cryptoapi/pki/activex/xenroll            xenroll.dll
-ds/security/csps/cryptoflex/slbcsp                   slbcsp.dll
-ds/security/csps/cryptoflex/slbiop                   slbiop.dll
 ds/security/services/smartcrd/newssp/scardssp        scardssp.dll
 ds/security/services/smartcrd/server/scardsvr        scardsvr.exe
 inetcore/datacab/tdc                                 tdc.ocx

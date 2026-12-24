@@ -167,6 +167,13 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         grep -qi "^pixpvmt\.exe *=" $O/$f || sed -i "0,/^pixpahci\.inf *=.*/s//&\npixpvmt.exe = 1,,,,,,,2,0,0\r\npixphgnp.dll = 1,,,,,,,2,0,0\r\npixphgfs.sys = 1,,,,,,,4,0,0\r/" $O/$f
         grep -qi "^pixpvmt\.exe *=" $O/$f || { echo "   no line of pixpahci.inf in $f to put pixpvmt.exe after"; exit 1; }
     done
+    # (and the camera of that machine: the capture driver, drivers\pixpuvc, whose INF names the virtual camera of
+    # VMware alone, with Camera Settings and the capture test. Until 2026-12-24 these lines were in the layout of
+    # both ports and the 32-bit card listed a driver that was never built for it.)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^pixpuvc\.inf *=" $O/$f || sed -i "0,/^pixpvmt\.exe *=.*/s//&\ncamtest.exe  = 1,,,,,,,2,0,0\r\ncamset.exe   = 1,,,,,,,2,0,0\r\npixpuvc.inf  = 1,,,,,,,20,0,0\r\npixpuvc.sys  = 1,,,,,,,4,0,0\r/" $O/$f
+        grep -qi "^pixpuvc\.inf *=" $O/$f || { echo "   no line of pixpvmt.exe in $f to put pixpuvc.inf after"; exit 1; }
+    done
     # (and the sound card of that machine, the AC97 of an Intel ICH, with the WDM sample driver of the DDK,
     # drivers\ddk\wdmaudio\ac97\driver: wdma_a97.inf of drivers\inf\arm64, made of ac97smpl.inf of the sample.
     # The rest of the WDM audio stack has its lines in the layout of XP already.)

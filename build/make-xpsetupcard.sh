@@ -170,6 +170,12 @@ if [ -n "$WLANFW" ] && [ -d "$WLANFW" ]; then for f in "$WLANFW"/*; do cp "$f" $
 # the INFs of the devices of the Pi (drivers\inf: the computer, the processors, the SD host, the keyboard,
 # the mouse and the sound), which setup copies to the inf directory and installs the devices with
 cp $R/drivers/inf/*.inf $S/
+# the developer test root (sdk/driversign), which the layout names as pixpdev.cer and syssetup installs from the
+# source beside the test root of the port: without the file GUI setup stops at "Files Needed" (card 91, 2026-12-24;
+# tools/a64txt/mkdisk.sh has put it on the ARM64 card since the line came into the layout)
+if grep -qi "^pixpdev.cer " $O/xp/setup/layout.inf; then
+    cp $R/sdk/driversign/keys/pixp-dev-root.cer $S/pixpdev.cer || { echo "make-xpsetupcard: no sdk/driversign/keys/pixp-dev-root.cer"; exit 1; }
+fi
 # the product key of whoever builds the card, if they put one in pixp-build/productkey.txt (PRODUCTKEY_FILE=;
 # a file of their own, never in the repository, and never printed here): \arm\winnt.sif, which the setup
 # loader loads from where it was started, with [UserData] ProductKey and nothing that makes setup unattended.

@@ -22,9 +22,10 @@ while read -r c; do
     # of shell\lib had failed with LNK1104 and counted as built; logonui, taskmgr and sxs linked without them)
     if echo "$out" | grep -q "LIB FAIL\|LINK FAILED"; then
         echo "$c	FAIL	$(echo "$out" | grep -m1 "LIB FAIL\|LINK FAILED" | cut -c1-220)" >> "$LOG"
-    # (the name of an image in the case its sources give it, WINPY.IME; and a component of pass 0 alone, the
+    # (the name of an image in the case its sources give it, WINPY.IME; a component that makes a type library
+    # alone, mshtml.tlb of mshtml\src\f3\tlb; and a component of pass 0 alone, the
     # headers of an IDL directory, is built when its targets are made)
-    elif echo "$out" | grep -qi "^   wrote obj/xp/\(image\|lib\)/.*\.\(sys\|dll\|exe\|drv\|cpl\|ocx\|scr\|com\|ime\|ax\|tsp\|acm\|lib\)$\|^   made the targets of pass 0"; then
+    elif echo "$out" | grep -qi "^   wrote obj/xp/\(image\|lib\)/.*\.\(sys\|dll\|exe\|drv\|cpl\|ocx\|scr\|com\|ime\|ax\|tsp\|acm\|lib\|tlb\)$\|^   made the targets of pass 0"; then
         u=$(echo "$out" | grep -m1 "^   unresolved:" | wc -w); u=$(( u > 0 ? u - 1 : 0 ))
         echo "$c	OK	$u unresolved$(echo "$out" | grep -q "^>> .*(cached:" && echo " (cached)")" >> "$LOG"; ok=$((ok + 1))
     else

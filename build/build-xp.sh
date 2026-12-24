@@ -51,10 +51,16 @@ LOG=$W/obj/xp/build-xp.log
 export CJ=${CJ:-2}
 
 sync_tree() {
-    [ "$REPO" = "$W" ] && return 0
+    [ "$REPO" = "$W" ] && { gen_parser "$W"; return 0; }
     # (SETUP-GAPS.txt and BUILD-STATUS.txt are made in the build tree and copied here, never the other way:
     # until 2026-11-25 this copy put the list of a week before back over the one the card build had made)
     (cd "$REPO" && git ls-files -co --exclude-standard | grep -vx "SETUP-GAPS.txt\|BUILD-STATUS.txt" | rsync -a --files-from=- . "$W/")
+    gen_parser "$W"
+}
+# (the parser of DirectUI is generated on the host into obj/xp/gen; a tree whose obj was moved or cleared lost it
+# and the component then failed with "sources missing" while its old library went on being linked)
+gen_parser() {
+    [ -f "$1/obj/xp/gen/windows/advcore/duser/directui/engine/parser/parse.cpp" ] || (cd "$1/build" && bash make-xpduiparser.sh)
 }
 
 # The card just built against the last good one, pixp-build/xp-setup-sd.good.img.xz (a link to the card of the

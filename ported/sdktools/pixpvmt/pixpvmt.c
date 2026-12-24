@@ -33,6 +33,8 @@ Abstract:
                                 them (PATH: share/folder/...)
     pixpvmt hgfs get PATH FILE  copies a file of a shared folder to FILE
     pixpvmt hgfs name Z:        says what the system takes a drive to be connected to
+    pixpvmt info                tells the host the guest's name, address and system, and prints its answers
+    pixpvmt rpc TEXT            sends the host a command of the guest as it is, and prints the answer
     pixpvmt hgfs put FILE PATH  copies FILE into a shared folder
 
     The log is %SystemRoot%\pixpvmt.log. The port's own (GAPS.md).
@@ -40,6 +42,7 @@ Abstract:
 --*/
 
 #include <windows.h>
+#include <winsock.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -865,6 +868,114 @@ Return Value:
     return Answer;
 }
 
+static void
+GuestInformation(
+    BOOL Print
+    )
+
+/*++
+
+Routine Description:
+
+    Tells the host about the guest, as the tools of other systems do: its
+    name, its first address, what system it is and how long it has run.
+    The host shows these for the machine and gives the address to who asks
+    for it. Each is one command, "SetGuestInfo", with the number of the
+    item (1 the DNS name, 2 an address as text, 5 the full name of the
+    system, 6 its short name, 7 the uptime in hundredths of a second); the
+    address is also set as the variable guestinfo.ip.
+
+Arguments:
+
+    Print - TRUE to print each command and the host's answer (the "info"
+        command of this program); the service sends them in silence.
+
+--*/
+
+{
+    static const struct { int Item; const char *What; } Items[] = {
+        { 1, "name" }, { 2, "address" }, { 5, "system" }, { 6, "system id" }, { 7, "uptime" }
+    };
+
+    char Name[256];
+    char Address[64];
+    char Value[300];
+    char Text[400];
+    char Answer[128];
+    DWORD Size = sizeof(Name);
+    struct hostent *Host;
+    WSADATA Data;
+    BOOL Done;
+    int i;
+
+    Name[0] = 0;
+    Address[0] = 0;
+    GetComputerName(Name, &Size);
+    if (WSAStartup(MAKEWORD(1, 1), &Data) == 0) {
+        char Full[256];
+
+        if (gethostname(Full, sizeof(Full)) == 0) {
+            Host = gethostbyname(Full);
+            if (Host != NULL && Host->h_addrtype == AF_INET) {
+                for (i = 0; Host->h_addr_list[i] != NULL; i++) {
+                    struct in_addr In;
+
+                    memcpy(&In, Host->h_addr_list[i], sizeof(In));
+                    if ((ntohl(In.s_addr) >> 24) != 127) {
+                        strncpy(Address, inet_ntoa(In), sizeof(Address) - 1);
+                        Address[sizeof(Address) - 1] = 0;
+                        break;
+                    }
+                }
+            }
+        }
+
+        WSACleanup();
+    }
+
+    for (i = 0; i < (int)(sizeof(Items) / sizeof(Items[0])); i++) {
+        switch (Items[i].Item) {
+        case 1:
+            strcpy(Value, Name);
+            break;
+
+        case 2:
+            strcpy(Value, Address);
+            break;
+
+        case 5:
+            strcpy(Value, "Windows XP Professional (PiXP, ARM64)");
+            break;
+
+        case 6:
+            strcpy(Value, "winXPPro-64");
+            break;
+
+        default:
+            sprintf(Value, "%lu", GetTickCount() / 10);
+            break;
+        }
+
+        if (Value[0] == 0) {
+            continue;
+        }
+
+        sprintf(Text, "SetGuestInfo  %d %s", Items[i].Item, Value);
+        Done = HostCommand(Text, Answer, sizeof(Answer));
+        if (Print) {
+            printf("info: %s: \"%s\" -> %s (%s)\n", Items[i].What, Text, Done ? "taken" : "refused", Answer);
+        }
+    }
+
+    if (Address[0] != 0) {
+        sprintf(Text, "info-set guestinfo.ip %s", Address);
+        Done = HostCommand(Text, Answer, sizeof(Answer));
+        if (Print) {
+            printf("info: \"%s\" -> %s (%s)\n", Text, Done ? "taken" : "refused", Answer);
+        }
+    }
+}
+
 static BOOL
 Probe(
     void
@@ -955,6 +1066,7 @@ Routine Description:
         if (GetTickCount() - LastClock > 30000) {
             LastClock = GetTickCount();
             SetClock();
+            GuestInformation(FALSE);
         }
     }
 
@@ -1414,6 +1526,37 @@ main(
     if (Count > 1 && _stricmp(Arguments[1], "probe") == 0) {
         Foreground = TRUE;
         printf("pixpvmt: %s\n", Probe() ? "a VMware machine" : "not a VMware machine");
+        return 0;
+    }
+
+    if (Count > 1 && _stricmp(Arguments[1], "info") == 0) {
+        Foreground = TRUE;
+        InitializeCriticalSection(&CallLock);
+        GuestInformation(TRUE);
+        return 0;
+    }
+
+    if (Count > 2 && _stricmp(Arguments[1], "rpc") == 0) {
+        char Text[1024];
+        char Answer[1024];
+        int i;
+
+        //
+        // A command of the guest sent to the host as it is, and the host's answer.
+        //
+
+        Foreground = TRUE;
+        InitializeCriticalSection(&CallLock);
+        Text[0] = 0;
+        for (i = 2; i < Count && strlen(Text) + strlen(Arguments[i]) + 2 < sizeof(Text); i++) {
+            if (i > 2) {
+                strcat(Text, " ");
+            }
+
+            strcat(Text, Arguments[i]);
+        }
+
+        printf("rpc: \"%s\" -> %s (%s)\n", Text, HostCommand(Text, Answer, sizeof(Answer)) ? "taken" : "refused", Answer);
         return 0;
     }
 

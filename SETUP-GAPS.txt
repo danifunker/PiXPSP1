@@ -1,6 +1,6 @@
 # The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks
 # them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.
-# 444 files
+# 438 files
 aaaamon.dll              net/rras/netsh/aaaa
 acelpdec.ax              
 acgenral.dll             windows/appcompat/shims/general windows/appcompat/shims/general/whistler windows/appcompat/shims/general/win2k
@@ -33,7 +33,6 @@ atmuni.sys
 blackbox.dll             
 bootcfg.exe              admin/cmdline/bootini
 ccfgnt.dll               net/rras/cm/ccfgnt
-cdrom.sys                drivers/storage/cdrom
 cewmdm.dll               
 ciadmin.dll              inetsrv/query/admin
 cidaemon.exe             inetsrv/query/daemon
@@ -95,9 +94,6 @@ dplaysvr.exe             multimedia/directx/dplay/dplay/dplaysvr multimedia/dire
 dplayx.dll               multimedia/media/dplayx/dplay/dplay multimedia/media/dplayx/dplay/dplay/daytona
 dpmodemx.dll             multimedia/directx/dplay/dplay/serial multimedia/directx/dplay/dplay/serial/win9x multimedia/directx/dplay/dplay/serial/daytona multimedia/media/dplayx/dplay/serial multimedia/media/dplayx/dplay/serial/daytona
 dpserial.dll             multimedia/media/dplay/serial
-dpvacm.dll               
-dpvoice.dll              
-dpvsetup.exe             
 dpvvox.dll               
 dpwsock.dll              multimedia/media/dplay/dpwsock
 dpwsockx.dll             multimedia/media/dplayx/dplay/wsock multimedia/media/dplayx/dplay/wsock/daytona
@@ -343,8 +339,6 @@ shdoclc.dll
 simpdata.tlb             
 sl_anet.acm              
 slayerxp.dll             windows/appcompat/slayerui/whistler
-slbcsp.dll               ds/security/csps/cryptoflex/slbcsp
-slbiop.dll               ds/security/csps/cryptoflex/slbiop
 sp1.cab                  
 spnike.dll               
 spra0401.dll             

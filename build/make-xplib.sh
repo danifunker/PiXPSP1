@@ -503,10 +503,11 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     # the public tree it names, lib\\$(TARGET_DIRECTORY), which the tree has for its own machines only; a
     # type library is the same for every 32-bit one, so that of i386: rdshost.tlb and msxml.tlb, which
     # HelpServiceTypeLib.idl of pchealth imports)
-    # (for a 64-bit machine that of ia64, and also when the machine has a library directory of its own: the
-    # build writes some type libraries there, danim.tlb, and the directory then lacks the rest)
+    # (for a 64-bit machine that of ia64; and also when the machine has a library directory of its own: the
+    # build writes some type libraries there, danim.tlb, and the directory then lacks the rest. Until 2026-12-24
+    # a 32-bit machine with such a directory got no other, and HelpServiceTypeLib.idl failed at IXMLDOMNode)
     TLBA=i386; [ "$A" != arm64 ] || TLBA=ia64
-    for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; { [ -d "$i" ] && [ "$A" != arm64 ]; } || [ ! -d "${i%/$A}/$TLBA" ] || case " $MI " in *" -I${i%/$A}/$TLBA "*) ;; *) MI="$MI -I${i%/$A}/$TLBA" ;; esac ;; esac; done
+    for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; [ ! -d "${i%/$A}/$TLBA" ] || case " $MI " in *" -I${i%/$A}/$TLBA "*) ;; *) MI="$MI -I${i%/$A}/$TLBA" ;; esac ;; esac; done
     # (and the type library, where it writes one, in MIDL_TLBDIR, as makefile.def has it (/tlb): where the
     # importlib of another interface of the project finds it, safrdm.tlb of pchealth in helpctr\\target)
     TLBO=; [ -n "$tlb" ] || [ -z "$(macro MIDL_TLBDIR | tr -d " ")" ] || { TLBO="-tlb $(pdir MIDL_TLBDIR .)/$b.tlb"; mkdir -p $(pdir MIDL_TLBDIR .); }
