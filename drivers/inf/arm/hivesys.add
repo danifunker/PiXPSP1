@@ -1,0 +1,4 @@
+; Lines of [AddReg] of HIVESYS.INF for the 32-bit ARM port (build/make-xptxtsetup.sh, as hivesft.add).
+; After a bug check the system stays on its screen and does not restart by itself (XP's default restarts,
+; and the stop is then seen by nobody: the owner of the port wants to see it, 2026-12-23).
+HKLM,"SYSTEM\CurrentControlSet\Control\CrashControl","AutoReboot",0x00010001,0

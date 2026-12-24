@@ -273,13 +273,15 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     filt $T/wbemx86.tmp2 $W6/wbemx86.inf @
     chmod -R a+rwX $W6; chmod a+w $O/syssetup.inf
 fi
-if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+AD=arm; [ "${PIXP_ARCH:-arm}" != arm64 ] || AD=arm64
+if [ -f /work/RASPI/drivers/inf/$AD/hivesys.add ]; then
+    # (the 32-bit port has such lists too since 2026-12-24, drivers\inf\arm: what the ARM64 port got there first)
     # (the base drivers of the ARM64 port in the registry of a new system: drivers\inf\arm64\hivesys.add and
     # hivesft.add, lines of [AddReg] of the two hive INFs. The Pi sound driver
     # keeps names of its own in Drivers32: the lines of hivesft.inx that give it wave, midi, aux and mixer,
     # which the WDM audio system takes on this port, go)
     for h in hivesys hivesft; do
-        grep -v "^;" /work/RASPI/drivers/inf/arm64/$h.add | grep -v "^ *$" | sed "s/\r*$/\r/" > $T/$h.add
+        grep -v "^;" /work/RASPI/drivers/inf/$AD/$h.add | grep -v "^ *$" | sed "s/\r*$/\r/" > $T/$h.add
         if [ $h = hivesys ]; then
             # (at the end of its last [AddReg], before [Strings]: a line of the INF itself would undo one of
             # these that came before it: the PCI bus driver is disabled further down, and the system then
@@ -293,7 +295,7 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         fi
         [ "$(grep -c -F -f <(tr -d "\r" < $T/$h.add) $O/$h.inf)" -ge "$(wc -l < $T/$h.add)" ] || { echo "   $h.add not put into $h.inf"; exit 1; }
     done
-    sed -i -e "/Drivers32\",\"\(wave\|midi\|aux\|mixer\)\",0x00000002,\"bcmsnd32\.dll\"/d" $O/hivesft.inf
+    [ $AD != arm64 ] || sed -i -e "/Drivers32\",\"\(wave\|midi\|aux\|mixer\)\",0x00000002,\"bcmsnd32\.dll\"/d" $O/hivesft.inf
 fi
 # ie.inf, the INF of Internet Explorer that GUI setup installs ([Infs.Always]), as makefile.inc makes it: the INX
 # through the C preprocessor (NT5), the strings of the language, by product then platform, then the version
