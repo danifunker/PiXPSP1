@@ -34,12 +34,15 @@ Abstract:
 
     One size and one rate: those the camera has first.
 
-    The strength of the colours can be set: the value Saturation of the
-    driver's Parameters key, in percent (100 leaves them as the camera
-    gives them), read each time a stream starts. (VMware Fusion shows the
-    guest's screen on a wide-gamut display of a Mac without colour
-    management, which makes skin and walls pinker than the Mac's own
-    picture of the same camera.)
+    The picture can be adjusted: the strength of the colours (Saturation,
+    percent: 100 leaves them as the camera gives them), the brightness (-100
+    to 100, added to the brightness of each pixel) and the contrast
+    (percent). They are the standard properties of a video capture device
+    (the property set of the video processing amplifier), which a program
+    sets while the camera runs, and are kept as values of the driver's
+    Parameters key. (VMware Fusion shows the guest's screen on a wide-gamut
+    display of a Mac without colour management, which makes skin and walls
+    pinker than the Mac's own picture of the same camera.)
 
     What the driver did last is kept as values of its service key (the
     status of each step of the start of a stream, the pictures received and
@@ -55,6 +58,18 @@ Environment:
 #include <ksmedia.h>
 #include <usbdi.h>
 #include <usbdlib.h>
+
+//
+// Of ntddk.h, which the headers above do not include (they are on wdm.h).
+//
+
+NTSYSAPI
+NTSTATUS
+NTAPI
+RtlCreateRegistryKey(
+    IN ULONG RelativeTo,
+    IN PWSTR Path
+    );
 
 #define UVC_TAG                 'cvuP'
 
@@ -147,7 +162,11 @@ typedef struct _UVC_DEVICE {
     ULONGLONG Pictures;
     ULONGLONG Dropped;
     ULONG Packets;
+    LONG Saturation;
+    LONG Brightness;
+    LONG Contrast;
     UCHAR Chroma[256];
+    UCHAR Luma[256];
     ULONG ReadsAsked;
     ULONG ReadsGiven;
     ULONG StateHighest;
@@ -165,6 +184,7 @@ static const GUID UvcTypeVideo = { STATIC_KSDATAFORMAT_TYPE_VIDEO };
 static const GUID UvcPinCapture = { STATIC_PINNAME_VIDEO_CAPTURE };
 static const GUID UvcSetConnection = { STATIC_KSPROPSETID_Connection };
 static const GUID UvcSetDropped = { STATIC_PROPSETID_VIDCAP_DROPPEDFRAMES };
+static const GUID UvcSetProcAmp = { STATIC_PROPSETID_VIDCAP_VIDEOPROCAMP };
 
 //
 // The categories the device is registered in (the stream class makes its
@@ -204,6 +224,25 @@ DEFINE_KSPROPERTY_TABLE(UvcDroppedProperties)
                            sizeof(KSPROPERTY_DROPPEDFRAMES_CURRENT_S), FALSE, NULL, 0, NULL, NULL, 0)
 };
 
+//
+// The properties of the device: the adjustments of its picture.
+//
+
+DEFINE_KSPROPERTY_TABLE(UvcProcAmpProperties)
+{
+    DEFINE_KSPROPERTY_ITEM(KSPROPERTY_VIDEOPROCAMP_BRIGHTNESS, TRUE, sizeof(KSPROPERTY_VIDEOPROCAMP_S),
+                           sizeof(KSPROPERTY_VIDEOPROCAMP_S), TRUE, NULL, 0, NULL, NULL, 0),
+    DEFINE_KSPROPERTY_ITEM(KSPROPERTY_VIDEOPROCAMP_CONTRAST, TRUE, sizeof(KSPROPERTY_VIDEOPROCAMP_S),
+                           sizeof(KSPROPERTY_VIDEOPROCAMP_S), TRUE, NULL, 0, NULL, NULL, 0),
+    DEFINE_KSPROPERTY_ITEM(KSPROPERTY_VIDEOPROCAMP_SATURATION, TRUE, sizeof(KSPROPERTY_VIDEOPROCAMP_S),
+                           sizeof(KSPROPERTY_VIDEOPROCAMP_S), TRUE, NULL, 0, NULL, NULL, 0)
+};
+
+DEFINE_KSPROPERTY_SET_TABLE(UvcDeviceProperties)
+{
+    DEFINE_KSPROPERTY_SET(&UvcSetProcAmp, SIZEOF_ARRAY(UvcProcAmpProperties), UvcProcAmpProperties, 0, NULL)
+};
+
 DEFINE_KSPROPERTY_SET_TABLE(UvcStreamProperties)
 {
     DEFINE_KSPROPERTY_SET(&UvcSetConnection, SIZEOF_ARRAY(UvcConnectionProperties), UvcConnectionProperties, 0, NULL),
@@ -219,6 +258,103 @@ UvcNote(
     if (KeGetCurrentIrql() == PASSIVE_LEVEL) {
         RtlWriteRegistryValue(RTL_REGISTRY_SERVICES, L"pixpuvc", Name, REG_DWORD, &Value, sizeof(ULONG));
     }
+}
+
+static VOID
+UvcTables(
+    PUVC_DEVICE Device
+    )
+
+/*++
+
+Routine Description:
+
+    Makes the tables the pictures are adjusted by, of the three settings:
+    each colour value keeps so many percent of its distance from the middle
+    (grey); each brightness value so many percent of its distance from the
+    middle, and the brightness is added. A picture being converted while
+    they change has some of each.
+
+--*/
+
+{
+    ULONG Index;
+    LONG Value;
+
+    if (Device->Saturation < 0) {
+        Device->Saturation = 0;
+
+    } else if (Device->Saturation > 200) {
+        Device->Saturation = 200;
+    }
+
+    if (Device->Contrast < 0) {
+        Device->Contrast = 0;
+
+    } else if (Device->Contrast > 200) {
+        Device->Contrast = 200;
+    }
+
+    if (Device->Brightness < -100) {
+        Device->Brightness = -100;
+
+    } else if (Device->Brightness > 100) {
+        Device->Brightness = 100;
+    }
+
+    for (Index = 0; Index < 256; Index += 1) {
+        Value = 128 + ((LONG)Index - 128) * Device->Saturation / 100;
+        Device->Chroma[Index] = (UCHAR)(Value < 0 ? 0 : Value > 255 ? 255 : Value);
+        Value = 128 + ((LONG)Index - 128) * Device->Contrast / 100 + Device->Brightness;
+        Device->Luma[Index] = (UCHAR)(Value < 0 ? 0 : Value > 255 ? 255 : Value);
+    }
+}
+
+static VOID
+UvcSettings(
+    PUVC_DEVICE Device,
+    BOOLEAN Write
+    )
+
+/*++
+
+Routine Description:
+
+    Reads the settings of the picture from the driver's Parameters key, or
+    writes them there. At passive level.
+
+--*/
+
+{
+    RTL_QUERY_REGISTRY_TABLE Query[4];
+    ULONG Value;
+
+    if (Write) {
+        RtlCreateRegistryKey(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters");
+        Value = (ULONG)Device->Saturation;
+        RtlWriteRegistryValue(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters", L"Saturation", REG_DWORD, &Value, sizeof(ULONG));
+        Value = (ULONG)Device->Brightness;
+        RtlWriteRegistryValue(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters", L"Brightness", REG_DWORD, &Value, sizeof(ULONG));
+        Value = (ULONG)Device->Contrast;
+        RtlWriteRegistryValue(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters", L"Contrast", REG_DWORD, &Value, sizeof(ULONG));
+        return;
+    }
+
+    Device->Saturation = 100;
+    Device->Brightness = 0;
+    Device->Contrast = 100;
+    RtlZeroMemory(Query, sizeof(Query));
+    Query[0].Flags = RTL_QUERY_REGISTRY_DIRECT;
+    Query[0].Name = L"Saturation";
+    Query[0].EntryContext = &Device->Saturation;
+    Query[1].Flags = RTL_QUERY_REGISTRY_DIRECT;
+    Query[1].Name = L"Brightness";
+    Query[1].EntryContext = &Device->Brightness;
+    Query[2].Flags = RTL_QUERY_REGISTRY_DIRECT;
+    Query[2].Name = L"Contrast";
+    Query[2].EntryContext = &Device->Contrast;
+    RtlQueryRegistryValues(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters", Query, NULL, NULL);
+    UvcTables(Device);
 }
 
 //
@@ -574,7 +710,7 @@ Routine Description:
 
     if (Device->Source == UVC_SOURCE_YUY2) {
         for (Row = 0; Row < Device->ImageSize; Row += 2) {
-            To[Row] = Y[Row];
+            To[Row] = Device->Luma[Y[Row]];
             To[Row + 1] = Device->Chroma[Y[Row + 1]];
         }
 
@@ -584,9 +720,9 @@ Routine Description:
     for (Row = 0; Row < Device->Height; Row += 1) {
         Colour = Device->Frame + Device->Width * Device->Height + (Row / 2) * Device->Width;
         for (Column = 0; Column < Device->Width; Column += 2) {
-            To[0] = Y[0];
+            To[0] = Device->Luma[Y[0]];
             To[1] = Device->Chroma[Colour[0]];
-            To[2] = Y[1];
+            To[2] = Device->Luma[Y[1]];
             To[3] = Device->Chroma[Colour[1]];
             To += 4;
             Y += 2;
@@ -865,37 +1001,21 @@ Routine Description:
 
 {
     UCHAR Block[UVC_CONTROL_SIZE + 8];
-    RTL_QUERY_REGISTRY_TABLE Query[2];
     PUVC_TRANSFER Transfer;
-    ULONG Saturation = 100;
     NTSTATUS Status;
     ULONG Index;
-    LONG Value;
 
     if (Device->Streaming) {
         return STATUS_SUCCESS;
     }
 
     //
-    // The strength of the colours: each colour value keeps so many percent of its distance from
-    // the middle (grey).
+    // The settings of the picture as the registry has them now (a value put there by hand counts
+    // from the next start of a stream).
     //
 
-    RtlZeroMemory(Query, sizeof(Query));
-    Query[0].Flags = RTL_QUERY_REGISTRY_DIRECT;
-    Query[0].Name = L"Saturation";
-    Query[0].EntryContext = &Saturation;
-    RtlQueryRegistryValues(RTL_REGISTRY_SERVICES, L"pixpuvc\\Parameters", Query, NULL, NULL);
-    if (Saturation > 200) {
-        Saturation = 200;
-    }
-
-    for (Index = 0; Index < 256; Index += 1) {
-        Value = 128 + ((LONG)Index - 128) * (LONG)Saturation / 100;
-        Device->Chroma[Index] = (UCHAR)(Value < 0 ? 0 : Value > 255 ? 255 : Value);
-    }
-
-    UvcNote(L"SaturationUsed", Saturation);
+    UvcSettings(Device, FALSE);
+    UvcNote(L"SaturationUsed", (ULONG)Device->Saturation);
 
     RtlZeroMemory(Block, sizeof(Block));
     Block[0] = 1;                               // the interval is what is to be kept
@@ -1301,6 +1421,7 @@ Routine Description:
 
     ExFreePool(Configuration);
     if (NT_SUCCESS(Status)) {
+        UvcSettings(Device, FALSE);
         UvcMakeRange(Device);
         Information->StreamDescriptorSize = sizeof(HW_STREAM_HEADER) + sizeof(HW_STREAM_INFORMATION);
     }
@@ -1321,6 +1442,8 @@ UvcStreamInfo(
     Header->NumberOfStreams = 1;
     Header->SizeOfHwStreamInformation = sizeof(HW_STREAM_INFORMATION);
     Header->Topology = &UvcTopology;
+    Header->NumDevPropArrayEntries = SIZEOF_ARRAY(UvcDeviceProperties);
+    Header->DevicePropertiesArray = (PKSPROPERTY_SET)UvcDeviceProperties;
     RtlZeroMemory(Information, sizeof(HW_STREAM_INFORMATION));
     Information->NumberOfPossibleInstances = 1;
     Information->DataFlow = KSPIN_DATAFLOW_OUT;
@@ -1384,6 +1507,54 @@ Routine Description:
     Srb->ActualBytesTransferred = Size;
 }
 
+static VOID
+UvcDeviceProperty(
+    PHW_STREAM_REQUEST_BLOCK Srb,
+    BOOLEAN Set
+    )
+
+/*++
+
+Routine Description:
+
+    A setting of the picture is read or set; one that is set counts at
+    once, and is kept in the registry.
+
+--*/
+
+{
+    PUVC_DEVICE Device = Srb->HwDeviceExtension;
+    PSTREAM_PROPERTY_DESCRIPTOR Property = Srb->CommandData.PropertyInfo;
+    PKSPROPERTY_VIDEOPROCAMP_S Value = Property->PropertyInfo;
+    PLONG Setting;
+
+    if (!IsEqualGUID(&UvcSetProcAmp, &Property->Property->Set)) {
+        Srb->Status = STATUS_NOT_IMPLEMENTED;
+        return;
+    }
+
+    switch (Property->Property->Id) {
+    case KSPROPERTY_VIDEOPROCAMP_BRIGHTNESS: Setting = &Device->Brightness; break;
+    case KSPROPERTY_VIDEOPROCAMP_CONTRAST: Setting = &Device->Contrast; break;
+    case KSPROPERTY_VIDEOPROCAMP_SATURATION: Setting = &Device->Saturation; break;
+    default:
+        Srb->Status = STATUS_NOT_IMPLEMENTED;
+        return;
+    }
+
+    if (Set) {
+        *Setting = Value->Value;
+        UvcTables(Device);
+        UvcSettings(Device, TRUE);
+
+    } else {
+        Value->Value = *Setting;
+        Value->Flags = KSPROPERTY_VIDEOPROCAMP_FLAGS_MANUAL;
+        Value->Capabilities = KSPROPERTY_VIDEOPROCAMP_FLAGS_MANUAL;
+        Srb->ActualBytesTransferred = sizeof(KSPROPERTY_VIDEOPROCAMP_S);
+    }
+}
+
 static VOID STREAMAPI
 UvcReceivePacket(
     PHW_STREAM_REQUEST_BLOCK Srb
@@ -1407,6 +1578,14 @@ UvcReceivePacket(
 
     case SRB_GET_DATA_INTERSECTION:
         UvcIntersect(Srb);
+        break;
+
+    case SRB_GET_DEVICE_PROPERTY:
+        UvcDeviceProperty(Srb, FALSE);
+        break;
+
+    case SRB_SET_DEVICE_PROPERTY:
+        UvcDeviceProperty(Srb, TRUE);
         break;
 
     case SRB_OPEN_STREAM:

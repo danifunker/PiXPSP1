@@ -1,0 +1,12 @@
+#include <windows.h>
+#include <ntverp.h>
+
+1 ICON "camset.ico"
+
+#define VER_FILETYPE                VFT_APP
+#define VER_FILESUBTYPE             VFT2_UNKNOWN
+#define VER_FILEDESCRIPTION_STR     "Camera Settings"
+#define VER_INTERNALNAME_STR        "camset.exe"
+#define VER_ORIGINALFILENAME_STR    "camset.exe"
+
+#include "common.ver"

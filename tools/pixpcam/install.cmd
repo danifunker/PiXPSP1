@@ -2,7 +2,8 @@
 rem PiXP camera update for ARM64: the video capture driver for a USB video class camera (the virtual camera of
 rem VMware Fusion) and the USB driver that can carry its stream. Run as Administrator from where the files
 rem are, a CD included: they are copied to the hard disk and installed from there. Then restart (the USB
-rem driver is replaced at the restart), and run  %SystemDrive%\pixpcam\camtest.exe  for a picture.
+rem driver is replaced at the restart), and open Camera Settings from the Start menu: the picture, with
+rem sliders for its colours, brightness and contrast.
 setlocal
 set P=%SystemDrive%\pixpcam
 set LOG=%SystemDrive%\pixpcam-install.log
@@ -33,8 +34,13 @@ echo Installing the camera driver...
 echo devcon update: %errorlevel% >> "%LOG%"
 "%P%\devcon.exe" status "USB\VID_0E0F&PID_000B" >> "%LOG%" 2>&1
 
+echo Installing Camera Settings...
+copy /y "%P%\camset.exe" "%S32%\camset.exe" >> "%LOG%" 2>&1
+if exist "%ALLUSERSPROFILE%\Start Menu\Camera Color.lnk" del "%ALLUSERSPROFILE%\Start Menu\Camera Color.lnk" >> "%LOG%" 2>&1
+cscript //nologo "%P%\shortcut.vbs" >> "%LOG%" 2>&1
+
 echo.
-echo Done. Restart the computer, then run %P%\camtest.exe
+echo Done. Restart the computer, then open Camera Settings from the Start menu (All Programs).
 echo The log is %LOG%
 
 :end

@@ -99,3 +99,21 @@ HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_
 
 ; --- a 64-bit system (the lines HIVESYS.INX has for its 64-bit platforms) ---
 HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\KnownDLLs","DllDirectory32",0x00020000,"%SystemRoot%\SysWow64"
+; The shared folders of a VMware host as a drive (drivers\pixphgfs): a file system driver started with the
+; system; on any other machine it stays without a device. And the guest service for such a machine
+; (pixpvmt.exe: the screen follows the window, the host's clock, clipboard text, shut down from the host's
+; menu), which ends at once on any other machine.
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Type",0x00010001,2
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Start",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ErrorControl",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ImagePath",0x00020000,"system32\drivers\pixphgfs.sys"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","DisplayName",0x00000000,"PiXP Shared Folders"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Type",0x00010001,0x110
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Start",0x00010001,2
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ErrorControl",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ImagePath",0x00020000,"%SystemRoot%\system32\pixpvmt.exe"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ObjectName",0x00000000,"LocalSystem"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","DisplayName",0x00000000,"PiXP guest service for VMware"
+; After a bug check the system stays on its screen and does not restart by itself (XP's default restarts,
+; and the stop is then seen by nobody: the owner of the port wants to see it, 2026-12-23).
+HKLM,"SYSTEM\CurrentControlSet\Control\CrashControl","AutoReboot",0x00010001,0

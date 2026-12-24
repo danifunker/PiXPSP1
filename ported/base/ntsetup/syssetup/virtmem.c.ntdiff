@@ -1,0 +1,11 @@
+#ntdiff nt/base/ntsetup/syssetup/virtmem.c
+#sha256 6db4a4a618cd2d702643e2a729d2657a369bc63a7236499053e9a70034bd5dde
+#crlf
+=1 1 55
++                                { L"AutoReboot"      ,&Zero,sizeof(DWORD),REG_DWORD }};
++
++//
++// (AutoReboot: off on this port. A system that restarts by itself after a bug check shows the
++// stop to nobody, and the owner of the port wants to see it.)
++//
+=1 57 956

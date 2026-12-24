@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The camera update for an installed ARM64 system: the video capture driver for a USB video class camera
 # (drivers/pixpuvc, with its INF), the USB driver with isochronous transfers of a high-speed camera
-# (bcmusb.sys), camtest.exe (shows the picture for some seconds), a catalog signed with the port's key
+# (bcmusb.sys), camset.exe (Camera Settings: the picture with sliders; a Start menu entry), camtest.exe, a catalog signed with the port's key
 # (sign/), devcon.exe and pixpcat.exe of the build, and install.cmd beside this script.
 #
 # Usage:  tools/pixpcam/make.sh [OUTDIR]      # default: <build>/pi-update/pixpcam, pixpcam.zip and .iso beside it
@@ -22,7 +22,8 @@ for f in pixpuvc bcmusb; do
     cp "$T/xp/image/$f.sys" "$U/$f.sys"
 done
 sed -e 's/\r$//' -e 's/$/\r/' "$HERE/pixpuvc.inf" > "$U/pixpuvc.inf"
-cp "$T/xp/image/devcon.exe" "$T/xp/image/pixpcat.exe" "$T/xp/image/camtest.exe" "$U/"
+cp "$T/xp/image/devcon.exe" "$T/xp/image/pixpcat.exe" "$T/xp/image/camtest.exe" "$T/xp/image/camset.exe" "$U/"
+sed -e 's/\r$//' -e 's/$/\r/' "$HERE/shortcut.vbs" > "$U/shortcut.vbs"
 # The files of ks.inf the driver's INF asks for (Needs=KS.Registration, Stream.Registration): beside the INF,
 # in the directory of the platform (tools/piaudio/make.sh says why).
 for f in ks.sys ksproxy.ax ksuser.dll stream.sys; do cp "$T/xp/image/$f" "$U/arm64/$f"; done

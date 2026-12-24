@@ -2021,9 +2021,9 @@ HgUnload(
 {
     UNICODE_STRING Link;
 
-    RtlInitUnicodeString(&Link, HgLinkName);
-    IoDeleteSymbolicLink(&Link);
     if (HgDevice != NULL) {
+        RtlInitUnicodeString(&Link, HgLinkName);
+        IoDeleteSymbolicLink(&Link);
         IoDeleteDevice(HgDevice);
     }
 }
@@ -2055,7 +2055,14 @@ DriverEntry(
     Registers[5] = 0;
     ((HG_CALL)(ULONG_PTR)HgCallCode)(Registers);
     if ((ULONG)Registers[1] != VMW_MAGIC) {
-        return STATUS_DEVICE_DOES_NOT_EXIST;
+
+        //
+        // (Loaded and idle, without a device: a driver of every installation that failed to start
+        // would be named in the event log at each start of a machine that is not VMware's.)
+        //
+
+        DriverObject->DriverUnload = HgUnload;
+        return STATUS_SUCCESS;
     }
 
     Path = ExAllocatePoolWithTag(PagedPool, RegistryPath->Length + 32 * sizeof(WCHAR), HG_TAG);

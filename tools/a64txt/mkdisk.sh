@@ -99,7 +99,7 @@ else
     echo "a64txt: not in the source: the wireless firmware (WLANFW=)"
 fi
 # (and drivers built since the source of the kernel test was made)
-for f in pixpnvme.sys pixpahci.sys pixphda.sys usbuhci.sys e100bex.sys pixpe1k.sys hccoin.dll bcmusb.sys bcmemmc.sys xpsp1res.dll mpgcodec.ax spcmdcon.sys ssflwbox.scr; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
+for f in pixpnvme.sys pixpahci.sys pixphda.sys pixpuvc.sys pixphgfs.sys pixpvmt.exe camtest.exe camset.exe usbuhci.sys e100bex.sys pixpe1k.sys hccoin.dll bcmusb.sys bcmemmc.sys xpsp1res.dll mpgcodec.ax spcmdcon.sys ssflwbox.scr; do [ ! -f "$I/$f" ] || put "$I/$f" $f; done
 mkdir -p "$S/system32"
 put "$I/usetup.exe" system32/smss.exe
 put "$I/ntdll.dll" system32/ntdll.dll

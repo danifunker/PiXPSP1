@@ -1,0 +1,59 @@
+; pixpuvc.inf: the video capture driver for a USB video class camera (drivers\pixpuvc, pixpuvc.sys), a
+; minidriver of the stream class: the virtual camera of VMware Fusion ("VMware Virtual USB Video Device").
+; XP has no driver for cameras of the class. The card form: text setup copies the file (tools\pixpcam has
+; the package form). The device appears to DirectShow as a video capture device.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Image
+ClassGuid={6bdd1fc6-810f-11d0-bec7-08002be2092f}
+Provider=%Provider%
+DriverVer=12/23/2026,5.1.2600.1108
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%Maker%=Maker
+
+[Maker]
+%uvc.DeviceDesc% = pixpuvc, USB\VID_0E0F&PID_000B
+
+[pixpuvc.NT]
+Include=ks.inf
+Needs=KS.Registration,Stream.Registration
+AddReg=pixpuvc.AddReg
+
+[pixpuvc.AddReg]
+HKR,,HardwareConfig,1,1
+HKR,,PageOutWhenUnopened,3,0
+HKR,,DontSuspendIfStreamsAreRunning,3,01
+
+[pixpuvc.NT.Interfaces]
+AddInterface=%KSCATEGORY_CAPTURE%,GLOBAL,pixpuvc.Interface
+AddInterface=%KSCATEGORY_VIDEO%,GLOBAL,pixpuvc.Interface
+
+[pixpuvc.Interface]
+AddReg=pixpuvc.Interface.AddReg
+
+[pixpuvc.Interface.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%uvc.DeviceDesc%
+
+[pixpuvc.NT.Services]
+AddService=pixpuvc,0x00000002,pixpuvc_Service
+
+[pixpuvc_Service]
+DisplayName=%uvc.DeviceDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\pixpuvc.sys
+
+[Strings]
+Provider = "PiXPSP1"
+Maker = "PiXPSP1"
+uvc.DeviceDesc = "USB Video Camera"
+Proxy.CLSID = "{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_CAPTURE = "{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_VIDEO = "{6994AD05-93EF-11D0-A3CC-00A0C9223196}"
