@@ -930,6 +930,17 @@ HgCreate(
         } else if (Options & FILE_DIRECTORY_FILE) {
             Status = STATUS_NOT_A_DIRECTORY;
 
+        } else if (Attributes.ReadOnly &&
+                   (Write || Disposition == FILE_SUPERSEDE || Disposition == FILE_OVERWRITE ||
+                    Disposition == FILE_OVERWRITE_IF || (Options & FILE_DELETE_ON_CLOSE))) {
+
+            //
+            // A read-only file is not written, emptied or deleted. (The host would delete one: there
+            // that is a matter of its directory.)
+            //
+
+            Status = (Options & FILE_DELETE_ON_CLOSE) ? STATUS_CANNOT_DELETE : STATUS_ACCESS_DENIED;
+
         } else if (Disposition == FILE_SUPERSEDE || Disposition == FILE_OVERWRITE || Disposition == FILE_OVERWRITE_IF) {
             Status = HgOpenHandle(File, TRUE, HGFS_OPEN_EMPTY);
             Attributes.Size = 0;
@@ -1297,6 +1308,8 @@ Routine Description:
                       Stack->Parameters.SetFile.FileObject->FsContext : NULL;
 
     HG_ATTRIBUTES Attributes;
+    UNICODE_STRING OldName;
+    UNICODE_STRING NewName;
     PHG_FILE New;
     PWCHAR Path;
     ULONG Count;
@@ -1339,10 +1352,25 @@ Routine Description:
     }
 
     Status = HgSetPath(New, Path, Count);
-    if (NT_SUCCESS(Status) && !Rename->ReplaceIfExists &&
+    OldName.Buffer = File->Path;
+    OldName.Length = OldName.MaximumLength = File->PathLength;
+    NewName.Buffer = New->Path;
+    NewName.Length = NewName.MaximumLength = New->PathLength;
+    if (NT_SUCCESS(Status) && !RtlEqualUnicodeString(&OldName, &NewName, TRUE) &&
         NT_SUCCESS(HgGetAttributes(New->Name, New->NameLength, &Attributes))) {
 
-        Status = STATUS_OBJECT_NAME_COLLISION;
+        //
+        // A file of the new name is replaced only if that is asked for, and if it is neither
+        // read-only nor a directory. (A name that differs from the old one in case alone is the
+        // file itself.)
+        //
+
+        if (!Rename->ReplaceIfExists) {
+            Status = STATUS_OBJECT_NAME_COLLISION;
+
+        } else if (Attributes.ReadOnly || Attributes.Directory) {
+            Status = STATUS_ACCESS_DENIED;
+        }
     }
 
     if (NT_SUCCESS(Status)) {
@@ -1444,10 +1472,19 @@ HgSetInformation(
             return HgComplete(Irp, STATUS_ACCESS_DENIED, 0);
         }
 
-        if (((PFILE_DISPOSITION_INFORMATION)Buffer)->DeleteFile && !File->Directory &&
-            !MmFlushImageSection(&File->Sections, MmFlushForDelete)) {
+        if (((PFILE_DISPOSITION_INFORMATION)Buffer)->DeleteFile && !File->Directory) {
+            if (!MmFlushImageSection(&File->Sections, MmFlushForDelete)) {
+                return HgComplete(Irp, STATUS_CANNOT_DELETE, 0);
+            }
 
-            return HgComplete(Irp, STATUS_CANNOT_DELETE, 0);
+            //
+            // A read-only file is not deleted: its attribute is to be cleared first.
+            //
+
+            Status = HgGetAttributes(File->Name, File->NameLength, &Attributes);
+            if (NT_SUCCESS(Status) && Attributes.ReadOnly) {
+                return HgComplete(Irp, STATUS_CANNOT_DELETE, 0);
+            }
         }
 
         File->DeleteOnClose = ((PFILE_DISPOSITION_INFORMATION)Buffer)->DeleteFile;
