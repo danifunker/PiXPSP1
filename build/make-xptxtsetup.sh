@@ -160,6 +160,13 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
         grep -qi "^pixpahci\.inf *=" $O/$f || sed -i "0,/^pixpe1k\.inf *=.*/s//&\npixpahci.inf = 1,,,,,,,20,0,0\r\npixpahci.sys = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
         grep -qi "^pixpahci\.inf *=" $O/$f || { echo "   no line of pixpe1k.inf in $f to put pixpahci.inf after"; exit 1; }
     done
+    # (and what a VMware machine has beside its devices, which only the ARM64 port runs on: the guest service,
+    # sdktools\pixpvmt, the file system driver of the shared folders of the host, drivers\pixphgfs, and its
+    # network provider)
+    for f in layout.inf txtsetup.sif; do
+        grep -qi "^pixpvmt\.exe *=" $O/$f || sed -i "0,/^pixpahci\.inf *=.*/s//&\npixpvmt.exe = 1,,,,,,,2,0,0\r\npixphgnp.dll = 1,,,,,,,2,0,0\r\npixphgfs.sys = 1,,,,,,,4,0,0\r/" $O/$f
+        grep -qi "^pixpvmt\.exe *=" $O/$f || { echo "   no line of pixpahci.inf in $f to put pixpvmt.exe after"; exit 1; }
+    done
     # (and the sound card of that machine, the AC97 of an Intel ICH, with the WDM sample driver of the DDK,
     # drivers\ddk\wdmaudio\ac97\driver: wdma_a97.inf of drivers\inf\arm64, made of ac97smpl.inf of the sample.
     # The rest of the WDM audio stack has its lines in the layout of XP already.)
