@@ -4587,3 +4587,35 @@ without the run-time's message), wildcard expansion of arguments, `/MD`. No CMak
 integration; no import library for the `ws2_32` constants (`in6addr_any`) or for C++ exports of system
 DLLs. The 32-bit SDK is still made from the port's build (its startup code is that of the system's
 libraries), and is not made on a runner: hosted runners have no ARM32 compiler.
+
+## The guest side measured against open-vm-tools (2026-12-24; the owner: "compare with open-vm-tools")
+
+What open-vm-tools gives a Linux guest, feature by feature, and where the port stands. From memory of
+its plugins and tools, not from its source (which is GPL: nothing of it is in the port; the interfaces
+were read for the wire formats only). "Has" means seen on Fusion unless said otherwise.
+
+| open-vm-tools | The port |
+| --- | --- |
+| Time synchronisation (`timeSync`) | Has (pixpvmt): at start, on the host's word, and a comparison every 30 s. No slewing: the clock is set. |
+| Power operations (`powerOps`): shut down, restart, suspend scripts | Has shut down and restart from the menu. No scripts at power on, resume or suspend; suspend is the host's alone. |
+| Screen follows the window (`resolutionSet`, `resolutionKMS`) | Has, one screen. No multiple monitors (topology of more than one display is ignored). |
+| Copy and paste (`dndcp`): text, rich text, images, files | Text only, both ways, over the old backdoor calls. No RTF, no images, no files. |
+| Drag and drop (`dndcp`) | None. The owner asked for files dragged into the machine: next. |
+| Shared folders (`vmhgfs-fuse`) | Has (pixphgfs): protocol version 1; see the section on the VMware machine for what it lacks (speed, notifications, locks). |
+| Guest information (`guestInfo`): addresses, host name, system name, disk space, uptime | None: the host shows no IP address or "tools running" for the machine, and `vmrun getGuestIPAddress` waits for ever. |
+| Tools state and version (the `tools.set.version` and capability reports) | Only what the display resize needs. `vmrun` and the Fusion window say the tools are not installed. |
+| Guest operations (`vix`): run a program, copy files, list processes, with a login, from `vmrun` | None. This is what would let the Mac session install packages without the virtual CD. |
+| The host reading the guest's files (`hgfsServer`), used by guest operations and drag and drop | None. |
+| Quiesced snapshots (`vmbackup`) | None (XP has no volume shadow copy writers here either). |
+| Guest customisation (`deployPkg`), guest store, application and container lists, service discovery | None; of no use to a single desktop machine. |
+| Memory balloon (`vmmemctl`) | None; the device is hidden (virtnone.inf). |
+| Paravirtual devices: vmxnet3, PVSCSI, VMCI and sockets | None: the machine is set up with the e1000e adapter and NVMe, which have drivers; the others are hidden. |
+| SVGA with acceleration (`vmwgfx`) | Frame buffer only (efifb). |
+| Absolute pointer (`vmmouse`) | Not needed: the machine's USB tablet gives absolute positions. |
+| `vmware-toolbox-cmd`: disk shrink, device connect, statistics, time sync switch | `pixpvmt probe` and its test commands only. |
+| `vmware-rpctool`, `vmware-checkvm` | `pixpvmt` sends no free message yet (a small addition). |
+
+In order of use to the owner, as I see it: guest information and the tools state (the host then
+shows the address, and `vmrun` works with the machine), guest operations (run and copy from the Mac),
+files in copy and paste and drag and drop (they share one transport, built on the host reading guest
+files), then shared-folder speed and notifications.
