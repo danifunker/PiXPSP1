@@ -29,6 +29,10 @@ Abstract:
     pixpvmt run                 runs in the foreground, for a test
     pixpvmt probe               says what the hypervisor answers
     pixpvmt size WIDTH HEIGHT   sets the screen to a size, as the host does
+    pixpvmt hgfs list [PATH]    lists the folders the host shares, or one of
+                                them (PATH: share/folder/...)
+    pixpvmt hgfs get PATH FILE  copies a file of a shared folder to FILE
+    pixpvmt hgfs put FILE PATH  copies FILE into a shared folder
 
     The log is %SystemRoot%\pixpvmt.log. The port's own (GAPS.md).
 
@@ -134,7 +138,13 @@ Log(
     va_end(Arguments);
     Line[sizeof(Line) - 2] = 0;
     if (Foreground) {
+
+        //
+        // (A command of the program leaves the log of the service alone.)
+        //
+
         printf("%s\n", Line);
+        return;
     }
 
     //
@@ -956,6 +966,290 @@ Routine Description:
     LeaveCriticalSection(&CallLock);
 }
 
+//
+// The shared folders of the host, asked for over the guest call: a request
+// of the host-guest file system is the command "f " and a packet, the
+// answer "1 " and a packet. A packet starts with a number of the request
+// and its operation (the answer: the number and a status); a name in it is
+// its length and its parts in UTF-8 with a zero between them, the name of
+// the share first. These are the operations of the first version of the
+// protocol, which every host answers.
+//
+
+#define HGFS_OPEN               0
+#define HGFS_READ               1
+#define HGFS_WRITE              2
+#define HGFS_CLOSE              3
+#define HGFS_SEARCH_OPEN        4
+#define HGFS_SEARCH_READ        5
+#define HGFS_SEARCH_CLOSE       6
+#define HGFS_PACKET             6144
+#define HGFS_CHUNK              4096
+#define HGFS_ATTRIBUTES         45              // type, size, four times, permissions
+
+static ULONG HgfsNumber;
+static UCHAR HgfsOut[HGFS_PACKET + 16];
+static UCHAR HgfsIn[HGFS_PACKET + 16];
+static ULONG HgfsInLength;
+
+static void
+Put32(
+    UCHAR *To,
+    ULONG Value
+    )
+{
+    memcpy(To, &Value, 4);
+}
+
+static ULONG
+Get32(
+    const UCHAR *From
+    )
+{
+    ULONG Value;
+
+    memcpy(&Value, From, 4);
+    return Value;
+}
+
+static ULONG
+HgfsName(
+    UCHAR *To,
+    const char *Path
+    )
+
+/*++
+
+Routine Description:
+
+    Writes a name into a packet: its length, then its parts with a zero
+    between them and one at the end, which the length does not count.
+
+Return Value:
+
+    The bytes written.
+
+--*/
+
+{
+    ULONG Length = 0;
+
+    while (*Path == '/' || *Path == '\\') {
+        Path += 1;
+    }
+
+    for (; *Path != 0 && Length < 1024; Path += 1) {
+        To[4 + Length] = (*Path == '/' || *Path == '\\') ? 0 : (UCHAR)*Path;
+        Length += 1;
+    }
+
+    while (Length != 0 && To[4 + Length - 1] == 0) {
+        Length -= 1;
+    }
+
+    To[4 + Length] = 0;
+    Put32(To, Length);
+    return 4 + Length + 1;
+}
+
+static LONG
+Hgfs(
+    ULONG Operation,
+    ULONG Length
+    )
+
+/*++
+
+Routine Description:
+
+    Sends the request in HgfsOut (its body, from offset 8 of the packet,
+    which is at offset 2) and takes the answer into HgfsIn.
+
+Arguments:
+
+    Operation - Supplies the operation.
+
+    Length - Supplies the length of the packet, with its 8 bytes of header.
+
+Return Value:
+
+    The status of the answer: 0 for success; -1 if the host did not answer
+    as a host-guest file system does.
+
+--*/
+
+{
+    CHANNEL Channel;
+    LONG Result = -1;
+
+    HgfsNumber += 1;
+    HgfsOut[0] = 'f';
+    HgfsOut[1] = ' ';
+    Put32(HgfsOut + 2, HgfsNumber);
+    Put32(HgfsOut + 6, Operation);
+    HgfsInLength = 0;
+    EnterCriticalSection(&CallLock);
+    if (ChannelOpen(&Channel, VMW_PROTOCOL_RPCI)) {
+        if (ChannelSend(&Channel, (char *)HgfsOut, Length + 2) &&
+            ChannelReceive(&Channel, (char *)HgfsIn, sizeof(HgfsIn), &HgfsInLength)) {
+
+            if (HgfsInLength >= 10 && HgfsIn[0] == '1') {
+                Result = (LONG)Get32(HgfsIn + 6);
+            }
+        }
+
+        ChannelClose(&Channel);
+    }
+
+    LeaveCriticalSection(&CallLock);
+    if (Result == -1) {
+        printf("hgfs: operation %lu: the host answered %lu bytes: %.40s\n", Operation, HgfsInLength,
+               HgfsInLength != 0 ? (char *)HgfsIn : "");
+    }
+
+    return Result;
+}
+
+static int
+HgfsList(
+    const char *Path
+    )
+{
+    ULONG Length;
+    ULONG Search;
+    ULONG Index;
+    ULONG NameLength;
+    ULONGLONG Size;
+    LONG Status;
+
+    Length = 8 + HgfsName(HgfsOut + 2 + 8, Path);
+    Status = Hgfs(HGFS_SEARCH_OPEN, Length);
+    if (Status != 0 || HgfsInLength < 14) {
+        printf("hgfs: \"%s\" does not open as a folder: status %ld\n", Path, Status);
+        return 1;
+    }
+
+    Search = Get32(HgfsIn + 10);
+    for (Index = 0; ; Index += 1) {
+        Put32(HgfsOut + 2 + 8, Search);
+        Put32(HgfsOut + 2 + 12, Index);
+        Status = Hgfs(HGFS_SEARCH_READ, 16);
+        if (Status != 0 || HgfsInLength < 10 + HGFS_ATTRIBUTES + 4) {
+            if (Status != 0) {
+                printf("hgfs: entry %lu: status %ld\n", Index, Status);
+            }
+
+            break;
+        }
+
+        NameLength = Get32(HgfsIn + 10 + HGFS_ATTRIBUTES);
+        if (NameLength == 0 || 10 + HGFS_ATTRIBUTES + 4 + NameLength > HgfsInLength) {
+            break;
+        }
+
+        memcpy(&Size, HgfsIn + 10 + 4, 8);
+        printf("%s %12I64u  %.*s\n", Get32(HgfsIn + 10) == 1 ? "<DIR>" : "     ", Size, (int)NameLength,
+               (char *)HgfsIn + 10 + HGFS_ATTRIBUTES + 4);
+    }
+
+    printf("hgfs: %lu entries in \"%s\"\n", Index, Path);
+    Put32(HgfsOut + 2 + 8, Search);
+    Hgfs(HGFS_SEARCH_CLOSE, 12);
+    return 0;
+}
+
+static int
+HgfsCopy(
+    const char *Path,
+    const char *File,
+    BOOL Put
+    )
+
+/*++
+
+Routine Description:
+
+    Copies a file of a shared folder to a file here, or one from here into
+    a shared folder (made, or made empty if it is there).
+
+--*/
+
+{
+    FILE *Local;
+    ULONG Length;
+    ULONG Handle;
+    ULONG Count;
+    ULONGLONG Offset = 0;
+    LONG Status;
+
+    Local = fopen(File, Put ? "rb" : "wb");
+    if (Local == NULL) {
+        printf("hgfs: \"%s\" does not open\n", File);
+        return 1;
+    }
+
+    //
+    // Open: the mode (reading; writing), what to do with a file that is or is not there (open
+    // it; make it, empty), the permissions of a new one, the name.
+    //
+
+    Put32(HgfsOut + 2 + 8, Put ? 1 : 0);
+    Put32(HgfsOut + 2 + 12, Put ? 4 : 0);
+    HgfsOut[2 + 16] = 6;
+    Length = 17 + HgfsName(HgfsOut + 2 + 17, Path);
+    Status = Hgfs(HGFS_OPEN, Length);
+    if (Status != 0 || HgfsInLength < 14) {
+        printf("hgfs: \"%s\" does not open: status %ld\n", Path, Status);
+        fclose(Local);
+        return 1;
+    }
+
+    Handle = Get32(HgfsIn + 10);
+    for (;;) {
+        if (Put) {
+            Count = (ULONG)fread(HgfsOut + 2 + 25, 1, HGFS_CHUNK, Local);
+            if (Count == 0) {
+                break;
+            }
+
+            Put32(HgfsOut + 2 + 8, Handle);
+            HgfsOut[2 + 12] = 0;
+            memcpy(HgfsOut + 2 + 13, &Offset, 8);
+            Put32(HgfsOut + 2 + 21, Count);
+            Status = Hgfs(HGFS_WRITE, 25 + Count);
+            if (Status != 0 || HgfsInLength < 14 || Get32(HgfsIn + 10) != Count) {
+                printf("hgfs: writing at %I64u: status %ld\n", Offset, Status);
+                break;
+            }
+
+        } else {
+            Put32(HgfsOut + 2 + 8, Handle);
+            memcpy(HgfsOut + 2 + 12, &Offset, 8);
+            Put32(HgfsOut + 2 + 20, HGFS_CHUNK);
+            Status = Hgfs(HGFS_READ, 24);
+            if (Status != 0 || HgfsInLength < 14) {
+                printf("hgfs: reading at %I64u: status %ld\n", Offset, Status);
+                break;
+            }
+
+            Count = Get32(HgfsIn + 10);
+            if (Count == 0 || 14 + Count > HgfsInLength) {
+                break;
+            }
+
+            fwrite(HgfsIn + 14, 1, Count, Local);
+        }
+
+        Offset += Count;
+    }
+
+    Put32(HgfsOut + 2 + 8, Handle);
+    Hgfs(HGFS_CLOSE, 12);
+    fclose(Local);
+    printf("hgfs: %I64u bytes %s \"%s\"\n", Offset, Put ? "written to" : "read from", Path);
+    return 0;
+}
+
 static void
 Report(
     DWORD State
@@ -1076,6 +1370,27 @@ main(
         return 0;
     }
 
+    if (Count > 2 && _stricmp(Arguments[1], "hgfs") == 0) {
+        Foreground = TRUE;
+        InitializeCriticalSection(&CallLock);
+        if (!Probe()) {
+            printf("pixpvmt: not a VMware machine\n");
+            return 1;
+        }
+
+        if (_stricmp(Arguments[2], "list") == 0) {
+            return HgfsList(Count > 3 ? Arguments[3] : "");
+        }
+
+        if (Count > 4 && _stricmp(Arguments[2], "get") == 0) {
+            return HgfsCopy(Arguments[3], Arguments[4], FALSE);
+        }
+
+        if (Count > 4 && _stricmp(Arguments[2], "put") == 0) {
+            return HgfsCopy(Arguments[4], Arguments[3], TRUE);
+        }
+    }
+
     if (Count > 1 && _stricmp(Arguments[1], "run") == 0) {
         Foreground = TRUE;
         Run();
@@ -1083,7 +1398,7 @@ main(
     }
 
     if (!StartServiceCtrlDispatcher(Table)) {
-        printf("pixpvmt install | remove | run | probe | size WIDTH HEIGHT\n");
+        printf("pixpvmt install | remove | run | probe | size WIDTH HEIGHT | hgfs list [PATH] | hgfs get PATH FILE | hgfs put FILE PATH\n");
         return 1;
     }
 
