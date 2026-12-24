@@ -4545,3 +4545,45 @@ board may not start until it is unplugged (unless its EEPROM bootloader powers t
   were never expanded (not confirmed from the board's arm32setup.log). a32setup now makes the whole path from
   the drive's root and leaves out, logged, a file whose directory it cannot make, so that one never stops the
   rest (card 36, not installed in the rig).
+
+## A VMware Fusion machine: its devices and guest features (2026-12-23)
+
+The same card as the Pi's installs in VMware Fusion on Apple silicon; what was added for it, and what
+each still lacks. Seen on Fusion 26H2 by the session on the owner's Mac unless said otherwise.
+
+- **Sound** (`drivers/pixphda`, High Definition Audio): one render stream, 48 kHz stereo, volume and mute.
+  No recording, no second stream, no jack sensing, no power management.
+- **CD drive** (`drivers/pixpahci`): the ATAPI devices of an AHCI controller. No disks on AHCI.
+- **Display** (`drivers/efifb`): the SVGA device's modes up to its maximum and one free size; the guest
+  service makes the screen follow the window. No acceleration, no cursor of the device, one screen.
+  A stop 0xEA was seen once at an odd width, before widths were rounded to 8; not seen since, cause unknown.
+- **Guest service** (`sdktools/pixpvmt`): screen size, the host's clock (every 30 s and on the host's
+  word), shut down and restart from the machine's menu, clipboard text both ways. Not done: the clock
+  after the Mac has slept with the service running was not tried; no clipboard formats but text; `vmrun`
+  does not see "tools running" (the version and state reports of VMware Tools are not sent); no scripts at
+  power events; no drag and drop of files; no unity or guest information for the host.
+- **Shared folders** (`drivers/pixphgfs`, `pixphgnp.dll`): drive Z:, the first version of the host-guest
+  file system protocol: about 4 MB/s, no change notifications (Explorer shows a file made on the host
+  after F5), no file locks, no links, no long requests. The address `\\vmware-host\Shared Folders` that
+  the drive is said to be connected to cannot be opened (there is no UNC provider behind it): "network
+  path not found" after the usual search of half a minute. The label in My Computer was seen in QEMU only.
+- **Camera** (`drivers/pixpuvc`, Camera Settings): a USB video class camera's uncompressed stream as
+  YUY2, 640x480; brightness, contrast and saturation in software. No MJPEG or other compressed formats,
+  no other sizes offered than the camera's default, no still pin, none of the camera's own controls, no
+  kswdmcap.ax (the property pages of a capture filter). On the 32-bit port the driver is on the card;
+  whether the DesignWare host carries a camera's high-bandwidth isochronous endpoint is not tried.
+- **Devices with no driver, hidden** (`virtnone.inf`): VMCI, the paravirtual SCSI adapter, the SVGA
+  device as a PCI function, the UHCI companions.
+- A second machine of the same computer name on the network: the kernel stop is fixed (netbt); that the
+  duplicate-name message then shows was not tried.
+
+## An SDK made from its own sources, for ARM64 (2026-12-24)
+
+`sdk` builds on a hosted runner of GitHub Actions (README there). What it does not have: thread-safe
+statics and `thread_local`, the threads and `<filesystem>` of the C++ standard library, locales other
+than "C", functions of the Universal CRT that `sdk/crt` does not bridge (an unresolved name at link
+time), structured exception handling around `main` (an unhandled exception goes to the system's handler
+without the run-time's message), wildcard expansion of arguments, `/MD`. No CMake or MSBuild
+integration; no import library for the `ws2_32` constants (`in6addr_any`) or for C++ exports of system
+DLLs. The 32-bit SDK is still made from the port's build (its startup code is that of the system's
+libraries), and is not made on a runner: hosted runners have no ARM32 compiler.
