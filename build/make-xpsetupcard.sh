@@ -99,6 +99,9 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
         cmp -s $f $I/$e || { cp $I/$e $S/$b; m=$((m + 1)); }
     done
     echo "   $m data files of the port in place of those of the CD"
+    # (canyon.mid of NT 4 for the Media directory, if the owner of the build has put it in xpcd/extra: layout.inf
+    # names it, build/make-xptxtsetup.sh)
+    [ ! -f $D/extra/canyon.mid ] || cp $D/extra/canyon.mid $S/canyon.mid
     k=0; while IFS=$'\t' read -r name dir tgt src; do
         b=$(basename "$src"); u=$I/${b%.*}.unresolved
         [ -s "$u" ] && { echo "   not on the card (unresolved names): $name"; continue; }
