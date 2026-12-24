@@ -48,6 +48,7 @@ for p in "$H"/*.patch; do
 done
 cp "$H/bcm2711_pcie.c" hw/arm/bcm2711_pcie.c || exit 1
 cp "$H/dev-pixpcam.c" hw/usb/dev-pixpcam.c || exit 1
+cp "$H/pixp_vmw.c" target/arm/pixp_vmw.c || exit 1
 mkdir -p "$OUT/build" && cd "$OUT/build" || exit 1
 say "configure"
 "$S/configure" --prefix="$OUT/inst" --target-list=aarch64-softmmu --enable-slirp --enable-download --disable-docs --disable-werror >> "$LOG" 2>&1 ||

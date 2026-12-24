@@ -20,6 +20,14 @@ dev-pixpcam.c           virtual camera of VMware Fusion on ARM64 (0e0f:000b, hig
                         is a new file: copy it to hw/usb/. For drivers/pixpuvc and the isochronous path of
                         drivers/bcmusb (2026-12-23).
 
+pixp-vmw.patch          The guest call of a VMware hypervisor on ARM64 (a read of MDCCSR_EL0 with 0x86 in the upper
+pixp_vmw.c              half of x7), answered as VMware Fusion answers it, for the guest service (pixpvmt) and the
+                        shared-folder driver: version, host time, the RPCI and TCLO message channels, and the
+                        host-guest file system served from a directory of the host as the share TEST. Off
+                        unless PIXP_VMW=1 is in the environment; PIXP_VMW_SHARE=DIR, PIXP_VMW_SIZE="W H",
+                        PIXP_VMW_AFTER=SECONDS (pixp_vmw.c says what they do). pixp_vmw.c is a new file: copy it
+                        to target/arm/ (2026-12-23).
+
 Not here any more: eepro100-rfd-eof.patch, which older notes name. It made the emulated Intel network card
 set two status bits the driver insisted on; the driver was changed to do without them (GAPS.md), and the
 patch was dropped from the build.
