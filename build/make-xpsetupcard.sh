@@ -102,6 +102,10 @@ if [ -d $D/files ] && [ -s $D/report/built.txt ]; then
     # (canyon.mid of NT 4 for the Media directory, if the owner of the build has put it in xpcd/extra: layout.inf
     # names it, build/make-xptxtsetup.sh)
     [ ! -f $D/extra/canyon.mid ] || cp $D/extra/canyon.mid $S/canyon.mid
+    # (the type libraries of OLE Automation itself, stdole2.tlb and stdole32.tlb: files of the CD its lists have
+    # under code, so that no card had them; without stdole2.tlb no type library that names IDispatch loads its
+    # references (services.msc with an empty Extended view). On the ARM64 card since its card 18.)
+    for f in stdole2.tlb stdole32.tlb; do [ ! -f $D/code/files/$f ] || cp $D/code/files/$f $S/$f; done
     k=0; while IFS=$'\t' read -r name dir tgt src; do
         b=$(basename "$src"); u=$I/${b%.*}.unresolved
         [ -s "$u" ] && { echo "   not on the card (unresolved names): $name"; continue; }
@@ -295,9 +299,25 @@ find $S -maxdepth 1 -type f -iname "*.inf" | sort > $T.infs
 } | sort -u > $T.files
 $CAT $S/nt5inf.cat $(cat $T.infs) || exit 1
 $CAT $S/nt5.cat $(cat $T.files) || exit 1
-# (ntprint.cat, which ntprint.inf names as its catalog, and nt5iis.cat: the same members as nt5.cat; the
-# CD's list only the files of printing and of IIS)
-cp $S/nt5.cat $S/ntprint.cat; cp $S/nt5.cat $S/nt5iis.cat
+# (ntprint.cat and nt5iis.cat, which the printing and the IIS INFs name as their catalogs: each the catalog of
+# the files its INFs name, which nt5.cat has as well, as the ARM64 card has had them since its card 17
+# (tools/a64txt/mkdisk.sh). Until 2026-12-24 each was a copy of nt5.cat here, over a megabyte that the catalog
+# database took in three times, the slow part of GUI setup.)
+smallcat() {    # CATALOG INF...: a catalog of the files of the source that the INFs name
+    local c=$1 i; shift
+    for i; do [ -f "$S/$i" ] && { echo "$S/$i"; { if [ "$(head -c 2 "$S/$i" | od -An -tx1 | tr -d " ")" = fffe ]; then iconv -f UTF-16 -t UTF-8 "$S/$i"; else cat "$S/$i"; fi; } | tr -d "\r" | grep -oiE "[a-z0-9_$~-]+\.[a-z0-9_]{1,3}" | tr A-Z a-z | sort -u | while read -r n; do [ -f "$S/$n" ] && echo "$S/$n"; done; }; done | grep -vi "\.cat$" | sort -u > $T.small
+    [ -s $T.small ] || { echo "make-xpsetupcard: no files for $c"; return 1; }
+    $CAT $S/$c $(cat $T.small) || return 1
+    echo "   $c: $(wc -l < $T.small) files, $(stat -c %s $S/$c) bytes"
+}
+smallcat ntprint.cat ntprint.inf || exit 1
+smallcat nt5iis.cat iis.inf iisnts.inf || exit 1
+# (iasnt4.cat, the catalog of the files IAS keeps for NT 4.0: the one of the CD ends its chain nowhere on this
+# system ("An internal certificate chaining error has occurred", setuperr.log of card 91). The port's own, of
+# the files of IAS, as on the ARM64 card.)
+find $S -maxdepth 1 -type f -iname "ias*" ! -iname "*.cat" | sort > $T.small
+[ ! -s $T.small ] || $CAT $S/iasnt4.cat $(cat $T.small) || exit 1
+rm -f $T.small
 echo "   signed catalogs: nt5inf.cat ($(wc -l < $T.infs) INFs), nt5.cat, ntprint.cat, nt5iis.cat ($(wc -l < $T.files) files)"
 rm -f $T.infs $T.files
 
@@ -315,6 +335,13 @@ mkdir -p $(dirname $IMG)
 # setup can format one.)
 truncate -s ${GROW_GB:-32}G $T.part
 mkfs.vfat -F 32 -s $(( ${CLUSTER_KB:-4} * 2 )) -n XPSETUP $T.part > /dev/null
+# Sysprep (base\ntsetup\opktools; XP has it in SUPPORT\TOOLS\DEPLOY.CAB of its CD) in SUPPORT\TOOLS\SYSPREP of the
+# card, with pixpgrow.exe, which it has the first start of a resealed image grow the system volume with: as on
+# the ARM64 card (tools/a64txt/mkdisk.sh)
+if [ -f $I/sysprep.exe ] && [ -f $I/setupcl.exe ] && [ ! -s $I/sysprep.unresolved ]; then
+    mkdir -p $T/SUPPORT/TOOLS/SYSPREP; cp $I/sysprep.exe $I/setupcl.exe $T/SUPPORT/TOOLS/SYSPREP/
+    [ ! -f $I/pixpgrow.exe ] || cp $I/pixpgrow.exe $T/SUPPORT/TOOLS/SYSPREP/
+fi
 (cd $T && mcopy -s -i $T.part ./* ::)
 # (the size: the megabyte of the partition table, the volume up to its last cluster in use (xpfatfit.pl need:
 # sectors), 16 MB of room, to the next 32 MB; no less than MIN_MB)

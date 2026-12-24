@@ -1,0 +1,8 @@
+# Files that are not a platform's by nature: a regular expression of the name, the platform it is not for,
+# and why. tools/manifest.py seed sets the column of such a row to "-". Everything else a platform lacks is a gap.
+^(wow64(cpu|win)?\.dll|a32asms\.exe|wowlist\.inf|hiv(cls|sft)32\.inf|vermsg\.exe)$	arm	the x86 side of a 64-bit system (WOW64); the 32-bit port has arm32.dll
+^(arm32\.dll|a32setup\.exe|arm32\.inf)$	arm64	the x86 layer of the 32-bit port; ARM64 has WOW64
+^(pixp(ahci|e1k|hda|nvme|xhci|uvc)\.(sys|inf)|pixphgfs\.sys|pixphgnp\.dll|pixpvmt\.exe|efifb\.sys|a64hal\.inf|virtnone\.inf|camset\.exe|camtest\.exe)$	arm	devices and guest features of virtual machines, which run the ARM64 port alone
+^(symc810\.sys|e100bex\.sys|nete100x\.inf|ac97smpl\.sys|wdma_a97\.inf|pci\.sys|hccoin\.dll|usb(ehci|ohci|uhci|port|hub)\.sys|usbui\.dll|kbdhid\.sys|mouhid\.sys|rdpcdd\.inf)$	arm	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
+^(setupldr\.efi|osloader\.efi|arcfw64\.bin|bcm271[012].*\.dtb|bcm2710-.*\.dtb|overlays/|efi/)$	arm	the firmware, loaders and device trees of the ARM64 card
+^(setupldr|osloader\.exe|arcfw\.bin|bcm2709-rpi-2-b\.dtb)$	arm64	the firmware, loaders and device tree of the 32-bit card
