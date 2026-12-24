@@ -166,3 +166,36 @@ int __cdecl __GSHandlerCheck_EH(void *record, void *frame, void *context, void *
 {
     return __CxxFrameHandler3(record, frame, context, dispatcher);
 }
+
+#ifdef _M_ARM64
+/*
+ * What the processor can do, as the newer run-time keeps it for the C++ standard library (its
+ * vector algorithms choose their instructions by it): bit N is what IsProcessorFeaturePresent
+ * says of feature N. The system knows the features of its time; the newer ones read as absent,
+ * and the library then keeps to what every ARM64 processor has.
+ */
+__declspec(dllimport) int __stdcall IsProcessorFeaturePresent(unsigned long);
+
+unsigned __int64 __processor_features_0_63;
+unsigned __int64 __processor_features_64_127;
+
+static int __cdecl xp_init_features(void)
+{
+    unsigned long feature;
+
+    for (feature = 0; feature < 64; feature++) {
+        if (IsProcessorFeaturePresent(feature)) {
+            __processor_features_0_63 |= (unsigned __int64)1 << feature;
+        }
+
+        if (IsProcessorFeaturePresent(feature + 64)) {
+            __processor_features_64_127 |= (unsigned __int64)1 << feature;
+        }
+    }
+
+    return 0;
+}
+
+#pragma section(".CRT$XIAC", long, read)
+__declspec(allocate(".CRT$XIAC")) int (__cdecl *xp_init_features_entry)(void) = xp_init_features;
+#endif
