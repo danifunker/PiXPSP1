@@ -67,7 +67,13 @@ Abstract:
 #define MEMORY_ERST             0x00100
 #define MEMORY_SCRATCHPAD_ARRAY 0x00140
 #define MEMORY_COMMAND          0x00400
-#define MEMORY_EVENT            0x00540
+//
+// (The ring of events is after the scratchpads, with room for the events of the eight packets a
+// millisecond a high-speed camera sends between two looks at it: at 64 events they were lost, and
+// with them a tenth of the packets, 2026-12-23.)
+//
+
+#define MEMORY_EVENT            (MEMORY_SCRATCHPADS + XHCI_SCRATCHPADS * 0x1000)
 #define MEMORY_INPUT            0x00980
 #define MEMORY_RINGS            0x01200
 #define MEMORY_DATA             (MEMORY_RINGS + XHCI_RINGS * RING_STRIDE)
@@ -812,6 +818,7 @@ Return Value:
     }
 
     RtlZeroMemory(Host->Memory, MEMORY_SCRATCHPADS + Scratchpads * PAGE);
+    RtlZeroMemory(Host->Memory + MEMORY_EVENT, XHCI_EVENT_TRBS * 16);
     Xhc->Command.Trbs = (volatile ULONG *)(Host->Memory + MEMORY_COMMAND);
     Xhc->Command.DmaHigh = Host->DmaHigh;
     Xhc->Command.Address = Host->MemoryAddress + MEMORY_COMMAND;
@@ -1725,7 +1732,8 @@ Arguments:
 
     Endpoint, In - Supply the endpoint.
 
-    Maximum - Supplies its maximum packet size.
+    Maximum - Supplies its maximum packet size; of an endpoint with two or
+        three packets a microframe (high speed), the size of them all.
 
     Interval - Supplies its bInterval: at full speed 2 to the power of it
         less one frames, at high speed microframes.
@@ -1748,8 +1756,19 @@ Return Value:
     PXHCI_RING Ring;
     PULONG Input;
     ULONG Exponent;
+    ULONG Packet = Maximum;
+    ULONG Burst = 0;
 
-    if (Device->Slot == 0 || Maximum == 0 || Endpoint == 0 || Trbs < 4 || Trbs > 255 ||
+    //
+    // More than 1024 bytes an interval are packets of 1024, the first and one or two more.
+    //
+
+    if (Maximum > 1024) {
+        Packet = 1024;
+        Burst = (Maximum - 1) / 1024;
+    }
+
+    if (Device->Slot == 0 || Maximum == 0 || Endpoint == 0 || Trbs < 4 || Trbs > 255 || Burst > 2 ||
         XhciFindRing(Host, Device->Slot, Index) != NULL) {
 
         return FALSE;
@@ -1780,7 +1799,8 @@ Return Value:
     XhciInputSlot(Host, Device, Index);
     Input = XhciInputContext(Host, 1 + Index);
     Input[0] = Exponent << ENDPOINT_INTERVAL_SHIFT;
-    Input[1] = ((In ? ENDPOINT_ISO_IN : ENDPOINT_ISO_OUT) << ENDPOINT_TYPE_SHIFT) | (Maximum << ENDPOINT_MAXIMUM_SHIFT);
+    Input[1] = ((In ? ENDPOINT_ISO_IN : ENDPOINT_ISO_OUT) << ENDPOINT_TYPE_SHIFT) | (Packet << ENDPOINT_MAXIMUM_SHIFT) |
+               (Burst << 8);
     Input[3] = Host->DmaHigh;
     Input[2] = Ring->Address | Ring->Cycle;
     Input[4] = Maximum | (Maximum << 16);
@@ -1945,9 +1965,15 @@ Return Value:
         return -1;
     }
 
+    //
+    // (A transfer of more than one packet says how many its last burst has, less one.)
+    //
+
     Ring->IsoResults[Ring->Enqueue] = 0;
     Trb = XhciQueue(Ring, Address, Host->DmaHigh, Length,
-                    TRB_TYPE(TYPE_ISOCH) | TRB_SIA | (In ? TRB_ISP : 0) | (Notify ? TRB_IOC : 0), FALSE);
+                    TRB_TYPE(TYPE_ISOCH) | TRB_SIA | (In ? TRB_ISP : 0) | (Notify ? TRB_IOC : 0) |
+                        (Length > 1024 ? ((Length - 1) / 1024) << 16 : 0),
+                    FALSE);
 
     XhciDoorbell(Host, Ring->Slot, Ring->Endpoint);
     return (LONG)((Trb - Ring->Address) / 16);

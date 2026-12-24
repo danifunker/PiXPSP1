@@ -185,10 +185,10 @@ typedef struct _USB_POINTER {
 //
 
 #define XHCI_RING_TRBS          16
-#define XHCI_EVENT_TRBS         64
+#define XHCI_EVENT_TRBS         1024
 #define XHCI_RINGS              (2 * USB_MAXIMUM_DEVICES + USB_MAXIMUM_HIDS)
 #define XHCI_SCRATCHPADS        32
-#define XHCI_MEMORY_SIZE        (0x10000 + XHCI_SCRATCHPADS * 0x1000)
+#define XHCI_MEMORY_SIZE        (0x10000 + XHCI_SCRATCHPADS * 0x1000 + XHCI_EVENT_TRBS * 16)
 
 typedef struct _XHCI_RING {
     volatile ULONG *Trbs;
@@ -199,7 +199,7 @@ typedef struct _XHCI_RING {
     USHORT Maximum;
     UCHAR Slot;
     UCHAR Endpoint;
-    UCHAR Enqueue;
+    USHORT Enqueue;
     UCHAR Cycle;
     BOOLEAN Pending;
     BOOLEAN Done;

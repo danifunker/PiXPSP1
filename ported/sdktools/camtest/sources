@@ -1,0 +1,19 @@
+#
+# camtest.exe: shows the picture of a video capture device through DirectShow for some seconds and says
+# how many pictures were drawn. A test of capture drivers (drivers/pixpuvc). The port's own.
+#
+
+TARGETNAME=camtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=wmain
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+INCLUDES=$(BASEDIR)\public\sdk\amovie\inc
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\ole32.lib \
+           $(SDK_LIB_PATH)\oleaut32.lib \
+           $(SDK_LIB_PATH)\uuid.lib \
+           $(SDK_LIB_PATH)\strmiids.lib
+SOURCES=camtest.c

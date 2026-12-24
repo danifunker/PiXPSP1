@@ -14,6 +14,12 @@ bcm2711_pcie.c          USB 3 host behind it (nec-usb-xhci with the id vl805, wh
                         configuration space, the index and data window to the link's, the link status,
                         one memory window at 0x6_00000000, INTA to INTD on GIC SPI 143 to 146. No MSI.
 
+usb-pixpcam.patch       A USB video class camera for tests, -device usb-pixpcam[,debug=1]: the descriptors of the
+dev-pixpcam.c           virtual camera of VMware Fusion on ARM64 (0e0f:000b, high speed, an isochronous endpoint
+                        of 3 x 1024 bytes a microframe, NV12 640x480) and a moving test picture. dev-pixpcam.c
+                        is a new file: copy it to hw/usb/. For drivers/pixpuvc and the isochronous path of
+                        drivers/bcmusb (2026-12-23).
+
 Not here any more: eepro100-rfd-eof.patch, which older notes name. It made the emulated Intel network card
 set two status bits the driver insisted on; the driver was changed to do without them (GAPS.md), and the
 patch was dropped from the build.

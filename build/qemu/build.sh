@@ -47,6 +47,7 @@ for p in "$H"/*.patch; do
     patch -p1 --forward < "$p" >> "$LOG" 2>&1 || { say "$(basename "$p") did not apply: see the log"; exit 1; }
 done
 cp "$H/bcm2711_pcie.c" hw/arm/bcm2711_pcie.c || exit 1
+cp "$H/dev-pixpcam.c" hw/usb/dev-pixpcam.c || exit 1
 mkdir -p "$OUT/build" && cd "$OUT/build" || exit 1
 say "configure"
 "$S/configure" --prefix="$OUT/inst" --target-list=aarch64-softmmu --enable-slirp --enable-download --disable-docs --disable-werror >> "$LOG" 2>&1 ||

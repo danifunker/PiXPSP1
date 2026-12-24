@@ -129,7 +129,18 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_XISO_SLOTS          48              // its packets under way at once, each with a buffer
 #define BUS_XISO_REQUESTS       8               // and the requests they are of
 #define BUS_XISO_DATA           (BUS_XISO_TRBS * 16)
-#define BUS_XISO_SLOT_MAXIMUM   1024
+#define BUS_XISO_SLOT_MAXIMUM   4096
+
+//
+// An endpoint of more than 1024 bytes an interval (a high-speed one of two or three packets a
+// microframe: a camera) has the longest ring, more packets under way and a page for each, so that
+// none lies across a 64 KB boundary, in a larger piece of memory.
+//
+
+#define BUS_XISO_LARGE_TRBS     255
+#define BUS_XISO_LARGE_SLOTS    224
+#define BUS_XISO_LARGE_DATA     0x1000
+#define BUS_XISO_LARGE_SLOT     0x1000
 #define BUS_XISO_ALLOCATION     0x20000         // twice 64 KB: the part used lies within one such block
 #define BUS_XISO_OVERDUE_MS     1000            // a request with no event this long after its time is given up
 #define BUS_XISO_POLL_MS        4               // how often the thread of a child looks at such a pipe
@@ -258,6 +269,10 @@ typedef struct _BUS_ISO {
     ULONG XAddress;
     PULONG XResults;
     ULONG XSlotSize;
+    ULONG XTrbs;
+    ULONG XSlots;
+    ULONG XData;
+    ULONG XAllocation;
     ULONG XNextSlot;
     ULONG XOutstanding;
     ULONG XHead;
@@ -653,6 +668,15 @@ Routine Description:
                 Pipe->EndpointAddress = Endpoint->bEndpointAddress;
                 Pipe->Type = (UCHAR)(Endpoint->bmAttributes & 3);
                 Pipe->MaximumPacket = (USHORT)(Endpoint->wMaxPacketSize & 0x7FF);
+
+                //
+                // (An isochronous endpoint at high speed may have two or three packets a
+                // microframe: the size is that of them all.)
+                //
+
+                if (Pipe->Type == UsbdPipeTypeIsochronous && Child->Speed == SPEED_HIGH) {
+                    Pipe->MaximumPacket = (USHORT)(Pipe->MaximumPacket * (1 + ((Endpoint->wMaxPacketSize >> 11) & 3)));
+                }
                 Pipe->Interval = Endpoint->bInterval;
                 Pipe->Interface = Information->InterfaceNumber;
             }
@@ -2328,7 +2352,7 @@ Routine Description:
         return BusComplete(Irp, STATUS_NOT_SUPPORTED);
     }
 
-    if (Packets == 0 || Packets > 255 || (Iso->Xhci && Packets > BUS_XISO_SLOTS) ||
+    if (Packets == 0 || Packets > 255 || (Iso->Xhci && Packets > Iso->XSlots) ||
         Urb->UrbHeader.Length < FIELD_OFFSET(URB, UrbIsochronousTransfer.IsoPacket) +
                                 Packets * sizeof(USBD_ISO_PACKET_DESCRIPTOR) ||
         BusBuffer(Urb->UrbIsochronousTransfer.TransferBuffer, Urb->UrbIsochronousTransfer.TransferBufferMDL) == NULL) {
@@ -2422,8 +2446,8 @@ Routine Description:
     if (!Cancelled) {
         for (Index = 0; Index < Request->Packets; Index += 1) {
             Packet = &Urb->UrbIsochronousTransfer.IsoPacket[Index];
-            Result = Iso->XResults[(Request->FirstTrb + Index) % (BUS_XISO_TRBS - 1)];
-            Slot = (Request->FirstSlot + Index) % BUS_XISO_SLOTS;
+            Result = Iso->XResults[(Request->FirstTrb + Index) % (Iso->XTrbs - 1)];
+            Slot = (Request->FirstSlot + Index) % Iso->XSlots;
             if (Result != 0 ? !XHCI_ISO_SUCCESS(Result) : In) {
                 Packet->Status = USBD_STATUS_DEV_NOT_RESPONDING;
                 Packet->Length = 0;
@@ -2440,7 +2464,7 @@ Routine Description:
 
                 Length = XHCI_ISO_RESIDUAL(Result) < Length ? Length - XHCI_ISO_RESIDUAL(Result) : 0;
                 if (Length != 0) {
-                    RtlCopyMemory(Request->Data + Packet->Offset, Iso->XMemory + BUS_XISO_DATA + Slot * Iso->XSlotSize, Length);
+                    RtlCopyMemory(Request->Data + Packet->Offset, Iso->XMemory + Iso->XData + Slot * Iso->XSlotSize, Length);
                 }
 
                 Packet->Length = Length;
@@ -2489,7 +2513,7 @@ Routine Description:
     Now = BusMilliseconds();
     while (Iso->XCount != 0) {
         Request = &Iso->XActive[Iso->XHead];
-        if (Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (BUS_XISO_TRBS - 1)] == 0 &&
+        if (Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (Iso->XTrbs - 1)] == 0 &&
             (LONG)(Now - Request->Deadline) < 0) {
 
             break;
@@ -2513,7 +2537,7 @@ Routine Description:
             for (Entry = Iso->Pending.Flink; Entry != &Iso->Pending; Entry = Entry->Flink) {
                 Irp = CONTAINING_RECORD(Entry, IRP, Tail.Overlay.ListEntry);
                 Urb = IoGetCurrentIrpStackLocation(Irp)->Parameters.Others.Argument1;
-                if (Iso->XOutstanding + Urb->UrbIsochronousTransfer.NumberOfPackets > BUS_XISO_SLOTS) {
+                if (Iso->XOutstanding + Urb->UrbIsochronousTransfer.NumberOfPackets > Iso->XSlots) {
                     Irp = NULL;
                     break;
                 }
@@ -2547,7 +2571,7 @@ Routine Description:
         Request->Deadline = Now + (Iso->XOutstanding + Request->Packets) * Iso->Period / 8 + BUS_XISO_OVERDUE_MS;
         Urb->UrbIsochronousTransfer.StartFrame = BusCurrentFrame() + 1 + Iso->XOutstanding * Iso->Period / 8;
         for (Index = 0; Index < Request->Packets; Index += 1) {
-            Slot = (Request->FirstSlot + Index) % BUS_XISO_SLOTS;
+            Slot = (Request->FirstSlot + Index) % Iso->XSlots;
             Length = BusIsoPacketLength(Urb, Index);
             if (Length > Pipe->MaximumPacket) {
                 Length = Pipe->MaximumPacket;
@@ -2558,12 +2582,12 @@ Routine Description:
             }
 
             if (!In && Length != 0) {
-                RtlCopyMemory(Iso->XMemory + BUS_XISO_DATA + Slot * Iso->XSlotSize,
+                RtlCopyMemory(Iso->XMemory + Iso->XData + Slot * Iso->XSlotSize,
                               Request->Data + Urb->UrbIsochronousTransfer.IsoPacket[Index].Offset, Length);
             }
 
             Trb = UsbFunctionXhciIsoQueue(Child->Device, Pipe->EndpointAddress & 0x0F, In,
-                                          Iso->XAddress + BUS_XISO_DATA + Slot * Iso->XSlotSize, Length,
+                                          Iso->XAddress + Iso->XData + Slot * Iso->XSlotSize, Length,
                                           (BOOLEAN)(In || Index + 1 == Request->Packets));
 
             if (Trb < 0) {
@@ -2589,7 +2613,7 @@ Routine Description:
         // (An endpoint that went in the middle of a request leaves it short; its deadline ends it.)
         //
 
-        Iso->XNextSlot = (Request->FirstSlot + Request->Packets) % BUS_XISO_SLOTS;
+        Iso->XNextSlot = (Request->FirstSlot + Request->Packets) % Iso->XSlots;
         Iso->XOutstanding += Request->Packets;
         Iso->XCount += 1;
     }
@@ -2676,7 +2700,7 @@ Routine Description:
     while (Iso->XCount != 0) {
         Request = &Iso->XActive[Iso->XHead];
         BusXisoComplete(Iso, Request,
-                        (BOOLEAN)(Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (BUS_XISO_TRBS - 1)] == 0));
+                        (BOOLEAN)(Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (Iso->XTrbs - 1)] == 0));
 
         Iso->XHead = (Iso->XHead + 1) % BUS_XISO_REQUESTS;
         Iso->XCount -= 1;
@@ -2730,14 +2754,26 @@ Routine Description:
         return;
     }
 
-    Iso->XBase = HalAllocateCommonBuffer(BusAdapter, BUS_XISO_ALLOCATION, &Iso->XBaseLogical, FALSE);
-    Iso->XResults = ExAllocatePoolWithTag(NonPagedPool, BUS_XISO_TRBS * sizeof(ULONG), 'BbsU');
+    Iso->XTrbs = BUS_XISO_TRBS;
+    Iso->XSlots = BUS_XISO_SLOTS;
+    Iso->XData = BUS_XISO_DATA;
+    Iso->XSlotSize = (Pipe->MaximumPacket + 3) & ~3;
+    Iso->XAllocation = BUS_XISO_ALLOCATION;
+    if (Pipe->MaximumPacket > 1024) {
+        Iso->XTrbs = BUS_XISO_LARGE_TRBS;
+        Iso->XSlots = BUS_XISO_LARGE_SLOTS;
+        Iso->XData = BUS_XISO_LARGE_DATA;
+        Iso->XSlotSize = BUS_XISO_LARGE_SLOT;
+        Iso->XAllocation = BUS_XISO_LARGE_DATA + BUS_XISO_LARGE_SLOTS * BUS_XISO_LARGE_SLOT + 0x10000;
+    }
+
+    Iso->XBase = HalAllocateCommonBuffer(BusAdapter, Iso->XAllocation, &Iso->XBaseLogical, FALSE);
+    Iso->XResults = ExAllocatePoolWithTag(NonPagedPool, Iso->XTrbs * sizeof(ULONG), 'BbsU');
     if (Iso->XBase != NULL && Iso->XResults != NULL) {
         Skip = (0x10000 - (Iso->XBaseLogical.LowPart & 0xFFFF)) & 0xFFFF;
         Iso->XMemory = Iso->XBase + Skip;
         Iso->XAddress = Iso->XBaseLogical.LowPart + Skip;
-        Iso->XSlotSize = (Pipe->MaximumPacket + 3) & ~3;
-        RtlZeroMemory(Iso->XMemory, BUS_XISO_DATA);
+        RtlZeroMemory(Iso->XMemory, Iso->XData);
         KeInitializeSpinLock(&Iso->Lock);
         InitializeListHead(&Iso->Pending);
         Iso->XHead = 0;
@@ -2756,7 +2792,7 @@ Routine Description:
 
         if (Iso->XSlotSize != 0 && Iso->XSlotSize <= BUS_XISO_SLOT_MAXIMUM &&
             UsbFunctionXhciIsoOpen(Child->Device, Pipe->EndpointAddress & 0x0F, (BOOLEAN)((Pipe->EndpointAddress & 0x80) != 0),
-                                   Pipe->MaximumPacket, Pipe->Interval, Iso->XMemory, Iso->XAddress, BUS_XISO_TRBS,
+                                   Pipe->MaximumPacket, Pipe->Interval, Iso->XMemory, Iso->XAddress, Iso->XTrbs,
                                    Iso->XResults)) {
 
             Iso->Pipe = Pipe;
@@ -2779,7 +2815,7 @@ Routine Description:
     }
 
     if (Iso->XBase != NULL) {
-        HalFreeCommonBuffer(BusAdapter, BUS_XISO_ALLOCATION, Iso->XBaseLogical, Iso->XBase, FALSE);
+        HalFreeCommonBuffer(BusAdapter, Iso->XAllocation, Iso->XBaseLogical, Iso->XBase, FALSE);
         Iso->XBase = NULL;
     }
 
@@ -2813,7 +2849,7 @@ BusXisoClose (
     Iso->Xhci = FALSE;
     KeReleaseSpinLock(&Iso->Lock, Irql);
     ExReleaseFastMutex(&BusXisoLock);
-    HalFreeCommonBuffer(BusAdapter, BUS_XISO_ALLOCATION, Iso->XBaseLogical, Iso->XBase, FALSE);
+    HalFreeCommonBuffer(BusAdapter, Iso->XAllocation, Iso->XBaseLogical, Iso->XBase, FALSE);
     ExFreePool(Iso->XResults);
     Iso->XBase = NULL;
     Iso->XResults = NULL;
