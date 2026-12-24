@@ -81,6 +81,7 @@ Environment:
 #define HGFS_CHANGE_CREATION    0x02
 #define HGFS_CHANGE_ACCESS      0x04
 #define HGFS_CHANGE_WRITE       0x08
+#define HGFS_CHANGE_PERMISSIONS  0x20
 
 #define HGFS_OPEN_EXISTING      0
 #define HGFS_OPEN_EMPTY         1
@@ -427,7 +428,7 @@ HgSetAttributes(
     RtlCopyMemory(To + 1 + 20, &Attributes->Access, 8);
     RtlCopyMemory(To + 1 + 28, &Attributes->Write, 8);
     RtlCopyMemory(To + 1 + 36, &Attributes->Change, 8);
-    To[1 + 44] = 6;
+    To[1 + 44] = Attributes->ReadOnly ? 4 : 6;
     Status = HgStatus(Hg(HGFS_SET_ATTRIBUTES,
                          8 + 1 + HGFS_ATTRIBUTES + HgPutName(To + 1 + HGFS_ATTRIBUTES, File->Name, File->NameLength)));
 
@@ -1418,11 +1419,21 @@ HgSetInformation(
             Changes |= HGFS_CHANGE_WRITE;
         }
 
-        if (Changes != 0 && !File->Root) {
-            HgSetAttributes(File, Changes, &Attributes);
+        //
+        // The read-only attribute is the owner's permission to write at the host.
+        //
+
+        if (Basic->FileAttributes != 0 && !File->Directory) {
+            Attributes.ReadOnly = (BOOLEAN)((Basic->FileAttributes & FILE_ATTRIBUTE_READONLY) != 0);
+            Changes |= HGFS_CHANGE_PERMISSIONS;
         }
 
-        return HgComplete(Irp, STATUS_SUCCESS, 0);
+        Status = STATUS_SUCCESS;
+        if (Changes != 0 && !File->Root) {
+            Status = HgSetAttributes(File, Changes, &Attributes);
+        }
+
+        return HgComplete(Irp, Status, 0);
 
     case FileDispositionInformation:
         if (Length < sizeof(FILE_DISPOSITION_INFORMATION)) {

@@ -318,6 +318,8 @@ static uint32_t hgfs_request(const uint8_t *in, uint32_t size, uint8_t *out)
             status = 7;
         } else if ((in[8] & 1) && truncate(path, get64(in + 9 + 4)) != 0) {
             status = hgfs_errno();
+        } else if ((in[8] & 0x20) && chmod(path, (in[9 + 44] & 2) ? 0644 : 0444) != 0) {
+            status = hgfs_errno();
         }
         break;
     case 9: /* make a directory: permissions, name */

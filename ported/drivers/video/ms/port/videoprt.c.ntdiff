@@ -1,0 +1,15 @@
+#ntdiff nt/drivers/video/ms/port/videoprt.c
+#sha256 cb3e054c7bfe965c1bd0c13427712d10a49b25327f33c0b87130eef5a77dc571
+#crlf
+=1 1 6823
++            ((fdoExtension->OnHibernationPath == TRUE) ||
++             (fdoExtension->Flags & LEGACY_DRIVER))) {
++
++            //
++            // (A driver that is not a Plug and Play device's is never told it is on the
++            // hibernation path, and the PCI driver takes no decode from it: the frame buffer
++            // driver of the ARM64 port, which has modes to leave before the bug check is drawn.
++            // Without this the screen kept the picture of the mode it was in and a stop looked
++            // like a system that had stopped moving.)
++            //
+=1 6825 2824

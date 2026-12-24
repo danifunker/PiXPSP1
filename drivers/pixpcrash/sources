@@ -1,0 +1,10 @@
+MAJORCOMP=ntos
+MINORCOMP=dd
+
+TARGETNAME=pixpcrash
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+
+INCLUDES=..\..\inc
+
+SOURCES=pixpcrash.c

@@ -29,6 +29,15 @@ copy /y "%~dp0efifb.sys" "%S32%\drivers\efifb.sys" >> "%LOG%" 2>&1
 echo copy: %errorlevel% >> "%LOG%"
 dir "%S32%\drivers\efifb.*" >> "%LOG%" 2>&1
 
+rem The video port driver: with it a bug check is drawn when the screen is in another mode than the
+rem firmware's (before, the screen kept its picture and the system looked frozen).
+if exist "%~dp0videoprt.sys" (
+    "%~dp0pixpcat.exe" verify "%~dp0videoprt.sys" >> "%LOG%" 2>&1
+    if not exist "%S32%\drivers\videoprt.before-video" copy /y "%S32%\drivers\videoprt.sys" "%S32%\drivers\videoprt.before-video" >> "%LOG%" 2>&1
+    if exist "%S32%\dllcache\videoprt.sys" copy /y "%~dp0videoprt.sys" "%S32%\dllcache\videoprt.sys" >> "%LOG%" 2>&1
+    copy /y "%~dp0videoprt.sys" "%S32%\drivers\videoprt.sys" >> "%LOG%" 2>&1
+)
+
 rem The guest service for a VMware machine: it ends by itself on any other machine.
 echo Installing the guest service...
 if exist "%S32%\pixpvmt.exe" "%S32%\pixpvmt.exe" remove >> "%LOG%" 2>&1
