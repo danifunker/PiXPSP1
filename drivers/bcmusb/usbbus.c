@@ -142,7 +142,7 @@ int __cdecl swprintf(wchar_t *, const wchar_t *, ...);
 #define BUS_XISO_LARGE_DATA     0x1000
 #define BUS_XISO_LARGE_SLOT     0x1000
 #define BUS_XISO_ALLOCATION     0x20000         // twice 64 KB: the part used lies within one such block
-#define BUS_XISO_OVERDUE_MS     1000            // a request with no event this long after its time is given up
+#define BUS_XISO_OVERDUE_MS     3000            // a request with no event this long after its time is given up
 #define BUS_XISO_POLL_MS        4               // how often the thread of a child looks at such a pipe
 
 #define USB_VENDOR_SMSC         0x0424          // the Ethernet functions bcmeth.sys takes (chip.c)
@@ -2523,6 +2523,30 @@ Routine Description:
         // Over, or long overdue: no event came for its last packet, and the stream must not stand
         // for that.
         //
+
+        if (Iso->XResults[(Request->FirstTrb + Request->Packets - 1) % (Iso->XTrbs - 1)] == 0) {
+
+            //
+            // Overdue: the controller still has the packets of this request and of those after
+            // it. They are taken back from it before anything is queued again: counted as free
+            // while the controller held them, new packets came on top of them, and the camera of
+            // a VMware machine, which takes 32 requests of a millisecond and no more, ended its
+            // stream for good (Fusion, 2026-12-23).
+            //
+
+            UsbFunctionXhciIsoClose(Child->Device, Pipe->EndpointAddress & 0x0F, In, FALSE);
+            while (Iso->XCount != 0) {
+                Request = &Iso->XActive[Iso->XHead];
+                BusXisoComplete(Iso, Request, FALSE);
+                Iso->XHead = (Iso->XHead + 1) % BUS_XISO_REQUESTS;
+                Iso->XCount -= 1;
+            }
+
+            Iso->XOutstanding = 0;
+            Iso->XHead = 0;
+            Iso->XNextSlot = 0;
+            break;
+        }
 
         BusXisoComplete(Iso, Request, FALSE);
         Iso->XOutstanding -= Request->Packets;

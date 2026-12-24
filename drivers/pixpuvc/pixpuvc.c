@@ -71,10 +71,13 @@ Environment:
 #define UVC_SOURCE_YUY2         2
 
 //
-// The isochronous requests: so many under way, of so many packets each.
+// The isochronous requests: so many under way, of so many packets each:
+// 20 ms of the stream. (The camera of a VMware machine takes 32 ms and
+// ends the stream at more.)
 //
 
-#define UVC_TRANSFERS           6
+#define UVC_TRANSFERS           5
+#define UVC_FAILURES            64              // requests that fail in a row before the stream is left alone
 #define UVC_PACKETS             32
 
 typedef struct _UVC_TRANSFER {
@@ -120,6 +123,7 @@ typedef struct _UVC_DEVICE {
     KSSTATE State;
     BOOLEAN Streaming;
     BOOLEAN Stopping;
+    ULONG Failures;
     LONG Outstanding;
     KEVENT Idle;
     UVC_TRANSFER Transfers[UVC_TRANSFERS];
@@ -743,10 +747,19 @@ Routine Description:
     }
 
     //
-    // A request that failed outright is not sent again: the device is gone or the pipe is.
+    // A request that was taken back is not sent again, nor one after many that failed in a row (the
+    // device is gone); one that failed for its time is.
     //
 
-    Again = (BOOLEAN)(!Device->Stopping && NT_SUCCESS(Irp->IoStatus.Status));
+    if (NT_SUCCESS(Irp->IoStatus.Status)) {
+        Device->Failures = 0;
+
+    } else {
+        Device->Failures += 1;
+    }
+
+    Again = (BOOLEAN)(!Device->Stopping && Irp->IoStatus.Status != STATUS_CANCELLED &&
+                      Device->Failures < UVC_FAILURES);
     if (!Again) {
         Transfer->Pending = FALSE;
     }
@@ -864,6 +877,24 @@ Routine Description:
     }
 
     if (NT_SUCCESS(Status)) {
+
+        //
+        // A camera that gave the probe back as it was sent has not said how large a picture and a
+        // payload are: that is said for it.
+        //
+
+        if ((Block[18] | Block[19] | Block[20] | Block[21]) == 0) {
+            Block[18] = (UCHAR)Device->SourceSize;
+            Block[19] = (UCHAR)(Device->SourceSize >> 8);
+            Block[20] = (UCHAR)(Device->SourceSize >> 16);
+            Block[21] = (UCHAR)(Device->SourceSize >> 24);
+        }
+
+        if ((Block[22] | Block[23] | Block[24] | Block[25]) == 0) {
+            Block[22] = (UCHAR)Device->MaximumPacket;
+            Block[23] = (UCHAR)(Device->MaximumPacket >> 8);
+        }
+
         Status = UvcControl(Device, UVC_SET_CUR, UVC_VS_COMMIT_CONTROL, Block, FALSE);
         UvcNote(L"Commit", Status);
     }
@@ -899,6 +930,7 @@ Routine Description:
     Device->FrameStarted = FALSE;
     Device->FrameLength = 0;
     Device->Stopping = FALSE;
+    Device->Failures = 0;
     Device->Streaming = TRUE;
     Device->Outstanding = UVC_TRANSFERS;
     KeClearEvent(&Device->Idle);
