@@ -1,0 +1,6 @@
+#ntdiff nt/net/tcpip/tpipv6/tcpip6/inc/transprt.h
+#sha256 fdf46f32336752972eb83534434cc6402aff5940da1bb97fa6fe9a09a961076e
+#crlf
+=1 1 24
++#define TCP_TA_SIZE ((FIELD_OFFSET(TRANSPORT_ADDRESS, Address) + FIELD_OFFSET(TA_ADDRESS, Address)) /* PiXP: the two members one by one: "Address->Address" is no constant to the compiler of today */ + \
+=1 26 25

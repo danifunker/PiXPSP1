@@ -1654,3 +1654,8 @@ kernel/rtl/arm64/chandler.c
 /ported/admin/darwin/src/engine/path.cpp
 /ported/base/ntos/io/iomgr/misc.c
 /ported/drivers/wdm/usb/driver/usbmass/scsi.c
+/ported/net/ndis/uio/sys/precomp.h
+/ported/net/ndis/tunmp/sys/globals.c
+/ported/net/tcpip/tpipv6/tcpip6/inc/transprt.h
+/ported/net/tcpip/tpipv6/tcpip6/sys/sources
+/ported/printscan/print/spooler/inetsrv/genutil.cxx

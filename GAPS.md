@@ -4820,3 +4820,41 @@ The other two parts of the fix of 2026-12-15 were in place.
   same change gives what it gave. **Not known:** whether OpenGL on a Pi 4 under ARM64 (the v3d driver in the
   same DLL) was affected the same way; it goes through the same routines. On no card yet.
 
+## The eleven components that failed on 32-bit (2026-12-25)
+
+Added to the list on 2026-12-24 with 56 others; ten had made no image on either port before, on ARM64 either.
+The owner: "Have either of these ever built? Go through them and let me know what they are related to."
+
+Built on both ports now (compiled and linked; **none has run**):
+
+- `ndisuio.sys` (NDIS user-mode I/O, which Wireless Zero Configuration and 802.1X use): `NdisMoveMappedMemory`
+  has no definition in ndis.h for ARM. Defined in the driver's own precomp.h, the x86 form; not in ndis.h, a
+  change of which builds every network component again. To be moved there with the next full build.
+- `tunmp.sys` (the tunnel adapter of IPv6): globals.c lacks the opener of its first comment. XP's compiler never
+  saw it: with a precompiled header everything before the #include of that header is skipped.
+- `tcpip6.sys` (the IPv6 driver): its four libraries (tpipv6\tcpip6\algrthms, ip6, udp, tcp) were not in the
+  list, and the link took the IPv4 driver's tcp.lib by its name. `TCP_TA_SIZE` as for IPv4 (no
+  "Address->Address" in a constant). The checksum is assembly per processor: the port's C one, as for IPv4
+  (sys\arm\xsum.c). `TransformMD5`, which Microsoft's rsa32k.lib has and the port's did not: added
+  (ds\security\rsa32\md5.c). `ipv6.exe`, `ping6`, `tracert6`, `wship6.dll` were built before; "ipv6 install"
+  is the test to make on a card.
+- `msw3prt.dll` (Internet printing, for IIS): the index of the server's processor in its platform table was
+  left unset for a processor the table does not have; now no index (PROCESSOR_ARCHITECTURE_UNKNOWN).
+- `tlntadmn.exe` (administration of the Telnet server, which is built): its header sfucom.h comes of
+  telnet\common\activex, which was not in the list.
+- `wiatwain.ds` (the TWAIN source of WIA): built all along; the 32-bit row of the manifest said it was not in
+  that platform's lists.
+
+Not built, and out of the list again, each a part of a feature of which nothing else is built:
+
+- `ciadmin.dll`, `cisvc.exe`: the Indexing Service. `query.dll`, `ciodm.dll`, `ixsso.dll` are not built
+  (`cidaemon.exe` links with names unresolved). The service by itself would start nothing.
+- `mqperf.dll`: the performance counters of Message Queuing; no part of MSMQ is built (mqqm, mqrt, mqsvc,
+  mqutil). `rmcast.sys` (reliable multicast, PGM, which MSMQ uses): **no source**, `Fec.c` is in neither XP's
+  tree nor Server 2003's.
+- `upnp.dll`: the control point API of UPnP; needs ssdp.h of net\upnp\inc and the discovery service, neither
+  built.
+
+The Indexing Service, Message Queuing and UPnP are three open features, not three files: for the owner to say
+whether any is wanted.
+

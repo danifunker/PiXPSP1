@@ -90,6 +90,27 @@ Routine Description:
     State[3] += D;
 }
 
+VOID
+TransformMD5 (
+    IN OUT ULONG State[4],
+    IN ULONG Block[16]
+    )
+
+/*++
+
+Routine Description:
+
+    The transformation of MD5 by itself: one block of sixteen 32-bit words folded into
+    the state. Microsoft's rsa32k.lib has it under this name, and the IPv6 driver calls
+    it for its initial sequence numbers (tpipv6\tcpip6\tcp\tcpconn.c). The words are in
+    the order of the machine, which on these ports is the order of the bytes MD5 reads.
+
+--*/
+
+{
+    MD5Transform(State, (const UCHAR *)Block);
+}
+
 void RSA32API
 MD5Init (
     MD5_CTX *Context

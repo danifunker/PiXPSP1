@@ -2555,9 +2555,6 @@ enduser/stuff/odbccp32_cpl
 enduser/troubleshoot/other
 inetcore/mshtml/src/f3/rsrc
 inetcore/xml/xml/dll
-inetsrv/msmq/src/mqperf
-inetsrv/query/admin
-inetsrv/query/cisvc
 multimedia/directx/dplay/oldbin
 multimedia/media/msacm/g711
 multimedia/media/msacm/gsm610
@@ -2567,7 +2564,6 @@ multimedia/media/msacm/msadpcm
 multimedia/published/directx/dinput
 net/config/shell/cpl
 net/homenet/config/mof
-net/mcast/pgm/sys
 net/ndis/tunmp/sys
 net/ndis/uio/sys
 net/rras/ras/ini
@@ -2575,10 +2571,14 @@ net/sockets/winsock2/msafd
 net/sockets/winsock2/mswsock/mswsock
 net/sockets/winsock2/rnr20
 net/tapi/cpl
+net/tcpip/services/telnet/common/activex
 net/tcpip/services/telnet/admin
 net/tcpip/tpipv6/6to4svc
+net/tcpip/tpipv6/tcpip6/algrthms
+net/tcpip/tpipv6/tcpip6/ip6
+net/tcpip/tpipv6/tcpip6/udp
+net/tcpip/tpipv6/tcpip6/tcp
 net/tcpip/tpipv6/tcpip6/sys
-net/upnp/upnp/dll
 printscan/print/spooler/inetsrv
 printscan/print/spooler/monitors/tcpmon/misc
 printscan/wia/setup/wiatwain/winnt

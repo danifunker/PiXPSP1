@@ -1,0 +1,14 @@
+#ntdiff nt/net/ndis/uio/sys/precomp.h
+#sha256 19cc22d40121a90055e1b8eff57a7ab60d585258bd9d327f152cec8ae197d4f2
+#crlf
++#include "ndis.h"
++
++//
++// PiXP: ndis.h gives NdisMoveMappedMemory for x86, AMD64 and IA64 only. On the ARM ports
++// mapped memory is read as any other (the form of x86).
++//
++#ifndef NdisMoveMappedMemory
++#define NdisMoveMappedMemory(Destination,Source,Length) RtlCopyMemory(Destination,Source,Length)
++#endif
++
+=1 2 5

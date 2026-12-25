@@ -1,0 +1,12 @@
+#ntdiff nt/printscan/print/spooler/inetsrv/genutil.cxx
+#sha256 38a376b3f96cfda0c4f97f80bc1f3da69c25198c2c8a2d962dee981553f9eef0
+#crlf
+=1 1 510
++#else
++
++    // PiXP: a processor the platform table above has no line for (ARM, ARM64):
++    // no index of the table, which genValCliArchitecture answers with
++    // PROCESSOR_ARCHITECTURE_UNKNOWN. The variable was left unset.
++    idxEnv = (DWORD)-1;
+=1 323 3
+=1 513 234

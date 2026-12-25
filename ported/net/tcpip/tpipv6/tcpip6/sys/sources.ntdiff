@@ -1,0 +1,8 @@
+#ntdiff nt/net/tcpip/tpipv6/tcpip6/sys/sources
+#sha256 a953629cf592903341624568419119d31fc818eaea5fc3320a682679ef9f2eb4
+#crlf
+=1 1 54
++# PiXP: the checksum in C, as the IPv4 driver has it on these ports
++ARM_SOURCES=arm\xsum.c
++ARM64_SOURCES=arm\xsum.c
+=1 55 6

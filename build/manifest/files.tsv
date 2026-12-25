@@ -1054,7 +1054,7 @@ chtpaden.chm	source	cd	cd
 chtskdic.dic	source	cd	cd	
 ci1100ue.ppd	source	gap:not built	gap:not built	
 ci8510.gpd	source	gap:not built	gap:not built	
-ciadmin.dll	system32	gap:not built	gap:not built	
+ciadmin.dll	system32	gap:part of the Indexing Service, whose query.dll is not built (GAPS.md, 2026-12-25)	gap:part of the Indexing Service, whose query.dll is not built (GAPS.md, 2026-12-25)	
 ciadmin.htm	Help	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
 ciadmin.msc	source	gap:not in the lists of this platform	comp:inetsrv/query/admin	
 ciadv.msc	system32	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
@@ -1083,7 +1083,7 @@ cirrus.dll	source	gap:not built	gap:not built
 cirrus.sys	source	gap:not built	gap:not built	
 cis.ht	source	cd	cd	
 cis.scp	system32\ras	cd	cd	
-cisvc.exe	system32	gap:not built	gap:not built	
+cisvc.exe	system32	gap:part of the Indexing Service, whose query.dll is not built (GAPS.md, 2026-12-25)	gap:part of the Indexing Service, whose query.dll is not built (GAPS.md, 2026-12-25)	
 citbanna.gif	source	cd	cd	
 citohres.dll	source	gap:not built	gap:not built	
 citohres.ini	source	gap:not built	gap:not built	
@@ -5092,7 +5092,7 @@ mqoa.dll	system32	gap:not built	gap:not built
 mqoa.tlb	system32	gap:not built	gap:not built	
 mqoa10.tlb	system32	gap:not built	gap:not built	
 mqoa20.tlb	system32	gap:not built	gap:not built	
-mqperf.dll	system32	gap:not built	gap:not built	
+mqperf.dll	system32	gap:part of Message Queuing, none of which is built (GAPS.md, 2026-12-25)	gap:part of Message Queuing, none of which is built (GAPS.md, 2026-12-25)	
 mqperf.ini	system32	comp:inetsrv/msmq/src/mqperf	comp:inetsrv/msmq/src/mqperf	
 mqprfsym.h	system32	comp:inetsrv/msmq/src/mqperf	comp:inetsrv/msmq/src/mqperf	
 mqpsui.cnt	source	gap:not built	gap:not built	
@@ -5500,7 +5500,7 @@ msvcrt40.dll	system32	gap:unresolved	gap:not built
 msvfw32.dll	system32	comp:multimedia/media/avi/video	comp:multimedia/media/avi/video	
 msvidc32.dll	system32	comp:multimedia/media/avi/msvidc	comp:multimedia/media/avi/msvidc	
 msvidctl.dll	system32	gap:not built	gap:not built	
-msw3prt.dll	system32	gap:not built	gap:not built	
+msw3prt.dll	system32	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
 mswdat10.dll	system32	gap:not built	gap:not built	
 mswmdm.dll	system32	gap:not built	gap:not built	
 mswrd632.wpc	source	cd	cd	
@@ -5692,7 +5692,7 @@ ndisip.sys	system32\drivers	gap:not built	gap:not built
 ndisnpp.dll	system32\npp	gap:not built	gap:not built	
 ndistapi.sys	system32\drivers	comp:net/rras/ndis/ndistapi	comp:net/rras/ndis/ndistapi	
 ndisuio.inf	inf	cd	cd	
-ndisuio.sys	system32\drivers	gap:not built	gap:not built	
+ndisuio.sys	system32\drivers	comp:net/ndis/uio/sys	comp:net/ndis/uio/sys	
 ndiswan.sys	system32\drivers	comp:net/rras/ndis/ndiswan/export	comp:net/rras/ndis/ndiswan/export	
 ndproxy.sys	system32\drivers	comp:net/rras/ndis/ndproxy	comp:net/rras/ndis/ndproxy	
 ndptsp.tsp	system32	gap:not built	gap:not built	
@@ -6865,7 +6865,7 @@ riodrv.sys	system32\drivers	gap:not built	gap:not built
 ripple.jpg	source	cd	cd	
 riptide.hex	source	gap:not built	gap:not built	
 rktools.chm	Help	cd	cd	
-rmcast.sys	system32\drivers	gap:not built	gap:not built	
+rmcast.sys	system32\drivers	gap:no source in any tree (Fec.c of net/mcast/pgm/sys is in neither XP's nor Server 2003's); used by Message Queuing, which is not built	gap:no source in any tree (Fec.c of net/mcast/pgm/sys is in neither XP's nor Server 2003's); used by Message Queuing, which is not built	
 rndismp.sys	system32\drivers	gap:not built	comp:? (image with no owner recorded)	
 rnr20.dll	system32	comp:net/sockets/winsock2/rnr20	comp:net/sockets/winsock2/rnr20	
 rod.ttf	source	cd	cd	
@@ -7851,7 +7851,7 @@ taskmgr.hlp	Help	cd	cd
 taskmgrw.chm	Help	cd	cd	
 tcmsetup.exe	system32	comp:net/tapi/admin/setup	comp:net/tapi/admin/setup	
 tcpip.sys	system32\drivers	comp:net/tcpip/driver/sys/nt	comp:net/tcpip/driver/sys/nt	
-tcpip6.sys	system32\drivers	gap:not built	gap:not built	
+tcpip6.sys	system32\drivers	comp:net/tcpip/tpipv6/tcpip6/sys	comp:net/tcpip/tpipv6/tcpip6/sys	
 tcpipw.chm	Help	cd	cd	
 tcpmib.dll	system32	comp:printscan/print/spooler/monitors/tcpmon/tcpmib	comp:printscan/print/spooler/monitors/tcpmon/tcpmib	
 tcpmon.dll	system32	comp:printscan/print/spooler/monitors/tcpmon/tcpmon	comp:printscan/print/spooler/monitors/tcpmon/tcpmon	
@@ -8000,7 +8000,7 @@ tkphzr32.ppd	source	gap:not built	gap:not built
 tkpxe171.ppd	source	gap:not built	gap:not built	
 tkpxe391.ppd	source	gap:not built	gap:not built	
 tlbtest.exe	source	gap:not in the lists of this platform	comp:sdktools/tlbtest	
-tlntadmn.exe	system32	gap:not built	gap:not built	
+tlntadmn.exe	system32	comp:net/tcpip/services/telnet/admin	comp:net/tcpip/services/telnet/admin	
 tlntsess.exe	system32	comp:net/tcpip/services/telnet/server/tlntsess	comp:? (image with no owner recorded)	
 tlntsvr.exe	system32	comp:net/tcpip/services/telnet/server/tlntsvr	comp:? (image with no owner recorded)	
 tlntsvrp.dll	system32	comp:net/tcpip/services/telnet/server/proxystub	comp:net/tcpip/services/telnet/server/proxystub	
@@ -8090,7 +8090,7 @@ tune.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesd
 tuner.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
 tunes.bmp	source	cd	cd	
 tunga.ttf	Fonts	cd	cd	
-tunmp.sys	system32\drivers	gap:not built	gap:not built	
+tunmp.sys	system32\drivers	comp:net/ndis/tunmp/sys	comp:net/ndis/tunmp/sys	
 twain_32.dll	\	gap:not built	gap:not built	
 twunk_32.exe	\	gap:not built	gap:not built	
 txflog.dll	system32	gap:not built	gap:not built	
@@ -8502,7 +8502,7 @@ wiascr.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/
 wiaservc.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/server/winnt	
 wiasf.ax	source	gap:not in the lists of this platform	comp:printscan/wia/drivers/video/filter/winnt	
 wiashext.dll	source	gap:not in the lists of this platform	comp:printscan/ui/shellext/src/winnt	
-wiatwain.ds	source	gap:not in the lists of this platform	comp:printscan/wia/setup/wiatwain/winnt	
+wiatwain.ds	source	comp:printscan/wia/setup/wiatwain/winnt	comp:printscan/wia/setup/wiatwain/winnt	
 wiavideo.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/video/winnt	
 wiavusd.dll	source	gap:not in the lists of this platform	comp:printscan/wia/drivers/video/usd/winnt	
 win.ini	\	cd	cd	
