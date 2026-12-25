@@ -1228,8 +1228,60 @@
 +    }
 +
 +    FwPrint("SD: the volume of the card grown from %d MB to %d MB\r\n", total / 2048, target / 2048);
+=1 596 3 -4
++// The disks of the firmware: the card, scsi(0)disk(0)rdisk(0), and on a
++// Raspberry Pi 5 the NVMe drive on its PCI Express connector, if there is
++// one, scsi(0)disk(1)rdisk(0) (nvme.c). The routines of the ARC device are
++// the same for both; the disk of an open file is the DiskId of its
++// partition context, and the sectors come from the disk's own routine.
++//
++
++#define FW_DISK_CARD    0
++#define FW_DISK_NVME    1
++
++#ifdef _ARM64_
++BOOLEAN NvmeDiskInitialize(VOID);
++ULONG NvmeDiskCapacity(VOID);
++ARC_STATUS NvmeDiskSectors(IN ULONG Lba, IN ULONG Count, IN OUT PVOID Buffer, IN BOOLEAN Read);
++#endif
++
++static ARC_STATUS
++SdDiskSectors (
++    IN ULONG Lba,
++    IN ULONG Count,
++    IN OUT PVOID Buffer,
++    IN BOOLEAN Read
++    );
++
++static ARC_STATUS
++FwDiskSectors (
++    IN ULONG Disk,
++    IN ULONG Lba,
++    IN ULONG Count,
++    IN OUT PVOID Buffer,
++    IN BOOLEAN Read
++    )
++{
++#ifdef _ARM64_
++    if (Disk == FW_DISK_NVME) {
++        return NvmeDiskSectors(Lba, Count, Buffer, Read);
++    }
++#endif
++    return (Disk == FW_DISK_CARD) ? SdDiskSectors(Lba, Count, Buffer, Read) : EIO;
 +}
 +
++static ULONG
++FwDiskCapacity (
++    IN ULONG Disk
++    )
++{
++#ifdef _ARM64_
++    if (Disk == FW_DISK_NVME) {
++        return NvmeDiskCapacity();
++    }
++#endif
++    return (Disk == FW_DISK_CARD) ? SdSectors : 0;
+=1 3222 3
 +static ARC_STATUS
 +SdDiskBootPartitionOpen(
 +    IN ULONG   FileId,
@@ -1249,7 +1301,7 @@
 =1 1096 3
 =1 1100 9
 +    do {
-+        if (SdDiskSectors(PartitionOffset, 1, DataBuffer, TRUE) != ESUCCESS) {
++        if (FwDiskSectors(Context->DiskId, PartitionOffset, 1, DataBuffer, TRUE) != ESUCCESS) {
 =1 409 4 4
 =2 1273 5 -4
 =1 409 4 4
@@ -1284,6 +1336,7 @@
 +    This routine fills in the file table entry: the disk is determined from
 +    the name, and the partition information is read from the disk.
 =1 322 18
++    ULONG Disk;
 =1 342 3
 +    RtlZeroMemory(Context, sizeof(PARTITION_CONTEXT));
 +
@@ -1291,12 +1344,13 @@
 +    // The card is logical unit 0 of disk 0 on SCSI adapter 0.
 =1 362 3
 +    if (FwGetPathMnemonicKey(OpenPath, "scsi", &Id) || (Id != 0) ||
-+        FwGetPathMnemonicKey(OpenPath, "disk", &Id) || (Id != 0) ||
++        FwGetPathMnemonicKey(OpenPath, "disk", &Disk) || (FwDiskCapacity(Disk) == 0) ||
 +        FwGetPathMnemonicKey(OpenPath, "rdisk", &Id) || (Id != 0)) {
 =1 351 3
++    Context->DiskId = (UCHAR)Disk;
 +    Context->SectorShift = 9;
-+    Context->PartitionLength.QuadPart = (ULONGLONG)SdSectors << Context->SectorShift;
-+    Context->EndingSector = SdSectors;
++    Context->PartitionLength.QuadPart = (ULONGLONG)FwDiskCapacity(Disk) << Context->SectorShift;
++    Context->EndingSector = FwDiskCapacity(Disk);
 +    BlFileTable[*FileId].Position.QuadPart = 0;
 =1 419 9
 +        return SdDiskBootPartitionOpen(*FileId, (UCHAR)Partition);
@@ -1329,20 +1383,20 @@
 +
 +        if (offset == 0 && chunk >= SECTOR_SIZE) {
 +            chunk &= ~(SECTOR_SIZE - 1);
-+            if (SdDiskSectors(lba, chunk / SECTOR_SIZE, Buffer + done, Read) != ESUCCESS) {
++            if (FwDiskSectors(f->u.PartitionContext.DiskId, lba, chunk / SECTOR_SIZE, Buffer + done, Read) != ESUCCESS) {
 =1 647 3 4
 +        } else {
 +            if (chunk > SECTOR_SIZE - offset) {
 +                chunk = SECTOR_SIZE - offset;
 +            }
 +
-+            if (!SdBlocks(lba, 1, SdBounce, TRUE)) {
++            if (FwDiskSectors(f->u.PartitionContext.DiskId, lba, 1, SdBounce, TRUE) != ESUCCESS) {
 =1 647 3 4
 +            if (Read) {
 +                memcpy(Buffer + done, (PUCHAR)SdBounce + offset, chunk);
 +            } else {
 +                memcpy((PUCHAR)SdBounce + offset, Buffer + done, chunk);
-+                if (!SdBlocks(lba, 1, SdBounce, FALSE)) {
++                if (FwDiskSectors(f->u.PartitionContext.DiskId, lba, 1, SdBounce, FALSE) != ESUCCESS) {
 +                    return EIO;
 =1 1666 4 4
 +        done += chunk;
@@ -1437,4 +1491,18 @@
 +    }
 +    LookupTable->DevicePath = SdDiskDevicePath;
 +    LookupTable->DispatchTable = &SdDiskEntryTable;
++
++#ifdef _ARM64_
++
++    //
++    // The NVMe drive on the PCI Express connector of a Raspberry Pi 5, the
++    // second disk: the same device, under its own path.
++    //
++
++    if (Entries >= 2 && NvmeDiskInitialize()) {
++        LookupTable[1].DevicePath = "scsi(0)disk(1)rdisk(0)";
++        LookupTable[1].DispatchTable = &SdDiskEntryTable;
++    }
++
++#endif
 +}

@@ -594,12 +594,15 @@ typedef struct _FW_EFI_HANDLE {
 } FW_EFI_HANDLE, *PFW_EFI_HANDLE;
 
 //
-// The handles: the program's image, the frame buffer, the card and its
-// four primary partitions.
+// The handles: the program's image, the frame buffer, and each disk with its
+// four primary partitions: the card, and the NVMe drive on the PCI Express
+// connector of a Raspberry Pi 5 where there is one (arcfw\arm\nvme.c).
 //
 
 #define FW_EFI_PARTITIONS 4
-#define FW_EFI_HANDLES (3 + FW_EFI_PARTITIONS)
+#define FW_EFI_PHYSICAL_DISKS 2
+#define FW_EFI_DISK_SLOTS (1 + FW_EFI_PARTITIONS)
+#define FW_EFI_HANDLES (2 + FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS)
 
 static FW_EFI_HANDLE FwEfiHandles[FW_EFI_HANDLES];
 static ULONG FwEfiHandleCount;
@@ -765,15 +768,27 @@ Routine Description:
 typedef struct _FW_EFI_DISK {
     EFI_BLOCK_IO BlockIo;
     EFI_BLOCK_IO_MEDIA Media;
+    ULONG Physical;                 // the disk it is, or is a partition of
     ULONG64 FirstSector;
     ULONG64 Sectors;
     UCHAR DevicePath[24 + 42 + 4];
 } FW_EFI_DISK, *PFW_EFI_DISK;
 
-static FW_EFI_DISK FwEfiDisks[1 + FW_EFI_PARTITIONS];
-static PFW_EFI_HANDLE FwEfiDiskHandles[1 + FW_EFI_PARTITIONS];
-static ULONG FwEfiDiskFile;
-static BOOLEAN FwEfiDiskOpen;
+//
+// The block devices of the card are the first FW_EFI_DISK_SLOTS (the card,
+// then its partitions), those of the second disk the next.
+//
+
+static FW_EFI_DISK FwEfiDisks[FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS];
+static PFW_EFI_HANDLE FwEfiDiskHandles[FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS];
+static ULONG FwEfiDiskFiles[FW_EFI_PHYSICAL_DISKS];
+static BOOLEAN FwEfiDiskOpened[FW_EFI_PHYSICAL_DISKS];
+#define FwEfiDiskOpen FwEfiDiskOpened[0]
+
+static const PCHAR FwEfiDiskNames[FW_EFI_PHYSICAL_DISKS] = {
+    FW_EFI_DISK_NAME,
+    "scsi(0)disk(1)rdisk(0)partition(0)"
+};
 
 //
 // The node of the card: a vendor's hardware node (type 1, subtype 4) of 24
@@ -817,7 +832,7 @@ Routine Description:
     ULONG Length;
     ULONG Count;
 
-    if (!FwEfiDiskOpen) {
+    if (!FwEfiDiskOpened[Disk->Physical]) {
         return EFI_DEVICE_ERROR;
     }
     if (MediaId != Disk->Media.MediaId) {
@@ -837,13 +852,13 @@ Routine Description:
     }
 
     Position.QuadPart = (Disk->FirstSector + Lba) * FW_EFI_SECTOR;
-    Status = ArcSeek(FwEfiDiskFile, &Position, SeekAbsolute);
+    Status = ArcSeek(FwEfiDiskFiles[Disk->Physical], &Position, SeekAbsolute);
     while ((Status == ESUCCESS) && (BufferSize != 0)) {
         Length = (BufferSize > 0x100000) ? 0x100000 : (ULONG)BufferSize;
         if (Read) {
-            Status = ArcRead(FwEfiDiskFile, Next, Length, &Count);
+            Status = ArcRead(FwEfiDiskFiles[Disk->Physical], Next, Length, &Count);
         } else {
-            Status = ArcWrite(FwEfiDiskFile, Next, Length, &Count);
+            Status = ArcWrite(FwEfiDiskFiles[Disk->Physical], Next, Length, &Count);
         }
         if ((Status == ESUCCESS) && (Count != Length)) {
             Status = EIO;
@@ -930,6 +945,7 @@ Routine Description:
     PUCHAR Path = Disk->DevicePath;
 
     RtlZeroMemory(Disk, sizeof(FW_EFI_DISK));
+    Disk->Physical = Index / FW_EFI_DISK_SLOTS;
     Disk->FirstSector = FirstSector;
     Disk->Sectors = Sectors;
 
@@ -949,6 +965,13 @@ Routine Description:
     Disk->BlockIo.FlushBlocks = (EFI_BLOCK_FLUSH)FwEfiDiskSuccess;
 
     RtlCopyMemory(Path, FwEfiCardNode, sizeof(FwEfiCardNode));
+
+    //
+    // (the last four bytes of the node are the number of the disk: 0 the
+    // card, 1 the NVMe drive)
+    //
+
+    Path[20] = (UCHAR)Disk->Physical;
     Path += sizeof(FwEfiCardNode);
     if (Partition != 0) {
 
@@ -1009,49 +1032,54 @@ Routine Description:
     ULONG Count;
     ULONG i;
 
+    ULONG Physical;
+    ULONG Base;
+
     RtlZeroMemory(FwEfiDiskHandles, sizeof(FwEfiDiskHandles));
-    FwEfiDiskOpen = FALSE;
-
-    if (ArcOpen(FW_EFI_DISK_NAME, ArcOpenReadWrite, &FwEfiDiskFile) != ESUCCESS) {
-        return;
-    }
-    if (ArcGetFileInformation(FwEfiDiskFile, &Information) != ESUCCESS) {
-        ArcClose(FwEfiDiskFile);
-        return;
-    }
-    Sectors = (ULONG64)Information.EndingAddress.QuadPart / FW_EFI_SECTOR;
-    if (Sectors == 0) {
-        ArcClose(FwEfiDiskFile);
-        return;
-    }
-
-    FwEfiDiskOpen = TRUE;
-    FwEfiMakeDisk(0, 0, Sectors, 0, 0, 0);
-
-    Position.QuadPart = 0;
-    if ((ArcSeek(FwEfiDiskFile, &Position, SeekAbsolute) != ESUCCESS) ||
-        (ArcRead(FwEfiDiskFile, Sector, FW_EFI_SECTOR, &Count) != ESUCCESS) ||
-        (Count != FW_EFI_SECTOR) ||
-        (Sector[510] != 0x55) || (Sector[511] != 0xaa)) {
-        return;
-    }
-
-    RtlCopyMemory(&Signature, Sector + 0x1b8, sizeof(ULONG));
-    for (i = 0; i < FW_EFI_PARTITIONS; i += 1) {
-        Entry = Sector + 0x1be + 16 * i;
-        RtlCopyMemory(&First, Entry + 8, sizeof(ULONG));
-        RtlCopyMemory(&Length, Entry + 12, sizeof(ULONG));
-
-        //
-        // (Not an unused entry, an extended partition or the cover of a
-        // GUID partition table.)
-        //
-
-        if ((Entry[4] == 0) || (Entry[4] == 0x05) || (Entry[4] == 0x0f) || (Entry[4] == 0xee) ||
-            (Length == 0) || (First >= Sectors) || (Length > Sectors - First)) {
+    for (Physical = 0; Physical < FW_EFI_PHYSICAL_DISKS; Physical += 1) {
+        Base = Physical * FW_EFI_DISK_SLOTS;
+        FwEfiDiskOpened[Physical] = FALSE;
+        if (ArcOpen(FwEfiDiskNames[Physical], ArcOpenReadWrite, &FwEfiDiskFiles[Physical]) != ESUCCESS) {
             continue;
         }
-        FwEfiMakeDisk(i + 1, First, Length, i + 1, Signature, 1);
+        if (ArcGetFileInformation(FwEfiDiskFiles[Physical], &Information) != ESUCCESS) {
+            ArcClose(FwEfiDiskFiles[Physical]);
+            continue;
+        }
+        Sectors = (ULONG64)Information.EndingAddress.QuadPart / FW_EFI_SECTOR;
+        if (Sectors == 0) {
+            ArcClose(FwEfiDiskFiles[Physical]);
+            continue;
+        }
+
+        FwEfiDiskOpened[Physical] = TRUE;
+        FwEfiMakeDisk(Base, 0, Sectors, 0, 0, 0);
+
+        Position.QuadPart = 0;
+        if ((ArcSeek(FwEfiDiskFiles[Physical], &Position, SeekAbsolute) != ESUCCESS) ||
+            (ArcRead(FwEfiDiskFiles[Physical], Sector, FW_EFI_SECTOR, &Count) != ESUCCESS) ||
+            (Count != FW_EFI_SECTOR) ||
+            (Sector[510] != 0x55) || (Sector[511] != 0xaa)) {
+            continue;
+        }
+
+        RtlCopyMemory(&Signature, Sector + 0x1b8, sizeof(ULONG));
+        for (i = 0; i < FW_EFI_PARTITIONS; i += 1) {
+            Entry = Sector + 0x1be + 16 * i;
+            RtlCopyMemory(&First, Entry + 8, sizeof(ULONG));
+            RtlCopyMemory(&Length, Entry + 12, sizeof(ULONG));
+
+            //
+            // (Not an unused entry, an extended partition or the cover of a
+            // GUID partition table.)
+            //
+
+            if ((Entry[4] == 0) || (Entry[4] == 0x05) || (Entry[4] == 0x0f) || (Entry[4] == 0xee) ||
+                (Length == 0) || (First >= Sectors) || (Length > Sectors - First)) {
+                continue;
+            }
+            FwEfiMakeDisk(Base + i + 1, First, Length, i + 1, Signature, 1);
+        }
     }
 }
 
@@ -1678,9 +1706,13 @@ FwEfiCloseDisk (
     VOID
     )
 {
-    if (FwEfiDiskOpen) {
-        ArcClose(FwEfiDiskFile);
-        FwEfiDiskOpen = FALSE;
+    ULONG Physical;
+
+    for (Physical = 0; Physical < FW_EFI_PHYSICAL_DISKS; Physical += 1) {
+        if (FwEfiDiskOpened[Physical]) {
+            ArcClose(FwEfiDiskFiles[Physical]);
+            FwEfiDiskOpened[Physical] = FALSE;
+        }
     }
 }
 

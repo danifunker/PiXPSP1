@@ -133,6 +133,14 @@ FwMmuInitialize (
             FwRp1Level2[(Address % GB) / MB2] = Address | PTE_BLOCK | PTE_ACCESSED |
                                                PTE_DEVICE | PTE_UXN | PTE_PXN;
         }
+        //
+        // The window of the PCI Express connector (PCIe1), where the firmware
+        // reads an NVMe drive: bus addresses F8000000-FBFFFFFF at 1B_F8000000
+        // (pcie.c). Nothing else is in that gigabyte.
+        //
+
+        FwLevel1[0x1BF8000000ui64 / GB] = (0x1BF8000000ui64 & ~(GB - 1)) |
+            PTE_BLOCK | PTE_ACCESSED | PTE_DEVICE | PTE_UXN | PTE_PXN;
         FwLevel0[(KSEG0_BASE >> 39) & 0xFF] = (ULONG64)(ULONG_PTR)FwLevel1 | PTE_TABLE;
         //
         // Memory starts at 0 and has no gap; every device is above 64 GB. The

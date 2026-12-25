@@ -21,6 +21,7 @@ BOOLEAN FwPi5RetainedFrame(ULONG Width, ULONG Height, ULONG Pitch, ULONG Size);
 BOOLEAN PcieInitializeRp1(VOID);
 BOOLEAN PcieInitializeExternal(VOID);
 extern BOOLEAN FwPcieExternalPresent;
+extern ULONG FwPcieExternalClass;
 BOOLEAN UsbHaltRp1(VOID);
 VOID FwPi5Reset(VOID);
 
