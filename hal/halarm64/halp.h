@@ -512,13 +512,21 @@ HalpFanInitialize (
 // device on the connector, arcfw\arm\pcie.c.)
 //
 
-#define HAL_PI5_PCIE1_SLOT (HAL_MAXIMUM_GIC_VECTOR - 1)
+//
+// (Since 2026-12-25 the four pins of the link, A to D, interrupts 251 to
+// 254, at the four places below the SD host's: a device behind a switch on
+// the connector arrives at another pin than A.)
+//
+
+#define HAL_PI5_PCIE1_SLOT (HAL_MAXIMUM_GIC_VECTOR - 4)
 #define HAL_PI5_PCIE1_ID 251
 
 #define HalpGicId(Slot) ((HalpBcm2712 && (Slot) == HAL_PI5_SD_SLOT) ? HAL_PI5_SD_ID : \
-                         (HalpBcm2712 && (Slot) == HAL_PI5_PCIE1_SLOT) ? HAL_PI5_PCIE1_ID : (Slot))
+                         (HalpBcm2712 && (Slot) >= HAL_PI5_PCIE1_SLOT && (Slot) < HAL_PI5_PCIE1_SLOT + 4) ? \
+                             (HAL_PI5_PCIE1_ID + (Slot) - HAL_PI5_PCIE1_SLOT) : (Slot))
 #define HalpGicSlot(Id) ((HalpBcm2712 && (Id) == HAL_PI5_SD_ID) ? HAL_PI5_SD_SLOT : \
-                         (HalpBcm2712 && (Id) == HAL_PI5_PCIE1_ID) ? HAL_PI5_PCIE1_SLOT : (Id))
+                         (HalpBcm2712 && (Id) >= HAL_PI5_PCIE1_ID && (Id) < HAL_PI5_PCIE1_ID + 4) ? \
+                             (HAL_PI5_PCIE1_SLOT + (Id) - HAL_PI5_PCIE1_ID) : (Id))
 
 BOOLEAN
 HalpReadBoard (

@@ -599,11 +599,204 @@ PcieInitializeRp1(VOID)
 #define PCIE1_OUTBOUND_BUS      0xF8000000UL
 #define PCIE1_OUTBOUND_BASE_MB  0x1BF80UL       // 0x1B_F8000000
 #define PCIE1_OUTBOUND_LIMIT_MB (PCIE1_OUTBOUND_BASE_MB + 63)
-#define PCIE1_INTA_VECTOR       222             // the HAL's place for GIC interrupt 251 (halp.h, HAL_PI5_PCIE1_SLOT)
+#define PCIE1_INTA_VECTOR       219             // the HAL's places for the pins A to D of the link, GIC interrupts 251-254: 219-222 (halp.h, HAL_PI5_PCIE1_SLOT)
 #define CLASS_NVME              0x00010802
 
 BOOLEAN FwPcieExternalPresent;
 ULONG FwPcieExternalClass;
+
+//
+// The configuration space of a function behind the bridge of the root
+// complex, and the setting up of what is on the connector (below).
+//
+
+#define PCIE1_OUTBOUND_END      (PCIE1_OUTBOUND_BUS + 0x04000000UL)
+#define PCI_HEADER_TYPE         0x0C
+#define PCI_CAPABILITIES        0x34
+#define PCI_CAPABILITY_EXPRESS  0x10
+#define EXPRESS_UPSTREAM_PORT   5
+
+ULONG FwPcieNvmeRegisters;              // where the first NVMe controller's registers are on the bus, or 0
+static ULONG PcieNextBus, PcieNextMemory, PcieExternalFunctions;
+
+static ULONG
+PcieFunctionRead (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    IN ULONG Offset
+    )
+{
+    PCIE(EXT_CFG_INDEX) = (Bus << 20) | (Device << 15) | (Function << 12);
+    return PCIE(EXT_CFG_DATA + Offset);
+}
+
+static VOID
+PcieFunctionWrite (
+    IN ULONG Bus,
+    IN ULONG Device,
+    IN ULONG Function,
+    IN ULONG Offset,
+    IN ULONG Value
+    )
+{
+    PCIE(EXT_CFG_INDEX) = (Bus << 20) | (Device << 15) | (Function << 12);
+    PCIE(EXT_CFG_DATA + Offset) = Value;
+}
+
+static VOID
+PcieScanBus (
+    IN ULONG Bus,
+    IN ULONG PinOffset,
+    IN BOOLEAN Internal
+    )
+
+/*++
+
+Routine Description:
+
+    Sets up the functions of a bus. A bus that is a link (below the root
+    port or a port of a switch) has device 0 alone; the bus inside a switch
+    has its ports as devices.
+
+Arguments:
+
+    Bus - The bus.
+
+    PinOffset - The sum of the device numbers of the bridges above, by which
+        an interrupt pin of this bus turns on its way to the connector.
+
+    Internal - Whether the bus is the one inside a switch.
+
+--*/
+
+{
+    ULONG Device, Function, Functions, Id, Class, Header, Index, Bar, Size, Value, Pin, Base, Secondary, Pointer;
+    BOOLEAN Upstream;
+
+    for (Device = 0; Device < (ULONG)(Internal ? 32 : 1); Device += 1) {
+        Functions = 1;
+        for (Function = 0; Function < Functions; Function += 1) {
+            Id = PcieFunctionRead(Bus, Device, Function, PCI_ID);
+            if (Id == 0xFFFFFFFF || Id == 0) {
+                continue;
+            }
+
+            Header = (PcieFunctionRead(Bus, Device, Function, PCI_HEADER_TYPE) >> 16) & 0xFF;
+            if (Function == 0 && (Header & 0x80)) {
+                Functions = 8;
+            }
+
+            Class = PcieFunctionRead(Bus, Device, Function, PCI_CLASS) >> 8;
+            PcieExternalFunctions += 1;
+            Value = PcieFunctionRead(Bus, Device, Function, PCI_COMMAND);
+            PcieFunctionWrite(Bus, Device, Function, PCI_COMMAND, Value & ~(COMMAND_MEMORY | COMMAND_MASTER));
+
+            if ((Header & 0x7F) == 1) {
+
+                //
+                // A bridge: the next bus number, and as its window what the
+                // functions behind it take, in whole megabytes.
+                //
+
+                if (PcieNextBus >= 31) {
+                    FwPrint("PCIe1: bridge %lu.%lu.%lu left alone, too many buses\r\n", Bus, Device, Function);
+                    continue;
+                }
+
+                Upstream = FALSE;
+                Pointer = PcieFunctionRead(Bus, Device, Function, PCI_CAPABILITIES) & 0xFC;
+                for (Index = 0; Index < 48 && Pointer != 0; Index += 1) {
+                    Value = PcieFunctionRead(Bus, Device, Function, Pointer);
+                    if ((Value & 0xFF) == PCI_CAPABILITY_EXPRESS) {
+                        Upstream = (BOOLEAN)(((Value >> 20) & 0xF) == EXPRESS_UPSTREAM_PORT);
+                        break;
+                    }
+                    Pointer = (Value >> 8) & 0xFC;
+                }
+
+                Secondary = ++PcieNextBus;
+                PcieFunctionWrite(Bus, Device, Function, PCI_BUS_NUMBERS, (0xFF << 16) | (Secondary << 8) | Bus);
+                PcieNextMemory = (PcieNextMemory + 0xFFFFF) & ~0xFFFFFUL;
+                Base = PcieNextMemory;
+                PcieScanBus(Secondary, PinOffset + Device, Upstream);
+                PcieNextMemory = (PcieNextMemory + 0xFFFFF) & ~0xFFFFFUL;
+                PcieFunctionWrite(Bus, Device, Function, PCI_BUS_NUMBERS, (PcieNextBus << 16) | (Secondary << 8) | Bus);
+                PcieFunctionWrite(Bus, Device, Function, PCI_IO_WINDOW,
+                                  (PcieFunctionRead(Bus, Device, Function, PCI_IO_WINDOW) & 0xFFFF0000) | 0x00F0);
+                PcieFunctionWrite(Bus, Device, Function, PCI_PREFETCH_WINDOW, 0x0000FFF0);
+                if (PcieNextMemory > Base) {
+                    PcieFunctionWrite(Bus, Device, Function, PCI_MEMORY_WINDOW,
+                                      ((PcieNextMemory - 0x100000) & 0xFFF00000) | ((Base >> 16) & 0xFFF0));
+                } else {
+                    PcieFunctionWrite(Bus, Device, Function, PCI_MEMORY_WINDOW, 0x0000FFF0);
+                }
+
+                PcieFunctionWrite(Bus, Device, Function, PCI_COMMAND,
+                                  (PcieFunctionRead(Bus, Device, Function, PCI_COMMAND) & ~0x400) |
+                                  COMMAND_MEMORY | COMMAND_MASTER);
+                FwPrint("PCIe1: %lu.%lu.%lu %04lx:%04lx bridge to bus %lu-%lu, window %08lx-%08lx\r\n", Bus, Device,
+                        Function, Id & 0xFFFF, Id >> 16, Secondary, PcieNextBus, Base, PcieNextMemory);
+                continue;
+            }
+
+            //
+            // A device: its memory ranges out of the window, each at a
+            // multiple of its size (64 bits wide where the function has it
+            // so: the high half 0); ranges of I/O ports are left, the bus has
+            // no I/O space. Interrupts by the pin, memory and bus master on.
+            //
+
+            for (Index = 0; Index < 6; Index += 1) {
+                Bar = PcieFunctionRead(Bus, Device, Function, PCI_BAR0 + 4 * Index);
+                PcieFunctionWrite(Bus, Device, Function, PCI_BAR0 + 4 * Index, 0xFFFFFFFF);
+                Size = PcieFunctionRead(Bus, Device, Function, PCI_BAR0 + 4 * Index);
+                PcieFunctionWrite(Bus, Device, Function, PCI_BAR0 + 4 * Index, 0);
+                if ((Size & 1) || (Size & ~0xFUL) == 0) {
+                    continue;
+                }
+
+                Size = ~(Size & ~0xFUL) + 1;
+                if (Size < 0x1000) {
+                    Size = 0x1000;
+                }
+
+                Base = (PcieNextMemory + Size - 1) & ~(Size - 1);
+                if (Base < PcieNextMemory || Base >= PCIE1_OUTBOUND_END || Size > PCIE1_OUTBOUND_END - Base) {
+                    FwPrint("PCIe1: %lu.%lu.%lu range %lu of %lu KB has no room in the window\r\n", Bus, Device,
+                            Function, Index, Size / 1024);
+                } else {
+                    PcieFunctionWrite(Bus, Device, Function, PCI_BAR0 + 4 * Index, Base);
+                    PcieNextMemory = Base + Size;
+                    if (Index == 0 && Class == CLASS_NVME && FwPcieNvmeRegisters == 0) {
+                        FwPcieNvmeRegisters = Base;
+                    }
+                }
+
+                if ((Bar & 6) == 4 && Index < 5) {
+                    Index += 1;
+                    PcieFunctionWrite(Bus, Device, Function, PCI_BAR0 + 4 * Index, 0);
+                }
+            }
+
+            Value = PcieFunctionRead(Bus, Device, Function, PCI_INTERRUPT);
+            Pin = (Value >> 8) & 0xFF;
+            if (Pin >= 1 && Pin <= 4) {
+                Pin = (Pin - 1 + Device + PinOffset) & 3;
+                PcieFunctionWrite(Bus, Device, Function, PCI_INTERRUPT, (Value & ~0xFF) | (PCIE1_INTA_VECTOR + Pin));
+            } else {
+                Pin = 4;
+            }
+
+            PcieFunctionWrite(Bus, Device, Function, PCI_COMMAND,
+                              (PcieFunctionRead(Bus, Device, Function, PCI_COMMAND) & ~0x400) |
+                              COMMAND_MEMORY | COMMAND_MASTER);
+            FwPrint("PCIe1: %lu.%lu.%lu %04lx:%04lx class %06lx%s, interrupt %lu\r\n", Bus, Device, Function,
+                    Id & 0xFFFF, Id >> 16, Class, Class == CLASS_NVME ? " (NVMe)" : "",
+                    (Pin <= 3) ? (ULONG)(PCIE1_INTA_VECTOR + Pin) : 0);
+        }
+    }
+}
 
 BOOLEAN
 PcieInitializeExternal(VOID)
@@ -613,7 +806,7 @@ PcieInitializeExternal(VOID)
         {0x18, 0x0094}, {0x19, 0x97B4}, {0x1B, 0x5030},
         {0x1C, 0x5030}, {0x1E, 0x0007}
     };
-    ULONG Index, Value, Start, Id, Class, Bar;
+    ULONG Index, Value, Start, Id, Class;
     BOOLEAN Found = FALSE;
 
     if (!FwBcm2712) {
@@ -697,25 +890,27 @@ PcieInitializeExternal(VOID)
     }
 
     //
-    // The first memory range of the function at the start of the window (64
-    // bits wide where the function has it so: the high half 0), interrupts
-    // by the pin, memory and bus master on. An NVMe drive has nothing more.
+    // What is on the connector: one device (a drive), or a switch with
+    // devices behind its ports (a board with a drive and a network chip).
+    // Windows XP gives a bridge no bus numbers and no window that its
+    // firmware has not, so every bridge and every function is set up here:
+    // bus numbers in the order found, memory ranges out of the window,
+    // interrupts by the pin as it arrives at the connector.
     //
 
-    Bar = PcieConfigRead(1, PCI_BAR0);
-    PcieConfigWrite(1, PCI_COMMAND, PcieConfigRead(1, PCI_COMMAND) & ~(COMMAND_MEMORY | COMMAND_MASTER));
-    PcieConfigWrite(1, PCI_BAR0, PCIE1_OUTBOUND_BUS);
-    if ((Bar & 6) == 4) {
-        PcieConfigWrite(1, PCI_BAR1, 0);
-    }
-
-    PcieConfigWrite(1, PCI_INTERRUPT, (PcieConfigRead(1, PCI_INTERRUPT) & ~0xFF) | PCIE1_INTA_VECTOR);
-    PcieConfigWrite(1, PCI_COMMAND, (PcieConfigRead(1, PCI_COMMAND) & ~0x400) | COMMAND_MEMORY | COMMAND_MASTER);
-    FwPcieExternalPresent = TRUE;
+    PcieNextBus = 1;
+    PcieNextMemory = PCIE1_OUTBOUND_BUS;
+    FwPcieNvmeRegisters = 0;
+    PcieExternalFunctions = 0;
+    PcieConfigWrite(0, PCI_BUS_NUMBERS, 0xFF0100);     // every bus passes while they are numbered
+    PcieScanBus(1, 0, FALSE);
+    PcieConfigWrite(0, PCI_BUS_NUMBERS, (PcieNextBus << 16) | 0x0100);
+    FwPcieExternalPresent = (BOOLEAN)(PcieExternalFunctions != 0);
     FwPcieExternalClass = Class;
-    Found = TRUE;
-    FwPrint("PCIe1: %04lx:%04lx class %06lx%s, registers at %08lx, interrupt %lu\r\n", Id & 0xFFFF, Id >> 16, Class,
-            Class == CLASS_NVME ? " (NVMe)" : "", PCIE1_OUTBOUND_BUS, (ULONG)PCIE1_INTA_VECTOR);
+    Found = FwPcieExternalPresent;
+    FwPrint("PCIe1: %lu function%s on %lu bus%s, %lu KB of the window used\r\n", PcieExternalFunctions,
+            PcieExternalFunctions == 1 ? "" : "s", PcieNextBus, PcieNextBus == 1 ? "" : "es",
+            (PcieNextMemory - PCIE1_OUTBOUND_BUS) / 1024);
 
 Done:
     PcieExternal = 0;

@@ -37,7 +37,8 @@ Abstract:
 
 #ifdef _ARM64_
 
-#define NVME_REGISTERS          0x1BF8000000ui64
+extern ULONG FwPcieNvmeRegisters;     // pcie.c: the controller's registers on the bus; the bus is at 1B_00000000
+#define NVME_REGISTERS          (0x1B00000000ui64 + FwPcieNvmeRegisters)
 #define NVME_REG(Offset)        (*(volatile ULONG *)(NVME_REGISTERS + (Offset)))
 
 #define NVME_CAP_LOW            0x00
@@ -216,7 +217,7 @@ Return Value:
     ULONG64 Blocks;
     ULONG Format;
 
-    if (!FwPcieExternalPresent || FwPcieExternalClass != 0x010802) {
+    if (!FwPcieExternalPresent || FwPcieNvmeRegisters == 0) {
         return FALSE;
     }
 

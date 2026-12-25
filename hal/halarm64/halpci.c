@@ -1856,7 +1856,20 @@ Routine Description:
         //
 
         if (HalpBcm2712) {
+            ULONG Buses;
+
             HalpPciMachine = &HalpPciPi5;
+
+            //
+            // (and the buses behind a switch on the connector, which the
+            // firmware numbered: the last is the root bridge's subordinate
+            // bus)
+            //
+
+            Buses = READ_REGISTER_ULONG((PULONG)(HalpPciBcm2711 + 0x18));
+            if (((Buses >> 16) & 0xFF) > BCM2711_PCIE_LINK_BUS && ((Buses >> 16) & 0xFF) < 32) {
+                HalpPciLastBus = (Buses >> 16) & 0xFF;
+            }
         }
 
         return;

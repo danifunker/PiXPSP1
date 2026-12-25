@@ -4731,3 +4731,13 @@ All of it in the emulated Pi 5 only; nothing has run on a board.
   used by the firmware; with no card, a leftover `copy_to_nvme=1` on the drive prints one line at each start.
   A Pi 5 whose card answered the firmware and then fails in Windows now ends in INACCESSIBLE_BOOT_DEVICE
   rather than the driver's own stop code.
+- **A switch on the connector** (after card 65; 2026-12-25): a HAT with a PCI Express switch (a drive and a
+  network chip behind its ports) had the firmware find a bridge and stop there, and Windows XP numbers no bus
+  the firmware has not. The firmware now sets up every bridge and function behind the connector (bus numbers,
+  memory out of the 64 MB window, interrupt lines by the pin as it arrives at the connector), and the HAL has
+  places for the link's four pins (GIC 251-254 at 219-222; pin A was at 222 before) and takes the last bus
+  from the root bridge. Emulated Pi 5 with a TI X3130 switch, an NVMe drive behind one port and an e1000
+  behind the other: the firmware reads the drive, Windows reads its volume (pin D); the drive alone on the
+  connector as before. The e1000 there gets the hardware wizard (the port has no driver for the 82540), as a
+  HAT's own network chip would: no XP driver exists for the RTL8125 either. The user's own HAT (52Pi) shows
+  the drive directly on the connector under Linux, with no switch.
