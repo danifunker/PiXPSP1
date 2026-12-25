@@ -4858,3 +4858,29 @@ Not built, and out of the list again, each a part of a feature of which nothing 
 The Indexing Service, Message Queuing and UPnP are three open features, not three files: for the owner to say
 whether any is wanted.
 
+## Every "not built" row of the manifest has its reason (2026-12-25)
+
+The owner: every gap row explained. 4,612 rows of `build/manifest/files.tsv` said only "gap:not built".
+`tools/gapclass.py` gives each its reason from which INF of the CD installs the file and that INF's device
+class, from whether a directory of XP's or Server 2003's tree builds a file of that name (TARGETNAME of every
+`sources`), and from the owner's decisions on whole groups. The reason starts with one of five phrases:
+
+| rows | phrase | what it is |
+|---|---|---|
+| 3,534 | printer data | the .gpd, .ppd and colour profiles of the CD's inbox printers (ntprint.inf), and makers' x86 driver files with no source |
+| 432 | no source | nothing in either tree builds the file: makers' drivers for scanners, cameras and the like, data files |
+| 204 | cannot be attached | drivers for PCI, AGP, ISA and PC Card hardware (display and SCSI adapters, sound cards, serial cards, tape) |
+| 143 | out by decision | MDAC and Jet, Media Player and Movie Maker, Windows Update, the Connection Wizard, HyperTerminal and Dialer, IEEE 1394, optical drives, NetWare |
+| 299 | source not in the list | a directory of a tree builds it and `build/xp-components.lst` does not have it: **open work** |
+
+The 299, by where their source is (`python3 tools/gapclass.py --list` names each): 118 are the resource DLLs
+of the inbox printer drivers (printscan\print\drivers\usermode\gpdres), which with the 3,534 data files are
+one feature, **the inbox printers**: no printer of the CD's list can be installed today. Then Outlook Express
+and the address book (18), WDM capture and tuner minidrivers (18), Message Queuing (15), smart card readers
+(10), WMI providers (9), Terminal Services command line tools (8), TAPI (8), SNMP (8), Connection Manager (8),
+IrDA (7), application compatibility shims (5), and ones and twos of thirty other directories.
+
+Not checked by this pass: that each of those directories would build; whether a file "no source" has source
+under another name; rows whose reason was written by hand before (242 on 32-bit say "not in the lists of this
+platform", 47 "unresolved": those are counted and named by `manifest.py check`).
+
