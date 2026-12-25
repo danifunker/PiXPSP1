@@ -77,6 +77,26 @@ PX=$(for s in $SRCS; do case $s in *.idl) grep -q '^#pragma makedep.* proxy' "$W
 [ -z "$PX" ] || "$WIDL" --dlldata-only -o "$GENM/dlldata.c" $PX 2> "$GENM/widl.err" || echo "   no dlldata.c: $(head -1 "$GENM/widl.err")"
 fi
 
+# (a vendored parser that is not of its grammar: the port changed parser.y of jscript on 2026-12-15, the
+# parsers vendored the day after were made of the unchanged one, and MMC's Extended view was empty again until
+# 2026-12-25, with nothing saying so. Bison is run on every .y of a vendored module and its output compared
+# with the vendored one, the #line directives aside, which name the places of the files; one that differs is
+# replaced in this build tree and named, to be copied to the repository. tools/wine-parsers.sh does the same
+# for all of them in the repository.)
+if [ -n "$VENDORED" ] && [ -z "${GENV:-}" ] && command -v bison > /dev/null; then
+    for y in "$WINE/$MOD"/*.y; do
+        [ -f "$y" ] || continue
+        b=$(basename "$y" .y); YT=$(mktemp -d)
+        if (cd "$YT" && bison -o "$b.tab.c" --defines="$b.tab.h" "$y" 2> bison.err); then
+            if ! cmp -s <(grep -v '^#line' "$YT/$b.tab.c") <(grep -v '^#line' "$GENM/$b.tab.c" 2> /dev/null); then
+                mkdir -p "$GENM"; cp "$YT/$b.tab.c" "$YT/$b.tab.h" "$GENM/"
+                echo "   PARSER MADE AGAIN: gen/mod$GSUF/$MOD/$b.tab.c was not of $b.y (tools/wine-parsers.sh puts it in the repository)"
+            fi
+        else echo "   no parser of $b.y: $(grep -m1 error "$YT/bison.err")"; fi
+        rm -rf "$YT"
+    done
+fi
+
 # (from a whole tree of Wine: the changes of the port, third_party/wine/patches, which the copies of the
 # repository have applied already, are laid over the files they change, each a copy mounted in place of
 # the file of the tree, which stays as Wine released it)

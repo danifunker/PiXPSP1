@@ -4786,3 +4786,21 @@ All of it in the emulated Pi 5 only; nothing has run on a board.
   connector as before. The e1000 there gets the hardware wizard (the port has no driver for the 82540), as a
   HAT's own network chip would: no XP driver exists for the RTL8125 either. The user's own HAT (52Pi) shows
   the drive directly on the connector under Linux, with no switch.
+
+## The Extended view of Services was empty again (found and fixed 2026-12-25)
+
+The owner, 2026-12-25: "Extended view was working earlier ... the fix needs to be working on both arm32 and
+arm64". It was the fault of 2026-12-15 back: `function document.onselectstart()` of MMC's page is a form the
+port added to jscript's grammar (`third_party/wine/dlls/jscript/parser.y`), and the generated parsers vendored
+the day after (`third_party/wine/gen/mod` and `mod64`) were made of the grammar without it. The build does not
+run bison on vendored sources, so every card since 2026-12-16 had a jscript.dll that took the page's script
+for a syntax error (seen with `set WINEDEBUG=warn+jscript` before `mmc ... 2> file`: "parser failed around").
+The other two parts of the fix of 2026-12-15 were in place.
+
+- Both parsers made again; `tools/wine-parsers.sh [check]` compares every vendored parser with its grammar and
+  makes again what differs (of the eight, only jscript's two differed).
+- `build/make-winelib.sh` makes the same comparison for the module it builds and replaces a parser that is
+  not of its grammar, saying so.
+- Checked in the emulators with the new jscript.dll put on installed systems (ARM64: the card 45 system in
+  the VM rig; 32-bit: the card 98 system): the view lists the services on both. On no card yet.
+
