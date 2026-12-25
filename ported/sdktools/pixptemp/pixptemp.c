@@ -17,6 +17,9 @@ Abstract:
     first minutes to the week, and its value axis fits what was read, so an
     hour of small changes fills the height as a week of large ones does.
 
+    The system menu of the window has "Log readings to a file": off until
+    chosen, remembered for the user; the file is Sensors.csv in My Documents.
+
     pixptemp /shortcut      makes its entry in the Start menu of all users
                             (All Programs, "Sensors") and ends: setup has it
                             run at the first logon of an administrator
@@ -56,6 +59,174 @@ static HISTORY History[PIXPTHERM_MAXIMUM_SENSORS];
 static ULONG SensorCount;
 static HFONT TextFont;
 static HFONT ValueFont;
+
+//
+// Logging to a file: off unless the user turns it on (the system menu of the
+// window, "Log readings to a file"), and remembered for the user. The file
+// is Sensors.csv in My Documents: a line for each reading, the time and
+// then each sensor (degrees Celsius, or revolutions a minute), which a
+// spreadsheet opens. Lines are added to what the file holds.
+//
+
+#define IDM_LOG                 0x1010
+#define SETTINGS_KEY            L"Software\\PiXP\\Sensors"
+#define SETTINGS_LOG            L"LogToFile"
+
+static BOOL Logging;
+static HANDLE LogFile = INVALID_HANDLE_VALUE;
+static WCHAR LogPath[MAX_PATH];
+
+static VOID
+LogText (
+    const CHAR *Text
+    )
+{
+    DWORD Written;
+
+    if (LogFile != INVALID_HANDLE_VALUE) {
+        WriteFile(LogFile, Text, lstrlenA(Text), &Written, NULL);
+    }
+}
+
+static VOID
+StopLog (
+    VOID
+    )
+{
+    if (LogFile != INVALID_HANDLE_VALUE) {
+        CloseHandle(LogFile);
+        LogFile = INVALID_HANDLE_VALUE;
+    }
+}
+
+static BOOL
+StartLog (
+    VOID
+    )
+{
+    CHAR Line[64 + PIXPTHERM_MAXIMUM_SENSORS * (PIXPTHERM_NAME_LENGTH + 8)];
+    CHAR Name[PIXPTHERM_NAME_LENGTH * 2];
+    ULONG Index;
+    BOOL Fresh;
+
+    StopLog();
+    if (FAILED(SHGetFolderPathW(NULL, CSIDL_PERSONAL | CSIDL_FLAG_CREATE, NULL, SHGFP_TYPE_CURRENT, LogPath)) ||
+        lstrlenW(LogPath) > MAX_PATH - 16) {
+        return FALSE;
+    }
+
+    lstrcatW(LogPath, L"\\Sensors.csv");
+    LogFile = CreateFileW(LogPath, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (LogFile == INVALID_HANDLE_VALUE) {
+        return FALSE;
+    }
+
+    Fresh = (BOOL)(GetLastError() != ERROR_ALREADY_EXISTS || GetFileSize(LogFile, NULL) == 0);
+    SetFilePointer(LogFile, 0, NULL, FILE_END);
+    if (Fresh) {
+        lstrcpyA(Line, "Time");
+        for (Index = 0; Index < SensorCount; Index += 1) {
+            Name[0] = 0;
+            WideCharToMultiByte(CP_ACP, 0, History[Index].Name, -1, Name, sizeof(Name), NULL, NULL);
+            lstrcatA(Line, ",\"");
+            lstrcatA(Line, Name);
+            lstrcatA(Line, History[Index].Kind == PIXPTHERM_FAN_SPEED ? " (RPM)\"" : " (C)\"");
+        }
+        lstrcatA(Line, "\r\n");
+        LogText(Line);
+    }
+
+    return TRUE;
+}
+
+static VOID
+LogReading (
+    VOID
+    )
+{
+    CHAR Line[64 + PIXPTHERM_MAXIMUM_SENSORS * 16];
+    CHAR Value[16];
+    SYSTEMTIME Now;
+    ULONG Index;
+
+    if (LogFile == INVALID_HANDLE_VALUE) {
+        return;
+    }
+
+    GetLocalTime(&Now);
+    sprintf(Line, "%04u-%02u-%02u %02u:%02u:%02u", Now.wYear, Now.wMonth, Now.wDay, Now.wHour, Now.wMinute, Now.wSecond);
+    for (Index = 0; Index < SensorCount; Index += 1) {
+        LONG Last = History[Index].Last;
+
+        if (Last == NO_READING) {
+            lstrcpyA(Value, ",");
+        } else if (History[Index].Kind == PIXPTHERM_FAN_SPEED) {
+            sprintf(Value, ",%ld", Last);
+        } else {
+            sprintf(Value, ",%s%ld.%ld", Last < 0 ? "-" : "", labs(Last) / 1000, (labs(Last) % 1000) / 100);
+        }
+        lstrcatA(Line, Value);
+    }
+    lstrcatA(Line, "\r\n");
+    LogText(Line);
+}
+
+static BOOL
+ReadLogSetting (
+    VOID
+    )
+{
+    HKEY Key;
+    DWORD Value = 0, Size = sizeof(Value), Type;
+
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, SETTINGS_KEY, 0, KEY_READ, &Key) != ERROR_SUCCESS) {
+        return FALSE;
+    }
+
+    if (RegQueryValueExW(Key, SETTINGS_LOG, NULL, &Type, (BYTE *)&Value, &Size) != ERROR_SUCCESS || Type != REG_DWORD) {
+        Value = 0;
+    }
+
+    RegCloseKey(Key);
+    return (BOOL)(Value != 0);
+}
+
+static VOID
+SetLogging (
+    HWND Window,
+    BOOL On,
+    BOOL Remember
+    )
+{
+    WCHAR Title[MAX_PATH + 40];
+    HKEY Key;
+    DWORD Value;
+
+    Logging = (BOOL)(On && StartLog());
+    if (!Logging) {
+        StopLog();
+        if (On) {
+            MessageBoxW(Window, L"The file Sensors.csv in My Documents could not be opened. Readings are not logged.",
+                        L"Sensors", MB_OK | MB_ICONWARNING);
+        }
+    }
+
+    CheckMenuItem(GetSystemMenu(Window, FALSE), IDM_LOG, MF_BYCOMMAND | (Logging ? MF_CHECKED : MF_UNCHECKED));
+    if (Logging) {
+        _snwprintf(Title, sizeof(Title) / sizeof(Title[0]), L"Sensors - logging to %s", LogPath);
+        Title[sizeof(Title) / sizeof(Title[0]) - 1] = 0;
+        SetWindowTextW(Window, Title);
+    } else {
+        SetWindowTextW(Window, L"Sensors");
+    }
+
+    if (Remember &&
+        RegCreateKeyExW(HKEY_CURRENT_USER, SETTINGS_KEY, 0, NULL, 0, KEY_WRITE, NULL, &Key, NULL) == ERROR_SUCCESS) {
+        Value = Logging ? 1 : 0;
+        RegSetValueExW(Key, SETTINGS_LOG, 0, REG_DWORD, (const BYTE *)&Value, sizeof(Value));
+        RegCloseKey(Key);
+    }
+}
 
 static LONG
 SampleAt (
@@ -446,11 +617,24 @@ WindowProc (
 {
     switch (Message) {
     case WM_CREATE:
+        AppendMenuW(GetSystemMenu(Window, FALSE), MF_SEPARATOR, 0, NULL);
+        AppendMenuW(GetSystemMenu(Window, FALSE), MF_STRING, IDM_LOG, L"&Log readings to a file");
+        if (ReadLogSetting()) {
+            SetLogging(Window, TRUE, FALSE);
+        }
         SetTimer(Window, TIMER_ID, SAMPLE_MILLISECONDS, NULL);
         return 0;
 
+    case WM_SYSCOMMAND:
+        if ((WParam & 0xFFF0) == IDM_LOG) {
+            SetLogging(Window, !Logging, TRUE);
+            return 0;
+        }
+        break;
+
     case WM_TIMER:
         TakeReading();
+        LogReading();
         InvalidateRect(Window, NULL, FALSE);
         return 0;
 
@@ -468,6 +652,7 @@ WindowProc (
 
     case WM_DESTROY:
         KillTimer(Window, TIMER_ID);
+        StopLog();
         PostQuitMessage(0);
         return 0;
     }

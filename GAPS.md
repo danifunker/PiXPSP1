@@ -4645,7 +4645,9 @@ files), then shared-folder speed and notifications.
   thermometer or `vcgencmd measure_temp` under Linux on the same board.
 - **No fan speed in WMI**: XP has no class in `root\wmi` for it; it is in the device control and the performance
   object.
-- **History**: the program keeps up to a week of readings in memory and writes none to disk.
+- **History**: the program keeps up to a week of readings in memory. Since 2026-12-25 it can also write them
+  to `Sensors.csv` in My Documents: off until chosen in the window's system menu ("Log readings to a file"),
+  remembered for the user (the owner: "only if it's enabled, should be off by default").
 
 ## .NET programs (2026-12-24, not started)
 
