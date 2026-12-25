@@ -162,7 +162,7 @@
 +}
 +
 +static VOID
-+FwpAddFree (
++FwpAddFreeFrame (
 +    IN ULONG Start,
 +    IN ULONG End
 =1 40 6
@@ -188,8 +188,40 @@
 +    if (End > Start) {
 +        FwpAddDescriptor(MemoryFree, Start, End - Start);
 =1 339 3 -4
-+#endif
++//
++// The window of the PCI Express connector of a Raspberry Pi 5: 64 MB of the
++// bus from 0xF8000000, where a device on the connector has its registers
++// (pcie.c, PcieInitializeExternal). What a device writes to these addresses
++// of the bus does not reach the memory of the processor at the same
++// addresses, so that memory is kept from Windows on every Pi 5 that has
++// any there (4 GB and more), whether or not a device is on the connector:
++// the memory list is made before the connector is looked at.
++//
 +
++#define FW_PCIE1_WINDOW_START   (0xF8000000UL >> PAGE_SHIFT)
++#define FW_PCIE1_WINDOW_END     (0xFC000000UL >> PAGE_SHIFT)
++
++static VOID
++FwpAddFree (
++    IN ULONG Start,
++    IN ULONG End
++    )
++{
++    if (FwBcm2712 && Start < FW_PCIE1_WINDOW_END && End > FW_PCIE1_WINDOW_START) {
++        if (Start < FW_PCIE1_WINDOW_START) {
++            FwpAddFreeFrame(Start, FW_PCIE1_WINDOW_START);
++        }
++
++        FwpAddDescriptor(MemoryFirmwarePermanent,
++                         Start > FW_PCIE1_WINDOW_START ? Start : FW_PCIE1_WINDOW_START,
++                         (End < FW_PCIE1_WINDOW_END ? End : FW_PCIE1_WINDOW_END) -
++                         (Start > FW_PCIE1_WINDOW_START ? Start : FW_PCIE1_WINDOW_START));
++        if (End > FW_PCIE1_WINDOW_END) {
++            FwpAddFreeFrame(FW_PCIE1_WINDOW_END, End);
+=1 340 5 4
++    FwpAddFreeFrame(Start, End);
++}
+=2 371 3
 =1 37 12
 =1 57 3
 +    ULONG Image = (ULONG)FwStart & ~3;

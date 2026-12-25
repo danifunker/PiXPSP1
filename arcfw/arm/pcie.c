@@ -33,7 +33,12 @@ Abstract:
 
 #ifdef _ARM64_
 #include "../../drivers/bcmusb/usbhost.h"
-#define PCIE_BASE               (FwBcm2712 ? FW_PI5_PCIE : 0xFD500000)
+//
+// (the Raspberry Pi 5 has two root complexes in use: the one of the RP1 and,
+// while PcieExternal names it, the one of its PCI Express connector)
+//
+static ULONGLONG PcieExternal;
+#define PCIE_BASE               (PcieExternal != 0 ? PcieExternal : (FwBcm2712 ? FW_PI5_PCIE : 0xFD500000))
 #else
 #define PCIE_BASE               0xFD500000
 #endif
@@ -559,6 +564,161 @@ PcieInitializeRp1(VOID)
     FwPrint("RP1: PCIe2 %08lx chip %08lx\r\n", RP1_ID, Value);
     PcieRp1EthernetInterrupt();
     return TRUE;
+}
+
+//
+// The PCI Express connector of the Raspberry Pi 5 (the root complex "pcie1",
+// one lane, at 0x10_00110000), where a board with an M.2 socket puts an NVMe
+// drive.
+//
+// The windows. Inbound, the first 64 GB of the bus are the memory of the
+// processor at the same addresses, so a device does its DMA with the
+// physical addresses Windows hands it (Linux puts the memory at 0x10_00000000
+// of the bus and gives each driver the difference; the SCSI port of Windows
+// XP knows no such difference). Outbound, 64 MB of the bus from 0xF8000000,
+// the place the root complex of the Pi 4 has its window, are 0x1B_F8000000
+// of the processor: registers of a device are below 4 GB of the bus, as the
+// memory window of a PCI bridge must be. A board with 4 GB or more has
+// memory at those addresses of the processor, which a device could then not
+// reach: PcieExternalWindow says so, and the memory map leaves it out
+// (FwPcieExternalPresent).
+//
+// The interrupt: INTA of the link is the GIC interrupt 251 (SPI 219), which
+// the device's interrupt line holds for the HAL, as on the Pi 4. Message
+// signalled interrupts are left off: the PCI driver of Windows XP has none.
+//
+// The sequence is that of the RP1's link above with the reset of this
+// root complex (43) and its own windows. Run in the emulated Pi 5 with an
+// NVMe device on pcie1.0; not on a board (2026-12-24).
+//
+
+#define FW_PI5_PCIE1            0x1000110000ui64
+#define PCIE1_RESET_BIT         (1 << 11)       // reset 43: bank 1, bit 11
+#define PCIE1_INBOUND_SIZE      21UL            // 64 GB: log2(bytes) - 15
+#define PCIE1_OUTBOUND_BUS      0xF8000000UL
+#define PCIE1_OUTBOUND_BASE_MB  0x1BF80UL       // 0x1B_F8000000
+#define PCIE1_OUTBOUND_LIMIT_MB (PCIE1_OUTBOUND_BASE_MB + 63)
+#define PCIE1_INTA_VECTOR       251
+#define CLASS_NVME              0x00010802
+
+BOOLEAN FwPcieExternalPresent;
+ULONG FwPcieExternalClass;
+
+BOOLEAN
+PcieInitializeExternal(VOID)
+{
+    static const USHORT Pll[][2] = {
+        {MDIO_SET_ADDRESS, 0x1600}, {0x16, 0x50B9}, {0x17, 0xBDA1},
+        {0x18, 0x0094}, {0x19, 0x97B4}, {0x1B, 0x5030},
+        {0x1C, 0x5030}, {0x1E, 0x0007}
+    };
+    ULONG Index, Value, Start, Id, Class, Bar;
+    BOOLEAN Found = FALSE;
+
+    if (!FwBcm2712) {
+        return FALSE;
+    }
+
+    PcieExternal = FW_PI5_PCIE1;
+    if (!FwProbeRead(PCIE_BASE + MISC_PCIE_STATUS, &Value)) {
+        FwPrint("PCIe1: no root complex\r\n");
+        goto Done;
+    }
+
+    RP1_RESET = PCIE1_RESET_BIT;
+    FwStallExecution(100);
+    RP1_RELEASE = PCIE1_RESET_BIT;
+    PCIE(0x4304) &= ~HARD_DEBUG_SERDES_IDDQ;
+    FwStallExecution(100);
+    for (Index = 0; Index < sizeof(Pll) / sizeof(Pll[0]); Index++) {
+        Value = Pll[Index][1];
+        if (!PcieMdio(MDIO_WRITE, Pll[Index][0], &Value)) {
+            FwPrint("PCIe1: PHY timeout %lu\r\n", Index);
+            goto Done;
+        }
+    }
+    FwStallExecution(100);
+    PCIE(0x184C) = (PCIE(0x184C) & ~0xFF) | 0x12;
+
+    PCIE(MISC_CTRL) = (PCIE(MISC_CTRL) & ~(MISC_CTRL_MAX_BURST_MASK | MISC_CTRL_SCB0_SIZE_MASK)) |
+        MISC_CTRL_SCB_ACCESS_EN | MISC_CTRL_CFG_READ_UR_MODE | 0x100480 |
+        (PCIE1_INBOUND_SIZE << MISC_CTRL_SCB0_SIZE_SHIFT);
+    PCIE(MISC_RC_BAR1_CONFIG_LO) &= ~BAR_SIZE_MASK;
+    PCIE(MISC_RC_BAR3_CONFIG_LO) &= ~BAR_SIZE_MASK;
+    PCIE(MISC_RC_BAR2_CONFIG_LO) = PCIE1_INBOUND_SIZE;
+    PCIE(MISC_RC_BAR2_CONFIG_HI) = 0;
+    PCIE(0x40B4) = 1;       // the inbound window is the memory from address 0
+    PCIE(0x40B8) = 0;
+    PCIE(0x40A4) |= (1 << 13) | (1 << 19);
+    PCIE(0x4170) = 0xFFFFFFFF;
+    PCIE(0x40A8) = 0x0B2D0000;
+    PCIE(0x405C) = 0x0ABA0000;
+    PCIE(0x416C) = (PCIE(0x416C) & ~0x80) | 0x3800;
+    PCIE(MSI_INTR2_MASK_SET) = 0xFFFFFFFF;
+    PCIE(MSI_INTR2_CLR) = 0xFFFFFFFF;
+
+    PCIE(MISC_MEM_WIN0_LO) = PCIE1_OUTBOUND_BUS;
+    PCIE(MISC_MEM_WIN0_HI) = 0;
+    PCIE(MISC_MEM_WIN0_BASE_LIMIT) = ((PCIE1_OUTBOUND_LIMIT_MB & 0xFFF) << 20) | ((PCIE1_OUTBOUND_BASE_MB & 0xFFF) << 4);
+    PCIE(MISC_MEM_WIN0_BASE_HI) = PCIE1_OUTBOUND_BASE_MB >> 12;
+    PCIE(MISC_MEM_WIN0_LIMIT_HI) = PCIE1_OUTBOUND_LIMIT_MB >> 12;
+    PCIE(RC_CFG_PRIV1_ID_VAL3) = (PCIE(RC_CFG_PRIV1_ID_VAL3) & ~CLASS_CODE_MASK) | CLASS_BRIDGE_PCI;
+    PCIE(RC_CFG_VENDOR_SPECIFIC_REG1) &= ~ENDIAN_MODE_BAR2_MASK;
+    PCIE(RC_CFG_PRIV1_LINK_CAPABILITY) &= ~LINK_CAPABILITY_ASPM;
+    PCIE(PCIE2_CTRL) |= PCIE2_PERSTB;
+
+    //
+    // A drive needs a moment after its reset ends; a connector with nothing
+    // on it costs a start a third of a second.
+    //
+
+    FwStallExecution(100000);
+    Start = FwGetMicroseconds();
+    while ((PCIE(MISC_PCIE_STATUS) & PCIE2_STATUS) != PCIE2_STATUS) {
+        if (FwGetMicroseconds() - Start >= 200000) {
+            FwPrint("PCIe1: nothing on the connector (%08lx)\r\n", PCIE(MISC_PCIE_STATUS));
+            goto Done;
+        }
+        FwStallExecution(5000);
+    }
+
+    PcieConfigWrite(0, PCI_BUS_NUMBERS, 0x10100);
+    PcieConfigWrite(0, PCI_IO_WINDOW, 0xF0);
+    PcieConfigWrite(0, PCI_MEMORY_WINDOW, (PCIE1_OUTBOUND_BUS >> 16) | (PCIE1_OUTBOUND_BUS + 0x03F00000));
+    PcieConfigWrite(0, PCI_PREFETCH_WINDOW, 0xFFF0);
+    PcieConfigWrite(0, PCI_COMMAND, PcieConfigRead(0, PCI_COMMAND) | COMMAND_MEMORY | COMMAND_MASTER);
+
+    Id = PcieConfigRead(1, PCI_ID);
+    Class = PcieConfigRead(1, PCI_CLASS) >> 8;
+    if (Id == 0xFFFFFFFF || Id == 0) {
+        FwPrint("PCIe1: the link is up and no device answers\r\n");
+        goto Done;
+    }
+
+    //
+    // The first memory range of the function at the start of the window (64
+    // bits wide where the function has it so: the high half 0), interrupts
+    // by the pin, memory and bus master on. An NVMe drive has nothing more.
+    //
+
+    Bar = PcieConfigRead(1, PCI_BAR0);
+    PcieConfigWrite(1, PCI_COMMAND, PcieConfigRead(1, PCI_COMMAND) & ~(COMMAND_MEMORY | COMMAND_MASTER));
+    PcieConfigWrite(1, PCI_BAR0, PCIE1_OUTBOUND_BUS);
+    if ((Bar & 6) == 4) {
+        PcieConfigWrite(1, PCI_BAR1, 0);
+    }
+
+    PcieConfigWrite(1, PCI_INTERRUPT, (PcieConfigRead(1, PCI_INTERRUPT) & ~0xFF) | PCIE1_INTA_VECTOR);
+    PcieConfigWrite(1, PCI_COMMAND, (PcieConfigRead(1, PCI_COMMAND) & ~0x400) | COMMAND_MEMORY | COMMAND_MASTER);
+    FwPcieExternalPresent = TRUE;
+    FwPcieExternalClass = Class;
+    Found = TRUE;
+    FwPrint("PCIe1: %04lx:%04lx class %06lx%s, registers at %08lx, interrupt %lu\r\n", Id & 0xFFFF, Id >> 16, Class,
+            Class == CLASS_NVME ? " (NVMe)" : "", PCIE1_OUTBOUND_BUS, (ULONG)PCIE1_INTA_VECTOR);
+
+Done:
+    PcieExternal = 0;
+    return Found;
 }
 
 #endif

@@ -19,6 +19,8 @@ BOOLEAN FwPi5RetainedFrame(ULONG Width, ULONG Height, ULONG Pitch, ULONG Size);
 #define FW_PI5_RESET    0x1001504330ui64
 #define FW_PI5_RP1      0x1F00000000ui64
 BOOLEAN PcieInitializeRp1(VOID);
+BOOLEAN PcieInitializeExternal(VOID);
+extern BOOLEAN FwPcieExternalPresent;
 BOOLEAN UsbHaltRp1(VOID);
 VOID FwPi5Reset(VOID);
 

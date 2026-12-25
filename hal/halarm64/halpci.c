@@ -81,6 +81,14 @@ static const HALP_PCI_MACHINE HalpPciMachines[] = {
 };
 
 //
+// The PCI Express connector of a Raspberry Pi 5: no I/O space, the 64 MB of
+// the bus the firmware opened as its memory, and INTA of the link at the
+// GIC interrupt 251 (arcfw\arm\pcie.c, PcieInitializeExternal).
+//
+
+static const HALP_PCI_MACHINE HalpPciPi5 = { "RPI5  ", 0, 0, 0xF8000000, 0xFBFFFFFF, 251 };
+
+//
 // A machine that is not in the table (VMware Fusion, and whatever else has
 // ACPI tables and the memory mapped configuration space): its windows are
 // what holds the memory the firmware gave the devices, below 4 GB and
@@ -141,6 +149,20 @@ static PUCHAR HalpPciConfiguration[HAL_PCI_MAPPED_BUSES];
 #define BCM2711_PCIE_WINDOW_PHYSICAL    0x600000000UI64
 #define BCM2711_PCIE_WINDOW_BUS         0xF8000000
 #define BCM2711_PCIE_WINDOW_LENGTH      0x04000000
+
+//
+// The root complex of the PCI Express connector of the BCM2712 (Raspberry
+// Pi 5), which the firmware sets up like the one above when a device is on
+// the connector: the same kind of registers at another place, the same
+// window of the bus at another place of the processor (arcfw\arm\pcie.c,
+// PcieInitializeExternal). The RP1's link is not a bus of Windows.
+//
+
+#define BCM2712_PCIE1_PHYSICAL          0x1000110000UI64
+#define BCM2712_PCIE1_WINDOW_PHYSICAL   0x1BF8000000UI64
+
+#define HalpPciBcmPhysical()        (HalpBcm2712 ? BCM2712_PCIE1_PHYSICAL : (ULONG64)BCM2711_PCIE_PHYSICAL)
+#define HalpPciBcmWindowPhysical()  (HalpBcm2712 ? BCM2712_PCIE1_WINDOW_PHYSICAL : BCM2711_PCIE_WINDOW_PHYSICAL)
 
 static PUCHAR HalpPciBcm2711;
 
@@ -802,7 +824,7 @@ Return Value:
         if ((HalpPciBcm2711 != NULL) && (InterfaceType == PCIBus) &&
             ((ULONG64)BusAddress.QuadPart >= BCM2711_PCIE_WINDOW_BUS) &&
             ((ULONG64)BusAddress.QuadPart < (ULONG64)BCM2711_PCIE_WINDOW_BUS + BCM2711_PCIE_WINDOW_LENGTH)) {
-            TranslatedAddress->QuadPart = BCM2711_PCIE_WINDOW_PHYSICAL +
+            TranslatedAddress->QuadPart = HalpPciBcmWindowPhysical() +
                                           ((ULONG64)BusAddress.QuadPart - BCM2711_PCIE_WINDOW_BUS);
             return TRUE;
         }
@@ -1811,7 +1833,7 @@ Routine Description:
             return;
         }
 
-        Physical.QuadPart = BCM2711_PCIE_PHYSICAL;
+        Physical.QuadPart = HalpPciBcmPhysical();
         HalpPciBcm2711 = MmMapIoSpace(Physical, BCM2711_PCIE_LENGTH, MmNonCached);
         if (HalpPciBcm2711 == NULL) {
             return;
@@ -1821,6 +1843,21 @@ Routine Description:
         HalpPciFirstBus = 0;
         HalpPciLastBus = BCM2711_PCIE_LINK_BUS;
         HalpPciPresent = TRUE;
+
+        //
+        // On a Raspberry Pi 5 the bus is a bus of Windows: its root is
+        // reported to Plug and Play with the window as its memory
+        // (HalpPciRootResources), the PCI driver finds what is on the
+        // connector, and a drive there gets the NVMe driver by its class.
+        // (On a Pi 4 the one device of the bus, the USB 3 host, is the USB
+        // driver's own, found through the bus data alone: no root there.)
+        // The interrupt line of the device is the firmware's.
+        //
+
+        if (HalpBcm2712) {
+            HalpPciMachine = &HalpPciPi5;
+        }
+
         return;
     }
 

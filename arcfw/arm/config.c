@@ -1260,6 +1260,15 @@ FwBuildConfigurationTree(
     if (FwBcm2712) {
         FwPi5FanOn();
         FwAddGem();
+
+        //
+        // (the PCI Express connector: a bus of the configuration tree when a
+        // device is on it, for the HAL: pcie.c)
+        //
+
+        if (PcieInitializeExternal()) {
+            FwAddPciBus();
+        }
         FwAddWlanPi5();
     }
 #endif

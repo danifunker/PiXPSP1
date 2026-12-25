@@ -44,6 +44,11 @@ HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme","Tag",0x00010001,27
 HKLM,"SYSTEM\CurrentControlSet\Services\pixpnvme\Parameters\PnpInterface","5",0x00010001,1
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_010802","Service",0x00000000,"pixpnvme"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_010802","ClassGUID",0x00000000,"{4D36E97B-E325-11CE-BFC1-08002BE10318}"
+; (a PCI to PCI bridge: the root port of the PCI Express connector of a Raspberry Pi 5, which the HAL reports since
+; 2026-12-24; without the entry a system set up before a drive was on the connector asked for pci.sys in the Found
+; New Hardware wizard)
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0604","Service",0x00000000,"pci"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#cc_0604","ClassGUID",0x00000000,"{4D36E97D-E325-11CE-BFC1-08002BE10318}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\*pnp0a03","Service",0x00000000,"pci"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\*pnp0a03","ClassGUID",0x00000000,"{4D36E97D-E325-11CE-BFC1-08002BE10318}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\pci#ven_1000&dev_0001","Service",0x00000000,"symc810"
