@@ -1,0 +1,7 @@
+#ntdiff nt/base/boot/lib/ntfsboot.c
+#sha256 e4fa3dc4796328b41b3bd862d3abe93b71a83e20acb737f2489c9bb1d0556fd5
+#crlf
+=1 1 746
++        (Bpb.BytesPerSector != 2048) &&
++        (Bpb.BytesPerSector != 4096)) {      // PiXP: an NVMe drive of 4096 byte blocks; the buffers of this module hold a sector of that size
+=1 748 3724

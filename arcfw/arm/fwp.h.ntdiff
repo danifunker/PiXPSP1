@@ -280,10 +280,16 @@
 +FwSdGrowVolume (
 =1 476 4
 +FwCopyToNvmeRequested (
+=1 116 3
++ULONG
++FwDiskSectorScale (
++    IN ULONG Disk
+=1 477 3
++FwCopyCardPossible (
 =1 471 4
 +FwCopyCardToDrive (
-=1 116 3
-+UCHAR
++    IN BOOLEAN FromMenu
+=2 368 3
 +FwStatusLightsRequested (
 =1 116 3
 +ULONG

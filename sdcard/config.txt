@@ -108,10 +108,14 @@ debug_sound=0
 
 # Raspberry Pi 5 with an NVMe drive on its PCI Express connector (64-bit card only).
 # Setup lists the drive beside the card, and Windows can be installed on it; the card then stays in,
-# for the board starts from it. To do without the card: with copy_to_nvme=1 the firmware asks at the
-# next start whether to copy the whole card onto the drive (Y at the keyboard within 30 seconds;
-# everything on the drive is lost). After the copy turn the board off and take the card out: it
-# starts from the drive. Do not start Windows with the card and its copy both in.
+# for the board starts from it. To do without the card, choose "Copy this card to the NVMe drive" in
+# the firmware's menu (the screen with the countdown, before Windows starts: an arrow key stops the
+# countdown). It asks for a Y at the keyboard, since everything on the drive is lost. After the copy
+# turn the board off and take the card out: it starts from the drive. Do not start Windows with the
+# card and its copy both in. A drive with sectors of 4096 bytes cannot take a copy of a card;
+# install Windows onto it with Windows XP Setup instead.
+# (copy_to_nvme=1 here asks the same question at every start, for 30 seconds: for a board whose
+# keyboard has no arrow keys.)
 #copy_to_nvme=1
 
 # For a system that hangs: 1 draws status lights in the top right corner of the screen, one cell

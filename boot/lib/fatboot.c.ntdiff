@@ -1,0 +1,8 @@
+#ntdiff nt/base/boot/lib/fatboot.c
+#sha256 4140f93b4362428440478124726f9755e6e6898d1e90423c6d5813dd02dff880
+#crlf
+=1 1 435
++               (FatStructureContext->Bpb.BytesPerSector != 1024) &&
++               (FatStructureContext->Bpb.BytesPerSector != 2048) &&     // PiXP: larger sectors, as fastfat takes them:
++               (FatStructureContext->Bpb.BytesPerSector != 4096)) {     // an NVMe drive of 4096 byte blocks
+=1 437 3700

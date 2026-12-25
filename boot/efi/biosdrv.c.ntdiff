@@ -34,3 +34,40 @@
 =1 2462 14
 +                            (ULONG)(((HandleCount*sizeof(ULONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
 =1 3401 704
++//
++// PiXP: the sectors of 512 bytes to a sector as the partition table of a
++// disk counts them. The loader takes 512 bytes throughout (SECTOR_SIZE); the
++// ARC firmware of the port, whose block devices are of 512 byte blocks for
++// every disk, says through a protocol of its own what the table of an NVMe
++// drive of 4096 byte blocks counts in ({50695850-4453-4B53-8C2E-5A1F2F8C6E3B},
++// arcfw\arm64\fwefi.c). Other firmware has no such protocol: 1.
++//
++
++typedef struct _PIXP_EFI_DISK {
++    UINT32 Version;
++    UINT32 TableSectorBytes;
++} PIXP_EFI_DISK;
++
++static EFI_GUID PixpEfiDiskProtocol = { 0x50695850, 0x4453, 0x4b53, { 0x8c, 0x2e, 0x5a, 0x1f, 0x2f, 0x8c, 0x6e, 0x3b } };
++
++ULONG
++PixpTableSectorScale (
++    IN ULONG DiskId
++    )
++{
++    PIXP_EFI_DISK *Disk = NULL;
++    EFI_STATUS EfiStatus;
++    EFI_HANDLE Handle = (EFI_HANDLE)BlFileTable[DiskId].u.DriveContext.DeviceHandle;
++
++    if (Handle == NULL) {
++        return 1;
+=1 2273 3
++    EfiStatus = EfiBS->HandleProtocol(Handle, &PixpEfiDiskProtocol, &Disk);
++    FlipToVirtual();
++    if (EFI_ERROR(EfiStatus) || (Disk == NULL) || (Disk->Version != 1) ||
++        (Disk->TableSectorBytes < SECTOR_SIZE) || (Disk->TableSectorBytes % SECTOR_SIZE) != 0) {
++        return 1;
++    }
++
++    return Disk->TableSectorBytes / SECTOR_SIZE;
++}

@@ -7,7 +7,24 @@
 +#else
 =1 35 1
 +#endif
-=1 36 1612
+=1 36 1447
++//
++// PiXP: the sectors of 512 bytes to a sector as the partition table of a
++// disk counts them (biosdrv.c).
++//
++
++ULONG
++PixpTableSectorScale (
++    IN ULONG DiskId
+=1 108 3
+=1 1484 45
++    ULONG Scale = PixpTableSectorScale(DiskId);     // PiXP: see there
+=1 1529 13
++        SeekPosition.QuadPart = (ULONGLONG)PartitionOffset * Scale * (ULONGLONG)SECTOR_SIZE;
+=1 1543 66
++                        (((ULONGLONG)PartitionLength * Scale) << SECTOR_SHIFT);
++                BlFileTable[FileId].u.PartitionContext.StartingSector=(PartitionOffset + StartingSector) * Scale;
+=1 1611 37
 +//
 +// (The PC's translation of a drive letter, which the EFI loader of IA64 has no
 +// use for. ARM64 reads BOOT.INI, where a path may begin with one.)

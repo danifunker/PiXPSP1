@@ -4884,3 +4884,37 @@ Not checked by this pass: that each of those directories would build; whether a 
 under another name; rows whose reason was written by hand before (242 on 32-bit say "not in the lists of this
 platform", 47 "unresolved": those are counted and named by `manifest.py check`).
 
+## NVMe on the Pi 5: the copy is a choice of the firmware's menu; drives of 4096 byte sectors (2026-12-25)
+
+The owner: "Yes add 4096 byte sectors. Can we make an option to 'copy disk to nvme' in the menu instead of
+making it an obscure config.txt option?"
+
+- **"Copy this card to the NVMe drive"** is a choice of the firmware's menu (the screen with the countdown),
+  shown when the board was started from a card and has a drive (`arcfw\arm\jxboot.c`, `sdcard.c`). It asks for
+  a Y, without a time limit, and comes back to the menu when nothing is copied. `copy_to_nvme=1` of config.txt
+  still asks the same at every start, for 30 seconds. Emulated Pi 5: the choice is there, the copy starts and
+  its first 400 MB are those of the card (stopped there: the emulator copies 8 GB in hours); the whole copy
+  was compared on 2026-12-25 morning with the code it still is.
+- **A drive of 4096 byte sectors** (rare among M.2 drives; the owner's is 512):
+  - Windows: `pixpnvme.sys` had the block size all along. diskpart made a partition, NTFS was formatted with
+    4096 bytes a sector, a file written, chkdsk clean.
+  - The firmware reads and writes any 512 byte sector of such a drive (a part of a block goes through a read
+    of the block, `nvme.c`), and takes its partition table in the drive's own sectors (`sdcard.c`, FwDiskScale;
+    `arm64\fwefi.c` for the block devices of the partitions).
+  - The loader (XP's EFI loader, `boot\efi`) takes 512 bytes a sector throughout and reads the partition table
+    itself. It asks the firmware, through a protocol of the port's own, what the table counts in
+    (`PixpTableSectorScale`, biosdrv.c; arcemul.c HardDiskPartitionOpen); other firmware does not answer and
+    nothing changes there. Its NTFS and FAT readers refused a boot sector that says 4096 (`boot\lib\
+    ntfsboot.c`, `fatboot.c`).
+  - Emulated Pi 5, a blank drive of 4096 byte sectors: Windows XP Setup of the menu partitions it (text setup
+    places the partition at sector 63, as XP does), formats NTFS, copies, and **Windows starts from it** into
+    GUI setup. Text setup makes that drive the system partition too: the loader is on it.
+  - The card cannot be copied onto such a drive (its table and file systems count in 512): the menu choice
+    says so and copies nothing.
+  - **Not done:** a drive of 4096 byte sectors under the firmware of a virtual machine (UTM, QEMU's own UEFI):
+    there the firmware gives blocks of 4096 and XP's loader, which reads 512 at a time, cannot use them.
+    GPT on such a drive. None of this on a board.
+- A trap met on the way: after text setup the loader is `\EFI\BOOT\BOOTAA64.EFI` on the *system partition
+  setup chose*, which may be the drive and not the card; replacing `\arm64\osloader.efi` on the card changes
+  nothing that runs.
+

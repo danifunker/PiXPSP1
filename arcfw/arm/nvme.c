@@ -316,6 +316,24 @@ NvmeDiskCapacity (
     return NvmeReady ? NvmeSectors : 0;
 }
 
+ULONG
+NvmeDiskBlockSize (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    The size of a block of the drive, 512 or 4096 bytes: what its partition
+    table counts in, and the size of a sector to Windows. Zero with no drive.
+
+--*/
+
+{
+    return NvmeReady ? (1UL << NvmeSectorShift) : 0;
+}
+
 static BOOLEAN
 NvmePageTransfer (
     IN ULONG Lba,
@@ -365,9 +383,9 @@ Routine Description:
     Whole pages of a buffer that begins at a page go as they are, up to a
     megabyte a command (the first page by its address, the others by a list
     of their addresses); anything else goes a page at a time through the
-    block of this module. On a namespace of 4096 byte blocks every transfer
-    is whole blocks: the first sector of a partition is at a block there, as
-    partitioning programs place it, and what is not is refused.
+    block of this module. A namespace of 4096 byte blocks is transferred in
+    whole blocks; sectors that are a part of a block go through a read of
+    that block (and, for a write, its change and write).
 
 --*/
 
@@ -431,19 +449,48 @@ Routine Description:
 
             Sectors = (Count < PerPage) ? Count : PerPage;
             if ((Lba % Granule) != 0 || (Sectors % Granule) != 0) {
-                return EIO;
-            }
 
-            if (!Read) {
-                RtlCopyMemory(Bounce, Next, Sectors * 512);
-            }
+                //
+                // Sectors that are not whole blocks of the namespace (4096
+                // byte blocks: the loader reads the first 512 bytes of the
+                // disk for its partition table, a file system reads its boot
+                // sector the same way): the one block that holds the first
+                // of them is read, and for a write changed and written back.
+                //
 
-            if (!NvmePageTransfer(Lba, Sectors, Bounce, Read)) {
-                return EIO;
-            }
+                ULONG Within = Lba % Granule;
 
-            if (Read) {
-                RtlCopyMemory(Next, Bounce, Sectors * 512);
+                Sectors = Granule - Within;
+                if (Sectors > Count) {
+                    Sectors = Count;
+                }
+
+                if (!NvmePageTransfer(Lba - Within, Granule, Bounce, TRUE)) {
+                    return EIO;
+                }
+
+                if (Read) {
+                    RtlCopyMemory(Next, Bounce + Within * 512, Sectors * 512);
+                } else {
+                    RtlCopyMemory(Bounce + Within * 512, Next, Sectors * 512);
+                    if (!NvmePageTransfer(Lba - Within, Granule, Bounce, FALSE)) {
+                        return EIO;
+                    }
+                }
+
+            } else {
+
+                if (!Read) {
+                    RtlCopyMemory(Bounce, Next, Sectors * 512);
+                }
+
+                if (!NvmePageTransfer(Lba, Sectors, Bounce, Read)) {
+                    return EIO;
+                }
+
+                if (Read) {
+                    RtlCopyMemory(Next, Bounce, Sectors * 512);
+                }
             }
         }
 

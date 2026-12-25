@@ -672,6 +672,28 @@ Routine Description:
 }
 
 
+//
+// The block devices this firmware makes are of 512 byte blocks, whatever the
+// disk: an NVMe drive of 4096 byte blocks is read and written through them
+// like any other. The partition table of such a drive counts in its own
+// blocks, though, and the loader of Windows (boot\efi\arcemul.c), which reads
+// the table itself, takes a number of it for sectors of 512 bytes. It asks
+// with this protocol, which no other firmware has: {50695850-4453-4B53-8C2E-
+// 5A1F2F8C6E3B}, an interface of two 32-bit numbers, a version (1) and the
+// bytes of a sector as the table counts them.
+//
+
+typedef struct _FW_EFI_PIXP_DISK {
+    UINT32 Version;
+    UINT32 TableSectorBytes;
+} FW_EFI_PIXP_DISK;
+
+#define FW_EFI_PIXP_DISK_PROTOCOL { 0x50695850, 0x4453, 0x4b53, { 0x8c, 0x2e, 0x5a, 0x1f, 0x2f, 0x8c, 0x6e, 0x3b } }
+
+static EFI_GUID FwEfiPixpDiskGuid = FW_EFI_PIXP_DISK_PROTOCOL;
+static FW_EFI_PIXP_DISK FwEfiPixpDisk[2];
+static PFW_EFI_HANDLE FwEfiDiskHandles[FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS];
+
 static
 EFI_STATUS
 FwEfiHandleProtocol (
@@ -693,6 +715,26 @@ Routine Description:
 
     if ((Protocol == NULL) || (Interface == NULL)) {
         return EFI_INVALID_PARAMETER;
+    }
+
+    //
+    // The port's own protocol of a disk: the size of the sectors its
+    // partition table counts in (FW_EFI_PIXP_DISK below). Answered for the
+    // handle of a disk and for those of its partitions.
+    //
+
+    if (RtlEqualMemory(Protocol, &FwEfiPixpDiskGuid, sizeof(EFI_GUID))) {
+        for (i = 0; i < FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS; i += 1) {
+            if ((FwEfiDiskHandles[i] != NULL) && (Handle == (EFI_HANDLE)FwEfiDiskHandles[i])) {
+                FwEfiPixpDisk[i / FW_EFI_DISK_SLOTS].Version = 1;
+                FwEfiPixpDisk[i / FW_EFI_DISK_SLOTS].TableSectorBytes = FW_EFI_SECTOR * FwDiskSectorScale(i / FW_EFI_DISK_SLOTS);
+                *Interface = &FwEfiPixpDisk[i / FW_EFI_DISK_SLOTS];
+                return EFI_SUCCESS;
+            }
+        }
+
+        *Interface = NULL;
+        return EFI_UNSUPPORTED;
     }
 
     for (i = 0; i < FwEfiHandleCount; i += 1) {
@@ -780,7 +822,6 @@ typedef struct _FW_EFI_DISK {
 //
 
 static FW_EFI_DISK FwEfiDisks[FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS];
-static PFW_EFI_HANDLE FwEfiDiskHandles[FW_EFI_PHYSICAL_DISKS * FW_EFI_DISK_SLOTS];
 static ULONG FwEfiDiskFiles[FW_EFI_PHYSICAL_DISKS];
 static BOOLEAN FwEfiDiskOpened[FW_EFI_PHYSICAL_DISKS];
 #define FwEfiDiskOpen FwEfiDiskOpened[0]
@@ -1034,6 +1075,8 @@ Routine Description:
 
     ULONG Physical;
     ULONG Base;
+    ULONG64 FirstSector;
+    ULONG64 LengthSectors;
 
     RtlZeroMemory(FwEfiDiskHandles, sizeof(FwEfiDiskHandles));
     for (Physical = 0; Physical < FW_EFI_PHYSICAL_DISKS; Physical += 1) {
@@ -1075,10 +1118,25 @@ Routine Description:
             //
 
             if ((Entry[4] == 0) || (Entry[4] == 0x05) || (Entry[4] == 0x0f) || (Entry[4] == 0xee) ||
-                (Length == 0) || (First >= Sectors) || (Length > Sectors - First)) {
+                (Length == 0)) {
                 continue;
             }
-            FwEfiMakeDisk(Base + i + 1, First, Length, i + 1, Signature, 1);
+
+            //
+            // (The table counts in the sectors of the disk, which on an NVMe
+            // drive may be of 4096 bytes; the block devices made here are of
+            // 512 byte blocks for every disk, FW_EFI_SECTOR, so the place and
+            // the size of a partition are put into those. The file system of
+            // the partition says its own sector size, and the loader reads it
+            // by bytes.)
+            //
+
+            FirstSector = (ULONG64)First * FwDiskSectorScale(Physical);
+            LengthSectors = (ULONG64)Length * FwDiskSectorScale(Physical);
+            if ((FirstSector >= Sectors) || (LengthSectors > Sectors - FirstSector)) {
+                continue;
+            }
+            FwEfiMakeDisk(Base + i + 1, FirstSector, LengthSectors, i + 1, Signature, 1);
         }
     }
 }

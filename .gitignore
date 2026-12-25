@@ -1659,3 +1659,5 @@ kernel/rtl/arm64/chandler.c
 /ported/net/tcpip/tpipv6/tcpip6/inc/transprt.h
 /ported/net/tcpip/tpipv6/tcpip6/sys/sources
 /ported/printscan/print/spooler/inetsrv/genutil.cxx
+/boot/lib/ntfsboot.c
+/boot/lib/fatboot.c

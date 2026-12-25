@@ -90,7 +90,9 @@
 =1 164 19
 +    ULONG PreviousTime = 0;
 +    PCHAR Choices[10];
-=1 185 5
+=1 185 3
++    LONG CopyChoice = -1;
+=1 188 2
 =2 1279 1
 =1 199 5
 +    FwInitialize();
@@ -125,6 +127,19 @@
 +        //
 +
 +        Choices[NumberOfBootChoices + 3] = FW_RUN_SETUP_MSG;
++
++#ifdef _ARM64_
++
++        //
++        // A Raspberry Pi 5 started from a card, with an NVMe drive: the choice
++        // of copying the card onto the drive (FwCopyCardToDrive, sdcard.c).
++        //
++
++        CopyChoice = -1;
++        if (FwCopyCardPossible()) {
++            CopyChoice = (LONG)NumberOfMenuChoices;
++            Choices[NumberOfMenuChoices++] = "Copy this card to the NVMe drive";
+=2 363 3
 +
 +        if (DefaultChoice >= (LONG)NumberOfMenuChoices) {
 =1 270 10
@@ -234,7 +249,7 @@
 +            //
 +
 +            if (FwCopyToNvmeRequested()) {
-+                FwCopyCardToDrive();
++                FwCopyCardToDrive(FALSE);
 +            }
 =1 132 3
 =1 449 6
@@ -265,6 +280,17 @@
 +                strcat(OsloadOptions, " SOS SDTRACE");
 +            }
 =1 454 3
++#ifdef _ARM64_
++
++        //
++        // Copy this card to the NVMe drive. It comes back when nothing was
++        // copied; after a copy the board is to be turned off.
++        //
++
++        } else if (DefaultChoice == CopyChoice) {
++            FwCopyCardToDrive(TRUE);
++            continue;
+=1 132 3
 =1 458 4
 +        } else if (DefaultChoice == (LONG)NumberOfBootChoices ||
 +                   DefaultChoice == (LONG)NumberOfBootChoices + 2 ||

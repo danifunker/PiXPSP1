@@ -1242,6 +1242,7 @@
 +#ifdef _ARM64_
 +BOOLEAN NvmeDiskInitialize(VOID);
 +ULONG NvmeDiskCapacity(VOID);
++ULONG NvmeDiskBlockSize(VOID);
 +ARC_STATUS NvmeDiskSectors(IN ULONG Lba, IN ULONG Count, IN OUT PVOID Buffer, IN BOOLEAN Read);
 +#endif
 +
@@ -1299,10 +1300,31 @@
 +    return (Disk == FW_DISK_CARD) ? SdSectors : 0;
 +}
 +
++static ULONG
++FwDiskScale (
++    IN ULONG Disk
+=1 218 6
++    How many sectors of 512 bytes, which this module counts in, a sector of
++    the disk is: 1, or 8 for an NVMe drive of 4096 byte blocks. The partition
++    table of a disk counts in the disk's own sectors.
+=1 235 4
++#ifdef _ARM64_
++    if ((FwNvmeAlone ? (Disk == 0) : (Disk == FW_DISK_NVME)) && NvmeDiskBlockSize() > 512) {
++        return NvmeDiskBlockSize() / 512;
++    }
++#else
++    UNREFERENCED_PARAMETER(Disk);
++#endif
++    return 1;
++}
++
 +#ifdef _ARM64_
 +
 +//
-+// copy_to_nvme=1 of config.txt (config.c): the card copied onto the NVMe
++// "Copy this card to the NVMe drive" of the firmware's menu (jxboot.c; since
++// 2026-12-25, the owner: "an option in the menu instead of an obscure
++// config.txt option"), and copy_to_nvme=1 of config.txt (config.c), which
++// asks the same when a system is started: the card copied onto the NVMe
 +// drive of a Raspberry Pi 5, sector by sector up to the end of its last
 +// partition, with nothing of either disk in use. The board then starts
 +// from the drive with the card taken out (FwNvmeAlone above). Asked for at
@@ -1313,21 +1335,57 @@
 +
 +static DECLSPEC_ALIGN(4096) UCHAR FwCopyBuffer[64 * 1024];
 +
++BOOLEAN
++FwCopyCardPossible (
+=2 1118 7
++    TRUE when the firmware was started from a card and there is an NVMe drive:
++    when the menu is to offer the copy.
+=1 235 4
++    return (BOOLEAN)(!FwNvmeAlone && SdSectors != 0 && NvmeDiskCapacity() != 0);
++}
++
 +VOID
 +FwCopyCardToDrive (
-=2 1078 3
++    IN BOOLEAN FromMenu
+=1 218 6
++    Copies the card onto the drive after a Y at the keyboard. From the menu
++    the question waits for its answer and a refusal waits for a key, so that
++    what was said can be read before the menu is drawn again; asked by
++    config.txt it goes on by itself after 30 seconds.
+=1 235 4
 +    PUCHAR Entry;
 +    ULONG End = 0;
 +    ULONG Start, Length, Lba, Chunk, Percent, Shown = 0xFFFFFFFF;
 +    ULONG Index, Count, Waited;
 +    UCHAR Key = 0;
 +
++    if (FromMenu) {
++        FwClearScreen();
++        FwSetPosition(2, 0);
++    }
++
 +    if (FwNvmeAlone || SdSectors == 0 || NvmeDiskCapacity() == 0) {
 +        FwPrint("copy_to_nvme: a card and an NVMe drive are needed; nothing copied\r\n");
-=1 1296 3
++        goto NotCopied;
+=1 373 3
++    // A drive of 4096 byte blocks: the card's partition table and file
++    // systems count in sectors of 512 bytes, and would mean other places and
++    // sizes there. Windows XP Setup, from the card, installs onto such a
++    // drive in the drive's own terms.
++    //
++
++    if (NvmeDiskBlockSize() != SECTOR_SIZE) {
++        FwPrint("The NVMe drive has sectors of %lu bytes and the card of 512: a copy of the\r\n", NvmeDiskBlockSize());
++        FwPrint("card would not be readable there. Nothing copied. To have Windows on this\r\n");
++        FwPrint("drive, install it there with Windows XP Setup of the menu.\r\n");
++        goto NotCopied;
++    }
++
 +    if (SdDiskSectors(0, 1, FwCopyBuffer, TRUE) != ESUCCESS || FwCopyBuffer[510] != 0x55 || FwCopyBuffer[511] != 0xAA) {
 +        FwPrint("copy_to_nvme: the card has no partition table; nothing copied\r\n");
-=1 1296 3
++        goto NotCopied;
++    }
++
 +    for (Index = 0; Index < 4; Index += 1) {
 +        Entry = FwCopyBuffer + 0x1BE + 16 * Index;
 +        Start = Entry[8] | (Entry[9] << 8) | (Entry[10] << 16) | ((ULONG)Entry[11] << 24);
@@ -1337,20 +1395,29 @@
 =1 929 3
 +    if (End == 0) {
 +        FwPrint("copy_to_nvme: the card has no partition; nothing copied\r\n");
-=1 1296 3
++        goto NotCopied;
++    }
++
 +    if (End > NvmeDiskCapacity()) {
 +        FwPrint("copy_to_nvme: the card holds %lu MB and the drive has %lu MB; nothing copied\r\n",
 +                End / 2048, NvmeDiskCapacity() / 2048);
-=1 1296 3
-+    FwPrint("\r\ncopy_to_nvme=1: copy this card (%lu MB in use) onto the NVMe drive (%lu MB)?\r\n",
++        goto NotCopied;
++    }
++
++    FwPrint("\r\nCopy this card (%lu MB in use) onto the NVMe drive (%lu MB)?\r\n",
 +            End / 2048, NvmeDiskCapacity() / 2048);
-+    FwPrint("EVERYTHING ON THE DRIVE WILL BE LOST. Press Y within 30 seconds to copy;\r\n");
-+    FwPrint("any other key, or no key, goes on without copying.\r\n");
++    if (FromMenu) {
++        FwPrint("EVERYTHING ON THE DRIVE WILL BE LOST. Press Y to copy; any other key\r\n");
++        FwPrint("goes back to the menu without copying.\r\n");
++    } else {
++        FwPrint("EVERYTHING ON THE DRIVE WILL BE LOST. Press Y within 30 seconds to copy;\r\n");
++        FwPrint("any other key, or no key, goes on without copying.\r\n");
++    }
 +    while (FwGetReadStatus(ARC_CONSOLE_INPUT) == ESUCCESS) {
 +        FwRead(ARC_CONSOLE_INPUT, &Key, 1, &Count);
 +    }
 +    Key = 0;
-+    for (Waited = 0; Waited < 3000; Waited += 1) {
++    for (Waited = 0; FromMenu || Waited < 3000; Waited += 1) {
 +        if (FwGetReadStatus(ARC_CONSOLE_INPUT) == ESUCCESS) {
 +            FwRead(ARC_CONSOLE_INPUT, &Key, 1, &Count);
 +            break;
@@ -1359,7 +1426,10 @@
 +    }
 +    if (Key != 'y' && Key != 'Y') {
 +        FwPrint("Not copied.\r\n");
-=1 1296 3
++        FromMenu = FALSE;       // (answered at the keyboard: nothing more to wait for)
++        goto NotCopied;
++    }
++
 +    for (Lba = 0; Lba < End; Lba += Chunk) {
 +        Chunk = End - Lba;
 +        if (Chunk > sizeof(FwCopyBuffer) / SECTOR_SIZE) {
@@ -1367,11 +1437,11 @@
 +        }
 +        if (SdDiskSectors(Lba, Chunk, FwCopyBuffer, TRUE) != ESUCCESS) {
 +            FwPrint("\r\ncopy_to_nvme: the card could not be read at sector %lu. The drive holds a part of a copy.\r\n", Lba);
-+            return;
++            goto NotCopied;
 +        }
 +        if (NvmeDiskSectors(Lba, Chunk, FwCopyBuffer, FALSE) != ESUCCESS) {
 +            FwPrint("\r\ncopy_to_nvme: the drive could not be written at sector %lu. It holds a part of a copy.\r\n", Lba);
-+            return;
++            goto NotCopied;
 +        }
 +        Percent = (ULONG)(((ULONG64)Lba * 100) / End);
 +        if (Percent != Shown) {
@@ -1383,8 +1453,32 @@
 +    FwPrint("it starts from the drive. (With both in, Windows would see one disk twice.)\r\n");
 +    for (;;) {
 +        FwStallExecution(1000000);
++    }
++
++NotCopied:
++
++    if (FromMenu) {
++        FwPrint("\r\nPress any key to go back to the menu.\r\n");
++        while (FwGetReadStatus(ARC_CONSOLE_INPUT) == ESUCCESS) {
++            FwRead(ARC_CONSOLE_INPUT, &Key, 1, &Count);
++        }
++        while (FwGetReadStatus(ARC_CONSOLE_INPUT) != ESUCCESS) {
++            FwStallExecution(10000);
++        }
++        FwRead(ARC_CONSOLE_INPUT, &Key, 1, &Count);
 =2 982 3
 =1 48 3
++ULONG
++FwDiskSectorScale (
++    IN ULONG Disk
+=1 218 6
++    FwDiskScale for the firmware's EFI side (arm64\fwefi.c), which reads the
++    partition table of each disk for the loader: 0 the card, 1 the NVMe
++    drive; with no card the drive is 0.
+=1 235 4
++    return FwDiskScale(Disk);
++}
++
 +static ARC_STATUS
 +SdDiskBootPartitionOpen(
 +    IN ULONG   FileId,
@@ -1402,9 +1496,16 @@
 =2 1234 2
 =1 1091 4
 =1 1096 3
-=1 1100 9
++    ULONG Scale;
+=1 1100 10
++    // (the table counts in the sectors of the disk, FwDiskScale: what is read
++    // of it is in those, what goes into the file table in sectors of 512)
++    //
++
++    Scale = FwDiskScale(Context->DiskId);
++
 +    do {
-+        if (FwDiskSectors(Context->DiskId, PartitionOffset, 1, DataBuffer, TRUE) != ESUCCESS) {
++        if (FwDiskSectors(Context->DiskId, PartitionOffset * Scale, 1, DataBuffer, TRUE) != ESUCCESS) {
 =1 409 4 4
 =2 1273 5 -4
 =1 409 4 4
@@ -1419,8 +1520,9 @@
 =1 1168 9 -4
 +
 =1 1177 9 -4
-+                Context->PartitionLength.QuadPart = (ULONGLONG)PartitionLength << Context->SectorShift;
-=1 1189 2 -4
++                Context->PartitionLength.QuadPart = ((ULONGLONG)PartitionLength * Scale) << Context->SectorShift;
++                Context->StartingSector = (PartitionOffset + StartingSector) * Scale;
++                Context->EndingSector = Context->StartingSector + PartitionLength * Scale;
 =2 1320 8 -4
 +
 +        Partition = (PPARTITION_DESCRIPTOR)(DataBuffer + PARTITION_TABLE_OFFSET);
