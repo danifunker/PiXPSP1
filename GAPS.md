@@ -4695,9 +4695,9 @@ it showed:
   `agentsvr.exe /regserver` (build/make-xptxtsetup.sh), with the x86 ODBC drivers after them (odbcconf over the
   CD's response file, as on the 64-bit port).
 - **Still open**: Office's setup must be started without `/qb` (the retail edition refuses quiet mode itself);
-  activation was not tried; only Word was started; nothing of this has run on a board. `reg query` found no
-  `LocalServer32` under Agent's server class before Office was installed, though the Assistant then worked: what
-  `agentsvr.exe /regserver` wrote during setup was not looked at. An x86 package's files for the system folder
+  activation was not tried; only Word was started; nothing of this has run on a board. (Agent's registration
+  was read from the installed system's registry afterwards: the control's class points at
+  `C:\WINDOWS\msagent\agentctl.dll`.) An x86 package's files for the system folder
   that have no x86 file of the name in sysx86 yet are found by x86 programs there only if arm!32's redirection
   sees new names (redir.c, `A32HaveName`): not checked beyond Office's own.
 
