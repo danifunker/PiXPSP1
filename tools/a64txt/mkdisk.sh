@@ -294,6 +294,12 @@ truncate -s ${DISK_MB}M "$D" || exit 1
 printf 'label: dos\nlabel-id: 0x50695854\nstart=2048, size=%s, type=c, bootable\n' $SECTORS | sfdisk -q "$D" > "$T/sfdisk.log" 2>&1 || { cat "$T/sfdisk.log"; exit 1; }
 mformat -i "$D@@1M" -F -T $SECTORS -c 8 -h 255 -s 63 -H 2048 -v PIXP64 :: && mcopy -i "$D@@1M" -s "$T/src/EFI" "$T/src/arm64" ::/ || exit 1
 for f in win51ip win51ip.sp1; do [ ! -f "$G/$f" ] || mcopy -i "$D@@1M" "$G/$f" ::/ || exit 1; done
+# \LICENSES: what on the card is under the GPL or LGPL, where its source is, and the licence texts
+# (GPL-COMPONENTS.txt and licenses/ of the repository; the user, 2026-12-25). A card is not made without them.
+LR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+[ -f "$LR/GPL-COMPONENTS.txt" ] && [ -f "$LR/licenses/GPL-2.0.txt" ] || { echo "a64txt: no GPL-COMPONENTS.txt and licenses/ in the repository"; exit 1; }
+sed 's/\r*$/\r/' "$LR/GPL-COMPONENTS.txt" > "$T/GPL-COMPONENTS.txt" || exit 1
+mmd -i "$D@@1M" ::/LICENSES && mcopy -i "$D@@1M" "$T/GPL-COMPONENTS.txt" "$LR"/licenses/*.txt ::/LICENSES/ || exit 1
 # Sysprep (base\ntsetup\opktools; XP has it in SUPPORT\TOOLS\DEPLOY.CAB of its CD): in SUPPORT\TOOLS\SYSPREP of the card
 if [ -f "$I/sysprep.exe" ] && [ -f "$I/setupcl.exe" ] && [ ! -s "$I/sysprep.unresolved" ]; then
     mmd -i "$D@@1M" ::/SUPPORT ::/SUPPORT/TOOLS ::/SUPPORT/TOOLS/SYSPREP && mcopy -i "$D@@1M" "$I/sysprep.exe" "$I/setupcl.exe" ::/SUPPORT/TOOLS/SYSPREP/ || exit 1

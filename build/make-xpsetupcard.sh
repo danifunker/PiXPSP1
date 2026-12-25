@@ -335,6 +335,11 @@ mkdir -p $(dirname $IMG)
 # setup can format one.)
 truncate -s ${GROW_GB:-32}G $T.part
 mkfs.vfat -F 32 -s $(( ${CLUSTER_KB:-4} * 2 )) -n XPSETUP $T.part > /dev/null
+# \LICENSES: what on the card is under the GPL or LGPL, where its source is, and the licence texts
+# (GPL-COMPONENTS.txt and licenses/ of the repository; the user, 2026-12-25). A card is not made without them.
+[ -f $R/GPL-COMPONENTS.txt ] && [ -f $R/licenses/GPL-2.0.txt ] || { echo "make-xpsetupcard: no GPL-COMPONENTS.txt and licenses/ in the repository"; exit 1; }
+mkdir -p $T/LICENSES && sed 's/\r*$/\r/' $R/GPL-COMPONENTS.txt > $T/LICENSES/GPL-COMPONENTS.txt && cp $R/licenses/*.txt $T/LICENSES/ || exit 1
+
 # Sysprep (base\ntsetup\opktools; XP has it in SUPPORT\TOOLS\DEPLOY.CAB of its CD) in SUPPORT\TOOLS\SYSPREP of the
 # card, with pixpgrow.exe, which it has the first start of a resealed image grow the system volume with: as on
 # the ARM64 card (tools/a64txt/mkdisk.sh)
