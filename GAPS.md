@@ -4667,3 +4667,50 @@ drive, an NVMe drive on a Pi 5) can be partitioned by text setup alone, or on an
 `chkdsk` and `mountvol` are there for a volume that exists. Candidates, none chosen: the Disk Administrator of
 NT 4.0 (`windisk.exe`, its source is in that tree, on the `fdisk` library XP still has in `base\fs\utils`), or a
 small partitioning program of the port's own on `IOCTL_DISK_SET_DRIVE_LAYOUT`.
+
+## Office 2003 on the 32-bit port; the x86 Agent there (2026-12-25)
+
+Office 2003's Complete Install runs through on the 32-bit card in QEMU (card 96's system with the files below
+replaced), Word starts, and the Office Assistant shows once Microsoft Agent is there. What was wrong, in the
+order it showed:
+
+- **Every package install ended "Windows Installer terminated prematurely".** `CMsiEngine::ProcessPlatform`
+  takes its caller's platform string into a string object without a reference of its own; the Intel path makes
+  that good, the path the port shares with Alpha did not, and the string was freed under the caller
+  (`DoInitialize` faulted on it). One line. The service's exception report gave no address when the fault was
+  in no module; it now logs the registers and the stack words on ARM.
+- **The x86 Installer found no package (2318) for any file.** `NtQueryFullAttributesFile` probed its buffer
+  with 8-byte alignment on every machine but x86; an x86 program's buffer is on a stack of 4-byte alignment,
+  and `GetFileAttributesEx` failed by where the caller's stack happened to be (STATUS_DATATYPE_MISALIGNMENT).
+  The other I/O probes had x86's rule on ARM already (ARM-SWEEP.md); this one was missed. Any x86 program
+  could meet it.
+- **x86 code in the Installer service.** As XP's 64-bit Installer sends 32-bit custom actions, self-registration
+  and ODBC configuration to the msiexec.exe of SysWOW64, the 32-bit port's sends those of x86 code to the
+  msiexec.exe of `%windir%\sysx86` (the CD's, with the CD's msi.dll), and an x86 package's `SystemFolder` is
+  `%windir%\sysx86`. Before, Office asked to replace this machine's own `msvcp60.dll` in system32 (error 1931;
+  Windows File Protection refused). *Built; the system-folder and ODBC parts have not run yet*: the install
+  that finished was made before them, with 1931 once and 1919 five times answered by hand.
+- **"The Office Assistant requires Microsoft Agent 2.0 or later."** No tree has Agent's source and the port has
+  none of its own. The x86 Agent of the CD is now the system's Agent: its 11 files in `%SystemRoot%\msagent`
+  (x86sys.cab, `@WINDIR\msagent`, build/make-arm32x86.sh), registered during setup by the x86 regsvr32 and
+  `agentsvr.exe /regserver` (build/make-xptxtsetup.sh), with the x86 ODBC drivers after them (odbcconf over the
+  CD's response file, as on the 64-bit port). Placed and registered by hand on the test system, Clippy showed;
+  *the card that does it by itself (card 97) is being installed as this is written*.
+- **Still open**: Office's setup must be started without `/qb` (the retail edition refuses quiet mode itself);
+  activation was not tried; only Word was started. An x86 package's files for the system folder that have no
+  x86 file of the name in sysx86 yet are found by x86 programs there only if arm!32's redirection sees new
+  names (redir.c, `A32HaveName`): not checked.
+
+## NVMe on the Pi 5: where it stands (2026-12-25)
+
+- **A data disk**: works in the emulated Pi 5 on a fresh install of card 63 (no hardware wizard; a FAT32 volume
+  read, written and compared). Not run on a board.
+- **The firmware reads the drive** (`arcfw/arm/nvme.c`; second disk `scsi(0)disk(1)rdisk(0)`, a second EFI
+  disk for the loader): in the emulator it reports the drive and Windows uses the controller afterwards. This
+  firmware is *not* on card 63; it is in the tree for the next card.
+- **Not done**: text setup installing onto the drive, the boot files on the drive, starting from it. Text
+  setup cannot be tried in the emulated Pi 5 at all yet: it stops after `bcmemmc: Pi 5 SD ready`, with card
+  63's own firmware as with the new one, with or without a drive (the install script has always run the text
+  phase on the emulated Pi 4). A board, or that stall found, is needed first.
+- **Copying a system to the drive without an enclosure** needs a partitioning tool in Windows, which the port
+  lacks (above), or text setup onto the drive.

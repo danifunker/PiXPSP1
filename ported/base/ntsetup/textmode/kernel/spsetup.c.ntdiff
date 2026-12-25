@@ -11,4 +11,23 @@
 +                    Architecture = L"arm";
 +#elif defined(_ARM64_)
 +                    Architecture = L"arm64";
-=1 4229 4233
+=1 4229 2068
++#if defined(_ARM_) || defined(_ARM64_)
++    //
++    // PiXP. The port's txtsetup.sif names the card setup was started from as the source,
++    // \device\harddisk0\partition1, which it is while the machine has one disk. With a second disk
++    // that comes first (an NVMe drive on the Pi 5's connector, whose driver starts before the card's;
++    // a USB disk) the card is another disk, and setup found no licence text on the first: "Setup
++    // cannot find the End User Licensing Agreement", 2026-12-25. The source is the disk the loader
++    // started setup from, whatever its number.
++    //
++    if (p != NULL && NtBootDevicePath != NULL && _wcsicmp(p, L"\\device\\harddisk0\\partition1") == 0) {
++        q = SpDupStringW(NtBootDevicePath);
+=1 6305 2
++            if (wcsstr(q, L"\\device\\harddisk") != NULL && wcscmp(q, L"\\device\\harddisk0\\partition1") != 0) {
++                KdPrintEx((DPFLTR_SETUP_ID, DPFLTR_INFO_LEVEL, "SETUP: the source is the boot device %ws, not %ws\n", NtBootDevicePath, p));
++                p = SpDupStringW(NtBootDevicePath);
++            }
++            SpMemFree(q);
+=1 3184 4
+=1 6297 2165

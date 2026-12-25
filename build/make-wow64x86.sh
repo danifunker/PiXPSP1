@@ -69,10 +69,14 @@ for line in open(places):
         continue
     root, rel, name, both = line.rstrip('\n').split('\t')
     src = flat.get(name.lower())
-    if src is None:
-        lack.append(root + '\\' + rel + '\\' + name)
-        continue
     dest = os.path.join(files, root, *rel.split('/'))
+    if src is None:
+        # (the x86 Agent comes placed from the 32-bit set, whose Agent it is too: build/make-arm32x86.sh)
+        if os.path.isdir(dest) and name.lower() in [x.lower() for x in os.listdir(dest)]:
+            n += 1
+        else:
+            lack.append(root + '\\' + rel + '\\' + name)
+        continue
     os.makedirs(dest, exist_ok=True)
     shutil.copy2(os.path.join(files, src), os.path.join(dest, src))
     (keep if both == '1' else moved).add(src)

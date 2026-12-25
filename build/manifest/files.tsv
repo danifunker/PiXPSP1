@@ -189,14 +189,14 @@ agava442.ppd	source	gap:not built	gap:not built
 agcgauge.ax	source	gap:not built	gap:not built	
 agel5sf2.ppd	source	gap:not built	gap:not built	
 agelan50.ppd	source	gap:not built	gap:not built	
-agentanm.dll	msagent	gap:not built	gap:not built	
-agentctl.dll	msagent	gap:not built	gap:not built	
-agentdp2.dll	msagent	gap:not built	gap:not built	
-agentdpv.dll	msagent	gap:not built	gap:not built	
-agentmpx.dll	msagent	gap:not built	gap:not built	
-agentpsh.dll	msagent	gap:not built	gap:not built	
-agentsr.dll	msagent	gap:not built	gap:not built	
-agentsvr.exe	msagent	gap:not built	gap:not built	
+agentanm.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentctl.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentdp2.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentdpv.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentmpx.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentpsh.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentsr.dll	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
+agentsvr.exe	msagent	gap:x86 only: the CD's, in x86sys.cab for %SystemRoot%\msagent	gap:not built	
 agp36sf1.ppd	source	gap:not built	gap:not built	
 agp36sf2.ppd	source	gap:not built	gap:not built	
 agp94sf1.ppd	source	gap:not built	gap:not built	

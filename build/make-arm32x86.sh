@@ -47,7 +47,25 @@ for f in $O/files/*; do
 done
 rm -rf $O/raw $O/cab $O/inf/DRIVER.CAB $O/inf/SP1.CAB
 echo "   $(ls $O/files | wc -l) x86 files ($n of them from the driver cabinets), $(du -sm $O/files | cut -f1) MB"
-(cd $O/files && find . -maxdepth 1 -type f -printf '%f\0' | sort -z | xargs -0 perl $T/tools/xpmkcab.pl $O/x86sys.cab) || exit 1
+# Microsoft Agent: no tree has its source, so the port has no Agent of its own, and the x86 one of the CD is the
+# Agent of the system, for x86 programs (the Office Assistant: "requires Microsoft Agent 2.0 or later", Office 2003
+# on the 32-bit card, 2026-12-25). Its files go where XP has them, %SystemRoot%\msagent, named @WINDIR\ in the
+# cabinet, which a32setup expands there; setup registers them with the x86 regsvr32 (build/make-xptxtsetup.sh).
+# The language DLLs (msagent\intl\agt*.dll) are the port's own, resources only, which the x86 Agent loads as they are.
+AGENT="agentanm.dll agentctl.dll agentdp2.dll agentdpv.dll agentmpx.dll agentpsh.dll agentsr.dll agentsvr.exe agtctl15.tlb agtintl.dll mslwvtts.dll"
+mkdir -p "$O/files/@WINDIR/msagent" || exit 1
+for f in $AGENT; do
+    old=$(ls "$O/files" | grep -ixF -- "$f" | head -1)
+    [ -n "$old" ] || { echo "make-arm32x86: the CD has no $f (Microsoft Agent)"; exit 1; }
+    mv "$O/files/$old" "$O/files/@WINDIR/msagent/$f" || exit 1
+done
+# the response file of the x86 ODBC drivers (I386\ODBCCONF.RS_), which GUI setup gives the x86 odbcconf.exe
+# (build/make-xptxtsetup.sh), as on the 64-bit port (build/make-wow64x86.sh): without the drivers registered
+# Office 2003 setup could not make its data sources (error 1919, five times)
+mkdir -p "$O/rsp" && (cd "$O/rsp" && 7z e -y "$ISO" "I386/ODBCCONF.RS_" > /dev/null 2>&1) && 7z e -y -o"$O/files" "$O/rsp/ODBCCONF.RS_" > /dev/null 2>&1
+rm -rf "$O/rsp"
+[ -f "$O/files/odbcconf.rsp" ] || { echo "make-arm32x86: no I386\\ODBCCONF.RS_ on the CD"; exit 1; }
+(cd $O/files && find . -type f -printf '%P\0' | sort -z | xargs -0 perl $T/tools/xpmkcab.pl $O/x86sys.cab) || exit 1
 # the assemblies: I386\ASMS, its compressed files expanded
 (cd $O/asmsraw && 7z x -y "$ISO" "I386/ASMS" > /dev/null 2>&1)
 (cd $O/asmsraw/I386/ASMS && find . -type f -name "*_" | while read -r f; do (cd "$(dirname "$f")" && 7z e -y "$(basename "$f")" > /dev/null 2>&1 && rm -f "$(basename "$f")"); done)

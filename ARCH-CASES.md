@@ -629,3 +629,13 @@ found on card 27:
   (x18 = 0x7fffb000 in the fault record), so the TEB itself is fine; of its TLS slots, 32-bit code dereferences
   only this one (WOW64_TLS_FILESYSREDIR is written by 32-bit code). NtCurrentPeb64() (w32wow64.h) also keeps 32
   bits of the 64-bit PEB address: not checked where that PEB is.
+- `base\ntos\io\iomgr\misc.c` (NtQueryFullAttributesFile): the probe of the caller's buffer took 8-byte
+  alignment on every machine but x86. On the 32-bit port x86 programs call it with buffers on a stack of 4-byte
+  alignment (arm!32 passes the service on as it is), and got STATUS_DATATYPE_MISALIGNMENT by where their stack
+  was: `GetFileAttributesEx` failed, and the x86 Windows Installer found no package (2318). Now x86's rule on
+  ARM, as the other I/O probes have since ARM-SWEEP.md. ARMv7 needs 4-byte alignment only for a 64-bit load.
+  ARM64 keeps 8: there x86 code comes through WOW64's thunks, which copy.
+- `admin\darwin\src\engine` (Windows Installer), 32-bit ARM only: "64-bit" in the Installer's two-helper scheme
+  stands for the machine's own code and "32-bit" for x86 (GetServerPath, the custom action context, the
+  helper's own answer in msiexec\server.cpp, self-registration, ODBC). ARM64 is `_WIN64` and has XP's scheme
+  unchanged. `ProcessPlatform`'s Alpha path, which 32-bit ARM shares, lacked the AddRef the Intel path has.

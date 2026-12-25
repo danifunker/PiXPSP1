@@ -434,3 +434,31 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     { printf "\r\n[OleControlDlls]\r\n"; cat $X/rereg.txt; } >> $O/syssetup.inf
     echo "   wrote obj/xp/setup/syssetup.inf with $(tr -d '\r' < $X/sysx86.reg | grep -ci '^16425,') x86 registrations (wowlist), $(wc -l < $X/mdacx86.reg) of x86 MDAC, then $(wc -l < $X/rereg.txt) native ones again"
 fi
+
+# The 32-bit port: Microsoft Agent is the x86 one of the CD (build/make-arm32x86.sh has why), in %SystemRoot%\msagent,
+# which a32setup has expanded there before RegistrationPhase2 as it has the x86 files of SysX86. Its DLLs register
+# themselves in the x86 regsvr32 (setup's own process is this machine's and cannot load them: the lines of XP
+# failed with error 126 while the files were not there, and would with 193 now), the server by /regserver; and
+# the x86 ODBC drivers over the CD's response file, as on the 64-bit port above (one registry here, with no
+# ODBC drivers of this machine's code in it).
+if [ "${PIXP_ARCH:-arm}" != arm64 ]; then
+    O=$W/RASPI/obj/xp/setup
+    XF=$W/RASPI/obj/xp/x86sys/files
+    if [ -f "$XF/@WINDIR/msagent/agentsvr.exe" ] && [ -f "$XF/odbcconf.rsp" ]; then
+        perl -e '
+            my $n = 0; my $last = 0; my @l;
+            open my $h, "<", $ARGV[0] or die; binmode $h; @l = <$h>; close $h;
+            for my $i (0 .. $#l) {
+                if ($l[$i] =~ /^10,msagent,([\w]+\.dll),1\s*$/i) {
+                    $l[$i] = "10,sysx86,regsvr32.exe,,,\"/s %10%\\msagent\\$1\"\r\n"; $n++; $last = $i;
+                }
+            }
+            die "no registration lines of Microsoft Agent in syssetup.inf\n" unless $n >= 7;
+            splice @l, $last + 1, 0, "10,msagent,agentsvr.exe,,,\"/regserver\"\r\n",
+                                     "10,sysx86,odbcconf.exe,,,\"/S \@%10%\\sysx86\\odbcconf.rsp\"\r\n";
+            open my $o, ">", $ARGV[0] or die; binmode $o; print $o @l; print STDERR "   syssetup.inf: $n DLLs of the x86 Agent register in the x86 regsvr32, its server and the x86 ODBC drivers after them\n";
+        ' $O/syssetup.inf || exit 1
+    else
+        echo "make-xptxtsetup: the x86 Agent and odbcconf.rsp are not among the x86 files (build/make-arm32x86.sh): Agent's lines left as they are"
+    fi
+fi
