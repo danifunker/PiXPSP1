@@ -4668,16 +4668,50 @@ generators. To find out first: which newer Windows calls its runtime makes (XP s
 its 32-bit ARM code generator sits with a Thumb-2 system, and how complete its Windows ARM64 support is. WPF is
 not in Mono. A sub-project of its own; nobody has started it.
 
-## No partitioning tool in the installed system (found 2026-12-24)
+## Partitioning: diskpart.exe is ReactOS's; Disk Management still missing (2026-12-25)
 
-`diskpart.exe` and Disk Management (`dmadmin.exe`, `dmdskmgr.dll`, `dmserver.dll`, `dmio.sys`, `dmboot.sys`,
-`dmload.sys` and the rest of the Logical Disk Manager) are not built on either port, and no tree has their
-source: XP SP1, Server 2003 and Windows 2000 hold only the EFI shell's diskpart (`base\efiutil\diskpart`), and
-the Logical Disk Manager was Veritas's. `diskmgmt.msc` is on the cards and opens nothing. A new disk (a USB
-drive, an NVMe drive on a Pi 5) can be partitioned by text setup alone, or on another machine; `format.com`,
-`chkdsk` and `mountvol` are there for a volume that exists. Candidates, none chosen: the Disk Administrator of
-NT 4.0 (`windisk.exe`, its source is in that tree, on the `fdisk` library XP still has in `base\fs\utils`), or a
-small partitioning program of the port's own on `IOCTL_DISK_SET_DRIVE_LAYOUT`.
+Found 2026-12-24: `diskpart.exe` and Disk Management (`dmadmin.exe`, `dmdskmgr.dll`, `dmserver.dll`, `dmio.sys`,
+`dmboot.sys`, `dmload.sys` and the rest of the Logical Disk Manager) are not built on either port, and no tree
+has their source: XP SP1, Server 2003 and Windows 2000 hold only the EFI shell's diskpart
+(`base\efiutil\diskpart`), and the Logical Disk Manager was Veritas's.
+
+**diskpart.exe** is now ReactOS DiskPart (GPL 2 or later; the owner's decision of 2026-12-25, over the Disk
+Administrator of NT 4.0 and a program of the port's own; `GPL-COMPONENTS.txt`). Its source is not in this
+repository and is not changed: `build/make-diskpart.sh` takes it from a checkout of ReactOS (`REACTOS` of
+`build/local.conf`, the commit in `sources.lock`) and builds it as the tree component
+`base/fs/utils/rosdpart` against XP's headers. The repository holds what the port adds
+(`ported/base/fs/utils/rosdpart`: `pixpdp.h`, `pixpdp.c`, stand-ins for three headers of ReactOS's build). A
+newer ReactOS is taken by `git pull` in the checkout and a build; LiberNT's copy is the same directory.
+What the port had to supply, all outside the source:
+
+- names XP's headers lack (annotations, a few constants, the mount manager's automount requests);
+- memory of the heap aligned to 256 bytes: the program reads sectors into heap memory, and on the ARM ports a
+  transfer through a handle of a disk needs the device's alignment (`ARCH-CASES.md`). Without it no disk was
+  listed;
+- `format`: the program looks a file system's DLL up in ReactOS's registry and calls its `Format` with
+  ReactOS's arguments. The lookup is answered inside the program and formats through XP's `fmifs.dll`;
+- `usbstor.sys` answers `IOCTL_SCSI_GET_ADDRESS` (`drivers\wdm\usb\driver\usbmass\scsi.c`; XP's returned
+  "not supported", later Windows answers): the program lists only disks that give a SCSI address, so USB
+  disks were missing.
+
+Tested in the emulators on installed systems (32-bit: emulated Pi 3, SD card and a blank USB disk; ARM64: the
+VM rig with a blank NVMe disk; `pixp-build/scratch/dp32.sh`, `dp64.sh`, logs in `pixp-build/logs/dp`): `list
+disk|partition|volume`, `select`, `detail`, `create partition primary`, `delete partition`, `active`,
+`rescan`, `filesystems`, `format fs=fat quick label=`, `assign letter=`, `uniqueid disk`, `clean`; the
+formatted volume took a file. Not on a board. What to know when using it:
+
+- it prints "This program is incomplete" at its start, which is ReactOS's own statement; several commands of
+  the real diskpart are stubs upstream (`extend`, `shrink`, `convert`, `import`, dynamic disks);
+- a new partition's volume appears a few seconds after `create` (the system makes it); `rescan`, then
+  `select volume`, before `format`. In one script without a pause the volume is not there yet. `list volume`
+  shows the file system of before a `format` until the next `rescan`;
+- `clean` on a disk that never had a partition table says it failed: XP's kernel answers so for a disk without
+  the signature of a boot sector (`fstub`, the same on x86). The disk is empty as it was;
+- `automount` fails: XP's mount manager has no such setting (Server 2003 on);
+- GPT disks: XP reads and writes GPT only on 64-bit systems (IA64 in XP's own terms). Not tried on either port.
+
+**Disk Management** (`diskmgmt.msc`) is on the cards and still opens nothing; no source of a graphical tool
+was found (ReactOS has none either). `format.com`, `chkdsk` and `mountvol` are there as before.
 
 ## Office 2003 on the 32-bit port; the x86 Agent there (2026-12-25)
 

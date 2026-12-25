@@ -1962,7 +1962,7 @@ diskdump.sys	system32\drivers	comp:drivers/storage/port/diskdump	comp:drivers/st
 diskmgmt.hlp	Help	cd	cd	
 diskmgmt.msc	system32	cd	cd	
 diskmgtw.chm	Help	cd	cd	
-diskpart.exe	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
+diskpart.exe	system32	comp:base/fs/utils/rosdpart	comp:base/fs/utils/rosdpart	ReactOS DiskPart (GPL 2 or later), built unchanged by build/make-diskpart.sh; XP's own has no source
 diskperf.exe	system32	comp:sdktools/diskperf	comp:sdktools/diskperf	
 dispex.dll	system32	wine:dlls/dispex	wine:dlls/dispex	
 display.hlp	Help	cd	cd	

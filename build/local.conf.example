@@ -29,6 +29,10 @@ WINE=/run/media/dani/BigDisk/src/wine
 # build/make-mzimeja.sh. A clone of its repository.
 MZIMEJA=/run/media/dani/BigDisk/src/mzimeja
 
+# ReactOS (https://github.com/reactos/reactos), of which the port builds one program, DiskPart (GPL version 2
+# or later), unchanged: build/make-diskpart.sh, which says which directories a sparse checkout needs.
+REACTOS=/run/media/dani/BigDisk/src/reactos
+
 # The CD of Windows XP SP1 (x86), an ISO image: its data files and resources.
 XPISO="/run/user/1000/gvfs/smb-share:server=daninas.local,share=software/Operating Systems/Windows/Windows XP/32-bit/Windows XP.ver.SP1.English.iso"
 

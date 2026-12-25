@@ -31,6 +31,14 @@ mzimeja.ime, imepad.exe, basic.dic, name.dic, postal.dat, kanji.dat, radical.dat
     MZ-IME Japanese Input, by Katayama Hirofumi MZ, built unchanged (build/make-mzimeja.sh).
     Source: https://github.com/katahiromz/mzimeja  (the commit is named in mzimeja.txt on the card)
 
+diskpart.exe (the command line partitioning tool)                                           GPL 2.0 or later
+    ReactOS DiskPart with ReactOS's console library, built unchanged (build/make-diskpart.sh): the
+    port adds only the few headers its build needs (ported/base/fs/utils/rosdpart in the PiXPSP1
+    repository). It stands in for XP's own diskpart.exe, which there is no source of.
+    Source: https://github.com/reactos/reactos  (base/system/diskpart, sdk/lib/conutils). The commit
+    it was built from is the file's version (Properties, Version: "ReactOS" and the commit), and is
+    the "reactos" line of sources.lock in the PiXPSP1 repository.
+
 Device trees of the Raspberry Pi: *.dtb and overlays\*.dtbo on the card's first partition    GPL 2.0
     Built by the Raspberry Pi project from the device tree sources of its Linux kernel (some of
     those sources are offered under the MIT licence as well).

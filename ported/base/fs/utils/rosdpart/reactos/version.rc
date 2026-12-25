@@ -1,0 +1,33 @@
+/* PiXP: stands in for ReactOS's <reactos/version.rc>, which needs headers its own build generates. The
+   program's resource script gives the REACTOS_STR_* names; pixprxver.h, which build/make-diskpart.sh writes,
+   says which commit of ReactOS the program was built from (PIXP_RX_COMMIT) and its date (PIXP_RX_DATE). */
+#include <winver.h>
+#include "pixprxver.h"
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,PIXP_RX_DATE
+PRODUCTVERSION 0,PIXP_RX_DATE
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE 0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "ReactOS Project"
+      VALUE "FileDescription", REACTOS_STR_FILE_DESCRIPTION
+      VALUE "FileVersion", "ReactOS " PIXP_RX_COMMIT
+      VALUE "InternalName", REACTOS_STR_INTERNAL_NAME
+      VALUE "LegalCopyright", REACTOS_STR_ORIGINAL_COPYRIGHT ", ReactOS Project. GNU General Public License, version 2 or later."
+      VALUE "OriginalFilename", REACTOS_STR_ORIGINAL_FILENAME
+      VALUE "ProductName", "ReactOS DiskPart, built for PiXP"
+      VALUE "ProductVersion", "ReactOS " PIXP_RX_COMMIT
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

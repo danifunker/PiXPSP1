@@ -639,3 +639,13 @@ found on card 27:
   stands for the machine's own code and "32-bit" for x86 (GetServerPath, the custom action context, the
   helper's own answer in msiexec\server.cpp, self-registration, ODBC). ARM64 is `_WIN64` and has XP's scheme
   unchanged. `ProcessPlatform`'s Alpha path, which 32-bit ARM shares, lacked the AddRef the Intel path has.
+- Transfers through a handle of a disk (`\\.\PhysicalDriveN`, `\Device\HarddiskN\Partition0`, a volume
+  opened as a device) need the caller's buffer aligned to the device's `AlignmentRequirement`, which
+  `IoCreateDevice` starts at `HalGetDmaAlignmentRequirement() - 1`: 0 on x86, the line of the data cache less
+  one on every RISC port of NT, 63 on both ARM ports (`hal\halarm\j4flshio.c`, `halarm64\halmisc.c`). A
+  program written on x86 that reads a sector into memory of the heap (8-byte alignment) or of its stack gets
+  STATUS_INVALID_PARAMETER from `NtReadFile` here; `VirtualAlloc` memory works. Found 2026-12-25 with ReactOS
+  DiskPart, which listed no disk; its heap memory is aligned by the port's shim (`pixpdp.c`). XP's own tools
+  align (ulib, fmifs). Left as it is in the kernel: the rule is what keeps a DMA transfer from sharing a cache
+  line with other data, and no driver of the port was looked at for whether it could go. x86 programs under
+  arm!32 or WOW64 that read disks directly would meet it too; none is known.

@@ -1,0 +1,31 @@
+#ntdiff nt/drivers/wdm/usb/driver/usbmass/scsi.c
+#sha256 0f4f5822c309ecd892b45f66ef292113eceafff4c2beabb08fc617f6782a550c
+#crlf
+=1 1 342
++            case IOCTL_SCSI_GET_ADDRESS:
+=1 344 1
++
++                // PiXP: answered, as the driver of later Windows does (XP's left it
++                // unsupported): one bus, one target, the unit of this PDO. A program
++                // that lists disks by their SCSI address then sees USB disks too
++                // (ReactOS DiskPart, the port's diskpart.exe).
++                //
++                if (irpStack->Parameters.DeviceIoControl.OutputBufferLength <
++                    sizeof(SCSI_ADDRESS))
++                {
++                    ntStatus = STATUS_BUFFER_TOO_SMALL;
+=1 1707 1 12
+=1 1296 3
++                    PSCSI_ADDRESS scsiAddress = Irp->AssociatedIrp.SystemBuffer;
++
++                    scsiAddress->Length = sizeof(SCSI_ADDRESS);
++                    scsiAddress->PortNumber = 0;
++                    scsiAddress->PathId = 0;
++                    scsiAddress->TargetId = 0;
++                    scsiAddress->Lun = ((PPDO_DEVICE_EXTENSION)deviceExtension)->LUN;
++
+=1 441 1
++                    Irp->IoStatus.Information = sizeof(SCSI_ADDRESS);
++                }
+=1 337 6
+=1 348 5522

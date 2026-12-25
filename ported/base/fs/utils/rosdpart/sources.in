@@ -1,0 +1,24 @@
+#
+# diskpart.exe: ReactOS's DiskPart (GPL version 2 or later; GPL-COMPONENTS.txt), built for the port from an
+# unchanged checkout of ReactOS. build/make-diskpart.sh copies its source here in the build mirror and makes
+# "sources" of this file: the list of source files is the directory's, so a file upstream adds is compiled.
+# In the repository this directory holds only what the port adds: this file, pixpdp.h, pixpdp.c and the
+# headers standing in for those of ReactOS's build (debug.h, pseh, reactos\version.rc).
+#
+
+TARGETNAME=diskpart
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=wmain
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE @LANGS@
+COMPILER_WARNINGS=$(COMPILER_WARNINGS) -FIpixpdp.h
+INCLUDES=.;conutils
+TARGETLIBS=$(SDK_LIB_PATH)\ntdll.lib \
+           $(SDK_LIB_PATH)\fmifs.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\user32.lib
+SOURCES=@SOURCES@ \
+        pixpdp.c \
+        diskpart.rc
