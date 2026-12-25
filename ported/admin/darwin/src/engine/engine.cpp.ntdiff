@@ -1,7 +1,32 @@
 #ntdiff nt/admin/darwin/src/engine/engine.cpp
 #sha256 faf9ebea07da4b952d33c8b8e3a432d42ef94c66eafaefce1a9b673950598383
 #crlf
-=1 1 3095
+=1 1 1792
++#if defined(_ARM_)
++static bool g_fPixpX86Package = true;  // PiXP: set by ProcessPlatform, read by DoInitialize
++#endif
+=1 1792 928
++#if defined(_ARM_)
++	// PiXP, 32-bit ARM. The system folder of a package of x86 programs is the directory of the x86 side,
++	// %windir%\sysx86, as it is SysWOW64 on the 64-bit system: the x86 DLLs a package brings for the system
++	// folder (run-times, controls) go beside the x86 DLLs of Windows, where an x86 program finds them, and
++	// not over this machine's own DLLs of the same names in system32 (Office 2003 asked to replace
++	// msvcp60.dll there, error 1931, 2026-12-25). Without the x86 side installed nothing changes.
++	if (g_fPixpX86Package)
++	{
++		ICHAR rgchPixpX86[MAX_PATH + 12];
++		DWORD cchPixpWin = WIN::GetWindowsDirectory(rgchPixpX86, MAX_PATH);
++		if (cchPixpWin != 0 && cchPixpWin < MAX_PATH - 10)
++		{
++			IStrCat(rgchPixpX86, TEXT("\\sysx86"));
++			DWORD dwPixpAttributes = WIN::GetFileAttributes(rgchPixpX86);
++			if (dwPixpAttributes != 0xFFFFFFFF && (dwPixpAttributes & FILE_ATTRIBUTE_DIRECTORY))
++			{
++				IStrCat(rgchPixpX86, TEXT("\\"));
++				SetProperty(*MsiString(*IPROPNAME_SYSTEM_FOLDER), *MsiString(rgchPixpX86));
+=1 1505 3
++#endif
+=1 2719 377
 +		const ICHAR* pchCmdLine = szCommandLine;
 =1 3097 1006
 +#if defined(_ALPHA_) || defined(_ARM_)  // ARM: as on Alpha
@@ -9,8 +34,86 @@
 +	// installed in the 32-bit views of the registry and the folders with its custom actions in the x86 helper,
 +	// as on XP x64. As on Alpha the platform was the machine's, which InitializeScript knows not: every install
 +	// failed at its first script operation with 1711 (Office 2003, OWC, card 29, 2026-12-19).)
++	// (PiXP: the string object above took the caller's reference without one of its own, which the Intel path
++	// below makes good and this path, never built for Alpha at this version, did not: the caller's platform
++	// string was freed under it and every install on the 32-bit port ended in a fault of the service in
++	// DoInitialize ("Windows Installer terminated prematurely", 2026-12-24).)
+=1 4109 1
++#if defined(_ARM_)
++	// (PiXP, 32-bit ARM: whether this is a package of x86 programs, which is every package that does not
++	// name its platforms without naming Intel; DoInitialize gives such a package the x86 system folder.)
++	{
++		MsiString strPixpList = strAvailablePlatforms;
++		MsiString strPixpOne;
++		bool fPixpIntel = strPixpList.TextSize() == 0;
++		while (!fPixpIntel)
++		{
++			strPixpOne = strPixpList.Extract(iseUpto, IPLATFORM_DELIMITER);
++			if (strPixpOne.Compare(iscExact, IPROPNAME_INTEL))
++				fPixpIntel = true;
++			if (!strPixpList.Remove(iseIncluding, IPLATFORM_DELIMITER))
++				break;
++		}
++		g_fPixpX86Package = fPixpIntel;
++	}
++#endif
 =1 4104 37
 +#ifdef _ARM64_
 +		return ieiPlatformUnsupported;  // PiXP: an Itanium package does not run on ARM64
 +#endif
-=1 4141 14620
+=1 4141 13479
++#if defined(_ARM_)
++// PiXP: whether a file is an image of x86 code (its machine in the header). A file that cannot be read, or is
++// no image, is not.
++bool PixpIsX86Image(const ICHAR* szFile)
++{
++	unsigned char rgb[0x400];
++	DWORD cbRead = 0;
++	bool fX86 = false;
++	HANDLE hFile = WIN::CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, 0, OPEN_EXISTING, 0, 0);
++	if (hFile == INVALID_HANDLE_VALUE)
++		return false;
++	if (WIN::ReadFile(hFile, rgb, sizeof(rgb), &cbRead, 0) && cbRead >= sizeof(IMAGE_DOS_HEADER))
++	{
++		IMAGE_DOS_HEADER* pDos = (IMAGE_DOS_HEADER*)rgb;
++		if (pDos->e_magic == IMAGE_DOS_SIGNATURE && pDos->e_lfanew > 0 && (DWORD)pDos->e_lfanew + 24 <= cbRead)
++		{
++			IMAGE_NT_HEADERS* pNt = (IMAGE_NT_HEADERS*)(rgb + pDos->e_lfanew);
++			fX86 = (pNt->Signature == IMAGE_NT_SIGNATURE && pNt->FileHeader.Machine == IMAGE_FILE_MACHINE_I386);
++		}
++	}
++	WIN::CloseHandle(hFile);
++	return fX86;
+=1 8874 3
+=1 17620 9
++
++#if defined(_ARM_)
++	// PiXP, 32-bit ARM. The port runs x86 programs beside its own (arm!32), and an x86 package brings custom
++	// actions and self-registering DLLs of x86 code, which a process of this machine's code cannot load: the
++	// Installer here does as the 64-bit Installer of XP does with its two kinds of code. "64-bit" stands for
++	// this machine's own code, the msiexec.exe this DLL is beside; "32-bit" for x86, the msiexec.exe of the
++	// x86 side in %windir%\sysx86, which runs with the x86 msi.dll of the CD. Without this Office 2003 setup
++	// ended at its first custom action (1723) on the 32-bit port, 2026-12-24.
++	if (!f64Bit)
++	{
++		DWORD cchWin = WIN::GetWindowsDirectory(rgchPath, MAX_PATH);
++		if (cchWin == 0 || cchWin > MAX_PATH - 10)
++			return PostError(Imsg(idbgServerMissing), MSI_SERVER_NAME, TEXT(""), TEXT(""));
++		IStrCat(rgchPath, TEXT("\\sysx86"));
+=1 17682 2
+=1 17685 2
++		if (!fFound)
++			return PostError(Imsg(idbgServerMissing), MSI_SERVER_NAME, rgchPath, TEXT(""));
++		MsiString strX86Path;
++		if (fUNC)
++			piError = pPath->GetFullUNCFilePath(MSI_SERVER_NAME,*&strX86Path);
++		else
++			piError = pPath->GetFullFilePath(MSI_SERVER_NAME,*&strX86Path);
++		if (piError)
++			return piError;
++		strX86Path.ReturnArg(rpistrServerPath);
++		return 0;
+=1 15075 3
+=1 17630 22
++#if defined(_WIN64) || defined(_ARM_)
+=1 17653 1108

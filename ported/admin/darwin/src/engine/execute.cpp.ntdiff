@@ -3,5 +3,42 @@
 #crlf
 =1 1 402
 +#define MSIXO(op,type,args) &CMsiOpExecute::ixf##op,
-=1 404 18830
+=1 404 4444
++#if defined(_WIN64) || defined(_ARM_)  // (PiXP, 32-bit ARM: this machine's own msiexec.exe, engine.cpp, GetServerPath)
+=1 4849 300
++#if defined(_ARM_)
++		// (PiXP, 32-bit ARM: a DLL of x86 code registers itself in the msiexec.exe of the x86 side, any other
++		// in this machine's own: engine.cpp, GetServerPath)
++		{
++			extern bool PixpIsX86Image(const ICHAR* szFile);
++			MsiString strSelfRegFile;
++			fIs64Bit = true;
++			if ((pError = m_state.pTargetPath->GetFullFilePath(MsiString(riParams.GetMsiString(1)), *&strSelfRegFile)) == 0)
++				fIs64Bit = !PixpIsX86Image(strSelfRegFile);
+=1 1824 3
+=1 5150 10335
++#if defined(_WIN64) || defined(_ARM_)
++	// (PiXP, 32-bit ARM: what is done for a "32-bit" component is done for x86 code, and x86 ODBC drivers
++	// are configured by the x86 ODBC installer DLL, in the x86 helper: engine.cpp, GetServerPath. In the
++	// service the data sources of Office 2003 failed with 1919, 2026-12-25. Without the x86 side installed
++	// there is no such helper, and the service does it as before.)
++#if defined(_ARM_)
++	static int s_iPixpX86Side = -1;
++	if (s_iPixpX86Side < 0)
++	{
++		ICHAR rgchPixpHelper[MAX_PATH + 24];
++		DWORD cchPixpWin = WIN::GetWindowsDirectory(rgchPixpHelper, MAX_PATH);
++		s_iPixpX86Side = 0;
++		if (cchPixpWin != 0 && cchPixpWin < MAX_PATH)
++		{
++			IStrCat(rgchPixpHelper, TEXT("\\sysx86\\msiexec.exe"));
++			if (WIN::GetFileAttributes(rgchPixpHelper) != 0xFFFFFFFF)
++				s_iPixpX86Side = 1;
++		}
++	}
++	if ( iType == ibt32bit && s_iPixpX86Side == 1 )
++#else
++	if ( iType == ibt32bit )
++#endif
+=1 15487 3747
 #noeol

@@ -1,0 +1,20 @@
+#ntdiff nt/admin/darwin/src/engine/action.cpp
+#sha256 ba51dc6d709166e4bb425d320b48f6be69cddc7285a7bb334e9c3a52a0442ad9
+#crlf
+=1 1 3108
++#if defined(_ARM_)
++	// (PiXP, 32-bit ARM: a custom action DLL of x86 code runs in the x86 helper, the "32-bit" one; any other
++	// in the helper of this machine's own code, the "64-bit" one: engine.cpp, GetServerPath)
++	{
++		extern bool PixpIsX86Image(const ICHAR* szFile);
++		fIs64Bit = !PixpIsX86Image(pActionData->m_pistrCmdLine->GetString());
++	}
++#endif
+=1 3109 909
++#if defined(_ARM_)
++        // (PiXP, 32-bit ARM: a script action runs in the helper of this machine's own code, with its script engines)
++        if (true)
++#else
+=1 4018 1
++#endif
+=1 4019 2256

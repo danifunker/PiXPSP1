@@ -1,7 +1,43 @@
 #ntdiff nt/admin/darwin/src/engine/except.cpp
 #sha256 247279a35d9d3129956bf8ec8ac40b0cc8ac3291420ba9f7ff70d19c849d5566
 #crlf
-=1 1 281
+=1 1 160
++#if defined(_ARM_)
++        // PiXP, 32-bit ARM: the registers that say where a fault was, in one line of the log before anything
++        // else is tried: the report below gave no address when the faulting code was in no module (2026-12-24).
++        {
++                ICHAR szArm[512];
++                MEMORY_BASIC_INFORMATION mbiPc, mbiLr;
++                memset(&mbiPc, 0, sizeof(mbiPc));
++                memset(&mbiLr, 0, sizeof(mbiLr));
++                VirtualQuery((PVOID)(ULONG_PTR)pCtx->Pc, &mbiPc, sizeof(mbiPc));
++                VirtualQuery((PVOID)(ULONG_PTR)pCtx->Lr, &mbiLr, sizeof(mbiLr));
++                wsprintf(szArm, TEXT("Fault %08X at PC %08X (image base %08X), LR %08X (image base %08X), SP %08X, R0 %08X R1 %08X R2 %08X R3 %08X R4 %08X R5 %08X, address %08X"),
++                        pExceptionRecord->ExceptionCode, pCtx->Pc, (ULONG)(ULONG_PTR)mbiPc.AllocationBase,
++                        pCtx->Lr, (ULONG)(ULONG_PTR)mbiLr.AllocationBase, pCtx->Sp,
++                        pCtx->R0, pCtx->R1, pCtx->R2, pCtx->R3, pCtx->R4, pCtx->R5,
++                        pExceptionRecord->NumberParameters >= 2 ? (ULONG)pExceptionRecord->ExceptionInformation[1] : 0);
++                DEBUGMSG1(TEXT("%s"), szArm);
++                // the words on the stack that may be return addresses, and where this DLL is, to read them by
++                {
++                        MEMORY_BASIC_INFORMATION mbiSelf, mbiSp;
++                        memset(&mbiSelf, 0, sizeof(mbiSelf));
++                        memset(&mbiSp, 0, sizeof(mbiSp));
++                        static int s_iInThisImage = 0;
++                        VirtualQuery((PVOID)&s_iInThisImage, &mbiSelf, sizeof(mbiSelf));
++                        wsprintf(szArm, TEXT("Installer DLL at %08X; stack:"), (ULONG)(ULONG_PTR)mbiSelf.AllocationBase);
++                        if (VirtualQuery((PVOID)(ULONG_PTR)pCtx->Sp, &mbiSp, sizeof(mbiSp)) && mbiSp.State == MEM_COMMIT)
++                        {
++                                ULONG* pulStack = (ULONG*)(ULONG_PTR)(pCtx->Sp & ~3);
++                                ULONG* pulEnd = (ULONG*)((BYTE*)mbiSp.BaseAddress + mbiSp.RegionSize);
++                                for (int iWord = 0; iWord < 40 && pulStack + iWord < pulEnd; iWord++)
++                                        wsprintf(szArm + IStrLen(szArm), TEXT(" %08X"), pulStack[iWord]);
++                        }
++                        DEBUGMSG1(TEXT("%s"), szArm);
++                }
++        }
++#endif
+=1 161 121
 +#elif defined(_ARM_)
 +    sf.AddrStack.Offset    = pContext->Sp;
 =1 279 1

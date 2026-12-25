@@ -1649,3 +1649,7 @@ kernel/rtl/arm64/chandler.c
 /ported/base/ntsetup/syssetup/virtmem.c
 /ported/sdktools/camset/makefile
 /ported/sdktools/camset/sources
+/ported/admin/darwin/src/engine/action.cpp
+/ported/admin/darwin/src/engine/iconfig.cpp
+/ported/admin/darwin/src/engine/path.cpp
+/ported/base/ntos/io/iomgr/misc.c

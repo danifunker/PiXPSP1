@@ -5,4 +5,11 @@
 +	const ICHAR* szCmdLine = GetCommandLine(); //!! need to skip program name -- watch out for "
 =1 2453 403
 +			const ICHAR *pchNext = szCmdLine;
-=1 2857 1009
+=1 2857 115
++			// (PiXP, 32-bit ARM: the helper of this machine's own code answers as the "64-bit" one, the x86
++			// helper, the msiexec.exe of the x86 side, as the "32-bit" one, which is what that program says
++			// of itself: engine.cpp, GetServerPath)
++			#if defined(_WIN64) || defined(_ARM_)
+=1 2973 9
++						#if defined(_WIN64) || defined(_ARM_)
+=1 2983 883

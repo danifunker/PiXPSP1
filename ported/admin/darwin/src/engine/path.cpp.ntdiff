@@ -1,0 +1,12 @@
+#ntdiff nt/admin/darwin/src/engine/path.cpp
+#sha256 317e24c573dc6b8b18d0b18789fdac31c95184e3b32562519ab6878e8d3d44a8
+#crlf
+=1 1 2944
++	DWORD dwPixpExistError = 0;
++	if (!FFileExists(istrFullPath,&dwPixpExistError))
++	{
++		// (PiXP: the system's error in the log, which the message below does not carry)
++		DEBUGMSG2(TEXT("File size: no file %s, error %d"), (const ICHAR*)istrFullPath, (const ICHAR*)(INT_PTR)dwPixpExistError);
+=1 2946 1
++	}
+=1 2947 3539

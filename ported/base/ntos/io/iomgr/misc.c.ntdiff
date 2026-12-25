@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/io/iomgr/misc.c
+#sha256 90112040727b99f9a97aa5d2864e8d70bfb1871153d652aebfbf06b2321e66ea
+#crlf
+=1 1 803
++#if defined(_X86_) || defined(_ARM_)   // PiXP: x86's alignment rule (ARM-SWEEP.md); an x86 program's buffer is on a stack of 4-byte alignment: GetFileAttributesEx failed by where its caller's stack was (the x86 Installer found no package, 2318)
+=1 805 271

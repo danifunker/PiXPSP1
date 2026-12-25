@@ -1,0 +1,10 @@
+#ntdiff nt/admin/darwin/src/engine/iconfig.cpp
+#sha256 e7fe4ba7e3830fe32dc5c3015f06599f08068fcd9c93992b22cf2826fe9578a0
+#crlf
+=1 1 1930
++#if defined(_ARM_)
++        // (PiXP, 32-bit ARM: the x86 helper works in the directory of the x86 side: engine.cpp, GetServerPath)
++        if (WIN::GetWindowsDirectory(szWorkingDir, MAX_PATH - 10))
++            IStrCat(szWorkingDir, TEXT("\\sysx86"));
++#endif
+=1 1931 630
