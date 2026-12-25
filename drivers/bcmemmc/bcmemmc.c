@@ -3137,7 +3137,16 @@ Return Value:
         BcmEmmcTrace("Pi 5 SD %s, stage %lu, sectors %lu",
                      DeviceExtension->CardPresent ? "ready" : "failed", BcmEmmcStage, DeviceExtension->Sectors);
     }
-    if (!DeviceExtension->CardPresent) {
+
+    //
+    // (not when a Raspberry Pi 5 has no card in its slot at all, which is stage 2, no answer to the first
+    // ACMD41: that board starts from an NVMe drive too, the firmware's disk when no card answers
+    // (arcfw\arm\sdcard.c, FwNvmeAlone), and the system then has its disk without this driver. Until
+    // 2026-12-25 it stopped here with 0xBC2711EC. A Pi 5 whose card answered the firmware and no longer
+    // answers here now ends in INACCESSIBLE_BOOT_DEVICE instead.)
+    //
+
+    if (!DeviceExtension->CardPresent && !(DeviceExtension->Bcm2712 && BcmEmmcStage == 2)) {
         BcmEmmcFail(BcmEmmcStage | (BcmEmmcMailboxFault << 8) | (BCMEMMC_DIAGNOSTIC << 16),
                     BcmEmmcFailCommand, BcmEmmcFailInterrupt, BcmEmmcFailStatus);
     }

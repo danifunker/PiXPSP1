@@ -1251,7 +1251,17 @@
 +    IN ULONG Count,
 +    IN OUT PVOID Buffer,
 +    IN BOOLEAN Read
-+    );
+=2 64 3
++// A Raspberry Pi 5 started with no card in its slot (its boot ROM read the
++// firmware from the drive): the drive is the one disk, and it is disk 0,
++// the disk everything of the firmware starts from (config.txt, the
++// environment, the loader). A card copied to the drive sector by sector
++// starts from it unchanged.
++//
++
++#ifdef _ARM64_
++static BOOLEAN FwNvmeAlone = FALSE;
++#endif
 +
 +static ARC_STATUS
 +FwDiskSectors (
@@ -1263,6 +1273,9 @@
 +    )
 +{
 +#ifdef _ARM64_
++    if (FwNvmeAlone) {
++        return (Disk == 0) ? NvmeDiskSectors(Lba, Count, Buffer, Read) : EIO;
++    }
 +    if (Disk == FW_DISK_NVME) {
 +        return NvmeDiskSectors(Lba, Count, Buffer, Read);
 +    }
@@ -1276,12 +1289,102 @@
 +    )
 +{
 +#ifdef _ARM64_
++    if (FwNvmeAlone) {
++        return (Disk == 0) ? NvmeDiskCapacity() : 0;
++    }
 +    if (Disk == FW_DISK_NVME) {
 +        return NvmeDiskCapacity();
 +    }
 +#endif
 +    return (Disk == FW_DISK_CARD) ? SdSectors : 0;
-=1 3222 3
++}
++
++#ifdef _ARM64_
++
++//
++// copy_to_nvme=1 of config.txt (config.c): the card copied onto the NVMe
++// drive of a Raspberry Pi 5, sector by sector up to the end of its last
++// partition, with nothing of either disk in use. The board then starts
++// from the drive with the card taken out (FwNvmeAlone above). Asked for at
++// the keyboard each time, since it destroys what the drive held; with both
++// disks left in, Windows would find two disks of one signature, so the
++// firmware does not go on to start a system after a copy.
++//
++
++static DECLSPEC_ALIGN(4096) UCHAR FwCopyBuffer[64 * 1024];
++
++VOID
++FwCopyCardToDrive (
+=2 1078 3
++    PUCHAR Entry;
++    ULONG End = 0;
++    ULONG Start, Length, Lba, Chunk, Percent, Shown = 0xFFFFFFFF;
++    ULONG Index, Count, Waited;
++    UCHAR Key = 0;
++
++    if (FwNvmeAlone || SdSectors == 0 || NvmeDiskCapacity() == 0) {
++        FwPrint("copy_to_nvme: a card and an NVMe drive are needed; nothing copied\r\n");
+=1 1296 3
++    if (SdDiskSectors(0, 1, FwCopyBuffer, TRUE) != ESUCCESS || FwCopyBuffer[510] != 0x55 || FwCopyBuffer[511] != 0xAA) {
++        FwPrint("copy_to_nvme: the card has no partition table; nothing copied\r\n");
+=1 1296 3
++    for (Index = 0; Index < 4; Index += 1) {
++        Entry = FwCopyBuffer + 0x1BE + 16 * Index;
++        Start = Entry[8] | (Entry[9] << 8) | (Entry[10] << 16) | ((ULONG)Entry[11] << 24);
++        Length = Entry[12] | (Entry[13] << 8) | (Entry[14] << 16) | ((ULONG)Entry[15] << 24);
++        if (Entry[4] != 0 && Length != 0 && Start <= SdSectors && Length <= SdSectors - Start && Start + Length > End) {
++            End = Start + Length;
+=1 929 3
++    if (End == 0) {
++        FwPrint("copy_to_nvme: the card has no partition; nothing copied\r\n");
+=1 1296 3
++    if (End > NvmeDiskCapacity()) {
++        FwPrint("copy_to_nvme: the card holds %lu MB and the drive has %lu MB; nothing copied\r\n",
++                End / 2048, NvmeDiskCapacity() / 2048);
+=1 1296 3
++    FwPrint("\r\ncopy_to_nvme=1: copy this card (%lu MB in use) onto the NVMe drive (%lu MB)?\r\n",
++            End / 2048, NvmeDiskCapacity() / 2048);
++    FwPrint("EVERYTHING ON THE DRIVE WILL BE LOST. Press Y within 30 seconds to copy;\r\n");
++    FwPrint("any other key, or no key, goes on without copying.\r\n");
++    while (FwGetReadStatus(ARC_CONSOLE_INPUT) == ESUCCESS) {
++        FwRead(ARC_CONSOLE_INPUT, &Key, 1, &Count);
++    }
++    Key = 0;
++    for (Waited = 0; Waited < 3000; Waited += 1) {
++        if (FwGetReadStatus(ARC_CONSOLE_INPUT) == ESUCCESS) {
++            FwRead(ARC_CONSOLE_INPUT, &Key, 1, &Count);
++            break;
++        }
++        FwStallExecution(10000);
++    }
++    if (Key != 'y' && Key != 'Y') {
++        FwPrint("Not copied.\r\n");
+=1 1296 3
++    for (Lba = 0; Lba < End; Lba += Chunk) {
++        Chunk = End - Lba;
++        if (Chunk > sizeof(FwCopyBuffer) / SECTOR_SIZE) {
++            Chunk = sizeof(FwCopyBuffer) / SECTOR_SIZE;
++        }
++        if (SdDiskSectors(Lba, Chunk, FwCopyBuffer, TRUE) != ESUCCESS) {
++            FwPrint("\r\ncopy_to_nvme: the card could not be read at sector %lu. The drive holds a part of a copy.\r\n", Lba);
++            return;
++        }
++        if (NvmeDiskSectors(Lba, Chunk, FwCopyBuffer, FALSE) != ESUCCESS) {
++            FwPrint("\r\ncopy_to_nvme: the drive could not be written at sector %lu. It holds a part of a copy.\r\n", Lba);
++            return;
++        }
++        Percent = (ULONG)(((ULONG64)Lba * 100) / End);
++        if (Percent != Shown) {
++            Shown = Percent;
++            FwPrint("\rCopying: %lu%%", Percent);
+=1 929 3
++    FwPrint("\rCopying: 100%%\r\n\r\nThe drive is a copy of the card (%lu MB).\r\n", End / 2048);
++    FwPrint("Turn the Raspberry Pi off, take the card out and turn it on again:\r\n");
++    FwPrint("it starts from the drive. (With both in, Windows would see one disk twice.)\r\n");
++    for (;;) {
++        FwStallExecution(1000000);
+=2 982 3
+=1 48 3
 +static ARC_STATUS
 +SdDiskBootPartitionOpen(
 +    IN ULONG   FileId,
@@ -1468,7 +1571,24 @@
 +    SD_CONTROLLER controller;
 +
 +    if (!SdDiskBootInitialize(&controller)) {
-=1 1296 3
++
++#ifdef _ARM64_
++
++        //
++        // No card: the NVMe drive of a Raspberry Pi 5, if there is one, is
++        // the disk (FwNvmeAlone above).
++        //
++
++        if (NvmeDiskInitialize()) {
++            FwNvmeAlone = TRUE;
++            FwPrint("No card: the NVMe drive is the disk the system starts from\r\n");
++            LookupTable->DevicePath = SdDiskDevicePath;
++            LookupTable->DispatchTable = &SdDiskEntryTable;
++        }
++
++#endif
+=2 1559 3
++
 +    FwSetScsiAdapter(SdBase, controller);
 +
 +    //

@@ -225,7 +225,19 @@
 +            if (FwGrowVolumeRequested()) {
 +                FwSdGrowVolume();
 +            }
-=1 448 7
++
++#ifdef _ARM64_
++
++            //
++            // copy_to_nvme=1 of config.txt: the card is copied onto the NVMe drive
++            // of a Raspberry Pi 5, when the person at the keyboard says so.
++            //
++
++            if (FwCopyToNvmeRequested()) {
++                FwCopyCardToDrive();
++            }
+=1 132 3
+=1 449 6
 +            //
 +            // crash_dump=1 of config.txt: the CRASHDUMP option, which the SD card
 +            // driver (bcmemmc) finds in SystemStartOptions and sets crash dumps up

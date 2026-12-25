@@ -278,6 +278,10 @@
 +    OUT PULONG Ident
 =1 132 3
 +FwSdGrowVolume (
+=1 476 4
++FwCopyToNvmeRequested (
+=1 471 4
++FwCopyCardToDrive (
 =1 116 3
 +UCHAR
 +FwStatusLightsRequested (

@@ -4716,6 +4716,18 @@ All of it in the emulated Pi 5 only; nothing has run on a board.
   Agreement". txtsetup.sif names `\device\harddisk0\partition1` as the source; the drive's driver starts before
   the card's and the card was disk 1. Text setup now takes the disk it was started from (spsetup.c; both ports,
   where a USB disk could do the same). **Card 63 has this fault**: install it with no drive on the connector.
-- **Not done**: starting with no card at all (the Pi's boot ROM would have to find its files on the drive, so
-  setup would have to make the boot partition there and copy them); a tool to copy an installed card to the
-  drive (and no partitioning tool in Windows: above).
+- **Without the card** (card 65): when no card answers, the firmware takes the drive as its one disk, disk 0
+  (`FwNvmeAlone`, arcfw/arm/sdcard.c), so a card copied onto the drive sector by sector starts from it
+  unchanged; `bcmemmc.sys` no longer stops the system (0xBC2711EC) when a Pi 5 has no card in its slot.
+  **The copy needs no enclosure**: `copy_to_nvme=1` in config.txt makes the firmware ask at the next start
+  (Y within 30 seconds) and copy the card up to the end of its last partition onto the drive, with nothing of
+  either disk in use; it then tells the user to take the card out and does not go on to start Windows (two
+  disks of one signature). In the emulator: 8181 MB copied and compared equal, and the board without a card
+  reached the desktop from the copy. Windows meets the drive as a new disk on that first start and offers a
+  restart once.
+- **Open here**: the Pi 5's own boot ROM must have NVMe in its boot order to read the firmware from the drive
+  (the emulator hands the firmware over directly, so this is untried); the copy leaves the drive's space beyond
+  the card's size unused, and nothing in Windows can partition it (above); a drive of 4096-byte blocks is not
+  used by the firmware; with no card, a leftover `copy_to_nvme=1` on the drive prints one line at each start.
+  A Pi 5 whose card answered the firmware and then fails in Windows now ends in INACCESSIBLE_BOOT_DEVICE
+  rather than the driver's own stop code.

@@ -1707,6 +1707,7 @@ FwInitializePi5Display(VOID)
 static UCHAR FwStatusLights = 0;
 static BOOLEAN FwSdTrace = FALSE;
 static BOOLEAN FwGrowVolume = FALSE;
+static BOOLEAN FwCopyToNvme = FALSE;
 static BOOLEAN FwProbeV3d = FALSE;
 LONG FwBootCountdown = -1;
 
@@ -1803,6 +1804,8 @@ FwCrashDumpRequested (
             FwSdTrace = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "grow_volume")) != NULL) {
             FwGrowVolume = (BOOLEAN)(*Value == '1');
+        } else if ((Value = FwConfigValue(Line, "copy_to_nvme")) != NULL) {
+            FwCopyToNvme = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "probe_v3d")) != NULL) {
             FwProbeV3d = (BOOLEAN)(*Value == '1');
         } else if ((Value = FwConfigValue(Line, "boot_countdown")) != NULL) {
@@ -1849,6 +1852,27 @@ Routine Description:
 {
     FwCrashDumpRequested();
     return FwGrowVolume;
+}
+
+BOOLEAN
+FwCopyToNvmeRequested (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This routine tells whether config.txt has copy_to_nvme=1: on a Raspberry
+    Pi 5 with an NVMe drive on its connector the firmware then offers, before
+    it starts a system, to copy the card onto the drive (FwCopyCardToDrive,
+    sdcard.c), from which the board starts once the card is taken out.
+
+--*/
+
+{
+    FwCrashDumpRequested();
+    return FwCopyToNvme;
 }
 
 BOOLEAN
