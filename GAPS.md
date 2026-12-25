@@ -4670,9 +4670,9 @@ small partitioning program of the port's own on `IOCTL_DISK_SET_DRIVE_LAYOUT`.
 
 ## Office 2003 on the 32-bit port; the x86 Agent there (2026-12-25)
 
-Office 2003's Complete Install runs through on the 32-bit card in QEMU (card 96's system with the files below
-replaced), Word starts, and the Office Assistant shows once Microsoft Agent is there. What was wrong, in the
-order it showed:
+On a fresh install of card 97 in QEMU, Office 2003's Complete Install runs through without one error prompt,
+Word starts, and the Office Assistant (Clippy) shows, with nothing set up by hand. What was wrong, in the order
+it showed:
 
 - **Every package install ended "Windows Installer terminated prematurely".** `CMsiEngine::ProcessPlatform`
   takes its caller's platform string into a string object without a reference of its own; the Intel path makes
@@ -4688,29 +4688,34 @@ order it showed:
   and ODBC configuration to the msiexec.exe of SysWOW64, the 32-bit port's sends those of x86 code to the
   msiexec.exe of `%windir%\sysx86` (the CD's, with the CD's msi.dll), and an x86 package's `SystemFolder` is
   `%windir%\sysx86`. Before, Office asked to replace this machine's own `msvcp60.dll` in system32 (error 1931;
-  Windows File Protection refused). *Built; the system-folder and ODBC parts have not run yet*: the install
-  that finished was made before them, with 1931 once and 1919 five times answered by hand.
+  Windows File Protection refused) and its five ODBC data sources failed (1919).
 - **"The Office Assistant requires Microsoft Agent 2.0 or later."** No tree has Agent's source and the port has
-  none of its own. The x86 Agent of the CD is now the system's Agent: its 11 files in `%SystemRoot%\msagent`
+  none of its own. The x86 Agent of the CD is the system's Agent: its 11 files in `%SystemRoot%\msagent`
   (x86sys.cab, `@WINDIR\msagent`, build/make-arm32x86.sh), registered during setup by the x86 regsvr32 and
   `agentsvr.exe /regserver` (build/make-xptxtsetup.sh), with the x86 ODBC drivers after them (odbcconf over the
-  CD's response file, as on the 64-bit port). Placed and registered by hand on the test system, Clippy showed;
-  *the card that does it by itself (card 97) is being installed as this is written*.
+  CD's response file, as on the 64-bit port).
 - **Still open**: Office's setup must be started without `/qb` (the retail edition refuses quiet mode itself);
-  activation was not tried; only Word was started. An x86 package's files for the system folder that have no
-  x86 file of the name in sysx86 yet are found by x86 programs there only if arm!32's redirection sees new
-  names (redir.c, `A32HaveName`): not checked.
+  activation was not tried; only Word was started; nothing of this has run on a board. `reg query` found no
+  `LocalServer32` under Agent's server class before Office was installed, though the Assistant then worked: what
+  `agentsvr.exe /regserver` wrote during setup was not looked at. An x86 package's files for the system folder
+  that have no x86 file of the name in sysx86 yet are found by x86 programs there only if arm!32's redirection
+  sees new names (redir.c, `A32HaveName`): not checked beyond Office's own.
 
 ## NVMe on the Pi 5: where it stands (2026-12-25)
 
-- **A data disk**: works in the emulated Pi 5 on a fresh install of card 63 (no hardware wizard; a FAT32 volume
-  read, written and compared). Not run on a board.
-- **The firmware reads the drive** (`arcfw/arm/nvme.c`; second disk `scsi(0)disk(1)rdisk(0)`, a second EFI
-  disk for the loader): in the emulator it reports the drive and Windows uses the controller afterwards. This
-  firmware is *not* on card 63; it is in the tree for the next card.
-- **Not done**: text setup installing onto the drive, the boot files on the drive, starting from it. Text
-  setup cannot be tried in the emulated Pi 5 at all yet: it stops after `bcmemmc: Pi 5 SD ready`, with card
-  63's own firmware as with the new one, with or without a drive (the install script has always run the text
-  phase on the emulated Pi 4). A board, or that stall found, is needed first.
-- **Copying a system to the drive without an enclosure** needs a partitioning tool in Windows, which the port
-  lacks (above), or text setup onto the drive.
+All of it in the emulated Pi 5 only; nothing has run on a board.
+
+- **A data disk**: a fresh install of card 63 shows the drive with no hardware wizard; a FAT32 volume read,
+  written and compared.
+- **Windows on the drive** (card 64): text setup lists the drive beside the card ("Disk 0 ... on pixpnvme"),
+  makes and formats a partition on it and copies Windows there; the firmware (`arcfw/arm/nvme.c`: a second disk,
+  `scsi(0)disk(1)rdisk(0)`, and a second EFI disk for the loader) starts Windows from it; GUI setup and the
+  desktop followed, the network up. The card stays in: it carries the Pi's own firmware files, the port's
+  firmware and the loader, and is drive C:.
+- **Before card 64, a drive on the connector stopped text setup**: "Setup cannot find the End User Licensing
+  Agreement". txtsetup.sif names `\device\harddisk0\partition1` as the source; the drive's driver starts before
+  the card's and the card was disk 1. Text setup now takes the disk it was started from (spsetup.c; both ports,
+  where a USB disk could do the same). **Card 63 has this fault**: install it with no drive on the connector.
+- **Not done**: starting with no card at all (the Pi's boot ROM would have to find its files on the drive, so
+  setup would have to make the boot partition there and copy them); a tool to copy an installed card to the
+  drive (and no partitioning tool in Windows: above).
