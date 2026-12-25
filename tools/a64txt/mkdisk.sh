@@ -79,7 +79,10 @@ if [ -f "$W6/obj/xp/setup/txtsetup.sif" ]; then
     for f in "$I"/*; do
         [ -f "$f" ] || continue
         b=$(basename "$f" | tr A-Z a-z)
-        case $b in *.dll|*.exe|*.ocx|*.ax|*.cpl|*.sys|*.scr|*.drv|*.acm|*.tsp|*.ime) ;; *) continue ;; esac
+        # (an image; or a data file a component of the build placed there, by the record of who placed it,
+        # obj/xp/cache/owner, as the 32-bit card takes them: pixpperf.ini and pixpperf.h were left behind
+        # and the check of the card against the manifest stopped card 62, 2026-12-24)
+        case $b in *.dll|*.exe|*.ocx|*.ax|*.cpl|*.sys|*.scr|*.drv|*.acm|*.tsp|*.ime) ;; *) [ -s "$W6/obj/xp/cache/owner/$b" ] || continue ;; esac
         [ ! -f "$S/$b" ] || continue
         grep -qxF "$b" "$T/copylist.names" || continue
         u="${f%.*}.unresolved"; [ ! -s "$u" ] || continue
