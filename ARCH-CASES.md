@@ -649,3 +649,8 @@ found on card 27:
   align (ulib, fmifs). Left as it is in the kernel: the rule is what keeps a DMA transfer from sharing a cache
   line with other data, and no driver of the port was looked at for whether it could go. x86 programs under
   arm!32 or WOW64 that read disks directly would meet it too; none is known.
+- `ported\multimedia\opengl\mesa\compat\xpprintf.c`, `xpcrt.c` (the port's own): the arguments after "..."
+  were taken as `(char *)&Last + size`, the x86 form. On 32-bit ARM the compiler homes r0 to r3 next to the
+  stack arguments of a variadic function and it held; on ARM64 it does not hold. `__va_start`, as <stdarg.h>.
+  Searched the port's own sources for the same form (2026-12-25): these two files only.
+

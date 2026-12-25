@@ -4804,3 +4804,19 @@ The other two parts of the fix of 2026-12-15 were in place.
 - Checked in the emulators with the new jscript.dll put on installed systems (ARM64: the card 45 system in
   the VM rig; 32-bit: the card 98 system): the view lists the services on both. On no card yet.
 
+## Flower Box; OpenGL on ARM64 was broken by the printf wrapper (2026-12-25)
+
+- **Flower Box** (`ssflwbox.scr`): on both ports the four 3D savers are the OpenGL ones of the tree under XP's
+  names (the owner, 2026-12-01; XP's own are Direct3D 8 programs on d3dx8, which has no source). The 32-bit
+  list had got `shell/osshell/control/scrnsave/flowerbox`, the Direct3D one, on 2026-12-24: it built over the
+  OpenGL image and left six names unresolved. Taken out of `build/xp-components.lst`; the manifest names the
+  OpenGL components for the four on both ports. Runs in the emulator on both (softpipe).
+- **Every OpenGL program on ARM64 failed** on the software renderer: `glinfo` faulted in msvcrt's `_output`,
+  the savers ended at once. `ported/multimedia/opengl/mesa/compat/xpprintf.c` and `xpcrt.c`, which stand in
+  front of msvcrt's printf family for Mesa, took the arguments of `sprintf`, `snprintf`, `fprintf`, `printf`
+  and `asprintf` to follow the last named argument in memory. Now by the compiler's `__va_start`; `size_t` is
+  64 bits there and "%zu" becomes "%I64u" on a 64-bit machine. After it: version "3.3 (Compatibility Profile)
+  Mesa 24.0.9", glinfo's triangle right, 151 frames in 5 seconds (VM rig); the 32-bit library built with the
+  same change gives what it gave. **Not known:** whether OpenGL on a Pi 4 under ARM64 (the v3d driver in the
+  same DLL) was affected the same way; it goes through the same routines. On no card yet.
+

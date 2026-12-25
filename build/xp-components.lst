@@ -2591,7 +2591,6 @@ shell/cpls/utc
 shell/ext/webvw/dll
 shell/osshell/control/mmsys
 shell/osshell/control/profile
-shell/osshell/control/scrnsave/flowerbox
 shell/osshell/control/ups
 shell/osshell/cpls/access
 shell/osshell/cpls/intl

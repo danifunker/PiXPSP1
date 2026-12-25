@@ -11,14 +11,26 @@
 
     The routines here stand in front of the ones of msvcrt.dll (an object of the link wins over
     the import library) and hand it the format rewritten: "ll" and "j" become "I64", "z", "t"
-    and "hh" are dropped (the argument is 32 bits on this machine, or an int by promotion).
+    and "hh" are dropped (the argument is 32 bits on this machine, or an int by promotion); on
+    a 64-bit machine "z" and "t" become "I64" too.
+
+    The arguments of the routines that take "..." are found with the compiler's own __va_start,
+    as its <stdarg.h> does. Until 2026-12-25 they were taken to follow the last named argument
+    in memory, which holds on x86 and happened to hold on 32-bit ARM. On ARM64 it does not:
+    every format with an argument printed what was beside the format on the stack, the version
+    string of the context came out as rubbish, and a "%s" faulted (glinfo, and the OpenGL screen
+    savers ended at once).
     Other formats pass as they are, without a copy.
 
     No header of the run-time is included, as in xpcrt.c.
 
 --*/
 
+#ifdef _WIN64
+typedef unsigned __int64 size_t_;
+#else
 typedef unsigned int size_t_;
+#endif
 typedef char *va_list_;
 
 void * __stdcall GetModuleHandleA(const char *);
@@ -27,7 +39,9 @@ void * __cdecl malloc(size_t_);
 void __cdecl free(void *);
 size_t_ __cdecl strlen(const char *);
 
-#define ARGUMENTS(Last) ((va_list_)&(Last) + ((sizeof(Last) + 3) & ~3))
+void __cdecl __va_start(va_list_ *, ...);
+#define SLOT(Last) ((sizeof(Last) + sizeof(void *) - 1) & ~(sizeof(void *) - 1))
+#define ARGUMENTS(List, Last) __va_start(&(List), &(Last), SLOT(Last), __alignof(Last), &(Last))
 #define IMPORT(name) void *__imp_##name = (void *)name;
 
 typedef int (__cdecl *VSNPRINTF)(char *, size_t_, const char *, va_list_);
@@ -140,6 +154,9 @@ Routine Description:
             p += 2;
 
         } else if (*p == 'z' || *p == 't') {
+#ifdef _WIN64
+            *q++ = 'I'; *q++ = '6'; *q++ = '4';
+#endif
             p += 1;
         }
 
@@ -234,22 +251,34 @@ int __cdecl vprintf(const char *Format, va_list_ Arguments)
 
 int __cdecl _snprintf(char *Buffer, size_t_ Count, const char *Format, ...)
 {
-    return _vsnprintf(Buffer, Count, Format, ARGUMENTS(Format));
+    va_list_ List;
+
+    ARGUMENTS(List, Format);
+    return _vsnprintf(Buffer, Count, Format, List);
 }
 
 int __cdecl sprintf(char *Buffer, const char *Format, ...)
 {
-    return vsprintf(Buffer, Format, ARGUMENTS(Format));
+    va_list_ List;
+
+    ARGUMENTS(List, Format);
+    return vsprintf(Buffer, Format, List);
 }
 
 int __cdecl fprintf(void *File, const char *Format, ...)
 {
-    return vfprintf(File, Format, ARGUMENTS(Format));
+    va_list_ List;
+
+    ARGUMENTS(List, Format);
+    return vfprintf(File, Format, List);
 }
 
 int __cdecl printf(const char *Format, ...)
 {
-    return vprintf(Format, ARGUMENTS(Format));
+    va_list_ List;
+
+    ARGUMENTS(List, Format);
+    return vprintf(Format, List);
 }
 
 IMPORT(_vsnprintf) IMPORT(_vscprintf) IMPORT(vsprintf) IMPORT(vfprintf) IMPORT(vprintf) IMPORT(_snprintf) IMPORT(sprintf)

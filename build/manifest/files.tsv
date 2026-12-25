@@ -7516,7 +7516,7 @@ srvsvc.dll	system32	comp:ds/netapi/svcdlls/srvsvc/server	comp:ds/netapi/svcdlls/
 ss2000r.icm	source	gap:not built	gap:not built	
 ss2500r.icm	source	gap:not built	gap:not built	
 ss2500t.icm	source	gap:not built	gap:not built	
-ss3dfo.scr	system32	comp:shell/osshell/control/scrnsave/flyingobjects	comp:shell/osshell/control/scrnsave/flyingobjects	
+ss3dfo.scr	system32	comp:multimedia/opengl/scrsave/3dfo/km	comp:multimedia/opengl/scrsave/3dfo/km	the OpenGL screen saver of the tree under XP's name (XP's own is a Direct3D 8 program on d3dx8, of which there is no source; the owner, 2026-12-01)
 ssbezier.scr	system32	comp:shell/osshell/control/scrnsave/bezier	comp:shell/osshell/control/scrnsave/bezier	
 ssee1255.fon	Fonts	cd	cd	
 ssee1256.fon	Fonts	cd	cd	
@@ -7536,17 +7536,17 @@ sseriffe.fon	Fonts	cd	cd
 sseriffg.fon	Fonts	cd	cd	
 sseriffr.fon	Fonts	cd	cd	
 sserifft.fon	Fonts	cd	cd	
-ssflwbox.scr	system32	gap:links without the RGB rasterizer library (multimedia/directx/dxg/swrast/rgb/lib does not compile for 32-bit ARM) and D3DX; the one of card 90 was a build made by hand in November	comp:shell/osshell/control/scrnsave/flowerbox	
+ssflwbox.scr	system32	comp:multimedia/opengl/scrsave/flwbox/km	comp:multimedia/opengl/scrsave/flwbox/km	the OpenGL screen saver of the tree under XP's name (XP's own is a Direct3D 8 program on d3dx8, of which there is no source; the owner, 2026-12-01)
 ssinc51.dll	source	comp:inetsrv/iis/svcs/w3/gateways/ssinc	comp:inetsrv/iis/svcs/w3/gateways/ssinc	
 ssmarque.scr	system32	comp:shell/osshell/control/scrnsave/marquee	comp:shell/osshell/control/scrnsave/marquee	
 ssmaze.scr	system32	comp:multimedia/opengl/scrsave/maze/km	comp:multimedia/opengl/scrsave/maze/km	
 ssmypics.scr	system32	gap:not built	gap:not built	
 ssmyst.scr	system32	comp:shell/osshell/control/scrnsave/mystify	comp:shell/osshell/control/scrnsave/mystify	
 sspifilt.dll	source	comp:inetsrv/iis/svcs/w3/filters/sspi	comp:inetsrv/iis/svcs/w3/filters/sspi	
-sspipes.scr	system32	comp:shell/osshell/control/scrnsave/pipes	comp:shell/osshell/control/scrnsave/pipes	
+sspipes.scr	system32	comp:multimedia/opengl/scrsave/pipes/km	comp:multimedia/opengl/scrsave/pipes/km	the OpenGL screen saver of the tree under XP's name (XP's own is a Direct3D 8 program on d3dx8, of which there is no source; the owner, 2026-12-01)
 sspm1200.ppd	source	gap:not built	gap:not built	
 ssstars.scr	system32	comp:shell/osshell/control/scrnsave/stars	comp:shell/osshell/control/scrnsave/stars	
-sstext3d.scr	system32	comp:shell/osshell/control/scrnsave/text3d	comp:shell/osshell/control/scrnsave/text3d	
+sstext3d.scr	system32	comp:multimedia/opengl/scrsave/text3d/km	comp:multimedia/opengl/scrsave/text3d/km	the OpenGL screen saver of the tree under XP's name (XP's own is a Direct3D 8 program on d3dx8, of which there is no source; the owner, 2026-12-01)
 sstub.dll	Help	comp:enduser/troubleshoot/sstub	comp:enduser/troubleshoot/sstub	
 st1000r.gpd	source	gap:not built	gap:not built	
 st100pc.gpd	source	gap:not built	gap:not built	

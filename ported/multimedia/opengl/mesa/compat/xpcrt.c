@@ -24,10 +24,23 @@ Abstract:
 
 --*/
 
+#ifdef _WIN64
+typedef unsigned __int64 size_t_;
+#else
 typedef unsigned int size_t_;
+#endif
 typedef __int64 int64;
 typedef unsigned __int64 uint64;
 typedef char *va_list_;
+
+//
+// The arguments of a routine that takes "...": by the compiler's __va_start, as its <stdarg.h>
+// (xpprintf.c says what taking them to follow the last named argument did on ARM64).
+//
+
+void __cdecl __va_start(va_list_ *, ...);
+#define SLOT(Last) ((sizeof(Last) + sizeof(void *) - 1) & ~(sizeof(void *) - 1))
+#define ARGUMENTS(List, Last) __va_start(&(List), &(Last), SLOT(Last), __alignof(Last), &(Last))
 
 double __cdecl floor(double);
 double __cdecl ceil(double);
@@ -184,8 +197,9 @@ int __cdecl vsnprintf(char *Buffer, size_t_ Count, const char *Format, va_list_ 
 
 int __cdecl snprintf(char *Buffer, size_t_ Count, const char *Format, ...)
 {
-    va_list_ Arguments = (va_list_)&Format + ((sizeof(Format) + 3) & ~3);
+    va_list_ Arguments;
 
+    ARGUMENTS(Arguments, Format);
     return vsnprintf(Buffer, Count, Format, Arguments);
 }
 
@@ -272,8 +286,10 @@ void * __cdecl malloc(size_t_);
 
 int __cdecl asprintf(char **Text, const char *Format, ...)
 {
-    va_list_ Arguments = (va_list_)&Format + ((sizeof(Format) + 3) & ~3);
+    va_list_ Arguments;
     int Length;
+
+    ARGUMENTS(Arguments, Format);
 
     Length = _vscprintf(Format, Arguments);
     *Text = Length < 0 ? (char *)0 : malloc(Length + 1);
