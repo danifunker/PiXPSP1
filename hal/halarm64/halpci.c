@@ -2282,6 +2282,32 @@ Routine Description:
 }
 
 
+LONGLONG
+HalpPciMemoryOffset (
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Returns what is added to an address of memory on the PCI bus to make
+    the address the processor reaches it by: 0 on a machine whose windows
+    are at the same addresses on both sides, and the distance of the window
+    on a Raspberry Pi, whose root complex has its window of the bus
+    elsewhere in the processor's address space.
+
+--*/
+
+{
+
+    if (HalpPciBcm2711 == NULL) {
+        return 0;
+    }
+
+    return (LONGLONG)(HalpPciBcmWindowPhysical() - BCM2711_PCIE_WINDOW_BUS);
+}
+
 BOOLEAN
 HalpPciRootResources (
     OUT PULONG IoLength,

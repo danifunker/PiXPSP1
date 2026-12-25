@@ -299,6 +299,11 @@ HaliGetInterruptTranslator (
 
 extern PLOADER_PARAMETER_BLOCK HalpLoaderBlock;
 
+LONGLONG
+HalpPciMemoryOffset (
+    VOID
+    );
+
 BOOLEAN
 HalpPciRootResources (
     OUT PULONG IoLength,

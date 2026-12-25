@@ -1419,6 +1419,76 @@ Routine Description:
     return STATUS_TRANSLATION_COMPLETE;
 }
 
+//
+// The memory of the devices of a PCI bus whose window is not at the same
+// addresses on the bus and in the processor's address space (the PCI
+// Express connector of a Raspberry Pi 5): a driver that takes its registers
+// from the translated resources of its start request, as the SCSI port does
+// for a miniport, maps what this translator gives. Without it the NVMe
+// miniport read memory at the bus address, zeroes, and its controller never
+// became ready (2026-12-24).
+//
+
+static NTSTATUS
+HalpTranslateMemoryResources (
+    IN PVOID Context,
+    IN PCM_PARTIAL_RESOURCE_DESCRIPTOR Source,
+    IN RESOURCE_TRANSLATION_DIRECTION Direction,
+    IN ULONG AlternativesCount OPTIONAL,
+    IN IO_RESOURCE_DESCRIPTOR Alternatives[] OPTIONAL,
+    IN PDEVICE_OBJECT PhysicalDeviceObject,
+    OUT PCM_PARTIAL_RESOURCE_DESCRIPTOR Target
+    )
+{
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(AlternativesCount);
+    UNREFERENCED_PARAMETER(Alternatives);
+    UNREFERENCED_PARAMETER(PhysicalDeviceObject);
+
+    *Target = *Source;
+    if (Source->Type != CmResourceTypeMemory) {
+        return STATUS_SUCCESS;
+    }
+
+    if (Direction == TranslateChildToParent) {
+        Target->u.Memory.Start.QuadPart = Source->u.Memory.Start.QuadPart + HalpPciMemoryOffset();
+        return STATUS_TRANSLATION_COMPLETE;
+    }
+
+    Target->u.Memory.Start.QuadPart = Source->u.Memory.Start.QuadPart - HalpPciMemoryOffset();
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS
+HalpTranslateMemoryRequirements (
+    IN PVOID Context,
+    IN PIO_RESOURCE_DESCRIPTOR Source,
+    IN PDEVICE_OBJECT PhysicalDeviceObject,
+    OUT PULONG TargetCount,
+    OUT PIO_RESOURCE_DESCRIPTOR *Target
+    )
+{
+
+    UNREFERENCED_PARAMETER(Context);
+    UNREFERENCED_PARAMETER(PhysicalDeviceObject);
+
+    *Target = ExAllocatePoolWithTag(PagedPool, sizeof(IO_RESOURCE_DESCRIPTOR), 'PlaH');
+    if (*Target == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    **Target = *Source;
+    *TargetCount = 1;
+    if (Source->Type != CmResourceTypeMemory) {
+        return STATUS_SUCCESS;
+    }
+
+    (*Target)->u.Memory.MinimumAddress.QuadPart = Source->u.Memory.MinimumAddress.QuadPart + HalpPciMemoryOffset();
+    (*Target)->u.Memory.MaximumAddress.QuadPart = Source->u.Memory.MaximumAddress.QuadPart + HalpPciMemoryOffset();
+    return STATUS_TRANSLATION_COMPLETE;
+}
+
 static NTSTATUS
 HalpDispatchPnpPdo (
     IN PHALP_PDO_EXTENSION Extension,
@@ -1501,6 +1571,24 @@ Routine Description:
             PortTranslator->InterfaceDereference = HalpTranslatorDereference;
             PortTranslator->TranslateResources = HalpTranslatePortResources;
             PortTranslator->TranslateResourceRequirements = HalpTranslatePortRequirements;
+            Status = STATUS_SUCCESS;
+            break;
+        }
+
+        if (Extension->PciRoot != FALSE && HalpPciMemoryOffset() != 0 &&
+            IsEqualGUID(IrpSp->Parameters.QueryInterface.InterfaceType, &GUID_TRANSLATOR_INTERFACE_STANDARD) &&
+            (CM_RESOURCE_TYPE)(ULONG_PTR)IrpSp->Parameters.QueryInterface.InterfaceSpecificData == CmResourceTypeMemory &&
+            IrpSp->Parameters.QueryInterface.Size >= sizeof(TRANSLATOR_INTERFACE)) {
+
+            PTRANSLATOR_INTERFACE MemoryTranslator = (PTRANSLATOR_INTERFACE)IrpSp->Parameters.QueryInterface.Interface;
+
+            MemoryTranslator->Size = sizeof(TRANSLATOR_INTERFACE);
+            MemoryTranslator->Version = 0;
+            MemoryTranslator->Context = Extension;
+            MemoryTranslator->InterfaceReference = HalpTranslatorReference;
+            MemoryTranslator->InterfaceDereference = HalpTranslatorDereference;
+            MemoryTranslator->TranslateResources = HalpTranslateMemoryResources;
+            MemoryTranslator->TranslateResourceRequirements = HalpTranslateMemoryRequirements;
             Status = STATUS_SUCCESS;
             break;
         }
