@@ -13,13 +13,14 @@
 #   kernels     its kernels
 #   lists       the lists of setup and what goes with them
 #   check       the manifest against the tree: every file the platform ships is built and whole. Stops the run.
-#   card        the card
+#   card        the card (build/make-card.sh, which has the switches of a card: --out, --unattended, --strip-key)
 #   verify      the card against the manifest: nothing missing, nothing the manifest does not know. Stops the run.
 #   diff        what this platform ships that another has as a gap, and the other way (--against NAME, or all)
 # and beside them:
 #   one COMPONENT [ENV=VAL...]   one component (scripts/build/lib.sh)
 #   status      the manifest's counts for the platform
 #   platforms   the platforms there are
+# The build tree is brought up to the repository before the first stage of a run (PIXP_NOSYNC=1: not).
 # Each stage logs to $PIXP_LOGS/pixp/PLATFORM/STAGE-DATE.log and prints its last lines; a stage that fails ends
 # the run with its status. CJ: compilers at once (10). One run at a time for a platform (a lock in its tree).
 #
@@ -64,17 +65,22 @@ s_components() { all_list; for pass in 1 2; do PIXP_TREE=$MIRROR bash "$PIXP_REP
 s_wine() { PIXP_TREE=$MIRROR bash "$PIXP_REPO/build/build-xp.sh" wine; }
 s_drivers() { local d f=0; for d in $DRIVERS; do bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" drivers/raspi/$d | tee /dev/stderr | grep -q "wrote obj" || f=1; done; return $f; }
 
+# The build tree is brought up to the repository before the first stage that reads it, whatever the stages
+# asked for: a stage never runs on scripts or sources older than the repository's (the owner, 2026-12-24: "we
+# shouldn't need a sync'd script"; a tree forgotten once built a card from old lists). PIXP_NOSYNC=1 leaves it.
+SYNCED=${PIXP_NOSYNC:-0}
 rc=0
 for s in "${STAGES[@]}"; do
     [ "$s" = all ] && { set -- sync gen components wine drivers firmware kernels lists check card verify diff; } || set -- "$s"
     [ "$s" = one ] && { shift; bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" "${STAGES[@]:1}"; exit $?; }
     for t; do
+        case $t in sync) SYNCED=1 ;; status) ;; *) [ "$SYNCED" = 1 ] || { pixp_sync "$PIXP_ARCH"; SYNCED=1; } ;; esac
         case $t in
         sync|gen|components|wine|drivers) stage $t s_$t || rc=$? ;;
         firmware) stage $t in_tree "$FIRMWARE" || rc=$? ;;
         kernels)  stage $t in_tree "$KERNELS" || rc=$? ;;
         lists)    stage $t in_tree "$LISTS" || rc=$? ;;
-        card)     stage $t in_tree "$CARD" || rc=$? ;;
+        card)     stage $t bash "$PIXP_REPO/build/make-card.sh" --platform "$P" --no-verify || rc=$? ;;
         check)    PIXP_TAIL=45 stage $t $M check $P || rc=$? ;;
         verify)   PIXP_TAIL=12 stage $t $M verify $P "$CARD_IMAGE" || rc=$? ;;
         diff)     for o in $(ls "$PIXP_REPO/build/platforms" | sed -n 's/\.conf$//p'); do [ "$o" = "$P" ] || { [ -n "$AGAINST" ] && [ "$o" != "$AGAINST" ]; } || PIXP_TAIL=30 stage diff-$o $M diff $P $o; done ;;

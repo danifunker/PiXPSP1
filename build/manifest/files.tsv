@@ -2039,7 +2039,7 @@ dpl20804.ppd	source	gap:printer data: description data of the CD's inbox printer
 dpl85501.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 dpl9605.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 dpl9654.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-dplay.dll	system32	gap:built, not put on the card	gap:source not in the list: xp:multimedia/directx/dplay/oldbin is listed but makes no such image (another target of the directory, or a failed build) (installed by defltwk.inf)	
+dplay.dll	system32	comp:multimedia/directx/dplay/oldbin	gap:source not in the list: xp:multimedia/directx/dplay/oldbin is listed but makes no such image (another target of the directory, or a failed build) (installed by defltwk.inf)	
 dplaysvr.exe	system32	comp:multimedia/directx/dplay/dplay/dplaysvr/daytona	comp:multimedia/directx/dplay/dplay/dplaysvr/daytona	
 dplayx.dll	system32	gap:source not in the list: xp:multimedia/media/dplayx/dplay/dplay (installed by defltwk.inf)	gap:source not in the list: xp:multimedia/media/dplayx/dplay/dplay (installed by defltwk.inf)	
 dplz2665.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -8503,7 +8503,7 @@ wiascr.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/
 wiaservc.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/server/winnt	
 wiasf.ax	source	gap:not in the lists of this platform	comp:printscan/wia/drivers/video/filter/winnt	
 wiashext.dll	source	gap:not in the lists of this platform	comp:printscan/ui/shellext/src/winnt	
-wiatwain.ds	source	comp:printscan/wia/setup/wiatwain/winnt	comp:printscan/wia/setup/wiatwain/winnt	
+wiatwain.ds	source	gap:out by decision: WIA is left out of the 32-bit lists (layout.inx, the owner 2026-11-22); the ARM64 port has it	comp:printscan/wia/setup/wiatwain/winnt	
 wiavideo.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/video/winnt	
 wiavusd.dll	source	gap:not in the lists of this platform	comp:printscan/wia/drivers/video/usd/winnt	
 win.ini	\	cd	cd	
