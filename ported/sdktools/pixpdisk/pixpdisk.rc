@@ -1,0 +1,57 @@
+#include <windows.h>
+#include <ntverp.h>
+#include "pixpdisk.h"
+
+#define VER_FILETYPE                VFT_APP
+#define VER_FILESUBTYPE             VFT2_UNKNOWN
+#define VER_FILEDESCRIPTION_STR     "Disks"
+#define VER_INTERNALNAME_STR        "pixpdisk.exe"
+#define VER_ORIGINALFILENAME_STR    "pixpdisk.exe"
+
+#include "common.ver"
+
+IDD_NEW DIALOG 0, 0, 230, 150
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "New Partition"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "", IDC_WHAT, 8, 8, 214, 18
+    LTEXT           "&Size in MB:", -1, 8, 34, 60, 10
+    EDITTEXT        IDC_SIZE, 72, 32, 56, 13, ES_NUMBER | ES_AUTOHSCROLL
+    LTEXT           "", IDC_SIZEMAX, 134, 34, 90, 10
+    AUTOCHECKBOX    "&Format the new partition", IDC_DOFORMAT, 8, 54, 200, 10
+    LTEXT           "File s&ystem:", -1, 20, 72, 50, 10
+    COMBOBOX        IDC_FS, 72, 70, 70, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Label:", -1, 20, 90, 50, 10
+    EDITTEXT        IDC_LABEL, 72, 88, 100, 13, ES_AUTOHSCROLL
+    AUTOCHECKBOX    "&Quick format", IDC_QUICK, 20, 108, 120, 10
+    DEFPUSHBUTTON   "Create", IDOK, 116, 130, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 172, 130, 50, 14
+END
+
+IDD_FORMAT DIALOG 0, 0, 230, 122
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Format"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "", IDC_WHAT, 8, 8, 214, 26
+    LTEXT           "File s&ystem:", -1, 8, 44, 60, 10
+    COMBOBOX        IDC_FS, 72, 42, 70, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Label:", -1, 8, 62, 60, 10
+    EDITTEXT        IDC_LABEL, 72, 60, 100, 13, ES_AUTOHSCROLL
+    AUTOCHECKBOX    "&Quick format", IDC_QUICK, 8, 80, 120, 10
+    DEFPUSHBUTTON   "Format", IDOK, 116, 102, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 172, 102, 50, 14
+END
+
+IDD_LETTER DIALOG 0, 0, 200, 80
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Drive Letter"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "", IDC_WHAT, 8, 8, 184, 18
+    LTEXT           "Drive &letter:", -1, 8, 34, 60, 10
+    COMBOBOX        IDC_LETTERS, 72, 32, 60, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "OK", IDOK, 86, 60, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 142, 60, 50, 14
+END

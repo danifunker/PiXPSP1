@@ -363,6 +363,7 @@
 +@@:xmllite.dll  = 1,,,,,,,2,0,0     ; PiXP: what scrobj.dll (Wine) reads a script component with; not a file of XP
 +@@:pixptherm.sys = 1,,,,,,,4,0,0     ; PiXP: the sensor driver: the temperatures of the board, the speed of its fan
 +@@:pixptemp.exe = 1,,,,,,,2,0,0     ; PiXP: Sensors: a graph of each
++@@:pixpdisk.exe = 1,,,,,,,2,0,0     ; PiXP: Disks: partitions, formatting, a disk to an image file and back
 +@@:pixpperf.dll = 1,,,,,,,2,0,0     ; PiXP: the counters of the sensors for Performance Monitor, and their names for lodctr
 +@@:pixpperf.ini = 1,,,,,,,2,0,0
 +@@:pixpperf.h   = 1,,,,,,,2,0,0

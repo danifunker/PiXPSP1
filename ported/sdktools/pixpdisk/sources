@@ -1,0 +1,24 @@
+#
+# pixpdisk.exe: Disks: the disks of the machine each with a map of its partitions; partitions made, deleted,
+# formatted and given letters; a disk or a partition saved to an image file and written back from one. The
+# port's own (XP's Disk Management is the Logical Disk Manager, of which no tree has the source); laid out
+# after the owner's Rusty Backup: what is there, a backup, a restore.
+#
+
+TARGETNAME=pixpdisk
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=windows
+UMENTRY=winmain
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\comctl32.lib \
+           $(SDK_LIB_PATH)\comdlg32.lib \
+           $(SDK_LIB_PATH)\shell32.lib \
+           $(SDK_LIB_PATH)\ole32.lib \
+           $(SDK_LIB_PATH)\uuid.lib
+SOURCES=pixpdisk.c \
+        pixpdisk.rc

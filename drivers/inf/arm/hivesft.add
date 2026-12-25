@@ -12,5 +12,7 @@ HKLM,"SOFTWARE\Classes\MIDFile\shell\open\command","",0x00000002,"mplay32.exe ""
 ; Sensors (pixptemp.exe) makes its entry in the Start menu of all users at the first logon of an administrator
 ; (pixptemp /shortcut), as Camera Settings does on the ARM64 port.
 HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","PixpSensors",0x00000000,"pixptemp.exe /shortcut"
+; Disks (pixpdisk.exe), the same way: All Programs and Administrative Tools.
+HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","PixpDisks",0x00000000,"pixpdisk.exe /shortcut"
 ; (and the names of its performance counters, entered once: sdktools\pixpperf)
 HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","PixpSensorCounters",0x00020000,"lodctr.exe %SystemRoot%\system32\pixpperf.ini"

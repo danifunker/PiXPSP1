@@ -6493,6 +6493,7 @@ pixpperf.h	system32	comp:sdktools/pixpperf	comp:sdktools/pixpperf	the symbols of
 pixpperf.ini	system32	comp:sdktools/pixpperf	comp:sdktools/pixpperf	their names, for lodctr
 pixpports/	card:/	tree	tree	
 pixpsetup.exe	system32	comp:base/ntsetup/pixpsetup	comp:base/ntsetup/pixpsetup	
+pixpdisk.exe	system32	comp:sdktools/pixpdisk	comp:sdktools/pixpdisk	Disks: partitions, formatting, a disk to an image file and back
 pixptemp.exe	system32	comp:sdktools/pixptemp	comp:sdktools/pixptemp	Sensors: a graph of each sensor
 pixptherm.sys	system32\drivers	driver:pixptherm	driver:pixptherm	the sensor driver: temperatures and fan speed
 pixpuvc.inf	inf	-	port:drivers/inf/arm64/pixpuvc.inf	devices and guest features of virtual machines, which run the ARM64 port alone

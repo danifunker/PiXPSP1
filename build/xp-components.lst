@@ -2437,6 +2437,7 @@ sdktools/pixpvmt
 sdktools/camtest
 sdktools/camset
 sdktools/pixptemp
+sdktools/pixpdisk
 sdktools/pixpperf
 drivers/raspi/pixptherm
 multimedia/directx/dxg/swrast/pixpd3d
