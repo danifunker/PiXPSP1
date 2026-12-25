@@ -4656,3 +4656,14 @@ depend on the system's version, its runtime is C, and it has an interpreter besi
 generators. To find out first: which newer Windows calls its runtime makes (XP support ended around Mono 4), how
 its 32-bit ARM code generator sits with a Thumb-2 system, and how complete its Windows ARM64 support is. WPF is
 not in Mono. A sub-project of its own; nobody has started it.
+
+## No partitioning tool in the installed system (found 2026-12-24)
+
+`diskpart.exe` and Disk Management (`dmadmin.exe`, `dmdskmgr.dll`, `dmserver.dll`, `dmio.sys`, `dmboot.sys`,
+`dmload.sys` and the rest of the Logical Disk Manager) are not built on either port, and no tree has their
+source: XP SP1, Server 2003 and Windows 2000 hold only the EFI shell's diskpart (`base\efiutil\diskpart`), and
+the Logical Disk Manager was Veritas's. `diskmgmt.msc` is on the cards and opens nothing. A new disk (a USB
+drive, an NVMe drive on a Pi 5) can be partitioned by text setup alone, or on another machine; `format.com`,
+`chkdsk` and `mountvol` are there for a volume that exists. Candidates, none chosen: the Disk Administrator of
+NT 4.0 (`windisk.exe`, its source is in that tree, on the `fdisk` library XP still has in `base\fs\utils`), or a
+small partitioning program of the port's own on `IOCTL_DISK_SET_DRIVE_LAYOUT`.

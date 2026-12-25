@@ -1961,7 +1961,7 @@ diskdump.sys	system32\drivers	comp:drivers/storage/port/diskdump	comp:drivers/st
 diskmgmt.hlp	Help	cd	cd	
 diskmgmt.msc	system32	cd	cd	
 diskmgtw.chm	Help	cd	cd	
-diskpart.exe	system32	gap:not built	gap:not built	
+diskpart.exe	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 diskperf.exe	system32	comp:sdktools/diskperf	comp:sdktools/diskperf	
 dispex.dll	system32	wine:dlls/dispex	wine:dlls/dispex	
 display.hlp	Help	cd	cd	
@@ -1974,18 +1974,18 @@ dlimport.exe	source	gap:not built	gap:not built
 dllhost.exe	system32	comp:com/ole32/dllhost/daytona	comp:com/ole32/dllhost/daytona	
 dllhst3g.exe	system32	comp:com/ole32/dllhost/dllhst3g	comp:com/ole32/dllhost/dllhst3g	
 dlttape.sys	system32\drivers	gap:not built	gap:not built	
-dmadmin.exe	system32	gap:not built	gap:not built	
+dmadmin.exe	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmband.dll	system32	comp:multimedia/directx/dmusic/dmband/daytona	comp:multimedia/directx/dmusic/dmband/daytona	
-dmboot.sys	system32\drivers	gap:not built	gap:not built	
+dmboot.sys	system32\drivers	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmcompos.dll	system32	comp:multimedia/directx/dmusic/dmcompos/daytona	comp:multimedia/directx/dmusic/dmcompos/daytona	
-dmconfig.dll	system32	gap:not built	gap:not built	
-dmdlgs.dll	system32	gap:not built	gap:not built	
-dmdskmgr.dll	system32	gap:not built	gap:not built	
+dmconfig.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
+dmdlgs.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
+dmdskmgr.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmdskres.dll	system32	gap:not built	gap:not built	
 dmime.dll	system32	comp:multimedia/directx/dmusic/dmime/daytona	comp:multimedia/directx/dmusic/dmime/daytona	
-dmintf.dll	system32	gap:not built	gap:not built	
-dmio.sys	system32\drivers	gap:not built	gap:not built	
-dmload.sys	system32\drivers	gap:not built	gap:not built	
+dmintf.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
+dmio.sys	system32\drivers	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
+dmload.sys	system32\drivers	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmloader.dll	system32	comp:multimedia/directx/dmusic/dmloader/daytona	comp:multimedia/directx/dmusic/dmloader/daytona	
 dmo.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
 dmocx.dll	system32	comp:shell/osshell/snapins/devmgr/ocx	comp:shell/osshell/snapins/devmgr/ocx	
@@ -1995,13 +1995,13 @@ dmort.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makes
 dmreg.inf	source	cd	cd	
 dmremote.exe	system32	gap:not built	gap:not built	
 dmscript.dll	system32	comp:multimedia/directx/dmusic/dmscript/daytona	comp:multimedia/directx/dmusic/dmscript/daytona	
-dmserver.dll	system32	gap:not built	gap:not built	
+dmserver.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmstyle.dll	system32	comp:multimedia/directx/dmusic/dmstyle/daytona	comp:multimedia/directx/dmusic/dmstyle/daytona	
 dmsynth.dll	system32	comp:multimedia/directx/dmusic/dmsynth/daytona	comp:multimedia/directx/dmusic/dmsynth/daytona	
 dmusic.dll	system32	comp:multimedia/directx/dmusic/dmusic/daytona	comp:multimedia/directx/dmusic/dmusic/daytona	
 dmusic.sys	source	gap:not built	gap:not built	
-dmutil.dll	system32	gap:not built	gap:not built	
-dmview.ocx	system32	gap:not built	gap:not built	
+dmutil.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
+dmview.ocx	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dnary.mdb	system32\ias	cd	cd	
 dnsapi.dll	system32	comp:ds/dns/dnsapi	comp:ds/dns/dnsapi	
 dnsmgmt.msc	source	cd	cd	
