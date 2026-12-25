@@ -1,0 +1,20 @@
+#
+# pixptemp.exe: Sensors: the temperatures of the board and the speed of its fan, each with a graph of what was
+# read since the program started (drivers/pixptherm reads them). The port's own.
+#
+
+TARGETNAME=pixptemp
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=windows
+UMENTRY=winmain
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+INCLUDES=..\..\drivers\raspi\pixptherm
+TARGETLIBS=$(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\shell32.lib \
+           $(SDK_LIB_PATH)\ole32.lib \
+           $(SDK_LIB_PATH)\uuid.lib
+SOURCES=pixptemp.c \
+        pixptemp.rc

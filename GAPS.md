@@ -4619,3 +4619,40 @@ In order of use to the owner, as I see it: guest information and the tools state
 shows the address, and `vmrun` works with the machine), guest operations (run and copy from the Mac),
 files in copy and paste and drag and drop (they share one transport, built on the host reading guest
 files), then shared-folder speed and notifications.
+
+## Temperatures and fan speed (2026-12-24)
+
+`pixptherm.sys` (drivers/pixptherm), `pixptemp.exe` ("Sensors", ported/sdktools/pixptemp) and `pixpperf.dll`
+(ported/sdktools/pixpperf) are on both ports. What is there and what is not:
+
+- **Read by the driver**: the chip temperature of every board (BCM2836/7 TSENS, BCM2711 and BCM2712 AVS monitor),
+  on a Pi 5 also the temperature sensor of the RP1 (its converter, channel 4) and the speed of the fan (the word at
+  0x3C of the RP1's second PWM block, which holds revolutions a minute).
+- **Three ways out**: a device control (`pixptherm.h`), WMI (`MSAcpi_ThermalZoneTemperature` of `root\wmi`, an
+  instance for each temperature, tenths of a kelvin), and the performance object "Sensors" (an instance for each
+  sensor; temperature in whole degrees, fan speed in RPM).
+- **Tried**: on the ARM64 guest in QEMU with made-up values (the driver's `Parameters\Simulate` = 1, never set by
+  setup): the program draws a graph for each sensor, `wmic` returns the temperatures, `typeperf -qx Sensors` lists
+  the instances. **None of the register reads has run on a board.**
+- **Not read**: the temperature of the power chip (Pi 4: MxL7704; Pi 5: DA9091). Only the firmware of the
+  VideoCore knows it (the mailbox), and bcmvideo, bcmsound and bcmv3d each talk to that mailbox by themselves
+  with no lock between them; a fourth caller every two seconds is left out until they share one.
+- **Open on a Pi 5**: whether the converter of the RP1 answers without its clock being set up first (the driver
+  reports "no reading" if it does not), and whether the fan speed word counts when the HAL has taken the fan pin
+  back from the PWM (hal/halarm64/halfan.c does so from 75 degrees).
+- **The conversion constants** of the BCM283x and BCM2711 sensors (407000/412000 with -538 a count; 410040 with
+  -487) are those of the Linux device trees as remembered, not read again: to be checked against a second
+  thermometer or `vcgencmd measure_temp` under Linux on the same board.
+- **No fan speed in WMI**: XP has no class in `root\wmi` for it; it is in the device control and the performance
+  object.
+- **History**: the program keeps up to a week of readings in memory and writes none to disk.
+
+## .NET programs (2026-12-24, not started)
+
+The port has no .NET runtime. Looked at with the user: the runtime of the .NET Framework of XP's time was never
+published; Rotor (SSCLI) has a non-commercial licence and no ARM code generator; .NET Core needs Windows 7
+throughout. **Mono 6.12** (MIT) is the candidate: its libraries are largely Microsoft's reference source and do not
+depend on the system's version, its runtime is C, and it has an interpreter beside its ARM and ARM64 code
+generators. To find out first: which newer Windows calls its runtime makes (XP support ended around Mono 4), how
+its 32-bit ARM code generator sits with a Thumb-2 system, and how complete its Windows ARM64 support is. WPF is
+not in Mono. A sub-project of its own; nobody has started it.

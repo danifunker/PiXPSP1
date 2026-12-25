@@ -1,0 +1,19 @@
+#
+# pixptherm.sys: the temperatures of a Raspberry Pi and the speed of the fan of a Pi 5, for programs (a device
+# control), for WMI (the thermal zone class of root\wmi) and, through pixpperf.dll, for Performance Monitor.
+# The port's own.
+#
+
+MAJORCOMP=ntos
+MINORCOMP=dd
+
+TARGETNAME=pixptherm
+TARGETPATH=obj
+TARGETTYPE=DRIVER
+
+INCLUDES=..\bcmsound
+
+TARGETLIBS=$(DDK_LIB_PATH)\wmilib.lib
+
+SOURCES=pixptherm.c \
+        pixptherm.rc

@@ -1,0 +1,17 @@
+#
+# pixpperf.dll: the performance counters of the sensor driver (drivers/pixptherm): the object "Sensors" of
+# Performance Monitor, an instance for each temperature and the fan. The port's own.
+#
+
+TARGETNAME=pixpperf
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLDEF=pixpperf.def
+DLLENTRY=_DllMainCRTStartup
+USE_MSVCRT=1
+INCLUDES=..\..\drivers\raspi\pixptherm
+TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib
+SOURCES=pixpperf.c \
+        pixpperf.rc
+MISCFILES=pixpperf.ini pixpperf.h
