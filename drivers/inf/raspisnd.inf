@@ -1,15 +1,18 @@
-; The sound: the audio of the VideoCore (HDMI and the headphone jack), which
-; drivers\bcmsound plays through. That driver is not a Plug and Play driver (it
-; finds the audio controller in the hardware description, and the multimedia
-; drivers of bcmsnd32.dll are in Drivers32): the device the HAL enumerates
-; needs none.
+; raspisnd.inf: the sound of the Raspberry Pi, the audio of the VideoCore (HDMI and the headphone jack): the
+; WDM audio driver bcmaudio.sys (drivers\bcmaudio), an adapter driver of PortCls for the audio controller the
+; HAL enumerates: a wave filter (one render stream, which the kernel's mixer feeds) and a topology filter
+; (volume and mute). Since 2026-12-25 on both ports, installed by setup; before, this INF gave the device no
+; driver, and the older driver (bcmsound.sys, a driver of NT's sound library, with bcmsnd32.dll) played, on
+; which DirectSound emulated itself. The settings are the older driver's: sound_output and debug_sound of
+; CONFIG.TXT. (tools\piaudio is the same driver as an update for a system installed before.)
 
 [Version]
 Signature="$WINDOWS NT$"
 Class=MEDIA
 ClassGuid={4D36E96C-E325-11CE-BFC1-08002BE10318}
 Provider=%Provider%
-DriverVer=11/21/2026,5.1.2600.1106
+LayoutFile=layout.inf
+DriverVer=12/25/2026,5.1.2600.1106
 
 [ControlFlags]
 ExcludeFromSelect = *
@@ -18,14 +21,71 @@ ExcludeFromSelect = *
 %Raspi%=Raspi
 
 [Raspi]
-%snd.DeviceDesc% = bcmsound_Inst, ARC\AudioController
+%aud.DeviceDesc% = bcmaudio_Inst, ARC\AudioController
 
-[bcmsound_Inst]
+[DestinationDirs]
+bcmaudio.CopyList=12
 
-[bcmsound_Inst.Services]
-AddService = ,2
+[bcmaudio_Inst.NT]
+Include=ks.inf,wdmaudio.inf
+Needs=KS.Registration,WDMAUDIO.Registration
+CopyFiles=bcmaudio.CopyList
+AddReg=bcmaudio.AddReg
+
+[bcmaudio.CopyList]
+bcmaudio.sys
+
+[bcmaudio.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,swmidi,redbook"
+HKR,,Driver,,bcmaudio.sys
+HKR,Drivers,SubClasses,,"wave,midi,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\midi\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%aud.DeviceDesc%
+HKR,Drivers\midi\wdmaud.drv,Description,,%aud.Midi%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%aud.DeviceDesc%
+
+[bcmaudio_Inst.NT.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Wave%,bcmaudio.Wave
+AddInterface=%KSCATEGORY_RENDER%,%KSNAME_Wave%,bcmaudio.Wave
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Topology%,bcmaudio.Topology
+AddInterface=%KSCATEGORY_TOPOLOGY%,%KSNAME_Topology%,bcmaudio.Topology
+
+[bcmaudio.Wave]
+AddReg=bcmaudio.Wave.AddReg
+
+[bcmaudio.Wave.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%aud.Wave%
+
+[bcmaudio.Topology]
+AddReg=bcmaudio.Topology.AddReg
+
+[bcmaudio.Topology.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%aud.Topology%
+
+[bcmaudio_Inst.NT.Services]
+AddService=bcmaudio,0x00000002,bcmaudio_Service
+
+[bcmaudio_Service]
+DisplayName=%aud.DeviceDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\bcmaudio.sys
 
 [Strings]
 Provider = "PiXPSP1"
 Raspi = "Raspberry Pi"
-snd.DeviceDesc = "Raspberry Pi Audio (HDMI and headphone jack)"
+aud.DeviceDesc = "Raspberry Pi Audio"
+aud.Wave = "Raspberry Pi Audio"
+aud.Topology = "Raspberry Pi Audio Mixer"
+aud.Midi = "Raspberry Pi Audio MIDI"
+Proxy.CLSID = "{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO = "{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER = "{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_TOPOLOGY = "{DDA54A40-1E4C-11D1-A050-405705C10000}"
+KSNAME_Wave = "Wave"
+KSNAME_Topology = "Topology"

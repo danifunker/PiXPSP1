@@ -12,11 +12,7 @@
 +@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","MetabaseSetMajorVersion",0x00010001,2
 +@@:@r:HKLM,"SOFTWARE\Microsoft\InetStp","MetabaseSetMinorVersion",0x00010001,1
 =1 954 280
-+@@:@r:; (the multimedia driver of the sound driver of the Pi, drivers\raspi\bcmsound\bcmsnd32)
-+@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","wave",0x00000002,"bcmsnd32.dll"
-+@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","midi",0x00000002,"bcmsnd32.dll"
-+@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux",0x00000002,"bcmsnd32.dll"
-+@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer",0x00000002,"bcmsnd32.dll"
++@@:@r:; (the older sound driver of the Pi, drivers\raspi\bcmsound with bcmsnd32.dll, is on the system and not in use since 2026-12-25: the WDM driver bcmaudio.sys has the audio controller, and wdmaud.drv is written to Drivers32 when its INF installs)
 +@@:@r:HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\drivers.desc","bcmsnd32.dll",0x00000002,"Raspberry Pi Sound"
 =1 1234 611
 +HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\MCI32","MPEGVideo",0x00000002,"mciqtz32.dll"

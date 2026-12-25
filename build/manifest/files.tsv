@@ -508,6 +508,7 @@ bcm2712d0-rpi-5-b.dtb	card:/	-	card	the firmware, loaders and device trees of th
 bcmemmc.sys	system32\drivers	driver:bcmemmc	comp:? (image with no owner recorded)	
 bcmeth.sys	system32\drivers	driver:bcmeth	comp:? (image with no owner recorded)	
 bcmsnd32.dll	system32	comp:? (image with no owner recorded)	comp:? (image with no owner recorded)	
+bcmaudio.sys	system32\drivers	driver:bcmaudio	driver:bcmaudio	
 bcmsound.sys	system32\drivers	driver:bcmsound	driver:bcmsound	
 bcmusb.sys	system32\drivers	driver:bcmusb	driver:bcmusb	
 bcmv3d.sys	system32\drivers	driver:bcmv3d	driver:bcmv3d	
@@ -4417,6 +4418,7 @@ lhpr60_1.ppd	source	gap:not built	gap:not built
 lhquas_1.ppd	source	gap:not built	gap:not built	
 libeam.cur	source	cd	cd	
 license.chm	Help	cd	cd	
+licenses/	card:/	tree	tree	GPL-COMPONENTS.txt and the licence texts of the repository (licenses/)
 licmgr10.dll	system32	comp:shell/iecontrols/licmgr/mgr	comp:shell/iecontrols/licmgr/mgr	
 liftoff.bmp	source	cd	cd	
 lights.exe	system32	comp:net/unimodem/lights	comp:net/unimodem/lights	

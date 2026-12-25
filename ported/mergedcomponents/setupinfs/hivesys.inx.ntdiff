@@ -120,7 +120,8 @@
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Export",0x00010000,"\Device\Tcpip_{5049584E-4554-4830-8001-000000000001}","\Device\Tcpip_{5049584E-574C-4E30-8001-000000000002}"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Tcpip\Linkage","Route",0x00010000,"""{5049584E-4554-4830-8001-000000000001}""","""{5049584E-574C-4E30-8001-000000000002}"""
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Type",0x00010001,1
-+@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Start",0x00010001,2
++@@:@r:; (disabled since 2026-12-25: bcmaudio.sys, the WDM driver, has the audio controller, raspisnd.inf; to go back: Start 2, and wave, midi, aux, mixer = bcmsnd32.dll in Drivers32, with bcmaudio disabled)
++@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Start",0x00010001,4
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ErrorControl",0x00010001,0
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","Group",0x00000000,"Base"
 +@@:@r:HKLM,"SYSTEM\CurrentControlSet\Services\Bcmsound","ImagePath",0x00020000,"System32\drivers\bcmsound.sys"

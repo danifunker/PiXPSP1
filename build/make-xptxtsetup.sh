@@ -306,7 +306,6 @@ if [ -f /work/RASPI/drivers/inf/$AD/hivesys.add ]; then
         fi
         [ "$(grep -c -F -f <(tr -d "\r" < $T/$h.add) $O/$h.inf)" -ge "$(wc -l < $T/$h.add)" ] || { echo "   $h.add not put into $h.inf"; exit 1; }
     done
-    [ $AD != arm64 ] || sed -i -e "/Drivers32\",\"\(wave\|midi\|aux\|mixer\)\",0x00000002,\"bcmsnd32\.dll\"/d" $O/hivesft.inf
 fi
 # ie.inf, the INF of Internet Explorer that GUI setup installs ([Infs.Always]), as makefile.inc makes it: the INX
 # through the C preprocessor (NT5), the strings of the language, by product then platform, then the version

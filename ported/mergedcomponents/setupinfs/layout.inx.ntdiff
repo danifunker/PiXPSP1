@@ -355,6 +355,7 @@
 +@@:@r:bcmeth.sys   = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmwlan.sys  = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmsound.sys = 1,,,,,,,4,0,0,,1,4
++@@:@r:bcmaudio.sys = 1,,,,,,,4,0,0,,1,4
 +@@:@r:bcmv3d.sys = 1,,,,,,,4,0,0,,1,4
 +@@:v3dinfo.exe  = 1,,,,,,,2,0,0     ; PiXP: asks bcmv3d.sys what the 3D core identifies itself as
 +@@:glinfo.exe   = 1,,,,,,,2,0,0     ; PiXP: which OpenGL a window gets, and a triangle on it

@@ -1,12 +1,7 @@
 ; Lines of [AddReg] of HIVESFT.INF for the ARM64 port (build/make-xptxtsetup.sh, as hivesys.add).
-; The multimedia driver of the Pi's sound driver, bcmsnd32.dll, under names of its own: the WDM audio system,
-; which a machine with a PCI or USB sound device uses, writes wave, midi, aux and mixer (and the names
-; numbered from 1) for wdmaud.drv when its INF is installed. Both are there on every installation; each finds
-; the devices of its kind or none.
-HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","wave9",0x00000002,"bcmsnd32.dll"
-HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","midi9",0x00000002,"bcmsnd32.dll"
-HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","aux9",0x00000002,"bcmsnd32.dll"
-HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32","mixer9",0x00000002,"bcmsnd32.dll"
+; (Until 2026-12-25 the older sound driver of the Pi was named here as wave9, midi9, aux9 and mixer9 of
+; Drivers32, bcmsnd32.dll. The Pi's audio is a WDM device now, bcmaudio.sys by raspisnd.inf, and its names
+; are wdmaud.drv's, written when the INF installs.)
 ; MIDI files open in Media Player (mplay32.exe): XP leaves the verbs of MIDFile to Windows Media Player, which
 ; this port does not have, so a double click found no program. As NT 4 had it: played, then closed.
 HKLM,"SOFTWARE\Classes\.midi","",0x00000002,"MIDFile"
