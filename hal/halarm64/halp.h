@@ -500,8 +500,20 @@ HalpFanInitialize (
 #define HAL_PI5_SD_ID 305
 #define HAL_PI5_SD_SLOT HAL_MAXIMUM_GIC_VECTOR
 #define HAL_PI5_BANKS (HAL_PI5_SD_ID / 32 + 1)
-#define HalpGicId(Slot) ((HalpBcm2712 && (Slot) == HAL_PI5_SD_SLOT) ? HAL_PI5_SD_ID : (Slot))
-#define HalpGicSlot(Id) ((HalpBcm2712 && (Id) == HAL_PI5_SD_ID) ? HAL_PI5_SD_SLOT : (Id))
+//
+// (and INTA of its PCI Express connector, interrupt 251 of the GIC, above
+// the highest the HAL has a place for as well: the place below the SD
+// host's. The firmware writes that place as the interrupt line of the
+// device on the connector, arcfw\arm\pcie.c.)
+//
+
+#define HAL_PI5_PCIE1_SLOT (HAL_MAXIMUM_GIC_VECTOR - 1)
+#define HAL_PI5_PCIE1_ID 251
+
+#define HalpGicId(Slot) ((HalpBcm2712 && (Slot) == HAL_PI5_SD_SLOT) ? HAL_PI5_SD_ID : \
+                         (HalpBcm2712 && (Slot) == HAL_PI5_PCIE1_SLOT) ? HAL_PI5_PCIE1_ID : (Slot))
+#define HalpGicSlot(Id) ((HalpBcm2712 && (Id) == HAL_PI5_SD_ID) ? HAL_PI5_SD_SLOT : \
+                         (HalpBcm2712 && (Id) == HAL_PI5_PCIE1_ID) ? HAL_PI5_PCIE1_SLOT : (Id))
 
 BOOLEAN
 HalpReadBoard (

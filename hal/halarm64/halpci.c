@@ -82,11 +82,12 @@ static const HALP_PCI_MACHINE HalpPciMachines[] = {
 
 //
 // The PCI Express connector of a Raspberry Pi 5: no I/O space, the 64 MB of
-// the bus the firmware opened as its memory, and INTA of the link at the
-// GIC interrupt 251 (arcfw\arm\pcie.c, PcieInitializeExternal).
+// the bus the firmware opened as its memory, and INTA of the link, the GIC
+// interrupt 251, by the place the HAL has for it (halp.h; arcfw\arm\pcie.c,
+// PcieInitializeExternal).
 //
 
-static const HALP_PCI_MACHINE HalpPciPi5 = { "RPI5  ", 0, 0, 0xF8000000, 0xFBFFFFFF, 251 };
+static const HALP_PCI_MACHINE HalpPciPi5 = { "RPI5  ", 0, 0, 0xF8000000, 0xFBFFFFFF, HAL_PI5_PCIE1_SLOT };
 
 //
 // A machine that is not in the table (VMware Fusion, and whatever else has

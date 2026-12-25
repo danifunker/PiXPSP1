@@ -77,6 +77,20 @@ Environment:
 #define CSTS_READY              0x00000001
 #define CSTS_FATAL              0x00000002
 
+//
+// Where the start of a controller failed, on the debug output (the serial
+// line of a Raspberry Pi 5 shows it): the step of NvmeStart by its number,
+// and the status register.
+//
+
+ULONG __cdecl DbgPrint(PCHAR Format, ...);
+#define NVME_FAIL(Step) \
+    do { \
+        DbgPrint("pixpnvme: start failed at step %d, CSTS %08lx CC %08lx\n", (Step), \
+                 REG_READ(Extension, NVME_CSTS), REG_READ(Extension, NVME_CC)); \
+        return FALSE; \
+    } while (0)
+
 #define NVME_REGISTER_LENGTH    0x2000
 
 //
@@ -355,12 +369,12 @@ Return Value:
     Capabilities = REG_READ(Extension, NVME_CAP_HIGH);
     Extension->DoorbellStride = 4 << (Capabilities & 0xF);
     if (((Capabilities >> 16) & 0xF) != 0) {
-        return FALSE;
+        NVME_FAIL(1);
     }
 
     REG_WRITE(Extension, NVME_CC, REG_READ(Extension, NVME_CC) & ~CC_ENABLE);
     if (!NvmeWaitReady(Extension, 0)) {
-        return FALSE;
+        NVME_FAIL(2);
     }
 
     NvmeZero(Extension->Memory, MEMORY_SIZE);
@@ -377,7 +391,7 @@ Return Value:
     REG_WRITE(Extension, NVME_ACQ_HIGH, Extension->MemoryHigh);
     REG_WRITE(Extension, NVME_CC, CC_IOSQES_64 | CC_IOCQES_16 | CC_ENABLE);
     if (!NvmeWaitReady(Extension, CSTS_READY)) {
-        return FALSE;
+        NVME_FAIL(3);
     }
 
     //
@@ -390,7 +404,7 @@ Return Value:
     Command.Prp1High = Extension->MemoryHigh;
     Command.Cdw10 = IDENTIFY_CONTROLLER;
     if (!NvmeAdmin(Extension, &Command, NULL)) {
-        return FALSE;
+        NVME_FAIL(4);
     }
 
     ScsiPortMoveMemory(Extension->Model, Identify + 24, sizeof(Extension->Model));
@@ -405,7 +419,7 @@ Return Value:
     Command.NamespaceId = NVME_NAMESPACE;
     Command.Cdw10 = IDENTIFY_NAMESPACE;
     if (!NvmeAdmin(Extension, &Command, NULL)) {
-        return FALSE;
+        NVME_FAIL(5);
     }
 
     Size = *(ULONG UNALIGNED *)Identify;
@@ -413,7 +427,7 @@ Return Value:
     Format = *(ULONG UNALIGNED *)(Identify + 128 + 4 * (Identify[26] & 0xF));
     Shift = (Format >> 16) & 0xFF;
     if (((Size == 0) && (SizeHigh == 0)) || (Shift < 9) || (Shift > 12)) {
-        return FALSE;
+        NVME_FAIL(6);
     }
 
     Extension->BlockShift = Shift;
@@ -436,7 +450,7 @@ Return Value:
     Command.Cdw10 = ((IO_ENTRIES - 1) << 16) | 1;
     Command.Cdw11 = 3;
     if (!NvmeAdmin(Extension, &Command, NULL)) {
-        return FALSE;
+        NVME_FAIL(7);
     }
 
     Command.Command = ADMIN_CREATE_SQ;
@@ -981,8 +995,8 @@ Return Value:
     ULONG Length;
 
     *Again = FALSE;
-
     if ((Range->RangeLength == 0) || Range->RangeInMemory == FALSE) {
+        DbgPrint("pixpnvme: no adapter (%d), range %08lx%08lx length %lx memory %d\n", 1, (ULONG)Range->RangeStart.HighPart, Range->RangeStart.LowPart, Range->RangeLength, (int)Range->RangeInMemory);
         return SP_RETURN_NOT_FOUND;
     }
 
@@ -993,6 +1007,7 @@ Return Value:
                                                  NVME_REGISTER_LENGTH,
                                                  FALSE);
     if (Extension->Registers == NULL) {
+        DbgPrint("pixpnvme: no adapter (%d), range %08lx%08lx length %lx memory %d\n", 2, (ULONG)Range->RangeStart.HighPart, Range->RangeStart.LowPart, Range->RangeLength, (int)Range->RangeInMemory);
         return SP_RETURN_ERROR;
     }
 
@@ -1015,11 +1030,13 @@ Return Value:
 
     Extension->Memory = ScsiPortGetUncachedExtension(Extension, ConfigInfo, MEMORY_SIZE);
     if (Extension->Memory == NULL) {
+        DbgPrint("pixpnvme: no adapter (%d), range %08lx%08lx length %lx memory %d\n", 3, (ULONG)Range->RangeStart.HighPart, Range->RangeStart.LowPart, Range->RangeLength, (int)Range->RangeInMemory);
         return SP_RETURN_ERROR;
     }
 
     Physical = ScsiPortGetPhysicalAddress(Extension, NULL, Extension->Memory, &Length);
     if ((Length < MEMORY_SIZE) || ((Physical.LowPart & (NVME_PAGE - 1)) != 0)) {
+        DbgPrint("pixpnvme: no adapter (%d), range %08lx%08lx length %lx memory %d\n", 4, (ULONG)Range->RangeStart.HighPart, Range->RangeStart.LowPart, Range->RangeLength, (int)Range->RangeInMemory);
         return SP_RETURN_ERROR;
     }
 

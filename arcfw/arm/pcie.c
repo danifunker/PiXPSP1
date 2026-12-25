@@ -583,8 +583,9 @@ PcieInitializeRp1(VOID)
 // reach: PcieExternalWindow says so, and the memory map leaves it out
 // (FwPcieExternalPresent).
 //
-// The interrupt: INTA of the link is the GIC interrupt 251 (SPI 219), which
-// the device's interrupt line holds for the HAL, as on the Pi 4. Message
+// The interrupt: INTA of the link is the GIC interrupt 251 (SPI 219). The
+// HAL has places for interrupts to 223 only, and keeps 222 for this one: that
+// number is what the device's interrupt line holds for the HAL. Message
 // signalled interrupts are left off: the PCI driver of Windows XP has none.
 //
 // The sequence is that of the RP1's link above with the reset of this
@@ -598,7 +599,7 @@ PcieInitializeRp1(VOID)
 #define PCIE1_OUTBOUND_BUS      0xF8000000UL
 #define PCIE1_OUTBOUND_BASE_MB  0x1BF80UL       // 0x1B_F8000000
 #define PCIE1_OUTBOUND_LIMIT_MB (PCIE1_OUTBOUND_BASE_MB + 63)
-#define PCIE1_INTA_VECTOR       251
+#define PCIE1_INTA_VECTOR       222             // the HAL's place for GIC interrupt 251 (halp.h, HAL_PI5_PCIE1_SLOT)
 #define CLASS_NVME              0x00010802
 
 BOOLEAN FwPcieExternalPresent;
