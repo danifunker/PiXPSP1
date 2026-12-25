@@ -4354,6 +4354,15 @@ Update, same day: fixed on the way to the product key page.
   LSI disk, with the mouse. Not run in VMware. Open there: VMware's own tables (never seen: the
   redistributor layout, how its _PRT is written), the display after the PCI driver has the SVGA device,
   no driver for the e1000e or for HD Audio, text setup on that machine.
+- **The Pi's sound is the WDM driver on both ports, installed by setup (2026-12-25; cards 98 and 66).**
+  bcmaudio.sys builds for 32-bit ARM as it is; `raspisnd.inf` is the WDM INF now (it gave the device no driver
+  before), layout has the file, and the older driver stays on the system unused: service Bcmsound Start 4,
+  no bcmsnd32.dll in Drivers32 (to go back: Start 2 and wave, midi, aux, mixer = bcmsnd32.dll, bcmaudio
+  disabled). Fresh installs in the emulators (Pi 3 machine for 32-bit, Pi 5 for ARM64, silent output): no
+  wizard, bcmaudio running, `sndtest ds` names "Raspberry Pi Audio", "emulated driver: no", 2 s in 2040 and
+  2150 ms, `sndtest wave` passes on 32-bit. Not heard on a board in this form; on a Pi 2 and 3 the 32-bit
+  driver has never run on hardware. The owner asked for the 32-bit port; ARM64 was changed with it so the
+  two cards are alike.
 - **WDM audio driver for the Pi (drivers/bcmaudio, 2026-12-22; ARM64 only so far).** bcmaudio.sys: an adapter
   driver of PortCls on ARC\AudioController, a WaveCyclic miniport (one render stream, 48 kHz 16-bit stereo,
   the stream itself the DMA channel: a pool buffer of 85 ms the engine reads) and a topology miniport (wave
