@@ -4,7 +4,7 @@
 # twice in the view, PDrivers with the sources and pdrivers empty; and the three components that no longer
 # built, found only when someone looked).
 #
-# build-xp.sh all calls it: "names" before anything (a fault stops the run), "mark" before the components,
+# build-xp.sh components calls it: "names" before anything (a fault stops the run), "mark" before the components,
 # "view" and "regress" after them (reported before the card is made).
 # Nothing here writes to the build tree but "mark" (one small file beside the log).
 #
@@ -29,7 +29,7 @@ W=${PIXP_TREE:-${PIXP_BUILD:-/run/media/dani/BigDisk/pixp-build}/work/RASPI}
 if [ "${1:-}" = -t ]; then W=$2; shift 2; fi
 XP=$(dirname "$(dirname "$W")")/XPSP1
 V=$W/obj/xp/tree
-LOG=$W/obj/xp/build-xp.log
+LOG=$W/build-state/build-xp.log
 MARK=$LOG.mark
 found=0
 

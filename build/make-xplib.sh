@@ -115,6 +115,12 @@ fi
 # name, and a private header of another project. NOCACHE=1 builds whatever the cache says; ONLY, KEEP and
 # ARMSTUB builds are never cached, and a build that fails is not either.
 CACHED=; CSTAMP=; CKEY=; CLOG=/dev/null
+# (obj/xp of a tree the container made belongs to its user, root: the cache directory is then made through the
+# container and given to the user who builds, as build/make-wow64cpu.sh does with its own. Until 2026-12-25
+# the ARM64 tree had no cache for this reason: every component of the list was built again by every run)
+if [ -d "$T/obj/xp" ] && ! { mkdir -p "$T/obj/xp/cache/libkey" "$T/obj/xp/cache/log" "$T/obj/xp/cache/srcorder" && [ -w "$T/obj/xp/cache" ] && [ -w "$T/obj/xp/cache/owner" -o ! -e "$T/obj/xp/cache/owner" ]; } 2>/dev/null; then
+    docker run --rm -v "$T/obj/xp":/x --entrypoint bash tenox7/msvc-arm32 -c "mkdir -p /x/cache/libkey /x/cache/log /x/cache/srcorder /x/cache/owner && chown -R $(id -u):$(id -g) /x/cache" || echo "   (the cache directory obj/xp/cache could not be made writable: no cache)"
+fi
 # (NOCACHE=1 builds whatever the stamp says, and its build is recorded like any other: until 2026-11-27 it left
 # no stamp, and what it had built was built once more by the next run of the list)
 if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkdir -p "$T/obj/xp/cache/libkey" "$T/obj/xp/cache/log" "$T/obj/xp/cache/srcorder" 2>/dev/null; then

@@ -1,89 +1,69 @@
 #!/usr/bin/env bash
-# The XP part of the build as one command over one list: build/xp-components.lst, every component of the XP
-# tree (and of the trees that stand in for it) the port builds, one a line, in an order in which each can be
-# built (the order they were first built in). Until 2026-11-25 components were built one at a time by hand
-# as they were fixed, and nothing said which they were: an image linked before a fix of the build stayed as
-# it was (mapistub.dll and netui2.dll without exports), and a file setup wanted and nobody had built was
-# found when a program did not start (msftedit.dll, WordPad).
+# The components of a platform's build tree: build/xp-components.lst, every component of the XP tree (and of the
+# trees that stand in for it) the port builds, one a line, in an order in which each can be built (the order
+# they were first built in), and the commands that work on that list. The build itself is build/pixp.sh, whose
+# "components" and "wine" stages are the commands of the same names here; the others are for work on the list.
 #
-#   build/build-xp.sh status          BUILD-STATUS.txt: each component of the list, what it makes and whether
-#                                     that is there, whole or with names unresolved; then the files setup
-#                                     copies that nothing makes yet (SETUP-GAPS.txt), by component
-#   build/build-xp.sh stale           build again each component of the list whose sources of the port
-#                                     (ported/<component>) are newer than what it made
-#   build/build-xp.sh list FILE       build the components FILE names, one a line (log: obj/xp/build-xp.log)
-#   build/build-xp.sh gaps            try each component SETUP-GAPS.txt names that is not in the list; those
-#                                     that build are added to the list, the others logged with their error
-#   build/build-xp.sh unresolved      build the libraries the images with unresolved names wanted and nothing
-#                                     made (each component of them joins the list), then those images again
-#   build/build-xp.sh all             the whole list, twice (the second pass links what waited for an import
-#                                     library of the first), then "card"
-#   build/build-xp.sh wine            the modules of Wine of third_party/wine/MODULES this tree has no image of
-#   build/build-xp.sh card            what follows the components: both kernels, the signatures of the
-#                                     Terminal Services stack, the setup INFs, the data of the CD, the card
-#                                     then the card against the last good one (compare); regressions stop it
-#   build/build-xp.sh prime           the cache told what is built already, for a tree built before it existed
-#   build/build-xp.sh srcorder        build again the components whose image has C++ constructors of more than
-#                                     one of its own objects and was linked before the build kept the order of
-#                                     SOURCES (2026-11-26). Does nothing once all are done
-#   build/build-xp.sh misc            build again the components whose MISCFILES in obj/xp/image are not their own
-#                                     (tools/xpmiscaudit.pl): a data file of XP left beside an image of the port
-#   build/build-xp.sh compare [OLD [NEW]]   a card against the last good one, pixp-build/xp-setup-sd.good.img.xz:
-#                                     files gone, images shrunk or without exports they had (tools/xpcardcmp.pl)
+#   build/build-xp.sh [-p PLATFORM] COMMAND        PLATFORM: arm (default) or arm64, a file of build/platforms
 #
-# "all", "prime" and "srcorder" take the list and the queues that follow it, build/xp-iis-queue.lst (IIS) and
-# build/xp-lang-queue.lst (the languages): obj/xp/all-components.lst.
+#   components      the whole list and the queues after it (build/xp-iis-queue.lst, build/xp-lang-queue.lst),
+#                   twice: the second pass links what waited for an import library of the first. Before it the
+#                   names of the lists are checked against the tree (a wrong one stops it); after it, that the
+#                   files of the port still stand in the view and that nothing that built before fails now
+#                   (build/xp-check.sh). Status 1: one of the checks found something
+#   wine            the modules of Wine of third_party/wine/MODULES this tree has no image of (FORCE=1 builds
+#                   every module)
+#   list FILE       the components FILE names, one a line
+#   stale           each component of the list whose sources of the port (ported/<component>) are newer than
+#                   what it made
+#   status          BUILD-STATUS.txt in the build tree: each component of the list, what it makes and whether
+#                   that is there, whole or with names unresolved; then the files setup copies that nothing
+#                   makes yet (SETUP-GAPS.txt of the last card), by component
+#   gaps            try each component SETUP-GAPS.txt names that is not in the list; those that build are added
+#                   to the list, the others logged with their error
+#   unresolved      build the libraries the images with unresolved names wanted and nothing made (each
+#                   component of them joins the list), then those images again
+#   prime           the cache told what is built already, for a tree built before it existed
+#   srcorder        build again the components whose image has C++ constructors of more than one of its own
+#                   objects and was linked before the build kept the order of SOURCES (2026-11-26)
+#   misc            build again the components whose MISCFILES in obj/xp/image are not their own
+#                   (tools/xpmiscaudit.pl): a data file of XP left beside an image of the port
 #
 # Components whose inputs have not changed since their last good build are not built again (the cache of
 # make-xplib.sh, obj/xp/cache; NOCACHE=1 builds them all), and a component that would write an image another
 # component owns is refused (obj/xp/cache/owner).
 #
-# Run in the build tree (pixp-build/work/RASPI, a copy of this repository: "sync" below copies the tracked
-# and new files there, as scratch/bsum.sh did). One at a time: CJ compilers each (default 2).
+# The log (one line a component and run) and the lists these commands make are in build-state of the build
+# tree, not in obj: obj of the ARM64 tree belongs to the build container's user, and until 2026-12-25 the
+# whole list could not be built there by this script at all (its log could not be opened).
+# One at a time: CJ compilers each (default 2).
 set -uo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(cd "$HERE/.." && pwd)"
-# (where this machine builds: PIXP_BUILD of build/local.conf, see build/local.conf.example and build/set-trees.sh;
-# PIXP_TREE names the build tree itself, for a second one)
-[ -f "$HERE/local.conf" ] && . "$HERE/local.conf"
-W=${PIXP_TREE:-${PIXP_BUILD:-/run/media/dani/BigDisk/pixp-build}/work/RASPI}
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../scripts/common.sh"
+REPO=$PIXP_REPO
+P=${PIXP_PLATFORM:-arm}
+if [ "${1:-}" = -p ] || [ "${1:-}" = --platform ]; then P=${2:-}; shift 2; fi
+[ -f "$REPO/build/platforms/$P.conf" ] || { echo "build-xp: no platform '$P' (build/platforms)"; exit 2; }
+. "$REPO/build/platforms/$P.conf"
+W=$MIRROR
+[ -d "$W/build" ] || { echo "build-xp: no build tree at $W"; exit 1; }
+ST=$W/build-state; mkdir -p "$ST"
 LIST=$REPO/build/xp-components.lst
-LOG=$W/obj/xp/build-xp.log
+LOG=$ST/build-xp.log
+# (the log of the 32-bit tree was in obj/xp until 2026-12-25: its history is what "regress" compares with)
+[ -f "$LOG" ] || [ ! -f "$W/obj/xp/build-xp.log" ] || cp "$W/obj/xp/build-xp.log" "$LOG"
 export CJ=${CJ:-2}
 
-sync_tree() {
-    [ "$REPO" = "$W" ] && { gen_parser "$W"; return 0; }
-    # (SETUP-GAPS.txt and BUILD-STATUS.txt are made in the build tree and copied here, never the other way:
-    # until 2026-11-25 this copy put the list of a week before back over the one the card build had made)
-    (cd "$REPO" && git ls-files -co --exclude-standard | grep -vx "SETUP-GAPS.txt\|BUILD-STATUS.txt" | rsync -a --files-from=- . "$W/")
-    gen_parser "$W"
-}
-# (the parser of DirectUI is generated on the host into obj/xp/gen; a tree whose obj was moved or cleared lost it
-# and the component then failed with "sources missing" while its old library went on being linked)
-gen_parser() {
-    [ -f "$1/obj/xp/gen/windows/advcore/duser/directui/engine/parser/parse.cpp" ] || (cd "$1/build" && bash make-xpduiparser.sh)
-}
-
-# The card just built against the last good one, pixp-build/xp-setup-sd.good.img.xz (a link to the card of the
-# last installation that was seen through; moved by hand when a new card has been installed and checked):
-# files that went, images that shrank or lost exports (tools/xpcardcmp.pl). Status 1: regressions.
-compare_card() {
-    local old=${1:-$W/../../xp-setup-sd.good.img.xz} new=${2:-$W/obj/xp/xp-setup-sd.img} v=${3:-}
-    [ -e "$old" ] || { echo ">> no card to compare with ($old)"; return 0; }
-    echo ">> the card against $(basename "$(readlink -f "$old")")"
-    TMPDIR=$W/obj/xp perl "$REPO/tools/xpcardcmp.pl" "$old" "$new" $v > "$W/obj/xp/card-compare.txt" 2>&1; local st=$?
-    if [ -n "$v" ]; then cat "$W/obj/xp/card-compare.txt"; else grep -v "^    " "$W/obj/xp/card-compare.txt"; grep -A12 "^GONE\|^SHRUNK\|^EXPORTS\|^IMPORTS\|^MACHINE" "$W/obj/xp/card-compare.txt" | grep "^    " | head -40; echo "   (all of it: obj/xp/card-compare.txt)"; fi
-    return $st
-}
+# (the repository into the tree: scripts/common.sh; not again when build/pixp.sh has done it for this run)
+sync_tree() { pixp_sync "$PIXP_ARCH"; }
 
 # the list and the queues after it, as one list
-ALL=$W/obj/xp/all-components.lst
-all_list() { mkdir -p "$W/obj/xp"; cat "$LIST" "$REPO/build/xp-iis-queue.lst" "$REPO/build/xp-lang-queue.lst" 2>/dev/null | grep . | awk '!seen[tolower($0)]++' > "$ALL"; }
+ALL=$ST/all-components.lst
+all_list() { cat "$LIST" "$REPO/build/xp-iis-queue.lst" "$REPO/build/xp-lang-queue.lst" 2>/dev/null | grep . | awk '!seen[tolower($0)]++' > "$ALL"; }
 
 # the components of FILE through build-xplist.sh, with a count
 build_list() {
     local f=$1 n; n=$(grep -c . "$f")
-    echo ">> $n components (log: ${LOG#$W/})"
+    echo ">> $n components (log: $LOG)"
     (cd "$W/build" && bash build-xplist.sh "$f" "$LOG")
     tail -n "$((n + 1))" "$LOG" | awk -F"\t" '{ s[$2]++ } END { for (k in s) printf "   %s: %d\n", k, s[k] }'
 }
@@ -120,7 +100,7 @@ if (open($h, "<", "$w/SETUP-GAPS.txt")) { while (<$h>) { next if /^#/; my ($f, @
 # (the components to try, chosen as "gaps" chooses them)
 for (`perl "$repo/tools/xpgapcomps.pl" "$w" "$list" -v 2>/dev/null`) { chomp; my ($c, $f) = split /\t/; push @{ $gap{$c} }, $f }
 my @todo = sort keys %gap;
-open(my $o, ">", "$repo/BUILD-STATUS.txt") or die;
+open(my $o, ">", "$w/BUILD-STATUS.txt") or die "build-xp: $w/BUILD-STATUS.txt: $!\n";
 print $o "# Made by build/build-xp.sh status: the components of build/xp-components.lst and what each has made in the\n# build tree, then what setup copies and nothing makes yet. Not kept by hand.\n#\n";
 printf $o "# %d components: %s\n", scalar @c, join(", ", map { "$n{$_} $_" } sort keys %n);
 printf $o "# %d files setup copies are not made (SETUP-GAPS.txt): %d components not in the list would make %d of them,\n#   %d files have no component in any tree\n\n", $files // 0, scalar @todo, do { my $s = 0; $s += scalar @{ $gap{$_} } for @todo; $s }, $nocomp // 0;
@@ -147,7 +127,7 @@ list) sync_tree; build_list "${2:?build-xp.sh list FILE}" ;;
 gaps)
     sync_tree; T=$(mktemp)
     # (which component for a file, and which never: tools/xpgapcomps.pl)
-    perl "$REPO/tools/xpgapcomps.pl" "$W" "$LIST" > "$T" 2> "$W/obj/xp/build-xp-gaps.skipped"
+    perl "$REPO/tools/xpgapcomps.pl" "$W" "$LIST" > "$T" 2> "$ST/gaps.skipped"
     [ -s "$T" ] || { echo "   nothing to try"; rm -f "$T"; exit 0; }
     build_list "$T"
     tail -n "$(($(grep -c . "$T") + 1))" "$LOG" | awk -F"\t" '$2 == "OK" { print $1 }' >> "$LIST"
@@ -156,7 +136,7 @@ unresolved)
     # the components of the list whose image still has unresolved names: build each (its log names the
     # libraries it wanted and nothing made, with their components), build those components, then each again
     sync_tree; status > /dev/null; T=$(mktemp); D=$(mktemp)
-    awk '$1 == "unresolved" { print $4 }' "$REPO/BUILD-STATUS.txt" > "$T"
+    awk '$1 == "unresolved" { print $4 }' "$W/BUILD-STATUS.txt" > "$T"
     [ -s "$T" ] || { echo "   no image of the list has unresolved names"; rm -f "$T" "$D"; exit 0; }
     for round in 1 2 3; do
         : > "$LOG.deps"; NOCACHE=1 build_list "$T"   # (linked again whatever the cache says: a library a sources file does not name may have come)
@@ -168,15 +148,16 @@ unresolved)
         tail -n "$(($(grep -c . "$D") + 1))" "$LOG" | grep -q "	OK	" || break
     done
     rm -f "$T" "$D"; status ;;
-all)
+components)
     # (xp-check.sh: the lists by the names of the tree before anything is built; after the components, the files
     # of the port still in the view and what built before this run and fails in it)
     bash "$REPO/build/xp-check.sh" -t "$W" names || { echo ">> the component lists have names to correct: nothing built"; exit 1; }
     sync_tree; all_list; bash "$REPO/build/xp-check.sh" -t "$W" mark
     build_list "$ALL"; build_list "$ALL"
-    bash "$REPO/build/xp-check.sh" -t "$W" view || echo ">> the view has lost files of the port: the images of this run are suspect"
-    bash "$REPO/build/xp-check.sh" -t "$W" regress || echo ">> components that built before this run fail in it (listed above)"
-    "$0" card; status ;;
+    r=0
+    bash "$REPO/build/xp-check.sh" -t "$W" view || { echo ">> the view has lost files of the port: the images of this run are suspect"; r=1; }
+    bash "$REPO/build/xp-check.sh" -t "$W" regress || { echo ">> components that built before this run fail in it (listed above)"; r=1; }
+    exit $r ;;
 wine)
     # build/build-xp.sh wine: the modules of Wine the port has (third_party/wine/MODULES, each with the libraries of
     # Wine compiled into it) that this tree has no image of yet (FORCE=1: all of them), from the files the
@@ -203,36 +184,6 @@ wine)
         grep -q "wrote obj/xp/image" $WL/$name.log || f=$((f + 1))
     done < "$REPO/third_party/wine/MODULES"
     [ $f = 0 ] || { echo ">> $f modules of Wine did not build ($WL)"; exit 1; } ;;
-card)
-    sync_tree; cd "$W" || exit 1
-    # (the list of protected files, of what the last card had: built again when it changes)
-    if [ -f obj/xp/card-files.txt ]; then
-        X=../../XPSP1/base/subsys/sm/sfc/files/usa; P=ported/base/subsys/sm/sfc/files/usa; ch=0
-        for h in wks per; do
-            perl tools/xpsfclist.pl $X/x86_$h.h obj/xp/card-files.txt > /tmp/arm_$h.h.$$ 2>/dev/null
-            cmp -s /tmp/arm_$h.h.$$ $P/arm_$h.h || { cp /tmp/arm_$h.h.$$ $P/arm_$h.h; cp $P/arm_$h.h "$REPO/$P/arm_$h.h"; ch=1; }
-            # (ARM64: the same with the native Agent in %SystemRoot%\msagent64, as XP's 64-bit list has it; the x86
-            # Agent of msagent is not protected. build/make-xptxtsetup.sh)
-            sed 's/%systemroot%\\\\msagent\\\\/%systemroot%\\\\msagent64\\\\/' $P/arm_$h.h > /tmp/arm64_$h.h.$$
-            cmp -s /tmp/arm64_$h.h.$$ "$REPO/$P/arm64_$h.h" || { cp /tmp/arm64_$h.h.$$ $P/arm64_$h.h; cp $P/arm64_$h.h "$REPO/$P/arm64_$h.h"; }
-            rm -f /tmp/arm64_$h.h.$$
-            rm -f /tmp/arm_$h.h.$$
-        done
-        [ $ch = 0 ] || { echo ">> the list of protected files changed: sfcfiles.dll"; (cd build && bash make-xplib.sh base/subsys/sm/sfc/files/usa | tail -1); }
-    fi
-    for s in "make-xpkernel.sh mp" "make-xpkernel.sh up" "make-mzimeja.sh ime imepad" make-xptscert.sh make-xptxtsetup.sh make-xpcddata.sh; do
-        echo ">> build/$s"; bash build/$s > obj/xp/build-xp-step.log 2>&1 || { tail -5 obj/xp/build-xp-step.log; echo ">> build/$s FAILED"; exit 1; }
-        tail -1 obj/xp/build-xp-step.log
-    done
-    # (the card: the one card script, of the repository)
-    echo ">> build/make-card.sh"; bash "$REPO/build/make-card.sh" --platform arm --no-verify > obj/xp/build-xp-step.log 2>&1 || { tail -5 obj/xp/build-xp-step.log; echo ">> build/make-card.sh FAILED"; exit 1; }
-    tail -1 obj/xp/build-xp-step.log
-    # (what the card build left off for unresolved names: until 2026-11-26 only the last line of its log was shown,
-    # and a card without shell32.dll and advapi32.dll was "written" like any other)
-    n=$(grep -c "not on the card (unresolved names)" obj/xp/build-xp-step.log)
-    [ "$n" = 0 ] || { echo ">> $n files left off the card, their images have unresolved names:"; sed -n "s/^   not on the card (unresolved names): //p" obj/xp/build-xp-step.log | tr "\n" " " | fold -s -w 150; echo; }
-    cp SETUP-GAPS.txt "$REPO/SETUP-GAPS.txt"
-    compare_card || { echo ">> the card has regressions against the last good one: not for an installation (CARD_REGRESSIONS_OK=1 passes this)"; [ "${CARD_REGRESSIONS_OK:-0}" = 1 ] || exit 1; } ;;
 prime)
     # build/build-xp.sh prime: the cache told what the tree holds already (make-xplib.sh, PRIME=1): nothing is built
     sync_tree; all_list; p=0; n=0
@@ -246,7 +197,7 @@ srcorder)
     # (the map of each: its "$initializer$" symbols of objs:), by the component that makes each (obj/xp/cache/owner),
     # where that component has not been built since make-xplib.sh links in the order of SOURCES (no mark in
     # obj/xp/cache/srcorder). Built whatever the cache says (each build is recorded in it).
-    sync_tree; all_list; T=$W/obj/xp/srcorder.lst
+    sync_tree; all_list; T=$ST/srcorder.lst
     perl "$REPO/tools/xpsrcorder.pl" "$W/obj/xp/image" "$W/obj/xp/cache/owner" "$W/BUILD-STATUS.txt" "$W/obj/xp/cache/srcorder" > "$T"
     # (in the order of the list)
     grep -ixFf "$T" "$ALL" > "$T.new"; grep -vixFf "$ALL" "$T" >> "$T.new"; mv "$T.new" "$T"
@@ -254,11 +205,8 @@ srcorder)
 misc)
     # build/build-xp.sh misc: the components one of whose MISCFILES is in obj/xp/image as another file than theirs
     # (tools/xpmiscaudit.pl), built again with TAKE=1, which places the file and makes it theirs.
-    sync_tree; all_list; T=$W/obj/xp/misc.lst
+    sync_tree; all_list; T=$ST/misc.lst
     perl "$REPO/tools/xpmiscaudit.pl" "$ALL" "$W/obj/xp/image" "$W/ported" "$W/../XPSP1" | cut -d" " -f1 | sort -u > "$T"
     if [ -s "$T" ]; then TAKE=1 NOCACHE=1 build_list "$T"; else echo ">> every MISCFILES file in obj/xp/image is the one of its component"; fi ;;
-compare)
-    # build/build-xp.sh compare [OLD [NEW]]: a card against the last good one (tools/xpcardcmp.pl)
-    compare_card "${2:-}" "${3:-}" -v ;;
-*) sed -n '2,42p' "$0"; exit 1 ;;
+*) sed -n '2,37p' "$0"; exit 1 ;;
 esac

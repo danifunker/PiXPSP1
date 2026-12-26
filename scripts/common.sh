@@ -31,6 +31,8 @@ pixp_mirror() {
 # pixp_sync ARCH: the repository copied into the mirror (tracked and untracked files, patches written first)
 pixp_sync() {
     local w; w=$(pixp_mirror "$1") || return 1
+    # (once a run: build/pixp.sh says which tree it has brought up to date, and the scripts it calls leave it)
+    [ "${PIXP_SYNCED:-}" != "$1" ] || return 0
     bash "$PIXP_SCRIPTS/build/nd.sh" sync > /dev/null 2>&1
     (cd "$PIXP_REPO" && git ls-files -co --exclude-standard | grep -vx "SETUP-GAPS.txt\|BUILD-STATUS.txt" | rsync -a --files-from=- . "$w/")
     # (the generated parser of DirectUI, when the obj of the mirror has lost it: build/build-xp.sh, gen_parser)

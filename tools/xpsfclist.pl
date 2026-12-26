@@ -2,7 +2,7 @@
 # xpsfclist.pl HEADER FILES > HEADER': the list of protected files of System File Protection for ARM, of
 # XP's list for x86 (base\subsys\sm\sfc\files\<language>\x86_wks.h, x86_per.h): the entries whose file the
 # setup source of the port has (FILES: a name on each line, as build/make-card.sh writes
-# obj/xp/card-files.txt). At the end of GUI setup the service copies every protected file from the
+# card-files.txt of the build tree; build/make-xpsfclist.sh runs this). At the end of GUI setup the service copies every protected file from the
 # source into system32\dllcache when the volume has the room; with XP's own list a Pi 3A+ spent more than nine
 # minutes there on a thousand files the card does not have, each logged "could not be copied into the DLL
 # cache" (2026-11-25). An array left without an entry is given ntdll.dll, so that it is not empty.

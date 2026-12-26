@@ -4967,3 +4967,30 @@ that call it (the rigs know that name). What the review found:
 Open: a card of the new script has installed on the VM rig (ARM64); the 32-bit install was running when this
 was written; not on the emulated Pi 5, not on a board.
 
+## One orchestrator (2026-12-25, night)
+
+Second half of the same review: `build/pixp.sh` was the entry point, and `build/build-xp.sh` beside it still
+had its own "all" and "card" for the 32-bit tree. They were not the same build:
+
+- **Steps only the old one ran.** The list of protected files (sfcfiles.dll) was made in "build-xp.sh card",
+  which `pixp.sh` never called: the list had stood still since the builds went through `pixp.sh`, and 42 files
+  the cards have got since (the Script Host, the Telnet server, the Terminal Services tools) were not
+  protected. It is `build/make-xpsfclist.sh` now, first in the 32-bit "lists" stage; both lists are current.
+  The checks around the components (names of the lists, the view, what built before and fails now) and the
+  comparison with the last good card ran in "build-xp.sh all" only: they are in the "components" stage and a
+  "compare" stage of `pixp.sh` (card 99 against the new card: 4,011 files each, no regression).
+- **The "components" stage could not run on ARM64**: it wrote its list and its log into obj/xp, which the
+  build container's user (root) owns there. They are in `build-state` of the build tree now.
+- **The ARM64 tree had no build cache**, for the same reason (make-xplib.sh could not make obj/xp/cache and
+  went on without): every component was built again each time it was asked for. make-xplib.sh has the
+  directory made through the container; the cache was primed from what the tree holds (`build-xp.sh prime`).
+- `build-xp.sh` is what is left when the orchestration is taken out: the commands that work on the component
+  list, for either platform (`-p`), with the sync of scripts/common.sh instead of its own copy of it. A run of
+  `pixp.sh` brings the tree up to date once; the scripts it calls no longer do it again each.
+- BUILD-STATUS.txt is written in the build tree (one for each platform), not in the repository, where the two
+  platforms overwrote each other's and "srcorder" read a copy nothing updated.
+
+Known and left: a component whose library is also published under public/internal is never taken from the
+cache (the published copy is keyed by its date, which each build changes): it costs its compile time in each
+pass, nothing else.
+

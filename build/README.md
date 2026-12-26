@@ -10,7 +10,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 
 | Group | Scripts |
 |---|---|
-| Run by a stage of `build/pixp.sh` (or by `build/make-card.sh`) | 44 |
+| Run by a stage of `build/pixp.sh` (or by `build/make-card.sh`) | 45 |
 | Run by hand: steps of a build from nothing, packages, fetches | 16 |
 | The NT 4.0 build this port grew from (it still makes the host tools) | 25 |
 | Aids for porting and testing | 4 |
@@ -22,7 +22,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `apps-release.sh` | the engine of build/get-apps.sh for programs taken ready-made from GitHub releases, as PINT takes its own (tenox7/PINT, build/build-extras.sh, whose recipe format this is). |
 | `apps-source.sh` | the engine of build/get-apps.sh for programs built from source with the kit of tools/apps64 (APPS64.md) |
 | `arch.sh` | on the host, from the build directory, before they start a container. |
-| `build-xp.sh` | The XP part of the build as one command over one list |
+| `build-xp.sh` | The components of a platform's build tree |
 | `build-xplist.sh` | Build a list of components of the XP tree with build/make-xplib.sh, one after the other, and log one line for each |
 | `build.sh` | Build the ARC firmware with Microsoft C for ARM |
 | `gensave.sh` | keep the generated files but sources this build made (/tmp/f/gen, nttarget.sh and mcinc.sh |
@@ -48,6 +48,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `make-xplib.sh` | Build a component of the XP tree with Microsoft C for ARM, as XP's build.exe and makefile.def build it |
 | `make-xposloader.sh` | Build OSLOADER.EXE of NT 5.1 for ARM, the ARC program PINT's firmware starts to load the system, as XP's base\boot\bldr\makefile.inc links the RISC (Alpha) one |
 | `make-xpsetupldr.sh` | Build SETUPLDR of NT 5.1 for ARM, the ARC program that starts text setup, as XP's base\boot\setup\makefile.inc links it |
+| `make-xpsfclist.sh` | the list of protected files (Windows File Protection, sfcfiles.dll) of the ports, made of XP's own list for x86 and of what the last 32-bit card had |
 | `make-xptscert.sh` | Sign the modules of the Terminal Services stack, as the post build step of XP does (tools\postbuildscripts\tscert.cmd) |
 | `make-xptxtsetup.sh` | Make the setup INFs of text setup for ARM, LAYOUT.INF and TXTSETUP.SIF (and GUI setup's SYSSETUP.INF), as XP's mergedcomponents\setupinfs\makefile.inc makes them for its platforms |
 | `make-xpwpp.sh` | The trace headers (NAME.tmh) of a component whose sources file has RUN_WPP |

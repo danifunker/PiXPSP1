@@ -332,7 +332,7 @@ XPINF_ARCH=$P perl "$R/tools/xpinfarm.pl" "$S"/*.inf "$S"/*.INF >> "$LOG" 2>&1 |
 (ls "$S"; 7z l "$S/driver.cab" 2>/dev/null | awk 'NR>15 && $NF ~ /\./ {print $NF}') > "$T.names" 2>/dev/null
 XPINF_ARCH=$P perl "$R/tools/xpinfaudit.pl" "$S" "$T.names" -v > "$MIRROR/INF-AUDIT.txt" 2>/dev/null && grep -E "^[0-9]+ (INFs|files that)" "$MIRROR/INF-AUDIT.txt" | sed "s/^/   INF audit: /" | tee -a "$LOG"
 (ls "$S"; sed -n "/^\[driver\]/,/^\[/p" "$S/drvindex.inf" 2>/dev/null | tr -d "\r" | grep -v "^\[") | grep . | lc | sort -u > "$MIRROR/card-files.txt"
-# (the list of the card's files, which build/build-xp.sh makes the list of protected files of: where it looks)
+# (the list of the card's files, which build/make-xpsfclist.sh makes the list of protected files of)
 [ ! -w "$O" ] || cp "$MIRROR/card-files.txt" "$O/card-files.txt"
 
 # The catalogs: setup counts a file signed when a catalog it installed has the file's hash and the catalog is
@@ -439,4 +439,7 @@ if [ -n "$OUT" ]; then
     if [ $STRIP = 1 ]; then bash "$R/tools/strip-product-key.sh" "$OUT" | tee -a "$LOG" | tail -2; [ "${PIPESTATUS[0]}" = 0 ] || exit 1; fi
     note "$OUT: $(sha256sum "$OUT" | cut -c1-64)"
 fi
+# (what was left off for unresolved names, as one line: the lines above it scroll past in a stage's last lines)
+n=$(grep -c "not on the card (unresolved names)" "$LOG")
+[ "$n" = 0 ] || say "   $n files left off the card, their images have unresolved names (each in the log; gaps of the manifest)"
 say ">> make-card: done (log $LOG)"
