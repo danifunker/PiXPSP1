@@ -4918,3 +4918,20 @@ making it an obscure config.txt option?"
   setup chose*, which may be the drive and not the card; replacing `\arm64\osloader.efi` on the card changes
   nothing that runs.
 
+## Cards 99 (32-bit) and 67 (ARM64) (2026-12-25 evening)
+
+What they add over 98 and 66: `diskpart.exe` (ReactOS's) and "Disks" (`pixpdisk.exe`); the Extended view of
+Services; OpenGL on ARM64; the IPv6 driver with its tunnel adapter, `ndisuio.sys`, Internet printing, Telnet
+administration, the Terminal Services command line tools; `usbstor.sys` with a SCSI address; the firmware's
+"Copy this card to the NVMe drive" and drives of 4096 byte sectors (ARM64); Flower Box as the OpenGL saver
+again on 32-bit. `build/make-card.sh` makes a card of either platform; `--strip-key` a copy to pass on.
+
+Installed in the emulators without a prompt (card 99: emulated Pi 3; card 67: the VM rig, and a build of two
+hours before on the emulated Pi 5 onto an NVMe drive of 4096 byte sectors), then on each: `ipv6 install` and
+`ping6 ::1`, tcpip6 and the sound driver running, diskpart's list, glinfo (softpipe, Mesa 24.0.9), the Extended
+view, Disks and its Start menu entry. The Terminal Services tools were added after those installs (the cards
+were made again, and checked against the manifest); the tools themselves ran on the installed systems
+(`query session`, `quser`, `change logon /query`, `query process`, `chgusr`, `flattemp`, `cprofile`).
+**Not done:** any of it on a board; card 67 from start to end on the emulated Pi 5 (inst5); Office on card 99;
+Disks' partition changes on ARM64 (seen there: its map; made, formatted, saved and restored on 32-bit).
+
