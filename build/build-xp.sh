@@ -4,7 +4,9 @@
 # they were first built in), and the commands that work on that list. The build itself is build/pixp.sh, whose
 # "components" and "wine" stages are the commands of the same names here; the others are for work on the list.
 #
-#   build/build-xp.sh [-p PLATFORM] COMMAND        PLATFORM: arm (default) or arm64, a file of build/platforms
+#   build/pixp.sh -p PLATFORM tool COMMAND
+#
+# The platform is pixp.sh's to give (PIXP_PLATFORM): this script takes none and is not run by hand.
 #
 #   components      the whole list and the queues after it (build/xp-iis-queue.lst, build/xp-lang-queue.lst),
 #                   twice: the second pass links what waited for an import library of the first. Before it the
@@ -40,8 +42,7 @@
 set -uo pipefail
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../scripts/common.sh"
 REPO=$PIXP_REPO
-P=${PIXP_PLATFORM:-arm}
-if [ "${1:-}" = -p ] || [ "${1:-}" = --platform ]; then P=${2:-}; shift 2; fi
+P=${PIXP_PLATFORM:?build-xp: run it through build/pixp.sh, which gives the platform: build/pixp.sh -p PLATFORM tool COMMAND}
 [ -f "$REPO/build/platforms/$P.conf" ] || { echo "build-xp: no platform '$P' (build/platforms)"; exit 2; }
 . "$REPO/build/platforms/$P.conf"
 W=$MIRROR

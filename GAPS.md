@@ -4990,6 +4990,9 @@ had its own "all" and "card" for the 32-bit tree. They were not the same build:
 - BUILD-STATUS.txt is written in the build tree (one for each platform), not in the repository, where the two
   platforms overwrote each other's and "srcorder" read a copy nothing updated.
 
+- **No platform switch on `build-xp.sh`** (2026-12-26, the owner: one orchestrator, one place a platform is
+  named). It takes the platform from `pixp.sh` and refuses to run by hand; its list commands are
+  `build/pixp.sh -p PLATFORM tool COMMAND` (list FILE, stale, status, gaps, unresolved, prime, srcorder, misc).
 - `build-xp.sh prime` made its stamps without ALLOW_UNRESOLVED=1, which is a part of the cache key and which
   the list's builds set: a primed tree was built again whole by the next run. Found when the first ARM64
   "components" run through `pixp.sh` compiled everything; fixed, the tree primed again (2,177 of 2,746).

@@ -24,6 +24,8 @@
 #   diff        what this platform ships that another has as a gap, and the other way (--against NAME, or all)
 # and beside them:
 #   one COMPONENT [ENV=VAL...]   one component (scripts/build/lib.sh)
+#   tool COMMAND [ARG]           a command of the component list's tool (build/build-xp.sh: list FILE, stale,
+#                                status, gaps, unresolved, prime, srcorder, misc)
 #   status      the manifest's counts for the platform
 #   platforms   the platforms there are
 # The build tree is brought up to the repository before the first stage of a run (PIXP_NOSYNC=1: not).
@@ -40,13 +42,13 @@ while [ $# -gt 0 ]; do
     --platform|-p) P=${2:-}; shift 2 ;;
     --platform=*) P=${1#*=}; shift ;;
     --against) AGAINST=${2:-}; shift 2 ;;
-    -h|--help) sed -n '2,35p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
     *) STAGES+=("$1"); shift ;;
     esac
 done
 [ "${STAGES[0]:-}" = platforms ] && { for f in "$PIXP_REPO"/build/platforms/*.conf; do n=$(basename "$f" .conf); echo "$n: $(sed -n 's/^TITLE="\(.*\)"/\1/p' "$f")"; done; exit 0; }
 [ -n "$P" ] && [ -f "$PIXP_REPO/build/platforms/$P.conf" ] || { echo "pixp: --platform NAME, one of: $(ls "$PIXP_REPO/build/platforms" | sed -n 's/\.conf$//p' | tr '\n' ' ')"; exit 2; }
-[ ${#STAGES[@]} -gt 0 ] || { sed -n '2,35p' "$0"; exit 2; }
+[ ${#STAGES[@]} -gt 0 ] || { sed -n '2,36p' "$0"; exit 2; }
 . "$PIXP_REPO/build/platforms/$P.conf"
 export CJ=${CJ:-10} PIXP_PLATFORM=$P
 L=$PIXP_LOGS/pixp/$P; mkdir -p "$L"
@@ -66,8 +68,8 @@ stage() {
 in_tree() { ( cd "$MIRROR/build" && eval "$1" ); }
 s_sync() { pixp_sync "$PIXP_ARCH"; }
 s_gen() { [ -z "${WPP:-}" ] || in_tree "bash make-xpwpp.sh $WPP"; }
-s_components() { bash "$PIXP_REPO/build/build-xp.sh" -p "$P" components; }
-s_wine() { bash "$PIXP_REPO/build/build-xp.sh" -p "$P" wine; }
+s_components() { bash "$PIXP_REPO/build/build-xp.sh" components; }
+s_wine() { bash "$PIXP_REPO/build/build-xp.sh" wine; }
 # (the card against the last good one; the copies xpcardcmp.pl unpacks go where a card is put together)
 s_compare() {
     [ -n "${GOOD_CARD:-}" ] && [ -e "$GOOD_CARD" ] || { echo "no last good card of $P to compare with (GOOD_CARD of build/platforms/$P.conf)"; return 0; }
@@ -89,6 +91,7 @@ SYNCED=${PIXP_NOSYNC:-0}
 rc=0
 for s in "${STAGES[@]}"; do
     [ "$s" = all ] && { set -- sync gen components wine opengl drivers firmware kernels lists check card verify compare diff; } || set -- "$s"
+    [ "$s" = tool ] && { bash "$PIXP_REPO/build/build-xp.sh" "${STAGES[@]:1}"; exit $?; }
     [ "$s" = one ] && { shift; bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" "${STAGES[@]:1}"; exit $?; }
     for t; do
         case $t in sync) SYNCED=1 ;; status) ;; *) [ "$SYNCED" = 1 ] || { pixp_sync "$PIXP_ARCH"; SYNCED=1; } ;; esac
