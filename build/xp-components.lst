@@ -1579,6 +1579,17 @@ base/fs/rdr2/rdpdr/dll
 sdktools/regini/tsext
 sdktools/regini/regini
 termsrv/admtools/msg
+termsrv/admtools/change
+termsrv/admtools/chglogon
+termsrv/admtools/chgport
+termsrv/admtools/chgusr
+termsrv/admtools/cprofile
+termsrv/admtools/dbgtrace
+termsrv/admtools/flattemp
+termsrv/admtools/query
+termsrv/admtools/quser
+termsrv/admtools/register
+termsrv/admtools/wfprof
 termsrv/rdpclip
 termsrv/rdpsnd
 termsrv/newclient/setup/setuplib/win32u

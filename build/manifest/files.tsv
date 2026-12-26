@@ -1025,7 +1025,7 @@ cga80866.fon	Fonts	cd	cd
 cga80869.fon	Fonts	cd	cd	
 cga80woa.fon	Fonts	cd	cd	
 chajei.ime	source	comp:windows/feime/cht/chajei	comp:windows/feime/cht/chajei	
-change.exe	source	gap:source not in the list: xp:termsrv/admtools/change (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/change (installed by iis.inf)	
+change.exe	source	comp:termsrv/admtools/change	comp:termsrv/admtools/change	
 changer.sys	system32\drivers	gap:out by decision: optical drives, no such hardware (owner, 2026-11-28)	gap:out by decision: optical drives, no such hardware (owner, 2026-11-28)	
 channels.scf	system32	cd	cd	
 charmap.chm	source	cd	cd	
@@ -1033,9 +1033,9 @@ charmap.exe	source	comp:shell/osshell/accesory/uce/uce	comp:shell/osshell/acceso
 charmap.hlp	source	cd	cd	
 chcp.com	system32	comp:base/fs/utils/chcp/usa	comp:base/fs/utils/chcp/usa	
 chess.bmp	source	cd	cd	
-chglogon.exe	source	gap:source not in the list: xp:termsrv/admtools/chglogon (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/chglogon (installed by iis.inf)	
-chgport.exe	source	gap:source not in the list: xp:termsrv/admtools/chgport (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/chgport (installed by iis.inf)	
-chgusr.exe	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by iis.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by iis.inf)	
+chglogon.exe	source	comp:termsrv/admtools/chglogon	comp:termsrv/admtools/chglogon	
+chgport.exe	source	comp:termsrv/admtools/chgport	comp:termsrv/admtools/chgport	
+chgusr.exe	source	comp:termsrv/admtools/chgusr	comp:termsrv/admtools/chgusr	
 chimes.wav	Media	cd	cd	
 chkdsk.exe	system32	comp:base/fs/utils/chkdsk/usa	comp:base/fs/utils/chkdsk/usa	
 chkmrk0.bmp	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
@@ -1555,7 +1555,7 @@ cppmq201.ppd	source	gap:printer data: description data of the CD's inbox printer
 cppsnb10.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 cppsx241.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 cpqdap01.sys	system32\drivers	gap:no source: a maker's driver of class usb (mscpqpa1.inf), an x86 binary of the CD	gap:no source: a maker's driver of class usb (mscpqpa1.inf), an x86 binary of the CD	
-cprofile.exe	source	gap:source not in the list: xp:termsrv/admtools/cprofile (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/cprofile (installed by iis.inf)	
+cprofile.exe	source	comp:termsrv/admtools/cprofile	comp:termsrv/admtools/cprofile	
 cpscan.dll	source	gap:no source: a maker's driver of class image (umax.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (umax.inf), an x86 binary of the CD	
 cptest.exe	source	gap:not in the lists of this platform	comp:sdktools/cptest	
 cpu.inf	inf	cd	cd	
@@ -2874,7 +2874,7 @@ fixup.dat	card:/	card	card
 fixup4.dat	card:/	card	card	
 fjtscan.inf	inf	cd	cd	
 flash.inf	inf	cd	cd	
-flattemp.exe	source	gap:source not in the list: xp:termsrv/admtools/flattemp (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/flattemp (installed by iis.inf)	
+flattemp.exe	source	comp:termsrv/admtools/flattemp	comp:termsrv/admtools/flattemp	
 fldrclnr.dll	system32	comp:shell/applets/cleanup/fldrclnr	comp:shell/applets/cleanup/fldrclnr	
 flourish.mid	Media	cd	cd	
 flpydisk.inf	inf	cd	cd	
@@ -6675,11 +6675,11 @@ quartz.dll	system32	comp:multimedia/dshow/compdlls/quartz	comp:multimedia/dshow/
 quattro.wb2	source	cd	cd	
 query.asp	source	cd	cd	
 query.dll	system32	gap:source not in the list: xp:inetsrv/query/query/ci (installed by defltwk.inf)	gap:source not in the list: xp:inetsrv/query/query/ci (installed by defltwk.inf)	
-query.exe	source	gap:source not in the list: xp:termsrv/admtools/query (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/query (installed by iis.inf)	
+query.exe	source	comp:termsrv/admtools/query	comp:termsrv/admtools/query	
 quick.ime	source	comp:windows/feime/cht/quick	comp:windows/feime/cht/quick	
 qume_470.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 quotes	source	cd	cd	
-quser.exe	source	gap:source not in the list: xp:termsrv/admtools/quser (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/quser (installed by iis.inf)	
+quser.exe	source	comp:termsrv/admtools/quser	comp:termsrv/admtools/quser	
 qv2kux.sys	source	gap:source not in the list: driver of class usb (usbstor.inf), xp:printscan/wia/kernel/qv2kux	gap:source not in the list: driver of class usb (usbstor.inf), xp:printscan/wia/kernel/qv2kux	
 qvusd.dll	source	gap:no source: a maker's driver of class image (stillcam.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (stillcam.inf), an x86 binary of the CD	
 qwinsta.exe	source	comp:termsrv/admtools/qwinsta	comp:termsrv/admtools/qwinsta	
@@ -6773,7 +6773,7 @@ regedt32.exe	system32	comp:base/fs/utils/regedt32	comp:base/fs/utils/regedt32
 regevent.mfl	source	cd	cd	
 regevent.mof	source	cd	cd	
 regini.exe	source	comp:sdktools/regini/regini	comp:sdktools/regini/regini	
-register.exe	source	gap:source not in the list: xp:termsrv/admtools/register (installed by iis.inf)	gap:source not in the list: xp:termsrv/admtools/register (installed by iis.inf)	
+register.exe	source	comp:termsrv/admtools/register	comp:termsrv/admtools/register	
 regopt.chm	Help	cd	cd	
 regsvc.dll	system32	comp:base/screg/winreg/regsvc	comp:base/screg/winreg/regsvc	
 regsvr32.exe	system32	comp:sdktools/regsvr32	comp:sdktools/regsvr32	
@@ -8075,7 +8075,7 @@ tslauncher.dll	source	gap:not in the lists of this platform	comp:enduser/trouble
 tsoc.dll	system32\Setup	comp:termsrv/setup/dll/unicode	comp:termsrv/setup/dll/unicode	
 tsoc.inf	inf	cd	cd	
 tspl12.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-tsprof.exe	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by iis.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by iis.inf)	
+tsprof.exe	source	comp:termsrv/admtools/wfprof	comp:termsrv/admtools/wfprof	
 tsshutdn.exe	source	comp:termsrv/admtools/shutdown	comp:termsrv/admtools/shutdown	
 tssoft32.acm	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 tsweb1.htm	source	cd	cd	
