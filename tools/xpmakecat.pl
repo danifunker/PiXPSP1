@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 # xpmakecat.pl: a security catalog (.cat) of files, as XP's makecat makes one of a catalog definition
 # with <hash> members: the hash of each file, in the trust list Windows keeps catalogs as; unsigned, or
-# signed with a key and certificate of the caller (the port's test root: build/make-xpsetupcard.sh).
+# signed with a key and certificate of the caller (the port's test root: build/make-card.sh).
 #
 #   xpmakecat.pl [-osattr 2:5.1] [-sign KEY.pem CERT.der [CERT.der...]] OUT.cat FILE...
 #

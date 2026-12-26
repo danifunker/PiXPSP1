@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 # xpsetupfiles.pl TXTSETUP.SIF IMAGEDIR CDLIST [OUTDIR [CDRAW]]: the files XP's text setup copies on a new
 # install, as setupdd's spcopy.c makes its copy list: each line of [SourceDisksFiles] and
-# [SourceDisksFiles.arm] whose copy option for a new install (its 10th field, INDEX_WINNTFILE) is
+# [SourceDisksFiles.arm] (or .arm64, in the TXTSETUP.SIF of that port) whose copy option for a new install (its 10th field, INDEX_WINNTFILE) is
 # set and not 3 (COPY_NEVER), into the directory its 8th field names in [WinntDirectories], under
 # its 11th field's name if it has one. Each is found:
 #   built   - an image the port builds (IMAGEDIR, obj/xp/image), whatever the case of its name;
@@ -82,7 +82,7 @@ sub iscode {
 }
 
 my (%list, %seen);
-for my $s ("sourcedisksfiles", "sourcedisksfiles.arm") {
+for my $s ("sourcedisksfiles", "sourcedisksfiles.arm", "sourcedisksfiles.arm64") {    # (a TXTSETUP.SIF has the section of its own processor: .arm or .arm64, never both)
     for (@{$sec{$s} || []}) {
         my ($name, @f) = fields($_) or next;
         my $opt = $f[9] // "";

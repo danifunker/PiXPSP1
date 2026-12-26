@@ -2,7 +2,7 @@
 # Seeded by "manifest.py seed"; a column set to "-" or to "gap:" with a reason in words is kept by it.
 name	where	arm	arm64	note
 $oem$/	source	tree	gap:not in the lists of this platform	
-%viewchannelsscf%	source	gap:not in the lists of this platform	card	
+%viewchannelsscf%	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 12520437.cpx	system32	cd	cd	
 12520850.cpx	system32	cd	cd	
 1394.inf	inf	cd	cd	
@@ -60,7 +60,7 @@ $oem$/	source	tree	gap:not in the lists of this platform
 4mmdat.sys	system32\drivers	gap:cannot be attached: tape drives (tape.inf); source xp:drivers/storage/tape/drivers/4mmdat	gap:cannot be attached: tape drives (tape.inf); source xp:drivers/storage/tape/drivers/4mmdat	
 61883.inf	inf	cd	cd	
 61883.sys	source	gap:out by decision: IEEE 1394, no such hardware (owner, 2026-11-28)	gap:out by decision: IEEE 1394, no such hardware (owner, 2026-11-28)	
-6to4svc.dll	source	gap:not in the lists of this platform	comp:net/tcpip/tpipv6/6to4svc	
+6to4svc.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 720audio.gif	source	gap:no source: data of a maker's driver of class image (camvid30.inf) that has none	gap:no source: data of a maker's driver of class image (camvid30.inf) that has none	
 720campp.gif	source	gap:no source: data of a maker's driver of class image (camvid30.inf) that has none	gap:no source: data of a maker's driver of class image (camvid30.inf) that has none	
 720imgpp.gif	source	gap:no source: data of a maker's driver of class image (camvid30.inf) that has none	gap:no source: data of a maker's driver of class image (camvid30.inf) that has none	
@@ -136,7 +136,7 @@ acpiec.sys	system32\drivers	gap:cannot be attached: PC system devices (ACPI, PCI
 acspecfc.dll	AppPatch	gap:source not in the list: xp:windows/appcompat/shims/specific	gap:source not in the list: xp:windows/appcompat/shims/specific	
 act_rs.png	source	cd	cd	
 actc094.ini	source	cd	cd	
-activecf.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+activecf.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 activeds.dll	system32	comp:ds/adsi/router/winnt	comp:ds/adsi/router/winnt	
 activeds.tlb	system32	comp:ds/adsi/tlb/winnt	comp:ds/adsi/tlb/winnt	
 actmovie.exe	system32	comp:multimedia/dshow/setup/src/setup20/runtime/actmovie	comp:multimedia/dshow/setup/src/setup20/runtime/actmovie	
@@ -302,13 +302,13 @@ alpsres.dll	source	gap:source not in the list: driver of class printer (ntprint.
 alpsres.ini	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 alrsvc.dll	system32	comp:ds/netapi/svcdlls/alrsvc	comp:ds/netapi/svcdlls/alrsvc	
 amaizrul.gif	source	cd	cd	
-amaudio.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+amaudio.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 amipro.sam	source	cd	cd	
-amparse.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+amparse.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 amstream.dll	system32	comp:multimedia/dshow/streams/strmobjs	comp:multimedia/dshow/streams/strmobjs	
-amstream.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-amva.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-amvideo.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+amstream.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+amva.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+amvideo.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 anabnr2.gif	source	cd	cd	
 andlso.ttf	source	cd	cd	
 angsa.ttf	source	cd	cd	
@@ -442,16 +442,16 @@ atmpvcno.dll	system32	comp:net/atm/epvc/notify	comp:net/atm/epvc/notify
 atmuni.sys	system32\drivers	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	
 atomic.wmz	source	cd	cd	
 atrace.dll	source	comp:admin/pchealth/core/trace	comp:admin/pchealth/core/trace	
-atsmedia.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+atsmedia.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 att.ht	source	cd	cd	
 attrib.exe	system32	comp:base/fs/utils/attrib/usa	comp:base/fs/utils/attrib/usa	
-au.inf	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	cd	
-audevcod.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+au.inf	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+audevcod.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 audiocdc.hlp	Help	cd	cd	
 audiosrv.dll	system32	comp:multimedia/media/audiosrv	comp:multimedia/media/audiosrv	
 auditw.chm	Help	cd	cd	
 audstub.sys	source	comp:drivers/wdm/audio/audstub	comp:drivers/wdm/audio/audstub	
-austream.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+austream.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 authfilt.dll	source	comp:inetsrv/iis/svcs/w3/filters/authfilt	comp:inetsrv/iis/svcs/w3/filters/authfilt	
 authserv.mib	source	comp:net/ias/services/dll_bld	comp:net/ias/services/dll_bld	
 authz.dll	system32	comp:ds/security/authz	comp:ds/security/authz	
@@ -467,7 +467,7 @@ avcaudio.sys	source	gap:cannot be attached: sound cards and tuners on PCI or ISA
 avcstrm.sys	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (mstape.inf); source xp:drivers/wdm/capture/mini/avcstrm	gap:cannot be attached: sound cards and tuners on PCI or ISA (mstape.inf); source xp:drivers/wdm/capture/mini/avcstrm	
 avicap32.dll	system32	comp:multimedia/media/avi/avicap.io	comp:multimedia/media/avi/avicap.io	
 avifil32.dll	system32	comp:multimedia/media/avi/avifile	comp:multimedia/media/avi/avifile	
-aviriff.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+aviriff.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 avmc2032.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
 avmeter.dll	source	gap:out by decision: HyperTerminal, Phone Dialer and Chat skipped (owner, 2026-11-23)	gap:out by decision: HyperTerminal, Phone Dialer and Chat skipped (owner, 2026-11-23)	
 avmwan.sys	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
@@ -482,8 +482,8 @@ b1.t4	source	gap:no source: a data file the CD has only inside a cabinet or not 
 b1cbase.sys	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
 b1tr6.t4	source	gap:no source: a data file the CD has only inside a cabinet or not at all	gap:no source: a data file the CD has only inside a cabinet or not at all	
 b1usa.t4	source	gap:no source: a data file the CD has only inside a cabinet or not at all	gap:no source: a data file the CD has only inside a cabinet or not at all	
-backgrnd.htm	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
-backgrnd.htm.bmp	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
+backgrnd.htm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+backgrnd.htm.bmp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 banana.ani	source	cd	cd	
 barber.ani	source	cd	cd	
 basesrv.dll	system32	comp:base/win32/server	comp:base/win32/server	
@@ -515,11 +515,11 @@ bcmv3d.sys	system32\drivers	driver:bcmv3d	driver:bcmv3d
 bcmvideo.sys	system32\drivers	driver:bcmvideo	driver:bcmvideo	
 bcmwlan.sys	system32\drivers	driver:bcmwlan	driver:bcmwlan	
 bda.inf	inf	cd	cd	
-bdaiface.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-bdamedia.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+bdaiface.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+bdamedia.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 bdaplgin.ax	system32	gap:cannot be attached: sound cards and tuners on PCI or ISA (bda.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: sound cards and tuners on PCI or ISA (bda.inf); no source in XP's or Server 2003's tree	
 bdasup.sys	system32\drivers	gap:cannot be attached: sound cards and tuners on PCI or ISA (bda.inf); source xp:drivers/wdm/bda/bdasup	gap:cannot be attached: sound cards and tuners on PCI or ISA (bda.inf); source xp:drivers/wdm/bda/bdasup	
-bdatypes.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+bdatypes.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 beach.bmp	source	cd	cd	
 beam_i.cur	source	cd	cd	
 beam_il.cur	source	cd	cd	
@@ -750,14 +750,14 @@ browaub.ttf	source	cd	cd
 browaui.ttf	source	cd	cd	
 browauz.ttf	source	cd	cd	
 browaz.ttf	source	cd	cd	
-browdeb.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+browdeb.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 browscap.dll	source	comp:inetsrv/iis/svcs/cmp/aspcmp/browser	comp:inetsrv/iis/svcs/cmp/aspcmp/browser	
 browscap.ini	source	cd	cd	
 browselc.dll	system32	comp:shell/browseui/resdll	comp:shell/browseui/resdll	
 browser.dll	system32	comp:ds/netapi/svcdlls/browser/server	comp:ds/netapi/svcdlls/browser/server	
 browseui.dll	system32	comp:shell/browseui/dll	comp:shell/browseui/dll	
 browsewm.dll	system32	comp:inetcore/mshtml/src/time/proxy/wmp	comp:inetcore/mshtml/src/time/proxy/wmp	
-browstat.exe	source	gap:not in the lists of this platform	comp:ds/netapi/svcdlls/browser/client	
+browstat.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 brp2000.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 brp2500.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 brpinfo.dll	source	comp:admin/pchealth/helpctr/bugrept/brp_sysinfo	comp:admin/pchealth/helpctr/bugrept/brp_sysinfo	
@@ -946,7 +946,7 @@ camext20.dll	source	gap:no source: a maker's driver of class image (camvid20.inf
 camext30.ax	source	gap:no source: a maker's driver of class image (camvid30.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (camvid30.inf), an x86 binary of the CD	
 camext30.dll	source	gap:no source: a maker's driver of class image (camvid30.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (camvid30.inf), an x86 binary of the CD	
 camlog30.bmp	source	gap:no source: a maker's driver of class image (camvid30.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (camvid30.inf), an x86 binary of the CD	
-camocx.dll	source	gap:not in the lists of this platform	comp:printscan/ui/webview/camocx/winnt	
+camocx.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 camset.exe	system32	-	comp:? (image with no owner recorded)	devices and guest features of virtual machines, which run the ARM64 port alone
 camtest.exe	system32	-	comp:? (image with no owner recorded)	devices and guest features of virtual machines, which run the ARM64 port alone
 camvid20.inf	inf	cd	cd	
@@ -970,7 +970,7 @@ ccfgnt.dll	system32	gap:source not in the list: xp:net/rras/cm/ccfgnt (installed
 cdaudio.sys	system32\drivers	comp:drivers/storage/cdaudio	comp:drivers/storage/cdaudio	
 cdfs.sys	system32\drivers	comp:base/fs/cdfs	comp:base/fs/cdfs	
 cdfview.dll	system32	comp:shell/ext/cdfview/dll	comp:shell/ext/cdfview/dll	
-cdfvwlc.dll	source	gap:not in the lists of this platform	comp:shell/ext/cdfview/resdll	
+cdfvwlc.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 cdm.dll	source	gap:source not in the list: xp:enduser/windows.com/cdm (installed by corelist.inf)	gap:source not in the list: xp:enduser/windows.com/cdm (installed by corelist.inf)	
 cdmedia.chm	Help	cd	cd	
 cdmedia.hlp	Help	cd	cd	
@@ -978,13 +978,13 @@ cdmodem.dll	source	comp:termsrv/cdmodem/src	comp:termsrv/cdmodem/src
 cdosys.dll	system32	comp:enduser/stuff/cdosys	comp:enduser/stuff/cdosys	
 cdrom.inf	inf	cd	cd	
 cdrom.sys	system32\drivers	comp:drivers/storage/cdrom	comp:? (image with no owner recorded)	
-certadml.dll	source	gap:not in the lists of this platform	comp:ds/security/services/ca/idl/tlb/certadml	
+certadml.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 certcarc.asp	source	cd	cd	
 certcert.gif	source	cd	cd	
 certckpn.asp	source	cd	cd	
 certclas.inf	inf	cd	cd	
 certcli.dll	system32	comp:ds/security/services/ca/certcli	comp:ds/security/services/ca/certcli	
-certclil.dll	source	gap:not in the lists of this platform	comp:ds/security/services/ca/idl/tlb/certclil	
+certclil.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 certdflt.asp	source	cd	cd	
 certfnsh.asp	source	cd	cd	
 certmap.ocx	source	comp:inetsrv/iis/admin/certmap	comp:inetsrv/iis/admin/certmap	
@@ -992,7 +992,7 @@ certmgr.dll	system32	comp:admin/snapin/certmgr	comp:admin/snapin/certmgr
 certmgr.hlp	Help	cd	cd	
 certmgr.msc	system32	comp:ds/security/cryptoapi/ui/cryptext	comp:ds/security/cryptoapi/ui/cryptext	
 certmgrw.chm	Help	cd	cd	
-certobj.dll	source	gap:not in the lists of this platform	comp:inetsrv/iis/admin/certobj	
+certobj.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 certrqad.asp	source	cd	cd	
 certrqbi.asp	source	cd	cd	
 certrqma.asp	source	cd	cd	
@@ -1038,9 +1038,9 @@ chgport.exe	source	comp:termsrv/admtools/chgport	comp:termsrv/admtools/chgport
 chgusr.exe	source	comp:termsrv/admtools/chgusr	comp:termsrv/admtools/chgusr	
 chimes.wav	Media	cd	cd	
 chkdsk.exe	system32	comp:base/fs/utils/chkdsk/usa	comp:base/fs/utils/chkdsk/usa	
-chkmrk0.bmp	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
-chkmrk1.bmp	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
-chkmrk2.bmp	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
+chkmrk0.bmp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+chkmrk1.bmp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+chkmrk2.bmp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 chkntfs.exe	system32	comp:base/fs/utils/chkntfs/usa	comp:base/fs/utils/chkntfs/usa	
 chnscsvr.hlp	Help	cd	cd	
 chooser.hlp	Help	cd	cd	
@@ -1056,7 +1056,7 @@ ci1100ue.ppd	source	gap:printer data: description data of the CD's inbox printer
 ci8510.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 ciadmin.dll	system32	gap:part of the Indexing Service, whose query.dll is not built (GAPS.md, 2026-12-25)	gap:part of the Indexing Service, whose query.dll is not built (GAPS.md, 2026-12-25)	
 ciadmin.htm	Help	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
-ciadmin.msc	source	gap:not in the lists of this platform	comp:inetsrv/query/admin	
+ciadmin.msc	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ciadv.msc	system32	comp:inetsrv/query/admin	comp:inetsrv/query/admin	
 cic.dll	system32	comp:admin/activec/controls/cic/unicode	comp:admin/activec/controls/cic/unicode	
 cidaemon.exe	system32	gap:unresolved	gap:unresolved	
@@ -1117,7 +1117,7 @@ clipbrd.hlp	Help	cd	cd
 clipsrv.exe	system32	comp:shell/osshell/accesory/clipbook/datasrv	comp:shell/osshell/accesory/clipbook/datasrv	
 cloapp.gif	source	cd	cd	
 cloapph.gif	source	cd	cd	
-clock.avi	source	gap:not in the lists of this platform	comp:multimedia/media/avi/mciavi32	
+clock.avi	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 clrdaybg.jpg	source	cd	cd	
 clusapi.dll	system32	comp:base/cluster/clusapi	comp:base/cluster/clusapi	
 clusiis4.dll	source	gap:source not in the list: xp:inetsrv/iis/svcs/wp/resdll (installed by iis.inf)	gap:source not in the list: xp:inetsrv/iis/svcs/wp/resdll (installed by iis.inf)	
@@ -1464,7 +1464,7 @@ comaddin.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds 
 comadmin.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by comntwks.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by comntwks.inf)	
 comcat.dll	system32	comp:com/ole32/comcat/fwd	comp:com/ole32/comcat/fwd	
 comctl32.dll	system32	comp:shell/comctl32/v5/multilingual	comp:shell/comctl32/v5/multilingual	
-comctlv5.dll	source	gap:not in the lists of this platform	comp:shell/comctl32/v5/usonly	
+comctlv5.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 comdlg32.dll	system32	comp:shell/comdlg32/winnt	comp:shell/comdlg32/winnt	
 comempty.dat	source	cd	cd	
 comexp.chm	source	cd	cd	
@@ -1472,10 +1472,10 @@ comexp.hlp	source	cd	cd
 comexp.msc	source	cd	cd	
 comic.ttf	Fonts	cd	cd	
 comicbd.ttf	Fonts	cd	cd	
-comlite.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+comlite.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 common.chm	Help	cd	cd	
 communic.inf	inf	cd	cd	
-comnt5.inf	source	gap:not in the lists of this platform	card	
+comnt5.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 comntwks.inf	inf	cd	cd	
 comp.exe	system32	comp:base/fs/utils/comp/usa	comp:base/fs/utils/comp/usa	
 compact.exe	system32	comp:base/fs/utils/compact	comp:base/fs/utils/compact	
@@ -1506,7 +1506,7 @@ connect.hlp	source	cd	cd
 console.dll	system32	comp:shell/osshell/control/console	comp:shell/osshell/control/console	
 contents.htm	source	cd	cd	
 control.exe	system32	comp:shell/applets/control	comp:shell/applets/control	
-control.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+control.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 controls.css	source	cd	cd	
 controls.js	source	cd	cd	
 controt.dll	source	comp:inetsrv/iis/svcs/cmp/aspcmp/controt	comp:inetsrv/iis/svcs/cmp/aspcmp/controt	
@@ -1546,7 +1546,7 @@ courfr.fon	Fonts	cd	cd
 courft.fon	Fonts	cd	cd	
 couri.ttf	Fonts	cd	cd	
 cpanelw.chm	Help	cd	cd	
-cpltest.exe	source	gap:not in the lists of this platform	comp:sdktools/cpltest	
+cpltest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 cpper241.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 cppm15.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 cppm20.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -1557,7 +1557,7 @@ cppsx241.ppd	source	gap:printer data: description data of the CD's inbox printer
 cpqdap01.sys	system32\drivers	gap:no source: a maker's driver of class usb (mscpqpa1.inf), an x86 binary of the CD	gap:no source: a maker's driver of class usb (mscpqpa1.inf), an x86 binary of the CD	
 cprofile.exe	source	comp:termsrv/admtools/cprofile	comp:termsrv/admtools/cprofile	
 cpscan.dll	source	gap:no source: a maker's driver of class image (umax.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (umax.inf), an x86 binary of the CD	
-cptest.exe	source	gap:not in the lists of this platform	comp:sdktools/cptest	
+cptest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 cpu.inf	inf	cd	cd	
 cq12alg4.out	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 cq12alg6.out	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -1637,7 +1637,7 @@ cqdp__10.ppd	source	gap:printer data: description data of the CD's inbox printer
 cqsdclr1.dll	source	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 cqsdclr2.dll	source	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 credui.dll	system32	comp:ds/win32/credui	comp:ds/win32/credui	
-crlntmpl.mof	source	gap:not in the lists of this platform	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/scenarios	
+crlntmpl.mof	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 cross.cur	source	cd	cd	
 cross_i.cur	source	cd	cd	
 cross_il.cur	source	cd	cd	
@@ -1758,9 +1758,9 @@ d3dref8.dll	system32	comp:multimedia/directx/dxg/ref8/link/daytona	comp:multimed
 d3drm.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 d3dxof.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 dac2w2k.sys	system32\drivers	gap:cannot be attached: SCSI and RAID adapters on PCI (pnpscsi.inf); source xp:drivers/storage/port/scsi/miniport/mylex/dac2w2k/io	gap:cannot be attached: SCSI and RAID adapters on PCI (pnpscsi.inf); source xp:drivers/storage/port/scsi/miniport/mylex/dac2w2k/io	
-dajava.cab	source	gap:not in the lists of this platform	comp:multimedia/danim/src/appel/utils	
-dajavac.cat	source	gap:not in the lists of this platform	comp:multimedia/danim/src/appel/utils	
-dajavac.cdf	source	gap:not in the lists of this platform	comp:multimedia/danim/src/appel/utils	
+dajava.cab	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dajavac.cat	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dajavac.cdf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 danim.dll	system32	comp:multimedia/danim/src/appel/appdll	comp:multimedia/danim/src/appel/appdll	
 dao360.dll	source	gap:out by decision: MDAC, Jet and ODBC deferred (owner, 2026-11-18)	gap:out by decision: MDAC, Jet and ODBC deferred (owner, 2026-11-18)	
 dataclen.dll	system32	comp:shell/applets/cleanup/dataclen/winnt	comp:shell/applets/cleanup/dataclen/winnt	
@@ -1845,7 +1845,7 @@ dcls3200.gpd	source	gap:printer data: description data of the CD's inbox printer
 dclsres.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/dclsres	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/dclsres	
 dclsres.ini	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 dcomcnfg.exe	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by comntwks.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by comntwks.inf)	
-dcpol.msc	source	gap:not in the lists of this platform	comp:admin/snapin/wsecmgr	
+dcpol.msc	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dcps1721.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 dcps1761.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 dcps2022.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -1858,8 +1858,8 @@ ddeshare.hlp	Help	cd	cd
 ddraw.dll	system32	comp:multimedia/directx/dxg/dd/ddraw/ddraw/daytona	comp:multimedia/directx/dxg/dd/ddraw/ddraw/daytona	
 ddrawex.dll	system32	comp:multimedia/directx/ddrawex/daytona	comp:multimedia/directx/ddrawex/daytona	
 ddsmc.sys	system32\drivers	gap:cannot be attached: media changers (mchgr.inf); source xp:drivers/storage/mcd/drivers/ddsmc	gap:cannot be attached: media changers (mchgr.inf); source xp:drivers/storage/mcd/drivers/ddsmc	
-ddstream.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-ddtest.exe	source	gap:not in the lists of this platform	comp:sdktools/ddtest	
+ddstream.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+ddtest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dec3250.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 deccolor.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 default.asp	source	cd	cd	
@@ -1874,7 +1874,7 @@ deskmon.dll	system32	comp:shell/cpls/deskmon/winnt	comp:shell/cpls/deskmon/winnt
 deskmovr.htt	source	cd	cd	
 deskperf.dll	system32	comp:shell/cpls/deskperf/winnt	comp:shell/cpls/deskperf/winnt	
 desktop.ini	Fonts	comp:shell/osshell/fontfldr/fontext/src	comp:shell/osshell/fontfldr/fontext/src	
-devcon.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+devcon.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 devcon32.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
 devenum.dll	system32	comp:multimedia/dshow/filterus/pnp/devenum	comp:multimedia/dshow/filterus/pnp/devenum	
 devmgmt.msc	system32	cd	cd	
@@ -1884,7 +1884,7 @@ devmgr.hlp	Help	cd	cd
 devxprop.inf	inf	cd	cd	
 dfrg.inf	inf	cd	cd	
 dfrg.msc	system32	comp:base/fs/utils/dfrg/dfrgres	comp:base/fs/utils/dfrg/dfrgres	
-dfrg.reg	source	gap:not in the lists of this platform	comp:base/fs/utils/dfrg/dfrgfat	
+dfrg.reg	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dfrgfat.exe	system32	comp:base/fs/utils/dfrg/dfrgfat	comp:base/fs/utils/dfrg/dfrgfat	
 dfrgntfs.exe	system32	comp:base/fs/utils/dfrg/dfrgntfs	comp:base/fs/utils/dfrg/dfrgntfs	
 dfrgres.dll	system32	comp:base/fs/utils/dfrg/dfrgres	comp:base/fs/utils/dfrg/dfrgres	
@@ -1902,9 +1902,9 @@ dgnet.dll	system32	comp:net/diagnostics/wmi/dll	comp:net/diagnostics/wmi/dll
 dgnet.mof	system32\wbem	comp:net/diagnostics/wmi/dgnet	comp:net/diagnostics/wmi/dgnet	
 dgsetup.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by dwup.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by dwup.inf)	
 dhcp.mib	source	cd	cd	
-dhcpc.exe	source	gap:not in the lists of this platform	comp:net/dhcp/client/nt	
-dhcpcli.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
-dhcpcmd.exe	source	gap:not in the lists of this platform	comp:net/dhcp/server/client	
+dhcpc.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dhcpcli.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dhcpcmd.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dhcpcsvc.dll	system32	comp:net/dhcp/client/nt	comp:net/dhcp/client/nt	
 dhcpctrs.h	source	comp:base/screg/winreg/perfdlls/perfctrs	comp:base/screg/winreg/perfdlls/perfctrs	
 dhcpctrs.ini	source	comp:base/screg/winreg/perfdlls/perfctrs	comp:base/screg/winreg/perfdlls/perfctrs	
@@ -1950,9 +1950,9 @@ dinosaur.ani	source	cd	cd
 dinput.dll	system32	comp:multimedia/directx/dinput/dx7/dll/daytona	comp:multimedia/directx/dinput/dx7/dll/daytona	
 dinput8.dll	system32	comp:multimedia/directx/dinput/dx8/dll/daytona	comp:multimedia/directx/dinput/dx8/dll/daytona	
 directdb.dll	source	gap:source not in the list: xp:inetcore/outlookexpress/directdb/build (installed by msoe50.inf)	gap:source not in the list: xp:inetcore/outlookexpress/directdb/build (installed by msoe50.inf)	
-directui.dll	source	gap:not in the lists of this platform	comp:windows/advcore/directui/new/dll	
+directui.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dirtbike.bmp	source	cd	cd	
-disctest.exe	source	gap:not in the lists of this platform	comp:net/rras/ip/rtrmgr	
+disctest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 disk.inf	inf	cd	cd	
 disk.sys	system32\drivers	comp:drivers/storage/disk	comp:drivers/storage/disk	
 diskcomp.com	system32	comp:base/fs/utils/diskcomp/usa	comp:base/fs/utils/diskcomp/usa	
@@ -1988,11 +1988,11 @@ dmintf.dll	system32	gap:no source in any tree (GAPS.md: no partitioning tool)	ga
 dmio.sys	system32\drivers	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmload.sys	system32\drivers	gap:no source in any tree (GAPS.md: no partitioning tool)	gap:no source in any tree (GAPS.md: no partitioning tool)	
 dmloader.dll	system32	comp:multimedia/directx/dmusic/dmloader/daytona	comp:multimedia/directx/dmusic/dmloader/daytona	
-dmo.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+dmo.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dmocx.dll	system32	comp:shell/osshell/snapins/devmgr/ocx	comp:shell/osshell/snapins/devmgr/ocx	
-dmoimpl.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-dmoreg.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-dmort.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+dmoimpl.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dmoreg.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dmort.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dmreg.inf	source	cd	cd	
 dmremote.exe	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	
 dmscript.dll	system32	comp:multimedia/directx/dmusic/dmscript/daytona	comp:multimedia/directx/dmusic/dmscript/daytona	
@@ -2011,7 +2011,7 @@ docprop.dll	system32	comp:shell/ext/docprop/winnt	comp:shell/ext/docprop/winnt
 docprop2.dll	system32	comp:shell/ext/docpropv3	comp:shell/ext/docpropv3	
 dog.bmp	source	cd	cd	
 dolev.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-dompol.msc	source	gap:not in the lists of this platform	comp:admin/snapin/wsecmgr	
+dompol.msc	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dos737.fon	Fonts	cd	cd	
 dos869.fon	Fonts	cd	cd	
 dosapp.fon	Fonts	cd	cd	
@@ -2078,7 +2078,7 @@ driver.cab	Driver Cache\arm	card	card
 drmclien.dll	system32	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 drmk.sys	system32\drivers	comp:drivers/wdm/audio/drm/krm/drmk	comp:? (image with no owner recorded)	
 drmkaud.sys	system32\drivers	comp:drivers/wdm/audio/drm/krm/drmkaud	comp:? (image with no owner recorded)	
-drmlist.txt	source	gap:not in the lists of this platform	comp:drivers/wdm/audio/drm/drmlist	
+drmlist.txt	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 drmstor.dll	system32	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 drmv2clt.dll	system32	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 drprov.dll	system32	comp:base/fs/rdr2/rdpdr/dll	comp:base/fs/rdr2/rdpdr/dll	
@@ -2096,16 +2096,16 @@ dsauth.dll	system32	gap:source not in the list: xp:net/dhcp/server/dhcpds (insta
 dsclient.hlp	Help	cd	cd	
 dsdmo.dll	system32	gap:unresolved	gap:unresolved	
 dsdmoprp.dll	system32	comp:multimedia/directx/dsound/dsdmoprp/daytona	comp:multimedia/directx/dsound/dsdmoprp/daytona	
-dsfilter.exe	source	gap:not in the lists of this platform	comp:shell/osshell/security/dssec/filter	
-dshow.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+dsfilter.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dshow.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dskquop.chm	Help	cd	cd	
 dskquota.dll	system32	comp:shell/osshell/dskquota/control	comp:shell/osshell/dskquota/control	
 dskquoui.dll	system32	comp:shell/osshell/dskquota/ui	comp:shell/osshell/dskquota/ui	
 dskquoui.hlp	Help	cd	cd	
-dslogevt.exe	source	gap:not in the lists of this platform	comp:ds/ds/src/common/dsevent	
+dslogevt.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dsound.dll	system32	comp:multimedia/directx/dsound/dsound/daytona	comp:multimedia/directx/dsound/dsound/daytona	
 dsound3d.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-dsplay.exe	source	gap:not in the lists of this platform	comp:sdktools/dsplay	
+dsplay.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dsprop.dll	system32	comp:admin/display/proppage/shell/winnt	comp:admin/display/proppage/shell/winnt	
 dsprov.dll	source	comp:admin/wmi/wbem/providers/dsprovider/unicode	comp:admin/wmi/wbem/providers/dsprovider/unicode	
 dsprov.mfl	source	cd	cd	
@@ -2117,16 +2117,16 @@ dssec.dll	system32	comp:shell/osshell/security/dssec/winnt	comp:shell/osshell/se
 dssenh.dll	system32	gap:unresolved	gap:unresolved	
 dsuiext.dll	system32	comp:shell/ext/dsui/dsuiext/winnt	comp:shell/ext/dsui/dsuiext/winnt	
 dswave.dll	system32	comp:multimedia/directx/dmusic/dswave/daytona	comp:multimedia/directx/dmusic/dswave/daytona	
-dtcnt5.inf	source	gap:not in the lists of this platform	card	
+dtcnt5.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dtcntwks.inf	inf	cd	cd	
 duck.bmp	source	cd	cd	
-dumpdhcp.exe	source	gap:not in the lists of this platform	comp:net/dhcp/client/nt	
+dumpdhcp.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dumprep.exe	system32	comp:admin/pchealth/client/dumprep	comp:admin/pchealth/client/dumprep	
 duser.dll	system32	comp:windows/advcore/duser/engine/duser	comp:windows/advcore/duser/engine/duser	
-dv.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+dv.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dvd.inf	inf	cd	cd	
-dvdevcod.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-dvdmedia.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+dvdevcod.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+dvdmedia.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 dvdplay.exe	system32	gap:source not in the list: xp:multimedia/dshow/filters.ks/dvdplay (installed by defltwk.inf)	gap:source not in the list: xp:multimedia/dshow/filters.ks/dvdplay (installed by defltwk.inf)	
 dvusd.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
 dwil1033.dll	system32\1033	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
@@ -2143,12 +2143,12 @@ dxmasf.dll	system32	gap:out by decision: Windows Media Player and Movie Maker de
 dxmrtp.dll	system32	gap:source not in the list: xp:net/tapi/litesabr/filters/dxmrtp (installed by defltwk.inf)	gap:source not in the list: xp:net/tapi/litesabr/filters/dxmrtp (installed by defltwk.inf)	
 dxtmsft.dll	system32	gap:unresolved	gap:unresolved	
 dxtrans.dll	system32	gap:source not in the list: xp:inetcore/mshtml/src/dxt/core/dll (installed by defltwk.inf)	gap:source not in the list: xp:inetcore/mshtml/src/dxt/core/dll (installed by defltwk.inf)	
-dxva.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+dxva.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 e1.ini	source	cd	cd	
 e100bex.sys	system32\drivers	-	comp:? (image with no owner recorded)	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
 ecp2eres.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/ddk/samples/mini/mdw/ecp2eres/w2k	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/ddk/samples/mini/mdw/ecp2eres/w2k	
 edb500.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by dwup.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by dwup.inf)	
-edevdefs.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+edevdefs.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 edit.hlp	source	cd	cd	
 ee002__1.icm	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 ee004__1.icm	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -2195,9 +2195,9 @@ ee501__1.icm	source	gap:printer data: description data of the CD's inbox printer
 ee504__1.icm	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 ee508__1.icm	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 ee510__1.icm	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-eel.mof	source	gap:not in the lists of this platform	comp:admin/wmi/wbem/winmgmt/esscomp/eel	
-eelpolic.vbs	source	gap:not in the lists of this platform	comp:admin/wmi/wbem/winmgmt/esscomp/eel	
-eeltmpl.mof	source	gap:not in the lists of this platform	comp:admin/wmi/wbem/winmgmt/esscomp/eel	
+eel.mof	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+eelpolic.vbs	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+eeltmpl.mof	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ef3c6b10.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 ef3c6c10.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 ef3c6e10.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -2250,13 +2250,13 @@ ega80866.fon	Fonts	cd	cd
 ega80869.fon	Fonts	cd	cd	
 ega80woa.fon	Fonts	cd	cd	
 el90xnd5.sys	source	gap:cannot be attached: network adapters on PCI, ISA or PC Card (netel90a.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: network adapters on PCI, ISA or PC Card (netel90a.inf); no source in XP's or Server 2003's tree	
-elftest.exe	source	gap:not in the lists of this platform	comp:base/eventlog/test	
+elftest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 elmsmc.sys	system32\drivers	gap:cannot be attached: media changers (mchgr.inf); source xp:drivers/storage/mcd/drivers/elmsmc	gap:cannot be attached: media changers (mchgr.inf); source xp:drivers/storage/mcd/drivers/elmsmc	
-elogcons.mof	source	gap:not in the lists of this platform	comp:admin/wmi/wbem/winmgmt/esscomp/stdcons/wbemcons	
+elogcons.mof	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 els.chm	Help	cd	cd	
 els.dll	system32	comp:admin/snapin/eventlog/src	comp:admin/snapin/eventlog/src	
 els.hlp	Help	cd	cd	
-eltest.exe	source	gap:not in the lists of this platform	comp:base/eventlog/eltest	
+eltest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 encdec.dll	system32	gap:source not in the list: ws03:multimedia/dshow/filters/encdec/dll (installed by dwup.inf)	gap:source not in the list: ws03:multimedia/dshow/filters/encdec/dll (installed by dwup.inf)	
 encryptw.chm	Help	cd	cd	
 enum1394.inf	inf	cd	cd	
@@ -2753,7 +2753,7 @@ eputpi31.dxt	source	gap:printer data: a maker's driver file, an x86 binary of th
 eputpi37.dxt	source	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 eputpi41.dxt	source	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 epx1050p.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-errors.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+errors.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ersvc.dll	system32	comp:admin/pchealth/client/ersvc	comp:admin/pchealth/client/ersvc	
 es.dll	system32	comp:com/complus/es	comp:com/complus/es	
 es1370mp.sys	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (wdma_ens.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: sound cards and tuners on PCI or ISA (wdma_ens.inf); no source in XP's or Server 2003's tree	
@@ -2791,12 +2791,12 @@ eudcedit.chm	Help	cd	cd
 eudcedit.exe	system32	comp:shell/osshell/accesory/eudcedit/winnt	comp:shell/osshell/accesory/eudcedit/winnt	
 eudcedit.hlp	Help	cd	cd	
 eula.txt	system32	cd	cd	
-evcode.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+evcode.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 evcon.chm	Help	cd	cd	
 evcreate.exe	system32	comp:admin/cmdline/eventcreate	comp:admin/cmdline/eventcreate	
 eventcls.dll	system32	comp:drivers/storage/volsnap/vss/modules/event/src	comp:drivers/storage/volsnap/vss/modules/event/src	
 eventlog.dll	system32	comp:base/eventlog/server	comp:base/eventlog/server	
-eventquery.vbs	source	gap:not in the lists of this platform	card	
+eventquery.vbs	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 events.js	source	cd	cd	
 eventvwr.exe	system32	comp:admin/snapin/eventlog/exestub	comp:admin/snapin/eventlog/exestub	
 eventvwr.msc	system32	cd	cd	
@@ -2890,7 +2890,7 @@ fonts.chm	Help	cd	cd
 fonts.hlp	Help	cd	cd	
 fontsub.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 fontview.exe	system32	comp:shell/osshell/fontfldr/fontview	comp:shell/osshell/fontfldr/fontview	
-forcedos.exe	source	gap:not in the lists of this platform	comp:base/mvdm/vdmutils/forcedos/daytona	
+forcedos.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 format.com	system32	comp:base/fs/utils/format/usa	comp:base/fs/utils/format/usa	
 fp4.cat	source	cd	cd	
 fp40ext.cab	source	cd	cd	
@@ -2966,7 +2966,7 @@ fsutil.exe	system32	comp:base/fs/ntfs/fu	comp:base/fs/ntfs/fu
 ftdisk.sys	system32\drivers	comp:drivers/storage/newft	comp:drivers/storage/newft	
 ftlx041e.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by intl.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by intl.inf)	
 ftp.exe	system32	comp:net/tcpip/commands/ftp	comp:base/ntsetup/win95upg/tools/ftp	
-ftp.htt	source	gap:not in the lists of this platform	comp:shell/ext/ftp	
+ftp.htt	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ftp.mib	source	cd	cd	
 ftpctrs.h2	source	cd	cd	
 ftpctrs.ini	source	cd	cd	
@@ -3038,12 +3038,12 @@ gcsp12_3.ppd	source	gap:printer data: description data of the CD's inbox printer
 gcsp6_3.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 gdgl8001.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 gdi32.dll	system32	comp:windows/core/ntgdi/client/daytona	comp:windows/core/ntgdi/client/daytona	
-gend9318.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-gend9322.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+gend9318.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+gend9322.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 genibm9.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 genibm9w.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 genprint.inf	inf	cd	cd	
-genre.ini	source	gap:not in the lists of this platform	comp:multimedia/published/directx/dinput	
+genre.ini	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 genw.chm	Help	cd	cd	
 geo.nls	system32	cd	cd	
 georgia.ttf	Fonts	cd	cd	
@@ -3166,8 +3166,8 @@ hanja.lex	source	cd	cd
 hanjadic.dll	source	comp:windows/feime/kor/ime2k/hanjadic	comp:windows/feime/kor/ime2k/hanjadic	
 hardware.chm	Help	cd	cd	
 harrow.cur	source	cd	cd	
-hashtest.exe	source	gap:not in the lists of this platform	comp:sdktools/hashtest	
-hasupnp.inf	source	gap:not in the lists of this platform	comp:shell/ext/hnw/wizard/dll	
+hashtest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+hasupnp.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 hcappres.dll	source	comp:admin/pchealth/helpctr/locres	comp:admin/pchealth/helpctr/locres	
 hccoin.dll	system32	-	comp:? (image with no owner recorded)	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
 hcross.cur	source	cd	cd	
@@ -3222,10 +3222,10 @@ hnesw.cur	source	cd	cd
 hnetcfg.dll	system32	comp:net/homenet/config/dll	comp:net/homenet/config/dll	
 hnetcfg.mof	system32\wbem	comp:net/homenet/config/mof	comp:net/homenet/config/mof	
 hnetwiz.dll	system32	comp:shell/ext/hnw/wizard/dll	comp:shell/ext/hnw/wizard/dll	
-hnetwiz_selfreg.inf	source	gap:not in the lists of this platform	comp:shell/ext/hnw/wizard/dll	
+hnetwiz_selfreg.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 hnodrop.cur	source	cd	cd	
 hns.cur	source	cd	cd	
-hnw.sed	source	gap:not in the lists of this platform	comp:shell/ext/hnw/wizard/dll	
+hnw.sed	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 hnwse.cur	source	cd	cd	
 home.jpg	source	cd	cd	
 home_ss.dll	Resources\Themes\Luna\Shell\Homestead	comp:shell/themes/themedir/shellstyle/homestead	comp:shell/themes/themedir/shellstyle/homestead	
@@ -3256,12 +3256,12 @@ hp1600bg.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/nt
 hp1600bp.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
 hp1600c.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 hp1600c1.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-hp1600cn.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-hp1600cp.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+hp1600cn.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+hp1600cp.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 hp1600d.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
 hp1600g.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
-hp1600mn.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-hp1600mp.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+hp1600mn.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+hp1600mp.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 hp1600nd.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
 hp1600ng.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
 hp1600np.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
@@ -3365,7 +3365,7 @@ hpclj5.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgd
 hpclj5.ini	source	cd	cd	
 hpclj5d.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 hpclj5md.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-hpclj5mn.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+hpclj5mn.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 hpclj5ui.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
 hpclj5v2.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 hpcljbd.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/ntgdi/icm/mscms/winnt	
@@ -3698,7 +3698,7 @@ ia3002.ini	source	cd	cd
 ia3002_1.png	source	cd	cd	
 ia3002_2.png	source	cd	cd	
 ias.mdb	system32\ias	cd	cd	
-ias.msc	source	gap:not in the lists of this platform	comp:net/ias/services/dll_bld	
+ias.msc	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 iasacct.dll	system32	comp:net/ias/providers/accounting	comp:net/ias/providers/accounting	
 iasads.dll	system32	comp:net/ias/sdo/datastore2/adsi	comp:net/ias/sdo/datastore2/adsi	
 iashlpr.dll	system32	comp:net/ias/rasserver	comp:net/ias/rasserver	
@@ -3706,7 +3706,7 @@ iasnap.dll	system32	comp:net/ias/providers/nap/dll	comp:net/ias/providers/nap/dl
 iasnt4.cat	source	comp:net/ias/services/dll_bld	comp:net/ias/services/dll_bld	
 iaspolcy.dll	system32	comp:net/ias/policy/dll_bld	comp:net/ias/policy/dll_bld	
 iasrad.dll	system32	comp:net/ias/protocol/radius	comp:net/ias/protocol/radius	
-iasrecst.dll	system32	comp:net/ias/iasjet/dll	comp:net/ias/iasjet/dll	
+iasrecst.dll	system32	comp:net/ias/iasjet/dll	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 iassam.dll	system32	comp:net/ias/providers/ntuser/dll	comp:net/ias/providers/ntuser/dll	
 iassdo.dll	system32	comp:net/ias/sdo/sdoias	comp:net/ias/sdo/sdoias	
 iassvcs.dll	system32	comp:net/ias/services/dll_bld	comp:net/ias/services/dll_bld	
@@ -3875,7 +3875,7 @@ iissuba.dll	system32	comp:inetsrv/iis/svcs/iissuba	comp:inetsrv/iis/svcs/iissuba
 iissync.exe	source	comp:inetsrv/iis/svcs/wp/cmdsync	comp:inetsrv/iis/svcs/wp/cmdsync	
 iisui.dll	source	comp:inetsrv/iis/admin/common	comp:inetsrv/iis/admin/common	
 iiswmmc.chm	Help	cd	cd	
-il21dec.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+il21dec.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 imaadp32.acm	system32	comp:multimedia/media/msacm/imaadpcm	comp:multimedia/media/msacm/imaadpcm	
 imagehlp.dll	system32	comp:sdktools/debuggers/imagehlp/imagehlp	comp:sdktools/debuggers/imagehlp/imagehlp	
 imapi.exe	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
@@ -3963,10 +3963,10 @@ input.dll	system32	comp:windows/advcore/ctf/inputdll	comp:windows/advcore/ctf/in
 input.hlp	Help	cd	cd	
 input.inf	inf	cd	cd	
 inseng.dll	system32	comp:inetcore/setup/active/inseng	comp:inetcore/setup/active/inseng	
-install.bat	source	gap:not in the lists of this platform	comp:base/fs/utils/dfrg/dfrgfat	
+install.bat	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 install.ins	source	cd	cd	
 instcat.sql	system32	cd	cd	
-instntds.exe	source	gap:not in the lists of this platform	comp:ds/ds/src/util/ntdsetup	
+instntds.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 intelide.sys	system32\drivers	gap:cannot be attached: IDE controllers (mshdc.inf); source xp:drivers/storage/ide/miniport/intel	gap:cannot be attached: IDE controllers (mshdc.inf); source xp:drivers/storage/ide/miniport/intel	
 intellim.chm	Help	cd	cd	
 intl.cpl	system32	comp:shell/osshell/cpls/intl	comp:shell/osshell/cpls/intl	
@@ -4055,7 +4055,7 @@ isconw.chm	Help	cd	cd
 isign32.dll	source	gap:out by decision: Internet Connection Wizard not built (owner, GUI setup components)	gap:out by decision: Internet Connection Wizard not built (owner, GUI setup components)	
 isignup.exe	source	gap:out by decision: Internet Connection Wizard not built (owner, GUI setup components)	gap:out by decision: Internet Connection Wizard not built (owner, GUI setup components)	
 ism.dll	source	gap:source not in the list: xp:inetsrv/iis/ui/itools/htmla (installed by iis.inf)	gap:source not in the list: xp:inetsrv/iis/ui/itools/htmla (installed by iis.inf)	
-ismtest.exe	source	gap:not in the lists of this platform	comp:ds/ds/src/ism/client	
+ismtest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 isw.chm	Help	cd	cd	
 itircl.dll	system32	comp:enduser/stuff/itircl/wrdwheel/local	comp:enduser/stuff/itircl/wrdwheel/local	
 itss.dll	system32	comp:enduser/stuff/itss	comp:enduser/stuff/itss	
@@ -4146,7 +4146,7 @@ kbdhe.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhe/daytona	comp:wind
 kbdhe220.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhe220/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdhe220/daytona	
 kbdhe319.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhe319/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdhe319/daytona	
 kbdheb.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdheb/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdheb/daytona	
-kbdhebx.dll	source	gap:not in the lists of this platform	comp:windows/core/ntuser/kbd/all_kbds/kbdhebx/daytona	
+kbdhebx.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 kbdhela2.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhela2/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdhela2/daytona	
 kbdhela3.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhela3/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdhela3/daytona	
 kbdhept.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhept/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdhept/daytona	
@@ -4155,15 +4155,15 @@ kbdhu.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhu/daytona	comp:wind
 kbdhu1.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdhu1/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdhu1/daytona	
 kbdibm02.dll	system32	comp:windows/core/ntuser/kbd/fe_kbds/jpn/ibm02/daytona	comp:windows/core/ntuser/kbd/fe_kbds/jpn/ibm02/daytona	
 kbdic.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdic/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdic/daytona	
-kbdinasa.dll	source	gap:not in the lists of this platform	comp:windows/core/ntuser/kbd/all_kbds/kbdinasa/daytona	
-kbdinben.dll	source	gap:not in the lists of this platform	comp:windows/core/ntuser/kbd/all_kbds/kbdinben/daytona	
+kbdinasa.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+kbdinben.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 kbdindev.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdindev/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdindev/daytona	
 kbdinguj.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdinguj/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdinguj/daytona	
 kbdinhin.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdinhin/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdinhin/daytona	
 kbdinkan.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdinkan/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdinkan/daytona	
-kbdinmal.dll	source	gap:not in the lists of this platform	comp:windows/core/ntuser/kbd/all_kbds/kbdinmal/daytona	
+kbdinmal.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 kbdinmar.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdinmar/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdinmar/daytona	
-kbdinori.dll	source	gap:not in the lists of this platform	comp:windows/core/ntuser/kbd/all_kbds/kbdinori/daytona	
+kbdinori.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 kbdinpun.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdinpun/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdinpun/daytona	
 kbdintam.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdintam/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdintam/daytona	
 kbdintel.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdintel/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdintel/daytona	
@@ -4213,7 +4213,7 @@ kbdtuq.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdtuq/daytona	comp:wi
 kbduk.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbduk/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbduk/daytona	
 kbdur.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdur/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdur/daytona	
 kbdurdu.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdurdu/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdurdu/daytona	
-kbdurs.dll	source	gap:not in the lists of this platform	comp:windows/core/ntuser/kbd/all_kbds/kbdurs/daytona	
+kbdurs.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 kbdus.dll	system32	comp:windows/core/ntuser/kbd/kbdus/daytona	comp:windows/core/ntuser/kbd/kbdus/daytona	
 kbdusa.dll	source	comp:windows/core/ntuser/kbd/all_kbds/kbdusa/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdusa/daytona	
 kbdusl.dll	system32	comp:windows/core/ntuser/kbd/all_kbds/kbdusl/daytona	comp:windows/core/ntuser/kbd/all_kbds/kbdusl/daytona	
@@ -4305,7 +4305,7 @@ ksfilter.inf	inf	cd	cd
 ksproxy.ax	source	comp:multimedia/dshow/filters.ks/ksproxy	comp:? (image with no owner recorded)	
 kstvtune.ax	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); no source in XP's or Server 2003's tree	
 ksuser.dll	source	comp:multimedia/dshow/filters.ks/ksuser	comp:multimedia/dshow/filters.ks/ksuser	
-ksuuids.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+ksuuids.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 kswdmcap.ax	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); no source in XP's or Server 2003's tree	
 ksxbar.ax	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); no source in XP's or Server 2003's tree	
 ky1000a.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -4380,7 +4380,7 @@ lappstrt.cur	source	cd	cd
 laprxy.dll	system32	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 larrow.cur	source	cd	cd	
 latha.ttf	Fonts	cd	cd	
-launchserv.exe	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/launcher/server	
+launchserv.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 layout.inf	inf	cd	cd	
 lcphrase.tbl	source	cd	cd	
 lcptr.tbl	source	cd	cd	
@@ -4732,7 +4732,7 @@ mdac.inf	inf	cd	cd
 mdacrdme.htm	source	cd	cd	
 mdgndis5.sys	source	gap:cannot be attached: network adapters on PCI, ISA or PC Card (netmadge.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: network adapters on PCI, ISA or PC Card (netmadge.inf); no source in XP's or Server 2003's tree	
 mdhcp.dll	system32	comp:net/tapi/skywalker/mdhcp	comp:net/tapi/skywalker/mdhcp	
-mdhcptst.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+mdhcptst.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mdlib.wmv	source	cd	cd	
 mdm3com.inf	inf	cd	cd	
 mdm5674a.inf	inf	cd	cd	
@@ -4895,7 +4895,7 @@ mdmzyxel.inf	inf	cd	cd
 mdmzyxlg.inf	inf	cd	cd	
 mdsync.dll	source	comp:inetsrv/iis/svcs/wp/sync	comp:inetsrv/iis/svcs/wp/sync	
 mdwmdmsp.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-mediaerr.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+mediaerr.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 memcard.inf	inf	cd	cd	
 memcard.sys	source	gap:cannot be attached: PC Card memory (memcard.inf); source xp:base/busdrv/pccard/memcard	gap:cannot be attached: PC Card memory (memcard.inf); source xp:base/busdrv/pccard/memcard	
 memgrp.dll	source	gap:no source: a maker's driver of class image (kdkscan.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (kdkscan.inf), an x86 binary of the CD	
@@ -4922,14 +4922,14 @@ mib.bin	system32	cd	cd
 mib_ii.mib	source	cd	cd	
 micross.ttf	Fonts	cd	cd	
 midimap.dll	system32	comp:multimedia/media/midimap	comp:multimedia/media/midimap	
-migip.dun	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+migip.dun	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 miglibnt.dll	system32	gap:unresolved	gap:unresolved	
-migrate.isp	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
-migrate.obe	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+migrate.isp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+migrate.obe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 migregdb.exe	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by comntwks.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by comntwks.inf)	
-migx25a.dun	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
-migx25b.dun	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
-migx25c.dun	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+migx25a.dun	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+migx25b.dun	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+migx25c.dun	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mimefilt.dll	system32	gap:unresolved	gap:unresolved	
 mimpw121.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 mimpw201.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -4970,21 +4970,21 @@ mmdriver.inf	system32	cd	cd
 mmdrv.dll	system32	comp:multimedia/media/mmdrv	comp:multimedia/media/mmdrv	
 mmfutil.dll	source	comp:admin/wmi/wbem/shell/atlui/mmfutil	comp:admin/wmi/wbem/shell/atlui/mmfutil	
 mmopt.inf	inf	cd	cd	
-mmstream.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+mmstream.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mmsys.cpl	system32	comp:shell/osshell/control/mmsys	comp:shell/osshell/control/mmsys	
-mmsys.dll	source	gap:not in the lists of this platform	comp:shell/osshell/control/mmsys_5.1/src	
+mmsys.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mmtask.tsk	source	cd	cd	
 mmutilse.dll	system32	comp:multimedia/danim/src/daxctl/util	comp:multimedia/danim/src/daxctl/util	
 mn350620.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/mn350620	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/mn350620	
 mncolpwp.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 mndi350.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 mndi620.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-mnebug15.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-mnebug18.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-mnebug21.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-mnp22g15.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-mnp22g18.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
-mnp22g21.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+mnebug15.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+mnebug18.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+mnebug21.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+mnp22g15.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+mnp22g18.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+mnp22g21.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mnpp1100.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 mnpp4100.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 mnpwp12.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -5046,11 +5046,11 @@ move_rm.cur	source	cd	cd
 moviemk.chm	source	cd	cd	
 moviemk.exe	source	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 moviemk.inf	inf	cd	cd	
-mpconfig.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+mpconfig.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mpconw.chm	Help	cd	cd	
 mpe.inf	inf	cd	cd	
 mpe.sys	system32\drivers	gap:cannot be attached: sound cards and tuners on PCI or ISA (mpe.inf); source xp:drivers/wdm/bda/mpe	gap:cannot be attached: sound cards and tuners on PCI or ISA (mpe.inf); source xp:drivers/wdm/bda/mpe	
-mpegtype.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+mpegtype.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mpg2splt.ax	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 mpg4dmod.dll	system32	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 mpg4ds32.ax	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
@@ -5227,7 +5227,7 @@ ms8_8.png	source	cd	cd
 ms8_9.png	source	cd	cd	
 ms8_g.ini	source	cd	cd	
 msaatext.dll	system32	comp:windows/oleacc/msaatext	comp:windows/oleacc/msaatext	
-msacm.sym	source	gap:not in the lists of this platform	comp:multimedia/media/msacm/msacm	
+msacm.sym	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msacm32.dll	system32	comp:multimedia/media/msacm/msacm	comp:multimedia/media/msacm/msacm	
 msacm32.drv	system32	comp:multimedia/media/msacm/msacmmap	comp:multimedia/media/msacm/msacmmap	
 msadce.dll	source	gap:out by decision: MDAC, Jet and ODBC deferred (owner, 2026-11-18)	gap:out by decision: MDAC, Jet and ODBC deferred (owner, 2026-11-18)	
@@ -5265,7 +5265,7 @@ msconfig.exe	source	comp:admin/pchealth/sysinfo/msconfig/exe	comp:admin/pchealth
 mscpqpa1.inf	inf	cd	cd	
 mscpx32r.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 mscpxl32.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	
-msctf.chm	source	gap:not in the lists of this platform	comp:windows/advcore/ctf/uim	
+msctf.chm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msctf.dll	system32	comp:windows/advcore/ctf/uim	comp:windows/advcore/ctf/uim	
 msctfime.ime	system32	comp:windows/advcore/ctf/msctfime	comp:windows/advcore/ctf/msctfime	
 msctfp.dll	system32	comp:windows/advcore/ctf/msuimp	comp:windows/advcore/ctf/msuimp	
@@ -5362,11 +5362,11 @@ mshtmler.dll	system32	comp:inetcore/mshtml/src/editres	comp:inetcore/mshtml/src/
 msi.dll	system32	comp:admin/darwin/src/msi/unicode	comp:admin/darwin/src/msi/unicode	
 msi.mfl	source	cd	cd	
 msi.mof	source	cd	cd	
-msiauto.dll	source	gap:not in the lists of this platform	comp:admin/darwin/src/auto/unicode	
+msiauto.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msicw.isp	source	cd	cd	
-msident.chm	source	gap:not in the lists of this platform	comp:shell/ext/msident/dll	
+msident.chm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msident.dll	system32	comp:shell/ext/msident/dll	comp:shell/ext/msident/dll	
-msident.hlp	source	gap:not in the lists of this platform	comp:shell/ext/msident/dll	
+msident.hlp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msidle.dll	system32	comp:shell/ext/msidle	comp:shell/ext/msidle	
 msidntld.dll	system32	comp:shell/ext/msident/resdll	comp:shell/ext/msident/resdll	
 msieftp.dll	system32	comp:shell/ext/ftp	comp:shell/ext/ftp	
@@ -5379,10 +5379,10 @@ msimsg.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds 
 msimtf.dll	system32	comp:windows/advcore/ctf/aimm1.2/aimmwrap	comp:windows/advcore/ctf/aimm1.2/aimmwrap	
 msinfo.dll	source	comp:admin/pchealth/sysinfo/control	comp:admin/pchealth/sysinfo/control	
 msinfo32.chm	Help	cd	cd	
-msinfo32.dll	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/msinfo/snapin	
+msinfo32.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msinfo32.exe	source	comp:enduser/troubleshoot/msinfo/stubexe	comp:enduser/troubleshoot/msinfo/stubexe	
 msinfo32.inf	inf	cd	cd	
-msinfo32.msc	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/msinfo/snapin	
+msinfo32.msc	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msipbtp.mib	source	cd	cd	
 msiprip2.mib	source	cd	cd	
 msiprov.dll	source	comp:admin/wmi/wbem/providers/msiprovider/dll	comp:admin/wmi/wbem/providers/msiprovider/dll	
@@ -5407,7 +5407,7 @@ msmouse.inf	inf	cd	cd
 msmpu401.sys	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (wdma_azt.inf); source xp:drivers/ddk/wdmaudio/mpu401	gap:cannot be attached: sound cards and tuners on PCI or ISA (wdma_azt.inf); source xp:drivers/ddk/wdmaudio/mpu401	
 msmqconw.chm	Help	cd	cd	
 msmqocm.dll	system32\Setup	gap:source not in the list: xp:inetsrv/msmq/src/setup/msmqocm (installed by minioc.inf)	gap:source not in the list: xp:inetsrv/msmq/src/setup/msmqocm (installed by minioc.inf)	
-msmqocm.inf	source	gap:not in the lists of this platform	card	
+msmqocm.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msmqocmw.inf	inf	cd	cd	
 msmqw.chm	Help	cd	cd	
 msmscsi.inf	inf	cd	cd	
@@ -5416,8 +5416,8 @@ msn.isp	source	cd	cd
 msnetobj.dll	system32	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 msnike.inf	inf	cd	cd	
 msnsspc.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-msobdl.dll	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/msobdl	
-msobe.isp	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+msobdl.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+msobe.isp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msobjs.dll	system32	comp:base/seaudit/msobjs	comp:base/seaudit/msobjs	
 msoe.chm	source	cd	cd	
 msoe.dll	source	gap:source not in the list: xp:inetcore/outlookexpress/mailnews/build (installed by msoe50.inf)	gap:source not in the list: xp:inetcore/outlookexpress/mailnews/build (installed by msoe50.inf)	
@@ -5428,7 +5428,7 @@ msoeacct.dll	source	gap:source not in the list: xp:inetcore/outlookexpress/msoea
 msoeacct.hlp	source	cd	cd	
 msoeres.dll	source	gap:source not in the list: xp:inetcore/outlookexpress/msoeres (installed by msoe50.inf)	gap:source not in the list: xp:inetcore/outlookexpress/msoeres (installed by msoe50.inf)	
 msoert2.dll	source	gap:source not in the list: xp:inetcore/outlookexpress/msoert (installed by wab50.inf)	gap:source not in the list: xp:inetcore/outlookexpress/msoert (installed by wab50.inf)	
-msoobe.exe	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/msoobe	
+msoobe.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msorc32r.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 msorcl32.chm	Help	cd	cd	
 msorcl32.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
@@ -5474,7 +5474,7 @@ msswchx.exe	system32	comp:shell/osshell/accessib/osk/msswch/msswchx	comp:shell/o
 mstape.inf	inf	cd	cd	
 mstape.sys	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (mstape.inf); source xp:drivers/wdm/capture/mini/mstape	gap:cannot be attached: sound cards and tuners on PCI or ISA (mstape.inf); source xp:drivers/wdm/capture/mini/mstape	
 mstask.dll	source	comp:admin/services/sched/client/daytona	comp:admin/services/sched/client/daytona	
-mstask.exe	source	gap:not in the lists of this platform	comp:admin/services/sched/service/daytona/exe	
+mstask.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mstask.hlp	Help	cd	cd	
 mstask.inf	inf	cd	cd	
 mstask.ini	source	comp:admin/services/sched/setup/daytona	comp:admin/services/sched/setup/daytona	
@@ -5508,7 +5508,7 @@ mswrd832.cnv	source	cd	cd
 mswsock.dll	system32	comp:net/sockets/winsock2/mswsock/mswsock	comp:net/sockets/winsock2/mswsock/mswsock	
 mswstr10.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	
 msxactps.dll	source	gap:out by decision: MDAC, Jet and ODBC deferred (owner, 2026-11-18)	gap:out by decision: MDAC, Jet and ODBC deferred (owner, 2026-11-18)	
-msxml.dll	system32	comp:inetcore/xml/xml/dll	wine:dlls/msxml (not in MODULES)	
+msxml.dll	system32	comp:inetcore/xml/xml/dll	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 msxml2.dll	system32	wine:dlls/msxml2	wine:dlls/msxml2	
 msxml2r.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 msxml3.dll	system32	wine:dlls/msxml3	wine:dlls/msxml3	
@@ -5588,8 +5588,8 @@ music.wma	source	cd	cd
 mvboli.ttf	Fonts	cd	cd	
 mycomput.dll	system32	comp:admin/snapin/mycomput	comp:admin/snapin/mycomput	
 mydocs.dll	system32	comp:shell/ext/mydocs2/winnt	comp:shell/ext/mydocs2/winnt	
-myfault.exe	source	gap:not in the lists of this platform	comp:sdktools/myfault	
-myfault.sys	source	gap:not in the lists of this platform	comp:sdktools/myfault/driver	
+myfault.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+myfault.sys	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 mymusic.inf	inf	cd	cd	
 mzimeja.ime	source	comp:? (image with no owner recorded)	comp:? (image with no owner recorded)	
 mzimeja.txt	source	card	card	
@@ -5750,7 +5750,7 @@ netnm.inf	inf	cd	cd
 netoc.dll	system32\Setup	comp:net/config/netoc	comp:net/config/netoc	
 netoc.inf	inf	cd	cd	
 netplwiz.dll	system32	comp:shell/ext/netplwiz/winnt	comp:shell/ext/netplwiz/winnt	
-netplwiz_selfreg.inf	source	gap:not in the lists of this platform	comp:shell/ext/netplwiz/winnt	
+netplwiz_selfreg.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 netpsa.inf	inf	cd	cd	
 netpschd.inf	inf	cd	cd	
 netrap.dll	system32	comp:ds/netapi/rap	comp:ds/netapi/rap	
@@ -5771,7 +5771,7 @@ nettun.inf	inf	cd	cd
 netui0.dll	system32	comp:admin/netui/common/src/dll3/dll0	comp:admin/netui/common/src/dll3/dll0	
 netui1.dll	system32	comp:admin/netui/common/src/dll3/dll1	comp:admin/netui/common/src/dll3/dll1	
 netui2.dll	system32	comp:admin/netui/common/src/dll3/dll2	comp:admin/netui/common/src/dll3/dll2	
-netus.hlp	source	gap:not in the lists of this platform	comp:ds/netapi/netcmd/help	
+netus.hlp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 networks	system32\drivers\etc	cd	cd	
 netwzc.inf	inf	cd	cd	
 newdev.dll	system32	comp:base/pnp/newdev	comp:base/pnp/newdev	
@@ -5823,7 +5823,7 @@ notepad.exe	system32	comp:shell/osshell/accesory/notepad	comp:shell/osshell/acce
 notepad.hlp	Help	cd	cd	
 notiflag.exe	source	comp:admin/pchealth/helpctr/pss/notiflag	comp:admin/pchealth/helpctr/pss/notiflag	
 notify.wav	Media	cd	cd	
-noupnp.inf	source	gap:not in the lists of this platform	comp:shell/ext/hnw/wizard/dll	
+noupnp.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 npdrmv2.dll	source	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	gap:out by decision: Windows Media Player and Movie Maker deferred (owner, 2026-11-18)	
 npdrmv2.zip	source	cd	cd	
 npfs.sys	system32\drivers	comp:base/fs/npfs/mp	comp:base/fs/npfs/mp	
@@ -5875,12 +5875,12 @@ ntchowto.chm	Help	cd	cd
 ntcmdsw.chm	Help	cd	cd	
 ntdll.dll	system32	comp:base/ntdll/daytona	comp:base/ntdll/daytona	
 ntdsapi.dll	system32	comp:ds/ds/src/ntdsapi/winnt	comp:ds/ds/src/ntdsapi/winnt	
-ntdsatq.dll	source	gap:not in the lists of this platform	comp:ds/ds/src/common/atq	
+ntdsatq.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ntdsbcli.dll	system32	comp:ds/ds/src/jetback/jetbcli	comp:ds/ds/src/jetback/jetbcli	
-ntdsbsrv.dll	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
-ntdsctr.h	source	gap:not in the lists of this platform	comp:ds/ds/src/ntdsa/dll	
-ntdsetup.dll	source	gap:not in the lists of this platform	comp:ds/ds/src/util/ntdsetup	
-ntdskcc.dll	source	gap:not in the lists of this platform	comp:ds/ds/src/kcc/dll	
+ntdsbsrv.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+ntdsctr.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+ntdsetup.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+ntdskcc.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ntevt.dll	source	comp:admin/wmi/wbem/providers/nteventprovider/dll	comp:admin/wmi/wbem/providers/nteventprovider/dll	
 ntevt.mfl	source	cd	cd	
 ntevt.mof	source	cd	cd	
@@ -5905,7 +5905,7 @@ ntoskrnl.exe	source	card	card
 ntprint.cat	source	cd	cd	
 ntprint.dll	system32	comp:printscan/print/spooler/splsetup/base	comp:printscan/print/spooler/splsetup/base	
 ntprint.inf	inf	cd	cd	
-ntscic22.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+ntscic22.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ntsd.exe	system32	gap:unresolved	gap:unresolved	
 ntsdexts.dll	system32	comp:base/tools/ntsdexts	comp:base/tools/ntsdexts	
 ntshared.chm	Help	cd	cd	
@@ -5915,8 +5915,8 @@ null.sys	system32\drivers	comp:drivers/filters/null	comp:drivers/filters/null
 nuskin.wmv	source	cd	cd	
 nusrmgr.cpl	system32	comp:shell/cpls/nusrmgr	comp:shell/cpls/nusrmgr	
 nusrmgrw.chm	Help	cd	cd	
-nwdoc.hlp	source	gap:not in the lists of this platform	cd	
-nwdocw.chm	source	gap:not in the lists of this platform	cd	
+nwdoc.hlp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+nwdocw.chm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 nwlnkflt.sys	system32\drivers	comp:net/nwlink/flt	comp:net/nwlink/flt	
 nwlnkfwd.sys	system32\drivers	comp:net/nwlink/fwd	comp:net/nwlink/fwd	
 o9230s20.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -5930,7 +5930,7 @@ o9260s20.ppd	source	gap:printer data: description data of the CD's inbox printer
 o9260s40.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 o9260ss.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 oakley.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-obeip.dun	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+obeip.dun	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 objsel.dll	system32	comp:admin/select/src	comp:admin/select/src	
 objsel.hlp	Help	comp:admin/select/src	comp:admin/select/src	
 oc3145_2.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -5953,7 +5953,7 @@ oc9230_2.ppd	source	gap:printer data: description data of the CD's inbox printer
 oc9245_2.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 oc9260_2.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 occache.dll	system32	comp:shell/ext/occache/dll	comp:shell/ext/occache/dll	
-occachlc.dll	source	gap:not in the lists of this platform	comp:shell/ext/occache/resdll	
+occachlc.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ocdps400.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 oce.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/oce	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/oce	
 oce4900p.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -6247,12 +6247,12 @@ olpg408.gpd	source	gap:printer data: description data of the CD's inbox printers
 oltr7706.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 omc.chm	Help	cd	cd	
 onestop.mid	Media	cd	cd	
-oobeinfo.ini	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+oobeinfo.ini	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 opengl32.dll	system32	comp:multimedia/opengl/client	comp:multimedia/opengl/client	
 opl3sax.sys	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (wdma_ymh.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: sound cards and tuners on PCI or ISA (wdma_ymh.inf); no source in XP's or Server 2003's tree	
 opnfiles.exe	system32	comp:base/fs/utils/openfiles	comp:base/fs/utils/openfiles	
 oprghdlr.sys	system32\drivers	gap:source not in the list: xp:base/busdrv/acpi/oprghdlr	gap:source not in the list: xp:base/busdrv/acpi/oprghdlr	
-optapi.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+optapi.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 opteures.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/opteures	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/opteures	
 optik.wmz	source	cd	cd	
 optional.inf	inf	cd	cd	
@@ -6302,7 +6302,7 @@ padrs412.dll	source	comp:windows/feime/kor/ime2k/fecommon/padrs	comp:windows/fei
 page1.asp	Web\printers	comp:printscan/print/spooler/inetsrv	comp:printscan/print/spooler/inetsrv	
 pagecnt.dll	source	comp:inetsrv/iis/svcs/cmp/aspcmp/pagecnt	comp:inetsrv/iis/svcs/cmp/aspcmp/pagecnt	
 pagefile.vbs	system32	cd	cd	
-pagefileconfig.vbs	source	gap:not in the lists of this platform	card	
+pagefileconfig.vbs	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 pakx1081.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 pakx1121.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 pakx1123.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -6341,7 +6341,7 @@ pap54001.ppd	source	gap:printer data: description data of the CD's inbox printer
 pap54101.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 parport.sys	system32\drivers	comp:drivers/parallel/parport2	comp:drivers/parallel/parport2	
 partmgr.sys	system32\drivers	comp:drivers/storage/partmgr	comp:drivers/storage/partmgr	
-parvdm.sys	source	gap:not in the lists of this platform	comp:drivers/parallel/parvdm	
+parvdm.sys	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 passwrdw.chm	Help	cd	cd	
 pathping.exe	system32	comp:net/tcpip/commands/pathping	comp:net/tcpip/commands/pathping	
 pautoenr.dll	system32	comp:ds/win32/ntcrypto/autoenrl/pautoenr	comp:ds/win32/ntcrypto/autoenrl/pautoenr	
@@ -6368,7 +6368,7 @@ pcmcia.sys	system32\drivers	comp:base/busdrv/pccard/pcmcibus	comp:base/busdrv/pc
 pcnfgmin.h	source	cd	cd	
 pcnfgmin.ini	source	cd	cd	
 pdh.dll	system32	comp:sdktools/pdh/pdhdll	comp:sdktools/pdh/pdhdll	
-pdhdefs.txt	source	gap:not in the lists of this platform	comp:sdktools/pdh/pdhdll	
+pdhdefs.txt	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 peace.jpg	source	cd	cd	
 pen_i.cur	source	cd	cd	
 pen_il.cur	source	cd	cd	
@@ -6401,7 +6401,7 @@ perfnet.dll	system32	comp:base/screg/winreg/perfdlls/netsvcs	comp:base/screg/win
 perfos.dll	system32	comp:base/screg/winreg/perfdlls/os	comp:base/screg/winreg/perfdlls/os	
 perfproc.dll	system32	comp:base/screg/winreg/perfdlls/process	comp:base/screg/winreg/perfdlls/process	
 perfts.dll	system32	comp:termsrv/perfts	comp:termsrv/perfts	
-perfutil.h	source	gap:not in the lists of this platform	comp:net/qos/psched/pschdprf	
+perfutil.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 perfwci.h	system32	cd	cd	
 perfwci.ini	system32	cd	cd	
 perm2.inf	inf	cd	cd	
@@ -6432,11 +6432,11 @@ phon.ime	source	comp:windows/feime/cht/phon	comp:windows/feime/cht/phon
 phon.tbl	source	cd	cd	
 phoncode.tbl	source	cd	cd	
 phone.icw	source	cd	cd	
-phone.inf	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
-phone.obe	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+phone.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+phone.obe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 phone.ver	source	cd	cd	
 phonptr.tbl	source	cd	cd	
-photowiz.dll	source	gap:not in the lists of this platform	comp:printscan/ui/photowiz/winnt	
+photowiz.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 phowto.chm	Help	cd	cd	
 phvfwext.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it	gap:no source: nothing in XP's or Server 2003's tree builds it	
 piano.ani	source	cd	cd	
@@ -6502,7 +6502,7 @@ pixpvmt.exe	system32	-	comp:? (image with no owner recorded)	devices and guest f
 pixpxhci.inf	inf	-	port:drivers/inf/arm64/pixpxhci.inf	devices and guest features of virtual machines, which run the ARM64 port alone
 pjl.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 pjlmon.dll	system32	comp:printscan/print/spooler/monitors/pjlmon	comp:printscan/print/spooler/monitors/pjlmon	
-playlist.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+playlist.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 plotter.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/msplot/plotter	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/msplot/plotter	
 plotui.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/msplot/plotui	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/msplot/plotui	
 plotui.hlp	system32\spool\drivers\arm	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -6550,7 +6550,7 @@ prnqctl.vbs	system32	cd	cd
 pro.wmz	source	cd	cd	
 processr.sys	system32\drivers	gap:cannot be attached: x86 processors (cpu.inf); source xp:base/hals/processor/generic	gap:cannot be attached: x86 processors (cpu.inf); source xp:base/hals/processor/generic	
 prodspec.ini	system32	cd	cd	
-profile.cpl	source	gap:not in the lists of this platform	comp:shell/osshell/control/profile	
+profile.cpl	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 profmap.dll	system32	comp:ds/security/gina/profmap/dll	comp:ds/security/gina/profmap/dll	
 progman.cnt	Help	cd	cd	
 progman.exe	system32	comp:shell/osshell/progman	comp:shell/osshell/progman	
@@ -6620,7 +6620,7 @@ qdli.gpd	source	gap:printer data: description data of the CD's inbox printers (n
 qdv.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 qdvd.dll	system32	wine:dlls/qdvd	wine:dlls/qdvd	
 qedit.dll	system32	comp:multimedia/dshow/filterus/dexter/qedit	comp:multimedia/dshow/filterus/dexter/qedit	
-qedit.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+qedit.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 qedwipes.dll	system32	comp:multimedia/dshow/filterus/dexter/qedwipes	comp:multimedia/dshow/filterus/dexter/qedwipes	
 qic157.sys	system32\drivers	gap:cannot be attached: tape drives (tape.inf); source xp:drivers/storage/tape/drivers/qic157	gap:cannot be attached: tape drives (tape.inf); source xp:drivers/storage/tape/drivers/qic157	
 ql1080.sys	system32\drivers	gap:cannot be attached: SCSI and RAID adapters on PCI (pnpscsi.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: SCSI and RAID adapters on PCI (pnpscsi.inf); no source in XP's or Server 2003's tree	
@@ -6667,7 +6667,7 @@ qmsmc2cx.ppd	source	gap:printer data: description data of the CD's inbox printer
 qmsmccx.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 qmsmclx.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 qmsmcpls.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-qnetwork.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+qnetwork.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 qosconw.chm	Help	cd	cd	
 qosname.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by corelist.inf)	
 qprocess.exe	source	comp:termsrv/admtools/qprocess	comp:termsrv/admtools/qprocess	
@@ -6687,7 +6687,7 @@ r1033tts.lxa	source	comp:enduser/speech/tts/msttsdrv/lexicon	comp:enduser/speech
 r6000505.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 raavi.ttf	Fonts	cd	cd	
 racpldlg.dll	source	comp:admin/pchealth/helpctr/rc/racpldlg	comp:admin/pchealth/helpctr/rc/racpldlg	
-radd5018.icm	source	gap:not in the lists of this platform	comp:windows/core/ntgdi/icm/mscms/winnt	
+radd5018.icm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 radiance.jpg	source	cd	cd	
 radical.dat	source	card	card	
 radio.wmz	source	cd	cd	
@@ -6729,7 +6729,7 @@ rasrad.dll	system32	comp:net/rras/ras/ppp/auth/radius	comp:net/rras/ras/ppp/auth
 rassapi.dll	system32	comp:net/rras/ras/ui/rasadmin/api	comp:net/rras/ras/ui/rasadmin/api	
 rasser.dll	system32	comp:net/rras/ras/rasman/serial32	comp:net/rras/ras/rasman/serial32	
 rastapi.dll	system32	comp:net/rras/ras/rasman/tapi32	comp:net/rras/ras/rasman/tapi32	
-rastest.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+rastest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 rastls.dll	system32	comp:net/rras/ras/ppp/eaptls	comp:net/rras/ras/ppp/eaptls	
 ratings.chm	Help	cd	cd	
 ratings.cnt	Help	cd	cd	
@@ -6741,7 +6741,7 @@ rcimlby.exe	system32	comp:admin/pchealth/helpctr/rc/bdychannel/dplay_im	comp:adm
 rcp.exe	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 rdbss.sys	system32\drivers	comp:base/fs/rdr2/rdbss/daytona	comp:base/fs/rdr2/rdbss/daytona	
 rdchost.dll	source	comp:termsrv/remdsk/client/rdhost	comp:termsrv/remdsk/client/rdhost	
-rdpcdd.inf	source	-	comp:termsrv/drivers/rdp/rdpmport	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
+rdpcdd.inf	source	-	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	PCI devices and XP's USB stack: the boards of the 32-bit port have neither a PCI bus the port drives nor these controllers (bcmusb.sys is their USB)
 rdpcdd.sys	system32\drivers	comp:termsrv/drivers/rdp/rdpmport	comp:termsrv/drivers/rdp/rdpmport	
 rdpcfgex.dll	source	comp:termsrv/rdpwsx/rdpcfgex	comp:termsrv/rdpwsx/rdpcfgex	
 rdpclip.exe	source	comp:termsrv/rdpclip	comp:termsrv/rdpclip	
@@ -6755,7 +6755,7 @@ rdshost.exe	source	comp:termsrv/remdsk/server/rdhost	comp:termsrv/remdsk/server/
 rdsktpw.chm	Help	cd	cd	
 reader.chm	Help	cd	cd	
 reader.hlp	Help	cd	cd	
-readme32.txt	source	gap:not in the lists of this platform	comp:net/rras/cm/cmdial	
+readme32.txt	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 recover.exe	system32	comp:base/fs/utils/recover/usa	comp:base/fs/utils/recover/usa	
 recycle.chm	Help	cd	cd	
 recycle.wav	Media	cd	cd	
@@ -6763,9 +6763,9 @@ redbook.sys	source	comp:drivers/storage/redbook	comp:? (image with no owner reco
 redflowr.bmp	source	cd	cd	
 redmoon.jpg	source	cd	cd	
 reg.exe	system32	comp:base/fs/utils/reg	comp:base/fs/utils/reg	
-reg.isp	source	gap:not in the lists of this platform	comp:base/ntsetup/oobe/data	
+reg.isp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 regapi.dll	system32	comp:termsrv/regapi	comp:termsrv/regapi	
-regbag.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+regbag.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 regedit.chm	Help	cd	cd	
 regedit.exe	\	comp:base/fs/utils/regedit	comp:base/fs/utils/regedit	
 regedit.hlp	Help	cd	cd	
@@ -6790,8 +6790,8 @@ repdrvfs.dll	source	comp:admin/wmi/wbem/winmgmt/xfiles	comp:admin/wmi/wbem/winmg
 replace.exe	system32	comp:base/fs/utils/replace/usa	comp:base/fs/utils/replace/usa	
 reset.exe	source	comp:termsrv/admtools/reset	comp:termsrv/admtools/reset	
 reskitw.chm	Help	cd	cd	
-restore.htm	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
-restore.htm.bmp	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
+restore.htm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+restore.htm.bmp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 resutils.dll	system32	comp:base/cluster/resdll/resutils	comp:base/cluster/resdll/resutils	
 rexec.exe	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 rhody.bmp	source	cd	cd	
@@ -6973,7 +6973,7 @@ sccbase.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds
 sccmn50m.sys	source	gap:source not in the list: driver of class smartcardreader (smartcrd.inf), xp:drivers/smartcrd/sccmn50m	gap:source not in the list: driver of class smartcardreader (smartcrd.inf), xp:drivers/smartcrd/sccmn50m	
 sccmusbm.sys	source	gap:source not in the list: driver of class smartcardreader (smartcrd.inf), xp:drivers/smartcrd/sccmusbm	gap:source not in the list: driver of class smartcardreader (smartcrd.inf), xp:drivers/smartcrd/sccmusbm	
 sccsccp.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-scdev.txt	source	gap:not in the lists of this platform	comp:base/screg/sc/sc	
+scdev.txt	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 scecli.dll	system32	comp:ds/security/services/scerpc/client	comp:ds/security/services/scerpc/client	
 sceconw.chm	Help	cd	cd	
 sceregvl.inf	inf	cd	cd	
@@ -7004,7 +7004,7 @@ scsiprnt.sys	system32\drivers	gap:source not in the list: driver of class pnppri
 scsiscan.sys	source	gap:source not in the list: driver of class image (hpscan.inf), xp:printscan/wia/kernel/scsiscan	gap:source not in the list: driver of class image (hpscan.inf), xp:printscan/wia/kernel/scsiscan	
 sctasks.exe	system32	comp:admin/cmdline/scheduledtasks	comp:admin/cmdline/scheduledtasks	
 scw.chm	Help	cd	cd	
-sdbapiu.dll	source	gap:not in the lists of this platform	comp:windows/appcompat/sdbapi/win32u	
+sdbapiu.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 sdbinst.exe	system32	comp:windows/appcompat/tools/sdbinst	comp:windows/appcompat/tools/sdbinst	
 sdpblb.dll	system32	comp:net/tapi/skywalker/sdpblb	comp:net/tapi/skywalker/sdpblb	
 sdwndr2k.inf	inf	cd	cd	
@@ -7030,27 +7030,27 @@ seiko_04.ppd	source	gap:printer data: description data of the CD's inbox printer
 seiko_14.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 sek24res.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/sek24res	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/sek24res	
 sek9res.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/sek9res	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/gpdres/sek9res	
-selfreg.inf	source	gap:not in the lists of this platform	comp:base/ntsetup/win95upg/undo/dll	
-selfreg_appwiz.inf	source	gap:not in the lists of this platform	comp:shell/cpls/appwzdui/winnt	
-selfreg_browseui.inf	source	gap:not in the lists of this platform	comp:shell/browseui/dll	
-selfreg_cdfview.inf	source	gap:not in the lists of this platform	comp:shell/ext/cdfview/resdll	
-selfreg_comctl32.inf	source	gap:not in the lists of this platform	comp:shell/comctl32/v5/usonly	
-selfreg_dataclen.inf	source	gap:not in the lists of this platform	comp:shell/applets/cleanup/dataclen/winnt	
-selfreg_iesetup.inf	source	gap:not in the lists of this platform	comp:inetcore/setup/active/iesetup	
-selfreg_inetcpl.inf	source	gap:not in the lists of this platform	comp:shell/cpls/inetcpl/dll	
-selfreg_inseng.inf	source	gap:not in the lists of this platform	comp:inetcore/setup/active/inseng	
-selfreg_mshtml.inf	source	gap:not in the lists of this platform	comp:inetcore/mshtml/src/f3/rsrc	
-selfreg_msxml.inf	source	gap:not in the lists of this platform	comp:inetcore/xml/xml/dll	
-selfreg_mydocs.inf	source	gap:not in the lists of this platform	comp:shell/ext/mydocs2/winnt	
-selfreg_nusrmgr.inf	source	gap:not in the lists of this platform	comp:shell/cpls/nusrmgr	
-selfreg_occache.inf	source	gap:not in the lists of this platform	comp:shell/ext/occache/dll	
-selfreg_shdocvw.inf	source	gap:not in the lists of this platform	comp:shell/shdocvw/dll	
-selfreg_shell32.inf	source	gap:not in the lists of this platform	comp:shell/shell32/winnt	
-selfreg_shgina.inf	source	gap:not in the lists of this platform	comp:shell/ext/shgina	
-selfreg_themeui.inf	source	gap:not in the lists of this platform	comp:shell/themes/themeui	
-selfreg_webcheck.inf	source	gap:not in the lists of this platform	comp:shell/ext/webcheck/dll	
-selfreg_webvw.inf	source	gap:not in the lists of this platform	comp:shell/ext/webvw/dll	
-selfreg_wininet.inf	source	gap:not in the lists of this platform	comp:inetcore/wininet/dll	
+selfreg.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_appwiz.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_browseui.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_cdfview.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_comctl32.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_dataclen.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_iesetup.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_inetcpl.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_inseng.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_mshtml.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_msxml.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_mydocs.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_nusrmgr.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_occache.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_shdocvw.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_shell32.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_shgina.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_themeui.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_webcheck.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_webvw.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+selfreg_wininet.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 sendcmsg.chm	Help	cd	cd	
 sendcmsg.dll	system32	comp:admin/snapin/sendcmsg	comp:admin/snapin/sendcmsg	
 sendcmsg.hlp	Help	cd	cd	
@@ -7087,7 +7087,7 @@ serwvdrv.dll	system32	comp:net/unimodem/src/serwvdrv	comp:net/unimodem/src/serwv
 sessmgr.exe	source	comp:termsrv/remdsk/server/sessmgr/winnt	comp:termsrv/remdsk/server/sessmgr/winnt	
 sethc.exe	system32	comp:ds/security/gina/sethc	comp:ds/security/gina/sethc	
 setpaths.cmd	source	cd	cd	
-setup.bmp	source	gap:not in the lists of this platform	card	
+setup.bmp	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 setup.exe	system32	comp:base/ntsetup/legacy/exe	comp:base/ntsetup/legacy/exe	
 setup16.inf	system	cd	cd	
 setup50.exe	source	gap:source not in the list: xp:inetcore/outlookexpress/setup/wizard (installed by msoe50.inf)	gap:source not in the list: xp:inetcore/outlookexpress/setup/wizard (installed by msoe50.inf)	
@@ -7109,7 +7109,7 @@ sfcfiles.dll	system32	comp:base/subsys/sm/sfc/files/usa	comp:base/subsys/sm/sfc/
 sfloppy.sys	system32\drivers	comp:drivers/storage/sfloppy	comp:drivers/storage/sfloppy	
 sfmapi.dll	system32	comp:net/sfm/afp/service/client	comp:net/sfm/afp/service/client	
 sfmmgr.hlp	Help	cd	cd	
-sfmsvc.exe	source	gap:not in the lists of this platform	comp:net/sfm/afp/service/server	
+sfmsvc.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 sh4100p1.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 shadow.exe	source	comp:termsrv/admtools/shadow	comp:termsrv/admtools/shadow	
 shared~1.ini	source	comp:net/rras/ras/ini	comp:net/rras/ras/ini	
@@ -7118,15 +7118,15 @@ shdocvw.dll	system32	comp:shell/shdocvw/dll	comp:shell/shdocvw/dll
 shell.hlp	Help	cd	cd	
 shell.inf	inf	cd	cd	
 shell32.dll	system32	comp:shell/shell32/winnt	comp:shell/shell32/winnt	
-shfldcab.sed	source	gap:not in the lists of this platform	comp:shell/ext/shfolder	
-shfldexe.sed	source	gap:not in the lists of this platform	comp:shell/ext/shfolder	
+shfldcab.sed	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+shfldexe.sed	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 shfolder.dll	system32	comp:shell/ext/shfolder	comp:shell/ext/shfolder	
-shfolder.inf	source	gap:not in the lists of this platform	comp:shell/ext/shfolder	
+shfolder.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 shgina.dll	system32	comp:shell/ext/shgina	comp:shell/ext/shgina	
 shiftjis.uce	source	comp:shell/osshell/accesory/uce/uce	comp:shell/osshell/accesory/uce/uce	
 shimeng.dll	system32	comp:windows/appcompat/shimengines/engiat/whistler	comp:windows/appcompat/shimengines/engiat/whistler	
 shimgvw.dll	system32	comp:shell/ext/shimgvw/winnt	comp:shell/ext/shimgvw/winnt	
-shimgvw_selfreg.inf	source	gap:not in the lists of this platform	comp:shell/ext/shimgvw/winnt	
+shimgvw_selfreg.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 shl_img.inf	inf	cd	cd	
 shlwapi.dll	system32	comp:shell/shlwapi/dll	comp:shell/shlwapi/dll	
 shmedia.dll	system32	comp:shell/ext/media	comp:shell/ext/media	
@@ -7316,7 +7316,7 @@ smtpsvc.dll	source	gap:source not in the list: xp:inetsrv/iis/svcs/smtp/server (
 snd.htm	source	cd	cd	
 sndrec.wav	source	comp:multimedia/media/sndrec32/soundrec	comp:multimedia/media/sndrec32/soundrec	
 sndrec32.exe	source	comp:multimedia/media/sndrec32/soundrec	comp:multimedia/media/sndrec32/soundrec	
-sndtest.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+sndtest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 sndvol32.chm	source	cd	cd	
 sndvol32.exe	source	comp:multimedia/media/mixerapp	comp:multimedia/media/mixerapp	
 sndvol32.hlp	source	cd	cd	
@@ -7512,7 +7512,7 @@ srusbusd.dll	source	gap:no source: a maker's driver of class image (srusbusd.inf
 srusbusd.inf	inf	cd	cd	
 srusd.dll	source	gap:no source: a maker's driver of class image (stillcam.inf), an x86 binary of the CD	gap:no source: a maker's driver of class image (stillcam.inf), an x86 binary of the CD	
 srv.sys	system32\drivers	comp:base/fs/srv/daytonam	comp:base/fs/srv/daytonam	
-srvkd.dll	source	gap:not in the lists of this platform	comp:base/fs/srv/srvkd	
+srvkd.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 srvsvc.dll	system32	comp:ds/netapi/svcdlls/srvsvc/server	comp:ds/netapi/svcdlls/srvsvc/server	
 ss2000r.icm	source	gap:no source: data of a maker's driver of class image (epsnmfp.inf) that has none	gap:no source: data of a maker's driver of class image (epsnmfp.inf) that has none	
 ss2500r.icm	source	gap:no source: data of a maker's driver of class image (epsnmfp.inf) that has none	gap:no source: data of a maker's driver of class image (epsnmfp.inf) that has none	
@@ -7656,9 +7656,9 @@ stream.sys	system32\drivers	comp:drivers/wdm/dvd/class/nt	comp:drivers/wdm/dvd/c
 streamci.dll	system32	comp:multimedia/dshow/filters.ks/streamci/unicode	comp:multimedia/dshow/filters.ks/streamci/unicode	
 streamip.inf	inf	cd	cd	
 streamip.sys	system32\drivers	gap:cannot be attached: sound cards and tuners on PCI or ISA (streamip.inf); source xp:drivers/wdm/bda/ipsink/stream	gap:cannot be attached: sound cards and tuners on PCI or ISA (streamip.inf); source xp:drivers/wdm/bda/ipsink/stream	
-strmci_a.dll	source	gap:not in the lists of this platform	comp:multimedia/dshow/filters.ks/streamci/ansi	
+strmci_a.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 strmdll.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-strmif.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+strmif.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 stsj144.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 stsj48.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 stxb200.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -7861,7 +7861,7 @@ tcpmon.ini	system32	comp:printscan/print/spooler/monitors/tcpmon/misc	comp:print
 tcpmonui.dll	system32	comp:printscan/print/spooler/monitors/tcpmon/tcpmonui	comp:printscan/print/spooler/monitors/tcpmon/tcpmonui	
 tcpsvcs.exe	system32	comp:net/tcpip/services/exe	comp:net/tcpip/services/exe	
 tdc.ocx	system32	comp:inetcore/datacab/tdc	comp:? (image with no owner recorded)	
-tdhcpcapi.exe	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+tdhcpcapi.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tdi.sys	system32\drivers	comp:net/tdi/sys	comp:net/tdi/sys	
 tdlp1000.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 tdpipe.sys	source	comp:termsrv/drivers/td/tdpipe	comp:termsrv/drivers/td/tdpipe	
@@ -7874,7 +7874,7 @@ tekph600.icm	source	comp:windows/core/ntgdi/icm/mscms/winnt	comp:windows/core/nt
 telephon.cpl	system32	comp:net/tapi/cpl	comp:net/tapi/cpl	
 telnet.exe	system32	comp:net/tcpip/services/telnet/client/usa	comp:net/tcpip/services/telnet/client/usa	
 telnet.hlp	Help	cd	cd	
-telnetcr.dll	source	gap:not in the lists of this platform	comp:net/tcpip/services/telnet/client/resdll	
+telnetcr.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 telnetw.chm	Help	cd	cd	
 termcap	system32	comp:net/tcpip/services/telnet/server/common	comp:net/tcpip/services/telnet/server/common	
 termdd.sys	source	comp:termsrv/drivers/termdd	comp:termsrv/drivers/termdd	
@@ -8000,7 +8000,7 @@ tkphzr31.ppd	source	gap:printer data: description data of the CD's inbox printer
 tkphzr32.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 tkpxe171.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 tkpxe391.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
-tlbtest.exe	source	gap:not in the lists of this platform	comp:sdktools/tlbtest	
+tlbtest.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tlntadmn.exe	system32	comp:net/tcpip/services/telnet/admin	comp:net/tcpip/services/telnet/admin	
 tlntsess.exe	system32	comp:net/tcpip/services/telnet/server/tlntsess	comp:? (image with no owner recorded)	
 tlntsvr.exe	system32	comp:net/tcpip/services/telnet/server/tlntsvr	comp:? (image with no owner recorded)	
@@ -8017,7 +8017,7 @@ tosdvd.sys	system32\drivers	gap:out by decision: optical drives, no such hardwar
 toside.sys	system32\drivers	gap:cannot be attached: IDE controllers (mshdc.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: IDE controllers (mshdc.inf); no source in XP's or Server 2003's tree	
 tour.js	source	cd	cd	
 tourbg.gif	source	cd	cd	
-tourstrt.exe	source	gap:not in the lists of this platform	comp:shell/applets/tourstart	
+tourstrt.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 town.mid	Media	cd	cd	
 tpause.gif	source	cd	cd	
 tpauseh.gif	source	cd	cd	
@@ -8042,19 +8042,19 @@ trkwks.dll	system32	comp:com/svcdlls/trksvcs/trkwks	comp:com/svcdlls/trksvcs/trk
 trnsprov.dll	source	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/trnsprov	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/trnsprov	
 trnsprov.mfl	source	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/trnsprov	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/trnsprov	
 trnsprov.mof	source	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/trnsprov	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/trnsprov	
-trusthm.mof	source	gap:not in the lists of this platform	comp:admin/wmiprov/trustmon	
-trustmon.dll	source	gap:not in the lists of this platform	comp:admin/wmiprov/trustmon	
-trustmon.mof	source	gap:not in the lists of this platform	comp:admin/wmiprov/trustmon	
+trusthm.mof	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+trustmon.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+trustmon.mof	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tsappcmp.dll	system32	comp:termsrv/tsappcmp	comp:termsrv/tsappcmp	
-tsbvcap.inf	source	gap:not in the lists of this platform	cd	
+tsbvcap.inf	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tsbyuv.dll	system32	comp:drivers/wdm/capture/codec/tsbyuv	comp:drivers/wdm/capture/codec/tsbyuv	
 tscfgwmi.dll	source	comp:termsrv/wmi/tscfgwmi	comp:termsrv/wmi/tscfgwmi	
 tscfgwmi.mfl	source	comp:termsrv/wmi/tscfgwmi	comp:termsrv/wmi/tscfgwmi	
 tscfgwmi.mof	source	comp:termsrv/wmi/tscfgwmi	comp:termsrv/wmi/tscfgwmi	
 tscon.exe	source	comp:termsrv/admtools/connect	comp:termsrv/admtools/connect	
-tscrtadd.exe	source	gap:not in the lists of this platform	comp:termsrv/tscert/tscrtadd	
-tscrtvfy.exe	source	gap:not in the lists of this platform	comp:termsrv/tscert/tscrtvfy	
-tsctl.htm	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/other	
+tscrtadd.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+tscrtvfy.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+tsctl.htm	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tscupgrd.exe	source	comp:termsrv/newclient/setup/tscupgrd	comp:termsrv/newclient/setup/tscupgrd	
 tsd32.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
 tsddd.dll	system32	comp:termsrv/drivers/rdp/tsddd	comp:termsrv/drivers/rdp/tsddd	
@@ -8064,14 +8064,14 @@ tsep440.gpd	source	gap:printer data: description data of the CD's inbox printers
 tsgx400.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 tshoot.cab	source	cd	cd	
 tshoot.chm	Help	cd	cd	
-tshoot.css	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/other	
+tshoot.css	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tshoot.dll	Help	comp:enduser/troubleshoot/tshoot	comp:enduser/troubleshoot/tshoot	
 tshoot.inf	inf	cd	cd	
-tshoot.ocx	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/control	
+tshoot.ocx	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tskill.exe	source	comp:termsrv/admtools/tskill	comp:termsrv/admtools/tskill	
 tslabels.h	source	comp:termsrv/perfts	comp:termsrv/perfts	
 tslabels.ini	source	comp:termsrv/perfts	comp:termsrv/perfts	
-tslauncher.dll	source	gap:not in the lists of this platform	comp:enduser/troubleshoot/launcher/client	
+tslauncher.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tsoc.dll	system32\Setup	comp:termsrv/setup/dll/unicode	comp:termsrv/setup/dll/unicode	
 tsoc.inf	inf	cd	cd	
 tspl12.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -8087,8 +8087,8 @@ ttyres.dll	source	gap:source not in the list: driver of class printer (ntprint.i
 ttyui.dll	source	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/oemdrv/tty/ui	gap:source not in the list: driver of class printer (ntprint.inf), xp:printscan/print/drivers/usermode/oemdrv/tty/ui	
 ttyui.hlp	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 tulips.jpg	source	cd	cd	
-tune.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-tuner.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+tune.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+tuner.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 tunes.bmp	source	cd	cd	
 tunga.ttf	Fonts	cd	cd	
 tunmp.sys	system32\drivers	comp:net/ndis/tunmp/sys	comp:net/ndis/tunmp/sys	
@@ -8146,7 +8146,7 @@ unap9210.gpd	source	gap:printer data: description data of the CD's inbox printer
 uni17521.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 uni39521.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 unicdime.ime	source	comp:windows/feime/cht/unicdime	comp:windows/feime/cht/unicdime	
-unicode.ime	source	gap:not in the lists of this platform	comp:windows/feime/usa	
+unicode.ime	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 unicode.nls	system32	cd	cd	
 unidrv.dll	source	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: a maker's driver file, an x86 binary of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 unidrv.hlp	system32\spool\drivers\arm	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
@@ -8202,7 +8202,7 @@ updprov.dll	source	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/updprov	comp:
 updprov.mfl	source	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/updprov	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/updprov	
 updprov.mof	source	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/updprov	comp:admin/wmi/wbem/winmgmt/esscomp/correlation/updprov	
 uploadm.exe	source	comp:admin/pchealth/upload/client/uploadmanager	comp:admin/pchealth/upload/client/uploadmanager	
-ups.cpl	source	gap:not in the lists of this platform	comp:shell/osshell/control/ups	
+ups.cpl	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 ups.exe	system32	comp:ds/netapi/svcdlls/upssvc/upsexe	comp:ds/netapi/svcdlls/upssvc/upsexe	
 ureg.dll	system32	comp:base/fs/utils/ureg/src/usa	comp:base/fs/utils/ureg/src/usa	
 url.dll	system32	comp:shell/ext/url/dll	comp:shell/ext/url/dll	
@@ -8233,7 +8233,7 @@ usercpl.chm	Help	cd	cd
 userenv.dll	system32	comp:ds/security/gina/userenv/main	comp:ds/security/gina/userenv/main	
 userinit.exe	system32	comp:ds/security/gina/userinit	comp:ds/security/gina/userinit	
 users.hlp	Help	cd	cd	
-usetup.exe	source	gap:not in the lists of this platform	comp:base/ntsetup/textmode/user	
+usetup.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 usp10.dll	system32	wine:dlls/usp10	wine:dlls/usp10	
 usrlogon.cmd	source	cd	cd	
 utildll.dll	system32	comp:termsrv/admtools/utildll	comp:termsrv/admtools/utildll	
@@ -8257,17 +8257,17 @@ utopia~1.wav	source	cd	cd
 utopia~2.wav	source	cd	cd	
 utopia~3.wav	source	cd	cd	
 utopia~4.wav	source	cd	cd	
-uuids.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+uuids.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 uxtheme.dll	system32	comp:shell/themes/uxtheme	comp:shell/themes/uxtheme	
 v3dinfo.exe	system32	comp:sdktools/v3dinfo	comp:sdktools/v3dinfo	
 v5334522.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 v7vga.rom	source	cd	cd	
-vadsimpl.sys	source	gap:not in the lists of this platform	comp:? (image with no owner recorded)	
+vadsimpl.sys	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 vanisher.ani	source	cd	cd	
 vbajet32.dll	system32	comp:enduser/stuff/vbajet32	comp:enduser/stuff/vbajet32	
 vbisurf.ax	system32	comp:multimedia/dshow/filters.ks/vbisurf	comp:? (image with no owner recorded)	
 vbscript.dll	system32	wine:dlls/vbscript	wine:dlls/vbscript	
-vbsnapcleanup.exe	source	gap:not in the lists of this platform	comp:admin/activec/designer/setup/vbsnapcleanup	
+vbsnapcleanup.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 vdmdbg.dll	system32	comp:base/mvdm/vdmdbg	comp:base/mvdm/vdmdbg	
 vdmindvd.sys	system32\drivers	gap:out by decision: optical drives, no such hardware (owner, 2026-11-28)	gap:out by decision: optical drives, no such hardware (owner, 2026-11-28)	
 verdana.ttf	Fonts	cd	cd	
@@ -8280,7 +8280,7 @@ verifier.hlp	Help	cd	cd
 verisign.bmp	source	cd	cd	
 version.dll	system32	comp:shell/osshell/version	comp:shell/osshell/version	
 vfpodbc.dll	system32	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by defltwk.inf)	
-vfwmsgs.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+vfwmsgs.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 vfwwdm32.dll	source	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); source xp:multimedia/dshow/filters.ks/vfw/raytube	gap:cannot be attached: sound cards and tuners on PCI or ISA (kscaptur.inf); source xp:multimedia/dshow/filters.ks/vfw/raytube	
 vga.dll	system32	gap:source not in the list: xp:drivers/video/ms/vga/disp/4bpp (installed by defltwk.inf)	gap:source not in the list: xp:drivers/video/ms/vga/disp/4bpp (installed by defltwk.inf)	
 vga.sys	system32\drivers	gap:unresolved	gap:unresolved	
@@ -8322,7 +8322,7 @@ vgasyst.fon	Fonts	cd	cd
 vgx.dll	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by vgx.inf)	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by vgx.inf)	
 vgx.inf	inf	cd	cd	
 viaide.sys	system32\drivers	gap:cannot be attached: IDE controllers (mshdc.inf); no source in XP's or Server 2003's tree	gap:cannot be attached: IDE controllers (mshdc.inf); no source in XP's or Server 2003's tree	
-videoacc.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+videoacc.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 videobg.gif	source	cd	cd	
 videoprt.sys	system32\drivers	comp:drivers/video/ms/port	comp:drivers/video/ms/port	
 vidsamp.gif	source	cd	cd	
@@ -8335,9 +8335,9 @@ volsnap.inf	inf	cd	cd
 volsnap.sys	system32\drivers	comp:drivers/storage/volsnap/driver	comp:drivers/storage/volsnap/driver	
 volume.inf	inf	cd	cd	
 vortec.jpg	source	cd	cd	
-vpconfig.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-vpnotify.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
-vptype.h	source	gap:not in the lists of this platform	comp:multimedia/dshow/makesdk	
+vpconfig.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+vpnotify.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+vptype.h	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 vss_ps.dll	system32	comp:drivers/storage/volsnap/vss/modules/vss_ps	comp:drivers/storage/volsnap/vss/modules/vss_ps	
 vssadmin.exe	system32	comp:drivers/storage/volsnap/vss/modules/vssadmin	comp:drivers/storage/volsnap/vss/modules/vssadmin	
 vssapi.dll	system32	comp:? (image with no owner recorded)	comp:? (image with no owner recorded)	
@@ -8380,7 +8380,7 @@ vt6990_1.ppd	source	gap:printer data: description data of the CD's inbox printer
 w32time.dll	system32	comp:ds/security/services/w32time/w32time	comp:ds/security/services/w32time/w32time	
 w32tm.exe	system32	comp:ds/security/services/w32time/w32tm	comp:ds/security/services/w32time/w32tm	
 w32topl.dll	system32	comp:ds/ds/src/common/w32topl/dll	comp:ds/ds/src/common/w32topl/dll	
-w3ctrlps.dll	source	gap:not in the lists of this platform	comp:inetsrv/iis/iisrearc/core/ap/was/if	
+w3ctrlps.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 w3ctrs51.dll	source	comp:inetsrv/iis/svcs/w3/perfmon	comp:inetsrv/iis/svcs/w3/perfmon	
 w3ctrs51.h2	source	cd	cd	
 w3ctrs51.ini	source	cd	cd	
@@ -8409,7 +8409,7 @@ wait_rm.cur	source	cd	cd
 waldp8.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 wam51.dll	source	comp:inetsrv/iis/svcs/wam/object	comp:inetsrv/iis/svcs/wam/object	
 wamps51.dll	source	comp:inetsrv/iis/svcs/wam/proxy	comp:inetsrv/iis/svcs/wam/proxy	
-wamreg.dll	source	gap:not in the lists of this platform	comp:inetsrv/iis/svcs/wam/wamreg/iis60	
+wamreg.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 wamreg51.dll	source	comp:inetsrv/iis/svcs/wam/wamreg/iis51	comp:inetsrv/iis/svcs/wam/wamreg/iis51	
 wamregps.dll	source	comp:inetsrv/iis/svcs/wam/wamregps	comp:inetsrv/iis/svcs/wam/wamregps	
 wanarp.sys	system32\drivers	comp:net/rras/ip/wanarp2	comp:net/rras/ip/wanarp2	
@@ -8482,7 +8482,7 @@ wdmaud.sys	system32\drivers	comp:drivers/wdm/audio/legacy/wdmaud.sys	comp:? (ima
 wdmaudio.inf	inf	cd	cd	
 wdmjoy.inf	inf	cd	cd	
 webcheck.dll	system32	comp:shell/ext/webcheck/dll	comp:shell/ext/webcheck/dll	
-webchklc.dll	source	gap:not in the lists of this platform	comp:shell/ext/webcheck/resdll	
+webchklc.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 webclnt.dll	system32	comp:base/fs/rdr2/rdbss/dav.mrx/webdav/server	comp:base/fs/rdr2/rdbss/dav.mrx/webdav/server	
 webdings.ttf	Fonts	cd	cd	
 webfldrs.msi	system32	cd	cd	
@@ -8497,15 +8497,15 @@ wfospf.mib	source	cd	cd
 whatneww.chm	Help	cd	cd	
 whowhere.bmp	source	cd	cd	
 whqlprov.mof	system32\wbem	comp:admin/pchealth/sysinfo/control	comp:admin/pchealth/sysinfo/control	
-wiaacmgr.exe	source	gap:not in the lists of this platform	comp:printscan/ui/wiaacmgr/winnt	
-wiadefui.dll	source	gap:not in the lists of this platform	comp:printscan/ui/wiadefui/winnt	
-wiascr.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/wiascr/winnt	
-wiaservc.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/server/winnt	
-wiasf.ax	source	gap:not in the lists of this platform	comp:printscan/wia/drivers/video/filter/winnt	
-wiashext.dll	source	gap:not in the lists of this platform	comp:printscan/ui/shellext/src/winnt	
-wiatwain.ds	source	gap:out by decision: WIA is left out of the 32-bit lists (layout.inx, the owner 2026-11-22); the ARM64 port has it	comp:printscan/wia/setup/wiatwain/winnt	
-wiavideo.dll	source	gap:not in the lists of this platform	comp:printscan/wia/core/video/winnt	
-wiavusd.dll	source	gap:not in the lists of this platform	comp:printscan/wia/drivers/video/usd/winnt	
+wiaacmgr.exe	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiadefui.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiascr.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiaservc.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiasf.ax	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiashext.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiatwain.ds	source	gap:out by decision: WIA is left out of the layout on both ports (layout.inx, the owner 2026-11-22)	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiavideo.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
+wiavusd.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 win.ini	\	cd	cd	
 win2000l.gif	source	cd	cd	
 win2000r.gif	source	cd	cd	
@@ -8612,7 +8612,7 @@ wmimsg.dll	source	comp:admin/wmi/wbem/winmgmt/msg	comp:admin/wmi/wbem/winmgmt/ms
 wmipcima.dll	source	comp:admin/wmi/wbem/providers/win32provider/cimwin32a/w2k	comp:admin/wmi/wbem/providers/win32provider/cimwin32a/w2k	
 wmipcima.mfl	source	cd	cd	
 wmipcima.mof	source	cd	cd	
-wmipdfs.dll	source	gap:not in the lists of this platform	comp:admin/wmi/wbem/providers/win32provider/dfsprovider/dll	
+wmipdfs.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 wmipdskq.dll	source	comp:admin/wmi/wbem/providers/win32provider/dskquotaprovider/dll	comp:admin/wmi/wbem/providers/win32provider/dskquotaprovider/dll	
 wmipdskq.mfl	source	cd	cd	
 wmipdskq.mof	source	cd	cd	
@@ -8730,10 +8730,10 @@ wshtcpip.dll	system32	comp:net/tcpip/winsock	comp:net/tcpip/winsock
 wsnmp32.dll	system32	comp:net/snmp/manager/winsnmp/dll	comp:net/snmp/manager/winsnmp/dll	
 wsock32.dll	system32	comp:net/sockets/winsock2/wsock32	comp:net/sockets/winsock2/wsock32	
 wtsapi32.dll	system32	comp:termsrv/wtsapi	comp:termsrv/wtsapi	
-wuau.adm	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by dwup.inf)	cd	
+wuau.adm	source	gap:no source: nothing in XP's or Server 2003's tree builds it (installed by dwup.inf)	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 wuauclt.exe	source	gap:out by decision: Windows Update excluded (owner, 2026-11-22)	gap:out by decision: Windows Update excluded (owner, 2026-11-22)	
 wuaueng.dll	source	gap:out by decision: Windows Update excluded (owner, 2026-11-22)	gap:out by decision: Windows Update excluded (owner, 2026-11-22)	
-wuauhelp.chm	source	gap:no source: a data file of dwup.inf the CD has only inside a cabinet or not at all	cd	
+wuauhelp.chm	source	gap:no source: a data file of dwup.inf the CD has only inside a cabinet or not at all	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 wuauserv.dll	source	gap:out by decision: Windows Update excluded (owner, 2026-11-22)	gap:out by decision: Windows Update excluded (owner, 2026-11-22)	
 wupdmgr.exe	source	gap:source not in the list: xp:enduser/windows.com/winupd/wupdmgr (installed by corelist.inf)	gap:source not in the list: xp:enduser/windows.com/winupd/wupdmgr (installed by corelist.inf)	
 wzcdlg.dll	system32	comp:net/layer2svc/dialog	comp:net/layer2svc/dialog	
@@ -8743,7 +8743,7 @@ x4512ps.ppd	source	gap:printer data: description data of the CD's inbox printers
 x4700ii.ppd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 x86sys.cab	source	card	card	
 xactsrv.dll	system32	comp:ds/netapi/xactsrv	comp:ds/netapi/xactsrv	
-xaddroot.dll	source	gap:not in the lists of this platform	comp:ds/security/cryptoapi/pki/activex/xaddroot	
+xaddroot.dll	source	gap:not in the lists of this platform	gap:not in setup's lists: on the ARM64 card until card 67 only because its old script copied every file ever staged; setup installed none of them (the installs of cards 67 and 68 have the same files, 2026-12-25)	
 xcopy.exe	system32	comp:base/fs/utils/xcopy/usa	comp:base/fs/utils/xcopy/usa	
 xdc_com.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	
 xdc_lcom.gpd	source	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	gap:printer data: description data of the CD's inbox printers (ntprint.inf); no inbox printers are shipped yet (GAPS.md)	

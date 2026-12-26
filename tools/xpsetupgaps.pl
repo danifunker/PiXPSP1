@@ -31,7 +31,7 @@ while (my $l = <$i>) {
 }
 close $o;
 open(my $g, ">", $gaps) or die "$gaps: $!\n";
-print $g "# The files XP's text setup copies that the port does not have yet (build/make-xpsetupcard.sh marks\n",
+print $g "# The files XP's text setup copies that the port does not have yet (build/make-card.sh marks\n",
          "# them not to be copied in the card's TXTSETUP.SIF): the file, and the component of the XP tree that builds it.\n",
          "# ", scalar(keys %gap), " files\n";
 printf $g "%-24s %s\n", $_, $c{$_} // "" for sort keys %gap;

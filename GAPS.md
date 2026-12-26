@@ -4935,3 +4935,35 @@ were made again, and checked against the manifest); the tools themselves ran on 
 **Not done:** any of it on a board; card 67 from start to end on the emulated Pi 5 (inst5); Office on card 99;
 Disks' partition changes on ARM64 (seen there: its map; made, formatted, saved and restored on 32-bit).
 
+## One card script (2026-12-25, night)
+
+The owner: "consolidate the actual build to a single script as well ... review it and make sure it works well
+and is written well". `build/make-card.sh --platform arm|arm64` is now the script that puts a card together;
+`build/make-xpsetupcard.sh` and `tools/a64txt/mkdisk.sh` are gone, `tools/pi4/mksetupcard.sh` is a few lines
+that call it (the rigs know that name). What the review found:
+
+- The two did not only differ in style. The 32-bit one made its setup source from lists each time (what
+  TXTSETUP.SIF has text setup copy, what the INFs of the optional components have GUI setup copy, the CD's data
+  files). The ARM64 one took a source directory a test rig had made on 2026-12-12 (`tools/a64krn/run.sh`, "every
+  file of the system once more, flat") and copied newer images over it: not reproducible on another machine,
+  and what the build stopped making stayed.
+- Both are made the 32-bit way now. `tools/xpsetupfiles.pl` read `[SourceDisksFiles.arm]` only, and would have
+  left out what the ARM64 TXTSETUP.SIF has in `.arm64` (the Pi's drivers, Disks, Sensors: 23 files): it reads
+  both.
+- **32-bit, old script against new: 5,954 files, the same but `cdrom.inf`** (and the five catalogs, which hold
+  its hash): the build makes a cdrom.inf for the platform, the old script never took it and the card had the
+  CD's; the ARM64 card always had the built one.
+- **ARM64: every file of the new card is the old card's, and 247 of the old card's are not on the new one**:
+  SDK headers, test programs, self-registration INFs, colour profiles, WIA, the Windows Update INF. No list of
+  setup names them. Checked by installing both in the VM rig: the two installed systems have the same 6,184
+  files (logs, caches and profiles aside) and the same setuperr.log; the new one has `pibginfo.exe` and its
+  .ini besides, which the old script built after it had written TXTSETUP.SIF with "not on the source". The
+  manifest marks the 247.
+- So WIA was never installed on ARM64 either (`MISSING-COMPONENTS.md` said the ARM64 port had it: its files
+  were on the card, nothing more).
+- The card is put together in `PIXP_CARD_TMP` (build/local.conf) or the build tree, not in obj, which on
+  ARM64 belongs to the container's user.
+
+Open: a card of the new script has installed on the VM rig (ARM64); the 32-bit install was running when this
+was written; not on the emulated Pi 5, not on a board.
+

@@ -8,22 +8,15 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 
 | Group | Scripts |
 |---|---|
-| Run by a stage of `build/pixp.sh` (or by `build/make-card.sh`) | 69 |
-| Run by hand: steps of a build from nothing, packages, fetches | 37 |
-| The NT 4.0 build this port grew from (it still makes the host tools) | 2 |
-| Aids for porting and testing | 0 |
+| Run by a stage of `build/pixp.sh` (or by `build/make-card.sh`) | 49 |
+| Run by hand: steps of a build from nothing, packages, fetches | 38 |
+| The NT 4.0 build this port grew from (it still makes the host tools) | 8 |
+| Aids for porting and testing | 12 |
 
 ## Run by a stage of `build/pixp.sh` (or by `build/make-card.sh`)
 
 | Script | What it is for |
 |---|---|
-| `a64krn/mkhives.sh` | The SOFTWARE and DEFAULT hives of the ARM64 kernel test's disk, as XP's setup makes them for a new system |
-| `a64krn/run.sh` | The test of the ARM64 kernel |
-| `a64krn/txtcopy.pl` | txtcopy.pl TXTSETUP.SIF SOURCEDIR WINDOWSDIR ARCH What text setup does with the files of its source, for the test rig that starts GUI setup without it |
-| `a64ldr/osopts.pl` | osopts.pl DESCRIPTION ESPGUID ESPSTART ESPSECTORS LOADER SYSGUID SYSSTART SYSSECTORS PATH OPTIONS Prints, in hexadecimal, a boot entry of the firmware (the value of a Boot#### variable, EFI_LOAD_OPTIO |
-| `a64ldr/run.sh` | The test of the ARM64 loader |
-| `a64txt/mkdisk.sh` | A disk that starts text-mode setup of the ARM64 port in QEMU's virt machine |
-| `a64unwind/run.sh` | The test of the ARM64 run-time library's exception handling (test.c) |
 | `apps64/a64.sh` | run COMMAND (a shell command line) in the directory it is started from, with Microsoft C for ARM64 set up to build programs of XP for the ARM64 port against the kit (tools/apps64/env.sh |
 | `apps64/env.sh` | armasm64, dumpbin, editbin, cvtres, nmake, mt, undname) on the PATH under their own names, run by the image's wine-msvc pointed at bin/Host*/arm64 as build/msvc.sh does for the XP build, and set up so |
 | `apps64/mkkit.sh` | make (or make anew) the ARM64 kit, what a program outside the XP build is built against for the ARM64 port (APPS64.md, "The kit") |
@@ -31,25 +24,12 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `apps64/rt/ilkgen.pl` | armasm64 source of the interlocked routines of Microsoft C for ARM64, for a64rt.lib. |
 | `ffmpeg-config.sh` | The configuration of FFmpeg (LGPL |
 | `fon2fw.pl` | fon2fw.pl - convert Windows .FON fonts to ARC firmware font tables (the Jazz vgaoem.obj/8514oem.obj) |
-| `hive/hives.sh` | The container half of make-hives.sh |
-| `hive/make-hives.sh` | Build the registry hives the way public\oak\bin\mkhives.cmd does |
-| `hive/utils.pl` | MarkAsSystemHive argument of CmpOpenHiveFiles ahead of ClusterSize |
-| `hivelf.pl` | make the subkey lists of a registry hive file what its format version says they are. |
 | `host.sh` | run an NT build tool (obj/host/TOOL.EXE, tools/make-tools.sh) on the 32-bit ARM Wine of the build image. |
-| `inf2reg.pl` | the registry sections of a setup INF (HIVESYS.INF) as a .reg file for hivexregedit --merge, as text setup applies them to the SYSTEM hive (spconfig.c) |
-| `make-tools.sh` | Build NT's build tools into obj/host |
 | `manifest.py` | The file manifest of the port |
 | `mesa-gen.sh` | the sources Mesa generates, made once outside the build (the user, 2026-11-30 |
 | `mesa-lists.pl` | from the list of what Mesa's own build compiles (tools/mesa-gen.sh), the three files build/make-mesalib.sh reads, for the ICD of the port (the core of Mesa, its compilers, the Gallium helpers, the sof |
-| `midl/gen-midl.sh` | The pass 0 of the NT build |
 | `ntdiff.pl` | The sources of the port that are NT's own with ARM changes are kept as edit scripts (FILE.ntdiff) over the NT tree (PRIVATE, PUBLIC), which this repository does not carry. |
 | `pekeepsection.pl` | what "link -edit -section:NAME,!d" does to a linked image |
-| `pi4/mksetupcard.sh` | The setup card of the ARM64 port for a Raspberry Pi 4 (the board, not QEMU) |
-| `pi4/run.sh` | the ARM64 firmware (obj/arcfw64.bin) in QEMU raspi4b with the card of mkcard.sh (tmp/pi4/sd.img) |
-| `pi4/shot.sh` | a picture of the screen of the machine run.sh started (through its monitor). |
-| `riscdef.pl` | the module definition file of a DLL of C++ exports for a RISC machine (ARM) from the one of the Intel machine, as the RISC .def files of the class library have their names (ntmfc\src\mips against ntmfc\src\i386) |
-| `shortsigtest/fixpc32.pl` | the field) as R_386_PC32 (relative to its start) |
-| `shortsigtest/run.sh` | the port's shortsig (ported/base/ntsetup/pidgen/lib/shortsig, the verification of the product keys' signatures) against the x86 objects of the XP tree's shortsig.lib, on the host |
 | `strip-product-key.sh` | take the Windows product key out of a PiXP setup card image, so the image can be given to someone else. |
 | `wine-parsers.sh` | the parsers bison makes of the grammars of the vendored Wine modules (third_party/wine/dlls/*/*.y), for both ports (third_party/wine/gen/mod and mod64) |
 | `winespec.pl` | The exports of a module of Wine (its .spec) as a module definition file of the linker |
@@ -60,7 +40,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `xpdefdeco.pl` | the exports of DEF that are C++ functions, which a .def names undecorated while what links the DLL names them decorated. |
 | `xpdrivercab.pl` | The driver cabinet of the setup source and its index |
 | `xpduiparser.pl` | the grammar and the scanner of DirectUI's markup with what XP's own Bison and Flex skeletons gave them written in (build/make-xpduiparser.sh tells what). |
-| `xpfatfit.pl` | a FAT32 volume made larger than the image it goes into (its file allocation tables long enough for the largest card, build/make-xpsetupcard.sh) is given the sector count of the partition of the image |
+| `xpfatfit.pl` | a FAT32 volume made larger than the image it goes into (its file allocation tables long enough for the largest card, build/make-card.sh) is given the sector count of the partition of the image |
 | `xpfipsmac.pl` | writes into fips.sys the MAC of its own file, which the driver checks when it starts (ds\win32\ntcrypto\fips\selfmac.c, SelfMACCheck |
 | `xpforward.pl` | an export of a DLL made a forwarder to another DLL's (the loader then binds whoever imports it to the target) |
 | `xpgapcomps.pl` | The components to try for the files setup copies and the card lacks (SETUP-GAPS.txt names, for each file, the directories of the tree that make an image of that name) |
@@ -80,7 +60,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `xpsetupgaps.pl` | The files text setup copies that the setup card does not carry yet (code the port has not built, or built with names still unresolved |
 | `xpsfclist.pl` | the list of protected files of System File Protection for ARM, of XP's list for x86 (base\subsys\sm\sfc\files\<language>\x86_wks.h, x86_per.h) |
 | `xpsrcorder.pl` | The components to link again for the order of their C++ constructors (build/build-xp.sh srcorder). |
-| `xpstartmenu.pl` | the Start menu of programs put on the setup card to try (the directory EXTRA of build/make-xpsetupcard.sh, whose content goes to the root of the card) |
+| `xpstartmenu.pl` | the Start menu of programs put on the setup card to try (the directory EXTRA of build/make-card.sh, whose content goes to the root of the card) |
 | `xpsxsdefs.pl` | The side by side defines of a component (SXS_MANIFEST_DEFINES of makefile.def |
 | `xpsxsman.pl` | the manifest of a side by side assembly as XP's build makes it of its source. |
 | `xptlb.pl` | A type library out of an image of the XP SP1 CD |
@@ -102,6 +82,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `mfcdef.pl` | the names of an export list of the MFC library of Visual C++ 6.0 (its Alpha release |
 | `mfcdef64.pl` | an export list of the MFC library for ARM64, made of the port's list for ARM (the Alpha list of Visual C++ 6.0 with the names the ARM compiler gives, tools/mfcdef.pl) and the names the ARM64 compiler  |
 | `pi4/mkcard.sh` | The SD card image of the Raspberry Pi 4 test (ARM64.md, "The Raspberry Pi 4") |
+| `pi4/mksetupcard.sh` | the setup card of the ARM64 port at OUT (default pixp-build/tmp/pi4/setupcard.img). |
 | `pi5/input_test.py` | Run ARM64 bcmusb.sys with mock NT services and RP1 keyboard/mouse. |
 | `pi5/smoke.py` | Run ARM64 ARC through Pi 5 system page table allocation (Unicorn 2.1.4). |
 | `pi5upd/make.sh` | The update "Pi 5 memory" for an installed ARM64 system (a Pi 4 or Pi 5 installed from card41 or later), made of the ARM64 build |
@@ -133,6 +114,29 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 
 | Script | What it is for |
 |---|---|
+| `hive/hives.sh` | The container half of make-hives.sh |
+| `hive/make-hives.sh` | Build the registry hives the way public\oak\bin\mkhives.cmd does |
+| `hive/utils.pl` | MarkAsSystemHive argument of CmpOpenHiveFiles ahead of ClusterSize |
 | `inf/infs.sh` | The container half of make-infs.sh |
 | `inf/make-infs.sh` | Build the INF files of the ARM workstation as the NT build makes those of a platform (setup\inf\win4 |
+| `make-tools.sh` | Build NT's build tools into obj/host |
+| `midl/gen-midl.sh` | The pass 0 of the NT build |
+| `riscdef.pl` | the module definition file of a DLL of C++ exports for a RISC machine (ARM) from the one of the Intel machine, as the RISC .def files of the class library have their names (ntmfc\src\mips against ntmfc\src\i386) |
+
+## Aids for porting and testing
+
+| Script | What it is for |
+|---|---|
+| `a64krn/mkhives.sh` | The SOFTWARE and DEFAULT hives of the ARM64 kernel test's disk, as XP's setup makes them for a new system |
+| `a64krn/run.sh` | The test of the ARM64 kernel |
+| `a64krn/txtcopy.pl` | txtcopy.pl TXTSETUP.SIF SOURCEDIR WINDOWSDIR ARCH What text setup does with the files of its source, for the test rig that starts GUI setup without it |
+| `a64ldr/osopts.pl` | osopts.pl DESCRIPTION ESPGUID ESPSTART ESPSECTORS LOADER SYSGUID SYSSTART SYSSECTORS PATH OPTIONS Prints, in hexadecimal, a boot entry of the firmware (the value of a Boot#### variable, EFI_LOAD_OPTIO |
+| `a64ldr/run.sh` | The test of the ARM64 loader |
+| `a64unwind/run.sh` | The test of the ARM64 run-time library's exception handling (test.c) |
+| `hivelf.pl` | make the subkey lists of a registry hive file what its format version says they are. |
+| `inf2reg.pl` | the registry sections of a setup INF (HIVESYS.INF) as a .reg file for hivexregedit --merge, as text setup applies them to the SYSTEM hive (spconfig.c) |
+| `pi4/run.sh` | the ARM64 firmware (obj/arcfw64.bin) in QEMU raspi4b with the card of mkcard.sh (tmp/pi4/sd.img) |
+| `pi4/shot.sh` | a picture of the screen of the machine run.sh started (through its monitor). |
+| `shortsigtest/fixpc32.pl` | the field) as R_386_PC32 (relative to its start) |
+| `shortsigtest/run.sh` | the port's shortsig (ported/base/ntsetup/pidgen/lib/shortsig, the verification of the product keys' signatures) against the x86 objects of the XP tree's shortsig.lib, on the host |
 

@@ -39,3 +39,7 @@ XPISO="/run/user/1000/gvfs/smb-share:server=daninas.local,share=software/Operati
 # nt4ports (github.com/danifunker/nt4ports), a clone: PiBGInfo, a program of the port that the cards install
 # with Windows, is kept there (pibginfo/) since 2026-12-15. build/make-xpapps.sh and tools/a64txt/mkdisk.sh.
 NT4PORTS=/home/dani/repos/nt4ports
+
+# Where build/make-card.sh puts the files of a card together before it makes the image: about 1 GB for each
+# platform, removed afterwards. Without this line, in the build tree of the platform.
+#PIXP_CARD_TMP=/mnt/bigdisk/pixp-cardtmp

@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; R="$(cd "$HERE/../.." && p
 . "$R/build/local.conf"
 T=$PIXP_BUILD/work/RASPI; O=$T/obj/xp/image; K=$T/obj/xp/sign
 U=${1:-$PIXP_BUILD/pi-update/pixpaud}
-[ -s "$K/signer.key" ] || { echo "pixpaud: no signing key in $K (build/make-xpsetupcard.sh makes it)"; exit 1; }
+[ -s "$K/signer.key" ] || { echo "pixpaud: no signing key in $K (build/make-card.sh makes it)"; exit 1; }
 rm -rf "$U"; mkdir -p "$U/arm"
 for f in bcmusb.sys usbd.sys usbccgp.sys usbaudio.sys portcls.sys drmk.sys DrmkAud.sys sysaudio.sys kmixer.sys splitter.sys \
          swmidi.sys wdmaud.sys mskssrv.sys mspclock.sys mspqm.sys mstee.sys ksproxy.ax ksuser.dll wdmaud.drv; do

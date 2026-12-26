@@ -169,7 +169,7 @@ if [ -d "$W6/obj/xp/asms" ]; then
     printf '[data]\r\nsourcepath="\\device\\harddisk0\\partition1"\r\n' > "$S/\$winnt\$.inf"
 fi
 # (A64KRN_GUISETUP=1: what text setup leaves for XP's own GUI setup, "setup -newsetup", to start from, as
-# build/make-xpsetupcard.sh writes the card's winnt.sif: a setup started from its own medium, attended, the policy
+# build/make-card.sh writes the card's winnt.sif: a setup started from its own medium, attended, the policy
 # for unsigned drivers Ignore, and the product key of whoever builds, if pixp-build/productkey.txt holds one. The
 # key goes from that file into the disk image and is never printed.)
 if [ -n "${A64KRN_GUISETUP:-}" ]; then
@@ -204,11 +204,11 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
         cp "$f" "$T/esp/arm64/$(basename "$f" | tr A-Z a-z)"
     done
     # (wdmaudio.inf without the two software devices of the WDM audio stack no tree has the source of, aec.sys
-    # and the kernel dmusic.sys: tools/xpwdmaudio.pl, as build/make-xpsetupcard.sh does for a card)
+    # and the kernel dmusic.sys: tools/xpwdmaudio.pl, as build/make-card.sh does for a card)
     perl "$HERE/../xpwdmaudio.pl" "$T/esp/arm64/wdmaudio.inf" "$T/esp/WINDOWS/inf/wdmaudio.inf" > /dev/null
     # (the CD's INFs that name their source disks for x86 only get them for ARM64, tools/xpinfarm.pl; then the
     # root of the port's test signatures and the catalogs GUI setup installs and checks its files against, as
-    # build/make-xpsetupcard.sh makes them for a card, signed with the same key of the build machine)
+    # build/make-card.sh makes them for a card, signed with the same key of the build machine)
     XPINF_ARCH=arm64 perl "$HERE/../xpinfarm.pl" "$T/esp/arm64"/*.inf "$T/esp/WINDOWS/inf"/*.inf > /dev/null 2>&1
     # (and the files text setup copies from its source into the Windows directory, by the lists of TXTSETUP.SIF:
     # ieuinit.inf, the help, the cursors and whatever else is no image. Until 2026-12-10 only what the rig named
@@ -223,7 +223,7 @@ if [ -n "${A64KRN_GUISETUP:-}" ]; then
         perl "$HERE/../xpmakecat.pl" -osattr 2:5.1 -sign "$K/signer.key" "$K/signer.cer" "$K/testroot.cer" "$T/esp/arm64/nt5.cat" $(cat "$T/cat.files") || { echo "a64krn: the catalogs were not made (tools/xpmakecat.pl)"; exit 1; }
         cp "$T/esp/arm64/nt5.cat" "$T/esp/arm64/ntprint.cat"; cp "$T/esp/arm64/nt5.cat" "$T/esp/arm64/nt5iis.cat"
     else
-        echo "a64krn: no signing key in $K (build/make-xpsetupcard.sh makes it): GUI setup will ask for testroot.cer"
+        echo "a64krn: no signing key in $K (build/make-card.sh makes it): GUI setup will ask for testroot.cer"
     fi
     # (the product id of the media, which text setup reads from SETUPP.INI of its source and leaves in the SYSTEM
     # hive, Setup\Pid (spconfig.c): GUI setup stops without it, "unable to retrieve the Product Id")

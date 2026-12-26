@@ -12,10 +12,10 @@
 # changes (build/release.pl; what was taken is in nt4apps/release/NAME.release); when GitHub does not answer, the
 # one there is kept. GitHub answers 60 requests an hour without a token: GITHUB_TOKEN, or the token of gh when
 # it is signed in, is used.
-# The programs are not in this repository: they are in pixp-build/nt4apps/disk (EXTRA of make-xpsetupcard.sh),
+# The programs are not in this repository: they are in pixp-build/nt4apps/disk (EXTRA of make-card.sh),
 # which the card build copies to the root of the card; tools/xpstartmenu.pl makes a Start menu item for each .exe.
 # What has no recipe there (programs built locally from source) is left as it is.
-# CHECK=1 only reports what has a newer release, and fetches nothing: make-xpsetupcard.sh runs that at each
+# CHECK=1 only reports what has a newer release, and fetches nothing: make-card.sh runs that at each
 # card build (downloads are the user's to start).
 #
 # Usage:  PORT=arm32|arm64 build/apps-release.sh [NAME...]        (no name: every recipe of the port that names a REPO)

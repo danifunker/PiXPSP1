@@ -17,6 +17,7 @@
 # and at the end the totals and every missing file with the INFs that name it.
 use strict; use warnings;
 my ($dir, $names, $v) = @ARGV;
+my $ARCH = $ENV{XPINF_ARCH} || "arm";     # the processor of the card: the sections named .arm or .arm64
 die "usage: xpinfaudit.pl INFDIR CARDNAMES [-v]\n" unless defined $names && -d $dir;
 my %card; open(my $n, "<", $names) or die "xpinfaudit: $names: $!\n";
 while (<$n>) { chomp; s/\r$//; $card{lc $_} = 1 if length }
@@ -39,7 +40,7 @@ for my $f (sort grep { /\.inf$/i } readdir $d) {
     for my $base ("sourcedisksnames", "sourcedisksfiles") {
         my @dec = grep { exists $sec{"$base.$_"} } @other;
         next unless @dec;
-        next if exists $sec{$base} || exists $sec{"$base.arm"};
+        next if exists $sec{$base} || exists $sec{"$base.$ARCH"};
         push @find, "SRCDISKS  [$base] only for " . join(", ", @dec); $nsrc++;
     }
     # sections that exist only for another processor
@@ -52,8 +53,8 @@ for my $f (sort grep { /\.inf$/i } readdir $d) {
     }
     for my $b (sort keys %only) { push @find, "INSTALL   [$b] only as .NT" . join("/", sort keys %{ $only{$b} }); $ninst++ }
     # its files
-    my @fs = exists $sec{"sourcedisksfiles.arm"} || exists $sec{"sourcedisksfiles"}
-           ? (@{ $sec{"sourcedisksfiles.arm"} // [] }, @{ $sec{"sourcedisksfiles"} // [] })
+    my @fs = exists $sec{"sourcedisksfiles.$ARCH"} || exists $sec{"sourcedisksfiles"}
+           ? (@{ $sec{"sourcedisksfiles.$ARCH"} // [] }, @{ $sec{"sourcedisksfiles"} // [] })
            : map { @{ $sec{"sourcedisksfiles.$_"} // [] } } "x86";
     my @miss;
     for my $l (@fs) { next unless $l =~ /^\s*"?([^\s"=,;]+)"?\s*=/; my $x = $1; next if $x =~ /%/; next if $files{lc $x}++; push @miss, $x unless oncard($x) }

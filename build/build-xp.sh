@@ -220,10 +220,13 @@ card)
         done
         [ $ch = 0 ] || { echo ">> the list of protected files changed: sfcfiles.dll"; (cd build && bash make-xplib.sh base/subsys/sm/sfc/files/usa | tail -1); }
     fi
-    for s in "make-xpkernel.sh mp" "make-xpkernel.sh up" "make-mzimeja.sh ime imepad" make-xptscert.sh make-xptxtsetup.sh make-xpcddata.sh make-xpsetupcard.sh; do
+    for s in "make-xpkernel.sh mp" "make-xpkernel.sh up" "make-mzimeja.sh ime imepad" make-xptscert.sh make-xptxtsetup.sh make-xpcddata.sh; do
         echo ">> build/$s"; bash build/$s > obj/xp/build-xp-step.log 2>&1 || { tail -5 obj/xp/build-xp-step.log; echo ">> build/$s FAILED"; exit 1; }
         tail -1 obj/xp/build-xp-step.log
     done
+    # (the card: the one card script, of the repository)
+    echo ">> build/make-card.sh"; bash "$REPO/build/make-card.sh" --platform arm --no-verify > obj/xp/build-xp-step.log 2>&1 || { tail -5 obj/xp/build-xp-step.log; echo ">> build/make-card.sh FAILED"; exit 1; }
+    tail -1 obj/xp/build-xp-step.log
     # (what the card build left off for unresolved names: until 2026-11-26 only the last line of its log was shown,
     # and a card without shell32.dll and advapi32.dll was "written" like any other)
     n=$(grep -c "not on the card (unresolved names)" obj/xp/build-xp-step.log)

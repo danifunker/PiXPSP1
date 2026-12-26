@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # xpfatfit.pl VOLUME SECTORS: a FAT32 volume made larger than the image it goes into (its file allocation
-# tables long enough for the largest card, build/make-xpsetupcard.sh) is given the sector count of the
+# tables long enough for the largest card, build/make-card.sh) is given the sector count of the
 # partition of the image: in its boot sector and the copy of it, with the free cluster count of its FSInfo
 # sectors set to unknown. The firmware gives it the size of the card at the first start (arcfw/arm/sdcard.c,
 # SdGrowVolume). Fails if a file has a cluster beyond the new end. "need" for SECTORS prints the sectors the

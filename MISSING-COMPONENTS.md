@@ -27,7 +27,7 @@ owner says so.
 | Modern TLS (a GPL schannel replacement) | declined, 2026-12-19: no GPL in the system's own libraries | — |
 | .NET / Mono | a sub-project for someone else, 2026-12-24 | — |
 | Tecra video driver | excluded, 2026-12-11 | — |
-| WIA (scanners and cameras) on the 32-bit port | left out of the 32-bit lists, 2026-11-22; the ARM64 port has it | `wiatwain.ds`, `wiaservc.dll` and the rest of WIA |
+| WIA (scanners and cameras) | left out of the layout on both ports, 2026-11-22 (its files were on ARM64 cards until card 67, never installed) | `wiatwain.ds`, `wiaservc.dll` and the rest of WIA |
 | Indexing Service, Message Queuing, UPnP | not decided: nothing of them is built (GAPS.md, 2026-12-25); listed under 3 | — |
 
 Hardware these machines cannot have (drivers for cards and buses of a PC), 204 files:

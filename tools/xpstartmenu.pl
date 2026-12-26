@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # xpstartmenu.pl DIR OUTDIR: the Start menu of programs put on the setup card to try (the directory
-# EXTRA of build/make-xpsetupcard.sh, whose content goes to the root of the card): for each program
+# EXTRA of build/make-card.sh, whose content goes to the root of the card): for each program
 # under DIR, a shortcut in a group of the Start menu of all users, made when the system is installed.
 # Written as XP's setup takes such additions: OUTDIR is the $OEM$ directory of the installation
 # source, with
@@ -40,7 +40,7 @@ my $n = 0; my @sec = map { 'Item' . ++$n } @item;
 print $i "; The Start menu groups of the programs put on the setup card to try (tools/xpstartmenu.pl).\r\n";
 print $i "[Version]\r\nSignature=\"\$Windows NT\$\"\r\n\r\n[DefaultInstall]\r\nProfileItems=", join(',', @sec), "\r\n";
 # ([SetupInstall] is what GUI setup installs with the INFs of the components, [Infs.Always] of syssetup.inf
-# (build/make-xpsetupcard.sh): a RunOnce command that installs [DefaultInstall] from the inf directory, which
+# (build/make-card.sh): a RunOnce command that installs [DefaultInstall] from the inf directory, which
 # setup runs with the other RunOnce commands at its end, in a process of its own. Not the ProfileItems
 # themselves: in the step of the component INFs the shortcut of a ProfileItems section is not made, for
 # ie.inf, dfrg.inf, sr.inf and the others as for this one, GAPS.md.)

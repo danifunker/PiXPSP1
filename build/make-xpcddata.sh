@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The data files of the XP SP1 CD that text setup copies on a new install, for the setup card
-# (build/make-xpsetupcard.sh): tools/xpsetupfiles.pl lists what txtsetup.sif has setup copy, and
+# (build/make-card.sh): tools/xpsetupfiles.pl lists what txtsetup.sif has setup copy, and
 # where each comes from (the port's builds, or the CD); this extracts the CD's data files among them
 # (INFs, NLS tables, fonts, help, sounds, bitmaps: never its code, which is x86) from the ISO and
 # expands the compressed ones (NAM_, cabinets of one file) under their own names, every file expanded

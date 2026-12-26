@@ -278,7 +278,7 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     chmod -R a+rwX $W6; chmod a+w $O/syssetup.inf
 fi
 # canyon.mid of NT 4 in the Media directory, on both ports, where the owner of the build has put the file in
-# xpcd/extra of the build directory: the card scripts copy it (tools/a64txt/mkdisk.sh, make-xpsetupcard.sh),
+# xpcd/extra of the build directory: the card scripts copy it (build/make-card.sh, make-card.sh),
 # and a card without it marks the line "not copied"
 for f in layout.inf txtsetup.sif; do
     grep -qi "^canyon\.mid *=" $O/$f || sed -i "0,/^town\.mid *=.*/s//&\ncanyon.mid   = 1,,,,,,,26,0,0\r/" $O/$f
