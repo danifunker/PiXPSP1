@@ -1661,3 +1661,8 @@ kernel/rtl/arm64/chandler.c
 /ported/printscan/print/spooler/inetsrv/genutil.cxx
 /boot/lib/ntfsboot.c
 /boot/lib/fatboot.c
+
+# reports the build writes (build/build-xp.sh status, build/make-xpsetupcard.sh): made again by each run, not kept
+/BUILD-STATUS.txt
+/SETUP-GAPS.txt
+/INF-AUDIT.txt

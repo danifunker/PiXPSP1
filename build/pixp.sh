@@ -8,6 +8,8 @@
 #   components  every component of build/xp-components.lst (and the IIS and language queues), twice: the second
 #               pass links what waited for an import library of the first
 #   wine        the modules of third_party/wine/MODULES the tree has no image of (FORCE=1: all)
+#   opengl      pixpgl.dll, the OpenGL of the port, from the Mesa tree (build/make-mesalib.sh); until 2026-12-25
+#               no stage made it, and a build from nothing had none
 #   drivers     the drivers of the port the platform names
 #   firmware    its firmware and loaders
 #   kernels     its kernels
@@ -63,6 +65,7 @@ s_sync() { pixp_sync "$PIXP_ARCH"; }
 s_gen() { [ -z "${WPP:-}" ] || in_tree "bash make-xpwpp.sh $WPP"; }
 s_components() { all_list; for pass in 1 2; do PIXP_TREE=$MIRROR bash "$PIXP_REPO/build/build-xp.sh" list "$MIRROR/obj/xp/all-components.lst" || return 1; done; }
 s_wine() { PIXP_TREE=$MIRROR bash "$PIXP_REPO/build/build-xp.sh" wine; }
+s_opengl() { in_tree "bash make-mesalib.sh"; }
 s_drivers() { local d f=0; for d in $DRIVERS; do bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" drivers/raspi/$d | tee /dev/stderr | grep -q "wrote obj" || f=1; done; return $f; }
 
 # The build tree is brought up to the repository before the first stage that reads it, whatever the stages
@@ -71,12 +74,12 @@ s_drivers() { local d f=0; for d in $DRIVERS; do bash "$PIXP_SCRIPTS/build/lib.s
 SYNCED=${PIXP_NOSYNC:-0}
 rc=0
 for s in "${STAGES[@]}"; do
-    [ "$s" = all ] && { set -- sync gen components wine drivers firmware kernels lists check card verify diff; } || set -- "$s"
+    [ "$s" = all ] && { set -- sync gen components wine opengl drivers firmware kernels lists check card verify diff; } || set -- "$s"
     [ "$s" = one ] && { shift; bash "$PIXP_SCRIPTS/build/lib.sh" "$PIXP_ARCH" "${STAGES[@]:1}"; exit $?; }
     for t; do
         case $t in sync) SYNCED=1 ;; status) ;; *) [ "$SYNCED" = 1 ] || { pixp_sync "$PIXP_ARCH"; SYNCED=1; } ;; esac
         case $t in
-        sync|gen|components|wine|drivers) stage $t s_$t || rc=$? ;;
+        sync|gen|components|wine|opengl|drivers) stage $t s_$t || rc=$? ;;
         firmware) stage $t in_tree "$FIRMWARE" || rc=$? ;;
         kernels)  stage $t in_tree "$KERNELS" || rc=$? ;;
         lists)    stage $t in_tree "$LISTS" || rc=$? ;;

@@ -5,6 +5,27 @@ firmware. It is PINT's sibling: PINT is NT 3.5 and NT 4.0, this is NT 5.1.
 
 `arcfw`, `drivers`, `build`, `tools` and `sdcard` began as PINT's (`1381-danifunker` a9dab85).
 
+## Where things are
+
+| Place | What |
+|---|---|
+| `GAPS.md` | the running log: what was found, done and left, by date. The newest state is at its end |
+| `MISSING-COMPONENTS.md` | what XP has that a card does not: left out on purpose, no source, not built yet |
+| `ARM32.md`, `ARM64.md` | the two ports (ARM64: Raspberry Pi 4 and 5, QEMU/UTM, VMware Fusion) |
+| `ARCH-CASES.md` | every place the code had to tell the processor apart |
+| `GPL-COMPONENTS.txt`, `licenses/` | what on a card is GPL or LGPL and where its source is |
+| `docs/` | plans, sweeps, reviews and port notes (`PLAN-ARM64.md`, `MESA-PORT.md`, `WINE-PARITY.md`, ...); `docs/history/` what is no longer current |
+| `build/` | the build: `build/pixp.sh --platform arm\|arm64 STAGE...`, `build/make-card.sh`; [`build/README.md`](build/README.md) is the map of its scripts |
+| `tools/` | programs the build calls and ones run by hand ([`tools/README.md`](tools/README.md)) |
+| `scripts/` | the working loop around the build: patch cycle, emulator rigs, debugging ([`scripts/README.md`](scripts/README.md)) |
+| `kernel/`, `hal/`, `boot/`, `arcfw/`, `drivers/`, `ported/` | the port itself: its own files, and edit scripts (`.ntdiff`) over the source trees, never the trees' files |
+| `third_party/` | Wine, Mesa, FFmpeg, Box86/Box64 as the port uses them |
+| `apps/`, `sdk/`, `sign/`, `sdcard/` | the bundled programs' recipes, the SDK for outside programs, driver signing, what goes on a card beside Windows |
+| `clanker/docs/` | an assistant's working notes on the port |
+
+Other documents name these by file name alone, as they did when all were at the top: `PLAN-ARM64.md` is
+`docs/PLAN-ARM64.md`.
+
 ## Status (2026-11-30)
 
 XP's own setup installs from the card to the desktop, in QEMU and on a Raspberry Pi 3A+: text setup, the GUI
