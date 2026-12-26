@@ -4993,6 +4993,10 @@ had its own "all" and "card" for the 32-bit tree. They were not the same build:
 - **No platform switch on `build-xp.sh`** (2026-12-26, the owner: one orchestrator, one place a platform is
   named). It takes the platform from `pixp.sh` and refuses to run by hand; its list commands are
   `build/pixp.sh -p PLATFORM tool COMMAND` (list FILE, stale, status, gaps, unresolved, prime, srcorder, misc).
+- **ARM64 has a last good card** (2026-12-26): `GOOD_CARD` of arm64.conf, a link to card 67. `tools/xpcardcmp.pl`
+  read only `\arm` and PE32 headers, so it could not have compared an ARM64 card at all; it reads `\arm64` and
+  PE32+ now, and the compare stage tells it which files the manifest has as a gap of the platform. Card 67
+  against the card of the new script: 4,300 and 4,053 files, the 247 of the manifest gone, no regression.
 - `build-xp.sh prime` made its stamps without ALLOW_UNRESOLVED=1, which is a part of the cache key and which
   the list's builds set: a primed tree was built again whole by the next run. Found when the first ARM64
   "components" run through `pixp.sh` compiled everything; fixed, the tree primed again (2,177 of 2,746).

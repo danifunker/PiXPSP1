@@ -6,7 +6,7 @@
 #
 #   xpcardcmp.pl OLD NEW [-v]     OLD, NEW: a card image (.img, or .img.xz), or a directory of its files
 #
-# Reports, of the files of \arm (and of the root):
+# Reports, of the files of the setup source (\arm, or \arm64 on a card of the ARM64 port):
 #   GONE       on the old card and not on the new one
 #   SHRUNK     under 60% of its old size (an image built without a part of its sources; a stub in its place)
 #   EXPORTS    exported names the old file had and the new one lacks
@@ -16,14 +16,15 @@
 #   NEW        (count; -v lists them)
 # and ends with status 1 when there is a GONE, SHRUNK, EXPORTS, IMPORTS or MACHINE line: a regression.
 # Files that are expected to go are named in build/card-expected-gone.lst (one a line, "#" comments), and
-# an exported name that is expected to go as FILE:NAME.
+# an exported name that is expected to go as FILE:NAME. XPCARDCMP_GAPS names a second such list: the files the
+# manifest has as a gap of the platform (build/pixp.sh, the compare stage, writes it).
 use strict; use warnings;
 use File::Temp qw(tempdir);
 use File::Find;
 my $v = grep { $_ eq "-v" } @ARGV; my ($old, $new) = grep { $_ ne "-v" } @ARGV;
 die "usage: xpcardcmp.pl OLD NEW [-v]\n" unless defined $new;
 (my $here = $0) =~ s{[^/]*$}{};
-my %expected; if (open(my $e, "<", "${here}../build/card-expected-gone.lst")) { while (<$e>) { s/#.*//; s/^\s+|\s+$//g; $expected{lc $_} = 1 if length } }
+my %expected; for my $l ("${here}../build/card-expected-gone.lst", $ENV{XPCARDCMP_GAPS} // ()) { if (open(my $e, "<", $l)) { while (<$e>) { s/#.*//; s/^\s+|\s+$//g; $expected{lc $_} = 1 if length } } }
 
 sub files {     # the files of a card: lower-case path -> the file on this machine
     my $c = shift; my $d = $c;
@@ -31,8 +32,8 @@ sub files {     # the files of a card: lower-case path -> the file on this machi
         my $img = $c;
         if ($c =~ /\.xz$/) { my $t = tempdir(CLEANUP => 1, DIR => ($ENV{TMPDIR} // "/tmp")); $img = "$t/card.img"; system("xz -dkc '$c' > '$img'") == 0 or die "xpcardcmp: cannot unpack $c\n" }
         $d = tempdir(CLEANUP => 1, DIR => ($ENV{TMPDIR} // "/tmp"));
-        system("mcopy -s -n -Q -i '$img'\@\@1M ::arm '$d/' 2>/dev/null");
-        die "xpcardcmp: no \\arm on $c\n" unless -d "$d/arm" || -d "$d/ARM";
+        for my $s ("arm64", "arm") { last if system("mcopy -s -n -Q -i '$img'\@\@1M ::$s '$d/' 2>/dev/null") == 0 && (-d "$d/$s" || -d "$d/\U$s") }
+        die "xpcardcmp: no \\arm or \\arm64 on $c\n" unless grep { -d "$d/$_" } qw(arm ARM arm64 ARM64);
         
     }
     my %f; find({ no_chdir => 1, wanted => sub { return unless -f $_; (my $r = $_) =~ s{^\Q$d\E/}{}; $f{lc $r} = $_ } }, $d);
@@ -43,7 +44,7 @@ sub pe {        # (machine, [exported names], [DLLs it imports]) of an image, or
     return unless length($d) > 0x40 && substr($d, 0, 2) eq "MZ"; my $o = unpack("V", substr($d, 0x3c, 4));
     return unless $o + 0x100 < length($d) && substr($d, $o, 4) eq "PE\0\0";
     my ($mach, $nsec) = unpack("vv", substr($d, $o + 4, 4)); my $optsz = unpack("v", substr($d, $o + 20, 2));
-    my $opt = $o + 24; my $dd = $opt + 96; my @sec;
+    my $opt = $o + 24; my $dd = $opt + (unpack("v", substr($d, $opt, 2)) == 0x20b ? 112 : 96); my @sec;     # (PE32+: ARM64)
     for my $i (0 .. $nsec - 1) { my $s = $opt + $optsz + 40 * $i; last if $s + 40 > length $d; my ($vs, $va, $rs, $ro) = unpack("VVVV", substr($d, $s + 8, 16)); push @sec, [$va, $vs > $rs ? $vs : $rs, $ro] }
     my $off = sub { for (@sec) { return $_[0] - $_->[0] + $_->[2] if $_[0] >= $_->[0] && $_[0] < $_->[0] + $_->[1] } undef };
     my $str = sub { my $p = $off->($_[0]); return "" unless defined $p && $p < length $d; my $e = index($d, "\0", $p); $e < 0 ? "" : substr($d, $p, $e - $p) };

@@ -75,7 +75,9 @@ s_compare() {
     [ -n "${GOOD_CARD:-}" ] && [ -e "$GOOD_CARD" ] || { echo "no last good card of $P to compare with (GOOD_CARD of build/platforms/$P.conf)"; return 0; }
     echo "the card against $(basename "$(readlink -f "$GOOD_CARD")")"
     local out=$MIRROR/build-state/card-compare.txt st=0; mkdir -p "$MIRROR/build-state"
-    TMPDIR=${PIXP_CARD_TMP:-$MIRROR} perl "$PIXP_REPO/tools/xpcardcmp.pl" "$GOOD_CARD" "$CARD_IMAGE" > "$out" 2>&1 || st=1
+    # (what the manifest has as a gap of the platform is not a file gone)
+    awk -F'\t' -v p="$P" 'NR==FNR { if ($1=="name") for (i=3;i<=NF;i++) if ($i==p) c=i; next } c && $c ~ /^(gap:|-$)/ { print $1 }' "$PIXP_REPO/build/manifest/files.tsv" "$PIXP_REPO/build/manifest/files.tsv" > "$MIRROR/build-state/card-gaps.lst"
+    XPCARDCMP_GAPS=$MIRROR/build-state/card-gaps.lst TMPDIR=${PIXP_CARD_TMP:-$MIRROR} perl "$PIXP_REPO/tools/xpcardcmp.pl" "$GOOD_CARD" "$CARD_IMAGE" > "$out" 2>&1 || st=1
     grep -v "^    " "$out"; grep -A12 "^GONE\|^SHRUNK\|^EXPORTS\|^IMPORTS\|^MACHINE" "$out" | grep "^    " | head -40
     echo "(all of it: $out)"
     [ $st = 0 ] || { echo "the card has regressions against the last good one: not for an installation"; [ "${CARD_REGRESSIONS_OK:-0}" != 1 ] || st=0; }
