@@ -188,8 +188,10 @@ prime)
     # build/build-xp.sh prime: the cache told what the tree holds already (make-xplib.sh, PRIME=1): nothing is built
     sync_tree; all_list; p=0; n=0
     # (twice: the stamp of a component names the libraries it links by the keys their components get in the first pass)
+    # (ALLOW_UNRESOLVED=1, as build-xplist.sh builds: it is a part of the key, and until 2026-12-25 the stamps
+    # made here were of another key than the list's builds asked for: a primed tree was built again whole)
     for pass in 1 2; do p=0; n=0
-    while read -r c; do [ -n "$c" ] || continue; n=$((n + 1)); (cd "$W/build" && PRIME=1 bash make-xplib.sh "$c") > /tmp/prime.$$ 2>&1 && p=$((p + 1)) || { [ $pass = 1 ] || cat /tmp/prime.$$; }; done < "$ALL"
+    while read -r c; do [ -n "$c" ] || continue; n=$((n + 1)); (cd "$W/build" && PRIME=1 ALLOW_UNRESOLVED=1 bash make-xplib.sh "$c") > /tmp/prime.$$ 2>&1 && p=$((p + 1)) || { [ $pass = 1 ] || cat /tmp/prime.$$; }; done < "$ALL"
     done
     rm -f /tmp/prime.$$; echo ">> $p of $n components are in the cache; the others are built at the next build" ;;
 srcorder)

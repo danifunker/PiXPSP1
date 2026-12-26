@@ -4990,6 +4990,10 @@ had its own "all" and "card" for the 32-bit tree. They were not the same build:
 - BUILD-STATUS.txt is written in the build tree (one for each platform), not in the repository, where the two
   platforms overwrote each other's and "srcorder" read a copy nothing updated.
 
+- `build-xp.sh prime` made its stamps without ALLOW_UNRESOLVED=1, which is a part of the cache key and which
+  the list's builds set: a primed tree was built again whole by the next run. Found when the first ARM64
+  "components" run through `pixp.sh` compiled everything; fixed, the tree primed again (2,177 of 2,746).
+
 Known and left: a component whose library is also published under public/internal is never taken from the
 cache (the published copy is keyed by its date, which each build changes): it costs its compile time in each
 pass, nothing else.
