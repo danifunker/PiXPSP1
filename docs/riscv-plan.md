@@ -111,7 +111,7 @@ A rough scan finds up to 316 of 2,548 components asking for C++ exceptions or th
 | A second set of tables that maps every page-table page into the usual window | `MiGetPteAddress` and the code around it keep working | Extra pages, and each change to the table tree must update both |
 | A direct map of all RAM, walking the tables through it (LiberNT's way) | One set of tables; simple hardware side | MM does arithmetic on PTE addresses everywhere, so a large change to shared code |
 
-Recommendation: prototype the first. Write the design down and have the user read it before MM is touched.
+Recommendation: the first, refined in [riscv-paging.md](riscv-paging.md): MM's tables stay as they are, and the processor gets twins of the directories. The user reads it before MM is touched.
 
 **2. Room in a page-table entry.** RISC-V leaves software two bits in a valid entry, and the reserved high bits must be zero. Count what XP's 64-bit MM keeps there (copy-on-write, write, prototype, working-set index) and find a place for the rest. This belongs in the same design.
 
@@ -154,7 +154,7 @@ Each phase ends with something shown, and the next one does not start before it.
 
 | Step | Work | State |
 |---|---|---|
-| 3.1 | The page-table and address-space design (hard parts 1 to 4) | todo |
+| 3.1 | The page-table and address-space design (hard parts 1 to 4): [riscv-paging.md](riscv-paging.md). The tables are tried in QEMU (`tools/rv64/paging`); the user has not read it yet. | source |
 | 3.2 | `build/platforms/riscv64.conf`, machine macros, headers, structure offsets for the assembler | todo |
 | 3.3 | Machine number and relocations in `pe2img`, `pever.pl`, `peinfo.py`, `xpcardcmp.pl` and the image loader | todo |
 | 3.4 | A rig, `tools/rv64`: QEMU `virt`, Sv39 only, PLIC, EDK2 | todo |
@@ -218,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-The written design of step 3.1, which the user reads before MM is touched, and the build-system steps of phase 1. Step 5.1 can be done at any time.
+The user reads the design of step 3.1. Meanwhile the build-system steps of phase 1, and what does not depend on the design. Step 5.1 can be done at any time.
