@@ -1,0 +1,131 @@
+#ntdiff nt/base/ntos/rtl/amd64/exdsptch.c
+#sha256 aa2f090b58422cfd497b06c513b1a93372af6e0693320801607ede1d4c0af158
+#crlf
+=1 1 60
++KiUserExceptionDispatcher (
+=1 45 4
++    &KiUserExceptionDispatcher,
+=1 67 10
++// Define the point at which control left a function, for the lookup of its
++// function table entry: the program counter of the context, or, when the
++// context was unwound to a call, an address within the call instruction
++// before it (a call that does not return may be the last instruction of its
++// function). The shortest instruction has two bytes.
++//
++
++#define CONTROL_PC(Context) \
++    (((Context)->ContextFlags & CONTEXT_UNWOUND_TO_CALL) != 0 ? \
++        (Context)->Pc - 2 : (Context)->Pc)
++
++//
++// Define the end address of a function, relative to its image, from its
++// function table entry (vunwind.c).
++//
++
++ULONG
++RtlpFunctionEnd (
+=1 873 1
++    IN ULONG64 ImageBase
++    );
+=1 105 88
++    ControlPc = CONTROL_PC(&ContextRecord1);
+=1 194 38
++
+=1 232 65
++                    DispatcherContext.ScopeIndex = 0;
++                    DispatcherContext.ControlPcIsUnwound =
++                        (BOOLEAN)(ControlPc != ContextRecord1.Pc);
++
+=1 297 115
++            // obtaining the return address from the return address register: a
++            // function without a function table entry is a leaf function.
++            //
++
++            ContextRecord1.Pc = ContextRecord1.Ra;
++            ContextRecord1.ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
+=1 417 8
++        if (ControlPc == CONTROL_PC(&ContextRecord1)) {
+=1 426 7
++        ControlPc = CONTROL_PC(&ContextRecord1);
++    } while ((ULONG64)ContextRecord1.Sp < HighLimit);
+=1 435 174
++        ExceptionRecord1.ExceptionAddress = (PVOID)CurrentContext->Pc;
+=1 610 25
++        ControlPc = CONTROL_PC(CurrentContext);
+=1 636 50
++                DispatcherContext.TargetPc = (ULONG64)TargetIp;
+=1 687 18
++                    CurrentContext->A0 = (ULONG64)ReturnValue;
+=1 706 14
++                    DispatcherContext.ScopeIndex = 0;
++                    DispatcherContext.ControlPcIsUnwound =
++                        (BOOLEAN)(ControlPc != CurrentContext->Pc);
++
+=1 720 103
++            // obtaining the return address from the return address register: a
++            // function without a function table entry is a leaf function.
++            //
++
++            CurrentContext->Pc = CurrentContext->Ra;
++            CurrentContext->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
+=1 828 4
++            (ControlPc != CONTROL_PC(CurrentContext)));
+=1 833 9
++        CurrentContext->A0 = (ULONG64)ReturnValue;
+=1 843 3
++            CurrentContext->Pc = (ULONG64)TargetIp;
+=1 847 12
++        if (ControlPc == CONTROL_PC(CurrentContext)) {
+=1 860 8
+=1 1589 38
++    *LowLimit = (ULONG64)((PNT_TIB)NtCurrentTeb())->StackLimit;
++    *HighLimit = (ULONG64)((PNT_TIB)NtCurrentTeb())->StackBase;
+=1 1629 101
++        NewTable->MaximumAddress = RtlpFunctionEnd(FunctionEntry, BaseAddress);
+=1 1731 14
++            if (RtlpFunctionEnd(FunctionEntry, BaseAddress) > NewTable->MaximumAddress) {
++                NewTable->MaximumAddress = RtlpFunctionEnd(FunctionEntry, BaseAddress);
+=1 1747 306
++                    } else if (ControlPc >= RtlpFunctionEnd(FunctionEntry, BaseAddress)) {
+=1 2054 20
++                        (ControlPc < RtlpFunctionEnd(FunctionEntry, BaseAddress))) {
+=1 2075 118
++                    EndAddress = RtlpFunctionEnd(FunctionEntry, BaseAddress) + BaseAddress;
+=1 2194 24
++                EndAddress = RtlpFunctionEnd(FunctionEntry, BaseAddress) + BaseAddress;
+=1 2219 43
++            } else if (RelativePc >= RtlpFunctionEnd(FunctionEntry, *ImageBase)) {
+=1 2263 52
++            EndAddress = RtlpFunctionEnd(FunctionEntry, *ImageBase) + *ImageBase;
+=1 2316 48
++    Destination->ContextFlags = Source->ContextFlags;
++    Destination->Fcsr = Source->Fcsr;
++    Destination->Pc = Source->Pc;
++    Destination->Sp = Source->Sp;
++    Destination->Ra = Source->Ra;
++    Destination->Fp = Source->Fp;
++    Destination->S1 = Source->S1;
++    Destination->S2 = Source->S2;
++    Destination->S3 = Source->S3;
++    Destination->S4 = Source->S4;
++    Destination->S5 = Source->S5;
++    Destination->S6 = Source->S6;
++    Destination->S7 = Source->S7;
++    Destination->S8 = Source->S8;
++    Destination->S9 = Source->S9;
++    Destination->S10 = Source->S10;
++    Destination->S11 = Source->S11;
++    Destination->F[8] = Source->F[8];
++    Destination->F[9] = Source->F[9];
++    Destination->F[18] = Source->F[18];
++    Destination->F[19] = Source->F[19];
++    Destination->F[20] = Source->F[20];
++    Destination->F[21] = Source->F[21];
++    Destination->F[22] = Source->F[22];
++    Destination->F[23] = Source->F[23];
++    Destination->F[24] = Source->F[24];
++    Destination->F[25] = Source->F[25];
++    Destination->F[26] = Source->F[26];
++    Destination->F[27] = Source->F[27];
++    return;
++}

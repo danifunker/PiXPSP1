@@ -1,0 +1,291 @@
+#ntdiff nt/base/published/ntamd64.w
+#sha256 b9bff9c3d7b2cb570eb8514d9bcf76ec9f63032af4f97c01fb8dc669f74a94e7
+#crlf
+=1 1 6
++    ntriscv64.w
+=1 8 3
++    User mode visible RISC-V 64 (RV64GC) specific structures and constants:
++    the analog of ntamd64.w, with its sections and extraction tags. The
++    register set is x1-x31, pc, f0-f31 and the floating control and status.
++    The function table entries and the unwind data are those that clang makes
++    for riscv64-pc-windows-msvc.
+=1 12 9
++#ifndef _NTRISCV64_
++#define _NTRISCV64_
+=1 23 11
++#if defined(_RISCV64_)
+=1 35 4
++// Define breakpoint codes: the code of a debug service trap
++// (RISCV64_TRAP_HINT below), or the code of a breakpoint. They are the codes
++// of the ARM ports.
++//
++
++#define USER_BREAKPOINT 0                   // user breakpoint
++#define KERNEL_BREAKPOINT 1                 // kernel breakpoint
++#define BREAKIN_BREAKPOINT 2                // break into kernel debugger
++#define SINGLE_STEP_BREAKPOINT 5            // single step breakpoint
++#define DIVIDE_OVERFLOW_BREAKPOINT 6        // divide overflow breakpoint
++#define DIVIDE_BY_ZERO_BREAKPOINT 7         // divide by zero breakpoint
++#define RANGE_CHECK_BREAKPOINT 8            // range check breakpoint
++#define STACK_OVERFLOW_BREAKPOINT 9         // stack overflow breakpoint
++#define MULTIPLY_OVERFLOW_BREAKPOINT 10     // multiply overflow breakpoint
++
++#define DEBUG_PRINT_BREAKPOINT 20           // debug print breakpoint
++#define DEBUG_PROMPT_BREAKPOINT 21          // debug prompt breakpoint
++#define DEBUG_STOP_BREAKPOINT 22            // debug stop breakpoint
++#define DEBUG_LOAD_SYMBOLS_BREAKPOINT 23    // load symbols breakpoint
++#define DEBUG_UNLOAD_SYMBOLS_BREAKPOINT 24  // unload symbols breakpoint
++#define DEBUG_COMMAND_STRING_BREAKPOINT 25  // command string breakpoint
++
++#define BREAKPOINT_BREAK          USER_BREAKPOINT
++#define BREAKPOINT_PRINT          DEBUG_PRINT_BREAKPOINT
++#define BREAKPOINT_PROMPT         DEBUG_PROMPT_BREAKPOINT
++#define BREAKPOINT_STOP           DEBUG_STOP_BREAKPOINT
++#define BREAKPOINT_LOAD_SYMBOLS   DEBUG_LOAD_SYMBOLS_BREAKPOINT
++#define BREAKPOINT_UNLOAD_SYMBOLS DEBUG_UNLOAD_SYMBOLS_BREAKPOINT
++#define BREAKPOINT_BREAKIN        BREAKIN_BREAKPOINT
++#define BREAKPOINT_COMMAND_STRING DEBUG_COMMAND_STRING_BREAKPOINT
++
++//
++// Define the traps. RISC-V's ebreak carries no code, so one that is not a
++// plain breakpoint is followed by an instruction without effect, lui zero,
++// that holds the code. The handler of the breakpoint reads it: continuing
++// past the ebreak is always right, whether or not anything reads it.
++//
++// A debug service has its code (one of those above) in t0; a fast fail has
++// its code in a0.
++//
++// N.B. The ebreak of a trap with a code is the instruction of four bytes.
++//
++
++#define RISCV64_DEBUG_SERVICE 0xf0002
++#define RISCV64_FASTFAIL 0xf0003
++#define RISCV64_ASSERT 0xf0001
++
++#define RISCV64_EBREAK 0x00100073
++#define RISCV64_C_EBREAK 0x9002
++#define RISCV64_TRAP_HINT(Code) (((Code) << 12) | 0x37)
++#define RISCV64_BREAK_INSTRUCTION RISCV64_C_EBREAK
++
++//
++// Define RISC-V 64 specific control space.
+=1 53 32
++#if defined(_M_RISCV64) && !defined(RC_INVOKED) && !defined(MIDL_PASS)
++
++//
++// Define the functions that read and write a control and status register,
++// read the thread pointer, trap, and order memory accesses. The compiler
++// has no intrinsic functions for these: they are its inline assembler.
++//
++
++#define __riscv_read_csr(Csr) \
++    __extension__ ({ unsigned __int64 __v; \
++        __asm__ __volatile__ ("csrr %0, " #Csr : "=r" (__v) : : "memory"); __v; })
++
++#define __riscv_write_csr(Csr, Value) \
++    __extension__ ({ unsigned __int64 __v = (unsigned __int64)(Value); \
++        __asm__ __volatile__ ("csrw " #Csr ", %0" : : "rK" (__v) : "memory"); })
++
++#define __riscv_set_csr(Csr, Bits) \
++    __extension__ ({ unsigned __int64 __v = (unsigned __int64)(Bits); \
++        __asm__ __volatile__ ("csrrs %0, " #Csr ", %1" : "=r" (__v) : "rK" (__v) : "memory"); __v; })
++
++#define __riscv_clear_csr(Csr, Bits) \
++    __extension__ ({ unsigned __int64 __v = (unsigned __int64)(Bits); \
++        __asm__ __volatile__ ("csrrc %0, " #Csr ", %1" : "=r" (__v) : "rK" (__v) : "memory"); __v; })
++
++#define __riscv_fence(Before, After) \
++    __asm__ __volatile__ ("fence " #Before ", " #After : : : "memory")
++
++#define __riscv_fence_i() __asm__ __volatile__ ("fence.i" : : : "memory")
++
++__forceinline
++unsigned __int64
++__riscv_thread_pointer (
++    void
++    )
++
++{
++    unsigned __int64 Value;
++
++    __asm__ ("mv %0, tp" : "=r" (Value));
++    return Value;
++}
++
++//
++// N.B. The instruction is Zihintpause's, which is a fence without effect on
++//      a processor that does not have it.
++//
++
++#define YieldProcessor() __asm__ __volatile__ (".word 0x0100000f" : : : "memory")
++#define MemoryBarrier() __riscv_fence(iorw, iorw)
++
++//
++// Define function to read the value of the time stamp counter: the time of
++// the platform's timer.
++//
++
++#define ReadTimeStampCounter() ((ULONG64)__riscv_read_csr(time))
+=1 149 23
++#endif // defined(_M_RISCV64) && !defined(RC_INVOKED) && !defined(MIDL_PASS)
+=1 230 8
++#define KERNEL_STACK_SIZE 0x6000
+=1 239 5
++#define KERNEL_LARGE_STACK_SIZE 0x12000
+=1 245 5
++#define KERNEL_LARGE_STACK_COMMIT 0x6000
+=1 257 3
++// begin_nthal
++//
+=1 265 6
+=1 279 7
++#define CONTEXT_RISCV64 0x00800000L
+=1 287 3
++#define CONTEXT_CONTROL (CONTEXT_RISCV64 | 0x1L)
++#define CONTEXT_INTEGER (CONTEXT_RISCV64 | 0x2L)
++#define CONTEXT_FLOATING_POINT  (CONTEXT_RISCV64 | 0x4L)
++#define CONTEXT_DEBUG_REGISTERS (CONTEXT_RISCV64 | 0x8L)
+=1 295 8
+=1 336 20
++// CONTEXT_CONTROL specifies Pc, Ra, Sp and Fp.
++//
++// CONTEXT_INTEGER specifies the other integer registers.
++//
++// CONTEXT_FLOATING_POINT specifies Fcsr and F0-F31.
++//
++// CONTEXT_DEBUG_REGISTERS specifies nothing: the processor's triggers belong
++// to the firmware. The flag is there for programs that name it.
++//
++// N.B. X[n] is the register xn. Register x0 is always zero, and its place
++//      holds the program counter.
++//
++// N.B. Gp and Tp are reported and never set: no program may change them (Tp
++//      is the TEB).
++//
++// N.B. The vector registers are not part of the record: their length is a
++//      property of the processor. Nothing in the system uses them.
+=1 366 5
+=1 382 4
++
++    //
++    // Floating point control and status.
++    //
++
++    ULONG Fcsr;
++
++    //
++    // The program counter and the integer registers x1-x31.
++    //
++
++    union {
++        struct {
++            ULONG64 Pc;
++            ULONG64 Ra;
++            ULONG64 Sp;
++            ULONG64 Gp;
++            ULONG64 Tp;
++            ULONG64 T0;
++            ULONG64 T1;
++            ULONG64 T2;
++            ULONG64 Fp;
++            ULONG64 S1;
++            ULONG64 A0;
++            ULONG64 A1;
++            ULONG64 A2;
++            ULONG64 A3;
++            ULONG64 A4;
++            ULONG64 A5;
++            ULONG64 A6;
++            ULONG64 A7;
++            ULONG64 S2;
++            ULONG64 S3;
++            ULONG64 S4;
++            ULONG64 S5;
++            ULONG64 S6;
++            ULONG64 S7;
++            ULONG64 S8;
++            ULONG64 S9;
++            ULONG64 S10;
++            ULONG64 S11;
++            ULONG64 T3;
++            ULONG64 T4;
++            ULONG64 T5;
++            ULONG64 T6;
++        };
++        ULONG64 X[32];
++    };
++
++    //
++    // Floating point registers f0-f31, as they are in memory. A single
++    // precision value has all bits of its upper half set.
++    //
++
++    ULONG64 F[32];
++
++    //
++    // Reserved, zero.
++    //
++
++    ULONG64 Reserved[5];
++
+=1 465 4
++#define CONTEXT_TO_PROGRAM_COUNTER(Context) ((Context)->Pc)
+=1 470 1
++    ((Context)->Pc = (ProgramCounter))
+=1 472 5
++// Define the context flag a virtual unwind sets when the program counter of
++// the context is the return address of a call.
++//
++
++#define CONTEXT_UNWOUND_TO_CALL 0x20000000
++
++//
++// Nonvolatile context pointer record: the registers a function preserves, in
++// the order the unwind data numbers them.
+=1 478 3
++    PULONG64 IntegerContext[13];                // ra, fp, s1-s11
++    PULONG64 FloatingContext[12];               // fs0-fs11
+=1 525 2
++//
++// Define RISC-V 64 exception handling structures and function prototypes.
++//
++// Function table entry structure definition: the .pdata entry the compiler
++// makes for each function, the image relative address of the function, and
++// either the image relative address of its unwind data in .xdata (Flag is
++// zero) or, for a function of canonical form, the packed unwind data. The
++// length of the function is in units of two bytes.
+=1 627 4
++    union {
++        ULONG UnwindData;
++        struct {
++            ULONG Flag : 2;
++            ULONG FunctionLength : 12;
++            ULONG RegI : 4;
++            ULONG RegF : 4;
++            ULONG H : 1;
++            ULONG CR : 2;
++            ULONG FrameSize : 7;
++        };
++    };
+=1 633 3
+=1 587 6
++
++//
++// Scope table structure definition: the data of the C specific handler,
++// which follows the address of the handler in the unwind data. The addresses
++// are image relative. A handler address of one is a filter that returns
++// EXCEPTION_EXECUTE_HANDLER, and a jump target of zero describes a
++// termination handler.
+=1 637 88
++    ULONG64 TargetPc;
+=1 726 4
++    ULONG ScopeIndex;
++    BOOLEAN ControlPcIsUnwound;
+=1 730 87
++// begin_winnt begin_ntddk begin_wdm begin_nthal begin_ntminiport
++
++#endif // _RISCV64_
++
++// end_winnt end_ntddk end_wdm end_nthal end_ntminiport
+=1 816 5
++#endif // _NTRISCV64_

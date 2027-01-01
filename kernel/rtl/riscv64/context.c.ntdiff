@@ -1,0 +1,53 @@
+#ntdiff nt/base/ntos/rtl/amd64/context.c
+#sha256 2bf236a0335ea8b8d619d790b4f978a1990b3520d991511767d54e8b9d870791
+#crlf
+=1 1 78
++    // Initialize the integer registers: each nonvolatile register with its
++    // own number, as an aid to debugging.
++    //
++
++    RtlZeroMemory(&Context->X[0], sizeof(Context->X));
++    Context->S1 = 1;
++    Context->S2 = 2;
++    Context->S3 = 3;
++    Context->S4 = 4;
++    Context->S5 = 5;
++    Context->S6 = 6;
++    Context->S7 = 7;
++    Context->S8 = 8;
++    Context->S9 = 9;
++    Context->S10 = 10;
++    Context->S11 = 11;
++    Context->Sp = (ULONG64)InitialSp;
++
++    //
++    // Initialize the floating registers and the floating control and status:
++    // round to nearest. The processor traps no floating exception.
++    //
++
++    RtlZeroMemory(&Context->F[0], sizeof(Context->F));
++    Context->Fcsr = 0;
+=1 155 5
++    Context->Pc = (ULONG64)InitialPc;
+=1 161 11
++    Context->A0 = (ULONG64)Parameter;
+=1 173 93
++        Context.A0 = STATUS_ALERTED;
+=1 267 6
++    NewSp = Context.Sp - sizeof(CONTEXT);
+=1 274 16
++    // s2-s6.
++    //
++
++    Context.Sp = NewSp;
+=1 294 1
++        Context.S2 = NewSp;
+=1 296 1
++            (&Context.S3)[Index] = Arguments[Index];
+=1 298 4
++            (&Context.S2)[Index] = Arguments[Index];
+=1 248 4
++    // Set the address of the target code into the PC and set the thread context
+=1 308 3
++    Context.Pc = (ULONG64)CallSite;
+=1 312 7

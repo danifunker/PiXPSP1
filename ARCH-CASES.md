@@ -712,3 +712,8 @@ found on card 27:
 - The order of the try blocks in the compiler's map is not the same on every machine: a try block inside a catch block
   comes before the try block of that catch on x86 and 32-bit ARM, after it on ARM64. The handler asks each block
   whether it belongs to the frame (`_TryBlockOfFrame`), not the order.
+- The stack check of riscv64 (`__chkstk`) is called with its return address in `t0`; `ra` is still the caller's, who may
+  never save it. "A leaf returns to `ra`" is wrong there, and a stack overflow is raised there. It has unwind data
+  written by hand with a code of the port's own (`T0_LEAF_ENTRY` in `kxriscv64.h`, `UWC_RETURN_T0` in `vunwind.c`).
+- An unwinder is not proved by exceptions raised by calls: those are never in a prologue or epilogue.
+  `tools/rv64/unwind` interrupts a run of varied functions at random instructions and walks from each.

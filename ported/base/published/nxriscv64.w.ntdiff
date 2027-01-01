@@ -1,0 +1,27 @@
+#ntdiff nt/base/published/nxamd64.w
+#sha256 46f791dc1298f608521362342b98aa889d80171a6c39e447a7b42bbed062f6a0
+#crlf
+=1 1 6
++    nxriscv64.w
+=1 8 3
++    User mode visible RISC-V 64 specific structures and constants: the
++    definitions that are included after all other files have been included
++    from nt.h (as nxamd64.w).
+=1 15 3
++    David N. Cutler (davec) 4-May-2000
+=1 19 5
++#ifndef _NXRISCV64_
++#define _NXRISCV64_
+=1 26 10
++// Define platform specific functions to access the TEB: its address is in
++// tp in user mode, which the compiler keeps for the platform.
+=1 37 4
++#if defined(_M_RISCV64) && !defined(__midl)
+=1 42 10
++    return (PTEB)__riscv_thread_pointer();
+=1 53 12
++    return ((PNT_TIB)__riscv_thread_pointer())->FiberData;
+=1 66 13
++#endif // _M_RISCV64 && !defined(__midl)
+=1 80 7
++#endif // _NXRISCV64_

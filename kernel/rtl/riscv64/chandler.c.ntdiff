@@ -1,0 +1,20 @@
+#ntdiff nt/base/crts/crtw32/misc/amd64/chandler.c
+#sha256 eb3ea53c827dcd4a248d66bed782e679da8ca21dcd3eb783c172ae3051bfee81
+#crlf
+=1 1 25
++//
++// N.B. A filter or termination handler of the compiler is a part of its function that runs on a frame of
++//      its own. It takes the establisher frame as its second argument and finds the locals of the function
++//      from it. The compiler keeps no local that such a handler uses in a register.
++//
+=1 25 124
++        TargetPc = DispatcherContext->TargetPc - ImageBase;
+=1 150 10
++                // N.B. A target PC at the end of the scope is outside it: the compiler
++                //      may put the continuation of a return out of a try body
++                //      there, after the call of the termination handler in line, and
++                //      the handler has to be called for it (AMD64 takes that address
++                //      for a leave within the scope).
+=1 162 4
++                   (TargetPc < ScopeTable->ScopeRecord[Index].EndAddress)) {
+=1 167 39

@@ -1,6 +1,6 @@
 # Plan: further processors for PiXPSP1
 
-Written 2026-12-31. **State: on hold.** No code changes for any of these until the user says to start; the ARM64 builds are being finished first.
+Written 2026-12-31. **State:** RISC-V is in progress since 2027-01-01 (branch `riscv64`). No code changes for the other three until the user says to start them.
 
 Order set by the user on 2026-12-31. This is long-term work: none of it is expected quickly, so every phase has to leave something that works by itself.
 
@@ -15,7 +15,7 @@ State words, as in the RISC-V plan: **todo**, **source** (written, not built), *
 
 ## To resume: paste this
 
-> We are porting PiXPSP1 to further processors. Read `docs/new-ports-plan.md` in full, then the plan of the port in hand. Ask me whether the hold on code changes is lifted and which open decisions I have settled. Then carry on from the first step that is not done. Update the state columns as you go, and do not mark anything done that was not run.
+> We are porting PiXPSP1 to further processors. Read `docs/new-ports-plan.md` in full, then the plan of the port in hand. Ask me whether the hold on code changes is lifted for that port and which open decisions I have settled. Then carry on from the first step that is not done. Update the state columns as you go, and do not mark anything done that was not run.
 
 ## Work the ports share
 
@@ -68,7 +68,7 @@ The same XP kernel files as in the table above:
 - **Every C++ feature in the list above compiles on all five targets**, `catch` included.
 - **XP's own C++ compiles for all four older processors:** 3 of 8 COM files on each, with one header line corrected. The other five stop at `stdid.hxx:108`. GDI, window manager and shell files still stop on shared headers.
 - **Run, not only compiled:** small programs with `__try`, `__finally`, an access violation, `catch`, rethrow and destructors, linked with its `lld-link` against NT 4.0's C library and run with `ntrun`, unoptimised and at `-O2`. On Alpha and MIPS every result equals that of Microsoft's compiler. On PowerPC all agree but one: a rethrow at `-O2` destroys an object once more than Microsoft's build, which itself differs from Alpha and MIPS there. It is not known whether the compiler, NT's library or `ntrun` is at fault.
-- **Not run:** AXP64 and RISC-V, which `ntrun` does not support, and anything on a real NT system.
+- **Not run:** AXP64, which `ntrun` does not support, and anything on a real NT system. RISC-V structured exceptions run since 2027-01-01 (`tools/rv64/unwind`).
 
 clang is therefore the compiler to plan for on MIPS and PowerPC, and a real alternative on Alpha. Its support for these processors is days old, so expect faults in it. Pin the commit and keep a copy.
 
@@ -174,6 +174,6 @@ It is last because it has the same compiler problem as MIPS, no current project 
 
 None of these changes the source, so they can be done during the hold:
 
-1. Settle D1 of the RISC-V plan: when the hold ends, and on which branch.
+1. Done: the hold ended for RISC-V on 2027-01-01.
 2. Step 3.1 of the RISC-V plan, the written page-table design.
 3. Step 2.1 above, booting build 2210 in the ES40 emulator.

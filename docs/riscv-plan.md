@@ -1,6 +1,6 @@
 # Plan: PiXPSP1 on RISC-V 64, Orange Pi RV2 first
 
-Written 2026-12-31. **State: on hold.** No code changes for this port until the user says to start; the ARM64 builds are being finished first.
+Written 2026-12-31. **State: in progress** since 2027-01-01, on branch `riscv64`, when the user lifted the hold on code changes for this port alone. What is shared is kept usable for Alpha, MIPS and PowerPC.
 
 First of four ports: the order, and the work they share, are in [new-ports-plan.md](new-ports-plan.md).
 
@@ -10,7 +10,7 @@ State words: **todo**, **source** (written, not built), **built**, **qemu** (sho
 
 ## To resume: paste this
 
-> We are porting PiXPSP1 to RISC-V 64, with the Orange Pi RV2 (8 GB) as the first board. Read `docs/riscv-plan.md` in full, then the documents it lists under "Read first". Ask me whether the hold on code changes is lifted and which of the open decisions I have settled. Then carry on from the first step in the plan that is not done. Update the state column as you go, and do not mark anything done that was not run.
+> We are porting PiXPSP1 to RISC-V 64, with the Orange Pi RV2 (8 GB) as the first board. Read `docs/riscv-plan.md` in full, then the documents it lists under "Read first". Work on branch `riscv64`. Carry on from the first step in the plan that is not done. Update the state column as you go, and do not mark anything done that was not run.
 
 ## Read first
 
@@ -28,15 +28,15 @@ State words: **todo**, **source** (written, not built), **built**, **qemu** (sho
 | LiberNT code may be used (GPL-3.0) | An exception to the LGPL/permissive-only rule. List everything taken in `GPL-COMPONENTS.txt`. |
 | Nothing goes back to LiberNT | No pull requests, patches, code or files from this project. |
 | First board: Orange Pi RV2, 8 GB | Ky X1 (SpacemiT K1). QEMU `virt` comes before it. |
+| D1: the hold ended 2027-01-01 | Branch `riscv64`, cut from `main` |
+| D3: calling convention `lp64d` | The newer clang's default, and its unwind data for saved floating-point registers is right (step 3.5) |
+| D4: the newer clang, `sjljeh/llvm-project` | Its structured exception handling passed step 3.5. C++ `catch` with it has still only been compiled. |
 
 ## Open decisions
 
 | # | Question | Recommendation | Needed before |
 |---|---|---|---|
-| D1 | When does the hold end, and on which branch? | After the ARM64 builds, on a branch of its own from `main` | Phase 1 |
 | D2 | May LiberNT code be linked into the kernel, HAL or `ntdll`? | Keep it in separate drivers and only use it as a reference for the core. Linking it in puts GPL-3.0 and Microsoft code in one file, which could be a problem if cards are shared. | Phase 3 |
-| D3 | Calling convention: `lp64` or `lp64d`? | Open again: the newer clang accepts `lp64d` (see "A newer clang"). Decide after its unwinding has been run. It must be one choice for the whole system, and changing it later means rebuilding everything. Programs built for LiberNT's default convention would not be compatible. | Phase 2 |
-| D4 | Which clang: LiberNT's release, or the newer `sjljeh/llvm-project`? | The newer one, which has C++ `catch`, once step 3.5 passes with it | Phase 2 |
 
 ## The board
 
@@ -79,20 +79,24 @@ Tested on 2026-12-31 by compiling and linking only. **Nothing it produced has be
 
 ### A newer clang
 
-`sjljeh/llvm-project`, commit `d1bab072e8453e7d582dcbb491a38d780aa168d0`, built from source on 2026-12-31 (details in [new-ports-plan.md](new-ports-plan.md)). Compiled and linked only, nothing run. Against the table above:
+`sjljeh/llvm-project`, commit `d1bab072e8453e7d582dcbb491a38d780aa168d0`, built from source on 2026-12-31 (details in [new-ports-plan.md](new-ports-plan.md)). Against the table above:
 
+- Structured exception handling **runs**: `tools/rv64/unwind` passed on 2027-01-01 in QEMU, for `lp64` and `lp64d`, each unoptimised and optimised.
 - C++ `catch` compiles, using `__CxxFrameHandler4`. The run-time library must supply that handler.
 - Code that saves floating-point registers compiles with both `lp64` and `lp64d`.
 - Its default processor has no vector extension, so it no longer assumes RVA23.
-- Its unwind format is newer than the release's. Hard part 7 below describes the older one and must be checked again.
+- Its unwind format is newer than the release's (version 0, built like ARM64's).
 
 The rule that nothing goes back to LiberNT covers this compiler too, small fixes included, until the user says otherwise.
 
 Rules that follow:
 
 1. Always pass `-march=rv64gc` or another explicit value. The default is RVA23, which the RV2 does not have.
-2. Pass `-mabi=lp64` unless D3 says otherwise. No floating-point register is then preserved across calls, so the unwind format does not have to record any. All three GDI files that failed for this compiled with it.
-3. Do not use vector code at first.
+2. Pass `-mabi=lp64d` (D3).
+3. Pass `-fasynchronous-unwind-tables`. With `-ffreestanding`, clang otherwise writes unwind data only for functions that have a handler, and nothing else can be walked.
+4. Pass `-fms-volatile`: the gcc-style driver does not know `-volatile:ms`.
+5. In assembler sources write `lla`, not `la`: `la` crashes the assembler (it asks for a global offset table, which PE does not have).
+6. Do not use vector code at first.
 
 Real source, with improvised include paths, so these are minimum figures: 137 of 215 C files and 17 of 25 GDI C++ files compiled. DCOM gave 0 of 20, all stopped by one implicit type at `sem32.hxx:175`. Shell, WMI and the spooler gave no result. Of 71 C files tried with the same clang for both processors, 44 compiled for RISC-V and 45 for ARM64, so most failures are not about RISC-V.
 
@@ -119,7 +123,7 @@ Recommendation: prototype the first. Write the design down and have the user rea
 
 **6. TLB and instruction cache.** There is no broadcast. Other processors are reached through the firmware (SBI) or by interrupt packets.
 
-**7. Unwinding.** The ARM64 dispatcher carries over. The part that reads the unwind codes is new, for clang's "RVUW" version 1 format. LiberNT has one in `sdk/lib/rtl/riscv64/unwind.c`, subject to D2.
+**7. Unwinding.** The ARM64 dispatcher carries over. The part that reads the unwind codes is new and the port's own, `kernel/rtl/riscv64/vunwind.c`. One code is ours too: `__chkstk` is called with its return address in `t0`, which no code of the format can say, and a stack overflow is raised inside it.
 
 ## Phases
 
@@ -154,7 +158,8 @@ Each phase ends with something shown, and the next one does not start before it.
 | 3.2 | `build/platforms/riscv64.conf`, machine macros, headers, structure offsets for the assembler | todo |
 | 3.3 | Machine number and relocations in `pe2img`, `pever.pl`, `peinfo.py`, `xpcardcmp.pl` and the image loader | todo |
 | 3.4 | A rig, `tools/rv64`: QEMU `virt`, Sv39 only, PLIC, EDK2 | todo |
-| 3.5 | Small test programs in the rig: `__try`, unwinding, barriers, atomics | todo |
+| 3.5 | Small test programs in the rig: `__try` and unwinding (`tools/rv64/unwind`) | qemu |
+| 3.6 | The same for barriers and atomics | todo |
 
 The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables that the RV2 does not. Its RAM has no hole at 2–4 GB, so it cannot show the DMA faults of the 8 GB board.
 
@@ -213,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-Settle D1. Until then, only step 5.1 and the written design of step 3.1 can go ahead without touching code.
+The written design of step 3.1, which the user reads before MM is touched, and the build-system steps of phase 1. Step 5.1 can be done at any time.

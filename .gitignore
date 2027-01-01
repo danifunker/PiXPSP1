@@ -1870,3 +1870,10 @@ ported/termsrv/common/inc/tarray.h
 /ported/shell/shell32/selfreg.inx
 /ported/shell/explorer/taskband.cpp
 /ported/net/config/netman/conman/gpnla.cpp
+/kernel/rtl/riscv64/exdsptch.c
+/kernel/rtl/riscv64/raise.c
+/kernel/rtl/riscv64/context.c
+/kernel/rtl/riscv64/ntrtlriscv64.h
+/kernel/rtl/riscv64/chandler.c
+/ported/base/published/ntriscv64.w
+/ported/base/published/nxriscv64.w
