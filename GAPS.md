@@ -80,6 +80,11 @@ again for it. The dates are those of the last finding.
 - **TLS 1.1 and 1.2, and elliptic curve certificates.** Many HTTPS sites refuse a connection. A GPL library was
   declined for this (2026-12-19).
 - **IKE** for IPsec: the service runs and permit and block filters work, but nothing is negotiated.
+- **Network Location Awareness** (the service `nla`, which tells programs which network the machine is on). XP has it in
+  `mswsock.dll`; the port's `mswsock.dll` has no `ServiceMain`, and neither the XP nor the 2003 tree has the source (only
+  `net/inc/nlasvc.h` and programs that use it). The service is registered and was never started (1077), and `netman`
+  seems to fail to register with it at each logon, without harm since 2027-01-01. Without it the group policy for the
+  firewall and connection sharing does not follow the network. Left for now (user, 2027-01-01).
 - **PiXP Firewall** (the port's own firewall in the shape of SP2's; `ported/net/rras/ip/nathlp/natsvc/fwpolicy.cpp`):
   - group policy (`SOFTWARE\Policies\Microsoft\WindowsFirewall`) is not read;
   - no switch per connection: on is on for every LAN connection;
@@ -104,7 +109,7 @@ again for it. The dates are those of the last finding.
   for data execution prevention is kept but not enforced for x86 programs, and the audit policy for single users is
   stored but not followed.
 - Firewall (Internet Connection Firewall): Internet Connection Sharing and the network bridge are built with it and
-  not tested. There is no Network Location Awareness service, so its settings do not change with the network.
+  not tested. Its settings do not change with the network (Network Location Awareness, above).
 - Remote Desktop: with switching of users off, a smart card logon is handed to session 0 without the card's name.
 - `oleaut32` (Wine's) loads no GIF, JPEG or PNG through `OleLoadPicture`. GDI+ has no TIFF, and draws Arabic, Hebrew,
   Indic and Thai text without their shaping.
