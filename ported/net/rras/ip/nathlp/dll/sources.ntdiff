@@ -1,0 +1,7 @@
+#ntdiff nt/net/rras/ip/nathlp/dll/sources
+#sha256 9b9200931cf01b683a0c78355d40ce8cc5cf1e21d291d0f45eaad4ddae62a9e6
+#crlf
+=1 1 52
++    $(SDK_LIB_PATH)\rpcrt4.lib \
++    $(SDK_LIB_PATH)\psapi.lib \
+=1 53 52

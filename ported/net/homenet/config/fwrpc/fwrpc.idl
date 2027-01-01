@@ -1,0 +1,34 @@
+// fwrpc.idl: how a program tells the firewall service that it has started to listen, for the PiXP Firewall.
+// PiXP: written for the port.
+//
+// As in XP SP2, the Winsock provider (mswsock.dll) says so, through hnetcfg.dll (IcfConnect,
+// IcfOpenDynamicFwPort): when a TCP socket listens and when a UDP socket is bound to a port of its choice.
+// The service (ipnathlp.dll, SharedAccess) knows the caller by its process, which the local RPC transport
+// gives it, looks for the program among the authorized applications of the policy, and opens the port to it
+// while it listens, or asks the user. Local RPC only: the endpoint "PiXPFirewall" of ncalrpc.
+//
+// The interface of Microsoft's service is not known and is not this one: the identifier is the port's own.
+
+[
+    uuid(82f2b5b0-db86-4ad5-8569-8fd049059a57),
+    version(1.0),
+    pointer_default(unique)
+]
+interface FwRpc
+{
+    // The calling process listens on a port (Protocol: 6 TCP, 17 UDP; Port in host order).
+    unsigned long
+    FwRpcOpenPort(
+        [in] handle_t Binding,
+        [in] unsigned long Protocol,
+        [in] unsigned long Port
+        );
+
+    // It no longer does.
+    unsigned long
+    FwRpcClosePort(
+        [in] handle_t Binding,
+        [in] unsigned long Protocol,
+        [in] unsigned long Port
+        );
+}

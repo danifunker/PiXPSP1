@@ -14,7 +14,9 @@
 +                            DestinationPort,
 =1 1033 1 12
 +                            )) {
-=1 1428 559
+=1 1428 234
++                && !NatFwPolicyRuleCount    // PiXP: nor a port the policy opens
+=1 1662 325
 +            // PiXP: see whether the policy of the PiXP Firewall opens this
 +            // port to where the packet comes from (net\inc\ipnatfw.h).
 +            // If so the packet starts an inbound session, as one that

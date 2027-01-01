@@ -1,0 +1,9 @@
+#ntdiff nt/net/homenet/config/dll/hnetcfg.def
+#sha256 4f120e9d5767bf9f0a76df0c9300b9a1c1c87400dac970578efa2d70842aede8
+#crlf
+=1 1 18
++    IcfConnect
++    IcfDisconnect
++    IcfOpenDynamicFwPort
++    IcfOpenDynamicFwPortWithoutSocket
++    IcfCloseDynamicFwPort

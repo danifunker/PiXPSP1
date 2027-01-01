@@ -1,0 +1,7 @@
+// fwrpc.acf: the names of the two sides of fwrpc.idl, which are in different modules. PiXP: written for the port.
+[
+    explicit_handle
+]
+interface FwRpc
+{
+}

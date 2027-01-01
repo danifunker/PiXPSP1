@@ -1345,6 +1345,7 @@ net/homenet/config/natupnp
 net/tcpip/services/telnet/server/proxystub
 net/homenet/alg/idl_private
 net/homenet/config/idl
+net/homenet/config/fwrpc
 net/homenet/config/cfgmgr
 net/diagnostics/wmi/dglogs
 net/diagnostics/wmi/dgnet

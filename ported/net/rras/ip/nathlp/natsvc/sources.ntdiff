@@ -1,0 +1,8 @@
+#ntdiff nt/net/rras/ip/nathlp/natsvc/sources
+#sha256 53c9d5f8ac4530a937b15e7ba6f1b175367a61d7c5075746b8e054090233bed7
+#crlf
+=1 1 35
++    fwpolicy.cpp \
++    fwrpc_s.c   \
++    netfw_i.c   \
+=1 36 5

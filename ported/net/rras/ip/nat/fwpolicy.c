@@ -11,6 +11,9 @@ static KSPIN_LOCK NatFwPolicyLock;
 static PIP_NAT_FW_RULE NatFwRules;
 static ULONG NatFwRuleCount;
 
+// The same count for a look without the lock: whether there is any open port at all.
+ULONG NatFwPolicyRuleCount = 0;
+
 #define NAT_TAG_FWPOLICY    'FtaN'
 
 VOID
@@ -21,6 +24,7 @@ NatInitializeFwPolicy(
     KeInitializeSpinLock(&NatFwPolicyLock);
     NatFwRules = NULL;
     NatFwRuleCount = 0;
+    NatFwPolicyRuleCount = 0;
 }
 
 VOID
@@ -35,6 +39,7 @@ NatShutdownFwPolicy(
     Old = NatFwRules;
     NatFwRules = NULL;
     NatFwRuleCount = 0;
+    NatFwPolicyRuleCount = 0;
     KeReleaseSpinLock(&NatFwPolicyLock, Irql);
     if (Old != NULL) { ExFreePool(Old); }
 }
@@ -72,6 +77,7 @@ NatSetFwPolicy(
     Old = NatFwRules;
     NatFwRules = New;
     NatFwRuleCount = Count;
+    NatFwPolicyRuleCount = Count;
     KeReleaseSpinLock(&NatFwPolicyLock, Irql);
     if (Old != NULL) { ExFreePool(Old); }
     return STATUS_SUCCESS;

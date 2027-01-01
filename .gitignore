@@ -1857,3 +1857,7 @@ ported/termsrv/common/inc/tarray.h
 /ported/net/rras/ip/nat/entry.c
 /ported/net/rras/ip/nat/dispatch.c
 /ported/net/rras/ip/nat/xlate.c
+/ported/net/homenet/config/dll/hnetcfg.def
+/ported/net/rras/ip/nathlp/natsvc/sources
+/ported/net/rras/ip/nathlp/dll/sources
+/ported/net/homenet/config/fwrpc/makefile

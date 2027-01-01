@@ -3,6 +3,8 @@
 #ifndef _NAT_FWPOLICY_H_
 #define _NAT_FWPOLICY_H_
 
+extern ULONG NatFwPolicyRuleCount;
+
 VOID
 NatInitializeFwPolicy(
     VOID

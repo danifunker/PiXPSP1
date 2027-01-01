@@ -1,0 +1,18 @@
+# fwrpc: the local RPC interface between a program that listens and the firewall service (fwrpc.idl).
+# PiXP: written for the port. The header goes to net\inc, the client stub to hnetcfg.dll, the server stub
+# to the service (ipnathlp.dll).
+
+TARGETNAME=fwrpc
+TARGETPATH=obj
+TARGETTYPE=NOTARGET
+
+IDL_TYPE=RPC
+MIDL_OPTIMIZATION=-Oicf -robust -error all
+
+PASS0_PUBLISH=\
+    {$(O)\fwrpc.h=$(PROJECT_ROOT)\inc\fwrpc.h} \
+    {$(O)\fwrpc_c.c=..\dll\fwrpc_c.c} \
+    {$(O)\fwrpc_s.c=$(PROJECT_ROOT)\rras\ip\nathlp\natsvc\fwrpc_s.c}
+
+SOURCES=\
+    fwrpc.idl
