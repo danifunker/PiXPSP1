@@ -1868,3 +1868,4 @@ ported/termsrv/common/inc/tarray.h
 /ported/shell/osshell/lmui/ntshrui/shrinfo.cxx
 /ported/net/homenet/fwcfg/makefile
 /ported/shell/shell32/selfreg.inx
+/ported/shell/explorer/taskband.cpp

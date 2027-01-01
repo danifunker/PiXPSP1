@@ -1,0 +1,11 @@
+#ntdiff nt/shell/explorer/taskband.cpp
+#sha256 c71ff9654423da77498fc82b412686bbf258f0e666afdfe4c3b9b9378d5a9e48
+#crlf
+=1 1 1478
++    RECT  rcItem = {0};
+=1 1480 29
++        // PiXP: with no visible button (the last window is gone, at a shutdown) there is no
++        // item to measure, GetItemRect fails and the height can be 0: one row, not a division
++        // by zero, which ended Explorer.
++        *piRows = (cyRow > 0) ? (cyTB + tbm.cyButtonSpacing) / cyRow : 1;
+=1 1510 4965
