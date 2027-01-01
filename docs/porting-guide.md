@@ -54,7 +54,7 @@ Order of work. Each row can be built and tested before the next.
 | 2 | Assembler macros | `kernel/inc/kx<cpu>.h` | done |
 | 3 | Unwinder, exception dispatch, context capture and restore | `kernel/rtl/<cpu>/` | tested in QEMU |
 | 4 | Test of 3, before there is a kernel | `tools/rv64/unwind`, `tools/a64unwind` | done |
-| 5 | Page tables and address space: a design, then a test | [riscv-paging.md](riscv-paging.md), `tools/rv64/paging` | waits for the user |
+| 5 | Page tables and address space: a design, then a test | [riscv-paging.md](riscv-paging.md), `tools/rv64/paging` | settled: twin directories |
 | 6 | The platform | `build/platforms/<cpu>.conf`; the mirror `work-<cpu>` comes by itself (`scripts/common.sh`, `build/arch.sh`) | done |
 | 7 | The compiler, behind Microsoft's tool names | `build/get-clang-nt.sh`, `build/toolchains/clang/`, `build/msvc.sh` | done |
 | 8 | Machine macros of the tree's makefiles | `ported/tools/<cpu>mk.inc`, `makefile.plt`, `makefile.def`; `build/srcmacro.sh`; `build/make-xplib.sh`, `build/make-owntlb.sh` | done |
@@ -63,7 +63,7 @@ Order of work. Each row can be built and tested before the next.
 | 11 | Kernel header: processor block, trap frame, IRQL, addresses | `kernel/inc/<cpu>.h`; cases in `ntos.h`, `ke.h`, `ex.h`, `hal.h`, `io.h`, `ps.h`, `perf.h`, `ki.h`; public headers: `tools/archgap.sh NEW ported/public` | compiled; the page-table window waits for 5 |
 | 12 | Structure offsets for the assembler | `kernel/ke/<cpu>/gen<cpu>.c`, `build/make-ksarm.sh` | done |
 | 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | `trap.s` written and assembled, not run; the rest to do |
-| 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c` | waits for 5 |
+| 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c` | |
 | 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | shared files compiled; own files to do |
 | 16 | HAL | `hal/hal<cpu>/` | |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
@@ -99,7 +99,7 @@ Each library has a small `sources` file for the processor in every variant that 
 
 | Quirk | What to do |
 |---|---|
-| NT maps its page tables through themselves. This needs one entry to be both a pointer and a page. | Check it first. Alpha and the 64-bit ARM can; riscv64 cannot and uses twin directories. MIPS and PowerPC fill the translation buffer from software or a hash table and have NT 4 code to follow. |
+| NT maps its page tables through themselves. This needs one entry to be both a pointer and a page. | Check it first. Alpha and the 64-bit ARM can; riscv64 cannot and uses twin directories, which no other port needs. MIPS and PowerPC fill the translation buffer from software or a hash table and have NT 4 code to follow. |
 | `__chkstk` has its own calling convention on each processor | Its caller may not have saved the return address yet, and stack overflow is raised inside it. Test a walk from there. |
 | Where a fault goes on has no caller | Its unwind data must say that the whole context is on the stack |
 | An x86 default is often the last `#else` | No error, wrong behaviour. See `ARCH-CASES.md`. |

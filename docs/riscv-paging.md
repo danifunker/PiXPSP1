@@ -1,6 +1,6 @@
 # RISC-V 64: page tables and address space
 
-Design for step 3.1 of [riscv-plan.md](riscv-plan.md), written 2027-01-01. **For the user to read before the memory manager is touched.** The page-table part has been tried in QEMU (`tools/rv64/paging/run.sh`, all checks pass). No MM code has been written.
+Design for step 3.1 of [riscv-plan.md](riscv-plan.md), written 2027-01-01. **Twin directories chosen by the user on 2027-01-01; they are for riscv64 alone.** The page-table part has been tried in QEMU (`tools/rv64/paging/run.sh`, all checks pass). No MM code has been written.
 
 ## In short
 
