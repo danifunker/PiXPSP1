@@ -171,7 +171,7 @@ The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables th
 |---|---|---|
 | 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code | todo |
 | 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger | todo |
-| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. The multiprocessor kernel links but for the names of the HAL, `kdcom` and `bootvid` (`ALLOW_UNRESOLVED=1 scripts/build/kernel.sh riscv64 mp all`). Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
+| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. Both kernels link but for the names of the HAL (`ALLOW_UNRESOLVED=1 scripts/build/kernel.sh riscv64 mp all`). Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
 | 4.4 | `ntdll`, `smss`, text setup | todo |
 | 4.5 | All processors | todo |
 
@@ -218,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. The kernel links but for the HAL, `kdcom` and `bootvid`: those are next, with the EFI loader. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.
+The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. Both kernels link but for the HAL (`hal/halriscv64`), which is next, with the EFI loader. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.

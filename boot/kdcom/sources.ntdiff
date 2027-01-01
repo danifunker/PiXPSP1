@@ -5,6 +5,8 @@
 +
 +!IF $(ARM) || $(ARM64)
 +SOURCES=$(SOURCES) armkdcom.c
++!ELSEIF $(RISCV64)
++SOURCES=$(SOURCES) rvkdcom.c
 +!ELSE
 +SOURCES=$(SOURCES) ixkdcom.c
 +!ENDIF

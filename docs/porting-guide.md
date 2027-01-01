@@ -66,7 +66,8 @@ Order of work. Each row can be built and tested before the next.
 | 13a | Test of 13, linked with the kernel's own libraries, before the kernel starts | `tools/rv64/trap` | passes |
 | 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c`. With three levels: `forksup.c` and `specpool.c` as well | compiled, not run |
 | 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config}/<cpu>`; cases in the shared files there and in `init/init.c` | compiled |
-| 15a | The kernel's image: exports, base address, C run-time | `kernel/init/<cpu>def.src`, `build/make-xpkernel.sh`; `ported/base/crts/crtw32/{misc,string}/nt/<cpu>`, `misc/<cpu>`; both `setjmp.h` | links; only names of the HAL, `kdcom` and `bootvid` are missing |
+| 15a | The kernel's image: exports, base address, C run-time | `kernel/init/<cpu>def.src`, `build/make-xpkernel.sh`; `ported/base/crts/crtw32/{misc,string}/nt/<cpu>`, `misc/<cpu>`; both `setjmp.h` | both kernels link; only names of the HAL are missing |
+| 15b | Debugger transport and boot video driver | `boot/kdcom/<serial port>.c`, `boot/kdcom/sources`; cases in `boot/bootvid/armvid.c` | compiled; they link once there is a `hal.lib` |
 | 16 | HAL | `hal/hal<cpu>/` | |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
 | 18 | `ntdll`, `kernel32`, C run-time, RPC, COM | `ported/base/ntdll/<cpu>`, `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
@@ -172,7 +173,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
-| 2027-01-01 | riscv64 | Row 15a: `init/riscv64def.src`, `rtl/riscv64/interlck.s`, `crtw32/misc/riscv64`, `make-xpkernel.sh`, `kernel.sh riscv64`. The multiprocessor kernel links but for the HAL, `kdcom` and `bootvid`. `tools/rv64/rtl` tests the interlocked functions. The long jump has not run. |
+| 2027-01-01 | riscv64 | Row 15a: `init/riscv64def.src`, `rtl/riscv64/interlck.s`, `crtw32/misc/riscv64`, `make-xpkernel.sh`, `kernel.sh riscv64`. Row 15b: `boot/kdcom/rvkdcom.c` (16550), `boot/bootvid`. Both kernels link but for the HAL. `tools/rv64/rtl` tests the interlocked functions. The long jump has not run. |
 | 2027-01-01 | riscv64 | Row 14: `kernel/mm/riscv64`, cases in 15 shared files of `kernel/mm`. Compiles, not run. The trap test ran for the first time and found two bugs: `FIELD_ADDRESS` with the same register twice overwrote the base, and the unwinder named the frame of a trap from user mode by the user's stack pointer, so that the handler of the system service dispatcher was never called (`rtl/riscv64/vunwind.c`). ARM64's unwinder does the latter too, by reading; not tested there. |
 | 2027-01-01 | riscv64 | Rows 13 and 15: the rest of `kernel/ke/riscv64` (context switch, IRQL, callouts, TB flushes, interprocessor interrupts, start), `kernel/{ex,kd64,ps,lpc,po,config}/riscv64`; cases in `ke/procinfo.c` and `config/arm64/initarm64.c`; `tools/rv64/trap`. All of the kernel but `mm` compiles. Not run yet. |
 | 2027-01-01 | riscv64 | `kernel/ke/riscv64/trap.s`: traps, system services, interrupts. Service number in `t0`. Not run yet. |

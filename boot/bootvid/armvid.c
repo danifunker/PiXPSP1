@@ -21,7 +21,7 @@ Abstract:
     frame base, line pitch, pixel size and component order) and its monitor
     (the resolution). VidInitialize reads it through the loader block.
 
-    On ARM64 the frame buffer is the one the firmware's graphics output
+    On ARM64 and RISC-V the frame buffer is the one the firmware's graphics output
     protocol left: the loader block describes it (32 bits a pixel, with
     masks that say where a pixel keeps each colour), and the HAL has mapped
     it at its place in the HAL's range of addresses.
@@ -109,7 +109,7 @@ static ULONG OriginX;
 static ULONG OriginY;
 static ULONG Palette[16];
 
-#if defined(_ARM64_)
+#if defined(_ARM64_) || defined(_RISCV64_)
 
 static ULONG FrameMasks[3];
 
@@ -164,7 +164,7 @@ Routine Description:
 --*/
 
 {
-#if defined(_ARM64_)
+#if defined(_ARM64_) || defined(_RISCV64_)
 
     return MaskValue(FrameMasks[0], Red) |
            MaskValue(FrameMasks[1], Green) |
@@ -393,6 +393,8 @@ Return Value:
 {
 #if defined(_ARM64_)
     PARM64_LOADER_BLOCK Block;
+#elif defined(_RISCV64_)
+    PRISCV64_LOADER_BLOCK Block;
 #else
     PCONFIGURATION_COMPONENT_DATA Controller;
     PCONFIGURATION_COMPONENT_DATA Monitor;
@@ -401,14 +403,18 @@ Return Value:
 #endif
     ULONG ScaleX, ScaleY;
 
-#if defined(_ARM64_)
+#if defined(_ARM64_) || defined(_RISCV64_)
 
     if (FrameBuffer == NULL) {
         if (BvLoaderBlock == NULL) {
             return FALSE;
         }
 
+#if defined(_ARM64_)
         Block = &BvLoaderBlock->u.Arm64;
+#else
+        Block = &BvLoaderBlock->u.RiscV64;
+#endif
         if ((Block->FrameBufferBase == 0) ||
             (Block->FrameBufferWidth < SCREEN_WIDTH) ||
             (Block->FrameBufferHeight < SCREEN_HEIGHT) ||
