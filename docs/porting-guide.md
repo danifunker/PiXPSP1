@@ -62,7 +62,7 @@ Order of work. Each row can be built and tested before the next.
 | 10 | Machine number, relocations; loader block | `ntimage.w`, `arc.w` | done |
 | 11 | Kernel header: processor block, trap frame, IRQL, addresses | `kernel/inc/<cpu>.h`; cases in `ntos.h`, `ke.h`, `ex.h`, `hal.h`, `io.h`, `ps.h`, `perf.h`, `ki.h`; public headers: `tools/archgap.sh NEW ported/public` | compiled; the page-table window waits for 5 |
 | 12 | Structure offsets for the assembler | `kernel/ke/<cpu>/gen<cpu>.c`, `build/make-ksarm.sh` | done |
-| 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | |
+| 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | `trap.s` written and assembled, not run; the rest to do |
 | 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c` | waits for 5 |
 | 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | shared files compiled; own files to do |
 | 16 | HAL | `hal/hal<cpu>/` | |
@@ -132,6 +132,11 @@ Each library has a small `sources` file for the processor in every variant that 
 | The accessed and dirty bits are set by software | In the fault handler, as MM does on ARM64 |
 | Flushing one address does not cover changed directories; no flush reaches other processors | [riscv-paging.md](riscv-paging.md), "Translation buffer" |
 | No processor number in a register that user mode may not change | Kernel mode keeps the processor block in `tp`, user mode the TEB; `sscratch` holds the other |
+| One entry for every trap, and nothing says whether the stack is good | `KiTrapEntry` compares it with the limit in the processor block and stops on the panic stack. The limit must be kept right on every stack switch. |
+| `sepc` is the address of the `ecall`, not of what follows | The entry adds 4 |
+| `tp` in a trap frame may be another processor's, if the thread moved | The exit stores the right one in the frame first |
+| A load reservation survives a trap | The exit ends it with a store conditional |
+| A load reaches 2048 bytes, and the processor block is larger | `FIELD_ADDRESS` in `trap.s`; what a trap needs first is at the start of the block |
 | A breakpoint may have to fit in 2 bytes | The debugger writes `c.ebreak` |
 | Machine number 0x5064; XP has no processor architecture number for it | 16, the port's own (`ntexapi_h.w`) |
 | The firmware's console turns interrupts on | A test that must not have them writes to the serial port itself |
@@ -147,6 +152,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | `kernel/ke/riscv64/trap.s`: traps, system services, interrupts. Service number in `t0`. Not run yet. |
 | 2027-01-01 | riscv64 | Rows 6 to 12 and the shared kernel files: the compiler and its wrappers, platform, makefile macros, headers, `kernel/inc/riscv64.h`, structure offsets, memory and list routines. All of the kernel but `ke` and `mm` compiles. |
 | 2027-01-01 | riscv64 | `docs/riscv-paging.md`, `tools/rv64/paging`: page-table design and its test |
 | 2027-01-01 | riscv64 | `kernel/rtl/riscv64`, `kernel/inc/kxriscv64.h`, `ntriscv64.w`, `nxriscv64.w`, `tools/rv64/unwind`: exception handling and its test |

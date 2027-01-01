@@ -171,7 +171,7 @@ The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables th
 |---|---|---|
 | 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code | todo |
 | 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger | todo |
-| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. All of it but `ke` and `mm` compiles; nothing is linked. | todo |
+| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. All of it but `ke` and `mm` compiles; nothing is linked. `ke/riscv64/trap.s` is written, not run. | todo |
 | 4.4 | `ntdll`, `smss`, text setup | todo |
 | 4.5 | All processors | todo |
 
