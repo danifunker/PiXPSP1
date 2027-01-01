@@ -62,9 +62,9 @@ Order of work. Each row can be built and tested before the next.
 | 10 | Machine number, relocations; loader block | `ntimage.w`, `arc.w` | done |
 | 11 | Kernel header: processor block, trap frame, IRQL, addresses | `kernel/inc/<cpu>.h`; cases in `ntos.h`, `ke.h`, `ex.h`, `hal.h`, `io.h`, `ps.h`, `perf.h`, `ki.h`; public headers: `tools/archgap.sh NEW ported/public` | compiled; the page-table window waits for 5 |
 | 12 | Structure offsets for the assembler | `kernel/ke/<cpu>/gen<cpu>.c`, `build/make-ksarm.sh` | done |
-| 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | compiled; test built, not run |
-| 13a | Test of 13, linked with the kernel's own libraries, before the kernel starts | `tools/rv64/trap` | built, not run |
-| 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c` | |
+| 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | done; its test passes |
+| 13a | Test of 13, linked with the kernel's own libraries, before the kernel starts | `tools/rv64/trap` | passes |
+| 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c`. With three levels: `forksup.c` and `specpool.c` as well | compiled, not run |
 | 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | compiled; `init` (the exports) to do |
 | 16 | HAL | `hal/hal<cpu>/` | |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
@@ -149,6 +149,10 @@ Each library has a small `sources` file for the processor in every variant that 
 | `tp` in a trap frame may be another processor's, if the thread moved | The exit stores the right one in the frame first |
 | A load reservation survives a trap | The exit ends it with a store conditional |
 | A load reaches 2048 bytes, and the processor block is larger | `FIELD_ADDRESS` in `trap.s`; what a trap needs first is at the start of the block |
+| A pointer to a table and a page have different entries, so MM's self-map cannot be what the processor walks | Twin directories, `kernel/mm/riscv64/twin.c` and [riscv-paging.md](riscv-paging.md). Every store to a directory entry must use one of MM's macros. |
+| The entry of a table must not have the user bit | `MI_SET_OWNER_IN_PTE` does nothing; `mminit.c` leaves the bit out of directories |
+| A frame in an entry starts at bit 10, in `DirectoryTableBase` at bit 12 | `MI_GET_DIRECTORY_FRAME_FROM_PROCESS` has its own version |
+| Three levels, as IA64, but session space has no top level table of its own | IA64's `_MI_PAGING_LEVELS == 3` code in `procsup.c` serves; `session.c` has its own cases |
 | A breakpoint may have to fit in 2 bytes | The debugger writes `c.ebreak` |
 | Machine number 0x5064; XP has no processor architecture number for it | 16, the port's own (`ntexapi_h.w`) |
 | The firmware's console turns interrupts on | A test that must not have them writes to the serial port itself |
@@ -164,6 +168,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Row 14: `kernel/mm/riscv64`, cases in 15 shared files of `kernel/mm`. Compiles, not run. The trap test ran for the first time and found two bugs: `FIELD_ADDRESS` with the same register twice overwrote the base, and the unwinder named the frame of a trap from user mode by the user's stack pointer, so that the handler of the system service dispatcher was never called (`rtl/riscv64/vunwind.c`). ARM64's unwinder does the latter too, by reading; not tested there. |
 | 2027-01-01 | riscv64 | Rows 13 and 15: the rest of `kernel/ke/riscv64` (context switch, IRQL, callouts, TB flushes, interprocessor interrupts, start), `kernel/{ex,kd64,ps,lpc,po,config}/riscv64`; cases in `ke/procinfo.c` and `config/arm64/initarm64.c`; `tools/rv64/trap`. All of the kernel but `mm` compiles. Not run yet. |
 | 2027-01-01 | riscv64 | `kernel/ke/riscv64/trap.s`: traps, system services, interrupts. Service number in `t0`. Not run yet. |
 | 2027-01-01 | riscv64 | Rows 6 to 12 and the shared kernel files: the compiler and its wrappers, platform, makefile macros, headers, `kernel/inc/riscv64.h`, structure offsets, memory and list routines. All of the kernel but `ke` and `mm` compiles. |

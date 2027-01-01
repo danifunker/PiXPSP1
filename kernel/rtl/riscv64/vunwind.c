@@ -449,6 +449,7 @@ RtlpExecuteUnwindCodes (
     IN OUT PCONTEXT ContextRecord,
     IN OUT PKNONVOLATILE_CONTEXT_POINTERS ContextPointers OPTIONAL,
     OUT PBOOLEAN PcFromRa,
+    OUT PULONG64 TrapStack,
     OUT PBOOLEAN Chained
     )
 
@@ -480,6 +481,10 @@ Arguments:
     PcFromRa - Supplies a pointer to a variable that is cleared when the
         codes gave the context its program counter (the frame of a trap or
         a context record), and the return address is not in ra.
+
+    TrapStack - Supplies a pointer to a variable that receives the address of
+        the frame of a trap or of a machine frame, if the codes name one, and
+        is not written otherwise.
 
     Chained - Supplies a pointer to a variable that receives whether the
         codes ended with that of a chained scope.
@@ -686,6 +691,7 @@ Return Value:
 
             case UWC_TRAP_FRAME:
                 TrapFrame = (PKTRAP_FRAME)ContextRecord->Sp;
+                *TrapStack = ContextRecord->Sp;
                 ContextRecord->Pc = TrapFrame->Pc;
                 ContextRecord->Ra = TrapFrame->Ra;
                 ContextRecord->Gp = TrapFrame->Gp;
@@ -720,6 +726,7 @@ Return Value:
 
             case UWC_MACHINE_FRAME:
                 Value = ContextRecord->Sp;
+                *TrapStack = Value;
                 ContextRecord->Pc = ((PULONG64)Value)[1];
                 ContextRecord->Sp = ((PULONG64)Value)[0];
                 ContextRecord->ContextFlags &= ~CONTEXT_UNWOUND_TO_CALL;
@@ -999,7 +1006,9 @@ Arguments:
 
     EstablisherFrame - Supplies a pointer to a variable that receives the
         the establisher frame pointer value: the stack pointer of the
-        function at its entry, which is the stack pointer of its caller.
+        function at its entry, which is the stack pointer of its caller. Of a
+        function that a trap entered it is the address of the trap frame: the
+        stack pointer of the trapped code may be that of user mode.
 
     ContextPointers - Supplies an optional pointer to a context pointers
         record.
@@ -1030,6 +1039,7 @@ Return Value:
     BOOLEAN InProlog;
     ULONG Offset;
     BOOLEAN PcFromRa;
+    ULONG64 TrapStack;
     UCHAR PrologCodes[PACKED_CODES];
     ULONG PrologLength;
     ULONG Scope;
@@ -1044,6 +1054,7 @@ Return Value:
     Handler = NULL;
     *HandlerData = NULL;
     PcFromRa = TRUE;
+    TrapStack = 0;
 
     //
     // Compute the offset at which control left the function.
@@ -1204,6 +1215,7 @@ Return Value:
                                          ContextRecord,
                                          ContextPointers,
                                          &PcFromRa,
+                                         &TrapStack,
                                          &Chained);
 
         if (Success == FALSE) {
@@ -1233,13 +1245,19 @@ Return Value:
     // and the stack pointer is that of the caller, which is the establisher
     // frame.
     //
+    // After a trap the stack pointer is that of the trapped code. In a system
+    // service of user mode that is a user address, which the dispatcher of
+    // exceptions takes for the end of the kernel stack: the handler of the
+    // service dispatcher would never be called. The frame is named by its trap
+    // frame then.
+    //
 
     if (PcFromRa != FALSE) {
         ContextRecord->Pc = ContextRecord->Ra;
         ContextRecord->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
     }
 
-    *EstablisherFrame = ContextRecord->Sp;
+    *EstablisherFrame = (TrapStack != 0) ? TrapStack : ContextRecord->Sp;
     if (HandlerType == UNW_FLAG_NHANDLER) {
         return NULL;
     }

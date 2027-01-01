@@ -1,0 +1,64 @@
+#ntdiff nt/base/ntos/mm/amd64/dataamd.c
+#sha256 3c7adc6dd5291f613d70d76289a98de6321a16df7fa11fd60151836046442b10
+#crlf
+=1 1 6
++    datariscv64.c
+=1 8 28
++//
++// The valid entries (RISC-V): each is accessed and dirty, so that the processor
++// may use it at once (miriscv64.h), and has the bits of where it is used: a
++// system address, a user address, or an address of one address space only.
++// Those of pages can be executed, those of page tables cannot.
++//
++
++MMPTE ValidKernelPte = {
++    MM_PTE_VALID_MASK |
++    MM_PTE_EXECUTE_MASK |
+=1 43 2 -32
++    MM_PTE_SYSTEM_BITS };
++
++const MMPTE ValidKernelPteLocal = {
++    MM_PTE_VALID_MASK |
++    MM_PTE_EXECUTE_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
++
++
++const MMPTE ValidUserPte = {
++    MM_PTE_VALID_MASK |
++    MM_PTE_EXECUTE_MASK |
+=1 43 2 -32
++    MM_PTE_USER_BITS };
++
++
++const MMPTE ValidPtePte = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
++
++
++const MMPTE ValidPdePde = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
++
++
++MMPTE ValidKernelPde = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SYSTEM_BITS };
++
++const MMPTE ValidKernelPdeLocal = {
++    MM_PTE_VALID_MASK |
+=1 43 2 -32
++    MM_PTE_SESSION_BITS };
+=1 77 8
++//
++// (The write bit of an entry in transition, MMPTE_TRANSITION. Fork makes these
++// for page tables, whose entries never have the owner bit.)
++//
++
++const MMPTE TransitionPde = { 0x200 |
+=1 87 21
++PVOID MmPagedPoolStart =  (PVOID)MM_PAGED_POOL_START;
+=1 109 37

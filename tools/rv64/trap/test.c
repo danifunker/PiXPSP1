@@ -35,6 +35,7 @@
 #define USER_STACK 0x1000010000ull
 #define USER_TEB 0x1000020000ull
 #define USER_DEMAND 0x1000030000ull
+#define NOWHERE 0x1800000010ull                         // (not 0: the first 4 GB are mapped, and what has no memory there is a bus error)
 #define TICK 20000                                      // of 10 MHz: 2 ms
 
 typedef __declspec(align(4096)) struct { UCHAR b[4096]; } PAGE;
@@ -115,6 +116,12 @@ VOID KeBugCheckEx(ULONG Code, ULONG64 P1, ULONG64 P2, ULONG64 P3, ULONG64 P4)
     Failures += 1;
     End();
 }
+
+// (Called without being here, each would be a jump to address 0 of the image.)
+static VOID Missing(const char *Name, PVOID From) { CLI(); Put("  FAIL  "); Put(Name); Put(" called from "); PutHex((ULONG64)From); Put("\n"); Failures += 1; End(); }
+VOID ExRaiseStatus(NTSTATUS Status) { Missing("ExRaiseStatus", _ReturnAddress()); }
+VOID ExRaiseAccessViolation(VOID) { Missing("ExRaiseAccessViolation", _ReturnAddress()); }
+VOID ExRaiseDatatypeMisalignment(VOID) { Missing("ExRaiseDatatypeMisalignment", _ReturnAddress()); }
 VOID KeBugCheck(ULONG Code) { KeBugCheckEx(Code, 0, 0, 0, 0); }
 
 NTSTATUS MmAccessFault(ULONG64 Status, PVOID Va, KPROCESSOR_MODE Mode, PVOID TrapFrame)
@@ -128,7 +135,7 @@ NTSTATUS MmAccessFault(ULONG64 Status, PVOID Va, KPROCESSOR_MODE Mode, PVOID Tra
     return STATUS_ACCESS_VIOLATION;
 }
 NTSTATUS MmGrowKernelStack(PVOID Current) { Grown += 1; return 0; }
-VOID ProbeForWrite(PVOID Address, size_t Length, ULONG Alignment) { if ((ULONG64)Address >= MmUserProbeAddress) *(volatile char *)0x10 = 0; }
+VOID ProbeForWrite(PVOID Address, size_t Length, ULONG Alignment) { if ((ULONG64)Address >= MmUserProbeAddress) *(volatile char *)NOWHERE = 0; }
 
 VOID KiDeliverApc(KPROCESSOR_MODE Mode, PVOID ExceptionFrame, PVOID TrapFrame)
 {
@@ -321,10 +328,10 @@ VOID Main(VOID)
     CheckIs(PatternBreak(0x123456789ull, 20), 0, "all registers, through breakpoints");
     CheckIs(Breaks, 20, "the breakpoints");
     r = 0;
-    __try { r = *(volatile ULONG64 *)0x10; } __except (GetExceptionCode() == STATUS_ACCESS_VIOLATION) { r = 0x55; }
+    __try { r = *(volatile ULONG64 *)NOWHERE; } __except (GetExceptionCode() == STATUS_ACCESS_VIOLATION) { r = 0x55; }
     CheckIs(r, 0x55, "an access violation and its handler");
     r = 0;
-    __try { r = Deep((ULONG64 *)0x18, 6); } __except (EXCEPTION_EXECUTE_HANDLER) { r = 0x56; }
+    __try { r = Deep((ULONG64 *)(NOWHERE + 8), 6); } __except (EXCEPTION_EXECUTE_HANDLER) { r = 0x56; }
     CheckIs(r, 0x56, "six functions away");
     CheckIs(KernelService0(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), 385 + 0x10000, "a system service called by the kernel");
     Check(F8(Thread(0), ThPreviousMode) == 0 && F64(Thread(0), ThTrapFrame) == 0, "the thread after it");

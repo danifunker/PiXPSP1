@@ -2,19 +2,35 @@
 #sha256 507ddfd99d4dc713a74b09c555b5801b4b78f1ad7c2789ee762fb91a40175d4d
 #crlf
 =1 1 455
-+#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))
++#if defined(_X86_) || (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 457 888
 +#if defined(_ARM64_)
 +        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) {
 +            HalDisplayString((PUCHAR)"Pi 5 MM: machine initialization returned\n");
-+        }
-+#endif
-=1 1345 657
+=1 1278 3
+=1 1346 404
++#if (_MI_PAGING_LEVELS >= 4) || defined(_RISCV64_)
+=1 1751 130
++#if (_MI_PAGING_LEVELS >= 3) && !defined(_RISCV64_)
++
++            //
++            // (RISC-V: all page directories of system space are there, as
++            // every process has copies of the entries, riscv64\initriscv64.c.)
++            //
++
+=1 1882 120
 +#if defined(_ARM64_)
 +        if (((PCR->ProcessorId >> 4) & 0xfff) == 0xd0b) {
 +            HalDisplayString((PUCHAR)"Pi 5 MM: paged pool ready\n");
-+        }
+=1 1365 4
+=1 2004 117
++#if defined(_X86_) || (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
+=1 2122 253
++#if !defined(_RISCV64_)
++
++    //
++    // Allow user access to the buffer. (RISC-V: the entry of a page table
++    // never has the owner bit, and the processor needs none there.)
+=1 2377 16
 +#endif
-=1 2002 119
-+#if defined(_X86_) || (defined(_AMD64_) || defined(_ARM64_))
-=1 2122 2691
+=1 2392 2421

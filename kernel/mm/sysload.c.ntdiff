@@ -1,9 +1,9 @@
 #ntdiff nt/base/ntos/mm/sysload.c
 #sha256 c552466d4f0d257d641387851ef960b0f1b32f2d070524d647e6c3b304a4bc7d
 =1 1 301
-+#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) // || defined(_IA64_)
 =1 303 10
-+#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) // || defined(_IA64_)
 =1 314 1688
 +
 +#if !defined(_ARM64_)
@@ -29,17 +29,17 @@
 =1 3763 3
 +#endif
 =1 6627 326
-+#if defined (_X86_) || defined (_ARM64_)
++#if defined (_X86_) || (defined (_ARM64_) || defined(_RISCV64_))
 =1 6954 60
-+#if defined (_X86_) || defined (_ARM64_)
++#if defined (_X86_) || (defined (_ARM64_) || defined(_RISCV64_))
 =1 7015 68
-+#if defined (_X86_) || defined (_ARM64_)
++#if defined (_X86_) || (defined (_ARM64_) || defined(_RISCV64_))
 =1 7084 26
-+#if defined(NT_UP) || defined(_ARM64_)
++#if defined(NT_UP) || defined(_ARM64_) || defined(_RISCV64_)
 =1 7111 9
-+#if !defined(NT_UP) && !defined(_ARM64_)
++#if !defined(NT_UP) && !defined(_ARM64_) && !defined(_RISCV64_)
 =1 7121 2
-+#if defined (_ARM64_)
++#if defined (_ARM64_) || defined(_RISCV64_)
 +
 +            //
 +            // (the page is made dirty with it: a page that is writable and
@@ -49,7 +49,7 @@
 +
 =1 6771 1 -4
 =1 7122 30
-+#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) // || defined(_IA64_)
 =1 7153 138
-+#if (defined(_AMD64_) || defined(_ARM64_)) // || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) // || defined(_IA64_)
 =1 7292 476

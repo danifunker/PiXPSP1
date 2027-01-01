@@ -145,6 +145,16 @@ Return Value:
                            TrapFrame);
 
     if (NT_SUCCESS(Status)) {
+
+        //
+        // The processor may remember the entry as it was: not valid, not
+        // accessed or not dirty. The fault may also have been for nothing
+        // but that, an entry another processor made valid meanwhile, which
+        // no one flushes for. It may be that of a directory, and a flush of
+        // one address is not for those: everything is flushed.
+        //
+
+        KeFlushCurrentTb();
         if (PsWatchEnabled && (TrapFrame->PreviousMode == UserMode)) {
             PsWatchWorkingSet(Status,
                               (PVOID)TrapFrame->Pc,

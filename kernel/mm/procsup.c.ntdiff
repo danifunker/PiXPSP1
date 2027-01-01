@@ -5,12 +5,44 @@
 +#if defined(_ARM64_)
 =1 342 4
 =1 27 4
-+#if (defined(_AMD64_) || defined(_ARM64_))
-=1 32 430
++#if defined(_AMD64_) || defined(_ARM64_)
+=1 32 4
++#elif defined(_IA64_) || defined(_RISCV64_)
+=1 37 178
++#if !defined (_IA64_) && !defined(_RISCV64_)
+=1 216 27
++#if defined(_RISCV64_)
++
++    //
++    // The tables the processor walks (riscv64\twin.c). The directory table
++    // base is theirs for the life of the process.
++    //
++
++    if (MiCreateTwins (&DirectoryTableBase[0]) == FALSE) {
+=1 238 28
++#if defined(_RISCV64_)
++        MiDeleteTwins (DirectoryTableBase[0]);
+=1 264 76
++#elif !defined(_RISCV64_)
+=1 341 116
++#if defined (_IA64_) || defined(_RISCV64_)
+=1 458 4
 +#if defined(_AMD64_) || defined(_ARM64_)
 =1 463 87
 +#if (defined(_AMD64_) || defined(_ARM64_))
-=1 551 24
+=1 551 18
++#elif defined(_RISCV64_)
++
++    //
++    // Copy the system mappings including the shared user page & session
++    // space, in the top level table and in the tables the processor walks.
++    //
++
++    MiFillTwins (DirectoryTableBase[0],
++                 PageDirectoryIndex,
++                 HyperDirectoryIndex,
++                 HyperSpaceIndex);
+=1 568 7
 +#if (defined(_AMD64_) || defined(_ARM64_))
 =1 576 154
 +#if defined (_ARM_)
@@ -60,4 +92,28 @@
 +#else
 =1 1274 3
 +#endif
-=1 1277 5319
+=1 1277 749
++#if defined(_RISCV64_)
++    MiDeleteTwins (Process->Pcb.DirectoryTableBase[0]);
+=1 2024 2128
++        ASSERT (PpePage == MI_GET_DIRECTORY_FRAME_FROM_PROCESS (OutProcess));
+=1 4153 86
++#if defined(_RISCV64_)
++        MiOutSwapTwins (OutProcess->Pcb.DirectoryTableBase[0]);
+=1 264 3
+=1 4240 433
++#if defined(_RISCV64_)
++
++        //
++        // (PageDirectoryPage is that of hyperspace here. DirectoryTableBase[0]
++        // never changes.)
++        //
++
++        MiInSwapTwins (Process->DirectoryTableBase[0],
++                       PdePage,
++                       PageDirectoryPage,
+=1 4026 2 -36
+=1 4677 2
++
++#elif !defined (_X86PAE_)
+=1 4674 1922

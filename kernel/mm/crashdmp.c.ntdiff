@@ -2,7 +2,7 @@
 #sha256 388b52b43a3ed021e5b96baa4f2063eeb14e1aabfebeb68a1c915f9052a86db9
 #crlf
 =1 1 338
-+#elif (defined(_AMD64_) || defined(_ARM64_))
++#elif (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 303 11
 +#if defined(_ARM64_)
 +
@@ -12,13 +12,25 @@
 +    //
 +
 +    DirBase.QuadPart = _ReadStatusReg (ARM64_TTBR0_EL1) & 0x0000FFFFFFFFF000UI64;
++
++#elif defined(_RISCV64_)
++
++    //
++    // (The top level table is the memory manager's. The tables the processor
++    // walks, which a debugger goes through as well, are not found by the
++    // addresses the page tables map: they go in as physical pages.)
++    //
++
++    MiAddTwinsToCrashDump (Context);
++
++    DirBase.QuadPart = (ULONG64)MiGetRootFrame (PCR->CurrentPdr) << PAGE_SHIFT;
 =1 762 3
 =1 351 2
 +#endif
 =1 352 73
-+#if defined (_X86_) || (defined(_AMD64_) || defined(_ARM64_))
++#if defined (_X86_) || (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 426 138
-+#if defined (_X86_) || (defined(_AMD64_) || defined(_ARM64_))
++#if defined (_X86_) || (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 565 281
-+#elif (defined(_AMD64_) || defined(_ARM64_))
++#elif (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 847 34

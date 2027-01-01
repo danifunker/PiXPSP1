@@ -35,7 +35,7 @@ The processor walks these instead:
 
 The last level is shared, so a write to an ordinary page-table entry costs nothing extra. An address in the window goes through `Map` and then MM's own directory, whose entries are pages at that depth. That makes the window right by construction: it shows a new page table as soon as MM has written the directory entry.
 
-**Cost:** two pages for each process, and one for each directory (one per GB of address space in use).
+**Cost:** three pages for each process (`Hardware`, `Map`, the twin of hyperspace), and one for each GB of user space in use.
 
 ### Keeping the twins right
 
@@ -43,7 +43,20 @@ One routine writes the directory entry, then the twin. The macros that write ent
 
 The twins are reached through a direct map of all RAM (below), not through the window.
 
-A checked kernel compares each twin with its directory when an address space is switched or deleted. A page fault on an address whose tables are all valid for MM but not in the twin is a missed write: a checked kernel stops there, a free one repairs it.
+**A directory of user space may have no twin.** MM makes a directory in places where it cannot allocate a second page. So the twin is made when the processor first needs it: the page fault goes to `MmAccessFault`, which makes the twin of a valid directory that has none (`MiMakeDirectoryTwin`) before anything else. No page is set aside for this; without pool the thread waits and tries again. System directories and their twins are all made when the system starts, because every process has copies of the entries.
+
+| Twin of | Made | Freed |
+|---|---|---|
+| System space | At start-up | Never |
+| User space | At the first fault | With the process |
+| Hyperspace | With the process | With the process |
+| Session space | With the session | With the last process of the session |
+
+Who makes a twin publishes it, then copies the directory. Who makes a directory entry valid writes the directory, then looks for the twin. One of the two always sees the other. A valid entry is made invalid only with the PFN lock held, as is the copy.
+
+`KPROCESS.DirectoryTableBase[0]` is the address of `Hardware` and never changes, also when the process is swapped out. MM finds its own top level table through `Map`.
+
+After a page fault that MM resolved, the processor flushes its own translation buffer, all of it: it may remember the old entry, and a flush of one address does not cover the entry of a directory. This can be made cheaper later.
 
 ### Alternative
 

@@ -36,23 +36,39 @@ Environment:
 // The window of the page tables (docs\riscv-paging.md).
 //
 
-#define KI_PAGE_TABLE_WINDOW_START 0xFFFFFFC040000000UI64
+#define KI_PAGE_TABLE_WINDOW_START PTE_BASE
 #define KI_PAGE_TABLE_WINDOW_SIZE 0x40000000UI64
 
-#if defined(PTE_BASE)
-C_ASSERT(PTE_BASE == KI_PAGE_TABLE_WINDOW_START);
-#endif
 
 #define KI_PAGE_TABLE_ADDRESS(Virtual)                                       \
     (((ULONG64)(Virtual) - KI_PAGE_TABLE_WINDOW_START) < KI_PAGE_TABLE_WINDOW_SIZE)
 
 //
 // Write a page table entry: in one store, as the processor may read it at any
-// moment.
+// moment. An entry of a directory has a twin, which is what the processor
+// reads (mm\riscv64\twin.c).
 //
 
-#define KI_WRITE_PTE(Pointer, Value)                                         \
-    (*(volatile ULONG64 *)(Pointer) = *(ULONG64 *)&(Value))
+VOID
+MiWriteDirectoryEntry (
+    IN PVOID PointerPte,
+    IN ULONG64 PteContents
+    );
+
+FORCEINLINE
+VOID
+KiWritePte (
+    IN PHARDWARE_PTE PointerPte,
+    IN HARDWARE_PTE PteContents
+    )
+{
+    if (((ULONG64)PointerPte - PDE_BASE) <= (PDE_TOP - PDE_BASE)) {
+        MiWriteDirectoryEntry(PointerPte, *(ULONG64 *)&PteContents);
+
+    } else {
+        *(volatile ULONG64 *)PointerPte = *(ULONG64 *)&PteContents;
+    }
+}
 
 
 VOID
@@ -402,7 +418,7 @@ Arguments:
 
     if (ARGUMENT_PRESENT(PtePointer)) {
         for (Index = 0; Index < Number; Index += 1) {
-            KI_WRITE_PTE(PtePointer[Index], PteValue);
+            KiWritePte(PtePointer[Index], PteValue);
         }
     }
 
@@ -459,7 +475,7 @@ Return Value:
     UNREFERENCED_PARAMETER(Invalid);
 
     OldPte = *PtePointer;
-    KI_WRITE_PTE(PtePointer, PteValue);
+    KiWritePte(PtePointer, PteValue);
     KiFlushTb(1, &Virtual, AllProcessors);
     return OldPte;
 }

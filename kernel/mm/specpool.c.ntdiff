@@ -2,4 +2,6 @@
 #sha256 2f5f4822dfd13e7dfc2650309d5919775743d0ac96ac0fe59abbd6ce6ee6b089
 =1 1 129
 +#if defined (_X86_) || defined (_ARM_)
-=1 131 2470
+=1 131 438
++        MI_WRITE_INVALID_PTE (PointerPde, ZeroKernelPte);
+=1 570 2031

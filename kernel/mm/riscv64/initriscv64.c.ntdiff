@@ -1,0 +1,296 @@
+#ntdiff nt/base/ntos/mm/amd64/initamd.c
+#sha256 8c3d44cc81810fc776c2d052aa5a539232cde5752f5e4f30f832f6935584efe6
+=1 1 6
++    initriscv64.c
+=1 8 7
++    (The RISC-V port: ARM64's file with three levels of page tables. The
++    system is not mapped with large pages. All directories of system space
++    are made here, with the twins the processor walks (twin.c), since every
++    process has copies of the entries that lead to them.)
+=1 14 28
++MxMakeDirectory (
++    IN PMMPTE PointerPpe
+=1 39 8
++VOID
++MxMarkTwin (
+=1 462 1
+=1 45 9
++#pragma alloc_text(INIT,MxMakeDirectory)
++#pragma alloc_text(INIT,MxMarkTwin)
+=1 54 57
++ULONG MxMapLargePages = 0;
+=1 112 390
++//
++// What the processor walks, in the direct map (twin.c has the rest).
++//
++
++#define MX_TABLE(_Frame) ((volatile ULONG64 *)MI_DIRECT_MAP_ADDRESS (_Frame))
++#define MX_POINTER(_Frame) (((ULONG64)(_Frame) << 10) | 1)
++#define MX_FRAME(_Entry) ((PFN_NUMBER)(((_Entry) >> 10) & (((ULONG64)1 << 44) - 1)))
++#define MX_IS_PAGE(_Entry) (((_Entry) & 0xE) != 0)
++
++PFN_NUMBER MxHardwareFrame;
++
++VOID
++MxMakeDirectory (
++    IN PMMPTE PointerPpe
+=1 127 6
++    This routine makes an empty page directory and its twin, if the entry of
++    the top level table is not valid. The loader made those it needed, twins
++    included.
+=1 137 3
++    PointerPpe - Supplies the entry of the top level table.
+=1 520 12
++    MMPTE TempPte;
+=1 153 1
++    PFN_NUMBER TwinFrame;
++    volatile ULONG64 *Hardware;
++
++    Hardware = MX_TABLE (MxHardwareFrame);
++
++    if (PointerPpe->u.Hard.Valid == 1) {
++        ASSERT (Hardware[BYTE_OFFSET (PointerPpe) / sizeof (MMPTE)] != 0);
+=1 381 3
++    TwinFrame = MxGetNextPage (1);
++    RtlZeroMemory (MI_DIRECT_MAP_ADDRESS (TwinFrame), PAGE_SIZE);
++
++    PageFrameIndex = MxGetNextPage (1);
++    RtlZeroMemory (MI_DIRECT_MAP_ADDRESS (PageFrameIndex), PAGE_SIZE);
++
++    TempPte = ValidKernelPde;
+=1 2365 2
++    //
++    // (The entry's own offset in its page is the slot of the top level.)
++    //
++
++    Hardware[BYTE_OFFSET (PointerPpe) / sizeof (MMPTE)] = MX_POINTER (TwinFrame);
++    MI_WRITE_VALID_PTE (PointerPpe, TempPte);
++}
+=1 40 5
+=1 127 6
++    This routine allocates page directories and tables as needed.
+=1 513 19
+=1 534 2
+=1 153 2
++    First = TRUE;
++    TempPte = ValidKernelPde;
+=1 539 5
++            MxMakeDirectory (MiGetPteAddress (StartPde));
+=1 560 3
++
++            //
++            // A new page table page starts empty: the code further down asks
++            // each PTE of it whether it is valid before it maps a page there.
++            //
++
++            PageFrameIndex = MxGetNextPage (1);
++            RtlZeroMemory (MI_DIRECT_MAP_ADDRESS (PageFrameIndex), PAGE_SIZE);
+=1 1533 1
++            MI_WRITE_VALID_PTE (StartPde, TempPte);
+=1 565 4
++
++VOID
++MxMarkTwin (
+=1 462 7
++    This routine marks a page only the processor walks as in use. No page
++    table of the memory manager maps it, so the walk of the mappings does not
++    find it, and it would go to the free list.
+=1 137 3
++    PageFrameIndex - Supplies the page.
+=1 149 4
++    PMMPFN Pfn1;
++
++    ASSERT (PageFrameIndex <= MmHighestPhysicalPage);
++
+=1 2392 2
++    Pfn1->u4.PteFrame = MxHardwareFrame;
+=1 2115 1 -8
+=1 2088 2 -8
+=1 1738 2 -8
++    MiDetermineNode (PageFrameIndex, Pfn1);
++}
++
+=1 570 46
++    volatile ULONG64 *Hardware;
++    volatile ULONG64 *Map;
+=1 617 9
+=1 627 15
+=1 644 24
++    //
++    // The entry says by itself that memory is not cached (Svpbmt): there are
++    // no MTRRs to set beside it, and MmMapIoSpace refuses such a mapping of
++    // memory pages without this (see mm\arm64\initarm64.c).
++    //
++
++    MiWriteCombiningPtes = TRUE;
+=1 667 24
++    // (RISC-V: what the processor walks.)
++    //
++
++    MxHardwareFrame = PCR->CurrentPdr >> PAGE_SHIFT;
++    Hardware = MX_TABLE (MxHardwareFrame);
++    Map = MX_TABLE (MX_FRAME (Hardware[MiGetPpeOffset (PTE_BASE)]));
+=1 698 12
++    MxMapLargePages = 0;
+=1 713 30
++    // Set the directory base for the system process: the table the processor
++    // walks. The top level table is the root.
++    //
++
++    PdePageNumber = MiGetRootFrame (PCR->CurrentPdr);
++    ASSERT (PdePageNumber == MI_GET_PAGE_FRAME_FROM_PTE ((PMMPTE)PPE_SELFMAP));
++
++    DirBase = PdePageNumber;
++
++    PsGetCurrentProcess()->Pcb.DirectoryTableBase[0] = PCR->CurrentPdr;
+=1 752 6
++    for (i = 0; i < MM_USER_PPES; i += 1) {
++        Hardware[i] = 0;
++        Map[i] = 0;
++    }
++
++    RtlZeroMemory ((PVOID)PPE_BASE, MM_USER_PPES * sizeof (MMPTE));
++
++    KeFlushCurrentTb ();
+=1 764 135
++    //
++    // The direct map has to have all of memory: the twins are reached there.
++    //
++
++    if ((MmNumberOfPhysicalPages < 2048) ||
++        (MmHighestPhysicalPage >= (MM_DIRECT_MAP_SIZE >> PAGE_SHIFT))) {
+=1 900 106
++        // (the port) One formula for every size of memory, as Windows Server
++        // 2003 has it (mm\amd64\initamd.c). The source had a second one for
++        // machines of 496 MB and more that raised the result to
++        // MM_MAX_ADDITIONAL_NONPAGED_POOL where it was below it (the test
++        // reads "<"): 128 GB of nonpaged pool on any such machine, whose
++        // 65,536 page table pages, 256 MB, are taken from the largest free
++        // run before the PFN database exists. A machine of 1 GB lost a
++        // quarter of its memory to them; the Raspberry Pi 5, given 512 MB
++        // then, had no run that long and stopped (it had a limit of its own
++        // here, by processor model, until 2026-12-22).
+=1 1000 3
++                        ((SIZE_T)((MmNumberOfPhysicalPages - 1024)/256) *
++                        MmMaxAdditionNonPagedPoolPerMb);
++
+=1 1028 48
++        //
++        // (The PCR has the size of the second level cache and not its
++        // associativity; the colors are those of the whole cache.)
++        //
++
++        Associativity = 0;
++
++        MmSecondaryColors = KeGetPcr()->SecondLevelDcacheSize;
+=1 1079 130
++    // Make all the page directories of system space: for the shared user page
++    // with the working set of the system cache, and from the system cache to
++    // the end of nonpaged pool. Those of what the loader mapped follow where
++    // page tables are made for the PFN database. Every process gets copies of
++    // the entries, and none is added later.
++    //
++
++    MxMakeDirectory (MiGetPpeAddress (KI_USER_SHARED_DATA));
++    MxMakeDirectory (MiGetPpeAddress (MM_HAL_BASE));
++
++    for (StartPpe = MiGetPpeAddress (MM_SYSTEM_SPACE_START);
++         StartPpe <= MiGetPpeAddress (MM_NONPAGED_POOL_END);
++         StartPpe += 1) {
++
++        MxMakeDirectory (StartPpe);
+=1 712 3
++    // Allocate page table pages for system PTEs and nonpaged pool.
+=1 1246 94
++    // adjacent, a single PPE is shared, thus reducing the number of pages
+=1 1341 411
++    ASSERT (MiGetPpeAddress (HYPER_SPACE)->u.Hard.Valid == 0);
++    ASSERT (MiGetPpeAddress (MM_SESSION_SPACE_DEFAULT)->u.Hard.Valid == 0);
++
++    //
++    // (the port) The loader works in an arena of up to 256 MB, all of it
++    // mapped at MM_KSEG0_BASE plus the physical address (efi\riscv64\memory.c),
++    // and uses a few megabytes. The loop below takes every page with a valid
++    // mapping for one in use: what is free of the arena never reached the
++    // free lists. Those mappings go first. (The page frame is compared since
++    // the PFN database and nonpaged pool are in the same range of addresses.)
++    //
++
++    for (NextMd = LoaderBlock->MemoryDescriptorListHead.Flink;
++         NextMd != &LoaderBlock->MemoryDescriptorListHead;
++         NextMd = MemoryDescriptor->ListEntry.Flink) {
+=1 1944 5
++        if (MemoryDescriptor->MemoryType != LoaderFree) {
+=1 264 3
++        for (i = 0; i < MemoryDescriptor->PageCount; i += 1) {
++
++            PageFrameIndex = MemoryDescriptor->BasePage + i;
++            va = (PVOID)(MM_KSEG0_BASE + (PageFrameIndex << PAGE_SHIFT));
++
++            if (MmIsAddressValid (va)) {
++                PointerPte = MiGetPteAddress (va);
++                if (MI_GET_PAGE_FRAME_FROM_PTE (PointerPte) == PageFrameIndex) {
++                    PointerPte->u.Long = 0;
+=1 1879 5
+=1 1755 4
++    // (The top level table is its own directory: its page is counted for
++    // every valid entry in it, and the page tables it maps in the window are
++    // the directories, so the loops go through the window too, as they do
++    // where there are four levels.)
++    //
++
++    StartPpe = MiGetPpeAddress (NULL);
+=1 1794 1 -4
++    Pfn1 = MI_PFN_ELEMENT (DirBase);
++
+=1 1796 6 -4
++        va = MiGetVirtualAddressMappedByPpe (StartPpe);
+=1 1770 8
++        {
+=1 1802 2
+=1 1805 6
++            Pfn2->u4.PteFrame = DirBase;
+=1 1812 77
++    // The pages only the processor walks: the hardware table, the map and the
++    // twins, the loader's and those made here.
++    //
++
++    MxMarkTwin (MxHardwareFrame);
++
++    for (i = 0; i < PPE_PER_PAGE; i += 1) {
++        if ((Hardware[i] != 0) && (!MX_IS_PAGE (Hardware[i]))) {
++            MxMarkTwin (MX_FRAME (Hardware[i]));
+=1 934 4
+=1 1889 16
++        Pde = MiGetPpeAddress(KI_USER_SHARED_DATA);
+=1 1906 334
++    MI_SET_GLOBAL_STATE (TempPte, 0);
++
+=1 2243 5
+=1 2259 1 -4
++
++    //
++    // The twin of the directory, and the directory.
+=1 2359 3
++    RtlZeroMemory (MI_DIRECT_MAP_ADDRESS (PageFrameIndex), PAGE_SIZE);
++    MxMarkTwin (PageFrameIndex);
++    Hardware[MiGetPpeOffset (HYPER_SPACE)] = MX_POINTER (PageFrameIndex);
+=1 2279 2
++    RtlZeroMemory (MI_DIRECT_MAP_ADDRESS (PageFrameIndex), PAGE_SIZE);
+=1 2319 1
++    MI_WRITE_VALID_PTE (StartPpe, TempPte);
+=1 2279 2
+=1 2319 1
++    MI_WRITE_VALID_PTE (StartPde, TempPte);
++
++    INITIALIZE_DIRECTORY_TABLE_BASE (&PsGetCurrentProcess()->Pcb.DirectoryTableBase[1],
++                                     PageFrameIndex);
+=1 2270 104
++    //
++    // (The page of the working set list is zeroed, as x86 zeroes it:
++    // the counts in it are read before anything sets them, and a page the
++    // firmware had is not zero.)
++    //
++
++    RtlZeroMemory (MmWorkingSetList, PAGE_SIZE);
+=1 2373 71

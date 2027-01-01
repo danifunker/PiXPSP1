@@ -1,0 +1,15 @@
+#ntdiff nt/base/ntos/mm/forksup.c
+#sha256 d5e4781c97b12604fa0d96535bbc0f442230a450d7a1fc2287e1294a39f47cd6
+#crlf
+=1 1 2120
++#if defined(_RISCV64_)
++
++            //
++            // The entry was written from the parent, in a page mapped
++            // elsewhere: the page directory is to appear in the window of
++            // the page tables (riscv64\twin.c).
++            //
++
++            MiWriteDirectoryEntry (PointerPpe, PointerPpe->u.Long);
++#endif
+=1 2120 981

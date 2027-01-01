@@ -1,9 +1,25 @@
 #ntdiff nt/base/ntos/mm/mmfault.c
 #sha256 c6c5aa1279a7c6ff679e1f048c93f0056c5462873020e9671be10378dfc87a61
-=1 1 236
+=1 1 222
++#if defined(_RISCV64_)
++
++    //
++    // The processor walks a twin of the page directory (riscv64\twin.c). One
++    // of user space is made when it is first needed, which is now if the
++    // directory is valid. Without pool for it the reference is made again
++    // after a while: memory management knows nothing of an error here.
++    //
++
++    if ((PreviousIrql <= APC_LEVEL) &&
++        (VirtualAddress <= MM_HIGHEST_USER_ADDRESS) &&
++        (MiMakeDirectoryTwin (VirtualAddress) == FALSE)) {
+=1 1011 3
++                                (PLARGE_INTEGER)&Mm30Milliseconds);
+=1 331 2
+=1 221 16
 +#if !defined(_ARM_)
 =1 237 3
 +#endif
 =1 240 811
-+#elif (defined(_AMD64_) || defined(_ARM64_))
++#elif (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 1052 983

@@ -1,0 +1,9 @@
+!IF 0
+
+The RISC-V 64 sources of memory management (mm\arm64\sources). twin.c has the tables the processor walks.
+
+!ENDIF
+
+RISCV64_SOURCES=..\riscv64\initriscv64.c \
+                ..\riscv64\datariscv64.c \
+                ..\riscv64\twin.c

@@ -6,11 +6,35 @@
 +
 +#elif defined(_ARM64_)
 +#include "..\mm\arm64\miarm64.h"
++
++#elif defined(_RISCV64_)
++#include "..\mm\riscv64\miriscv64.h"
 =1 54 3868
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +
 +VOID
 +MiSetAccessedBit (
 =1 3917 5
 =1 4612 3
-=1 3923 3561
+=1 3923 3037
++#if defined(_RISCV64_)
++
++    //
++    // The twin of the page directory of the session (riscv64\twin.c).
++    //
++
++    PFN_NUMBER PageDirectoryTwin;
+=1 6958 307
++#if defined(_RISCV64_)
++
++//
++// (RISC-V: the directory table base is the address of the table the processor
++// walks, twin.c, and not an entry; it leads to the top level table.)
++//
+=1 7266 2
++        MiGetRootFrame ((_Process)->Pcb.DirectoryTableBase[0])
+=1 7269 2
++        ((PFN_NUMBER)((_Process)->Pcb.DirectoryTableBase[1] >> PAGE_SHIFT))
++
++#elif !defined (_X86PAE_)
+=1 7266 218

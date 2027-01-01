@@ -47,7 +47,14 @@
 +        if (ControlPc == CONTROL_PC(&ContextRecord1)) {
 =1 426 7
 +        ControlPc = CONTROL_PC(&ContextRecord1);
-+    } while ((ULONG64)ContextRecord1.Sp < HighLimit);
++
++        //
++        // (Below the lower limit is the stack of user mode, after the frame of
++        // a trap: RtlVirtualUnwind.)
++        //
++
++    } while (((ULONG64)ContextRecord1.Sp < HighLimit) &&
++             ((ULONG64)ContextRecord1.Sp >= LowLimit));
 =1 435 174
 +        ExceptionRecord1.ExceptionAddress = (PVOID)CurrentContext->Pc;
 =1 610 25
@@ -68,6 +75,14 @@
 +
 +            CurrentContext->Pc = CurrentContext->Ra;
 +            CurrentContext->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
+=1 417 3
++        // The caller of a trap from user mode is no target of an unwind.
++        //
++
++        if ((EstablisherFrame != (ULONG64)TargetFrame) &&
++            (CurrentContext->Sp < LowLimit)) {
++
+=1 672 1 -4
 =1 828 4
 +            (ControlPc != CONTROL_PC(CurrentContext)));
 =1 833 9

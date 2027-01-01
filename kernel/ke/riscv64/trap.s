@@ -56,10 +56,15 @@
 #define TxTrapFrame (16 + ExceptionFrameLength)
 
 //
-// The address of a field that may be out of the reach of a load.
+// The address of a field that may be out of the reach of a load. The two
+// registers are not the same one: the first has the offset before the base is
+// added.
 //
 
         .macro  FIELD_ADDRESS Register, Base, Offset
+        .ifc    \Register,\Base
+        .error  "FIELD_ADDRESS: the base is overwritten"
+        .endif
         li      \Register, \Offset
         add     \Register, \Register, \Base
         .endm
@@ -538,8 +543,8 @@
         lbu     s6, 0(t1)                       // bytes of arguments in memory
         li      t0, SERVICE_TABLE_TEST
         bne     s7, t0, 10f                     // not a Win32k service
-        ld      t0, ThTeb(s3)
-        FIELD_ADDRESS t0, t0, TeGdiBatchCount
+        ld      t1, ThTeb(s3)
+        FIELD_ADDRESS t0, t1, TeGdiBatchCount
 
 //
 // (The TEB is the program's memory: a read of it that cannot be satisfied
@@ -595,8 +600,8 @@
 
         sd      a0, TrA0(s1)
         csrci   sstatus, SR_SIE
-        ld      t0, PcPrcb(tp)                  // of the processor run on now
-        FIELD_ADDRESS t0, t0, PbKeSystemCalls
+        ld      t1, PcPrcb(tp)                  // of the processor run on now
+        FIELD_ADDRESS t0, t1, PbKeSystemCalls
         lw      t1, 0(t0)
         addiw   t1, t1, 1
         sw      t1, 0(t0)
@@ -789,8 +794,8 @@
         sd      t1, PcStackLimit(tp)
 20:     addi    sp, fp, -ExceptionFrameLength   // back on the stack of the frames
 
-        ld      t0, PcPrcb(tp)
-        FIELD_ADDRESS t0, t0, PbInterruptCount
+        ld      t1, PcPrcb(tp)
+        FIELD_ADDRESS t0, t1, PbInterruptCount
         lw      t1, 0(t0)
         addiw   t1, t1, 1
         sw      t1, 0(t0)

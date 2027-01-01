@@ -942,11 +942,21 @@
 +// Define the page size for RISC-V 64 as 4096 (0x1000).
 =1 2182 14
 +//
-+// The page tables: three levels of nine bits. Where they appear in the
-+// address space is the memory manager's (docs/riscv-paging.md), and is not
-+// here yet.
-=3 1411 3
-=1 2210 2
++// The page tables: three levels of nine bits. All page tables of a process
++// appear in the gigabyte at PTE_BASE. The entries of the directories and of
++// the top level table are not what the processor walks: each has a twin, and
++// a store to an entry between PDE_BASE and PDE_TOP goes through
++// MiWriteDirectoryEntry (mm\riscv64\twin.c, docs\riscv-paging.md).
++//
++
++#define PTE_BASE    0xFFFFFFC040000000UI64
++#define PDE_BASE    0xFFFFFFC060200000UI64
++#define PPE_BASE    0xFFFFFFC060301000UI64
++#define PPE_SELFMAP 0xFFFFFFC060301808UI64
++
++#define PTE_TOP     0xFFFFFFC07FFFFFFFUI64
++#define PDE_TOP     0xFFFFFFC0603FFFFFUI64
+=1 2208 4
 =1 2213 4
 +
 +#define PTI_MASK (PTE_PER_PAGE - 1)

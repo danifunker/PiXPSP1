@@ -1901,3 +1901,7 @@ ported/termsrv/common/inc/tarray.h
 /kernel/ke/riscv64/queuelock.c
 /kernel/kd64/riscv64/kdtrap.c
 /kernel/kd64/riscv64/kdcpuapi.c
+/kernel/mm/riscv64/miriscv64.h
+/kernel/mm/riscv64/initriscv64.c
+/kernel/mm/riscv64/datariscv64.c
+/kernel/mm/forksup.c

@@ -2,7 +2,7 @@
 #sha256 552f045c93d02155bd060a6d949127bfbe5a376a0c9a3a9aab9e5e7d738e90d1
 =1 1 270
 +
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +    //
 +    // The copy is a page of physical memory no instruction was fetched from
@@ -14,7 +14,7 @@
 +    // working set mutex keeps valid. (An x86 has nothing to do.)
 +    //
 +
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +    if (MI_IS_PTE_EXECUTABLE (&TempPte))
 +#endif
 +    {
@@ -24,10 +24,10 @@
 +#endif
 +
 =1 271 4
-+#if !defined(NT_UP) || defined (_IA64_) || defined (_ARM_) || defined (_ARM64_)
++#if !defined(NT_UP) || defined (_IA64_) || defined (_ARM_) || (defined (_ARM64_) || defined(_RISCV64_))
 =1 276 95
 +
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +
 +VOID
 +MiSetAccessedBit (

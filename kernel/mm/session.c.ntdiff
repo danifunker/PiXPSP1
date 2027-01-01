@@ -3,7 +3,41 @@
 #crlf
 =1 1 35
 +#if (defined(_AMD64_) || defined(_ARM64_))
-=1 37 936
+=1 37 588
++#if defined(_RISCV64_)
++    PFN_NUMBER TwinPage;
++#else
+=1 625 2
+=1 626 24
++#if defined(_RISCV64_)
++    TwinPage = 0;
++#else
+=1 650 2
+=1 651 135
++#if defined(_RISCV64_)
++
++    //
++    // The page directory the processor walks (riscv64\twin.c).
++    //
++
++    TwinPage = MiCreateSessionTwin ();
++
++    if (TwinPage == 0) {
+=1 709 1
++        goto Failure;
+=1 1520 3
+=1 786 80
++#if !defined(_RISCV64_)
+=1 865 84
+=1 256 3
+=1 950 21
++#if defined(_RISCV64_)
++    MI_WRITE_VALID_PTE (PointerPpe, TempPte);
++    MiAttachSessionTwin (TwinPage);
++#else
+=1 971 1
++#endif
++
 +#if (defined(_IA64_) || defined(_AMD64_) || defined(_ARM64_))
 +    //
 +    // (ARM64, and AMD64: so can a processor with four levels. The page above
@@ -14,23 +48,101 @@
 +    // parent from here to free it, freed page frame 0: STOP 0x4E (0x99, 0,
 +    // 1, 0) when a Remote Desktop connection ended a session, ARM64 on the
 +    // user's Pi 4, 2026-12-14.)
-=1 974 156
+=1 974 134
++#if defined(_RISCV64_)
++    SessionSpace->PageDirectoryTwin = TwinPage;
+=1 1107 23
 +#if (defined(_AMD64_) || defined(_ARM64_))
 =1 1131 130
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
+=1 1262 1
++#endif
 +#if (defined(_AMD64_) || defined(_ARM64_))
-=1 1262 245
+=1 1263 63
++#if !defined(_RISCV64_)
+=1 1326 1
++#endif
+=1 1327 5
++#if !defined(_RISCV64_)
+=1 1331 15
+=1 1345 7
++#if defined(_RISCV64_)
++    if (TwinPage != 0) {
++        MiFreeTwin (TwinPage);
+=1 1520 3
+=1 1352 155
 +#if (defined(_AMD64_) || defined(_ARM64_))
 =1 1508 172
-+#if (defined(_AMD64_) || defined(_ARM64_))
++#if defined(_RISCV64_)
++
++    PointerPde = MiGetPpeAddress (MmSessionBase);
+=1 1683 2
++    MiAttachSessionTwin (SessionGlobal->PageDirectoryTwin);
++
++#elif (defined(_AMD64_) || defined(_ARM64_))
 =1 1681 62
-+#if (defined(_AMD64_) || defined(_ARM64_))
++#if defined(_RISCV64_)
++
++    PointerPde = MiGetPpeAddress (MmSessionBase);
+=1 1260 1 -4
++
++#elif (defined(_AMD64_) || defined(_ARM64_))
 =1 1744 65
 +#if (defined(_AMD64_) || defined(_ARM64_))
-=1 1810 358
+=1 1810 229
++
++#if defined(_RISCV64_)
++
++    //
++    // No process has the twin of the page directory any more.
++    //
++
++    MiFreeTwin (SessionGlobal->PageDirectoryTwin);
++#endif
++
+=1 2039 129
++#elif defined(_RISCV64_)
++
++            StartPde = MiGetPpeAddress (MmSessionBase);
++            MI_WRITE_INVALID_PTE (StartPde, ZeroKernelPte);
++
 +#elif (defined(_AMD64_) || defined(_ARM64_))
-=1 2169 507
+=1 2169 98
++#if !defined(_RISCV64_)
+=1 2267 1
++#endif
+=1 2268 281
++#if defined(_RISCV64_)
++
++    //
++    // (No page directory parent page. Of the four pages charged, one is the
++    // page table counted below, and two are returned with the last process:
++    // MiReleaseProcessReferenceToSessionDataPage.)
++    //
++
++    MM_BUMP_SESS_COUNTER (MM_DBG_SESSION_INITIAL_PAGE_FREE, 3);
++    InterlockedExchangeAddSizeT (&MmSessionSpace->CommittedPages, -3);
++
++    MM_BUMP_SESS_COUNTER (MM_DBG_SESSION_NP_SESSION_DESTROY, 3);
++    MmSessionSpace->NonPagablePages -= 3;
++
++    CountReleased += 1;
++#elif (_MI_PAGING_LEVELS >= 3)
+=1 2550 126
++#elif defined(_RISCV64_)
++    MiClearSessionTwin (SessionGlobal->PageDirectoryTwin);
++    StartPde = MiGetPpeAddress (MmSessionBase);
++    MI_WRITE_INVALID_PTE (StartPde, ZeroKernelPte);
 +#elif (defined(_AMD64_) || defined(_ARM64_))
-=1 2677 205
+=1 2677 24
++#if !defined(_RISCV64_)
+=1 2701 1
++#endif
+=1 2702 30
++#if !defined(_RISCV64_)
+=1 2732 4
+=1 1264 4
+=1 2739 143
 +
 +#if !defined(_ARM64_)
 +

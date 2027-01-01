@@ -1,0 +1,451 @@
+#ntdiff nt/base/ntos/mm/amd64/miamd.h
+#sha256 9cbd33b1623f28ac6becf945d4133103ed6ad29e353c8174c3e7ec4baafd1276
+#crlf
+=1 1 6
++    miriscv64.h
+=1 8 3
++    (RISC-V 64: AMD64's header, miamd.h, with the page table entry of Sv39 and
++    three levels of page tables, docs/riscv-paging.md. What differs:
++
++    The valid entry is the processor's (ntos\inc\riscv64.h, HARDWARE_PTE).
++    The accessed and the dirty bit are not set by the processor: an access
++    to a page without the first and a store to one without the second fault,
++    and the fault sets them (MI_NO_FAULT_FOUND). So Write says that a page
++    may be written, and no second bit is needed for it.
++
++    An entry of a directory has the form of the entry of a page, as
++    everywhere else, and the directories map themselves. The processor
++    cannot use such an entry as a pointer to a table: one that can be read,
++    written or executed is a page to it. So each directory has a twin with
++    the same frames as pointers, which is what the processor walks. Every
++    write of a directory entry must go through MI_WRITE_VALID_PTE and its
++    like, or through MiWriteDirectoryEntry (twin.c), which keep the twin.
++
++    The frame begins at bit 10 and not at bit 12. An entry in transition
++    keeps its frame where a valid one has it, so what the other forms have
++    below bit 12 must fit in bits 1 to 9: their layout is this port's own.
++
++    The entry of a directory never has the owner bit, or user mode could
++    read the page tables. There are no large pages in what the memory
++    manager maps, and the working set index is not kept in the entry.
++
++    All pages are executable, as they are on ARM64 and on an x86 processor
++    of the time.)
+=1 10 5
++    This module is specifically tailored for RISC-V 64-bit processors with Sv39.
+=1 16 11
++    Virtual Memory Layout on RISC-V 64 with Sv39:
++
++0000000000000000   User mode addresses, 256gb minus 64k
++0000003FFFFF0000   64k No Access Region               MM_USER_PROBE_ADDRESS
++
++FFFFFFC000000000   Start of System space, 1gb empty   MM_SYSTEM_RANGE_START
++FFFFFFC040000000   Page table window, 1gb             PTE_BASE
++FFFFFFC080000000   Hyperspace, working set lists, 1gb HYPER_SPACE
++FFFFFFC0C0000000   Shared user page                   KI_USER_SHARED_DATA
++FFFFFFC0C0001000   System cache working set, 1gb-4k   MM_SYSTEM_CACHE_WORKING_SET
++FFFFFFC100000000   Session space, win32k, 1gb         MM_SESSION_SPACE_DEFAULT
++FFFFFFC200000000   System cache, 32gb                 MM_SYSTEM_CACHE_START, MM_SYSTEM_SPACE_START
++FFFFFFCA00000000   Paged pool, 24gb, then the system
++                   mapped views, 8gb at most          MM_PAGED_POOL_START
++FFFFFFD200000000   System PTE pool, 16gb              MM_LOWEST_NONPAGED_SYSTEM_START
++FFFFFFD600000000   NonPaged pool, 16gb                MM_NONPAGED_POOL_END above it
++FFFFFFE000000000   Direct map of memory, 64gb. Not
++                   known to the page tables of the
++                   memory manager.                    MM_DIRECT_MAP_BASE
++FFFFFFF000000000   What the loader maps, 56gb         MM_KSEG0_BASE
++FFFFFFFFF8000000   HAL, 128mb
++
++    N.B. All but the window, hyperspace and session space is the same in
++         every address space.
+=1 22 3
++#define _MI_PAGING_LEVELS 3
+=1 113 3
++#define IMAGE_FILE_MACHINE_NATIVE   IMAGE_FILE_MACHINE_RISCV64
++
++//
++// Top level PPE mapping allocations:
++//
++// 0x0->0xff:       0x100 user entries
++// 0x101:           0x1 for selfmaps
++// 0x102:           0x1 hyperspace entry
++// 0x103:           0x1 entry for syscache WSL & shared user data
++// 0x104:           0x1 session entry
++// 0x108->0x167:    kernel entries
++// 0x180->0x1bf:    direct map, in the processor's table alone
++// 0x1c0->0x1ff:    what the loader mapped, and the HAL
+=1 126 25
++#define MM_VIRTUAL_PAGE_SIZE (39 - 12)
+=1 152 5
++#define MM_KSEG0_BASE  0xFFFFFFF000000000UI64
++
++#define MM_KSEG2_BASE  0xFFFFFFFE00000000UI64
++
++#define MM_HAL_BASE    0xFFFFFFFFF8000000UI64
++
++//
++// The direct map of memory (docs/riscv-paging.md): every frame below the
++// limit has an address there, which needs no entry of the memory manager.
++//
++
++#define MM_DIRECT_MAP_BASE 0xFFFFFFE000000000UI64
++#define MM_DIRECT_MAP_SIZE 0x0000001000000000UI64
++
++//
++// (The top level table under the name Itanium has for it, whose three levels
++// the shared code knows; and the address of any page of memory, which is in
++// the direct map here and not in what the loader mapped.)
++//
++
++#define PDE_TBASE PPE_BASE
++
++#undef KSEG_ADDRESS
++#define KSEG_ADDRESS(_Frame) MI_DIRECT_MAP_ADDRESS (_Frame)
++
++#define MI_DIRECT_MAP_ADDRESS(_Frame) \
++    ((PVOID)(MM_DIRECT_MAP_BASE + ((ULONG64)(_Frame) << PAGE_SHIFT)))
+=1 160 3
++#define MM_SYSTEM_SPACE_START 0xFFFFFFC200000000UI64
+=1 164 4
++#define MM_MAXIMUM_ZERO_BITS 44         // maximum number of zero bits
+=1 169 5
++#define MM_SYSTEM_CACHE_START 0xFFFFFFC200000000UI64
++
++#define MM_SYSTEM_CACHE_END   0xFFFFFFCA00000000UI64
+=1 177 4
++#define MM_SYSTEM_CACHE_WORKING_SET 0xFFFFFFC0C0001000UI64
+=1 182 5
++#define MM_SESSION_SPACE_DEFAULT        0xFFFFFFC100000000UI64
++#define MM_SESSION_SPACE_DEFAULT_END    0xFFFFFFC140000000UI64
+=1 189 7
++#define MM_PAGED_POOL_START ((PVOID)0xFFFFFFCA00000000)
++
++#define MM_LOWEST_NONPAGED_SYSTEM_START ((PVOID)0xFFFFFFD200000000)
++
++#define MM_NONPAGED_POOL_END ((PVOID)(0xFFFFFFDA00000000 - (16 * PAGE_SIZE)))
+=1 201 17
++#define MM_MAXIMUM_SYSTEM_PTES (2*1024*1024)
+=1 219 15
++#define MM_MAX_ADDITIONAL_NONPAGED_POOL (((SIZE_T)16 * 1024 * 1024 * 1024) - 16)
+=1 235 5
++#define MM_MAX_PAGED_POOL ((SIZE_T)24 * 1024 * 1024 * 1024)
+=1 241 17
+=1 243 3
+=1 261 2
+=1 264 4
++
+=1 269 9
++#define VIRTUAL_ADDRESS_BITS 39
+=1 279 55
++#define HYPER_SPACE     ((PVOID)0xFFFFFFC080000000)
++#define HYPER_SPACE_END         0xFFFFFFC0BFFFFFFFUI64
++
++#define FIRST_MAPPING_PTE    0xFFFFFFC080000000
+=1 338 17
++    ((((ULONG_PTR)256 * 1024 * 1024 * 1024) - (64 * 1024 * 1024)) >> PAGE_SHIFT) //256Gb-64Mb
+=1 356 11
++//
++// (RISC-V: MM_PTE_VALID_MASK is what every valid entry has: valid, read,
++// accessed. PROTOTYPE and TRANSITION are bits of entries that are not valid.)
++//
++
++#define MM_PTE_VALID_MASK         0x43
++#define MM_PTE_WRITE_MASK         0x4
++#define MM_PTE_EXECUTE_MASK       0x8
++#define MM_PTE_OWNER_MASK         0x10
++#define MM_PTE_GLOBAL_MASK        0x20
++#define MM_PTE_ACCESS_MASK        0x40
++#define MM_PTE_DIRTY_MASK         0x80
++#define MM_PTE_COPY_ON_WRITE_MASK 0x100
++#define MM_PTE_LARGE_PAGE_MASK    0x200
++#define MM_PTE_CACHE_DISABLE_MASK ((ULONG64)UNCACHED_POLICY << 61)
++#define MM_PTE_PROTOTYPE_MASK     0x40
++#define MM_PTE_TRANSITION_MASK    0x80
++
++//
++// What an entry has beside its protection: of a user address, open to user
++// mode; of a system address, the same in every address space. Of an address
++// of one address space or session, and of a directory, neither.
++//
++
++#define MM_PTE_USER_BITS    MM_PTE_OWNER_MASK
++#define MM_PTE_SYSTEM_BITS  MM_PTE_GLOBAL_MASK
++#define MM_PTE_SESSION_BITS 0x0
+=1 387 6
++#define MM_PTE_NOACCESS          MM_PTE_EXECUTE_MASK   // not expressable
++#define MM_PTE_READONLY          MM_PTE_EXECUTE_MASK
++#define MM_PTE_READWRITE         (MM_PTE_WRITE_MASK | MM_PTE_EXECUTE_MASK)
++#define MM_PTE_WRITECOPY         (MM_PTE_COPY_ON_WRITE_MASK | MM_PTE_EXECUTE_MASK)
++#define MM_PTE_EXECUTE           MM_PTE_EXECUTE_MASK
++#define MM_PTE_EXECUTE_READ      MM_PTE_EXECUTE_MASK
++#define MM_PTE_EXECUTE_READWRITE (MM_PTE_WRITE_MASK | MM_PTE_EXECUTE_MASK)
++#define MM_PTE_EXECUTE_WRITECOPY (MM_PTE_COPY_ON_WRITE_MASK | MM_PTE_EXECUTE_MASK)
++#define MM_PTE_NOCACHE           MM_PTE_CACHE_DISABLE_MASK
++#define MM_PTE_GUARD             0x0  // not expressable
+=1 403 2
++#define MM_PROTECT_FIELD_SHIFT 1
+=1 406 5
++#define MI_MAXIMUM_PTE_WORKING_SET_INDEX 0
+=1 412 44
++
+=1 457 13
++#define MM_USER_PPES (0x100)
++
++#define MM_USER_PAGE_TABLE_PAGES ((ULONG_PTR)PDE_PER_PAGE * MM_USER_PPES)
++
++#define MM_USER_PAGE_DIRECTORY_PAGES (MM_USER_PPES)
+=1 845 5
+=1 480 32
+=1 513 1
++        (OUTPTE).u.Long |= MM_PTE_USER_BITS;                        \
++    } else if (((PMMPTE)PPTE) >= MiGetPteAddress(MM_SYSTEM_SPACE_START)) { \
++        (OUTPTE).u.Long |= MM_PTE_SYSTEM_BITS;                      \
++    } else {                                                        \
++        (OUTPTE).u.Long |= MM_PTE_SESSION_BITS;                     \
+=1 518 101
++            (OUTPTE).u.Long |= MM_PTE_USER_BITS;                        \
++        } else if (((PMMPTE)PPTE) >= MiGetPteAddress(MM_SYSTEM_SPACE_START)) { \
++            (OUTPTE).u.Long |= MM_PTE_SYSTEM_BITS;                      \
++        } else {                                                        \
++            (OUTPTE).u.Long |= MM_PTE_SESSION_BITS;                     \
++        }
+=1 624 7
++#define MI_IS_PTE_EXECUTABLE(_TempPte) ((_TempPte)->u.Hard.Execute != 0)
+=1 632 28
++#define MI_SET_PTE_IN_WORKING_SET(PTE, WSINDEX)
+=1 667 23
++#define MI_GET_WORKING_SET_FROM_PTE(PTE)  0
+=1 691 29
++            ((PTE).u.Hard.CachePolicy = WRITECOMBINED_POLICY)
+=1 729 24
++            KeSweepDcache (TRUE);                                           \
+=1 754 67
++#define MI_SET_PTE_DIRTY(PTE) ((PTE).u.Long |= MM_PTE_DIRTY_MASK)
+=1 822 22
++#define MI_SET_PTE_CLEAN(PTE) ((PTE).u.Long &= ~(ULONG64)MM_PTE_DIRTY_MASK)
+=1 845 49
++#define MI_SET_GLOBAL_STATE(PTE, STATE) (PTE).u.Hard.Global = (STATE);
+=1 895 31
++            ((PTE).u.Hard.CachePolicy = CACHED_POLICY)
+=1 930 36
++            ((PTE).u.Hard.CachePolicy = UNCACHED_POLICY)
+=1 970 26
++            ((PPTE)->u.Hard.CachePolicy != CACHED_POLICY)
+=1 997 409
+=1 1407 5
+=1 1420 13
++//    (RISC-V: the entry of a directory belongs to system space always.)
+=1 1433 11
++#define MI_DETERMINE_OWNER(PPTE) (((PPTE) <= MiHighestUserPte) ? 1 : 0)
+=1 1450 70
++//
++// (RISC-V: fork alone uses this, for the entries of directories, which never
++// have the owner bit here. The bit is one of the protection in an entry that
++// is not valid.)
++//
++
++#define MI_SET_OWNER_IN_PTE(PPTE,OWNER)
+=1 1521 31
++#define CLEAR_FOR_PAGE_FILE 0x0000003E
+=1 1553 34
++       (OUTPTE).u.Soft.PageFileLow = (FILEINFO);                          \
+=1 1588 142
+=1 1754 75
+=1 1881 33
+=1 1915 90
+=1 2029 67
++#define VA_SHIFT (63 - 38)              // address sign extend shift count
+=1 2097 6
+=1 2126 48
+=1 2197 112
++                                  0x1 |                     \
+=1 2310 106
+=1 2419 4
+=1 2424 34
+=1 2461 3
++        } else if ((PPTE)->u.Hard.Accessed == 0) {     \
++            MiSetAccessedBit ((VA),(PPTE),(PFNHELD));  \
+=1 929 5 -4
+=1 2470 63
++    ((MiGetPpeAddress(Va)->u.Hard.Valid == 1) && \
++     ((MiGetPdeAddress(Va)->u.Long & (MM_PTE_LARGE_PAGE_MASK | 0x1)) == (MM_PTE_LARGE_PAGE_MASK | 0x1)))
+=1 2536 46
++//
++// (RISC-V: the frame of an entry is in bits 10 to 53, and an entry in
++// transition keeps it there. Protection, Prototype and Transition are at the
++// same place in every form but that of a prototype pointer, whose protection
++// is a field of its own, as on AMD64.)
++//
+=1 2581 3
+=1 2585 3
+=1 2584 1
+=1 2588 7
+=1 2585 3
++    ULONGLONG Owner : 1;
++    ULONGLONG Write : 1;
++    ULONGLONG PageFrameNumber : 44;
++    ULONGLONG Unused : 10;
+=1 2604 4
++    ULONGLONG Unused0: 5;
+=1 2586 1
++    ULONGLONG Unused1: 1;           // MUST BE ZERO, the transition bit
+=1 2609 1
++    ULONGLONG Unused2: 2;
+=1 2612 6
+=1 2585 2
++    ULONGLONG Unused0 : 9;
+=1 2622 5
+=1 2629 17
+=1 2627 1
++    ULONGLONG filler1 : 23;
+=1 2647 9
++//
++// The valid entry: HARDWARE_PTE of ntos\inc\riscv64.h with the names the
++// memory manager uses. Accessed and Dirty are set by software; CopyOnWrite
++// and LargePage are free for it.
+=1 2682 4
++    ULONGLONG Read : 1;
++    ULONGLONG Write : 1;
++    ULONGLONG Execute : 1;
++    ULONGLONG Owner : 1;
++    ULONGLONG Global : 1;
+=1 2662 2
+=1 2666 1
++    ULONGLONG LargePage : 1;   // software field
++    ULONGLONG PageFrameNumber : 44;
++    ULONGLONG reserved1 : 7;
++    ULONGLONG CachePolicy : 2;
++    ULONGLONG reserved2 : 1;
+=1 2709 2
++typedef MMPTE_HARDWARE MMPTE_HARDWARE_LARGEPAGE, *PMMPTE_HARDWARE_LARGEPAGE;
++
++#define HARDWARE_PTE_DIRTY_MASK     MM_PTE_DIRTY_MASK
+=1 2716 24
++//
++// (RISC-V: the twins of the directories, twin.c. The entries of the
++// directories and of the top level table are in one range of addresses. What
++// is stored to an entry there is stored by MiWriteDirectoryEntry, which
++// keeps what the processor walks the same.
++//
++// The fence has the contents of a new page, or of a new page table, seen by
++// the other processors before the entry that leads to it.)
++//
++
++#define MI_IS_DIRECTORY_ENTRY(_PointerPte) \
++    (((ULONG_PTR)(_PointerPte) - PDE_BASE) <= (PDE_TOP - PDE_BASE))
++
++VOID
++MiWriteDirectoryEntry (
++    IN PVOID PointerPte,
++    IN ULONG64 PteContents
++    );
++
++FORCEINLINE
++VOID
++MiWritePte (
++    IN PMMPTE PointerPte,
++    IN MMPTE PteContents
++    )
++{
++    if (MI_IS_DIRECTORY_ENTRY (PointerPte)) {
++        MiWriteDirectoryEntry (PointerPte, PteContents.u.Long);
++    }
++    else {
++        __asm__ __volatile__ ("fence w, w" : : : "memory");
++        *(volatile ULONG64 *)PointerPte = PteContents.u.Long;
++    }
++}
++
++//
++// (RISC-V: what else the twins need, where an address space or a session is
++// made and deleted.)
+=1 3203 3
++MiCreateTwins (
++    OUT PULONG_PTR DirectoryTableBase
++    );
++
++VOID
++MiFillTwins (
++    IN ULONG_PTR DirectoryTableBase,
++    IN PFN_NUMBER RootFrame,
++    IN PFN_NUMBER HyperDirectoryFrame,
++    IN PFN_NUMBER HyperTableFrame
++    );
++
++VOID
++MiDeleteTwins (
++    IN ULONG_PTR DirectoryTableBase
++    );
++
++VOID
++MiOutSwapTwins (
++    IN ULONG_PTR DirectoryTableBase
++    );
++
++VOID
++MiInSwapTwins (
++    IN ULONG_PTR DirectoryTableBase,
++    IN PFN_NUMBER RootFrame,
++    IN PFN_NUMBER HyperDirectoryFrame,
++    IN PFN_NUMBER HyperTableFrame
++    );
++
++PFN_NUMBER
++MiGetRootFrame (
++    IN ULONG_PTR DirectoryTableBase
++    );
++
++LOGICAL
++MiMakeDirectoryTwin (
+=1 3208 1
++    );
++
++struct _MM_KERNEL_DUMP_CONTEXT;
++
++VOID
++MiAddTwinsToCrashDump (
++    IN struct _MM_KERNEL_DUMP_CONTEXT *Context
++    );
++
++PFN_NUMBER
++MiCreateSessionTwin (
++    VOID
++    );
++
++VOID
++MiAttachSessionTwin (
++    IN PFN_NUMBER TwinFrame
++    );
++
++VOID
++MiClearSessionTwin (
++    IN PFN_NUMBER TwinFrame
++    );
++
++VOID
++MiFreeTwin (
++    IN PFN_NUMBER TwinFrame
++    );
+=1 2739 29
++            (MiWritePte ((_PointerPte), (_PteContents)))
+=1 2769 25
++#define MI_WRITE_INVALID_PTE(_PointerPte, _PteContents)    \
++            (MiWritePte ((_PointerPte), (_PteContents)))
+=1 2796 26
++            (MiWritePte ((_PointerPte), (_PteContents)))
+=1 2823 369
++//    The processor implements 39 bits of VA and memory management
++//    uses them all so the VA is checked against 39 bits to prevent
+=1 3194 20
++    ImplVirtualMsb = 38;
+=1 3215 45
++            KdPrint(("MM:***PC %p, STATUS %p\n",                        \
++                     ((PKTRAP_FRAME) (TrapInformation))->Pc,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->Sstatus));     \
++            KdPrint(("MM:***A0 %p, A1 %p A2 %p\n",                      \
++                     ((PKTRAP_FRAME) (TrapInformation))->A0,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->A1,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->A2));          \
++            KdPrint(("MM:***RA %p, SP %p\n",                            \
++                     ((PKTRAP_FRAME) (TrapInformation))->Ra,            \
++                     ((PKTRAP_FRAME) (TrapInformation))->Sp));
