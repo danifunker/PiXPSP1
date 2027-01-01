@@ -909,6 +909,7 @@ static HRESULT init_script_cache(const HDC hdc, SCRIPT_CACHE *psc)
     sc->sfnt = (NtGdiGetFontData(hdc, MS_MAKE_TAG('h','e','a','d'), 0, NULL, 0) != GDI_ERROR);
     if (!set_cache_font_properties(hdc, sc))
     {
+        free(sc->otm);
         free(sc);
         return E_INVALIDARG;
     }
@@ -923,9 +924,12 @@ static HRESULT init_script_cache(const HDC hdc, SCRIPT_CACHE *psc)
         if (sc != *psc && !memcmp(&sc->lf, &lf, sizeof(lf)))
         {
             /* Another thread won the race. Use their cache instead of ours */
-            list_remove(&sc->entry);
+            /* PiXP: ours is taken off the list, not theirs: it was freed while still on it, and the
+             * next walk of the list ended the process (winlogon at a shutdown, STOP c000021a). */
+            list_remove(&((ScriptCache *)*psc)->entry);
             sc->refcount++;
             LeaveCriticalSection(&cs_script_cache);
+            free(((ScriptCache *)*psc)->otm);
             free(*psc);
             *psc = sc;
             return S_OK;

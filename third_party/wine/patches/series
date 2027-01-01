@@ -39,3 +39,4 @@ wshom-run-inherit-handles.patch
 libxml2-buildqname-overflow.patch
 libxslt-document-self-copy.patch
 wscript-script-error.patch
+usp10-script-cache-race.patch

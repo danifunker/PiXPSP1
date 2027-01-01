@@ -1,0 +1,29 @@
+usp10: when two threads make the cache of the same font at once, the one that comes second takes its own entry off
+the list before it frees it. Wine removes the winner's and frees the loser's, which stays on the list: the next walk
+reads freed memory (winlogon and Explorer, STOP c000021a at a shutdown, 2027-01-01). The metrics of the entry that
+is given up are freed too.
+
+--- a/dlls/gdi32/uniscribe/usp10.c
++++ b/dlls/gdi32/uniscribe/usp10.c
+@@ -909,6 +909,7 @@
+     sc->sfnt = (NtGdiGetFontData(hdc, MS_MAKE_TAG('h','e','a','d'), 0, NULL, 0) != GDI_ERROR);
+     if (!set_cache_font_properties(hdc, sc))
+     {
++        free(sc->otm);
+         free(sc);
+         return E_INVALIDARG;
+     }
+@@ -923,9 +924,12 @@
+         if (sc != *psc && !memcmp(&sc->lf, &lf, sizeof(lf)))
+         {
+             /* Another thread won the race. Use their cache instead of ours */
+-            list_remove(&sc->entry);
++            /* PiXP: ours is taken off the list, not theirs: it was freed while still on it, and the
++             * next walk of the list ended the process (winlogon at a shutdown, STOP c000021a). */
++            list_remove(&((ScriptCache *)*psc)->entry);
+             sc->refcount++;
+             LeaveCriticalSection(&cs_script_cache);
++            free(((ScriptCache *)*psc)->otm);
+             free(*psc);
+             *psc = sc;
+             return S_OK;

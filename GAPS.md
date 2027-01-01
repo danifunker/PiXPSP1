@@ -48,11 +48,6 @@ again for it. The dates are those of the last finding.
 | Setup | Repairing an existing installation from the card failed: the upgrade lists named files the port lacks. Not tried since | 11-25 |
 | Shutdown | Takes about a minute on boards: a service is not stopping. Which one is not known | 11-30 |
 
-- **Shutdown with a console window open ends in STOP c000021a** (the logon process ends with 0xc0000005) on a system
-  whose language for non-Unicode programs is Chinese (PRC) with every code page conversion table ticked. A plain `cmd`
-  window is enough. Clean without a console window, and clean on a fresh English install with three of them open.
-  Seen on the 32-bit port in QEMU, 2027-01-01; not looked into yet.
-
 ### Seen, not reproduced
 
 - Explorer gone after a logon, twice (2026-11-27 and 28).
