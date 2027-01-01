@@ -6501,6 +6501,8 @@ pixpports/	card:/	tree	tree
 pixpsetup.exe	system32	comp:base/ntsetup/pixpsetup	comp:base/ntsetup/pixpsetup	
 pixpdisk.exe	system32	comp:sdktools/pixpdisk	comp:sdktools/pixpdisk	Disks: partitions, formatting, a disk to an image file and back
 pixptemp.exe	system32	comp:sdktools/pixptemp	comp:sdktools/pixptemp	Sensors: a graph of each sensor
+firewall.cpl	system32	comp:net/homenet/fwcpl	comp:net/homenet/fwcpl	PiXP Firewall: its control panel and its notice of a blocked program
+fwcfg.dll	system32	comp:net/homenet/fwcfg	comp:net/homenet/fwcfg	PiXP Firewall: "netsh firewall"
 pixptherm.sys	system32\drivers	driver:pixptherm	driver:pixptherm	the sensor driver: temperatures and fan speed
 pixpuvc.inf	inf	-	port:drivers/inf/arm64/pixpuvc.inf	devices and guest features of virtual machines, which run the ARM64 port alone
 pixpuvc.sys	system32\drivers	-	comp:? (image with no owner recorded)	devices and guest features of virtual machines, which run the ARM64 port alone
