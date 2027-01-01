@@ -1,0 +1,21 @@
+# firewall.cpl: the control panel of the PiXP Firewall and the notice of a blocked program.
+# PiXP: written for the port.
+
+TARGETNAME=firewall
+TARGETEXT=cpl
+TARGETPATH=obj
+TARGETTYPE=DYNLINK
+DLLENTRY=_DllMainCRTStartup
+DLLDEF=firewall.def
+USE_MSVCRT=1
+
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+# (windows and dialogs; the list of exceptions; the file dialog; icons and version texts of programs; COM)
+L=$(SDK_LIB_PATH)
+TARGETLIBS=$(L)\kernel32.lib $(L)\user32.lib $(L)\gdi32.lib $(L)\advapi32.lib \
+           $(L)\comctl32.lib $(L)\comdlg32.lib \
+           $(L)\shell32.lib $(L)\shlwapi.lib $(L)\version.lib \
+           $(L)\ole32.lib $(L)\oleaut32.lib $(L)\uuid.lib
+
+SOURCES=firewall.cpp netfw_i.c firewall.rc

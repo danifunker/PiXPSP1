@@ -1,0 +1,151 @@
+// firewall.rc: the control panel of the PiXP Firewall. PiXP: written for the port.
+// (the icon is the one the tree has for the firewall, in hnetcfg.dll)
+
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+IDI_FIREWALL ICON "..\\config\\dll\\personalfirewall.ico"
+
+STRINGTABLE
+BEGIN
+    IDS_NAME        "PiXP Firewall"
+    IDS_INFO        "Set which programs and ports other computers may reach on this computer."
+    IDS_COL_NAME    "Name"
+    IDS_NOTADMIN    "Only an administrator can change these settings."
+    IDS_BADPORT     "Enter a port number from 1 to 65535."
+    IDS_BADSCOPE    "The list is not valid. Enter addresses or subnets separated by commas, for example:\n192.168.114.201,192.168.114.0/255.255.255.0"
+    IDS_BADNAME     "Enter a name."
+    IDS_BADPATH     "Enter the full path of a program."
+    IDS_RESTORE     "Restoring the defaults removes every exception you have made and switches the firewall on.\n\nDo you want to restore the defaults?"
+    IDS_FAILED      "The setting could not be saved."
+    IDS_FILTER      "Programs (*.exe;*.com)|*.exe;*.com|All files (*.*)|*.*|"
+    IDS_BLOCKED_USER "PiXP Firewall has blocked this program from accepting connections from the network. An administrator of this computer can unblock it in PiXP Firewall in Control Panel."
+    IDS_UNKNOWN     "Unknown"
+    20 "Allow incoming echo request (ping)"
+    21 "Allow incoming timestamp request"
+    22 "Allow incoming mask request"
+    23 "Allow incoming router request"
+    24 "Allow outgoing destination unreachable"
+    25 "Allow outgoing source quench"
+    26 "Allow outgoing parameter problem"
+    27 "Allow outgoing time exceeded"
+    28 "Allow redirect"
+END
+
+IDD_GENERAL DIALOG 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_CAPTION
+CAPTION "General"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    ICON            IDI_FIREWALL, -1, 7, 7, 21, 20
+    LTEXT           "PiXP Firewall helps protect this computer by stopping other computers from reaching it through the network unless you allow it. It is PiXP's own firewall, made to work like the Windows Firewall of Windows XP Service Pack 2.", -1, 36, 7, 209, 42
+    AUTORADIOBUTTON "&On (recommended)", IDC_ON, 14, 58, 220, 10, WS_GROUP | WS_TABSTOP
+    LTEXT           "Connections from outside are blocked, except those to the programs and ports on the Exceptions tab.", -1, 26, 70, 216, 18
+    AUTOCHECKBOX    "&Don't allow exceptions", IDC_NOEXC, 26, 92, 216, 10, WS_TABSTOP
+    LTEXT           "Use this on networks you do not trust, such as in an airport. The Exceptions tab is then ignored and no program is asked about.", -1, 38, 104, 204, 26
+    AUTORADIOBUTTON "O&ff (not recommended)", IDC_OFF, 14, 138, 220, 10
+    LTEXT           "Every program on this computer that listens can be reached from the network.", -1, 26, 150, 216, 18
+    LTEXT           "", IDC_ADMINNOTE, 14, 196, 230, 10
+END
+
+IDD_EXCEPTIONS DIALOG 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_CAPTION
+CAPTION "Exceptions"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "The firewall lets in connections to the programs and ports that are ticked here.", -1, 7, 7, 238, 18
+    LTEXT           "&Programs and ports:", -1, 7, 28, 238, 8
+    CONTROL         "", IDC_LIST, WC_LISTVIEW, LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP, 7, 39, 238, 118
+    PUSHBUTTON      "Add P&rogram...", IDC_ADDAPP, 7, 162, 58, 14
+    PUSHBUTTON      "Add Por&t...", IDC_ADDPORT, 68, 162, 52, 14
+    PUSHBUTTON      "&Edit...", IDC_EDIT, 123, 162, 44, 14
+    PUSHBUTTON      "De&lete", IDC_DELETE, 170, 162, 44, 14
+    AUTOCHECKBOX    "Tell me when PiXP Firewall &blocks a program", IDC_NOTIFY, 7, 186, 238, 10, WS_TABSTOP
+END
+
+IDD_ADVANCED DIALOG 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_CAPTION
+CAPTION "Advanced"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    GROUPBOX        "ICMP", -1, 7, 7, 238, 140
+    LTEXT           "Other computers use these messages to find out about this one and about errors on the network.", -1, 14, 19, 224, 18
+    CONTROL         "", IDC_ICMP, WC_LISTVIEW, LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP, 14, 40, 224, 100
+    GROUPBOX        "Default settings", -1, 7, 154, 238, 42
+    LTEXT           "Remove every exception and switch the firewall on.", -1, 14, 170, 150, 18
+    PUSHBUTTON      "&Restore Defaults", IDC_RESTORE, 170, 170, 68, 14
+END
+
+IDD_ADDAPP DIALOG 0, 0, 240, 96
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Program"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "&Name:", -1, 7, 10, 40, 8
+    EDITTEXT        IDC_NAME, 50, 7, 183, 14, ES_AUTOHSCROLL
+    LTEXT           "&Path:", -1, 7, 30, 40, 8
+    EDITTEXT        IDC_PATH, 50, 27, 130, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "&Browse...", IDC_BROWSE, 183, 27, 50, 14
+    PUSHBUTTON      "&Change scope...", IDC_SCOPE, 7, 75, 66, 14
+    DEFPUSHBUTTON   "OK", IDOK, 129, 75, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 183, 75, 50, 14
+END
+
+IDD_ADDPORT DIALOG 0, 0, 240, 96
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Port"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "&Name:", -1, 7, 10, 50, 8
+    EDITTEXT        IDC_NAME, 60, 7, 173, 14, ES_AUTOHSCROLL
+    LTEXT           "&Port number:", -1, 7, 30, 50, 8
+    EDITTEXT        IDC_PORT, 60, 27, 50, 14, ES_AUTOHSCROLL | ES_NUMBER
+    AUTORADIOBUTTON "&TCP", IDC_TCP, 60, 47, 40, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "&UDP", IDC_UDP, 104, 47, 40, 10
+    PUSHBUTTON      "&Change scope...", IDC_SCOPE, 7, 75, 66, 14, WS_GROUP
+    DEFPUSHBUTTON   "OK", IDOK, 129, 75, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 183, 75, 50, 14
+END
+
+IDD_SCOPE DIALOG 0, 0, 240, 118
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Change Scope"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "Which computers may use this exception?", -1, 7, 7, 226, 8
+    AUTORADIOBUTTON "&Any computer (including those on the Internet)", IDC_SCOPE_ANY, 14, 22, 219, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "&My network (subnet) only", IDC_SCOPE_SUBNET, 14, 36, 219, 10
+    AUTORADIOBUTTON "&Custom list:", IDC_SCOPE_CUSTOM, 14, 50, 219, 10
+    EDITTEXT        IDC_SCOPE_LIST, 26, 63, 207, 14, ES_AUTOHSCROLL | WS_GROUP
+    LTEXT           "Example: 192.168.114.201,192.168.114.0/255.255.255.0", -1, 26, 80, 207, 8
+    DEFPUSHBUTTON   "OK", IDOK, 129, 97, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 183, 97, 50, 14
+END
+
+IDD_BLOCKED DIALOG 0, 0, 260, 130
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST
+CAPTION "PiXP Firewall"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    ICON            IDI_FIREWALL, -1, 7, 7, 21, 20
+    LTEXT           "To help protect your computer, PiXP Firewall has blocked this program from accepting connections from the network. Do you want to keep blocking it?", IDC_B_TEXT, 36, 7, 217, 34
+    ICON            "", IDC_B_ICON, 36, 46, 21, 20
+    LTEXT           "Name:", -1, 64, 46, 34, 8
+    LTEXT           "", IDC_B_NAME, 100, 46, 153, 8, SS_NOPREFIX | SS_ENDELLIPSIS
+    LTEXT           "Publisher:", -1, 64, 58, 34, 8
+    LTEXT           "", IDC_B_PUBLISHER, 100, 58, 153, 8, SS_NOPREFIX | SS_ENDELLIPSIS
+    LTEXT           "", IDC_B_PATH, 64, 70, 189, 18, SS_NOPREFIX | SS_PATHELLIPSIS
+    DEFPUSHBUTTON   "&Keep Blocking", IDC_KEEP, 36, 109, 66, 14
+    PUSHBUTTON      "&Unblock", IDC_UNBLOCK, 106, 109, 66, 14
+    PUSHBUTTON      "&Ask Me Later", IDC_LATER, 176, 109, 66, 14
+END
+
+#include <ntverp.h>
+#define VER_FILETYPE                VFT_DLL
+#define VER_FILESUBTYPE             VFT2_UNKNOWN
+#define VER_FILEDESCRIPTION_STR     "PiXP Firewall Control Panel"
+#define VER_INTERNALNAME_STR        "firewall.cpl"
+#define VER_ORIGINALFILENAME_STR    "firewall.cpl"
+#include <common.ver>

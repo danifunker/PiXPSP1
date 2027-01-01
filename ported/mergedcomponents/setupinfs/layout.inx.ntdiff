@@ -368,6 +368,7 @@
 +@@:pixptherm.sys = 1,,,,,,,4,0,0     ; PiXP: the sensor driver: the temperatures of the board, the speed of its fan
 +@@:pixptemp.exe = 1,,,,,,,2,0,0     ; PiXP: Sensors: a graph of each
 +@@:pixpdisk.exe = 1,,,,,,,2,0,0     ; PiXP: Disks: partitions, formatting, a disk to an image file and back
++@@:firewall.cpl = 1,,,,,,,2,0,0     ; PiXP: the control panel of the PiXP Firewall, and its notice of a blocked program
 +@@:tsadmin.exe  = 1,,,,,,,2,0,0     ; PiXP: Server 2003's Terminal Services panels (the user, 2026-12-28): Terminal Services Manager
 +@@:tscc.dll     = 1,,,,,,,2,0,0     ; PiXP: Terminal Services Configuration
 +@@:tscc.msc     = 1,,,,,,,2,0,0

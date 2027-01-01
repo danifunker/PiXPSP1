@@ -1,0 +1,56 @@
+// resource.h of firewall.cpl. PiXP: written for the port.
+#define IDI_FIREWALL        1
+#define IDS_NAME            1
+#define IDS_INFO            2
+#define IDS_COL_NAME        3
+#define IDS_NOTADMIN        4
+#define IDS_BADPORT         5
+#define IDS_BADSCOPE        6
+#define IDS_BADNAME         7
+#define IDS_BADPATH         8
+#define IDS_RESTORE         9
+#define IDS_FAILED          10
+#define IDS_FILTER          11
+#define IDS_BLOCKED_USER    12
+#define IDS_UNKNOWN         13
+#define IDS_ICMP_BASE       20      // 20..28
+
+#define IDD_GENERAL         100
+#define IDD_EXCEPTIONS      101
+#define IDD_ADVANCED        102
+#define IDD_ADDAPP          103
+#define IDD_ADDPORT         104
+#define IDD_SCOPE           105
+#define IDD_BLOCKED         106
+
+#define IDC_ON              1000
+#define IDC_OFF             1001
+#define IDC_NOEXC           1002
+#define IDC_ADMINNOTE       1003
+#define IDC_LIST            1010
+#define IDC_ADDAPP          1011
+#define IDC_ADDPORT         1012
+#define IDC_EDIT            1013
+#define IDC_DELETE          1014
+#define IDC_NOTIFY          1015
+#define IDC_ICMP            1020
+#define IDC_RESTORE         1021
+#define IDC_NAME            1030
+#define IDC_PATH            1031
+#define IDC_BROWSE          1032
+#define IDC_SCOPE           1033
+#define IDC_PORT            1034
+#define IDC_TCP             1035
+#define IDC_UDP             1036
+#define IDC_SCOPE_ANY       1040
+#define IDC_SCOPE_SUBNET    1041
+#define IDC_SCOPE_CUSTOM    1042
+#define IDC_SCOPE_LIST      1043
+#define IDC_B_NAME          1050
+#define IDC_B_PUBLISHER     1051
+#define IDC_B_PATH          1052
+#define IDC_B_TEXT          1053
+#define IDC_B_ICON          1054
+#define IDC_KEEP            1055
+#define IDC_UNBLOCK         1056
+#define IDC_LATER           1057

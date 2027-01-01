@@ -1,4 +1,13 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/socktype.h
 #sha256 d068c3cf3aa54304bb4fef76110bacd6be6dcf8808519bd5549fb4b19bd98f09
 #crlf
-=1 1 732
+=1 1 226
++
++    //
++    // PiXP Firewall: what the firewall service gave when it was told that
++    // this socket listens (fwhook.c); 0 when it was not told.
++    //
++
++    ULONG FwCookie;
+=1 80 2
+=1 228 505

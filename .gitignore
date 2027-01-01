@@ -498,6 +498,7 @@ ported/net/tcpip/driver/tcp/tlcommon.h
 ported/net/tcpip/driver/tcp/nt/sources
 !ported/net/sockets/winsock2/mswsock/mswsock/dllinit.c
 !ported/net/sockets/winsock2/wsp/msafd/msafdnam.h
+!ported/net/sockets/winsock2/wsp/msafd/fwhook.c
 ported/mergedcomponents/setupinfs/hivesft.inx
 ported/net/rras/ras/rasman/common/inc/structs.h
 ported/net/rras/ras/ui/common/sharing/sharing.h
@@ -1861,3 +1862,5 @@ ported/termsrv/common/inc/tarray.h
 /ported/net/rras/ip/nathlp/natsvc/sources
 /ported/net/rras/ip/nathlp/dll/sources
 /ported/net/homenet/config/fwrpc/makefile
+/ported/net/homenet/fwcpl/makefile
+/ported/sdktools/fwlisten/makefile

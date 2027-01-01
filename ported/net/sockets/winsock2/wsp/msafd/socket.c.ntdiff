@@ -1,4 +1,18 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/socket.c
 #sha256 3a71157cb03ba22720a4ba7e7c5d5fc6baf4290bb6ff78b56541e7860cb9804e
 #crlf
-=1 1 1419
+=1 1 958
++    ULONG fwCookie;     // PiXP Firewall
+=1 959 81
++    //
++    // PiXP Firewall: the firewall service was told that this socket
++    // listens; it is told that it no longer does (fwhook.c)
++    //
++
++    fwCookie = socket->FwCookie;
++    socket->FwCookie = 0;
+=1 1039 3
++    if ( fwCookie != 0 ) {
++        SockFwClosePort( fwCookie );
+=1 423 3
+=1 1043 377

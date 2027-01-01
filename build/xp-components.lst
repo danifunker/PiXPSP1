@@ -1418,6 +1418,7 @@ base/crts/fpw32/conv/st
 base/crts/fpw32/tran/st
 base/crts/libw32/lib/st
 net/homenet/config/dll
+net/homenet/fwcpl
 net/homenet/alg/alg_ftp
 net/homenet/alg/exe
 net/homenet/beacon/idl
@@ -2518,6 +2519,7 @@ sdktools/pixpvmt
 sdktools/camtest
 sdktools/camset
 sdktools/pixptemp
+sdktools/fwlisten
 sdktools/pixpdisk
 sdktools/pixpperf
 drivers/raspi/pixptherm

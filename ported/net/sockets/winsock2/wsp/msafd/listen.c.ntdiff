@@ -1,4 +1,15 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/listen.c
 #sha256 0d887c1b0dac833e9b9270942529b29e828a6e4c62bf007d39d36f6e86772298
 #crlf
-=1 1 345
+=1 1 329
++
++        //
++        // PiXP Firewall: the firewall service is told that this program
++        // listens on the port (fwhook.c)
++        //
++
++        if ( err == NO_ERROR ) {
++            SockFwOpenPort( socket );
++        }
++
+=1 330 16

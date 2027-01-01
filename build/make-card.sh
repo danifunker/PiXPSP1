@@ -295,6 +295,13 @@ if [ -f "$I/mzimeja.ime" ] && [ -f "$I/imepad.exe" ] && [ ! -s "$I/mzimeja.unres
 else
     note "not on the card: the Japanese IME (build/make-mzimeja.sh; pixp-build/mzimeja), intl.inf as XP's"
 fi
+# the firewall service as the PiXP Firewall needs it installed: started with the system, with the defaults of
+# the policy (tools/xpnetfw.pl)
+if [ -f "$S/netrass.inf" ]; then
+    perl "$R/tools/xpnetfw.pl" "$S/netrass.inf" 2>&1 | sed 's/^/   netrass.inf: /' | tee -a "$LOG"
+else
+    note "not on the card: netrass.inf, the firewall service is not set up for the PiXP Firewall"
+fi
 # the bundled programs (apps/, build/get-apps.sh): on the card beside the setup source, with the INF that makes
 # their entries in the Start menu, which GUI setup installs
 if [ -n "$EXTRA" ] && [ -d "$EXTRA" ]; then

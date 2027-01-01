@@ -1,4 +1,21 @@
 #ntdiff w2k/private/net/sockets/winsock2/wsp/msafd/bind.c
 #sha256 2c83a8e78dd63dfd748c084df066f375930cbcd8db5a27c34a5df731725994de
 #crlf
-=1 1 455
+=1 1 80
++    BOOLEAN fwOpen = FALSE;     // PiXP Firewall
+=1 81 297
++    // PiXP Firewall: a UDP socket bound to a port the program chose
++    // receives on it; the firewall service is told at the end (fwhook.c)
++    //
++
++    if ( socket->SocketType == SOCK_DGRAM
++         && sockaddrInfo.EndpointInfo != SockaddrEndpointInfoWildcard ) {
++        fwOpen = TRUE;
+=1 111 3
+=1 378 51
++
++        if ( err == NO_ERROR && fwOpen ) {
++            SockFwOpenPort( socket );   // PiXP Firewall
++        }
++
+=1 429 27

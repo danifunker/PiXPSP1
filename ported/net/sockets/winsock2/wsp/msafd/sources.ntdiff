@@ -15,5 +15,6 @@
 +# (the provider for system area networks, san*.c and afdsan.c of this list, is not in the tree of
 +# Windows 2000 that is at hand: its code in the other files is under _AFD_SAN_SWITCH_, not defined)
 =1 51 24
++        fwhook.c   \
 +        wspmisc.c
 =1 91 13

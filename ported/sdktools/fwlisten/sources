@@ -1,0 +1,11 @@
+# fwlisten: a program that listens, for the tests of the PiXP Firewall. PiXP: written for the port.
+
+TARGETNAME=fwlisten
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+USE_MSVCRT=1
+
+TARGETLIBS=$(SDK_LIB_PATH)\ws2_32.lib
+
+SOURCES=fwlisten.c
