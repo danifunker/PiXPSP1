@@ -1,0 +1,42 @@
+// fwcfg.rc: the help texts of "netsh firewall". PiXP: written for the port.
+
+#include <windows.h>
+#include "fwcfg.h"
+
+STRINGTABLE
+BEGIN
+    HLP_ADD         "Adds a program or a port to the firewall's exceptions.\n"
+    HLP_DELETE      "Deletes a program or a port from the firewall's exceptions.\n"
+    HLP_SET         "Sets the firewall's configuration.\n"
+    HLP_SHOW        "Shows the firewall's configuration.\n"
+    HLP_RESET       "Resets the firewall's configuration to the defaults.\n"
+    HLP_RESET_EX    "\nUsage: reset\n\n  Removes every exception that was added and switches the firewall on.\n"
+    HLP_ADD_APP     "Adds a program to the exceptions.\n"
+    HLP_ADD_APP_EX  "\nUsage: %1!s! [program=]path [name=]name\n             [[mode=]ENABLE|DISABLE] [[scope=]ALL|SUBNET|CUSTOM]\n             [[addresses=]list] [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n\n  program   - full path of the program.\n  name      - name shown for it.\n  mode      - ENABLE (default) lets connections to it in, DISABLE keeps it blocked.\n  scope     - ALL (default): any computer. SUBNET: the local network only.\n              CUSTOM: the computers of 'addresses'.\n  addresses - addresses and subnets separated by commas.\n  profile   - CURRENT (default), DOMAIN, STANDARD or ALL.\n\nExample: %1!s! C:\\MyApp\\MyApp.exe MyApp ENABLE\n"
+    HLP_ADD_PORT    "Adds a port to the exceptions.\n"
+    HLP_ADD_PORT_EX "\nUsage: %1!s! [protocol=]TCP|UDP|ALL [port=]1-65535 [name=]name\n             [[mode=]ENABLE|DISABLE] [[scope=]ALL|SUBNET|CUSTOM]\n             [[addresses=]list] [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n\n  protocol  - TCP, UDP or ALL (both).\n  port      - the port number.\n  name      - name shown for it.\n  The other parameters are those of 'add allowedprogram'.\n\nExample: %1!s! TCP 80 MyWebPort\n"
+    HLP_DEL_APP     "Deletes a program from the exceptions.\n"
+    HLP_DEL_APP_EX  "\nUsage: %1!s! [program=]path [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n"
+    HLP_DEL_PORT    "Deletes a port from the exceptions.\n"
+    HLP_DEL_PORT_EX "\nUsage: %1!s! [protocol=]TCP|UDP|ALL [port=]1-65535\n             [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n"
+    HLP_SET_APP     "Changes a program of the exceptions, or adds it.\n"
+    HLP_SET_PORT    "Changes a port of the exceptions, or adds it.\n"
+    HLP_SET_OPMODE  "Switches the firewall on or off.\n"
+    HLP_SET_OPMODE_EX "\nUsage: %1!s! [mode=]ENABLE|DISABLE [[exceptions=]ENABLE|DISABLE]\n             [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n\n  mode       - ENABLE switches the firewall on, DISABLE off.\n  exceptions - ENABLE (default) lets the exceptions in, DISABLE lets nothing in.\n\nExample: %1!s! DISABLE\n"
+    HLP_SET_SERVICE "Lets file and printer sharing, Remote Desktop, UPnP or remote administration in.\n"
+    HLP_SET_SERVICE_EX "\nUsage: %1!s! [type=]FILEANDPRINT|REMOTEADMIN|REMOTEDESKTOP|UPNP|ALL\n             [[mode=]ENABLE|DISABLE] [[scope=]ALL|SUBNET|CUSTOM]\n             [[addresses=]list] [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n\nExample: %1!s! REMOTEDESKTOP ENABLE\n"
+    HLP_SET_ICMP    "Sets which ICMP messages are let in and sent.\n"
+    HLP_SET_ICMP_EX "\nUsage: %1!s! [type=]3-5,8-13,17|ALL [[mode=]ENABLE|DISABLE]\n             [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n\n  type - 3 destination unreachable (out), 4 source quench (out), 5 redirect,\n         8 echo request (in), 9 router request (in), 11 time exceeded (out),\n         12 parameter problem (out), 13 timestamp request (in),\n         17 mask request (in), or ALL.\n\nExample: %1!s! 8 ENABLE\n"
+    HLP_SET_NOTIFY  "Sets whether the user is told of a blocked program.\n"
+    HLP_SET_NOTIFY_EX "\nUsage: %1!s! [mode=]ENABLE|DISABLE [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n"
+    HLP_SHOW_ONE    "Shows this part of the configuration.\n"
+    HLP_SHOW_ONE_EX "\nUsage: %1!s! [[profile=]CURRENT|DOMAIN|STANDARD|ALL]\n"
+END
+
+#include <ntverp.h>
+#define VER_FILETYPE                VFT_DLL
+#define VER_FILESUBTYPE             VFT2_UNKNOWN
+#define VER_FILEDESCRIPTION_STR     "PiXP Firewall commands for netsh"
+#define VER_INTERNALNAME_STR        "fwcfg.dll"
+#define VER_ORIGINALFILENAME_STR    "fwcfg.dll"
+#include <common.ver>

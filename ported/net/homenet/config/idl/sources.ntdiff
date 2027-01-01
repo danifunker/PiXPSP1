@@ -7,7 +7,8 @@
 +    {$(O)\icftypes.h=$(SDK_INC_PATH)\icftypes.h} \
 +    {$(O)\netfw_i.c=..\dll\netfw_i.c} \
 +    {$(O)\netfw_i.c=$(PROJECT_ROOT)\rras\ip\nathlp\natsvc\netfw_i.c} \
-+    {$(O)\netfw_i.c=..\..\fwcpl\netfw_i.c}
++    {$(O)\netfw_i.c=..\..\fwcpl\netfw_i.c} \
++    {$(O)\netfw_i.c=..\..\fwcfg\netfw_i.c}
 =1 13 4
 +    icftypes.idl \
 +    netfw.idl \

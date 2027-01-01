@@ -1,0 +1,27 @@
+// fwcfg.h: the help texts of "netsh firewall" (fwcfg.rc). PiXP: written for the port.
+#define HLP_ADD                 100
+#define HLP_DELETE              101
+#define HLP_SET                 102
+#define HLP_SHOW                103
+#define HLP_RESET               104
+#define HLP_RESET_EX            105
+#define HLP_ADD_APP             110
+#define HLP_ADD_APP_EX          111
+#define HLP_ADD_PORT            112
+#define HLP_ADD_PORT_EX         113
+#define HLP_DEL_APP             114
+#define HLP_DEL_APP_EX          115
+#define HLP_DEL_PORT            116
+#define HLP_DEL_PORT_EX         117
+#define HLP_SET_APP             118
+#define HLP_SET_PORT            119
+#define HLP_SET_OPMODE          120
+#define HLP_SET_OPMODE_EX       121
+#define HLP_SET_SERVICE         122
+#define HLP_SET_SERVICE_EX      123
+#define HLP_SET_ICMP            124
+#define HLP_SET_ICMP_EX         125
+#define HLP_SET_NOTIFY          126
+#define HLP_SET_NOTIFY_EX       127
+#define HLP_SHOW_ONE            128
+#define HLP_SHOW_ONE_EX         129

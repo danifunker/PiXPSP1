@@ -1,7 +1,17 @@
 #ntdiff nt/mergedcomponents/setupinfs/hivesft.inx
 #sha256 69d9e2e1df5be85ad969584ebccf06dea1e7488aa92fdaaa8f4589bd1856c708
 #crlf
-=1 1 386
+=1 1 378
++; PiXP: not registered, the port has no ippromon.dll (net\qos\psched, MISSING-COMPONENTS.md); netsh said at every start that it could not load it
++; HKLM,"SOFTWARE\Microsoft\NetSh","3",0x00000002,"ippromon.dll"
+=1 380 1
++; PiXP: not registered, IPX is left out of the port; netsh said at every start that it could not load it
++; HKLM,"SOFTWARE\Microsoft\NetSh","5",0x00000002,"ipxmontr.dll"
++; PiXP: not registered, IPX is left out of the port; netsh said at every start that it could not load it
++; HKLM,"SOFTWARE\Microsoft\NetSh","6",0x00000002,"ipxpromn.dll"
++; PiXP: "netsh firewall", the commands of the PiXP Firewall
++HKLM,"SOFTWARE\Microsoft\NetSh","fwcfg",0x00000002,"fwcfg.dll"
+=1 383 4
 +@@!e:HKLM,"SOFTWARE\Microsoft\NetSh","hnetmon",0x00000002,"hnetmon.dll"
 =1 388 566
 +@@:@r:; (Internet Information Services 5.1, of which the port installs the FTP Publishing Service: register_iis_core_values

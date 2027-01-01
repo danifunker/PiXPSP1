@@ -1864,3 +1864,6 @@ ported/termsrv/common/inc/tarray.h
 /ported/net/homenet/config/fwrpc/makefile
 /ported/net/homenet/fwcpl/makefile
 /ported/sdktools/fwlisten/makefile
+/ported/termsrv/admtools/remotepage/remotepage.cpp
+/ported/shell/osshell/lmui/ntshrui/shrinfo.cxx
+/ported/net/homenet/fwcfg/makefile

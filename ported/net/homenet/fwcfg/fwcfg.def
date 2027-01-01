@@ -1,0 +1,4 @@
+LIBRARY fwcfg
+
+EXPORTS
+    InitHelperDll

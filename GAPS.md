@@ -85,7 +85,8 @@ again for it. The dates are those of the last finding.
   - no switch per connection: on is on for every LAN connection;
   - remote administration opens TCP 135 and 445 only, not the ports RPC servers pick;
   - the security log of SP2 (`pfirewall.log` settings of the policy) is not written;
-  - `netsh firewall` is missing;
+  - `netsh firewall` has the commands of SP2 except `show logging`, `set logging`, `set multicastbroadcastresponse`
+    and an exception for one connection (`interface=`);
   - of the private `Icf*` exports of SP3's `hnetcfg.dll` only the five the Winsock provider needs are there, with
     arguments of the port's own;
   - a socket handed to another process keeps its opening only while the process that called `listen` has it open;

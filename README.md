@@ -235,11 +235,14 @@ not Microsoft's, which is why it has its own name.
 - **When a program starts to wait for connections** and is not in the list, a window asks whether to
   keep blocking it or unblock it. Only an administrator can unblock.
 - **Switching it off:** Control Panel, PiXP Firewall, **Off**. This needs an administrator. From a
-  command prompt or a script, the same switch is this registry value, which the firewall follows at
-  once (`0` is off, `1` is on):
+  command prompt or a script, with the commands Service Pack 2 has for its firewall:
 
   ```
-  reg add HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile /v EnableFirewall /t REG_DWORD /d 0 /f
+  netsh firewall set opmode disable
+  netsh firewall set opmode enable
+  netsh firewall set service remotedesktop enable
+  netsh firewall add allowedprogram C:\Games\server.exe "Game server" enable
+  netsh firewall show config
   ```
 
 - **For programs:** the firewall has the programming interface of Service Pack 2 (`HNetCfg.FwMgr`,
