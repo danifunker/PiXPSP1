@@ -1,13 +1,13 @@
 #ntdiff nt/base/ntos/inc/ex.h
 #sha256 ead0b989d21b74c2f71971d5422f10b9006c263312703a6c0d00c974abc9b68e
 =1 1 391
-+#if defined(_ALPHA_) || defined(_IA64_) || defined(_AMD64_) ||(defined(_ARM_) || defined(_ARM64_))
++#if defined(_ALPHA_) || defined(_IA64_) || defined(_AMD64_) ||(defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 393 106
-+#if defined(_AMD64_) || defined(_AXP64_) || defined(_IA64_) ||(defined(_ARM_) || defined(_ARM64_))
++#if defined(_AMD64_) || defined(_AXP64_) || defined(_IA64_) ||(defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 500 172
-+#elif(defined(_AMD64_) || defined(_ARM64_))
++#elif(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 673 270
-+#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
++#if (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && !defined(_IA64_)
 =1 944 145
-+#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
++#if (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && !defined(_IA64_)
 =1 1090 4122

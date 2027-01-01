@@ -33,4 +33,12 @@
 +    ( (sizeof(t) > (2 * sizeof(__int64))) \
 +        ? **(t **)((ap += sizeof(__int64)) - sizeof(__int64)) \
 +        :  *(t  *)((ap += _SLOTSIZEOF(t) + _APALIGN(t,ap)) - _SLOTSIZEOF(t)) )
-=1 195 23
+=1 93 2
++#elif defined(_M_RISCV64)
++
++/* PiXP: RISC-V 64, whose compiler is clang: its own, which know how each type is passed. */
++
++#define va_start(ap,v)  __builtin_va_start(ap, v)
++#define va_arg(ap,t)    __builtin_va_arg(ap, t)
++#define va_end(ap)      __builtin_va_end(ap)
+=1 196 22

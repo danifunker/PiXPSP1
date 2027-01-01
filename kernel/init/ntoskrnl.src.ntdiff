@@ -1,13 +1,13 @@
 #ntdiff nt/base/ntos/init/ntoskrnl.src
 #sha256 892ef8cc647cfce6e4e067d818ca82dbf1abcc41145ee65557e7f077cfc9793a
 =1 1 103
-+#if  (!defined(_AMD64_) && !defined(_ARM64_))
++#if  (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_)))
 =1 105 4
-+#if  (!defined(_AMD64_) && !defined(_ARM64_))
++#if  (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_)))
 =1 110 18
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 129 387
-+#if  (!defined(_AMD64_) && !defined(_ARM64_))
++#if  (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_)))
 =1 517 430
 +#if !defined(_WIN64) && !defined(_ARM_)
 =1 948 39

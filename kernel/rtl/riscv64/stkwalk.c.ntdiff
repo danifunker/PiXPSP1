@@ -1,0 +1,134 @@
+#ntdiff nt/base/ntos/rtl/amd64/stkwalk.c
+#sha256 26e3929a13cad4d59d4a04af770a59e352b544ce56110889c16c2b4f2c8cf18c
+#crlf
+=1 1 173
++    FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 175 10
++                         ContextRecord.Pc,
+=1 186 10
++        FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 197 4
++            (ContextRecord.Sp < HighLimit)) {
+=1 202 3
++                             ContextRecord.Pc,
+=1 206 6
++            *CallersPc = (PVOID)ContextRecord.Pc;
+=1 213 6
++            FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 220 4
++                (ContextRecord.Sp < HighLimit)) {
+=1 225 3
++                                 ContextRecord.Pc,
+=1 229 6
++                *CallersCallersPc = (PVOID)ContextRecord.Pc;
+=1 236 7
++#ifdef NTOS_KERNEL_RUNTIME
++
++static
++ULONG
++RtlpWalkUserFrameChain (
++    OUT PVOID *Callers,
++    IN ULONG Count
+=1 31 6
++    This function walks the user mode call frames of the current thread, from
++    the state its system service (or trap) saved at the base of its kernel
++    stack, as RTL\I386\GETCALR.C walks the frame chain of the trap frame.
++    Compiled code of this machine keeps the frame pointer of its caller and
++    its return address below the address the frame pointer holds, so the
++    chain is walked without the function tables of the images: the first
++    return address is the register ra, since a system service is called from
++    a leaf routine.
+=1 39 3
++    Callers - Supplies an array that receives the return addresses.
++
++    Count - Supplies the number of entries of the array.
+=1 50 3
++    The number of return addresses found: none for a system thread, for a
++    thread attached to another process, or if the stack is not readable.
+=1 54 4
++    ULONG_PTR Fp;
++    ULONG_PTR HighLimit;
++    ULONG Index;
++    ULONG_PTR LowLimit;
++    ULONG_PTR NextFp;
++    ULONG_PTR ReturnAddress;
++    PTEB Teb;
++    PKTHREAD Thread;
++    PKTRAP_FRAME TrapFrame;
++
++    Thread = KeGetCurrentThread();
++    Teb = (PTEB)Thread->Teb;
++    if ((Teb == NULL) ||
++        (Thread->ApcStateIndex != 0) ||
++        (KeGetCurrentIrql() > APC_LEVEL)) {
++
+=1 72 3
++    TrapFrame = (PKTRAP_FRAME)((ULONG_PTR)Thread->InitialStack - KTRAP_FRAME_LENGTH);
++    Index = 0;
++    try {
++        LowLimit = (ULONG_PTR)Teb->NtTib.StackLimit;
++        HighLimit = (ULONG_PTR)Teb->NtTib.StackBase;
++        if (HighLimit <= LowLimit) {
+=1 72 3 4
++        ProbeForRead((PVOID)LowLimit, HighLimit - LowLimit, sizeof(UCHAR));
++        Fp = (ULONG_PTR)TrapFrame->Fp;
++        ReturnAddress = (ULONG_PTR)TrapFrame->Ra;
++        while (Index < Count) {
++
++            //
++            // An address of the stack, or of the first 64 Kb, is no return
++            // address.
++            //
++
++            if ((ReturnAddress < 0x10000) ||
++                (ReturnAddress > (ULONG_PTR)MM_HIGHEST_USER_ADDRESS) ||
++                ((ReturnAddress >= LowLimit) && (ReturnAddress < HighLimit))) {
++
+=1 100 3 4
++            Callers[Index] = (PVOID)ReturnAddress;
++            Index += 1;
++
++            if ((Fp > HighLimit) ||
++                (Fp < LowLimit + 2 * sizeof(ULONG_PTR)) ||
++                ((Fp & (sizeof(ULONG_PTR) - 1)) != 0)) {
++
+=1 100 3 4
++            NextFp = ((PULONG_PTR)Fp)[-2];
++            ReturnAddress = ((PULONG_PTR)Fp)[-1];
++
++            //
++            // The chain goes up the stack; at its last frame the return
++            // address is still taken, and nothing after it.
++            //
++
++            Fp = (NextFp > Fp) ? NextFp : 0;
++        }
++
++    } except (EXCEPTION_EXECUTE_HANDLER) {
+=1 344 5
+=1 341 3
+=1 243 23
++    Flags - Supplies one to walk the user mode frames of the current thread
++        from kernel mode, zero to walk the frames of the caller.
+=1 267 18
++#ifdef NTOS_KERNEL_RUNTIME
++
++    //
++    // Flag one asks the kernel for the frames of user mode.
++    //
++
++    if (Flags == 1) {
++        return RtlpWalkUserFrameChain(Callers, Count);
++    }
+=1 341 3
+=1 285 13
++        while ((Index < Count) && (ContextRecord.Pc != 0)) {
+=1 299 6
++            FunctionEntry = RtlLookupFunctionEntry(ContextRecord.Pc,
+=1 306 10
++                (ContextRecord.Sp < HighLimit)) {
+=1 225 3
++                                 ContextRecord.Pc,
+=1 229 6
++                Callers[Index] = (PVOID)ContextRecord.Pc;
+=1 328 21

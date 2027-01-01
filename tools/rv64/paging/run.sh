@@ -5,7 +5,7 @@ set -uo pipefail
 H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=$(cd "$H/../../.." && pwd)
 [ -f "$R/build/local.conf" ] && . "$R/build/local.conf"
 PIXP_BUILD=${PIXP_BUILD:-$HOME/pixp-build}
-B=${RV64_CLANG:-$PIXP_BUILD/scratch/llvm-nt/b/bin}; FW=${RV64_FIRMWARE:-/usr/local/share/qemu}; T=$PIXP_BUILD/tmp/rv64paging
+B=${RV64_CLANG:-$PIXP_BUILD/clang-nt/bin}; FW=${RV64_FIRMWARE:-/usr/local/share/qemu}; T=$PIXP_BUILD/tmp/rv64paging
 rm -rf "$T"; mkdir -p "$T/esp/EFI/BOOT"
 "$B/clang" --target=riscv64-pc-windows-msvc -march=rv64gc -mabi=lp64d -O2 -fms-extensions -ffreestanding -fms-volatile -fno-strict-aliasing -c -o "$T/test.obj" "$H/test.c" || exit 1
 "$B/lld-link" -nologo -machine:riscv64 -subsystem:efi_application -entry:EfiMain -nodefaultlib -out:"$T/esp/EFI/BOOT/BOOTRISCV64.EFI" "$T/test.obj" || exit 1

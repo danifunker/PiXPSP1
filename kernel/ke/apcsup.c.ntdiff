@@ -15,4 +15,12 @@
 +            (TrapFrame->Pc <= (ULONG64)&ExpInterlockedPopEntrySListEnd)) {
 +
 +            TrapFrame->Pc = (ULONG64)&ExpInterlockedPopEntrySListResume;
++        }
++
++#elif defined(_RISCV64_)
++
++        if ((TrapFrame->Pc >= (ULONG64)&ExpInterlockedPopEntrySListResume) &&
++            (TrapFrame->Pc <= (ULONG64)&ExpInterlockedPopEntrySListEnd)) {
++
++            TrapFrame->Pc = (ULONG64)&ExpInterlockedPopEntrySListResume;
 =1 134 339

@@ -717,3 +717,13 @@ found on card 27:
   written by hand with a code of the port's own (`T0_LEAF_ENTRY` in `kxriscv64.h`, `UWC_RETURN_T0` in `vunwind.c`).
 - An unwinder is not proved by exceptions raised by calls: those are never in a prologue or epilogue.
   `tools/rv64/unwind` interrupts a run of varied functions at random instructions and walks from each.
+
+## riscv64: cases found while the kernel's shared files were compiled (2027-01-01)
+
+- `ported\public\sdk\inc\crt\excpt.h`: the last `#else` declares `__C_specific_handler` with Itanium's six arguments, and
+  ARM64 takes it. riscv64 has the four of AMD64, which is what is called.
+- `ported\public\sdk\inc\crt\stdarg.h`: its last `#else` is a guess with slots of 4 bytes, and no error. riscv64 uses
+  clang's own.
+- `kernel\ke\miscc.c`: ARM64 stores the two lower parts of the system time at once, because it reads them so. riscv64
+  reads them as x86 does and keeps the three stores.
+- `kernel\ex\handle.c`: `_assume (0)` was a call of a function that exists nowhere, unseen because the compiler dropped it.

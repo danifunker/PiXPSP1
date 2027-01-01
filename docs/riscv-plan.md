@@ -136,7 +136,7 @@ Each phase ends with something shown, and the next one does not start before it.
 | 1.1 | What is left of the build findings in `docs/review/README.md` (batch 3). Findings 1, 2 and 8 are fixed. Finding 4 is fixed in part: a check catches a stray apostrophe, but the 41 quoted blocks are still inside their scripts. | todo |
 | 1.2 | A platform is any name with a `.conf`: no fixed list, no silent ARM64 default | todo |
 | 1.3 | Move the Microsoft compiler calls behind one interface, a new `build/toolchains/msvc.sh`, with no change in behaviour | todo |
-| 1.4 | Keep the clang release somewhere durable, pinned by its SHA-256 | todo |
+| 1.4 | Keep the compiler somewhere durable, pinned by commit and SHA-256: `build/get-clang-nt.sh` puts it in `pixp-build/clang-nt` | built |
 
 **Done when** both ARM cards build and `build/pixp.sh compare` finds no unexplained difference from the last good ones.
 
@@ -144,7 +144,7 @@ Each phase ends with something shown, and the next one does not start before it.
 
 | Step | Work | State |
 |---|---|---|
-| 2.1 | `build/toolchains/clang.sh`, with its flags and the old-C switches | todo |
+| 2.1 | `build/toolchains/clang/`, with its flags and the old-C switches | built |
 | 2.2 | Build one library, then `ntdll`, then the kernel for ARM64 with clang | todo |
 | 2.3 | Fix the source clang rejects, in a way both compilers accept | todo |
 
@@ -155,7 +155,7 @@ Each phase ends with something shown, and the next one does not start before it.
 | Step | Work | State |
 |---|---|---|
 | 3.1 | The page-table and address-space design (hard parts 1 to 4): [riscv-paging.md](riscv-paging.md). The tables are tried in QEMU (`tools/rv64/paging`); the user has not read it yet. | source |
-| 3.2 | `build/platforms/riscv64.conf`, machine macros, headers, structure offsets for the assembler | todo |
+| 3.2 | `build/platforms/riscv64.conf`, machine macros, headers, structure offsets for the assembler | built |
 | 3.3 | Machine number and relocations in `pe2img`, `pever.pl`, `peinfo.py`, `xpcardcmp.pl` and the image loader | todo |
 | 3.4 | A rig, `tools/rv64`: QEMU `virt`, Sv39 only, PLIC, EDK2 | todo |
 | 3.5 | Small test programs in the rig: `__try` and unwinding (`tools/rv64/unwind`) | qemu |
@@ -171,7 +171,7 @@ The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables th
 |---|---|---|
 | 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code | todo |
 | 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger | todo |
-| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. | todo |
+| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. All of it but `ke` and `mm` compiles; nothing is linked. | todo |
 | 4.4 | `ntdll`, `smss`, text setup | todo |
 | 4.5 | All processors | todo |
 
@@ -218,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-The user reads the design of step 3.1. Meanwhile the build-system steps of phase 1, and what does not depend on the design. Step 5.1 can be done at any time.
+The user reads the design of step 3.1. Meanwhile `kernel/ke/riscv64` (step 4.3: traps, context switch, system calls, interrupts), which does not depend on it; it is about 11,000 lines on ARM64, in C for the most part. Then step 3.6 and the remaining build-system steps of phase 1. Step 5.1 can be done at any time.

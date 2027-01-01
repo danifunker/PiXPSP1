@@ -19,13 +19,15 @@ PIXP_NTROOT=${PIXP_NTROOT:-$PIXP_BUILD/ntroot}
 PIXP_VM=${PIXP_VM:-$PIXP_BUILD/vm}
 export PIXP_SCRIPTS PIXP_REPO PIXP_BUILD PIXP_LOGS PIXP_TMP PIXP_NTROOT PIXP_VM
 mkdir -p "$PIXP_LOGS" "$PIXP_TMP" 2> /dev/null
-# pixp_mirror ARCH: the build mirror of an architecture (arm64, arm, x86)
+# pixp_mirror ARCH: the build mirror of an architecture (arm64, arm, x86, or any other with a file in
+# build/platforms, which says where: MIRROR)
 pixp_mirror() {
     case $1 in
     arm64) echo "$PIXP_BUILD/work64/RASPI" ;;
     arm|arm32) echo "$PIXP_BUILD/work/RASPI" ;;
     x86) echo "$PIXP_BUILD/work86/RASPI" ;;
-    *) echo "pixp_mirror: architecture $1? (arm64, arm, x86)" >&2; return 1 ;;
+    *) [ -f "$PIXP_REPO/build/platforms/$1.conf" ] || { echo "pixp_mirror: architecture $1? (x86, or a file of build/platforms)" >&2; return 1; }
+       (. "$PIXP_REPO/build/platforms/$1.conf"; echo "$MIRROR") ;;
     esac
 }
 # pixp_sync ARCH: the repository copied into the mirror (tracked and untracked files, patches written first)

@@ -1,0 +1,24 @@
+!IF 0
+
+The RISC-V 64 sources of the user mode run-time library of ntdll (rtl\user\amd64\sources): the kernel's
+(rtl\up\riscv64\sources) and the dispatchers the kernel enters user mode at (trampoln.s).
+
+!ENDIF
+
+RISCV64_SOURCES=..\byteswap.c           \
+              ..\riscv64\capture.s    \
+              ..\riscv64\chandler.c     \
+              ..\riscv64\chkstk.s     \
+              ..\riscv64\context.c      \
+              ..\riscv64\debugstb.s   \
+              ..\riscv64\exdsptch.c     \
+              ..\riscv64\localuw.c      \
+              ..\lookup.c             \
+              ..\riscv64\movemem.s    \
+              ..\riscv64\raise.c        \
+              ..\riscv64\restore.c      \
+              ..\riscv64\slist.s      \
+              ..\riscv64\stkwalk.c      \
+              ..\riscv64\trampoln.s   \
+              ..\riscv64\vunwind.c      \
+              ..\riscv64\xcptmisc.s

@@ -9,17 +9,17 @@
 +// barrier follows each.
 +//
 +
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +#define NBQ_ORDER() KeMemoryBarrier()
 +#else
 +#define NBQ_ORDER()
 =1 70 3
 =1 28 3
-+#if defined(_AMD64_) || defined(_ARM64_)
++#if defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 32 10
 +#elif defined(_X86_) || defined(_ARM_)
 =1 43 43
-+#if defined(_AMD64_) || defined(_ARM64_)
++#if defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 87 24
 +#elif defined(_X86_) || defined(_ARM_)
 =1 112 227

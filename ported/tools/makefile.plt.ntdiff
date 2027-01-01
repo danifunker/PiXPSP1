@@ -10,8 +10,13 @@
 +# ARM64 (AArch64): the 64-bit port, ARM64.md
 +!IFNDEF ARM64
 +ARM64=0
++!ENDIF
++
++# RISC-V 64: docs/riscv-plan.md
++!IFNDEF RISCV64
++RISCV64=0
 =1 302 11
-+!IF !$(386) && !$(ARM) && !$(ARM64)
++!IF !$(386) && !$(ARM) && !$(ARM64) && !$(RISCV64)
 =1 314 147
 +!elseif $(ARM)
 +
@@ -43,6 +48,20 @@
 +_NTTREE=$(_NTARM64TREE)
 =1 403 7
 +MACHINE_TYPE=arm64
++ANSI_ANNOTATION=0
++
++!elseif $(RISCV64)
++
++# RISCV64: a 64-bit machine after ARM64 in the kernel (but three levels of page tables), booted by EFI;
++# clang, and assembler sources in the syntax of GNU
+=1 414 6
++TARGET_DEFINES=-DRISCV64 -D_RISCV64_ -D_WIN64
++TARGET_DIRECTORY=riscv64
+=1 393 6
++! ifdef _NTRISCV64TREE
++_NTTREE=$(_NTRISCV64TREE)
+=1 403 7
++MACHINE_TYPE=riscv64
 =1 459 3
 +!error Must define the target as 386, mppc, ia64 or arm.
 =1 463 54

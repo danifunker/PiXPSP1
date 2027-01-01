@@ -55,16 +55,16 @@ Order of work. Each row can be built and tested before the next.
 | 3 | Unwinder, exception dispatch, context capture and restore | `kernel/rtl/<cpu>/` | tested in QEMU |
 | 4 | Test of 3, before there is a kernel | `tools/rv64/unwind`, `tools/a64unwind` | done |
 | 5 | Page tables and address space: a design, then a test | [riscv-paging.md](riscv-paging.md), `tools/rv64/paging` | waits for the user |
-| 6 | The platform | `build/platforms/<cpu>.conf` | |
-| 7 | The compiler, behind Microsoft's tool names | `build/msvc.sh` and the wrappers it sources | |
-| 8 | Machine macros of the tree's makefiles | `ported/tools/<cpu>mk.inc`, `makefile.plt`, `makefile.def`; `build/srcmacro.sh`; `build/make-xplib.sh` | |
-| 9 | Publishing the headers of 1 | `ported/base/published/sources`, `makefile.inc`, `nt.w`, `ntdef.w`, `ntrtl.w`, `ntpsapi.w`, `ntxcapi.w`; `kernel/makefil0` | |
-| 10 | Machine number, relocations; loader block | `ntimage.w`, `arc.w` | |
-| 11 | Kernel header: processor block, trap frame, IRQL, addresses | `kernel/inc/<cpu>.h`; cases in `ntos.h`, `ke.h`, `ex.h`, `hal.h`, `io.h`, `ps.h`, `perf.h` | |
-| 12 | Structure offsets for the assembler | `kernel/ke/<cpu>/gen<cpu>.c`, `build/make-ksarm.sh` | |
+| 6 | The platform | `build/platforms/<cpu>.conf`; the mirror `work-<cpu>` comes by itself (`scripts/common.sh`, `build/arch.sh`) | done |
+| 7 | The compiler, behind Microsoft's tool names | `build/get-clang-nt.sh`, `build/toolchains/clang/`, `build/msvc.sh` | done |
+| 8 | Machine macros of the tree's makefiles | `ported/tools/<cpu>mk.inc`, `makefile.plt`, `makefile.def`; `build/srcmacro.sh`; `build/make-xplib.sh`, `build/make-owntlb.sh` | done |
+| 9 | Publishing the headers of 1 | `ported/base/published/sources`, `makefile.inc`, `nt.w`, `ntdef.w`, `ntrtl.w`, `ntpsapi.w`, `ntxcapi.w`; `kernel/makefil0` | done |
+| 10 | Machine number, relocations; loader block | `ntimage.w`, `arc.w` | done |
+| 11 | Kernel header: processor block, trap frame, IRQL, addresses | `kernel/inc/<cpu>.h`; cases in `ntos.h`, `ke.h`, `ex.h`, `hal.h`, `io.h`, `ps.h`, `perf.h`, `ki.h`; public headers: `tools/archgap.sh NEW ported/public` | compiled; the page-table window waits for 5 |
+| 12 | Structure offsets for the assembler | `kernel/ke/<cpu>/gen<cpu>.c`, `build/make-ksarm.sh` | done |
 | 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | |
 | 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c` | waits for 5 |
-| 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>` | |
+| 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | shared files compiled; own files to do |
 | 16 | HAL | `hal/hal<cpu>/` | |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
 | 18 | `ntdll`, `kernel32`, C run-time, RPC, COM | `ported/base/ntdll/<cpu>`, `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
@@ -72,9 +72,21 @@ Order of work. Each row can be built and tested before the next.
 | 20 | Setup: file lists and driver INFs | `build/make-xptxtsetup.sh`, `drivers/inf/<cpu>` | |
 | 21 | Tools that know machine numbers | `tools/pe2img.c`, `tools/apps64/pever.pl`, `scripts/wine/peinfo.py` | |
 
-Each library has a small `sources` file for the processor in every variant that is built (`up`, `mp`, `boot`, `user`): a missing one gives a library without its machine code, and no error.
+Each library has a small `sources` file for the processor in every variant that is built (`up`, `mp`, `boot`, `user`): a missing one gives a library without its machine code, and no error. Assembler sources end in `.asm` for Microsoft's assembler and `.s` for clang (`ASM_SUFFIX` in `makefile.plt`).
+
+## The tools
+
+| Tool | For |
+|---|---|
+| `tools/archgap.sh NEW` | What is still missing |
+| `tools/archcase.py NEW FILE...` | Adds NEW to the conditions that name ARM64 among others and prints what each leads to. Lines marked `HAND` name ARM64 alone and are left to you. Changes files only with `--write`. |
+| `scripts/build/lib.sh NEW COMPONENT` | Builds one library, 10 to 60 seconds |
+| `tools/objcmp.py OLD.lib NEW.lib` | Is it the same machine code? For showing that another platform did not change. |
+| `tools/rv64/lvcast`, `rtl`, `unwind`, `paging` | Tests of the compiler, the assembler routines, the unwinder and the page tables |
 
 ## Rules that save time
+
+- **Publish a new `.w` in the same commit** (row 9). One that is not listed stops the header pass of every platform, not only its own.
 
 - **Both ARM builds must come out the same** after a change to a shared file. `build/pixp.sh compare` shows it.
 - **No file of a source tree in the repository.** A file made from one is kept as a patch: `scripts/build/nd.sh new FILE SOURCE`, then `perl tools/srcaudit.pl audit NTROOT FILE...` with only the new files. The whole audit takes over five minutes; a list takes seconds.
@@ -99,6 +111,13 @@ Each library has a small `sources` file for the processor in every variant that 
 | With `-ffreestanding`, only functions with a handler get unwind data | `-fasynchronous-unwind-tables` |
 | The gcc-style driver does not know `-volatile:ms` | `-fms-volatile` |
 | Structure offsets cannot be read from an armasm listing | Compile `asm volatile("->NAME %c0" : : "i"(value))` with `-S -fno-integrated-as` and take the marked lines |
+| A cast that is assigned to, or whose address is taken, is an error: `(ULONGLONG)x.QuadPart = 0` | The sources are full of it, so our compiler has a patch: `build/toolchains/clang/llvm-msvc-lvalue-cast.patch` |
+| Sources use `\` and any case in file names | `winpath.so`, loaded into the compiler |
+| `warning.h` makes C4312 an error, which here also hits 8- and 16-bit values | `after.h`, included after it |
+| An empty last argument of a macro with a fixed number of them, and a definition that differs from its declaration, are errors | Correct the source; Microsoft's compiler takes both forms |
+| A function used without a declaration is an error | Keep it so: in a 64-bit build it cuts pointers to 32 bits |
+| `LOCAL` in a macro of the assembler is not known | `.Lname\@` |
+| A source with an unknown suffix was left out of the library without a word | `make-xplib.sh` now says so |
 | `lld` rebuilds and sorts the function table itself | Nothing; `.pdata` can be written by hand |
 
 ### riscv64
@@ -112,6 +131,9 @@ Each library has a small `sources` file for the processor in every variant that 
 | `__fastfail` is not supported by the compiler | An `ebreak` with a marker instruction after it |
 | The accessed and dirty bits are set by software | In the fault handler, as MM does on ARM64 |
 | Flushing one address does not cover changed directories; no flush reaches other processors | [riscv-paging.md](riscv-paging.md), "Translation buffer" |
+| No processor number in a register that user mode may not change | Kernel mode keeps the processor block in `tp`, user mode the TEB; `sscratch` holds the other |
+| A breakpoint may have to fit in 2 bytes | The debugger writes `c.ebreak` |
+| Machine number 0x5064; XP has no processor architecture number for it | 16, the port's own (`ntexapi_h.w`) |
 | The firmware's console turns interrupts on | A test that must not have them writes to the serial port itself |
 | QEMU accepts more than the board: four-level tables, missing flushes | `-cpu rv64,sv48=off,sv57=off,svadu=off`; flushes can only be proved on hardware |
 
@@ -125,5 +147,6 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Rows 6 to 12 and the shared kernel files: the compiler and its wrappers, platform, makefile macros, headers, `kernel/inc/riscv64.h`, structure offsets, memory and list routines. All of the kernel but `ke` and `mm` compiles. |
 | 2027-01-01 | riscv64 | `docs/riscv-paging.md`, `tools/rv64/paging`: page-table design and its test |
 | 2027-01-01 | riscv64 | `kernel/rtl/riscv64`, `kernel/inc/kxriscv64.h`, `ntriscv64.w`, `nxriscv64.w`, `tools/rv64/unwind`: exception handling and its test |

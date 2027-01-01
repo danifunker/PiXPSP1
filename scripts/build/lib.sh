@@ -14,12 +14,12 @@
 # editing are built as they were at that second.
 # Replaces a64lib.sh, a32lib.sh and x86lib.sh of the working directory.
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../common.sh"
-a=arm64; case ${1:-} in arm64|arm|arm32|x86) a=$1; shift ;; esac
+a=arm64; case ${1:-} in arm64|arm|arm32|x86) a=$1; shift ;; */*|"") ;; *) [ ! -f "$PIXP_REPO/build/platforms/$1.conf" ] || { a=$1; shift; } ;; esac
 [ $# -ge 1 ] || { echo "usage: lib.sh [arm64|arm|x86] COMPONENT [ENV=VAL...]"; exit 2; }
 c=$1; shift
 # (a first word that is not a platform and not a component path is a platform this script does not know: it was
 # taken for the component, and built for ARM64)
-case $c in */*) ;; *) echo "lib.sh: \"$c\" is neither a platform (arm64, arm, x86) nor a component (a/b/c)"; exit 2 ;; esac
+case $c in */*) ;; *) echo "lib.sh: \"$c\" is neither a platform (x86, or a file of build/platforms) nor a component (a/b/c)"; exit 2 ;; esac
 # (the words after the component go to env: one that is not NAME=VALUE would be run in place of the build)
 for w; do case $w in [A-Za-z_]*=*) ;; *) echo "lib.sh: \"$w\" is not NAME=VALUE"; exit 2 ;; esac; done
 W=$(pixp_mirror $a) || exit 1

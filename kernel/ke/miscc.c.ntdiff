@@ -15,5 +15,5 @@
 =1 408 3
 +#endif
 =1 410 316
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
++#if defined(_AMD64_) || defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 727 448

@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/verifier/vfhal.c
+#sha256 9b75326f90b2ec57cb299ae5ec71574148dd00468249b2b974e5333afe84ee5b
+#crlf
+=1 1 1062
++                DmaAdapter)
+=1 1064 4960

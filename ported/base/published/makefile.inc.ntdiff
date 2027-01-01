@@ -4,7 +4,9 @@
 =1 1 59
 +                ntarm.w \
 +                ntarm64.w \
++                ntriscv64.w \
 =1 60 19
 +                nxarm.w \
 +                nxarm64.w \
++                nxriscv64.w \
 =1 79 146

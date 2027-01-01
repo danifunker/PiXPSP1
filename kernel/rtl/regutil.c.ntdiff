@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/rtl/regutil.c
+#sha256 581d52491f02c77848eef8107f22a94d268294737e39f73c506c1b365c726c08
+#crlf
+=1 1 514
++                    QueryTable->EntryContext = (PUNICODE_STRING)(QueryTable->EntryContext) + 1;
+=1 516 1358

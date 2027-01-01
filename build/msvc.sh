@@ -51,7 +51,18 @@ if [ "${PIXP_ARCH:-arm}" = x86 ]; then
     ls /opt/msvc/VC/Tools/MSVC/*/bin/Host*/x86/cl.exe > /dev/null 2>&1 || { echo "msvc.sh: no Microsoft C for x86 (build/get-msvc-x86.sh)" >&2; exit 1; }
     export PATH=$X86BIN:$PATH
 fi
-export A AU MACH
+# A platform whose compiler is clang (TOOLCHAIN=clang in its file of build/platforms: riscv64): the same names for
+# its tools, each a link to toolchains/clang/wrap.sh, which says what differs. GAS: its assembler sources are in the
+# syntax of GNU's assembler, .s, behind the C preprocessor.
+BITS=32 GAS=; [ "${PIXP_ARCH:-arm}" != arm64 ] || BITS=64
+if grep -qs '^TOOLCHAIN=clang' /work/RASPI/build/platforms/${PIXP_ARCH:-arm}.conf; then
+    . /work/RASPI/build/platforms/$PIXP_ARCH.conf
+    A=$PIXP_ARCH AU=${PIXP_ARCH^^} GAS=1
+    [ -x /opt/clang/bin/clang ] || { echo "msvc.sh: no clang for $PIXP_ARCH (build/get-clang-nt.sh)" >&2; exit 1; }
+    mkdir -p /tmp/clangbin; for t in cl link lib dumpbin rc cvtres undname; do ln -sf /work/RASPI/build/toolchains/clang/wrap.sh /tmp/clangbin/$t; done
+    export PATH=/tmp/clangbin:$PATH PIXP_TRIPLE PIXP_CPUFLAGS
+fi
+export A AU MACH BITS GAS
 
 K=/work/RASPI/kernel B=/work/RASPI/build
 
@@ -225,6 +236,11 @@ ntas() {
         local d=$o.x86d f; mkdir -p $d
         for f in "$(dirname "$s")"/*.asm "$(dirname "$s")"/*.inc; do [ -f "$f" ] && sed -E "s/^([[:space:]]*mov[[:space:]]+)dword([[:space:]]+ptr[[:space:]]*\\[[^]]*\\][[:space:]]*,[[:space:]]*[c-gs]s[[:space:]]*(;.*)?)\$/\\1word\\2/I; s/^([[:space:]]*mov[[:space:]]+[c-gs]s[[:space:]]*,[[:space:]]*)dword([[:space:]]+ptr)/\\1word\\2/I; /^[[:space:]]*XMMWORD[[:space:]]+TEXTEQU/Id" "$f" > $d/$(basename "$f"); done
         ml -nologo -c -coff -Cx -Zm "${a[@]}" -I$d -I$(dirname "$s") -Fo$o $d/$(basename "$s") > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
+        return 0
+    fi
+    if [ -n "$GAS" ]; then
+        local a=() x; for x; do case $x in -D*|-I*) a+=("$x") ;; esac; done
+        LD_PRELOAD=/opt/clang/winpath.so /opt/clang/bin/clang --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -x assembler-with-cpp -c "${a[@]}" -o $o "$s" > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
         return 0
     fi
     cl -nologo -EP "$@" -I$KXARM "$s" > $o.asm 2> $o.err || { echo "   CPP FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; }

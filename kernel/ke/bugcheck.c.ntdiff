@@ -1,15 +1,13 @@
 #ntdiff nt/base/ntos/ke/bugcheck.c
 #sha256 6d9c0e4b990b358d0b3ee2e9869e696fcab6dff0e7f200ab395e3c797419dd4a
 =1 1 56
-+#elif defined(_ARM_) || defined(_ARM64_)
++#elif defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +#define PROGRAM_COUNTER(_trapframe) ((_trapframe)->Pc)
 =1 56 429
 +#if defined(_ARM64_)
 +BOOLEAN KiPi5TraceReset;
-+#endif
-+
-=1 485 57
+=1 483 59
 +#if defined(_ARM64_)
 +    if (KiPi5TraceReset) {
 +        CHAR Text[160];

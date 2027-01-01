@@ -76,4 +76,9 @@
 +
 +        SharedUserData->ImageNumberLow = IMAGE_FILE_MACHINE_ARM64;
 +        SharedUserData->ImageNumberHigh = IMAGE_FILE_MACHINE_ARM64;
++
++#elif defined(_RISCV64_)
++
++        SharedUserData->ImageNumberLow = IMAGE_FILE_MACHINE_RISCV64;
++        SharedUserData->ImageNumberHigh = IMAGE_FILE_MACHINE_RISCV64;
 =1 1365 1749

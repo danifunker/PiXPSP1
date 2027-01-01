@@ -1,13 +1,17 @@
 #ntdiff nt/base/ntos/inc/ke.h
 #sha256 d85a6499bc5a1b09820bf3643ce202c51429ac03a86b055d07106aafcfe23f3c
 =1 1 795
-+#if defined(_ALPHA_) ||(defined(_ARM_) || defined(_ARM64_))
++#if defined(_ALPHA_) ||(defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 797 1711
-+#elif defined(_IA64_) ||(defined(_ARM_) || defined(_ARM64_))
++#elif defined(_IA64_) ||(defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 2509 725
 +#elif(defined(_ARM_) || defined(_ARM64_))
 +
 +    __dmb(0xF);
++
++#elif defined(_RISCV64_)
++
++    MemoryBarrier();
 =1 3233 79
 +NTSTATUS
 +KeQueryLogicalProcessorInformation (            // (the port) procinfo.c
@@ -16,7 +20,7 @@
 +    OUT PULONG ReturnedLength
 +    );
 =1 3311 196
-+#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_ALPHA_) || defined(_IA64_)
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_ALPHA_) || defined(_IA64_)
 =1 3508 13
-+#if defined(_ALPHA_) ||(defined(_ARM_) || defined(_ARM64_))
++#if defined(_ALPHA_) ||(defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 3522 131

@@ -6,4 +6,7 @@
 +
 +#elif defined(_ARM64_)
 +#include "arm64\ntrtlarm64.h"
++
++#elif defined(_RISCV64_)
++#include "riscv64\ntrtlriscv64.h"
 =1 43 445

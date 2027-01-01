@@ -2,7 +2,7 @@
 #sha256 593dae4722cdf2948d2cb31401bf25eb0af014a05c7af5e88d977121e34b246d
 #crlf
 =1 1 17
-+#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))
++#if !defined(_M_IA64) && (!defined(_M_AMD64) && (!defined(_M_ARM64) && !defined(_M_RISCV64)))
 =1 19 2228
-+#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
++#if defined(_M_IA64) || (defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 2248 2017

@@ -8,5 +8,5 @@
 +// part of its installation on two of them. Setup writes 4 at its end as before.)
 +//
 +
-+#if DBG || defined(_ARM_) || defined(_ARM64_)
++#if DBG || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 146 446

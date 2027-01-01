@@ -2,13 +2,13 @@
 #sha256 c5ae461b1a3cbee914eec883ef55bd7dfd3eb287a8f178c0ed71eb3d1b1fb6f1
 #crlf
 =1 1 106
-+#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IX86)
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && defined(_M_IX86)
 =1 108 3
-+#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && (defined(_M_AMD64) || defined(_M_ARM64))
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && (defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 112 3
-+#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_M68K)
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && defined(_M_M68K)
 =1 116 3
-+#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_MPPC)
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_IA64_) && (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && defined(_M_MPPC)
 =1 120 3
-+#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_M_IX86) && (!defined(_AMD64_) && !defined(_ARM64_)) && defined(_M_IA64)
++#if !defined(_68K_) && !defined(_MPPC_) && !defined(_X86_) && !defined(_M_IX86) && (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && defined(_M_IA64)
 =1 124 135

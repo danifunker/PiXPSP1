@@ -2,5 +2,7 @@
 #sha256 98cb14265387a7fea0c07cdb4bdd0a2fa10aab31e2073a734c6c543222cdc73b
 #crlf
 =1 1 88
-+#elif defined(_M_MRX000) || defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
-=1 90 69
++#elif defined(_M_MRX000) || defined(_M_IA64) || (defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
+=1 90 9
++#if defined(_M_AMD64) || defined(_M_IX86) || defined(_M_RISCV64)
+=1 100 59

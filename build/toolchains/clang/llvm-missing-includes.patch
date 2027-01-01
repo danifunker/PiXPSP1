@@ -1,0 +1,96 @@
+diff --git a/clang/lib/CodeGen/Targets/X86.cpp b/clang/lib/CodeGen/Targets/X86.cpp
+index 642733b25..f38b80684 100644
+--- a/clang/lib/CodeGen/Targets/X86.cpp
++++ b/clang/lib/CodeGen/Targets/X86.cpp
+@@ -11,6 +11,7 @@
+ #include "clang/Basic/DiagnosticFrontend.h"
+ #include "clang/Basic/SourceLocation.h"
+ #include "llvm/ADT/SmallBitVector.h"
++#include "llvm/IR/InlineAsm.h"
+ 
+ using namespace clang;
+ using namespace clang::CodeGen;
+diff --git a/llvm/lib/CodeGen/AsmPrinter/WinCXXFrameHandler4.cpp b/llvm/lib/CodeGen/AsmPrinter/WinCXXFrameHandler4.cpp
+index 65afff7dc..cb991fe38 100644
+--- a/llvm/lib/CodeGen/AsmPrinter/WinCXXFrameHandler4.cpp
++++ b/llvm/lib/CodeGen/AsmPrinter/WinCXXFrameHandler4.cpp
+@@ -29,6 +29,7 @@
+ #include "llvm/MC/MCStreamer.h"
+ #include "llvm/Support/ErrorHandling.h"
+ #include "llvm/Target/TargetMachine.h"
++#include "llvm/IR/GlobalVariable.h"
+ 
+ using namespace llvm;
+ 
+diff --git a/llvm/lib/CodeGen/FuncletLayout.cpp b/llvm/lib/CodeGen/FuncletLayout.cpp
+index a4147dc0b..aeef303ff 100644
+--- a/llvm/lib/CodeGen/FuncletLayout.cpp
++++ b/llvm/lib/CodeGen/FuncletLayout.cpp
+@@ -14,6 +14,7 @@
+ #include "llvm/ADT/STLExtras.h"
+ #include "llvm/CodeGen/Analysis.h"
+ #include "llvm/CodeGen/MFPropsModifier.h"
++#include "llvm/CodeGen/MachineFrameInfo.h"
+ #include "llvm/CodeGen/MachineFunction.h"
+ #include "llvm/CodeGen/MachineFunctionPass.h"
+ #include "llvm/CodeGen/MachineInstrBuilder.h"
+diff --git a/llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp b/llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp
+index cc6a1cf55..f86557cb9 100644
+--- a/llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp
++++ b/llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp
+@@ -35,6 +35,7 @@
+ #include "llvm/Support/KnownBits.h"
+ #include "llvm/Support/MathExtras.h"
+ #include "llvm/Target/TargetMachine.h"
++#include "llvm/MC/MCContext.h"
+ #include <cctype>
+ #include <deque>
+ #include <list>
+diff --git a/llvm/lib/Target/Alpha/AlphaWinEHState.cpp b/llvm/lib/Target/Alpha/AlphaWinEHState.cpp
+index 802d028c4..87bc2680e 100644
+--- a/llvm/lib/Target/Alpha/AlphaWinEHState.cpp
++++ b/llvm/lib/Target/Alpha/AlphaWinEHState.cpp
+@@ -31,6 +31,7 @@
+ #include "llvm/IR/Module.h"
+ #include "llvm/Pass.h"
+ #include "llvm/TargetParser/Triple.h"
++#include "llvm/IR/IntrinsicInst.h"
+ #include <deque>
+ 
+ using namespace llvm;
+diff --git a/llvm/lib/Target/Mips/MipsSEInstrInfo.cpp b/llvm/lib/Target/Mips/MipsSEInstrInfo.cpp
+index 78f9dc427..6a60f901f 100644
+--- a/llvm/lib/Target/Mips/MipsSEInstrInfo.cpp
++++ b/llvm/lib/Target/Mips/MipsSEInstrInfo.cpp
+@@ -18,6 +18,7 @@
+ #include "llvm/MC/TargetRegistry.h"
+ #include "llvm/Support/ErrorHandling.h"
+ #include "llvm/Support/MathExtras.h"
++#include "llvm/CodeGen/MachineFrameInfo.h"
+ 
+ using namespace llvm;
+ 
+diff --git a/llvm/lib/Target/PowerPC/PPCISelDAGToDAG.cpp b/llvm/lib/Target/PowerPC/PPCISelDAGToDAG.cpp
+index db5b818d4..dbcc5ac47 100644
+--- a/llvm/lib/Target/PowerPC/PPCISelDAGToDAG.cpp
++++ b/llvm/lib/Target/PowerPC/PPCISelDAGToDAG.cpp
+@@ -59,6 +59,7 @@
+ #include "llvm/Support/KnownBits.h"
+ #include "llvm/Support/MathExtras.h"
+ #include "llvm/Support/raw_ostream.h"
++#include "llvm/IR/IntrinsicInst.h"
+ #include <algorithm>
+ #include <cassert>
+ #include <cstdint>
+diff --git a/llvm/lib/Transforms/Scalar/GVNSink.cpp b/llvm/lib/Transforms/Scalar/GVNSink.cpp
+index 19e60bf85..5f29bc0c7 100644
+--- a/llvm/lib/Transforms/Scalar/GVNSink.cpp
++++ b/llvm/lib/Transforms/Scalar/GVNSink.cpp
+@@ -51,6 +51,7 @@
+ #include "llvm/IR/InstrTypes.h"
+ #include "llvm/IR/Instruction.h"
+ #include "llvm/IR/Instructions.h"
++#include "llvm/IR/IntrinsicInst.h"
+ #include "llvm/IR/PassManager.h"
+ #include "llvm/IR/Type.h"
+ #include "llvm/IR/Use.h"

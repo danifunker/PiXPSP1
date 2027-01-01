@@ -9,7 +9,9 @@
 # .idl, or one beside it, is newer. Says nothing when there is nothing to do.
 a=$1 w=$2; [ -n "$a" ] && [ -d "$w" ] || { echo "usage: make-owntlb.sh ARCH MIRROR"; exit 2; }
 R=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
-case $a in arm|arm32) t=arm-windows g=tlb ;; arm64) t=aarch64-windows g=tlb64 ;; x86) t=i386-windows g=tlb ;; *) echo "make-owntlb: architecture $a?"; exit 2 ;; esac
+case $a in arm|arm32) t=arm-windows g=tlb ;; arm64) t=aarch64-windows g=tlb64 ;; x86) t=i386-windows g=tlb ;;
+    # (a platform without an entry of its own in widl: a type library says 32 or 64 bits and no more)
+    *) grep -qs "^BITS=64" "$R/build/platforms/$a.conf" && t=aarch64-windows g=tlb64 || { echo "make-owntlb: architecture $a?"; exit 2; } ;; esac
 B=$(cd "$w/../.." && pwd)
 WINE=${WINE:-$(readlink -f "$B/wine" 2>/dev/null)}; [ -d "${WINE:-/nonexistent}" ] || WINE=$(cd "$B/.." && pwd)/src/wine
 S=$(dirname "$WINE"); WIDL=${WIDL:-$S/wine-build/tools/widl/widl}

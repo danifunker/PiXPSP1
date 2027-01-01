@@ -2,9 +2,9 @@
 #sha256 138e49e4a5618036116fdfff70ca245c512ef5b1a2c02d2223ae32e57c6a4e15
 #crlf
 =1 1 69
-+#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 71 1632
-+#if ((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && !defined(_REALLY_GET_CALLERS_CALLER_)
++#if ((defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64))) || defined(_M_IA64)) && !defined(_REALLY_GET_CALLERS_CALLER_)
 =1 1704 621
 +NTSTATUS
 +NTAPI
@@ -87,19 +87,19 @@
 =1 2731 1036
 +#define RTL_USER_PROC_OPTIN_PROCESS         0x00020000  // (the port) since SP2: no-execute, under opt-in
 =1 3767 243
-+#if(defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)
++#if(defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64))) || defined(_M_IA64)
 =1 4011 177
-+#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 4189 25
-+#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 4215 341
-+#if(defined(_AMD64_) || defined(_ARM64_))
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 4557 22
 +#if defined(_X86_) || defined(_IA64_) || defined(_ARM_)
 =1 4580 11
 +#endif // defined(_X86_) || defined(_IA64_) || defined(_ARM_)
 +
-+#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 4594 2467
-+#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || defined(_M_ARM64)) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))
++#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || (((defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64))) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))
 =1 7062 481

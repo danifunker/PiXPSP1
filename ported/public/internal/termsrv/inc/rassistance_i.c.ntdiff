@@ -2,7 +2,7 @@
 #sha256 b779f0d37a78e1565f720884a267be221348f139a1e75ba8e87d17dcc1981938
 #crlf
 =1 1 19
-+#if !defined(_M_IA64) && (!defined(_M_AMD64) && !defined(_M_ARM64))
++#if !defined(_M_IA64) && (!defined(_M_AMD64) && (!defined(_M_ARM64) && !defined(_M_RISCV64)))
 =1 21 90
-+#if defined(_M_IA64) || (defined(_M_AMD64) || defined(_M_ARM64))
++#if defined(_M_IA64) || (defined(_M_AMD64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 112 71

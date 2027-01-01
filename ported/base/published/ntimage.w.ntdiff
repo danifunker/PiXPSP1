@@ -5,6 +5,7 @@
 +#define IMAGE_FILE_MACHINE_ARMNT             0x01c4  // ARM Thumb-2 Little-Endian
 =1 226 13
 +#define IMAGE_FILE_MACHINE_ARM64             0xAA64  // ARM64 Little-Endian
++#define IMAGE_FILE_MACHINE_RISCV64           0x5064  // RISC-V 64
 =1 239 726
 +// ARM64 relocations types.
 +//

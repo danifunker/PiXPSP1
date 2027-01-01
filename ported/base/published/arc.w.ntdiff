@@ -50,9 +50,27 @@
 +    ULONGLONG Pstate;
 =1 993 7
 +} ARM64_RESTART_STATE, *PARM64_RESTART_STATE;
++
++//
++// RISC-V 64: the state a processor starts in, which the firmware's call that
++// starts one (SBI, hart state management) gives it an address of: its program
++// counter, page tables, stack pointer and argument.
++//
++
++typedef struct _RISCV64_RESTART_STATE {
++
++#if defined(_RISCV64_)
++
++    ULONGLONG Pc;
++    ULONGLONG Satp;
++    ULONGLONG Sp;
++    ULONGLONG A0;
+=1 993 7
++} RISCV64_RESTART_STATE, *PRISCV64_RESTART_STATE;
 =1 1346 20
 +        ARM_RESTART_STATE Arm;
 +        ARM64_RESTART_STATE Arm64;
++        RISCV64_RESTART_STATE RiscV64;
 =1 1366 40
 +#elif defined(_ARM_)
 +
@@ -75,7 +93,7 @@
 +
 +#define SYSTEM_BLOCK ((SYSTEM_PARAMETER_BLOCK *)(ULONG_PTR)(ARC_SYSTEM_BLOCK))
 +
-+#elif defined(_IA64_) || defined(_ARM64_)
++#elif defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +//
 +// (ARM64: the loader runs on EFI, as IA64's, and emulates the ARC firmware itself.)
@@ -154,6 +172,55 @@
 +} ARM64_LOADER_BLOCK, *PARM64_LOADER_BLOCK;
 +
 +//
++// RISC-V 64: what the EFI loader hands the kernel, as on ARM64. HartId is the
++// firmware's number of the processor that runs the loader; TimebaseFrequency
++// that of the time counter, which no register tells; DeviceTree the physical
++// address of the firmware's device tree, for a machine without ACPI.
++//
++
++typedef struct _RISCV64_LOADER_BLOCK {
++
++#if defined(_RISCV64_)
++
+=1 1949 3
++    ULONG_PTR HartId;
+=1 1952 2
+=1 1955 1
++    ULONG_PTR AcpiRsdp;
++    ULONG_PTR DeviceTree;
++    ULONG_PTR EfiMemoryMap;
++    ULONGLONG EfiMemoryMapSize;
++    ULONGLONG EfiDescriptorSize;
++    ULONG EfiDescriptorVersion;
++    ULONG TimebaseFrequency;
++    ULONGLONG FrameBufferBase;
++    ULONGLONG FrameBufferSize;
++    ULONG FrameBufferWidth;
++    ULONG FrameBufferHeight;
++    ULONG FrameBufferPixelsPerScanLine;
++    ULONG FrameBufferRedMask;
++    ULONG FrameBufferGreenMask;
++    ULONG FrameBufferBlueMask;
++
++    //
++    // The address of the processor control region of a processor the kernel
++    // starts (KeStartAllProcessors); zero for the first processor, whose
++    // region is the page the loader allocated (PcrPage).
++    //
++
++    ULONG_PTR PcrAddress;
++
++    //
++    // The time the firmware told when the loader left it, as in the block of
++    // ARM64; zero if it told none.
++    //
++
++    ULONGLONG FirmwareTime;
++    ULONG_PTR Reserved[6];
+=1 993 7
++} RISCV64_LOADER_BLOCK, *PRISCV64_LOADER_BLOCK;
++
++//
 +// ARM port: the device specific configuration data of the system component.
 +// The ARC firmware fills it with what the VideoCore reports about the board and
 +// the firmware, as a PC keeps the date and version strings of its BIOS in ROM,
@@ -171,4 +238,5 @@
 +        ARM_LOADER_BLOCK Arm;
 =1 2044 1
 +        ARM64_LOADER_BLOCK Arm64;
++        RISCV64_LOADER_BLOCK RiscV64;
 =1 2045 7

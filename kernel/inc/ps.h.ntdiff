@@ -11,5 +11,5 @@
 +    volatile ULONG Cookie;
 +    volatile LONG ExecuteOptions;
 =1 439 521
-+#if(defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if(defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 961 1135

@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/ex/handle.c
+#sha256 eeca4440f5ed5ada3f2f92bd1ef7d7d2849872b5c1365cc584440ba2c2d19c38
+#crlf
+=1 1 3281
++            __assume (0);
+=1 3283 207

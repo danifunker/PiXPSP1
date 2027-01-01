@@ -1877,3 +1877,11 @@ ported/termsrv/common/inc/tarray.h
 /kernel/rtl/riscv64/chandler.c
 /ported/base/published/ntriscv64.w
 /ported/base/published/nxriscv64.w
+/kernel/inc/riscv64.h
+/kernel/rtl/riscv64/stkwalk.c
+/ported/tools/riscv64mk.inc
+/kernel/rtl/regutil.c
+/kernel/se/capture.c
+/kernel/ex/handle.c
+/kernel/perf/hooks.c
+/kernel/verifier/vfhal.c

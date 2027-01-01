@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/perf/hooks.c
+#sha256 a409596450adcd06faec062523d4470b31504b51e42ddaa5b260b2571a7f5fb0
+#crlf
+=1 1 22
++int __cdecl abs(int);
+=1 22 842

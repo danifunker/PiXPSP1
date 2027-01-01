@@ -1,7 +1,7 @@
 #ntdiff nt/public/internal/base/inc/sysprep_.c
 #sha256 9eb1001605ea1dc3938c36d6cd0487d90c39e07861b3841ed2514bdf9b65a628
 =1 1 3861
-+#if !(defined(AMD64) || defined(IA64) || defined(_ARM_) || defined(_ARM64_))
++#if !(defined(AMD64) || defined(IA64) || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 3863 2
 +    // to call into right now. (Nor one for ARM: cleandrm.lib is an x86
 +    // library without source, for Windows Media Player's licenses, and the

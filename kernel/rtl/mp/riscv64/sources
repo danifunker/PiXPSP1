@@ -1,0 +1,24 @@
+!IF 0
+
+The RISC-V 64 sources of the kernel's run-time library (rtl\up\amd64\sources): the unwinder (vunwind.c),
+exception dispatch and unwind (exdsptch.c, AMD64's), context, the C language handler.
+(The interlocked functions are the compiler's own.)
+
+!ENDIF
+
+RISCV64_SOURCES=..\byteswap.c           \
+              ..\riscv64\capture.s    \
+              ..\riscv64\chandler.c     \
+              ..\riscv64\chkstk.s     \
+              ..\riscv64\context.c      \
+              ..\riscv64\debugstb.s   \
+              ..\riscv64\exdsptch.c     \
+              ..\riscv64\localuw.c      \
+              ..\lookup.c             \
+              ..\riscv64\movemem.s    \
+              ..\riscv64\raise.c        \
+              ..\riscv64\restore.c      \
+              ..\riscv64\slist.s      \
+              ..\riscv64\stkwalk.c      \
+              ..\riscv64\vunwind.c      \
+              ..\riscv64\xcptmisc.s

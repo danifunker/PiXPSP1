@@ -134,6 +134,9 @@ if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkd
     k_scr=$XPLIB_RECIPE
     # (an option that changes the code of some components is a recipe of theirs: -volatile:ms, 2026-12-30)
     case $COMP in base/ntos/*) k_scr="$k_scr volatile-ms" ;; esac
+    # (a platform whose compiler is clang: the wrappers that give it its options, those of the platform file, and
+    # which clang it is. They are few and every one of them is about the code that comes out)
+    [ -z "$_ACLANG" ] || k_scr="$k_scr $(cat "$T"/build/toolchains/clang/* "$_ACLANG/VERSION" <(grep -E '^(PIXP_TRIPLE|PIXP_CPUFLAGS|MACH)=' "$T/build/platforms/$PIXP_ARCH.conf") | md5sum | cut -c1-32)"
     # The files of the port the component is made of: its directory, and the plain files of the two above it. A
     # component whose directory is a variant (up, mp, daytona and the like: the sources file there names
     # ..\arm\x.c, ..\x.c) is made of its parent, every depth of it: until 2026-12-30 only the plain files of the
@@ -479,11 +482,11 @@ ARM=1"
   # (ARM64=1 on ARM64, for the rules the port gives a 64-bit machine beside those of IA64 and AMD64: the
   # header database of WOW64, base\\wow64\\cgen, which rewrites the flags of the C++ compiler, CXX_COMPILER_FLAGS,
   # into those of an x86 build and runs CXX_COMPILER_NAME with them)
-  [ "${PIXP_ARCH:-arm}" = arm64 ] && MACROS="$MACROS
-ARM64=1"
+  [ "$BITS" = 64 ] && MACROS="$MACROS
+$AU=1"
   # (ARM32=1 on the 32-bit port alone, ARM being set on both: the loaders of base\\boot, which are ANSI programs
   # of the ARC firmware there and want their message tables so, MC_FLAGS=-A as on x86; EFI programs on ARM64)
-  [ "${PIXP_ARCH:-arm}" = arm64 ] || MACROS="$MACROS
+  [ "$BITS" = 64 ] || MACROS="$MACROS
 ARM32=1"
   MACROS="$MACROS
 CXX_COMPILER_NAME=cl -nologo
@@ -564,7 +567,7 @@ for s in $(echo $(macro SOURCES) $NT0IDL | tr " " "\n" | awk "!seen[tolower(\$0)
     # (for a 64-bit machine that of ia64; and also when the machine has a library directory of its own: the
     # build writes some type libraries there, danim.tlb, and the directory then lacks the rest. Until 2026-12-24
     # a 32-bit machine with such a directory got no other, and HelpServiceTypeLib.idl failed at IXMLDOMNode)
-    TLBA=i386; [ "$A" != arm64 ] || TLBA=ia64
+    TLBA=i386; [ "$BITS" != 64 ] || TLBA=ia64
     for i in $INCS; do case $i in -I*/lib/$A) i=${i#-I}; [ ! -d "${i%/$A}/$TLBA" ] || case " $MI " in *" -I${i%/$A}/$TLBA "*) ;; *) MI="$MI -I${i%/$A}/$TLBA" ;; esac ;; esac; done
     # (and the type library, where it writes one, in MIDL_TLBDIR, as makefile.def has it (/tlb): where the
     # importlib of another interface of the project finds it, safrdm.tlb of pchealth in helpctr\\target)
@@ -777,7 +780,7 @@ fi
 one() {
   local f=$1 b=$(basename "${1%.*}" | tr A-Z a-z)
   case $f in
-  *.asm) ntas $DIR/${b}_asm.obj $f $CDEFS $ADEFS $INCS ;;
+  *.asm|*.[sS]) ntas $DIR/${b}_asm.obj $f $CDEFS $ADEFS $INCS ;;
   *.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]) ntcc $DIR/$b.obj $f $YUFI $CDEFS $INCS ;;
   *) ntcc $DIR/$b.obj $f $CDEFS $INCS ;;
   esac
@@ -808,7 +811,8 @@ PCSF=$(macro PRECOMPILED_SOURCEFILE | tr -d " ")
 [ -z "$PCSF" ] || ! macro SOURCES | tr " \\\\" "\n/" | grep -qixF "$(basename "$(echo $PCSF | tr "\\\\" /)")" || PCSF=
 for s in $(macro SOURCES) $(macro ${AU}_SOURCES) $PCSF; do
   [ "$IMPLIB" = 1 ] && continue
-  case $s in *.[Cc]|*.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]|*.[Aa][Ss][Mm]) ;; *) continue ;; esac
+  case $s in *.[Cc]|*.[Cc][Pp][Pp]|*.[Cc][Xx][Xx]|*.[Aa][Ss][Mm]) ;;
+  *.[Ss]) [ -n "$GAS" ] || { echo "   not assembled (the syntax of another assembler): $s"; continue; } ;; *) continue ;; esac
   [ -z "$ONLY" ] || case " $ONLY " in *" $(basename $(echo $s | tr "\\\\" /)) "*) ;; *) continue ;; esac
   f=$(inview $s)
   # (the file of that name whatever its case, as NT finds it)
@@ -1143,7 +1147,7 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   [ ! -f $IMG/$SB.map ] || perl /work/RASPI/tools/xpdefdeco.pl $IMG/$SB.map $DIR/$NAME.pp $DIR/cppnames.asm
   # (and on a 64-bit machine an export the list names by the decorated name of a 32-bit compiler, by the name the
   # image has for it: tools/xpdef64.pl. The class exports of framedyn.def, netui, danim)
-  [ "$A" != arm64 ] || perl /work/RASPI/tools/xpdef64.pl $IMG/$SB.map $DIR/$NAME.pp $DIR/*.obj || true
+  [ "$BITS" != 64 ] || perl /work/RASPI/tools/xpdef64.pl $IMG/$SB.map $DIR/$NAME.pp $DIR/*.obj || true
   # (what it includes found from its own directory: ..\\query.org of query.def)
   # (and from the include path of the component: rxovride.h of rdbss.src, in rdbss\inc)
   if grep -qE "^ *#|/[*]|^ *//" $DIR/$NAME.pp || case $DEFF in *.[Ss][Rr][Cc]) true ;; *) false ;; esac; then
@@ -1491,7 +1495,7 @@ if [ $TT = DYNLINK ]; then DRV=; SUB=$(macro SUBSYSTEM | tr -d " " | sed "s/[,$]
 # (@file,name: the base of name in the file, coffbase.txt)
 case $BASE in @*) cf=$(inview $(echo ${BASE#@} | cut -d, -f1))
   # (ARM64: the bases of the 64-bit table the tree has, that of AMD64, lib\amd64\coffbase.txt)
-  [ "${PIXP_ARCH:-arm}" = arm64 ] && [ -f "$(dirname $cf)/amd64/coffbase.txt" ] && cf=$(dirname $cf)/amd64/coffbase.txt
+  [ "$BITS" = 64 ] && [ -f "$(dirname $cf)/amd64/coffbase.txt" ] && cf=$(dirname $cf)/amd64/coffbase.txt
   BASE=$(tr -d "\r" < $cf | awk -v n=$(echo $BASE | cut -d, -f2) "tolower(\$1) == tolower(n) {print \$2; exit}") ;; esac
 # (its low 32 bits, of a base of fewer than eight digits too: DLLBASE=0x7A00000 of pdh.dll)
 # (ARM64: an image cannot be based below 4 GB. A base of the table that is above it is kept; one below it,

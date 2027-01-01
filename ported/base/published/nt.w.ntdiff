@@ -7,10 +7,16 @@
 +
 +#elif defined(_ARM64_)
 +#include "ntarm64.h"
++
++#elif defined(_RISCV64_)
++#include "ntriscv64.h"
 =1 69 39
 +#elif defined(_ARM_)
 +#include "nxarm.h"
 +
 +#elif defined(_ARM64_)
 +#include "nxarm64.h"
++
++#elif defined(_RISCV64_)
++#include "nxriscv64.h"
 =1 107 16

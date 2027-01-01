@@ -1,0 +1,47 @@
+#!/bin/bash
+# wrap.sh: the tools of LLVM under the names and with the options of Microsoft's (cl, link, lib, rc, cvtres), for
+# the platforms Microsoft has no compiler for. build/msvc.sh makes a link of each name to this file and puts them
+# first in the path, as it puts Microsoft's own there for ARM: the build scripts call "cl" and "link" and do not
+# know which they get. What is written here is only what the two sets do not have in common.
+#   RV: PIXP_TRIPLE, PIXP_CPUFLAGS, MACH from build/platforms/<platform>.conf; LLVM in /opt/clang
+t=$(basename "$0") L=/opt/clang/bin
+export LD_PRELOAD=/opt/clang/winpath.so
+a=() f=() next= pre=
+case $t in
+cl)
+    for x; do
+        if [ -n "$next" ]; then f+=("$next" "$x"); next=; continue; fi
+        case $x in
+        # (the name of a source is no option, though it begins with "/": it goes behind "--")
+        -Tc|/Tc|-Tp|/Tp) next=$x ;;
+        -EP|/EP|-E|/E|-P|/P) pre=1; a+=("$x") ;;
+        -Zc:forScope-|-Zc:tlsGuards-|-Zc:sizedDealloc-|-bigobj|-MP*) ;;          # as it is without, or nothing to it
+        /*) if [ -f "$x" ]; then f+=(-- "$x"); else a+=("$x"); fi ;;
+        *) a+=("$x") ;;
+        esac
+    done
+    [ -n "$pre" ] || a+=(-FI"$(dirname "$(readlink -f "$0")")/after.h")
+    # -fasynchronous-unwind-tables: every function is to be walked, not those with a handler alone. The rest of the
+    # first line is the language of Visual C++ 7, which the tree is written in. (The warnings are last, over the -W3
+    # and -WX of the tree: a function without a declaration is the one to see, as its result is cut to 32 bits)
+    exec $L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
+        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv \
+        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error "${f[@]}" ;;
+link)
+    case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac
+    for x; do case ${x,,} in [-/]machine:*) ;; *) a+=("$x") ;; esac; done
+    exec $L/lld-link -machine:$MACH "${a[@]}" ;;
+lib)
+    for x; do case ${x,,} in [-/]machine:*) ;; *) a+=("$x") ;; esac; done
+    exec $L/llvm-lib -machine:$MACH "${a[@]}" ;;
+dumpbin)
+    # (-symbols alone is asked for: a line each, "... UNDEF|SECTn ... External | NAME", as the scripts read it)
+    for x; do case $x in -*) ;; *) f+=("$x") ;; esac; done
+    $L/llvm-nm --no-sort --format=posix "${f[@]}" 2> /dev/null | awk 'NF >= 2 && $2 ~ /^[A-Zw]$/ { printf "000 00000000 %s notype External     | %s\n", ($2 == "U" || $2 == "w") ? "UNDEF" : "SECT1", $1 }' ;;
+rc)
+    for x; do case $x in /*) if [ -f "$x" ]; then f+=(-- "$x"); else a+=("$x"); fi ;; *) a+=("$x") ;; esac; done
+    exec $L/llvm-rc "${a[@]}" "${f[@]}" ;;
+cvtres) exec $L/llvm-cvtres "$@" ;;
+undname) exec $L/llvm-undname "$@" ;;
+*) echo "wrap.sh: no tool $t" >&2; exit 127 ;;
+esac

@@ -1,0 +1,60 @@
+diff --git a/clang/lib/Sema/SemaExpr.cpp b/clang/lib/Sema/SemaExpr.cpp
+index 0a8775eb1..597fd664c 100644
+--- a/clang/lib/Sema/SemaExpr.cpp
++++ b/clang/lib/Sema/SemaExpr.cpp
+@@ -16359,9 +16359,46 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
+   return ExprError(Diag(OpLoc, diag::err_unsupported_coopmat_scalar_operator));
+ }
+ 
++/// PiXP: Microsoft's compiler takes a cast of a variable for the variable, as an
++/// object of the type it is cast to, where it is assigned to or its address is
++/// taken: (ULONGLONG)Length.QuadPart = 0 (its warning C4213). The Windows
++/// sources are full of it. Done for scalar types of one size.
++static Expr *fixMSVCLValueCast(Sema &S, Expr *E) {
++  if (!S.getLangOpts().MSVCCompat || E->isTypeDependent())
++    return E;
++  auto *Cast = dyn_cast<CStyleCastExpr>(E->IgnoreParens());
++  if (!Cast || Cast->isGLValue())
++    return E;
++  Expr *Sub = Cast->getSubExpr()->IgnoreParens();
++  if (auto *Load = dyn_cast<ImplicitCastExpr>(Sub);
++      Load && Load->getCastKind() == CK_LValueToRValue)
++    Sub = fixMSVCLValueCast(S, Load->getSubExpr());
++  else
++    Sub = fixMSVCLValueCast(S, Sub);
++  QualType To = Cast->getType(), From = Sub->getType();
++  if (!Sub->isLValue() || Sub->refersToBitField() || !To->isScalarType() ||
++      !From->isScalarType() ||
++      S.Context.getTypeSize(To) != S.Context.getTypeSize(From))
++    return E;
++  // Written as *(T *)&x, built here so that x may be a register variable.
++  To = S.Context.getQualifiedType(To.getUnqualifiedType(), From.getQualifiers());
++  SourceLocation Loc = Cast->getLParenLoc();
++  FPOptionsOverride FPO = S.CurFPFeatureOverrides();
++  Expr *Address = UnaryOperator::Create(
++      S.Context, Sub, UO_AddrOf, S.Context.getPointerType(From), VK_PRValue,
++      OK_Ordinary, Loc, /*CanOverflow=*/false, FPO);
++  Address = ImplicitCastExpr::Create(S.Context, S.Context.getPointerType(To),
++                                     CK_BitCast, Address, /*BasePath=*/nullptr,
++                                     VK_PRValue, FPO);
++  return UnaryOperator::Create(S.Context, Address, UO_Deref, To, VK_LValue,
++                               OK_Ordinary, Loc, /*CanOverflow=*/false, FPO);
++}
++
+ ExprResult Sema::CreateBuiltinBinOp(SourceLocation OpLoc,
+                                     BinaryOperatorKind Opc, Expr *LHSExpr,
+                                     Expr *RHSExpr, bool ForFoldExpression) {
++  if (BinaryOperator::isAssignmentOp(Opc))
++    LHSExpr = fixMSVCLValueCast(*this, LHSExpr);
+   if (getLangOpts().CPlusPlus11 && isa<InitListExpr>(RHSExpr)) {
+     // The syntax only allows initializer lists on the RHS of assignment,
+     // so we don't need to worry about accepting invalid code for
+@@ -17081,6 +17118,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
+ ExprResult Sema::CreateBuiltinUnaryOp(SourceLocation OpLoc,
+                                       UnaryOperatorKind Opc, Expr *InputExpr,
+                                       bool IsAfterAmp) {
++  if (Opc == UO_AddrOf || UnaryOperator::isIncrementDecrementOp(Opc))
++    InputExpr = fixMSVCLValueCast(*this, InputExpr);
+   ExprResult Input = InputExpr;
+   ExprValueKind VK = VK_PRValue;
+   ExprObjectKind OK = OK_Ordinary;

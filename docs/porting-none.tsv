@@ -1,1 +1,4 @@
 # Files that name ARM64 and need nothing for the platform (tools/archgap.sh): platform, path, why. Tab separated.
+riscv64	kernel/ex/exinit.c	the trace of the Pi 5
+riscv64	kernel/ke/procinfo.c	the names of the ARM processors
+riscv64	kernel/ps/psdelete.c	the trace of the Pi 5

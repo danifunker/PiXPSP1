@@ -22,7 +22,9 @@
 +            if ( ExpRefreshTimeZoneInformation(&CmosTime) ) {
 =1 950 22
 +                        KeSetSystemTime(&NewTime,&CurrentTime,FALSE,NULL);
-=1 973 651
+=1 973 295
++    IN ULONG Phase
+=1 1269 355
 +
 +//
 +// NT 5.1: the time refresh lock, which serializes setting the system time

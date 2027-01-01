@@ -1,7 +1,7 @@
 #ntdiff nt/base/ntos/po/pidle.c
 #sha256 f5254966b845dc12f369e68ad370300f13ad80f72796fe73ad3fa8287daffbbb
 =1 1 1094
-+#if defined(NT_UP) || defined(_ARM_) || defined(_ARM64_)
++#if defined(NT_UP) || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +    // use legacy function
 +    //
 +    // (PiXP, 2026-12-15: on ARM with the multiprocessor kernel too. The x86

@@ -5,13 +5,13 @@
 # files that are patches in the repository (kernel/rtl/riscv64/*.ntdiff) must be there as files.
 #   tools/rv64/unwind/run.sh              both calling conventions, unoptimised and optimised
 #   tools/rv64/unwind/run.sh lp64d O2     one of them, with the test's output
-# Needs clang and lld-link for riscv64-pc-windows-msvc (RV64_CLANG, the directory of them; the default is the
-# build of docs/new-ports-plan.md) and qemu-system-riscv64 with its edk2-riscv-code.fd. Exit 0 when all passed.
+# Needs clang and lld-link for riscv64-pc-windows-msvc (RV64_CLANG, the directory of them; the default is that
+# of build/get-clang-nt.sh) and qemu-system-riscv64 with its edk2-riscv-code.fd. Exit 0 when all passed.
 set -uo pipefail
 H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=$(cd "$H/../../.." && pwd)
 [ -f "$R/build/local.conf" ] && . "$R/build/local.conf"
 PIXP_BUILD=${PIXP_BUILD:-$HOME/pixp-build}
-B=${RV64_CLANG:-$PIXP_BUILD/scratch/llvm-nt/b/bin}
+B=${RV64_CLANG:-$PIXP_BUILD/clang-nt/bin}
 FW=${RV64_FIRMWARE:-/usr/local/share/qemu}
 RTL=$R/kernel/rtl/riscv64
 one() {
