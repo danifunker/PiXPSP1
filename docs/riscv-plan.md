@@ -14,7 +14,7 @@ State words: **todo**, **source** (written, not built), **built**, **qemu** (sho
 
 ## Read first
 
-1. This file.
+1. This file, and [porting-guide.md](porting-guide.md): the files a port changes, in order, and the quirks found so far. Keep it up to date.
 2. `docs/review/batch3-build.md`, part B: what the build assumes about the processor, and its 14 ordered steps.
 3. `docs/review/batch1-kernel.md`, `batch1-hal-boot.md` and `batch4-usermode-base.md`, the portability part of each.
 4. `ARCH-CASES.md` (every place the architecture matters) and `ARM64.md` (the decisions this port inherits).

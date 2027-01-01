@@ -11,6 +11,8 @@ Order set by the user on 2026-12-31. This is long-term work: none of it is expec
 | 3 | MIPS | SGI Indy in an emulator, then Indigo R4K | below |
 | 4 | PowerPC | not chosen | below |
 
+What each port has to change, and the quirks found so far: [porting-guide.md](porting-guide.md).
+
 State words, as in the RISC-V plan: **todo**, **source** (written, not built), **built**, **emu** (shown in an emulator), **board** (shown by the user on real hardware).
 
 ## To resume: paste this
