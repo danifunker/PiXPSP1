@@ -51,6 +51,7 @@
     KeRaiseIrqlToDpcLevel
     KeRaiseIrqlToSynchLevel
     KeGetCurrentIrql
+    KeProcessorExtensions DATA
     KeFlushCurrentTb
     KeFlushIoBuffers
     KeIpiInterrupt

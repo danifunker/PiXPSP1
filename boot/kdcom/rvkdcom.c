@@ -13,7 +13,8 @@ Abstract:
     as its debug port table and maps. The registers of a 16550 in a RISC-V
     machine are bytes one after the other (QEMU's virt machine) or are four
     bytes apart and accessed as words (the DesignWare UART of most boards):
-    the width of a register in the table says which.
+    the access size in the table says which. (Not the width of a register beside
+    it: QEMU gives that as 32 bits for bytes.)
 
     The rate of the line depends on a clock that no table names. The firmware
     set it, and it is left as it is.
@@ -39,6 +40,13 @@ Environment:
 #define UART_MCR            4               // modem control
 #define UART_LSR            5               // line status
 
+//
+// The access size of an address in the tables of ACPI, which the structure of
+// this age names a reserved byte.
+//
+
+#define ACPI_ACCESS_WORD32  3
+
 #define FCR_ENABLE          0x01
 #define MCR_DTR_RTS         0x03
 #define LSR_DATA            0x01            // a byte was received
@@ -63,7 +71,7 @@ CpReadRegister (
     )
 {
     if ((HalpDebugPortTable != NULL) &&
-        (HalpDebugPortTable->BaseAddress.BitWidth == 32)) {
+        (HalpDebugPortTable->BaseAddress.Reserved == ACPI_ACCESS_WORD32)) {
 
         return *(volatile ULONG *)(Port->Address + Register * sizeof(ULONG)) & 0xFF;
     }
@@ -80,7 +88,7 @@ CpWriteRegister (
     )
 {
     if ((HalpDebugPortTable != NULL) &&
-        (HalpDebugPortTable->BaseAddress.BitWidth == 32)) {
+        (HalpDebugPortTable->BaseAddress.Reserved == ACPI_ACCESS_WORD32)) {
 
         *(volatile ULONG *)(Port->Address + Register * sizeof(ULONG)) = Value;
 

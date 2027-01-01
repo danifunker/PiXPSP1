@@ -170,8 +170,8 @@ The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables th
 | Step | Work | State |
 |---|---|---|
 | 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code | todo |
-| 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger | todo |
-| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. Both kernels link but for the names of the HAL (`ALLOW_UNRESOLVED=1 scripts/build/kernel.sh riscv64 mp all`). Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
+| 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger. `hal/halriscv64` passes its test with two processors (`tools/rv64/hal/run.sh`, under a minute). Not tested: DMA, the display, Plug and Play, and `kdcom`, which need the kernel. Not there: a driver for the clock of QEMU's machine, the profile interrupt, interrupt controllers other than the PLIC, machines without ACPI tables, devices that are not coherent (5.3). | done |
+| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. Both kernels link (`scripts/build/kernel.sh riscv64 mp all`). Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
 | 4.4 | `ntdll`, `smss`, text setup | todo |
 | 4.5 | All processors | todo |
 
@@ -218,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. Both kernels link but for the HAL (`hal/halriscv64`), which is next, with the EFI loader. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.
+The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. `hal/halriscv64` is written and passes its test. Both kernels, the HAL, `kdcom` and `bootvid` link with nothing missing. Next is the EFI loader (4.1), then the first start of the kernel. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.

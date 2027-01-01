@@ -268,6 +268,16 @@
 +#define UNCACHED_POLICY 2               // device
 +
 +//
++// What the processors can do that not every one can, as the HAL read it from
++// the firmware's tables (HalInitializeProcessor, before all else): page based
++// memory types.
++//
++
++#define KRISCV64_SVPBMT 0x1
++
++extern NTSYSAPI ULONG KeProcessorExtensions;
++
++//
 +// Define satp: the mode, the address space identifier and the frame of the
 +// top level page table.
 +//
@@ -971,6 +981,14 @@
 +#define MI_SYSTEM_RANGE_START (PVOID)(0xFFFFFFC000000000) // start of system space
 +#define MI_USER_PROBE_ADDRESS ((ULONG_PTR)(0x4000000000UI64 - 0x10000)) // starting address of guard page
 =1 2257 5
++// The map of all physical memory, 64GB from address zero on, in pages of a
++// gigabyte. The loader makes it. It is for memory: its pages are cached.
++//
++
++#define MM_DIRECT_MAP_BASE 0xFFFFFFE000000000UI64
++#define MM_DIRECT_MAP_SIZE 0x0000001000000000UI64
++
++//
 +// 128MB at the top of VA space are reserved for the HAL's use.
 +//
 +

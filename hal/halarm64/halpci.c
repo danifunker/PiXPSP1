@@ -77,7 +77,21 @@ static const HALP_PCI_MACHINE HalpPciMachines[] = {
     // to 6, which a device's pin reaches by its device number.
     //
 
+#if defined(_RISCV64_)
+
+    //
+    // The one of QEMU for RISC-V (hw\riscv\virt.c) has the same name and
+    // other addresses: sources 32 to 35 of the PLIC.
+    //
+
+    { "BOCHS ", 0x03000000, 0x10000, 0x40000000, 0x7fffffff, 32 }
+
+#else
+
     { "BOCHS ", 0x3eff0000, 0x10000, 0x10000000, 0x3efeffff, 32 + 3 }
+
+#endif
+
 };
 
 //

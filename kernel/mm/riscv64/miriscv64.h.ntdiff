@@ -87,11 +87,7 @@
 +// The direct map of memory (docs/riscv-paging.md): every frame below the
 +// limit has an address there, which needs no entry of the memory manager.
 +//
-+
-+#define MM_DIRECT_MAP_BASE 0xFFFFFFE000000000UI64
-+#define MM_DIRECT_MAP_SIZE 0x0000001000000000UI64
-+
-+//
+=1 243 3
 +// (The top level table under the name Itanium has for it, whose three levels
 +// the shared code knows; and the address of any page of memory, which is in
 +// the direct map here and not in what the loader mapped.)
@@ -159,6 +155,16 @@
 +#define MM_PTE_COPY_ON_WRITE_MASK 0x100
 +#define MM_PTE_LARGE_PAGE_MASK    0x200
 +#define MM_PTE_CACHE_DISABLE_MASK ((ULONG64)UNCACHED_POLICY << 61)
++
++//
++// The memory type of a page, for a processor that has them in its entries. To
++// one without (QEMU's default) the bits are reserved, and an entry that has
++// them set faults; the type is then that of the physical address alone.
++//
++
++#define MI_MEMORY_TYPE(_Policy) \
++    (((KeProcessorExtensions & KRISCV64_SVPBMT) != 0) ? (_Policy) : CACHED_POLICY)
++
 +#define MM_PTE_PROTOTYPE_MASK     0x40
 +#define MM_PTE_TRANSITION_MASK    0x80
 +
@@ -216,7 +222,7 @@
 =1 667 23
 +#define MI_GET_WORKING_SET_FROM_PTE(PTE)  0
 =1 691 29
-+            ((PTE).u.Hard.CachePolicy = WRITECOMBINED_POLICY)
++            ((PTE).u.Hard.CachePolicy = MI_MEMORY_TYPE (WRITECOMBINED_POLICY))
 =1 729 24
 +            KeSweepDcache (TRUE);                                           \
 =1 754 67
@@ -228,7 +234,7 @@
 =1 895 31
 +            ((PTE).u.Hard.CachePolicy = CACHED_POLICY)
 =1 930 36
-+            ((PTE).u.Hard.CachePolicy = UNCACHED_POLICY)
++            ((PTE).u.Hard.CachePolicy = MI_MEMORY_TYPE (UNCACHED_POLICY))
 =1 970 26
 +            ((PPTE)->u.Hard.CachePolicy != CACHED_POLICY)
 =1 997 409

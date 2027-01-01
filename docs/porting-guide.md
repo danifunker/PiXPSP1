@@ -67,8 +67,8 @@ Order of work. Each row can be built and tested before the next.
 | 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c`. With three levels: `forksup.c` and `specpool.c` as well | compiled, not run |
 | 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config}/<cpu>`; cases in the shared files there and in `init/init.c` | compiled |
 | 15a | The kernel's image: exports, base address, C run-time | `kernel/init/<cpu>def.src`, `build/make-xpkernel.sh`; `ported/base/crts/crtw32/{misc,string}/nt/<cpu>`, `misc/<cpu>`; both `setjmp.h` | both kernels link; only names of the HAL are missing |
-| 15b | Debugger transport and boot video driver | `boot/kdcom/<serial port>.c`, `boot/kdcom/sources`; cases in `boot/bootvid/armvid.c` | compiled; they link once there is a `hal.lib` |
-| 16 | HAL | `hal/hal<cpu>/` | |
+| 15b | Debugger transport and boot video driver | `boot/kdcom/<serial port>.c`, `boot/kdcom/sources`; cases in `boot/bootvid/armvid.c` | linked, not run. The port: see "access size" under riscv64 |
+| 16 | HAL | `hal/hal<cpu>/`; cases in `hal/halarm64/{halpci,halpnp}.c`; `build/platforms/<cpu>.conf` | linked; `tools/rv64/hal` passes |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
 | 18 | `ntdll`, `kernel32`, C run-time, RPC, COM | `ported/base/ntdll/<cpu>`, `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
 | 19 | `win32k` and GDI | `ported/windows/core/**/<cpu>` | |
@@ -78,6 +78,8 @@ Order of work. Each row can be built and tested before the next.
 **What a 64-bit port can take from ARM64 as it is:** `ps/arm64/psctxarm64.c` (if the exception frame is right below the trap frame and a system service saves both), `lpc/arm64/lpcmove.c`, `po/arm64/xsum.c`. `config/arm64/initarm64.c` needs a case for the processor's name and its loader block. The files of `ex/arm64` and `kd64/arm64` need new comments and register names and little else.
 
 **What the HAL owes the kernel (riscv64):** the cache sizes and `HartId` in the processor block, the `HartId` of each processor it starts, the interrupt sources turned on in `sie`, and its handler in `InterruptRoutine[IRQ_VECTOR]`, called with its own address and the trap frame.
+
+**What a UEFI and ACPI machine can take from the ARM64 HAL as it is:** DMA (`armdma.c`, `armmap.c`, `jxhwsup.c`), the display (`haldisp.c`), Plug and Play (`halpnp.c`), PCI (`halpci.c`, with a row for the machine), and the list of exports. `hal/halriscv64/rv*.c` are wrappers of a few lines that compile them (`shared.h`). The processor's own are the tables, the interrupts, the clock, the processors, the firmware calls and the caches: about 2,000 lines.
 
 Each library has a small `sources` file for the processor in every variant that is built (`up`, `mp`, `boot`, `user`): a missing one gives a library without its machine code, and no error. Assembler sources end in `.asm` for Microsoft's assembler and `.s` for clang (`ASM_SUFFIX` in `makefile.plt`).
 
@@ -113,6 +115,8 @@ Each library has a small `sources` file for the processor in every variant that 
 | A processor asleep in the idle loop | The ARM ports wake it with `sev`. Elsewhere it needs an interrupt: the idle code sets its bit in `PoSleepingSummary`, and the dispatcher sends one. |
 | `ex/alpha/splocks.c` defines locks that `hifreqlk` has too | A new port puts all of them in its `hifreqlk` and leaves `splocks.c` out |
 | A debug service moves on by the length of its breakpoint | `kdtrap.c` adds 4, so the breakpoint of a service has 4 bytes even where a shorter one exists |
+| There are two `stdarg.h`: `public/sdk/inc/crt` and the C run-time's own, `base/crts/crtw32/h` | Both need the processor's case. Without it the last `#else` guesses, everything compiles, and every `sprintf` of the kernel reads wrong arguments. |
+| The HAL links against `ntoskrnl.lib`, the kernel against `hal.lib` | After a new export of the kernel: link the kernel (`up`), then the HAL. The list of unresolved names must be empty. |
 | An x86 default is often the last `#else` | No error, wrong behaviour. See `ARCH-CASES.md`. |
 
 ### clang in place of Microsoft's compiler
@@ -129,6 +133,9 @@ Each library has a small `sources` file for the processor in every variant that 
 | A function used without a declaration is an error | Keep it so: in a 64-bit build it cuts pointers to 32 bits |
 | `LOCAL` in a macro of the assembler is not known | `.Lname\@` |
 | A source with an unknown suffix was left out of the library without a word | `make-xplib.sh` now says so |
+| `lld` leaves no spare record in the debug directory, and `pe2img -misc` needs one | `-cetcompat`, added to each link with `-debug` in `wrap.sh` |
+| `lld` words an undefined symbol in its own way | `make-xplib.sh` and `make-xpkernel.sh` know both |
+| The body of `make-xplib.sh` is in single quotes | No apostrophe in its comments |
 | `lld` rebuilds and sorts the function table itself | Nothing; `.pdata` can be written by hand |
 
 ### riscv64
@@ -160,6 +167,14 @@ Each library has a small `sources` file for the processor in every variant that 
 | Three levels, as IA64, but session space has no top level table of its own | IA64's `_MI_PAGING_LEVELS == 3` code in `procsup.c` serves; `session.c` has its own cases |
 | A breakpoint may have to fit in 2 bytes | The debugger writes `c.ebreak` |
 | Machine number 0x5064; XP has no processor architecture number for it | 16, the port's own (`ntexapi_h.w`) |
+| The memory type of a page (Svpbmt) is in bits that are reserved without the extension: a set bit faults | `KeProcessorExtensions`, which the HAL sets from the firmware's RHCT table before anything is mapped; `MI_MEMORY_TYPE` in `miriscv64.h`. QEMU's default processor has no Svpbmt. |
+| The PLIC ignores the completion of a source that is not enabled, and the source is then silent for good | Complete before disabling; enable, complete and disable when a service disabled its own source (`halint.c`) |
+| QEMU's PLIC looks for pending interrupts when a priority is written, not when a source is enabled | Enable first, then the priority |
+| A device's interrupt that IRQL puts off | Stays claimed; the processor interrupts itself when IRQL drops |
+| The register spacing of a 16550 in the SPCR table is in the access size, byte 3 of the address. QEMU gives a bit width of 32 for byte registers. | `kdcom` and `halacpi.c` test for an access size of 3 |
+| A processor is started without translation, and the kernel has no mapping at physical addresses | The instruction after the write of `satp` faults, and `stvec` holds the address to go on at (`halasm.s`) |
+| The firmware's run-time services run at physical addresses | An address space of their own for the time of a call (`halfw.c`) |
+| EDK2 for QEMU's `virt` has no clock behind its run-time clock service | The date starts at a fixed one in 2024 |
 | The firmware's console turns interrupts on | A test that must not have them writes to the serial port itself |
 | QEMU accepts more than the board: four-level tables, missing flushes | `-cpu rv64,sv48=off,sv57=off,svadu=off`; flushes can only be proved on hardware |
 
@@ -173,6 +188,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Row 16: `hal/halriscv64`, two cases in `hal/halarm64`, `tools/rv64/hal`. Both kernels, the HAL, `kdcom` and `bootvid` link with nothing missing. The HAL's test found the missing case in the run-time's `stdarg.h`. `KeProcessorExtensions` in the kernel, for the memory types. `kdcom` tests the access size now. |
 | 2027-01-01 | riscv64 | Row 15a: `init/riscv64def.src`, `rtl/riscv64/interlck.s`, `crtw32/misc/riscv64`, `make-xpkernel.sh`, `kernel.sh riscv64`. Row 15b: `boot/kdcom/rvkdcom.c` (16550), `boot/bootvid`. Both kernels link but for the HAL. `tools/rv64/rtl` tests the interlocked functions. The long jump has not run. |
 | 2027-01-01 | riscv64 | Row 14: `kernel/mm/riscv64`, cases in 15 shared files of `kernel/mm`. Compiles, not run. The trap test ran for the first time and found two bugs: `FIELD_ADDRESS` with the same register twice overwrote the base, and the unwinder named the frame of a trap from user mode by the user's stack pointer, so that the handler of the system service dispatcher was never called (`rtl/riscv64/vunwind.c`). ARM64's unwinder does the latter too, by reading; not tested there. |
 | 2027-01-01 | riscv64 | Rows 13 and 15: the rest of `kernel/ke/riscv64` (context switch, IRQL, callouts, TB flushes, interprocessor interrupts, start), `kernel/{ex,kd64,ps,lpc,po,config}/riscv64`; cases in `ke/procinfo.c` and `config/arm64/initarm64.c`; `tools/rv64/trap`. All of the kernel but `mm` compiles. Not run yet. |

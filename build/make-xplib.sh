@@ -145,7 +145,7 @@ if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkd
     k_own=$( (cd "$T" && for d in "ported/$COMP" ${pd:+"$pd"}; do
                  [ -d "$d" ] && find "$d" -type f ! -path "*/obj/*" -print0
                  u=$(dirname "$d"); deep=
-                 case $(basename "$d" | tr A-Z a-z) in up|mp|daytona|daytonam|boot|boot_dbg|user|userlib|kernel|dll|lib|exe|nt|winnt|wks|srv|km|um|ntos|w32|win32|cairo|chicago) deep=1 ;; esac
+                 case $(basename "$d" | tr A-Z a-z) in up|mp|daytona|daytonam|boot|boot_dbg|user|userlib|kernel|dll|lib|exe|nt|winnt|wks|srv|km|um|ntos|w32|win32|cairo|chicago|halriscv64) deep=1 ;; esac
                  if [ -d "$u" ]; then if [ -n "$deep" ]; then find "$u" -type f ! -path "*/obj/*" -print0; else find "$u" -maxdepth 1 -type f -print0; fi; fi
                  u=$(dirname "$u"); [ -d "$u" ] && find "$u" -maxdepth 1 -type f -print0
              done | sort -zu | csum) )
@@ -1508,6 +1508,8 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
   *) BASE64=0x140000000 ;;
   esac
 fi
+# (RISC-V: the linker takes any base, and the one the table has is the one)
+RVBASE=; [ "${PIXP_ARCH:-arm}" = riscv64 ] && case $BASE in 0[xX]*) RVBASE=$BASE ;; esac
 case $BASE in 0[xX]*) BASE=$(printf "0x%08X" $(( BASE & 0xFFFFFFFF ))) ;; [0-9]*) BASE=$(printf "0x%08X" $(( 0x${BASE: -8} ))) ;; *) BASE=0x10000 ;; esac
 # (ARM64, user32.dll: based so that the low half of every address in it is above 2 GB, 1E9E00000. The x86
 # user32.dll of WOW64 tells the client procedures the kernel knows, which are those of this DLL, by the low
@@ -1515,6 +1517,7 @@ case $BASE in 0[xX]*) BASE=$(printf "0x%08X" $(( BASE & 0xFFFFFFFF ))) ;; [0-9]*
 # to 4 GB: no procedure of an x86 program can be taken for one of them.)
 [ "${PIXP_ARCH:-arm}" = arm64 ] && [ "$(echo $NAME | tr A-Z a-z)" = user32 ] && [ $TT = DYNLINK ] && BASE64=0x1E9E00000
 [ "${PIXP_ARCH:-arm}" = arm64 ] && BASE=$BASE64
+[ -z "$RVBASE" ] || BASE=$RVBASE
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # (an image of the Windows subsystem: RaiseException of kernel32 before that of the helper library of the
 # kernel, libcntpr.lib, whose floating point object defines its own: the first definition, no error)
@@ -1562,7 +1565,7 @@ INCM=; case $TT:$ENTRY in DYNLINK:-entry:_DllMainCRTStartup*) INCM=-include:DllM
 CRTL=$(for l in $LIBS; do b=$(basename -- $l | tr A-Z a-z); case $b in msvcrt.lib|msvcrtxp.lib) cp $l $DIR/again_$b && echo $DIR/again_$b ;; esac; done | tr "\n" " ")
 # (what the image defines itself and the link takes of the C run-time DLL instead, tools/xpownfirst.pl:
 # found after the first link, and the image linked once more with its own first)
-# (the C run-time of the kernel for an image: libcntpr.lib; on ARM64, which has none yet, the libraries
+# (the C run-time of the kernel for an image: libcntpr.lib; on ARM64 and RISC-V, which have none, the libraries
 # it is made of but the floating point one, as build/make-xpkernel.sh links them)
 KCRT=/work/RASPI/obj/libcntpr.lib
 # (x86, the x86 side of WOW64: the libcntpr.lib the tree itself makes, base\crts\libw32\lib\nt)
@@ -1572,12 +1575,12 @@ if [ "$A" = i386 ]; then
   XSO=; for n in "" 2 3 4 5 6; do ntas $DIR/x86sup$n.obj /work/RASPI/build/x86sup$n.asm && XSO="$XSO $DIR/x86sup$n.obj"; done
   X86SUP=; lib -nologo -out:$DIR/x86sup.lib $XSO > /dev/null 2>&1 && X86SUP=$DIR/x86sup.lib
 fi
-if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+case ${PIXP_ARCH:-arm} in arm64|riscv64)
   KCRT=
   for l in string convert hack helper misc startup stdio; do
     [ -f /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib ] && KCRT="$KCRT /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib"
-  done
-fi
+  done ;;
+esac
 # (a DLL whose .def numbers not all of its names, ntdll, kernel32, shlwapi: they keep the numbers they have in the
 # DLL of the XP SP1 CD, whatever is added, tools/xpdeford.pl. Without it the linker numbers them by the alphabet.
 # In the image alone: what links the library of a .def with a number imports the number, and the DLLs of XP
@@ -1681,7 +1684,9 @@ fi
 cp $DIR/link.err $IMG/$SB.link.err
 # (and the .def the image was linked with, for a look at what was left out)
 [ -f $DIR/$NAME.def ] && cp $DIR/$NAME.def $IMG/$SB.linked.def
-grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$SB.unresolved
+# (the second pattern: as the linker of LLVM says it, build/toolchains/clang)
+{ grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/"
+  sed -nE "s/^lld-link: (error|warning): (<root>: )?undefined symbol: (__declspec\(dllimport\) )?/\2/p" $DIR/link.err; } | sort -u > $IMG/$SB.unresolved
 if [ "$ALLOW_UNRESOLVED" = 1 ] || [ $st -ne 0 ]; then
   [ -s $IMG/$SB.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/$SB.unresolved)"
   grep -E "LNK1[0-9]+|LNK2005" $DIR/link.err | grep -v LNK1120 | head -10

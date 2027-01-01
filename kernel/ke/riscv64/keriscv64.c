@@ -28,6 +28,12 @@ Environment:
 VOID KiTrapEntry (VOID);
 
 //
+// What the processors can do (riscv64.h), which the HAL tells.
+//
+
+ULONG KeProcessorExtensions;
+
+//
 // The lines of the caches, until the HAL tells others (the processor itself
 // does not say): what every processor the port runs on has.
 //

@@ -1,0 +1,29 @@
+TARGETNAME=hal
+TARGETPATH=obj
+TARGETTYPE=HAL
+
+# one HAL for the uniprocessor and the multiprocessor kernel (as the other ports have it)
+NT_UP=0
+
+INCLUDES=.;$(INCLUDES);..\inc;$(DDK_INC_PATH);$(HALKIT_INC_PATH);$(WDM_INC_PATH)
+
+DLLDEF=..\halarm64\hal.src
+
+SOURCES=
+
+# (shared.h: the sources that start with "rv" are those of the ARM64 HAL, compiled for this processor)
+RISCV64_SOURCES=halacpi.c   \
+                halasm.s    \
+                halclock.c  \
+                halfw.c     \
+                halint.c    \
+                halmisc.c   \
+                halmp.c     \
+                rvdisp.c    \
+                rvdma.c     \
+                rvdmaold.c  \
+                rvmap.c     \
+                rvpci.c     \
+                rvpnp.c
+
+HALBASE=0xFFFFFFF000700000

@@ -30,7 +30,10 @@ cl)
         "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error "${f[@]}" ;;
 link)
     case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac
-    for x; do case ${x,,} in [-/]machine:*) ;; *) a+=("$x") ;; esac; done
+    # (-cetcompat says nothing to these processors. It makes a second record in the debug directory, of a type no
+    # tool of 2001 knows: tools/pe2img puts the record the NT build has there in its place, as it does with the
+    # ones Microsoft's linker leaves)
+    for x; do case ${x,,} in [-/]machine:*) ;; [-/]debug|[-/]debug:full) a+=("$x" -cetcompat) ;; *) a+=("$x") ;; esac; done
     exec $L/lld-link -machine:$MACH "${a[@]}" ;;
 lib)
     for x; do case ${x,,} in [-/]machine:*) ;; *) a+=("$x") ;; esac; done

@@ -202,7 +202,11 @@ Routine Description:
         //
 
         static WCHAR RaspiHardwareId[] = L"raspi_arm64_mp\0";
+#if defined(_RISCV64_)
+        static WCHAR UefiHardwareId[] = L"riscv64_uefi_mp\0";
+#else
         static WCHAR UefiHardwareId[] = L"arm64_uefi_mp\0";
+#endif
         PWCHAR HardwareId = HalpRaspberryPi ? RaspiHardwareId : UefiHardwareId;
         ULONG HardwareIdSize = HalpRaspberryPi ? sizeof(RaspiHardwareId) : sizeof(UefiHardwareId);
         UNICODE_STRING KeyName;

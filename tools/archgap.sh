@@ -21,6 +21,8 @@ git grep --untracked -lIi "$new" -- "${paths[@]:-.}" "${skip[@]}" | sort > "$T/n
 git ls-files -co --exclude-standard | sort > "$T/all"
 awk -F'\t' -v p="$new" '$1 == p { print $2 }' docs/porting-none.tsv 2> /dev/null | sort > "$T/none"
 while IFS= read -r f; do
+    # (a file of the new one itself that only speaks of the reference)
+    [[ ${f,,} != *"$new"* ]] || continue
     if [[ ${f,,} == *"$ref"* ]]; then
         # (a file of the machine: there when its directory, or a file of its name, has the new name)
         n=$(sed "s/$ref/$new/g" <<< "$f"); d=$(dirname "$n")
