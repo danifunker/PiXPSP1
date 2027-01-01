@@ -18,6 +18,7 @@ firmware, HAL and board drivers it began from.
 - Ethernet, and Wi-Fi set up in `config.txt`
 - Sound, USB keyboards, mice, hubs and storage, the SD card at full speed
 - Remote Desktop, file sharing, Internet Explorer 6
+- PiXP Firewall, on from the first start: [what it does and how to switch it off](#pixp-firewall)
 - OpenGL (Mesa) and Direct3D 8
 - x86 programs: Office 2003 installs and runs
 - Raspberry Pi 5: NVMe drives (install onto one, start from one, copy the card to one), fan control
@@ -215,10 +216,42 @@ qemu-system-aarch64 -M raspi3b -cpu cortex-a53,aarch64=off -m 1G \
 - **Troubleshooting.** `fw_log=1` in `config.txt` writes the firmware's start-up messages to `FWLOG.TXT`
   on the card. Other switches (`sd_mode`, `usb_trace`, `debug_wifi`) are described in the file.
 
+## PiXP Firewall
+
+Windows XP SP1 has a firewall that is off unless you switch it on for one connection at a time. PiXP
+replaces it with its own firewall, made to work like the Windows Firewall of Service Pack 2. It is
+not Microsoft's, which is why it has its own name.
+
+- **It is on after Setup**, for every network connection. Programs on the Pi reach the network as
+  before. Other computers cannot reach the Pi unless you allow it.
+- **What this blocks until you allow it:** shared folders and printers, Remote Desktop, and any
+  program on the Pi that waits for connections, such as a game server or an FTP server.
+- **Allowing something:** open **PiXP Firewall** in Control Panel and tick it on the Exceptions tab
+  (File and Printer Sharing, Remote Desktop), or add a program or a port there. Each exception can be
+  limited to your own network or to a list of addresses.
+- **Two things allow themselves:** sharing a folder ticks File and Printer Sharing (for your own
+  network only), and allowing Remote Desktop on the Remote tab of System Properties ticks Remote
+  Desktop. Switching Remote Desktop on another way, such as in the registry, does not.
+- **When a program starts to wait for connections** and is not in the list, a window asks whether to
+  keep blocking it or unblock it. Only an administrator can unblock.
+- **Switching it off:** Control Panel, PiXP Firewall, **Off**. This needs an administrator. From a
+  command prompt or a script, the same switch is this registry value, which the firewall follows at
+  once (`0` is off, `1` is on):
+
+  ```
+  reg add HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile /v EnableFirewall /t REG_DWORD /d 0 /f
+  ```
+
+- **For programs:** the firewall has the programming interface of Service Pack 2 (`HNetCfg.FwMgr`,
+  `INetFwMgr`), so an installer that adds itself to the Windows Firewall exceptions does so here too.
+
+Not included: group policy settings, the security log, and a setting per connection. They are listed
+in [`GAPS.md`](GAPS.md).
+
 ## Known issues
 
-- **Raspberry Pi 5 screen size.** The Pi 5 runs at the one size its boot firmware picks for the monitor,
-  usually 1920x1080. The `config.txt` size has no effect there and Display Properties offers no other.
+- **Raspberry Pi 5 screen size.** Set it with `framebuffer_width` and `framebuffer_height` in
+  `config.txt`, as the file describes. Display Properties offers no other size on a Pi 5.
 - **Not tested:** USB network adapters and phone USB tethering (Remote NDIS).
 - [`MISSING-COMPONENTS.md`](MISSING-COMPONENTS.md) lists what XP has that a card does not.
 

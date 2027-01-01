@@ -1,0 +1,25 @@
+#ntdiff nt/shell/osshell/lmui/ntshrui/shrinfo.cxx
+#sha256 0aefc2e8a5759a70e74a00e99fe139427b07eabac13c95bdb921627f9835072d
+#crlf
+=1 1 149
++
++        //
++        // PiXP Firewall: a folder of this computer is shared; the firewall
++        // is told to let file and printer sharing in (from the local
++        // subnet), as SP2 does when a folder is shared (hnetcfg.dll,
++        // IcfOpenFileSharingPorts)
++        //
++        if ( NERR_Success == ret && NULL == pszMachine )
++        {
++            HMODULE hFw = LoadLibraryW(L"hnetcfg.dll");
++            if (hFw != NULL)
++            {
++                typedef DWORD (WINAPI *PFW_OPEN)(void);
++                PFW_OPEN pOpen = (PFW_OPEN)GetProcAddress(hFw, "IcfOpenFileSharingPorts");
++                if (pOpen != NULL)
++                {
++                    pOpen();
++                }
++                FreeLibrary(hFw);
+=1 109 3 4
+=1 151 745

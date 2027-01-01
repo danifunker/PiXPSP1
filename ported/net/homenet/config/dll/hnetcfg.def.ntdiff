@@ -7,3 +7,5 @@
 +    IcfOpenDynamicFwPort
 +    IcfOpenDynamicFwPortWithoutSocket
 +    IcfCloseDynamicFwPort
++    IcfOpenFileSharingPorts
++    PixpFwEnableService

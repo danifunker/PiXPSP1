@@ -676,35 +676,67 @@ STDMETHODIMP CFwOpenPorts::get__NewEnum(IUnknown** newEnum)
 // CFwService: what its ports have in common. It is on when all of them are; it has the scope of the first;
 // it is "customized" when they differ.
 
-HRESULT CFwService::Load()
+// What the ports of a service have in common, and all of them set alike.
+static void FwServiceLoad(const FW_STORE& s, NET_FW_SERVICE_TYPE type, BOOL& enabled, CComBSTR& scope, BOOL& customized)
 {
     BOOL first = TRUE;
-    m_Enabled = TRUE; m_Customized = FALSE;
-    m_Scope = m_Type == NET_FW_SERVICE_FILE_AND_PRINT ? L"LocalSubNet" : L"*";
+    enabled = TRUE; customized = FALSE;
+    scope = type == NET_FW_SERVICE_FILE_AND_PRINT ? L"LocalSubNet" : L"*";
     for (int i = 0; i < g_cFwServicePorts; i++) {
-        if (g_FwServicePorts[i].Service != m_Type) continue;
+        if (g_FwServicePorts[i].Service != type) continue;
         FW_PORT p; BOOL on = FALSE;
-        if (SUCCEEDED(FwPortRead(m_Store, g_FwServicePorts[i].Port, g_FwServicePorts[i].Protocol, p))) on = p.Enabled;
-        else p.Scope = m_Scope;
-        if (first) { m_Enabled = on; m_Scope = p.Scope; first = FALSE; }
-        else if (on != m_Enabled || lstrcmpiW(p.Scope, m_Scope) != 0) { m_Customized = TRUE; if (!on) m_Enabled = FALSE; }
+        if (SUCCEEDED(FwPortRead(s, g_FwServicePorts[i].Port, g_FwServicePorts[i].Protocol, p))) on = p.Enabled;
+        else p.Scope = scope;
+        if (first) { enabled = on; scope = p.Scope; first = FALSE; }
+        else if (on != enabled || lstrcmpiW(p.Scope, scope) != 0) { customized = TRUE; if (!on) enabled = FALSE; }
     }
+}
+
+static HRESULT FwServiceSave(const FW_STORE& s, NET_FW_SERVICE_TYPE type, BOOL enabled, LPCWSTR scope)
+{
+    HRESULT hr = S_OK;
+    for (int i = 0; i < g_cFwServicePorts && SUCCEEDED(hr); i++) {
+        if (g_FwServicePorts[i].Service != type) continue;
+        FW_PORT p; WCHAR name[40];
+        p.Port = g_FwServicePorts[i].Port; p.Protocol = g_FwServicePorts[i].Protocol;
+        p.Scope = scope; p.Enabled = enabled;
+        wnsprintfW(name, ARRAYSIZE(name), L"@xpsp2res.dll,-%d", 22000 + (g_FwServicePorts[i].NameId - IDS_FW_NAME_BASE));
+        p.Name = name;
+        hr = FwPortWrite(s, p);
+    }
+    return hr;
+}
+
+HRESULT CFwService::Load()
+{
+    FwServiceLoad(m_Store, m_Type, m_Enabled, m_Scope, m_Customized);
     return S_OK;
 }
 
 HRESULT CFwService::Save()
 {
-    HRESULT hr = S_OK;
-    for (int i = 0; i < g_cFwServicePorts && SUCCEEDED(hr); i++) {
-        if (g_FwServicePorts[i].Service != m_Type) continue;
-        FW_PORT p; WCHAR name[40];
-        p.Port = g_FwServicePorts[i].Port; p.Protocol = g_FwServicePorts[i].Protocol;
-        p.Scope = m_Scope; p.Enabled = m_Enabled;
-        wnsprintfW(name, ARRAYSIZE(name), L"@xpsp2res.dll,-%d", 22000 + (g_FwServicePorts[i].NameId - IDS_FW_NAME_BASE));
-        p.Name = name;
-        hr = FwPortWrite(m_Store, p);
-    }
-    return hr;
+    return FwServiceSave(m_Store, m_Type, m_Enabled, m_Scope);
+}
+
+// For the parts of the system that switch something on which the firewall would then keep out, as SP2's do:
+// sharing a folder lets file and printer sharing in, allowing Remote Desktop lets Remote Desktop in. In the
+// profile in use, with the scope the service has (file sharing starts with the local subnet). A service that
+// is let in already is left as it is. Win32 error codes.
+extern "C" DWORD WINAPI PixpFwEnableService(ULONG Service, BOOL Enable)
+{
+    FW_STORE s; BOOL enabled, customized; CComBSTR scope;
+    if (Service >= NET_FW_SERVICE_NONE) return ERROR_INVALID_PARAMETER;
+    lstrcpyW(s.Root, FW_POLICY_ROOT); s.Type = FwCurrentProfile();
+    FwServiceLoad(s, (NET_FW_SERVICE_TYPE)Service, enabled, scope, customized);
+    if ((enabled != FALSE) == (Enable != FALSE) && !customized) return NO_ERROR;
+    HRESULT hr = FwServiceSave(s, (NET_FW_SERVICE_TYPE)Service, Enable != FALSE, scope);
+    return SUCCEEDED(hr) ? NO_ERROR : (HRESULT_FACILITY(hr) == FACILITY_WIN32 ? HRESULT_CODE(hr) : ERROR_GEN_FAILURE);
+}
+
+// (the name SP3's hnetcfg.dll has for it; it takes nothing)
+extern "C" DWORD WINAPI IcfOpenFileSharingPorts(void)
+{
+    return PixpFwEnableService(NET_FW_SERVICE_FILE_AND_PRINT, TRUE);
 }
 
 STDMETHODIMP CFwService::get_Name(BSTR* name)

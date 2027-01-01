@@ -80,6 +80,16 @@ again for it. The dates are those of the last finding.
 - **TLS 1.1 and 1.2, and elliptic curve certificates.** Many HTTPS sites refuse a connection. A GPL library was
   declined for this (2026-12-19).
 - **IKE** for IPsec: the service runs and permit and block filters work, but nothing is negotiated.
+- **PiXP Firewall** (the port's own firewall in the shape of SP2's; `ported/net/rras/ip/nathlp/natsvc/fwpolicy.cpp`):
+  - group policy (`SOFTWARE\Policies\Microsoft\WindowsFirewall`) is not read;
+  - no switch per connection: on is on for every LAN connection;
+  - remote administration opens TCP 135 and 445 only, not the ports RPC servers pick;
+  - the security log of SP2 (`pfirewall.log` settings of the policy) is not written;
+  - `netsh firewall` is missing;
+  - of the private `Icf*` exports of SP3's `hnetcfg.dll` only the five the Winsock provider needs are there, with
+    arguments of the port's own;
+  - a socket handed to another process keeps its opening only while the process that called `listen` has it open;
+  - tested in QEMU on the 32-bit port only. Not run: ARM64, x86 programs on ARM64, a board.
 - **Disk Management** (the Logical Disk Manager). `diskpart` is ReactOS's; PiXP Disk Management is the port's own.
 - WordPad's text converters, page transitions of Internet Explorer (`dxtrans`, `dxtmsft`), echo
   cancellation and the kernel DLS synthesizer, the shader assembler of D3DX 8.

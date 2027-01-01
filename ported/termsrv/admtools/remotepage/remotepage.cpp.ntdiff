@@ -1,0 +1,25 @@
+#ntdiff nt/termsrv/admtools/remotepage/remotepage.cpp
+#sha256 70f0a84a6a790e73d882d9a8a8d920cbf349a7cbb6bf4b0e10f5c3702afa4bf4
+#crlf
+=1 1 862
++
++                    //
++                    // PiXP Firewall: connections to Remote Desktop were just
++                    // allowed; the firewall is told to let them in, as the
++                    // page of SP2 does (hnetcfg.dll, PixpFwEnableService;
++                    // 2 is NET_FW_SERVICE_REMOTE_DESKTOP)
++                    //
++                    if (SUCCEEDED(hr) && dwDisable == 0)
++                    {
++                        HMODULE hFw = LoadLibrary(TEXT("hnetcfg.dll"));
++                        if (hFw != NULL)
++                        {
++                            typedef DWORD (WINAPI *PFW_ENABLE)(ULONG, BOOL);
++                            PFW_ENABLE pEnable = (PFW_ENABLE)GetProcAddress(hFw, "PixpFwEnableService");
++                            if (pEnable != NULL)
++                            {
++                                pEnable(2, TRUE);
++                            }
++                            FreeLibrary(hFw);
+=1 612 3 12
+=1 864 2212
