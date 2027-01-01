@@ -1867,3 +1867,4 @@ ported/termsrv/common/inc/tarray.h
 /ported/termsrv/admtools/remotepage/remotepage.cpp
 /ported/shell/osshell/lmui/ntshrui/shrinfo.cxx
 /ported/net/homenet/fwcfg/makefile
+/ported/shell/shell32/selfreg.inx

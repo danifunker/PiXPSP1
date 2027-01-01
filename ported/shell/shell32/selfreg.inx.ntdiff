@@ -1,0 +1,7 @@
+#ntdiff nt/shell/shell32/selfreg.inx
+#sha256 b90bcd90f24877fbf491d3f81e128a33a7b57f3bb58233a2226d23eb0d73e77d
+#crlf
+=1 1 819
++; PiXP: the PiXP Firewall, with the network connections
++HKLM,"%SMWCV%\Control Panel\Extended Properties\%SCID_CONTROLPANELCATEGORY%","%11%\firewall.cpl",%REGDW%,0x00000003
+=1 820 2657
