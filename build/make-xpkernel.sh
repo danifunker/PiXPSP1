@@ -30,8 +30,13 @@ NAME=ntoskrnl; [ $VAR = mp ] && NAME=ntkrnlmp
 # KSEG0. Its C run-time is the libraries libcntpr.lib is made of but the floating point one,
 # base/crts/fpw32/tran/nt, which is not ported to ARM64 yet.)
 A=${PIXP_ARCH:-arm}; MACH=arm; DEFSRC=armdef.src; BASE=0x80400000; CRT=/work/RASPI/obj/libcntpr.lib
-if [ $A = arm64 ]; then
-  MACH=arm64; DEFSRC=arm64def.src; BASE=0xFFFFF80000800000; CRT=
+if [ $A != arm ]; then
+  CRT=
+  case $A in
+    arm64) MACH=arm64; DEFSRC=arm64def.src; BASE=0xFFFFF80000800000 ;;
+    riscv64) MACH=riscv64; DEFSRC=riscv64def.src; BASE=0xFFFFFFF000800000 ;;
+    *) echo ">> no kernel for $A: its exports and base are to be named in make-xpkernel.sh"; exit 1 ;;
+  esac
   for l in string convert hack helper misc startup stdio; do
     [ -f /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib ] || { echo ">> no $l.lib: build/make-xplib.sh base/crts/crtw32/$l/nt"; exit 1; }
     CRT="$CRT /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib"
@@ -73,6 +78,8 @@ IMPS=
 for i in hal kdcom bootvid; do [ -f /work/RASPI/obj/xp/lib/$i.lib ] && IMPS="$IMPS /work/RASPI/obj/xp/lib/$i.lib"; done
 
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
+# (lld, the linker of clang, stops after 20 errors)
+LLD=; [ "${TOOLCHAIN:-}" != clang ] || LLD=-errorlimit:0
 # the C run-time functions the components import (compiled with _DLL, as XP compiles them) that
 # ntoskrnl.src does not export: included from libcntpr.lib, the imports bind to them in the image
 CRTINC=; for s in _memicmp _wtoi _wtol iswdigit iswxdigit strtol wcstol; do CRTINC="$CRTINC -include:$s"; done
@@ -90,7 +97,7 @@ bash /work/RASPI/tools/host.sh mc -h $RES -r $RES $V/base/ntos/nls/bugcodes.mc >
 echo ">> linking $NAME.exe ($VAR)"
 link -nologo -machine:$MACH -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:$BASE -nodefaultlib -version:5.01 -osversion:5.01 \
      -merge:PAGECONST=.rdata -merge:INITCONST=.rdata -merge:INITDATA=INIT -merge:PAGELKCONST=.rdata -merge:PAGEVRFY_CONST=.rdata \
-     -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE $CRTINC \
+     -debug -pdb:$OUT/$NAME.pdb -map:$OUT/$NAME.map -def:$DIR/$NAME.def -implib:$OUT/$NAME.lib -out:$OUT/$NAME.exe $FORCE $LLD $CRTINC \
      $LIBS $CRT $IMPS $DIR/$NAME.res > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $OUT/$NAME.link.err
@@ -99,15 +106,17 @@ if [ "$ALLOW_UNRESOLVED" = 1 ]; then
   # (the exports of the .def first, then the image linked without them: the import library
   # is made first, and an export missing stops the link there)
   link -nologo -machine:$MACH -release -opt:ref,noicf -driver -subsystem:native -entry:KiSystemStartup -base:$BASE -nodefaultlib \
-       -out:$DIR/nodef.exe -force:unresolved $LIBS $CRT $IMPS > $DIR/nodef.err 2>&1
+       -out:$DIR/nodef.exe -force:unresolved $LLD $LIBS $CRT $IMPS > $DIR/nodef.err 2>&1
   cat $DIR/link.err $DIR/nodef.err > $OUT/$NAME.link.err
   { grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1 (export)/"
     grep -E "LNK2001|LNK2019" $DIR/nodef.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/"; } | sort | uniq -c | sort -k2 > $OUT/$NAME.unresolved
+  # (lld names a symbol once, with the objects below it)
+  [ -z "$LLD" ] || cat $DIR/link.err $DIR/nodef.err | sed -nE "s/^lld-link: (error|warning): (<root>: )?undefined symbol: (__declspec\(dllimport\) )?/\2/p" | sort -u > $OUT/$NAME.unresolved
   echo "   $(wc -l < $OUT/$NAME.unresolved) symbols unresolved (obj/xp/kernel/$VAR/$NAME.unresolved)"
-  grep -E "LNK2005|LNK1169|LNK2011|fatal" $DIR/link.err | head -20
+  grep -E "LNK2005|LNK1169|LNK2011|fatal|lld-link: error" $DIR/link.err | grep -v "undefined symbol" | head -20
   exit 0
 fi
-[ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/kernel/$VAR/$NAME.link.err)"; grep -E "error|unresolved" $DIR/link.err | head -40; exit 1; }
+[ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/kernel/$VAR/$NAME.link.err)"; grep -E "error|unresolved|undefined" $DIR/link.err | head -40; exit 1; }
 ntver $OUT/$NAME.exe 5.01 > /dev/null
 # (the resources stay after initialization, as the POST_BUILD_CMD of init\up\sources.cmn has it, "link -edit
 # -section:.rsrc,!d": the linker marks the .rsrc of a -driver image discardable, the kernel frees every

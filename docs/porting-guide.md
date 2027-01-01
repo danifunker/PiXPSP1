@@ -65,7 +65,8 @@ Order of work. Each row can be built and tested before the next.
 | 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | done; its test passes |
 | 13a | Test of 13, linked with the kernel's own libraries, before the kernel starts | `tools/rv64/trap` | passes |
 | 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c`. With three levels: `forksup.c` and `specpool.c` as well | compiled, not run |
-| 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | compiled; `init` (the exports) to do |
+| 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config}/<cpu>`; cases in the shared files there and in `init/init.c` | compiled |
+| 15a | The kernel's image: exports, base address, C run-time | `kernel/init/<cpu>def.src`, `build/make-xpkernel.sh`; `ported/base/crts/crtw32/{misc,string}/nt/<cpu>`, `misc/<cpu>`; both `setjmp.h` | links; only names of the HAL, `kdcom` and `bootvid` are missing |
 | 16 | HAL | `hal/hal<cpu>/` | |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
 | 18 | `ntdll`, `kernel32`, C run-time, RPC, COM | `ported/base/ntdll/<cpu>`, `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
@@ -137,6 +138,9 @@ Each library has a small `sources` file for the processor in every variant that 
 | `__chkstk` is called with its return address in `t0`; `ra` is still the caller's | `T0_LEAF_ENTRY` in `kxriscv64.h`, and an unwind code of the port's own |
 | Instructions are 2 or 4 bytes, and unwind data counts them | Prologue macros force the size (`WIDE`) |
 | The control address of a call is the return address less 2 | Not 4, as on ARM64 |
+| Clang makes every C variable declared without a value a definition of its own; XP's headers declare the same one in many files | `-fcommon` in `build/toolchains/clang/wrap.sh` |
+| Clang does not inline a function into a `__try`; it makes a copy, which collides with an exported function of the same name | `static` on the inline one (`KeGetCurrentIrql` in `riscv64.h`) |
+| The jump buffer is known in three places | `setjmp.h`, `misc/riscv64/jmpbuf.h` and `RTL_JUMP_BUFFER` in `rtl/riscv64/restore.c` must agree |
 | `__fastfail` is not supported by the compiler | An `ebreak` with a marker instruction after it |
 | The accessed and dirty bits are set by software | In the fault handler, as MM does on ARM64 |
 | Flushing one address does not cover changed directories; no flush reaches other processors | [riscv-paging.md](riscv-paging.md), "Translation buffer" |
@@ -168,6 +172,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Row 15a: `init/riscv64def.src`, `rtl/riscv64/interlck.s`, `crtw32/misc/riscv64`, `make-xpkernel.sh`, `kernel.sh riscv64`. The multiprocessor kernel links but for the HAL, `kdcom` and `bootvid`. `tools/rv64/rtl` tests the interlocked functions. The long jump has not run. |
 | 2027-01-01 | riscv64 | Row 14: `kernel/mm/riscv64`, cases in 15 shared files of `kernel/mm`. Compiles, not run. The trap test ran for the first time and found two bugs: `FIELD_ADDRESS` with the same register twice overwrote the base, and the unwinder named the frame of a trap from user mode by the user's stack pointer, so that the handler of the system service dispatcher was never called (`rtl/riscv64/vunwind.c`). ARM64's unwinder does the latter too, by reading; not tested there. |
 | 2027-01-01 | riscv64 | Rows 13 and 15: the rest of `kernel/ke/riscv64` (context switch, IRQL, callouts, TB flushes, interprocessor interrupts, start), `kernel/{ex,kd64,ps,lpc,po,config}/riscv64`; cases in `ke/procinfo.c` and `config/arm64/initarm64.c`; `tools/rv64/trap`. All of the kernel but `mm` compiles. Not run yet. |
 | 2027-01-01 | riscv64 | `kernel/ke/riscv64/trap.s`: traps, system services, interrupts. Service number in `t0`. Not run yet. |

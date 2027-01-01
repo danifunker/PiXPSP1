@@ -22,10 +22,11 @@ cl)
     done
     [ -n "$pre" ] || a+=(-FI"$(dirname "$(readlink -f "$0")")/after.h")
     # -fasynchronous-unwind-tables: every function is to be walked, not those with a handler alone. The rest of the
-    # first line is the language of Visual C++ 7, which the tree is written in. (The warnings are last, over the -W3
+    # first line is the language of Visual C++ 7, which the tree is written in. -fcommon: a variable of C declared in
+    # several sources without a value is one variable, as the kernel's headers count on. (The warnings are last, over the -W3
     # and -WX of the tree: a function without a declaration is the one to see, as its result is cut to 32 bits)
     exec $L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
-        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv \
+        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon \
         "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error "${f[@]}" ;;
 link)
     case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac

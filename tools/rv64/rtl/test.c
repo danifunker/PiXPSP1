@@ -84,12 +84,44 @@ static ENTRY Entry[ENTRIES];
 static volatile ULONG64 Started, Finished, Wrong, Empty;
 static UCHAR Stack[4][8192];
 
+//
+// The interlocked operations, called as functions: under their own names the compiler has them inline.
+//
+
+int IExchange(volatile int *, int) __asm__("_InterlockedExchange"); long long IExchange64(volatile long long *, long long) __asm__("_InterlockedExchange64");
+int IExchangeAdd(volatile int *, int) __asm__("_InterlockedExchangeAdd"); long long IExchangeAdd64(volatile long long *, long long) __asm__("_InterlockedExchangeAdd64");
+int IAnd(volatile int *, int) __asm__("_InterlockedAnd"); long long IAnd64(volatile long long *, long long) __asm__("_InterlockedAnd64");
+int IOr(volatile int *, int) __asm__("_InterlockedOr"); long long IOr64(volatile long long *, long long) __asm__("_InterlockedOr64");
+int IXor(volatile int *, int) __asm__("_InterlockedXor"); long long IXor64(volatile long long *, long long) __asm__("_InterlockedXor64");
+int IInc(volatile int *) __asm__("_InterlockedIncrement"), IDec(volatile int *) __asm__("_InterlockedDecrement");
+long long IInc64(volatile long long *) __asm__("_InterlockedIncrement64"), IDec64(volatile long long *) __asm__("_InterlockedDecrement64");
+int ICas(volatile int *, int, int) __asm__("_InterlockedCompareExchange"); long long ICas64(volatile long long *, long long, long long) __asm__("_InterlockedCompareExchange64");
+void *IXp(void *volatile *, void *) __asm__("_InterlockedExchangePointer"), *ICasp(void *volatile *, void *, void *) __asm__("_InterlockedCompareExchangePointer");
+unsigned short ExQueryDepthSList(SLIST *);
+static volatile int Sum, Flip; static volatile long long Sum64, Cas64;
+
+static void Interlocked(void)
+{
+    static volatile int v[3] = { 0x11111111, 0, 0x22222222 }; static volatile long long w; static void *volatile p; int x, ok; long long y;
+#define T32(Start, Call, Result, After) (v[1] = (Start), x = (Call), x == (int)(Result) && v[1] == (int)(After) && v[0] == 0x11111111 && v[2] == 0x22222222)
+#define T64(Start, Call, Result, After) (w = (Start), y = (Call), y == (long long)(Result) && w == (long long)(After))
+    ok = T32(0x80000001, IExchange(v + 1, 7), 0x80000001, 7) && T32(-5, IExchangeAdd(v + 1, 3), -5, -2) && T32(0xff0f, IAnd(v + 1, 0xf0ff), 0xff0f, 0xf00f) && T32(0x80000000, IOr(v + 1, 1), 0x80000000, 0x80000001) && T32(-1, IXor(v + 1, 0xff), -1, ~0xff);
+    ok = ok && T32(0x7fffffff, IInc(v + 1), 0x80000000, 0x80000000) && T32(0, IDec(v + 1), -1, -1) && T32(0x80000002, ICas(v + 1, 9, 0x80000002), 0x80000002, 9) && T32(-3, ICas(v + 1, 9, 3), -3, -3);
+    Check(ok, "the interlocked operations, 32 bits");
+    ok = T64(1ll << 63, IExchange64(&w, 7), 1ll << 63, 7) && T64(0xffffffff, IExchangeAdd64(&w, 1), 0xffffffff, 1ll << 32) && T64(-1, IAnd64(&w, 0xf0), -1, 0xf0) && T64(1, IOr64(&w, 1ll << 40), 1, (1ll << 40) | 1) && T64(3, IXor64(&w, 1), 3, 2);
+    ok = ok && T64(0xffffffff, IInc64(&w), 1ll << 32, 1ll << 32) && T64(0, IDec64(&w), -1, -1) && T64(1ll << 40, ICas64(&w, 9, 1ll << 40), 1ll << 40, 9) && T64(1ll << 40, ICas64(&w, 9, 0), 1ll << 40, 1ll << 40);
+    Check(ok, "64 bits");
+    p = (void *)&w; Check(IXp(&p, (void *)v) == (void *)&w && ICasp(&p, 0, (void *)&w) == (void *)v && p == (void *)v && ICasp(&p, 0, (void *)v) == (void *)v && p == 0, "pointers");
+}
+
 void Turns(ULONG64 Me)
 {
     ULONG i, k; ENTRY *e, *f;
     _InterlockedIncrement64((volatile long long *)&Started);
     for (i = 0; i < 2000000 && Started < 4; i++) __asm__ volatile ("nop");
     for (i = 0; i < TURNS; i++) {
+        IExchangeAdd(&Sum, 3); IDec(&Sum); IInc64(&Sum64); IXor(&Flip, 1 << Me);
+        { long long c = Cas64, n; while ((n = ICas64(&Cas64, c + 1, c)) != c) c = n; }
         e = ExpInterlockedPopEntrySList(&List);
         if (!e) { _InterlockedIncrement64((volatile long long *)&Empty); continue; }
         if (_InterlockedExchange64((volatile long long *)&e->Owner, Me + 1)) _InterlockedIncrement64((volatile long long *)&Wrong);
@@ -124,7 +156,7 @@ static void Lists(void)
     // (an address of kernel mode: only the header is used)
     List.Header = (0xffffffd612345670ull << 21) | 1; Check((ULONG64)FirstEntrySList(&List) == 0xffffffd612345670ull, "an address of the system half");
     List.Header = 0x1ffffff; List.Header &= ~0xffffull; for (i = 0; i < ENTRIES; i++) ExpInterlockedPushEntrySList(&List, &Entry[i]);
-    Check((List.Header & 0xffff) == ENTRIES && ((List.Header >> 16) & 0x1ff) == (0x1ff + ENTRIES) % 512, "the sequence number wraps");
+    Check(ExQueryDepthSList(&List) == ENTRIES && ((List.Header >> 16) & 0x1ff) == (0x1ff + ENTRIES) % 512, "the sequence number wraps");
     for (Hart = 0; Hart < 4 && Running < 3; Hart++) {
         Argument[Running][0] = (ULONG64)Stack[Running] + 8192; Argument[Running][1] = Running + 1;
         if (Sbi(0x48534d, 0, Hart, (ULONG64)Second, (ULONG64)Argument[Running]) == 0) Running++;       // (the one that runs says no)
@@ -134,11 +166,12 @@ static void Lists(void)
     for (n = 0; (e = ExpInterlockedPopEntrySList(&List)) != 0 && n < 100; n++) ;
     PutNumber((Running + 1) * TURNS); Put(" turns, "); PutNumber(Empty); Put(" on an empty list, entries afterwards: "); PutNumber(n); Put("\n");
     Check(Finished == Running + 1 && Wrong == 0 && n == ENTRIES, "four processors on one list");
+    Check(Sum == 2 * 4 * TURNS && Sum64 == 4 * TURNS && Cas64 == 4 * TURNS && Flip == 0, "four processors on the same counters");
 }
 
 ULONG64 EfiMain(void *Image, void *System)
 {
     __asm__ volatile ("csrci sstatus, 2");
-    Put("RV64RTL: start\n"); Memory(); Lists();
+    Put("RV64RTL: start\n"); Memory(); Interlocked(); Lists();
     Put(Failures ? "RV64RTL: FAILED\n" : "RV64RTL: PASSED\n"); for (;;) __asm__ volatile ("wfi");
 }

@@ -1,0 +1,91 @@
+    ExAcquireFastMutex
+    ExReleaseFastMutex
+    ExTryToAcquireFastMutex
+    ExRiscv64InterlockedIncrementLong
+    ExRiscv64InterlockedDecrementLong
+    ExRiscv64InterlockedExchangeUlong
+    ExpInterlockedFlushSList
+    ExInterlockedFlushSList = ExpInterlockedFlushSList
+    ExpInterlockedPopEntrySList
+    ExpInterlockedPushEntrySList
+    InterlockedIncrement = _InterlockedIncrement
+    InterlockedDecrement = _InterlockedDecrement
+    InterlockedExchange = _InterlockedExchange
+    InterlockedCompareExchange = _InterlockedCompareExchange
+    InterlockedExchangeAdd = _InterlockedExchangeAdd
+    _InterlockedIncrement
+    _InterlockedDecrement
+    _InterlockedExchange
+    _InterlockedExchangeAdd
+    _InterlockedCompareExchange
+    _InterlockedAnd
+    _InterlockedOr
+    _InterlockedXor
+    _InterlockedIncrement64
+    _InterlockedDecrement64
+    _InterlockedExchange64
+    _InterlockedExchangeAdd64
+    _InterlockedCompareExchange64
+    _InterlockedAnd64
+    _InterlockedOr64
+    _InterlockedXor64
+    _InterlockedExchangePointer
+    _InterlockedCompareExchangePointer
+    InterlockedPopEntrySList = ExpInterlockedPopEntrySList
+    InterlockedPushEntrySList = ExpInterlockedPushEntrySList
+    InterlockedPushListSList
+    KeAcquireSpinLock
+    KeAcquireSpinLockRaiseToDpc
+    KeReleaseSpinLock
+    KeAcquireQueuedSpinLock
+    KeAcquireQueuedSpinLockRaiseToSynch
+    KeReleaseQueuedSpinLock
+    KeTryToAcquireQueuedSpinLock
+    KeTryToAcquireQueuedSpinLockRaiseToSynch
+    KeAcquireInStackQueuedSpinLock
+    KeAcquireInStackQueuedSpinLockRaiseToSynch
+    KeReleaseInStackQueuedSpinLock
+    KeRaiseIrql
+    KfRaiseIrql
+    KeLowerIrql
+    KeRaiseIrqlToDpcLevel
+    KeRaiseIrqlToSynchLevel
+    KeGetCurrentIrql
+    KeFlushCurrentTb
+    KeFlushIoBuffers
+    KeIpiInterrupt
+    KiIpiGenericCall
+    KiRequestSoftwareInterrupt
+    KeSaveFloatingPointState
+    KeRestoreFloatingPointState
+    MmLockPagableImageSection=MmLockPagableDataSection
+    __C_specific_handler
+    _local_unwind
+    RtlCaptureContext
+    RtlRestoreContext
+    RtlLookupFunctionEntry
+    RtlVirtualUnwind
+    RtlUnwindEx
+    memcmp
+    memcpy
+    memmove
+    memset
+    strcat
+    strcmp
+    strcpy
+    strlen
+    __chkstk
+    InitializeSListHead
+    ExQueryDepthSList
+    MmHighestUserAddress CONSTANT       // data - use pointer for access
+    MmSystemRangeStart CONSTANT         // data - use pointer for access
+    MmUserProbeAddress CONSTANT         // data - use pointer for access
+    RtlCopyMemory
+    RtlPcToFileHeader
+    RtlPrefetchMemoryNonTemporal
+    KeTestSpinLock
+    KeTryToAcquireSpinLockAtDpcLevel
+    KeAcquireSpinLockRaiseToSynch
+    KiDeliverApc
+    KiDispatchInterrupt
+    KiUnexpectedInterrupt

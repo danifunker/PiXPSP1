@@ -549,11 +549,15 @@
 +} KPRCB, *PKPRCB, *RESTRICTED_POINTER PRKPRCB;      // ntddk nthal ntosp
 =1 2538 4
 +// Get current IRQL: one load through tp, so that it is the IRQL of the
-+// processor that runs the thread at that moment.
++// processor that runs the thread at that moment. (Static: the compiler does
++// not inline a function into a __try, and the copy it makes there must not
++// meet the function the kernel exports, ke\riscv64\irql.s.)
 +//
 =1 2614 3
 +#if defined(_M_RISCV64) && !defined(RC_INVOKED) && !defined(MIDL_PASS)
-=1 2729 7
++
++static
+=1 2730 6
 +{
 +    unsigned __int64 Value;
 +

@@ -159,7 +159,7 @@ Each phase ends with something shown, and the next one does not start before it.
 | 3.3 | Machine number and relocations in `pe2img`, `pever.pl`, `peinfo.py`, `xpcardcmp.pl` and the image loader | todo |
 | 3.4 | A rig, `tools/rv64`: QEMU `virt`, Sv39 only, PLIC, EDK2 | todo |
 | 3.5 | Small test programs in the rig: `__try` and unwinding (`tools/rv64/unwind`) | qemu |
-| 3.6 | The same for barriers and atomics | todo |
+| 3.6 | The same for barriers and atomics: `tools/rv64/rtl`, four processors. Missing fences only show on a board. | qemu |
 
 The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables that the RV2 does not. Its RAM has no hole at 2–4 GB, so it cannot show the DMA faults of the 8 GB board.
 
@@ -171,7 +171,7 @@ The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables th
 |---|---|---|
 | 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code | todo |
 | 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger | todo |
-| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. All of it but `init` compiles; no kernel is linked yet. Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
+| 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. The multiprocessor kernel links but for the names of the HAL, `kdcom` and `bootvid` (`ALLOW_UNRESOLVED=1 scripts/build/kernel.sh riscv64 mp all`). Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
 | 4.4 | `ntdll`, `smss`, text setup | todo |
 | 4.5 | All processors | todo |
 
@@ -218,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. Next: the exports (`kernel/init/riscv64def.src`) and a linked kernel. Then step 3.6 and the remaining build-system steps of phase 1. Step 5.1 can be done at any time.
+The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. The kernel links but for the HAL, `kdcom` and `bootvid`: those are next, with the EFI loader. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.

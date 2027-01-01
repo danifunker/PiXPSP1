@@ -1,0 +1,8 @@
+#
+# The set jump and the long jump of RISC-V 64. The C handler and the local unwind are in the run-time library of
+# the system (rtl\riscv64).
+#
+
+RISCV64_SOURCES=..\riscv64\longjmp.s  \
+                ..\riscv64\setjmp.s   \
+                ..\riscv64\setjmpex.s

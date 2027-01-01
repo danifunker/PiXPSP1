@@ -13,6 +13,7 @@ RISCV64_SOURCES=..\byteswap.c           \
               ..\riscv64\context.c      \
               ..\riscv64\debugstb.s   \
               ..\riscv64\exdsptch.c     \
+              ..\riscv64\interlck.s   \
               ..\riscv64\localuw.c      \
               ..\lookup.c             \
               ..\riscv64\movemem.s    \

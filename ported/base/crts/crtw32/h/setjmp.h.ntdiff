@@ -23,4 +23,25 @@
 +    unsigned long Fpcr;
 +    unsigned long Fpsr;
 +    double D[8];
++} _JUMP_BUFFER;
++
++#elif defined(_M_RISCV64)
++
++/*
++ * RISC-V 64: the frame of the set jump (zero for one that is not unwound to),
++ * the registers a function preserves, and the floating point control
++ * (RTL_JUMP_BUFFER of rtl\riscv64\restore.c, misc\riscv64\jmpbuf.h).
+=1 152 3
++#define setjmp  _setjmpex
++#endif
++
++#define _JBLEN  28
++#define _JBTYPE unsigned __int64
+=1 488 3
++    unsigned __int64 Ra;
++    unsigned __int64 Sp;
++    unsigned __int64 Fp;
++    unsigned __int64 Saved1To11[11];   /* s1 - s11 */
++    double SavedF[12];                 /* fs0 - fs11 */
++    unsigned __int64 Fcsr;
 =1 513 32
