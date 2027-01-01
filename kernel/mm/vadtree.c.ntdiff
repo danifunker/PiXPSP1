@@ -1,7 +1,27 @@
 #ntdiff nt/base/ntos/mm/vadtree.c
 #sha256 837d1ea525cc576176607f43b35377900662d61708d4ae32b9f527e237f66843
 #crlf
-=1 1 579
+=1 1 555
++    PMMADDRESS_NODE Hint;
+=1 556 4
++    //
++    // PiXP: the hint is read once. A page fault holds only the working set
++    // lock here, and MmDeleteTeb, at the end of every thread, moves the hint
++    // holding only the address space lock: changed between the test and the
++    // return, the fault got the VAD of the TEB for an address of an image,
++    // and a page of zeros in place of the page of the file (winlogon ended at
++    // a logon, STOP c000021a, 2027-01-01). One read is enough: a VAD is only
++    // removed with both locks held.
++    //
++
++    Hint = (PMMADDRESS_NODE) *(PVOID volatile *)&CurrentProcess->VadHint;
++
++    if (Hint == NULL) {
+=1 561 4
++    if ((Vpn >= Hint->StartingVpn) && (Vpn <= Hint->EndingVpn)) {
++
++        return (PMMVAD)Hint;
+=1 569 11
 +#if defined(_ARM64_)
 +
 +//
