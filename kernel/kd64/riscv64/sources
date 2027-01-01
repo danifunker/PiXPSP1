@@ -1,0 +1,9 @@
+!IF 0
+
+The RISC-V 64 sources of the kernel debugger (kd64\arm64\sources).
+
+!ENDIF
+
+RISCV64_SOURCES=..\riscv64\kdtrap.c \
+                ..\riscv64\kdcpuapi.c \
+                ..\ia64\kdcmsup.c

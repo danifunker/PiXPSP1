@@ -1,0 +1,61 @@
+#ntdiff nt/base/ntos/kd64/ia64/kdtrap.c
+#sha256 56a96a9fdfe51bf7b59c6b4bf113644fb093bddd692df1424cfb5b4e079e17cb
+=1 1 14
++    RISC-V 64: KD64\IA64\KDTRAP.C, the arguments of a debug service in a0-a3
++    and its code in t0 (rtl\riscv64\debugstb.s). The ebreak of a service is
++    always the instruction of four bytes, past which the PC is advanced;
++    only a plain breakpoint may be the one of two bytes, and the debugger
++    itself steps over that.
+=1 14 10
+=1 28 47
++    ULONG64 OldPc;
++
+=1 82 24
++            // Arguments (rtl\riscv64\debugstb.s):
++            //
++            //   A0 - Supplies a pointer to an output string buffer.
++            //   A1 - Supplies the length of the output string buffer.
++            //   A2 - Supplies the Id of the calling component.
++            //   A3 - Supplies the output filter level.
+=1 114 9
++            ContextRecord->Pc += 4;
+=1 126 5
++            ContextRecord->A0 = KdpPrint((ULONG)ContextRecord->A2,
++                                            (ULONG)ContextRecord->A3,
++                                            (PCHAR)ContextRecord->A0,
++                                            (USHORT)ContextRecord->A1,
+=1 135 10
++            //   A0 - Supplies a pointer to an output string buffer.
++            //   A1 - Supplies the length of the output string buffer..
++            //   A2 - supplies a pointer to an input string buffer.
++            //   A3 - Supplies the length of the input string bufffer.
+=1 149 9
++            ContextRecord->Pc += 4;
++
++
++            ContextRecord->A0 = KdpPrompt((PCHAR)ContextRecord->A0,
++                                             (USHORT)ContextRecord->A1,
++                                             (PCHAR)ContextRecord->A2,
++                                             (USHORT)ContextRecord->A3,
+=1 167 11
++            //    A0 - Supplies a pointer to an output string descriptor.
++            //    A1 - Supplies a the base address of the image.
+=1 180 10
++            OldPc = ContextRecord->Pc;
++            KdpSymbol((PSTRING)ContextRecord->A0,
++                      (PKD_SYMBOLS_INFO)ContextRecord->A1,
+=1 194 11
++            if (ContextRecord->Pc == OldPc) {
++            	ContextRecord->Pc += 4;
+=1 210 5
++            OldPc = ContextRecord->Pc;
++            KdpCommandString((PSTRING)ContextRecord->A0,
++                             (PSTRING)ContextRecord->A1,
+=1 219 10
++            if (ContextRecord->Pc == OldPc) {
++            	ContextRecord->Pc += 4;
+=1 234 15
++            ContextRecord->Pc += 4;
+=1 252 212
++        ContextRecord->Pc += 4;
+=1 467 8

@@ -1,0 +1,92 @@
+#ntdiff private/ntos/ke/mips/initkr.c private/ntos/ke/alpha/initkr.c
+#sha256 ede797664fe7e61a383b347e1abdc7b0560a661924cb7dda05e15f34f544f1a4
+#sha256 29e2e8fa430b4c739cf10aab78474ea85fb2b4ee64b84e41c13499b7a8369891
+=1 1 14
++    RISC-V 64 port of KE/MIPS/INITKR.C.
+=1 14 9
+=2 29 4
+=1 40 18
++    routine, and then return to the system startup routine.
+=1 61 28
++    ULONG_PTR DirectoryTableBase[2];
+=1 89 8
++    HalInitializeProcessor(Number, LoaderBlock);
+=1 98 32
++
++    //
++    // The node of the processor: the one node of a system that is not a
++    // NUMA one (KiNode0), which has every processor (a thread takes its
++    // affinity of the node of its ideal processor).
++    //
++
++    if (KeNodeBlock[0] == NULL) {
++        KeNodeBlock[0] = &KiNode0;
++    }
++
++    Prcb->ParentNode = KeNodeBlock[0];
++    KeNodeBlock[0]->ProcessorMask |= Prcb->SetMember;
++    Prcb->PcrPage = (ULONG)LoaderBlock->u.RiscV64.PcrPage;
+=1 131 37
++    // RISC-V does not number its implementations: what a processor can do is
++    // told by the firmware, as a list of extensions. The level is that of the
++    // instruction set all of this is compiled for (RV64GC).
++    //
++
++    KeProcessorArchitecture = PROCESSOR_ARCHITECTURE_RISCV64;
++    KeProcessorLevel = 1;
++    KeProcessorRevision = 0;
++    KeFeatureBits = 0;
+=1 180 13
++    PCR->StackLimit = (PVOID)((ULONG_PTR)IdleStack - KERNEL_STACK_SIZE);
+=1 194 14
++        // Initialize the address of the interrupt dispatch routine.
+=1 209 6
++        // and flush the caches so the code is actually in memory and
++        // no stale instructions are cached for it.
+=1 217 3
++            KxUnexpectedInterrupt.DispatchCode[Index] =
++                        KiInterruptTemplate[Index];
+=1 221 8
++        KeSweepCurrentIcache();
+=1 241 4
++            (PKINTERRUPT_ROUTINE)(ULONG_PTR)(&KxUnexpectedInterrupt.DispatchCode);
+=1 246 58
++    // Initialize the processor's power state (its idle function, which the
++    // idle loop calls), as NT 5's Alpha does.
++    //
++
++    PoInitializePrcb(Prcb);
++
++    //
++    // Initialize the per processor lock queue entries of the queued spin
++    // locks of the system.
++    //
++
++    KiInitQueuedSpinLocks(Prcb, Number);
+=1 302 12
++        //
++        // (RISC-V 64: there is no ARC restart block; the other processors are
++        // started through the firmware's own interface, when there are
++        // any.)
++        //
++
++        Prcb->RestartBlock = NULL;
+=1 315 5
++        if (KdInitSystem(0, LoaderBlock) == FALSE) {
+=1 321 25
++        //
++        // (RISC-V 64: the directory table base of the system process is the top
++        // level page table the loader built, which the processor is on.)
++        //
++
++        DirectoryTableBase[0] = KiRiscv64DirectoryTableBase();
++        DirectoryTableBase[1] = 0;
+=1 346 3
++                            DirectoryTableBase,
+=1 350 18
++    KeInitializeThread(Thread, (PVOID)((ULONG_PTR)IdleStack - PAGE_SIZE),
+=1 369 5
++    Thread->StackLimit = (PVOID)((ULONG_PTR)IdleStack - KERNEL_STACK_SIZE);
+=1 375 11
+=1 387 1 -4
+=1 389 75

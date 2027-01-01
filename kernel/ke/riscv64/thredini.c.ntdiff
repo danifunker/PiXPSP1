@@ -1,0 +1,53 @@
+#ntdiff private/ntos/ke/mips/thredini.c private/ntos/ke/alpha/thredini.c
+#sha256 95adb9e0ba375a4ff4997f4f426c1e1c5509645956d188dc64ffcad9b4428f8e
+#sha256 a41b89a9ff6903923bacf36d86025f9c250f1a1fc0f9d73f6cdf968c31487a6e
+=1 1 10
++    This module implements the machine dependent function to set the initial
++    context and data alignment handling mode for a thread object.
++
++    RISC-V 64 port of KE/MIPS/THREDINI.C.
+=1 13 9
+=1 24 16
++
++
+=1 41 39
++        if the thread is a user thread and will execute in user mode.
+=1 82 8
+=1 91 2
++    ULONG_PTR InitialStack;
+=1 94 7
++    InitialStack = (ULONG_PTR)Thread->InitialStack;
+=1 102 1
++        TrFrame = (PKTRAP_FRAME)(InitialStack - KTRAP_FRAME_LENGTH);
++        ExFrame = (PKEXCEPTION_FRAME)((ULONG_PTR)TrFrame -
++                  sizeof(KEXCEPTION_FRAME));
++        CxFrame = (PKEXCEPTION_FRAME)((ULONG_PTR)ExFrame -
++                  sizeof(KEXCEPTION_FRAME));
+=2 124 14
+=1 121 11
++        ExFrame->Ra = 0;
++
++    } else {
++        TrFrame = NULL;
++        CxFrame = (PKEXCEPTION_FRAME)(InitialStack -
++                  sizeof(KEXCEPTION_FRAME));
+=1 137 10
++    // The thread starts in supervisor mode with interrupts enabled, as a
++    // thread that switched in KiSwapThread resumes, at DISPATCH_LEVEL until
++    // KiThreadStartup lowers IRQL to APC_LEVEL.
++    //
++
++    CxFrame->Ra = (ULONG64)KiThreadStartup;
++    CxFrame->SwapReturn = 0;
++    CxFrame->Fp = 0;
++    CxFrame->S1 = (ULONG64)ContextRecord;
++    CxFrame->S2 = (ULONG64)StartContext;
++    CxFrame->S3 = (ULONG64)StartRoutine;
++    CxFrame->S4 = (ULONG64)SystemRoutine;
++    CxFrame->S5 = 0;
++    CxFrame->Fcsr = 0;
++    CxFrame->Sstatus = 0;
+=2 198 5
+=1 161 3
++
+=2 207 121

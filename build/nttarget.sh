@@ -482,7 +482,7 @@ SDK_INC_PATH=\$(BASEDIR)\public\sdk\inc
 CRT_INC_PATH=\$(BASEDIR)\public\sdk\inc\crt
 TARGET_CPP=cl
 TARGET_BRACES=-B
-ASM_SUFFIX=asm
+ASM_SUFFIX=$([ $A = riscv64 ] && echo s || echo asm)
 ASM_INCLUDE_SUFFIX=h
 C_PREPROCESSOR=cl -EP \$(C_DEFINES)
 386=0

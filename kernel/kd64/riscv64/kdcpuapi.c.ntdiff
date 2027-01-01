@@ -1,0 +1,76 @@
+#ntdiff nt/base/ntos/kd64/ia64/kdcpuapi.c
+#sha256 7237a85dcfe1993c38615e264ae26ea14ef51e51c2530689cccd6693f95dbbf8
+=1 1 12
++    RISC-V 64: KD64\IA64\KDCPUAPI.C. Control space is that of AMD64 (the PCR,
++    PRCB, current thread and the special registers: the supervisor's control
++    registers in the processor state); there is no I/O space, no model
++    specific register and no single step.
+=1 12 14
++//
++// The special registers of a processor: the supervisor's control registers
++// of its processor state, after its context.
++//
++
++#define RISCV64_DEBUG_CONTROL_SPACE_PCR        0
++#define RISCV64_DEBUG_CONTROL_SPACE_PRCB       1
++#define RISCV64_DEBUG_CONTROL_SPACE_KSPECIAL   2
++#define RISCV64_DEBUG_CONTROL_SPACE_THREAD     3
++
++#define RISCV64_SPECIAL_REGISTERS_LENGTH \
++    (sizeof(KSPECIAL_REGISTERS))
+=1 36 91
++    UNREFERENCED_PARAMETER (ManipulateState);
++    UNREFERENCED_PARAMETER (ContextRecord);
++
++    //
++    // No CPU specific work necessary: RISC-V has no single step outside its
++    // debug architecture, and the debugger steps by breakpoints.
++    //
+=1 172 55
++    case RISCV64_DEBUG_CONTROL_SPACE_PCR:
++
++        Pointer = (PKPCR)(KSEG0_BASE | (KiProcessorBlock[Processor]->PcrPage << PAGE_SHIFT));
+=1 230 8
++    case RISCV64_DEBUG_CONTROL_SPACE_PRCB:
+=1 239 11
++    case RISCV64_DEBUG_CONTROL_SPACE_THREAD:
+=1 251 6
++    case RISCV64_DEBUG_CONTROL_SPACE_KSPECIAL:
+=1 258 2
++        Length = RISCV64_SPECIAL_REGISTERS_LENGTH;
+=1 261 58
++    case RISCV64_DEBUG_CONTROL_SPACE_KSPECIAL:
++
++        if (Request > RISCV64_SPECIAL_REGISTERS_LENGTH) {
++            Length = RISCV64_SPECIAL_REGISTERS_LENGTH;
+=1 323 54
++    //
++    // RISC-V has no I/O space: its devices are memory mapped.
++    //
++
+=1 213 4 -4
+=1 423 40
++    //
++    // RISC-V has no I/O space: its devices are memory mapped.
++    //
++
+=1 213 4 -4
+=1 512 25
++    //
++    // The control registers of RISC-V are in the special registers: an
++    // instruction names the one it reads, so there is no index.
++    //
++
++    *Data = 0;
++    return STATUS_NO_SUCH_DEVICE;
+=1 547 27
++    UNREFERENCED_PARAMETER (Msr);
++    UNREFERENCED_PARAMETER (Data);
++
++    //
++    // The control registers of RISC-V are in the special registers: an
++    // instruction names the one it reads, so there is no index.
++    //
++
++    return STATUS_NO_SUCH_DEVICE;
++}

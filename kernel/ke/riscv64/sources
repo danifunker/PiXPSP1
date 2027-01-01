@@ -1,0 +1,36 @@
+!IF 0
+
+The RISC-V 64 sources of the kernel.
+
+!ENDIF
+
+RISCV64_SOURCES=..\riscv64\allproc.c \
+                ..\riscv64\apcuser.c \
+                ..\riscv64\buserror.c \
+                ..\riscv64\callback.c \
+                ..\riscv64\callout.s \
+                ..\riscv64\clock.c \
+                ..\riscv64\ctxswc.c \
+                ..\riscv64\dmpstate.c \
+                ..\riscv64\exceptn.c \
+                ..\riscv64\flush.c \
+                ..\riscv64\initkr.c \
+                ..\riscv64\intobj.c \
+                ..\riscv64\intsupc.c \
+                ..\riscv64\ipic.c \
+                ..\riscv64\irql.s \
+                ..\riscv64\keriscv64.c \
+                ..\riscv64\lockc.c \
+                ..\riscv64\miscs.s \
+                ..\riscv64\mpipi.c \
+                ..\riscv64\queuelock.c \
+                ..\riscv64\start.s \
+                $(O)\sysstubs.s \
+                $(O)\systable.s \
+                ..\riscv64\tbriscv64.c \
+                ..\riscv64\thredini.c \
+                ..\riscv64\timindex.c \
+                ..\riscv64\trap.s \
+                ..\riscv64\trapc.c \
+                ..\procinfo.c \
+                ..\aligntrk.c

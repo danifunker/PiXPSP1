@@ -1,0 +1,42 @@
+#ntdiff private/ntos/ke/mips/buserror.c
+#sha256 61a4a709157d925f0e65acee3fd056782ed3776851214788557f6efcee9f2c66
+#crlf
+=1 1 13
++    RISC-V 64 port of KE/MIPS/BUSERROR.C. A bus error is an access fault: the
++    address is translated, and the memory system or the firmware's protection
++    refuses the access. The processor reports the virtual address.
+=1 13 9
+=1 24 3
++
+=1 28 44
++                 (ULONG_PTR)VirtualAddress,
++                 (ULONG_PTR)PhysicalAddress.QuadPart,
++                 (ULONG_PTR)TrapFrame->Sstatus,
++                 TrapFrame->Pc);
+=1 76 3
++
+=1 80 23
++
++    //
++    // If the address is a KSEG0 address, then subtract the base of KSEG0 and
++    // return the result as the physical address. Otherwise, call memory
++    // management to convert the virtual address to a physical address.
++    //
++
++    //
++    // (RISC-V 64: every address is mapped by the page tables; none is a
++    // physical address with an offset.)
++    //
++
+=1 119 2 -4
++
+=1 123 35
+=1 251 3
++    VirtualAddress = (PVOID)ExceptionRecord->ExceptionInformation[1];
+=1 195 1
+=1 203 11
++
+=1 215 35
+=1 251 3
+=1 258 2
+=1 267 11

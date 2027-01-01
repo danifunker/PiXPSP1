@@ -28,6 +28,44 @@ typedef struct _KI_PROCESSOR_TOPOLOGY {
 
 #define MPIDR_MT (1 << 24)                      // affinity level 0 is a thread, not a core
 
+#if defined(_RISCV64_)
+
+static
+VOID
+KiReadTopology (
+    OUT PKI_PROCESSOR_TOPOLOGY Topology
+    )
+
+//
+// RISC-V has no registers that tell this: what there is is in the PCR, where the HAL
+// puts what the firmware says of the processor. Each hart is taken as a core, all as
+// one cluster, and the second level as the cluster's.
+//
+
+{
+    PKPCR Pcr = PCR;
+    PCACHE_DESCRIPTOR Cache = &Topology->Cache[0];
+    ULONG Index;
+
+    Topology->Mpidr = Pcr->HartId & 0xFF;
+    Topology->LastLevel = 2;
+    for (Index = 0; Index < 3; Index += 1) {
+        Cache->Level = (Index == 2) ? 2 : 1;
+        Cache->Type = (Index == 0) ? CacheData : (Index == 1) ? CacheInstruction : CacheUnified;
+        Cache->Size = (Index == 0) ? Pcr->FirstLevelDcacheSize :
+                      (Index == 1) ? Pcr->FirstLevelIcacheSize : Pcr->SecondLevelDcacheSize;
+        Cache->LineSize = (USHORT)((Index == 0) ? Pcr->FirstLevelDcacheFillSize :
+                                   (Index == 1) ? Pcr->FirstLevelIcacheFillSize : Pcr->SecondLevelDcacheFillSize);
+        Cache->Associativity = 0;
+        if (Cache->Size != 0) {
+            Cache += 1;
+            Topology->Caches += 1;
+        }
+    }
+}
+
+#else
+
 #if defined(_ARM64_)
 
 #define KiReadMpidr() ((ULONG64)_ReadStatusReg(ARM64_SYSREG(3, 0, 0, 0, 5)))
@@ -107,6 +145,8 @@ KiReadTopology (
         }
     }
 }
+
+#endif
 
 NTSTATUS
 KeQueryLogicalProcessorInformation (

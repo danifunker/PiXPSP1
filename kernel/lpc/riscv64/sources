@@ -1,0 +1,7 @@
+!IF 0
+
+The RISC-V 64 sources of LPC: the C file of ARM64, which names nothing of a processor.
+
+!ENDIF
+
+RISCV64_SOURCES=..\arm64\lpcmove.c

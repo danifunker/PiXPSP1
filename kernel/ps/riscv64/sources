@@ -1,0 +1,10 @@
+!IF 0
+
+The RISC-V 64 sources of the process structure (ps\arm64\sources). psctxarm64.c names nothing of a processor:
+the exception frame is right below the trap frame here too, and a system service saves both.
+
+!ENDIF
+
+RISCV64_SOURCES=..\arm64\psctxarm64.c \
+                ..\alpha\psldt.c \
+                ..\alpha\psvdm.c

@@ -77,6 +77,35 @@ CmpSetFirmwareValue (
     ExFreePool(Buffer);
 }
 
+#if defined(_RISCV64_)
+
+//
+// The identification of a processor of RISC-V is in registers of machine mode, which
+// the firmware reads for the kernel (SBI, the base extension): the vendor by its
+// number with JEDEC, and numbers of the vendor's own for the core and its version.
+//
+
+#define SBI_GET_MVENDORID 4
+#define SBI_GET_MARCHID 5
+#define SBI_GET_MIMPID 6
+
+static
+ULONG64
+CmpSbiBase (
+    IN ULONG64 Function
+    )
+{
+    register ULONG64 Error __asm__ ("a0") = 0;
+    register ULONG64 Value __asm__ ("a1") = 0;
+    register ULONG64 Number __asm__ ("a6") = Function;
+    register ULONG64 Extension __asm__ ("a7") = 0x10;
+
+    __asm__ volatile ("ecall" : "+r" (Error), "+r" (Value) : "r" (Number), "r" (Extension) : "memory");
+    return (Error == 0) ? Value : 0;
+}
+
+#endif
+
 //
 // Enter the processors in the hardware description: the key
 // CentralProcessor\<number> of each with its identifier and its vendor's, as
@@ -142,6 +171,16 @@ CmpDescribeProcessors (
             break;
         }
 
+#if defined(_RISCV64_)
+
+        if (Disposition == REG_CREATED_NEW_KEY) {
+            swprintf(Buffer,
+                     L"RISC-V (64-bit) Family 1 Model %I64X Revision %I64X",
+                     CmpSbiBase(SBI_GET_MARCHID),
+                     CmpSbiBase(SBI_GET_MIMPID));
+
+#else
+
         //
         // The main identification register: the implementer in its top
         // byte, the part number, the variant and the revision (the level and
@@ -155,6 +194,9 @@ CmpDescribeProcessors (
                      L"ARMv8 (64-bit) Family 8 Model %X Revision %X",
                      (Id >> 4) & 0xfff,
                      ((Id >> 12) & 0xf00) | (Id & 0xf));
+
+#endif
+
             RtlInitUnicodeString(&Name, L"Identifier");
             NtSetValueKey(KeyHandle,
                           &Name,
@@ -162,6 +204,19 @@ CmpDescribeProcessors (
                           REG_SZ,
                           Buffer,
                           (ULONG)((wcslen(Buffer) + 1) * sizeof(WCHAR)));
+
+#if defined(_RISCV64_)
+
+            Id = (ULONG)CmpSbiBase(SBI_GET_MVENDORID);
+            switch (Id) {
+            case 0x31e: Vendor = L"Andes Technology"; break;
+            case 0x489: Vendor = L"SiFive, Inc."; break;
+            case 0x5b7: Vendor = L"T-Head Semiconductor"; break;
+            case 0x710: Vendor = L"SpacemiT"; break;
+            default: Vendor = L"Unknown"; break;
+            }
+
+#else
 
             switch (Id >> 24) {
             case 0x41: Vendor = L"ARM Limited"; break;
@@ -174,6 +229,9 @@ CmpDescribeProcessors (
             case 0xc0: Vendor = L"Ampere Computing"; break;
             default: Vendor = L"Unknown"; break;
             }
+
+#endif
+
             RtlInitUnicodeString(&Name, L"VendorIdentifier");
             NtSetValueKey(KeyHandle,
                           &Name,
@@ -302,7 +360,11 @@ Routine Description:
 --*/
 
 {
+#if defined(_RISCV64_)
+    PRISCV64_LOADER_BLOCK Block = &LoaderBlock->u.RiscV64;
+#else
     PARM64_LOADER_BLOCK Block = &LoaderBlock->u.Arm64;
+#endif
     OBJECT_ATTRIBUTES ObjectAttributes;
     UNICODE_STRING Name;
     HANDLE SystemHandle;

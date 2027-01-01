@@ -1,0 +1,188 @@
+#ntdiff private/ntos/ke/mips/exceptn.c private/ntos/ke/alpha/exceptn.c private/ntos/ke/ppc/exceptn.c
+#sha256 5f55e83fd621438122a98737f864843e31000b99fccfe0004a790f1ef119d9a3
+#sha256 88dfcbd1ad706bc2aa36b418cf31c8c37d6fa7743e64026ca6076ef27e3a803f
+#sha256 639c15b5cc5336269118d442860f1c2b43f1b42e68d372ce2f57cb3f3d5d4ac0
+=1 1 13
++    RISC-V 64 port of KE/MIPS/EXCEPTN.C. A breakpoint exception carries the
++    breakpoint code in its first parameter (trapc.c), as the MIPS break code
++    is. The processor has no exception for a division by zero nor for a
++    floating point operation.
+=1 13 9
+=1 24 4
++
++//
++// Define the breakpoint codes.
++//
++
++#define KDDEBUG_BREAKPOINT BREAKIN_BREAKPOINT
++#define DIVIDE_BREAKPOINT DIVIDE_BY_ZERO_BREAKPOINT
++#define MULTIPLY_BREAKPOINT MULTIPLY_OVERFLOW_BREAKPOINT
++#define OVERFLOW_BREAKPOINT DIVIDE_OVERFLOW_BREAKPOINT
++
++//
++// Define external kernel breakpoint instruction value (the code of the
++// breakpoint of DbgBreakPoint, the MIPS break 0x16).
++//
++
++#define KERNEL_BREAKPOINT_INSTRUCTION DEBUG_STOP_BREAKPOINT
++
++//
++// The floating registers fs0 - fs11 are f8, f9 and f18 - f27.
++//
++
++#define KI_FS_REGISTER(Index) ((Index) + (((Index) < 2) ? 8 : 16))
+=3 38 15
+=2 56 2
+=1 822 4
++    );
++
++VOID
++KiDataBusError (
+=2 35 5
++VOID
++KiInstructionBusError (
+=2 35 5
+=2 101 33
++    ULONG Index;
+=2 134 6
++        ContextFrame->Sp = TrapFrame->Sp;
++        ContextFrame->Ra = TrapFrame->Ra;
++        ContextFrame->Fp = TrapFrame->Fp;
++        ContextFrame->Pc = TrapFrame->Pc;
+=2 150 9
++        // Set the integer registers from the trap frame, which has them in
++        // the order of the context record, and s1 - s11 from the exception
+=2 185 3
++        ContextFrame->Gp = TrapFrame->Gp;
++        ContextFrame->Tp = TrapFrame->Tp;
++        ContextFrame->T0 = TrapFrame->T0;
++        ContextFrame->T1 = TrapFrame->T1;
++        ContextFrame->T2 = TrapFrame->T2;
++        ContextFrame->S1 = ExceptionFrame->S1;
++        RtlCopyMemory(&ContextFrame->A0, &TrapFrame->A0, 8 * sizeof(ULONG64));
++        RtlCopyMemory(&ContextFrame->S2, &ExceptionFrame->S2, 10 * sizeof(ULONG64));
++        RtlCopyMemory(&ContextFrame->T3, &TrapFrame->T3, 4 * sizeof(ULONG64));
++    }
+=2 214 4
++        // Set the floating registers. The trap frame of a system service
++        // does not hold them (KI_SERVICE_FRAME, riscv64.h): the calling
++        // standard keeps only fs0 - fs11 across the call, which are in the
++        // exception frame, and the rest read as zero.
++        //
++
++        if (KI_SERVICE_FRAME(TrapFrame)) {
++            RtlZeroMemory(ContextFrame->F, sizeof(ContextFrame->F));
++
++        } else {
++            RtlCopyMemory(ContextFrame->F, TrapFrame->F, sizeof(ContextFrame->F));
++        }
++
++        for (Index = 0; Index < 12; Index += 1) {
++            ContextFrame->F[KI_FS_REGISTER(Index)] = ExceptionFrame->Fs[Index];
++        }
++
++        ContextFrame->Fcsr = TrapFrame->Fcsr;
+=1 173 4
++
+=1 178 41
++    ULONG Index;
+=1 219 6
++        TrapFrame->Sp = ContextFrame->Sp;
++        TrapFrame->Ra = ContextFrame->Ra;
++        TrapFrame->Fp = ContextFrame->Fp;
++        TrapFrame->Pc = ContextFrame->Pc;
++
++        //
++        // The context record has no processor status. In kernel mode the
++        // interrupt enable stays as the trap found it.
++        //
++
++        TrapFrame->Sstatus = SANITIZE_SSTATUS(TrapFrame->Sstatus, PreviousMode);
+=1 235 9
++        // Set the integer registers in the trap frame and s1 - s11 in the
++        // exception frame. Gp and Tp are the system's.
++        //
++
++        TrapFrame->T0 = ContextFrame->T0;
++        TrapFrame->T1 = ContextFrame->T1;
++        TrapFrame->T2 = ContextFrame->T2;
++        ExceptionFrame->S1 = ContextFrame->S1;
++        RtlCopyMemory(&TrapFrame->A0, &ContextFrame->A0, 8 * sizeof(ULONG64));
++        RtlCopyMemory(&ExceptionFrame->S2, &ContextFrame->S2, 10 * sizeof(ULONG64));
++        RtlCopyMemory(&TrapFrame->T3, &ContextFrame->T3, 4 * sizeof(ULONG64));
++    }
+=1 151 4
++        // Set the floating registers in the trap frame, which holds them
++        // from now on also if it is the frame of a system service (the
++        // exit then loads them), and fs0 - fs11 in the exception frame.
++        //
++
++        RtlCopyMemory(TrapFrame->F, ContextFrame->F, sizeof(TrapFrame->F));
++        for (Index = 0; Index < 12; Index += 1) {
++            ExceptionFrame->Fs[Index] = ContextFrame->F[KI_FS_REGISTER(Index)];
++        }
++
++        KI_SET_FULL_FRAME(TrapFrame);
++        TrapFrame->Fcsr = SANITIZE_FCSR(ContextFrame->Fcsr, PreviousMode);
+=1 173 4
++
+=1 312 16
++    If the exception is a bus error, the bus error processing routine is
++    called. If the previous mode is kernel, then the exception dispatcher is
++    called directly to process the exception. Otherwise the exception record,
++    exception frame, and trap frame contents are copied to the user mode
++    stack. The contents of the exception frame and trap are then modified
++    such that when control is returned, execution will commense in user mode
++    in a routine which will call the exception dispatcher.
+=1 347 22
+=3 430 4
++    ULONG64 UserStack1;
++    ULONG64 UserStack2;
++
++    //
++    // The record goes to the stack of the program whole: what the frames do
++    // not fill (the debug registers) is not to be what the kernel's stack
++    // held.
++    //
++
++    RtlZeroMemory(&ContextFrame, sizeof(ContextFrame));
+=1 398 13
+=1 428 21
+=3 436 4
+=3 444 16
+=3 465 11
+=1 489 8
++            TrapFrame->Pc += 4;
+=1 498 86
++                     (ULONG_PTR)ExceptionRecord->ExceptionAddress,
+=1 585 67
++                TrapFrame->Fcsr = SANITIZE_FCSR(TrapFrame->Fcsr, UserMode);
+=2 885 18
++                UserStack1 = (ContextFrame.Sp & (~15)) - Length;
+=1 688 6
++                ProbeForWrite((PCHAR)UserStack1, Length, 16);
+=2 911 11
+=1 706 4
++                ProbeForWrite((PCHAR)UserStack2, Length, 16);
+=1 711 7
++                TrapFrame->Sp = UserStack2;
++                ExceptionFrame->S1 = UserStack1;
++                ExceptionFrame->S2 = UserStack2;
+=1 722 6
++                TrapFrame->Fcsr = SANITIZE_FCSR(ContextFrame.Fcsr, UserMode);
+=1 729 9
++                TrapFrame->Pc = (ULONG64)KeUserExceptionDispatcher;
+=1 739 32
++            TrapFrame->Fcsr = SANITIZE_FCSR(TrapFrame->Fcsr, UserMode);
+=1 772 14
++                TrapFrame->Pc = (ULONG64)MM_SHARED_USER_DATA_VA;
++            }
++
++            TrapFrame->Fcsr = SANITIZE_FCSR(TrapFrame->Fcsr, UserMode);
+=1 790 6
++                         (ULONG_PTR)ExceptionRecord->ExceptionAddress,
+=1 797 24
++
+=1 822 72
++    TrapFrame->Pc = (ULONG64)KeRaiseUserExceptionDispatcher;
+=1 895 2

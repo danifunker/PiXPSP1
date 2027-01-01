@@ -1,0 +1,72 @@
+#ntdiff private/ntos/ke/mips/dmpstate.c
+#sha256 2082e0ef35a4e18aa9324cbe8baa5672e34a8f573038599ee311ccc1dad2ad82
+=1 1 14
++    RISC-V 64 port of KE/MIPS/DMPSTATE.C.
+=1 14 9
+=1 25 3
++
++//
++// The registers in the order of the context record.
++//
++
++static const CHAR KiRegisterName[32][4] = {
++    "pc", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
++    "fp", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
++    "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
++    "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
++};
+=1 32 8
+=1 45 6
+=1 55 2
++
+=1 58 4
++    IN PULONG_PTR BugCheckParameters,
+=1 63 34
+=1 98 1
+=1 100 5
+=1 108 2
+=1 112 2
+=1 444 1 -16
+=1 116 24
++                    "*** %p has base at %p - %s\n",
+=1 141 11
+=1 173 3
+=1 155 1
++    sprintf(Buffer,
++            "\nMachine State at Call to Bug Check PC : %016I64X sstatus : %016I64X\n\n",
++            ContextRecord->Ra,
++            ProcessorState->SpecialRegisters.Sstatus);
+=1 180 7
++    for (Index = 0; Index < 32; Index += 4) {
++        sprintf(Buffer,
++                "%-3s:%016I64X %-3s:%016I64X %-3s:%016I64X %-3s:%016I64X\n",
++                KiRegisterName[Index],
++                ContextRecord->X[Index],
++                KiRegisterName[Index + 1],
++                ContextRecord->X[Index + 1],
++                KiRegisterName[Index + 2],
++                ContextRecord->X[Index + 2],
++                KiRegisterName[Index + 3],
++                ContextRecord->X[Index + 3]);
++
+=1 145 3 -4
+=1 379 13
++    // Output the number the firmware has for the processor and the primary cache sizes.
+=1 174 3
++            "Hart %I64d, Icache : %d, Dcache : %d\n",
++            PCR->HartId,
+=1 399 44
++                if (MmIsAddressValid(DataTableEntry->DllBase)) {
+=1 444 30
+=1 32 6
+=1 480 33
+=1 44 6
+=1 641 32
+=1 674 3
++    ULONG_PTR Bounds;
+=1 678 1
+=1 444 2 -16
+=1 680 22
++            Bounds = (ULONG_PTR)Base + Entry->SizeOfImage;
++            if ((ULONG_PTR)PcValue >= (ULONG_PTR)Base && (ULONG_PTR)PcValue < Bounds) {
+=1 704 10

@@ -1,0 +1,36 @@
+#ntdiff nt/base/ntos/ke/amd64/queuelock.c
+#sha256 c9f042a907c34e9b0fb93edeb087eb79781af149cb97feb72b4fa39649901cde
+=1 1 10
++    This module implements the queued spin locks of RISC-V 64, those of AMD64
++    with the barriers of its memory model: an acquire is ordered before the
++    accesses of the lock owner, a release after them, and the wait state of
++    a lock queue entry is set before the entry is queued.
+=1 13 54
++        LockQueue->Lock = (PKSPIN_LOCK)((ULONG_PTR)LockQueue->Lock | LOCK_QUEUE_WAIT);
++        KeMemoryBarrier();
+=1 68 2
++        } while (((ULONG_PTR)LockQueue->Lock & LOCK_QUEUE_WAIT) != 0);
++    }
++
++    KeMemoryBarrier();
+=1 72 49
++    KeMemoryBarrier();
+=1 120 40
++    KeMemoryBarrier();
+=1 160 5
++
++            KeMemoryBarrier();
+=1 165 7
++    ASSERT(((ULONG_PTR)NextQueue->Lock & LOCK_QUEUE_WAIT) != 0);
++
++    NextQueue->Lock = (PKSPIN_LOCK)((ULONG_PTR)NextQueue->Lock ^ LOCK_QUEUE_WAIT);
++
++    //
++    // The entry is no longer in the queue (the release of x86 clears the
++    // link too, spinlock.asm: left set, the next acquisition of the lock
++    // with this entry would find a successor that is not there).
++    //
++
++    LockQueue->Next = NULL;
++    KeMemoryBarrier();
+=1 175 492

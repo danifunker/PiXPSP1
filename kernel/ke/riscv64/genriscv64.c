@@ -159,3 +159,36 @@ C_ASSERT(FIELD_OFFSET(KPCR, Self) < 2048);
     DEF(SERVICE_TABLE_MASK, SERVICE_TABLE_MASK);
     DEF(SERVICE_TABLE_TEST, SERVICE_TABLE_TEST);
     DEF(STATUS_INVALID_SYSTEM_SERVICE, STATUS_INVALID_SYSTEM_SERVICE);
+
+    //
+    // What IRQL, the context switch, the call outs and the start use (irql.s,
+    // miscs.s, callout.s, start.s).
+    //
+
+    DEF(SYNCH_LEVEL, SYNCH_LEVEL);
+    DEF(KERNEL_LARGE_STACK_COMMIT, KERNEL_LARGE_STACK_COMMIT);
+    DEF(NO_USER_MODE_CONTEXT, NO_USER_MODE_CONTEXT);
+    DEF(STATUS_NO_CALLBACK_ACTIVE, STATUS_NO_CALLBACK_ACTIVE);
+    OFF(ExFp, KEXCEPTION_FRAME, Fp);
+    OFF(ExRa, KEXCEPTION_FRAME, Ra);
+    OFF(ExFcsr, KEXCEPTION_FRAME, Fcsr);
+    OFF(CuFs, KCALLOUT_FRAME, Fs);
+    OFF(CuS1, KCALLOUT_FRAME, S1);
+    OFF(CuFp, KCALLOUT_FRAME, Fp);
+    OFF(CuRa, KCALLOUT_FRAME, Ra);
+    OFF(CuCbStk, KCALLOUT_FRAME, CbStk);
+    OFF(CuTrFr, KCALLOUT_FRAME, TrFr);
+    OFF(CuInStk, KCALLOUT_FRAME, InStk);
+    OFF(CuA0, KCALLOUT_FRAME, A0);
+    OFF(CuA1, KCALLOUT_FRAME, A1);
+    OFF(CuFcsr, KCALLOUT_FRAME, Fcsr);
+    DEF(CuFrameLength, sizeof(KCALLOUT_FRAME));
+    OFF(ThKernelStack, KTHREAD, KernelStack);
+    OFF(ThInitialStack, KTHREAD, InitialStack);
+    OFF(ThStackBase, KTHREAD, StackBase);
+    OFF(ThStackLimit, KTHREAD, StackLimit);
+    OFF(ThCallbackStack, KTHREAD, CallbackStack);
+    OFF(ThLargeStack, KTHREAD, LargeStack);
+    OFF(LpbKernelStack, LOADER_PARAMETER_BLOCK, KernelStack);
+    OFF(InDispatchAddress, KINTERRUPT, DispatchAddress);
+    OFF(InDispatchCode, KINTERRUPT, DispatchCode);

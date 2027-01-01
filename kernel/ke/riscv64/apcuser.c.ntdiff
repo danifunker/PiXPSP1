@@ -1,0 +1,40 @@
+#ntdiff private/ntos/ke/mips/apcuser.c private/ntos/ke/alpha/apcuser.c
+#sha256 93c1608d2efcca997c627dc222b685febf195e909486525f95a29db572f33e5c
+#sha256 9b7dd0c1234dca336bad0ced3950af0b50ad267c6f70fbcfda1acb4ad0522160
+=1 1 11
++    a user mode APC (the RISC-V 64 port of KE\MIPS\APCUSER.C).
+=1 17 5
+=1 24 3
++
+=1 28 42
++    ULONG64 UserStack;
++
++    //
++    // The record goes to the stack of the program whole: what the frames do
++    // not fill (the debug registers) is not to be what the kernel's stack
++    // held.
++    //
++
++    RtlZeroMemory(&ContextRecord, sizeof(ContextRecord));
+=2 75 22
++        UserStack = (ContextRecord.Sp & (~15)) - Length;
+=1 94 6
++        ProbeForWrite((PCHAR)UserStack, Length, 16);
++        RtlMoveMemory((PVOID)UserStack, &ContextRecord, sizeof(CONTEXT));
++
++        //
++        // Set the address of the user APC routine, the APC parameters, and
++        // the new stack pointer in the current trap frame. Set the
++        // continuation address so control will be transfered to the user APC
++        // dispatcher.
++        //
++
++        TrapFrame->Sp = UserStack;
++        TrapFrame->A0 = (ULONG64)NormalContext;
++        TrapFrame->A1 = (ULONG64)SystemArgument1;
++        TrapFrame->A2 = (ULONG64)SystemArgument2;
++        TrapFrame->A3 = (ULONG64)NormalRoutine;
++        TrapFrame->Pc = (ULONG64)KeUserApcDispatcher;
+=1 117 14
++        ExceptionRecord.ExceptionAddress = (PVOID)(TrapFrame->Pc);
+=1 132 9

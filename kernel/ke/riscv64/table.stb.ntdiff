@@ -1,0 +1,44 @@
+#ntdiff private/ntos/ke/mips/table.stb
+#sha256 0afc3491d10c2ba898d8927bbb13b1e68fe978ca4b02d63cba35ae0336fa5037
++8 // This is the number of in register arguments
+=1 2 6
++//    systable
+=1 9 3
++//    The system service dispatch table of RISC-V 64, the number of services and the
++//    table of the bytes of arguments in memory of each service: eight bytes for
++//    each argument beyond the eight in registers (GENSRV counts four bytes for
++//    an argument, so its numbers are doubled here).
+=1 23 3
++#include "kxriscv64.h"
++
++#define TABLE_BEGIN1( t )
++#define TABLE_BEGIN2( t )
++#define TABLE_BEGIN3( t )
++#define TABLE_BEGIN4( t )
+=1 37 4
++#define TABLE_ENTRY( l,bias,numargs ) .quad Nt##l
++#define TABLE_END( n ) TEND n
++#define ARGTBL_BEGIN ABEGIN
++#define ARGTBL_ENTRY( e0,e1,e2,e3,e4,e5,e6,e7 ) .byte e0*2,e1*2,e2*2,e3*2,e4*2,e5*2,e6*2,e7*2
++#define ARGTBL_END
++
++        .macro  TEND Last
++        .data
++        .p2align 3
++        .globl  KiServiceLimit
++KiServiceLimit:
++        .word   \Last + 1
++        .endm
++
++        .macro  ABEGIN
++        .section .rdata, "dr"
++        .p2align 3
++        .globl  KiArgumentTable
++KiArgumentTable:
++        .endm
++
++        .section .rdata, "dr"
++        .p2align 3
++        .globl  KiServiceTable
++KiServiceTable:
+=1 52 9

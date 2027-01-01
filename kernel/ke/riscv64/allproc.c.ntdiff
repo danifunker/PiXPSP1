@@ -1,0 +1,74 @@
+#ntdiff private/ntos/ke/mips/allproc.c
+#sha256 dc1a85eaef6e5f6e44421df9ccd5574980c6d48122def664671bd8a783ff43e8
+=1 1 28
++#include <stdio.h>
+=1 29 23
++//
++// The node of a processor, which the HAL tells on a NUMA system (kiinit.c
++// takes the HAL's routine then). This machine is not one: every processor
++// is of node zero, as KiInitializeKernel has it.
++//
++
++static
++NTSTATUS
++KiNotNumaQueryProcessorNode (
++    IN ULONG ProcessorNumber,
++    OUT PUSHORT Identifier,
++    OUT PUCHAR Node
++    )
++
++{
++    *Identifier = (USHORT)ProcessorNumber;
++    *Node = 0;
++    return STATUS_SUCCESS;
++}
++
++PHALNUMAQUERYPROCESSORNODE KiQueryProcessorNode = KiNotNumaQueryProcessorNode;
+=1 51 21
+=1 77 23
++    ULONG_PTR MemoryBlock1;
++    ULONG_PTR MemoryBlock2;
++    ULONG Number;
++    ULONG_PTR PcrAddress;
+=1 105 32
++    ProcessorState.ContextFrame.A0 = (ULONG64)KeLoaderBlock;
++    ProcessorState.ContextFrame.Pc = (ULONG64)KiSystemStartup;
++    ProcessorState.SpecialRegisters.Satp = __riscv_read_csr(satp);
+=1 139 5
++        // object. If the allocation fails, then stop starting processors.
++        // (The processor enters the kernel on the kernel's own translation:
++        // the HAL sees to that, and the memory may be anywhere in nonpaged
++        // pool.)
++        //
++
++        MemoryBlock1 = (ULONG_PTR)ExAllocatePool(NonPagedPool, BLOCK1_SIZE);
++        if ((PVOID)MemoryBlock1 == NULL) {
+=1 155 3
++        MemoryBlock2 = (ULONG_PTR)ExAllocatePool(NonPagedPool, BLOCK2_SIZE);
++        if ((PVOID)MemoryBlock2 == NULL) {
+=1 161 1
+=1 166 14
++        KeLoaderBlock->u.RiscV64.InterruptStack = MemoryBlock1 + (1 * KERNEL_STACK_SIZE);
+=1 181 6
++        ProcessorState.ContextFrame.Sp = KeLoaderBlock->KernelStack;
+=1 187 5
++        KeLoaderBlock->u.RiscV64.PanicStack = MemoryBlock1 + (3 * KERNEL_STACK_SIZE);
++
++        //
++        // Set the address of the PCR page in the loader parameter block,
++        // and its page frame. The PCR is reached through the thread
++        // pointer of the processor, not at a fixed address.
+=1 197 3
++        KeLoaderBlock->u.RiscV64.PcrAddress = PcrAddress;
++        KeLoaderBlock->u.RiscV64.PcrPage =
++            (ULONG_PTR)(MmGetPhysicalAddress((PVOID)PcrAddress).QuadPart >> PAGE_SHIFT);
+=1 203 17
+=1 221 16
++                KeMemoryBarrier();
+=1 237 85
++    HalCalibratePerformanceCounter((volatile PLONG)&Count, 0);
+=1 323 9
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 333 53
++    HalCalibratePerformanceCounter((volatile PLONG)Count, 0);
+=1 387 6

@@ -105,7 +105,7 @@ These come from the privileged architecture manual. QEMU is more forgiving than 
 
 1. **A flush of one address covers only its last-level entry.** When a directory entry changes, the whole address space is flushed. `KeFlushSingleTb` does this by itself for an address in the window.
 2. **Nothing reaches other processors by itself.** Flushes go out as interprocessor interrupts, as on x86.
-3. **A processor may remember that an entry was not valid.** An address just mapped can still fault once. For most code the fault handler flushes and returns. For a kernel stack it cannot, because the trap needs the stack: a flag for each processor says that kernel mappings were added, and trap entry and context switch test it before they touch a stack.
+3. **A processor may remember that an entry was not valid.** An address just mapped can still fault once. For most code the fault handler flushes and returns. For a kernel stack it cannot, because the trap needs the stack: a flag for each processor (`KernelTbStale`) says that kernel mappings were added, and the context switch tests it before it goes over to the other stack. `KiCallUserMode` and `KeSwitchKernelStack`, which also change the stack, flush without asking. The trap entry needs no test: it only uses the stack of a thread that is already running, which came through one of the three.
 
 ## Order of work
 

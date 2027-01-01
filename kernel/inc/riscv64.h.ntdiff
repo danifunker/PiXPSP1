@@ -284,6 +284,17 @@
 +    ((__riscv_read_csr(satp) & RISCV64_SATP_FRAME) << PAGE_SHIFT)
 +
 +//
++// Flush the translation buffer of this processor, of everything or of the
++// last level entry of one address.
++//
++
++#define KiRiscv64FlushTb() \
++    __asm__ __volatile__ ("sfence.vma" : : : "memory")
++
++#define KiRiscv64FlushTbAddress(Virtual) \
++    __asm__ __volatile__ ("sfence.vma %0" : : "r" (Virtual) : "memory")
++
++//
 +// Define macro to initialize directory table base: the physical address of
 +// the top level page table.
 =1 1188 6

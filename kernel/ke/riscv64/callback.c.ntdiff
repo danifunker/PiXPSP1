@@ -1,0 +1,18 @@
+#ntdiff private/ntos/ke/mips/callback.c
+#sha256 0ada849caa763b6d55e54e65610c33332f60ac000bbdb35052b398496c2904aa
+=1 1 68
++    ULONG64 OldStack;
+=1 70 14
++    OldStack = TrapFrame->Sp;
+=1 85 8
++                15 + sizeof(UCALLOUT_FRAME)) & ~15;
+=1 94 2
++        ProbeForWrite(CalloutFrame, Length, 16);
+=1 97 9
++        CalloutFrame->Sp = TrapFrame->Sp;
++        CalloutFrame->Ra = TrapFrame->Ra;
+=1 109 15
++    TrapFrame->Sp = (ULONG64)CalloutFrame;
+=1 125 1
++    TrapFrame->Sp = OldStack;
+=1 127 111

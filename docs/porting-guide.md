@@ -62,15 +62,20 @@ Order of work. Each row can be built and tested before the next.
 | 10 | Machine number, relocations; loader block | `ntimage.w`, `arc.w` | done |
 | 11 | Kernel header: processor block, trap frame, IRQL, addresses | `kernel/inc/<cpu>.h`; cases in `ntos.h`, `ke.h`, `ex.h`, `hal.h`, `io.h`, `ps.h`, `perf.h`, `ki.h`; public headers: `tools/archgap.sh NEW ported/public` | compiled; the page-table window waits for 5 |
 | 12 | Structure offsets for the assembler | `kernel/ke/<cpu>/gen<cpu>.c`, `build/make-ksarm.sh` | done |
-| 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | `trap.s` written and assembled, not run; the rest to do |
+| 13 | Traps, context switch, system calls | `kernel/ke/<cpu>/` | compiled; test built, not run |
+| 13a | Test of 13, linked with the kernel's own libraries, before the kernel starts | `tools/rv64/trap` | built, not run |
 | 14 | Memory manager | `kernel/mm/<cpu>/`; cases in 15 shared files, most in `session.c`, `sysload.c`, `procsup.c` | |
-| 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | shared files compiled; own files to do |
+| 15 | The small parts of the kernel | `kernel/{ex,ps,po,lpc,kd64,config,init}/<cpu>`; cases in the shared files there | compiled; `init` (the exports) to do |
 | 16 | HAL | `hal/hal<cpu>/` | |
 | 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
 | 18 | `ntdll`, `kernel32`, C run-time, RPC, COM | `ported/base/ntdll/<cpu>`, `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
 | 19 | `win32k` and GDI | `ported/windows/core/**/<cpu>` | |
 | 20 | Setup: file lists and driver INFs | `build/make-xptxtsetup.sh`, `drivers/inf/<cpu>` | |
 | 21 | Tools that know machine numbers | `tools/pe2img.c`, `tools/apps64/pever.pl`, `scripts/wine/peinfo.py` | |
+
+**What a 64-bit port can take from ARM64 as it is:** `ps/arm64/psctxarm64.c` (if the exception frame is right below the trap frame and a system service saves both), `lpc/arm64/lpcmove.c`, `po/arm64/xsum.c`. `config/arm64/initarm64.c` needs a case for the processor's name and its loader block. The files of `ex/arm64` and `kd64/arm64` need new comments and register names and little else.
+
+**What the HAL owes the kernel (riscv64):** the cache sizes and `HartId` in the processor block, the `HartId` of each processor it starts, the interrupt sources turned on in `sie`, and its handler in `InterruptRoutine[IRQ_VECTOR]`, called with its own address and the trap frame.
 
 Each library has a small `sources` file for the processor in every variant that is built (`up`, `mp`, `boot`, `user`): a missing one gives a library without its machine code, and no error. Assembler sources end in `.asm` for Microsoft's assembler and `.s` for clang (`ASM_SUFFIX` in `makefile.plt`).
 
@@ -82,7 +87,7 @@ Each library has a small `sources` file for the processor in every variant that 
 | `tools/archcase.py NEW FILE...` | Adds NEW to the conditions that name ARM64 among others and prints what each leads to. Lines marked `HAND` name ARM64 alone and are left to you. Changes files only with `--write`. |
 | `scripts/build/lib.sh NEW COMPONENT` | Builds one library, 10 to 60 seconds |
 | `tools/objcmp.py OLD.lib NEW.lib` | Is it the same machine code? For showing that another platform did not change. |
-| `tools/rv64/lvcast`, `rtl`, `unwind`, `paging` | Tests of the compiler, the assembler routines, the unwinder and the page tables |
+| `tools/rv64/lvcast`, `rtl`, `unwind`, `paging`, `trap` | Tests of the compiler, the assembler routines, the unwinder, the page tables and the trap handling |
 
 ## Rules that save time
 
@@ -102,6 +107,10 @@ Each library has a small `sources` file for the processor in every variant that 
 | NT maps its page tables through themselves. This needs one entry to be both a pointer and a page. | Check it first. Alpha and the 64-bit ARM can; riscv64 cannot and uses twin directories, which no other port needs. MIPS and PowerPC fill the translation buffer from software or a hash table and have NT 4 code to follow. |
 | `__chkstk` has its own calling convention on each processor | Its caller may not have saved the return address yet, and stack overflow is raised inside it. Test a walk from there. |
 | Where a fault goes on has no caller | Its unwind data must say that the whole context is on the stack |
+| `NtCurrentTeb()` in kernel code | Works only where the TEB has a register of its own. On riscv64 `tp` is the processor block in the kernel, so the executive and win32k must go through the thread. |
+| A processor asleep in the idle loop | The ARM ports wake it with `sev`. Elsewhere it needs an interrupt: the idle code sets its bit in `PoSleepingSummary`, and the dispatcher sends one. |
+| `ex/alpha/splocks.c` defines locks that `hifreqlk` has too | A new port puts all of them in its `hifreqlk` and leaves `splocks.c` out |
+| A debug service moves on by the length of its breakpoint | `kdtrap.c` adds 4, so the breakpoint of a service has 4 bytes even where a shorter one exists |
 | An x86 default is often the last `#else` | No error, wrong behaviour. See `ARCH-CASES.md`. |
 
 ### clang in place of Microsoft's compiler
@@ -134,6 +143,9 @@ Each library has a small `sources` file for the processor in every variant that 
 | No processor number in a register that user mode may not change | Kernel mode keeps the processor block in `tp`, user mode the TEB; `sscratch` holds the other |
 | One entry for every trap, and nothing says whether the stack is good | `KiTrapEntry` compares it with the limit in the processor block and stops on the panic stack. The limit must be kept right on every stack switch. |
 | `sepc` is the address of the `ecall`, not of what follows | The entry adds 4 |
+| A field of the processor block read in two instructions may be another processor's by the second | Disable interrupts around it, beyond the first 2048 bytes |
+| `fence.i` is local | `KeSweepIcache` runs on all processors |
+| No register tells the vendor or the caches | The firmware does (SBI, base extension) for the one, the device tree or ACPI for the other |
 | `tp` in a trap frame may be another processor's, if the thread moved | The exit stores the right one in the frame first |
 | A load reservation survives a trap | The exit ends it with a store conditional |
 | A load reaches 2048 bytes, and the processor block is larger | `FIELD_ADDRESS` in `trap.s`; what a trap needs first is at the start of the block |
@@ -152,6 +164,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Rows 13 and 15: the rest of `kernel/ke/riscv64` (context switch, IRQL, callouts, TB flushes, interprocessor interrupts, start), `kernel/{ex,kd64,ps,lpc,po,config}/riscv64`; cases in `ke/procinfo.c` and `config/arm64/initarm64.c`; `tools/rv64/trap`. All of the kernel but `mm` compiles. Not run yet. |
 | 2027-01-01 | riscv64 | `kernel/ke/riscv64/trap.s`: traps, system services, interrupts. Service number in `t0`. Not run yet. |
 | 2027-01-01 | riscv64 | Rows 6 to 12 and the shared kernel files: the compiler and its wrappers, platform, makefile macros, headers, `kernel/inc/riscv64.h`, structure offsets, memory and list routines. All of the kernel but `ke` and `mm` compiles. |
 | 2027-01-01 | riscv64 | `docs/riscv-paging.md`, `tools/rv64/paging`: page-table design and its test |

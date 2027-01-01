@@ -1,0 +1,39 @@
+#ntdiff private/ntos/ke/mips/flush.c
+#sha256 97ba50a663a3c6f3d7ad670237f3d9ff8a0c8e016696502e642ecd9f6fd73e31
+=1 1 13
++    RISC-V 64 port of KE\MIPS\FLUSH.C. The data caches are coherent, and the
++    one instruction there is for the instruction cache, fence.i, makes the
++    processor that executes it see what was written, all of it. Nothing tells
++    the other processors: they do it themselves, by an interprocessor
++    request.
+=1 13 45
+=1 66 64
++                        (PVOID)(ULONG_PTR)PageFrame);
+=1 131 18
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 150 56
++    HalChangeColorPage(NewColor, OldColor, (ULONG_PTR)PageFrame);
+=1 207 76
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 284 128
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 413 64
++    IN SIZE_T Length
+=1 478 30
++    //
++    // There is no operation on a range of the instruction cache.
++    //
++
++    UNREFERENCED_PARAMETER(BaseAddress);
++    UNREFERENCED_PARAMETER(Length);
++
++    KeSweepIcache(AllProcessors);
+=1 643 92
++                        (PVOID)((ULONG_PTR)ReadOperation),
++                        (PVOID)((ULONG_PTR)DmaOperation));
+=1 737 18
++        KiIpiStallOnPacketTargets(TargetProcessors);
+=1 756 56
++                      (BOOLEAN)((ULONG_PTR)ReadOperation),
++                      (BOOLEAN)((ULONG_PTR)DmaOperation));
+=1 638 7

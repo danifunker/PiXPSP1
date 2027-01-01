@@ -1,0 +1,31 @@
+#ntdiff private/ntos/ke/mips/xxmpipi.c private/ntos/ke/alpha/ipi.c
+#sha256 72dca1ffff1ba8b97a63ae3384df6457f0192661a635642ad1475d1df15b528a
+#sha256 3735600a01ec9edf4054b170afa5af1b2ceed9e372bc473d91e80c02ea51e296
+=1 1 6
++    mpipi.c
+=1 8 3
++    This module implements the RISC-V 64 specific MP routines (KE\MIPS\
++    XXMPIPI.C): the processor state save and restore used by bug check and
++    the debugger, and the interprocessor request service.
+=1 12 134
++    PKSPECIAL_REGISTERS Special = &ProcessorState->SpecialRegisters;
++
++    //
++    // Save the registers of supervisor mode (MIPS saves its TB entries). Those
++    // of the last trap are still there.
++    //
++
++    Special->Sstatus = __riscv_read_csr(sstatus);
++    Special->Sie = __riscv_read_csr(sie);
++    Special->Stvec = __riscv_read_csr(stvec);
++    Special->Scounteren = __riscv_read_csr(scounteren);
++    Special->Sscratch = __riscv_read_csr(sscratch);
++    Special->Sepc = __riscv_read_csr(sepc);
++    Special->Scause = __riscv_read_csr(scause);
++    Special->Stval = __riscv_read_csr(stval);
++    Special->Sip = __riscv_read_csr(sip);
++    Special->Satp = __riscv_read_csr(satp);
++    return;
++}
++
+=1 158 52

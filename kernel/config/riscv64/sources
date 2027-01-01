@@ -1,0 +1,9 @@
+!IF 0
+
+The RISC-V 64 sources of the configuration manager: those of ARM64. What initarm64.c says of the processor is
+under _RISCV64_.
+
+!ENDIF
+
+RISCV64_SOURCES=..\arm64\initarm64.c \
+                ..\cmwpa.c

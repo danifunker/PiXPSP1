@@ -1,0 +1,11 @@
+!IF 0
+
+The RISC-V 64 sources of the executive (ex\arm64\sources; the locks of ex\alpha\splocks.c are in hifreqlk.s).
+
+!ENDIF
+
+RISCV64_SOURCES=..\riscv64\fmutex.c \
+                ..\riscv64\hifreqlk.s \
+                ..\riscv64\intrlock.c \
+                ..\riscv64\raisests.c \
+                ..\amd64\wowinfo.c

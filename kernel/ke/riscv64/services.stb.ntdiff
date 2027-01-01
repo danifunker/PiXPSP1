@@ -1,0 +1,43 @@
+#ntdiff private/ntos/ke/mips/services.stb
+#sha256 e394f1c7701a98add1fdc69664ac9d4ec5b7791c21208a34d2491fb482eabe17
+=1 1 6
++//    sysstubs, usrstubs
+=1 8 3
++//    The system service stub procedures of RISC-V 64, with the service number
++//    in t0. A user mode stub executes ecall; a kernel mode one (Zw) enters the
++//    system service dispatcher by a branch to KiServiceInternal, with its
++//    return address in ra (ke\riscv64\trap.s).
+=1 16 5
++//--
++
++#include "kxriscv64.h"
+=1 26 12
++#define SYSSTUBS_ENTRY1( ServiceNumber, Name, NumArgs ) SYSSTUB Zw##Name, ServiceNumber
++#define SYSSTUBS_ENTRY2( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY3( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY4( ServiceNumber, Name, NumArgs )
+=1 42 5
++#define USRSTUBS_ENTRY1( ServiceNumber, Name, NumArgs) USRSTUB Zw##Name, Nt##Name, ServiceNumber
++#define USRSTUBS_ENTRY2( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY3( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY4( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY5( ServiceNumber, Name, NumArgs)
+=1 52 4
++        .macro  SYSSTUB Name, Number
++        LEAF_ENTRY \Name
++        li      t0, \Number
++        j       KiServiceInternal
++        LEAF_END \Name
++        .endm
++
++        .macro  USRSTUB Zw, Nt, Number
++        LEAF_ENTRY \Zw
++        ALTERNATE_ENTRY \Nt
++        li      t0, \Number
++        ecall
++        ret
++        LEAF_END \Zw
++        .endm
++
++        .text
+=1 56 9
