@@ -6,13 +6,17 @@
 +PWSTR PlatformExtension = L".arm";
 +#elif defined(_ARM64_)
 +PWSTR PlatformExtension = L".arm64";
++#elif defined(_RISCV64_)
++PWSTR PlatformExtension = L".riscv64";
 =1 332 3897
 +#elif defined(_ARM_)
 +                    Architecture = L"arm";
 +#elif defined(_ARM64_)
 +                    Architecture = L"arm64";
++#elif defined(_RISCV64_)
++                    Architecture = L"riscv64";
 =1 4229 2068
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || defined(_ARM64_) || defined(_RISCV64_)
 +    //
 +    // PiXP. The port's txtsetup.sif names the card setup was started from as the source,
 +    // \device\harddisk0\partition1, which it is while the machine has one disk. With a second disk

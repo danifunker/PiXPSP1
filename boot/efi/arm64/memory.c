@@ -88,7 +88,15 @@ static const ULONG BlArm64ArenaSizes[] = { 256, 128, 96, 64, 48 };
 
 #define ARENA_EXTRA_TABLES (64 + (ULONG)(HAL_VA_SIZE >> PDI_SHIFT))
 
+//
+// (RISC-V shares this file. Its page tables are not these: from here to
+// BlArm64TakeMemory, and where they are first made in it, riscv64\tables.c
+// has its own.)
+//
+
 #define EFI_PAGE_SHIFT_4K 12
+
+#if !defined(_RISCV64_)
 
 #define PXE_INDEX(Va) ((ULONG)(((Va) >> PXI_SHIFT) & 0x1ff))
 #define PPE_INDEX(Va) ((ULONG)(((Va) >> PPI_SHIFT) & 0x1ff))
@@ -396,6 +404,8 @@ Routine Description:
                         Level);
 }
 
+#endif // !defined(_RISCV64_)
+
 
 EFI_STATUS
 BlArm64TakeMemory (
@@ -474,11 +484,17 @@ Return Value:
     // The top level table, mapped onto itself, and the two ranges.
     //
 
+#if defined(_RISCV64_)
+    if (BlRiscv64MakeTables() != ESUCCESS) {
+        return EFI_OUT_OF_RESOURCES;
+    }
+#else
     BlArm64RootTable = BlpArm64AllocateTable();
     BlpArm64MakeEntry(&((PHARDWARE_PTE)BlArm64RootTable)[PXE_INDEX(PXE_SELFMAP)],
                       BlArm64RootTable,
                       FALSE,
                       FALSE);
+#endif
 
     if ((BlArm64MapPages(KSEG0_BASE | BlArm64ArenaBase,
                          BlArm64ArenaBase,

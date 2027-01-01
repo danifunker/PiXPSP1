@@ -79,11 +79,11 @@
 +        Event->CheckSum = 0;
 =1 2475 4
 =1 891 171
-+#if defined(_AMD64_) || defined(_ARM64_) // || defined(_IA64_)
++#if defined(_AMD64_) || defined(_ARM64_) || defined(_RISCV64_) // || defined(_IA64_)
 =1 1063 50
-+#if defined(_AMD64_) || defined(_ARM64_) // || defined(_IA64_)
++#if defined(_AMD64_) || defined(_ARM64_) || defined(_RISCV64_) // || defined(_IA64_)
 =1 1114 35
-+#if defined(_AMD64_) || defined(_ARM64_) // || defined(_IA64_)
++#if defined(_AMD64_) || defined(_ARM64_) || defined(_RISCV64_) // || defined(_IA64_)
 =1 1150 27
 +            LdrpRecordUnloadEvent(LdrDataTableEntry);
 +            LdrpReleaseDynamicTls(LdrDataTableEntry);   // (PiXP: ldrinit.c)

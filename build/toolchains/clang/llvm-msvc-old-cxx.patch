@@ -1,0 +1,97 @@
+diff --git a/clang/lib/Lex/PPMacroExpansion.cpp b/clang/lib/Lex/PPMacroExpansion.cpp
+index c243b5f1c..fce03c3a0 100644
+--- a/clang/lib/Lex/PPMacroExpansion.cpp
++++ b/clang/lib/Lex/PPMacroExpansion.cpp
+@@ -878,6 +878,18 @@ MacroArgs *Preprocessor::ReadMacroCallArgumentList(Token &MacroName,
+   // arguments.
+   unsigned MinArgsExpected = MI->getNumParams();
+ 
++  // PiXP: Microsoft's compiler drops the arguments a macro has no place for,
++  // with a warning (C4002): MACRO(a, b, c, ) for three.
++  if (!isVariadic && NumActuals > MinArgsExpected &&
++      !ContainsCodeCompletionTok && getLangOpts().MSVCCompat) {
++    unsigned Kept = 0, Seen = 0;
++    for (; Seen < MinArgsExpected; ++Kept)
++      if (ArgTokens[Kept].is(tok::eof))
++        ++Seen;
++    ArgTokens.truncate(Kept);
++    NumActuals = MinArgsExpected;
++  }
++
+   // If this is not a variadic macro, and too many args were specified, emit
+   // an error.
+   if (!isVariadic && NumActuals > MinArgsExpected &&
+diff --git a/clang/lib/Parse/ParseDecl.cpp b/clang/lib/Parse/ParseDecl.cpp
+index c0599edb0..032f4efa3 100644
+--- a/clang/lib/Parse/ParseDecl.cpp
++++ b/clang/lib/Parse/ParseDecl.cpp
+@@ -2804,7 +2804,12 @@ void Parser::ParseSpecifierQualifierList(
+ 
+   // Issue diagnostic and remove storage class if present.
+   if (Specs & DeclSpec::PQ_StorageClassSpecifier) {
+-    if (DS.getStorageClassSpecLoc().isValid())
++    // PiXP: Microsoft's C takes "typedef struct { ... } Name;" inside a struct
++    // as if the typedef were not there (port.h of scsiport has one).
++    if (getLangOpts().MSVCCompat && !getLangOpts().CPlusPlus &&
++        DS.getStorageClassSpec() == DeclSpec::SCS_typedef)
++      ;
++    else if (DS.getStorageClassSpecLoc().isValid())
+       Diag(DS.getStorageClassSpecLoc(),diag::err_typename_invalid_storageclass);
+     else
+       Diag(DS.getThreadStorageClassSpecLoc(),
+diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
+index 15d4f564b..05bdf8aee 100644
+--- a/clang/lib/Sema/SemaDecl.cpp
++++ b/clang/lib/Sema/SemaDecl.cpp
+@@ -10820,7 +10820,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
+         FunctionTemplate->setObjectOfFriendDecl();
+         FunctionTemplate->setAccess(AS_public);
+       }
+-      NewFD->setObjectOfFriendDecl();
++      // PiXP: with Microsoft's compilers before Visual C++ 2005 a friend
++      // declaration made the function known to the scope around the class.
++      NewFD->setObjectOfFriendDecl(
++          getLangOpts().MSVCCompat &&
++          !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005));
+       NewFD->setAccess(AS_public);
+     }
+ 
+@@ -13169,6 +13173,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+   // Treat protoless main() as nullary.
+   if (isa<FunctionNoProtoType>(FT)) return;
+ 
++  // PiXP: Microsoft's compiler leaves the parameters of main to the program:
++  // the native ones of NT have a fourth, those of EFI their own two.
++  if (getLangOpts().MSVCCompat) return;
++
+   const FunctionProtoType* FTP = cast<const FunctionProtoType>(FT);
+   unsigned nparams = FTP->getNumParams();
+   assert(FD->getNumParams() == nparams);
+diff --git a/clang/lib/Sema/SemaType.cpp b/clang/lib/Sema/SemaType.cpp
+index add4abff2..c64ad6704 100644
+--- a/clang/lib/Sema/SemaType.cpp
++++ b/clang/lib/Sema/SemaType.cpp
+@@ -1008,7 +1008,13 @@ static QualType ConvertDeclSpecToType(TypeProcessingState &state) {
+       // "At least one type specifier shall be given in the declaration
+       // specifiers in each declaration, and in the specifier-qualifier list
+       // in each struct declaration and type name."
+-      if (!S.getLangOpts().isImplicitIntAllowed() && !DS.isTypeSpecPipe()) {
++      // PiXP: Microsoft's compilers before Visual C++ 2005 took int for it in
++      // C++ too: const TableSize = 240; (their later warning C4430).
++      const bool OldMSVC =
++          S.getLangOpts().MSVCCompat &&
++          !S.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005);
++      if (!S.getLangOpts().isImplicitIntAllowed() && !DS.isTypeSpecPipe() &&
++          !OldMSVC) {
+         if (declarator.isFirstDeclarator()) {
+           S.Diag(DeclLoc, diag::err_missing_type_specifier)
+               << DS.getSourceRange();
+@@ -1026,7 +1032,7 @@ static QualType ConvertDeclSpecToType(TypeProcessingState &state) {
+         }
+         declarator.setInvalidType(true);
+       } else if (declarator.isFirstDeclarator()) {
+-        assert(S.getLangOpts().isImplicitIntAllowed() &&
++        assert((S.getLangOpts().isImplicitIntAllowed() || OldMSVC) &&
+                "implicit int is disabled?");
+         S.Diag(DeclLoc, diag::ext_missing_type_specifier)
+             << DS.getSourceRange()

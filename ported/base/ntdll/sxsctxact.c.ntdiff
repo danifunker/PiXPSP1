@@ -1,0 +1,11 @@
+#ntdiff nt/base/ntdll/sxsctxact.c
+#sha256 16767e6ab01352f56fa95757f9759ad067e284ec25fb29071f4bc56aad4110d5
+#crlf
+=1 1 232
++#if defined(__clang__)
++// (32 bits of an int: what other compilers make of the shift is not said anywhere)
++#define ACTIVATION_CONTEXT_ACTIVATION_COOKIE_CODE_BIT_MASK ((((ULONG_PTR)1) << ACTIVATION_CONTEXT_ACTIVATION_COOKIE_CODE_BIT_LENGTH) - 1)
++#else
+=1 233 1
++#endif
+=1 234 464

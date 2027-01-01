@@ -2,6 +2,6 @@
 #sha256 4e926ba1a28f87a60f0910dc9ad4978791da3a6182eaa0bade723adfec0467a6
 #crlf
 =1 1 42
-+#elif defined(_ARM64_)
++#elif defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 =1 43 723

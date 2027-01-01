@@ -2,9 +2,9 @@
 #sha256 c81ae63015c538861e60056c3feee941938e1e70f3a7378f62bf73f6341bbae2
 #crlf
 =1 1 74
-+#if(defined(_IA64_) || defined(_ARM64_))
++#if(defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_))
 =1 76 57
-+#if(defined(_IA64_) || defined(_ARM64_))
++#if(defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_))
 =1 134 21
-+#if defined(ARCI386) ||(defined(_IA64_) || defined(_ARM64_))
++#if defined(ARCI386) ||(defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_))
 =1 156 201

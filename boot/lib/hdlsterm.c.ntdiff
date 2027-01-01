@@ -1,0 +1,6 @@
+#ntdiff nt/base/boot/lib/hdlsterm.c
+#sha256 557c26bdda351bf47d190766f253cc9bd246cad0e62fcac976823f3e04c6e7fc
+#crlf
+=1 1 161
++        ArcWrite(BlConsoleOutDeviceId, (PUCHAR)&Key, sizeof(UCHAR), &Count);
+=1 163 60

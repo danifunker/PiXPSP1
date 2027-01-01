@@ -2,7 +2,7 @@
 #sha256 e862fe8c7839156bbad38d174b9c523f2672d18aab9819ed80e1f2bc1c131e72
 #crlf
 =1 1 22
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 +#else
 =1 23 1
@@ -10,6 +10,8 @@
 =1 24 349
 +#if defined(_ARM64_)
 +    MachineId = "ARM64 computer";
++#elif defined(_RISCV64_)
++    MachineId = "RISC-V computer";
 +#else
 =1 373 1
 +#endif
@@ -22,7 +24,7 @@
 +    // with the board's devices on it.)
 +    //
 +
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#define BL_ACPI_BIOS_NODE (AcpiTable != NULL)
 +#else
 +#define BL_ACPI_BIOS_NODE TRUE
@@ -38,7 +40,7 @@
 +    // 2026-12-14, and QEMU's virt before it.)
 +    //
 +
-+#if !defined(_ARM64_)
++#if !defined(_ARM64_) && !defined(_RISCV64_)
 =1 780 78
 =1 703 3
 +    // (ARM64: the devices of a board whose firmware has an ARC configuration

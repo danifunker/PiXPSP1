@@ -35,7 +35,11 @@ SlInit(
 // The directory of the setup source and the name of the setup loader in it.
 //
 
+#if defined(_RISCV64_)
+#define SETUP_LOADER_PATH "\\riscv64\\setupldr.efi"
+#else
 #define SETUP_LOADER_PATH "\\arm64\\setupldr.efi"
+#endif
 
 
 VOID

@@ -1,0 +1,11 @@
+!IF 0
+
+RISC-V, with the sources of ARM64:
+the part of the loader (as ia64\sources): BlStartup, which EFI's entry code calls.
+
+!ENDIF
+
+C_DEFINES=$(C_DEFINES) -DEFI
+
+RISCV64_SOURCES=..\arm64\initarm64.c \
+              ..\i386\parsboot.c

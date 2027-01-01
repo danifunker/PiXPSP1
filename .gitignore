@@ -1905,3 +1905,10 @@ ported/termsrv/common/inc/tarray.h
 /kernel/mm/riscv64/initriscv64.c
 /kernel/mm/riscv64/datariscv64.c
 /kernel/mm/forksup.c
+/kernel/inc/efibind64.h
+/boot/lib/hdlsterm.c
+/ported/ds/security/protocols/kerberos/kernel/krnlapi.cxx
+/ported/drivers/storage/classpnp/dictlib.c
+/ported/base/ntdll/riscv64/ldrctx.c
+/kernel/rtl/version.c
+/ported/base/ntdll/sxsctxact.c

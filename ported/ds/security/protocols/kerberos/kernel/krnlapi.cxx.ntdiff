@@ -1,0 +1,10 @@
+#ntdiff nt/ds/security/protocols/kerberos/kernel/krnlapi.cxx
+#sha256 e9cf542f973e51cae6467c2bd6b0abf34f2da241f65b9407ec0988762d591732
+#crlf
+=1 1 157
++    {5, (PVOID)"\053\005\001\005\002"},                      // original mech id
++    {9, (PVOID)"\052\206\110\206\367\022\001\002\002"},      // standard mech id
++    {10, (PVOID)"\052\206\110\206\367\022\001\002\002\001"}, // krb5_name type
++    {10, (PVOID)"\052\206\110\206\367\022\001\002\002\002"}, // krb5_principal type
++    {10, (PVOID)"\052\206\110\206\367\022\001\002\002\003"}, // user2user mech id
+=1 163 2304

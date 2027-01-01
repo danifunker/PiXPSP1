@@ -123,7 +123,7 @@
 =1 496 3
 +#endif
 =1 1035 250
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
 =1 1286 17
 +#if defined(_ARM_)
 +    if (UseWOW64) {
@@ -135,7 +135,7 @@
 =1 1327 3
 =1 1313 7
 =1 1303 334
-+#if defined(_AMD64_) // || defined(_IA64_)  (nor ARM64: its dispatcher keeps a history table of its own, rtl\arm64\exdsptch.c)
++#if defined(_AMD64_) // || defined(_IA64_)  (nor ARM64, RISC-V: its dispatcher keeps a history table of its own, rtl\arm64\exdsptch.c)
 =1 1638 126
 +#if defined(_ARM_)
 +

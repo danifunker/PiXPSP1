@@ -2,7 +2,7 @@
 #sha256 e1c2d20073aa3484f0fc71d47aedb1948876718f6cced07ac87e67910b83962b
 #crlf
 =1 1 32
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bldrarm64.h"
 =1 31 6
 +#if defined(_ARM_)

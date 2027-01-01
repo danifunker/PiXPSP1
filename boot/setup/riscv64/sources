@@ -1,0 +1,8 @@
+#
+# The RISC-V part of the setup loader: ARM64's (setup\arm64\sources), an EFI program.
+#
+
+RISCV64_SOURCES=..\arm64\initarm64.c   \
+                ..\arm64\arm64dtect.c
+
+C_DEFINES=$(C_DEFINES) -DELTORITO -DUNICODE -D_UNICODE -DEFI

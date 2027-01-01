@@ -1,7 +1,7 @@
 #ntdiff nt/base/boot/lib/ramdisk.c
 #sha256 c764309b227647ec558c0cbd2c0d702ac6705e855a6a44eba072a2bfaa4e8a46
 =1 1 33
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 +#endif
 +#if defined(_ARM_)
@@ -16,4 +16,6 @@
 =1 33 2149
 +#elif defined(_ARM64_)
 +    pRequest->Architecture = PROCESSOR_ARCHITECTURE_ARM64;
++#elif defined(_RISCV64_)
++    pRequest->Architecture = PROCESSOR_ARCHITECTURE_RISCV64;
 =1 2182 965

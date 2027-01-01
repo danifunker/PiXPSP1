@@ -1,15 +1,17 @@
 diff --git a/clang/lib/Sema/SemaExpr.cpp b/clang/lib/Sema/SemaExpr.cpp
-index 0a8775eb1..597fd664c 100644
+index 0a8775eb1..5467820fd 100644
 --- a/clang/lib/Sema/SemaExpr.cpp
 +++ b/clang/lib/Sema/SemaExpr.cpp
-@@ -16359,9 +16359,46 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
+@@ -16359,9 +16359,52 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
    return ExprError(Diag(OpLoc, diag::err_unsupported_coopmat_scalar_operator));
  }
  
 +/// PiXP: Microsoft's compiler takes a cast of a variable for the variable, as an
 +/// object of the type it is cast to, where it is assigned to or its address is
 +/// taken: (ULONGLONG)Length.QuadPart = 0 (its warning C4213). The Windows
-+/// sources are full of it. Done for scalar types of one size.
++/// sources are full of it. Done for scalar types of one size, and for an integer
++/// type smaller than the variable, which is then its low part: (ULONG)Offset += 8
++/// leaves the upper half of a LONGLONG alone.
 +static Expr *fixMSVCLValueCast(Sema &S, Expr *E) {
 +  if (!S.getLangOpts().MSVCCompat || E->isTypeDependent())
 +    return E;
@@ -24,8 +26,12 @@ index 0a8775eb1..597fd664c 100644
 +    Sub = fixMSVCLValueCast(S, Sub);
 +  QualType To = Cast->getType(), From = Sub->getType();
 +  if (!Sub->isLValue() || Sub->refersToBitField() || !To->isScalarType() ||
-+      !From->isScalarType() ||
-+      S.Context.getTypeSize(To) != S.Context.getTypeSize(From))
++      !From->isScalarType())
++    return E;
++  uint64_t ToSize = S.Context.getTypeSize(To), FromSize = S.Context.getTypeSize(From);
++  if (ToSize > FromSize || (ToSize < FromSize &&
++      (!To->isIntegralOrEnumerationType() || To->isBooleanType() ||
++       From->isFloatingType())))
 +    return E;
 +  // Written as *(T *)&x, built here so that x may be a register variable.
 +  To = S.Context.getQualifiedType(To.getUnqualifiedType(), From.getQualifiers());
@@ -49,7 +55,7 @@ index 0a8775eb1..597fd664c 100644
    if (getLangOpts().CPlusPlus11 && isa<InitListExpr>(RHSExpr)) {
      // The syntax only allows initializer lists on the RHS of assignment,
      // so we don't need to worry about accepting invalid code for
-@@ -17081,6 +17118,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
+@@ -17081,6 +17124,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
  ExprResult Sema::CreateBuiltinUnaryOp(SourceLocation OpLoc,
                                        UnaryOperatorKind Opc, Expr *InputExpr,
                                        bool IsAfterAmp) {

@@ -2,14 +2,16 @@
 #sha256 9aea5a193b7372e220069cb33e57074a7bfeec84dac5368b00e598f32507ada8
 #crlf
 =1 1 23
-+#if defined(_IA64_) || defined(_ARM64_)
-+#if defined(_ARM64_)
++#if defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 +#else
 =1 25 1
 +#endif
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bldrarm64.h"
 +#else
 =1 26 2
-=1 27 480
+=1 27 63
++    Lba = ((ULONGLONG)SectorNumberHigh << 32) | SectorNumberLow;
+=1 91 416

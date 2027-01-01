@@ -148,3 +148,31 @@ BlArm64TransferToKernel (
     IN ULONGLONG RootTable,
     IN ULONG_PTR Stack
     );
+
+#if defined(_RISCV64_)
+
+//
+// What the RISC-V loader has instead (riscv64\tables.c, riscv64\machine.c). It
+// shares the sources of this directory; the machine's part of the loader block
+// has the same names but its own.
+//
+
+#define Arm64 RiscV64
+
+//
+// (clang has its own idea of the arguments of main)
+//
+
+#define main BlEfiMain
+
+ARC_STATUS
+BlRiscv64MakeTables (
+    VOID
+    );
+
+VOID
+BlRiscv64Machine (
+    IN PLOADER_PARAMETER_BLOCK LoaderBlock
+    );
+
+#endif

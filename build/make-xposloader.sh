@@ -27,13 +27,14 @@ docker run --rm -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh
+EFI=0; case $A in arm64|riscv64) EFI=1 ;; esac
 V=$(bash xptree.sh) || exit 1
 L=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image
 DIR=/tmp/xposl; rm -rf $DIR; mkdir -p $DIR $IMG
 LIBS=
 LIST="base/boot/bldr/daytona/bldr.lib base/boot/lib/daytona/boot.lib base/ntos/ke/up/ke.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib"
 CRT=/work/RASPI/obj/libcntpr.lib
-if [ $A = arm64 ]; then
+if [ $EFI = 1 ]; then
   LIST="base/boot/bldr/daytona/bldr.lib base/boot/lib/daytona/boot.lib base/boot/efi/daytona/efi.lib base/boot/tftplib/tftplib.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib"
   # (the libraries libcntpr.lib is made of, but the floating point one, base/crts/fpw32/tran/nt, which
   # is not ported to ARM64 yet and the loader does not need)
@@ -58,7 +59,9 @@ fi
 FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # (what of the link is the machine: the ARC program at its fixed base, or the EFI program)
 OUT=osloader.pe; LF="-machine:arm -subsystem:native -entry:BlOsLoader -base:0x80600000"
-[ $A = arm64 ] && { OUT=osloader.efi; LF="-machine:arm64 -subsystem:efi_application -entry:main -ignore:4049,4217"; }
+[ $EFI = 1 ] && { OUT=osloader.efi; LF="-machine:$A -subsystem:efi_application -entry:main -ignore:4049,4217"; }
+# (RISC-V: clang and lld. The entry has another name, boot/efi/arm64/extern.h)
+[ $A = riscv64 ] && LF="-machine:$A -subsystem:efi_application -entry:BlEfiMain"
 # the C run-time functions the components of the loader import (compiled with _DLL): included from
 # libcntpr.lib, the imports bind to them in the image (a first link names them)
 link -nologo $LF -nodefaultlib -force:unresolved \
@@ -70,13 +73,13 @@ link -nologo $LF -nodefaultlib -opt:noicf \
      $LIBS $CRT $RES > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $IMG/osloader.link.err
-grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/osloader.unresolved
+grep -E "LNK2001|LNK2019|undefined symbol" $DIR/link.err | sed -E "s/.*(unresolved external|undefined) symbol:? ([^ ]+).*/\2/" | sort -u > $IMG/osloader.unresolved
 if [ "$ALLOW_UNRESOLVED" = 1 ] || [ $st -ne 0 ]; then
   [ -s $IMG/osloader.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/osloader.unresolved)"
-  grep -E "LNK1[0-9]+|LNK2005" $DIR/link.err | grep -v LNK1120 | head -10
+  grep -E "LNK1[0-9]+|LNK2005|error:" $DIR/link.err | grep -v "LNK1120\|undefined symbol" | head -10
 fi
 [ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/image/osloader.link.err)"; exit 1; }
-if [ $A = arm64 ]; then echo "   wrote obj/xp/image/osloader.efi"; exit 0; fi
+if [ $EFI = 1 ]; then echo "   wrote obj/xp/image/osloader.efi"; exit 0; fi
 bash /work/RASPI/tools/host.sh pe2img -rom $IMG/osloader.pe $IMG/OSLOADER.EXE || exit 1
 echo "   wrote obj/xp/image/OSLOADER.EXE"
 '

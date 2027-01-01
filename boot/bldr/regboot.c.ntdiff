@@ -1,12 +1,12 @@
 #ntdiff nt/base/boot/bldr/regboot.c
 #sha256 ca6b0f1a7148e0e5c21c44cc654969d73cccae2757ef1ce06346d8ed0edc13fc
 =1 1 42
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bldrarm64.h"
 +#endif
 +
 +#if defined(_ARM_)
 +#include "bldrarm.h"
 =1 42 335
-+#if(defined(_IA64_) || defined(_ARM64_))
++#if(defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_))
 =1 378 2621

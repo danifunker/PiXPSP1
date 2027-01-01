@@ -354,7 +354,11 @@ Return Value:
 
     BlLoaderBlock->u.Arm64.EfiSystemTable = (ULONG_PTR)EfiST;
     BlLoaderBlock->u.Arm64.AcpiRsdp = (ULONG_PTR)AcpiTable;
+#if defined(_RISCV64_)
+    BlRiscv64Machine(BlLoaderBlock);
+#else
     BlLoaderBlock->u.Arm64.EntryExceptionLevel = BlArm64EntryLevel;
+#endif
     BlpArm64FrameBuffer(BlLoaderBlock);
 
     //

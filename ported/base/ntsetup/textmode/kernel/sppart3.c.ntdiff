@@ -4,13 +4,13 @@
 =1 1 2957
 +                    // (ARM: the system partition of its ARC firmware is on an MBR disk.)
 +                    //
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || defined(_ARM64_) || defined(_RISCV64_)
 +                    if (FALSE) {
 +#else
 =1 2958 1
 +#endif
 =1 2959 1112
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +
 +//
 +// ARM64: the firmware starts the loader from a FAT partition of an MBR disk by the name every UEFI
@@ -90,11 +90,11 @@
 +        // (ARM: an ARC machine whose disk, the SD card, is an MBR disk, as the ARC machines of
 +        // NT 4.0: its system partition is the one a boot entry of the firmware names.)
 +        //
-+#if !defined(_ARM_) && !defined(_ARM64_)
++#if !defined(_ARM_) && !defined(_ARM64_) && !defined(_RISCV64_)
 =1 4135 3
 +#endif
 =1 4138 26
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || defined(_ARM64_) || defined(_RISCV64_)
 +                if (SpPtnIsFirmwareSystemPartition(TemporaryBuffer) &&
 +                    !SPPT_IS_REGION_SYSTEMPARTITION(Region)) {
 =1 4170 4 -8

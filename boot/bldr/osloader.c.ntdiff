@@ -1,17 +1,17 @@
 #ntdiff nt/base/boot/bldr/osloader.c
 #sha256 a58e75f75f726191c8f138578a8b59370597e008737b61644359743fe4ba9e64
 =1 1 45
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bldrarm64.h"
 +#endif
 +
 +#if defined(_ARM_)
 +#include "bldrarm.h"
 =1 45 63
-+#elif defined(_ARM64_)
++#elif defined(_ARM64_) || defined(_RISCV64_)
 +UCHAR OsLoaderName[] = "osloader.efi";
 =1 108 90
-+#if(defined(_IA64_) || defined(_ARM64_))
++#if(defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_))
 =1 199 939
 +//
 +// (On ARM the firmware starts the loader at BlOsLoader, as on the ARC machines of NT 4.0: no
@@ -19,7 +19,7 @@
 +//
 +#if (0 && !defined(_IA64_)) || defined(_ARM_)
 =1 1139 22
-+#if(defined(_IA64_) || defined(_ARM64_))
++#if(defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_))
 =1 1162 813
 +#if defined(_ARM_)
 +
@@ -31,7 +31,7 @@
 +        BlRetrieveBIOSRedirectionInformation();
 =1 1282 3
 =1 1975 111
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +    //
 +    // Opt-in rescue boot for an installed system on a read-only volume.
 +    // Only the kernel image comes from the EFI partition. Keep the usual
@@ -52,8 +52,7 @@
 +        Status = BlLoadImage(SystemDeviceId,
 +                             LoaderSystemCode,
 +                             "\\EFI\\BOOT\\PI5KERN.EXE",
-+                             TARGET_IMAGE,
-+                             &SystemBase);
+=1 2089 2 4
 +    } else
 +#endif
 +    {
@@ -65,7 +64,7 @@
 +    // efi\arm64\ntsetup.c.)
 +    //
 +
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +    BlTransferToKernel((PVOID)SystemEntry, BlLoaderBlock);
 +#else
 =1 2955 1

@@ -1,0 +1,8 @@
+#
+# The RISC-V 64 part of the video port: the 32-bit port's (arm\portarm.c): no x86 BIOS emulator, there
+# being no PC video BIOS.
+#
+
+RISCV64_SOURCES=arm\portarm.c
+
+LINKLIBS=$(DDK_LIB_PATH)\ntoskrnl.lib $(DDK_LIB_PATH)\hal.lib

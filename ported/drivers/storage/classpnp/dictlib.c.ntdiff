@@ -1,0 +1,6 @@
+#ntdiff nt/drivers/storage/classpnp/dictlib.c
+#sha256 99e714aaa4e7ac5628a3d78abe8442d82359d099fdfb473a28be3a414f659dd7
+#crlf
+=1 1 28
++#define DICTIONARY_SIGNATURE (((ULONGLONG)'dict' << 32) + 'sig ')
+=1 30 186

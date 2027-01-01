@@ -1,0 +1,6 @@
+#ntdiff nt/base/ntos/inc/efibind64.h
+#sha256 e571359cbdc2edff2cd1a1cfacc9503aa757dbb40207e783070032908f285576
+#crlf
+=1 1 26
++#if (__STDC_VERSION__ < 199901L ) || defined(__clang__)
+=1 28 173

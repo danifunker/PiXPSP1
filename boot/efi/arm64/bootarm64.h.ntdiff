@@ -30,5 +30,11 @@
 +    IN struct _CONFIGURATION_COMPONENT_DATA *Root
 =1 282 3
 =1 37 6
-=1 66 225
+=1 66 40
++#if defined(_RISCV64_)
++} BOOT_MEDIA_TYPE;      // (MEDIA_TYPE is also a type of ntdddisk.h, which clang does not take)
++#else
++} MEDIA_TYPE;
++#endif
+=1 107 184
 =1 292 245

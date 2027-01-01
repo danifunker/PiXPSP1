@@ -69,8 +69,9 @@ Order of work. Each row can be built and tested before the next.
 | 15a | The kernel's image: exports, base address, C run-time | `kernel/init/<cpu>def.src`, `build/make-xpkernel.sh`; `ported/base/crts/crtw32/{misc,string}/nt/<cpu>`, `misc/<cpu>`; both `setjmp.h` | both kernels link; only names of the HAL are missing |
 | 15b | Debugger transport and boot video driver | `boot/kdcom/<serial port>.c`, `boot/kdcom/sources`; cases in `boot/bootvid/armvid.c` | linked, not run. The port: see "access size" under riscv64 |
 | 16 | HAL | `hal/hal<cpu>/`; cases in `hal/halarm64/{halpci,halpnp}.c`; `build/platforms/<cpu>.conf` | linked; `tools/rv64/hal` passes |
-| 17 | Loader and text setup | `boot/efi/<cpu>`, `boot/bldr/<cpu>`, `boot/setup/<cpu>` | |
-| 18 | `ntdll`, `kernel32`, C run-time, RPC, COM | `ported/base/ntdll/<cpu>`, `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
+| 17 | EFI loader | `boot/efi/<cpu>` (page tables, machine, the jump to the kernel); one-line `sources` in `boot/{bldr,lib,tftplib,setup}/<cpu>`; cases in about 28 shared files of `boot`; `build/make-xposloader.sh`, `make-xpsetupldr.sh` | links; starts in QEMU and reads its disk no further than `txtsetup.sif` yet |
+| 17a | Text setup: drivers, `ntdll`, `usetup` | `kernel/rtl/<cpu>/trampoln.*`, `ported/base/ntdll/<cpu>` and `<cpu>def.src`, `ported/drivers/video/ms/port/<cpu>`; cases in `ported/base/ntsetup/textmode/kernel`, `ported/base/wmi/ntdll/tracelib.h` | all link, not run. `tools/rv64/setup/run.sh` makes the disk and starts it |
+| 18 | `kernel32`, C run-time, RPC, COM | `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
 | 19 | `win32k` and GDI | `ported/windows/core/**/<cpu>` | |
 | 20 | Setup: file lists and driver INFs | `build/make-xptxtsetup.sh`, `drivers/inf/<cpu>` | |
 | 21 | Tools that know machine numbers | `tools/pe2img.c`, `tools/apps64/pever.pl`, `scripts/wine/peinfo.py` | |
@@ -90,6 +91,7 @@ Each library has a small `sources` file for the processor in every variant that 
 | `tools/archgap.sh NEW` | What is still missing |
 | `tools/archcase.py NEW FILE...` | Adds NEW to the conditions that name ARM64 among others and prints what each leads to. Lines marked `HAND` name ARM64 alone and are left to you. Changes files only with `--write`. |
 | `scripts/build/lib.sh NEW COMPONENT` | Builds one library, 10 to 60 seconds |
+| `tools/armsame.py` | Shows what the two ARM compilers see differently in every changed file. Seconds, no build. |
 | `tools/objcmp.py OLD.lib NEW.lib` | Is it the same machine code? For showing that another platform did not change. |
 | `tools/rv64/lvcast`, `rtl`, `unwind`, `paging`, `trap` | Tests of the compiler, the assembler routines, the unwinder, the page tables and the trap handling |
 
@@ -127,9 +129,14 @@ Each library has a small `sources` file for the processor in every variant that 
 | The gcc-style driver does not know `-volatile:ms` | `-fms-volatile` |
 | Structure offsets cannot be read from an armasm listing | Compile `asm volatile("->NAME %c0" : : "i"(value))` with `-S -fno-integrated-as` and take the marked lines |
 | A cast that is assigned to, or whose address is taken, is an error: `(ULONGLONG)x.QuadPart = 0` | The sources are full of it, so our compiler has a patch: `build/toolchains/clang/llvm-msvc-lvalue-cast.patch` |
+| A cast to a smaller integer is assigned to (`(ULONG)Offset += 8` changes the low half of a 64-bit variable) | The same patch |
+| C++ without a type (`const Size = 240;`), functions known only from a `friend` line, `typedef struct {...};` inside a struct, `main` with four parameters, too many arguments to a macro | `llvm-msvc-old-cxx.patch`. `tools/rv64/lvcast` tests all of them. |
+| A 32-bit value shifted by 32 or more gives nothing definite | An error in `wrap.sh`. Widen the value before the shift. |
+| `clang-cl -EP` of a file with an unknown suffix writes nothing and reports no error | `wrap.sh` passes it with `-Tc` |
+| `abs` used without a declaration | Declared in `after.h` |
 | Sources use `\` and any case in file names | `winpath.so`, loaded into the compiler |
 | `warning.h` makes C4312 an error, which here also hits 8- and 16-bit values | `after.h`, included after it |
-| An empty last argument of a macro with a fixed number of them, and a definition that differs from its declaration, are errors | Correct the source; Microsoft's compiler takes both forms |
+| A definition that differs from its declaration is an error | Correct the source |
 | A function used without a declaration is an error | Keep it so: in a 64-bit build it cuts pointers to 32 bits |
 | `LOCAL` in a macro of the assembler is not known | `.Lname\@` |
 | A source with an unknown suffix was left out of the library without a word | `make-xplib.sh` now says so |
@@ -188,6 +195,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Rows 17 and 17a: `boot/efi/riscv64` and cases in the shared loader files; the boot drivers, `ntdll` and `usetup`. Three more habits of Microsoft's compiler in ours. `exp.c`: sector numbers above 32 bits were cut, on ARM64 too. Open: `ntdll` lacks the floating point functions, `setupdd` the cabinet writer, `autochk` and `autofmt` `new[]`. |
 | 2027-01-01 | riscv64 | Row 16: `hal/halriscv64`, two cases in `hal/halarm64`, `tools/rv64/hal`. Both kernels, the HAL, `kdcom` and `bootvid` link with nothing missing. The HAL's test found the missing case in the run-time's `stdarg.h`. `KeProcessorExtensions` in the kernel, for the memory types. `kdcom` tests the access size now. |
 | 2027-01-01 | riscv64 | Row 15a: `init/riscv64def.src`, `rtl/riscv64/interlck.s`, `crtw32/misc/riscv64`, `make-xpkernel.sh`, `kernel.sh riscv64`. Row 15b: `boot/kdcom/rvkdcom.c` (16550), `boot/bootvid`. Both kernels link but for the HAL. `tools/rv64/rtl` tests the interlocked functions. The long jump has not run. |
 | 2027-01-01 | riscv64 | Row 14: `kernel/mm/riscv64`, cases in 15 shared files of `kernel/mm`. Compiles, not run. The trap test ran for the first time and found two bugs: `FIELD_ADDRESS` with the same register twice overwrote the base, and the unwinder named the frame of a trap from user mode by the user's stack pointer, so that the handler of the system service dispatcher was never called (`rtl/riscv64/vunwind.c`). ARM64's unwinder does the latter too, by reading; not tested there. |

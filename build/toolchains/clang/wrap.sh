@@ -20,14 +20,27 @@ cl)
         *) a+=("$x") ;;
         esac
     done
+    # (a file with a suffix that says nothing, ntdll.pp or an .src, is C to Microsoft's preprocessor. This one takes
+    # it for something to link, and the output is empty, without an error)
+    if [ -n "$pre" ]; then
+        for i in "${!a[@]}"; do
+            case ${a[i]} in -*) ;; *.[cC]|*.[cC][pPxX][pPxX]|*.[cC][cC]) ;; *) [ ! -f "${a[i]}" ] || { f=(-Tc "${a[i]}" "${f[@]}"); unset "a[i]"; } ;; esac
+        done
+        for ((i = 0; i < ${#f[@]}; i++)); do
+            [ "${f[i]}" != -- ] || case ${f[i+1]} in *.[cC]|*.[cC][pPxX][pPxX]|*.[cC][cC]) ;; *) f[i]=-Tc ;; esac
+        done
+    fi
     [ -n "$pre" ] || a+=(-FI"$(dirname "$(readlink -f "$0")")/after.h")
     # -fasynchronous-unwind-tables: every function is to be walked, not those with a handler alone. The rest of the
     # first line is the language of Visual C++ 7, which the tree is written in. -fcommon: a variable of C declared in
     # several sources without a value is one variable, as the kernel's headers count on. (The warnings are last, over the -W3
     # and -WX of the tree: a function without a declaration is the one to see, as its result is cut to 32 bits)
+    # A 32-bit value shifted by 32 and more is an error: Microsoft's compiler leaves it to the processor, which
+    # shifts by the count less 32, and clang makes nothing definite of it ("High << 32 | Low" was neither half).
+    # -fno-strict-return: a function of C++ that ends without the value it declares goes on to its caller
     exec $L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
-        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon \
-        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error "${f[@]}" ;;
+        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return \
+        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow "${f[@]}" ;;
 link)
     case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac
     # (-cetcompat says nothing to these processors. It makes a second record in the debug directory, of a type no

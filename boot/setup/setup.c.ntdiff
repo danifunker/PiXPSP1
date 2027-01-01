@@ -2,18 +2,20 @@
 #sha256 4ffccfcc74b42d55d09c2da79865ed6888fafe8059daf0090bd09f80e5844b3c
 #crlf
 =1 1 37
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bldrarm64.h"
 =1 36 6
 +#if defined(_ARM_)
 +#include "bldrarm.h"
 =1 40 6
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
 =1 47 89
 +#elif defined(_ARM_)
 +PCHAR PlatformExtension = ".arm";
 +#elif defined(_ARM64_)
 +PCHAR PlatformExtension = ".arm64";
++#elif defined(_RISCV64_)
++PCHAR PlatformExtension = ".riscv64";
 =1 136 102
 +#elif defined(_ARM_)
 +
@@ -22,7 +24,7 @@
 +//
 +#define ElToritoCDBoot FALSE
 =1 238 12
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
 =1 251 267
 +//
 +// (On ARM the firmware starts the setup loader at SlInit, as on the ARC machines of NT 4.0: no
@@ -30,7 +32,7 @@
 +//
 +#if (0 && !defined(_IA64_)) || defined(_ARM_)
 =1 519 21
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
 =1 541 129
 +#if defined(_ARM_)
 +
@@ -55,11 +57,14 @@
 +#if defined(_ARM64_)
 +        strcat(SetupDirectory, "arm64\\");
 +        CheckUpgrades = FALSE;
++#elif defined(_RISCV64_)
++        strcat(SetupDirectory, "riscv64\\");
++        CheckUpgrades = FALSE;
 =1 132 1
 =1 1003 2551
-+#if !defined(_IA64_) && !defined(_ARM64_)
++#if !defined(_IA64_) && !defined(_ARM64_) && !defined(_RISCV64_)
 =1 3555 424
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +    BlTransferToKernel((PVOID)SystemEntry, BlLoaderBlock);
 +#else
 =1 3979 1

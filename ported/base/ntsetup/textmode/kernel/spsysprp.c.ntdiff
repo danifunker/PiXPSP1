@@ -6,4 +6,6 @@
 +    pReqPacket->Architecture = PROCESSOR_ARCHITECTURE_ARM;
 +#elif defined(_ARM64_)
 +    pReqPacket->Architecture = PROCESSOR_ARCHITECTURE_ARM64;
++#elif defined(_RISCV64_)
++    pReqPacket->Architecture = PROCESSOR_ARCHITECTURE_RISCV64;
 =1 3152 1488

@@ -121,6 +121,8 @@ Return Value:
 {
     EFI_STATUS Status;
 
+#if !defined(_RISCV64_)
+
     //
     // The loader keeps the kernel's mapping of memory beside the firmware's,
     // which takes the kernel's exception level. Firmware that runs one level
@@ -140,6 +142,8 @@ Return Value:
 
         return EFI_UNSUPPORTED;
     }
+
+#endif
 
     Status = BlArm64TakeMemory(ImageHandle, SystemTable);
     if (EFI_ERROR(Status)) {

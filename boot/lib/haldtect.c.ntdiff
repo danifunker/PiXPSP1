@@ -4,7 +4,7 @@
 =1 1 20
 +#if defined(_ALPHA_) || defined(_AXP64_) || defined(_MIPS_) || defined(_PPC_) || defined(_ARM_)
 =1 22 66
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 =1 22 7
 =1 30 9
 +    Determines the short name of the machine for the setup information
@@ -24,7 +24,11 @@
 +        MachineName = SlSearchSection("Map.Computer", Node->ComponentEntry.Identifier);
 +    }
 +    if (MachineName == NULL) {
++#if defined(_RISCV64_)
++        MachineName = "riscv64_mp";
++#else
 +        MachineName = "arm64_mp";
++#endif
 +    }
 +    return MachineName;
 +}

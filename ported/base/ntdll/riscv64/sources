@@ -1,0 +1,12 @@
+!IF 0
+
+The RISC-V 64 sources of ntdll (ntdll\amd64\sources): the loader thunk, the start context of a relocated
+program, the critical sections (AMD64's, in C), and the system service stubs that gensrv makes from
+ke\riscv64\services.stb (makefile.inc).
+
+!ENDIF
+
+RISCV64_SOURCES=..\amd64\critsect.c \
+              ..\riscv64\ldrthunk.s \
+              ..\riscv64\ldrctx.c     \
+              $(O)\usrstubs.s

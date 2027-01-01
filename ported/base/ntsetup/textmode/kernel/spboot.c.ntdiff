@@ -1,7 +1,7 @@
 #ntdiff nt/base/ntsetup/textmode/kernel/spboot.c
 #sha256 0505e5b091bea681a57cc9b40dbf894aee10aac7f7428517dcee0b2c88fff162
 =1 1 287
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +
 +BOOLEAN
 +SpArm64WriteBootIni(
@@ -108,7 +108,7 @@
 +}
 =1 161 3
 =1 288 32
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +
 +        //
 +        // (ARM64: no variables of the firmware, BOOT.INI on the system

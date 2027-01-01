@@ -1,0 +1,14 @@
+#ntdiff nt/base/ntdll/amd64/ldrctx.c
+#sha256 62d17d01f379d7577eb5a86911ff0bca6d8c5727d63112d8262dd5a2d7baf9d0
+#crlf
+=1 1 52
++    //
++    // (the start address a new thread is made with is in a0, for the thunk
++    // of the base DLL at its program counter: base\client\riscv64)
++    //
++
++    Context->A0 += Diff;
+=1 54 22
++    Context->A0 = (ULONG64)CorExeMain;
++}
++

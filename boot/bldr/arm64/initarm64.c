@@ -211,7 +211,11 @@ Return Value:
     strcpy(Argv0String, "load");
     strcpy(OsLoaderFilename, "osloader=");
     strcat(OsLoaderFilename, PartitionName);
+#if defined(_RISCV64_)
+    strcat(OsLoaderFilename, "\\EFI\\BOOT\\BOOTRISCV64.EFI");
+#else
     strcat(OsLoaderFilename, "\\EFI\\BOOT\\BOOTAA64.EFI");
+#endif
     strcpy(SystemPartition, "systempartition=");
     strcat(SystemPartition, PartitionName);
     strcpy(OsLoadPartition, "osloadpartition=");

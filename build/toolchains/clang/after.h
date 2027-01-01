@@ -4,3 +4,8 @@
 // alignment of such a value as a pointer). The true ones are found by the build for ARM64.
 #pragma clang diagnostic ignored "-Wint-to-pointer-cast"
 #pragma clang diagnostic ignored "-Wint-to-void-pointer-cast"
+// (abs: known to Microsoft's compiler without a declaration, which ntfs counts on)
+#ifdef __cplusplus
+extern "C"
+#endif
+int __cdecl abs(int);

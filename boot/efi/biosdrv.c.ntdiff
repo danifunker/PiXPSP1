@@ -2,19 +2,21 @@
 #sha256 be9a1643a6cdfa90873cbd473facb2fde12b2d86a1802dffcdefed4f87bf5f7c
 #crlf
 =1 1 27
-+#if defined(_IA64_) || defined(_ARM64_)
-+#if defined(_ARM64_)
++#if defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 +#else
 =1 29 2
-=1 30 2387
+=1 30 1977
+=1 1959 8
+=1 2015 402
 +//
 +// (ARM64 finds its disks in arm64\efidisk.c: the routines from here to
 +// GetDriveCount know the device paths of an IA64 machine's disks, which
 +// are not those of an SD card or a virtual machine's disk.)
 +//
 +
-+#if !defined(_ARM64_)
++#if !defined(_ARM64_) && !defined(_RISCV64_)
 =1 2416 45
 +                            (ULONG)(((HandleCount*sizeof(ULONGLONG)) + PAGE_SIZE - 1) >> PAGE_SHIFT),
 =1 2462 14

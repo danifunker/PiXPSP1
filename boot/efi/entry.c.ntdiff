@@ -2,8 +2,8 @@
 #sha256 e467d6d387f04652cb36e71467b322f73627033ea4a648112cba0b023da2eb90
 #crlf
 =1 1 19
-+#if defined(_IA64_) || defined(_ARM64_)
-+#if defined(_ARM64_)
++#if defined(_IA64_) || defined(_ARM64_) || defined(_RISCV64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 +#else
 =1 21 2
@@ -14,7 +14,7 @@
 +        // by whatever bus it is reached: arm64\efidisk.c.)
 +        //
 +
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 =1 217 2 -4
 +                BlArm64BootDriveId(),
 =1 220 1 -4

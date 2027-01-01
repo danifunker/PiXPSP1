@@ -21,6 +21,7 @@ docker run --rm -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 . ./msvc.sh
+EFI=0; case $A in arm64|riscv64) EFI=1 ;; esac
 V=$(bash xptree.sh) || exit 1
 L=/work/RASPI/obj/xp/lib IMG=/work/RASPI/obj/xp/image
 DIR=/tmp/xpsl; rm -rf $DIR; mkdir -p $DIR $IMG
@@ -29,7 +30,7 @@ LIST="base/boot/setup/daytona/setupldr.lib base/boot/lib/daytona/boot.lib base/n
 CRT=/work/RASPI/obj/libcntpr.lib
 # (ARM64: an EFI program, setupldr.efi, as the loader of the system is, build/make-xposloader.sh: with the EFI
 # library and the libraries libcntpr.lib is made of, and without a base of its own)
-if [ $A = arm64 ]; then
+if [ $EFI = 1 ]; then
   LIST="base/boot/setup/daytona/setupldr.lib base/boot/lib/daytona/boot.lib base/boot/efi/daytona/efi.lib base/boot/tftplib/tftplib.lib base/ntos/rtl/boot/bldrrtl.lib base/ntos/config/boot/bconfig.lib base/boot/bootssp/boot/bootssp.lib ds/security/rsa32/rsa32.lib base/fdi/fdi.lib"
   CRT=
   for l in string convert hack helper misc startup stdio; do
@@ -52,7 +53,9 @@ FORCE=; [ "$ALLOW_UNRESOLVED" = 1 ] && FORCE=-force:unresolved
 # the C run-time functions the components of the loader import (compiled with _DLL): included from
 # libcntpr.lib, the imports bind to them in the image (a first link names them)
 OUT=setupldr.pe; LF="-machine:arm -subsystem:native -entry:SlInit -base:0x80600000"
-[ $A = arm64 ] && { OUT=setupldr.efi; LF="-machine:arm64 -subsystem:efi_application -entry:main -ignore:4049,4217"; }
+[ $EFI = 1 ] && { OUT=setupldr.efi; LF="-machine:$A -subsystem:efi_application -entry:main -ignore:4049,4217"; }
+# (RISC-V: clang and lld. The entry has another name, boot/efi/arm64/extern.h)
+[ $A = riscv64 ] && LF="-machine:$A -subsystem:efi_application -entry:BlEfiMain"
 link -nologo $LF -nodefaultlib -force:unresolved \
      -out:$DIR/probe.exe $LIBS $CRT > $DIR/probe.err 2>&1
 CRTINC=$(grep -oE "__imp_[A-Za-z0-9_]+" $DIR/probe.err | sed "s/^__imp_//" | sort -u | sed "s/^/-include:/" | tr "\n" " ")
@@ -62,13 +65,13 @@ link -nologo $LF -nodefaultlib -opt:noicf \
      $LIBS $CRT $DIR/msgs.res > $DIR/link.err 2>&1
 st=$?
 cp $DIR/link.err $IMG/setupldr.link.err
-grep -E "LNK2001|LNK2019" $DIR/link.err | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/setupldr.unresolved
+grep -E "LNK2001|LNK2019|undefined symbol" $DIR/link.err | sed -E "s/.*(unresolved external|undefined) symbol:? ([^ ]+).*/\2/" | sort -u > $IMG/setupldr.unresolved
 if [ "$ALLOW_UNRESOLVED" = 1 ] || [ $st -ne 0 ]; then
   [ -s $IMG/setupldr.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/setupldr.unresolved)"
-  grep -E "LNK1[0-9]+|LNK2005" $DIR/link.err | grep -v LNK1120 | head -10
+  grep -E "LNK1[0-9]+|LNK2005|error:" $DIR/link.err | grep -v "LNK1120\|undefined symbol" | head -10
 fi
 [ $st -eq 0 ] || { echo ">> LINK FAILED (obj/xp/image/setupldr.link.err)"; exit 1; }
-if [ $A = arm64 ]; then echo "   wrote obj/xp/image/setupldr.efi"; exit 0; fi
+if [ $EFI = 1 ]; then echo "   wrote obj/xp/image/setupldr.efi"; exit 0; fi
 bash /work/RASPI/tools/host.sh pe2img -rom $IMG/setupldr.pe $IMG/SETUPLDR || exit 1
 echo "   wrote obj/xp/image/SETUPLDR"
 '

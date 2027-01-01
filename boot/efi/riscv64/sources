@@ -1,0 +1,20 @@
+!IF 0
+
+The RISC-V part of the EFI library. The machine is ARM64's but for the page tables, the
+processor and what the firmware tells of both: the other sources are that directory's.
+
+!ENDIF
+
+INCLUDES=$(INCLUDES);..\arm64
+
+RISCV64_SOURCES=..\arm64\memory.c      \
+                ..\arm64\efidisk.c     \
+                ..\arm64\ntsetup.c     \
+                ..\arm64\miscc.c       \
+                ..\arm64\stubs.c       \
+                ..\riscv64\tables.c    \
+                ..\riscv64\machine.c   \
+                ..\riscv64\miscs.s
+
+# (as ia64\sources: a CD the firmware starts from, which the setup loader asks about)
+C_DEFINES=$(C_DEFINES) -DELTORITO

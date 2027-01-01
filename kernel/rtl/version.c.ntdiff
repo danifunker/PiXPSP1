@@ -1,0 +1,13 @@
+#ntdiff nt/base/ntos/rtl/version.c
+#sha256 c40d309490d7f176ffdc4f2f4dc7013095750867b4b10956aa99c3df83b9085a
+#crlf
+=1 1 65
++//
++// (clang makes nothing definite of a shift by more bits than the value has, which is what the larger types gave)
++//
++#if defined(__clang__)
++#define OLD_CONDITION(_m_,_t_)  ((_t_) >= 5 ? 0 : (ULONG)((_m_&(0xff<<(1<<((_t_)&7))))>>(1<<((_t_)&7))))
++#else
+=1 66 1
+=1 34 3
+=1 69 392

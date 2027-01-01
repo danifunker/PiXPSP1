@@ -6,7 +6,7 @@
 +#include "sal.h"
 +#endif
 =1 26 2
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +#include "bootarm64.h"
 +#else
 =1 28 1
@@ -33,7 +33,7 @@
 +    // own: the HAL then knows the machine by its kind.)
 +    //
 +
-+#if !defined(_ARM64_)
++#if !defined(_ARM64_) && !defined(_RISCV64_)
 =1 299 5
 =1 727 3
 =1 306 258

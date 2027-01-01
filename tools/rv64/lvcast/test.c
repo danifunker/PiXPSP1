@@ -13,5 +13,9 @@ int main(void)
     a = (void **)&(char *)s.Pointer; *a = 0; if (s.Pointer) return 7;
     (unsigned)(x) = (unsigned)x * 2; if (x != 14) return 8;
     (char *)(void *)p = b; if (p != b) return 9;
+    /* an integer type smaller than the variable: its low part */
+    s.Quad = 0x1111111122222222; (unsigned)s.Quad = 5; if (s.Quad != 0x1111111100000005) return 10;
+    ((unsigned)s.Quad) &= ~1; (unsigned)s.Quad -= 8; if (s.Quad != 0x11111111fffffffc) return 11;
+    s.Pointer = (void *)0x200000000; if (((unsigned)(unsigned long long)s.Pointer)-- != 0 || s.Pointer != (void *)0x2ffffffff) return 12;
     return 0;
 }

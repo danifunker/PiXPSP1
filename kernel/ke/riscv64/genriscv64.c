@@ -84,7 +84,12 @@ C_ASSERT(FIELD_OFFSET(KPCR, Self) < 2048);
     OFF(DcHandlerData, DISPATCHER_CONTEXT, HandlerData);
     OFF(DcHistoryTable, DISPATCHER_CONTEXT, HistoryTable);
 
+    OFF(ErExceptionCode, EXCEPTION_RECORD, ExceptionCode);
     OFF(ErExceptionFlags, EXCEPTION_RECORD, ExceptionFlags);
+    OFF(ErExceptionRecord, EXCEPTION_RECORD, ExceptionRecord);
+    OFF(ErExceptionAddress, EXCEPTION_RECORD, ExceptionAddress);
+    OFF(ErNumberParameters, EXCEPTION_RECORD, NumberParameters);
+    DEF(EXCEPTION_NONCONTINUABLE, EXCEPTION_NONCONTINUABLE);
     DEF(EXCEPTION_UNWIND, EXCEPTION_UNWIND);
     DEF(ExceptionContinueSearch, ExceptionContinueSearch);
     DEF(ExceptionNestedException, ExceptionNestedException);
@@ -183,6 +188,20 @@ C_ASSERT(FIELD_OFFSET(KPCR, Self) < 2048);
     OFF(CuA1, KCALLOUT_FRAME, A1);
     OFF(CuFcsr, KCALLOUT_FRAME, Fcsr);
     DEF(CuFrameLength, sizeof(KCALLOUT_FRAME));
+
+    //
+    // What the dispatchers of user mode use (rtl\riscv64\trampoln.s).
+    //
+
+    OFF(TePeb, TEB, ProcessEnvironmentBlock);
+    OFF(PeKernelCallbackTable, PEB, KernelCallbackTable);
+    OFF(CkBuffer, UCALLOUT_FRAME, Buffer);
+    OFF(CkLength, UCALLOUT_FRAME, Length);
+    OFF(CkApiNumber, UCALLOUT_FRAME, ApiNumber);
+    OFF(CkSp, UCALLOUT_FRAME, Sp);
+    OFF(CkRa, UCALLOUT_FRAME, Ra);
+    DEF(CkFrameLength, sizeof(UCALLOUT_FRAME));
+
     OFF(ThKernelStack, KTHREAD, KernelStack);
     OFF(ThInitialStack, KTHREAD, InitialStack);
     OFF(ThStackBase, KTHREAD, StackBase);
