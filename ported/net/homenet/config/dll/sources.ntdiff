@@ -1,0 +1,8 @@
+#ntdiff nt/net/homenet/config/dll/sources
+#sha256 7eb445ee4d0906543b411fca00be1648bb65b8bc5522fea257829afbfa875f86
+#crlf
+=1 1 87
++    netfw_i.c    \
++    fwcom.cpp    \
++    fwprof.c     \
+=1 88 23

@@ -1,0 +1,19 @@
+HKCR
+{
+	HNetCfg.FwMgr = s 'HNetCfg.FwMgr'
+	{
+		CLSID = s '{304CE942-6E39-40D8-943A-B913C40C9CD4}'
+	}
+	NoRemove CLSID
+	{
+		ForceRemove {304CE942-6E39-40D8-943A-B913C40C9CD4} = s 'HNetCfg.FwMgr'
+		{
+			ProgID = s 'HNetCfg.FwMgr'
+			InProcServer32 = s '%MODULE%'
+			{
+				val ThreadingModel = s 'Both'
+			}
+			'TypeLib' = s '{58FBCF7C-E7A9-467C-80B3-FC65E8FCCA08}'
+		}
+	}
+}

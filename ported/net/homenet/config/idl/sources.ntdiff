@@ -1,0 +1,12 @@
+#ntdiff nt/net/homenet/config/idl/sources
+#sha256 f3152c359a70394b897899862324fef779c3bf38614dc834460d24e6b921d485
+#crlf
+=1 1 11
++    {$(O)\hnprivate_i.c=..\dll\hnprivate_i.c} \
++    {$(O)\netfw.h=$(SDK_INC_PATH)\netfw.h} \
++    {$(O)\icftypes.h=$(SDK_INC_PATH)\icftypes.h} \
++    {$(O)\netfw_i.c=..\dll\netfw_i.c}
+=1 13 4
++    icftypes.idl \
++    netfw.idl \
+=1 17 2

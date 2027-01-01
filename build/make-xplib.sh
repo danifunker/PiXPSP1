@@ -1386,6 +1386,10 @@ for s in $(macro SOURCES) $(macro ${AU}_SOURCES); do
     cd=$(ls /work/xpcdfiles 2>/dev/null | grep -ixF "$NAME.$EXT" | head -1); cdf=${cd:+/work/xpcdfiles/$cd}
     # (or the image of a side by side assembly, in the asms tree of the CD: gdiplus.dll)
     [ -n "$cdf" ] || { cdf=$(find /work/xpcdasms -type f -iname "$NAME.$EXT" 2>/dev/null | head -1); cd=${cdf#/work/xpcdasms/}; }
+    # (a type library of interface definitions the port wrote itself, which no CD has: build/make-owntlb.sh made it on
+    # the host, build/own-tlbs.lst; netfw.tlb of the firewall, in hnetcfg.dll)
+    own=; [ -z "$t" ] || own=/work/RASPI/build-state/owntlb/$(basename "$(echo $t | tr "\\\\" /)")
+    if [ -n "$own" ] && [ -f "$own" ]; then mkdir -p ${O:-$VD/obj/$A}; cp "$own" ${O:-$VD/obj/$A}/ || exit 1; echo "   TYPELIB $(basename $own) of the port (build/own-tlbs.lst)"; continue; fi
     [ -n "$t" ] && [ -n "$cdf" ] || { echo "   RC FAIL $s: $(grep -m1 -iE "error|fatal" $DIR/$b.rc.err)"; exit 1; }
     tn=$(basename "$(echo $t | tr "\\\\" /)"); out=${O:-$VD/obj/$A}/$tn
     # (or the binary MOF of its WMI events, "MofResource MOFDATA msv1_0.bmf", which mofcomp makes of a .mof

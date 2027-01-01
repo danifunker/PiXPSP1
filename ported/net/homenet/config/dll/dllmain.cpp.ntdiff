@@ -1,0 +1,14 @@
+#ntdiff nt/net/homenet/config/dll/dllmain.cpp
+#sha256 5d25ea4f03f87390327760fb7fe71984f9d737f9b18257a51927899ba2da56cb
+#crlf
+=1 1 19
++#include "fwcom.h"     // PiXP: the firewall of SP2 (INetFwMgr)
+=1 20 20
++    OBJECT_ENTRY(CLSID_NetFwMgr, CFwMgr)
++    OBJECT_ENTRY(CLSID_NetFwOpenPort, CFwOpenPort)
++    OBJECT_ENTRY(CLSID_NetFwAuthorizedApplication, CFwApp)
+=1 40 94
++        if (SUCCEEDED(hr)) hr = _Module.RegisterTypeLib (_T("\\3"));   // PiXP: NetFwTypeLib
+=1 134 14
++    _Module.UnRegisterTypeLib (_T("\\3"));
+=1 148 4

@@ -47,5 +47,7 @@ pixp_sync() {
     fi
     mv "$new" "$lst"
     # (the generated parser of DirectUI, when the obj of the mirror has lost it: build/build-xp.sh, gen_parser)
+    # (the type libraries of the port's own interface definitions, build/own-tlbs.lst: made on the host)
+    bash "$PIXP_REPO/build/make-owntlb.sh" "$1" "$w" || return 1
     [ -f "$w/obj/xp/gen/windows/advcore/duser/directui/engine/parser/parse.cpp" ] || [ ! -d "$w/obj/xp" ] || (cd "$w/build" && bash make-xpduiparser.sh > /dev/null 2>&1) || true
 }

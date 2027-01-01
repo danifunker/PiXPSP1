@@ -1,0 +1,471 @@
+// netfw.idl: the programming interface of the firewall of XP SP2 (INetFwMgr and what it leads to), for
+// the PiXP Firewall. PiXP: written for the port; no tree of the port has this file. Every interface, member,
+// identifier and dispatch number is that of the type library NetFwTypeLib in hnetcfg.dll of XP SP3, read with
+// tools/xptlb.pl and tools/tlbdump.py; the three classes are those its registration script names
+// (HNetCfg.FwMgr, HNetCfg.FwOpenPort, HNetCfg.FwAuthorizedApplication). The type library of this file is made
+// by build/make-owntlb.sh (the MIDL of the port writes none).
+
+import "icftypes.idl";
+import "oaidl.idl";
+
+[
+    object,
+    uuid(D4BECDDF-6F73-4A83-B832-9C66874CD20E),
+    dual,
+    oleautomation
+]
+interface INetFwRemoteAdminSettings : IDispatch
+{
+    [id(1), propget]
+    HRESULT IpVersion([out,retval] NET_FW_IP_VERSION* IpVersion);
+
+    [id(1), propput]
+    HRESULT IpVersion([in] NET_FW_IP_VERSION IpVersion);
+
+    [id(2), propget]
+    HRESULT Scope([out,retval] NET_FW_SCOPE* Scope);
+
+    [id(2), propput]
+    HRESULT Scope([in] NET_FW_SCOPE Scope);
+
+    [id(3), propget]
+    HRESULT RemoteAddresses([out,retval] BSTR* remoteAddrs);
+
+    [id(3), propput]
+    HRESULT RemoteAddresses([in] BSTR remoteAddrs);
+
+    [id(4), propget]
+    HRESULT Enabled([out,retval] VARIANT_BOOL* Enabled);
+
+    [id(4), propput]
+    HRESULT Enabled([in] VARIANT_BOOL Enabled);
+};
+
+[
+    object,
+    uuid(A6207B2E-7CDD-426A-951E-5E1CBC5AFEAD),
+    dual,
+    oleautomation
+]
+interface INetFwIcmpSettings : IDispatch
+{
+    [id(1), propget]
+    HRESULT AllowOutboundDestinationUnreachable([out,retval] VARIANT_BOOL* allow);
+
+    [id(1), propput]
+    HRESULT AllowOutboundDestinationUnreachable([in] VARIANT_BOOL allow);
+
+    [id(2), propget]
+    HRESULT AllowRedirect([out,retval] VARIANT_BOOL* allow);
+
+    [id(2), propput]
+    HRESULT AllowRedirect([in] VARIANT_BOOL allow);
+
+    [id(3), propget]
+    HRESULT AllowInboundEchoRequest([out,retval] VARIANT_BOOL* allow);
+
+    [id(3), propput]
+    HRESULT AllowInboundEchoRequest([in] VARIANT_BOOL allow);
+
+    [id(4), propget]
+    HRESULT AllowOutboundTimeExceeded([out,retval] VARIANT_BOOL* allow);
+
+    [id(4), propput]
+    HRESULT AllowOutboundTimeExceeded([in] VARIANT_BOOL allow);
+
+    [id(5), propget]
+    HRESULT AllowOutboundParameterProblem([out,retval] VARIANT_BOOL* allow);
+
+    [id(5), propput]
+    HRESULT AllowOutboundParameterProblem([in] VARIANT_BOOL allow);
+
+    [id(6), propget]
+    HRESULT AllowOutboundSourceQuench([out,retval] VARIANT_BOOL* allow);
+
+    [id(6), propput]
+    HRESULT AllowOutboundSourceQuench([in] VARIANT_BOOL allow);
+
+    [id(7), propget]
+    HRESULT AllowInboundRouterRequest([out,retval] VARIANT_BOOL* allow);
+
+    [id(7), propput]
+    HRESULT AllowInboundRouterRequest([in] VARIANT_BOOL allow);
+
+    [id(8), propget]
+    HRESULT AllowInboundTimestampRequest([out,retval] VARIANT_BOOL* allow);
+
+    [id(8), propput]
+    HRESULT AllowInboundTimestampRequest([in] VARIANT_BOOL allow);
+
+    [id(9), propget]
+    HRESULT AllowInboundMaskRequest([out,retval] VARIANT_BOOL* allow);
+
+    [id(9), propput]
+    HRESULT AllowInboundMaskRequest([in] VARIANT_BOOL allow);
+
+    [id(10), propget]
+    HRESULT AllowOutboundPacketTooBig([out,retval] VARIANT_BOOL* allow);
+
+    [id(10), propput]
+    HRESULT AllowOutboundPacketTooBig([in] VARIANT_BOOL allow);
+};
+
+[
+    object,
+    uuid(E0483BA0-47FF-4D9C-A6D6-7741D0B195F7),
+    dual,
+    oleautomation
+]
+interface INetFwOpenPort : IDispatch
+{
+    [id(1), propget]
+    HRESULT Name([out,retval] BSTR* Name);
+
+    [id(1), propput]
+    HRESULT Name([in] BSTR Name);
+
+    [id(2), propget]
+    HRESULT IpVersion([out,retval] NET_FW_IP_VERSION* IpVersion);
+
+    [id(2), propput]
+    HRESULT IpVersion([in] NET_FW_IP_VERSION IpVersion);
+
+    [id(3), propget]
+    HRESULT Protocol([out,retval] NET_FW_IP_PROTOCOL* ipProtocol);
+
+    [id(3), propput]
+    HRESULT Protocol([in] NET_FW_IP_PROTOCOL ipProtocol);
+
+    [id(4), propget]
+    HRESULT Port([out,retval] LONG* portNumber);
+
+    [id(4), propput]
+    HRESULT Port([in] LONG portNumber);
+
+    [id(5), propget]
+    HRESULT Scope([out,retval] NET_FW_SCOPE* Scope);
+
+    [id(5), propput]
+    HRESULT Scope([in] NET_FW_SCOPE Scope);
+
+    [id(6), propget]
+    HRESULT RemoteAddresses([out,retval] BSTR* remoteAddrs);
+
+    [id(6), propput]
+    HRESULT RemoteAddresses([in] BSTR remoteAddrs);
+
+    [id(7), propget]
+    HRESULT Enabled([out,retval] VARIANT_BOOL* Enabled);
+
+    [id(7), propput]
+    HRESULT Enabled([in] VARIANT_BOOL Enabled);
+
+    [id(8), propget]
+    HRESULT BuiltIn([out,retval] VARIANT_BOOL* BuiltIn);
+};
+
+[
+    object,
+    uuid(C0E9D7FA-E07E-430A-B19A-090CE82D92E2),
+    dual,
+    oleautomation
+]
+interface INetFwOpenPorts : IDispatch
+{
+    [id(1), propget]
+    HRESULT Count([out,retval] LONG* Count);
+
+    [id(2)]
+    HRESULT Add([in] INetFwOpenPort* Port);
+
+    [id(3)]
+    HRESULT Remove([in] LONG portNumber,
+                  [in] NET_FW_IP_PROTOCOL ipProtocol);
+
+    [id(4)]
+    HRESULT Item([in] LONG portNumber,
+                [in] NET_FW_IP_PROTOCOL ipProtocol,
+                [out,retval] INetFwOpenPort** openPort);
+
+    [id(DISPID_NEWENUM), propget, restricted]
+    HRESULT _NewEnum([out,retval] IUnknown** newEnum);
+};
+
+[
+    object,
+    uuid(79FD57C8-908E-4A36-9888-D5B3F0A444CF),
+    dual,
+    oleautomation
+]
+interface INetFwService : IDispatch
+{
+    [id(1), propget]
+    HRESULT Name([out,retval] BSTR* Name);
+
+    [id(2), propget]
+    HRESULT Type([out,retval] NET_FW_SERVICE_TYPE* Type);
+
+    [id(3), propget]
+    HRESULT Customized([out,retval] VARIANT_BOOL* Customized);
+
+    [id(4), propget]
+    HRESULT IpVersion([out,retval] NET_FW_IP_VERSION* IpVersion);
+
+    [id(4), propput]
+    HRESULT IpVersion([in] NET_FW_IP_VERSION IpVersion);
+
+    [id(5), propget]
+    HRESULT Scope([out,retval] NET_FW_SCOPE* Scope);
+
+    [id(5), propput]
+    HRESULT Scope([in] NET_FW_SCOPE Scope);
+
+    [id(6), propget]
+    HRESULT RemoteAddresses([out,retval] BSTR* remoteAddrs);
+
+    [id(6), propput]
+    HRESULT RemoteAddresses([in] BSTR remoteAddrs);
+
+    [id(7), propget]
+    HRESULT Enabled([out,retval] VARIANT_BOOL* Enabled);
+
+    [id(7), propput]
+    HRESULT Enabled([in] VARIANT_BOOL Enabled);
+
+    [id(8), propget]
+    HRESULT GloballyOpenPorts([out,retval] INetFwOpenPorts** openPorts);
+};
+
+[
+    object,
+    uuid(79649BB4-903E-421B-94C9-79848E79F6EE),
+    dual,
+    oleautomation
+]
+interface INetFwServices : IDispatch
+{
+    [id(1), propget]
+    HRESULT Count([out,retval] LONG* Count);
+
+    [id(2)]
+    HRESULT Item([in] NET_FW_SERVICE_TYPE svcType,
+                [out,retval] INetFwService** service);
+
+    [id(DISPID_NEWENUM), propget, restricted]
+    HRESULT _NewEnum([out,retval] IUnknown** newEnum);
+};
+
+[
+    object,
+    uuid(B5E64FFA-C2C5-444E-A301-FB5E00018050),
+    dual,
+    oleautomation
+]
+interface INetFwAuthorizedApplication : IDispatch
+{
+    [id(1), propget]
+    HRESULT Name([out,retval] BSTR* Name);
+
+    [id(1), propput]
+    HRESULT Name([in] BSTR Name);
+
+    [id(2), propget]
+    HRESULT ProcessImageFileName([out,retval] BSTR* imageFileName);
+
+    [id(2), propput]
+    HRESULT ProcessImageFileName([in] BSTR imageFileName);
+
+    [id(3), propget]
+    HRESULT IpVersion([out,retval] NET_FW_IP_VERSION* IpVersion);
+
+    [id(3), propput]
+    HRESULT IpVersion([in] NET_FW_IP_VERSION IpVersion);
+
+    [id(4), propget]
+    HRESULT Scope([out,retval] NET_FW_SCOPE* Scope);
+
+    [id(4), propput]
+    HRESULT Scope([in] NET_FW_SCOPE Scope);
+
+    [id(5), propget]
+    HRESULT RemoteAddresses([out,retval] BSTR* remoteAddrs);
+
+    [id(5), propput]
+    HRESULT RemoteAddresses([in] BSTR remoteAddrs);
+
+    [id(6), propget]
+    HRESULT Enabled([out,retval] VARIANT_BOOL* Enabled);
+
+    [id(6), propput]
+    HRESULT Enabled([in] VARIANT_BOOL Enabled);
+};
+
+[
+    object,
+    uuid(644EFD52-CCF9-486C-97A2-39F352570B30),
+    dual,
+    oleautomation
+]
+interface INetFwAuthorizedApplications : IDispatch
+{
+    [id(1), propget]
+    HRESULT Count([out,retval] LONG* Count);
+
+    [id(2)]
+    HRESULT Add([in] INetFwAuthorizedApplication* app);
+
+    [id(3)]
+    HRESULT Remove([in] BSTR imageFileName);
+
+    [id(4)]
+    HRESULT Item([in] BSTR imageFileName,
+                [out,retval] INetFwAuthorizedApplication** app);
+
+    [id(DISPID_NEWENUM), propget, restricted]
+    HRESULT _NewEnum([out,retval] IUnknown** newEnum);
+};
+
+[
+    object,
+    uuid(174A0DDA-E9F9-449D-993B-21AB667CA456),
+    dual,
+    oleautomation
+]
+interface INetFwProfile : IDispatch
+{
+    [id(1), propget]
+    HRESULT Type([out,retval] NET_FW_PROFILE_TYPE* Type);
+
+    [id(2), propget]
+    HRESULT FirewallEnabled([out,retval] VARIANT_BOOL* Enabled);
+
+    [id(2), propput]
+    HRESULT FirewallEnabled([in] VARIANT_BOOL Enabled);
+
+    [id(3), propget]
+    HRESULT ExceptionsNotAllowed([out,retval] VARIANT_BOOL* notAllowed);
+
+    [id(3), propput]
+    HRESULT ExceptionsNotAllowed([in] VARIANT_BOOL notAllowed);
+
+    [id(4), propget]
+    HRESULT NotificationsDisabled([out,retval] VARIANT_BOOL* disabled);
+
+    [id(4), propput]
+    HRESULT NotificationsDisabled([in] VARIANT_BOOL disabled);
+
+    [id(5), propget]
+    HRESULT UnicastResponsesToMulticastBroadcastDisabled([out,retval] VARIANT_BOOL* disabled);
+
+    [id(5), propput]
+    HRESULT UnicastResponsesToMulticastBroadcastDisabled([in] VARIANT_BOOL disabled);
+
+    [id(6), propget]
+    HRESULT RemoteAdminSettings([out,retval] INetFwRemoteAdminSettings** RemoteAdminSettings);
+
+    [id(7), propget]
+    HRESULT IcmpSettings([out,retval] INetFwIcmpSettings** IcmpSettings);
+
+    [id(8), propget]
+    HRESULT GloballyOpenPorts([out,retval] INetFwOpenPorts** openPorts);
+
+    [id(9), propget]
+    HRESULT Services([out,retval] INetFwServices** Services);
+
+    [id(10), propget]
+    HRESULT AuthorizedApplications([out,retval] INetFwAuthorizedApplications** apps);
+};
+
+[
+    object,
+    uuid(D46D2478-9AC9-4008-9DC7-5563CE5536CC),
+    dual,
+    oleautomation
+]
+interface INetFwPolicy : IDispatch
+{
+    [id(1), propget]
+    HRESULT CurrentProfile([out,retval] INetFwProfile** profile);
+
+    [id(2)]
+    HRESULT GetProfileByType([in] NET_FW_PROFILE_TYPE profileType,
+                            [out,retval] INetFwProfile** profile);
+};
+
+[
+    object,
+    uuid(F7898AF5-CAC4-4632-A2EC-DA06E5111AF2),
+    dual,
+    oleautomation
+]
+interface INetFwMgr : IDispatch
+{
+    [id(1), propget]
+    HRESULT LocalPolicy([out,retval] INetFwPolicy** LocalPolicy);
+
+    [id(2), propget]
+    HRESULT CurrentProfileType([out,retval] NET_FW_PROFILE_TYPE* profileType);
+
+    [id(3)]
+    HRESULT RestoreDefaults();
+
+    [id(4)]
+    HRESULT IsPortAllowed([in] BSTR imageFileName,
+                         [in] NET_FW_IP_VERSION IpVersion,
+                         [in] LONG portNumber,
+                         [in] BSTR localAddress,
+                         [in] NET_FW_IP_PROTOCOL ipProtocol,
+                         [out] VARIANT* allowed,
+                         [out] VARIANT* restricted);
+
+    [id(5)]
+    HRESULT IsIcmpTypeAllowed([in] NET_FW_IP_VERSION IpVersion,
+                             [in] BSTR localAddress,
+                             [in] BYTE Type,
+                             [out] VARIANT* allowed,
+                             [out] VARIANT* restricted);
+};
+
+[
+    object,
+    uuid(4FBE7FE9-4AD1-4D70-BB77-66963016FD09),
+    dual,
+    oleautomation, hidden
+]
+interface INetFwMgrPrivate : INetFwMgr
+{
+    [id(6)]
+    HRESULT GetScratchPolicy([in] BSTR policyKeyName,
+                            [out,retval] INetFwPolicy** scratchPolicy);
+};
+
+[
+    uuid(58FBCF7C-E7A9-467C-80B3-FC65E8FCCA08),
+    version(1.0)
+]
+library NetFwTypeLib
+{
+    importlib("stdole2.tlb");
+
+    interface INetFwRemoteAdminSettings;
+    interface INetFwIcmpSettings;
+    interface INetFwOpenPort;
+    interface INetFwOpenPorts;
+    interface INetFwService;
+    interface INetFwServices;
+    interface INetFwAuthorizedApplication;
+    interface INetFwAuthorizedApplications;
+    interface INetFwProfile;
+    interface INetFwPolicy;
+    interface INetFwMgr;
+    interface INetFwMgrPrivate;
+
+    [ uuid(0CA545C6-37AD-4A6C-BF92-9F7610067EF5) ]
+    coclass NetFwOpenPort { [default] interface INetFwOpenPort; };
+
+    [ uuid(EC9846B3-2762-4A6B-A214-6ACB603462D2) ]
+    coclass NetFwAuthorizedApplication { [default] interface INetFwAuthorizedApplication; };
+
+    [ uuid(304CE942-6E39-40D8-943A-B913C40C9CD4) ]
+    coclass NetFwMgr { [default] interface INetFwMgr; };
+}

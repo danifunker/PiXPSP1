@@ -1,0 +1,19 @@
+HKCR
+{
+	HNetCfg.FwOpenPort = s 'HNetCfg.FwOpenPort'
+	{
+		CLSID = s '{0CA545C6-37AD-4A6C-BF92-9F7610067EF5}'
+	}
+	NoRemove CLSID
+	{
+		ForceRemove {0CA545C6-37AD-4A6C-BF92-9F7610067EF5} = s 'HNetCfg.FwOpenPort'
+		{
+			ProgID = s 'HNetCfg.FwOpenPort'
+			InProcServer32 = s '%MODULE%'
+			{
+				val ThreadingModel = s 'Both'
+			}
+			'TypeLib' = s '{58FBCF7C-E7A9-467C-80B3-FC65E8FCCA08}'
+		}
+	}
+}

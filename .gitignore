@@ -1848,3 +1848,7 @@ ported/termsrv/common/inc/tarray.h
 /ported/sdktools/pixpdisk/makefile
 /ported/sdktools/pixpperf/makefile
 /ported/sdktools/pixptemp/makefile
+/ported/net/homenet/config/idl/sources
+/ported/net/homenet/config/dll/sources
+/ported/net/homenet/config/dll/dllmain.cpp
+/ported/net/homenet/config/dll/hnetcfg.rc

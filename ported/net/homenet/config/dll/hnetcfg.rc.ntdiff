@@ -1,0 +1,34 @@
+#ntdiff nt/net/homenet/config/dll/hnetcfg.rc
+#sha256 086cd8b666650d64cdcff81f5bd34036dc6008cc6439eb440da87b1702c04640
+#crlf
+=1 1 312
++
++// PiXP: the firewall of SP2 (fwcom.h): its type library, its classes, and the names of the built-in
++// exceptions (those SP2 has in xpsp2res.dll at 22000..22019, here at 5800..5819)
++3 TYPELIB "netfw.tlb"
++580 REGISTRY "netfw.rgs"
++581 REGISTRY "netfwport.rgs"
++582 REGISTRY "netfwapp.rgs"
+=1 248 3
++    5800 "File and Printer Sharing"
++    5801 "NetBIOS Name Service"
++    5802 "NetBIOS Datagram Service"
++    5803 "SMB over UDP"
++    5804 "NetBIOS Session Service"
++    5805 "SMB over TCP"
++    5806 "UPnP Framework"
++    5807 "SSDP Component of UPnP Framework"
++    5808 "UPnP Framework over TCP"
++    5809 "Remote Desktop"
++    5810 "Windows Peer-to-Peer Grouping"
++    5811 "Peer Name Resolution Protocol (PNRP)"
++    5812 "Domain Name Server (DNS)"
++    5813 "Dynamic Host Configuration Protocol Server (DHCP)"
++    5814 "Dynamic Host Configuration Protocol Client (DHCP)"
++    5815 "Incoming Connection VPN (PPTP)"
++    5816 "Incoming Connection VPN (L2TP)"
++    5817 "IP Security (IPsec - IKE)"
++    5818 "IP Security (IPsec - IKE/NAT-T)"
++    5819 "Remote Assistance"
++END
++

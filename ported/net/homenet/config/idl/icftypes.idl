@@ -1,0 +1,42 @@
+// icftypes.idl: the enumerations of the firewall's programming interface (netfw.idl), as the SDK of XP SP2
+// has them in a header of their own, icftypes.h. PiXP: written for the port from the type library in
+// hnetcfg.dll of XP SP3 (tools/xptlb.pl, tools/tlbdump.py): names and values are those of that library.
+
+typedef enum NET_FW_IP_VERSION_
+{
+    NET_FW_IP_VERSION_V4,
+    NET_FW_IP_VERSION_V6,
+    NET_FW_IP_VERSION_ANY,
+    NET_FW_IP_VERSION_MAX
+} NET_FW_IP_VERSION;
+
+typedef enum NET_FW_SCOPE_
+{
+    NET_FW_SCOPE_ALL,
+    NET_FW_SCOPE_LOCAL_SUBNET,
+    NET_FW_SCOPE_CUSTOM,
+    NET_FW_SCOPE_MAX
+} NET_FW_SCOPE;
+
+typedef enum NET_FW_IP_PROTOCOL_
+{
+    NET_FW_IP_PROTOCOL_TCP = 6,
+    NET_FW_IP_PROTOCOL_UDP = 17
+} NET_FW_IP_PROTOCOL;
+
+typedef enum NET_FW_SERVICE_TYPE_
+{
+    NET_FW_SERVICE_FILE_AND_PRINT,
+    NET_FW_SERVICE_UPNP,
+    NET_FW_SERVICE_REMOTE_DESKTOP,
+    NET_FW_SERVICE_NONE,
+    NET_FW_SERVICE_TYPE_MAX
+} NET_FW_SERVICE_TYPE;
+
+typedef enum NET_FW_PROFILE_TYPE_
+{
+    NET_FW_PROFILE_DOMAIN,
+    NET_FW_PROFILE_STANDARD,
+    NET_FW_PROFILE_CURRENT,
+    NET_FW_PROFILE_TYPE_MAX
+} NET_FW_PROFILE_TYPE;

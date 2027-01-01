@@ -1,0 +1,3 @@
+# Type libraries made of the port's own interface definitions (build/make-owntlb.sh): the .idl in the
+# repository, the name of the .tlb a resource script embeds.
+ported/net/homenet/config/idl/netfw.idl	netfw.tlb
