@@ -1,0 +1,6 @@
+#ntdiff nt/net/rras/ip/nat/sources
+#sha256 dbfbbf17c6e122429405df7df42ecfd1a8a530cfbeb5e558cf63c2f55e3b58e3
+#crlf
+=1 1 21
++    fwpolicy.c \
+=1 22 29

@@ -1,0 +1,15 @@
+#ntdiff nt/net/rras/ip/nat/dispatch.c
+#sha256 9ad5d3f1e03075f00a7c1fd29ab8c9a67b5ba364840e42e82643f03a37b6ce11
+#crlf
+=1 1 1053
++        //
++        // PiXP: the open ports of the PiXP Firewall (net\inc\ipnatfw.h)
++        //
++
++        case IOCTL_IP_NAT_SET_FW_POLICY: {
++
++            status =
++                NatSetFwPolicy(
++                    (PIP_NAT_FW_POLICY)InputBuffer,
++                    InputBufferLength
+=1 1050 221

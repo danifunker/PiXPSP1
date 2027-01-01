@@ -1,0 +1,7 @@
+#ntdiff nt/net/rras/ip/nat/precomp.h
+#sha256 66f40edbe9ab35d763cfe457477d0bb43e636effcf9b0df56924401c9d6b69d9
+#crlf
+=1 1 56
++#include <ipnatfw.h>      // PiXP: the open ports of the PiXP Firewall
++#include "fwpolicy.h"
+=1 57 12

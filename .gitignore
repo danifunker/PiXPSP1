@@ -1852,3 +1852,8 @@ ported/termsrv/common/inc/tarray.h
 /ported/net/homenet/config/dll/sources
 /ported/net/homenet/config/dll/dllmain.cpp
 /ported/net/homenet/config/dll/hnetcfg.rc
+/ported/net/rras/ip/nat/precomp.h
+/ported/net/rras/ip/nat/sources
+/ported/net/rras/ip/nat/entry.c
+/ported/net/rras/ip/nat/dispatch.c
+/ported/net/rras/ip/nat/xlate.c
