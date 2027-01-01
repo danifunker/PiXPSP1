@@ -41,6 +41,14 @@ driver does not work with it.
 (`wifi_key_exchange` in `config.txt`), and the corrected language setup. Both installed to the desktop in the
 emulators; the firewall was checked there from outside the guest on both. Nothing of it has run on a board.
 
+Both cards were rebuilt on 2027-01-01 with six fixes: the blue screen at shutdown with East Asian languages
+installed, a kernel memory fault, the "resource section" message at logon, the missing shutdown screen, and two
+crashes at logon and shutdown (netman, Explorer). Both rebuilt systems were installed to the desktop in the emulators
+(ARM64 from an unattended card of the same build). Checked there: port 445 closed after Setup, opened and closed with
+`netsh firewall`, `netsh firewall show state`, the PiXP Firewall panel, `rasdial /?` (32-bit), and a shutdown with a console open: the
+shutdown screen shows, then ARM64 powers off and 32-bit says it is safe to turn off. East Asian languages were not
+installed in these runs.
+
 **Read this first: the firewall is on after Setup.** Remote Desktop and shared folders do not answer until
 allowed. To reach a board by Remote Desktop, allow it on the board once: System Properties, Remote tab, or
 Control Panel, PiXP Firewall, Exceptions, tick Remote Desktop, or `netsh firewall set service remotedesktop enable`.
