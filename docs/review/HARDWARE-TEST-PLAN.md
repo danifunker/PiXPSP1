@@ -34,6 +34,37 @@ programs, `runtests.cmd` and the DMA test driver `pixpdma.sys` for its port; cop
 **Never put the load option `DMABOUNCE` in a board's boot options.** It is for the emulators; the Pi's SD
 driver does not work with it.
 
+## The cards of 2027-01-01: PiXP Firewall, Wi-Fi, regional settings
+
+`TEST-NOW/PiXP-arm64-TEST-2027-01-01.img` and `TEST-NOW/PiXP-arm32-TEST-2027-01-01.img` replace the cards of
+2026-12-31 for everything below. They add the PiXP Firewall, the Wi-Fi driver with its own WPA2 key exchange
+(`wifi_key_exchange` in `config.txt`), and the corrected language setup. Both installed to the desktop in the
+emulators; the firewall was checked there from outside the guest on both. Nothing of it has run on a board.
+
+**Read this first: the firewall is on after Setup.** Remote Desktop and shared folders do not answer until
+allowed. To reach a board by Remote Desktop, allow it on the board once: System Properties, Remote tab, or
+Control Panel, PiXP Firewall, Exceptions, tick Remote Desktop, or `netsh firewall set service remotedesktop enable`.
+Setting `fDenyTSConnections` in the registry alone no longer lets it in.
+
+Once, on the first board of each card (A for ARM64, C for 32-bit):
+
+1. After Setup, from another computer: `ping` the board and try to open `\\board\c$`. Neither should answer.
+2. Control Panel, PiXP Firewall. Three tabs; General says On. Tick File and Printer Sharing on Exceptions, OK.
+   The share now opens from a computer on the same network.
+3. Run `fwlisten.exe 8080` from the tests folder. A window "PiXP Firewall" asks; before answering,
+   `telnet board 8080` from the other computer gets nothing. Press Unblock: it now prints `fwlisten 8080`.
+4. `netsh firewall show config` lists what you did. `netsh firewall set opmode disable`, then `enable`.
+5. Share a folder (right click, Sharing) on a board where File and Printer Sharing is not ticked: it is ticked
+   afterwards. Allow Remote Desktop on the Remote tab: Remote Desktop is ticked afterwards. Neither was run in
+   an emulator.
+6. Restart and shut down with a program open: no error.
+
+Pi 400 and Pi 4, Wi-Fi: the network of `config.txt` connects without the test lines that were added by hand
+to the Pi 400's `CONFIG.TXT`; on the Pi 400 the driver does the key exchange by itself.
+
+Regional settings: Control Panel, Regional and Language Options, Advanced, choose another language for
+non-Unicode programs: no "Setup was unable to load the master information file".
+
 ## What to send back when a step is wrong
 
 Which board, which card, which step. A photograph of the screen; for a stop, the code with its four
