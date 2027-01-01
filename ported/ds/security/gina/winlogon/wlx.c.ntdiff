@@ -384,6 +384,11 @@
 +        // the Welcome screen again, for the status of the logoff and for the
 +        // next logon (the GINA shows the classic dialog when it finds none).
 +        //
++        // PiXP: unlocked before it, as XP's winlogon does: ExitWindowsEx leaves
++        // the window station locked at a shutdown, win32k then lets no process
++        // but winlogon open a desktop, and LOGONUI was refused ten times
++        // (c0000142), so the screen of the shutdown was never there.
+=1 2939 3
 +
 +        ShellStatusHostBegin(pTerm,
 +                             IsShutdown(WlxResult) ? HOST_START_SHUTDOWN : HOST_START_NORMAL);
