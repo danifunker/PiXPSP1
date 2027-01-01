@@ -48,6 +48,11 @@ again for it. The dates are those of the last finding.
 | Setup | Repairing an existing installation from the card failed: the upgrade lists named files the port lacks. Not tried since | 11-25 |
 | Shutdown | Takes about a minute on boards: a service is not stopping. Which one is not known | 11-30 |
 
+- **Shutdown with a console window open ends in STOP c000021a** (the logon process ends with 0xc0000005) on a system
+  whose language for non-Unicode programs is Chinese (PRC) with every code page conversion table ticked. A plain `cmd`
+  window is enough. Clean without a console window, and clean on a fresh English install with three of them open.
+  Seen on the 32-bit port in QEMU, 2027-01-01; not looked into yet.
+
 ### Seen, not reproduced
 
 - Explorer gone after a logon, twice (2026-11-27 and 28).
@@ -90,7 +95,9 @@ again for it. The dates are those of the last finding.
   - of the private `Icf*` exports of SP3's `hnetcfg.dll` only the five the Winsock provider needs are there, with
     arguments of the port's own;
   - a socket handed to another process keeps its opening only while the process that called `listen` has it open;
-  - tested in QEMU on the 32-bit port only. Not run: ARM64, x86 programs on ARM64, a board.
+  - x86 programs on ARM64: not run, and their Winsock provider did not link in the x86 tree, so a listening x86
+    program may not be known to the firewall;
+  - not run on a board.
 - **Disk Management** (the Logical Disk Manager). `diskpart` is ReactOS's; PiXP Disk Management is the port's own.
 - WordPad's text converters, page transitions of Internet Explorer (`dxtrans`, `dxtmsft`), echo
   cancellation and the kernel DLS synthesizer, the shader assembler of D3DX 8.

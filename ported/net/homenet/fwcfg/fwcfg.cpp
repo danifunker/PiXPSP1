@@ -71,6 +71,9 @@ static int Profiles(LPCWSTR value, INetFwProfile** out)
     INetFwMgr* mgr; INetFwPolicy* policy; int n = 0;
     int which = Choice(value, L"CURRENT\0DOMAIN\0STANDARD\0ALL\0", 0);
     if (which < 0) return -1;
+    // (COM on the thread that runs the command: netsh has it there only when another helper brought it,
+    // which on ARM64 none does. Not given back: netsh ends with the command or keeps the thread.)
+    CoInitializeEx(NULL, COINIT_MULTITHREADED);
     if (FAILED(CoCreateInstance(CLSID_NetFwMgr, NULL, CLSCTX_INPROC_SERVER, IID_INetFwMgr, (void**)&mgr))) return 0;
     if (SUCCEEDED(mgr->get_LocalPolicy(&policy))) {
         if (which == 0) { if (SUCCEEDED(policy->get_CurrentProfile(&out[n]))) n++; }
@@ -362,6 +365,7 @@ static DWORD WINAPI HandleReset(LPCWSTR, LPWSTR*, DWORD cur, DWORD count, DWORD,
 {
     INetFwMgr* mgr; HRESULT hr;
     if (cur < count) return ERROR_SHOW_USAGE;
+    CoInitializeEx(NULL, COINIT_MULTITHREADED);
     hr = CoCreateInstance(CLSID_NetFwMgr, NULL, CLSCTX_INPROC_SERVER, IID_INetFwMgr, (void**)&mgr);
     if (SUCCEEDED(hr)) { hr = mgr->RestoreDefaults(); mgr->Release(); }
     return Done(hr);

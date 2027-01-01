@@ -3,11 +3,14 @@
 #crlf
 =1 1 19
 +#include "fwcom.h"     // PiXP: the firewall of SP2 (INetFwMgr)
-=1 20 20
+=1 20 16
++    // PiXP: the classes of the firewall first. Registration stops at the first class that cannot be
++    // registered, and during setup one of those below cannot: the firewall then had no class at all
++    // (seen on ARM64, 2027-01-01), could not read its policy and let nothing in.
 +    OBJECT_ENTRY(CLSID_NetFwMgr, CFwMgr)
 +    OBJECT_ENTRY(CLSID_NetFwOpenPort, CFwOpenPort)
 +    OBJECT_ENTRY(CLSID_NetFwAuthorizedApplication, CFwApp)
-=1 40 94
+=1 36 98
 +        if (SUCCEEDED(hr)) hr = _Module.RegisterTypeLib (_T("\\3"));   // PiXP: NetFwTypeLib
 =1 134 14
 +    _Module.UnRegisterTypeLib (_T("\\3"));
