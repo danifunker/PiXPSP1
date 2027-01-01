@@ -2052,6 +2052,7 @@ net/rras/ras/autodial/rasadhlp
 net/rras/ras/ui/extapi/src
 net/rras/ras/autodial/rasautou
 net/rras/ras/ui/perf
+net/rras/ras/ui/rasdial/xlate
 net/rras/ras/ui/rasdial/src
 net/rras/ras/rasman/dll
 net/rras/ras/ui/rasadmin/api
@@ -2362,6 +2363,7 @@ base/fs/utils/more/usa
 base/ntsetup/moricons
 net/rras/ras/ddm
 net/rras/dim/server
+admin/netui/mprui/xlate
 admin/netui/mprui/mpr
 base/fs/rdr2/rdbss/dav.mrx/webdav/kernel
 ds/security/cryptoapi/forwardr/mscat32
