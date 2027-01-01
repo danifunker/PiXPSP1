@@ -1,0 +1,39 @@
+#ntdiff nt/net/config/netman/conman/gpnla.cpp
+#sha256 09e6566808fda93bf9e07ee0d316d9d73e0a330144319aa3c3d8f00a541e06f1
+#crlf
+=1 1 54
++        m_hEventNLA = NULL;     // PiXP: Uninitialize closes them also when Initialize has made none
++        m_hEventExit = NULL;
++        m_hEventGP = NULL;
+=1 55 77
++                        m_hEventGP = NULL;
+=1 132 11
++                m_hEventExit = NULL;    // PiXP: HrEnsureRegisteredWithNla calls Uninitialize after a failure: not closed twice
+=1 143 6
++            m_hEventNLA = NULL;
+=1 149 65
++            if (m_hEventExit)
+=1 213 2 4
++                m_hEventExit = NULL;
++            }
++            if (m_hEventNLA)
++            {
+=1 215 1 4
++                m_hEventNLA = NULL;
++            }
+=1 216 76
++        // PiXP: hr and hr1 had no value when both waits were taken away without an error: Uninitialize
++        // read what was on the stack, took it for a failure and came here again with the two waits that
++        // were freed (an access violation in RtlDeregisterWaitEx, in svchost, at every logon). A wait
++        // that is gone is forgotten too, so a second call, after a failure of one of them, leaves it alone.
++        HRESULT hr = S_OK, hr1 = S_OK, hr2 = S_OK;
+=1 293 10
++            else
+=1 254 2 4
+=1 267 3
+=1 304 7 -4
++            else
++            {
+=1 265 1
+=1 310 11 -4
+=1 322 835

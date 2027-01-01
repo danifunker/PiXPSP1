@@ -1869,3 +1869,4 @@ ported/termsrv/common/inc/tarray.h
 /ported/net/homenet/fwcfg/makefile
 /ported/shell/shell32/selfreg.inx
 /ported/shell/explorer/taskband.cpp
+/ported/net/config/netman/conman/gpnla.cpp
