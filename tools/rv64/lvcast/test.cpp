@@ -16,3 +16,23 @@ type_info::~type_info() { _m_data = 0; }
 
 // A default argument of a template said again where the class is defined (the C++ library of Visual C++ 6).
 template<class T, class U = int> class Twice; template<class T, class U = int> class Twice { T t; U u; }; Twice<long> t2;
+
+// A struct whose only name is that of a pointer to it (NDR_SCONTEXT), in a function of another source.
+typedef struct { int a; } *OnlyPointer; void Elsewhere(OnlyPointer p); void Here(OnlyPointer p) { Elsewhere(p); }
+
+// A constructor and destructor written with the template's arguments (afxcom_.h of MFC), and a literal in ?:.
+template <class T> class Cip { T *p; public: Cip(); ~Cip(); };
+template <class T> Cip<T>::Cip<T>() : p(0) { }
+template <class T> Cip<T>::~Cip<T>() { }
+char *NameOrEmpty(char *name) { static Cip<int> c; char *p = (name) ? name : ""; return p; }
+
+// The variable of a for statement after it, one name linked as C and C++, and a private copy constructor.
+extern "C" { extern int linked; } extern int linked;
+int g(int); void h(int*);
+class B { B(const B&); int *_p; public: B(int *p = 0) : _p(p) { h(_p); } ~B() { h(0); } operator int*() { return _p; } };
+int find(int n) { for (int i = 0; i < n; i++) if (g(i)) break; if (i == n) return -1; for (i++; i < n; i++) g(i); return i + linked; }
+int two(int n) { for (int i = 0; i < n; i++) g(i); for (int i = 9; i < n; i++) h(&i); int r = i; int i = 3; return r + i; }
+int outer(int n) { int k = 5; for (int k = 0; k < n; k++) g(k); return k; }
+template <class T> T tf(T n) { for (T i = 0; i < n; i++) if (g(i)) break; return i; }
+int ut(int n) { return tf<int>(n); }
+int *cp(int *q) { B b = q; return b; }

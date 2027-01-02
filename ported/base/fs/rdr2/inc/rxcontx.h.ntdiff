@@ -1,0 +1,6 @@
+#ntdiff nt/base/fs/rdr2/inc/rxcontx.h
+#sha256 b6d87e138e6a3523467c5ede8cedc13a7e716c7b613c93b3c2a8ae6a9d26d08f
+#crlf
+=1 1 495
++#if defined(__cplusplus) || defined(__clang__) // (clang: a name is not given to two enumerations)
+=1 497 235

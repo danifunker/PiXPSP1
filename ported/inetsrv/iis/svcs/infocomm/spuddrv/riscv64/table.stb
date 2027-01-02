@@ -1,0 +1,59 @@
+8 // This is the number of in register arguments
+//++
+//
+// Module Name:
+//
+//    systable.s
+//
+// Abstract:
+//
+//    The system service table of spud.sys on RISC-V 64, as that of the kernel
+//    (ke\riscv64\table.stb): the services, their number, and the bytes of arguments
+//    in memory of each (GENSRV counts four for an argument, so it is doubled).
+//
+//--
+
+#include "kxriscv64.h"
+
+#define TABLE_BEGIN1( t )
+#define TABLE_BEGIN2( t )
+#define TABLE_BEGIN3( t )
+#define TABLE_BEGIN4( t )
+#define TABLE_BEGIN5( t )
+#define TABLE_BEGIN6( t )
+#define TABLE_BEGIN7( t )
+#define TABLE_BEGIN8( t )
+#define TABLE_ENTRY( l,bias,numargs ) .quad SPUD##l
+#define TABLE_END( n ) TEND n
+#define ARGTBL_BEGIN ABEGIN
+#define ARGTBL_ENTRY( e0,e1,e2,e3,e4,e5,e6,e7 ) .byte e0*2,e1*2,e2*2,e3*2,e4*2,e5*2,e6*2,e7*2
+#define ARGTBL_END
+
+        .macro  TEND Last
+        .data
+        .p2align 3
+        .globl  SpudServiceLimit
+SpudServiceLimit:
+        .word   \Last + 1
+        .endm
+
+        .macro  ABEGIN
+        .section .rdata, "dr"
+        .p2align 3
+        .globl  SpudArgumentTable
+SpudArgumentTable:
+        .endm
+
+        .section .rdata, "dr"
+        .p2align 3
+        .globl  SpudServiceTable
+SpudServiceTable:
+
+        TABLE_BEGIN1( "System Service Dispatch Table" )
+        TABLE_BEGIN2( "System Service Dispatch Table" )
+        TABLE_BEGIN3( "System Service Dispatch Table" )
+        TABLE_BEGIN4( "System Service Dispatch Table" )
+        TABLE_BEGIN5( "System Service Dispatch Table" )
+        TABLE_BEGIN6( "System Service Dispatch Table" )
+        TABLE_BEGIN7( "System Service Dispatch Table" )
+        TABLE_BEGIN8( "System Service Dispatch Table" )

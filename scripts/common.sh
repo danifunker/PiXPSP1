@@ -53,13 +53,14 @@ pixp_sync() {
     bash "$PIXP_REPO/build/make-owntlb.sh" "$1" "$w" || return 1
     [ -f "$w/obj/xp/gen/windows/advcore/duser/directui/engine/parser/parse.cpp" ] || [ ! -d "$w/obj/xp" ] || (cd "$w/build" && bash make-xpduiparser.sh > /dev/null 2>&1) || true
 }
-# pixp_slot: waits until fewer than two emulators run on this machine (two is the limit, whoever started them) and
+# pixp_slot: waits until fewer than PIXP_QEMU_MAX emulators run on this machine (three, whoever started them) and
 # keeps the place for two seconds: start the emulator right after it. 1 when there was none in ten minutes.
+PIXP_QEMU_MAX=${PIXP_QEMU_MAX:-3}
 pixp_slot() {
     local i fd; mkdir -p "$PIXP_BUILD/tmp"; exec {fd}> "$PIXP_BUILD/tmp/qemu.slot"; flock $fd
     for ((i = 0; i < 300; i++)); do
-        if [ "$(pgrep -c '^qemu-system')" -lt 2 ]; then sleep 2 & exec {fd}>&-; return 0; fi
+        if [ "$(pgrep -c '^qemu-system')" -lt $PIXP_QEMU_MAX ]; then sleep 2 & exec {fd}>&-; return 0; fi
         sleep 2 {fd}>&-
     done
-    exec {fd}>&-; echo "no place for an emulator in ten minutes: two are running" >&2; return 1
+    exec {fd}>&-; echo "no place for an emulator in ten minutes: $PIXP_QEMU_MAX are running" >&2; return 1
 }

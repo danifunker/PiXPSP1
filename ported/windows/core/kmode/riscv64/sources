@@ -1,0 +1,9 @@
+#
+# The machine sources of win32k on RISC-V: the system service table, which the makefile.inc of kmode makes
+# with GENSRV of table.stb, and the base of the image: 16 MB below the end of session space
+# (mm\riscv64\miriscv64.h). Memory management relocates it to the session image space.
+#
+
+DRIVERBASE=0xFFFFFFC13F000000
+
+RISCV64_SOURCES=$(O)\systable.s

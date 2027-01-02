@@ -6,4 +6,8 @@
 +    // PiXP: X0 to X28, Fp, Lr, Sp and Pc, one after the other in the context
 +    Reg = (PULONG_PTR)&Thread->Context.X0;
 +    NumReg = 33;
++#elif defined(_RISCV64_)
++    // PiXP: Pc in the place of x0, which is always zero, and x1 to x31
++    Reg = (PULONG_PTR)&Thread->Context.X[0];
++    NumReg = 32;
 =1 1778 2101

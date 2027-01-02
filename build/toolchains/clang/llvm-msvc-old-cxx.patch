@@ -1,3 +1,47 @@
+diff --git a/clang/lib/AST/Decl.cpp b/clang/lib/AST/Decl.cpp
+index 762863f13..9cec27703 100644
+--- a/clang/lib/AST/Decl.cpp
++++ b/clang/lib/AST/Decl.cpp
+@@ -863,7 +863,11 @@ LinkageComputer::getLVForNamespaceScopeDecl(const NamedDecl *D,
+   //       has the typedef name for linkage purposes (7.1.3); or
+   } else if (const auto *Tag = dyn_cast<TagDecl>(D)) {
+     // Unnamed tags have no linkage.
+-    if (!Tag->hasNameForLinkage())
++    // PiXP: (but typedef struct {...} *P, which Microsoft's compiler names by the
++    // typedef: a function that takes a P is defined in another source.)
++    if (!Tag->hasNameForLinkage() &&
++        !(D->getASTContext().getLangOpts().MSVCCompat &&
++          D->getASTContext().getTypedefNameForUnnamedTagDecl(Tag)))
+       return LinkageInfo::none();
+ 
+     // If this is a class template specialization, consider the
+diff --git a/clang/lib/Basic/CLWarnings.cpp b/clang/lib/Basic/CLWarnings.cpp
+index 39448662d..c2cd19a77 100644
+--- a/clang/lib/Basic/CLWarnings.cpp
++++ b/clang/lib/Basic/CLWarnings.cpp
+@@ -65,8 +65,8 @@ clang::diagGroupsFromCLWarningID(unsigned CLWarningID) {
+   case 4477: RETURN_GROUPS(diag::Group::FormatTypeMismatch);
+   case 4505: RETURN_GROUPS(diag::Group::UnusedFunction);
+   case 4532: RETURN_GROUPS(diag::Group::JumpSEHFinally);
+-  case 4701: RETURN_GROUPS(diag::Group::UninitializedSometimes,
+-                           diag::Group::UninitializedMaybe);
++  // PiXP: not 4701, which the sources of Windows make an error: clang's two
++  // warnings see cases that are none for Microsoft's.
+   case 4715: RETURN_GROUPS(diag::Group::ReturnType);
+   case 4716: RETURN_GROUPS(diag::Group::ReturnType);
+   case 4717: RETURN_GROUPS(diag::Group::InfiniteRecursion);
+diff --git a/clang/lib/CodeGen/CGDecl.cpp b/clang/lib/CodeGen/CGDecl.cpp
+index 498afe0dc..647a3f2fe 100644
+--- a/clang/lib/CodeGen/CGDecl.cpp
++++ b/clang/lib/CodeGen/CGDecl.cpp
+@@ -1649,6 +1649,7 @@ CodeGenFunction::EmitAutoVarAlloca(const VarDecl &D) {
+         // completely in this case is unnecessarily pessimistic, but again, this
+         // is rare.
+         if (!Bypasses.IsBypassed(&D) &&
++            !(getLangOpts().MSVCCompat && D.hasAttr<UninitializedAttr>()) &&
+             !(!getLangOpts().CPlusPlus && hasLabelBeenSeenInCurrentScope())) {
+           emission.UseLifetimeMarkers =
+               EmitLifetimeStart(AllocaAddr.getPointer());
 diff --git a/clang/lib/CodeGen/MicrosoftCXXABI.cpp b/clang/lib/CodeGen/MicrosoftCXXABI.cpp
 index 4d1a83c55..28be3abd7 100644
 --- a/clang/lib/CodeGen/MicrosoftCXXABI.cpp
@@ -88,8 +132,85 @@ index c0599edb0..032f4efa3 100644
        Diag(DS.getStorageClassSpecLoc(),diag::err_typename_invalid_storageclass);
      else
        Diag(DS.getThreadStorageClassSpecLoc(),
+diff --git a/clang/lib/Parse/ParseExprCXX.cpp b/clang/lib/Parse/ParseExprCXX.cpp
+index 24656ac8a..0abb87bd0 100644
+--- a/clang/lib/Parse/ParseExprCXX.cpp
++++ b/clang/lib/Parse/ParseExprCXX.cpp
+@@ -2806,11 +2806,14 @@ bool Parser::ParseUnqualifiedId(CXXScopeSpec &SS, ParsedType ObjectType,
+         // is taken as the constructor name where a constructor can be
+         // declared. Thus, the template arguments are extraneous, so
+         // complain about them and remove them entirely.
+-        Diag(TemplateId->TemplateNameLoc,
+-             diag::err_out_of_line_constructor_template_id)
+-          << TemplateId->Name
+-          << FixItHint::CreateRemoval(
+-                    SourceRange(TemplateId->LAngleLoc, TemplateId->RAngleLoc));
++        // PiXP: Microsoft's compiler has nothing against them, and the headers
++        // of MFC are written that way.
++        if (!getLangOpts().MSVCCompat)
++          Diag(TemplateId->TemplateNameLoc,
++               diag::err_out_of_line_constructor_template_id)
++              << TemplateId->Name
++              << FixItHint::CreateRemoval(
++                     SourceRange(TemplateId->LAngleLoc, TemplateId->RAngleLoc));
+         ParsedType Ty = Actions.getConstructorName(
+             *TemplateId->Name, TemplateId->TemplateNameLoc, getCurScope(), SS,
+             EnteringContext);
+diff --git a/clang/lib/Parse/ParseStmt.cpp b/clang/lib/Parse/ParseStmt.cpp
+index 3fc5c482f..ad1b76909 100644
+--- a/clang/lib/Parse/ParseStmt.cpp
++++ b/clang/lib/Parse/ParseStmt.cpp
+@@ -21,6 +21,7 @@
+ #include "clang/Parse/RAIIObjectsForParser.h"
+ #include "clang/Sema/DeclSpec.h"
+ #include "clang/Sema/EnterExpressionEvaluationContext.h"
++#include "clang/Sema/Lookup.h"
+ #include "clang/Sema/Scope.h"
+ #include "clang/Sema/SemaCodeCompletion.h"
+ #include "clang/Sema/SemaObjC.h"
+@@ -2410,6 +2411,40 @@ Parser::ParseForStatement(SourceLocation *TrailingElseLoc,
+   if (Body.isInvalid())
+     return StmtError();
+ 
++  // PiXP: the compilers before Visual C++ 2005 keep the variables of a for
++  // statement to the end of the block around it, and the sources of Windows go
++  // on with them: for (int i = 0; ...) ...; for (i = 0; ...) .... Done where the
++  // name means nothing else after the statement. (The attribute marks such a
++  // variable: it has no lifetime markers, and another declaration of the name in
++  // the block takes its place.)
++  if (getLangOpts().MSVCCompat && getLangOpts().CPlusPlus && !ESD &&
++      !ForRangeInfo.ParsedForRangeDecl() && FirstPart.isUsable())
++    if (auto *DS = dyn_cast<DeclStmt>(FirstPart.get())) {
++      Scope *S = getCurScope();
++      while (S && !(S->getFlags() & Scope::DeclScope))
++        S = S->getParent();
++      for (Decl *D : DS->decls()) {
++        auto *VD = dyn_cast<VarDecl>(D);
++        if (!S || !VD || !VD->getDeclName() || VD->isInvalidDecl() ||
++            VD->getType()->isRecordType() || VD->getType()->isReferenceType())
++          continue;
++        LookupResult R(Actions, VD->getDeclName(), VD->getLocation(),
++                       Sema::LookupOrdinaryName);
++        R.suppressDiagnostics();
++        Actions.LookupName(R, S);
++        if (!R.empty()) {
++          auto *Old = R.isSingleResult() ? dyn_cast<VarDecl>(R.getFoundDecl())
++                                         : nullptr;
++          if (!Old || !Old->hasAttr<UninitializedAttr>() || !S->isDeclScope(Old))
++            continue;
++          S->RemoveDecl(Old);
++          Actions.IdResolver.RemoveDecl(Old);
++        }
++        VD->addAttr(UninitializedAttr::CreateImplicit(Actions.Context));
++        Actions.PushOnScopeChains(VD, S, /*AddToContext=*/false);
++      }
++    }
++
+   if (ForEach)
+     return Actions.ObjC().FinishObjCForCollectionStmt(ForEachStmt.get(),
+                                                       Body.get());
 diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
-index 15d4f564b..03a36d3a1 100644
+index 15d4f564b..b81ddf5da 100644
 --- a/clang/lib/Sema/SemaDecl.cpp
 +++ b/clang/lib/Sema/SemaDecl.cpp
 @@ -3693,15 +3693,27 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
@@ -132,7 +253,35 @@ index 15d4f564b..03a36d3a1 100644
  }
  
  } // end anonymous namespace
-@@ -10820,7 +10832,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
+@@ -5146,7 +5158,8 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
+     }
+   }
+ 
+-  if (haveIncompatibleLanguageLinkages(Old, New)) {
++  // PiXP: (for Microsoft's compiler the first declaration of a variable decides)
++  if (!getLangOpts().MSVCCompat && haveIncompatibleLanguageLinkages(Old, New)) {
+     Diag(New->getLocation(), diag::err_different_language_linkage) << New;
+     Diag(OldLocation, PrevDiag);
+     New->setInvalidDecl();
+@@ -6819,6 +6832,17 @@ NamedDecl *Sema::HandleDeclarator(Scope *S, Declarator &D,
+     }
+ 
+     LookupName(Previous, S, CreateBuiltins);
++
++    // PiXP: a variable of a for statement above, kept for the rest of the block
++    // (ParseForStatement), gives way.
++    if (getLangOpts().MSVCCompat && Previous.isSingleResult())
++      if (auto *Old = dyn_cast<VarDecl>(Previous.getFoundDecl());
++          Old && Old->isLocalVarDecl() && Old->hasAttr<UninitializedAttr>() &&
++          S->isDeclScope(Old)) {
++        S->RemoveDecl(Old);
++        IdResolver.RemoveDecl(Old);
++        Previous.clear();
++      }
+   } else { // Something like "int foo::x;"
+     LookupQualifiedName(Previous, DC);
+ 
+@@ -10820,7 +10844,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
          FunctionTemplate->setObjectOfFriendDecl();
          FunctionTemplate->setAccess(AS_public);
        }
@@ -145,7 +294,18 @@ index 15d4f564b..03a36d3a1 100644
        NewFD->setAccess(AS_public);
      }
  
-@@ -13169,6 +13185,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+@@ -13124,7 +13152,9 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+     T = Context.getCanonicalType(FD->getType());
+   }
+ 
+-  if (getLangOpts().GNUMode && !getLangOpts().CPlusPlus) {
++  // PiXP: Microsoft's compiler takes void main() in C and C++.
++  if ((getLangOpts().GNUMode && !getLangOpts().CPlusPlus) ||
++      (getLangOpts().MSVCCompat && FT->getReturnType()->isVoidType())) {
+     // In C with GNU extensions we allow main() to have non-integer return
+     // type, but we should warn about the extension, and we disable the
+     // implicit-return-zero rule.
+@@ -13169,6 +13199,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
    // Treat protoless main() as nullary.
    if (isa<FunctionNoProtoType>(FT)) return;
  
@@ -157,10 +317,35 @@ index 15d4f564b..03a36d3a1 100644
    unsigned nparams = FTP->getNumParams();
    assert(FD->getNumParams() == nparams);
 diff --git a/clang/lib/Sema/SemaExprCXX.cpp b/clang/lib/Sema/SemaExprCXX.cpp
-index 01ec21685..eb135c31b 100644
+index 01ec21685..b941ba9ca 100644
 --- a/clang/lib/Sema/SemaExprCXX.cpp
 +++ b/clang/lib/Sema/SemaExprCXX.cpp
-@@ -6125,6 +6125,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+@@ -4652,6 +4652,24 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
+   if (ImplicitCastExpr *Cast = dyn_cast<ImplicitCastExpr>(From))
+     From = Cast->getSubExpr();
+ 
++  // PiXP: Microsoft's compiler takes (p) ? p : "" for a pointer to char too, where
++  // p is one or another string literal.
++  if (getLangOpts().MSVCCompat)
++    if (auto *Cond = dyn_cast<ConditionalOperator>(From->IgnoreParens())) {
++      auto Takes = [&](Expr *Arm) {
++        Arm = Arm->IgnoreParenImpCasts();
++        if (isa<StringLiteral>(Arm) || isa<ConditionalOperator>(Arm))
++          return IsStringLiteralToNonConstPointerConversion(Arm, ToType);
++        QualType T = Arm->getType();
++        if (T->isArrayType())
++          T = Context.getDecayedType(T);
++        return Context.hasSameUnqualifiedType(T, ToType) ||
++               Arm->isNullPointerConstant(Context, Expr::NPC_NeverValueDependent) !=
++                   Expr::NPCK_NotNull;
++      };
++      return Takes(Cond->getTrueExpr()) && Takes(Cond->getFalseExpr());
++    }
++
+   // A string literal (2.13.4) that is not a wide string literal can
+   // be converted to an rvalue of type "pointer to char"; a wide
+   // string literal can be converted to an rvalue of type "pointer
+@@ -6125,6 +6143,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
      if (LVoid && RVoid)
        return Context.getCommonSugaredType(LTy, RTy);
  
@@ -177,6 +362,47 @@ index 01ec21685..eb135c31b 100644
      // Neither holds, error.
      Diag(QuestionLoc, diag::err_conditional_void_nonvoid)
        << (LVoid ? RTy : LTy) << (LVoid ? 0 : 1)
+diff --git a/clang/lib/Sema/SemaInit.cpp b/clang/lib/Sema/SemaInit.cpp
+index 52a3eaeee..07fd6be78 100644
+--- a/clang/lib/Sema/SemaInit.cpp
++++ b/clang/lib/Sema/SemaInit.cpp
+@@ -7447,8 +7447,11 @@ static ExprResult CopyObject(Sema &S,
+   SmallVector<Expr*, 8> ConstructorArgs;
+   CurInit.get(); // Ownership transferred into MultiExprArg, below.
+ 
+-  S.CheckConstructorAccess(Loc, Constructor, Best->FoundDecl, Entity,
+-                           IsExtraneousCopy);
++  // PiXP: Microsoft's compiler leaves the copy out without asking whether it is
++  // allowed: XBStr Name = pwszName with a private copy constructor.
++  if (!S.getLangOpts().MSVCCompat)
++    S.CheckConstructorAccess(Loc, Constructor, Best->FoundDecl, Entity,
++                             IsExtraneousCopy);
+ 
+   if (IsExtraneousCopy) {
+     // If this is a totally extraneous copy for C++03 reference
+diff --git a/clang/lib/Sema/SemaOverload.cpp b/clang/lib/Sema/SemaOverload.cpp
+index 17d0d1a6a..5a1e3353d 100644
+--- a/clang/lib/Sema/SemaOverload.cpp
++++ b/clang/lib/Sema/SemaOverload.cpp
+@@ -2437,6 +2437,18 @@ static bool IsStandardConversion(Sema &S, Expr* From, QualType ToType,
+   } else {
+     // We don't require any conversions for the first step.
+     SCS.First = ICK_Identity;
++
++    // PiXP: (p) ? p : "" as a pointer to char
++    if (S.getLangOpts().MSVCCompat && FromType->isPointerType() &&
++        S.IsStringLiteralToNonConstPointerConversion(From, ToType)) {
++      SCS.DeprecatedStringLiteralToCharPtr = true;
++      SCS.Second = ICK_Identity;
++      SCS.Third = ICK_Qualification;
++      SCS.QualificationIncludesObjCLifetime = false;
++      SCS.setAllToTypes(FromType);
++      SCS.setToType(2, ToType);
++      return true;
++    }
+   }
+   SCS.setToType(0, FromType);
+ 
 diff --git a/clang/lib/Sema/SemaTemplate.cpp b/clang/lib/Sema/SemaTemplate.cpp
 index c79137ab0..c28ddaf98 100644
 --- a/clang/lib/Sema/SemaTemplate.cpp

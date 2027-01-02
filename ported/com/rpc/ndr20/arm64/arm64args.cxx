@@ -38,6 +38,13 @@ Abstract:
     argument after the eighth argument (the mask does not tell it); float
     or double as the return value of a server routine.
 
+    RISC-V 64 uses this file and arm64\stblsclt.cxx too, under the same
+    names: a0 - a7 and fa0 - fa7 for x0 - x7 and d0 - d7. Two things differ.
+    A floating argument for which no floating register is left goes in the
+    next general register and only then on the stack. And a float in a
+    register of 64 bits has to have ones above it, so the mask tells a
+    float (1) from a double (2), as that of MIDL does.
+
 --*/
 
 #include "ndrp.h"
@@ -100,6 +107,28 @@ Return Value:
             Mask |= 2 << (2 * i);
         }
 
+#if defined(_RISCV64_)
+    //
+    // The places do not tell a float from a double. The descriptions of the
+    // parameters do, which follow the extensions; their number is the byte
+    // before these.
+    //
+
+    PPARAM_DESCRIPTION pParams = (PPARAM_DESCRIPTION) ((uchar *) pHeaderExts + pExts->Size);
+
+    for ( i = 0; i < (ulong) ((uchar *) pHeaderExts)[-1]; i++ )
+        {
+        ulong Slot = pParams[i].StackOffset / sizeof(REGISTER_TYPE);
+
+        if ( Slot < ARM64_MASK_ARGUMENTS &&
+             pParams[i].ParamAttr.IsBasetype &&
+             !pParams[i].ParamAttr.IsSimpleRef &&
+             pParams[i].SimpleType.Type == FC_FLOAT &&
+             ((Mask >> (2 * Slot)) & 3) != 0 )
+            Mask = (Mask & ~(3 << (2 * Slot))) | (1 << (2 * Slot));
+        }
+#endif
+
     return Mask;
 }
 
@@ -147,6 +176,10 @@ Arguments:
             {
             if ( Float < ARM64_REGISTER_ARGUMENTS )
                 Block[i] = FloatRegisters[Float++];
+#if defined(_RISCV64_)
+            else if ( General < ARM64_REGISTER_ARGUMENTS )
+                Block[i] = GeneralRegisters[General++];
+#endif
             else
                 Block[i] = StackArguments[Stack++];
             }
@@ -208,7 +241,18 @@ Return Value:
         if ( i < ARM64_MASK_ARGUMENTS && ((FloatArgMask >> (2 * i)) & 3) != 0 )
             {
             if ( Float < ARM64_REGISTER_ARGUMENTS )
-                FloatRegisters[Float++] = pArgumentList[i];
+                {
+                FloatRegisters[Float] = pArgumentList[i];
+#if defined(_RISCV64_)
+                if ( ((FloatArgMask >> (2 * i)) & 3) == 1 )
+                    FloatRegisters[Float] |= (REGISTER_TYPE) 0xffffffff00000000;
+#endif
+                Float++;
+                }
+#if defined(_RISCV64_)
+            else if ( General < ARM64_REGISTER_ARGUMENTS )
+                GeneralRegisters[General++] = pArgumentList[i];
+#endif
             else
                 StackArguments[Stack++] = pArgumentList[i];
             }

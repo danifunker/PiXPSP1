@@ -1,0 +1,5 @@
+#
+# The tearoff thunks of cdutil on RISC-V.
+#
+
+RISCV64_SOURCES=riscv64\thunks.s

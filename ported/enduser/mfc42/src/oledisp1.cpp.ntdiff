@@ -48,6 +48,25 @@
 +		pArm64Regs = NULL; \
 +	}
 +#endif
++#ifdef _RISCV64_
++	// (a float in a register of 64 bits has ones above it, or the processor takes it for no number)
++	__int64* pFloatRegs = (__int64*)(pStack + nSizeArgs);
++	UINT nFloatRegs = 0;
++	memset(pFloatRegs, 0, _SCRATCH_SIZE);
++#define _RISCV64_PUSH_FLOATING(type, value) \
++	{ \
++		__int64* pSlot; \
++		if (nFloatRegs < _SHADOW_DOUBLES) \
++			pSlot = &pFloatRegs[nFloatRegs++]; \
++		else \
++		{ \
++			pSlot = (__int64*)pStack; \
++			pStack += sizeof(__int64); \
++		} \
++		*pSlot = -1; \
++		*(type*)pSlot = (value); \
++	}
++#endif
 +#ifdef _ARM_
 +	// ARM: floating point arguments are passed in the registers of the VFP while there are any,
 +	// independently of the integer ones: s0-s15, a double in two of them from an even one, a
@@ -96,6 +115,8 @@
 =1 645 113
 +#if defined(_ARM64_)
 +			_ARM64_PUSH_FLOATING(float, pArg->fltVal)
++#elif defined(_RISCV64_)
++			_RISCV64_PUSH_FLOATING(float, pArg->fltVal)
 +#elif defined(_ARM_)
 +			if (nArmFill < 16)
 +			{
@@ -114,6 +135,8 @@
 =1 774 3
 +#if defined(_ARM64_)
 +			_ARM64_PUSH_FLOATING(double, pArg->dblVal)
++#elif defined(_RISCV64_)
++			_RISCV64_PUSH_FLOATING(double, pArg->dblVal)
 +#elif defined(_ARM_)
 +			_ARM_PUSH_DOUBLE(pArg->dblVal)
 +#else
@@ -123,6 +146,8 @@
 =1 787 3
 +#if defined(_ARM64_)
 +			_ARM64_PUSH_FLOATING(double, pArg->date)
++#elif defined(_RISCV64_)
++			_RISCV64_PUSH_FLOATING(double, pArg->date)
 +#elif defined(_ARM_)
 +			_ARM_PUSH_DOUBLE(pArg->date)
 +#else

@@ -47,6 +47,8 @@ hand and is not overwritten.)
    PINT the port still uses), `build/make-ksarm.sh` (the offsets of the assembler), `build/make-xpguidlibs.sh`,
    `build/make-xphive.sh` (the setup hive, `SETUPREG.HIV`), `build/make-xpcddata.sh` (the data files of the CD
    and their list), `build/make-xpthemes.sh` (the visual style).
+   Then `build/pixp.sh --platform NAME tool list $PWD/build/xp-first.lst`, twice: the interface and message
+   directories whose headers other components include. The component list does not have them.
 7. `build/pixp.sh --platform arm all`. Its stages are in `build/README.md`; `components` is the long one (a
    day and more for the first run; afterwards the cache keeps what has not changed).
 8. For ARM64, after the 32-bit tree stands: `build/make-wow64cpu.sh` and `build/make-wow64x86.sh` (the x86

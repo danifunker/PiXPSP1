@@ -1,0 +1,5 @@
+#
+# The checksum of an image in C, that of ARM.
+#
+
+RISCV64_SOURCES=..\arm\chksum.c

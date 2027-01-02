@@ -49,4 +49,4 @@ See them with `git show 8ae57e2e -- kernel/rtl/riscv64`.
 - The existing exception tests pass, for kernel and user mode, and a system boots to the desktop in QEMU.
 - The row in the log of `docs/porting-guide.md` says what was found. This file is deleted.
 
-Rules that apply: at most two emulators at once in all; test disks are copies; report each step.
+Rules that apply: at most three emulators at once in all; test disks are copies; report each step.

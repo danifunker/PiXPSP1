@@ -1,0 +1,5 @@
+#
+# The machine source of GUI setup on RISC-V: the platform initialization of ARM, which does nothing.
+#
+
+RISCV64_SOURCES=arm\platform.c

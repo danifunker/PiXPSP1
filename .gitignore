@@ -1920,3 +1920,7 @@ ported/termsrv/common/inc/tarray.h
 /ported/base/crts/crtw32/stdhpp64/sstream
 /ported/base/crts/crtw32/stdhpp64/xlocmon
 /ported/base/crts/crtw32/stdhpp64/locale
+/ported/base/fs/rdr2/inc/rxcontx.h
+/ported/inetcore/wininet/http/cookiepolicy.cxx
+/ported/windows/core/kmode/riscv64/services.stb
+/ported/inetsrv/iis/svcs/infocomm/spuddrv/riscv64/services.stb

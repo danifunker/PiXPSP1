@@ -4,7 +4,7 @@
 =1 1 71
 +#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 73 4
-+#if defined(_ARM64_)
++#if defined(_ARM64_) || defined(_RISCV64_)
 +// PiXP: the mask of the floating arguments of either layout of a procedure's extensions (arm64\arm64args.cxx)
 +ulong
 +NdrpArm64FloatArgMask(

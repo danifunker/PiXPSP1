@@ -1,0 +1,6 @@
+#
+# The client of opengl32.dll on RISC-V: the entry points and the table of no operations in C, as on ARM.
+#
+
+RISCV64_SOURCES=glapi.c \
+                noopapir.c

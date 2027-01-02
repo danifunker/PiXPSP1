@@ -1,0 +1,5 @@
+#
+# What dbghelp.dll takes of the Debug Interface Access SDK elsewhere: no program database is read.
+#
+
+RISCV64_SOURCES=..\nodia.c

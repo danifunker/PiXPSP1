@@ -1,0 +1,6 @@
+#
+# The machine sources of the call frames of the COM interceptors on RISC-V (arm64\sources says what they are).
+#
+
+RISCV64_SOURCES=..\riscv64\methods.s \
+                ..\riscv64\stubless.s

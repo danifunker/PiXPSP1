@@ -1,0 +1,9 @@
+#
+# The machine sources of the NDR engine on RISC-V (arm64\sources says what they are): the C++ is that of
+# ARM64, which has the cases of RISC-V.
+#
+
+RISCV64_SOURCES=..\arm64\stblsclt.cxx  \
+                ..\arm64\arm64args.cxx \
+                ..\riscv64\forward.s \
+                ..\riscv64\stubless.s

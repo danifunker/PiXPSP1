@@ -389,7 +389,7 @@
 +	}
 +#endif
 =1 4104 37
-+#ifdef _ARM64_
++#if defined(_ARM64_) || defined(_RISCV64_)
 +		return ieiPlatformUnsupported;  // PiXP: an Itanium package does not run on ARM64
 +#endif
 =1 4141 2756

@@ -1,0 +1,6 @@
+#
+# The user mode stubs of the services of spud.sys on RISC-V (uspud.lib of isatq.dll), made with GENSRV of
+# spuddrv\riscv64\services.stb (arm64\sources says from which pass the table comes).
+#
+
+RISCV64_SOURCES=$(O)\usrstubs.s

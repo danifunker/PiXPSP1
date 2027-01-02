@@ -1,0 +1,5 @@
+#
+# The generic OpenGL server on RISC-V: the C of the tree alone.
+#
+
+RISCV64_SOURCES=

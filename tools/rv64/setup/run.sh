@@ -50,8 +50,8 @@ disk)
     mformat -i "$D@@1M" -F -T $((MB * 2048)) -c 8 -h 255 -s 63 -H 2048 -v PIXPRV :: && (cd "$V" && mcopy -s -i "$D@@1M" ./* ::) || exit 1
     echo "$D: $MB MB of source" ;;
 start)
-    shift; for ((i = 0; i < ${SLOT_WAIT:-0}; i += 3)); do [ "$(pgrep -c '^qemu-system')" -ge 2 ] || break; sleep 3; done
-    [ "$(pgrep -c '^qemu-system')" -lt 2 ] || { echo "two emulators are running"; exit 1; }
+    shift; for ((i = 0; i < ${SLOT_WAIT:-0}; i += 3)); do [ "$(pgrep -c '^qemu-system')" -ge ${PIXP_QEMU_MAX:-3} ] || break; sleep 3; done
+    [ "$(pgrep -c '^qemu-system')" -lt ${PIXP_QEMU_MAX:-3} ] || { echo "${PIXP_QEMU_MAX:-3} emulators are running"; exit 1; }
     rm -f "$T/mon.sock"; : > "$T/ser.log"; cp "$FW/edk2-riscv-vars.fd" "$FW/edk2-riscv-code.fd" "$T"
     setsid qemu-system-riscv64 -M virt -cpu "${RV64_CPU:-rv64,sv48=off,sv57=off,v=off,svade=on,svadu=off}" -smp ${SMP:-1} -m ${MEM:-1024} \
         -drive if=pflash,unit=0,format=raw,readonly=on,file="$T/edk2-riscv-code.fd" -drive if=pflash,unit=1,format=raw,file="$T/edk2-riscv-vars.fd" \

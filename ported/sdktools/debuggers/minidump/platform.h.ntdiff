@@ -6,9 +6,9 @@
 +// placeholder types stood here). A minidump does not carry the dynamic function tables of an ARM process:
 +// gen.c collects them for IA64 and AMD64 only.
 =1 69 5
-+#elif defined(_ARM64_)
++#elif defined(_ARM64_) || defined(_RISCV64_)
 +
-+// PiXP: ARM64. As for ARM of the port, the function entries and dynamic function tables are those of
++// PiXP: ARM64 (and RISC-V, ntriscv64.h). As for ARM of the port, the function entries and dynamic function tables are those of
 +// ntarm64.h, and a minidump does not carry the dynamic function tables of the process.
 =1 146 7
 =1 169 18

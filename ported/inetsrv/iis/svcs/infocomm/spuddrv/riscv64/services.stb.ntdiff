@@ -1,0 +1,33 @@
+#ntdiff private/ntos/w32/kmode/mips/services.stb
+#sha256 939e0d37581af610c4a0dff47b9709cd1bae4351bb807bb6c53c7f63d04bec5f
++//++
+=1 4 3
++//    usrstubs.s
+=1 8 3
++//    The user mode stubs of the services of spud.sys on RISC-V 64, as those of the
++//    kernel (ke\riscv64\services.stb): ecall with 0x2000 + the number of the service
++//    in t0. The arguments are where the caller put them: a0 to a7, then its stack.
+=1 22 3
++#include "kxriscv64.h"
+=1 26 12
++#define SYSSTUBS_ENTRY1( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY2( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY3( ServiceNumber, Name, NumArgs )
++#define SYSSTUBS_ENTRY4( ServiceNumber, Name, NumArgs )
+=1 42 5
++#define USRSTUBS_ENTRY1( ServiceNumber, Name, NumArgs) USRSTUB SPUD##Name, ServiceNumber
++#define USRSTUBS_ENTRY2( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY3( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY4( ServiceNumber, Name, NumArgs)
++#define USRSTUBS_ENTRY5( ServiceNumber, Name, NumArgs)
+=1 52 4
++        .macro  USRSTUB Name, Number
++        LEAF_ENTRY \Name
++        li      t0, 0x2000 + \Number
++        ecall
++        ret
++        LEAF_END \Name
++        .endm
++
++        .text
+=1 56 9

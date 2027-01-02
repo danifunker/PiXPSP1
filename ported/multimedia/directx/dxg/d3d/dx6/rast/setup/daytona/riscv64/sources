@@ -1,0 +1,8 @@
+#
+# The primitive setup of Direct3D on RISC-V: the C routines m4 makes of attrscpp.mcp and tstpcpp.mcp, and the
+# span walk in C, as on ARM64 (arm64\sources says why the macro is named here).
+#
+
+!include ..\cppsrc.inc
+
+RISCV64_SOURCES=$(O_FILES) ..\walkcpp.cpp

@@ -1,0 +1,6 @@
+#
+# The floating point library of GDI on RISC-V (efloat.lib): the one in C++ on IEEE floats, AMD64's.
+#
+
+RISCV64_SOURCES=amd64\math.cxx \
+                amd64\xformer.cxx

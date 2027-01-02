@@ -21,6 +21,12 @@
 +#define RNG_PMCNTENSET_EL0  RNG_SYSREG(3, 3, 9, 12, 1)
 +#define RNG_PMCCNTR_EL0     RNG_SYSREG(3, 3, 9, 13, 0)
 +#define RNG_CNTVCT_EL0      RNG_SYSREG(3, 3, 14, 0, 2)
++#endif
++
++#if defined(_RISCV64_) && defined(KMODE_RNG)
++// PiXP: functions of their own, so that an illegal instruction is raised in a call of the try block
++static __declspec(noinline) __int64 RngReadCycle(void) { __int64 v; __asm__ volatile ("rdcycle %0" : "=r" (v)); return v; }
++static __declspec(noinline) __int64 RngReadTime(void) { __int64 v; __asm__ volatile ("rdtime %0" : "=r" (v)); return v; }
 =1 492 3
 =1 36 198
 +#elif defined(_ARM64_)
@@ -52,6 +58,38 @@
 +
 +        __try {
 +            Counter.QuadPart = _ReadStatusReg( RNG_CNTVCT_EL0 );
++            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
++            cbGathered += sizeof( Counter );
+=1 207 3
++#endif  // KMODE_RNG
++
++        *pcbCounterState = cbGathered;
++        return (cbGathered != 0);
++    }
++
++#elif defined(_RISCV64_)
++
++    //
++    // PiXP: the cycle counter, which the firmware may keep from us (an illegal instruction), and the timer
++    // of the platform. Kernel mode only; each in a try of its own, as on ARM.
++    //
++
++    {
++        LARGE_INTEGER Counter;
++        unsigned long cbGathered = 0;
++
++        if( *pcbCounterState < 2 * sizeof( LARGE_INTEGER ) ) {
++            *pcbCounterState = 2 * sizeof( LARGE_INTEGER );
+=1 162 3 4
++#ifdef KMODE_RNG
++        __try {
++            Counter.QuadPart = RngReadCycle();
++            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
++            cbGathered += sizeof( Counter );
+=1 207 3
++
++        __try {
++            Counter.QuadPart = RngReadTime();
 +            RtlCopyMemory( pbCounterState + cbGathered, &Counter, sizeof( Counter ) );
 +            cbGathered += sizeof( Counter );
 =1 207 3

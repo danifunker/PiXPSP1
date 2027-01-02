@@ -1,0 +1,7 @@
+#
+# The machine sources of gre on RISC-V: the tiler in C, and no structure offsets, as there is no assembly.
+#
+
+RISCV64_SOURCES=..\amd64\tiler.cxx
+
+NTTARGETFILE0=

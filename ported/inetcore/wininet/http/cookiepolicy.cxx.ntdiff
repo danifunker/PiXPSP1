@@ -1,0 +1,6 @@
+#ntdiff nt/inetcore/wininet/http/cookiepolicy.cxx
+#sha256 02739db0ae79be9e323e9996733e6d6fd75efcfe872480e99e040683afc75fa2
+#crlf
+=1 1 19
++extern const wchar_t *SettingTemplate[];
+=1 21 1486

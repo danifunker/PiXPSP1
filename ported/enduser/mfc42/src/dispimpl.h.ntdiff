@@ -31,5 +31,19 @@
 +#endif
 =1 58 2
 +#define _STACK_MIN      64      // 8 64-bit registers
++#endif
++
++#ifdef _RISCV64_
++// RISC-V: one list of slots of 8 bytes, the first eight of them a0-a7, the rest the stack. Floating
++// point arguments are in the image of fa0-fa7 after the list (the shadow area) while there are
++// registers for them, and after that in the list like the others. The pointer of a returned CY or
++// VARIANT follows the this pointer. _AfxDispatchCall: riscv64\olecall_.s.
+=1 38 5
+=1 19 1
++#ifndef _SHADOW_DOUBLES
++#define _SHADOW_DOUBLES 8
++#endif
+=1 58 2
++#define _STACK_MIN      64      // 8 64-bit registers
 =1 48 17
 #noeol

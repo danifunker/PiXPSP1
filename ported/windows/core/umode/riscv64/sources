@@ -1,0 +1,6 @@
+#
+# The user mode stubs of the services of win32k on RISC-V (w32umode.lib), which the makefile.inc of umode
+# makes with GENSRV of kmode\riscv64\services.stb.
+#
+
+RISCV64_SOURCES=$(O)\usrstubs.s

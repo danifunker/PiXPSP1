@@ -98,6 +98,12 @@
         .seh_save_freg \Register, \Offset
         .endm
 
+// (s0 becomes the stack pointer of here; EPILOG_RESTORE_SP, first of an epilogue, goes back to it)
+        .macro  PROLOG_SET_FP
+        WIDE    addi s0, sp, 0
+        .seh_set_fp
+        .endm
+
         .macro  PROLOG_CONTEXT
         .seh_context
         .endm
@@ -108,6 +114,11 @@
 
         .macro  START_EPILOG
         .seh_startepilogue
+        .endm
+
+        .macro  EPILOG_RESTORE_SP
+        WIDE    addi sp, s0, 0
+        .seh_set_fp
         .endm
 
         .macro  EPILOG_RESTORE_REG Register, Offset
