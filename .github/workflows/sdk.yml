@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./sdk
       - name: Build the test programs
         shell: pwsh
@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Remove-Item out\*.lib, out\*.exp -ErrorAction SilentlyContinue
           Get-ChildItem out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pixp64-sdk-tests
           path: out/
