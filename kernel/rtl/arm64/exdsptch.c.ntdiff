@@ -28,9 +28,14 @@
 +    );
 =1 105 52
 +    ULONG64 NonVolatileRegisters[NONVOL_INT_NUMREG_ARM64];
-=1 157 36
+=1 157 14
++    ULONG64 PriorSp;
++    BOOLEAN Repeat;
+=1 171 22
 +    ControlPc = CONTROL_PC(&ContextRecord1);
-=1 194 38
+=1 194 26
++        PriorSp = ContextRecord1.Sp;
+=1 220 12
 +
 +            //
 +            // Keep the nonvolatile registers of the routine, x19 - x28 and the
@@ -43,7 +48,11 @@
 +                          &ContextRecord1.X19,
 +                          sizeof(NonVolatileRegisters));
 +
-=1 232 65
+=1 232 52
++                    // Set the dispatcher context, and call the exception
+=1 709 3
++                    Repeat = FALSE;
+=1 289 8
 +                    DispatcherContext.ScopeIndex = 0;
 +                    DispatcherContext.ControlPcIsUnwound =
 +                        (BOOLEAN)(ControlPc != ContextRecord1.Pc);
@@ -51,22 +60,69 @@
 +                    DispatcherContext.NonVolatileRegisters =
 +                        (PUCHAR)NonVolatileRegisters;
 +
-=1 297 115
+=1 297 92
++                        //
++                        // The handler of the frame is called again, for the
++                        // rest of its scopes, and the search goes on with the
++                        // caller of the frame.
++                        //
++                        // N.B. The flag of a collided unwind is not set in the
++                        //      exception record, as AMD64 does: it is one of
++                        //      those that say an unwind is in progress, and
++                        //      the handler of C ran the termination handlers
++                        //      of the frame during the search, and again in
++                        //      the unwind.
++                        //
++
++                        RtlCopyMemory(NonVolatileRegisters,
++                                      &ContextRecord1.X19,
++                                      sizeof(NonVolatileRegisters));
++
++                        PriorSp = ContextRecord1.Sp;
+=1 777 2
++                                         CONTROL_PC(&ContextRecord1),
+=1 235 6 -7
+=1 786 4
++                        Repeat = TRUE;
+=1 393 12
++                } while (Repeat != FALSE);
+=1 406 6
 +            // obtaining the return address from the link register: a
 +            // function without a function table entry is a leaf function.
 +            //
 +
 +            ContextRecord1.Pc = ContextRecord1.Lr;
 +            ContextRecord1.ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
-=1 417 8
-+        if (ControlPc == CONTROL_PC(&ContextRecord1)) {
-=1 426 7
+=1 417 3
++        // If the old control PC is the same as the new control PC, and the
++        // stack pointer is the same too, then no progress is being made and
++        // the function tables are most likely malformed.
++        //
++        // N.B. The control PC alone does not tell: it is the same in the
++        //      frames of a function that called itself. An exception raised
++        //      three calls deep in such a function ended the program.
++        //
++
++        if ((ControlPc == CONTROL_PC(&ContextRecord1)) &&
++            (PriorSp == ContextRecord1.Sp)) {
+=1 2096 4
+=1 429 4
 +        ControlPc = CONTROL_PC(&ContextRecord1);
-+    } while ((ULONG64)ContextRecord1.Sp < HighLimit);
-=1 435 174
++
++        //
++        // (Below the lower limit is the stack of user mode, after the frame
++        // of a trap: RtlVirtualUnwind.)
++        //
++
++    } while (((ULONG64)ContextRecord1.Sp < HighLimit) &&
++             ((ULONG64)ContextRecord1.Sp >= LowLimit));
+=1 435 144
++    ULONG64 PriorSp;
+=1 579 30
 +        ExceptionRecord1.ExceptionAddress = (PVOID)CurrentContext->Pc;
 =1 610 25
 +        ControlPc = CONTROL_PC(CurrentContext);
++        PriorSp = CurrentContext->Sp;
 =1 636 50
 +                DispatcherContext.TargetPc = (ULONG64)TargetIp;
 =1 687 18
@@ -79,21 +135,38 @@
 +                    DispatcherContext.NonVolatileRegisters =
 +                        (PUCHAR)&CurrentContext->X19;
 +
-=1 720 103
+=1 720 56
++                        PriorSp = CurrentContext->Sp;
+=1 776 47
 +            // obtaining the return address from the link register: a
 +            // function without a function table entry is a leaf function.
 +            //
 +
 +            CurrentContext->Pc = CurrentContext->Lr;
 +            CurrentContext->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
+=1 417 3
++        // The caller of a trap from user mode is no target of an unwind.
++        //
++
++        if ((EstablisherFrame != (ULONG64)TargetFrame) &&
++            (CurrentContext->Sp < LowLimit)) {
++
+=1 672 1 -4
 =1 828 4
-+            (ControlPc != CONTROL_PC(CurrentContext)));
++            ((ControlPc != CONTROL_PC(CurrentContext)) ||
++             (PriorSp != CurrentContext->Sp)));
 =1 833 9
 +        CurrentContext->X0 = (ULONG64)ReturnValue;
 =1 843 3
 +            CurrentContext->Pc = (ULONG64)TargetIp;
-=1 847 12
-+        if (ControlPc == CONTROL_PC(CurrentContext)) {
+=1 847 7
++        // If the old control PC is the same as the new control PC, and the
++        // stack pointer is the same too (RtlDispatchException), then no
++        // progress is being made and the function tables are most likely
+=1 856 3
++        if ((ControlPc == CONTROL_PC(CurrentContext)) &&
++            (PriorSp == CurrentContext->Sp)) {
++
 =1 860 8
 =1 1589 38
 +    *LowLimit = (ULONG64)((PNT_TIB)NtCurrentTeb())->StackLimit;
@@ -122,6 +195,7 @@
 +    Destination->Sp = Source->Sp;
 +    Destination->Fp = Source->Fp;
 +    Destination->Lr = Source->Lr;
++    Destination->X18 = Source->X18;             // the TEB in user mode
 +    Destination->X19 = Source->X19;
 +    Destination->X20 = Source->X20;
 +    Destination->X21 = Source->X21;

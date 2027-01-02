@@ -180,15 +180,16 @@
         ldp     x14, x15, [x0, #CxX0 + 0x70]
         ldr     x16, [x0, #CxX0 + 0x80]
 
-#if defined(NTOS_KERNEL_RUNTIME)
+;
+; x18 stays as it is. It is the TEB of the thread, in kernel mode as in user mode, and a
+; context is restored in the thread it is of. The record may have another value there:
+; RtlUnwindEx goes up the frames in two records in turn, and the second had the x18 of the
+; stack it lies on, so that a program went on without its TEB after every second exception
+; or long jump (csrss ended that way, in the thread that tells the windows of a new drive:
+; a subst stopped the machine, 2027-01-01).
+;
 
-        ldr     x19, [x0, #CxX0 + 0x98]         ; (x18 is not the code's in the kernel)
-
-#else
-
-        ldp     x18, x19, [x0, #CxX0 + 0x90]
-
-#endif
+        ldr     x19, [x0, #CxX0 + 0x98]
 
         ldp     x20, x21, [x0, #CxX0 + 0xa0]
         ldp     x22, x23, [x0, #CxX0 + 0xb0]
