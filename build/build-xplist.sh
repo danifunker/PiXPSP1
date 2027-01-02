@@ -30,8 +30,10 @@ one() {
     echo "$out" | sed -n "s/^   not built yet: .*(\(.*\))$/\1/p" | sort -u | while read -r d; do printf "%s\t%s\n" "$c" "$d"; done >> "$LOG.deps"
     # (a library that was not written is a failure whatever else the build wrote: on 2026-11-26 five libraries
     # of shell\lib had failed with LNK1104 and counted as built; logonui, taskmgr and sxs linked without them)
-    if echo "$out" | grep -q "LIB FAIL\|LINK FAILED"; then
-        line="$c	FAIL	$(echo "$out" | grep -m1 "LIB FAIL\|LINK FAILED" | cut -c1-220)"
+    # (and a source that does not compile: the import library is written before, and iprtrmgr.dll counted as built
+    # without an image, 2027-01-02)
+    if echo "$out" | grep -q "LIB FAIL\|LINK FAILED\|^   CC FAIL\|^   AS FAIL"; then
+        line="$c	FAIL	$(echo "$out" | grep -m1 "LIB FAIL\|LINK FAILED\|^   CC FAIL\|^   AS FAIL" | sed "s/^ *//" | cut -c1-220)"
     # (the name of an image in the case its sources give it, WINPY.IME; a component that makes a type library
     # alone, mshtml.tlb of mshtml\src\f3\tlb; and a component of pass 0 alone, the
     # headers of an IDL directory, is built when its targets are made)

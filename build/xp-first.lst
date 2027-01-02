@@ -43,7 +43,6 @@ com/ole32/idl/internal/chicago
 com/ole32/idl/internal/daytona
 com/ole32/idl/internal/hydra
 com/ole32/idl/private/daytona
-com/ole32/idl/public
 com/ole32/idl/public/chicago
 com/ole32/oleprx32/idl/daytona
 com/published/idlole/comcat
