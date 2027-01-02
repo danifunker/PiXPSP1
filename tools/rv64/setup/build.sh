@@ -26,6 +26,7 @@ base/crts/crtw32/helper/nt
 base/crts/crtw32/misc/nt
 base/crts/crtw32/startup/nt
 base/crts/crtw32/stdio/nt
+base/crts/fpw32/tran/nt
 base/hals/halriscv64
 base/boot/bootssp/boot
 base/ntos/arb/lib
@@ -75,6 +76,7 @@ ds/security/protocols/kerberos/kernel
 ds/security/base/lsa/security/driver
 drivers/video/ms/port
 drivers/input/hidport/kbdhid
+drivers/input/hidport/mouhid
 drivers/raspi/pixpnvme
 drivers/raspi/symc810
 drivers/raspi/pixpahci
@@ -96,5 +98,5 @@ base/fs/utils/autochk/daytona
 END
 [ -z "${1:-}" ] || { echo "$n built; failed:${bad:- none}"; [ -z "$bad" ]; exit; }
 bash scripts/build/kernel.sh riscv64 mp ${KLIBS-all} || bad="$bad kernel"
-(cd "$W/build" && PIXP_ARCH=riscv64 bash make-xpsetupldr.sh) > "$PIXP_LOGS/build/riscv64/setupldr.out" 2>&1 || bad="$bad setupldr"
+(cd "$W/build" && PIXP_ARCH=riscv64 bash make-xpsetupldr.sh && PIXP_ARCH=riscv64 bash make-xposloader.sh) > "$PIXP_LOGS/build/riscv64/setupldr.out" 2>&1 || bad="$bad setupldr"
 echo "failed:${bad:- none}"; [ -z "$bad" ]

@@ -97,6 +97,13 @@ C_ASSERT(FIELD_OFFSET(KPCR, Self) < 2048);
 
     OFF(TeStackBase, TEB, NtTib.StackBase);
     OFF(TeStackLimit, TEB, NtTib.StackLimit);
+    OFF(TeFiberData, TEB, NtTib.FiberData);
+    OFF(FbFiberData, FIBER, FiberData);
+    OFF(FbStackBase, FIBER, StackBase);
+    OFF(FbStackLimit, FIBER, StackLimit);
+    OFF(FbDeallocationStack, FIBER, DeallocationStack);
+    OFF(FbFiberContext, FIBER, FiberContext);
+    OFF(TeDeallocationStack, TEB, DeallocationStack);
 
     OFF(PcCurrentThread, KPCR, CurrentThread);
     OFF(PcCurrentIrql, KPCR, CurrentIrql);

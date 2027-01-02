@@ -21,7 +21,7 @@
 =1 414 353
 +    SetProcessDEPPolicy
 =1 767 152
-+#if defined(_AMD64_) || defined(_ARM64_)
++#if defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 920 27
 +#elif defined(_ARM_)
 +
@@ -37,5 +37,5 @@
 =1 962 3
 +#endif
 =1 957 3
-+#if defined(_AMD64_) || defined(_ARM64_)
++#if defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 961 67

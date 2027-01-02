@@ -1,0 +1,29 @@
+#ntdiff nt/base/fs/utils/ulib/src/newdel.cxx
+#sha256 757818fac6635db6db783338cdb20d4578f5f85512132c37669cac8659dcf8a5
+#crlf
+=1 1 404
++#if defined(_RISCV64_)
++
++//
++// clang calls the array forms for arrays. Microsoft's compiler takes the
++// plain ones where no array form is declared.
++//
++
++PVOID __cdecl
++operator new[] (
++    size_t bytes
++    )
++{
++    return operator new(bytes);
++}
++
++VOID __cdecl
++operator delete[] (
++    PVOID pointer
++    )
++{
++    operator delete(pointer);
++}
++
++#endif
+=1 404 36

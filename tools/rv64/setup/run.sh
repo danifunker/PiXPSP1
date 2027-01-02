@@ -32,9 +32,12 @@ disk)
     cp "$PIXP_BUILD/work/RASPI/obj/xp/hives/SETUPREG.HIV" "$S/setupreg.hiv" || exit 1
     hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$PIXP_REPO/drivers/inf/arm64/setupreg.reg" || exit 1
     for f in "$A"/setup/*; do case $(basename "$f" | tr A-Z a-z) in *winnt*) ;; *) [ ! -f "$f" ] || cp "$f" "$S/$(basename "$f" | tr A-Z a-z)" ;; esac; done
-    sed -i -e 's/\.arm64\]/.riscv64]/' -e 's/\\arm64/\\riscv64/' -e 's/^arm64_mp/riscv64_mp/' -e 's/"ARM64 computer with UEFI"/"RISC-V computer with UEFI"/' "$S/txtsetup.sif" "$S/layout.inf"
+    sed -i -e 's/\.arm64\]/.riscv64]/' -e 's/\\arm64/\\riscv64/' -e 's/^arm64_mp/riscv64_mp/' -e 's/BOOTAA64\.EFI/BOOTRISCV64.EFI/' -e 's/"ARM64 computer with UEFI"/"RISC-V computer with UEFI"/' "$S/txtsetup.sif" "$S/layout.inf"
     # (the drivers of the Raspberry Pi, and what is not built: out of the lists of what the loader loads)
     tr -d '\r' < "$S/txtsetup.sif" | S="$S" perl -ne 'if (/^\[/) { $l = /\.Load\]/i; } if ($l && /^\s*\w+\s*=\s*([\w.]+)/ && !-f "$ENV{S}/" . lc $1) { print STDERR "   not loaded: $1\n"; next } print "$_"' | sed 's/$/\r/' > "$T/sif" && mv "$T/sif" "$S/txtsetup.sif"
+    # (the driver cabinet and its index, which setup opens before it copies: as build/make-card.sh makes them)
+    sed -e '/^tsbvcap\.sys/Id' -e '/^[[:space:]]*nt\(krnlmp\|oskrnl\)\.exe[[:space:]]*$/Id' "$PIXP_BUILD/xpcd/files/drvindex.inf" > "$T/drvindex.inf"
+    rm -f "$S/drvindex.inf" "$S"/{driver,sp1}.cab; perl "$PIXP_REPO/tools/xpdrivercab.pl" "$T/drvindex.inf" "$I" "$S" || exit 1
     [ ! -f "$I/usetup.exe" ] || cp "$I/usetup.exe" "$S/system32/smss.exe"
     [ ! -f "$I/ntdll.dll" ] || cp "$I/ntdll.dll" "$S/system32/"
     cp "$S/txtsetup.sif" "$T/txtsetup.sif"

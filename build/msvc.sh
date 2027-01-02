@@ -240,7 +240,8 @@ ntas() {
     fi
     if [ -n "$GAS" ]; then
         local a=() x; for x; do case $x in -D*|-I*) a+=("$x") ;; esac; done
-        LD_PRELOAD=/opt/clang/winpath.so /opt/clang/bin/clang --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -x assembler-with-cpp -c "${a[@]}" -o $o "$s" > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
+        # (kernel/inc last: the assembler macros of the port, kxriscv64.h, for user mode too)
+        LD_PRELOAD=/opt/clang/winpath.so /opt/clang/bin/clang --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -x assembler-with-cpp -c "${a[@]}" -idirafter /work/RASPI/kernel/inc -o $o "$s" > $o.err 2>&1 || { echo "   AS FAIL $(basename $s): $(grep -m1 -E "error" $o.err)"; return 1; }
         return 0
     fi
     cl -nologo -EP "$@" -I$KXARM "$s" > $o.asm 2> $o.err || { echo "   CPP FAIL $(basename $s): $(grep -m1 -E "error|fatal" $o.err)"; return 1; }

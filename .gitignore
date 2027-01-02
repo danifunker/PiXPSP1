@@ -1914,3 +1914,5 @@ ported/termsrv/common/inc/tarray.h
 /ported/base/ntdll/sxsctxact.c
 /kernel/mm/allocpag.c
 /kernel/po/hiber.c
+/ported/base/fs/utils/ulib/src/newdel.cxx
+/ported/base/win32/client/riscv64/context.c

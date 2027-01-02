@@ -1,0 +1,9 @@
+!IF 0
+
+The RISC-V sources of kernel32: the context of a new thread, process or fiber, and the fiber switch
+and the stack switch of a terminating thread (those of ARM64, base\win32\client\arm64).
+
+!ENDIF
+
+RISCV64_SOURCES=..\riscv64\context.c \
+                ..\riscv64\thunk.s

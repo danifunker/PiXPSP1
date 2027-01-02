@@ -169,10 +169,10 @@ The rig must use `-cpu rv64,sv48=off,sv57=off`, or it will accept page tables th
 
 | Step | Work | State |
 |---|---|---|
-| 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code. Both loaders link. The setup loader runs in QEMU and starts the kernel (`tools/rv64/setup/run.sh`). `osloader` links and has not run. | in work |
+| 4.1 | EFI loader, `BOOTRISCV64.EFI`, sharing ARM64's EFI code. Both loaders link. The setup loader runs in QEMU and starts the kernel (`tools/rv64/setup/run.sh`). `osloader` starts the installed system from NTFS. | works in QEMU |
 | 4.2 | HAL: PLIC, SBI timer, interprocessor interrupts and reset, 16550 serial port, kernel debugger. `hal/halriscv64` passes its test with two processors (`tools/rv64/hal/run.sh`, under a minute). Not tested: DMA, the display, Plug and Play, and `kdcom`, which need the kernel. Not there: a driver for the clock of QEMU's machine, the profile interrupt, interrupt controllers other than the PLIC, machines without ACPI tables, devices that are not coherent (5.3). | done |
 | 4.3 | Kernel: traps, context switch, system calls, MM, unwinder. One processor first. Both kernels link (`scripts/build/kernel.sh riscv64 mp all`). Traps, context switch, system calls and the unwinder pass their tests (`tools/rv64/trap`, `unwind`). MM is written and has not run. | in work |
-| 4.4 | `ntdll`, text setup and its drivers. Runs in QEMU to the licence page, display, disk and USB keyboard working. Partitions, formatting and copying have not been tried. | in work |
+| 4.4 | `ntdll`, text setup and its drivers. Runs in QEMU to its end: partition, NTFS format, copy, registry, restart. | works in QEMU |
 | 4.5 | All processors | todo |
 
 Two traps: QEMU's RISC-V `virt` has the same ACPI maker name ("BOCHS ") as its ARM machine but other addresses, so `halpci.c` would match it wrongly. And unaligned access can be slow or trap on real boards, so use the aligned copy routines.
@@ -218,4 +218,4 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
-The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. `hal/halriscv64` is written and passes its test. Both kernels, the HAL, `kdcom` and `bootvid` link with nothing missing. The EFI loaders, the boot drivers, `ntdll` and `usetup` link too. Text setup runs to its licence page (2027-01-01): `tools/rv64/setup/build.sh`, then `run.sh disk`, `start`, `log`, `shot`, `key`. Next: partitioning, formatting and copying, and the floating point functions of `ntdll`, `new[]` for `autochk` and the cabinet writer of `setupdd`. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.
+The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. `hal/halriscv64` is written and passes its test. Both kernels, the HAL, `kdcom` and `bootvid` link with nothing missing. The EFI loaders, the boot drivers, `ntdll` and `usetup` link too. Text setup runs to its end and the installed system starts as far as the missing `smss.exe`, stop 6F (2027-01-01): `tools/rv64/setup/build.sh`, then `run.sh disk`, `start`, `log`, `shot`, `key`. Next: `kernel32` (compiles; needs `conlibk.lib` and `dload.lib`), `smss`, `csrss`, `win32k`, `winlogon` and GUI setup. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.

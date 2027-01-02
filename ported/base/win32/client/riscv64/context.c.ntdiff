@@ -1,0 +1,37 @@
+#ntdiff private/windows/base/client/alpha/context.c
+#sha256 bbdc23caa3900b951520f838f891dc7d342e537c17d39567a08da6fc34ca9429
++/*++
+=1 4 8
++    Win32 on RISC-V 64: the 32-bit port's (base\win32\client\arm\context.c,
++    Alpha's).
+=1 23 4
++
+=1 28 36
++
++    //
++    // Initialize the control registers, so that the thread begins at
++    // BaseThreadStart (a process at BaseProcessStart, a fiber at
++    // BaseFiberStart) with the start address and the parameter as its
++    // arguments: no return address.
+=1 72 3
++    Context->Sp = (ULONG64)InitialSp & ~(ULONG64)15;
++    Context->Ra = 0;
+=1 78 3
++            Context->Pc = (ULONG64)BaseThreadStart;
++        } else {
++            Context->Pc = (ULONG64)BaseFiberStart;
++        }
++
++        Context->A0 = (ULONG64)InitialPc;
++        Context->A1 = (ULONG64)Parameter;
++        }
++    else {
++        Context->Pc = (ULONG64)BaseProcessStart;
++        Context->A0 = (ULONG64)InitialPc;
++        }
++}
++
+=1 100 27
++    BaseThreadStart( (LPTHREAD_START_ROUTINE)Fiber->FiberContext.A0,
++                     (LPVOID)Fiber->FiberContext.A1 );
++}

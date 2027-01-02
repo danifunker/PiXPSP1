@@ -6,4 +6,6 @@
 +    Result = PROCESSOR_ARCHITECTURE_ARM;
 +#elif defined(_M_ARM64)
 +    Result = PROCESSOR_ARCHITECTURE_ARM64;
++#elif defined(_M_RISCV64)
++    Result = PROCESSOR_ARCHITECTURE_RISCV64;
 =1 258 2242

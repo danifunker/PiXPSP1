@@ -1579,7 +1579,9 @@ case ${PIXP_ARCH:-arm} in arm64|riscv64)
   KCRT=
   for l in string convert hack helper misc startup stdio; do
     [ -f /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib ] && KCRT="$KCRT /work/RASPI/obj/xp/lib/base/crts/crtw32/$l/nt/$l.lib"
-  done ;;
+  done
+  # (RISC-V: and the floating point one, which ntdll exports functions of)
+  [ "$PIXP_ARCH" != riscv64 ] || [ ! -f /work/RASPI/obj/xp/lib/base/crts/fpw32/tran/nt/tran.lib ] || KCRT="$KCRT /work/RASPI/obj/xp/lib/base/crts/fpw32/tran/nt/tran.lib" ;;
 esac
 # (a DLL whose .def numbers not all of its names, ntdll, kernel32, shlwapi: they keep the numbers they have in the
 # DLL of the XP SP1 CD, whatever is added, tools/xpdeford.pl. Without it the linker numbers them by the alphabet.
