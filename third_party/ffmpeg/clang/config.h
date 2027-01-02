@@ -7,8 +7,3 @@
 
 #undef HAVE_HYPOT
 #define HAVE_HYPOT 1            // (inline in math.h)
-
-// A function marked cold is compiled for size, and the pass of LLVM that makes instructions short then changed the
-// saves of the prologue behind their unwind codes ("Prologue in ... has 28 bytes, but unwind codes describe 24").
-// The mark is not given until the compiler that has this corrected is the one installed (docs/porting-guide.md)
-#define cold

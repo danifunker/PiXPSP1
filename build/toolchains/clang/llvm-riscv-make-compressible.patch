@@ -1,4 +1,4 @@
-make-compressible.patch: for the next build of the compiler (docs/porting-guide.md, clang in place of Microsoft's compiler).
+llvm-riscv-make-compressible.patch: the pass that makes instructions short leaves prologues and epilogues alone
 
 diff --git a/llvm/lib/Target/RISCV/RISCVMakeCompressible.cpp b/llvm/lib/Target/RISCV/RISCVMakeCompressible.cpp
 index 6319f8c68..b3cd3b9aa 100644

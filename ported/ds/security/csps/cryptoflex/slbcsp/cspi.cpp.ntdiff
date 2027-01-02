@@ -1,0 +1,10 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbcsp/cspi.cpp
+#sha256 265b1fbd35b4f7d5e7f531b0a886917b7b8b013623df7911218216e521753dd2
+#crlf
+=1 1 131
++        CauseCode m_cc;
+=1 133 5
++    FindErrorCode(ErrorCodeMap<CauseCode> const *pFirst,
++                  ErrorCodeMap<CauseCode> const *pLast,
++                  CauseCode cc)
+=1 141 1698

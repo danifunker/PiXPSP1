@@ -7,4 +7,6 @@
 +typename ExcTemplate<FC, CC>::CauseCode
 =1 203 13
 +typename ExcTemplate<FC, CC>::ErrorCode
-=1 217 39
+=1 217 31
++AsErrorCode(CC cc) throw()
+=1 249 7

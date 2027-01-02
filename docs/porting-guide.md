@@ -129,6 +129,10 @@ Each library has a small `sources` file for the processor in every variant that 
 | `build/platforms/<cpu>.conf` of a platform with clang is read in the container too | It may name host variables (`msvc.sh` gives `PIXP_REPO` a value). Do not edit it during a build: one undefined name there ended 2847 components. |
 | Wine's sources under clang | `make-winelib.sh` tells it to be today's compiler, not XP's: with 13.10, `msxml3` and its libraries do not compile |
 | An x86 default is often the last `#else` | No error, wrong behaviour. See `ARCH-CASES.md`. |
+| Libraries only a script makes, or a component in no list: an image that lacks them links all the same, with names unresolved, and the build says OK | `LIBRARY_SCRIPTS` and `ALSO_COMPONENTS` in `build/platforms/<cpu>.conf`. Compare `obj/xp/lib` and `obj/xp/image` with a finished platform's, by name and by size |
+| A `makefil0` in a directory of its own without a `sources` file (`com/rpc/locator/idl`): no list can name it, and what it makes for its neighbour is cleared when that is built | A `sources` of the port with `TARGETTYPE=NOTARGET`; `make-xplib.sh` marks the files as the neighbour's to keep (`.foreign`) |
+| A generated file is half there: one component copied it while MIDL was still writing it in another (`activscp_i.c`, without its 64-bit half: `uuid.lib` lacked `IID_IActiveScript`, and five of Wine's modules did not link) | Delete the copy and build the component again |
+| `.unresolved` of ARM and ARM64 cuts C++ names short (`"public:`), so a count of names does not compare two platforms | Compare the libraries instead |
 
 ### clang in place of Microsoft's compiler
 
@@ -198,8 +202,16 @@ Each library has a small `sources` file for the processor in every variant that 
 | `lld` words an undefined symbol in its own way | `make-xplib.sh` and `make-xpkernel.sh` know both |
 | The body of `make-xplib.sh` is in single quotes | No apostrophe in its comments |
 | `lld` rebuilds and sorts the function table itself | Nothing; `.pdata` can be written by hand |
-| A function compiled for size (also one marked `cold`) with a large frame: "Prologue in f has 28 bytes, but unwind codes describe 24". The pass that makes instructions short changes the saves of the prologue behind their unwind codes | Corrected in `tools/rv64/llvm-pending/make-compressible.patch`, not in the compiler installed: no source of XP has it, and a new compiler builds every component again. Goes in with the next change of the compiler |
+| A function compiled for size (also one marked `cold`) with a large frame: "Prologue in f has 28 bytes, but unwind codes describe 24". The pass that makes instructions short changes the saves of the prologue behind their unwind codes | `llvm-riscv-make-compressible.patch` leaves prologues and epilogues alone |
 | `CILong` to `SetValue(DWORD)` or `SetValue(BOOL)`: Microsoft's compiler takes the first, clang calls it ambiguous. A private typedef used in a derived class; a function called with fewer arguments than its second declaration has; an arithmetic class where a struct is assigned | The source, one line each: `mdkeys.h`, `header.h` of WebDAV, `scrptmgr.cpp`, `proplist.cpp` |
+| An inline function that is called and expanded everywhere leaves no copy in the object; Microsoft's compilers of before 2015 left one. Other files and export lists count on it: 1146 exports of `mfc42.dll`, and every inline function defined in a `.cpp` and used from another | `llvm-msvc-old-cxx.patch`: with `-fms-compatibility-version` below 19 a used inline function is kept (weak). One that nothing uses is still dropped, as Microsoft's compiler drops it |
+| A DLL linked against a static run-time wants `wWinMain`: `lld` looks for the entry point last, and took `wwincrt0.obj` for the first name that all startup objects share (`_amsg_exit`) | `wrap.sh` asks for the entry point by name (`-include:`) |
+| "duplicate resource: type ID 0/name ID 0": several `.res` files put together with `copy /b` (`msi.dll`), each with a null entry | `llvm-msvc-link.patch` |
+| `netui0.dll` to `netui2.dll` with an empty export list, no error: `uixport` reads `link -dump -symbols` and takes names with `()` after `notype` alone, which are the functions | `wrap.sh` writes it |
+| `new T[n]` where the source declares no `operator new[]` calls the plain `new` with Microsoft's compilers of before 2015 (and `delete[]` the plain `delete`); clang calls the array form, which 15 images do not link | `llvm-msvc-old-cxx.patch` does the same. No sized `delete` either: `-Zc:sizedDealloc-` in `wrap.sh` |
+| A `.def` names a C++ variable without its decoration (`w32time.def`), or has `@119NONAME` in one word (`tlsapi.def`) | `llvm-msvc-link.patch`; `make-xplib.sh` puts the space in |
+| `typename X` where X has no `::`; an explicit instantiation of a template of `std` inside another namespace; a member type found in the enclosing class through the class itself | The source: `ds/security/csps/cryptoflex` |
+| `llvm-lib` takes no object without a processor ("unknown machine: 0") | `make-xpoldnames.sh` writes the one of the platform |
 
 ### riscv64
 
@@ -258,6 +270,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-02 | riscv64 | One new compiler (inline functions kept, plain `new` for arrays, prologues, `.res` files, export lists), the entry point asked for by name, the libraries ARM64 got by hand (`LIBRARY_SCRIPTS`, twelve makers in `ALSO_COMPONENTS`), the smart card provider `cryptoflex`, an IDL step for the RPC locator. The 398 parts this touches are built again, not the whole tree. Nothing of it has run. |
 | 2027-01-02 | riscv64 | What the second pass left: eight corrected sources (IIS, jet500, router manager, cluster), the two test programs `ddtest` and `glinfo` with the registers of RISC-V, FFmpeg for RISC-V (85 sources), a list of directories built for their headers alone, four more makers of headers. Test-compiled one by one; the components are not built again yet, and nothing of it has run. |
 | 2027-01-02 | riscv64 | The `components` stage over 2820 components: 2752 built. Most of the 68 others were one fault of order (see the quirks: makers of headers), the rest three habits of Microsoft's compiler and linker, and components in no list. `build/build-xp.sh` builds `build/xp-first.lst` first, on every platform. `winlogon.exe` has an image for the first time, every part of `ole32` and `shell32` compiles; none of it has run. |
 | 2027-01-02 | riscv64 | Wine's modules: `build/make-winelib.sh` knows the platform (the files widl made for ARM64 serve), `include/winnt.h` and `DispCallFunc` have its cases (`third_party/wine/patches/riscv64.patch`), `tools/wine/asm/oleaut32/riscv64/thunks.s`. `oleaut32`, `rsaenh`, `jscript`, `vbscript`, `cabinet`, `mciqtz32`, `xmllite`, `qdvd`, `qcap` and two more have images; none has run. The others wait for `uuid.lib` and `version.dll`. RPC widens the integers it gives a server (see the quirks). The kernels stage of `riscv64.conf` is the one of ARM64. |

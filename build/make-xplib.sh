@@ -135,8 +135,8 @@ if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkd
     # (an option that changes the code of some components is a recipe of theirs: -volatile:ms, 2026-12-30)
     case $COMP in base/ntos/*) k_scr="$k_scr volatile-ms" ;; esac
     # (a platform whose compiler is clang: the wrappers that give it its options, those of the platform file, and
-    # which clang it is. They are few and every one of them is about the code that comes out)
-    [ -z "$_ACLANG" ] || k_scr="$k_scr $(cat "$T"/build/toolchains/clang/* "$_ACLANG/VERSION" $(ls "$T/obj/midl/MIDLC.EXE" 2> /dev/null) <(grep -E '^(PIXP_TRIPLE|PIXP_CPUFLAGS|MACH)=' "$T/build/platforms/$PIXP_ARCH.conf") | md5sum | cut -c1-32)"
+    # which clang it is (the patches it was made with are in that: not their texts). They are few and every one of them is about the code that comes out)
+    [ -z "$_ACLANG" ] || k_scr="$k_scr $(cat $(ls "$T"/build/toolchains/clang/* | grep -v "\.patch$") "$_ACLANG/VERSION" $(ls "$T/obj/midl/MIDLC.EXE" 2> /dev/null) <(grep -E '^(PIXP_TRIPLE|PIXP_CPUFLAGS|MACH)=' "$T/build/platforms/$PIXP_ARCH.conf") | md5sum | cut -c1-32)"
     # The files of the port the component is made of: its directory, and the plain files of the two above it. A
     # component whose directory is a variant (up, mp, daytona and the like: the sources file there names
     # ..\arm\x.c, ..\x.c) is made of its parent, every depth of it: until 2026-12-30 only the plain files of the
@@ -631,11 +631,12 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   if [ "$d" != "$COMP" ] && nmk_flat $V/$d/$m0 | grep -qiE "^[ \t]+build([ \t]|$)"; then continue; fi
   # (its own $(O), which it makes itself, "!if [mkdir $(O)]": that of its directory, netdfs_c.c of dfs)
   mkdir -p $V/$d/obj/$A
+  m0d=; touch $W/m0start
   # (and the obj\arm of each directory below whose files it makes, which build.exe has made by then; MC
   # makes no directory: inc\$(O) and service\init\$(O) of base\cluster\makefil0, the messages of the
   # cluster service)
   for t in $(NMK_DEPS=1 nmk $d $m0 $t0 $O 2>/dev/null | tr "\\\\" / | tr -s " \t" "\n\n"); do
-    case $t in /*|../*) ;; */obj/$A/*) mkdir -p "$V/$d/${t%/obj/$A/*}/obj/$A" ;; esac
+    case $t in /*) ;; ../*) [ "$d" != "$COMP" ] || m0d="$m0d $V/$d/${t%/obj/$A/*}/obj/$A" ;; */obj/$A/*) mkdir -p "$V/$d/${t%/obj/$A/*}/obj/$A" ;; esac
   done
   # (one at a time in a directory: the components below it run it in parallel, and its rules write a file of one name,
   # the tmp.wx of multimedia\\directx\\dxg\\d3d\\dx7, out of which two of them made empty headers)
@@ -643,6 +644,12 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   RUN_ALL=1 run $d $m0 $t0 $O 8>&- || { fail0 "$d/$m0"; }
   exec 8>&-
   echo "   pass 0: $d/$m0 ($t0)"
+  # (what it made beside the component, for another: kept there when that one is built, .foreign. The stubs of the
+  # locator, com\rpc\locator\idl, in ..\client\$(O) and ..\nsserver\src\$(O))
+  for t in $(printf "%s\n" $m0d | sort -u); do
+    [ -d "$t" ] || continue
+    find "$t" -maxdepth 1 -type f -newer $W/m0start ! -name .foreign -printf "%f\n" >> "$t/.foreign"; sort -u -o "$t/.foreign" "$t/.foreign"
+  done
 done
 # (the binary MOF of a driver, by the two rules of makefile.def: a .mof of SOURCES through the C preprocessor
 # into $(O), and mofcomp -B of that into $(O)\x.bmf, which the makefile.inc of the driver takes for the header
@@ -1186,6 +1193,8 @@ if [ -n "$DEFF" ] && [ -f "$DEFF" ]; then
   else
     cp $DIR/$NAME.pp $DIR/$NAME.def
   fi
+  # ("@119NONAME" of tlsapi.def: the linker of Microsoft reads it as two words, that of LLVM as one)
+  sed -i -E "s/(@[0-9]+)NONAME/\\1 NONAME/" $DIR/$NAME.def
   # (x86, of a DLL that is not built there: a function has its name with the size of its arguments, _Name@16, only when
   # lib sees an object that has it: one of empty functions, tools/xpx86size.pl)
   XSO=

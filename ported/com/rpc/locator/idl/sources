@@ -1,0 +1,7 @@
+# The stubs and headers of the name service (nsisvr.h, nsiclt.h, nsimgm.h, loctoloc.h and their _c.c and _s.c), which
+# the makefil0 of this directory writes into ..\client\$(O) and ..\nsserver\src\$(O). The tree has no sources file
+# here: build.exe runs a makefil0 without one, build/make-xplib.sh takes components.
+TARGETNAME=locidl
+TARGETPATH=obj
+TARGETTYPE=NOTARGET
+SOURCES=

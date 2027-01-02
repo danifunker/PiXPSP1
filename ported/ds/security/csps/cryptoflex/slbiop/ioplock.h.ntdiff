@@ -1,0 +1,8 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbiop/ioplock.h
+#sha256 093b375c3c5112743cd57a2b132a00f03f52faa67969e1ad1ccb8289e1e25da9
+#crlf
+=1 1 73
++} // (an instantiation is made in the namespace of its template, or around it)
++IOPDLL_EXPIMP_TEMPLATE template class IOPDLL_API std::auto_ptr<iop::RMHangProcDeathSynchObjects>;
++namespace iop {
+=1 75 40

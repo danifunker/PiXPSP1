@@ -222,6 +222,26 @@ index 3b841e031..1550a5e2b 100644
      case QualType::DK_objc_strong_lifetime:
        return getLangOpts().Exceptions &&
               CGM.getCodeGenOpts().ObjCAutoRefCountExceptions;
+diff --git a/clang/lib/CodeGen/CodeGenModule.cpp b/clang/lib/CodeGen/CodeGenModule.cpp
+index a12822f0a..dcc09b3ef 100644
+--- a/clang/lib/CodeGen/CodeGenModule.cpp
++++ b/clang/lib/CodeGen/CodeGenModule.cpp
+@@ -7166,6 +7166,15 @@ CodeGenModule::getLLVMLinkageForDeclarator(const DeclaratorDecl *D,
+   // don't need to codegen it.  b) if the function persists, it needs to be
+   // merged with other definitions. c) C++ has the ODR, so we know the
+   // definition is dependable.
++  //
++  // The Microsoft compilers of before 2015 keep an inline function that is used in the object, also when every
++  // call of it was expanded: other objects and export lists of that time count on it.
++  if (Linkage == GVA_DiscardableODR && isa<FunctionDecl>(D) &&
++      Context.getTargetInfo().getCXXABI().isMicrosoft() &&
++      getLangOpts().MSCompatibilityVersion &&
++      !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2015))
++    return llvm::Function::WeakODRLinkage;
++
+   if (Linkage == GVA_DiscardableODR)
+     return !Context.getLangOpts().AppleKext ? llvm::Function::LinkOnceODRLinkage
+                                             : llvm::Function::InternalLinkage;
 diff --git a/clang/lib/CodeGen/MicrosoftCXXABI.cpp b/clang/lib/CodeGen/MicrosoftCXXABI.cpp
 index 4d1a83c55..28be3abd7 100644
 --- a/clang/lib/CodeGen/MicrosoftCXXABI.cpp
@@ -1649,10 +1669,44 @@ index ec5194395..d4ec45eac 100644
  
  bool Sema::CheckOverridingFunctionExceptionSpec(const CXXMethodDecl *New,
 diff --git a/clang/lib/Sema/SemaExprCXX.cpp b/clang/lib/Sema/SemaExprCXX.cpp
-index 01ec21685..97b086562 100644
+index 01ec21685..3a9408c59 100644
 --- a/clang/lib/Sema/SemaExprCXX.cpp
 +++ b/clang/lib/Sema/SemaExprCXX.cpp
-@@ -3468,8 +3468,12 @@ foundCandidate:
+@@ -2997,6 +2997,20 @@ ImplicitAllocationArguments::ImplicitAllocationArguments(
+   }
+ }
+ 
++// The Microsoft compilers of before 2015 use the plain operator new and operator
++// delete for an array when the source declares no array form.
++static bool hasOnlyImplicitArrayOperator(Sema &S, const LookupResult &R) {
++  if (!S.getLangOpts().MSVCCompat || !S.getLangOpts().MSCompatibilityVersion ||
++      S.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2015))
++    return false;
++  for (NamedDecl *D : R) {
++    const FunctionDecl *FD = D->getUnderlyingDecl()->getAsFunction();
++    if (!FD || !FD->getMostRecentDecl()->isImplicit())
++      return false;
++  }
++  return !R.empty();
++}
++
+ const LookupResult &
+ ImplicitAllocationArguments::updateLookupForMSVCCompatibility(
+     Sema &S, const LookupResult &BaseLookup,
+@@ -3148,6 +3162,12 @@ Sema::FindAllocationFunctions(SourceLocation StartLoc, SourceRange Range,
+         return std::nullopt;
+ 
+       LookupQualifiedName(R, Context.getTranslationUnitDecl());
++
++      if (IsArray && hasOnlyImplicitArrayOperator(*this, R)) {
++        R.clear();
++        R.setLookupName(Context.DeclarationNames.getCXXOperatorName(OO_New));
++        LookupQualifiedName(R, Context.getTranslationUnitDecl());
++      }
+     }
+ 
+     if (getLangOpts().OpenCLCPlusPlus && R.empty()) {
+@@ -3468,8 +3488,12 @@ foundCandidate:
                              ? SourceRange()
                              : SourceRange(PlaceArgs.front()->getBeginLoc(),
                                            PlaceArgs.back()->getEndLoc());
@@ -1667,7 +1721,22 @@ index 01ec21685..97b086562 100644
            Diag(OperatorDelete->getLocation(), diag::note_previous_decl)
                << DeleteName;
        }
-@@ -4652,6 +4656,37 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
+@@ -3766,6 +3790,14 @@ Sema::FindUsualDeallocationFunction(SourceLocation StartLoc,
+   LookupResult FoundDelete(*this, Name, StartLoc, LookupOrdinaryName);
+   LookupGlobalDeallocationFunctions(*this, StartLoc, FoundDelete,
+                                     DeallocLookupMode::OptionallyTyped, Name);
++  if (Name.getCXXOverloadedOperator() == OO_Array_Delete &&
++      hasOnlyImplicitArrayOperator(*this, FoundDelete)) {
++    Name = Context.DeclarationNames.getCXXOperatorName(OO_Delete);
++    FoundDelete.clear();
++    FoundDelete.setLookupName(Name);
++    LookupGlobalDeallocationFunctions(*this, StartLoc, FoundDelete,
++                                      DeallocLookupMode::OptionallyTyped, Name);
++  }
+ 
+   // FIXME: It's possible for this to result in ambiguity, through a
+   // user-declared variadic operator delete or the enable_if attribute. We
+@@ -4652,6 +4684,37 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
    if (ImplicitCastExpr *Cast = dyn_cast<ImplicitCastExpr>(From))
      From = Cast->getSubExpr();
  
@@ -1705,7 +1774,7 @@ index 01ec21685..97b086562 100644
    // A string literal (2.13.4) that is not a wide string literal can
    // be converted to an rvalue of type "pointer to char"; a wide
    // string literal can be converted to an rvalue of type "pointer
-@@ -4662,7 +4697,11 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
+@@ -4662,7 +4725,11 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
            = ToPtrType->getPointeeType()->getAs<BuiltinType>()) {
          // This conversion is considered only when there is an
          // explicit appropriate pointer target type (C++ 4.2p2).
@@ -1718,7 +1787,7 @@ index 01ec21685..97b086562 100644
            switch (StrLit->getKind()) {
            case StringLiteralKind::UTF8:
            case StringLiteralKind::UTF16:
-@@ -6087,6 +6126,25 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+@@ -6087,6 +6154,25 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
    if (LHS.get()->isTypeDependent() || RHS.get()->isTypeDependent())
      return Context.DependentTy;
  
@@ -1744,7 +1813,7 @@ index 01ec21685..97b086562 100644
    // C++11 [expr.cond]p2
    //   If either the second or the third operand has type (cv) void, ...
    QualType LTy = LHS.get()->getType();
-@@ -6125,6 +6183,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+@@ -6125,6 +6211,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
      if (LVoid && RVoid)
        return Context.getCommonSugaredType(LTy, RTy);
  
@@ -1761,7 +1830,7 @@ index 01ec21685..97b086562 100644
      // Neither holds, error.
      Diag(QuestionLoc, diag::err_conditional_void_nonvoid)
        << (LVoid ? RTy : LTy) << (LVoid ? 0 : 1)
-@@ -6158,6 +6226,10 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+@@ -6158,6 +6254,10 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
        return QualType();
  
      //   If both can be converted, [...] the program is ill-formed.

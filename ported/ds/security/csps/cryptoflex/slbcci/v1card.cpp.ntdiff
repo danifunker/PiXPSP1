@@ -3,7 +3,9 @@
 #crlf
 =1 1 55
 +                  typename AccessorMethod<T, CAbstractKeyPair>::AccessorPtr Accessor)
-=1 57 249
+=1 57 7
++        operator()()
+=1 65 241
 +                                       &CAbstractKeyPair::Certificate);
 =1 307 10
 +                                     &CAbstractKeyPair::PublicKey);

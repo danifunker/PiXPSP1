@@ -80,6 +80,8 @@ first_list() {
 }
 build_first() {
     first_list; build_list "$ST/first-components.lst"
+    # (the libraries a script makes, not a component: LIBRARY_SCRIPTS of the platform)
+    for s in ${LIBRARY_SCRIPTS:-}; do (cd "$W/build" && PIXP_NTDIFF_SKIP=1 bash "$s") || echo ">> $s failed"; done
     # (counted, not "grep -q": that ends before the tail has written all, and with pipefail the round was left out)
     [ "$(tail -n "$(($(grep -c . "$ST/first-components.lst") + 1))" "$LOG" | grep "	" | grep -cv "(cached)")" -gt 0 ] || return 0
     build_list "$ST/first-components.lst"

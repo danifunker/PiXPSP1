@@ -1972,3 +1972,9 @@ ported/termsrv/common/inc/tarray.h
 /ported/net/rras/ip/rtrmgr/mbound.c
 /ported/inetsrv/iis/admin/common/mdkeys.h
 /ported/inetsrv/iis/svcs/infocomm/log/scripting/logscripting.h
+/ported/ds/security/csps/cryptoflex/slbiop/ioplock.h
+/ported/ds/security/csps/cryptoflex/slbscu/scuexchelp.h
+/ported/ds/security/csps/cryptoflex/slbcsp/cspi.cpp
+/ported/ds/security/csps/cryptoflex/slbiop/filepath.h
+/ported/ds/security/csps/cryptoflex/slbiop/smartcard.h
+/ported/public/internal/ds/inc/xom.h

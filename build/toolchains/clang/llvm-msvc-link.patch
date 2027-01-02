@@ -2,6 +2,23 @@ Microsoft's linker and library manager (2026-2027, PiXP): two DLGINCLUDE resourc
 dialog scripts, each with the name of its header); a library may be called VERSION in its definition file; a comma
 before NONAME ("name @1, NONAME", ntprint.def).
 
+Also: the null entries of .res files put together with copy /b are no resources (msi.dll); a name of an export list
+may be a C++ variable without its decoration, ?name@@3..., as it may be a function (w32time.def).
+diff --git a/lld/COFF/SymbolTable.cpp b/lld/COFF/SymbolTable.cpp
+index a7f40752c..e5e06b521 100644
+--- a/lld/COFF/SymbolTable.cpp
++++ b/lld/COFF/SymbolTable.cpp
+@@ -1085,6 +1085,10 @@ Symbol *SymbolTable::findMangle(StringRef name, bool includeExact) {
+       if (sName.starts_with("?") && sName.drop_front(1).starts_with(name) &&
+           sName.drop_front(1 + name.size()).starts_with("@@Y"))
+         return 0;
++      // A C++ variable: ?<name>@@3... (w32time.def)
++      if (sName.starts_with("?") && sName.drop_front(1).starts_with(name) &&
++          sName.drop_front(1 + name.size()).starts_with("@@3"))
++        return 1;
+       return -1;
+     }
+     StringRef bare = name.drop_front(1);
 diff --git a/llvm/lib/Object/COFFModuleDefinition.cpp b/llvm/lib/Object/COFFModuleDefinition.cpp
 index 5090043c3..558704dde 100644
 --- a/llvm/lib/Object/COFFModuleDefinition.cpp
@@ -30,7 +47,7 @@ index 5090043c3..558704dde 100644
        *Out = std::string(Tok.Value);
      } else {
 diff --git a/llvm/lib/Object/WindowsResource.cpp b/llvm/lib/Object/WindowsResource.cpp
-index f96fd4051..3910b8e99 100644
+index f96fd4051..e7bfc1c5e 100644
 --- a/llvm/lib/Object/WindowsResource.cpp
 +++ b/llvm/lib/Object/WindowsResource.cpp
 @@ -312,6 +312,10 @@ void WindowsResourceParser::cleanUpManifests(
@@ -53,3 +70,17 @@ index f96fd4051..3910b8e99 100644
    return MinGW && Context.size() == 3 && !Context[0].IsString &&
           Context[0].ID == /* RT_MANIFEST */ 24 && !Context[1].IsString &&
           Context[1].ID == /* CREATEPROCESS_MANIFEST_RESOURCE_ID */ 1 &&
+@@ -350,6 +356,13 @@ Error WindowsResourceParser::parse(WindowsResource *WR,
+   InputFilenames.push_back(std::string(WR->getFileName()));
+   bool End = false;
+   while (!End) {
++    // Several .res files put together with "copy /b": each of them begins with a null entry, which is no resource.
++    if (!Entry.checkTypeString() && !Entry.checkNameString() &&
++        Entry.getTypeID() == 0 && Entry.getNameID() == 0 &&
++        Entry.getData().empty()) {
++      RETURN_IF_ERROR(Entry.moveNext(End));
++      continue;
++    }
+ 
+     TreeNode *Node;
+     bool IsNewNode = Root.addEntry(Entry, Origin, Data, StringTable, Node);

@@ -1,0 +1,11 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbiop/smartcard.h
+#sha256 c582c081610f4b1cc53b2dbab3eb056d38d96a1ba7ad6be8738aa719824ab3ba
+#crlf
+=1 1 92
++} // (an instantiation is made in the namespace of its template, or around it)
++IOPDLL_EXPIMP_TEMPLATE template class IOPDLL_API std::auto_ptr<iop::CSharedMarker>;
++IOPDLL_EXPIMP_TEMPLATE template class IOPDLL_API std::vector<iop::EventInfo *>;
++namespace iop {
+=1 95 92
++            typedef CSmartCard::CauseCode CauseCode;
+=1 188 319

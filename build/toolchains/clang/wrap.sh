@@ -49,7 +49,7 @@ cl)
     # test that leads to it
     # -fno-operator-names: and, or, not are names like any other (the union of public\sdk\inc\query.h)
     # -fno-ms-cxx-eh4: the tables of C++ exceptions of version 3, which the run-time of the tree reads
-    cmd=($L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
+    cmd=($L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 -Zc:sizedDealloc- \
         -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -clang:-fno-ms-cxx-eh4 -Xclang -no-enable-noundef-analysis -Xclang -fno-operator-names \
         "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow -Werror=excess-initializers "${f[@]}")
     # (throw and try in a source compiled without -GX are a warning to Microsoft's compiler, C4530, and work but for
@@ -70,16 +70,20 @@ link)
     # ones Microsoft's linker leaves)
     # Data merged into INIT: Microsoft's linker makes the section writable, lld leaves it code and the first write to a
     # variable there is a fault. It stays a section of its own, freed after the start like INIT
+    # The entry point is asked for by name too (-include): lld looks for it last, and a run-time library then gave
+    # wwincrt0.obj for the first name its startup objects share, _amsg_exit, to a DLL: "wWinMain" missing in 48 images
+    for x; do case ${x,,} in [-/]entry:?*) f+=("-include:${x#?entry:}") ;; esac; done
     for x; do case ${x,,} in [-/]machine:*) ;; [-/]merge:initdata=init) a+=(-section:INITDATA,RWD) ;; [-/]debug|[-/]debug:full) a+=("$x" -cetcompat) ;; *) a+=("$x") ;; esac; done
-    exec $L/lld-link -machine:$MACH "${a[@]}" ;;
+    exec $L/lld-link -machine:$MACH "${f[@]}" "${a[@]}" ;;
 lib)
     # (*.obj of a directory without one, a library made of libraries: nothing to Microsoft's)
     for x; do case ${x,,} in [-/]machine:*) ;; *\**) [ ! -e "$x" ] || a+=("$x") ;; *) a+=("$x") ;; esac; done
     exec $L/llvm-lib -machine:$MACH "${a[@]}" ;;
 dumpbin)
-    # (-symbols alone is asked for: a line each, "... UNDEF|SECTn ... External | NAME", as the scripts read it)
+    # (-symbols alone is asked for: a line each, "... UNDEF|SECTn ... External | NAME", as the scripts read it; a function has
+    # "()" there, which uixport wants of an export: netui0.dll to netui2.dll were empty without)
     for x; do case $x in -*) ;; *) f+=("$x") ;; esac; done
-    $L/llvm-nm --no-sort --format=posix "${f[@]}" 2> /dev/null | awk 'NF >= 2 && $2 ~ /^[A-Zw]$/ { printf "000 00000000 %s notype External     | %s\n", ($2 == "U" || $2 == "w") ? "UNDEF" : "SECT1", $1 }' ;;
+    $L/llvm-nm --no-sort --format=posix "${f[@]}" 2> /dev/null | awk 'NF >= 2 && $2 ~ /^[A-Zw]$/ { printf "000 00000000 %s notype %s   External     | %s\n", ($2 == "U" || $2 == "w") ? "UNDEF" : "SECT1", $2 == "T" ? "()" : "  ", $1 }' ;;
 rc)
     # (Microsoft's own, which makes resources for any processor and is in the container for its other tools. LLVM's
     # knows no arithmetic on a name, no second quote of a path and no codepage of the tree's dialogs: 75 components)

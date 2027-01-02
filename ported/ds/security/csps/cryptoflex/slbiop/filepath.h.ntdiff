@@ -1,0 +1,8 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbiop/filepath.h
+#sha256 3251f2a1f72c06fadfa68c67e3b187677fa903421e839e2af4b447390b663f0e
+#crlf
+=1 1 52
++} // (an instantiation is made in the namespace of its template, or around it)
++IOPDLL_EXPIMP_TEMPLATE template class IOPDLL_API std::list<iop::FilePathComponent>;
++namespace iop {
+=1 54 50

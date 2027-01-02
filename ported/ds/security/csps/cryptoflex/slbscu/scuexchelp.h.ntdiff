@@ -1,0 +1,9 @@
+#ntdiff nt/ds/security/csps/cryptoflex/slbscu/scuexchelp.h
+#sha256 38d71cc526a80ff388212b841206c2a7107b8ebdd24c0a3b7827a01432b5adce
+#crlf
+=1 1 20
++    CauseCode m_cc;
+=1 22 5
++FindDescription(CauseCode cc,
++                CauseCodeDescriptionTable<CauseCode> const *ccdt,
+=1 29 19

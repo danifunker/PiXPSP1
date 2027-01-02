@@ -16,6 +16,6 @@ AR=$(command -v llvm-ar || command -v llvm-ar-18 || true); [ -n "$AR" ] || { ech
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 (cd $T && $AR x "$L")
 # (the members carry the path they were compiled at, with backslashes: the last part is the name)
-for f in $T/*; do n=$(basename "$f" | tr '\\' '/'); n=${n##*/}; case $n in *.obj) mv "$f" "$T/$n" ;; esac; done
+for f in $T/*; do n=$(basename "$f" | tr '\\' '/'); n=${n##*/}; case $n in *.obj) [ "$f" = "$T/$n" ] || mv "$f" "$T/$n" ;; esac; done
 docker run --rm -v "$W":/work -v $T:/in:ro --entrypoint bash tenox7/msvc-arm32 -c "cp /in/*.obj /work/RASPI/obj/xp/lib/"
 echo "   wrote obj/xp/lib: $(cd $T && ls *.obj | tr '\n' ' ')"
