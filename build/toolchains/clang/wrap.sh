@@ -38,6 +38,8 @@ cl)
     # and -WX of the tree: a function without a declaration is the one to see, as its result is cut to 32 bits)
     # A 32-bit value shifted by 32 and more is an error: Microsoft's compiler leaves it to the processor, which
     # shifts by the count less 32, and clang makes nothing definite of it ("High << 32 | Low" was neither half).
+    # A table of no size ("int m[0]" at the end of a structure) given values keeps them with Microsoft's compiler;
+    # clang drops them in C with a warning alone: an error, and the structure is to say m[]
     # -fno-strict-return: a function of C++ that ends without the value it declares goes on to its caller
     # -no-enable-noundef-analysis: a variable without a value may be given to a function that does not look at it, as
     # the sources do (the AVL tables of RTL). Clang takes that as proof that the path is never taken and removes the
@@ -46,7 +48,7 @@ cl)
     # -fno-ms-cxx-eh4: the tables of C++ exceptions of version 3, which the run-time of the tree reads
     cmd=($L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
         -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -clang:-fno-ms-cxx-eh4 -Xclang -no-enable-noundef-analysis -Xclang -fno-operator-names \
-        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow "${f[@]}")
+        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow -Werror=excess-initializers "${f[@]}")
     # (throw and try in a source compiled without -GX are a warning to Microsoft's compiler, C4530, and work but for
     # the destructors; clang refuses them. Such a source is compiled again with the option)
     case " ${a[*]} " in *" -E "*|*" /E "*|*" -EP "*|*" /EP "*|*" -P "*|*" /P "*) exec "${cmd[@]}" ;; esac

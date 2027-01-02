@@ -1,0 +1,10 @@
+#ntdiff nt/multimedia/media/mplayer2/mplayer.h
+#sha256 7c5019d2fe2ff7699c539c72aa8c3e28cbe4349247c4a5b95a34dfb2e914671d
+#crlf
+=1 1 125
++#if defined(_M_RISCV64)     // PiXP: TEXT("%"TS"") has an L of its own there
++#define TS  L"ws" L""
++#else
++#define TS  L"ws"L
++#endif
+=1 127 598

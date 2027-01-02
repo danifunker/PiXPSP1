@@ -1,0 +1,10 @@
+#ntdiff nt/shell/osshell/accesory/ratpak/ratpak.h
+#sha256 4be63c1f19a3aa2c32c1d2093c811973c81e1f21f76eee63703b4f155da267f2
+#crlf
+=1 1 58
++#if defined(_M_RISCV64)     // PiXP: the numbers of ratconst.h have values here
++    MANTTYPE mant[];
++#else
++    MANTTYPE mant[0];
++#endif
+=1 60 478

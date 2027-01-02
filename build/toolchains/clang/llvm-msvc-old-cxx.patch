@@ -1,5 +1,18 @@
+diff --git a/clang/include/clang/Lex/Preprocessor.h b/clang/include/clang/Lex/Preprocessor.h
+index f014a2336..9f733b916 100644
+--- a/clang/include/clang/Lex/Preprocessor.h
++++ b/clang/include/clang/Lex/Preprocessor.h
+@@ -2453,6 +2453,8 @@ private:
+   /// token.
+   std::optional<Token> peekNextPPToken() const;
+ 
++  bool enterMacroOfArguments();
++
+   /// Identifiers used for SEH handling in Borland. These are only
+   /// allowed in particular circumstances
+   // __except block
 diff --git a/clang/lib/AST/Decl.cpp b/clang/lib/AST/Decl.cpp
-index 762863f13..9cec27703 100644
+index 762863f13..7dc60b3c0 100644
 --- a/clang/lib/AST/Decl.cpp
 +++ b/clang/lib/AST/Decl.cpp
 @@ -863,7 +863,11 @@ LinkageComputer::getLVForNamespaceScopeDecl(const NamedDecl *D,
@@ -15,11 +28,40 @@ index 762863f13..9cec27703 100644
        return LinkageInfo::none();
  
      // If this is a class template specialization, consider the
+@@ -2309,6 +2313,9 @@ VarDecl::isThisDeclarationADefinition(ASTContext &C) const {
+               ? getTemplateSpecializationKind() == TSK_Undeclared
+               : getTemplateSpecializationKind() !=
+                     TSK_ExplicitSpecialization) ||
++         // PiXP: to Microsoft's old compilers int X<char>::Member; defines it
++         (C.getLangOpts().MSVCCompat &&
++          !C.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005)) ||
+          isa<VarTemplatePartialSpecializationDecl>(this)))
+       return Definition;
+     if (!IsOutOfLine && (isInline() || hasDefiningAttr()))
 diff --git a/clang/lib/AST/ExprConstant.cpp b/clang/lib/AST/ExprConstant.cpp
-index c25aaf591..a3fbc120c 100644
+index c25aaf591..fd6418b73 100644
 --- a/clang/lib/AST/ExprConstant.cpp
 +++ b/clang/lib/AST/ExprConstant.cpp
-@@ -5597,7 +5597,23 @@ static bool HandleBaseToDerivedCast(EvalInfo &Info, const CastExpr *E,
+@@ -2961,11 +2961,17 @@ static bool handleIntIntBinOp(EvalInfo &Info, const BinaryOperator *E,
+     // the shifted type.
+     unsigned SA = (unsigned) RHS.getLimitedValue(LHS.getBitWidth()-1);
+     if (SA != RHS) {
++      // PiXP: 0 to Microsoft's compiler: (1 << sizeof(UINT) * 8) - 1.
++      if (Info.getLangOpts().MSVCCompat) {
++        Result = APSInt(APInt(LHS.getBitWidth(), 0), LHS.isUnsigned());
++        return true;
++      }
+       Info.CCEDiag(E, diag::note_constexpr_large_shift)
+         << RHS << E->getType() << LHS.getBitWidth();
+       if (!Info.noteUndefinedBehavior())
+         return false;
+-    } else if (LHS.isSigned() && !Info.getLangOpts().CPlusPlus20) {
++    } else if (LHS.isSigned() && !Info.getLangOpts().CPlusPlus20 &&
++               !Info.getLangOpts().MSVCCompat) {
+       // C++11 [expr.shift]p2: A signed left shift must have a non-negative
+       // operand, and must not overflow the corresponding unsigned type.
+       // C++2a [expr.shift]p2: E1 << E2 is the unique value congruent to
+@@ -5597,7 +5603,23 @@ static bool HandleBaseToDerivedCast(EvalInfo &Info, const CastExpr *E,
        Info.CCEDiag(E, diag::note_constexpr_invalid_downcast)
            << D.MostDerivedType << TargetQT;
      }
@@ -44,7 +86,7 @@ index c25aaf591..a3fbc120c 100644
    };
  
    // Check this cast lands within the final derived-to-base subobject path.
-@@ -20646,7 +20662,9 @@ bool IntExprEvaluator::VisitCastExpr(const CastExpr *E) {
+@@ -20646,7 +20668,9 @@ bool IntExprEvaluator::VisitCastExpr(const CastExpr *E) {
        // otherwise, the behavior is undefined.
        //
        // This was resolved as part of DR2338 which has CD5 status.
@@ -119,6 +161,40 @@ index 519630061..e38bc5064 100644
        !E->getOperatorDelete()->isReservedGlobalPlacementOperator()) {
      // A potentially-throwing constructor inside __try requires C++ object
      // unwinding, which is incompatible with SEH.
+diff --git a/clang/lib/CodeGen/CGExprScalar.cpp b/clang/lib/CodeGen/CGExprScalar.cpp
+index c00563bec..474af36dc 100644
+--- a/clang/lib/CodeGen/CGExprScalar.cpp
++++ b/clang/lib/CodeGen/CGExprScalar.cpp
+@@ -5170,6 +5170,13 @@ Value *ScalarExprEmitter::EmitShl(const BinOpInfo &Ops) {
+   if (Ops.LHS->getType() != RHS->getType())
+     RHS = Builder.CreateIntCast(RHS, Ops.LHS->getType(), false, "sh_prom");
+ 
++  // PiXP: a shift by a constant of the width or more is 0 to Microsoft's
++  // compiler, and undefined here.
++  if (CGF.getLangOpts().MSVCCompat)
++    if (auto *C = dyn_cast<llvm::ConstantInt>(RHS);
++        C && C->getValue().uge(C->getBitWidth()))
++      return llvm::ConstantInt::get(Ops.LHS->getType(), 0);
++
+   bool SanitizeSignedBase = CGF.SanOpts.has(SanitizerKind::ShiftBase) &&
+                             Ops.Ty->hasSignedIntegerRepresentation() &&
+                             !CGF.getLangOpts().isSignedOverflowDefined() &&
+@@ -5259,6 +5266,15 @@ Value *ScalarExprEmitter::EmitShr(const BinOpInfo &Ops) {
+   if (Ops.LHS->getType() != RHS->getType())
+     RHS = Builder.CreateIntCast(RHS, Ops.LHS->getType(), false, "sh_prom");
+ 
++  // (PiXP: as above; the sign of a signed one)
++  if (CGF.getLangOpts().MSVCCompat)
++    if (auto *C = dyn_cast<llvm::ConstantInt>(RHS);
++        C && C->getValue().uge(C->getBitWidth())) {
++      if (Ops.Ty->hasUnsignedIntegerRepresentation())
++        return llvm::ConstantInt::get(Ops.LHS->getType(), 0);
++      RHS = llvm::ConstantInt::get(Ops.LHS->getType(), C->getBitWidth() - 1);
++    }
++
+   // OpenCL 6.3j: shift values are effectively % word size of LHS.
+   if (CGF.getLangOpts().OpenCL || CGF.getLangOpts().HLSL)
+     RHS = ConstrainShiftValue(Ops.LHS, RHS, "shr.mask");
 diff --git a/clang/lib/CodeGen/CodeGenFunction.h b/clang/lib/CodeGen/CodeGenFunction.h
 index 3b841e031..1550a5e2b 100644
 --- a/clang/lib/CodeGen/CodeGenFunction.h
@@ -282,7 +358,7 @@ index b3afae025..7d61d4cd7 100644
    // simply copy the byte values, for compatibility with gcc and older
    // versions of clang.
 diff --git a/clang/lib/Lex/PPDirectives.cpp b/clang/lib/Lex/PPDirectives.cpp
-index 7685505c5..0378222c8 100644
+index 7685505c5..60c7b0b6d 100644
 --- a/clang/lib/Lex/PPDirectives.cpp
 +++ b/clang/lib/Lex/PPDirectives.cpp
 @@ -1975,6 +1975,14 @@ bool Preprocessor::GetIncludeFilenameSpelling(SourceLocation Loc,
@@ -291,8 +367,8 @@ index 7685505c5..0378222c8 100644
  
 +  // PiXP: #include <ASSERT.H >, which Windows opens without the space.
 +  if (getLangOpts().MSVCCompat && Buffer.size() > 3 &&
-+      Buffer[Buffer.size() - 2] == ' ') {
-+    StringRef Name = Buffer.slice(1, Buffer.size() - 1).rtrim(' ');
++      (Buffer[Buffer.size() - 2] == ' ' || Buffer[1] == ' ')) {
++    StringRef Name = Buffer.slice(1, Buffer.size() - 1).trim(' ');
 +    Buffer = Name;
 +    return isAngled;
 +  }
@@ -301,7 +377,7 @@ index 7685505c5..0378222c8 100644
    if (Buffer.size() <= 2) {
      Diag(Loc, diag::err_pp_empty_filename);
 diff --git a/clang/lib/Lex/PPMacroExpansion.cpp b/clang/lib/Lex/PPMacroExpansion.cpp
-index c243b5f1c..fce03c3a0 100644
+index c243b5f1c..64297540a 100644
 --- a/clang/lib/Lex/PPMacroExpansion.cpp
 +++ b/clang/lib/Lex/PPMacroExpansion.cpp
 @@ -878,6 +878,18 @@ MacroArgs *Preprocessor::ReadMacroCallArgumentList(Token &MacroName,
@@ -323,8 +399,101 @@ index c243b5f1c..fce03c3a0 100644
    // If this is not a variadic macro, and too many args were specified, emit
    // an error.
    if (!isVariadic && NumActuals > MinArgsExpected &&
+@@ -973,6 +985,11 @@ MacroArgs *Preprocessor::ReadMacroCallArgumentList(Token &MacroName,
+       //   #define C(...) blah(a, ## __VA_ARGS__)
+       //  A(x) B(x) C()
+       isVarargsElided = true;
++    } else if (getLangOpts().MSVCCompat && !MI->isVariadic()) {
++      // PiXP: the arguments that are missing are empty (its warning C4003).
++      for (unsigned I = NumActuals + 1 + (NumActuals == 0); I < MinArgsExpected;
++           ++I)
++        ArgTokens.push_back(Token::createEof(Tok.getLocation()));
+     } else if (!ContainsCodeCompletionTok) {
+       // Otherwise, emit the error.
+       Diag(Tok, diag::err_too_few_args_in_macro_invoc);
+@@ -987,7 +1004,7 @@ MacroArgs *Preprocessor::ReadMacroCallArgumentList(Token &MacroName,
+     ArgTokens.push_back(Tok);
+ 
+     // If we expect two arguments, add both as empty.
+-    if (NumActuals == 0 && MinArgsExpected == 2)
++    if (NumActuals == 0 && MinArgsExpected >= 2)
+       ArgTokens.push_back(Tok);
+ 
+   } else if (NumActuals > MinArgsExpected && !MI->isVariadic() &&
+diff --git a/clang/lib/Lex/Preprocessor.cpp b/clang/lib/Lex/Preprocessor.cpp
+index 37f835353..77d41448e 100644
+--- a/clang/lib/Lex/Preprocessor.cpp
++++ b/clang/lib/Lex/Preprocessor.cpp
+@@ -916,6 +916,30 @@ void Preprocessor::updateOutOfDateIdentifier(const IdentifierInfo &II) const {
+ /// IdentifierInfo's 'isHandleIdentifierCase' bit.  If this method changes, the
+ /// IdentifierInfo methods that compute these properties will need to change to
+ /// match.
++/// PiXP: FUNCTION NAME, where NAME is a macro for "(a, b)", is a call of
++/// FUNCTION to Microsoft's old compilers (the GUIDs of Fusion). Enters NAME, so
++/// that its parenthesis comes next.
++bool Preprocessor::enterMacroOfArguments() {
++  if (!getLangOpts().MSVCCompat ||
++      getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005))
++    return false;
++  std::optional<Token> Next = peekNextPPToken();
++  if (!Next)
++    return false;
++  const IdentifierInfo *II = Next->is(tok::raw_identifier)
++                                 ? getIdentifierInfo(Next->getRawIdentifier())
++                                 : Next->getIdentifierInfo();
++  MacroInfo *MI = II ? getMacroInfo(II) : nullptr;
++  if (!MI || !MI->isObjectLike() || MI->isBuiltinMacro() || !MI->isEnabled() ||
++      MI->tokens_empty() || MI->getReplacementToken(0).isNot(tok::l_paren))
++    return false;
++  Token Name;
++  LexUnexpandedToken(Name);
++  markMacroAsUsed(MI);
++  EnterMacro(Name, Name.getLocation(), MI, nullptr);
++  return true;
++}
++
+ bool Preprocessor::HandleIdentifier(Token &Identifier) {
+   assert(Identifier.getIdentifierInfo() &&
+          "Can't handle identifiers without identifier info!");
+@@ -955,7 +979,8 @@ bool Preprocessor::HandleIdentifier(Token &Identifier) {
+       if (!Identifier.isExpandDisabled() && MI->isEnabled()) {
+         // C99 6.10.3p10: If the preprocessing token immediately after the
+         // macro name isn't a '(', this macro should not be expanded.
+-        if (!MI->isFunctionLike() || isNextPPTokenOneOf(tok::l_paren))
++        if (!MI->isFunctionLike() || isNextPPTokenOneOf(tok::l_paren) ||
++            enterMacroOfArguments())
+           return HandleMacroExpandedIdentifier(Identifier, MD);
+       } else {
+         // C99 6.10.3.4p2 says that a disabled macro may never again be
+diff --git a/clang/lib/Lex/TokenLexer.cpp b/clang/lib/Lex/TokenLexer.cpp
+index 338994cf7..8495ea496 100644
+--- a/clang/lib/Lex/TokenLexer.cpp
++++ b/clang/lib/Lex/TokenLexer.cpp
+@@ -557,6 +557,22 @@ void TokenLexer::ExpandFunctionArguments() {
+             ResultToks.back().is(tok::comma))
+           ResultToks.back().setFlag(Token::IgnoredComma);
+ 
++        // PiXP: to Microsoft's old compilers none of the commas at the outer
++        // level of an argument separate the arguments of a macro it is handed
++        // to: the trace macros of rdr2 (LOGPTR(x) LOGULONG(y) 0).
++        if (PP.getLangOpts().MSVCCompat &&
++            !PP.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005)) {
++          unsigned Depth = 0;
++          for (Token &T : llvm::drop_begin(ResultToks, FirstResult)) {
++            if (T.is(tok::l_paren))
++              ++Depth;
++            else if (T.is(tok::r_paren) && Depth)
++              --Depth;
++            else if (T.is(tok::comma) && !Depth)
++              T.setFlag(Token::IgnoredComma);
++          }
++        }
++
+         // If the '##' came from expanding an argument, turn it into 'unknown'
+         // to avoid pasting.
+         for (Token &Tok : llvm::drop_begin(ResultToks, FirstResult))
 diff --git a/clang/lib/Parse/ParseDecl.cpp b/clang/lib/Parse/ParseDecl.cpp
-index c0599edb0..032f4efa3 100644
+index c0599edb0..734684e59 100644
 --- a/clang/lib/Parse/ParseDecl.cpp
 +++ b/clang/lib/Parse/ParseDecl.cpp
 @@ -2804,7 +2804,12 @@ void Parser::ParseSpecifierQualifierList(
@@ -341,6 +510,80 @@ index c0599edb0..032f4efa3 100644
        Diag(DS.getStorageClassSpecLoc(),diag::err_typename_invalid_storageclass);
      else
        Diag(DS.getThreadStorageClassSpecLoc(),
+@@ -2992,7 +2997,17 @@ bool Parser::ParseImplicitInt(DeclSpec &DS, CXXScopeSpec *SS,
+       // parse to determine which case we're in.
+       TentativeParsingAction PA(*this);
+       ConsumeToken();
+-      TPResult TPR = TryParseDeclarator(/*mayBeAbstract*/false);
++      // PiXP: inline XT_Reset(DCVOID) { }, where DCVOID is a type: a function that
++      // returns int to the old compilers.
++      const bool TypeInside =
++          getLangOpts().MSVCCompat &&
++          !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++          DSC == DeclSpecContext::DSC_class && DS.isInlineSpecified() &&
++          NextToken().is(tok::identifier) &&
++          Actions.getTypeName(*NextToken().getIdentifierInfo(),
++                              NextToken().getLocation(), getCurScope());
++      TPResult TPR = TypeInside ? TPResult::False
++                                : TryParseDeclarator(/*mayBeAbstract*/false);
+       PA.Revert();
+ 
+       if (TPR != TPResult::False) {
+@@ -3006,7 +3021,11 @@ bool Parser::ParseImplicitInt(DeclSpec &DS, CXXScopeSpec *SS,
+       if (DSC == DeclSpecContext::DSC_class ||
+           (DSC == DeclSpecContext::DSC_top_level && SS)) {
+         IdentifierInfo *II = Tok.getIdentifierInfo();
+-        if (Actions.isCurrentClassNameTypo(II, SS)) {
++        // (PiXP: virtual charEncoder() = 0; of a class CharEncoder is a function
++        // that returns int to Microsoft's old compilers.)
++        if (!(getLangOpts().MSVCCompat &&
++              !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005)) &&
++            Actions.isCurrentClassNameTypo(II, SS)) {
+           Diag(Loc, diag::err_constructor_bad_name)
+             << Tok.getIdentifierInfo() << II
+             << FixItHint::CreateReplacement(Tok.getLocation(), II->getName());
+@@ -3016,6 +3035,15 @@ bool Parser::ParseImplicitInt(DeclSpec &DS, CXXScopeSpec *SS,
+       // Fall through.
+       [[fallthrough]];
+     }
++    case tok::r_paren:
++      // (PiXP: f(int a, const count), see below)
++      if (NextToken().is(tok::r_paren) &&
++          !(getCurScope()->isFunctionPrototypeScope() &&
++            getLangOpts().MSVCCompat &&
++            !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++            DS.getTypeQualifiers()))
++        break;
++      [[fallthrough]];
+     case tok::comma:
+     case tok::equal:
+     case tok::kw_asm:
+@@ -3025,7 +3053,12 @@ bool Parser::ParseImplicitInt(DeclSpec &DS, CXXScopeSpec *SS,
+       // This looks like a variable or function declaration. The type is
+       // probably missing. We're done parsing decl-specifiers.
+       // But only if we are not in a function prototype scope.
+-      if (getCurScope()->isFunctionPrototypeScope())
++      // (PiXP: IN CONST fNameOnly = FALSE, an int to the old compilers)
++      if (getCurScope()->isFunctionPrototypeScope() &&
++          !(getLangOpts().MSVCCompat &&
++            !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++            NextToken().isOneOf(tok::equal, tok::comma, tok::r_paren) &&
++            DS.getTypeQualifiers()))
+         break;
+       if (SS)
+         AnnotateScopeToken(*SS, /*IsNewAnnotation*/false);
+@@ -7687,8 +7720,10 @@ void Parser::ParseFunctionDeclaratorIdentifierList(
+       Diag(Tok, diag::err_unexpected_typedef_ident) << ParmII;
+ 
+     // Verify that the argument identifier has not already been mentioned.
++    // (PiXP: (*callback)(dUDWord, dUDWord), names nobody has declared)
+     if (!ParamsSoFar.insert(ParmII).second) {
+-      Diag(Tok, diag::err_param_redefinition) << ParmII;
++      if (!getLangOpts().MSVCCompat)
++        Diag(Tok, diag::err_param_redefinition) << ParmII;
+     } else {
+       // Remember this identifier in ParamInfo.
+       ParamInfo.push_back(DeclaratorChunk::ParamInfo(ParmII,
 diff --git a/clang/lib/Parse/ParseExpr.cpp b/clang/lib/Parse/ParseExpr.cpp
 index 0ed3cab29..08f28f8d4 100644
 --- a/clang/lib/Parse/ParseExpr.cpp
@@ -457,7 +700,7 @@ index 24656ac8a..ebc86f7c7 100644
    if (Operand.isInvalid())
      return Operand;
 diff --git a/clang/lib/Parse/ParseStmt.cpp b/clang/lib/Parse/ParseStmt.cpp
-index 3fc5c482f..ad1b76909 100644
+index 3fc5c482f..fc11d9d94 100644
 --- a/clang/lib/Parse/ParseStmt.cpp
 +++ b/clang/lib/Parse/ParseStmt.cpp
 @@ -21,6 +21,7 @@
@@ -468,7 +711,7 @@ index 3fc5c482f..ad1b76909 100644
  #include "clang/Sema/Scope.h"
  #include "clang/Sema/SemaCodeCompletion.h"
  #include "clang/Sema/SemaObjC.h"
-@@ -2410,6 +2411,40 @@ Parser::ParseForStatement(SourceLocation *TrailingElseLoc,
+@@ -2410,6 +2411,42 @@ Parser::ParseForStatement(SourceLocation *TrailingElseLoc,
    if (Body.isInvalid())
      return StmtError();
  
@@ -487,7 +730,9 @@ index 3fc5c482f..ad1b76909 100644
 +      for (Decl *D : DS->decls()) {
 +        auto *VD = dyn_cast<VarDecl>(D);
 +        if (!S || !VD || !VD->getDeclName() || VD->isInvalidDecl() ||
-+            VD->getType()->isRecordType() || VD->getType()->isReferenceType())
++            (VD->getType()->isRecordType() &&
++             VD->getType().isDestructedType()) ||
++            VD->getType()->isReferenceType())
 +          continue;
 +        LookupResult R(Actions, VD->getDeclName(), VD->getLocation(),
 +                       Sema::LookupOrdinaryName);
@@ -509,23 +754,371 @@ index 3fc5c482f..ad1b76909 100644
    if (ForEach)
      return Actions.ObjC().FinishObjCForCollectionStmt(ForEachStmt.get(),
                                                        Body.get());
+diff --git a/clang/lib/Parse/ParseTentative.cpp b/clang/lib/Parse/ParseTentative.cpp
+index 9c40183d8..359f34a33 100644
+--- a/clang/lib/Parse/ParseTentative.cpp
++++ b/clang/lib/Parse/ParseTentative.cpp
+@@ -18,6 +18,42 @@ using namespace clang;
+ 
+ bool Parser::isCXXDeclarationStatement(
+     bool DisambiguatingWithExpression /*=false*/) {
++  // PiXP: CString::CString(x); as a statement makes an object and drops it
++  // again with Microsoft's compilers. It declares nothing, as CString(x) might.
++  if (getLangOpts().MSVCCompat) {
++    const IdentifierInfo *Class = nullptr;
++    unsigned Ahead = 1;
++    if (Tok.is(tok::identifier) && NextToken().is(tok::coloncolon)) {
++      Class = Tok.getIdentifierInfo();
++      Ahead = 2;
++    } else if (Tok.is(tok::annot_cxxscope)) {
++      CXXScopeSpec SS;
++      Actions.RestoreNestedNameSpecifierAnnotation(
++          Tok.getAnnotationValue(), Tok.getAnnotationRange(), SS);
++      if (auto *RD = dyn_cast_or_null<CXXRecordDecl>(
++              Actions.computeDeclContext(SS, /*EnteringContext=*/false)))
++        Class = RD->getIdentifier();
++    }
++    if (Class && GetLookAheadToken(Ahead).is(tok::identifier) &&
++        GetLookAheadToken(Ahead).getIdentifierInfo() == Class &&
++        GetLookAheadToken(Ahead + 1).is(tok::l_paren))
++      return false;
++
++    // vector<T>::iterator i; in a template, without typename: two names one
++    // behind the other are a declaration.
++    if (Tok.is(tok::annot_cxxscope) || Tok.is(tok::annot_template_id) ||
++        (Tok.is(tok::identifier) && NextToken().is(tok::coloncolon))) {
++      RevertingTentativeParsingAction PA(*this, /*Unannotated=*/true);
++      SuppressAccessChecks Quiet(*this, /*activate=*/true);
++      CXXScopeSpec SS;
++      if (!ParseOptionalCXXScopeSpecifier(SS, /*ObjectType=*/nullptr,
++                                          /*ObjectHasErrors=*/false,
++                                          /*EnteringContext=*/false) &&
++          SS.isValid() && SS.getScopeRep().isDependent() &&
++          Tok.is(tok::identifier) && NextToken().is(tok::identifier))
++        return true;
++    }
++  }
+   assert(getLangOpts().CPlusPlus && "Must be called for C++ only.");
+ 
+   switch (Tok.getKind()) {
+@@ -465,6 +501,19 @@ bool Parser::isEnumBase(bool AllowSemi) {
+ Parser::ConditionOrInitStatement
+ Parser::isCXXConditionDeclarationOrInitStatement(bool CanBeInitStatement,
+                                                  bool CanBeForRangeDecl) {
++  // PiXP: if (unsigned int(a - b) > c), a cast to Microsoft's compilers
++  if (getLangOpts().MSVCCompat &&
++      Tok.isOneOf(tok::kw_unsigned, tok::kw_signed, tok::kw_long,
++                  tok::kw_short)) {
++    unsigned Ahead = 1;
++    while (GetLookAheadToken(Ahead).isOneOf(tok::kw_unsigned, tok::kw_signed,
++                                            tok::kw_long, tok::kw_short,
++                                            tok::kw_int, tok::kw_char))
++      ++Ahead;
++    if (GetLookAheadToken(Ahead).is(tok::l_paren))
++      return ConditionOrInitStatement::Expression;
++  }
++
+   ConditionDeclarationOrInitStatementState State(*this, CanBeInitStatement,
+                                                  CanBeForRangeDecl);
+ 
+@@ -1159,6 +1208,12 @@ Parser::isCXXDeclarationSpecifier(ImplicitTypenameContext AllowImplicitTypename,
+         // argument is an error, and was probably intended to be a type.
+         return GreaterThanIsOperator ? TPResult::True : TPResult::False;
+       case AnnotatedNameKind::Unresolved:
++        // PiXP: CPaintDC dc(m_hWnd) in a class template whose bases are not
++        // known yet: an unknown name alone is a member, not a type.
++        if (InvalidAsDeclSpec && getLangOpts().MSVCCompat &&
++            NextToken().is(tok::r_paren) &&
++            Actions.isInClassWithDependentBases())
++          *InvalidAsDeclSpec = true;
+         return InvalidAsDeclSpec ? TPResult::Ambiguous : TPResult::False;
+       case AnnotatedNameKind::Success:
+         break;
+@@ -1439,8 +1494,9 @@ Parser::isCXXDeclarationSpecifier(ImplicitTypenameContext AllowImplicitTypename,
+             // In MS mode, if InvalidAsDeclSpec is not provided, and the tokens
+             // are or the form *) or &) *> or &> &&>, this can't be an expression.
+             // The typename must be missing.
++            // (PiXP: nor can T::type name, vector<T>::iterator i = ...)
+             if (getLangOpts().MSVCCompat) {
+-              if (((Tok.is(tok::amp) || Tok.is(tok::star)) &&
++              if (Tok.is(tok::identifier) || ((Tok.is(tok::amp) || Tok.is(tok::star)) &&
+                    (NextToken().is(tok::r_paren) ||
+                     NextToken().is(tok::greater))) ||
+                   (Tok.is(tok::ampamp) && NextToken().is(tok::greater)))
+diff --git a/clang/lib/Parse/Parser.cpp b/clang/lib/Parse/Parser.cpp
+index d482f1b5d..e35bf6039 100644
+--- a/clang/lib/Parse/Parser.cpp
++++ b/clang/lib/Parse/Parser.cpp
+@@ -1681,6 +1681,17 @@ Parser::TryAnnotateName(CorrectionCandidateCallback *CCC,
+     return AnnotatedNameKind::Unresolved;
+   }
+ 
++  // PiXP: list<T>::iterator i; in a template, without typename: two names one
++  // behind the other are a declaration.
++  if (getLangOpts().MSVCCompat && getLangOpts().CPlusPlus && SS.isNotEmpty() &&
++      SS.getScopeRep().isDependent() && NextToken().is(tok::identifier)) {
++    if (TryAnnotateTypeOrScopeTokenAfterScopeSpec(SS, !WasScopeAnnotation,
++                                                  ImplicitTypenameContext::Yes))
++      return AnnotatedNameKind::Error;
++    return Tok.is(tok::annot_typename) ? AnnotatedNameKind::Success
++                                       : AnnotatedNameKind::Unresolved;
++  }
++
+   IdentifierInfo *Name = Tok.getIdentifierInfo();
+   SourceLocation NameLoc = Tok.getLocation();
+ 
+@@ -1973,6 +1984,14 @@ bool Parser::TryAnnotateTypeOrScopeToken(
+                      TemplateId->Template, TemplateId->Name,
+                      TemplateId->TemplateNameLoc, TemplateId->LAngleLoc,
+                      TemplateArgsPtr, TemplateId->RAngleLoc);
++    } else if (getLangOpts().MSVCCompat && Tok.is(tok::kw_operator)) {
++      // PiXP: void typename X<T>::operator=(T *p) { }: the word says nothing to
++      // Microsoft's old compilers.
++      PP.EnterToken(Tok, /*IsReinject=*/true);
++      Tok.setKind(tok::annot_cxxscope);
++      Tok.setAnnotationValue(Actions.SaveNestedNameSpecifierAnnotation(SS));
++      Tok.setAnnotationRange(SS.getRange());
++      return false;
+     } else {
+       Diag(Tok, diag::err_expected_type_name_after_typename)
+         << SS.getRange();
+diff --git a/clang/lib/Sema/DeclSpec.cpp b/clang/lib/Sema/DeclSpec.cpp
+index 7262e3ef2..7a3f0b09a 100644
+--- a/clang/lib/Sema/DeclSpec.cpp
++++ b/clang/lib/Sema/DeclSpec.cpp
+@@ -687,7 +687,9 @@ bool DeclSpec::SetStorageClassSpec(Sema &S, SCS SC, SourceLocation Loc,
+     if (isInvalid &&
+         !(SCS_extern_in_linkage_spec &&
+           StorageClassSpec == SCS_extern &&
+-          SC == SCS_typedef))
++          // (PiXP: extern "C" static void f() is taken by Microsoft's compiler.)
++          (SC == SCS_typedef ||
++           (SC == SCS_static && S.getLangOpts().MSVCCompat))))
+       return BadSpecifier(SC, (SCS)StorageClassSpec, PrevSpec, DiagID);
+   }
+   StorageClassSpec = SC;
+@@ -1483,8 +1485,11 @@ void DeclSpec::CheckFriendSpec(Sema &S, const PrintingPolicy &Policy) {
+       ThreadHint = FixItHint::CreateRemoval(SCLoc);
+     }
+ 
+-    S.Diag(SCLoc, diag::err_friend_decl_spec)
+-      << SpecName << StorageHint << ThreadHint;
++    // PiXP: friend static is taken by Microsoft's compiler.
++    if (!S.getLangOpts().MSVCCompat || getThreadStorageClassSpec() ||
++        getStorageClassSpec() != DeclSpec::SCS_static)
++      S.Diag(SCLoc, diag::err_friend_decl_spec)
++          << SpecName << StorageHint << ThreadHint;
+ 
+     ClearStorageClassSpecs();
+   }
+diff --git a/clang/lib/Sema/SemaAccess.cpp b/clang/lib/Sema/SemaAccess.cpp
+index 0f1b04f8c..2231c2e0d 100644
+--- a/clang/lib/Sema/SemaAccess.cpp
++++ b/clang/lib/Sema/SemaAccess.cpp
+@@ -46,6 +46,11 @@ bool Sema::SetMemberAccessSpecifier(NamedDecl *MemberDecl,
+ 
+   // C++ [class.access.spec]p3: When a member is redeclared its access
+   // specifier must be same as its initial declaration.
++  // (PiXP: struct lsrun::Adjustment; in another class is no redeclaration.)
++  if (getLangOpts().MSVCCompat && isa<TagDecl>(MemberDecl)) {
++    MemberDecl->setAccess(PrevMemberDecl->getAccess());
++    return false;
++  }
+   if (LexicalAS != AS_none && LexicalAS != PrevMemberDecl->getAccess()) {
+     Diag(MemberDecl->getLocation(),
+          diag::err_class_redeclared_with_different_access)
+@@ -1358,6 +1363,11 @@ static AccessResult HasAccess(Sema &S, const EffectiveContext &EC,
+         if (S.getLangOpts().MSVCCompat && !EC.Functions.empty())
+           if (CXXMethodDecl* MD = dyn_cast<CXXMethodDecl>(EC.Functions.front()))
+             if (MD->isStatic()) return AR_accessible;
++        // PiXP: and everywhere in a derived class with the old compilers, for
++        // the message maps of MFC.
++        if (S.getLangOpts().MSVCCompat &&
++            !S.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005))
++          return AR_accessible;
+ 
+         // Despite the standard's confident wording, there is a case
+         // where you can have an instance member that's neither in a
+diff --git a/clang/lib/Sema/SemaAttr.cpp b/clang/lib/Sema/SemaAttr.cpp
+index 90a1fda56..b049b235f 100644
+--- a/clang/lib/Sema/SemaAttr.cpp
++++ b/clang/lib/Sema/SemaAttr.cpp
+@@ -1493,7 +1493,9 @@ void Sema::ActOnPragmaOptimize(bool On, SourceLocation PragmaLoc) {
+ }
+ 
+ void Sema::ActOnPragmaMSOptimize(SourceLocation Loc, bool IsOn) {
+-  if (!CurContext->getRedeclContext()->isFileContext()) {
++  // PiXP: inside a class too (fastval.h of WMI), as Microsoft's compiler
++  if (!CurContext->getRedeclContext()->isFileContext() &&
++      !(getLangOpts().MSVCCompat && CurContext->isRecord())) {
+     Diag(Loc, diag::err_pragma_expected_file_scope) << "optimize";
+     return;
+   }
+diff --git a/clang/lib/Sema/SemaCast.cpp b/clang/lib/Sema/SemaCast.cpp
+index f460ad7b0..511674d98 100644
+--- a/clang/lib/Sema/SemaCast.cpp
++++ b/clang/lib/Sema/SemaCast.cpp
+@@ -372,6 +372,12 @@ Sema::BuildCXXNamedCast(SourceLocation OpLoc, tok::TokenKind Kind,
+         DestTInfo, OpLoc, Parens.getEnd(), AngleBrackets));
+ 
+   case tok::kw_const_cast:
++    // PiXP: const_cast<T *>(p) with p a T * already is p itself to Microsoft's
++    // compiler, which may be assigned to (ATOMICRELEASE of the shell).
++    if (!TypeDependent && getLangOpts().MSVCCompat && E->isLValue() &&
++        DestType->isPointerType() &&
++        Context.hasSameType(DestType, E->getType()))
++      return new (Context) ParenExpr(OpLoc, Parens.getEnd(), E);
+     if (!TypeDependent) {
+       Op.CheckConstCast();
+       if (Op.SrcExpr.isInvalid())
+@@ -415,6 +421,13 @@ Sema::BuildCXXNamedCast(SourceLocation OpLoc, tok::TokenKind Kind,
+                                                       AngleBrackets));
+   }
+   case tok::kw_static_cast: {
++    // (PiXP: as above, GetProperty(p, ID, static_cast<LONG>(nValue)))
++    if (!TypeDependent && getLangOpts().MSVCCompat &&
++        !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++        E->isLValue() && !E->refersToBitField() &&
++        E->getType()->isScalarType() && !E->getType().hasQualifiers() &&
++        Context.hasSameType(DestType, E->getType()))
++      return new (Context) ParenExpr(OpLoc, Parens.getEnd(), E);
+     if (!TypeDependent) {
+       Op.CheckStaticCast();
+       if (Op.SrcExpr.isInvalid())
+@@ -2053,6 +2066,14 @@ static TryCastResult TryConstCast(Sema &Self, ExprResult &SrcExpr,
+       return TC_NotApplicable;
+     }
+ 
++    // (PiXP: const_cast<DWORD &>(p->m), with an __unaligned p)
++    if (Self.getLangOpts().MSVCCompat && SrcType.getQualifiers().hasUnaligned() &&
++        !DestTypeTmp->getPointeeType().getQualifiers().hasUnaligned()) {
++      Qualifiers Q = SrcType.getQualifiers();
++      Q.removeUnaligned();
++      SrcType = Self.Context.getQualifiedType(SrcType.getUnqualifiedType(), Q);
++    }
++
+     DestType = Self.Context.getPointerType(DestTypeTmp->getPointeeType());
+     SrcType = Self.Context.getPointerType(SrcType);
+   }
+@@ -2583,8 +2604,13 @@ static TryCastResult TryReinterpretCast(Sema &Self, ExprResult &SrcExpr,
+   // The C-style cast operator can.
+   TryCastResult SuccessResult = TC_Success;
+   if (auto CACK =
+-          CastsAwayConstness(Self, SrcType, DestType, /*CheckCVR=*/!CStyle,
+-                             /*CheckObjCLifetime=*/CStyle))
++          // (PiXP: a literal has no const to Microsoft's compiler)
++          CastsAwayConstness(
++              Self, SrcType, DestType,
++              /*CheckCVR=*/!CStyle &&
++                  !(Self.getLangOpts().MSVCCompat &&
++                    isa<StringLiteral>(SrcExpr.get()->IgnoreParenImpCasts())),
++              /*CheckObjCLifetime=*/CStyle))
+     SuccessResult = getCastAwayConstnessCastKind(CACK, msg);
+ 
+   if (IsAddressSpaceConversion(SrcType, DestType)) {
+@@ -3555,6 +3581,18 @@ ExprResult Sema::BuildCStyleCastExpr(SourceLocation LPLoc,
+                                     CastTypeInfo->getTypeLoc().getBeginLoc()))
+     return ExprError();
+ 
++  // PiXP: a cast of a variable to the type it has is the variable, which a
++  // reference may bind to (/Zc:rvalueCast- of Microsoft's compiler):
++  // GetParameter(p, L"eventID", (ULONG)dwEventID) fills dwEventID in.
++  if (getLangOpts().MSVCCompat && getLangOpts().CPlusPlus &&
++      !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++      !CastExpr->isTypeDependent() && !CastExpr->isInstantiationDependent() &&
++      !CastTypeInfo->getType()->isDependentType() && CastExpr->isLValue() &&
++      !CastExpr->refersToBitField() && CastExpr->getType()->isScalarType() &&
++      !CastExpr->getType().hasQualifiers() &&
++      Context.hasSameType(CastTypeInfo->getType(), CastExpr->getType()))
++    return new (Context) ParenExpr(LPLoc, CastExpr->getEndLoc(), CastExpr);
++
+   CastOperation Op(*this, CastTypeInfo->getType(), CastExpr);
+   Op.DestRange = CastTypeInfo->getTypeLoc().getSourceRange();
+   Op.OpRange = CastOperation::OpRangeType(LPLoc, LPLoc, CastExpr->getEndLoc());
 diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
-index 15d4f564b..53e3dffe7 100644
+index 15d4f564b..86170672c 100644
 --- a/clang/lib/Sema/SemaDecl.cpp
 +++ b/clang/lib/Sema/SemaDecl.cpp
-@@ -2659,6 +2659,11 @@ bool Sema::isIncompatibleTypedef(const TypeDecl *Old, TypedefNameDecl *New) {
+@@ -155,7 +155,10 @@ void Sema::checkTypeDeclType(DeclContext *LookupCtx, DiagCtorKind DCK,
+                              TypeDecl *TD, SourceLocation NameLoc) {
+   auto *LookupRD = dyn_cast_or_null<CXXRecordDecl>(LookupCtx);
+   auto *FoundRD = dyn_cast<CXXRecordDecl>(TD);
++  // PiXP: CString::CString(); in a statement makes a temporary object, and
++  // drops it again, with Microsoft's compiler.
+   if (DCK != DiagCtorKind::None && LookupRD && FoundRD &&
++      !getLangOpts().MSVCCompat &&
+       FoundRD->isInjectedClassName() &&
+       declaresSameEntity(LookupRD, cast<Decl>(FoundRD->getParent()))) {
+     Diag(NameLoc,
+@@ -940,6 +943,15 @@ Sema::NameClassification Sema::ClassifyName(Scope *S, CXXScopeSpec &SS,
+   if (SS.isInvalid())
+     return NameClassification::Error();
+ 
++  // (PiXP: Unlock(), see ActOnIdExpression)
++  if (SS.isEmpty() && NextToken.is(tok::l_paren) && getLangOpts().MSVCCompat &&
++      !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++      Result.isSingleResult() && isa<EnumConstantDecl>(Result.getFoundDecl()))
++    if (auto *M = dyn_cast_or_null<CXXMethodDecl>(getCurFunctionDecl());
++        M && M->getParent()->hasDefinition() &&
++        M->getParent()->hasAnyDependentBases())
++      Result.clear();
++
+   // For unqualified lookup in a class template in MSVC mode, look into
+   // dependent base classes where the primary class template is known.
+   if (Result.empty() && SS.isEmpty() && getLangOpts().MSVCCompat) {
+@@ -1359,6 +1371,21 @@ ExprResult Sema::ActOnNameClassifiedAsOverloadSet(Scope *S, Expr *E) {
+     for (auto I = ULE->decls_begin(), E = ULE->decls_end(); I != E; ++I)
+       Result.addDecl(*I, I.getAccess());
+     Result.resolveKind();
++    // PiXP: (D::Method) for &D::Method, see ActOnIdExpression
++    if (getLangOpts().MSVCCompat &&
++        !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++        !PP.LookAhead(0).is(tok::l_paren) &&
++        !(PP.LookAhead(0).is(tok::r_paren) &&
++          PP.LookAhead(1).is(tok::l_paren)) && // (Method)(1)
++        llvm::all_of(Result, [](NamedDecl *D) {
++          auto *M = dyn_cast<CXXMethodDecl>(D->getUnderlyingDecl());
++          return M && M->isInstance() && !M->getParent()->isDependentContext();
++        })) {
++      ExprResult Fn = BuildDeclarationNameExpr(SS, Result, /*ADL=*/false);
++      if (Fn.isInvalid())
++        return ExprError();
++      return CreateBuiltinUnaryOp(ULE->getNameLoc(), UO_AddrOf, Fn.get());
++    }
+     return BuildPossibleImplicitMemberExpr(SS, SourceLocation(), Result,
+                                            nullptr, S);
+   }
+@@ -2659,6 +2686,29 @@ bool Sema::isIncompatibleTypedef(const TypeDecl *Old, TypedefNameDecl *New) {
        !OldType->isDependentType() &&
        !NewType->isDependentType() &&
        !Context.hasSameType(OldType, NewType)) {
 +    // PiXP: in C two enumerations are the same type, int, to Microsoft's
 +    // compiler, which only warns (INSTALLTYPE of msi.h and winbom.h).
-+    if (getLangOpts().MSVCCompat && !getLangOpts().CPlusPlus &&
-+        OldType->isEnumeralType() && NewType->isEnumeralType())
-+      return false;
++    // The same for pointers to them, and for int and long (INT32 of the JPEG
++    // library).
++    if (getLangOpts().MSVCCompat && !getLangOpts().CPlusPlus) {
++      QualType O = OldType, N = NewType;
++      while (O->isPointerType() && N->isPointerType()) {
++        O = O->getPointeeType();
++        N = N->getPointeeType();
++      }
++      // (and f() for f(int, char), RM_MULTIPLE_SEND_HANDLER of rndismp.h)
++      if (O->isFunctionType() && N->isFunctionType() &&
++          (O->isFunctionNoProtoType() || N->isFunctionNoProtoType()) &&
++          Context.hasSameType(O->castAs<FunctionType>()->getReturnType(),
++                              N->castAs<FunctionType>()->getReturnType()))
++        return false;
++      if ((O->isEnumeralType() && N->isEnumeralType()) ||
++          (O->isIntegerType() && N->isIntegerType() &&
++           !O->isIncompleteType() && !N->isIncompleteType() &&
++           Context.getTypeSize(O) == Context.getTypeSize(N) &&
++           O->isSignedIntegerType() == N->isSignedIntegerType()))
++        return false;
++    }
      int Kind = isa<TypeAliasDecl>(Old) ? 1 : 0;
      Diag(New->getLocation(), diag::err_redefinition_different_typedef)
        << Kind << NewType << OldType;
-@@ -2785,6 +2790,19 @@ void Sema::MergeTypedefNameDecl(Scope *S, TypedefNameDecl *New,
+@@ -2785,6 +2835,19 @@ void Sema::MergeTypedefNameDecl(Scope *S, TypedefNameDecl *New,
    if (isIncompatibleTypedef(Old, New))
      return;
  
@@ -545,7 +1138,7 @@ index 15d4f564b..53e3dffe7 100644
    // The types match.  Link up the redeclaration chain and merge attributes if
    // the old declaration was a typedef.
    if (TypedefNameDecl *Typedef = dyn_cast<TypedefNameDecl>(Old)) {
-@@ -3693,15 +3711,27 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
+@@ -3693,15 +3756,27 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
      return false;
    if (Old->isImplicit() && Old->getBuiltinID())
      return false;
@@ -576,7 +1169,7 @@ index 15d4f564b..53e3dffe7 100644
  
    for (unsigned I = 0, E = NewType->getNumParams(); I != E; ++I) {
      QualType NewParam = NewType->getParamType(I).getUnqualifiedType();
-@@ -3715,7 +3745,7 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
+@@ -3715,7 +3790,7 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
        return false;
      MismatchedParams.push_back(I);
    }
@@ -585,7 +1178,83 @@ index 15d4f564b..53e3dffe7 100644
  }
  
  } // end anonymous namespace
-@@ -5146,7 +5176,8 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
+@@ -4424,7 +4499,9 @@ bool Sema::MergeFunctionDecl(FunctionDecl *New, NamedDecl *&OldD, Scope *S,
+       // linkage within class scope.
+       //
+       // Check cautiously as the friend object kind isn't yet complete.
+-      if (New->getFriendObjectKind() != Decl::FOK_None) {
++      // (PiXP: the first declaration decides for other functions too.)
++      if (New->getFriendObjectKind() != Decl::FOK_None ||
++          getLangOpts().MSVCCompat) {
+         Diag(New->getLocation(), diag::ext_retained_language_linkage) << New;
+         Diag(OldLocation, PrevDiag);
+       } else {
+@@ -4540,6 +4617,35 @@ bool Sema::MergeFunctionDecl(FunctionDecl *New, NamedDecl *&OldD, Scope *S,
+       }
+     }
+ 
++    // PiXP: an enumeration said for another, or an integer of the size, is a
++    // warning to Microsoft's compiler (C4028; RxFinishFcbInitialization).
++    // BOOLEAN f(); and then BOOLEAN f(BOOLEAN b) {} is none (ResetAddressMap).
++    if (getLangOpts().MSVCCompat && OldQType->isFunctionNoProtoType() &&
++        NewQType->isFunctionProtoType() &&
++        !Context.typesAreCompatible(OldQType, NewQType) &&
++        Context.hasSameType(OldQType->castAs<FunctionType>()->getReturnType(),
++                            NewQType->castAs<FunctionType>()->getReturnType()))
++      return MergeCompatibleFunctionDecls(New, Old, S, MergeTypeWithOld);
++    if (getLangOpts().MSVCCompat &&
++        !Context.typesAreCompatible(OldQType, NewQType))
++      if (auto *OP = OldQType->getAs<FunctionProtoType>())
++        if (auto *NP = NewQType->getAs<FunctionProtoType>();
++            NP && OP->getNumParams() == NP->getNumParams() &&
++            OP->isVariadic() == NP->isVariadic() &&
++            OP->getExtInfo() == NP->getExtInfo()) {
++          auto Same = [&](QualType A, QualType B) {
++            return Context.typesAreCompatible(A, B) ||
++                   (A->isScalarType() && !A->isRealFloatingType() &&
++                    B->isScalarType() && !B->isRealFloatingType() &&
++                    Context.getTypeSize(A) == Context.getTypeSize(B));
++          };
++          bool All = Same(OP->getReturnType(), NP->getReturnType());
++          for (unsigned I = 0, E = OP->getNumParams(); All && I != E; ++I)
++            All = Same(OP->getParamType(I), NP->getParamType(I));
++          if (All)
++            return MergeCompatibleFunctionDecls(New, Old, S, MergeTypeWithOld);
++        }
++
+     if (Context.typesAreCompatible(OldQType, NewQType)) {
+       const FunctionType *OldFuncType = OldQType->getAs<FunctionType>();
+       const FunctionType *NewFuncType = NewQType->getAs<FunctionType>();
+@@ -4893,6 +4999,16 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
+ 
+   VarTemplateDecl *NewTemplate = New->getDescribedVarTemplate();
+ 
++  // PiXP: int index[10]; where index is a function clang knows, of other systems.
++  if (getLangOpts().MSVCCompat && Previous.isSingleResult())
++    if (auto *FD = dyn_cast<FunctionDecl>(Previous.getFoundDecl());
++        FD && FD->isImplicit() && FD->getBuiltinID()) {
++      TUScope->RemoveDecl(FD);
++      IdResolver.RemoveDecl(FD);
++      Previous.clear();
++      return;
++    }
++
+   // Verify the old decl was also a variable or variable template.
+   VarDecl *Old = nullptr;
+   VarTemplateDecl *OldTemplate = nullptr;
+@@ -5039,6 +5155,11 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
+   //   identifier has external linkage.
+   if (New->hasExternalStorage() && Old->hasLinkage())
+     /* Okay */;
++  // PiXP: static int x; int x; in C stays static with Microsoft's compiler.
++  else if (getLangOpts().MSVCCompat && !getLangOpts().CPlusPlus &&
++           New->getStorageClass() == SC_None && New->isFileVarDecl() &&
++           Old->getCanonicalDecl()->getStorageClass() == SC_Static)
++    New->setStorageClass(SC_Static);
+   else if (New->getCanonicalDecl()->getStorageClass() != SC_Static &&
+            !New->isStaticDataMember() &&
+            Old->getCanonicalDecl()->getStorageClass() == SC_Static) {
+@@ -5146,7 +5267,8 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
      }
    }
  
@@ -595,7 +1264,31 @@ index 15d4f564b..53e3dffe7 100644
      Diag(New->getLocation(), diag::err_different_language_linkage) << New;
      Diag(OldLocation, PrevDiag);
      New->setInvalidDecl();
-@@ -5759,6 +5790,11 @@ static bool CheckAnonMemberRedeclaration(Sema &SemaRef, Scope *S,
+@@ -5648,6 +5770,23 @@ Decl *Sema::ParsedFreeStandingDeclSpec(Scope *S, AccessSpecifier AS,
+   //   unnamed bit-field, the decl-specifier-seq shall introduce one or more
+   //   names into the program, or shall redeclare a name introduced by a
+   //   previous declaration.
++  // PiXP: template X<Y>; without the word class instantiates all the same.
++  if (!DeclaresAnything && IsExplicitInstantiation && getLangOpts().MSVCCompat &&
++      DS.getTypeSpecType() == DeclSpec::TST_typename) {
++    QualType T = GetTypeFromParser(DS.getRepAsType());
++    auto *Spec = T.isNull() ? nullptr
++                            : dyn_cast_or_null<ClassTemplateSpecializationDecl>(
++                                  T->getAsCXXRecordDecl());
++    if (Spec && isCompleteType(DS.getBeginLoc(), T)) {
++      if (Spec->getSpecializationKind() == TSK_ImplicitInstantiation) {
++        Spec->setTemplateSpecializationKind(TSK_ExplicitInstantiationDefinition);
++        InstantiateClassTemplateSpecializationMembers(
++            DS.getBeginLoc(), Spec, TSK_ExplicitInstantiationDefinition);
++      }
++      return TagD;
++    }
++  }
++
+   if (!DeclaresAnything) {
+     // In C, we allow this as a (popular) extension / bug. Don't bother
+     // producing further diagnostics for redundant qualifiers after this.
+@@ -5759,6 +5898,11 @@ static bool CheckAnonMemberRedeclaration(Sema &SemaRef, Scope *S,
      return false;
    }
  
@@ -607,7 +1300,7 @@ index 15d4f564b..53e3dffe7 100644
    SemaRef.Diag(NameLoc, diag::err_anonymous_record_member_redecl)
      << IsUnion << Name;
    SemaRef.Diag(PrevDecl->getLocation(), diag::note_previous_declaration);
-@@ -5828,6 +5864,10 @@ InjectAnonymousStructOrUnionMembers(Sema &SemaRef, Scope *S, DeclContext *Owner,
+@@ -5828,6 +5972,10 @@ InjectAnonymousStructOrUnionMembers(Sema &SemaRef, Scope *S, DeclContext *Owner,
        bool FieldInvalid = CheckAnonMemberRedeclaration(
            SemaRef, S, Owner, VD->getDeclName(), VD->getLocation(),
            AnonRecord->isUnion(), SC);
@@ -618,7 +1311,20 @@ index 15d4f564b..53e3dffe7 100644
        if (FieldInvalid)
          Invalid = true;
  
-@@ -6819,6 +6859,17 @@ NamedDecl *Sema::HandleDeclarator(Scope *S, Declarator &D,
+@@ -6593,6 +6741,12 @@ bool Sema::diagnoseQualifiedDeclaration(CXXScopeSpec &SS, DeclContext *DC,
+   // CheckTemplateSpecializationScope.
+   if (!Cur->Encloses(DC) && !(TemplateId || IsMemberSpecialization)) {
+     Cur = Cur->getEnclosingNonExpansionStatementContext();
++    // (PiXP: struct lsrun::Adjustment; inside a class)
++    if (Cur->isRecord() && getLangOpts().MSVCCompat && DC->isRecord() &&
++        !Name.isEmpty() && llvm::any_of(DC->lookup(Name), [](NamedDecl *D) {
++          return isa<TagDecl>(D);
++        }))
++      return false;
+     if (Cur->isRecord())
+       Diag(Loc, diag::err_member_qualification)
+         << Name << SS.getRange();
+@@ -6819,9 +6973,35 @@ NamedDecl *Sema::HandleDeclarator(Scope *S, Declarator &D,
      }
  
      LookupName(Previous, S, CreateBuiltins);
@@ -636,7 +1342,38 @@ index 15d4f564b..53e3dffe7 100644
    } else { // Something like "int foo::x;"
      LookupQualifiedName(Previous, DC);
  
-@@ -10820,7 +10871,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
++    // PiXP: int Derived::Member = 1; where Member is of a base of the class, whose
++    // it is then (certsd.h of the certificate server).
++    if (getLangOpts().MSVCCompat && DC->isRecord() && !DC->isDependentContext() &&
++        !R->isFunctionType() && Previous.empty()) {
++      // (a lookup for a redeclaration stays out of the bases)
++      LookupResult InBase(*this, NameInfo, LookupOrdinaryName);
++      InBase.suppressDiagnostics();
++      LookupQualifiedName(InBase, DC);
++      if (auto *Member = InBase.getAsSingle<VarDecl>();
++          Member && Member->isStaticDataMember()) {
++        DC = Member->getDeclContext();
++        LookupQualifiedName(Previous, DC);
++      }
++    }
++
+     // C++ [dcl.meaning]p1:
+     //   When the declarator-id is qualified, the declaration shall refer to a
+     //  previously declared member of the class or namespace to which the
+@@ -7389,8 +7569,10 @@ static void checkSelectAnyAttr(Sema &S, NamedDecl &ND) {
+   // It does not apply to functions.
+   if (SelectAnyAttr *Attr = ND.getAttr<SelectAnyAttr>()) {
+     if (isa<FunctionDecl>(ND) || !ND.isExternallyVisible()) {
+-      S.Diag(Attr->getLocation(),
+-             diag::err_attribute_selectany_non_extern_data);
++      // PiXP: a table of a struct without a name (occsite.cpp of MFC)
++      if (!S.getLangOpts().MSVCCompat || isa<FunctionDecl>(ND))
++        S.Diag(Attr->getLocation(),
++               diag::err_attribute_selectany_non_extern_data);
+       ND.dropAttr<SelectAnyAttr>();
+     }
+   }
+@@ -10820,7 +11002,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
          FunctionTemplate->setObjectOfFriendDecl();
          FunctionTemplate->setAccess(AS_public);
        }
@@ -649,7 +1386,33 @@ index 15d4f564b..53e3dffe7 100644
        NewFD->setAccess(AS_public);
      }
  
-@@ -13124,7 +13179,11 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+@@ -12691,6 +12877,25 @@ bool Sema::CheckFunctionDeclaration(Scope *S, FunctionDecl *NewFD,
+   bool MayNeedOverloadableChecks = false;
+ 
+   inferLifetimeCaptureByAttribute(NewFD);
++
++  // PiXP: typedef class X X; HRESULT X(...); the typedef adds nothing to the name
++  // of the class, which a function may have too (TrackShellMenu).
++  if (getLangOpts().MSVCCompat && getLangOpts().CPlusPlus &&
++      Previous.isSingleResult())
++    if (auto *TD = dyn_cast<TypedefNameDecl>(Previous.getFoundDecl()))
++      if (auto *RD = TD->getUnderlyingType()->getAsCXXRecordDecl();
++          RD && RD->getDeclName() == TD->getDeclName() &&
++          RD->getDeclContext()->getRedeclContext()->Equals(
++              TD->getDeclContext()->getRedeclContext())) {
++        for (Scope *T = S; T; T = T->getParent())
++          if (T->isDeclScope(TD)) {
++            T->RemoveDecl(TD);
++            IdResolver.RemoveDecl(TD);
++          }
++        TD->getDeclContext()->removeDecl(TD);
++        Previous.clear();
++      }
++
+   // Merge or overload the declaration with an existing declaration of
+   // the same name, if appropriate.
+   if (!Previous.empty()) {
+@@ -13124,7 +13329,11 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
      T = Context.getCanonicalType(FD->getType());
    }
  
@@ -662,7 +1425,7 @@ index 15d4f564b..53e3dffe7 100644
      // In C with GNU extensions we allow main() to have non-integer return
      // type, but we should warn about the extension, and we disable the
      // implicit-return-zero rule.
-@@ -13169,6 +13228,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+@@ -13169,6 +13378,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
    // Treat protoless main() as nullary.
    if (isa<FunctionNoProtoType>(FT)) return;
  
@@ -673,7 +1436,21 @@ index 15d4f564b..53e3dffe7 100644
    const FunctionProtoType* FTP = cast<const FunctionProtoType>(FT);
    unsigned nparams = FTP->getNumParams();
    assert(FD->getNumParams() == nparams);
-@@ -14598,6 +14661,28 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
+@@ -14365,6 +14578,13 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
+   }
+ 
+   if (auto *Method = dyn_cast<CXXMethodDecl>(RealDecl)) {
++    // (PiXP: virtual long In() = 0L;)
++    if (auto *Zero = dyn_cast<IntegerLiteral>(Init);
++        Zero && getLangOpts().MSVCCompat && Zero->getValue().isZero() &&
++        Method->isVirtual()) {
++      ActOnPureSpecifier(Method, Init->getBeginLoc());
++      return;
++    }
+     if (!Method->isInvalidDecl()) {
+       // Pure-specifiers are handled in ActOnPureSpecifier.
+       Diag(Method->getLocation(), diag::err_member_function_initialization)
+@@ -14598,6 +14818,28 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
        InitializedFromParenListExpr = true;
      }
  
@@ -702,7 +1479,7 @@ index 15d4f564b..53e3dffe7 100644
      InitializationSequence InitSeq(*this, Entity, Kind, Args,
                                     /*TopLevelOfInitList=*/false,
                                     /*TreatUnavailableAsInvalid=*/false);
-@@ -15162,6 +15247,14 @@ void Sema::ActOnUninitializedDecl(Decl *RealDecl) {
+@@ -15162,6 +15404,14 @@ void Sema::ActOnUninitializedDecl(Decl *RealDecl) {
      // Provide a specific diagnostic for uninitialized variable definitions
      // with incomplete array type, unless it is a global unbounded HLSL resource
      // array.
@@ -717,11 +1494,77 @@ index 15d4f564b..53e3dffe7 100644
      if (Type->isIncompleteArrayType() &&
          !(getLangOpts().HLSL && Var->hasGlobalStorage() &&
            Type->isHLSLResourceRecordArray())) {
+@@ -18574,8 +18824,10 @@ Sema::ActOnTag(Scope *S, unsigned TagSpec, TagUseKind TUK, SourceLocation KWLoc,
+     // FIXME: Class template partial specializations can be forward declared
+     // per CWG2213, but the resolution failed to allow qualified forward
+     // declarations. This is almost certainly unintentional, so we allow them.
++    // (PiXP: struct lsrun::Adjustment; inside another class says nothing to
++    // Microsoft's old compilers.)
+     if (TUK == TagUseKind::Declaration && SS.isNotEmpty() &&
+-        !isMemberSpecialization)
++        !isMemberSpecialization && !getLangOpts().MSVCCompat)
+       Diag(SS.getBeginLoc(), diag::err_standalone_class_nested_name_specifier)
+           << TypeWithKeyword::getTagTypeKindName(Kind) << SS.getRange();
+ 
+@@ -20658,7 +20910,10 @@ void Sema::ActOnFields(Scope *S, SourceLocation RecLoc, Decl *EnclosingDecl,
+         // FIXME: GCC allows this. We should probably either implicitly delete
+         // the destructor of the containing class, or just allow this.
+         QualType BaseElem = Context.getBaseElementType(FD->getType());
+-        if (!BaseElem->isDependentType() && BaseElem.isDestructedType()) {
++        // (PiXP: taken by Microsoft's compiler, dht.hxx of ESE, whose elements are
++        // never destroyed by the compiler)
++        if (!getLangOpts().MSVCCompat && !BaseElem->isDependentType() &&
++            BaseElem.isDestructedType()) {
+           Diag(FD->getLocation(), diag::err_flexible_array_has_nontrivial_dtor)
+             << FD->getDeclName() << FD->getType();
+           FD->setInvalidDecl();
 diff --git a/clang/lib/Sema/SemaDeclCXX.cpp b/clang/lib/Sema/SemaDeclCXX.cpp
-index 84b61d9c0..c2951f4e8 100644
+index 84b61d9c0..8722a726c 100644
 --- a/clang/lib/Sema/SemaDeclCXX.cpp
 +++ b/clang/lib/Sema/SemaDeclCXX.cpp
-@@ -13374,7 +13374,7 @@ Decl *Sema::ActOnUsingDeclaration(Scope *S, AccessSpecifier AS,
+@@ -708,9 +708,12 @@ bool Sema::MergeCXXFunctionDecl(FunctionDecl *New, FunctionDecl *Old,
+       });
+       assert(It != New->param_end());
+       ParmVarDecl *NewParam = *It;
+-      Diag(NewParam->getLocation(), diag::err_default_arg_makes_ctor_special)
+-          << NewParam->getDefaultArgRange() << NewSM;
+-      Diag(Old->getLocation(), diag::note_previous_declaration);
++      // (PiXP: taken by Microsoft's old compilers, CPatchDownloader)
++      if (!getLangOpts().MSVCCompat) {
++        Diag(NewParam->getLocation(), diag::err_default_arg_makes_ctor_special)
++            << NewParam->getDefaultArgRange() << NewSM;
++        Diag(Old->getLocation(), diag::note_previous_declaration);
++      }
+     }
+   }
+ 
+@@ -6631,6 +6634,14 @@ void Sema::checkClassLevelDLLAttribute(CXXRecordDecl *Class) {
+   if (!ClassAttr)
+     return;
+ 
++  // PiXP: typedef struct __declspec(dllexport) { } X; has nothing to export
++  // before it has its name.
++  if (getLangOpts().MSVCCompat && !Class->getDeclName() &&
++      !Class->getTypedefNameForAnonDecl()) {
++    Class->dropAttrs<DLLExportAttr, DLLImportAttr>();
++    return;
++  }
++
+   // MSVC allows imported or exported template classes that have UniqueExternal
+   // linkage. This occurs when the template class has been instantiated with
+   // a template parameter which itself has internal linkage.
+@@ -11700,6 +11711,10 @@ void Sema::ActOnFinishDelayedCXXMethodDeclaration(Scope *S, Decl *MethodD) {
+ // Common part of CheckConstructorDeclarator and CheckDestructorDeclarator.
+ static void checkMethodTypeQualifiers(Sema &S, Declarator &D, unsigned DiagID) {
+   const DeclaratorChunk::FunctionTypeInfo &FTI = D.getFunctionTypeInfo();
++  // PiXP: __unaligned says nothing on a constructor, which Microsoft's takes.
++  if (S.getLangOpts().MSVCCompat && FTI.hasMethodTypeQualifiers() &&
++      FTI.MethodQualifiers->getTypeQualifiers() == DeclSpec::TQ_unaligned)
++    return;
+   if (FTI.hasMethodTypeQualifiers() && !D.isInvalidType()) {
+     bool DiagOccurred = false;
+     FTI.MethodQualifiers->forEachQualifier(
+@@ -13374,7 +13389,7 @@ Decl *Sema::ActOnUsingDeclaration(Scope *S, AccessSpecifier AS,
  
    // Warn about access declarations.
    if (UsingLoc.isInvalid()) {
@@ -730,7 +1573,7 @@ index 84b61d9c0..c2951f4e8 100644
                                   ? diag::err_access_decl
                                   : diag::warn_access_decl_deprecated)
          << FixItHint::CreateInsertion(SS.getRange().getBegin(), "using ");
-@@ -19496,7 +19496,8 @@ NamedDecl *Sema::ActOnFriendFunctionDecl(Scope *S, Declarator &D,
+@@ -19496,7 +19511,8 @@ NamedDecl *Sema::ActOnFriendFunctionDecl(Scope *S, Declarator &D,
        Diag(FD->getLocation(), diag::err_friend_decl_with_def_arg_redeclared);
        Diag(Previous.getRepresentativeDecl()->getLocation(),
             diag::note_previous_declaration);
@@ -740,20 +1583,95 @@ index 84b61d9c0..c2951f4e8 100644
        Diag(FD->getLocation(), diag::err_friend_decl_with_def_arg_must_be_def);
    }
  
+@@ -19994,8 +20010,20 @@ void Sema::ActOnCXXEnterDeclInitializer(Scope *S, Decl *D) {
+   // might not be out of line if the specifier names the current namespace:
+   //   extern int n;
+   //   int ::n = 0;
+-  if (S && D->isOutOfLine())
+-    EnterDeclaratorContext(S, D->getDeclContext());
++  if (S && D->isOutOfLine()) {
++    DeclContext *DC = D->getDeclContext();
++    // PiXP: CDoc::s_apfnIMarqueeInfo[] = { ... }, a member of a base of CDoc: the
++    // names in the value are looked up from CDoc on.
++    if (auto *VD = dyn_cast<VarDecl>(D);
++        VD && getLangOpts().MSVCCompat && DC->isRecord() && VD->getQualifier()) {
++      CXXScopeSpec SS;
++      SS.Adopt(VD->getQualifierLoc());
++      if (DeclContext *Named = computeDeclContext(SS, /*EnteringContext=*/true);
++          Named && Named->isRecord() && !Named->isDependentContext())
++        DC = Named;
++    }
++    EnterDeclaratorContext(S, DC);
++  }
+ 
+   PushExpressionEvaluationContext(
+       ExpressionEvaluationContext::PotentiallyEvaluated, D,
+diff --git a/clang/lib/Sema/SemaExceptionSpec.cpp b/clang/lib/Sema/SemaExceptionSpec.cpp
+index ec5194395..d4ec45eac 100644
+--- a/clang/lib/Sema/SemaExceptionSpec.cpp
++++ b/clang/lib/Sema/SemaExceptionSpec.cpp
+@@ -841,7 +841,9 @@ bool Sema::CheckExceptionSpecCompatibility(Expr *From, QualType ToType) {
+   // This is not an error in C++17 onwards, unless the noexceptness doesn't
+   // match, but in that case we have a full-on type mismatch, not just a
+   // type sugar mismatch.
+-  if (getLangOpts().CPlusPlus17) {
++  // (PiXP: nor for Microsoft's compiler, which has no more to say of them)
++  const bool NoError = getLangOpts().CPlusPlus17 || getLangOpts().MSVCCompat;
++  if (NoError) {
+     DiagID = diag::warn_incompatible_exception_specs;
+     NestedDiagID = diag::warn_deep_exception_specs_differ;
+   }
+@@ -862,7 +864,7 @@ bool Sema::CheckExceptionSpecCompatibility(Expr *From, QualType ToType) {
+                                   PDiag(), ToFunc, 0,
+                                   From->getSourceRange().getBegin(), FromFunc,
+                                   0, SourceLocation()) &&
+-         !getLangOpts().CPlusPlus17;
++         !NoError;
+ }
+ 
+ bool Sema::CheckOverridingFunctionExceptionSpec(const CXXMethodDecl *New,
 diff --git a/clang/lib/Sema/SemaExprCXX.cpp b/clang/lib/Sema/SemaExprCXX.cpp
-index 01ec21685..bd65761db 100644
+index 01ec21685..97b086562 100644
 --- a/clang/lib/Sema/SemaExprCXX.cpp
 +++ b/clang/lib/Sema/SemaExprCXX.cpp
-@@ -4652,6 +4652,24 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
+@@ -3468,8 +3468,12 @@ foundCandidate:
+                             ? SourceRange()
+                             : SourceRange(PlaceArgs.front()->getBeginLoc(),
+                                           PlaceArgs.back()->getEndLoc());
+-        Diag(StartLoc, diag::err_placement_new_non_placement_delete) << R;
+-        if (!OperatorDelete->isImplicit())
++        // (PiXP: nothing is freed then, Microsoft's warning C4291.)
++        if (getLangOpts().MSVCCompat) {
++          OperatorDelete = nullptr;
++        } else
++          Diag(StartLoc, diag::err_placement_new_non_placement_delete) << R;
++        if (OperatorDelete && !OperatorDelete->isImplicit())
+           Diag(OperatorDelete->getLocation(), diag::note_previous_decl)
+               << DeleteName;
+       }
+@@ -4652,6 +4656,37 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
    if (ImplicitCastExpr *Cast = dyn_cast<ImplicitCastExpr>(From))
      From = Cast->getSubExpr();
  
++  // PiXP: and the value of a list, (a, b, L"...") of T2W().
++  if (getLangOpts().MSVCCompat)
++    while (auto *List = dyn_cast<BinaryOperator>(From->IgnoreParens())) {
++      if (List->getOpcode() != BO_Comma)
++        break;
++      From = List->getRHS();
++    }
++
 +  // PiXP: Microsoft's compiler takes (p) ? p : "" for a pointer to char too, where
 +  // p is one or another string literal.
 +  if (getLangOpts().MSVCCompat)
 +    if (auto *Cond = dyn_cast<ConditionalOperator>(From->IgnoreParens())) {
 +      auto Takes = [&](Expr *Arm) {
 +        Arm = Arm->IgnoreParenImpCasts();
++        // (L"%d" + 1)
++        if (auto *Sum = dyn_cast<BinaryOperator>(Arm);
++            Sum && Sum->getOpcode() == BO_Add &&
++            Sum->getRHS()->getType()->isIntegerType())
++          Arm = Sum->getLHS()->IgnoreParenImpCasts();
 +        if (isa<StringLiteral>(Arm) || isa<ConditionalOperator>(Arm))
 +          return IsStringLiteralToNonConstPointerConversion(Arm, ToType);
 +        QualType T = Arm->getType();
@@ -769,7 +1687,46 @@ index 01ec21685..bd65761db 100644
    // A string literal (2.13.4) that is not a wide string literal can
    // be converted to an rvalue of type "pointer to char"; a wide
    // string literal can be converted to an rvalue of type "pointer
-@@ -6125,6 +6143,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+@@ -4662,7 +4697,11 @@ Sema::IsStringLiteralToNonConstPointerConversion(Expr *From, QualType ToType) {
+           = ToPtrType->getPointeeType()->getAs<BuiltinType>()) {
+         // This conversion is considered only when there is an
+         // explicit appropriate pointer target type (C++ 4.2p2).
+-        if (!ToPtrType->getPointeeType().hasQualifiers()) {
++        // (PiXP: __unaligned WCHAR * is no other pointer here.)
++        Qualifiers ToQuals = ToPtrType->getPointeeType().getQualifiers();
++        if (getLangOpts().MSVCCompat)
++          ToQuals.removeUnaligned();
++        if (ToQuals.empty()) {
+           switch (StrLit->getKind()) {
+           case StringLiteralKind::UTF8:
+           case StringLiteralKind::UTF16:
+@@ -6087,6 +6126,25 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+   if (LHS.get()->isTypeDependent() || RHS.get()->isTypeDependent())
+     return Context.DependentTy;
+ 
++  // PiXP: e ? (Failed(), NULL) : p, whose NULL is one to Microsoft's compiler.
++  if (getLangOpts().MSVCCompat) {
++    auto NullOfList = [&](ExprResult &E, ExprResult &Other) {
++      QualType To = Other.get()->getType();
++      if (To->isArrayType())
++        To = Context.getDecayedType(To);
++      if (!To->isPointerType() || !E.get()->getType()->isIntegerType())
++        return;
++      auto *List = dyn_cast<BinaryOperator>(E.get()->IgnoreParens());
++      if (List && List->getOpcode() == BO_Comma &&
++          List->getRHS()->isNullPointerConstant(
++              Context, Expr::NPC_NeverValueDependent) != Expr::NPCK_NotNull)
++        E = ImpCastExprToType(E.get(), To.getUnqualifiedType(),
++                              CK_IntegralToPointer);
++    };
++    NullOfList(LHS, RHS);
++    NullOfList(RHS, LHS);
++  }
++
+   // C++11 [expr.cond]p2
+   //   If either the second or the third operand has type (cv) void, ...
+   QualType LTy = LHS.get()->getType();
+@@ -6125,6 +6183,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
      if (LVoid && RVoid)
        return Context.getCommonSugaredType(LTy, RTy);
  
@@ -786,7 +1743,7 @@ index 01ec21685..bd65761db 100644
      // Neither holds, error.
      Diag(QuestionLoc, diag::err_conditional_void_nonvoid)
        << (LVoid ? RTy : LTy) << (LVoid ? 0 : 1)
-@@ -6158,6 +6186,10 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+@@ -6158,6 +6226,10 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
        return QualType();
  
      //   If both can be converted, [...] the program is ill-formed.
@@ -798,10 +1755,105 @@ index 01ec21685..bd65761db 100644
        Diag(QuestionLoc, diag::err_conditional_ambiguous)
          << LTy << RTy << LHS.get()->getSourceRange() << RHS.get()->getSourceRange();
 diff --git a/clang/lib/Sema/SemaInit.cpp b/clang/lib/Sema/SemaInit.cpp
-index 52a3eaeee..69deb5726 100644
+index 52a3eaeee..ea5ad4ed8 100644
 --- a/clang/lib/Sema/SemaInit.cpp
 +++ b/clang/lib/Sema/SemaInit.cpp
-@@ -7447,8 +7447,11 @@ static ExprResult CopyObject(Sema &S,
+@@ -4662,7 +4662,12 @@ static void TryConstructorInitialization(Sema &S,
+   // class or delegating to another constructor from a mem-initializer.
+   // ObjC++: Lambda captured by the block in the lambda to block conversion
+   // should avoid copy elision.
+-  if (S.getLangOpts().CPlusPlus17 && !RequireActualConstructor &&
++  // (PiXP: Microsoft's old compilers make no copy, and ask for no constructor:
++  // CULINT u = CULINT(0), which has a CULINT(CULINT &).)
++  if ((S.getLangOpts().CPlusPlus17 ||
++       (S.getLangOpts().MSVCCompat && !S.getLangOpts().isCompatibleWithMSVC(
++                                          LangOptions::MSVC2005))) &&
++      !RequireActualConstructor &&
+       UnwrappedArgs.size() == 1 && UnwrappedArgs[0]->isPRValue() &&
+       S.Context.hasSameUnqualifiedType(UnwrappedArgs[0]->getType(), DestType)) {
+     if (ILE && !DestType->isAggregateType()) {
+@@ -4764,6 +4769,28 @@ static void TryConstructorInitialization(Sema &S,
+         Best, CopyInitialization, AllowExplicit,
+         /*OnlyListConstructors=*/false, IsListInit, RequireActualConstructor);
+   }
++
++  // PiXP: (CString)Address, where the class of Address has an operator CString()
++  // and another that CString has a constructor for: the operator, to Microsoft's
++  // compiler.
++  if (Result == OR_Ambiguous && S.getLangOpts().MSVCCompat &&
++      UnwrappedArgs.size() == 1 && UnwrappedArgs[0]->getType()->isRecordType())
++    for (auto Cand = CandidateSet.begin(); Cand != CandidateSet.end(); ++Cand) {
++      auto *Ctor = dyn_cast_or_null<CXXConstructorDecl>(Cand->Function);
++      if (!Cand->Viable || !Ctor || !Ctor->isCopyConstructor() ||
++          Cand->Conversions.empty() || !Cand->Conversions[0].isUserDefined())
++        continue;
++      auto *Conv = dyn_cast_or_null<CXXConversionDecl>(
++          Cand->Conversions[0].UserDefined.ConversionFunction);
++      if (Conv && S.Context.hasSameUnqualifiedType(
++                      Conv->getConversionType().getNonReferenceType(),
++                      DestType)) {
++        Best = Cand;
++        Result = OR_Success;
++        break;
++      }
++    }
++
+   if (Result) {
+     Sequence.SetOverloadFailure(
+         IsListInit ? InitializationSequence::FK_ListConstructorOverloadFailed
+@@ -6268,6 +6295,13 @@ static void TryUserDefinedConversion(Sema &S,
+                                      Expr *Initializer,
+                                      InitializationSequence &Sequence,
+                                      bool TopLevelOfInitList) {
++  // PiXP: Microsoft's old compilers make the object in its place too, and do not
++  // look at the copy constructor: auto_ptr<T> p = new T, whose own does not
++  // compile (spcompat.hxx).
++  const bool InPlace =
++      S.getLangOpts().CPlusPlus17 ||
++      (S.getLangOpts().MSVCCompat &&
++       !S.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005));
+   assert(!DestType->isReferenceType() && "References are handled elsewhere");
+   QualType SourceType = Initializer->getType();
+   assert((DestType->isRecordType() || SourceType->isRecordType()) &&
+@@ -6351,8 +6385,26 @@ static void TryUserDefinedConversion(Sema &S,
+ 
+   // Perform overload resolution. If it fails, return the failed result.
+   OverloadCandidateSet::iterator Best;
+-  if (OverloadingResult Result
+-        = CandidateSet.BestViableFunction(S, DeclLoc, Best)) {
++  OverloadingResult Result = CandidateSet.BestViableFunction(S, DeclLoc, Best);
++
++  // PiXP: return Variant; of a function that returns a _bstr_t, where one class has
++  // an operator _bstr_t() and the other a constructor for the first: the
++  // constructor, to Microsoft's compiler.
++  if (Result == OR_Ambiguous && S.getLangOpts().MSVCCompat &&
++      DestType->isRecordType() && SourceType->isRecordType())
++    for (auto Cand = CandidateSet.begin(); Cand != CandidateSet.end(); ++Cand) {
++      auto *Ctor = dyn_cast_or_null<CXXConstructorDecl>(Cand->Function);
++      if (Cand->Viable && Ctor && Ctor->getNumParams() &&
++          S.Context.hasSameUnqualifiedType(
++              Ctor->getParamDecl(0)->getType().getNonReferenceType(),
++              SourceType)) {
++        Best = Cand;
++        Result = OR_Success;
++        break;
++      }
++    }
++
++  if (Result) {
+     Sequence.SetOverloadFailure(
+         InitializationSequence::FK_UserConversionOverloadFailed, Result);
+ 
+@@ -6396,7 +6448,7 @@ static void TryUserDefinedConversion(Sema &S,
+     // Therefore we need to do nothing further.
+     //
+     // FIXME: Mark this copy as extraneous.
+-    if (!S.getLangOpts().CPlusPlus17)
++    if (!InPlace)
+       Sequence.AddFinalCopy(DestType);
+     else if (DestType.hasQualifiers())
+       Sequence.AddQualificationConversionStep(DestType, VK_PRValue);
+@@ -7447,8 +7499,11 @@ static ExprResult CopyObject(Sema &S,
    SmallVector<Expr*, 8> ConstructorArgs;
    CurInit.get(); // Ownership transferred into MultiExprArg, below.
  
@@ -815,7 +1867,7 @@ index 52a3eaeee..69deb5726 100644
  
    if (IsExtraneousCopy) {
      // If this is a totally extraneous copy for C++03 reference
-@@ -8000,7 +8003,8 @@ ExprResult InitializationSequence::Perform(Sema &S,
+@@ -8000,7 +8055,8 @@ ExprResult InitializationSequence::Perform(Sema &S,
                                          ZeroInitializationFixit);
      } else {
        unsigned DiagID = diag::err_default_init_const;
@@ -825,7 +1877,7 @@ index 52a3eaeee..69deb5726 100644
          DiagID = diag::ext_default_init_const;
  
        S.Diag(Kind.getLocation(), DiagID)
-@@ -9559,7 +9563,10 @@ bool InitializationSequence::Diagnose(Sema &S,
+@@ -9559,7 +9615,10 @@ bool InitializationSequence::Diagnose(Sema &S,
        S.Diag(Kind.getLocation(), diag::err_constexpr_var_requires_const_init)
            << VD;
      } else {
@@ -838,7 +1890,7 @@ index 52a3eaeee..69deb5726 100644
      }
      break;
 diff --git a/clang/lib/Sema/SemaOverload.cpp b/clang/lib/Sema/SemaOverload.cpp
-index 17d0d1a6a..9d6d07a40 100644
+index 17d0d1a6a..4b426a86a 100644
 --- a/clang/lib/Sema/SemaOverload.cpp
 +++ b/clang/lib/Sema/SemaOverload.cpp
 @@ -2275,6 +2275,19 @@ static bool tryOverflowBehaviorTypeConversion(Sema &S, Expr *From,
@@ -906,7 +1958,73 @@ index 17d0d1a6a..9d6d07a40 100644
    }
    SCS.setToType(0, FromType);
  
-@@ -13690,7 +13734,7 @@ public:
+@@ -2997,6 +3041,14 @@ static bool isNullPointerConstantForConversion(Expr *Expr,
+       Expr->getType()->isIntegerType() && !Expr->getType()->isEnumeralType())
+     return !InOverloadResolution;
+ 
++  // PiXP: return Unblock(), 0; of a function that returns a pointer
++  if (Context.getLangOpts().MSVCCompat && !InOverloadResolution)
++    while (auto *List = dyn_cast<BinaryOperator>(Expr->IgnoreParens())) {
++      if (List->getOpcode() != BO_Comma)
++        break;
++      Expr = List->getRHS();
++    }
++
+   return Expr->isNullPointerConstant(Context,
+                     InOverloadResolution? Expr::NPC_ValueDependentIsNotNull
+                                         : Expr::NPC_ValueDependentIsNull);
+@@ -3674,6 +3726,8 @@ bool Sema::CheckPointerConversion(Expr *From, QualType ToType,
+   // reasons.
+   if (From->isNullPointerConstant(Context, Expr::NPC_ValueDependentIsNull))
+     Kind = CK_NullToPointer;
++  else if (FromType->isIntegerType() && ToType->isPointerType())
++    Kind = CK_IntegralToPointer; // (PiXP: the 0 at the end of a list)
+ 
+   return false;
+ }
+@@ -5434,7 +5488,10 @@ TryReferenceInit(Sema &S, Expr *Init, QualType DeclType,
+   //        non-volatile const type (i.e., cv1 shall be const), or the reference
+   //        shall be an rvalue reference.
+   if (!isRValRef && (!T1.isConstQualified() || T1.isVolatileQualified())) {
+-    if (S.getLangOpts().MSVCCompat && !S.isSFINAEContext() &&
++    // (PiXP: for a template too, whose candidates are tried in such a context)
++    if (S.getLangOpts().MSVCCompat &&
++        (!S.isSFINAEContext() ||
++         !S.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005)) &&
+         !T1.isVolatileQualified() && !T1->isFunctionType() &&
+         InitCategory.isRValue() && T2->isRecordType() &&
+         RefRelationship == Sema::Ref_Compatible) {
+@@ -11048,6 +11105,29 @@ bool clang::isBetterOverloadCandidate(
+   if (HasBetterConversion && !HasWorseConversion)
+     return true;
+ 
++  // PiXP: with nothing between them so far, a long for an int, or the other way,
++  // with the sign as it was decides for Microsoft's compiler: UpdateHnwLog(...,
++  // hr) takes the function with an int, not the one with a DWORD.
++  if (S.getLangOpts().MSVCCompat && !HasWorseConversion) {
++    auto Kept = [&](const OverloadCandidate &C) {
++      unsigned Count = 0;
++      for (unsigned I = StartArg; I < NumArgs; ++I) {
++        const ImplicitConversionSequence &ICS = C.Conversions[I];
++        if (!ICS.isStandard() || ICS.Standard.Second != ICK_Integral_Conversion)
++          continue;
++        QualType F = ICS.Standard.getFromType(), T = ICS.Standard.getToType(1);
++        if (F->isIntegerType() && T->isIntegerType() && !T->isBooleanType() &&
++            S.Context.getTypeSize(F) == S.Context.getTypeSize(T) &&
++            F->isSignedIntegerType() == T->isSignedIntegerType())
++          ++Count;
++      }
++      return Count;
++    };
++    unsigned Kept1 = Kept(Cand1), Kept2 = Kept(Cand2);
++    if (Kept1 != Kept2)
++      return Kept1 > Kept2;
++  }
++
+   //   -- the context is an initialization by user-defined conversion
+   //      (see 8.5, 13.3.1.5) and the standard conversion sequence
+   //      from the return type of F1 to the destination type (i.e.,
+@@ -13690,7 +13770,7 @@ public:
  
              // And skip adding the function if its not in the proper form.
              // We'll diagnose this due to an empty set of functions.
@@ -915,7 +2033,7 @@ index 17d0d1a6a..9d6d07a40 100644
                return;
            }
  
-@@ -14017,8 +14061,15 @@ public:
+@@ -14017,8 +14097,15 @@ public:
    }
  
    bool IsInvalidFormOfPointerToMemberFunction() const {
@@ -933,7 +2051,7 @@ index 17d0d1a6a..9d6d07a40 100644
    }
  
    void ComplainIsInvalidFormOfPointerToMemberFunction() const {
-@@ -17217,7 +17268,7 @@ ExprResult Sema::FixOverloadedFunctionReference(Expr *E, DeclAccessPair Found,
+@@ -17217,7 +17304,7 @@ ExprResult Sema::FixOverloadedFunctionReference(Expr *E, DeclAccessPair Found,
                 "fixed to something other than a decl ref");
          NestedNameSpecifier Qualifier =
              cast<DeclRefExpr>(SubExpr.get())->getQualifier();
@@ -942,8 +2060,40 @@ index 17d0d1a6a..9d6d07a40 100644
                 "fixed to a member ref with no nested name qualifier");
  
          // We have taken the address of a pointer to member
+diff --git a/clang/lib/Sema/SemaStmt.cpp b/clang/lib/Sema/SemaStmt.cpp
+index 3510dbc3b..d79dd4075 100644
+--- a/clang/lib/Sema/SemaStmt.cpp
++++ b/clang/lib/Sema/SemaStmt.cpp
+@@ -547,7 +547,17 @@ Sema::ActOnCaseExpr(SourceLocation CaseLoc, ExprResult Val) {
+     if (CondType->isDependentType() || E->isTypeDependent())
+       return ExprResult(E);
+ 
+-    if (getLangOpts().CPlusPlus11) {
++    // PiXP: a constant pointer is a case to Microsoft's compiler:
++    // case RT_ICON: in the resource code of USER.
++    if (getLangOpts().MSVCCompat && E->getType()->isPointerType())
++      E = ImplicitCastExpr::Create(Context, Context.getUIntPtrType(),
++                                   CK_PointerToIntegral,
++                                   DefaultLvalueConversion(E).get(),
++                                   /*BasePath=*/nullptr, VK_PRValue,
++                                   CurFPFeatureOverrides());
++
++    // (PiXP: and what folds to a constant is one: case (INT_PTR)HKEY_USERS:)
++    if (getLangOpts().CPlusPlus11 && !getLangOpts().MSVCCompat) {
+       // C++11 [stmt.switch]p2: the constant-expression shall be a converted
+       // constant expression of the promoted type of the switch condition.
+       llvm::APSInt TempVal;
+@@ -3709,6 +3719,8 @@ ExprResult Sema::PerformMoveOrCopyInitialization(
+     bool SupressSimplerImplicitMoves) {
+   if (getLangOpts().CPlusPlus &&
+       (!getLangOpts().CPlusPlus23 || SupressSimplerImplicitMoves) &&
++      // (PiXP: no moves in the days of X(X &), num64.h of the help compiler)
++      !(getLangOpts().MSVCCompat && !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005)) &&
+       NRInfo.isMoveEligible()) {
+     ImplicitCastExpr AsRvalue(ImplicitCastExpr::OnStack, Value->getType(),
+                               CK_NoOp, Value, VK_XValue, FPOptionsOverride());
 diff --git a/clang/lib/Sema/SemaTemplate.cpp b/clang/lib/Sema/SemaTemplate.cpp
-index c79137ab0..a118ef5c7 100644
+index c79137ab0..0e6aa9bfb 100644
 --- a/clang/lib/Sema/SemaTemplate.cpp
 +++ b/clang/lib/Sema/SemaTemplate.cpp
 @@ -2625,7 +2625,9 @@ bool Sema::CheckTemplateParameterList(TemplateParameterList *NewParams,
@@ -957,7 +2107,19 @@ index c79137ab0..a118ef5c7 100644
        Diag(NewDefaultLoc, diag::err_template_param_default_arg_redefinition);
        Diag(OldDefaultLoc, diag::note_template_param_prev_default_arg);
        Invalid = true;
-@@ -6702,6 +6704,10 @@ isNullPointerValueTemplateArgument(Sema &S, NamedDecl *Param,
+@@ -2957,7 +2959,10 @@ TemplateParameterList *Sema::MatchTemplateParametersToScopeSpecifier(
+     else
+       ExpectedTemplateLoc = DeclStartLoc;
+ 
+-    if (!SuppressDiagnostic)
++    // PiXP: Microsoft's compilers before Visual C++ 2005 did without it.
++    if (!SuppressDiagnostic &&
++        !(getLangOpts().MSVCCompat &&
++          !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005)))
+       Diag(DeclLoc, diag::err_template_spec_needs_header)
+         << Range
+         << FixItHint::CreateInsertion(ExpectedTemplateLoc, "template<> ");
+@@ -6702,6 +6707,10 @@ isNullPointerValueTemplateArgument(Sema &S, NamedDecl *Param,
    // If we don't have a null pointer value, but we do have a NULL pointer
    // constant, suggest a cast to the appropriate type.
    if (Arg->isNullPointerConstant(S.Context, Expr::NPC_NeverValueDependent)) {
@@ -968,7 +2130,7 @@ index c79137ab0..a118ef5c7 100644
      std::string Code = "static_cast<" + ParamType.getAsString() + ">(";
      S.Diag(Arg->getExprLoc(), diag::err_template_arg_untyped_null_constant)
          << ParamType << FixItHint::CreateInsertion(Arg->getBeginLoc(), Code)
-@@ -7026,8 +7032,15 @@ static bool CheckTemplateArgumentAddressOfObjectOrFunction(
+@@ -7026,8 +7035,15 @@ static bool CheckTemplateArgumentAddressOfObjectOrFunction(
      }
    }
  
@@ -986,7 +2148,7 @@ index c79137ab0..a118ef5c7 100644
      return true;
  
    // Create the template argument.
-@@ -8066,6 +8079,9 @@ ExprResult Sema::BuildExpressionFromDeclTemplateArgument(
+@@ -8066,6 +8082,9 @@ ExprResult Sema::BuildExpressionFromDeclTemplateArgument(
        CK = CK_NoOp;
      } else if (ParamType->isVoidPointerType() && SrcExprType->isPointerType()) {
        CK = CK_BitCast;
@@ -996,6 +2158,22 @@ index c79137ab0..a118ef5c7 100644
      } else {
        // FIXME: Pointers to members can need conversion derived-to-base or
        // base-to-derived conversions. We currently don't retain enough
+@@ -9471,6 +9490,15 @@ Sema::CheckSpecializationInstantiationRedecl(SourceLocation NewLoc,
+           return false;
+       }
+ 
++      // PiXP: a static member given its value for one class behind its first
++      // use (init.cpp of DUser).
++      // And a function whose instance has not been made yet (CCookieBlock).
++      if (getLangOpts().MSVCCompat && PrevTSK == TSK_ImplicitInstantiation &&
++          (isa<VarDecl>(PrevDecl) ||
++           (isa<FunctionDecl>(PrevDecl) &&
++            !cast<FunctionDecl>(PrevDecl)->isDefined())))
++        return false;
++
+       Diag(NewLoc, diag::err_specialization_after_instantiation)
+         << PrevDecl;
+       Diag(PrevPointOfInstantiation, diag::note_instantiation_required_here)
 diff --git a/clang/lib/Sema/SemaType.cpp b/clang/lib/Sema/SemaType.cpp
 index add4abff2..d47dde582 100644
 --- a/clang/lib/Sema/SemaType.cpp
@@ -1052,3 +2230,36 @@ index add4abff2..d47dde582 100644
            // Recover by creating a K&R-style function type, if possible.
            T = (!LangOpts.requiresStrictPrototypes() && !LangOpts.OpenCL)
                    ? Context.getFunctionNoProtoType(T, EI)
+diff --git a/clang/lib/Sema/TreeTransform.h b/clang/lib/Sema/TreeTransform.h
+index 84991fe9e..c5e0f619b 100644
+--- a/clang/lib/Sema/TreeTransform.h
++++ b/clang/lib/Sema/TreeTransform.h
+@@ -14374,6 +14374,28 @@ TreeTransform<Derived>::TransformOMPIteratorExpr(OMPIteratorExpr *E) {
+ template<typename Derived>
+ ExprResult
+ TreeTransform<Derived>::TransformCallExpr(CallExpr *E) {
++  // PiXP: T::Type(x) in a template, without typename: a cast when T::Type turns
++  // out to be a type, and an object made for the moment without a name
++  // (bind1st of <functional>, CListIntegrityProtector of events.h).
++  if (auto *DRE = dyn_cast<DependentScopeDeclRefExpr>(E->getCallee());
++      DRE && SemaRef.getLangOpts().MSVCCompat) {
++    TypeSourceInfo *TSI = nullptr;
++    ExprResult Fn = getDerived().TransformDependentScopeDeclRefExpr(
++        DRE, /*IsAddressOfOperand=*/false, &TSI);
++    if (Fn.isInvalid())
++      return ExprError();
++    if (TSI) {
++      SmallVector<Expr *, 8> CastArgs;
++      if (getDerived().TransformExprs(E->getArgs(), E->getNumArgs(), true,
++                                      CastArgs))
++        return ExprError();
++      SourceLocation Loc = DRE->getEndLoc();
++      return SemaRef.BuildCXXTypeConstructExpr(TSI, Loc, CastArgs,
++                                               E->getRParenLoc(),
++                                               /*ListInitialization=*/false);
++    }
++  }
++
+   // Transform the callee.
+   ExprResult Callee = getDerived().TransformExpr(E->getCallee());
+   if (Callee.isInvalid())

@@ -1,7 +1,13 @@
 #ntdiff nt/admin/darwin/src/engine/path.cpp
 #sha256 317e24c573dc6b8b18d0b18789fdac31c95184e3b32562519ab6878e8d3d44a8
 #crlf
-=1 1 2944
+=1 1 1293
++			istrRoot = m_istrVolume + (const ICHAR*)vrgchDirSep;
+=1 1295 302
++	MsiString istrRoot = m_istrVolume + (const ICHAR*)vrgchDirSep;
+=1 1598 522
++			return PostError(Imsg(imsgPathNotAccessible), (const ICHAR*)rgchResultantURL);
+=1 2121 824
 +	DWORD dwPixpExistError = 0;
 +	if (!FFileExists(istrFullPath,&dwPixpExistError))
 +	{

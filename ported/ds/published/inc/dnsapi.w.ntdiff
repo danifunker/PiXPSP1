@@ -1,0 +1,14 @@
+#ntdiff nt/ds/published/inc/dnsapi.w
+#sha256 9774fc8c9123df075f57089d8b1ae41bb30e5d649674b4223240f733a1380aa2
+#crlf
+=1 1 100
++#if defined(_M_RISCV64)     // PiXP: a byte has 32 bits here and is shifted by 40
+=1 101 1
++            ( ( (LONGLONG)*(PUCHAR)(pch)       << 40 ) |  \
++              ( (LONGLONG)*((PUCHAR)(pch) + 1) << 32 ) |  \
++              ( (LONGLONG)*((PUCHAR)(pch) + 2) << 24 ) |  \
+=1 105 3
++#else
+=1 101 7
++#endif
+=1 108 1328

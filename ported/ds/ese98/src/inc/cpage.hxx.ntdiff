@@ -1,0 +1,10 @@
+#ntdiff nt/ds/ese98/src/inc/cpage.hxx
+#sha256 f67a95bd6e988b87a8a26c9ac886de5603efdc90501def2d662ee84e7219c6d9
+#crlf
+=1 1 1283
++#if defined(_M_RISCV64)     // PiXP: fFlags has 32 bits: made wide before the shift by 62
++	*ppbfl = (BFLatch*)( DWORD_PTR( *ppbfl ) & ~( LONG_PTR( DWORD_PTR( ((PGHDR*)m_bfl.pv)->fFlags ) << ( sizeof( DWORD_PTR ) * 8 - 2 ) ) >> ( sizeof( DWORD_PTR ) * 8 - 1 ) ) );
++#else
+=1 1284 1
+=1 539 4
+=1 1288 451

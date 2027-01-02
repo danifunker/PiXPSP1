@@ -1,6 +1,18 @@
 #ntdiff nt/termsrv/remdsk/server/sessmgr/map.h
 #sha256 ec6b3227d4abfe46f8f99e2e6e582ebfa5bd31aedea682e7f8513b55654372cd
 #crlf
-=1 1 181
+=1 1 26
++public:
++
++    // PiXP: the names of the base, which a template does not see on its own
++    typedef typename map<KEY, T, Pred, A>::iterator iterator;
++    typedef typename map<KEY, T, Pred, A>::value_type value_type;
++
+=1 27 54
++                *(iterator *)this = (const iterator&)it;     // PiXP: the short name
+=1 82 36
++    MAP(const map<KEY, T, Pred, A>& x) : map<KEY, T, Pred, A>(x)    // PiXP: in full
+=1 114 3
+=1 122 60
 +    typename A::reference operator[]( 
 =1 183 117

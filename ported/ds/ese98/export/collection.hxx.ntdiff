@@ -115,7 +115,15 @@
 +inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::ERR CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 =1 1616 19
 +			const typename CBucketTable::ERR err = m_bt.ErrDeleteEntry( &plock->m_lock );
-=1 1636 163
+=1 1636 104
++Hash( const Typedef::CBucket::ID& id )									\
+=1 1741 11
++FEntryMatchesKey( const Typedef::CBucket::ID& id ) const				\
+=1 1753 5
++SetEntry( const Typedef::CBucket& bucket )								\
+=1 1759 5
++GetEntry( Typedef::CBucket* const pbucket ) const						\
+=1 1765 34
 +				typename CInvasiveList< CObject, OffsetOfILE >::CElement	m_ile;
 =1 1800 127
 +inline typename CPool< CObject, OffsetOfIC >::ERR CPool< CObject, OffsetOfIC >::

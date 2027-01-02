@@ -7,7 +7,11 @@
 +				typename CApproximateIndex< TICK, CHistory, OffsetOfAIIC >::CInvasiveContext	m_aiic;
 =1 547 39
 +				typename CResourceLRUK::CLock	m_lock;
-=1 587 44
+=1 587 36
++	public:		// PiXP: bf.cxx gives it functions of its own
+=1 623 1
++	private:
+=1 624 7
 +		typename CHistoryLRUK::ERR _ErrInsertHistory( CHistory* const phist );
 =1 632 62
 +inline typename CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::ERR CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::

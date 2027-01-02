@@ -10,4 +10,10 @@
 +	typedef typename _A::reference reference;
 +	typedef typename _A::const_reference const_reference;
 +	typedef typename _A::value_type value_type;
-=1 29 527
+=1 29 83
++#if defined(_M_RISCV64)	// PiXP: not the _First and _Last of deque
++	_PROTECTED:
++		using iterator::_First; using iterator::_Last;
++		using iterator::_Next; using iterator::_Map;
++#endif
+=1 112 444

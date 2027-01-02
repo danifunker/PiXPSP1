@@ -1,0 +1,6 @@
+#ntdiff nt/multimedia/dshow/filters.ks/ksproxy/ksiproxy.h
+#sha256 3d8a714e76e92c0e42f927d250626f953d9db5be27cdde1e8b953adc5dce9061
+#crlf
+=1 1 87
++struct KSIPROXY_GLOBAL {    // PiXP: a name, to be one type in all files
+=1 89 2197

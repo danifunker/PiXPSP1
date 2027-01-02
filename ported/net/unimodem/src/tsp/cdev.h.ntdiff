@@ -1,0 +1,14 @@
+#ntdiff nt/net/unimodem/src/tsp/cdev.h
+#sha256 4a59e3f74d2a0df28e60b4a532810f5247f4ceecb8b6ccbdf44f4c263a5958db
+#crlf
+=1 1 145
++typedef struct AIPC2 // PiXP: with its name here, which its functions use
+=1 147 62
++typedef struct LLDEVINFO // PiXP: as above
+=1 210 286
++typedef struct CALLINFO // PiXP: as above
+=1 497 361
++typedef struct LINEINFO // PiXP: as above
+=1 859 69
++typedef struct PHONEINFO // PiXP: as above
+=1 929 2175

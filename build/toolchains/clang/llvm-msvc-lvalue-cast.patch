@@ -1,8 +1,8 @@
 diff --git a/clang/lib/Sema/SemaExpr.cpp b/clang/lib/Sema/SemaExpr.cpp
-index 0a8775eb1..987a90a5e 100644
+index 0a8775eb1..3cd24c592 100644
 --- a/clang/lib/Sema/SemaExpr.cpp
 +++ b/clang/lib/Sema/SemaExpr.cpp
-@@ -1091,6 +1091,25 @@ ExprResult Sema::DefaultVariadicArgumentPromotion(Expr *E, VariadicCallType CT,
+@@ -1091,6 +1091,42 @@ ExprResult Sema::DefaultVariadicArgumentPromotion(Expr *E, VariadicCallType CT,
      }
    }
  
@@ -22,13 +22,46 @@ index 0a8775eb1..987a90a5e 100644
 +      E = ImplicitCastExpr::Create(Context, Int, CK_LValueBitCast, E,
 +                                   /*BasePath=*/nullptr, VK_LValue,
 +                                   FPOptionsOverride());
++    } else if (Bits > 128 && E->isLValue()) {
++      // A larger one goes by reference, and the function that takes it from the
++      // list sees the same bytes: the object itself, where the class may not be
++      // copied.
++      auto *RD = E->getType()->getAsCXXRecordDecl();
++      bool Copied = false;
++      for (auto *C : RD->ctors())
++        if (C->isCopyConstructor() && !C->isDeleted() &&
++            (C->getAccess() == AS_public || C->getAccess() == AS_none))
++          Copied = true;
++      if (!Copied && !RD->needsImplicitCopyConstructor() ||
++          RD->defaultedCopyConstructorIsDeleted())
++        E = UnaryOperator::Create(
++            Context, E, UO_AddrOf,
++            Context.getPointerType(E->getType().getUnqualifiedType()),
++            VK_PRValue, OK_Ordinary, E->getBeginLoc(), /*CanOverflow=*/false,
++            CurFPFeatureOverrides());
 +    }
 +  }
 +
    ExprResult ExprRes = DefaultArgumentPromotion(E);
    if (ExprRes.isInvalid())
      return ExprError();
-@@ -3094,6 +3113,22 @@ ExprResult Sema::ActOnIdExpression(Scope *S, CXXScopeSpec &SS,
+@@ -3009,6 +3045,15 @@ ExprResult Sema::ActOnIdExpression(Scope *S, CXXScopeSpec &SS,
+   if (R.isAmbiguous())
+     return ExprError();
+ 
++  // PiXP: Unlock() in a class template, where an enumeration says Unlock too: the
++  // old compilers look names up when the template is used and find the function
++  // of its base.
++  if (IsCall && SS.isEmpty() && !TemplateArgs && getLangOpts().MSVCCompat &&
++      !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++      R.isSingleResult() && isa<EnumConstantDecl>(R.getFoundDecl()) &&
++      getClassWithDependentBases(*this, /*IncludeRecordContext=*/false))
++    R.clear();
++
+   // This could be an implicitly declared function reference if the language
+   // mode allows it as a feature.
+   if (R.empty() && IsCall && II && getLangOpts().implicitFunctionsAllowed()) {
+@@ -3094,6 +3139,22 @@ ExprResult Sema::ActOnIdExpression(Scope *S, CXXScopeSpec &SS,
    // to get this right here so that we don't end up making a
    // spuriously dependent expression if we're inside a dependent
    // instance method.
@@ -51,7 +84,7 @@ index 0a8775eb1..987a90a5e 100644
    if (isPotentialImplicitMemberAccess(SS, R, IsAddressOfOperand))
      return BuildPossibleImplicitMemberExpr(SS, TemplateKWLoc, R, TemplateArgs,
                                             S);
-@@ -12373,6 +12408,18 @@ static bool isProvablyZeroSize(const ASTContext &Ctx, QualType T) {
+@@ -12373,6 +12434,18 @@ static bool isProvablyZeroSize(const ASTContext &Ctx, QualType T) {
    return !T->isIncompleteType() && Ctx.getTypeSizeInChars(T).isZero();
  }
  
@@ -70,7 +103,18 @@ index 0a8775eb1..987a90a5e 100644
  // C99 6.5.6
  QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
                                          SourceLocation Loc,
-@@ -12492,7 +12539,9 @@ QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
+@@ -12485,14 +12558,19 @@ QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
+ 
+       if (getLangOpts().CPlusPlus) {
+         // Pointee types must be the same: C++ [expr.add]
+-        if (!Context.hasSameUnqualifiedType(lpointee, rpointee)) {
++        // (PiXP: a const further in is no difference to Microsoft's compiler.)
++        if (!Context.hasSameUnqualifiedType(lpointee, rpointee) &&
++            !(getLangOpts().MSVCCompat &&
++              Context.hasCvrSimilarType(lpointee, rpointee))) {
+           diagnosePointerIncompatibility(*this, Loc, LHS.get(), RHS.get());
+         }
+       } else {
          // Pointee types must be compatible C99 6.5.6p3
          if (!Context.typesAreCompatible(
                  Context.getCanonicalType(lpointee).getUnqualifiedType(),
@@ -81,7 +125,29 @@ index 0a8775eb1..987a90a5e 100644
            diagnosePointerIncompatibility(*this, Loc, LHS.get(), RHS.get());
            return QualType();
          }
-@@ -15710,6 +15759,12 @@ bool Sema::CheckUseOfCXXMethodAsAddressOfOperand(SourceLocation OpLoc,
+@@ -12603,6 +12681,11 @@ static void DiagnoseBadShiftValues(Sema& S, ExprResult &LHS, ExprResult &RHS,
+     LeftSize = FXSema.getWidth() - (unsigned)FXSema.hasUnsignedPadding();
+   }
+   if (Right.uge(LeftSize)) {
++    // (PiXP: a shift of a constant has a value, 0, see ExprConstant.cpp)
++    if (S.getLangOpts().MSVCCompat && Opc == BO_Shl &&
++        !LHS.get()->isValueDependent() &&
++        LHS.get()->isEvaluatable(S.Context))
++      return;
+     S.DiagRuntimeBehavior(Loc, RHS.get(),
+                           S.PDiag(diag::warn_shift_gt_typewidth)
+                               << RHS.get()->getSourceRange());
+@@ -13994,7 +14077,8 @@ QualType Sema::CheckCompareOperands(ExprResult &LHS, ExprResult &RHS,
+     } else if ((LHSIsNull && LHSType->isIntegerType()) ||
+                (RHSIsNull && RHSType->isIntegerType())) {
+       if (IsOrdered) {
+-        isError = getLangOpts().CPlusPlus;
++        // (PiXP: if (pSid > 0), a comparison with a null pointer)
++        isError = getLangOpts().CPlusPlus && !getLangOpts().MSVCCompat;
+         DiagID =
+           isError ? diag::err_typecheck_ordered_comparison_of_pointer_and_zero
+                   : diag::ext_typecheck_ordered_comparison_of_pointer_and_zero;
+@@ -15710,6 +15794,12 @@ bool Sema::CheckUseOfCXXMethodAsAddressOfOperand(SourceLocation OpLoc,
    if (DRE->getQualifier())
      return false;
  
@@ -94,7 +160,7 @@ index 0a8775eb1..987a90a5e 100644
    if (MD->getParent()->getName().empty())
      return Diag(OpLoc, diag::err_unqualified_pointer_member_function)
             << DRE->getSourceRange();
-@@ -16359,9 +16414,52 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
+@@ -16359,9 +16449,55 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
    return ExprError(Diag(OpLoc, diag::err_unsupported_coopmat_scalar_operator));
  }
  
@@ -125,6 +191,9 @@ index 0a8775eb1..987a90a5e 100644
 +      (!To->isIntegralOrEnumerationType() || To->isBooleanType() ||
 +       From->isFloatingType())))
 +    return E;
++  // (A const member may be assigned to this way, widewrap.cpp of syncmgr.)
++  From = From.getUnqualifiedType().withCVRQualifiers(
++      From.getCVRQualifiers() & ~Qualifiers::Const);
 +  // Written as *(T *)&x, built here so that x may be a register variable.
 +  To = S.Context.getQualifiedType(To.getUnqualifiedType(), From.getQualifiers());
 +  SourceLocation Loc = Cast->getLParenLoc();
@@ -147,7 +216,7 @@ index 0a8775eb1..987a90a5e 100644
    if (getLangOpts().CPlusPlus11 && isa<InitListExpr>(RHSExpr)) {
      // The syntax only allows initializer lists on the RHS of assignment,
      // so we don't need to worry about accepting invalid code for
-@@ -17081,6 +17179,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
+@@ -17081,6 +17217,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
  ExprResult Sema::CreateBuiltinUnaryOp(SourceLocation OpLoc,
                                        UnaryOperatorKind Opc, Expr *InputExpr,
                                        bool IsAfterAmp) {
@@ -156,3 +225,18 @@ index 0a8775eb1..987a90a5e 100644
    ExprResult Input = InputExpr;
    ExprValueKind VK = VK_PRValue;
    ExprObjectKind OK = OK_Ordinary;
+@@ -17394,6 +17532,14 @@ bool Sema::isQualifiedMemberAccess(Expr *E) {
+ ExprResult Sema::BuildUnaryOp(Scope *S, SourceLocation OpLoc,
+                               UnaryOperatorKind Opc, Expr *Input,
+                               bool IsAfterAmp) {
++  // PiXP: &(D::Method), where the brackets have a pointer already
++  if (Opc == UO_AddrOf && getLangOpts().MSVCCompat && isa<ParenExpr>(Input))
++    if (auto *Inner = dyn_cast<UnaryOperator>(Input->IgnoreParens());
++        Inner && Inner->getOpcode() == UO_AddrOf &&
++        (Inner->getType()->isMemberPointerType() ||
++         Inner->getType() == Context.OverloadTy))
++      return Input;
++
+   // First things first: handle placeholders so that the
+   // overloaded-operator check considers the right type.
+   if (const BuiltinType *pty = Input->getType()->getAsPlaceholderType()) {

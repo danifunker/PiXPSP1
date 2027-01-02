@@ -1,0 +1,6 @@
+#ntdiff nt/shell/shell32/unicpp/desktop.cpp
+#sha256 6b5181a244acb398a05fb8bb9b8bab9db50f66a6cde42590219aace6376aa136
+#crlf
+=1 1 573
++                ATOMICRELEASE(const_cast<IExpDispSupport *&>(_pbbd->_pautoEDS));   // PiXP: &, the variable
+=1 575 3456

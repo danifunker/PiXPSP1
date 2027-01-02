@@ -1,5 +1,6 @@
 // winpath.c: file names as Windows has them, for the Linux programs of LLVM: a name that is not there is looked
-// for whatever its case, and "\" parts a path. Loaded under clang, lld and the others (LD_PRELOAD, wrap.sh):
+// for whatever its case, "\" parts a path, and a directory that is not there may be left again by "..". Loaded
+// under clang, lld and the others (LD_PRELOAD, wrap.sh):
 // the headers of the tree are included by names in any case, and build as they are under Wine.
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -57,7 +58,13 @@ static int find(const char *in, char *out)
         if (fstatat(AT_FDCWD, out, &st, AT_SYMLINK_NOFOLLOW) != 0) {
             struct dir *d; char **m; char at = out[n]; out[n] = 0;
             d = names(out); out[n] = at;
-            if (!d->count || !(m = bsearch(part, d->name, d->count, sizeof(char *), key))) return 0;
+            if (!d->count || !(m = bsearch(part, d->name, d->count, sizeof(char *), key))) {
+                // Windows takes "missing\.." out of a name before it looks: dnslib\riscv64\..\..\resolver
+                const char *r = q; while (*r == '/' || *r == '\\') r++;
+                if (r == q || r[0] != '.' || r[1] != '.' || r[2] && r[2] != '/' && r[2] != '\\') return 0;
+                for (p = r + 2; *p == '/' || *p == '\\'; p++) ;
+                out[n] = 0; changed = 1; continue;
+            }
             while (m > d->name && !strcasecmp(m[-1], part)) m--;      // the same one each time
             strcpy(out + n, *m); changed = 1;
         }

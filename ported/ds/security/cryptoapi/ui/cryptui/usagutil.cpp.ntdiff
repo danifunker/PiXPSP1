@@ -1,0 +1,6 @@
+#ntdiff nt/ds/security/cryptoapi/ui/cryptui/usagutil.cpp
+#sha256 96ce5df27aeb2cb83956381659febf9706cc4f4b625c25022c30e0f180f85311
+#crlf
+=1 1 599
++        WTD.pPolicyCallbackData = (pszOID != NULL) ? (void *) pszOID : (void *) "all";
+=1 601 20

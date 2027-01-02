@@ -1,0 +1,8 @@
+#ntdiff nt/drivers/storage/fdc/fdc/q117_dat.h
+#sha256 2ba660b9122c9dc3d2c504d333ccc08dc47ee36d16d1d2abd6266c2c8cb3c827
+#crlf
+=1 1 500
++#if defined(_M_RISCV64) && !defined(cdecl)  // PiXP: the word without the __
++#define cdecl __cdecl
++#endif
+=1 501 4260

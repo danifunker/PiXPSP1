@@ -1,0 +1,10 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/adap/adapperf.cpp
+#sha256 930aa26f65c360781ec2ee31627b19073116f722a182bad3f29eff6279058f28
+#crlf
+=1 1 825
++#if defined(_M_RISCV64)     // PiXP: nFileSize has 32 bits
++			nFileSize = dwFileSizeLow;
++#else
+=1 826 1
++#endif
+=1 827 1136

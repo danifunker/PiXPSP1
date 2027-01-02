@@ -1,7 +1,9 @@
 #ntdiff nt/base/win32/fusion/sxs/sxsoleaut.cpp
 #sha256 89abcd8f0948e1ac040dce029f131fb1acc8f96e1980ab2b59a28eff68bb9e10
 #crlf
-=1 1 526
+=1 1 333
++    Language = (LANGID)MAKELANGID(PrimaryLanguage, SubLanguage);   // PiXP: the cast
+=1 335 192
 +//
 +// (the port) Two of Service Pack 3, from what its x86 code does.
 +//

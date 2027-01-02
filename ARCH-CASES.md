@@ -760,3 +760,11 @@ were, and nothing here has been seen to fail on them.
   `multimedia\dshow\filterus\dexter\black\prop.cpp`: the same slip.
 - `admin\pchealth\client\common\pfcommon\util.cpp`, `AlignTo8Bytes` and its neighbour: cases of a switch that are never met,
   and the byte order of another machine.
+- `sdktools\pdh\pdhlog\log_bin.c`, `log_wmi.c`: where the catalog of a log is, and the size of a set of logs. Above 4 GB.
+- `ds\published\inc\dnsapi.w`, `InlineFlipUnaligned48Bits`: the time of a signed DNS message (TSIG), whose two upper bytes
+  are 0 until 2106; the third is shifted into the sign, so the time is negative from 2038 on.
+- `ds\ese98\src\inc\cpage.hxx`, `GetLatchHint`: a flag of 32 bits shifted by 62, so the hint is given for leaf pages too, which
+  have none. 64-bit only.
+- `base\fs\utils\dfrg\ntfssubs.cpp`: the upper 16 bits of a file record number. Volumes with more than 4 billion records.
+- `admin\wmi\wbem\winmgmt\adap\adapperf.cpp`, `windows\advcore\gdiplus\engine\text\imager\span.cpp`: harmless, the result has
+  32 bits.

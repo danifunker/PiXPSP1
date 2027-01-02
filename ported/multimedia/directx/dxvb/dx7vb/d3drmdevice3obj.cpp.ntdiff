@@ -1,0 +1,6 @@
+#ntdiff nt/multimedia/directx/dxvb/dx7vb/d3drmdevice3obj.cpp
+#sha256 1df9d5b6b5bf0e0c8b4b15b76e902e37e536bd99ccda7f0c309c0b219672255a
+#crlf
+=1 1 101
++PASS_THROUGH_CAST_1_R(_dxj_Direct3dRMDevice3, setQuality, SetQuality, d3drmRenderQuality, (D3DRMRENDERQUALITY));
+=1 103 162

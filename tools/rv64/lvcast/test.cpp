@@ -77,3 +77,54 @@ Tear Torn::Fns[] = { (Tear)(long (CVoid::*)(int))One, (Tear)(long (Torn::*)(char
 struct Other { int o; }; struct Row { int r; }; struct Wide : Other, Row { }; struct Rows { int n; Wide *w[]; };
 extern const Row OneRow; const Row OneRow = { 1 }; const Rows AllRows = { 1, { (Wide *)&OneRow, 0 } };
 struct Words { int and; int or; void not(); };
+// The second round (2027-01-02), each form measured with XP's own compiler, 13.00.9176.
+namespace round2 {
+int fail(const char *); void copy(unsigned short *);
+template<class T, class D> struct Ptr { T *p; void operator=(T *q); };
+template<class T, class D> inline void typename Ptr<T, D>::operator=(T *q) { p = q; }
+char *list(int c, char *p) { return c < 0 ? (fail("x"), 0) : p; }          // NULL at the end of a list
+void wide(int a) { copy((a, L"x")); }                                       // and a literal
+class CharEncoder { virtual charEncoder() = 0; inline Reset(void) { return 3; } };   // int of its own
+extern "C" static void callback(int) { } void (*callbacks[])(int) = { callback };
+int apart(unsigned short **a, const unsigned short *const *b) { return (int)(a - b); }
+template<class T> struct V { T t; int g(); }; template<class T> int V<T>::g() { return t; } template V<int>;
+struct W { unsigned long v; }; void unaligned(const __unaligned W *p) { const_cast<unsigned long &>(p->v) = 2; }
+struct L1 { struct Adj; }; struct O { struct L1::Adj; int z; }; int sizeO[sizeof(O) == 4 ? 1 : -1];
+typedef class Track Track; int Track(int a, int b); int track() { return Track(1, 2); }
+enum Logon { Batch, Unlock }; struct Base { void Unlock(); };
+template<class B> struct Child : B { void go() { Unlock(); } }; void child(Child<Base> *c) { c->go(); }
+template<class T> struct Gadget { static int s; int get() { return s; } }; int gadget(Gadget<int> *g) { return g->get(); } int Gadget<int>::s = 7;
+int sid(void *p) { return p > 0; }
+struct Ctx { Ctx(int); int v; }; template<class M> void dump(Ctx &c, const M &m); void dumps(int i) { dump(Ctx(i), i); }
+void fill(unsigned long &); void fills() { unsigned long e; fill((unsigned long)e); }
+// A shift of a constant by its width is 0, and by more; a move that is none; the operator of the class; a literal plus 1.
+const unsigned wide1 = (1 << sizeof(unsigned) * 8) - 1; typedef char wide2[wide1 == 0xffffffff ? 1 : -1]; int swap(unsigned u) { switch (u) { case 0x1b3 << 24: return 1; } return 0; }
+class Lint { Lint(); public: Lint(Lint &); Lint(long long); friend Lint operator-(const Lint &); long long q; }; Lint operator-(const Lint &c) { Lint r(-c.q); return r; }
+struct Str { Str(const Str &); Str(unsigned short c, int n = 1); Str(const char *); int z; }; struct Ip { operator const Str() const; operator const unsigned long() const; }; void cast(Str *s, Ip ip) { *s = (Str)ip; }
+void low(__unaligned unsigned short *); void lows() { low(L"abc"); } unsigned short *fmt(int c) { unsigned short *p = c ? L"%d" + 1 : L"%d"; return p; }
+int ov(unsigned long); char ov(int); typedef char ov1[sizeof(ov(1L)) == 1 ? 1 : -1]; void exclude(int a, const names = 0); struct Patch { Patch(int e); }; Patch::Patch(int e = 0) { }
+struct Derived : Gadget<char>, Ctx { }; struct StaticBase { static const char *const *r; }; struct StaticDerived : StaticBase { }; const char *const *StaticDerived::r;
+typedef void DCVOID; class Xt { inline XT_Reset(DCVOID) { return 1; } }; bool less(int, int); void sort(bool (*)(int, int) throw()); void sorts() { sort(less); }
+class Coll { Coll(const Coll &); public: virtual ~Coll(); int a[5]; }; int format(const char *, ...); int formats(Coll &c) { return format("%s", c, 5); }
+extern long Create(int); extern "C" { void creates() { extern long Create(int); Create(1); } }
+void prop(Str &); void prop(unsigned long &); void props() { unsigned long v; prop(static_cast<unsigned long>(v)); }
+// The last group: a long for an int breaks a tie alone, a constructor for the class returned, placement new without its delete.
+typedef unsigned DW; short mx(int, int); DW mx(DW, DW); float mx(float, float); typedef char mx1[sizeof(mx(1UL, 1)) == 2 ? 1 : -1];
+struct Var; struct Bs { Bs(const Var &); Bs(const Bs &); char *p; }; struct Var { operator Bs() const; int k; }; Bs ret(Var &v) { return v; }
+struct Al { static void *operator new(size_t, int); static void operator delete(void *, size_t); Al(); ~Al(); }; Al *al(int i) { return new (i) Al; }
+struct Pure { virtual long In(long) = 0L; virtual void Out() = 0; }; struct Done : Pure { long In(long); void Out(); } done;
+struct UL { UL(UL &); UL(int); int q; }; void elide() { static UL u = UL(0); }
+int *comma(int c) { if (c) return fail("x"), 0; return 0; } int cases(long long h) { switch (h) { case (long long)(void *)(unsigned long long)0x80000003: return 1; } return 0; }
+int condition(short *a, short *b) { if (unsigned int(a - b) + 1 > 5) return 1; return 0; }
+template<class T> struct CB { CB(int); ~CB(); }; struct De : CB<int> { De() : CB<int>(3) { } }; template<> CB<int>::CB(int a) { } template<> CB<int>::~CB() { }
+template<class T> struct List { typedef T *iterator; iterator begin(); }; template<class T> T first(List<T> &l) { List<T>::iterator i; i = l.begin(); return *i; } int firsts(List<int> &l) { return first(l); }
+class Owner { class Adj; }; class User { class Owner::Adj; public: int q; };
+// A table of a base defined through the class, with the names of the class; a copy constructor that does not compile and is not asked for.
+struct Void { }; typedef int (Void::*PF)(); struct Extra { static PF const table[]; }; struct Doc : Extra { int Name(int); }; PF const Doc::table[] = { (PF)(int (Void::*)(int))Name };
+template<class T> struct Auto { T *p; Auto(T *q) : p(q) { } Auto(const Auto &r) : p(r.release()) { } T *release(); }; void autos() { Auto<int> a = new int; }
+// T::Type(x) without typename, and a const parameter without a type.
+template<class T> struct Guards { struct Guard { Guard(T *p) { ++*p; } ~Guard() { } }; typedef T value; }; template<class T> int guarded(T *p) { typedef Guards<T> G; G::Guard(p); return G::value(3) + *p; } int guard(int n) { return guarded(&n); }
+int counted(const char *s, const count) { return s[count]; } int counted2(const count, int b) { return count + b; }
+// A pointer to a member in brackets, and a member called through brackets.
+class Dev { int P(int); typedef int (Dev::*PF)(int); static PF s, q, r; int w(); }; Dev::PF Dev::s = &(Dev::P), Dev::q = (Dev::P), Dev::r = &(P); int Dev::P(int a) { PF x = &(Dev::P); int y = (P)(1); return (this->*x)(1) + (w)() + y; }
+}

@@ -305,6 +305,8 @@ rcincs() {
 # the -I of GLOBAL_C_FLAGS of the machine (i386mk.inc, ia64mk.inc: -Ii386\ -I. before INCPATH1: the
 # directory of the machine and that of the component, where <partmgr.h> is), and those of makefile.def, in the
 # view; the forced include of COMPILER_WARNINGS too
+# (clang leaves out a directory that is not there, and with it the files named from it: "..\..\resolver\idl\resrpc.h")
+[ "${PIXP_ARCH:-}" != riscv64 ] || mkdir -p "$VD/$A"
 INCS="-I$VD/$A -I$VD"; for i in $(macro INCPATH1 | sed "s|\*|$A|g"); do INCS="$INCS -I$(inview ${i#-I})"; done
 # (a precompiled header another directory makes, PRECOMPILED_OPTION=/Fp..\inc\obj\*\wininetp.pch: the
 # port compiles without, so what that header reads of its own $(O), the unsup.h of wininet\inc, is

@@ -3,4 +3,6 @@
 #crlf
 =1 1 330
 +class CRegFolderEnum : public CObjectWithSite, public IEnumIDList
-=1 332 3435
+=1 332 316
++        ((UNALIGNED CLSID&)(pidlr->idri.clsid));    // PiXP: of one type with the other
+=1 649 3118

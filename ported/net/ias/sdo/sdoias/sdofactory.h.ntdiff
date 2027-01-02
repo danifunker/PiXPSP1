@@ -1,0 +1,9 @@
+#ntdiff nt/net/ias/sdo/sdoias/sdofactory.h
+#sha256 cc3cf01fa6edc31febab9139664d1a3583e65d745e1a5d3b8d65badf542da8e1
+#crlf
+=1 1 130
++#define		DEFINE_SDOFACTORY_ENTRY_1(x,y) { x, CSdoFactoryImpl<y>::MakeSdo, NULL },
++#define		DEFINE_SDOFACTORY_ENTRY_2(x,y) { x, NULL, CSdoFactoryImpl<y>::MakeSdo },
++#define		END_SDOFACTORY_MAP()           { NULL, CSdoFactoryImpl<CSdoComponent>::MakeSdo, NULL } }; 
+=1 134 30
+#noeol

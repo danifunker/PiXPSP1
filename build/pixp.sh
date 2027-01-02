@@ -75,7 +75,7 @@ stage() {
 }
 in_tree() { ( cd "$MIRROR/build" && eval "$1" ); }
 s_sync() { pixp_sync "$PIXP_ARCH"; }
-s_gen() { [ -z "${WPP:-}" ] || in_tree "bash make-xpwpp.sh $WPP"; }
+s_gen() { [ -z "${WPP:-}" ] || in_tree "PIXP_ARCH=$PIXP_ARCH bash make-xpwpp.sh $WPP"; }
 s_components() { bash "$PIXP_REPO/build/build-xp.sh" components; }
 s_wine() { bash "$PIXP_REPO/build/build-xp.sh" wine; }
 # (the card against the last good one; the copies xpcardcmp.pl unpacks go where a card is put together)

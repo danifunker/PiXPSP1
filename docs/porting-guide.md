@@ -159,6 +159,16 @@ Each library has a small `sources` file for the processor in every variant that 
 | `__try` in a function that also has objects with destructors is an error | Allowed without `-EH`; the objects are not destroyed when an exception passes, as with Microsoft's |
 | Wide strings in a source are code page 1252; a `\` followed by a space does not continue a line; `<old.h >` has a space too many | Same patch and test |
 | `and`, `or`, `not` as names (`query.h`) | `-fno-operator-names` in `wrap.sh` |
+| Names and statements only the old compiler took: a base's private `typedef` in `friend`, `list<T>::iterator i;` and `T::Type(x)` without `typename`, `const count` as a parameter, `(D::Method)` for a pointer, `= 0L` for a pure function, a specialization without `template<>` or after the use, a static member of a base defined through the class | In the compiler, `llvm-msvc-old-cxx.patch`; `namespace round2` of `tools/rv64/lvcast/test.cpp` has each form |
+| C with two declarations that do not agree: `f();` and then `f(BOOLEAN b) {}`, two integers of one size, a pointer for an integer | In the compiler, `tools/rv64/lvcast/old.c`. A different number of parameters stays an error: it is a real fault (`iphlpapi/dll/str2add[aw].c`). |
+| `f(1UL, 1)` with an `int` and a `DWORD` form: Microsoft's compiler prefers the change that keeps the sign and size alone | In the compiler (`SemaOverload.cpp`); standard C++ calls it ambiguous |
+| `auto_ptr<T> p = new T` uses a copy constructor that does not compile | Microsoft's compiler never looks at it, and neither does ours |
+| Which form does Microsoft's compiler take? | Ask XP's own, 13.00.9176, which runs under Wine on the host. Measured answers replaced several guesses. |
+| `int m[0];` at the end of a structure, with values: clang drops them in C with only a warning | An error in `wrap.sh`. Write `m[]` (`ratpak.h`). |
+| A string among the values of a `WORD` table goes into the table with Microsoft's compiler | A structure instead (`shell/shdocvw/htmlstr.h`) |
+| A structure with functions that name the structure, where the name comes only after the `}` | Name it at the beginning (`net/unimodem/src/tsp/cdev.h`) |
+| `"..\..\resolver\idl\resrpc.h"` is not found: clang leaves out include directories that do not exist, and Windows takes `missing\..` out of a name | `make-xplib.sh` makes the processor's directory of a component; `winpath.c` does the rest |
+| `WPP_EVAL(WPP_) ## ...` of the trace headers pastes `)` | `make-xpwpp.sh` rewrites that line of each `.tmh` |
 | A constant shift by 32 or more of a 32-bit value: Microsoft's compiler makes it 0, silently | The places found are in `ARCH-CASES.md`, "32-bit values shifted by 32 and more" |
 | `llvm-rc` cannot read the resources of about 75 components | Microsoft's `rc`, in the container, makes them for any processor (`wrap.sh`) |
 | Parallel builds below one directory ran its `makefil0` at the same time and made empty headers (Direct3D's `tmp.wx`) | `make-xplib.sh` locks that step per directory |
@@ -231,6 +241,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-02 | riscv64 | The shared causes of the 647 that failed: of 1469 sources that did not compile, 1297 did when compiled again on their own, and most of the rest waited only for a header the build makes. Three rounds of the compiler (`build/toolchains/clang/*.patch`), about 35 sources, and six producers of headers that no list had: `inetcore/xml/idl` (173 files waited for it), `inetcore/xml/xml/resource`, `printscan/print/spooler/spoolss/idl`, `admin/pchealth/helpctr/rc/bdychannel/im_inc`, `enduser/hlink`, `inetsrv/iis/svcs/infocomm/log/idl`. To find such producers at once: compare the generated headers of two trees instead of waiting for each error. |
 | 2027-01-02 | riscv64 | First pass over all 2696 components: 2049 built, 647 not. The shared causes, in order of size: habits of Microsoft's compiler (see the quirks), about 190 headers no earlier component makes (`build/xp-first.lst` grew from 137 to 180 directories), the resource compiler, trace headers (`WPP` in `build/platforms/<cpu>.conf`). Corrected sources are in `ported/` under `_RISCV64_`. |
 | 2027-01-01 | riscv64 | The unwinder's faults of ARM64 that were here too, and one of this compiler: a collided unwind lost the outer handlers of its frame (see the quirks of clang). `kernel/rtl/riscv64/{exdsptch.c,chandler.c,xcptmisc.s}`, `kernel/ke/riscv64/genriscv64.c`; `tools/rv64/unwind` has cases for all three, each seen to fail before. `main` merged. |
 | 2027-01-01 | arm, arm64 | **A system service on an unreadable stack was STOP 0x1E on both ports**, reproduced by an ordinary user, fixed on `main`: the frame of a trap is named by its trap frame, as on riscv64 (`kernel/rtl/arm64`, `kernel/rtl/arm`). Test: `tools/tests/xuwtest.c`, which a new port should run. |

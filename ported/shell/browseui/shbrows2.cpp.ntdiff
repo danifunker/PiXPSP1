@@ -1,6 +1,8 @@
 #ntdiff nt/shell/browseui/shbrows2.cpp
 #sha256 76b650f8d29eb7c27c5d5a2751e1f057e200113a454eedb03218afb7462da268
 #crlf
-=1 1 9252
+=1 1 6106
++#if !defined(UNIX) && !defined(_M_RISCV64)  // PiXP: a table without a size cannot be given values in a function
+=1 6108 3145
 +    if (&CShellBrowser2::v_InitMembers == &CShellBrowser2::v_InitMembers) 
 =1 9254 3084

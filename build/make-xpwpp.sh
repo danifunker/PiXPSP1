@@ -33,4 +33,6 @@ for c; do
     a=$(S="$s" perl -pe 's/\$\(SOURCES\)/$ENV{S}/' <<< "$a")
     mkdir -p $d
     (cd $NT/$c && wine $NT/tools/x86/tracewpp.exe "-cfgdir:$(winepath -w $NT/tools/wppconfig/rev1)" "-odir:$(winepath -w $d)" $a) | sed "s|^|   $c: |"
+    # (WPP_EVAL(WPP_) ## WPP_EVAL(Id) ... pastes ")" and a name, which only Microsoft's preprocessor does)
+    [ "${PIXP_ARCH:-}" != riscv64 ] || perl -pi -e 's/^#define WPP_\(Id\) WPP_EVAL.*?(\r?)$/#define WPP_PASTE5_(a, b, c, d, e) a ## b ## c ## d ## e$1\n#define WPP_PASTE5(a, b, c, d, e) WPP_PASTE5_(a, b, c, d, e)$1\n#define WPP_(Id) WPP_PASTE5(WPP_, Id, _, WPP_THIS_FILE, __LINE__)$1/' $d/*.tmh
 done

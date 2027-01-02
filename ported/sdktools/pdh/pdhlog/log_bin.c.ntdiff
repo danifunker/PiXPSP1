@@ -1,0 +1,10 @@
+#ntdiff nt/sdktools/pdh/pdhlog/log_bin.c
+#sha256 efe199bb764ce320dfc78be5f4d71e53ecbf9569e350ad1851908099e6d44530
+#crlf
+=1 1 1542
++#if defined(_M_RISCV64)     // PiXP: a DWORD shifted by 32
++                (LONGLONG)(dwLowPos + ((ULONGLONG)dwHighPos << 32));
++#else
+=1 1543 1
++#endif
+=1 1544 2291

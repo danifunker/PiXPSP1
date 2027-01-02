@@ -1,0 +1,6 @@
+#ntdiff nt/admin/display/proppage/shell/notify.cxx
+#sha256 7b97a9d1873c535978fab979b7b13b42430d03b4719df8a7b48e915200e90fd3
+#crlf
+=1 1 436
++    CStr cstrTitle((PTSTR)ptzTitle);
+=1 438 1516

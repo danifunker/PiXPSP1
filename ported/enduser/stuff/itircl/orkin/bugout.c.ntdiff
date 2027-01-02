@@ -1,0 +1,10 @@
+#ntdiff nt/enduser/stuff/itircl/orkin/bugout.c
+#sha256 f20031b1c91f4dbeaf2ae954c71fe52388cf10c3268e8c8db6d777d6626b6e91
+#crlf
+=1 1 238
++void FAR EXPORT_API _cdecl _DPF3(LPSTR szFormat, // PiXP: not both forms at once
+=1 228 4
++void FAR EXPORT_API _cdecl _DPF4(LPSTR szFormat, // debug output format string
+=1 228 5
++
++#endif // DEBUG

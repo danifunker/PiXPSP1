@@ -1,0 +1,8 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/text/imager/span.cpp
+#sha256 d1b68f4d3ce5699f909edee27de1bafbf62b52b543b312e512de8b03cefc1a54
+#crlf
+=1 1 42
++#if !defined(_M_RISCV64)    // PiXP: an INT has 32 bits
+=1 43 1
++#endif
+=1 44 742

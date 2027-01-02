@@ -1,10 +1,18 @@
 #ntdiff nt/admin/activec/inc/autoptr.h
 #sha256 62c0f8c41fdd2fcbae9dc560bf777e7de3f863c2580b95822fd4cb9881805c98
 #crlf
-=1 1 44
+=1 1 42
++public:     // PiXP: the friends below name it
+=1 43 1
++private:
++
 +    DECLARE_NOT_COPIABLE   (CAutoResourceManagementBase)   // PiXP: not through ThisClass, a constructor to Microsoft's compiler only
 +    DECLARE_NOT_ASSIGNABLE (CAutoResourceManagementBase)
-=1 47 99
+=1 47 97
++public:     // PiXP: as above
+=1 144 1
++private:
++
 +    DECLARE_NOT_COPIABLE   (CAutoPtrBase)
 +    DECLARE_NOT_ASSIGNABLE (CAutoPtrBase)
 =1 148 238

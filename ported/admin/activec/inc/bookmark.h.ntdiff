@@ -1,0 +1,6 @@
+#ntdiff nt/admin/activec/inc/bookmark.h
+#sha256 c1996cbe94e0fc6a5181efa09c94d5a0bd4fcd5a480759761d5a42abb4b3537a
+#crlf
+=1 1 72
++public:     // PiXP: nodepath.cpp names it
+=1 73 55

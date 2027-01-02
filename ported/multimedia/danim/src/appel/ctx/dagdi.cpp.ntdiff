@@ -1,0 +1,6 @@
+#ntdiff nt/multimedia/danim/src/appel/ctx/dagdi.cpp
+#sha256 82a733bd626db2732396c6938f168728210c4564b9836a709b4d6ad2ea86e568
+#crlf
+=1 1 167
++                      (setSurf.p != _previouslySetDXSurface.p)) {
+=1 169 1455

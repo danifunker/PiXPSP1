@@ -1,0 +1,12 @@
+#ntdiff nt/ds/adsi/router/acledit.cxx
+#sha256 c0a01ba864dff200f5135ab7b2508e0e787cfc19b2ccf9e19c02c74589ec592d
+#crlf
+=1 1 279
++    if (!LongAligned((ULONG_PTR)Acl->AclSize)) {
+=1 281 40
++            if (!LongAligned((ULONG_PTR)Ace->AceSize)) {
+=1 322 47
++            if (!LongAligned((ULONG_PTR)Ace->AceSize)) {
+=1 370 72
++            if (!LongAligned((ULONG_PTR)Ace->AceSize)) {
+=1 443 1575

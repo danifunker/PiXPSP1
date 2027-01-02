@@ -1,0 +1,11 @@
+#ntdiff nt/shell/shdocvw/htmlstr.h
+#sha256 402455aa1c79e53c92e7f89a7c195b8e045653967acc18f877dbed97996053d3
+#crlf
+=1 1 14
++#if defined(_M_RISCV64)     // PiXP: a string in the middle of a table, to Microsoft's compiler alone
+=1 16 2
++    extern "C" const struct { DWORD cb; WCHAR sz[sizeof(L##strdata) / sizeof(WCHAR)]; } DATA_##name = {(count * sizeof(OLECHAR)), L##strdata}; \
++    extern "C" BSTR name = (BSTR) DATA_##name.sz;
++
++#elif !defined(UNIX)
+=1 16 91

@@ -1,0 +1,7 @@
+#ntdiff nt/shell/osshell/accesory/mspaint/tracker.cpp
+#sha256 94ce8bc21d2352d2463f96016343251d7400ed3361e3569b958ea4f3f0743ee6
+#crlf
+=1 1 266
++        CBitmap* pOldBitmap = tempDC.SelectObject( (CBitmap*)( i? &g_bmapDragHandle2
++                                                    : &g_bmapDragHandle ) );
+=1 269 89

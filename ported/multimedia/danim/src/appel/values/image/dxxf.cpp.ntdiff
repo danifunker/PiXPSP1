@@ -1,0 +1,8 @@
+#ntdiff nt/multimedia/danim/src/appel/values/image/dxxf.cpp
+#sha256 e282d29015e3099cb28ecfcd6a8dab8cb27e94c252d6e7176b1abbcf30568677
+#crlf
+=1 1 187
++            if ((DDSurface *)dds == (DDSurface *)_ddsurface ||     // PiXP: as pointers
+=1 189 7
++                if ((DDSurface *)dds != (DDSurface *)_ddsurface) {
+=1 197 2248

@@ -1,0 +1,14 @@
+#ntdiff nt/sdktools/pdh/pdhlog/log_wmi.c
+#sha256 ba1a991d01202ff6a501bf013fca5304fb891bb6ab5311a08a4453d78bd2cbb8
+#crlf
+=1 1 47
++#if defined(_M_RISCV64)     // PiXP: a DWORD shifted by 32
++#define PIXP_HIGH(dw) ((LONGLONG)(dw) << (sizeof(DWORD) * 8))
++#else
++#define PIXP_HIGH(dw) ((dw) << (sizeof(DWORD) * 8))
++#endif
+=1 48 3981
++                        SizeSum += PIXP_HIGH(dwFileSizeHigh);
+=1 4030 52
++                        SizeSum = SizeSum + PIXP_HIGH(dwFileSizeHigh);
+=1 4083 21

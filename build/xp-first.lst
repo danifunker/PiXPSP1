@@ -2,6 +2,7 @@ admin/activec/controls/cic/idl
 admin/activec/types/idl
 admin/darwin/src/idl/unicode
 admin/darwin/src/res/unicode
+admin/pchealth/helpctr/rc/bdychannel/im_inc
 admin/pchealth/pchmars/idl
 admin/pchealth/sr/srrpc/idl
 admin/published/mmc
@@ -92,6 +93,7 @@ ds/security/services/scerpc/idl
 ds/security/services/smartcrd/newssp/inc
 ds/security/services/smartcrd/server/scardsvr
 ds/security/services/w32time/idl
+enduser/hlink
 enduser/published/inc
 enduser/speech/sapi/include
 inetcore/mshtml/imgfilt/imgutil/include
@@ -103,6 +105,8 @@ inetcore/mshtml/types
 inetcore/outlookexpress/inetcomm/build
 inetcore/published/inc
 inetcore/urlmon/idl
+inetcore/xml/idl
+inetcore/xml/xml/resource
 inetsrv/iis/config/src/inc
 inetsrv/iis/iisrearc/iisplus/isapiidl
 inetsrv/iis/inc
@@ -111,6 +115,7 @@ inetsrv/iis/svcs/cmp/aspidl
 inetsrv/iis/svcs/ftp/idl
 inetsrv/iis/svcs/infocomm/dcomadm/interf2
 inetsrv/iis/svcs/infocomm/info/idl
+inetsrv/iis/svcs/infocomm/log/idl
 inetsrv/iis/svcs/staxcore/setup
 inetsrv/iis/svcs/w3/idl
 inetsrv/iis/svcs/wam/idl
@@ -162,6 +167,7 @@ net/tapi/skywalker/h323msp
 net/unimodem/src/sys/modem
 net/upnp/host/idl
 net/upnp/upnp/dll
+printscan/print/spooler/spoolss/idl
 printscan/wia/core/rpc
 printscan/wia/inc
 shell/osshell/control/mmsys_5.1/idl
