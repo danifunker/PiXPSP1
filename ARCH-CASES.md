@@ -727,3 +727,22 @@ found on card 27:
 - `kernel\ke\miscc.c`: ARM64 stores the two lower parts of the system time at once, because it reads them so. riscv64
   reads them as x86 does and keeps the three stores.
 - `kernel\ex\handle.c`: `_assume (0)` was a call of a function that exists nowhere, unseen because the compiler dropped it.
+
+## The unwinder: four faults found on 2027-01-01 (`tools/tests/xuwtest.c` tests them on a new port)
+
+- **The frame of a trap is named by its trap frame, not by the stack pointer after it** (`rtl\arm64\vunwind.c`,
+  `rtl\arm\vunwind.c`). After a system service the unwound stack pointer is the program's, any value. The dispatcher
+  took it for the end of the stack and never called `KiSystemServiceHandler`, so a service with arguments in memory,
+  called on a stack that cannot be read, was STOP 0x1E. Both loops of `exdsptch.c` also end below the stack.
+- **"No progress" needs the same program counter and the same stack pointer** (`rtl\arm64\exdsptch.c`). XP's AMD64 source
+  compares the program counter alone, which is also the same in two frames of a function that called itself: an
+  exception or long jump from the third call ended the program. Server 2003 dropped the test. 32-bit ARM has it only
+  for functions without unwind data.
+- **A TEB in a general register must survive an unwind** (`rtl\arm64\capture.asm`, `RtlpCopyContext`). `RtlUnwindEx` uses two
+  context records in turn; AMD64 has the TEB in GS and copies none. x18 came from the stack after every second unwind.
+  csrss ended that way after a `subst` (basesrv's broadcast thread, in RPC): STOP 0xF4.
+- **The flag of a collided unwind is not set in a search** (`rtl\arm64\exdsptch.c`). It is one of the bits of
+  `EXCEPTION_UNWIND`: the handler of C ran termination handlers during the search, and again in the unwind.
+- The second and fourth were in `rtl\riscv64` too. There the handler of C also keeps its place as a scope index, not as the
+  end address of the scope (`rtl\riscv64\chandler.c`): clang gives nested scopes one range. Code of clang on a port whose
+  handler is XP's has that fault still, when an exception is raised in a termination handler.

@@ -95,6 +95,8 @@
         ld      t1, \Field(t0)
         sd      t1, \Field(a3)
         .endr
+        lw      t1, DcScopeIndex(t0)            // the scopes that are done
+        sw      t1, DcScopeIndex(a3)
         li      a0, ExceptionCollidedUnwind     // collided unwind disposition
         ret
         LEAF_END RtlpUnwindHandler

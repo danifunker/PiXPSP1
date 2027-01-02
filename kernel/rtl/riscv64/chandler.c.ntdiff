@@ -7,9 +7,12 @@
 +//      its own. It takes the establisher frame as its second argument and finds the locals of the function
 +//      from it. The compiler keeps no local that such a handler uses in a register.
 +//
-=1 25 124
+=1 25 77
++        for (Index = DispatcherContext->ScopeIndex; Index < ScopeTable->Count; Index += 1) {
+=1 103 46
 +        TargetPc = DispatcherContext->TargetPc - ImageBase;
-=1 150 10
++        for (Index = DispatcherContext->ScopeIndex; Index < ScopeTable->Count; Index += 1) {
+=1 151 9
 +                // N.B. A target PC at the end of the scope is outside it: the compiler
 +                //      may put the continuation of a return out of a try body
 +                //      there, after the call of the termination handler in line, and
@@ -17,4 +20,16 @@
 +                //      for a leave within the scope).
 =1 162 4
 +                   (TargetPc < ScopeTable->ScopeRecord[Index].EndAddress)) {
-=1 167 39
+=1 167 9
++                    // a termination handler, then record the scope after this
++                    // one as the first of the rest and call the termination
++                    // handler.
++                    //
++                    // N.B. AMD64 records the address of the end of the scope
++                    //      as the new control PC. Scopes within each other
++                    //      have the same end in the tables of this compiler,
++                    //      and an unwind that ran into this one would call no
++                    //      other handler of the frame.
+=1 179 8
++                        DispatcherContext->ScopeIndex = Index + 1;
+=1 189 17

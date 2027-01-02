@@ -83,6 +83,7 @@ C_ASSERT(FIELD_OFFSET(KPCR, Self) < 2048);
     OFF(DcLanguageHandler, DISPATCHER_CONTEXT, LanguageHandler);
     OFF(DcHandlerData, DISPATCHER_CONTEXT, HandlerData);
     OFF(DcHistoryTable, DISPATCHER_CONTEXT, HistoryTable);
+    OFF(DcScopeIndex, DISPATCHER_CONTEXT, ScopeIndex);
 
     OFF(ErExceptionCode, EXCEPTION_RECORD, ExceptionCode);
     OFF(ErExceptionFlags, EXCEPTION_RECORD, ExceptionFlags);

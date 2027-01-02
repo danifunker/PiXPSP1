@@ -250,6 +250,55 @@ __declspec(noinline) ULONG Continued(void)
 }
 
 //
+// Exceptions through a function that called itself (the same control PC in neighbouring frames), and an exception
+// raised while another is being unwound: tools/tests/xuwtest.c has the same cases for a running system.
+//
+
+__declspec(noinline) void Raise(ULONG Code)
+{
+    EXCEPTION_RECORD Record;
+    Record.ExceptionCode = Code; Record.ExceptionFlags = 0; Record.ExceptionRecord = NULL; Record.NumberParameters = 0;
+    RtlRaiseException(&Record);
+}
+
+__declspec(noinline) void Itself(ULONG n)
+{
+    volatile char b[64];
+    b[0] = (char)n;
+    if (n) Itself(n - 1); else Raise(0xdead000a);
+    b[1] = 1;
+}
+
+__declspec(noinline) void ItselfFinally(ULONG n)
+{
+    volatile char b[64];
+    b[0] = (char)n;
+    __try { if (n) ItselfFinally(n - 1); else Raise(0xdead000a); } __finally { Mark('F'); }
+    b[1] = 1;
+}
+
+__declspec(noinline) void Collide(ULONG n)
+{
+    volatile ULONG Local = n * 7;
+    __try {
+        __try {
+            __try { Raise(0xdead000a); } __finally { Mark('1'); Local += 1; Raise(0xdead000b); }
+        } __except (Mark(GetExceptionCode() == 0xdead000a ? 'a' : Local == n * 7 + 1 ? 'b' : '?'), EXCEPTION_CONTINUE_SEARCH) {
+            Mark('!');
+        }
+    } __finally {
+        Mark('2');
+    }
+}
+
+__declspec(noinline) void CollideOuter(ULONG n)
+{
+    volatile ULONG m = n;
+    __try { Collide(n); } __except (GetExceptionCode() == 0xdead000a) { Mark('!'); }
+    m++;
+}
+
+//
 // 3. Interrupts and faults.
 //
 
@@ -518,6 +567,22 @@ __declspec(noinline) static void Test(void)
     OrderCount = 0;
     i = Continued();
     Check(i == 1 && OrderIs("c"), "execution continued after the raise");
+
+    Put("   exceptions out of a function that called itself\n");
+    for (i = 0; i < 6; i++) {
+        OrderCount = 0;
+        __try { Itself(i); } __except (GetExceptionCode() == 0xdead000a) { Mark('O'); }
+        Ok = OrderIs("O");
+        OrderCount = 0;
+        __try { ItselfFinally(i); } __except (GetExceptionCode() == 0xdead000a) { Mark('O'); }
+        Check(Ok && OrderCount == i + 2 && Order[0] == 'F' && Order[i] == 'F' && Order[i + 1] == 'O', "without and with termination handlers");
+    }
+
+    Put("   an exception raised while another is unwound\n");
+    OrderCount = 0;
+    __try { CollideOuter(6); } __except (GetExceptionCode() == 0xdead000b) { Mark('O'); }
+    Order[OrderCount] = 0; Put("        order "); Put(Order); Put("\n");
+    Check(OrderIs("a1b2O"), "each handler once, with the locals of its frame");
 
 #ifdef CXX_TEST
 Interrupts:

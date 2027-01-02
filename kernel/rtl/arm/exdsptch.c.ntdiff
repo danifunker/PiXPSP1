@@ -121,7 +121,14 @@
 +            ContextRecord1.ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
 =1 337 6
 +        ControlPc = CONTROL_PC(&ContextRecord1);
-+    } while (ContextRecord1.Sp < HighLimit);
++
++        //
++        // (Below the lower limit is the stack of user mode, after the frame
++        // of a trap: RtlVirtualUnwind.)
++        //
++
++    } while ((ContextRecord1.Sp < HighLimit) &&
++             (ContextRecord1.Sp >= LowLimit));
 =1 345 8
 +
 =1 354 2
@@ -287,7 +294,17 @@
 +            ContextRecord->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
 =1 337 6
 +        ControlPc = CONTROL_PC(ContextRecord);
-=1 1053 5
++
++        //
++        // The caller of a trap from user mode is no target of an unwind.
++        //
++
++        if ((EstablisherFrame != (ULONG)TargetFrame) &&
++            (ContextRecord->Sp < LowLimit)) {
++
++            RtlRaiseStatus(STATUS_BAD_STACK);
++        }
+=1 1052 6
 +    // pointer, then continue execution at the target address. Otherwise, an
 +    // exit unwind was performed or the target of the unwind did not exist
 +    // and the debugger and subsystem are given a second chance to handle the

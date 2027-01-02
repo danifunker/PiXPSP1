@@ -336,7 +336,8 @@ RtlpExecuteUnwindCodes (
     IN ULONG Skip,
     IN OUT PCONTEXT ContextRecord,
     IN OUT PKNONVOLATILE_CONTEXT_POINTERS ContextPointers OPTIONAL,
-    OUT PBOOLEAN PcFromLr
+    OUT PBOOLEAN PcFromLr,
+    OUT PULONG64 TrapStack
     )
 
 /*++
@@ -364,6 +365,10 @@ Arguments:
     PcFromLr - Supplies a pointer to a variable that is cleared when the
         codes gave the context its program counter (the frame of a trap or
         a context record), and the return address is not in lr.
+
+    TrapStack - Supplies a pointer to a variable that receives the address of
+        the frame of a trap or of a machine frame, if the codes name one, and
+        is not written otherwise.
 
 Return Value:
 
@@ -741,6 +746,7 @@ Return Value:
             //
 
             TrapFrame = (PKTRAP_FRAME)ContextRecord->Sp;
+            *TrapStack = ContextRecord->Sp;
             RtlCopyMemory(&ContextRecord->X0, &TrapFrame->X0, 19 * sizeof(ULONG64));
             ContextRecord->Fp = TrapFrame->Fp;
             ContextRecord->Lr = TrapFrame->Lr;
@@ -761,6 +767,7 @@ Return Value:
             //
 
             Value = ContextRecord->Sp;
+            *TrapStack = Value;
             ContextRecord->Pc = ((PULONG64)Value)[1];
             ContextRecord->Sp = ((PULONG64)Value)[0];
             ContextRecord->ContextFlags &= ~CONTEXT_UNWOUND_TO_CALL;
@@ -1099,7 +1106,9 @@ Arguments:
 
     EstablisherFrame - Supplies a pointer to a variable that receives the
         the establisher frame pointer value: the stack pointer of the
-        function at its entry, which is the stack pointer of its caller.
+        function at its entry, which is the stack pointer of its caller. Of
+        a function that a trap entered it is the address of the trap frame:
+        the stack pointer of the trapped code may be that of user mode.
 
     ContextPointers - Supplies an optional pointer to a context pointers
         record.
@@ -1135,12 +1144,14 @@ Return Value:
     ULONG ScopeStart;
     ULONG Skip;
     BOOLEAN Success;
+    ULONG64 TrapStack;
     ULONG UnwindData;
     PULONG Xdata;
 
     Handler = NULL;
     *HandlerData = NULL;
     PcFromLr = TRUE;
+    TrapStack = 0;
 
     //
     // An entry that links to another stands for a piece of code apart from
@@ -1297,7 +1308,8 @@ Return Value:
                                      Skip,
                                      ContextRecord,
                                      ContextPointers,
-                                     &PcFromLr);
+                                     &PcFromLr,
+                                     &TrapStack);
 
     if (Success == FALSE) {
 
@@ -1316,7 +1328,17 @@ Return Value:
         ContextRecord->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
     }
 
-    *EstablisherFrame = ContextRecord->Sp;
+    //
+    // After a trap the stack pointer is that of the trapped code. In a system
+    // service of user mode that is an address the program chose, which the
+    // dispatcher of exceptions takes for the end of the kernel stack: the
+    // handler of the service dispatcher was never called, and a program that
+    // made a system service call with a stack pointer that cannot be read
+    // stopped the system (KMODE_EXCEPTION_NOT_HANDLED). Such a frame is named
+    // by the address of its trap frame.
+    //
+
+    *EstablisherFrame = (TrapStack != 0) ? TrapStack : ContextRecord->Sp;
     if (HandlerType == UNW_FLAG_NHANDLER) {
         return NULL;
     }
