@@ -1,0 +1,12 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/locale
+#sha256 bda6b12cac9f6ae0036e009d90ca36b8d2293cd219c638dc79be7da2391d341f
+#crlf
+=1 1 63
++// (PiXP: before the instantiations: clang instantiates what is defined by then)
+=1 76 2
+=1 64 12
+=1 78 61
++// (PiXP: before the instantiations: clang instantiates what is defined by then)
+=1 151 2
+=1 139 12
+=1 153 74

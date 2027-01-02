@@ -2,6 +2,6 @@
 #sha256 94a9266dfefbdd35a3603c78d6276b288fd7052cbb57e1d385bb9f0c5b78d68f
 #crlf
 =1 1 639
-+                            #if defined(_IA64_) || defined(_ARM64_)
++                            #if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 +                                      NewOiFlags.HasExtensions ? NDRP_FLOAT_ARG_MASK( &pContext->NdrInfo.pProcDesc->NdrExts )
 =1 642 859

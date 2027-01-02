@@ -6,4 +6,6 @@
 +                MachineType = IMAGE_FILE_MACHINE_ARMNT;
 +#elif defined(_M_ARM64)
 +                MachineType = IMAGE_FILE_MACHINE_ARM64;
++#elif defined(_M_RISCV64)
++                MachineType = IMAGE_FILE_MACHINE_RISCV64;
 =1 2684 1506

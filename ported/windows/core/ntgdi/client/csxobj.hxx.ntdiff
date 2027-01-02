@@ -2,6 +2,6 @@
 #sha256 47049cad9f00268c58803735f788df425ba9528f678459924f9de901e39c5dd8
 #crlf
 =1 1 17
-+#elif defined(_ARM_) || defined(_ARM64_)
++#elif defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 15 1
 =1 18 87

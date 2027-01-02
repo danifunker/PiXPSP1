@@ -2,5 +2,5 @@
 #sha256 d3cafc341b77dadd9b16bcd7335cdeef66152f14a7cceed56240ae8f4ed34d7a
 #crlf
 =1 1 49
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_) || defined(BUILD_WOW6432)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_)) || defined(BUILD_WOW6432)
 =1 51 195

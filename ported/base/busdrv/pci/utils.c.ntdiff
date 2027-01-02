@@ -1,7 +1,7 @@
 #ntdiff nt/base/busdrv/pci/utils.c
 #sha256 6fa0a0a85d139b9e4ad83910769e5914f41a14d4c467c8892b064e3b4df3597c
 =1 1 3360
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +    //
 +    // PiXP: a USB 3 host controller (xHCI) is left as it is. XP has no

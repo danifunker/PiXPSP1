@@ -7,4 +7,7 @@
 =1 469 1
 +#elif defined(_M_ARM64)
 +    DumpHeader.MachineImageType = IMAGE_FILE_MACHINE_ARM64;
+=1 472 1
++#elif defined(_M_RISCV64)
++    DumpHeader.MachineImageType = IMAGE_FILE_MACHINE_RISCV64;
 =1 481 30

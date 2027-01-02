@@ -11,7 +11,7 @@ TARGETNAME=mfc42u
 TARGETPATH=obj
 TARGETTYPE=DYNLINK
 
-!if $(ARM64)
+!if $(ARM64) || $(RISCV64)
 # (the names of a 64-bit compiler: tools\mfcdef64.pl over the list below and the objects)
 DLLDEF=..\arm64\mfc42u.def
 !else
@@ -269,6 +269,7 @@ SOURCES= \
 
 ARM_SOURCES=..\arm\olecall_.asm ..\arm\daouuid.c ..\arm\arminl.cpp
 ARM64_SOURCES=..\arm64\olecall_.asm ..\arm\daouuid.c ..\arm\arminl.cpp
+RISCV64_SOURCES=..\riscv64\olecall_.s ..\arm\daouuid.c ..\arm\arminl.cpp
 
 TARGETLIBS=$(SDK_LIB_PATH)\kernel32.lib \
            $(SDK_LIB_PATH)\gdi32.lib \

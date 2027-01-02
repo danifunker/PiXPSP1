@@ -9,6 +9,14 @@
 +    frame.AddrStack.Mode   = AddrModeFlat;
 +    frame.AddrFrame.Offset = context->Fp;
 +    frame.AddrFrame.Mode   = AddrModeFlat;
++#elif defined(_M_RISCV64)
++    // 
++    dwMachineType          = IMAGE_FILE_MACHINE_RISCV64;
++    frame.AddrPC.Offset    = context->Pc;
++    frame.AddrStack.Offset = context->Sp;
++    frame.AddrStack.Mode   = AddrModeFlat;
++    frame.AddrFrame.Offset = context->Fp;
++    frame.AddrFrame.Mode   = AddrModeFlat;
 +#elif defined(_M_ARM)
 +    // (ARM: the walk of dbghelp takes the frame from the context record)
 +    dwMachineType          = IMAGE_FILE_MACHINE_ARM;

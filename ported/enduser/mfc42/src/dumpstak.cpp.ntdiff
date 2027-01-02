@@ -36,6 +36,15 @@
 =1 309 1
 +			stackFrame.AddrFrame.Offset = threadContext.Fp;
 =1 311 1
++#elif defined(_M_RISCV64)
++			// 
++			dwMachType                  = IMAGE_FILE_MACHINE_RISCV64;
+=1 305 2
++			stackFrame.AddrPC.Offset    = threadContext.Pc;
++			stackFrame.AddrStack.Offset = threadContext.Sp;
+=1 309 1
++			stackFrame.AddrFrame.Offset = threadContext.Fp;
+=1 311 1
 +#elif defined(_M_ARM)
 +			// (ARM, the port: the images are Thumb-2 code)
 +			dwMachType                  = IMAGE_FILE_MACHINE_THUMB;

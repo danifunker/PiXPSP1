@@ -1,3 +1,52 @@
+diff --git a/clang/lib/CodeGen/MicrosoftCXXABI.cpp b/clang/lib/CodeGen/MicrosoftCXXABI.cpp
+index 4d1a83c55..28be3abd7 100644
+--- a/clang/lib/CodeGen/MicrosoftCXXABI.cpp
++++ b/clang/lib/CodeGen/MicrosoftCXXABI.cpp
+@@ -2091,8 +2091,20 @@ llvm::GlobalVariable *MicrosoftCXXABI::getAddrOfVTable(const CXXRecordDecl *RD,
+   bool VTableAliasIsRequred =
+       !VFTableComesFromAnotherTU && getContext().getLangOpts().RTTIData;
+ 
++  // PiXP: the vftable of type_info may have been named by a type descriptor
++  // (getTypeInfoVTable) before the class is defined in this translation unit,
++  // as in the C run-time: the definition takes the place of that declaration.
++  llvm::GlobalVariable *Forward = nullptr;
++  if (VTableAliasIsRequred) {
++    Forward = CGM.getModule().getNamedGlobal(VFTableName);
++    if (Forward && Forward->isDeclaration())
++      Forward->setName("");
++    else
++      Forward = nullptr;
++  }
++
+   if (llvm::GlobalValue *VFTable =
+-          CGM.getModule().getNamedGlobal(VFTableName)) {
++          CGM.getModule().getNamedValue(VFTableName)) {
+     VFTablesMap[ID] = VFTable;
+     VTable = VTableAliasIsRequred
+                  ? cast<llvm::GlobalVariable>(
+@@ -2154,6 +2166,10 @@ llvm::GlobalVariable *MicrosoftCXXABI::getAddrOfVTable(const CXXRecordDecl *RD,
+     // VFTable.
+     VFTable = VTable;
+   }
++  if (Forward) {
++    Forward->replaceAllUsesWith(VFTable);
++    Forward->eraseFromParent();
++  }
+   if (C)
+     VTable->setComdat(C);
+ 
+@@ -3849,9 +3865,9 @@ CGCXXABI *clang::CodeGen::CreateMicrosoftCXXABI(CodeGenModule &CGM) {
+ //   vbtable.  The names of the BaseClassDescriptors have all of their fields
+ //   mangled into them so they can be aggressively deduplicated by the linker.
+ 
+-static llvm::GlobalVariable *getTypeInfoVTable(CodeGenModule &CGM) {
++static llvm::GlobalValue *getTypeInfoVTable(CodeGenModule &CGM) {
+   StringRef MangledName("??_7type_info@@6B@");
+-  if (auto VTable = CGM.getModule().getNamedGlobal(MangledName))
++  if (auto VTable = CGM.getModule().getNamedValue(MangledName))
+     return VTable;
+   return new llvm::GlobalVariable(CGM.getModule(), CGM.Int8PtrTy,
+                                   /*isConstant=*/true,
 diff --git a/clang/lib/Lex/PPMacroExpansion.cpp b/clang/lib/Lex/PPMacroExpansion.cpp
 index c243b5f1c..fce03c3a0 100644
 --- a/clang/lib/Lex/PPMacroExpansion.cpp
@@ -40,10 +89,50 @@ index c0599edb0..032f4efa3 100644
      else
        Diag(DS.getThreadStorageClassSpecLoc(),
 diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
-index 15d4f564b..05bdf8aee 100644
+index 15d4f564b..03a36d3a1 100644
 --- a/clang/lib/Sema/SemaDecl.cpp
 +++ b/clang/lib/Sema/SemaDecl.cpp
-@@ -10820,7 +10820,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
+@@ -3693,15 +3693,27 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
+     return false;
+   if (Old->isImplicit() && Old->getBuiltinID())
+     return false;
++  bool ResultDiffers = false;
+ 
+   const auto *NewType = New->getType()->getAs<FunctionProtoType>();
+   const auto *OldType = Old->getType()->getAs<FunctionProtoType>();
+   if (!NewType || !OldType ||
+       NewType->getNumParams() != OldType->getNumParams() ||
+-      NewType->isVariadic() != OldType->isVariadic() ||
+-      !S.Context.typesAreCompatible(NewType->getReturnType(),
+-                                    OldType->getReturnType()))
++      NewType->isVariadic() != OldType->isVariadic())
+     return false;
++  // PiXP: and pointers to integers of one size as the result: TCHAR *, which is
++  // signed char * in the C run-time, for char * (only a warning to Microsoft's).
++  QualType NewRet = NewType->getReturnType(), OldRet = OldType->getReturnType();
++  if (!S.Context.typesAreCompatible(NewRet, OldRet)) {
++    while (NewRet->isPointerType() && OldRet->isPointerType()) {
++      NewRet = NewRet->getPointeeType();
++      OldRet = OldRet->getPointeeType();
++    }
++    if (!NewRet->isIntegerType() || !OldRet->isIntegerType() ||
++        S.Context.getTypeSize(NewRet) != S.Context.getTypeSize(OldRet))
++      return false;
++    ResultDiffers = true;
++  }
+ 
+   for (unsigned I = 0, E = NewType->getNumParams(); I != E; ++I) {
+     QualType NewParam = NewType->getParamType(I).getUnqualifiedType();
+@@ -3715,7 +3727,7 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
+       return false;
+     MismatchedParams.push_back(I);
+   }
+-  return !MismatchedParams.empty();
++  return ResultDiffers || !MismatchedParams.empty();
+ }
+ 
+ } // end anonymous namespace
+@@ -10820,7 +10832,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
          FunctionTemplate->setObjectOfFriendDecl();
          FunctionTemplate->setAccess(AS_public);
        }
@@ -56,7 +145,7 @@ index 15d4f564b..05bdf8aee 100644
        NewFD->setAccess(AS_public);
      }
  
-@@ -13169,6 +13173,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+@@ -13169,6 +13185,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
    // Treat protoless main() as nullary.
    if (isa<FunctionNoProtoType>(FT)) return;
  
@@ -67,6 +156,42 @@ index 15d4f564b..05bdf8aee 100644
    const FunctionProtoType* FTP = cast<const FunctionProtoType>(FT);
    unsigned nparams = FTP->getNumParams();
    assert(FD->getNumParams() == nparams);
+diff --git a/clang/lib/Sema/SemaExprCXX.cpp b/clang/lib/Sema/SemaExprCXX.cpp
+index 01ec21685..eb135c31b 100644
+--- a/clang/lib/Sema/SemaExprCXX.cpp
++++ b/clang/lib/Sema/SemaExprCXX.cpp
+@@ -6125,6 +6125,16 @@ QualType Sema::CXXCheckConditionalOperands(ExprResult &Cond, ExprResult &LHS,
+     if (LVoid && RVoid)
+       return Context.getCommonSugaredType(LTy, RTy);
+ 
++    // PiXP: Microsoft's compiler drops the value of the other one, as in C: the
++    // assertions of the C run-time are (e) ? 0 : failed().
++    if (getLangOpts().MSVCCompat) {
++      if (LVoid)
++        RHS = ImpCastExprToType(RHS.get(), Context.VoidTy, CK_ToVoid);
++      else
++        LHS = ImpCastExprToType(LHS.get(), Context.VoidTy, CK_ToVoid);
++      return Context.VoidTy;
++    }
++
+     // Neither holds, error.
+     Diag(QuestionLoc, diag::err_conditional_void_nonvoid)
+       << (LVoid ? RTy : LTy) << (LVoid ? 0 : 1)
+diff --git a/clang/lib/Sema/SemaTemplate.cpp b/clang/lib/Sema/SemaTemplate.cpp
+index c79137ab0..c28ddaf98 100644
+--- a/clang/lib/Sema/SemaTemplate.cpp
++++ b/clang/lib/Sema/SemaTemplate.cpp
+@@ -2625,7 +2625,9 @@ bool Sema::CheckTemplateParameterList(TemplateParameterList *NewParams,
+     // argument to be repeated across translation unit. Note that the ODR is
+     // checked elsewhere. But it is still not allowed to repeat template default
+     // argument in the same translation unit.
+-    if (RedundantDefaultArg) {
++    // PiXP: (a warning, C4348, to Microsoft's compiler: the C++ library of Visual
++    // C++ 6 repeats the default argument where it defines the class.)
++    if (RedundantDefaultArg && !getLangOpts().MSVCCompat) {
+       Diag(NewDefaultLoc, diag::err_template_param_default_arg_redefinition);
+       Diag(OldDefaultLoc, diag::note_template_param_prev_default_arg);
+       Invalid = true;
 diff --git a/clang/lib/Sema/SemaType.cpp b/clang/lib/Sema/SemaType.cpp
 index add4abff2..c64ad6704 100644
 --- a/clang/lib/Sema/SemaType.cpp

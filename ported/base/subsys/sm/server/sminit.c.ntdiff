@@ -8,4 +8,7 @@
 +
 +    case PROCESSOR_ARCHITECTURE_ARM64:
 +        ValueData = L"ARM64";
++        break;
++    case PROCESSOR_ARCHITECTURE_RISCV64:
++        ValueData = L"RISCV64";
 =1 1565 5511

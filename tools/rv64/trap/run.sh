@@ -17,6 +17,7 @@ $c -c -o "$T/test.obj" "$H/test.c" && $c -x assembler-with-cpp -c -o "$T/user.ob
 [ -s "$T/esp/EFI/BOOT/BOOTRISCV64.EFI" ] || { grep -v undefined "$T/link.log" | head; exit 1; }
 [ "${1:-}" = build ] && { sed -n 's/.*undefined symbol: //p' "$T/link.log" | sort -u | tr '\n' ' '; echo; exit 0; }
 cp "$FW/edk2-riscv-vars.fd" "$FW/edk2-riscv-code.fd" "$T"
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../../scripts/common.sh"; pixp_slot || exit 1
 timeout 55 qemu-system-riscv64 -M virt -cpu "${RV64_CPU:-rv64,sv48=off,sv57=off,v=off,svade=on,svadu=off}" -m 512 ${RV64_QEMU:-} -drive if=pflash,unit=0,format=raw,readonly=on,file="$T/edk2-riscv-code.fd" -drive if=pflash,unit=1,format=raw,file="$T/edk2-riscv-vars.fd" \
     -drive file=fat:rw:"$T/esp",format=raw,if=none,id=d -device virtio-blk-device,drive=d -serial file:"$T/ser.log" -display none -no-reboot > "$T/qemu.log" 2>&1 &
 Q=$!

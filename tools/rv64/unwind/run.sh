@@ -26,6 +26,7 @@ one() {
     done
     "$B/lld-link" -nologo -machine:riscv64 -subsystem:efi_application -entry:EfiMain -nodefaultlib -map:"$T/test.map" -out:"$T/esp/EFI/BOOT/BOOTRISCV64.EFI" "$T"/*.obj || return 1; } > "$T/build.log" 2>&1
     cp "$FW/edk2-riscv-vars.fd" "$T/vars.fd"; cp "$FW/edk2-riscv-code.fd" "$T/code.fd"
+    . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../../scripts/common.sh"; pixp_slot || return 1
     timeout 45 qemu-system-riscv64 -M virt -cpu rv64,sv48=off,sv57=off,v=off -m 512 -drive if=pflash,unit=0,format=raw,readonly=on,file="$T/code.fd" -drive if=pflash,unit=1,format=raw,file="$T/vars.fd" \
         -drive file=fat:rw:"$T/esp",format=raw,if=none,id=d -device virtio-blk-device,drive=d -serial file:"$T/ser.log" -display none -no-reboot > "$T/qemu.log" 2>&1 &
     Q=$!

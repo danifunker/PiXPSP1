@@ -1,0 +1,10 @@
+#ntdiff nt/base/crts/crtw32/stdcpp64/xlocale.cpp
+#sha256 e0c771c62c3c9ade7133d127120f27a125c96775a2851e4e1cf15ac09efb2591
+#crlf
+=1 1 27
++// (clang: such a line without a value only declares a specialization, and after the facet is used it is an error;
++// the definition of the class template makes the object)
++#ifndef __clang__
+=1 28 8
++#endif
+=1 36 21

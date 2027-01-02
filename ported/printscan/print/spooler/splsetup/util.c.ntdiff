@@ -5,6 +5,9 @@
 +    { TEXT("Windows Alpha_AXP64") },
 +    { TEXT("Windows ARM") },
 +    { TEXT("Windows ARM64") }
++#if defined(_M_RISCV64)
++  ,     { TEXT("Windows RISCV64") }
++#endif
 =1 72 14
 +    { TEXT("axp64") },
 +    { TEXT("arm") },
@@ -13,9 +16,14 @@
 +   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ALPHA64 },
 +   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ARM },
 +   { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_ARM64 }
++#if defined(_M_RISCV64)
++  ,    { VER_PLATFORM_WIN32_NT, PROCESSOR_ARCHITECTURE_RISCV64 }
++#endif
 =1 98 17
 +#elif   defined(_ARM_)
 +        PlatformARM;
 +#elif   defined(_ARM64_)
 +        PlatformARM64;
++#elif   defined(_RISCV64_)
++        PlatformRISCV64;
 =1 115 4828

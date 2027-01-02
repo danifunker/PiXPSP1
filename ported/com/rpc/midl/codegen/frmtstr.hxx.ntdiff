@@ -2,5 +2,5 @@
 #sha256 167b6644ed5faf902e4a40967a2c574175a2b58b61d2f414c04a951e1a60f163
 #crlf
 =1 1 37
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)     // winnt
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)     // winnt
 =1 39 797

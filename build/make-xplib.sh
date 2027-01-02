@@ -136,7 +136,7 @@ if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkd
     case $COMP in base/ntos/*) k_scr="$k_scr volatile-ms" ;; esac
     # (a platform whose compiler is clang: the wrappers that give it its options, those of the platform file, and
     # which clang it is. They are few and every one of them is about the code that comes out)
-    [ -z "$_ACLANG" ] || k_scr="$k_scr $(cat "$T"/build/toolchains/clang/* "$_ACLANG/VERSION" <(grep -E '^(PIXP_TRIPLE|PIXP_CPUFLAGS|MACH)=' "$T/build/platforms/$PIXP_ARCH.conf") | md5sum | cut -c1-32)"
+    [ -z "$_ACLANG" ] || k_scr="$k_scr $(cat "$T"/build/toolchains/clang/* "$_ACLANG/VERSION" $(ls "$T/obj/midl/MIDLC.EXE" 2> /dev/null) <(grep -E '^(PIXP_TRIPLE|PIXP_CPUFLAGS|MACH)=' "$T/build/platforms/$PIXP_ARCH.conf") | md5sum | cut -c1-32)"
     # The files of the port the component is made of: its directory, and the plain files of the two above it. A
     # component whose directory is a variant (up, mp, daytona and the like: the sources file there names
     # ..\arm\x.c, ..\x.c) is made of its parent, every depth of it: until 2026-12-30 only the plain files of the

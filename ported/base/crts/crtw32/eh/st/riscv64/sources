@@ -1,0 +1,9 @@
+#
+# The RISC-V 64 sources of this directory of the C run-time, static: the frame handler of the
+# ARM ports (arm\ehstate.cpp, arm\trnsctrl.cpp) and the machine code of RISC-V.
+#
+
+RISCV64_SOURCES=..\frame.cpp \
+              ..\arm\ehstate.cpp \
+              ..\riscv64\handlers.s \
+              ..\arm\trnsctrl.cpp

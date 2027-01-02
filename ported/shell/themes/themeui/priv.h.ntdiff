@@ -2,5 +2,5 @@
 #sha256 0ce4da92469c8eecf1587422be19da4330c173f24c34621f3e5e0841feacfd2f
 #crlf
 =1 1 285
-+#if !defined(_WIN64) || defined(_M_ARM64)     // (the port: ARM64 has visual styles)
++#if !defined(_WIN64) || (defined(_M_ARM64) || defined(_M_RISCV64))     // (the port: ARM64 has visual styles)
 =1 287 50

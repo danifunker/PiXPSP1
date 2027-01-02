@@ -1,0 +1,27 @@
+#
+# The transcendentals in the portable C of the run-time (as AMD64 takes them), the floating point control
+# of RISC-V, and the C of the 32-bit port over it (tran\dll\arm\sources).
+#
+
+RISCV64_SOURCES=..\asincos.c \
+              ..\atan.c \
+              ..\ceil.c \
+              ..\exp.c \
+              ..\fabs.c \
+              ..\floor.c \
+              ..\fmod.c \
+              ..\hypot.c \
+              ..\ldexp.c \
+              ..\log.c \
+              ..\modf.c \
+              ..\pow.c \
+              ..\powhlp.c \
+              ..\sincos.c \
+              ..\sincosh.c \
+              ..\sqrt.c \
+              ..\tan.c \
+              ..\tanh.c \
+              ..\arm\filter.c \
+              ..\riscv64\fpctrl.c \
+              ..\arm\ieee.c \
+              ..\arm\fltmath.c

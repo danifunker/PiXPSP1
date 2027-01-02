@@ -7,3 +7,8 @@ int Extra(int x) { return SUM(x, 1, ) + SUM(x, 2, 3) + NONE(5); }
 
 /* Pointers to signed and unsigned characters subtracted: kernel32 (dllini.c, process.c). */
 long long Distance(unsigned char *a, char *b) { return a - b; }
+long long Distance2(signed char **a, char **b) { return a - b; }
+
+/* A definition with TCHAR (signed char in the C run-time) where the prototype says char (ctime.c, getcwd.c). */
+char *Name(char *s, int n);
+signed char *Name(signed char *s, int n) { return s + n; }

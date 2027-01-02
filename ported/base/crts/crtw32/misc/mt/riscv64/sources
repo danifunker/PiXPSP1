@@ -1,0 +1,8 @@
+#
+# The RISC-V 64 sources of this directory of the C run-time, static and multithread.
+#
+
+RISCV64_SOURCES=..\riscv64\jmpuwind.s \
+              ..\riscv64\longjmp.s  \
+              ..\riscv64\setjmp.s   \
+              ..\riscv64\setjmpex.s

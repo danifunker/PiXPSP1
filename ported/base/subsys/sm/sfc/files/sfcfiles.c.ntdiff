@@ -2,7 +2,7 @@
 #sha256 10a7484cd24c4b636ec749e5f88c768b5e9fcd466e48f14f7ce35d234d60847f
 #crlf
 =1 1 38
-+#elif defined(_ARM64_)
++#elif defined(_ARM64_) || defined(_RISCV64_)    // (RISC-V has no list of its own yet: that of ARM64)
 +// (PiXPSP1, ARM64: the native Agent in msagent64, the x86 one of msagent not protected, as XP's 64-bit lists have it)
 +
 +#include "arm64_per.h"
@@ -23,9 +23,9 @@
 =1 49 3
 +#include "arm_wks.h"
 =1 38 78
-+#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
++#if (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && !defined(_IA64_)
 =1 117 117
-+#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
++#if (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && !defined(_IA64_)
 =1 235 112
-+#if (!defined(_AMD64_) && !defined(_ARM64_)) && !defined(_IA64_)
++#if (!defined(_AMD64_) && (!defined(_ARM64_) && !defined(_RISCV64_))) && !defined(_IA64_)
 =1 348 20

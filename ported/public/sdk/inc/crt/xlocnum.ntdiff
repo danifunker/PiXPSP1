@@ -1,10 +1,4 @@
 #ntdiff nt/public/sdk/inc/crt/xlocnum
 #sha256 1d90c4e9ec3c62a4f3d9cbb4165aec56034f7d30a52694387d8681c4a07cc883
 #crlf
-=1 1 77
-+        locale::id typename numpunct<_E>::id;
-=1 79 366
-+        locale::id typename num_get<_E, _II>::id;
-=1 446 263
-+        locale::id typename num_put<_E, _OI>::id;
-=1 710 29
+=1 1 738

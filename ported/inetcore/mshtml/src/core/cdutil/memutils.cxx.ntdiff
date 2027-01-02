@@ -2,5 +2,5 @@
 #sha256 20c949b1822a33a2149fa832ac82bd93ab558ae3ca585f77f6aef924eafa52b6
 #crlf
 =1 1 54
-+#if !defined(UNIX) && !defined(_MAC) && (!defined(_M_AMD64) && !defined(_M_ARM64)) && !defined(_M_IA64) && !defined(SLOWALLOC)
++#if !defined(UNIX) && !defined(_MAC) && (!defined(_M_AMD64) && (!defined(_M_ARM64) && !defined(_M_RISCV64))) && !defined(_M_IA64) && !defined(SLOWALLOC)
 =1 56 1185

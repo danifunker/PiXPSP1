@@ -1,6 +1,16 @@
 #ntdiff nt/base/crts/crtw32/stdcpp64/wlocale.cpp
 #sha256 3ffdb4fcb86bbc2aa3539554f1f2cea21752bd4b187d36cd49f4c1f22c355238
 #crlf
-=1 1 33
+=1 1 32
++// (clang: such a line without a value only declares a specialization, and after the facet is used it is an error;
++// the definition of the class template makes the object)
++#ifndef __clang__
+=1 33 1
++#endif
 +locale::id codecvt<wchar_t, char, mbstate_t>::id;
-=1 35 38
++// (clang: such a line without a value only declares a specialization, and after the facet is used it is an error;
++// the definition of the class template makes the object)
++#ifndef __clang__
+=1 35 11
++#endif
+=1 46 27

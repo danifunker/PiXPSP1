@@ -4,7 +4,7 @@
 +extern FRAMEINFO *_CreateFrameInfo(FRAMEINFO *, DispatcherContext *, EHADDRESS *, CONTEXT *, __ehstate_t);
 +extern "C" VOID _JumpToContinuation(EHADDRESS, CONTEXT *);
 =1 220 21
-+#elif (defined(_M_ARM) || defined(_M_ARM64))
++#elif (defined(_M_ARM) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 +//
 +// A catch block is a funclet called on the stack of the frame handler that
 +// found it, with the nonvolatile registers of its function, by _CallSettingFrame,
@@ -27,7 +27,14 @@
 =1 212 3
 +#define EH_STATE_FROM_PC	-2			// State of a frame: that of its address
 +
++#if defined(_M_RISCV64)
++// (and the frame of the function, which a funclet of a function that aligns its stack asks for)
++extern "C" PVOID _CallSettingFrame(PVOID, PVOID, PNONVOLATILE_REGISTERS, ULONG, PVOID);
++#define CALL_SETTING_FRAME(pfn, pRN, pRegisters, Code, pEstablisher) _CallSettingFrame(pfn, pRN, pRegisters, Code, pEstablisher)
++#else
 +extern "C" PVOID _CallSettingFrame(PVOID, PVOID, PNONVOLATILE_REGISTERS, ULONG);
++#define CALL_SETTING_FRAME(pfn, pRN, pRegisters, Code, pEstablisher) _CallSettingFrame(pfn, pRN, pRegisters, Code)
++#endif
 +extern "C" PVOID _CallOnContext(PVOID (*)(PVOID), PVOID, CONTEXT *);
 +extern "C" VOID _JumpToContinuation(EHADDRESS, CONTEXT *);
 =1 220 1

@@ -1,8 +1,4 @@
 #ntdiff nt/public/sdk/inc/crt/xloctime
 #sha256 cb7f8ad751b3926e3fa324b61c61ac21831daa448c0fb3adce3be080a50a700e
 #crlf
-=1 1 154
-+	locale::id typename time_get<_E, _II>::id;
-=1 156 77
-+	locale::id typename time_put<_E, _OI>::id;
-=1 234 39
+=1 1 272

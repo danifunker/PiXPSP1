@@ -1,0 +1,16 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/sstream
+#sha256 8aa85d81e083ad457f3caa952cd0438657150f11d2494088cd98460435728f88
+#crlf
+=1 1 199
++	explicit basic_istringstream(openmode _M = ios_base::in)
+=1 201 2
++		openmode _M = ios_base::in)
+=1 204 20
++	explicit basic_ostringstream(openmode _M = ios_base::out)
+=1 225 2
++		openmode _M = ios_base::out)
+=1 228 19
++	explicit basic_stringstream(openmode _W = ios_base::in | ios_base::out)
+=1 248 2
++		openmode _W = ios_base::in | ios_base::out)
+=1 251 50

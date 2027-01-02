@@ -3,7 +3,7 @@
 #crlf
 =1 1 828
 +// On IA64, all homenet technologies are unavailable (PiXP: on ARM64 they are there).
-+#if !defined(_WIN64) || defined(_ARM64_)
++#if !defined(_WIN64) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 831 361
-+#if !defined(_WIN64) || defined(_ARM64_)
++#if !defined(_WIN64) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 1193 195

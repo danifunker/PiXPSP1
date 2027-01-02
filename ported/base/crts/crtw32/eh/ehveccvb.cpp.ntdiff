@@ -2,20 +2,20 @@
 #sha256 d36ca281f71efa74ab7a4e4ceb16c099971ad9e11f7a2530eba33416c7d71627
 =1 1 37
 +// (ARM64: the compiler calls the iterators with the size and the count as size_t)
-+#if defined(_M_ARM64)
++#if (defined(_M_ARM64) || defined(_M_RISCV64))
 +#define EHVEC_SIZE size_t
 +#else
 +#define EHVEC_SIZE unsigned
 +#endif
 =1 37 19
 +	EHVEC_SIZE 	size,				// Size of each element (including padding)
-+#if (defined(_M_ARM) || defined(_M_ARM64))
++#if (defined(_M_ARM) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 +	EHVEC_SIZE 	elements,			// Number of elements in the array
 +#else
 =1 49 1
 +#endif
 =1 58 5
-+#if (defined(_M_ARM) || defined(_M_ARM64))
++#if (defined(_M_ARM) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 +        int count = (int)elements;
 +#endif
 =1 63 22

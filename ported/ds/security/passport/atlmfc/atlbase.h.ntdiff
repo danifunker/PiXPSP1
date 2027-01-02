@@ -30,4 +30,30 @@
 +        {
 +                return this;
 +        }
++};
++#pragma pack(pop)
++#elif defined(_M_RISCV64)
++// RISC-V: pThis in place of the first argument, and a jump to the procedure; both are loaded from behind the code
++#pragma pack(push,8)
+=1 410 2
++        DWORD   m_auipc;        // auipc t0, 0
++        DWORD   m_ld_a0;        // ld a0, 16(t0)        (pThis)
++        DWORD   m_ld_t1;        // ld t1, 24(t0)        (proc)
++        DWORD   m_jr_t1;        // jr t1
++        ULONG64 m_pThis;
++        ULONG64 m_pFunc;
++        void Init(DWORD_PTR proc, void* pThis)
++        {
++                m_auipc = 0x00000297;
++                m_ld_a0 = 0x0102B503;
++                m_ld_t1 = 0x0182B303;
++                m_jr_t1 = 0x00030067;
++                m_pThis = (ULONG64)pThis;
++                m_pFunc = (ULONG64)proc;
+=1 449 1 8
++        }
++        void* GetCodeAddress()
++        {
++                return this;
++        }
 =1 483 10217

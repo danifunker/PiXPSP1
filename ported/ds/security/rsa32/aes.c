@@ -40,7 +40,9 @@ static LONG AesTablesMade = 0;
 // start-up, on two processors at once, could use a table half filled.
 //
 
-#if defined(_M_ARM) || defined(_M_ARM64)
+#if defined(_M_RISCV64)
+#define AesBarrier() __asm__ volatile ("fence rw, rw" : : : "memory")
+#elif defined(_M_ARM) || defined(_M_ARM64)
 void __dmb(unsigned int);
 #pragma intrinsic(__dmb)
 #define AesBarrier() __dmb(0xF)

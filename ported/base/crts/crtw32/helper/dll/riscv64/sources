@@ -1,0 +1,6 @@
+#
+# The RISC-V 64 sources of this directory of the C run-time DLL: none, the processor does
+# the arithmetic of 64-bit integers itself.
+#
+
+RISCV64_SOURCES=

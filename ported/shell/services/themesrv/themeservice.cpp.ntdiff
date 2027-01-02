@@ -3,5 +3,5 @@
 #crlf
 =1 1 88
 +//  (the port: ARM64 has visual styles; XP left them out of its 64-bit builds for IA64)
-+#if defined(_WIN64) && !defined(_M_ARM64)
++#if defined(_WIN64) && (!defined(_M_ARM64) && !defined(_M_RISCV64))
 =1 90 136

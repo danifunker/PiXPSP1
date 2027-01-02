@@ -71,7 +71,10 @@ Order of work. Each row can be built and tested before the next.
 | 16 | HAL | `hal/hal<cpu>/`; cases in `hal/halarm64/{halpci,halpnp}.c`; `build/platforms/<cpu>.conf` | linked; `tools/rv64/hal` passes |
 | 17 | EFI loader | `boot/efi/<cpu>` (page tables, machine, the jump to the kernel); one-line `sources` in `boot/{bldr,lib,tftplib,setup}/<cpu>`; cases in about 28 shared files of `boot`; `build/make-xposloader.sh`, `make-xpsetupldr.sh` | runs in QEMU: loads the kernel and the drivers and starts them |
 | 17a | Text setup: drivers, `ntdll`, `usetup` | `kernel/rtl/<cpu>/trampoln.*`, `ported/base/ntdll/<cpu>` and `<cpu>def.src`, `ported/drivers/video/ms/port/<cpu>`; cases in `ported/base/ntsetup/textmode/kernel`, `ported/base/wmi/ntdll/tracelib.h` | runs to its end in QEMU: partition, NTFS format, copy, registry, restart. `tools/rv64/setup/build.sh` builds all of it, `run.sh` makes the disk and starts it, `where.py` says where the kernel stopped |
-| 18 | `kernel32`, C run-time, RPC, COM | `ported/base/win32/client/<cpu>`, `ported/base/crts/**/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
+| 17b | C and C++ run-time: `libc`, `libcmt`, `msvcrt`, `msvcp60` | `ported/base/crts/crtw32/{eh,misc,startup,dllstuff,string,helper}/<cpu>` and a `sources` for each variant (`dll`, `mt`, `st`, `dlllib`); `langapi/include/ehdata.h`, `h/trnsctrl.h` | builds; `tools/rv64/cxxeh` runs the 31 checks of `ehtest` on it in QEMU: all pass |
+| 17c | The processor in shared sources of user mode: conditions, processor names, thunks that are written as machine code, memory barriers | about 400 files: `tools/archcase.py`, then `tools/archgap.sh`. Thunks: `public/sdk/inc/{atl21,atl30}`, `ds/security/passport/atlmfc`, `dshow/filters/image2/ap/thunkproc.h`. Barriers: `rsa32/aes.c`, `iis/inc/readmost.hxx`. | conditions done; directories of machine code open in `callframe`, `ndr20`, `cdutil`, `spud`, `mfc42`, `syssetup` |
+| 17d | MIDL: a stub names its processor | `build/make-xpmidl.sh`; a clang platform gets its own in `obj/midl` | built |
+| 18 | `kernel32`, RPC, COM | `ported/base/win32/client/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
 | 19 | `win32k` and GDI | `ported/windows/core/**/<cpu>` | |
 | 20 | Setup: file lists and driver INFs | `build/make-xptxtsetup.sh`, `drivers/inf/<cpu>` | |
 | 21 | Tools that know machine numbers | `tools/pe2img.c`, `tools/apps64/pever.pl`, `scripts/wine/peinfo.py` | |
@@ -89,11 +92,11 @@ Each library has a small `sources` file for the processor in every variant that 
 | Tool | For |
 |---|---|
 | `tools/archgap.sh NEW` | What is still missing |
-| `tools/archcase.py NEW FILE...` | Adds NEW to the conditions that name ARM64 among others and prints what each leads to. Lines marked `HAND` name ARM64 alone and are left to you. Changes files only with `--write`. |
+| `tools/archcase.py NEW FILE...` | Adds NEW to the conditions that name ARM64 among others and prints what each leads to. Lines marked `HAND` name ARM64 alone and are left to you; `--alone` takes those too, `--twin` copies an ARM64 file for NEW. Changes files only with `--write`. |
 | `scripts/build/lib.sh NEW COMPONENT` | Builds one library, 10 to 60 seconds |
 | `tools/armsame.py` | Shows what the two ARM compilers see differently in every changed file. Seconds, no build. |
 | `tools/objcmp.py OLD.lib NEW.lib` | Is it the same machine code? For showing that another platform did not change. |
-| `tools/rv64/lvcast`, `rtl`, `unwind`, `paging`, `trap` | Tests of the compiler, the assembler routines, the unwinder, the page tables and the trap handling |
+| `tools/rv64/lvcast`, `rtl`, `unwind`, `paging`, `trap`, `cxxeh` | Tests of the compiler, the assembler routines, the unwinder, the page tables, the trap handling and C++ exceptions |
 
 ## Rules that save time
 
@@ -138,6 +141,14 @@ Each library has a small `sources` file for the processor in every variant that 
 | A variable without a value is given to a function that does not look at it (the AVL tables of RTL on an empty tree). Clang takes the path for impossible and removes the test that leads to it | `-Xclang -no-enable-noundef-analysis` in `wrap.sh` |
 | `-merge:INITDATA=INIT`: Microsoft's linker makes the section writable, lld leaves it code, and the first write is stop BE | `wrap.sh` keeps INITDATA a section of its own, writable and discardable |
 | `abs` used without a declaration | Declared in `after.h` |
+| The C++ exception tables are of version 4, which the run-time of the tree cannot read | `-fno-ms-cxx-eh4` in `wrap.sh`. For riscv64 it works only with `llvm-riscv-cxx-eh3.patch`. |
+| `throw` or `try` in a source compiled without `-GX` is an error, to Microsoft's compiler a warning | `wrap.sh` compiles such a source again with `-EHsc` |
+| A definition says `signed char *` (the run-time's `_TSCHAR`) where the prototype says `char *`; a default template argument is said twice | `llvm-msvc-old-cxx.patch` |
+| `atexit` used without a declaration in C++ | Declared in `after.h` |
+| In a class template, a name of the base class that is also a function outside (`unitbuf`, `hex`, `in`) means the one outside | `ios_base::` before it: `stdhpp64`, `public/sdk/inc/crt` |
+| `template<> locale::id X<char>::id;` only declares | Left out for clang: the definition in the class template serves, and must stand before the explicit instantiation |
+| `lld` drops an import whose `__imp_` pointer the image defines itself | Do not define it (`stdcpp64/crtstate.cpp`) |
+| Microsoft's `lib` takes `*.obj` that matches nothing | `wrap.sh` drops it |
 | Sources use `\` and any case in file names | `winpath.so`, loaded into the compiler |
 | `warning.h` makes C4312 an error, which here also hits 8- and 16-bit values | `after.h`, included after it |
 | A definition that differs from its declaration is an error | Correct the source |
@@ -160,6 +171,11 @@ Each library has a small `sources` file for the processor in every variant that 
 | Clang makes every C variable declared without a value a definition of its own; XP's headers declare the same one in many files | `-fcommon` in `build/toolchains/clang/wrap.sh` |
 | Clang does not inline a function into a `__try`; it makes a copy, which collides with an exported function of the same name | `static` on the inline one (`KeGetCurrentIrql` in `riscv64.h`) |
 | The jump buffer is known in three places | `setjmp.h`, `misc/riscv64/jmpbuf.h` and `RTL_JUMP_BUFFER` in `rtl/riscv64/restore.c` must agree |
+| The dispatcher context has no record of the saved registers, as ARM and ARM64 have | The C++ run-time takes them from the context record (`DC_REGISTERS` in `ehdata.h`). In the search phase that is already the caller's, so a catch block runs with the context of the unwind's end (`CatchIt` in `eh/frame.cpp`). |
+| A catch or unwind block needs the frame pointers of its function | `_CallSettingFrame` (`eh/riscv64/handlers.s`) loads `s0` from the context and passes the establisher frame in `a1`, from which a realigned function computes `s1` again |
+| Arguments: `fa0` to `fa7`, and when these are used up floats go on in the integer registers that are left, then to the stack. A `float` in a 64-bit register has its upper half set to ones. | For every routine that builds a call (`ndr20`, `callframe`, MFC's `olecall_.s`) |
+| The result pointer of a member function | `this` is in `a0`, the result pointer in `a1` |
+| A thunk of `auipc t0, 0` and two loads | Its data must be aligned to 8: `pack(push,8)`, not ARM64's 4 |
 | `__fastfail` is not supported by the compiler | An `ebreak` with a marker instruction after it |
 | The accessed and dirty bits are set by software | In the fault handler, as MM does on ARM64 |
 | Flushing one address does not cover changed directories; no flush reaches other processors | [riscv-paging.md](riscv-paging.md), "Translation buffer" |
@@ -199,6 +215,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-01 | riscv64 | Rows 17b to 17d: the C and C++ run-time with its exceptions, tested by `tools/rv64/cxxeh`; RISC-V in the conditions of about 400 shared files; MIDL for riscv64; thunks and barriers. Order of work changed: every component is compiled and the shared causes fixed first, then `kernel32`, `smss` and `csrss`, then `win32k` and what needs it. Setup waits until there is a system to install. |
 | 2027-01-01 | riscv64 | Text setup runs to its end, and the installed system starts from NTFS as far as `smss.exe`, which is not built. Floating point of the run-time: `ported/base/crts/fpw32/tran/riscv64/fpctrl.c`, tested by `tools/rv64/fpctrl`, and cases in `cv.h`, `trans.h`, `ieee.c`. `kernel32` compiles and does not link yet: `ported/base/win32/client/riscv64`, `kernel32.src`, `lcompat.c`, `sxs.c`, the fiber and TEB offsets in `gen<cpu>.c`, `processorarchitecture.h`. The name of the processor is also in `tools/xpsetupgaps.pl` (the section of files to copy) and, as the name of the EFI boot file, in `txtsetup.sif`. Open: the cabinet writer of `setupdd`, `GUID_NULL` and three interface identifiers in `ntdll` (`uuid.lib`). |
 | 2027-01-01 | riscv64 | Text setup starts. What the first starts found, each worth a look on the next processor: **(1)** the system PTE lists count from `MI_PTE_BASE_FOR_LOWEST_KERNEL_ADDRESS`, which must be below all of system space, not KSEG0 (`mi<cpu>.h`); **(2)** `NtCurrentTeb` is used in the kernel too (`ps/create.c`, win32k): where the register of the TEB holds the PCR in kernel mode it must read `KPCR.Teb` (`nx<cpu>.w`), or the locale of the first thread lands in the interrupt table; **(3)** the list of 64-bit machines in `MiVerifyImageHeader` (`mm/creasect.c`); **(4)** the address of QEMU's configuration device in `drivers/efifb/efifb.c`; **(5)** shifts by 32 and more in `mm/allocpag.c`, `ex/sysinfo.c` and `po/hiber.c` (there by `PAGE_SIZE` in place of `PAGE_SHIFT`, a slip of XP, corrected for RISC-V only). `tools/xpdefdeco.pl` writes its jumps for LLVM's assembler too. |
 | 2027-01-01 | riscv64 | Rows 17 and 17a: `boot/efi/riscv64` and cases in the shared loader files; the boot drivers, `ntdll` and `usetup`. Three more habits of Microsoft's compiler in ours. `exp.c`: sector numbers above 32 bits were cut, on ARM64 too. Open: `ntdll` lacks the floating point functions, `setupdd` the cabinet writer, `autochk` and `autofmt` `new[]`. |

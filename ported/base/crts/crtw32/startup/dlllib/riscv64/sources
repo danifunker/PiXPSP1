@@ -1,0 +1,5 @@
+#
+# The RISC-V 64 sources of this directory of the C run-time DLL.
+#
+
+RISCV64_SOURCES=..\riscv64\chkstk.s

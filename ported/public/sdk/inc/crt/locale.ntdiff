@@ -1,10 +1,4 @@
 #ntdiff nt/public/sdk/inc/crt/locale
 #sha256 dc393c5ef77d68ea5445b40ca237380350c56df0a5a8827f13c695fb0bcdfb9a
 #crlf
-=1 1 71
-+	locale::id typename collate<_E>::id;
-=1 73 69
-+	locale::id typename messages<_E>::id;
-=1 143 14
-+	{size_t _Id = typename _F::id;
-=1 158 59
+=1 1 216

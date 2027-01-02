@@ -41,9 +41,16 @@ cl)
     # -no-enable-noundef-analysis: a variable without a value may be given to a function that does not look at it, as
     # the sources do (the AVL tables of RTL). Clang takes that as proof that the path is never taken and removes the
     # test that leads to it
-    exec $L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
-        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -Xclang -no-enable-noundef-analysis \
-        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow "${f[@]}" ;;
+    # -fno-ms-cxx-eh4: the tables of C++ exceptions of version 3, which the run-time of the tree reads
+    cmd=($L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
+        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -clang:-fno-ms-cxx-eh4 -Xclang -no-enable-noundef-analysis \
+        "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow "${f[@]}")
+    # (throw and try in a source compiled without -GX are a warning to Microsoft's compiler, C4530, and work but for
+    # the destructors; clang refuses them. Such a source is compiled again with the option)
+    case " ${a[*]} " in *" -E"*|*" /E"*|*" -P "*|*" /P "*|*" -GX "*|*" /GX "*) exec "${cmd[@]}" ;; esac
+    e=$(mktemp); "${cmd[@]}" 2> "$e"; r=$?
+    if [ $r != 0 ] && grep -q "with exceptions disabled" "$e"; then rm -f "$e"; exec "${cmd[@]:0:1}" -EHsc "${cmd[@]:1}"; fi
+    cat "$e" >&2; rm -f "$e"; exit $r ;;
 link)
     case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac
     # (-cetcompat says nothing to these processors. It makes a second record in the debug directory, of a type no
@@ -54,7 +61,8 @@ link)
     for x; do case ${x,,} in [-/]machine:*) ;; [-/]merge:initdata=init) a+=(-section:INITDATA,RWD) ;; [-/]debug|[-/]debug:full) a+=("$x" -cetcompat) ;; *) a+=("$x") ;; esac; done
     exec $L/lld-link -machine:$MACH "${a[@]}" ;;
 lib)
-    for x; do case ${x,,} in [-/]machine:*) ;; *) a+=("$x") ;; esac; done
+    # (*.obj of a directory without one, a library made of libraries: nothing to Microsoft's)
+    for x; do case ${x,,} in [-/]machine:*) ;; *\**) [ ! -e "$x" ] || a+=("$x") ;; *) a+=("$x") ;; esac; done
     exec $L/llvm-lib -machine:$MACH "${a[@]}" ;;
 dumpbin)
     # (-symbols alone is asked for: a line each, "... UNDEF|SECTn ... External | NAME", as the scripts read it)

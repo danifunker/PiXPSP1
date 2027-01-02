@@ -239,6 +239,11 @@ Symbol *StackWalker::CreateStackTrace(const CONTEXT *context, HANDLE hThread)
     stackFrame.AddrPC.Offset = ctx.Pc;
     stackFrame.AddrStack.Offset = ctx.Sp;
     stackFrame.AddrFrame.Offset = ctx.Fp;
+#elif defined(_RISCV64_)
+    machine = IMAGE_FILE_MACHINE_RISCV64;
+    stackFrame.AddrPC.Offset = ctx.Pc;
+    stackFrame.AddrStack.Offset = ctx.Sp;
+    stackFrame.AddrFrame.Offset = ctx.Fp;
 #else
 #error the registers the walk starts from
 #endif

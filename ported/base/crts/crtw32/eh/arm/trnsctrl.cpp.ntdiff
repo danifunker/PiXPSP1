@@ -93,7 +93,7 @@
 +// frame is again that of its address.
 =1 99 5
 +    EHADDRESS ImageBase;
-+#if defined(_M_ARM64)
++#if (defined(_M_ARM64) || defined(_M_RISCV64))
 +    PRUNTIME_FUNCTION pFunctionEntry =
 +      RtlLookupFunctionEntry((EHADDRESS)pContinuation, &ImageBase, NULL);
 +#else
@@ -121,7 +121,7 @@
 =1 127 1
 =1 125 1
 =1 128 1
-+    pFrameInfo->pNonVolatileRegisters = pDC->NonVolatileRegisters;
++    pFrameInfo->pNonVolatileRegisters = DC_REGISTERS(pDC);
 +    pFrameInfo->pState = pState;
 +    pFrameInfo->pEntry = pEntry;
 +    pFrameInfo->CatchDepth = CatchDepth;

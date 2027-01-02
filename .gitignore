@@ -1916,3 +1916,7 @@ ported/termsrv/common/inc/tarray.h
 /kernel/po/hiber.c
 /ported/base/fs/utils/ulib/src/newdel.cxx
 /ported/base/win32/client/riscv64/context.c
+/ported/base/crts/crtw32/stdcpp64/xlocale.cpp
+/ported/base/crts/crtw32/stdhpp64/sstream
+/ported/base/crts/crtw32/stdhpp64/xlocmon
+/ported/base/crts/crtw32/stdhpp64/locale

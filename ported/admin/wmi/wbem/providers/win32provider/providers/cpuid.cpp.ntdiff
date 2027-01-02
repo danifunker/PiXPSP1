@@ -29,6 +29,8 @@
 +				strName = strID.GetLength() ? strID :
 +#if defined(_ARM64_)
 +					CHString(L"ARM64 processor");
++#elif defined(_RISCV64_)
++					CHString(L"RISCV64 processor");
 +#else
 +					CHString(L"ARM processor");
 +#endif
@@ -50,7 +52,7 @@
 +
 +			break;
 =1 1186 168
-+#elif defined(_ARM_) || defined(_ARM64_)
++#elif defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +// PiXP: as IA-64 (the cycle counter of ARMv7 is not readable in user mode; the clock rate of a
 +// processor other than x86 is the ~MHz of its registry key, #ifndef _X86_ above)

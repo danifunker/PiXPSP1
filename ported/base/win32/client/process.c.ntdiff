@@ -14,4 +14,7 @@
 +
 +        case IMAGE_FILE_MACHINE_ARM64:
 +            a->ProcessorArchitecture = PROCESSOR_ARCHITECTURE_ARM64;
++            break;
++        case IMAGE_FILE_MACHINE_RISCV64:
++            a->ProcessorArchitecture = PROCESSOR_ARCHITECTURE_RISCV64;
 =1 4009 4883

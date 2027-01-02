@@ -2,7 +2,7 @@
 #sha256 01911f14967529fda5ccf21cd2ce050fba6b34488fe561d0cd42f93a327daf07
 #crlf
 =1 1 188
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +//
 +// ARM: the object a forwarding function calls and its method (arm\forwardarm.asm, which
@@ -25,5 +25,5 @@
 +
 +#endif // _ARM_
 +
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)
++#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 190 23

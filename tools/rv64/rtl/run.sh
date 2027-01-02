@@ -11,6 +11,7 @@ rm -rf "$T"; mkdir -p "$T/esp/EFI/BOOT"
 "$B/clang" --target=riscv64-pc-windows-msvc -march=rv64gc -mabi=lp64d -O2 -fms-extensions -ffreestanding -fno-builtin -fms-volatile -fno-strict-aliasing -w -c -o "$T/test.obj" "$H/test.c" &&
 "$B/lld-link" -nologo -machine:riscv64 -subsystem:efi_application -entry:EfiMain -nodefaultlib -out:"$T/esp/EFI/BOOT/BOOTRISCV64.EFI" "$T/test.obj" "$L" || exit 1
 cp "$FW/edk2-riscv-vars.fd" "$FW/edk2-riscv-code.fd" "$T"
+pixp_slot || exit 1
 timeout 60 qemu-system-riscv64 -M virt -smp 4 -accel tcg,thread=multi -cpu rv64,sv48=off,sv57=off,v=off -m 512 -drive if=pflash,unit=0,format=raw,readonly=on,file="$T/edk2-riscv-code.fd" -drive if=pflash,unit=1,format=raw,file="$T/edk2-riscv-vars.fd" \
     -drive file=fat:rw:"$T/esp",format=raw,if=none,id=d -device virtio-blk-device,drive=d -serial file:"$T/ser.log" -display none -no-reboot > "$T/qemu.log" 2>&1 &
 Q=$!

@@ -2,5 +2,5 @@
 #sha256 6cda68f1403906d47c71fd3466124a4a78e5f3695313d2ae8f269fb5f112258d
 #crlf
 =1 1 880
-+#if defined(_IA64_) || defined(_ARM64_)    
++#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))    
 =1 882 319

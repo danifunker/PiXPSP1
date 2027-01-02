@@ -7,4 +7,7 @@
 +
 +            case PROCESSOR_ARCHITECTURE_ARM64 :
 +                NtArchSuffix = &(pszNtArm64Suffix[1]);
++                break;
++            case PROCESSOR_ARCHITECTURE_RISCV64 :
++                NtArchSuffix = &(pszNtRiscV64Suffix[1]);
 =1 6332 368

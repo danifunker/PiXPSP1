@@ -1,23 +1,23 @@
 #ntdiff nt/base/crts/crtw32/eh/rtti.cpp
 #sha256 6e9c28f3f0e647b7f25619fac595b1c94e9eafd379f4b5a8a6099615bed0caa1
 =1 1 39
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 41 21
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 63 9
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 73 9
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 83 55
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 139 51
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 191 17
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 209 12
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 222 12
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 235 46
 +    //
 +    // (The displacement the compiler puts before a virtual base, vtordisp,
@@ -30,23 +30,23 @@
 =1 281 1
 +        pCompleteObject += *(__int32 *)((char *)inptr - pCompleteLocator->cdOffset);
 =1 283 21
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 305 5
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 311 6
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 318 51
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 370 5
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 376 6
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 383 110
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 370 5
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 500 7
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 508 153
-+#if (defined(_M_IA64) || defined(_M_ARM64))
++#if (defined(_M_IA64) || (defined(_M_ARM64) || defined(_M_RISCV64)))
 =1 662 9

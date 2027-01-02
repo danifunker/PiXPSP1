@@ -2,5 +2,5 @@
 #sha256 e90826e2e2e7136f45844d8b25504624f4cfceaf89344f70fc225be5438bb966
 #crlf
 =1 1 11
-+#if defined(_X86_) || defined(_ARM_) || defined(_ARM64_)   // PiXP: the service is built for ARM too
++#if defined(_X86_) || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))   // PiXP: the service is built for ARM too
 =1 13 82

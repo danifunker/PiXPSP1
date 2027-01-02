@@ -1,0 +1,6 @@
+#ntdiff nt/base/crts/crtw32/stdhpp64/xlocmon
+#sha256 fd732d1225443963efb28dce63d9b00d553903d7345fe936781e6d45e5027cbd
+#crlf
+=1 1 104
++		{const char *_S = _Ifl || (_Sep & ~1) != 0 || (_Pre & ~1) != 0
+=1 106 423

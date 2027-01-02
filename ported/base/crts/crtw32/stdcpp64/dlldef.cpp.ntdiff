@@ -1,7 +1,13 @@
 #ntdiff nt/base/crts/crtw32/stdcpp64/dlldef.cpp
 #sha256 5aa60c8ddec7853fca40962613a65f525d78438386b505c9095e36cc0e51fdd8
 #crlf
-=1 1 393
+=1 1 208
++// (no template in the headers matches these twelve, they are members: nothing comes of them with Microsoft's compiler,
++// msvcp60.def has none, and clang refuses them)
++#ifndef __clang__
+=1 209 24
++#endif
+=1 233 161
 +// (the compiler of today: these members are instantiated, of the definition in <xstring>, with the
 +// classes above; a specialization after that is an error)
 +#if 0

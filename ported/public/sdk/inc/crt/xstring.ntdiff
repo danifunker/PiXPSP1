@@ -13,5 +13,4 @@
 +	typedef typename _A::const_pointer const_iterator;
 =1 29 565
 +	const typename basic_string<_E, _Tr, _A>::size_type
-+		typename basic_string<_E, _Tr, _A>::npos = (size_type)-1;
-=1 596 27
+=1 595 28

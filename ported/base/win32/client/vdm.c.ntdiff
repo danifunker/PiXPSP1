@@ -9,4 +9,6 @@
 +#endif
 =1 277 11
 +        case IMAGE_FILE_MACHINE_ARM64:
+=1 288 2
++        case IMAGE_FILE_MACHINE_RISCV64:
 =1 288 3720

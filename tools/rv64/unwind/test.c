@@ -98,6 +98,10 @@ NTSTATUS ZwRaiseException(IN PEXCEPTION_RECORD ExceptionRecord, IN PCONTEXT Cont
     PutHex("        sp   ", ContextRecord->Sp);
     PutHex("        cause ", Cause);
     PutHex("        faults ", Faults);
+#ifdef CXX_TEST
+    PutHex("        ra - image ", ContextRecord->Ra - (ULONG64)&__ImageBase); PutHex("        a0 - image ", ContextRecord->X[10] - (ULONG64)&__ImageBase); PutHex("        a1 - image ", ContextRecord->X[11] - (ULONG64)&__ImageBase);
+    PutHex("        address ", ExceptionRecord->ExceptionInformation[0]); PutHex("        image ", (ULONG64)&__ImageBase);
+#endif
     Put("RV64UNWIND: FAILED\n");
     for (;;) ;
 }
@@ -412,6 +416,14 @@ void Workload(ULONG n)
     }
 }
 
+#ifdef CXX_TEST
+// The test of C++ exceptions, tools/rv64/cxxeh, in the place of this one: with this trap handler, and a stack of its
+// own depth.
+extern ULONG CxxTest(void);
+void CxxPut(const char *s) { Put(s); }
+void CxxFaultNext(void) { Expect = TRUE; Faults = 0; }
+#endif
+
 __declspec(noinline) static void Interrupted(void)
 {
     ULONG64 OldStvec, OldScratch, OldSie, OldStatus, OldTimer, v;
@@ -422,6 +434,11 @@ __declspec(noinline) static void Interrupted(void)
     __riscv_write_csr(sie, 0);              // (the firmware's console turns interrupts on again)
     __riscv_write_csr(stvec, TrapEntry);
     __riscv_write_csr(sscratch, &TrapStack[sizeof(TrapStack)]);
+
+#ifdef CXX_TEST
+    Failures += CxxTest();
+    goto Done;
+#endif
 
     Put("5. page faults\n");
     Expect = TRUE;
@@ -447,6 +464,9 @@ __declspec(noinline) static void Interrupted(void)
     Check(BadWalks == 0, "every walk reached the caller, with its registers");
     if (BadWalks) { PutHex("        bad walks       ", BadWalks); while (BadKinds != 0) PutHex("        at image offset ", BadPc[--BadKinds] - (ULONG64)&__ImageBase); }
 
+#ifdef CXX_TEST
+Done:
+#endif
     __riscv_write_csr(sie, OldSie); __riscv_write_csr(sscratch, OldScratch); __riscv_write_csr(stvec, OldStvec);
     __riscv_write_csr(sstatus, OldStatus);
 }
@@ -466,6 +486,9 @@ __declspec(noinline) static void Test(void)
     FakeThread.StackBase = (PVOID)(Sp + 0x10000);
 
     InitFunctionTable();
+#ifdef CXX_TEST
+    goto Interrupts;
+#endif
     Put("1. virtual unwind\n");
     r = Floating(3.0, 4.0, 0x123);
     Check(r == 12.0 + 7.0 - 1.0 + 0.6, "floating registers across the calls");
@@ -496,6 +519,9 @@ __declspec(noinline) static void Test(void)
     i = Continued();
     Check(i == 1 && OrderIs("c"), "execution continued after the raise");
 
+#ifdef CXX_TEST
+Interrupts:
+#endif
     Interrupted();
 
     Put(Failures == 0 ? "RV64UNWIND: PASSED\n" : "RV64UNWIND: FAILED\n");

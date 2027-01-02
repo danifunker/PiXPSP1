@@ -8,6 +8,12 @@
 +    frame.AddrStack.Offset = context->Sp;       // Stack Pointer
 +    frame.AddrStack.Mode   = AddrModeFlat;
 +    frame.AddrFrame.Offset = context->Fp;      // Frame Pointer
++#elif defined(_M_RISCV64)
++    dwMachineType          = IMAGE_FILE_MACHINE_RISCV64;
++    frame.AddrPC.Offset    = context->Pc;       // Program Counter
++    frame.AddrStack.Offset = context->Sp;       // Stack Pointer
++    frame.AddrStack.Mode   = AddrModeFlat;
++    frame.AddrFrame.Offset = context->Fp;      // Frame Pointer
 +#elif defined(_M_ARM)
 +    dwMachineType          = IMAGE_FILE_MACHINE_ARMNT;
 +    frame.AddrPC.Offset    = context->Pc;       // Program Counter

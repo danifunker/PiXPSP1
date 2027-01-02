@@ -8,4 +8,16 @@
 =1 209 24
 +	typename _Tr::state_type _State0;
 +	typename _Tr::state_type _State;
-=1 235 160
+=1 235 27
++		ios_base::openmode _M = ios_base::in)
+=1 263 9
++	void open(const char *_S, ios_base::openmode _M = ios_base::in)
+=1 273 32
++		ios_base::openmode _M = ios_base::out | ios_base::trunc)
+=1 306 9
++	void open(const char *_S, ios_base::openmode _M = ios_base::out | ios_base::trunc)
+=1 316 31
++		ios_base::openmode _M = ios_base::in | ios_base::out)
+=1 348 9
++	void open(const char *_S, ios_base::openmode _M = ios_base::in | ios_base::out)
+=1 358 37

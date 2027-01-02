@@ -65,8 +65,11 @@ int * (__cdecl *__imp____unguarded_readlc_active_add_func)(void) = UnguardedRead
 // library beside the import library of that DLL (base\crtsup of the port).
 //
 
+// (RISC-V: the run-time DLL has it, and lld drops an import whose pointer is defined here)
+#if !defined(_M_RISCV64)
 int __cdecl _resetstkoflw(void);
 int (__cdecl *__imp__resetstkoflw)(void) = _resetstkoflw;
+#endif
 
 //
 // The locks of the run-time, by number (mtdll.h: fewer than 64 with the

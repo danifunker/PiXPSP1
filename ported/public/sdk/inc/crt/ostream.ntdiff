@@ -1,7 +1,15 @@
 #ntdiff nt/public/sdk/inc/crt/ostream
 #sha256 27938ba5629f303dbdcc55d6b31294780c8d300ecee2c6cac47e7de73a679816
 #crlf
-=1 1 312
+=1 1 50
++		{if (flags() & ios_base::unitbuf)
+=1 52 26
++			fmtflags _Bfl = flags() & ios_base::basefield;
++			long _Y = (_Bfl == ios_base::oct || _Bfl == ios_base::hex)
+=1 80 25
++			fmtflags _Bfl = flags() & ios_base::basefield;
++			long _Y = (_Bfl == ios_base::oct || _Bfl == ios_base::hex)
+=1 107 206
 +	const typename _Myos::sentry _Ok(_O);
 =1 314 29
 +	const typename _Myos::sentry _Ok(_O);

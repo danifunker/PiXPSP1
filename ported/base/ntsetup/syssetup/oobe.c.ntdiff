@@ -1,7 +1,7 @@
 #ntdiff nt/base/ntsetup/syssetup/oobe.c
 #sha256 c1c10c96d3c4c5166869e7cec644f938d540a40893f8d6217d9ccbed16329fcb
 =1 1 1337
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +    // The port has no product activation (README, Decisions): no licdll.dll
 +    // to roll a grace period back with, and no "Activate Windows" shortcut.

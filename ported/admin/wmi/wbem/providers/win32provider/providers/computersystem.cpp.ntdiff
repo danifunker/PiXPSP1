@@ -2,7 +2,7 @@
 #sha256 2314e277eca3487c77353f5c5ac3e851cd0141a4a038c2c753904c31c6d5952c
 #crlf
 =1 1 37
-+#if defined(_IA64_) || defined(_ARM_) || defined(_ARM64_)	// PiXP: the ARC path of the non-x86 machines, nvram.cpp
++#if defined(_IA64_) || defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))	// PiXP: the ARC path of the non-x86 machines, nvram.cpp
 =1 39 566
 +        // PiXP: the machine of this port, named as Windows on ARM names it. It was "Unknown", and
 +        // the tools that ask (tasklist /m, taskkill) took the machine for one that is not theirs.

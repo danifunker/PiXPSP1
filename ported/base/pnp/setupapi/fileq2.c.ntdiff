@@ -4,11 +4,15 @@
 =1 1 879
 +#elif defined(_ARM64_)
 +            if(!lstrcmpi(LastPathPart,TEXT("arm64"))) {
++#elif defined(_RISCV64_)
++            if(!lstrcmpi(LastPathPart,TEXT("riscv64"))) {
 +#elif defined(_ARM_)
 +            if(!lstrcmpi(LastPathPart,TEXT("arm"))) {
 =1 880 2327
 +#elif defined(_ARM64_)
 +         TEXT("arm64");
++#elif defined(_RISCV64_)
++         TEXT("riscv64");
 +#elif defined(_ARM_)
 +         TEXT("arm");
 =1 3207 15

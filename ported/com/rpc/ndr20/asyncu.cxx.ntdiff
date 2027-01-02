@@ -2,11 +2,11 @@
 #sha256 eacad0325b4edf6d01904d2f91b4247961a04dd20d1141273a0deb2e054a95ad
 #crlf
 =1 1 175
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 177 948
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 +                                  NewOiFlags.HasExtensions ? NDRP_FLOAT_ARG_MASK( pHeaderExts )
 =1 1127 323
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 +                                  NewOiFlags.HasExtensions ? NDRP_FLOAT_ARG_MASK( pHeaderExts )
 =1 1452 800

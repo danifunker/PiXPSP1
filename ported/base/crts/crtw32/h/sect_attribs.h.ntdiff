@@ -11,5 +11,5 @@
 + * ARM64 the same (2026-12-06: shell32.dll used a global object in DllMain that was never
 + * constructed, CMountPoint::_rsMtPtsLocalDL).
 + */
-+#if     defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM) || defined(_ARM_) || defined(_M_ARM64)
++#if     defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM) || defined(_ARM_) || (defined(_M_ARM64) || defined(_M_RISCV64))
 =1 14 31

@@ -4,7 +4,7 @@
 =1 1 145
 +#if defined(_AMD64_) || defined(_ARM_)
 =1 147 8
-+#if defined(_ARM64_)
++#if (defined(_ARM64_) || defined(_RISCV64_))
 +//
 +// ARM64: the methods are machine code (arm64\methods.asm), which comes here with the arguments of the
 +// caller as one list, x0 to x7 and then its stack (interceptor.cpp says why).

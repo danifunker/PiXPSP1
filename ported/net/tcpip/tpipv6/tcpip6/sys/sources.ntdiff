@@ -5,4 +5,5 @@
 +# PiXP: the checksum in C, as the IPv4 driver has it on these ports
 +ARM_SOURCES=arm\xsum.c
 +ARM64_SOURCES=arm\xsum.c
++RISCV64_SOURCES=arm\xsum.c
 =1 55 6

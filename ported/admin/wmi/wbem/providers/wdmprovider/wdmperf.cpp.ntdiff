@@ -2,15 +2,15 @@
 #sha256 5b728b94092e61750df11297552c91157851df676c248cc38b16e55f742a2cbe
 #crlf
 =1 1 21
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 23 258
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 282 22
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 305 72
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 378 20
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 399 65
-+#if (defined(_AMD64_) || defined(_ARM64_)) || defined(_IA64_)
++#if (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))) || defined(_IA64_)
 =1 465 74

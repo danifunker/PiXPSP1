@@ -37,6 +37,8 @@ docker() {
             for d in sdkt tmpt vc6; do [ -d "$_A32/$d" ] && m+=(-v "$_A32/$d":/work/$d); done
             # (and the tools of the build itself, programs made by the 32-bit build: tools/host.sh)
             [ -d "$_A32/RASPI/obj/host" ] && m+=(-v "$(readlink -f "$_A32/RASPI/obj/host")":/work/RASPI/obj/host:ro)
+            # (and the MIDL of its own of a platform its stubs name: XPMIDL_OUT of build/make-xpmidl.sh)
+            [ ! -f "$_AT/obj/midl/MIDLC.EXE" ] || m+=(-v "$_AT/obj/midl/MIDLC.EXE":/work/RASPI/obj/host/MIDLC.EXE:ro)
             m+=(-e PIXP_ARCH=$PIXP_ARCH)
             # (several components one after the other: the patches are applied once, tools/rv64/setup/build.sh)
             [ -z "${PIXP_NTDIFF_SKIP:-}" ] || m+=(-e PIXP_NTDIFF_SKIP="$PIXP_NTDIFF_SKIP")

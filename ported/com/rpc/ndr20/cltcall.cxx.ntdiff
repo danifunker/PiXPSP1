@@ -39,7 +39,7 @@
 =1 873 7
 +#endif // _ARM_
 +
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 861 37
-+#if !defined(_IA64_) && !defined(_ARM64_) && !defined(_ARM_)
++#if !defined(_IA64_) && (!defined(_ARM64_) && !defined(_RISCV64_)) && !defined(_ARM_)
 =1 899 227

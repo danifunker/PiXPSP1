@@ -69,6 +69,8 @@ Abstract:
 
 #if defined(_ARM64_)
 #define PLATFORM_DIRECTORY L"arm64"
+#elif defined(_RISCV64_)
+#define PLATFORM_DIRECTORY L"riscv64"
 #else
 #define PLATFORM_DIRECTORY L"arm"
 #endif

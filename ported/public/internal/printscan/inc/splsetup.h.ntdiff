@@ -4,5 +4,6 @@
 =1 1 39
 +    PlatformAlpha64,
 +    PlatformARM,
-+    PlatformARM64
++    PlatformARM64,
++    PlatformRISCV64
 =1 41 640

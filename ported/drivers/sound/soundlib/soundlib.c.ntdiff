@@ -2,7 +2,7 @@
 #sha256 b42ff5b5c836425fc7d555b5680b9cd0b8cb12be60123ae6cd9ca044bc2ff97b
 #crlf
 =1 1 32
-+#if defined(_ARM64_) && defined(NO_LEGACY_DRIVERS)
++#if (defined(_ARM64_) || defined(_RISCV64_)) && defined(NO_LEGACY_DRIVERS)
 +
 +//
 +// (the port: the 64-bit headers leave the legacy routines of the HAL out; the HAL of ARM64 has

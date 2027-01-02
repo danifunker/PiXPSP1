@@ -6,7 +6,4 @@
 +        typedef typename _A::difference_type difference_type;
 =1 49 542
 +        typename _Tree<_K, _Ty, _Kfn, _Pr, _A>::_Nodeptr
-+                typename _Tree<_K, _Ty, _Kfn, _Pr, _A>::_Nil = 0;
-=1 14 1
-+        size_t typename _Tree<_K, _Ty, _Kfn, _Pr, _A>::_Nilrefs = 0;
-=1 595 61
+=1 592 64

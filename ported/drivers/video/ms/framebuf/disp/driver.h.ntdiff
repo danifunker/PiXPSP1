@@ -2,14 +2,14 @@
 #sha256 0256463f400dd339dad65b22b5e41ac66af65b16df31af043c2c90763848093b
 #crlf
 =1 1 53
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +    PBYTE   pjShadow;                   // PiXP: the bits of the shadow of the screen, in system memory (shadow.c)
 +    HSURF   hsurfShadow;                // the bitmap of GDI over them, which the drawing calls draw in
 +    SURFOBJ *psoShadow;                 // and that bitmap locked
 +    BOOL    bShadowOnScreen;            // the shadow is copied to the frame buffer as it is drawn in
 +#endif
 =1 54 11
-+#if defined(_ARM_) || defined(_ARM64_)
++#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 +
 +//
 +// PiXP: the shadow of the frame buffer (shadow.c).

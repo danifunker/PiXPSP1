@@ -7,4 +7,7 @@
 +
 +            case PROCESSOR_ARCHITECTURE_ARM64 :
 +                PlatformName = pszArm64SrcDiskSuffix;
++                break;
++            case PROCESSOR_ARCHITECTURE_RISCV64 :
++                PlatformName = pszRiscV64SrcDiskSuffix;
 =1 302 160

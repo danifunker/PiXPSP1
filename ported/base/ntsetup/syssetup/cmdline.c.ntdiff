@@ -14,6 +14,12 @@
 +        ProcessorName = L"ARM64";
 +        PlatformName = L"arm64";
 +        PrinterPlatform = L"w32arm64";
++        break;
++    case PROCESSOR_ARCHITECTURE_RISCV64:
++        // RISCV64: the source in its riscv64 directory, the assemblies in riscv64\asms
++        ProcessorName = L"RISCV64";
++        PlatformName = L"riscv64";
++        PrinterPlatform = L"w32riscv64";
 =1 1620 397
 +//
 +// PiXP: the test roots of the port are roots for signed code and for nothing

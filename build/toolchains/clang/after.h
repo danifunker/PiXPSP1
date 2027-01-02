@@ -9,3 +9,7 @@
 extern "C"
 #endif
 int __cdecl abs(int);
+// (atexit: declared by Microsoft's compiler itself, for the destructors of static objects)
+#ifdef __cplusplus
+extern "C" int __cdecl atexit(void (__cdecl *)(void));
+#endif

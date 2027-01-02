@@ -2,11 +2,11 @@
 #sha256 b2121641abad5e26daeda3eecbae7a684b2686653bc4d108ff7b34281b186f82
 #crlf
 =1 1 312
-+#if defined(_IA64_) || defined(_ARM64_)
++#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 314 1092
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
++#if defined(_AMD64_) || defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 1407 2
 +            pContext->FloatDoubleMask = NDRP_FLOAT_ARG_MASK( pExts );
 =1 1410 28
-+#if defined(_AMD64_) || defined(_IA64_) || defined(_ARM64_)
++#if defined(_AMD64_) || defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 1439 36

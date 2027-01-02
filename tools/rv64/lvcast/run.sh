@@ -12,6 +12,6 @@ for o in O0 O2; do
     echo "lvcast $o: $([ $r = 0 ] && echo PASSED || echo "FAILED ($r)")"; [ $r = 0 ] || bad=1
 done
 for n in old.c test.cpp; do
-"$B/clang-cl" --target=riscv64-pc-windows-msvc -march=rv64gc -mabi=lp64d -fms-compatibility-version=13.10 -Wno-everything -c -Fo"$T/old.obj" -- "$H/$n"; r=$?
+"$B/clang-cl" --target=riscv64-pc-windows-msvc -march=rv64gc -mabi=lp64d -fms-compatibility-version=13.10 -Wno-everything -EHs -c -Fo"$T/old.obj" -- "$H/$n"; r=$?
 echo "$n: $([ $r = 0 ] && echo PASSED || echo FAILED)"; [ $r = 0 ] || bad=1; done
 exit $bad

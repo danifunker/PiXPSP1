@@ -3,7 +3,8 @@
 # writes Windows objects and exception tables for them, put where the build takes it from ($PIXP_BUILD/clang-nt).
 #   build/get-clang-nt.sh DIR      DIR: its build directory (bin/clang, lib/clang), made as docs/new-ports-plan.md says
 # Source: https://github.com/sjljeh/llvm-project, the commit below, with the patches of build/toolchains/clang:
-# llvm-missing-includes.patch, llvm-msvc-lvalue-cast.patch and llvm-msvc-old-cxx.patch (tools/rv64/lvcast tests them). Nothing of this project
+# llvm-missing-includes.patch, llvm-msvc-lvalue-cast.patch and llvm-msvc-old-cxx.patch (tools/rv64/lvcast tests them), llvm-riscv-cxx-eh3.patch
+# (tools/rv64/cxxeh). Nothing of this project
 # goes back to it. Also builds winpath.so (build/toolchains/clang) in the build container.
 set -euo pipefail
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../scripts/common.sh"

@@ -36,7 +36,7 @@ Abstract:
 
 #include "driver.h"
 
-#if defined(_ARM_) || defined(_ARM64_)
+#if defined(_ARM_) || (defined(_ARM64_) || defined(_RISCV64_))
 
 #include <string.h>
 

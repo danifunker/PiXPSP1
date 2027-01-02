@@ -1,0 +1,77 @@
+The RISC-V target and version 3 of the C++ exception tables (__CxxFrameHandler3): -fno-ms-cxx-eh4 was without effect
+there, and the state slot the version 3 handler keeps in the frame (UnwindHelp) was not made. The run-time of XP reads
+version 3 (ported/base/crts/crtw32/eh). For commit d1bab072e8453e7d582dcbb491a38d780aa168d0 of sjljeh/llvm-project.
+diff --git a/clang/lib/CodeGenUtils/EHPersonality.cpp b/clang/lib/CodeGenUtils/EHPersonality.cpp
+index 52d54e4ed..e75e9b2b8 100644
+--- a/clang/lib/CodeGenUtils/EHPersonality.cpp
++++ b/clang/lib/CodeGenUtils/EHPersonality.cpp
+@@ -72,8 +72,9 @@ static const EHPersonality &getCPersonality(const TargetInfo &Target,
+     if (T.getArch() == llvm::Triple::x86 && LangOpts.isCompatibleWithMSVC() &&
+         !LangOpts.isCompatibleWithMSVC(LangOptions::MSVC2005))
+       return EHPersonality::MSVC_CxxFrameHandler;
+-    if (T.getArch() == llvm::Triple::riscv64 ||
+-        (T.getArch() == llvm::Triple::x86_64 && CGOpts.MSVCCXXEH4))
++    if ((T.getArch() == llvm::Triple::riscv64 ||
++         T.getArch() == llvm::Triple::x86_64) &&
++        CGOpts.MSVCCXXEH4)
+       return EHPersonality::MSVC_CxxFrameHandler4;
+     return EHPersonality::MSVC_CxxFrameHandler3;
+   }
+diff --git a/clang/lib/Frontend/CompilerInvocation.cpp b/clang/lib/Frontend/CompilerInvocation.cpp
+index 4aece1cac..2f804f2b3 100644
+--- a/clang/lib/Frontend/CompilerInvocation.cpp
++++ b/clang/lib/Frontend/CompilerInvocation.cpp
+@@ -1600,6 +1600,8 @@ static void parsePointerAuthOptions(PointerAuthOptions &Opts,
+ 
+ static bool getDefaultMSVCCXXEH4(const llvm::Triple &T,
+                                  const LangOptions &LangOpts) {
++  if (T.getArch() == llvm::Triple::riscv64 && T.isWindowsMSVCEnvironment())
++    return true;
+   return T.getArch() == llvm::Triple::x86_64 && T.isWindowsMSVCEnvironment() &&
+          (!LangOpts.isCompatibleWithMSVC() ||
+           LangOpts.isCompatibleWithMSVC(LangOptions::MSVC2019_3));
+diff --git a/llvm/lib/Target/RISCV/RISCVFrameLowering.cpp b/llvm/lib/Target/RISCV/RISCVFrameLowering.cpp
+index e25f9ced8..d19ee4df4 100644
+--- a/llvm/lib/Target/RISCV/RISCVFrameLowering.cpp
++++ b/llvm/lib/Target/RISCV/RISCVFrameLowering.cpp
+@@ -3734,9 +3734,38 @@ void RISCVFrameLowering::processFunctionBeforeFrameFinalized(
+   // CFA-relative offsets. Assign each distinct catch object a real slot below
+   // any varargs homing area and pad to 16 bytes so {PrevFp, SavedRa} stays
+   // 16-byte aligned.
+-  if (STI.isTargetWindows() && MF.hasEHFunclets()) {
++  // __CxxFrameHandler3 (-fno-ms-cxx-eh4) also wants a state slot (UnwindHelp)
++  // there, which holds -2 from the entry of the function on.
++  const bool NeedsUnwindHelp =
++      STI.isTargetWindows() && MF.getWinEHFuncInfo() &&
++      needsMSVCXXUnwindHelp(MF);
++  if (STI.isTargetWindows() && (MF.hasEHFunclets() || NeedsUnwindHelp)) {
+     int64_t CurrentOffset = RVFI->getVarArgsSaveSize();
+-    if (layoutWinEHFixedObjects(MF, CurrentOffset, getStackAlign())) {
++    bool HasFixed = layoutWinEHFixedObjects(MF, CurrentOffset, getStackAlign());
++    if (NeedsUnwindHelp) {
++      CurrentOffset = alignTo(CurrentOffset + 8, Align(8));
++      int UnwindHelpFI = MFI.CreateFixedObject(8, -CurrentOffset,
++                                               /*IsImmutable=*/false);
++      MF.getWinEHFuncInfo()->UnwindHelpFrameIdx = UnwindHelpFI;
++      HasFixed = true;
++
++      MachineBasicBlock &Entry = MF.front();
++      MachineBasicBlock::iterator EntryI = Entry.begin();
++      while (EntryI != Entry.end() && EntryI->getFlag(MachineInstr::FrameSetup))
++        ++EntryI;
++      RS->enterBasicBlockEnd(Entry);
++      RS->backward(EntryI);
++      Register StateReg = RS->FindUnusedReg(&RISCV::GPRRegClass);
++      assert(StateReg && "no free register after the frame setup");
++      BuildMI(Entry, EntryI, DebugLoc(), TII->get(RISCV::ADDI), StateReg)
++          .addReg(RISCV::X0)
++          .addImm(-2);
++      BuildMI(Entry, EntryI, DebugLoc(), TII->get(RISCV::SD))
++          .addReg(StateReg, getKillRegState(true))
++          .addFrameIndex(UnwindHelpFI)
++          .addImm(0);
++    }
++    if (HasFixed) {
+       int64_t AlignedOffset = alignTo(CurrentOffset, getStackAlign());
+       if (AlignedOffset > CurrentOffset)
+         MFI.CreateFixedObject(AlignedOffset - CurrentOffset, -AlignedOffset,

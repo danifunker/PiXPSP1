@@ -2,7 +2,7 @@
 #sha256 49139b98f1b2466dbc4c726489a90133c60be3546d802b0b2bfa0494d2e74555
 #crlf
 =1 1 140
-+#if !defined(_WIN64) || defined(_M_ARM64)     // (the port: ARM64 has visual styles)
++#if !defined(_WIN64) || (defined(_M_ARM64) || defined(_M_RISCV64))     // (the port: ARM64 has visual styles)
 =1 142 27
-+#if !defined(_WIN64) || defined(_M_ARM64)     // (the port: ARM64 has visual styles)
++#if !defined(_WIN64) || (defined(_M_ARM64) || defined(_M_RISCV64))     // (the port: ARM64 has visual styles)
 =1 170 749

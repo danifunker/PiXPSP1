@@ -17,12 +17,12 @@ W="$(cd ../.. && pwd)"
 
 docker run --rm -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro \
-    -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
+    -e XPMIDL_OUT="$([ -f "platforms/$PIXP_ARCH.conf" ] && grep -q "^TOOLCHAIN=clang" "platforms/$PIXP_ARCH.conf" && echo midl)" -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
 # (the compiler of the image as the host tools use it, tools/make-tools.sh: its own headers and libraries)
 export WINEDEBUG=-all
 wineserver -p
-M=/work/nt/com/rpc/midl H=/work/RASPI/obj/host T=/tmp/xpmidl
+M=/work/nt/com/rpc/midl H=/work/RASPI/obj/${XPMIDL_OUT:-host} T=/tmp/xpmidl; mkdir -p $H
 HOST="bash /work/RASPI/tools/host.sh"
 rm -rf $T; mkdir -p $T
 # (typeinfo.h, the header of the C++ type information of Microsoft C before the standard <typeinfo>)
@@ -69,9 +69,11 @@ cc() {   # cc DIR SOURCE [DEFINES]
 }
 # (MIDL writes its 64-bit and its 32-bit stubs into one file, each under a test of the machine, and the
 # 64-bit machines it names are IA64 and AMD64: ARM64 beside them, in a copy of the source. Without it an
-# ARM64 build compiles the 32-bit stubs.)
-mkdir -p $T/codegen
-sed "s/defined(_M_IA64) || defined(_M_AMD64)/defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM64)/; s/!defined(_M_IA64) \&\& !defined(_M_AMD64)/!defined(_M_IA64) \&\& !defined(_M_AMD64) \&\& !defined(_M_ARM64)/" $M/codegen/filecls.cxx > $T/codegen/filecls.cxx
+# ARM64 build compiles the 32-bit stubs. A platform of build/toolchains/clang has a MIDL of its own, in obj/midl,
+# which names it too: build/arch.sh puts it over the one the ARM builds share.)
+mkdir -p $T/codegen; MORE1= MORE2=
+[ -z "$XPMIDL_OUT" ] || { MORE1=" || defined(_M_RISCV64)" MORE2=" \&\& !defined(_M_RISCV64)"; }
+sed "s/defined(_M_IA64) || defined(_M_AMD64)/defined(_M_IA64) || defined(_M_AMD64) || defined(_M_ARM64)$MORE1/; s/!defined(_M_IA64) \&\& !defined(_M_AMD64)/!defined(_M_IA64) \&\& !defined(_M_AMD64) \&\& !defined(_M_ARM64)$MORE2/" $M/codegen/filecls.cxx > $T/codegen/filecls.cxx
 grep -c "_M_ARM64" $T/codegen/filecls.cxx | sed "s/^/   filecls.cxx: lines that name ARM64: /"
 for d in common analysis codegen expr support typelib; do
     mkdir -p $T/$d

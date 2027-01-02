@@ -3,4 +3,9 @@
 #crlf
 =1 1 85
 +locale::id ctype<char>::id;
-=1 87 110
++// (clang: such a line without a value only declares a specialization, and after the facet is used it is an error;
++// the definition of the class template makes the object)
++#ifndef __clang__
+=1 87 4
++#endif
+=1 91 106

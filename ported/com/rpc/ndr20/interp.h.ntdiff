@@ -2,7 +2,7 @@
 #sha256 d076760197777128be43fd5c0425c1c1a19d4207447793795fb656e80d1ec0c7
 #crlf
 =1 1 28
-+#if defined(_IA64_) || defined(_AMD64_) || defined(_ARM64_)
++#if defined(_IA64_) || defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 30 69
-+#elif   defined(_AMD64_) || defined(_ARM64_)
++#elif   defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 100 235

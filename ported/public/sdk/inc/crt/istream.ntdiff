@@ -1,15 +1,13 @@
 #ntdiff nt/public/sdk/inc/crt/istream
 #sha256 c228241c109edf8c730b585c5eda913f80c1282c589e0d7d0787e1f276891b65
 #crlf
-=1 1 43
-+					&& _Fac.is(typename _Ctype::space,
-=1 45 433
+=1 1 38
++			if (!_Noskip && flags() & ios_base::skipws)
+=1 40 438
 +	const typename _Myis::sentry _Ok(_I);
 =1 479 4
 +		typename _Myis::int_type _C = _I.rdbuf()->sgetc();
-=1 484 4
-+			else if (_Fac.is(typename _Ctype::space,
-=1 489 13
+=1 484 18
 +	typename _Myis::int_type _C;
 =1 476 1
 +	const typename _Myis::sentry _Ok(_I);
@@ -17,18 +15,12 @@
 +	const typename _Myis::sentry _Ok(_I, true);
 =1 479 3
 +		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
-=1 546 4
-+			else if (!_Fac.is(typename _Ctype::space,
-=1 551 10
+=1 546 15
 +	const typename basic_istream<_E, _Tr>::sentry _Ok(_I, true);
 =1 562 3
 +		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
-=1 546 4
-+			else if (!_Fac.is(typename ctype<_E>::space,
-=1 571 10
+=1 566 15
 +	const typename basic_istream<_E, _Tr>::sentry _Ok(_I, true);
 =1 562 3
 +		for (typename _Tr::int_type _C = _I.rdbuf()->sgetc(); ;
-=1 546 4
-+			else if (_Fac.is(typename ctype<_E>::space,
-=1 591 44
+=1 586 49

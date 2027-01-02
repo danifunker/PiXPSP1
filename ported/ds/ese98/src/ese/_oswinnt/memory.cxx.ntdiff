@@ -2,7 +2,7 @@
 #sha256 cf568b1703e07947e68b6532b1576ada2b86676f3cc6b82fe730f05efbd28a05
 #crlf
 =1 1 587
-+#if defined(_ARM64_)
++#if (defined(_ARM64_) || defined(_RISCV64_))
 +
 +	//  PiXP: the cache is laid out in a fixed number of chunks of the address
 +	//  space each (bf.cxx: OSMemoryPageReserveTotal() / cCacheChunkMax), every

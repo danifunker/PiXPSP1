@@ -2,7 +2,7 @@
 #sha256 6fef0c56badb3a276f7ad7a4b1eca5672b7ba2303529f48d79b9863b4cdd02d3
 #crlf
 =1 1 3939
-+    #elif defined(_IA64_) || (defined(_AMD64_) || defined(_ARM64_))
++    #elif defined(_IA64_) || (defined(_AMD64_) || (defined(_ARM64_) || defined(_RISCV64_)))
 =1 3941 3
 +    #elif defined(_ARM_)
 +                // (ARM has no other machine whose images run on it)
