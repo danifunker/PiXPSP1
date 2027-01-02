@@ -635,7 +635,11 @@ for d in $COMP $(dirname $COMP) $(dirname $(dirname $COMP)); do
   for t in $(NMK_DEPS=1 nmk $d $m0 $t0 $O 2>/dev/null | tr "\\\\" / | tr -s " \t" "\n\n"); do
     case $t in /*|../*) ;; */obj/$A/*) mkdir -p "$V/$d/${t%/obj/$A/*}/obj/$A" ;; esac
   done
-  RUN_ALL=1 run $d $m0 $t0 $O || { fail0 "$d/$m0"; }
+  # (one at a time in a directory: the components below it run it in parallel, and its rules write a file of one name,
+  # the tmp.wx of multimedia\\directx\\dxg\\d3d\\dx7, out of which two of them made empty headers)
+  mkdir -p /work/RASPI/obj/xp/locks; exec 8> /work/RASPI/obj/xp/locks/$(echo $d | tr / _); flock 8
+  RUN_ALL=1 run $d $m0 $t0 $O 8>&- || { fail0 "$d/$m0"; }
+  exec 8>&-
   echo "   pass 0: $d/$m0 ($t0)"
 done
 # (the binary MOF of a driver, by the two rules of makefile.def: a .mof of SOURCES through the C preprocessor

@@ -1,0 +1,10 @@
+#ntdiff nt/net/ndis/uio/sys/ndisuio.h
+#sha256 6928b5c48fabe1a1a37f90363223a330e4df30d1d1496f074827f0cb5d48a87b
+#crlf
+=1 1 157
++#if defined(_RISCV64_)    // RASPI: the top byte of a pointer
++    ULONG_PTR               PartialCancelId;    // for cancelling sends
++#else
+=1 158 1
++#endif
+=1 159 426

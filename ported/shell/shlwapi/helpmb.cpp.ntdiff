@@ -1,0 +1,6 @@
+#ntdiff nt/shell/shlwapi/helpmb.cpp
+#sha256 ff6f87b0f8402fc9f1b03b75b60cdf039ada41d59f4e5edc323b583c1cf6c86f
+#crlf
+=1 1 112
++int    // RASPI: the type it has in the class
+=1 113 123

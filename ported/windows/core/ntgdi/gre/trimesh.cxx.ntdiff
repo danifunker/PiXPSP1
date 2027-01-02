@@ -1,0 +1,13 @@
+#ntdiff nt/windows/core/ntgdi/gre/trimesh.cxx
+#sha256 17ae740d9bd2664c69ab93951dae0081d6dd0d527806267ef6be9c24a0140e56
+#crlf
+=1 1 205
++#if defined(_RISCV64_)    // RASPI: a 32-bit value shifted by 32 and more
++            ptData->TriEdge[yIndex].llRed   = ((LONGLONG)pv2->Red)   << 48;
++            ptData->TriEdge[yIndex].llGreen = ((LONGLONG)pv2->Green) << 48;
++            ptData->TriEdge[yIndex].llBlue  = ((LONGLONG)pv2->Blue)  << 48;
++            ptData->TriEdge[yIndex].llAlpha = ((LONGLONG)pv2->Alpha) << 48;
++#else
+=1 206 4
++#endif
+=1 210 2808

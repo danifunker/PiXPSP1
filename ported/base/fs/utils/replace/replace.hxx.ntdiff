@@ -1,0 +1,6 @@
+#ntdiff nt/base/fs/utils/replace/replace.hxx
+#sha256 e925028896df56f46215b3d2c4ccbb04312e5d98246357916f4acf77c2134317
+#crlf
+=1 1 52
++DECLARE_CLASS( PATH );    // RASPI: was DECLARE_CLSSS, a function to a compiler that takes int for a missing type
+=1 54 236

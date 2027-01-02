@@ -16,3 +16,4 @@ signed char *Name(signed char *s, int n) { return s + n; }
 /* Two enumerations of one name, as msi.h and winbom.h have them: one type, int. */
 typedef enum tagKIND { KindA, KindB } KIND; typedef enum _KIND { KindUndefined, KindStage = 5 } KIND;
 int TwoKinds(void) { KIND k = KindStage; return k + KindB; }
+int listed(hWnd); int listed(int a) { return a; }

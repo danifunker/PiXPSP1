@@ -1,0 +1,10 @@
+#ntdiff nt/sdktools/pdh/pdhlog/log.c
+#sha256 63c39af7bbad93d98c41f06c1c4d2f3c542cdcd0f483956358b2eaa67a9b0c49
+#crlf
+=1 1 2321
++#if defined(_RISCV64_)    // RASPI: a 32-bit value shifted by 32 and more
++                                llFileLength = (LONGLONG)dwFileSizeHigh << 32;
++#else
+=1 2322 1
++#endif
+=1 2323 1338

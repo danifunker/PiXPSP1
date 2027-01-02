@@ -1,0 +1,6 @@
+#ntdiff nt/shell/comctl32/v6/usrctl32.h
+#sha256 81cd163512a2bc8a767448318020d78d9a1c937573f7f1cd76b231e774234cc4
+#crlf
+=1 1 74
++// See windows\core\ntuser\inc\user.h definition of WND struct 
+=1 76 242

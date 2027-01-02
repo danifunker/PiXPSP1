@@ -746,3 +746,17 @@ found on card 27:
 - The second and fourth were in `rtl\riscv64` too. There the handler of C also keeps its place as a scope index, not as the
   end address of the scope (`rtl\riscv64\chandler.c`): clang gives nested scopes one range. Code of clang on a port whose
   handler is XP's has that fault still, when an exception is raised in a termination handler.
+
+## 32-bit values shifted by 32 and more, found with clang (2027-01-02)
+
+Microsoft's compiler makes 0 of a 32-bit value shifted by a constant of 32 or more (measured with the ARM compiler), so what
+these places compute is wrong in XP itself on every processor. Corrected under `_RISCV64_` only; the ARM ports are as they
+were, and nothing here has been seen to fail on them.
+
+- `windows\core\ntgdi\gre\trimesh.cxx`: colours at the edge of a triangle in `GradientFill` (`<< 48`).
+- `sdktools\pdh\pdhlog\log.c`: the upper half of a log file's size. Sizes above 4 GB.
+- `net\ndis\uio\sys\ndisuio.h`: the cancel ID of a send keeps the top byte of a pointer in 32 bits.
+- `admin\wmi\wbem\winmgmt\winmgmt2\wbemdelta.cpp`, `admin\wmi\wbem\providers\framework\thrdlog\provtype.cpp`,
+  `multimedia\dshow\filterus\dexter\black\prop.cpp`: the same slip.
+- `admin\pchealth\client\common\pfcommon\util.cpp`, `AlignTo8Bytes` and its neighbour: cases of a switch that are never met,
+  and the byte order of another machine.

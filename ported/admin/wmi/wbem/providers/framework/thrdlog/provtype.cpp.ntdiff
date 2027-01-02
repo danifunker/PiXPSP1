@@ -1,0 +1,10 @@
+#ntdiff nt/admin/wmi/wbem/providers/framework/thrdlog/provtype.cpp
+#sha256 e5c50453fcb5b1811155e5e0ee45fe264b08c96714971f36f821c2a71d02d40d
+#crlf
+=1 1 2161
++#if defined(_RISCV64_)    // RASPI: the upper half of the number, shifted the wrong way as well
++		DWORDLONG t_Integer = ( ( DWORDLONG ) high << 32 ) + low ;
++#else
+=1 2162 1
++#endif
+=1 2163 4798

@@ -1,0 +1,6 @@
+#ntdiff nt/shell/applets/grpconv/init.c
+#sha256 31906dfea12c97a8bcf5b9063de9be7492262e19813b7e3a3a8c54017ba77850
+#crlf
+=1 1 771
++        *(FARPROC *) &ImmDisableIME = GetProcAddress(hLibImm, "ImmDisableIME");
+=1 773 22

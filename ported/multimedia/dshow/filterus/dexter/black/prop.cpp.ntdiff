@@ -1,0 +1,10 @@
+#ntdiff nt/multimedia/dshow/filterus/dexter/black/prop.cpp
+#sha256 f287805a3348d25684ac598375aed02c5ad4b5e3dc68246026a54be23eb67053
+#crlf
+=1 1 264
++#if defined(_RISCV64_)    // RASPI: alpha is the top byte
++    m_dwRGBA |=(  GetDlgItemInt(m_Dlg, IDC_COLOR_A, NULL, FALSE)  <<24 );
++#else
+=1 265 1
++#endif
+=1 266 65

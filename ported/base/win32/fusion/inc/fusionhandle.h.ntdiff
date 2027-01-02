@@ -1,9 +1,7 @@
 #ntdiff nt/base/win32/fusion/inc/fusionhandle.h
 #sha256 53d5a078df54496f636ae7f60e22838aa16aff236932c085dc98b6946692ae27
 #crlf
-=1 1 738
-+void typename CHandleTemplate<invalidValue, Closer>::operator=(const void* handle)
-=1 740 36
+=1 1 775
 +typename CHandleTemplate<invalidValue, Closer>::operator void*() const
 =1 777 5
 +typename CHandleTemplate<invalidValue, Closer>::operator const void*() const

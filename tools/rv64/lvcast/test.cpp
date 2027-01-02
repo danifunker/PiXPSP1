@@ -46,3 +46,34 @@ class Map { public: void f(int); typedef void (Map::*Entry)(int); static Entry T
 class NoCopy { NoCopy(const NoCopy &); public: NoCopy() {} }; class Key : public NoCopy { void *h; public: Key(void *k) : h(k) { } ~Key(); };
 class Text { public: operator const char *() const; }; class Bstr { char *p; public: Bstr(const char *); Bstr(const Bstr &); ~Bstr(); };
 void conversions(Text t, void *k) { Bstr b = t; Key y = k; Bstr c = "x"; Bstr d = b; }
+
+// The second census. The name of a type after sizeof without parentheses, a cast to a type of two words, NULL for a
+// pointer parameter of a template, an array with its count in the delete, a conditional whose sides convert to each
+// other (the third takes the type of the second), a case beyond the values of an enum, a literal for a void *.
+typedef short Small; int sizes[sizeof Small * 2 == 4 ? 1 : -1]; typedef char CheckOf[sizeof Small == 2 ? 1 : -1];
+struct Id { int a; }; template <class T, const Id *p = 0> class Control { public: const Id *id() { return p; } }; Control<int, 0> control;
+unsigned char cut(int a) { return unsigned char(a * 2) + unsigned long(a); }
+void dropAll(Id *p, int n) { delete[n] p; }
+struct Time { long long t; Time(long long); operator long long() const; }; char which(Time); int which(long long);
+int cond1[sizeof(which(linked ? Time(1) : 2LL)) == 1 ? 1 : -1]; typedef char cond2[sizeof(which(linked ? 2LL : Time(1))) == 4 ? 1 : -1];
+enum Few { One = 1, Two }; int among(Few f) { switch (f) { case (Few)0x40000000: return 1; case One: return 2; } return 0; }
+void *literal(int k) { void *p = "abc"; p = k ? "; " : ","; return p; }
+// An array and a constant without a value, a typedef with an exception specification, a default argument of a friend,
+// an access declaration, a member of an anonymous structure that hides none of the outer one.
+int others[]; static const int nothing; int useThem() { return others[1] + nothing; } typedef int Quiet() throw();
+class Shop { friend int visit(Shop *, int = 3); int m; public: int n; }; class Inner : private Shop { public: Shop::n; }; int inner(Inner *i) { return i->n; }
+struct Event { int kind; union { Id id; struct { Id id; int conn; }; }; }; int connOf(Event *e) { return e->id.a + e->conn; }
+// Objects with destructors in a function with __try: destroyed on the ordinary way out.
+int tries(char *q) { Bstr b(q); __try { Bstr c(q); g(1); } __except (1) { return 1; } return 0; }
+// A wide string in code page 1252, a space behind a backslash at the end of a comment, a file name with a space.
+#include <old.h >
+// E:\ 
+extern unsigned short Dash[]; unsigned short Dash[] = L"–"; typedef char dash1[sizeof Dash == 4 ? 1 : -1]; int spliced() { return Included + L'—'; }
+// The name of a member function for a pointer to it, without & and with overloads (the tear-off tables of MSHTML).
+class CVoid { }; typedef long (CVoid::*Tear)(); class Torn { public: long One(int); long Two(int); long Two(char); static Tear Fns[]; void Set(Tear *t) { *t = (Tear)One; } };
+Tear Torn::Fns[] = { (Tear)(long (CVoid::*)(int))One, (Tear)(long (Torn::*)(char))Two };
+// The address of an object as one of a class derived from its own, in a table with an open end (the .hdl files of
+// MSHTML): a constant. And and, or as names (public\sdk\inc\query.h).
+struct Other { int o; }; struct Row { int r; }; struct Wide : Other, Row { }; struct Rows { int n; Wide *w[]; };
+extern const Row OneRow; const Row OneRow = { 1 }; const Rows AllRows = { 1, { (Wide *)&OneRow, 0 } };
+struct Words { int and; int or; void not(); };

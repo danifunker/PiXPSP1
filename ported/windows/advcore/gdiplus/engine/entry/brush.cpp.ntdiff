@@ -1,0 +1,6 @@
+#ntdiff nt/windows/advcore/gdiplus/engine/entry/brush.cpp
+#sha256 099d3eaa989287db39b3d7719cbdcdf13190c4bb1e241c0bede0ef961bd58b40
+#crlf
+=1 1 1554
++                *const_cast<GpColor**>(&DeviceBrush.ColorsPtr) = (GpColor*) GpRealloc((VOID*)DeviceBrush.ColorsPtr, 
+=1 1556 4294

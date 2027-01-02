@@ -11,7 +11,10 @@ for o in O0 O2; do
     "$T/ld.lld" -static -o "$T/test" "$T/start.o" "$T/test.o" && timeout 10 qemu-riscv64 "$T/test"; r=$?
     echo "lvcast $o: $([ $r = 0 ] && echo PASSED || echo "FAILED ($r)")"; [ $r = 0 ] || bad=1
 done
+"$B/clang++" $F -O2 -ffreestanding -fno-exceptions -fms-compatibility -fms-extensions -w -c -o "$T/vararg.o" "$H/vararg.cpp" &&
+"$T/ld.lld" -static -o "$T/vararg" "$T/start.o" "$T/vararg.o" && timeout 10 qemu-riscv64 "$T/vararg"; r=$?
+echo "vararg.cpp: $([ $r = 0 ] && echo PASSED || echo "FAILED ($r)")"; [ $r = 0 ] || bad=1
 for n in old.c test.cpp; do
-"$B/clang-cl" --target=riscv64-pc-windows-msvc -march=rv64gc -mabi=lp64d -fms-compatibility-version=13.10 -Wno-everything -EHs -c -Fo"$T/old.obj" -- "$H/$n"; r=$?
+"$B/clang-cl" --target=riscv64-pc-windows-msvc -march=rv64gc -mabi=lp64d -fms-compatibility-version=13.10 -Wno-everything -Xclang -fno-operator-names -EHs -Zc:wchar_t- -I"$H" -c -Fo"$T/old.obj" -- "$H/$n"; r=$?
 echo "$n: $([ $r = 0 ] && echo PASSED || echo FAILED)"; [ $r = 0 ] || bad=1; done
 exit $bad

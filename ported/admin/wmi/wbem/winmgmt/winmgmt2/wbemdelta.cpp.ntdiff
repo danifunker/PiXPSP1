@@ -1,0 +1,10 @@
+#ntdiff nt/admin/wmi/wbem/winmgmt/winmgmt2/wbemdelta.cpp
+#sha256 ae80499b6d01122aefa489686796e6ba340194e75b0e6457ee172b8d7039e0c6
+#crlf
+=1 1 114
++#if defined(_RISCV64_)    // RASPI: a 32-bit value shifted by 32 and more
++			nFileSize = (DWORD)( ( (ULONGLONG)dwFileSizeHigh << 32 ) + dwFileSizeLow );
++#else
+=1 115 1
++#endif
+=1 116 1007

@@ -1,0 +1,11 @@
+#ntdiff nt/admin/pchealth/client/common/pfcommon/util.cpp
+#sha256 5918d6ffb58812b78dbbce097045ad7f872dff7e2324b00b9db051654177cfe1
+#crlf
+=1 1 336
++#if defined(_RISCV64_)    // RASPI: the switch below knows none of its cases but 0, and puts the bytes in the order of a big-endian machine
++    CopyMemory(&ul, pb, sizeof(ul));
++    return ul;
++#else
+=1 337 37
++#endif
+=1 374 32

@@ -96,6 +96,7 @@ Each library has a small `sources` file for the processor in every variant that 
 | `scripts/build/lib.sh NEW COMPONENT` | Builds one library, 10 to 60 seconds |
 | `tools/armsame.py` | Shows what the two ARM compilers see differently in every changed file. Seconds, no build. |
 | `tools/objcmp.py OLD.lib NEW.lib` | Is it the same machine code? For showing that another platform did not change. |
+| `tools/rv64/ccfail.sh [BINDIR [PATTERN]]` | With a directory `build-state/ccfail` in the mirror, the build leaves the command of each source that fails there. This compiles them again, with a compiler that need not be installed, and lists those still failing. About a minute for 100. |
 | `tools/rv64/lvcast`, `rtl`, `unwind`, `paging`, `trap`, `cxxeh` | Tests of the compiler, the assembler routines, the unwinder, the page tables, the trap handling and C++ exceptions |
 
 ## Rules that save time
@@ -152,6 +153,15 @@ Each library has a small `sources` file for the processor in every variant that 
 | `lld` drops an import whose `__imp_` pointer the image defines itself | Do not define it (`stdcpp64/crtstate.cpp`) |
 | Microsoft's `lib` takes `*.obj` that matches nothing | `wrap.sh` drops it |
 | XP's C++ uses what only the old compiler took: a `for` variable after its loop, template arguments on a constructor's name, `(p) ? p : ""` as a `char *`, a copy through a private constructor, one variable linked as C and as C++, `void main` | In the compiler, `llvm-msvc-old-cxx.patch`; tested by `tools/rv64/lvcast` |
+| `sizeof TYPE`, `unsigned char(x)`, `delete[n] p`, `const` without a value, `int g[];` as a declaration, `NULL` or an integer for a pointer template argument, an access declaration, `throw()` in a `typedef`, a literal as a `void *`, `c ? a : b` of two classes that convert to each other (Microsoft's takes the type of `a`) | In the compiler, same patch and test |
+| The name of a member function alone stands for a pointer to it, and a pointer to an object cast to a class derived from its own is a constant (the tables of MSHTML) | Same patch and test |
+| An object with a copy constructor or destructor handed to `...` (`printf("%s", String)`): clang passed the address of a copy | Its bytes, as Microsoft's compiler does: `llvm-msvc-lvalue-cast.patch`; `tools/rv64/lvcast/vararg.cpp` runs it |
+| `__try` in a function that also has objects with destructors is an error | Allowed without `-EH`; the objects are not destroyed when an exception passes, as with Microsoft's |
+| Wide strings in a source are code page 1252; a `\` followed by a space does not continue a line; `<old.h >` has a space too many | Same patch and test |
+| `and`, `or`, `not` as names (`query.h`) | `-fno-operator-names` in `wrap.sh` |
+| A constant shift by 32 or more of a 32-bit value: Microsoft's compiler makes it 0, silently | The places found are in `ARCH-CASES.md`, "32-bit values shifted by 32 and more" |
+| `llvm-rc` cannot read the resources of about 75 components | Microsoft's `rc`, in the container, makes them for any processor (`wrap.sh`) |
+| Parallel builds below one directory ran its `makefil0` at the same time and made empty headers (Direct3D's `tmp.wx`) | `make-xplib.sh` locks that step per directory |
 | A new tree lacks headers (`mdcodes.h`, `drs.h`) that no component of the list makes: their directories were built by hand in the ARM trees | Build `build/xp-first.lst` twice, with `tool list`, before the whole list |
 | `win32k.sys`, `DRIVERBASE` | The address of session space for images on the processor: `ported/windows/core/kmode/<cpu>/sources` |
 | RPC's arguments | RISC-V shares `com/rpc/ndr20/arm64/arm64args.cxx`: a float beyond fa7 takes the next integer register, then the stack, and a single has ones above it |
@@ -221,6 +231,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-02 | riscv64 | First pass over all 2696 components: 2049 built, 647 not. The shared causes, in order of size: habits of Microsoft's compiler (see the quirks), about 190 headers no earlier component makes (`build/xp-first.lst` grew from 137 to 180 directories), the resource compiler, trace headers (`WPP` in `build/platforms/<cpu>.conf`). Corrected sources are in `ported/` under `_RISCV64_`. |
 | 2027-01-01 | riscv64 | The unwinder's faults of ARM64 that were here too, and one of this compiler: a collided unwind lost the outer handlers of its frame (see the quirks of clang). `kernel/rtl/riscv64/{exdsptch.c,chandler.c,xcptmisc.s}`, `kernel/ke/riscv64/genriscv64.c`; `tools/rv64/unwind` has cases for all three, each seen to fail before. `main` merged. |
 | 2027-01-01 | arm, arm64 | **A system service on an unreadable stack was STOP 0x1E on both ports**, reproduced by an ordinary user, fixed on `main`: the frame of a trap is named by its trap frame, as on riscv64 (`kernel/rtl/arm64`, `kernel/rtl/arm`). Test: `tools/tests/xuwtest.c`, which a new port should run. |
 | 2027-01-01 | arm64 | **A program from a `subst` drive stopped the machine (0xF4).** `subst` makes `basesrv` start a thread in `csrss` that tells the windows of the new drive. RPC in it handles an exception, and the unwind gave it a wrong `x18` (the TEB): `RtlUnwindEx` uses two context records in turn and did not copy the register, which AMD64 does not have. Still on `main` until this fix, and it died by chance, by what lay on the stack. A port with its TEB in a register must not restore it from a context. |

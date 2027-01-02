@@ -1924,3 +1924,16 @@ ported/termsrv/common/inc/tarray.h
 /ported/inetcore/wininet/http/cookiepolicy.cxx
 /ported/windows/core/kmode/riscv64/services.stb
 /ported/inetsrv/iis/svcs/infocomm/spuddrv/riscv64/services.stb
+/ported/shell/comctl32/v6/usrctl32.h
+/ported/base/fs/utils/replace/replace.hxx
+/ported/shell/shlwapi/helpmb.cpp
+/ported/windows/advcore/gdiplus/engine/entry/brush.cpp
+/ported/shell/applets/grpconv/init.c
+/ported/windows/core/ntgdi/gre/trimesh.cxx
+/ported/sdktools/pdh/pdhlog/log.c
+/ported/admin/wmi/wbem/winmgmt/winmgmt2/wbemdelta.cpp
+/ported/admin/wmi/wbem/providers/framework/thrdlog/provtype.cpp
+/ported/multimedia/dshow/filterus/dexter/black/prop.cpp
+/ported/net/ndis/uio/sys/ndisuio.h
+/ported/admin/pchealth/client/common/pfcommon/util.cpp
+/ported/admin/activec/inc/autoptr.h

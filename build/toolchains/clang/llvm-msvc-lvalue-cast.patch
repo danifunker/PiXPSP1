@@ -1,8 +1,57 @@
 diff --git a/clang/lib/Sema/SemaExpr.cpp b/clang/lib/Sema/SemaExpr.cpp
-index 0a8775eb1..18879ab91 100644
+index 0a8775eb1..987a90a5e 100644
 --- a/clang/lib/Sema/SemaExpr.cpp
 +++ b/clang/lib/Sema/SemaExpr.cpp
-@@ -12373,6 +12373,18 @@ static bool isProvablyZeroSize(const ASTContext &Ctx, QualType T) {
+@@ -1091,6 +1091,25 @@ ExprResult Sema::DefaultVariadicArgumentPromotion(Expr *E, VariadicCallType CT,
+     }
+   }
+ 
++  // PiXP: printf("%s", String), with a class that holds one pointer: to
++  // Microsoft's compiler the argument is the bytes of the object, without its
++  // copy constructor and destructor. As a class it would go by reference here,
++  // and the function would see the address of a copy.
++  if (getLangOpts().MSVCCompat && E->getType()->isRecordType() &&
++      !E->getType()->isIncompleteType() &&
++      isValidVarArgType(E->getType()) == VarArgKind::MSVCUndefined) {
++    uint64_t Bits = Context.getTypeSize(E->getType());
++    if (Bits == 8 || Bits == 16 || Bits == 32 || Bits == 64) {
++      if (E->isPRValue())
++        E = CreateMaterializeTemporaryExpr(E->getType(), E,
++                                           /*BoundToLvalueReference=*/true);
++      QualType Int = Context.getIntTypeForBitwidth(Bits, /*Signed=*/false);
++      E = ImplicitCastExpr::Create(Context, Int, CK_LValueBitCast, E,
++                                   /*BasePath=*/nullptr, VK_LValue,
++                                   FPOptionsOverride());
++    }
++  }
++
+   ExprResult ExprRes = DefaultArgumentPromotion(E);
+   if (ExprRes.isInvalid())
+     return ExprError();
+@@ -3094,6 +3113,22 @@ ExprResult Sema::ActOnIdExpression(Scope *S, CXXScopeSpec &SS,
+   // to get this right here so that we don't end up making a
+   // spuriously dependent expression if we're inside a dependent
+   // instance method.
++  // PiXP: the name of a member function without arguments stands for a pointer
++  // to it, as Microsoft's compiler takes it: (PFNTEAROFF)(HRESULT
++  // (CVoid::*)(int))GetTypeInfo in the tables of MSHTML.
++  if (getLangOpts().MSVCCompat &&
++      !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++      !IsAddressOfOperand && !IsCall && !TemplateArgs &&
++      !TemplateKWLoc.isValid() && !R.empty() && !R.isAmbiguous() &&
++      llvm::all_of(R, [](NamedDecl *D) {
++        auto *M = dyn_cast<CXXMethodDecl>(D->getUnderlyingDecl());
++        return M && M->isInstance() && !M->getParent()->isDependentContext();
++      })) {
++    ExprResult Fn = BuildDeclarationNameExpr(SS, R, /*ADL=*/false);
++    if (Fn.isInvalid())
++      return ExprError();
++    return CreateBuiltinUnaryOp(NameLoc, UO_AddrOf, Fn.get());
++  }
+   if (isPotentialImplicitMemberAccess(SS, R, IsAddressOfOperand))
+     return BuildPossibleImplicitMemberExpr(SS, TemplateKWLoc, R, TemplateArgs,
+                                            S);
+@@ -12373,6 +12408,18 @@ static bool isProvablyZeroSize(const ASTContext &Ctx, QualType T) {
    return !T->isIncompleteType() && Ctx.getTypeSizeInChars(T).isZero();
  }
  
@@ -21,7 +70,7 @@ index 0a8775eb1..18879ab91 100644
  // C99 6.5.6
  QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
                                          SourceLocation Loc,
-@@ -12492,7 +12504,9 @@ QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
+@@ -12492,7 +12539,9 @@ QualType Sema::CheckSubtractionOperands(ExprResult &LHS, ExprResult &RHS,
          // Pointee types must be compatible C99 6.5.6p3
          if (!Context.typesAreCompatible(
                  Context.getCanonicalType(lpointee).getUnqualifiedType(),
@@ -32,7 +81,7 @@ index 0a8775eb1..18879ab91 100644
            diagnosePointerIncompatibility(*this, Loc, LHS.get(), RHS.get());
            return QualType();
          }
-@@ -15710,6 +15724,12 @@ bool Sema::CheckUseOfCXXMethodAsAddressOfOperand(SourceLocation OpLoc,
+@@ -15710,6 +15759,12 @@ bool Sema::CheckUseOfCXXMethodAsAddressOfOperand(SourceLocation OpLoc,
    if (DRE->getQualifier())
      return false;
  
@@ -45,7 +94,7 @@ index 0a8775eb1..18879ab91 100644
    if (MD->getParent()->getName().empty())
      return Diag(OpLoc, diag::err_unqualified_pointer_member_function)
             << DRE->getSourceRange();
-@@ -16359,9 +16379,52 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
+@@ -16359,9 +16414,52 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
    return ExprError(Diag(OpLoc, diag::err_unsupported_coopmat_scalar_operator));
  }
  
@@ -98,7 +147,7 @@ index 0a8775eb1..18879ab91 100644
    if (getLangOpts().CPlusPlus11 && isa<InitListExpr>(RHSExpr)) {
      // The syntax only allows initializer lists on the RHS of assignment,
      // so we don't need to worry about accepting invalid code for
-@@ -17081,6 +17144,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
+@@ -17081,6 +17179,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
  ExprResult Sema::CreateBuiltinUnaryOp(SourceLocation OpLoc,
                                        UnaryOperatorKind Opc, Expr *InputExpr,
                                        bool IsAfterAmp) {

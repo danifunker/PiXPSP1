@@ -16,6 +16,7 @@ cl)
         -Tc|/Tc|-Tp|/Tp) next=$x ;;
         -EP|/EP|-E|/E|-P|/P) pre=1; a+=("$x") ;;
         -Zc:forScope-|-Zc:tlsGuards-|-Zc:sizedDealloc-|-bigobj|-MP*) ;;          # as it is without, or nothing to it
+        [-/]D\"*\") x=${x#??\"}; a+=("-D${x%\"}") ;;      # -D"WIN32" as a sources file writes it: Microsoft's removes the quotes
         /*) if [ -f "$x" ]; then f+=(-- "$x"); else a+=("$x"); fi ;;
         *) a+=("$x") ;;
         esac
@@ -41,15 +42,21 @@ cl)
     # -no-enable-noundef-analysis: a variable without a value may be given to a function that does not look at it, as
     # the sources do (the AVL tables of RTL). Clang takes that as proof that the path is never taken and removes the
     # test that leads to it
+    # -fno-operator-names: and, or, not are names like any other (the union of public\sdk\inc\query.h)
     # -fno-ms-cxx-eh4: the tables of C++ exceptions of version 3, which the run-time of the tree reads
     cmd=($L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
-        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -clang:-fno-ms-cxx-eh4 -Xclang -no-enable-noundef-analysis \
+        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -clang:-fno-ms-cxx-eh4 -Xclang -no-enable-noundef-analysis -Xclang -fno-operator-names \
         "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow "${f[@]}")
     # (throw and try in a source compiled without -GX are a warning to Microsoft's compiler, C4530, and work but for
     # the destructors; clang refuses them. Such a source is compiled again with the option)
-    case " ${a[*]} " in *" -E"*|*" /E"*|*" -P "*|*" /P "*|*" -GX "*|*" /GX "*) exec "${cmd[@]}" ;; esac
+    case " ${a[*]} " in *" -E "*|*" /E "*|*" -EP "*|*" /EP "*|*" -P "*|*" /P "*) exec "${cmd[@]}" ;; esac
     e=$(mktemp); "${cmd[@]}" 2> "$e"; r=$?
-    if [ $r != 0 ] && grep -q "with exceptions disabled" "$e"; then rm -f "$e"; exec "${cmd[@]:0:1}" -EHsc "${cmd[@]:1}"; fi
+    if [ $r != 0 ] && grep -q "with exceptions disabled" "$e"; then cmd=("${cmd[@]:0:1}" -EHsc "${cmd[@]:1}"); "${cmd[@]}" 2> "$e"; r=$?; fi
+    # (with a directory build-state/ccfail in the mirror, the command of each source that fails is left there, to be
+    # run again with another compiler without the build around it: tools/rv64/ccfail.sh)
+    if [ $r != 0 ] && [ -d /work/RASPI/build-state/ccfail ]; then
+        { printf 'cd %q\n' "$PWD"; printf '%q ' "${cmd[@]}"; echo; } > "/work/RASPI/build-state/ccfail/$(printf '%s ' "$PWD" "${cmd[@]}" | md5sum | cut -c1-16).sh"
+    fi
     cat "$e" >&2; rm -f "$e"; exit $r ;;
 link)
     case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac
@@ -69,8 +76,9 @@ dumpbin)
     for x; do case $x in -*) ;; *) f+=("$x") ;; esac; done
     $L/llvm-nm --no-sort --format=posix "${f[@]}" 2> /dev/null | awk 'NF >= 2 && $2 ~ /^[A-Zw]$/ { printf "000 00000000 %s notype External     | %s\n", ($2 == "U" || $2 == "w") ? "UNDEF" : "SECT1", $1 }' ;;
 rc)
-    for x; do case $x in /*) if [ -f "$x" ]; then f+=(-- "$x"); else a+=("$x"); fi ;; *) a+=("$x") ;; esac; done
-    exec $L/llvm-rc "${a[@]}" "${f[@]}" ;;
+    # (Microsoft's own, which makes resources for any processor and is in the container for its other tools. LLVM's
+    # knows no arithmetic on a name, no second quote of a path and no codepage of the tree's dialogs: 75 components)
+    unset LD_PRELOAD; exec /usr/local/bin/wine-msvc rc "$@" ;;
 cvtres) exec $L/llvm-cvtres "$@" ;;
 undname) exec $L/llvm-undname "$@" ;;
 *) echo "wrap.sh: no tool $t" >&2; exit 127 ;;
