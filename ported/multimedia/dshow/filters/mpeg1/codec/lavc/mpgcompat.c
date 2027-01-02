@@ -51,6 +51,7 @@ typedef struct {
     char *TmpFName;
 } MSVCRT_FILE;
 
+#undef _iob                       // (a macro of the headers of Wine, which clang compiles this against)
 __declspec(dllimport) extern MSVCRT_FILE _iob[];
 
 FILE * __cdecl

@@ -1,0 +1,6 @@
+#ntdiff nt/net/jet500/xjet/src/sortapi.c
+#sha256 47f54fb5f109b49a2e0f4c1ed1d1adbe24bc797056180f02bdacbbe5052a45fa
+#crlf
+=1 1 2181
++// (the port: declared by sortapi.h, with its own types; no table below names it)
+=1 2183 514

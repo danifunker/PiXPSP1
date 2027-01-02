@@ -1,0 +1,10 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/webdav/_davprs/header.h
+#sha256 54e2f588638bdce9c9036096f27585961a47f1164f1218943c7fccfcc90c067e
+#crlf
+=1 1 30
++	// (the port: CHeaderCacheForResponse names it, and clang asks for access)
++	//
++protected:
+=1 31 2
++private:
+=1 32 186

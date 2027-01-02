@@ -43,6 +43,7 @@ com/ole32/idl/internal/chicago
 com/ole32/idl/internal/daytona
 com/ole32/idl/internal/hydra
 com/ole32/idl/private/daytona
+com/ole32/idl/public
 com/ole32/idl/public/chicago
 com/ole32/oleprx32/idl/daytona
 com/published/idlole/comcat
@@ -119,22 +120,19 @@ inetsrv/iis/svcs/ftp/idl
 inetsrv/iis/svcs/infocomm/dcomadm/interf2
 inetsrv/iis/svcs/infocomm/info/idl
 inetsrv/iis/svcs/infocomm/log/idl
+inetsrv/iis/svcs/infocomm/metadata/interfac
+inetsrv/iis/svcs/restart/interfac
 inetsrv/iis/svcs/staxcore/setup
 inetsrv/iis/svcs/w3/idl
 inetsrv/iis/svcs/wam/idl
 inetsrv/iis/svcs/wam/wamreg/iis60
-inetsrv/iis/ui/admin/appconfig
-inetsrv/iis/ui/admin/certmap
-inetsrv/iis/ui/admin/certwiz
-inetsrv/iis/ui/admin/cnfgprts
-inetsrv/iis/ui/admin/comprop/nt
-inetsrv/iis/ui/admin/w3ext
 inetsrv/intlwb/enu/wordbreaker
 inetsrv/msmq/src/admin/mqsnap
 inetsrv/msmq/src/trigger/mqgentr
 inetsrv/msmq/src/trigger/trigobjs
 inetsrv/query/admin
 inetsrv/query/apps/webhits
+inetsrv/query/web/dll
 inetsrv/query/web/ixsso/ci
 multimedia/danim/src/daxctl/srcodl
 multimedia/danim/src/lm/idl
@@ -163,7 +161,6 @@ net/published/inc
 net/published/lib/unixapis
 net/rras/dim/idl
 net/rras/ip/nathlp/idl
-net/rras/mprmsg
 net/rras/ras/idl
 net/sfm/afp/service/idl
 net/tapi/idl
@@ -192,4 +189,5 @@ windows/advcore/ctf/inc_priv
 windows/appcompat/slayerui/whistler
 windows/core/ntuser/inc/daytona
 windows/core/w32inc
+windows/feime/kor/ime2k/fecommon/include
 windows/netdde/src/toolkit

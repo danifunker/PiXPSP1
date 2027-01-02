@@ -1124,6 +1124,9 @@ Fault (
     EXCEPTION_POINTERS *Info
     )
 {
+#if defined(_M_RISCV64)
+#define Lr Ra
+#endif
     static const char *Modules[] = { "ddtest.exe", "pixpd3d8.dll", "pixpgl.dll", "d3dim.dll", "d3dim700.dll", "d3d8.dll", "ddraw.dll", "opengl32.dll" };
     int i;
 

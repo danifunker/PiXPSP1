@@ -1,0 +1,6 @@
+#ntdiff nt/net/rras/ip/rtrmgr/mbound.c
+#sha256 5134bd0d97f2b92dddc727cfaa8bd59a24075310721044486161326da1a9c40c
+#crlf
+=1 1 51
++#define IPV4_LOCAL_SCOPE_NAME L"IPv4 Local Scope"   // (the port: a name that stands for L makes no wide string)
+=1 53 6012

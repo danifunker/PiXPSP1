@@ -1,0 +1,12 @@
+#ntdiff nt/inetsrv/iis/admin/common/mdkeys.h
+#sha256 026215d4f2b4f9752c4a625be09f5a011fc6a545fd5cfc45264c2751cc0ba1e0
+#crlf
+=1 1 877
++#ifdef __clang__
++    // (the port: a CILong is a LONG, which is as near to a DWORD as to a BOOL)
+=1 871 2
++        IN LONG lValue,
+=1 874 2
++        ) { return SetValue(dwID, (DWORD)lValue, pfInheritanceOverride, lpszMDPath); }
++#endif
+=1 877 1641

@@ -1,0 +1,19 @@
+make-compressible.patch: for the next build of the compiler (docs/porting-guide.md, clang in place of Microsoft's compiler).
+
+diff --git a/llvm/lib/Target/RISCV/RISCVMakeCompressible.cpp b/llvm/lib/Target/RISCV/RISCVMakeCompressible.cpp
+index 6319f8c68..b3cd3b9aa 100644
+--- a/llvm/lib/Target/RISCV/RISCVMakeCompressible.cpp
++++ b/llvm/lib/Target/RISCV/RISCVMakeCompressible.cpp
+@@ -364,6 +364,12 @@ static unsigned getOffsetOpIdx(const MachineInstr &MI) {
+ //   {RISCV::NoRegister, 0} - No suitable optimization found for this
+ //   instruction.
+ static RegImmPair getRegImmPairPreventingCompression(const MachineInstr &MI) {
++  // The unwind codes of a Windows function describe each instruction of its
++  // prologue and epilogues: they stay as they are.
++  if (MI.getMF()->hasWinCFI() && (MI.getFlag(MachineInstr::FrameSetup) ||
++                                  MI.getFlag(MachineInstr::FrameDestroy)))
++    return RegImmPair(Register(), 0);
++
+   const unsigned Opcode = getLdStOpcode(MI);
+ 
+   if (isCompressibleLoad(MI) || isCompressiblePredicatedLoad(MI) ||

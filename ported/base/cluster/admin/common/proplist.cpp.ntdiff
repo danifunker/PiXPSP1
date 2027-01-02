@@ -1,0 +1,6 @@
+#ntdiff nt/base/cluster/admin/common/proplist.cpp
+#sha256 1cbef95d7e187e9e59bbbae16b4dadc6b259b65b0060bcf523a6e66439cbba74
+#crlf
+=1 1 847
++	_cbhCurrentValue = m_pvlValues.operator const CLUSPROP_BUFFER_HELPER();	// (the port: named, for clang)
+=1 849 1910

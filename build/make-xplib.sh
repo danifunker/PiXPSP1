@@ -65,7 +65,7 @@ T="$(cd .. && pwd)"
 # one. A component whose image another owns is not built (TAKE=1 gives it the image); the first to make an
 # image owns it.
 OWNERS=$T/obj/xp/cache/owner; mkdir -p "$OWNERS" 2>/dev/null
-if [ "${TAKE:-0}" != 1 ] && [ -z "${UMAPP:-}" ] && [ "${IMPLIB:-0}" != 1 ] && [ -z "${ONLY:-}" ]; then
+if [ "${TAKE:-0}" != 1 ] && [ -z "${UMAPP:-}" ] && [ "${IMPLIB:-0}" != 1 ] && [ -z "${ONLY:-}${HEADERS_ONLY:-}" ]; then
     osrc=; for f in "$T/ported/$COMP/sources" "$W/../XPSP1/$COMP/sources"; do [ -f "$f" ] && { osrc=$f; break; }; done
     if [ -n "$osrc" ]; then
         # (its sources file, then the sources.inc of its parents, where a "daytona" or an "mp" has its names)
@@ -172,7 +172,7 @@ if [ -z "${ONLY:-}" ] && [ "${KEEP:-0}" != 1 ] && [ "${ARMSTUB:-0}" = 0 ] && mkd
                            [ -z "$dh" ] || find drivers -type f \( $hx \) ! -name "sources*" ! -name "makefil*" ! -path "*/obj/arm/*" -print0 2>/dev/null
                            find "ported/$proj" -type f \( $hx -o -name "sources*" -o -name "makefil*" \) ! -path "*/obj/arm/*" -print0 2>/dev/null
                            find obj/xp/tree/public -type f \( $hx -o -name *.tlb -o -name *.odl -o -name *.acf \) -print0 2>/dev/null; set +f; } | csum) )
-    CKEY=$(echo "$COMP|${UMAPP:-}|${IMPLIB:-0}|${ALLOW_UNRESOLVED:-0}|${PIXP_CD_RESOURCES:-}|$k_scr|$k_own|$k_hdr" | md5sum | cut -c1-32)
+    CKEY=$(echo "$COMP|${UMAPP:-}|${IMPLIB:-0}|${ALLOW_UNRESOLVED:-0}|${PIXP_CD_RESOURCES:-}${HEADERS_ONLY:+|headers}|$k_scr|$k_own|$k_hdr" | md5sum | cut -c1-32)
     # the libraries the sources files name, each with what it is now
     # (a name can be the library of several components, srccpp.lib of shell32, shlwapi and comctl32: all of
     # that name count, each by its path; a sources file names them through macros this script does not expand)
@@ -217,7 +217,7 @@ if [ "${PRIME:-0}" = 1 ]; then
     echo ">> $COMP: primed (${pout#$T/})"; exit 0
 fi
 
-[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e LIBSHOW="${LIBSHOW:-}" -e CC_ERRS="${CC_ERRS:-1}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
+[ -n "$CACHED" ] || docker run --rm -e CJ="${CJ:-4}" -e LIBSHOW="${LIBSHOW:-}" -e CC_ERRS="${CC_ERRS:-1}" -e COMP="$COMP" -e TAKE="${TAKE:-0}" -e ARMSTUB="${ARMSTUB:-0}" -e ONLY="${ONLY:-}" -e KEEP="${KEEP:-0}" -e UMAPP="${UMAPP:-}" -e IMPLIB="${IMPLIB:-0}" -e HEADERS_ONLY="${HEADERS_ONLY:-}" -e ALLOW_UNRESOLVED="${ALLOW_UNRESOLVED:-0}" -v "$W/../nt35/msvc":/opt/msvc -v "$W/../nt35":/nt35:ro -v "$W/../XPSP1":/XPSP1:ro -v "$W":/work \
     -v "$W/../nt40/private":/work/private:ro -v "$W/../nt40/public":/work/public:ro -v "$W/../XPSP1":/work/nt:ro -v "$W/../w2k":/work/w2k:ro -v "$W/../ws03":/work/ws03:ro -v "$W/../xpcd/code/files":/work/xpcdfiles:ro -v "$W/../xpcd/asmsx":/work/xpcdasms:ro \
     -w /work/RASPI/build --entrypoint bash tenox7/msvc-arm32 -c '
 set -u
@@ -730,6 +730,8 @@ for s in $(macro SOURCES); do
   # (or one named here that is in the directory above, as the inference rules of makefile.def look for it,
   # {..\}.mc: sessmgrmc.mc of termsrv\remdsk\server\sessmgr, named by its sources.inc for the winnt directory)
   mcf=$(inview $s); [ -f "$mcf" ] || { m=$(ls $VD/.. 2>/dev/null | grep -ixF "$(basename "$(echo $s | tr "\\\\" /)")" | head -1); [ -z "$m" ] || mcf=$VD/../$m; }
+  # (or that its makefile.inc made in $(O): scardmsg.mc of smartcrd\server\scardsvr)
+  [ -f "$mcf" ] || { m=$O/$(basename "$(echo $s | tr "\\" /)"); [ ! -f "$m" ] || mcf=$m; }
   bash /work/RASPI/tools/host.sh mc -U -h $HD -r $SD $mcf > $DIR/mc.log 2>&1 || { cat $DIR/mc.log; echo "   mc $s failed"; exit 1; }
   echo "   mc $s"
   INCS="-I$HD $INCS"
@@ -742,7 +744,7 @@ done
 # names of its files, tools/xpdatafile.pl)
 # (of a component of any type, as binplace places them: tslabels.ini and tslabels.h of termsrv\perfts, a DLL,
 # which the lodctr of tsoc.inf reads)
-if [ "$IMPLIB" != 1 ] && [ -z "$ONLY" ] && [ -z "${UMAPP:-}" ]; then
+if [ "$IMPLIB" != 1 ] && [ -z "$ONLY$HEADERS_ONLY" ] && [ -z "${UMAPP:-}" ]; then
   for m in $(macro MISCFILES); do
     f=$(inview $m); [ -f "$f" ] || { n=$(ls "$(dirname $f)" 2>/dev/null | grep -ixF "$(basename $f)" | head -1) && [ -n "$n" ] && f=$(dirname $f)/$n; }
     [ -f "$f" ] || { echo "   MISCFILES: no $m"; continue; }
@@ -809,6 +811,9 @@ for p in $( (macro PASS0_PUBLISH; macro PASS1_PUBLISH) | tr -d " \t" | tr "}" "\
     mkdir -p "$(dirname "$t")"; rm -f "$t"; cp "$f" "$t" && echo "   published ${t#$V/}"
   done
 done
+# (HEADERS_ONLY=1: a component built for its headers alone, build/xp-first-headers.lst. What its sources make is
+# not wanted and not judged)
+[ -z "$HEADERS_ONLY" ] || { echo "   made the targets of pass 0 of $COMP (headers alone)"; exit 0; }
 skipped=
 # (and the source of the precompiled header, PRECOMPILED_SOURCEFILE, which makefile.def compiles and links
 # with the objects where SOURCES does not name it: stdafx.cpp of wsecmgr and smlogcfg, whose strings and

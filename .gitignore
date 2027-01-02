@@ -1964,3 +1964,11 @@ ported/termsrv/common/inc/tarray.h
 /ported/drivers/storage/fdc/fdc/q117_dat.h
 /ported/ds/published/inc/dnsapi.w
 /ported/printscan/print/spooler/spllib/cstmarsh.cxx
+/ported/inetsrv/iis/svcs/w3/server/doget.cxx
+/ported/inetsrv/iis/svcs/cmp/asp51/scrptmgr.cpp
+/ported/inetsrv/iis/svcs/cmp/webdav/_davprs/header.h
+/ported/net/jet500/xjet/src/sortapi.c
+/ported/base/cluster/admin/common/proplist.cpp
+/ported/net/rras/ip/rtrmgr/mbound.c
+/ported/inetsrv/iis/admin/common/mdkeys.h
+/ported/inetsrv/iis/svcs/infocomm/log/scripting/logscripting.h

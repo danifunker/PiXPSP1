@@ -22,8 +22,10 @@ PJ=${PIXP_PJ:-$([ "$N" -ge 8 ] && echo 4 || echo 1)}
 [ "$PJ" -le 1 ] || export CJ=$(( (N + PJ - 1) / PJ ))
 touch "$LOG"; mark=$(wc -l < "$LOG")
 one() {
-    local c=$1 out u e line
-    out=$(ALLOW_UNRESOLVED=1 bash make-xplib.sh "$c" 2>&1)
+    local c=$1 out u e h line
+    # (a component wanted for its headers alone: xp-first-headers.lst)
+    h=; ! grep -qixF "$c" xp-first-headers.lst 2>/dev/null || h=1
+    out=$(ALLOW_UNRESOLVED=1 HEADERS_ONLY=$h bash make-xplib.sh "$c" 2>&1)
     # (the libraries it wanted that are not built, with the component of each: build-xp.sh unresolved)
     echo "$out" | sed -n "s/^   not built yet: .*(\(.*\))$/\1/p" | sort -u | while read -r d; do printf "%s\t%s\n" "$c" "$d"; done >> "$LOG.deps"
     # (a library that was not written is a failure whatever else the build wrote: on 2026-11-26 five libraries
@@ -33,7 +35,7 @@ one() {
     # (the name of an image in the case its sources give it, WINPY.IME; a component that makes a type library
     # alone, mshtml.tlb of mshtml\src\f3\tlb; and a component of pass 0 alone, the
     # headers of an IDL directory, is built when its targets are made)
-    elif echo "$out" | grep -qi "^   wrote obj/xp/\(image\|lib\)/.*\.\(sys\|dll\|exe\|drv\|cpl\|ocx\|scr\|com\|ime\|ax\|tsp\|acm\|lib\|tlb\)\( (cached)\)\?$\|^   made the targets of pass 0"; then
+    elif echo "$out" | grep -qi "^   wrote obj/xp/\(image\|lib\)/.*\.\(sys\|dll\|exe\|drv\|cpl\|ocx\|scr\|com\|ime\|ax\|tsp\|acm\|ds\|lib\|tlb\)\( (cached)\)\?$\|^   made the targets of pass 0"; then
         u=$(echo "$out" | grep -m1 "^   unresolved:" | wc -w); u=$(( u > 0 ? u - 1 : 0 ))
         line="$c	OK	$u unresolved$(echo "$out" | grep -q "^>> .*(cached:" && echo " (cached)")"
     else

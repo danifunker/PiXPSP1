@@ -1,0 +1,6 @@
+#ntdiff nt/inetsrv/iis/svcs/w3/server/doget.cxx
+#sha256 9326fccf8f2fe30eb35da68ba45433581c765fb9cc1f7f7fee713a96e0a7dd5e
+#crlf
+=1 1 1520
++                        (PVOID)(_fMimeMultipart ? (fIsLast ? LAST_BOUNDARY_STRING : BOUNDARY_STRING) : NULL),
+=1 1522 1761

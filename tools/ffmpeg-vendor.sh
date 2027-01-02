@@ -31,7 +31,7 @@ SRCS=$(cut -d: -f1 "$O/lib/ffmpeg.files" | while read -r s; do o=$(echo "${s%.c}
 FILES=$(for s in $SRCS; do grep -m1 "^$s: " "$O/lib/ffmpeg.files" | cut -d: -f2- | tr ' ' '\n'; done | grep . | sort -u)
 
 # the copies: what was here before, but for the configuration, the patches and the README, goes
-find "$V" -mindepth 1 -maxdepth 1 ! -name gen ! -name patches ! -name README.md -exec rm -rf {} +
+find "$V" -mindepth 1 -maxdepth 1 ! -name gen ! -name clang ! -name patches ! -name README.md -exec rm -rf {} +
 for f in $FILES COPYING.LGPLv2.1 VERSION RELEASE CREDITS LICENSE.md; do
     mkdir -p "$V/$(dirname "$f")"; cp "$FF/$f" "$V/$f"; chmod 644 "$V/$f"
 done

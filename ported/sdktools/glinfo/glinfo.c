@@ -37,7 +37,11 @@ static LONG WINAPI Fault(EXCEPTION_POINTERS *Info)
     ULONG_PTR Base = (ULONG_PTR)GetModuleHandleA("pixpgl.dll");
     ULONG_PTR Gl = (ULONG_PTR)GetModuleHandleA("opengl32.dll");
     ULONG_PTR End = Base;
-#if defined(_M_ARM64)
+#if defined(_M_RISCV64)
+#define Lr Ra
+    ULONG_PTR *Stack = (ULONG_PTR *)Context->Sp;
+    ULONG_PTR *Registers = (ULONG_PTR *)Context->X;
+#elif defined(_M_ARM64)
     ULONG_PTR *Stack = (ULONG_PTR *)Context->Sp;
     ULONG_PTR *Registers = (ULONG_PTR *)&Context->X0;
 #else
@@ -57,7 +61,12 @@ static LONG WINAPI Fault(EXCEPTION_POINTERS *Info)
     }
 
     printf("\npixpgl.dll %08lx to %08lx, opengl32.dll %08lx\n", (ULONG)Base, (ULONG)End, (ULONG)Gl);
-#if defined(_M_ARM64)
+#if defined(_M_RISCV64)
+    printf("ra %p sp %p\n", (void *)Context->Ra, (void *)Context->Sp);
+    for (i = 0; i < 32; i += 1) {   // (the program counter in the place of x0)
+        printf("x%d %p%s", i, (void *)Registers[i], i % 4 == 3 ? "\n" : "  ");
+    }
+#elif defined(_M_ARM64)
     printf("pc %p lr %p sp %p psr %08lx\n", (void *)Context->Pc, (void *)Context->Lr, (void *)Context->Sp, Context->Cpsr);
     for (i = 0; i < 29; i += 1) {
         printf("x%d %p%s", i, (void *)Registers[i], i % 4 == 3 || i == 28 ? "\n" : "  ");

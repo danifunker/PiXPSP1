@@ -1,0 +1,6 @@
+#ntdiff nt/inetsrv/iis/svcs/cmp/asp51/scrptmgr.cpp
+#sha256 2fcfaa446a3433f1d8f26a4e00ec4ecbe82c8ac154b56e2257c48fb342f903d1
+#crlf
+=1 1 1202
++	HandleError(ErrId, szFileName, szLineNum, szEngine, szErrCode, szErrT, NULL, m_pHitObj, NULL);
+=1 1204 3182

@@ -45,7 +45,7 @@ ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 wineserver -p 2>/dev/null
 # (the ARM64 mirror: the compiler, librarian and linker of ARM64, as msvc.sh sets them up, but with the headers
 # and libraries the wrapper of the image gives, which this build is compiled against)
-if [ "${PIXP_ARCH:-arm}" = arm64 ]; then . ./msvc.sh; unset MSVC_ENV; fi
+case ${PIXP_ARCH:-arm} in arm64|riscv64) . ./msvc.sh; unset MSVC_ENV ;; esac
 G=/work/RASPI/third_party/ffmpeg/gen IL=/work/RASPI/obj/xp/lib T=/tmp/ffmpeg
 rm -rf $T; mkdir -p $T/o $T/g
 # the options: Thumb-2, no default libraries, no security checks, function-level linking; a function called
@@ -55,8 +55,16 @@ DEFS="-DHAVE_AV_CONFIG_H -D_USE_MATH_DEFINES -D_CRT_SECURE_NO_WARNINGS -D_CRT_NO
       -D_NO_CRT_STDIO_INLINE -Dstrtod=avpriv_strtod
       -Dstrtoll=_strtoi64 -Dstrtoull=_strtoui64"
 INC="-I$G -I$FFM -I$FFM/compat/atomics/win32 -FI$FFM/compat/msvcrt/snprintf.h"
+# (a platform whose compiler is clang: the headers of Microsoft know no such processor. Those of Wine, which
+# build/make-winelib.sh compiles against too, and what differs with them, third_party/ffmpeg/clang)
+if [ -n "${GAS:-}" ]; then
+    WI=/work/RASPI/third_party/wine/include
+    INC="-I/work/RASPI/third_party/ffmpeg/clang $INC -I$WI -I$WI/msvcrt"
+    OPT="$OPT -fms-compatibility-version=19.44 -U__STDC_VERSION__"
+    DEFS="$DEFS -DWIN32_LEAN_AND_MEAN -D_CRTIMP= -D_MSVCR_VER=0"
+fi
 cc() {   # cc SOURCE OBJECT
-    cl $OPT -showIncludes $DEFS $INC -Fo$2 $1 > $2.err 2>&1 || { echo "   CC FAIL ${1#$FFM/}: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $2.err | sed "s/^[^(]*[\\\\\\/]//" | cut -c1-200)"; return 1; }
+    cl $OPT -showIncludes $DEFS $INC -Fo$2 $1 > $2.err 2>&1 || { echo "   CC FAIL ${1#$FFM/}: $(grep -m1 -E "(error|fatal error)( [A-Z]+[0-9]+|:)" $2.err | sed "s/^[^(]*[\\\\\\/]//" | cut -c1-200)"; return 1; }
 }
 # (the sources: those of the configuration, gen/objects.lst, with the two of compat/; of the files the repository
 # carries, those the decoders use, third_party/ffmpeg/SOURCES, tools/ffmpeg-vendor.sh)
@@ -85,7 +93,7 @@ for s in $SRCS; do
   e=$T/o/$(echo ${s%.c} | tr / _).obj.err
   echo "$s: $( { echo $s; tr -d "\r" < $e | tr "\\\\" / | sed -n "s|^Note: including file: *[A-Za-z]:\\(.*\\)|\\1|p" | sed "s|^ *||" | while read -r p; do case $p in $FFM/*) echo "${p#$FFM/}" ;; esac; done; } | sort -u | tr "\n" " ")"
 done > $IL/ffmpeg.files
-lib -nologo -machine:arm -out:$IL/ffmpeg.lib $T/o/*.obj > $T/lib.err 2>&1 || { cat $T/lib.err; exit 1; }
-lib -nologo -machine:arm -out:$IL/mpglavc.lib $T/g/*.obj > $T/glib.err 2>&1 || { cat $T/glib.err; exit 1; }
+lib -nologo -machine:${MACH:-arm} -out:$IL/ffmpeg.lib $T/o/*.obj > $T/lib.err 2>&1 || { cat $T/lib.err; exit 1; }
+lib -nologo -machine:${MACH:-arm} -out:$IL/mpglavc.lib $T/g/*.obj > $T/glib.err 2>&1 || { cat $T/glib.err; exit 1; }
 echo "   wrote obj/xp/lib/ffmpeg.lib ($(stat -c %s $IL/ffmpeg.lib) bytes), obj/xp/lib/mpglavc.lib, obj/xp/lib/ffmpeg.files ($(wc -l < $IL/ffmpeg.files) files)"
 ' && { echo "$KEY" > "$STAMP" || echo "   (no stamp written: the library is built again next time)"; } 2> /dev/null
