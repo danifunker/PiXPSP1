@@ -127,4 +127,8 @@ template<class T> struct Guards { struct Guard { Guard(T *p) { ++*p; } ~Guard() 
 int counted(const char *s, const count) { return s[count]; } int counted2(const count, int b) { return count + b; }
 // A pointer to a member in brackets, and a member called through brackets.
 class Dev { int P(int); typedef int (Dev::*PF)(int); static PF s, q, r; int w(); }; Dev::PF Dev::s = &(Dev::P), Dev::q = (Dev::P), Dev::r = &(P); int Dev::P(int a) { PF x = &(Dev::P); int y = (P)(1); return (this->*x)(1) + (w)() + y; }
+// A member called through two pairs of brackets (HANDLE_MSG of windowsx.h); a private base named in a friend; the name of a base in a default argument.
+class Crack { int OnA(int, int); long Proc(unsigned m); }; long Crack::Proc(unsigned m) { switch (m) { case 1: return (long)(unsigned)((OnA))(1, 2); case 2: return (((OnA))(1, 2), 0L); } return 0; }
+template<class T> class Single { public: static T *p; }; class Heap : private Single<Heap> { friend class Single<Heap>; }; class Cache : public Heap { friend class Single<Cache>; };
+template<class T> struct Chain { enum { START = 64 }; Chain(int n = START); }; template<class T> struct Strings : Chain<T> { inline Strings(int n = START); }; template<class T> inline Strings<T>::Strings(int n) : Chain<T>(n) { } void strings() { Strings<char> s; }
 }

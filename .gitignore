@@ -1963,3 +1963,4 @@ ported/termsrv/common/inc/tarray.h
 /ported/multimedia/dshow/filters.ks/ksproxy/ksiproxy.h
 /ported/drivers/storage/fdc/fdc/q117_dat.h
 /ported/ds/published/inc/dnsapi.w
+/ported/printscan/print/spooler/spllib/cstmarsh.cxx

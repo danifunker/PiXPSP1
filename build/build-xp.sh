@@ -67,6 +67,23 @@ all_list() {
         awk -v skip=" $(echo ${SKIP_COMPONENTS:-} | tr A-Z a-z) " '!seen[tolower($0)]++ && index(skip, " " tolower($0) " ") == 0' > "$ALL"
 }
 
+# The components others take headers, message files and import libraries from: build/xp-first.lst, with those the
+# platform adds (FIRST_COMPONENTS of its .conf). The component list has only some of them, in its alphabetical
+# order, and a component starts with its obj directory emptied: in a new tree the makers of headers and the
+# components that include them were built at the same moment, in the first round and, as each header published
+# changes the key of every component, in the second again (riscv64, 2027-01-02: 57 of 68 failures, and two
+# rounds of three hours each). Built before the list, and once more where something was not in the cache: some
+# of them include the headers of others.
+first_list() {
+    { cat "$REPO/build/xp-first.lst"; printf '%s\n' ${FIRST_COMPONENTS:-}; } | grep . |
+        awk -v skip=" $(echo ${SKIP_COMPONENTS:-} | tr A-Z a-z) " '!seen[tolower($0)]++ && index(skip, " " tolower($0) " ") == 0' > "$ST/first-components.lst"
+}
+build_first() {
+    first_list; build_list "$ST/first-components.lst"
+    tail -n "$(($(grep -c . "$ST/first-components.lst") + 1))" "$LOG" | grep "	" | grep -qv "(cached)" || return 0
+    build_list "$ST/first-components.lst"
+}
+
 # the components of FILE through build-xplist.sh, with a count
 build_list() {
     local f=$1 n; n=$(grep -c . "$f")
@@ -160,7 +177,7 @@ components)
     # of the port still in the view and what built before this run and fails in it)
     bash "$REPO/build/xp-check.sh" -t "$W" names || { echo ">> the component lists have names to correct: nothing built"; exit 1; }
     sync_tree; all_list; bash "$REPO/build/xp-check.sh" -t "$W" mark
-    build_list "$ALL"; build_list "$ALL"
+    build_first; build_list "$ALL"; build_list "$ALL"
     r=0
     bash "$REPO/build/xp-check.sh" -t "$W" view || { echo ">> the view has lost files of the port: the images of this run are suspect"; r=1; }
     bash "$REPO/build/xp-check.sh" -t "$W" regress || { echo ">> components that built before this run fail in it (listed above)"; r=1; }

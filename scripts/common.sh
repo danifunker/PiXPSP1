@@ -48,6 +48,12 @@ pixp_sync() {
         done
     fi
     mv "$new" "$lst"
+    # (three sources made from the CD's clbcatq.dll, tools/xpcomplusdata.pl: no patch stands for them, as no tree
+    # has them, and until 2027-01-02 each new mirror was given them by hand or lacked the catalog of COM+)
+    for f in schema/schemablobs.cpp sdtfxd/sdtfxd_data.cpp stdispenser/stwiring.cpp; do
+        f=ported/com/complus/clbcatq/$f
+        [ ! -f "$PIXP_REPO/$f" ] || [ -f "$w/$f" ] || { mkdir -p "$w/${f%/*}" && cp -p "$PIXP_REPO/$f" "$w/$f"; }
+    done
     # (the generated parser of DirectUI, when the obj of the mirror has lost it: build/build-xp.sh, gen_parser)
     # (the type libraries of the port's own interface definitions, build/own-tlbs.lst: made on the host)
     bash "$PIXP_REPO/build/make-owntlb.sh" "$1" "$w" || return 1

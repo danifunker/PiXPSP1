@@ -1,0 +1,7 @@
+#ntdiff nt/printscan/print/spooler/spllib/cstmarsh.cxx
+#sha256 3aa449b1b4f579589c43dc4b0ac4289d5eec6a60e017f864db3e84da1f0b309d
+#crlf
+=1 1 49
++// (the port: not inline. marshall.cxx calls it, and clang writes no body of an inline function for another file)
+=1 51 565
+#noeol

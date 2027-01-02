@@ -912,7 +912,7 @@ index 7262e3ef2..7a3f0b09a 100644
      ClearStorageClassSpecs();
    }
 diff --git a/clang/lib/Sema/SemaAccess.cpp b/clang/lib/Sema/SemaAccess.cpp
-index 0f1b04f8c..2231c2e0d 100644
+index 0f1b04f8c..ce7aeddb8 100644
 --- a/clang/lib/Sema/SemaAccess.cpp
 +++ b/clang/lib/Sema/SemaAccess.cpp
 @@ -46,6 +46,11 @@ bool Sema::SetMemberAccessSpecifier(NamedDecl *MemberDecl,
@@ -939,6 +939,24 @@ index 0f1b04f8c..2231c2e0d 100644
  
          // Despite the standard's confident wording, there is a case
          // where you can have an instance member that's neither in a
+@@ -2032,6 +2042,17 @@ static Sema::AccessResult CheckAccess(Sema &S, SourceLocation Loc,
+   if (Entity.getAccess() == AS_public)
+     return Sema::AR_accessible;
+ 
++  // PiXP: the name of a private base class, found in the class itself (friend
++  // class Singleton<CXAtomCache>), means the class of that name to the old
++  // compilers, whoever asks.
++  if (S.getLangOpts().MSVCCompat &&
++      !S.getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++      Entity.isMemberAccess()) {
++    auto *RD = dyn_cast<CXXRecordDecl>(Entity.getTargetDecl());
++    if (RD && RD->isInjectedClassName())
++      return Sema::AR_accessible;
++  }
++
+   // If we're currently parsing a declaration, we may need to delay
+   // access control checking, because our effective context might be
+   // different based on what the declaration comes out as.
 diff --git a/clang/lib/Sema/SemaAttr.cpp b/clang/lib/Sema/SemaAttr.cpp
 index 90a1fda56..b049b235f 100644
 --- a/clang/lib/Sema/SemaAttr.cpp

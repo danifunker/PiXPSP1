@@ -96,6 +96,7 @@ ds/security/services/w32time/idl
 enduser/hlink
 enduser/published/inc
 enduser/speech/sapi/include
+enduser/speech/sapi/sapi
 inetcore/mshtml/imgfilt/imgutil/include
 inetcore/mshtml/imgfilt/pngfilt/include
 inetcore/mshtml/src/dxt/idl
@@ -104,6 +105,7 @@ inetcore/mshtml/src/time/idl
 inetcore/mshtml/types
 inetcore/outlookexpress/inetcomm/build
 inetcore/published/inc
+inetcore/published/uuid
 inetcore/urlmon/idl
 inetcore/xml/idl
 inetcore/xml/xml/resource
@@ -112,6 +114,7 @@ inetsrv/iis/iisrearc/iisplus/isapiidl
 inetsrv/iis/inc
 inetsrv/iis/svcs/cmp/asp
 inetsrv/iis/svcs/cmp/aspidl
+inetsrv/iis/svcs/cmp/asptxn
 inetsrv/iis/svcs/ftp/idl
 inetsrv/iis/svcs/infocomm/dcomadm/interf2
 inetsrv/iis/svcs/infocomm/info/idl
@@ -119,6 +122,7 @@ inetsrv/iis/svcs/infocomm/log/idl
 inetsrv/iis/svcs/staxcore/setup
 inetsrv/iis/svcs/w3/idl
 inetsrv/iis/svcs/wam/idl
+inetsrv/iis/svcs/wam/wamreg/iis60
 inetsrv/iis/ui/admin/appconfig
 inetsrv/iis/ui/admin/certmap
 inetsrv/iis/ui/admin/certwiz
@@ -136,6 +140,7 @@ multimedia/danim/src/daxctl/srcodl
 multimedia/danim/src/lm/idl
 multimedia/danim/src/time/idl
 multimedia/directx/dxg/d3d/dx7/rast/mmxspan/daytona
+multimedia/dshow/filters/wav/audio/dsndcap/filter
 multimedia/dshow/filterus/dexter/idl
 multimedia/dshow/vidctl/msvidctl
 multimedia/published/directx/dsound
@@ -164,6 +169,8 @@ net/sfm/afp/service/idl
 net/tapi/idl
 net/tapi/rtc/phoenix/src/media
 net/tapi/skywalker/h323msp
+net/tcpip/services/telnet/common/activex
+net/tcpip/services/telnet/server/common
 net/unimodem/src/sys/modem
 net/upnp/host/idl
 net/upnp/upnp/dll
@@ -178,6 +185,8 @@ termsrv/common/clientidl/tsax
 termsrv/license/tlserver/rpc
 termsrv/winsta/idl/sessdir
 termsrv/winsta/rpc
+termsrv/winsta/server
+windows/advcore/ctf/aimm1.2/uuid
 windows/advcore/ctf/inc
 windows/advcore/ctf/inc_priv
 windows/appcompat/slayerui/whistler

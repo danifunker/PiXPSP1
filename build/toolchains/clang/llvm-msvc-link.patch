@@ -1,0 +1,55 @@
+Microsoft's linker and library manager (2026-2027, PiXP): two DLGINCLUDE resources are no error (winlogon has three
+dialog scripts, each with the name of its header); a library may be called VERSION in its definition file; a comma
+before NONAME ("name @1, NONAME", ntprint.def).
+
+diff --git a/llvm/lib/Object/COFFModuleDefinition.cpp b/llvm/lib/Object/COFFModuleDefinition.cpp
+index 5090043c3..558704dde 100644
+--- a/llvm/lib/Object/COFFModuleDefinition.cpp
++++ b/llvm/lib/Object/COFFModuleDefinition.cpp
+@@ -384,6 +384,8 @@ private:
+         E.Ordinal = static_cast<uint16_t>(Ord);
+         // "foo @10"
+         read();
++        if (Tok.K == Comma) // (PiXP: "foo @10, NONAME", ntprint.def)
++          read();
+         if (Tok.K == KwNoname) {
+           E.Noname = true;
+         } else {
+@@ -441,6 +443,13 @@ private:
+   // NAME outputPath [BASE=address]
+   Error parseName(std::string *Out, uint64_t *Baseaddr) {
+     read();
++    // PiXP: LIBRARY VERSION, the name of version.dll. (Before a number it is the
++    // statement VERSION after a LIBRARY without a name.)
++    if (Tok.K == KwVersion && !Tok.NewlineBefore) {
++      *Out = std::string(Tok.Value);
++      *Baseaddr = 0;
++      return Error::success();
++    }
+     if (Tok.K == Identifier) {
+       *Out = std::string(Tok.Value);
+     } else {
+diff --git a/llvm/lib/Object/WindowsResource.cpp b/llvm/lib/Object/WindowsResource.cpp
+index f96fd4051..3910b8e99 100644
+--- a/llvm/lib/Object/WindowsResource.cpp
++++ b/llvm/lib/Object/WindowsResource.cpp
+@@ -312,6 +312,10 @@ void WindowsResourceParser::cleanUpManifests(
+ // to true.
+ bool WindowsResourceParser::shouldIgnoreDuplicate(
+     const ResourceEntryRef &Entry) const {
++  // PiXP: a DLGINCLUDE names a header for the dialog editor; two of them are no
++  // error to Microsoft's linker (winlogon has three).
++  if (!Entry.checkTypeString() && Entry.getTypeID() == /* RT_DLGINCLUDE */ 17)
++    return true;
+   return MinGW && !Entry.checkTypeString() &&
+          Entry.getTypeID() == /* RT_MANIFEST */ 24 &&
+          !Entry.checkNameString() &&
+@@ -321,6 +325,8 @@ bool WindowsResourceParser::shouldIgnoreDuplicate(
+ 
+ bool WindowsResourceParser::shouldIgnoreDuplicate(
+     const std::vector<StringOrID> &Context) const {
++  if (!Context.empty() && !Context[0].IsString && Context[0].ID == 17)
++    return true;
+   return MinGW && Context.size() == 3 && !Context[0].IsString &&
+          Context[0].ID == /* RT_MANIFEST */ 24 && !Context[1].IsString &&
+          Context[1].ID == /* CREATEPROCESS_MANIFEST_RESOURCE_ID */ 1 &&

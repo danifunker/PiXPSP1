@@ -10,10 +10,13 @@ a=() f=() next= pre=
 case $t in
 cl)
     for x; do
+        if [ "$next" = FI ]; then a+=("-FI$x"); next=; continue; fi
         if [ -n "$next" ]; then f+=("$next" "$x"); next=; continue; fi
         case $x in
         # (the name of a source is no option, though it begins with "/": it goes behind "--")
         -Tc|/Tc|-Tp|/Tp) next=$x ;;
+        # (-FI FILE in two words: the option and its file are one to clang-cl)
+        -FI|/FI) next=FI ;;
         -EP|/EP|-E|/E|-P|/P) pre=1; a+=("$x") ;;
         -Zc:forScope-|-Zc:tlsGuards-|-Zc:sizedDealloc-|-bigobj|-MP*) ;;          # as it is without, or nothing to it
         [-/]D\"*\") x=${x#??\"}; a+=("-D${x%\"}") ;;      # -D"WIN32" as a sources file writes it: Microsoft's removes the quotes
