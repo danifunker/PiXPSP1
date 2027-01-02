@@ -36,3 +36,13 @@ int outer(int n) { int k = 5; for (int k = 0; k < n; k++) g(k); return k; }
 template <class T> T tf(T n) { for (T i = 0; i < n; i++) if (g(i)) break; return i; }
 int ut(int n) { return tf<int>(n); }
 int *cp(int *q) { B b = q; return b; }
+
+// What the census of all components found: &Member inside its class, a function cast to another type as a template
+// argument, and "T x = e" where no copy can be made (two conversions; a base class that cannot be copied).
+typedef void (*Cleanup)(void *); void *FreeString(void *);
+template <class P, Cleanup pfn> class AutoP { P p; public: AutoP(P q) : p(q) {} ~AutoP() { pfn(p); } };
+typedef AutoP<char *, (Cleanup) FreeString> AutoString; void useAuto(char *q) { AutoString a(q); }
+class Map { public: void f(int); typedef void (Map::*Entry)(int); static Entry Table[]; }; Map::Entry Map::Table[] = { (Entry)&f };
+class NoCopy { NoCopy(const NoCopy &); public: NoCopy() {} }; class Key : public NoCopy { void *h; public: Key(void *k) : h(k) { } ~Key(); };
+class Text { public: operator const char *() const; }; class Bstr { char *p; public: Bstr(const char *); Bstr(const Bstr &); ~Bstr(); };
+void conversions(Text t, void *k) { Bstr b = t; Key y = k; Bstr c = "x"; Bstr d = b; }

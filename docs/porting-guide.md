@@ -129,6 +129,7 @@ Each library has a small `sources` file for the processor in every variant that 
 | Quirk | What to do |
 |---|---|
 | With `-ffreestanding`, only functions with a handler get unwind data | `-fasynchronous-unwind-tables` |
+| `&Member` inside its class, `(PFN)Function` as a template argument, `T x = e` where no copy can be made, two enumerations of one typedef name in C | Taken by our clang: `llvm-msvc-old-cxx.patch`, `llvm-msvc-lvalue-cast.patch`; tests in `tools/rv64/lvcast` |
 | Nested `__try` scopes have the same start and end in the scope table; Microsoft's compiler ends the inner one first | `__C_specific_handler` keeps its place in `DISPATCHER_CONTEXT.ScopeIndex`, and both dispatchers and `RtlpUnwindHandler` hand it on. XP's AMD64 handler moves the control PC to the end of the scope: every outer handler of the frame is then skipped when an unwind runs into another |
 | The gcc-style driver does not know `-volatile:ms` | `-fms-volatile` |
 | Structure offsets cannot be read from an armasm listing | Compile `asm volatile("->NAME %c0" : : "i"(value))` with `-S -fno-integrated-as` and take the marked lines |

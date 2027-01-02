@@ -210,10 +210,42 @@ index 3fc5c482f..ad1b76909 100644
      return Actions.ObjC().FinishObjCForCollectionStmt(ForEachStmt.get(),
                                                        Body.get());
 diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
-index 15d4f564b..b81ddf5da 100644
+index 15d4f564b..d12e90863 100644
 --- a/clang/lib/Sema/SemaDecl.cpp
 +++ b/clang/lib/Sema/SemaDecl.cpp
-@@ -3693,15 +3693,27 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
+@@ -2659,6 +2659,11 @@ bool Sema::isIncompatibleTypedef(const TypeDecl *Old, TypedefNameDecl *New) {
+       !OldType->isDependentType() &&
+       !NewType->isDependentType() &&
+       !Context.hasSameType(OldType, NewType)) {
++    // PiXP: in C two enumerations are the same type, int, to Microsoft's
++    // compiler, which only warns (INSTALLTYPE of msi.h and winbom.h).
++    if (getLangOpts().MSVCCompat && !getLangOpts().CPlusPlus &&
++        OldType->isEnumeralType() && NewType->isEnumeralType())
++      return false;
+     int Kind = isa<TypeAliasDecl>(Old) ? 1 : 0;
+     Diag(New->getLocation(), diag::err_redefinition_different_typedef)
+       << Kind << NewType << OldType;
+@@ -2785,6 +2790,19 @@ void Sema::MergeTypedefNameDecl(Scope *S, TypedefNameDecl *New,
+   if (isIncompatibleTypedef(Old, New))
+     return;
+ 
++  // PiXP: (two enumerations, let through by isIncompatibleTypedef)
++  if (auto *OldTypedef = dyn_cast<TypedefNameDecl>(Old);
++      OldTypedef && getLangOpts().MSVCCompat && !getLangOpts().CPlusPlus &&
++      !Context.hasSameType(OldTypedef->getUnderlyingType(),
++                           New->getUnderlyingType())) {
++    if (S && S->isDeclScope(OldTypedef)) {
++      S->RemoveDecl(OldTypedef);
++      IdResolver.RemoveDecl(OldTypedef);
++    }
++    OldDecls.clear();
++    return;
++  }
++
+   // The types match.  Link up the redeclaration chain and merge attributes if
+   // the old declaration was a typedef.
+   if (TypedefNameDecl *Typedef = dyn_cast<TypedefNameDecl>(Old)) {
+@@ -3693,15 +3711,27 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
      return false;
    if (Old->isImplicit() && Old->getBuiltinID())
      return false;
@@ -244,7 +276,7 @@ index 15d4f564b..b81ddf5da 100644
  
    for (unsigned I = 0, E = NewType->getNumParams(); I != E; ++I) {
      QualType NewParam = NewType->getParamType(I).getUnqualifiedType();
-@@ -3715,7 +3727,7 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
+@@ -3715,7 +3745,7 @@ findMSVCCompatiblePointerParams(Sema &S, const FunctionDecl *New,
        return false;
      MismatchedParams.push_back(I);
    }
@@ -253,7 +285,7 @@ index 15d4f564b..b81ddf5da 100644
  }
  
  } // end anonymous namespace
-@@ -5146,7 +5158,8 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
+@@ -5146,7 +5176,8 @@ void Sema::MergeVarDecl(VarDecl *New, LookupResult &Previous) {
      }
    }
  
@@ -263,7 +295,7 @@ index 15d4f564b..b81ddf5da 100644
      Diag(New->getLocation(), diag::err_different_language_linkage) << New;
      Diag(OldLocation, PrevDiag);
      New->setInvalidDecl();
-@@ -6819,6 +6832,17 @@ NamedDecl *Sema::HandleDeclarator(Scope *S, Declarator &D,
+@@ -6819,6 +6850,17 @@ NamedDecl *Sema::HandleDeclarator(Scope *S, Declarator &D,
      }
  
      LookupName(Previous, S, CreateBuiltins);
@@ -281,7 +313,7 @@ index 15d4f564b..b81ddf5da 100644
    } else { // Something like "int foo::x;"
      LookupQualifiedName(Previous, DC);
  
-@@ -10820,7 +10844,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
+@@ -10820,7 +10862,11 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
          FunctionTemplate->setObjectOfFriendDecl();
          FunctionTemplate->setAccess(AS_public);
        }
@@ -294,7 +326,7 @@ index 15d4f564b..b81ddf5da 100644
        NewFD->setAccess(AS_public);
      }
  
-@@ -13124,7 +13152,9 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+@@ -13124,7 +13170,9 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
      T = Context.getCanonicalType(FD->getType());
    }
  
@@ -305,7 +337,7 @@ index 15d4f564b..b81ddf5da 100644
      // In C with GNU extensions we allow main() to have non-integer return
      // type, but we should warn about the extension, and we disable the
      // implicit-return-zero rule.
-@@ -13169,6 +13199,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
+@@ -13169,6 +13217,10 @@ void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {
    // Treat protoless main() as nullary.
    if (isa<FunctionNoProtoType>(FT)) return;
  
@@ -316,6 +348,35 @@ index 15d4f564b..b81ddf5da 100644
    const FunctionProtoType* FTP = cast<const FunctionProtoType>(FT);
    unsigned nparams = FTP->getNumParams();
    assert(FD->getNumParams() == nparams);
+@@ -14598,6 +14650,28 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
+       InitializedFromParenListExpr = true;
+     }
+ 
++    // PiXP: for Microsoft's compilers before Visual C++ 2005 "T x = e" was
++    // "T x(e)" where a copy cannot be made: with two conversions on the way
++    // (_bstr_t b = string), or a class that cannot be copied.
++    if (auto *RD = DclT->getAsCXXRecordDecl();
++        RD && getLangOpts().MSVCCompat &&
++        !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005) &&
++        !DirectInit && !isa<InitListExpr>(Init) && !DclT->isDependentType() &&
++        !Init->isTypeDependent() && RD->hasDefinition() &&
++        !Context.hasSameUnqualifiedType(Init->getType(), DclT) &&
++        !IsDerivedFrom(Init->getBeginLoc(), Init->getType(), DclT)) {
++      InitializationSequence Copy(*this, Entity, Kind, Args);
++      CXXConstructorDecl *Copier =
++          LookupCopyingConstructor(RD, Qualifiers::Const);
++      if (Copy.Failed() || !Copier || Copier->isDeleted()) {
++        InitializationKind Direct = InitializationKind::CreateDirect(
++            VDecl->getLocation(), Init->getBeginLoc(), Init->getEndLoc());
++        InitializationSequence Try(*this, Entity, Direct, Args);
++        if (!Try.Failed())
++          Kind = Direct;
++      }
++    }
++
+     InitializationSequence InitSeq(*this, Entity, Kind, Args,
+                                    /*TopLevelOfInitList=*/false,
+                                    /*TreatUnavailableAsInvalid=*/false);
 diff --git a/clang/lib/Sema/SemaExprCXX.cpp b/clang/lib/Sema/SemaExprCXX.cpp
 index 01ec21685..b941ba9ca 100644
 --- a/clang/lib/Sema/SemaExprCXX.cpp
@@ -381,7 +442,7 @@ index 52a3eaeee..07fd6be78 100644
    if (IsExtraneousCopy) {
      // If this is a totally extraneous copy for C++03 reference
 diff --git a/clang/lib/Sema/SemaOverload.cpp b/clang/lib/Sema/SemaOverload.cpp
-index 17d0d1a6a..5a1e3353d 100644
+index 17d0d1a6a..aacf5646c 100644
 --- a/clang/lib/Sema/SemaOverload.cpp
 +++ b/clang/lib/Sema/SemaOverload.cpp
 @@ -2437,6 +2437,18 @@ static bool IsStandardConversion(Sema &S, Expr* From, QualType ToType,
@@ -403,8 +464,17 @@ index 17d0d1a6a..5a1e3353d 100644
    }
    SCS.setToType(0, FromType);
  
+@@ -17217,7 +17229,7 @@ ExprResult Sema::FixOverloadedFunctionReference(Expr *E, DeclAccessPair Found,
+                "fixed to something other than a decl ref");
+         NestedNameSpecifier Qualifier =
+             cast<DeclRefExpr>(SubExpr.get())->getQualifier();
+-        assert(Qualifier &&
++        assert((Qualifier || getLangOpts().MSVCCompat) &&
+                "fixed to a member ref with no nested name qualifier");
+ 
+         // We have taken the address of a pointer to member
 diff --git a/clang/lib/Sema/SemaTemplate.cpp b/clang/lib/Sema/SemaTemplate.cpp
-index c79137ab0..c28ddaf98 100644
+index c79137ab0..617492394 100644
 --- a/clang/lib/Sema/SemaTemplate.cpp
 +++ b/clang/lib/Sema/SemaTemplate.cpp
 @@ -2625,7 +2625,9 @@ bool Sema::CheckTemplateParameterList(TemplateParameterList *NewParams,
@@ -418,6 +488,34 @@ index c79137ab0..c28ddaf98 100644
        Diag(NewDefaultLoc, diag::err_template_param_default_arg_redefinition);
        Diag(OldDefaultLoc, diag::note_template_param_prev_default_arg);
        Invalid = true;
+@@ -7026,8 +7028,15 @@ static bool CheckTemplateArgumentAddressOfObjectOrFunction(
+     }
+   }
+ 
+-  if (CheckTemplateArgumentIsCompatibleWithParameter(S, Param, ParamType, ArgIn,
+-                                                     Arg, ArgType))
++  // PiXP: a function cast to the parameter's type, (PFN)LocalFree, which
++  // Microsoft's compiler takes (CAutoPtr of csauto.h).
++  bool CastFunction =
++      Func && S.getLangOpts().MSVCCompat && ParamType->isFunctionPointerType() &&
++      ArgType->isFunctionPointerType() &&
++      isa<ExplicitCastExpr>(ArgIn->IgnoreParenImpCasts()) &&
++      S.Context.hasSameType(ArgIn->IgnoreParenImpCasts()->getType(), ParamType);
++  if (!CastFunction && CheckTemplateArgumentIsCompatibleWithParameter(
++                           S, Param, ParamType, ArgIn, Arg, ArgType))
+     return true;
+ 
+   // Create the template argument.
+@@ -8066,6 +8075,9 @@ ExprResult Sema::BuildExpressionFromDeclTemplateArgument(
+       CK = CK_NoOp;
+     } else if (ParamType->isVoidPointerType() && SrcExprType->isPointerType()) {
+       CK = CK_BitCast;
++    } else if (getLangOpts().MSVCCompat && ParamType->isFunctionPointerType() &&
++               SrcExprType->isFunctionPointerType()) {
++      CK = CK_BitCast; // PiXP: (a cast in the template argument)
+     } else {
+       // FIXME: Pointers to members can need conversion derived-to-base or
+       // base-to-derived conversions. We currently don't retain enough
 diff --git a/clang/lib/Sema/SemaType.cpp b/clang/lib/Sema/SemaType.cpp
 index add4abff2..c64ad6704 100644
 --- a/clang/lib/Sema/SemaType.cpp

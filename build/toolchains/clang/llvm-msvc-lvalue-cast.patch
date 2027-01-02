@@ -1,5 +1,5 @@
 diff --git a/clang/lib/Sema/SemaExpr.cpp b/clang/lib/Sema/SemaExpr.cpp
-index 0a8775eb1..c8f33b97c 100644
+index 0a8775eb1..18879ab91 100644
 --- a/clang/lib/Sema/SemaExpr.cpp
 +++ b/clang/lib/Sema/SemaExpr.cpp
 @@ -12373,6 +12373,18 @@ static bool isProvablyZeroSize(const ASTContext &Ctx, QualType T) {
@@ -32,7 +32,20 @@ index 0a8775eb1..c8f33b97c 100644
            diagnosePointerIncompatibility(*this, Loc, LHS.get(), RHS.get());
            return QualType();
          }
-@@ -16359,9 +16373,52 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
+@@ -15710,6 +15724,12 @@ bool Sema::CheckUseOfCXXMethodAsAddressOfOperand(SourceLocation OpLoc,
+   if (DRE->getQualifier())
+     return false;
+ 
++  // PiXP: Microsoft's compilers before Visual C++ 2005 took &Member for
++  // &Class::Member inside the class (the message maps of MFC).
++  if (getLangOpts().MSVCCompat &&
++      !getLangOpts().isCompatibleWithMSVC(LangOptions::MSVC2005))
++    return false;
++
+   if (MD->getParent()->getName().empty())
+     return Diag(OpLoc, diag::err_unqualified_pointer_member_function)
+            << DRE->getSourceRange();
+@@ -16359,9 +16379,52 @@ ExprResult Sema::CreateCoopMatScalarOp(SourceLocation OpLoc,
    return ExprError(Diag(OpLoc, diag::err_unsupported_coopmat_scalar_operator));
  }
  
@@ -85,7 +98,7 @@ index 0a8775eb1..c8f33b97c 100644
    if (getLangOpts().CPlusPlus11 && isa<InitListExpr>(RHSExpr)) {
      // The syntax only allows initializer lists on the RHS of assignment,
      // so we don't need to worry about accepting invalid code for
-@@ -17081,6 +17138,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
+@@ -17081,6 +17144,8 @@ static bool isOverflowingIntegerType(ASTContext &Ctx, QualType T) {
  ExprResult Sema::CreateBuiltinUnaryOp(SourceLocation OpLoc,
                                        UnaryOperatorKind Opc, Expr *InputExpr,
                                        bool IsAfterAmp) {

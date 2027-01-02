@@ -12,3 +12,7 @@ long long Distance2(signed char **a, char **b) { return a - b; }
 /* A definition with TCHAR (signed char in the C run-time) where the prototype says char (ctime.c, getcwd.c). */
 char *Name(char *s, int n);
 signed char *Name(signed char *s, int n) { return s + n; }
+
+/* Two enumerations of one name, as msi.h and winbom.h have them: one type, int. */
+typedef enum tagKIND { KindA, KindB } KIND; typedef enum _KIND { KindUndefined, KindStage = 5 } KIND;
+int TwoKinds(void) { KIND k = KindStage; return k + KindB; }
