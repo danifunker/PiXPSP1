@@ -34,6 +34,22 @@ programs, `runtests.cmd` and the DMA test driver `pixpdma.sys` for its port; cop
 **Never put the load option `DMABOUNCE` in a board's boot options.** It is for the emulators; the Pi's SD
 driver does not work with it.
 
+## The cards to test: 2027-01-02
+
+`TEST-NOW/PiXP-arm64-TEST-2027-01-02.img` and `TEST-NOW/PiXP-arm32-TEST-2027-01-02.img`. They are the cards of 2027-01-01
+(the section below holds for them as it is) with a changed kernel and `ntdll.dll`: programs that handle exceptions or jump
+out of functions no longer end without a word, a `subst` no longer stops an ARM64 system (STOP 0xF4), and no program
+can stop the machine with a bad stack pointer (STOP 0x1E, both ports).
+
+Tested in the emulators on installed systems with these files put in. **The two cards themselves were started only as far
+as the first screen of Setup; no installation was made from them.** Nothing has run on a board.
+
+Once on each port, after the installation, with `xuwtest.exe` of the tests folder:
+
+1. `xuwtest` : the last line says `0 wrong`.
+2. `xuwtest stack 1` : `status c0000005: ok`, and the machine goes on. (This stopped every build before.)
+3. ARM64: `subst T: C:\`, then start a program from `T:`, five times or so. `subst T: /d` at the end.
+
 ## The cards of 2027-01-01: PiXP Firewall, Wi-Fi, regional settings
 
 `TEST-NOW/PiXP-arm64-TEST-2027-01-01.img` and `TEST-NOW/PiXP-arm32-TEST-2027-01-01.img` replace the cards of
