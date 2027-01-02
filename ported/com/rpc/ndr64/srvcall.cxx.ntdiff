@@ -1,6 +1,61 @@
 #ntdiff nt/com/rpc/ndr64/srvcall.cxx
 #sha256 ea17bb096558d2305496c424a62aaf83de5b707cceba57bbd85434e690fc26e1
 #crlf
-=1 1 353
+=1 1 351
++#if defined(_RISCV64_)
++            Ndr64pRiscvExtendArgs( pArgBuffer, Params, NumberParams );
++#endif
+=1 352 2
 +                          #if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
-=1 355 395
+=1 355 143
++#if defined(_RISCV64_)
++
++// PiXP: the integers of an argument block widened to their quadwords, as a routine on RISC-V expects them
++// (ndr20\arm64\arm64args.cxx, NdrpRiscvExtendArgs)
++void
++Ndr64pRiscvExtendArgs(
++    uchar *                 pArgBuffer,
++    NDR64_PARAM_FORMAT *    Params,
++    long                    NumberParams )
+=1 528 3
++        NDR64_PARAM_FLAGS * pFlags = ( NDR64_PARAM_FLAGS * ) & ( Params[n].Attributes );
++        REGISTER_TYPE *     pSlot  = ( REGISTER_TYPE * ) ( pArgBuffer + Params[n].StackOffset );
++        NDR64_FORMAT_CHAR   Type;
++
++        if ( pFlags->IsReturn || pFlags->IsSimpleRef )
++            continue;
++
++        Type = *(PFORMAT_STRING) Params[n].Type;
++        if ( Type == FC64_RANGE )
++            Type = ( ( NDR64_RANGE_FORMAT * ) Params[n].Type )->RangeType;
++        else if ( ! pFlags->IsBasetype )
++            continue;
++
++        switch ( Type )
++            {
++            case FC64_INT8:
++                *pSlot = (REGISTER_TYPE) (__int64) *(signed char *) pSlot;
++                break;
++            case FC64_UINT8:
++            case FC64_CHAR:
++                *pSlot = *(uchar *) pSlot;
++                break;
++            case FC64_INT16:
++                *pSlot = (REGISTER_TYPE) (__int64) *(short *) pSlot;
++                break;
++            case FC64_UINT16:
++            case FC64_WCHAR:
++                *pSlot = *(ushort *) pSlot;
++                break;
++            case FC64_INT32:
++            case FC64_UINT32:
++            case FC64_ERROR_STATUS_T:
++                *pSlot = (REGISTER_TYPE) (__int64) *(long *) pSlot;
++                break;
++            }
++        }
++}
++
++#endif
++
+=1 498 252

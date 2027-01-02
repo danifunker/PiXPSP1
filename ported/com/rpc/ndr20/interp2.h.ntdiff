@@ -11,6 +11,22 @@
 +    void *           pHeaderExts );
 +
 +#define NDRP_FLOAT_ARG_MASK( pExts )    NdrpArm64FloatArgMask( (void *)(pExts) )
++
++#if defined(_RISCV64_)
++// PiXP: the integers of an argument block widened to registers, before Invoke (arm64\arm64args.cxx; ndr64\srvcall.cxx)
++void
++NdrpRiscvExtendArgs(
++    uchar *             pArgBuffer,
++    PPARAM_DESCRIPTION  Params,
++    long                NumberParams,
++    PFORMAT_STRING      pTypeFormat );
++
++void
++Ndr64pRiscvExtendArgs(
++    uchar *                 pArgBuffer,
++    NDR64_PARAM_FORMAT *    Params,
++    long                    NumberParams );
++#endif
 +#elif defined(_IA64_) || defined(_AMD64_)
 +#define NDRP_FLOAT_ARG_MASK( pExts )    (((PNDR_PROC_HEADER_EXTS64)(pExts))->FloatArgMask)
 +#endif

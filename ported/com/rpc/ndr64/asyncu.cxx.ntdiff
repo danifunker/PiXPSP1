@@ -1,8 +1,16 @@
 #ntdiff nt/com/rpc/ndr64/asyncu.cxx
 #sha256 ea0568fc3fa74d5a2f0a5f739e7a16034957e7751e33e1ad43e5e8c116b4632a
 #crlf
-=1 1 978
+=1 1 976
++#if defined(_RISCV64_)
++            Ndr64pRiscvExtendArgs( pArgBuffer, (NDR64_PARAM_FORMAT *) pContext->Params, pContext->NumberParams );
++#endif
+=1 977 2
 +#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
-=1 980 315
+=1 980 313
++#if defined(_RISCV64_)
++            Ndr64pRiscvExtendArgs( pArgBuffer, (NDR64_PARAM_FORMAT *) pContext->Params, pContext->NumberParams );
++#endif
+=1 1293 2
 +#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 =1 1296 282

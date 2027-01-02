@@ -123,6 +123,9 @@ Each library has a small `sources` file for the processor in every variant that 
 | A debug service moves on by the length of its breakpoint | `kdtrap.c` adds 4, so the breakpoint of a service has 4 bytes even where a shorter one exists |
 | There are two `stdarg.h`: `public/sdk/inc/crt` and the C run-time's own, `base/crts/crtw32/h` | Both need the processor's case. Without it the last `#else` guesses, everything compiles, and every `sprintf` of the kernel reads wrong arguments. |
 | The HAL links against `ntoskrnl.lib`, the kernel against `hal.lib` | After a new export of the kernel: link the kernel (`up`), then the HAL. The list of unresolved names must be empty. |
+| On an empty tree images are linked before the libraries they need: the log says OK and the image is nearly empty (`win32k.sys` of 76 KB) | The list is built twice for this. Judge an image by its `.unresolved` file and its size beside another platform's, not by the log. |
+| `oleaut32`, the script engines, `msxml3`, `rsaenh` and others are in no component list | They are Wine's: the stage `wine` of `build/pixp.sh`. Most names unresolved in a first pass are those of `oleaut32`. |
+| One build flow | A platform is its `.conf` and a column of the manifest. Cases go into the shared scripts; a script of its own is for tests only. |
 | An x86 default is often the last `#else` | No error, wrong behaviour. See `ARCH-CASES.md`. |
 
 ### clang in place of Microsoft's compiler
@@ -201,6 +204,8 @@ Each library has a small `sources` file for the processor in every variant that 
 | A catch or unwind block needs the frame pointers of its function | `_CallSettingFrame` (`eh/riscv64/handlers.s`) loads `s0` from the context and passes the establisher frame in `a1`, from which a realigned function computes `s1` again |
 | Arguments: `fa0` to `fa7`, and when these are used up floats go on in the integer registers that are left, then to the stack. A `float` in a 64-bit register has its upper half set to ones. | For every routine that builds a call (`ndr20`, `callframe`, MFC's `olecall_.s`) |
 | The result pointer of a member function | `this` is in `a0`, the result pointer in `a1` |
+| A routine relies on its caller to widen an integer to the whole register: by its type to 32 bits, and from there with the sign, those without a sign too (`a < b` compares 64 bits). ARM64 ignores the upper half | Whatever builds a call from data must do it: RPC (`NdrpRiscvExtendArgs`, `Ndr64pRiscvExtendArgs`, before each `Invoke`), `DispCallFunc` of `oleaut32`; MFC's slots already are. A negative `LONG` was a large positive one to every RPC server. |
+| A structure of 16 bytes may be parted between `a7` and the stack | `DispCallFunc`; `tools/rv64/dispcall` tests it |
 | A thunk of `auipc t0, 0` and two loads | Its data must be aligned to 8: `pack(push,8)`, not ARM64's 4 |
 | `__fastfail` is not supported by the compiler | An `ebreak` with a marker instruction after it |
 | The accessed and dirty bits are set by software | In the fault handler, as MM does on ARM64 |
@@ -241,6 +246,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-02 | riscv64 | Wine's modules: `build/make-winelib.sh` knows the platform (the files widl made for ARM64 serve), `include/winnt.h` and `DispCallFunc` have its cases (`third_party/wine/patches/riscv64.patch`), `tools/wine/asm/oleaut32/riscv64/thunks.s`. The sources compile; the modules are not built yet. RPC widens the integers it gives a server (see the quirks). The kernels stage of `riscv64.conf` is the one of ARM64. |
 | 2027-01-02 | riscv64 | The shared causes of the 647 that failed: of 1469 sources that did not compile, 1297 did when compiled again on their own, and most of the rest waited only for a header the build makes. Three rounds of the compiler (`build/toolchains/clang/*.patch`), about 35 sources, and six producers of headers that no list had: `inetcore/xml/idl` (173 files waited for it), `inetcore/xml/xml/resource`, `printscan/print/spooler/spoolss/idl`, `admin/pchealth/helpctr/rc/bdychannel/im_inc`, `enduser/hlink`, `inetsrv/iis/svcs/infocomm/log/idl`. To find such producers at once: compare the generated headers of two trees instead of waiting for each error. |
 | 2027-01-02 | riscv64 | First pass over all 2696 components: 2049 built, 647 not. The shared causes, in order of size: habits of Microsoft's compiler (see the quirks), about 190 headers no earlier component makes (`build/xp-first.lst` grew from 137 to 180 directories), the resource compiler, trace headers (`WPP` in `build/platforms/<cpu>.conf`). Corrected sources are in `ported/` under `_RISCV64_`. |
 | 2027-01-01 | riscv64 | The unwinder's faults of ARM64 that were here too, and one of this compiler: a collided unwind lost the outer handlers of its frame (see the quirks of clang). `kernel/rtl/riscv64/{exdsptch.c,chandler.c,xcptmisc.s}`, `kernel/ke/riscv64/genriscv64.c`; `tools/rv64/unwind` has cases for all three, each seen to fail before. `main` merged. |

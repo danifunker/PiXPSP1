@@ -39,11 +39,16 @@ Abstract:
     or double as the return value of a server routine.
 
     RISC-V 64 uses this file and arm64\stblsclt.cxx too, under the same
-    names: a0 - a7 and fa0 - fa7 for x0 - x7 and d0 - d7. Two things differ.
+    names: a0 - a7 and fa0 - fa7 for x0 - x7 and d0 - d7. Three things differ.
     A floating argument for which no floating register is left goes in the
     next general register and only then on the stack. And a float in a
     register of 64 bits has to have ones above it, so the mask tells a
     float (1) from a double (2), as that of MIDL does.
+    And a routine relies on its caller to have widened an integer of 32 bits
+    or less to the whole register, with its sign (one of 32 bits with its
+    sign even if it has none): the engine leaves zeros above it, and a
+    server would see a negative LONG as a large positive one
+    (NdrpRiscvExtendArgs).
 
 --*/
 
@@ -267,3 +272,76 @@ Return Value:
 
     return NdrpArm64Call( pFunction, GeneralRegisters, FloatRegisters, StackArguments, Stack );
 }
+
+#if defined(_RISCV64_)
+
+void
+NdrpRiscvExtendArgs(
+    uchar *             pArgBuffer,
+    PPARAM_DESCRIPTION  Params,
+    long                NumberParams,
+    PFORMAT_STRING      pTypeFormat
+    )
+/*++
+
+Routine Description:
+
+    Widens the integers of an argument block to their quadwords, as a
+    routine on RISC-V expects its arguments.
+
+Arguments:
+
+    pArgBuffer - Supplies the argument block.
+
+    Params, NumberParams - Supply the descriptions of the parameters.
+
+    pTypeFormat - Supplies the format string of the types.
+
+--*/
+{
+    long    n;
+
+    for ( n = 0; n < NumberParams; n++ )
+        {
+        REGISTER_TYPE * pSlot = (REGISTER_TYPE *) (pArgBuffer + Params[n].StackOffset);
+        uchar           Type;
+
+        if ( Params[n].ParamAttr.IsReturn || Params[n].ParamAttr.IsSimpleRef )
+            continue;
+
+        if ( Params[n].ParamAttr.IsBasetype )
+            Type = Params[n].SimpleType.Type;
+        else if ( pTypeFormat[Params[n].TypeOffset] == FC_RANGE )
+            Type = pTypeFormat[Params[n].TypeOffset + 1] & 0x0f;
+        else
+            continue;
+
+        switch ( Type )
+            {
+            case FC_SMALL:
+                *pSlot = (REGISTER_TYPE) (__int64) *(signed char *) pSlot;
+                break;
+            case FC_BYTE:
+            case FC_CHAR:
+            case FC_USMALL:
+                *pSlot = *(uchar *) pSlot;
+                break;
+            case FC_SHORT:
+                *pSlot = (REGISTER_TYPE) (__int64) *(short *) pSlot;
+                break;
+            case FC_WCHAR:
+            case FC_USHORT:
+                *pSlot = *(ushort *) pSlot;
+                break;
+            case FC_LONG:
+            case FC_ULONG:
+            case FC_ENUM16:
+            case FC_ENUM32:
+            case FC_ERROR_STATUS_T:
+                *pSlot = (REGISTER_TYPE) (__int64) *(long *) pSlot;
+                break;
+            }
+        }
+}
+
+#endif

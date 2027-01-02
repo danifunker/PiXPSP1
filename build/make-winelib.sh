@@ -36,7 +36,8 @@ WINEGEN=${WINEGEN:-$(dirname "$WINE")/wine-gen}
 WIDL=${WIDL:-$(dirname "$WINE")/wine-build/tools/widl/widl}
 # (what widl makes depends on the machine: the proxies and stubs, the type libraries. Those of ARM64 are in
 # mod64 and tlb64 beside mod and tlb; the headers, wine-gen/include, are the same for both)
-case $PIXP_ARCH in arm64) WTGT=aarch64-windows GSUF=64 ;; *) WTGT=arm-windows GSUF= ;; esac
+# (RISC-V 64 uses those of ARM64: widl does not know the processor, and the two have the same types and layouts)
+case $PIXP_ARCH in arm64|riscv64) WTGT=aarch64-windows GSUF=64 ;; *) WTGT=arm-windows GSUF= ;; esac
 GENM=$WINEGEN/mod$GSUF/$MOD
 # (a vendored module the repository has nothing generated of for this machine: scrrun, wshom, scrobj and the two
 # script hosts were vendored from the ARM64 mirror alone, gen/mod64, and did not build for 32-bit ARM,
@@ -152,12 +153,13 @@ echo ">> $MOD ($MODULE of Wine $(cat $WS/VERSION | sed "s/.* //"))"
 # and the C run-time of ntdll for what that lacks; the ARM64 build has both among the libraries of the port)
 ADEF="-D_ARM_ -D__arm__" UCRT=/work/RASPI/obj/um/msvcrt.lib KCRT=/work/RASPI/obj/libcntpr.lib
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then ADEF="-D_ARM64_ -D__aarch64__" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
+if [ "$PIXP_ARCH" = riscv64 ]; then ADEF="-D_RISCV64_" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
 # the options: as the images of the port (no default libraries, Thumb-2), the headers of Wine, its
 # sources marked as such, no trace messages. Errors, fixmes and warnings stay (WINE_NO_DEBUG_MSGS, set here
 # until 2026-12-19, removed fixmes and warnings as well, though this said they stayed: no module of the port ever
 # printed a FIXME). winecrt0 prints them to stderr, or to the file PIXP_WINELOG names; the warn channel is off
 # unless WINEDEBUG turns it on.
-GM=/work/winegen/mod/$MOD; [ "${PIXP_ARCH:-arm}" = arm64 ] && GM=/work/winegen/mod64/$MOD
+GM=/work/winegen/mod/$MOD; [ "$BITS" = 64 ] && GM=/work/winegen/mod64/$MOD
 INC="-I$D -I$GM -I$WS/include -I/work/winegen/include -I$WS/include/msvcrt"
 for l in $XLIBS; do INC="$INC -I$WS/$l"; done
 DEFS="-D__WINESRC__ $ADEF -D_WIN32_WINNT=0x0501 -DWINE_NO_TRACE_MSGS -D_MSVCR_VER=0 -D_CRTIMP= -DWINE_UNICODE_NATIVE -D__WINE_PE_BUILD"
@@ -192,6 +194,7 @@ for s in $SOURCES; do
     a=/work/RASPI/tools/wine/asm/$NAME/$(basename ${s%.c}).asm
     # (that of the machine, when it is not 32-bit ARM: tools/wine/asm/MODULE/arm64/SOURCE.asm)
     [ "$A" = arm ] || a=/work/RASPI/tools/wine/asm/$NAME/$A/$(basename ${s%.c}).asm
+    [ -z "$GAS" ] || a=${a%.asm}.s
     if [ -f $a ]; then ntas $T/$(basename ${s%.c}).obj $a && n=$((n + 1)) || fail=$((fail + 1)); continue; fi
     # (a source of the directory PARENTSRC names when the module has none of its own: cscript.exe is the sources
     # of wscript.exe compiled with another define)

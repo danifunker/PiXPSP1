@@ -6941,6 +6941,145 @@ HRESULT WINAPI DispCallFunc( void *instance, ULONG_PTR offset, CALLCONV cc, VART
     return S_OK;
 }
 
+#elif defined(__riscv)
+
+struct reg_pair { DWORD_PTR r[2]; };
+extern DWORD_PTR CDECL call_method( void *func, int nb_stk_args, const DWORD_PTR *stk_args, const DWORD_PTR *reg_args );
+extern float CDECL call_float_method( void *func, int nb_stk_args, const DWORD_PTR *stk_args, const DWORD_PTR *reg_args );
+extern double CDECL call_double_method( void *func, int nb_stk_args, const DWORD_PTR *stk_args, const DWORD_PTR *reg_args );
+extern struct reg_pair CDECL call_pair_method( void *func, int nb_stk_args, const DWORD_PTR *stk_args, const DWORD_PTR *reg_args );
+
+HRESULT WINAPI DispCallFunc( void *instance, ULONG_PTR offset, CALLCONV cc, VARTYPE ret_type, UINT count,
+                             VARTYPE *types, VARIANTARG **vargs, VARIANT *result )
+{
+    int argspos = 0; /* quadwords on the stack */
+    void *func;
+    UINT i;
+    DWORD_PTR *args;
+    struct
+    {
+        DWORD_PTR f[8];  /* fa0 - fa7 */
+        DWORD_PTR a[8];  /* a0 - a7 */
+    } regs;
+    int rcount = 0;
+    int fpcount = 0;
+
+    TRACE("(%p, %Id, %d, %d, %d, %p, %p, %p (vt=%d))\n",
+          instance, offset, cc, ret_type, count, types, vargs, result, V_VT(result));
+
+    if (cc != CC_STDCALL && cc != CC_CDECL)
+    {
+        FIXME("unsupported calling convention %d\n",cc);
+        return E_INVALIDARG;
+    }
+    if (ret_type == VT_HRESULT) return E_INVALIDARG;
+
+    memset( &regs, 0, sizeof(regs) );
+
+    /* an argument has two quadwords at most */
+    if (!(args = malloc( 2 * sizeof(*args) * (count + 1) ))) return E_OUTOFMEMORY;
+
+    /* the next general register, and the stack when there is none left */
+#define PUSH(val) do { DWORD_PTR push_val = (val); \
+                       if (rcount < 8) regs.a[rcount++] = push_val; else args[argspos++] = push_val; } while (0)
+    /* a floating argument goes in a general register when there is no floating one left */
+#define PUSH_FP(val) do { DWORD_PTR fp_val = (val); \
+                          if (fpcount < 8) regs.f[fpcount++] = fp_val; else PUSH( fp_val ); } while (0)
+
+    if (instance)
+    {
+        const FARPROC *vtable = *(FARPROC **)instance;
+        func = vtable[offset/sizeof(void *)];
+        PUSH( (DWORD_PTR)instance ); /* the This pointer is always the first parameter */
+    }
+    else func = (void *)offset;
+
+    /* the address of a result returned in memory comes after This: a structure of any size of a method,
+     * one of more than two registers of a function */
+    if (ret_type == VT_VARIANT || (ret_type == VT_DECIMAL && instance)) PUSH( (DWORD_PTR)result );
+
+    for (i = 0; i < count; i++)
+    {
+        VARIANT *arg = vargs[i];
+
+        switch (types[i])
+        {
+        case VT_R4:  /* a float in a wider register has ones above it */
+            PUSH_FP( V_UI4(arg) | ~(DWORD_PTR)0xffffffff );
+            break;
+        case VT_R8:
+        case VT_DATE:
+            PUSH_FP( V_UI8(arg) );
+            break;
+        case VT_DECIMAL:  /* two quadwords, which may be parted between the last register and the stack */
+            PUSH( ((DWORD_PTR *)arg)[0] );
+            PUSH( ((DWORD_PTR *)arg)[1] );
+            break;
+        case VT_VARIANT:
+            PUSH( (DWORD_PTR)arg );
+            break;
+        /* the function relies on integers being extended to the register: by their type to 32 bits,
+         * and with the sign from there, those without a sign too */
+        case VT_I1:
+            PUSH( (LONG_PTR)(signed char)V_I1(arg) );
+            break;
+        case VT_UI1:
+            PUSH( V_UI1(arg) );
+            break;
+        case VT_I2:
+        case VT_BOOL:
+            PUSH( (LONG_PTR)V_I2(arg) );
+            break;
+        case VT_UI2:
+            PUSH( V_UI2(arg) );
+            break;
+        case VT_I4:
+        case VT_UI4:
+        case VT_INT:
+        case VT_UINT:
+        case VT_ERROR:
+        case VT_HRESULT:
+            PUSH( (LONG_PTR)V_I4(arg) );
+            break;
+        default:
+            PUSH( V_UI8(arg) );
+            break;
+        }
+        TRACE("arg %u: type %s %s\n", i, debugstr_vt(types[i]), debugstr_variant(arg));
+    }
+#undef PUSH
+#undef PUSH_FP
+
+    switch (ret_type)
+    {
+    case VT_DECIMAL:
+        if (!instance)
+        {
+            struct reg_pair ret = call_pair_method( func, argspos, args, (DWORD_PTR *)&regs );
+            memcpy( result, &ret, sizeof(ret) );
+            break;
+        }
+        /* fall through */
+    case VT_VARIANT:
+        call_method( func, argspos, args, (DWORD_PTR *)&regs );
+        break;
+    case VT_R4:
+        V_R4(result) = call_float_method( func, argspos, args, (DWORD_PTR *)&regs );
+        break;
+    case VT_R8:
+    case VT_DATE:
+        V_R8(result) = call_double_method( func, argspos, args, (DWORD_PTR *)&regs );
+        break;
+    default:
+        V_UI8(result) = call_method( func, argspos, args, (DWORD_PTR *)&regs );
+        break;
+    }
+    free( args );
+    if (ret_type != VT_VARIANT) V_VT(result) = ret_type;
+    TRACE("retval: %s\n", debugstr_variant(result));
+    return S_OK;
+}
+
 #else  /* __aarch64__ */
 
 HRESULT WINAPI DispCallFunc( void* pvInstance, ULONG_PTR oVft, CALLCONV cc, VARTYPE vtReturn,

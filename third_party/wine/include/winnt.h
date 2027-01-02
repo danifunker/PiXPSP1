@@ -2017,6 +2017,46 @@ typedef ARM64_NT_CONTEXT CONTEXT, *PCONTEXT;
 
 #endif /* __aarch64__ */
 
+#ifdef __riscv
+
+/* the record of the port, ntriscv64.w */
+#define CONTEXT_RISCV64        0x00800000
+#define CONTEXT_CONTROL        (CONTEXT_RISCV64 | 0x00000001)
+#define CONTEXT_INTEGER        (CONTEXT_RISCV64 | 0x00000002)
+#define CONTEXT_FLOATING_POINT (CONTEXT_RISCV64 | 0x00000004)
+#define CONTEXT_DEBUG_REGISTERS (CONTEXT_RISCV64 | 0x00000008)
+#define CONTEXT_FULL (CONTEXT_CONTROL | CONTEXT_INTEGER | CONTEXT_FLOATING_POINT)
+
+typedef struct DECLSPEC_ALIGN(16) _CONTEXT
+{
+    DWORD ContextFlags;
+    DWORD Fcsr;
+    union
+    {
+        struct
+        {
+            DWORD64 Pc, Ra, Sp, Gp, Tp, T0, T1, T2, Fp, S1, A0, A1, A2, A3, A4, A5, A6, A7;
+            DWORD64 S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, T3, T4, T5, T6;
+        } DUMMYSTRUCTNAME;
+        DWORD64 X[32];
+    } DUMMYUNIONNAME;
+    DWORD64 F[32];
+    DWORD64 Reserved[5];
+} CONTEXT, *PCONTEXT;
+
+typedef struct _RUNTIME_FUNCTION
+{
+    DWORD BeginAddress;
+    DWORD UnwindData;
+} RUNTIME_FUNCTION, *PRUNTIME_FUNCTION;
+typedef struct _KNONVOLATILE_CONTEXT_POINTERS KNONVOLATILE_CONTEXT_POINTERS, *PKNONVOLATILE_CONTEXT_POINTERS;
+
+#define UNW_FLAG_NHANDLER  0
+#define UNW_FLAG_EHANDLER  1
+#define UNW_FLAG_UHANDLER  2
+
+#endif /* __riscv */
+
 #if !defined(CONTEXT_FULL) && !defined(RC_INVOKED)
 #error You need to define a CONTEXT for your CPU
 #endif
@@ -2494,6 +2534,13 @@ DWORD __readfsdword(DWORD);
 static FORCEINLINE struct _TEB * WINAPI NtCurrentTeb(void)
 {
     return (struct _TEB *)__readfsdword( 0x18 );
+}
+#elif defined(__riscv)
+static FORCEINLINE struct _TEB * WINAPI NtCurrentTeb(void)
+{
+    struct _TEB *teb;
+    __asm__("mv %0, tp" : "=r" (teb));
+    return teb;
 }
 #elif (defined(__aarch64__) || defined(__arm64ec__)) && defined(__GNUC__)
 register struct _TEB *__wine_current_teb __asm__("x18");
@@ -7170,6 +7217,13 @@ static FORCEINLINE void MemoryBarrier(void)
     InterlockedOr(&dummy, 0);
 }
 
+#elif defined(__riscv)
+
+static FORCEINLINE void MemoryBarrier(void)
+{
+    __asm__ __volatile__( "fence rw, rw" : : : "memory" );
+}
+
 #elif defined(__aarch64__) || defined(__arm64ec__)
 
 static FORCEINLINE void MemoryBarrier(void)
@@ -7225,6 +7279,8 @@ static void __wine_memory_barrier_acq_rel(void)
 {
 #if defined(__aarch64__) || defined(__arm64ec__)
     __dmb(_ARM64_BARRIER_ISH);
+#elif defined(__riscv)
+    __asm__ __volatile__( "fence rw, rw" : : : "memory" );
 #elif defined(__i386__) || defined(__x86_64__)
 #pragma warning(suppress:4996)
     _ReadWriteBarrier();

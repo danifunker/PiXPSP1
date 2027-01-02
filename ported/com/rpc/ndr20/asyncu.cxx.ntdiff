@@ -3,10 +3,18 @@
 #crlf
 =1 1 175
 +#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
-=1 177 948
+=1 177 946
++#if defined(_RISCV64_)
++            NdrpRiscvExtendArgs( pArgBuffer, (PPARAM_DESCRIPTION) pContext->Params, pContext->NumberParams, pStubDesc->pFormatTypes );
++#endif
+=1 1123 2
 +#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 +                                  NewOiFlags.HasExtensions ? NDRP_FLOAT_ARG_MASK( pHeaderExts )
-=1 1127 323
+=1 1127 321
++#if defined(_RISCV64_)
++            NdrpRiscvExtendArgs( pArgBuffer, (PPARAM_DESCRIPTION) pContext->Params, pContext->NumberParams, pStubDesc->pFormatTypes );
++#endif
+=1 1448 2
 +#if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
 +                                  NewOiFlags.HasExtensions ? NDRP_FLOAT_ARG_MASK( pHeaderExts )
 =1 1452 800

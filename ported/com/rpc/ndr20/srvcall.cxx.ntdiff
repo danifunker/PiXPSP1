@@ -50,6 +50,9 @@
 +                returnValue = Invoke( pFunc, (REGISTER_TYPE *)pArgBuffer, ArgNum );
 +            }
 +#else
++#if defined(_RISCV64_)
++            NdrpRiscvExtendArgs( pArgBuffer, (PPARAM_DESCRIPTION) ProcContext.Params, ProcContext.NumberParams, pStubDesc->pFormatTypes );
++#endif
 +            returnValue = Invoke( pFunc,
 =1 1375 1
 +                          #if defined(_IA64_) || (defined(_ARM64_) || defined(_RISCV64_))
