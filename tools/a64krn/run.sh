@@ -62,7 +62,7 @@ for f in "$CD"/*.[Ii][Nn][Ff] "$PIXP_BUILD"/work/RASPI/obj/xp/setup/*.[Ii][Nn][F
 done
 cp "$HIVE" "$S/config/system"
 # (and the hive INF of the ARM64 source over it, as text setup applies the one of its source: the port's
-# hivesys.inf, with the base drivers of the ARM64 machines, drivers\inf\arm64\hivesys.add. The hive of the
+# hivesys.inf, with the base drivers of the ARM64 machines, build/setup. The hive of the
 # 32-bit mirror has the CD's, of x86. Then again what text setup writes after the hive INF, the code pages
 # and the language of intl.inf and the license data, build/xphive-setup.reg: the hive INF has those values
 # empty, and the loader then names no code page file, "\windows\system32\ is missing or corrupt".)

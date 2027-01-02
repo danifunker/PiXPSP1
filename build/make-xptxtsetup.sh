@@ -26,7 +26,13 @@ S=$V/mergedcomponents/setupinfs L=$V/mergedcomponents/setupinfs/usa
 O=/work/RASPI/obj/xp/setup T=/tmp/xptxt
 rm -rf $T; mkdir -p $O $T
 HOST="bash /work/RASPI/tools/host.sh"
-cpp() { cl -nologo -EP -DLANGUAGE_ID=0x0409 -Tc "$1" 2> $T/cpp.err > "$2" || { cat $T/cpp.err; exit 1; }; }
+# (the preprocessor is always that of Microsoft C: that of clang joins the lines of an INF that end in a \\ and takes runs of
+# blanks for one, so that the filter below left its marks inside registry values, riscv64, 2027-01-02. On a platform
+# built with clang it is the ARM compiler of the image, told what machine it speaks for.)
+CPU=${PIXP_ARCH:-arm}
+ccl() { cl "$@"; }
+if [ "${TOOLCHAIN:-}" = clang ]; then ccl() { PATH=${PATH#/tmp/clangbin:} cl -U_M_ARM -D_M_${CPU^^} $([ $BITS = 32 ] || echo -D_WIN64) "$@"; }; fi
+cpp() { ccl -nologo -EP -DLANGUAGE_ID=0x0409 -Tc "$1" 2> $T/cpp.err > "$2" || { cat $T/cpp.err; exit 1; }; }
 filt() { $HOST xpprodfilt -s "$1" "$2" +$3 > $T/filt.log 2>&1 && [ -s "$2" ] || { cat $T/filt.log; exit 1; }; }
 
 # layout.inf: the files of the setup source, by product then platform (its strings with the names and
@@ -108,33 +114,17 @@ for c in games communic wbemoc; do
     filt $T/$c.tmp2 $O/$c.inf w
 done
 
-# The ARM64 mirror: the same INFs, with the sections of the source disks under the name setupapi looks them up by
-# on ARM64 (.arm64, DISTR_INF_SRCDISK_SUFFIX_ARM64) and the source in \arm64. GUI setup asks layout.inf where
-# shell32.dll comes from before it installs the side by side assemblies, and stops when no section answers.
-# (The lines of the Pi stay as they are for now: the machine, its HAL and its devices are those of text setup,
-# which the ARM64 port does not run yet. ARCH-CASES.md.)
-if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
-    # The room Windows needs (WinDirSpace, by the size of a cluster; 1.06 GB with 4 KB): 650000 KB more here. The system
-    # takes 1.0 GB with its x86 programs, and setup its own files and the page file besides. With the
-    # partition of the card chosen (1.2 GB free), setup ran it full while it expanded the x86 files, and the first start
-    # stopped with C0000221 (the x86 wldap32.dll, cut off). Now it says that the partition is too small (2026-12-29).
-    perl -pi -e "s/^(WinDirSpace\d+K? *= *)(\d+)/\$1 . (\$2 + 650000)/e" $O/txtsetup.sif
-    grep -q "^WinDirSpace4K *= *1[67][0-9]\{5\}" $O/txtsetup.sif || { echo "make-xptxtsetup: WinDirSpace of txtsetup.sif is not raised"; exit 1; }
+# A 64-bit mirror: the same INFs, with the sections of the source disks under the name setupapi looks them up by
+# there (.arm64, .riscv64: DISTR_INF_SRCDISK_SUFFIX_*) and the source in the directory of that name. GUI setup asks
+# layout.inf where shell32.dll comes from before it installs the side by side assemblies, and stops when no section
+# answers. (What a platform has of drivers, devices and machines is none of this script: build/setup/<platform>.txt,
+# which tools/setuphw.pl puts into the lists below.)
+if [ $CPU != arm ]; then
     for f in layout.inf txtsetup.sif; do
-        sed -i -e "s/^\[SourceDisksNames\.arm\]/[SourceDisksNames.arm64]/" -e "s/^\[SourceDisksFiles\.arm\]/[SourceDisksFiles.arm64]/" \
-            -e "/^[0-9][0-9]* *= *%[a-z]*%,/s/,\\\\arm\(,\|\r\|\$\)/,\\\\arm64\1/" $O/$f
+        sed -i -e "s/^\[SourceDisksNames\.arm\]/[SourceDisksNames.$CPU]/" -e "s/^\[SourceDisksFiles\.arm\]/[SourceDisksFiles.$CPU]/" \
+            -e "/^[0-9][0-9]* *= *%[a-z]*%,/s/,\\\\arm\(,\|\r\|\$\)/,\\\\$CPU\1/" $O/$f
     done
-    # (the optional component of the x86 programs, arm32.inf, was taken out of sysoc.inf here while the ARM64
-    # port had no x86 side. Since 2026-12-16 the ARM64 port has its x86 side, the WOW64 of XP with Box64 as the processor: the
-    # component stays, and its a32setup.exe expands the x86 files into SysWOW64. The three DLLs of WOW64
-    # itself are files of system32 that the lists of the x86 CD do not have. (xmllite.dll, which the
-    # script component run-time of Wine reads a .wsc with, is in the layout of both ports since 2026-12-24.)
-    for f in layout.inf txtsetup.sif; do
-        for w in wow64cpu.dll wow64win.dll wow64.dll; do
-            grep -qi "^$w *=" $O/$f || sed -i "0,/^a32setup\.exe *=.*/s//&\n$w = 1,,,,,,,2,0,0\r/" $O/$f
-        done
-    done
-    # (and without two files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
+    # (without two files XP itself has on its 32-bit platforms only (the lines marked 3 of layout.inx and
     # syssetup.inx) that the port has not brought to 64 bits. Not msxml.dll: on ARM64 it is the module of Wine,
     # which registers the classes MMC asks for and hands them to msxml3.dll, GAPS.md; iasrecst.dll, "32 bits only" in the tree, the Jet
     # record set of IAS; and dx7vb.dll. Setup neither copies nor registers them. GAPS.md.)
@@ -146,75 +136,14 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # classes of MSXML 2 (read from the hive of XP x64). Until then the ARM64 card had the msxml.dll of Wine, a
     # module that registers those classes and forwards to msxml3; msxml3 registers them itself now,
     # third_party/wine/patches/msxml3-legacy-classes.patch.)
-    # (and with the network adapter the port has a driver for where the CD has only binaries of Intel: the 8255x
-    # of a PCI bus, which is the adapter of the QEMU virt machine. drivers\inf\arm64\nete100x.inf and e100bex.sys of
-    # drivers\net\ms\e100bex, with lines of the layout as the INFs and drivers of the Pi have them, so that text
-    # setup copies them and the catalogs of the source hold them.)
-    cp /work/RASPI/drivers/inf/arm64/*.inf $O/
-    # (and the INFs of the Pi, which the layout names: the board is one of the machines of the ARM64 port, and
-    # its devices are installed from these, out of the signed catalog of the source, as on the 32-bit port)
-    cp /work/RASPI/drivers/inf/raspi*.inf /work/RASPI/drivers/inf/pixp*.inf $O/
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^nete100x\.inf *=" $O/$f || sed -i "0,/^raspinet\.inf *=.*/s//&\nnete100x.inf = 1,,,,,,,20,0,0\r\ne100bex.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
-        grep -qi "^nete100x\.inf *=" $O/$f || { echo "   no line of raspinet.inf in $f to put nete100x.inf after"; exit 1; }
-    done
-    # (and the network adapter of VMware Fusion on Apple silicon, which QEMU and UTM offer too: the Intel 82574,
-    # e1000e, with the own miniport of the port, drivers\pixpe1k, and drivers\inf\arm64\pixpe1k.inf)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^pixpe1k\.inf *=" $O/$f || sed -i "0,/^nete100x\.inf *=.*/s//&\npixpe1k.inf = 1,,,,,,,20,0,0\r\npixpe1k.sys  = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
-        grep -qi "^pixpe1k\.inf *=" $O/$f || { echo "   no line of nete100x.inf in $f to put pixpe1k.inf after"; exit 1; }
-    done
-    # (and the Serial ATA controller that carries the CD drive of that machine: AHCI, with the own miniport
-    # of the port for the ATAPI devices on it, drivers\pixpahci, and drivers\inf\arm64\pixpahci.inf)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^pixpahci\.inf *=" $O/$f || sed -i "0,/^pixpe1k\.inf *=.*/s//&\npixpahci.inf = 1,,,,,,,20,0,0\r\npixpahci.sys = 1,,,,,,,4,0,0,,1,4\r/" $O/$f
-        grep -qi "^pixpahci\.inf *=" $O/$f || { echo "   no line of pixpe1k.inf in $f to put pixpahci.inf after"; exit 1; }
-    done
-    # (and what a VMware machine has beside its devices, which only the ARM64 port runs on: the guest service,
-    # sdktools\pixpvmt, the file system driver of the shared folders of the host, drivers\pixphgfs, and its
-    # network provider)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^pixpvmt\.exe *=" $O/$f || sed -i "0,/^pixpahci\.inf *=.*/s//&\npixpvmt.exe = 1,,,,,,,2,0,0\r\npixphgnp.dll = 1,,,,,,,2,0,0\r\npixphgfs.sys = 1,,,,,,,4,0,0\r/" $O/$f
-        grep -qi "^pixpvmt\.exe *=" $O/$f || { echo "   no line of pixpahci.inf in $f to put pixpvmt.exe after"; exit 1; }
-    done
-    # (and the camera of that machine: the capture driver, drivers\pixpuvc, whose INF names the virtual camera of
-    # VMware alone, with Camera Settings and the capture test. Until 2026-12-24 these lines were in the layout of
-    # both ports and the 32-bit card listed a driver that was never built for it.)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^pixpuvc\.inf *=" $O/$f || sed -i "0,/^pixpvmt\.exe *=.*/s//&\ncamtest.exe  = 1,,,,,,,2,0,0\r\ncamset.exe   = 1,,,,,,,2,0,0\r\npixpuvc.inf  = 1,,,,,,,20,0,0\r\npixpuvc.sys  = 1,,,,,,,4,0,0\r/" $O/$f
-        grep -qi "^pixpuvc\.inf *=" $O/$f || { echo "   no line of pixpvmt.exe in $f to put pixpuvc.inf after"; exit 1; }
-    done
-    # (and the sound card of that machine, the AC97 of an Intel ICH, with the WDM sample driver of the DDK,
-    # drivers\ddk\wdmaudio\ac97\driver: wdma_a97.inf of drivers\inf\arm64, made of ac97smpl.inf of the sample.
-    # The rest of the WDM audio stack has its lines in the layout of XP already.)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^wdma_a97\.inf *=" $O/$f || sed -i "0,/^nete100x\.inf *=.*/s//&\nwdma_a97.inf = 1,,,,,,,20,0,0\r\nac97smpl.sys = 1,,,,,,,4,0,0\r/" $O/$f
-        grep -qi "^wdma_a97\.inf *=" $O/$f || { echo "   no line of nete100x.inf in $f to put wdma_a97.inf after"; exit 1; }
-    done
-    # (and the computer of the ARM64 port that is no Raspberry Pi: a machine with UEFI, QEMU virt. One HAL
-    # for both; the setup loader finds the Pi by the name its firmware gives the system, [Map.Computer], and
-    # takes arm64_mp for any other, boot\lib\haldtect.c)
-    sed -i -e "s/^\(raspi_mp *= *hal\.dll *,2,hal\.dll.*\)$/\1\narm64_mp        = hal.dll     ,2,hal.dll\r/" \
-           -e "s/^\(raspi_mp *= *hal\.dll\r*\)$/\1\narm64_mp        = hal.dll\r/" \
-           -e "s/^\(raspi_mp *= *\"Raspberry Pi\",files\.none.*\)$/\1\narm64_mp    = \"ARM64 computer with UEFI\",files.none\r/" $O/txtsetup.sif
-    grep -q "^arm64_mp *= *\"ARM64 computer" $O/txtsetup.sif || { echo "   arm64_mp not put into txtsetup.sif"; exit 1; }
-    # (and the drivers text setup loads on a machine with a PCI bus and UEFI, beside those of the Pi: tools/xptxt64.pl)
-    perl /work/RASPI/tools/xptxt64.pl $O/txtsetup.sif $O/layout.inf || exit 1
-    # (and the High Definition Audio device of VMware Fusion, which QEMU and UTM offer too, with the own
-    # driver of the port, drivers\pixphda, and drivers\inf\arm64\pixphda.inf)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^pixphda\.inf *=" $O/$f || sed -i "0,/^wdma_a97\.inf *=.*/s//&\npixphda.inf = 1,,,,,,,20,0,0\r\npixphda.sys = 1,,,,,,,4,0,0\r/" $O/$f
-        grep -qi "^pixphda\.inf *=" $O/$f || { echo "   no line of wdma_a97.inf in $f to put pixphda.inf after"; exit 1; }
-    done
-    # (and virtnone.inf, which installs the VirtIO disk of that machine with no driver: the firmware boots from
-    # it, Windows has none for it, and not installed it brought a Found New Hardware wizard at every logon)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^virtnone\.inf *=" $O/$f || sed -i "0,/^wdma_a97\.inf *=.*/s//&\nvirtnone.inf = 1,,,,,,,20,0,0\r/" $O/$f
-    done
-    # (and a64hal.inf, the computer: the device of the HAL, which was an unknown device without it)
-    for f in layout.inf txtsetup.sif; do
-        grep -qi "^a64hal\.inf *=" $O/$f || sed -i "0,/^virtnone\.inf *=.*/s//&\na64hal.inf = 1,,,,,,,20,0,0\r/" $O/$f
-    done
+fi
+if [ $CPU = arm64 ]; then
+    # The room Windows needs (WinDirSpace, by the size of a cluster; 1.06 GB with 4 KB): 650000 KB more here. The system
+    # takes 1.0 GB with its x86 programs, and setup its own files and the page file besides. With the
+    # partition of the card chosen (1.2 GB free), setup ran it full while it expanded the x86 files, and the first start
+    # stopped with C0000221 (the x86 wldap32.dll, cut off). Now it says that the partition is too small (2026-12-29).
+    perl -pi -e "s/^(WinDirSpace\d+K? *= *)(\d+)/\$1 . (\$2 + 650000)/e" $O/txtsetup.sif
+    grep -q "^WinDirSpace4K *= *1[67][0-9]\{5\}" $O/txtsetup.sif || { echo "make-xptxtsetup: WinDirSpace of txtsetup.sif is not raised"; exit 1; }
 fi
 
 # the registry of the new system, which text setup makes of the hive INFs of its source (makefile.inc
@@ -238,12 +167,14 @@ done
 for g in $(grep -i "InprocServer32.*\"ads\(nw\|nds\)\.dll\"" $O/hivecls.inf | grep -o "{[0-9a-fA-F-]*}" | sort -u); do sed -i "/$g/d" $O/hivecls.inf; done
 sed -i -e "/^\(NWCOMPAT\|NDS\)_\(NAMESPACE\|PROVIDER\)_OBJECT=/d" $O/hivecls.inf
 sed -i -e "/SOFTWARE.Microsoft.ADs.Providers.\(NWCOMPAT\|NDS\)\"/d" $O/hivesft.inf
-if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
+if [ $CPU != arm ]; then
     # (the file type of the invitations of Remote Assistance, .MsRcIncident: hivecls.inx has it for the 32-bit
-    # platforms only, #ifndef _WIN64, as XP has no Remote Assistance on Itanium. It is there on ARM64)
+    # platforms only, #ifndef _WIN64, as XP has no Remote Assistance on Itanium. It is there on the 64-bit ports)
     grep "^\(@@:@3:\)\?HKCR,\"\.\?MsRcIncident" $S/hivecls.inx | sed "s/^@@:@3://" > $T/ra.txt
     sed -i "/^HKCR,\"Msi.Patch.shell.Open.command\"/r $T/ra.txt" $O/hivecls.inf
     [ "$(grep -c "^HKCR,\"\.\?MsRcIncident" $O/hivecls.inf)" = 7 ] || { echo "hivecls.inf: the file type of Remote Assistance invitations is not there"; exit 1; }
+fi
+if [ $CPU = arm64 ]; then
     # (the registry of the x86 programs, as makefile.inc makes it on a 64-bit platform: hivcls32.inf and
     # hivsft32.inf, the class and software hives by product and then the x86 platform, their keys moved
     # under Wow6432Node by hive32.pl of setupinfs; text setup adds them after the others ([HiveInfs.Fresh],
@@ -295,44 +226,26 @@ for f in layout.inf txtsetup.sif; do
     grep -qi "^canyon\.mid *=" $O/$f || sed -i "0,/^town\.mid *=.*/s//&\ncanyon.mid   = 1,,,,,,,26,0,0\r/" $O/$f
     grep -qi "^canyon\.mid *=" $O/$f || { echo "   no line of town.mid in $f to put canyon.mid after"; exit 1; }
 done
-AD=arm; [ "${PIXP_ARCH:-arm}" != arm64 ] || AD=arm64
-if [ -f /work/RASPI/drivers/inf/$AD/hivesys.add ]; then
-    # (the 32-bit port has such lists too since 2026-12-24, drivers\inf\arm: what the ARM64 port got there first)
-    # (the base drivers of the ARM64 port in the registry of a new system: drivers\inf\arm64\hivesys.add and
-    # hivesft.add, lines of [AddReg] of the two hive INFs. The Pi sound driver
-    # keeps names of its own in Drivers32: the lines of hivesft.inx that give it wave, midi, aux and mixer,
-    # which the WDM audio system takes on this port, go)
-    for h in hivesys hivesft; do
-        grep -v "^;" /work/RASPI/drivers/inf/$AD/$h.add | grep -v "^ *$" | sed "s/\r*$/\r/" > $T/$h.add
-        if [ $h = hivesys ]; then
-            # (at the end of its last [AddReg], before [Strings]: a line of the INF itself would undo one of
-            # these that came before it: the PCI bus driver is disabled further down, and the system then
-            # had no disk in QEMU, STOP 7B)
-            n=$(grep -n "^\[Strings\]" $O/$h.inf | tail -1 | cut -d: -f1)
-            [ -n "$n" ] || { echo "   no [Strings] in $h.inf"; exit 1; }
-            sed -i "$((n - 1))r $T/$h.add" $O/$h.inf
-        else
-            sed -i "0,/^\[AddReg\]/{/^\[AddReg\]/r $T/$h.add
-}" $O/$h.inf
-        fi
-        [ "$(grep -c -F -f <(tr -d "\r" < $T/$h.add) $O/$h.inf)" -ge "$(wc -l < $T/$h.add)" ] || { echo "   $h.add not put into $h.inf"; exit 1; }
-    done
-fi
+# what this platform has of machines, devices and drivers, in the lists and the registry: build/setup/<platform>.txt
+# (with the images built so far: a list that names a program nobody built ends the stage here)
+perl /work/RASPI/tools/setuphw.pl $CPU $O /work/RASPI/drivers/inf /work/RASPI/obj/xp/image || exit 1
 # ie.inf, the INF of Internet Explorer that GUI setup installs ([Infs.Always]), as makefile.inc makes it: the INX
 # through the C preprocessor (NT5), the strings of the language, by product then platform, then the version
 # tokens. That of the CD is the x86 one, with the lines XP has for the 32-bit x86 machine alone (@3): the text
 # converters of WordPad and the two MSN security packages, which exist for no other processor (ie.inx.ntdiff
 # tags them @i). With it GUI setup stopped at a Copy Error for msconv97.dll and at two RUNDLL boxes.
-cl -nologo -EP -DLANGUAGE_ID=0x0409 -DNT5 -Tc $S/ie.inx 2> $T/cpp.err > $T/ie.inx || { cat $T/cpp.err; exit 1; }
+ccl -nologo -EP -DLANGUAGE_ID=0x0409 -DNT5 -Tc $S/ie.inx 2> $T/cpp.err > $T/ie.inx || { cat $T/cpp.err; exit 1; }
 cpp $L/ie.txt $T/ie.txt
 cat $T/ie.inx $T/ie.txt > $T/ie.tmp1
 filt $T/ie.tmp1 $T/ie.tmp2 w
 filt $T/ie.tmp2 $T/ie.tmp3 r
 # (its tokens are the version numbers of Internet Explorer: ntverp.h with NASHVILLE defined, 6.0.2800)
-cl -nologo -EP -DNASHVILLE -I$V/public/sdk/inc -Tc $T/ver.c 2> $T/cpp.err > $T/iever.txt || { cat $T/cpp.err; exit 1; }
+ccl -nologo -EP -DNASHVILLE -I$V/public/sdk/inc -Tc $T/ver.c 2> $T/cpp.err > $T/iever.txt || { cat $T/cpp.err; exit 1; }
 ietok() { grep "^$1 " $T/iever.txt | tr -d "\r" | cut -d" " -f2; }
 IB=$(ietok B) IQ=$(ietok Q) IJ=$(ietok J) IN=$(ietok N)
 sed -e "s/TOK_BUILDNUM/$IB/g" -e "s/TOK_FULLQFE/.$IQ/g" -e "s/TOK_QFE/$IQ/g" -e "s/TOK_MAJOR_NUM/$IJ/g" -e "s/TOK_MINOR_NUM/$IN/g" $T/ie.tmp3 > $O/ie.inf
+# (and no mark of the filter may be left anywhere: it would be read as part of a name or a value)
+if grep -lE "^[^;]*@(@|[a-z3*]|!)[a-z!]*:" $O/layout.inf $O/txtsetup.sif $O/syssetup.inf $O/sysoc.inf $O/hive*.inf; then echo "make-xptxtsetup: marks of the platform filter are left in these files"; exit 1; fi
 echo "   wrote obj/xp/setup/hive{sys,sft,def,cls,usd}.inf (build $B.$Q)"
 echo "   wrote obj/xp/setup/layout.inf ($(wc -l < $O/layout.inf) lines), obj/xp/setup/txtsetup.sif ($(wc -l < $O/txtsetup.sif) lines), obj/xp/setup/syssetup.inf, sysoc.inf, sti.inf, mchgr.inf, games.inf, communic.inf, wbemoc.inf, ie.inf"
 '
@@ -424,7 +337,7 @@ if [ "${PIXP_ARCH:-arm}" = arm64 ]; then
     # layout and of text setup, and the native registrations, which come before the x86 ones appended below. The
     # characters (53, msagent\chars) are shared. Until 2026-12-20 both were registered from msagent, whose files
     # were the native ones, and x86 programs had no Agent: Office 2003 asked for Microsoft Agent 2.0.)
-    # (the folders 52 and 24: tools/xptxt64.pl, in the build image, whose files these are)
+    # (the folders 52 and 24: build/setup/wow64.txt, in the build image, whose files these are)
     perl -pe 's/^10,msagent,/10,msagent64,/i' $O/syssetup.inf > $X/syssetup.tmp && cat $X/syssetup.tmp > $O/syssetup.inf && rm -f $X/syssetup.tmp || exit 1
     # (and the x86 MDAC: the RegisterDlls of XP's mdacwx86.inf (ADO, RDS, OLE DB in Program Files (x86)\Common
     # Files\System, 16428), which XP x64's setup runs and nothing ran here: x86 database programs had no ADO.
@@ -451,7 +364,7 @@ fi
 # failed with error 126 while the files were not there, and would with 193 now), the server by /regserver; and
 # the x86 ODBC drivers over the CD's response file, as on the 64-bit port above (one registry here, with no
 # ODBC drivers of this machine's code in it).
-if [ "${PIXP_ARCH:-arm}" != arm64 ]; then
+if [ "${PIXP_ARCH:-arm}" = arm ]; then
     O=$W/RASPI/obj/xp/setup
     XF=$W/RASPI/obj/xp/x86sys/files
     if [ -f "$XF/@WINDIR/msagent/agentsvr.exe" ] && [ -f "$XF/odbcconf.rsp" ]; then

@@ -1,0 +1,12 @@
+; What a 64-bit system has in the lists beside a 32-bit one (the lines XP's own lists have for its 64-bit platforms).
+; SysWOW64: the session manager makes its second directory of known DLLs from it, and ends without it (C0000034),
+; whether there are x86 programs or not.
+; The paging file GUI setup runs with: XP gives 100 to 250 MB; on ARM64 GUI setup came to the limit of that on a
+; machine of 1 GB (peak commitment 655 MB of 660) and stood still in its WMI step.
+
+[layout.inf txtsetup.sif : WinntDirectories] top
+82 = SysWOW64
+[txtsetup.sif : SetupData] set
+Pagefile = 512,1024
+[hivesys.inf : AddReg] end
+HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\KnownDLLs","DllDirectory32",0x00020000,"%SystemRoot%\SysWow64"

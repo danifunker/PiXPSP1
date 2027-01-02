@@ -1,31 +1,69 @@
-; The base drivers of the ARM64 port, as lines of [AddReg] of HIVESYS.INF: build/make-xptxtsetup.sh puts them
-; into the hivesys.inf of the ARM64 mirror, and what makes the SYSTEM hive of an installation applies them
-; (text setup; until it runs on ARM64, tools/a64krn/run.sh). One installation has the drivers of every machine
-; the port runs on, and each machine starts those whose devices it has:
-;   - the Raspberry Pi 4 (the devices the HAL enumerates of the firmware's configuration tree): the SD card's
-;     miniport and the USB host's port driver here; the display, the network adapters, the sound and the 3D
-;     core are lines of hivesys.inx, as on the 32-bit port;
-;   - QEMU's virt machine and other machines with a PCI bus and UEFI: the PCI bus, the LSI 53C810, the
-;     firmware's frame buffer, USB host controllers with XP's hubs and input devices.
-; A boot-start driver is bound to its device before any INF is read through the critical device database;
-; the INF of the device (in the signed catalogs of the source) installs it afterwards without a question.
+; A machine with UEFI firmware and a PCI bus: QEMU's virt, UTM, VMware Fusion, and a board whose devices are on a PCI
+; bus. Every driver finds its device or none, so one setup medium starts on each of them.
+; The identifiers of the other devices are in [HardwareIdsDatabase] already.
 
-; --- the Raspberry Pi ---
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Type",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Start",0x00010001,0
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","ErrorControl",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Group",0x00000000,"SCSI miniport"
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Tag",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc\Parameters\PnpInterface","0",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Type",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Start",0x00010001,0
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","ErrorControl",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Group",0x00000000,"Keyboard Port"
-HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller","Service",0x00000000,"bcmusb"
-HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller","ClassGUID",0x00000000,"{4D36E96B-E325-11CE-BFC1-08002BE10318}"
-HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller","Service",0x00000000,"bcmusb"
-HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller","ClassGUID",0x00000000,"{4D36E96F-E325-11CE-BFC1-08002BE10318}"
+; --- text setup ---
+[txtsetup.sif : HardwareIdsDatabase] top
+PCI\CC_010802 = "pixpnvme"
+[txtsetup.sif : BootBusExtenders.Load] top
+pci      = pci.sys
+[txtsetup.sif : SCSI.Load] top
+symc810 = symc810.sys,4
+pixpnvme = pixpnvme.sys,4
+[txtsetup.sif : SCSI] top
+symc810  = "LSI Logic 53C810 PCI SCSI Host Adapter"
+pixpnvme = "Standard NVM Express Controller"
+[txtsetup.sif : InputDevicesSupport.Load] top
+usbehci  = usbehci.sys
+usbohci  = usbohci.sys
+usbuhci  = usbuhci.sys
+usbhub   = usbhub.sys
+hidusb   = hidusb.sys
+[txtsetup.sif : Keyboard.Load] top
+kbdhid = kbdhid.sys
+[txtsetup.sif : Map.Mouse] top
+; (no mouse in the hardware description is the mouse "none", a line XP has for x86 alone: a USB mouse is found by
+; Plug and Play, and text setup compared the name it had not found: STOP 1E in SpDetectMouse)
+none     = "NO MOUSE"
+[txtsetup.sif : Display.Load] top
+efifb = efifb.sys
+[txtsetup.sif : Display] top
+efifb    = "UEFI Frame Buffer",files.efifb
+[txtsetup.sif : files.efifb] new files.pci
+efifb.sys,4
 
+; --- the files ---
+inf arm64/pixpnvme.inf arm64/pixpxhci.inf arm64/nete100x.inf arm64/pixpe1k.inf arm64/pixpahci.inf arm64/pixphda.inf arm64/virtnone.inf
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+symc810.sys  = 1,,,,,,4_,4,0,0,,1,4
+pixpnvme.sys = 1,,,,,,4_,4,0,0,,1,4
+pixpnvme.inf = 1,,,,,,,20,0,0
+pixpxhci.inf = 1,,,,,,,20,0,0
+efifb.sys    = 1,,,,,,3_,4,0,0,,1,4
+osloader.efi = 1,,,,,,_x,,3,3
+; (the 8255x network adapter of a PCI bus; the Intel 82574, e1000e, which VMware Fusion, QEMU and UTM offer; AHCI, for
+; the CD drive on it; High Definition Audio. virtnone.inf installs VirtIO devices with no driver: not installed they
+; brought a Found New Hardware wizard at every logon)
+nete100x.inf = 1,,,,,,,20,0,0
+e100bex.sys  = 1,,,,,,,4,0,0,,1,4
+pixpe1k.inf = 1,,,,,,,20,0,0
+pixpe1k.sys  = 1,,,,,,,4,0,0,,1,4
+pixpahci.inf = 1,,,,,,,20,0,0
+pixpahci.sys = 1,,,,,,,4,0,0,,1,4
+pixphda.inf = 1,,,,,,,20,0,0
+pixphda.sys = 1,,,,,,,4,0,0
+virtnone.inf = 1,,,,,,,20,0,0
+; (the base drivers are copied to every new system, whatever hardware text setup ran on: "always", 0)
+[layout.inf txtsetup.sif : SourceDisksFiles] set
+kbdclass.sys = 1,,,,,,4_,4,0,0,,1,4
+mouclass.sys = 1,,,,,,,4,0,0,,1,4
+pci.sys      = 1,,,,,,3_,4,0,0,,1,4
+usbuhci.sys   = 1,,,,,,4_,4,0,0,,1,4
+
+; --- the registry of the new system ---
+[hivesys.inf : AddReg] end
+HKLM,"SYSTEM\CurrentControlSet\Control\SafeBoot\Minimal\efifb.sys","",0x00000000,"Driver"
+HKLM,"SYSTEM\CurrentControlSet\Control\SafeBoot\Network\efifb.sys","",0x00000000,"Driver"
 ; --- machines with a PCI bus and UEFI (QEMU virt) ---
 HKLM,"SYSTEM\CurrentControlSet\Services\Pci","Start",0x00010001,0
 HKLM,"SYSTEM\CurrentControlSet\Services\symc810","Type",0x00010001,1
@@ -101,29 +139,3 @@ HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_keyboard","ClassGUID",0x00000000,"{4D36E96B-E325-11CE-BFC1-08002BE10318}"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_mouse","Service",0x00000000,"mouhid"
 HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\hid_device_system_mouse","ClassGUID",0x00000000,"{4D36E96F-E325-11CE-BFC1-08002BE10318}"
-
-; --- a 64-bit system (the lines HIVESYS.INX has for its 64-bit platforms) ---
-HKLM,"SYSTEM\CurrentControlSet\Control\Session Manager\KnownDLLs","DllDirectory32",0x00020000,"%SystemRoot%\SysWow64"
-; The shared folders of a VMware host as a drive (drivers\pixphgfs): a file system driver started with the
-; system; on any other machine it stays without a device. And the guest service for such a machine
-; (pixpvmt.exe: the screen follows the window, the host's clock, clipboard text, shut down from the host's
-; menu), which ends at once on any other machine.
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Type",0x00010001,2
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Start",0x00010001,1
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ErrorControl",0x00010001,0
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ImagePath",0x00020000,"system32\drivers\pixphgfs.sys"
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","DisplayName",0x00000000,"PiXP Shared Folders"
-; Its network provider (pixphgnp.dll) says what the drive is connected to, which is the name Explorer shows;
-; the guest service (pixpvmt) adds it to the list of providers, which network setup writes anew.
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","Name",0x00000000,"PiXP Shared Folders"
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","ProviderPath",0x00020000,"%SystemRoot%\System32\pixphgnp.dll"
-HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","DeviceName",0x00000000,"\Device\PixpHgfs"
-HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Type",0x00010001,0x110
-HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Start",0x00010001,2
-HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ErrorControl",0x00010001,0
-HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ImagePath",0x00020000,"%SystemRoot%\system32\pixpvmt.exe"
-HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ObjectName",0x00000000,"LocalSystem"
-HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","DisplayName",0x00000000,"PiXP guest service for VMware"
-; After a bug check the system stays on its screen and does not restart by itself (XP's default restarts,
-; and the stop is then seen by nobody: the owner of the port wants to see it, 2026-12-23).
-HKLM,"SYSTEM\CurrentControlSet\Control\CrashControl","AutoReboot",0x00010001,0

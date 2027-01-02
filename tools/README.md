@@ -30,6 +30,7 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `mesa-lists.pl` | from the list of what Mesa's own build compiles (tools/mesa-gen.sh), the three files build/make-mesalib.sh reads, for the ICD of the port (the core of Mesa, its compilers, the Gallium helpers, the sof |
 | `ntdiff.pl` | The sources of the port that are NT's own with ARM changes are kept as edit scripts (FILE.ntdiff) over the NT tree (PRIVATE, PUBLIC), which this repository does not carry. |
 | `pekeepsection.pl` | what "link -edit -section:NAME,!d" does to a linked image |
+| `setuphw.pl` | The machines, devices and drivers of a platform (build/setup) put into its setup lists (build/make-xptxtsetup.sh) |
 | `strip-product-key.sh` | take the Windows product key out of a PiXP setup card image, so the image can be given to someone else. |
 | `wine-parsers.sh` | the parsers bison makes of the grammars of the vendored Wine modules (third_party/wine/dlls/*/*.y), for both ports (third_party/wine/gen/mod and mod64) |
 | `winespec.pl` | The exports of a module of Wine (its .spec) as a module definition file of the linker |
@@ -64,7 +65,6 @@ sentence of each script's own comment. Do not edit it; run the tool after adding
 | `xpsxsdefs.pl` | The side by side defines of a component (SXS_MANIFEST_DEFINES of makefile.def |
 | `xpsxsman.pl` | the manifest of a side by side assembly as XP's build makes it of its source. |
 | `xptlb.pl` | A type library out of an image of the XP SP1 CD |
-| `xptxt64.pl` | what the setup information of the ARM64 port has besides that of the 32-bit port (build/make-xptxtsetup.sh, for the ARM64 mirror) |
 | `xpwdmaudio.pl` | The wdmaudio.inf of the CD without the two software devices of the WDM audio stack that no tree has the source of |
 
 ## Run by hand: steps of a build from nothing, packages, fetches

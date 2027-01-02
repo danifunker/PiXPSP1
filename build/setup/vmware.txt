@@ -1,0 +1,40 @@
+; What a VMware Fusion machine has beside the devices of uefi.txt: the guest service (sdktools\pixpvmt), the shared
+; folders of the host (drivers\pixphgfs, with its network provider), the camera (drivers\pixpuvc, whose INF names the
+; virtual camera of VMware alone, with Camera Settings and the capture test), and the AC97 sound of an Intel ICH
+; (the WDM sample driver of the DDK, drivers\ddk\wdmaudio\ac97).
+
+inf arm64/pixpuvc.inf arm64/wdma_a97.inf
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+pixpvmt.exe = 1,,,,,,,2,0,0
+pixphgnp.dll = 1,,,,,,,2,0,0
+pixphgfs.sys = 1,,,,,,,4,0,0
+camtest.exe  = 1,,,,,,,2,0,0
+camset.exe   = 1,,,,,,,2,0,0
+pixpuvc.inf  = 1,,,,,,,20,0,0
+pixpuvc.sys  = 1,,,,,,,4,0,0
+wdma_a97.inf = 1,,,,,,,20,0,0
+ac97smpl.sys = 1,,,,,,,4,0,0
+[hivesys.inf : AddReg] end
+; The shared folders of a VMware host as a drive (drivers\pixphgfs): a file system driver started with the
+; system; on any other machine it stays without a device. And the guest service for such a machine
+; (pixpvmt.exe: the screen follows the window, the host's clock, clipboard text, shut down from the host's
+; menu), which ends at once on any other machine.
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Type",0x00010001,2
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","Start",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ErrorControl",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","ImagePath",0x00020000,"system32\drivers\pixphgfs.sys"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs","DisplayName",0x00000000,"PiXP Shared Folders"
+; Its network provider (pixphgnp.dll) says what the drive is connected to, which is the name Explorer shows;
+; the guest service (pixpvmt) adds it to the list of providers, which network setup writes anew.
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","Name",0x00000000,"PiXP Shared Folders"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","ProviderPath",0x00020000,"%SystemRoot%\System32\pixphgnp.dll"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixphgfs\NetworkProvider","DeviceName",0x00000000,"\Device\PixpHgfs"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Type",0x00010001,0x110
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","Start",0x00010001,2
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ErrorControl",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ImagePath",0x00020000,"%SystemRoot%\system32\pixpvmt.exe"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","ObjectName",0x00000000,"LocalSystem"
+HKLM,"SYSTEM\CurrentControlSet\Services\pixpvmt","DisplayName",0x00000000,"PiXP guest service for VMware"
+[hivesft.inf : AddReg] top
+; (Camera Settings makes its entry in the Start menu of all users at the first logon of an administrator)
+HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","PixpCameraSettings",0x00000000,"camset.exe /shortcut"

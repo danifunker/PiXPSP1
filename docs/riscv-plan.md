@@ -218,4 +218,14 @@ The ARM64 code to rework is about 36,000 lines: HAL 12,700, `ke` 11,500, `rtl` 6
 
 ## Next action
 
+**2027-01-02, stopped in the middle of a rebuild so that the user can work on ARM.** To go on, on branch `riscv64`:
+
+1. Finish the short rebuild. The list is `~/pixp-build/scratch/rv64/rebuild-20270102.lst` (398 parts, about 180 done; what is done is skipped): `PIXP_PJ=6 CJ=2 bash build/pixp.sh -p riscv64 tool list LIST`, twice, then `PIXP_TAIL=30 CJ=10 bash build/pixp.sh -p riscv64 wine`. Never while another branch is checked out: the run reads this folder.
+2. `build/pixp.sh -p riscv64 drivers`: `pixpe1k` and `pixphda` have not been built for RISC-V yet, and the setup lists stop without them.
+3. `build/pixp.sh -p riscv64 lists`, then point `tools/rv64/setup/run.sh` at those lists: it still renames ARM64's.
+4. `python3 ~/pixp-build/scratch/rv64/cmp.py`: what is missing against ARM64. Look at msi, ssinc, netui, ntdsa, the five Wine modules, imgutil. Write the list here.
+5. The one full rebuild that the compiler change calls for (about 2,600 parts) comes before the first card. Ask the user first.
+
+Before that:
+
 The design of step 3.1 is settled. `kernel/ke/riscv64` is written. Its test passes (`tools/rv64/trap/run.sh`, ten seconds, one emulator). `kernel/mm/riscv64` is written and compiles. `hal/halriscv64` is written and passes its test. Both kernels, the HAL, `kdcom` and `bootvid` link with nothing missing. The EFI loaders, the boot drivers, `ntdll` and `usetup` link too. Text setup runs to its end and the installed system starts as far as the missing `smss.exe`, stop 6F (2027-01-01): `tools/rv64/setup/build.sh`, then `run.sh disk`, `start`, `log`, `shot`, `key`. Next: `kernel32` (compiles; needs `conlibk.lib` and `dload.lib`), `smss`, `csrss`, `win32k`, `winlogon` and GUI setup. Then the remaining build-system steps of phase 1. Step 5.1 can be done at any time.

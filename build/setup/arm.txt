@@ -1,0 +1,12 @@
+; The 32-bit ARM port: the Raspberry Pi 2, 3 and 4 (tools/setuphw.pl has the form of this file).
+
+include common
+include raspi
+include x86
+
+[txtsetup.sif : SystemPartitionFiles] end
+osloader.exe,""
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+osloader.exe = 1,,,,,,_x,,3,3
+; arm!32, x86 programs on the port (ARM32.md): the layer, with the x86 processor. (The 64-bit port has WOW64.)
+arm32.dll    = 1,,,,,,,2,0,0

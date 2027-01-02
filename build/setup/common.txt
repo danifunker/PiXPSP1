@@ -1,0 +1,17 @@
+; What every platform of the port has in its registry beside the lines of hivesys.inx and hivesft.inx.
+
+[hivesys.inf : AddReg] end
+; After a bug check the system stays on its screen and does not restart by itself (XP's default restarts,
+; and the stop is then seen by nobody: the owner of the port wants to see it, 2026-12-23).
+HKLM,"SYSTEM\CurrentControlSet\Control\CrashControl","AutoReboot",0x00010001,0
+
+[hivesft.inf : AddReg] top
+; MIDI files open in Media Player (mplay32.exe): XP leaves the verbs of MIDFile to Windows Media Player, which
+; the port does not have, so a double click found no program. As NT 4 had it: played, then closed.
+HKLM,"SOFTWARE\Classes\.midi","",0x00000002,"MIDFile"
+HKLM,"SOFTWARE\Classes\.rmi","",0x00000002,"MIDFile"
+HKLM,"SOFTWARE\Classes\MIDFile\shell","",0x00000002,"play"
+HKLM,"SOFTWARE\Classes\MIDFile\shell\play\command","",0x00000002,"mplay32.exe /play /close ""%1"""
+HKLM,"SOFTWARE\Classes\MIDFile\shell\open\command","",0x00000002,"mplay32.exe ""%1"""
+; Disks (pixpdisk.exe) makes its entries in All Programs and Administrative Tools at the first logon.
+HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","PixpDisks",0x00000000,"pixpdisk.exe /shortcut"

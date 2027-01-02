@@ -76,7 +76,7 @@ Order of work. Each row can be built and tested before the next.
 | 17d | MIDL: a stub names its processor | `build/make-xpmidl.sh`; a clang platform gets its own in `obj/midl` | built |
 | 18 | `kernel32`, RPC, COM | `ported/base/win32/client/<cpu>`, `ported/com/rpc/ndr20/<cpu>` | |
 | 19 | `win32k` and GDI | `ported/windows/core/**/<cpu>` | |
-| 20 | Setup: file lists and driver INFs | `build/make-xptxtsetup.sh`, `drivers/inf/<cpu>` | |
+| 20 | Setup: file lists, driver INFs, the hives | `build/setup/<cpu>.txt` (machines, devices, drivers: which groups the platform has), `drivers/inf/<cpu>`, `build/manifest/not-for.tsv` and the column of `files.tsv` (`tools/manifest.py column`); `build/make-xptxtsetup.sh` is the same for all | lists made, not run |
 | 21 | Tools that know machine numbers | `tools/pe2img.c`, `tools/apps64/pever.pl`, `scripts/wine/peinfo.py` | |
 
 **What a 64-bit port can take from ARM64 as it is:** `ps/arm64/psctxarm64.c` (if the exception frame is right below the trap frame and a system service saves both), `lpc/arm64/lpcmove.c`, `po/arm64/xsum.c`. `config/arm64/initarm64.c` needs a case for the processor's name and its loader block. The files of `ex/arm64` and `kd64/arm64` need new comments and register names and little else.
@@ -133,6 +133,9 @@ Each library has a small `sources` file for the processor in every variant that 
 | A `makefil0` in a directory of its own without a `sources` file (`com/rpc/locator/idl`): no list can name it, and what it makes for its neighbour is cleared when that is built | A `sources` of the port with `TARGETTYPE=NOTARGET`; `make-xplib.sh` marks the files as the neighbour's to keep (`.foreign`) |
 | A generated file is half there: one component copied it while MIDL was still writing it in another (`activscp_i.c`, without its 64-bit half: `uuid.lib` lacked `IID_IActiveScript`, and five of Wine's modules did not link) | Delete the copy and build the component again |
 | `.unresolved` of ARM and ARM64 cuts C++ names short (`"public:`), so a count of names does not compare two platforms | Compare the libraries instead |
+
+- **Setup lists: no board in the shared files.** The patches of `setupinfs` hold what every platform has. Machines, devices and drivers are in `build/setup`: a group for each kind of hardware (`raspi`, `uefi`, `vmware`) and side (`bits64`, `x86`, `wow64`), and a file for each platform that includes groups and adds its own computer, loader name and adapters. `tools/setuphw.pl` puts them in, and stops the build when a list names a driver nobody built. A new platform starts with `include common`, `bits64` if it is 64-bit, and the groups of its machines.
+- **`SysWOW64` on every 64-bit platform.** The session manager opens that directory under `_WIN64` and ends without it, x86 programs or not.
 
 ### clang in place of Microsoft's compiler
 
@@ -213,6 +216,8 @@ Each library has a small `sources` file for the processor in every variant that 
 | `typename X` where X has no `::`; an explicit instantiation of a template of `std` inside another namespace; a member type found in the enclosing class through the class itself | The source: `ds/security/csps/cryptoflex` |
 | `llvm-lib` takes no object without a processor ("unknown machine: 0") | `make-xpoldnames.sh` writes the one of the platform |
 
+**INF sources go through Microsoft's preprocessor, on every platform.** Clang's `-EP` joins lines that end in `\` and shrinks blanks, so the platform filter left its `@@:` marks inside registry values. `make-xptxtsetup.sh` uses the image's ARM compiler with the macros of the platform, and stops if a mark is left.
+
 ### riscv64
 
 | Quirk | What to do |
@@ -270,6 +275,7 @@ What each step of a port changed, newest first.
 
 | Date | Platform | Changed |
 |---|---|---|
+| 2027-01-02 | riscv64 | Row 20: `build/setup`, `tools/setuphw.pl`, `drivers/inf/riscv64`, the manifest's column and its rules. The Pi's lines left the patches of `setupinfs`; `tools/xptxt64.pl` and the `hive*.add` lists became groups. The lists of both ARM ports were compared before and after, section by section: the same, but for two safe-mode lines of `efifb.sys` on 32-bit ARM and `arm32.dll` on ARM64, files those ports do not have. RISC-V's lists are made; nothing was installed from them. |
 | 2027-01-02 | riscv64 | One new compiler (inline functions kept, plain `new` for arrays, prologues, `.res` files, export lists), the entry point asked for by name, the libraries ARM64 got by hand (`LIBRARY_SCRIPTS`, twelve makers in `ALSO_COMPONENTS`), the smart card provider `cryptoflex`, an IDL step for the RPC locator. The 398 parts this touches are built again, not the whole tree. Nothing of it has run. |
 | 2027-01-02 | riscv64 | What the second pass left: eight corrected sources (IIS, jet500, router manager, cluster), the two test programs `ddtest` and `glinfo` with the registers of RISC-V, FFmpeg for RISC-V (85 sources), a list of directories built for their headers alone, four more makers of headers. Test-compiled one by one; the components are not built again yet, and nothing of it has run. |
 | 2027-01-02 | riscv64 | The `components` stage over 2820 components: 2752 built. Most of the 68 others were one fault of order (see the quirks: makers of headers), the rest three habits of Microsoft's compiler and linker, and components in no list. `build/build-xp.sh` builds `build/xp-first.lst` first, on every platform. `winlogon.exe` has an image for the first time, every part of `ole32` and `shell32` compiles; none of it has run. |

@@ -1,0 +1,27 @@
+; The RISC-V 64 port: QEMU's virt machine, then the Orange Pi RV2 (tools/setuphw.pl has the form of this file). No Raspberry
+; Pi, no VMware and no x86 programs: none of those groups is included. The drivers of the Orange Pi RV2 get a group of
+; their own, build/setup/orangepi.txt, as they are written.
+
+include common
+include bits64
+include uefi
+
+; The computer, and its device (the HAL's name for it, hal\halarm64\halpnp.c: riscv64_uefi_mp).
+[txtsetup.sif : hal] end
+riscv64_mp      = hal.dll     ,2,hal.dll
+[txtsetup.sif : Hal.Load] end
+riscv64_mp      = hal.dll
+[txtsetup.sif : Computer] end
+riscv64_mp  = "RISC-V computer with UEFI",files.none
+inf riscv64/rv64hal.inf
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+rv64hal.inf = 1,,,,,,,20,0,0
+[txtsetup.sif : SystemPartitionFiles] end
+osloader.efi,"",BOOTRISCV64.EFI
+; The setup loader loads the whole list: only what the port has a driver and a machine for.
+[txtsetup.sif : SCSI.Load] keep
+symc810
+pixpnvme
+; The keyboard of a machine without a board's own.
+[txtsetup.sif : Keyboard] top
+STANDARD = "USB Keyboard",files.kbdhid,kbdhid

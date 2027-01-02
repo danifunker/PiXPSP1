@@ -7,3 +7,10 @@
 ^(setupldr\.efi|osloader\.efi|arcfw64\.bin|bcm271[012].*\.dtb|bcm2710-.*\.dtb|overlays/|efi/)$	arm	the firmware, loaders and device trees of the ARM64 card
 ^(setupldr|osloader\.exe|arcfw\.bin|bcm2709-rpi-2-b\.dtb)$	arm64	the firmware, loaders and device tree of the 32-bit card
 ^msxml\.dll$	arm64	as on the 64-bit editions of XP: no native msxml.dll; msxml3.dll serves the classes of MSXML 2. The 32-bit port has the parser of the Windows 2000 tree, as XP x86 has its msxml.dll
+^(bcm(emmc|usb|video|eth|wlan|sound|audio|v3d)\.sys|bcmsnd32\.dll|raspi(cpu|hal|kbd|mou|net|sd|snd)\.inf|pixprndis\.inf|43\d{3}s?\.(bin|clm|txt)|v3dinfo\.exe|pixptherm\.sys|pixptemp\.exe|pixpperf\.(dll|ini|h))$	riscv64	the Raspberry Pi (build/setup/raspi.txt): its devices, wireless firmware and sensors
+^(pixpvmt\.exe|pixphgnp\.dll|pixphgfs\.sys|pixpuvc\.(sys|inf)|camset\.exe|camtest\.exe|ac97smpl\.sys|wdma_a97\.inf)$	riscv64	VMware Fusion (build/setup/vmware.txt), which runs the ARM64 port alone
+^(arm32\.(dll|inf)|a32setup\.exe|a32asms\.exe|wow64(cpu|win)?\.dll|wowlist\.inf|hiv(cls|sft)32\.inf|vermsg\.exe|x86sys\.cab)$	riscv64	x86 programs: the RISC-V port has no x86 layer
+^(a64hal\.inf|arcfw(64)?\.bin|bcm27.*\.dtb|overlays/|osloader\.exe|setupldr|config\.txt|bootcode\.bin|start.*\.elf|fixup.*\.dat|armstub.*\.bin)$	riscv64	the firmware, loaders, device trees and HAL's INF of the ARM cards
+^msxml\.dll$	riscv64	as on ARM64 and the 64-bit editions of XP: msxml3.dll serves the classes of MSXML 2
+^rv64hal\.inf$	arm	the computer of the RISC-V port
+^rv64hal\.inf$	arm64	the computer of the RISC-V port

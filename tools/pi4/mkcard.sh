@@ -26,7 +26,7 @@ if [ "${1:-}" != files ]; then
     cp --sparse=always "$PIXP_BUILD/tmp/a64krn/disk.img" "$T/sd.img" && truncate -s 8G "$T/sd.img" || exit 1
     : > "$T/hivelf.log"
     # (PI4_REG=file: entries merged into the SYSTEM hive, for a test. The card needs none: the drivers of the
-    # board are base drivers of the installation, drivers\inf\arm64\hivesys.add and hivesys.inx)
+    # board are base drivers of the installation, build/setup/raspi.txt and arm64.txt)
     if [ -n "${PI4_REG:-}" ]; then
         mcopy -i "$D" -o ::/WINDOWS/system32/config/system "$T/system" || exit 1
         hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$T/system" "$PI4_REG" || { echo "pi4: $PI4_REG not merged"; exit 1; }

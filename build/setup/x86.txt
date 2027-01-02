@@ -1,0 +1,10 @@
+; The optional component "x86 Program Support": arm!32 with its x86 processor on the 32-bit port, and the program that
+; expands the x86 files of the setup source, which the 64-bit port uses for its SysWOW64 too.
+
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+; expands the x86 files of the setup source (x86sys.cab) and removes them: arm32.inf
+a32setup.exe = 1,,,,,,,2,0,0
+; the optional component "x86 Program Support"
+arm32.inf    = 1,,,,,,,20,0,0
+[sysoc.inf : Components] after Games
+arm32=ocgen.dll,OcEntry,arm32.inf,,7

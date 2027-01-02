@@ -1,0 +1,29 @@
+; The computer of the RISC-V port: the device of its HAL (Root\ARC_HAL), which names itself
+; riscv64_uefi_mp (hal\halarm64\halpnp.c). As a64hal.inf of the ARM64 port.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Computer
+ClassGuid={4D36E966-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=12/15/2026,5.1.2600.1106
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%PiXP%=PiXP
+
+[PiXP]
+%riscv64_uefi_mp.DeviceDesc% = RISCV64_HAL, riscv64_uefi_mp
+
+[RISCV64_HAL]
+AddReg = RISCV64_HAL.AddReg
+
+[RISCV64_HAL.AddReg]
+HKR,,HalType,,"riscv64_mp"
+
+[Strings]
+Provider = "PiXPSP1"
+PiXP = "PiXPSP1"
+riscv64_uefi_mp.DeviceDesc = "RISC-V computer with UEFI"

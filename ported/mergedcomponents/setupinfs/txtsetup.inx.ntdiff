@@ -27,36 +27,12 @@
 +
 +; (the port loads NTFS in text setup too since 2026-11-29, with the security driver it imports: without
 +; it a partition formatted NTFS could not be mounted, and setup said it was unable to format it)
-+[FileSystems.Load]
-+@@:ksecdd   = ksecdd.sys
-+@@:fat      = fastfat.sys
-+@@:ntfs     = ntfs.sys
-=1 2766 9
-+@r:ARC\ScsiAdapter = "bcmemmc",{4D36E97B-E325-11CE-BFC1-08002BE10318}
-+@r:ARC\KeyboardController = "bcmusb",{4D36E96B-E325-11CE-BFC1-08002BE10318}
-+@r:ARC\PointerController = "bcmusb",{4D36E96F-E325-11CE-BFC1-08002BE10318}
-=1 2775 373
-+@r:raspi_mp        = "*Raspberry"
+=1 2762 386
 =1 3147 22
-+@r:raspi_mp        = hal.dll     ,2,hal.dll
 =1 3168 19
-+@r:raspi_mp        = hal.dll
-=1 3186 18
-+@r:bcmvideo = "BCM2835 VideoCore"
-+
-+[Display.Load]
+=1 3186 20
 +@@!r:vga      = vga.sys
-+@r:bcmvideo = bcmvideo.sys
-=1 3207 13
-+@r:bcmusb   = "USB MOUSE"
-=1 3220 16
-+@r:bcmusb   = "USB KEYBOARD"
-=1 3236 19
-+@r:bcmemmc  = "*EMMC"
-+@r:bcmemmc  = "*SDHOST"
-=1 3255 11
-+@r:bcmemmc = bcmemmc.sys,4
-=1 3266 48
+=1 3207 107
 +@@!r:pci      = pci.sys
 +@@!r:acpi     = acpi.sys
 +@@!r:isapnp   = isapnp.sys
@@ -89,21 +65,14 @@
 =1 3352 5
 +@@!r:STANDARD = i8042prt.sys
 +@@!r:kbdhid   = kbdhid.sys
-+@r:bcmusb = bcmusb.sys
 =1 3359 59
 +@@!r:vga.sys,4
 +@@!r:framebuf.dll,2
 +@@!r:vga.dll,2
 =1 3421 6
-+@r:[files.bcmvideo]
-+@r:bcmvideo.sys,4
 +
-+@r:[files.bcmusb]
-+@r:bcmusb.sys,4
 +
-=1 3427 62
-+@r:osloader.exe,""
-=1 3489 87
+=1 3427 149
 +@@!r:cdrom  = cdrom.sys
 +disk   = disk.sys
 +@@!r:floppy = sfloppy.sys

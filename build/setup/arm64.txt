@@ -1,0 +1,53 @@
+; The ARM64 port: the Raspberry Pi 4 and 5 and machines with UEFI, QEMU, UTM and VMware Fusion, from one setup medium
+; (tools/setuphw.pl has the form of this file).
+
+include common
+include bits64
+include raspi
+include uefi
+include vmware
+include x86
+include wow64
+
+; The computer that is no Raspberry Pi. One HAL for both; the setup loader finds the Pi by the name its firmware gives
+; the system, [Map.Computer], and takes arm64_mp for any other (boot\lib\haldtect.c). a64hal.inf: the device of the HAL.
+[txtsetup.sif : hal] end
+arm64_mp        = hal.dll     ,2,hal.dll
+[txtsetup.sif : Hal.Load] end
+arm64_mp        = hal.dll
+[txtsetup.sif : Computer] end
+arm64_mp    = "ARM64 computer with UEFI",files.none
+inf arm64/a64hal.inf
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+a64hal.inf = 1,,,,,,,20,0,0
+osloader.exe = 1,,,,,,_x,,3,3
+; (the SD card's miniport and the USB host's port driver start with the system and are bound to their devices before any
+; INF is read, by the critical device database)
+[hivesys.inf : AddReg] end
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Group",0x00000000,"SCSI miniport"
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc","Tag",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmemmc\Parameters\PnpInterface","0",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Type",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Start",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","ErrorControl",0x00010001,1
+HKLM,"SYSTEM\CurrentControlSet\Services\bcmusb","Group",0x00000000,"Keyboard Port"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller","Service",0x00000000,"bcmusb"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#keyboardcontroller","ClassGUID",0x00000000,"{4D36E96B-E325-11CE-BFC1-08002BE10318}"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller","Service",0x00000000,"bcmusb"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\arc#pointercontroller","ClassGUID",0x00000000,"{4D36E96F-E325-11CE-BFC1-08002BE10318}"
+; The loader, copied under the name the firmware starts (the third field; into \EFI\BOOT of the system partition).
+[txtsetup.sif : SystemPartitionFiles] end
+osloader.efi,"",BOOTAA64.EFI
+; The setup loader loads the whole list (it has no detection of adapters, arm64dtect.c): of the adapters XP
+; lists only those the port has a driver and a machine for.
+[txtsetup.sif : SCSI.Load] keep
+bcmemmc
+symc810
+pixpnvme
+; (always copied, as the base drivers of uefi.txt)
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] set
+bcmusb.sys   = 1,,,,,,4_,4,0,0,,1,4
+bcmvideo.sys = 1,,,,,,3_,4,0,0,,1,4

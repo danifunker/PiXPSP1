@@ -23,6 +23,8 @@ note:    words of a person. "unresolved-ok: REASON" in it lets the file ship tho
 Commands (PLATFORM: a name of build/platforms; every path comes from its .conf):
     manifest.py seed  [--card PLATFORM=IMAGE ...]    write the manifest from what the cards and trees hold now;
                                                      columns a person has set ("-", "gap:" with words) are kept
+    manifest.py column PLATFORM like=OTHER [layout=FILE]   the column of one platform that has no card yet, from its
+                                                     lists; the other columns stay
     manifest.py check PLATFORM                       before a card: every row of the platform is there to be put
                                                      on it (its image built and linked whole, its data file there)
     manifest.py verify PLATFORM IMAGE                a card against the manifest: files the manifest wants that
@@ -222,6 +224,28 @@ def seed(args):
     save(plats, rows); stats([])
 
 
+def column(args):
+    """column P like=Q [layout=FILE]: the column of platform P alone, the others untouched: a platform that has lists
+    of setup and no card yet. What its lists name comes from where the build has it, or is a gap; what is beside the
+    lists on a card (loaders, catalogs, trees) is taken to be as on Q; not-for.tsv says what is not its file."""
+    p = args[0]; o = dict(a.split('=', 1) for a in args[1:]); q = o['like']; plats = platforms(); conf = plats[p]; _, rows = load()
+    lay = read_layout(o.get('layout') or os.path.join(conf['OBJ'], 'xp', 'setup', 'layout.inf'))
+    rules = [f for f in (l.rstrip('\n').split('\t') for l in open(os.path.join(os.path.dirname(MANIFEST), 'not-for.tsv')) if not l.startswith('#')) if len(f) == 3]
+    for n, where in lay.items():
+        if n not in rows: rows[n] = {'name': n, 'where': where, 'note': '', **{x: 'gap:not in the lists of this platform' for x in plats if x != p}}
+    for n, r in rows.items():
+        as_q = r.get(q, '-')
+        if any(f[1] == p and re.search(f[0], n) for f in rules): r[p] = '-'
+        elif kept(r.get(p, '')): pass
+        elif n in lay:
+            s = source_of(n, conf)
+            r[p] = gap_of(n, conf) if s == 'card' and as_q != 'card' else s
+        else: r[p] = as_q if as_q.split(':')[0] in ('-', 'card', 'tree', 'port', 'cd', 'ws03cd') else 'gap:not in the lists of this platform'
+        for f in rules:
+            if re.search(f[0], n) and f[1] in plats: r[f[1]] = '-'; r['note'] = r.get('note') or f[2]
+    save(plats, rows); stats([])
+
+
 def stats(args):
     head, rows = load(); plats = platforms()
     for p in plats:
@@ -305,7 +329,7 @@ def diff(args):
 
 
 if __name__ == '__main__':
-    cmds = {'seed': seed, 'check': check, 'verify': verify, 'diff': diff, 'stats': stats}
+    cmds = {'seed': seed, 'column': column, 'check': check, 'verify': verify, 'diff': diff, 'stats': stats}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds: sys.exit(__doc__)
     a = [x for x in sys.argv[2:] if x != '--card']
     sys.exit(cmds[sys.argv[1]](a) or 0)

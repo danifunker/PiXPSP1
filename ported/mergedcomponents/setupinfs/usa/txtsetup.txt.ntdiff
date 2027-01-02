@@ -3,15 +3,4 @@
 #crlf
 =1 1 37
 +@@!r:STANDARD = "XT, AT, or Enhanced Keyboard (83-104 keys)",files.i8042,i8042prt
-+@r:STANDARD = "Raspberry Pi USB Keyboard",files.bcmusb,bcmusb
-=1 39 2
-+@r:bcmusb   = "Raspberry Pi USB Keyboard",files.bcmusb,bcmusb
-=1 41 569
-+@r:bcmemmc  = "Raspberry Pi SD Card Controller"
-=1 610 76
-+@r:raspi_mp    = "Raspberry Pi",files.none
-=1 686 9
-+@r:bcmvideo   = "Raspberry Pi VideoCore Frame Buffer",files.bcmvideo
-=1 695 13
-+@r:bcmusb = "Raspberry Pi USB Mouse",files.bcmusb,bcmusb
-=1 708 34
+=1 39 703

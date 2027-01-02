@@ -2,7 +2,7 @@ Windows Registry Editor Version 5.00
 
 ; What the kernel test (run.sh) merges into its copy of the SYSTEM hive that is the test's own. The drivers
 ; of the machine (the PCI bus, the disk adapter, the frame buffer, USB input) are not here any more: they are
-; base drivers of the port, lines of the hivesys.inf of the ARM64 mirror (drivers\inf\arm64\hivesys.add),
+; base drivers of the port, lines of the hivesys.inf of the ARM64 mirror (build/setup),
 ; which run.sh applies as text setup does.
 
 ; (the processors the multiprocessor kernel may start: GUI setup writes these on an installed system)

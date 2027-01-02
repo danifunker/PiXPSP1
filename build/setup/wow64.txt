@@ -1,0 +1,10 @@
+; The x86 side of a 64-bit system: WOW64, and the native Agent in msagent64 (52, 24), as XP's 64-bit setup has it: the
+; x86 Agent goes to msagent, where x86 programs find it. The characters, msagent\chars, are shared.
+
+[layout.inf txtsetup.sif : WinntDirectories] set
+24 = msagent64\intl
+52 = msagent64
+[layout.inf txtsetup.sif : SourceDisksFiles.%cpu%] end
+wow64.dll = 1,,,,,,,2,0,0
+wow64win.dll = 1,,,,,,,2,0,0
+wow64cpu.dll = 1,,,,,,,2,0,0

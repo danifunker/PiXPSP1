@@ -440,10 +440,9 @@ processors, to the Welcome screen. What it took:
 **Base drivers and text-mode setup (2026-12-12, after the user's "entirely baked in" and "build text
 mode setup").**
 - One installation has the drivers of every ARM64 machine of the port. The hive INF of the ARM64 mirror
-  gets `drivers\inf\arm64\hivesys.add` (the Pi's SD controller and USB port driver, the PCI bus, the
+  gets the lines of `build/setup/arm64.txt` and the groups it includes (the Pi's SD controller and USB port driver, the PCI bus, the
   LSI 53C810, the UEFI frame buffer, USB controllers and HID, bound through the critical device
-  database) and `hivesft.add` (the Pi's sound driver under names of its own beside the WDM audio
-  system); `tools/xptxt64.pl` adds the drivers of a PCI machine to the lists text setup loads. The Pi's
+  database) ; the same groups put the drivers of a PCI machine into the lists text setup loads (`tools/setuphw.pl`). The Pi's
   INFs are in the setup source and its catalogs. `tools/a64krn/run.sh` applies the ARM64 hive INFs as
   text setup does (then `build/xphive-setup.reg` again: the INF leaves the code pages empty).
 - `setupldr.efi`: `boot\setup\arm64` (BlStartup, the display and adapter lists), the EFI cases of
