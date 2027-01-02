@@ -23,3 +23,4 @@ net/tapi/rtc/phoenix/src/media
 net/tapi/skywalker/h323msp
 net/upnp/upnp/dll
 shell/tools/packchk
+windows/netdde/src/toolkit

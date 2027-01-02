@@ -80,7 +80,8 @@ first_list() {
 }
 build_first() {
     first_list; build_list "$ST/first-components.lst"
-    tail -n "$(($(grep -c . "$ST/first-components.lst") + 1))" "$LOG" | grep "	" | grep -qv "(cached)" || return 0
+    # (counted, not "grep -q": that ends before the tail has written all, and with pipefail the round was left out)
+    [ "$(tail -n "$(($(grep -c . "$ST/first-components.lst") + 1))" "$LOG" | grep "	" | grep -cv "(cached)")" -gt 0 ] || return 0
     build_list "$ST/first-components.lst"
 }
 
