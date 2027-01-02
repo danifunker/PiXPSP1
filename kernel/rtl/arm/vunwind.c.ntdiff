@@ -213,7 +213,7 @@
 +    ContextRecord->Sp = (ULONG)Sp;
 +}
 +
-+static BOOLEAN
++static ULONG
 +RtlpExecuteUnwindCodes (
 +    IN PUCHAR Code,
 +    IN PUCHAR CodeEnd,
@@ -230,11 +230,12 @@
 +    SkipSize - Supplies the size of the instructions whose codes are skipped.
 =1 1481 3
 =1 1492 5
-+    TRUE if a system code restored the program counter from a frame, FALSE
-+    if the return address is in the link register.
++    Zero if the return address is in the link register. If a system code
++    restored the program counter from a frame, the address of the frame of a
++    trap or of a machine frame, and one for a context record.
 =1 136 5
 +    PCONTEXT Context;
-+    BOOLEAN Frame;
++    ULONG Frame;
 +    ULONG Length;
 +    ULONG Number;
 +    UCHAR Op;
@@ -242,7 +243,7 @@
 +    PKTRAP_FRAME TrapFrame;
 +    ULONG Value;
 +
-+    Frame = FALSE;
++    Frame = 0;
 +    while (Code < CodeEnd) {
 +        Op = Code[0];
 +        if (Op >= 0xfd) {
@@ -329,9 +330,9 @@
 +
 +            switch (Code[1] & 0xf) {
 +            case UNWIND_MACHINE_FRAME :
++                Frame = ContextRecord->Sp;
 +                ContextRecord->Pc = ((PULONG)ContextRecord->Sp)[1];
 +                ContextRecord->Sp = ((PULONG)ContextRecord->Sp)[0];
-+                Frame = TRUE;
 +                break;
 +
 +            case UNWIND_CONTEXT :
@@ -339,7 +340,7 @@
 +                RtlMoveMemory(&ContextRecord->R0, &Context->R0, 17 * sizeof(ULONG));
 +                ContextRecord->Fpscr = Context->Fpscr;
 +                RtlMoveMemory(&ContextRecord->u.D[0], &Context->u.D[0], sizeof(Context->u.D));
-+                Frame = TRUE;
++                Frame = 1;
 +                break;
 +
 +            case UNWIND_TRAP_FRAME :
@@ -354,7 +355,7 @@
 +                ContextRecord->Cpsr = TrapFrame->Cpsr;
 +                ContextRecord->Fpscr = TrapFrame->Fpscr;
 +                ContextRecord->Sp = TrapFrame->Sp;
-+                Frame = TRUE;
++                Frame = (ULONG)TrapFrame;
 +                break;
 +
 +            case UNWIND_REDZONE_LR :
@@ -459,7 +460,7 @@
 +RtlpUnwindPacked (
 +    IN ULONG ImageBase,
 =1 1438 3
-+    OUT PBOOLEAN Frame,
++    OUT PULONG Frame,
 =1 1443 7
 +    This function unwinds a function of canonical form from its packed unwind
 +    data, by the unwind codes of the prologue and epilogue the data describes.
@@ -643,7 +644,7 @@
 +    IN ULONG ImageBase,
 =1 1438 3
 +    OUT PVOID *HandlerData,
-+    OUT PBOOLEAN Frame,
++    OUT PULONG Frame,
 =1 1443 7
 +    This function unwinds a function by the unwind codes of its .xdata
 +    record: its header, the epilogue scopes, the unwind codes, and the image
@@ -767,7 +768,9 @@
 +        of the data of the exception handler.
 =1 2304 2
 +        the establisher frame pointer value: the stack pointer at the entry
-+        of the function.
++        of the function. Of a function that a trap entered it is the address
++        of the trap frame: the stack pointer of the trapped code may be that
++        of user mode.
 =1 1491 6
 +    The exception handler of the function if the control PC is within the
 +    body of the function and the function has one, otherwise NULL. The
@@ -775,11 +778,11 @@
 +    the previous frame; if it is the return address of a call, the context
 +    is marked unwound to a call.
 =1 136 5
-+    BOOLEAN Frame;
++    ULONG Frame;
 +    PEXCEPTION_ROUTINE Handler;
 +
 +    *HandlerData = NULL;
-+    Frame = FALSE;
++    Frame = 0;
 +    Handler = NULL;
 =1 219 1 -4
 +        if ((FunctionEntry->UnwindData & 3) != 0) {
@@ -795,14 +798,22 @@
 +                                     &Frame,
 +                                     ContextPointers);
 =1 581 3
-+    if (Frame) {
++    if (Frame != 0) {
 +        ContextRecord->ContextFlags &= ~CONTEXT_UNWOUND_TO_CALL;
 +
 +    } else {
 +        ContextRecord->Pc = ContextRecord->Lr & ~1;
 +        ContextRecord->ContextFlags |= CONTEXT_UNWOUND_TO_CALL;
-+    }
+=1 582 3
++    // After a trap the stack pointer is that of the trapped code. In a system
++    // service of user mode that is an address the program chose, which the
++    // dispatcher of exceptions takes for the end of the kernel stack: the
++    // handler of the service dispatcher was never called, and a program that
++    // made a system service call with a stack pointer that cannot be read
++    // stopped the system (KMODE_EXCEPTION_NOT_HANDLED). Such a frame is named
++    // by the address of its trap frame.
++    //
 +
-+    *EstablisherFrame = ContextRecord->Sp;
++    *EstablisherFrame = (Frame > 1) ? Frame : ContextRecord->Sp;
 +    return Handler;
 +}

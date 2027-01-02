@@ -81,7 +81,7 @@ static const USHORT Thunk[] = { /* push {r4,r5,r11,lr}; mov r4,sp; mov r5,r0; mo
 
 static int Stack(int k, int n)
 {
-    static WCHAR name[] = L"\\??\\C:\\boot.ini"; static US us; static OA oa; static DWORD_PTR iosb[2], room[512]; static HANDLE h;
+    static WCHAR name[] = L"\\SystemRoot\\win.ini"; static US us; static OA oa; static DWORD_PTR iosb[2], room[512]; static HANDLE h;
     void *fn = (void *)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtCreateFile"), *code = VirtualAlloc(NULL, 4096, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     DWORD_PTR a[11], *sp = (DWORD_PTR *)(((DWORD_PTR)&room[256]) & ~(DWORD_PTR)15); long s = 0; int i;
     memcpy(code, Thunk, sizeof(Thunk)); FlushInstructionCache(GetCurrentProcess(), code, sizeof(Thunk));
