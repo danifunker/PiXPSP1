@@ -1912,3 +1912,5 @@ ported/termsrv/common/inc/tarray.h
 /ported/base/ntdll/riscv64/ldrctx.c
 /kernel/rtl/version.c
 /ported/base/ntdll/sxsctxact.c
+/kernel/mm/allocpag.c
+/kernel/po/hiber.c

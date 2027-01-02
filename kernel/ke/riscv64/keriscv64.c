@@ -22,6 +22,12 @@ Environment:
 #include "ki.h"
 
 //
+// NtCurrentTeb (nxriscv64.h) reads the TEB from the PCR by this offset.
+//
+
+C_ASSERT(FIELD_OFFSET(KPCR, Teb) == 112);
+
+//
 // The trap entry (trap.s).
 //
 

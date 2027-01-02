@@ -14,11 +14,21 @@
 +#define _NXRISCV64_
 =1 26 10
 +// Define platform specific functions to access the TEB: its address is in
-+// tp in user mode, which the compiler keeps for the platform.
++// tp in user mode, which the compiler keeps for the platform. In kernel mode
++// tp is the PCR, a kernel address, and the PCR holds the TEB of the thread
++// that runs, KPCR.Teb. It is read by one instruction, as the thread may be
++// moved to another processor before or after it.
 =1 37 4
 +#if defined(_M_RISCV64) && !defined(__midl)
 =1 42 10
-+    return (PTEB)__riscv_thread_pointer();
++    PTEB Teb;
++
++    Teb = (PTEB)__riscv_thread_pointer();
++    if ((__int64)Teb < 0) {
++        __asm__ __volatile__ ("ld %0, 112(tp)" : "=r" (Teb));
++    }
++
++    return Teb;
 =1 53 12
 +    return ((PNT_TIB)__riscv_thread_pointer())->FiberData;
 =1 66 13

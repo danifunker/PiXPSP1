@@ -1,7 +1,9 @@
 #ntdiff nt/base/ntos/ex/sysinfo.c
 #sha256 d1ee7b48953b6fcac08078d559ba39f1402c6329b24760d0f368cc6622147dc2
 #crlf
-=1 1 2763
+=1 1 1321
++            ((KeActiveProcessors & 0xFFFFFFFF) | ((KeActiveProcessors & ((ULONGLONG)0xFFFFFFFF << 32) ) >> 32));
+=1 1323 1441
 +        //
 +        // (the port) Of Service Pack 3 (ke\procinfo.c).
 +        //

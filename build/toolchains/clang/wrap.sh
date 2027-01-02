@@ -38,15 +38,20 @@ cl)
     # A 32-bit value shifted by 32 and more is an error: Microsoft's compiler leaves it to the processor, which
     # shifts by the count less 32, and clang makes nothing definite of it ("High << 32 | Low" was neither half).
     # -fno-strict-return: a function of C++ that ends without the value it declares goes on to its caller
+    # -no-enable-noundef-analysis: a variable without a value may be given to a function that does not look at it, as
+    # the sources do (the AVL tables of RTL). Clang takes that as proof that the path is never taken and removes the
+    # test that leads to it
     exec $L/clang-cl --target=$PIXP_TRIPLE $PIXP_CPUFLAGS -fms-compatibility-version=13.10 \
-        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return \
+        -clang:-fasynchronous-unwind-tables -clang:-fno-strict-aliasing -clang:-fno-delete-null-pointer-checks -clang:-fwrapv -clang:-fcommon -clang:-fno-strict-return -Xclang -no-enable-noundef-analysis \
         "${a[@]}" -Wno-everything -Wimplicit-function-declaration -Wno-error -Werror=shift-count-overflow "${f[@]}" ;;
 link)
     case ${1:-} in -dump|/dump|-DUMP|/DUMP) shift; exec "$(dirname "$0")/dumpbin" "$@" ;; esac
     # (-cetcompat says nothing to these processors. It makes a second record in the debug directory, of a type no
     # tool of 2001 knows: tools/pe2img puts the record the NT build has there in its place, as it does with the
     # ones Microsoft's linker leaves)
-    for x; do case ${x,,} in [-/]machine:*) ;; [-/]debug|[-/]debug:full) a+=("$x" -cetcompat) ;; *) a+=("$x") ;; esac; done
+    # Data merged into INIT: Microsoft's linker makes the section writable, lld leaves it code and the first write to a
+    # variable there is a fault. It stays a section of its own, freed after the start like INIT
+    for x; do case ${x,,} in [-/]machine:*) ;; [-/]merge:initdata=init) a+=(-section:INITDATA,RWD) ;; [-/]debug|[-/]debug:full) a+=("$x" -cetcompat) ;; *) a+=("$x") ;; esac; done
     exec $L/lld-link -machine:$MACH "${a[@]}" ;;
 lib)
     for x; do case ${x,,} in [-/]machine:*) ;; *) a+=("$x") ;; esac; done

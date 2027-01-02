@@ -39,12 +39,14 @@ if ($n) { open($d, '>', $def) or die "$def: $!\n"; print $d @l; close $d }
 # and nothing of the x86 build calls an export of another DLL by its C++ name so far)
 if (defined $asm && @thunk && ($ENV{A} // "") ne "i386") {
     open(my $a, '>', $asm) or die "$asm: $!\n";
-    print $a "; the C++ names of exports by name, for the import library (tools/xpdefdeco.pl)\n";
+    my $gas = ($ENV{A} // "") eq "riscv64";    # (the assembler of LLVM: another comment, no END)
+    print $a +($gas ? "//" : ";"), " the C++ names of exports by name, for the import library (tools/xpdefdeco.pl)\n";
     for (@thunk) {
         my ($dn, $name) = @$_;
+        if ($gas) { print $a "        .text\n        .globl  \"$dn\"\n\"$dn\":\n        tail    $name\n\n"; next }
         # (ARM64, the A of the build: no Thumb attribute, and the branch of the machine)
         if (($ENV{A} // "") eq "arm64") { print $a "        AREA    |.text|, CODE, READONLY\n        EXPORT  |$dn|\n        IMPORT  $name\n|$dn| PROC\n        b       $name\n        ENDP\n\n"; }
         else { print $a "        AREA    |.text|, CODE, READONLY, THUMB\n        EXPORT  |$dn|\n        IMPORT  $name\n|$dn| PROC\n        b.w     $name\n        ENDP\n\n"; }
     }
-    print $a "        END\n";
+    print $a "        END\n" unless $gas;
 }

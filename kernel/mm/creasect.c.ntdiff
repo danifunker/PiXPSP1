@@ -22,9 +22,15 @@
 +#define MI_IMAGE_MACHINE_X86(Hdr) || (Hdr)->FileHeader.Machine == IMAGE_FILE_MACHINE_I386
 +#else
 +#define MI_IMAGE_MACHINE_X86(Hdr)
++#endif
++
++#if defined(_RISCV64_)
++#define MI_IMAGE_MACHINE_64 IMAGE_FILE_MACHINE_RISCV64
++#else
++#define MI_IMAGE_MACHINE_64 IMAGE_FILE_MACHINE_ARM64
 =1 3776 32
 +        !((Hdr)->FileHeader.Machine == MI_IMAGE_MACHINE_32 MI_IMAGE_MACHINE_X86(Hdr)) ) { \
 =1 3809 5
 +          ((Hdr)->FileHeader.Machine == IMAGE_FILE_MACHINE_AMD64) || \
-+          ((Hdr)->FileHeader.Machine == IMAGE_FILE_MACHINE_ARM64))) { \
++          ((Hdr)->FileHeader.Machine == MI_IMAGE_MACHINE_64))) { \
 =1 3815 1714

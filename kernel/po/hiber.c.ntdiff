@@ -1,0 +1,16 @@
+#ntdiff nt/base/ntos/po/hiber.c
+#sha256 21a8b926912e154d3359a3b085f821b6202657a35f25bf6965587da990e9a4af
+#crlf
+=1 1 4881
++#if defined(_RISCV64_)
++
++    //
++    // N.B. The shift by PAGE_SIZE is a slip. The other processors take the
++    // count modulo 32 or 64 and subtract the number of pages.
++    //
++
++    Original->ByteCount -= (ULONG)(SplitPages << PAGE_SHIFT);
++#else
+=1 4882 1
++#endif
+=1 4883 3

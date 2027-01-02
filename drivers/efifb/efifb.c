@@ -94,7 +94,11 @@ Environment:
 //
 
 #define QEMU_HOST_BRIDGE                0x00081B36
+#if defined(_RISCV64_)
+#define QEMU_CONFIGURATION_BASE         0x10100000
+#else
 #define QEMU_CONFIGURATION_BASE         0x09020000
+#endif
 #define QEMU_CONFIGURATION_DATA         0x00    // a byte at a time
 #define QEMU_CONFIGURATION_SELECT       0x08    // 16 bits
 #define QEMU_CONFIGURATION_DMA          0x10    // 64 bits, the upper half first

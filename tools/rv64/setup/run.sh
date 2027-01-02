@@ -33,6 +33,8 @@ disk)
     hivexregedit --merge --prefix 'HKEY_LOCAL_MACHINE\SYSTEM' "$S/setupreg.hiv" "$PIXP_REPO/drivers/inf/arm64/setupreg.reg" || exit 1
     for f in "$A"/setup/*; do case $(basename "$f" | tr A-Z a-z) in *winnt*) ;; *) [ ! -f "$f" ] || cp "$f" "$S/$(basename "$f" | tr A-Z a-z)" ;; esac; done
     sed -i -e 's/\.arm64\]/.riscv64]/' -e 's/\\arm64/\\riscv64/' -e 's/^arm64_mp/riscv64_mp/' -e 's/"ARM64 computer with UEFI"/"RISC-V computer with UEFI"/' "$S/txtsetup.sif" "$S/layout.inf"
+    # (the drivers of the Raspberry Pi, and what is not built: out of the lists of what the loader loads)
+    tr -d '\r' < "$S/txtsetup.sif" | S="$S" perl -ne 'if (/^\[/) { $l = /\.Load\]/i; } if ($l && /^\s*\w+\s*=\s*([\w.]+)/ && !-f "$ENV{S}/" . lc $1) { print STDERR "   not loaded: $1\n"; next } print "$_"' | sed 's/$/\r/' > "$T/sif" && mv "$T/sif" "$S/txtsetup.sif"
     [ ! -f "$I/usetup.exe" ] || cp "$I/usetup.exe" "$S/system32/smss.exe"
     [ ! -f "$I/ntdll.dll" ] || cp "$I/ntdll.dll" "$S/system32/"
     cp "$S/txtsetup.sif" "$T/txtsetup.sif"

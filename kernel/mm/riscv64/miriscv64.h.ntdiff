@@ -74,7 +74,14 @@
 +// 0x108->0x167:    kernel entries
 +// 0x180->0x1bf:    direct map, in the processor's table alone
 +// 0x1c0->0x1ff:    what the loader mapped, and the HAL
-=1 126 25
+=1 126 9
++//
++// The lists of free system PTEs and the system cache link their entries by
++// 32 bit offsets from here. KSEG0 is not the lowest: both are below it.
++//
++
++#define MI_PTE_BASE_FOR_LOWEST_KERNEL_ADDRESS (MiGetPteAddress (MM_SYSTEM_RANGE_START))
+=1 136 15
 +#define MM_VIRTUAL_PAGE_SIZE (39 - 12)
 =1 152 5
 +#define MM_KSEG0_BASE  0xFFFFFFF000000000UI64
