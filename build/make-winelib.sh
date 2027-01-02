@@ -153,7 +153,13 @@ echo ">> $MOD ($MODULE of Wine $(cat $WS/VERSION | sed "s/.* //"))"
 # and the C run-time of ntdll for what that lacks; the ARM64 build has both among the libraries of the port)
 ADEF="-D_ARM_ -D__arm__" UCRT=/work/RASPI/obj/um/msvcrt.lib KCRT=/work/RASPI/obj/libcntpr.lib
 if [ "${PIXP_ARCH:-arm}" = arm64 ]; then ADEF="-D_ARM64_ -D__aarch64__" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
-if [ "$PIXP_ARCH" = riscv64 ]; then ADEF="-D_RISCV64_" UCRT=$IL/msvcrt.lib KCRT=$IL/libcntpr.lib; fi
+# (RISC-V has no libcntpr.lib: the libraries it is made of, as build/make-xplib.sh links them)
+if [ "$PIXP_ARCH" = riscv64 ]; then
+    ADEF="-D_RISCV64_" UCRT=$IL/msvcrt.lib KCRT=
+    for l in crtw32/string crtw32/convert crtw32/hack crtw32/helper crtw32/misc crtw32/startup crtw32/stdio fpw32/tran; do
+        [ ! -f $IL/base/crts/$l/nt/${l##*/}.lib ] || KCRT="$KCRT $IL/base/crts/$l/nt/${l##*/}.lib"
+    done
+fi
 # the options: as the images of the port (no default libraries, Thumb-2), the headers of Wine, its
 # sources marked as such, no trace messages. Errors, fixmes and warnings stay (WINE_NO_DEBUG_MSGS, set here
 # until 2026-12-19, removed fixmes and warnings as well, though this said they stayed: no module of the port ever
@@ -177,9 +183,11 @@ for l in $XLIBS; do case $l in libs/xml2) INC="$INC -I$WS/libs/xml2/include"; DE
 for l in $XLIBS; do case $l in libs/tomcrypt)INC="$INC -I$WS/libs/tomcrypt/src/headers"; DEFS="$DEFS -DLTC_NO_PROTOTYPES -DLTC_SOURCE -DLTC_NO_TEST -DMP_32BIT= -DENDIAN_LITTLE -DENDIAN_32BITWORD" ;; esac; done
 # (no intrinsic functions: the C run-time headers of Wine define some of those the compiler has built in)
 OPT="-nologo -c -O2 -Oi- -Zl -Gy -GS- -W0 -Zc:wchar_t- -FI/work/RASPI/tools/wine/winecompat.h"
+# (clang is told to be the compiler XP was built with, build/toolchains/clang/wrap.sh; Wine is written for a later one)
+[ -z "$GAS" ] || OPT="$OPT -fms-compatibility-version=19.44 -U__STDC_VERSION__"
 fail=0
 cc() {   # cc SOURCE OBJECT
-    cl $OPT -showIncludes $DEFS $INC -Fo$2 $1 > $2.err 2>&1 || { echo "   CC FAIL ${1#$WS/}: $(grep -m1 -E "(error|fatal error) [A-Z]+[0-9]+" $2.err | sed "s/.*[\\\\\\/]\\([^\\\\\\/]*([0-9]*)\\)/\\1/")"; return 1; }
+    cl $OPT -showIncludes $DEFS $INC -Fo$2 $1 > $2.err 2>&1 || { echo "   CC FAIL ${1#$WS/}: $(grep -m1 -E "(error|fatal error)( [A-Z]+[0-9]+|:)" $2.err | sed "s/.*[\\\\\\/]\\([^\\\\\\/]*([0-9]*)\\)/\\1/")"; return 1; }
 }
 PARENT=$(mkvar PARENTSRC | tr -d " ")
 [ -z "$PARENT" ] || INC="$INC -I$D/$PARENT"
@@ -288,11 +296,14 @@ EXEENT=__wine_spec_exe_entry; EXESUB=console
 case " $(mkvar EXTRADLLFLAGS) " in *" -municode "*) EXEENT=__wine_spec_exe_wentry ;; esac
 case " $(mkvar EXTRADLLFLAGS) " in *" -mwindows "*) EXESUB=windows ;; esac
 case $EXT in exe) KIND="-entry:$EXEENT -subsystem:$EXESUB" ;; *) KIND="-dll -entry:__wine_spec_dll_entry -subsystem:windows" ;; esac
+# (a module without a source of its own, msxml2 and usp10: lld does not take a "*.obj" that matches nothing)
+OBJS=$(ls $T/*.obj 2> /dev/null)
 link -nologo -machine:$MACH -release -opt:ref,noicf $KIND -nodefaultlib -version:5.01 -osversion:5.01 -debug -pdb:$IMG/$NAME.pdb -map:$IMG/$NAME.map \
-     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $T/*.obj $DLH $XL $T/winecrt0.lib $RES $LIBS $FWDL \
+     $DEFA -implib:$T/$NAME.implib.lib -out:$IMG/$MODULE -force:unresolved -force:multiple $DLF $OBJS $DLH $XL $T/winecrt0.lib $RES $LIBS $FWDL \
      $UCRT $KCRT > $T/link.err 2>&1
 cp $T/link.err $IMG/$NAME.link.err
 tr -d "\r" < $T/link.err | grep -E "LNK2001|LNK2019" | sed -E "s/.*unresolved external symbol ([^ ]+).*/\1/" | sort -u > $IMG/$NAME.unresolved
+[ -z "$GAS" ] || sed -nE "s/^lld-link: (error|warning): (<root>: )?undefined symbol: (__declspec\(dllimport\) )?//p" $T/link.err | sort -u > $IMG/$NAME.unresolved
 [ -s $IMG/$NAME.unresolved ] && echo "   unresolved: $(tr "\n" " " < $IMG/$NAME.unresolved | cut -c1-900)"
 [ -s $IMG/$MODULE ] && { ntver $IMG/$MODULE 5.01 > /dev/null; echo "   wrote obj/xp/image/$MODULE"; } || { echo ">> LINK FAILED: no image (obj/xp/image/$NAME.link.err)"; exit 1; }
 '

@@ -56,6 +56,9 @@ fi
 # syntax of GNU's assembler, .s, behind the C preprocessor.
 BITS=32 GAS=; [ "${PIXP_ARCH:-arm}" != arm64 ] || BITS=64
 if grep -qs '^TOOLCHAIN=clang' /work/RASPI/build/platforms/${PIXP_ARCH:-arm}.conf; then
+    # (the commands of its stages name the repository of the host, which is not in the container: under "set -u" that
+    # ended every build, 2027-01-02)
+    PIXP_REPO=${PIXP_REPO:-/work/RASPI}
     . /work/RASPI/build/platforms/$PIXP_ARCH.conf
     A=$PIXP_ARCH AU=${PIXP_ARCH^^} GAS=1
     [ -x /opt/clang/bin/clang ] || { echo "msvc.sh: no clang for $PIXP_ARCH (build/get-clang-nt.sh)" >&2; exit 1; }
