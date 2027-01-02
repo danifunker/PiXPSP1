@@ -106,7 +106,6 @@ inetcore/mshtml/src/time/idl
 inetcore/mshtml/types
 inetcore/outlookexpress/inetcomm/build
 inetcore/published/inc
-inetcore/published/uuid
 inetcore/urlmon/idl
 inetcore/xml/idl
 inetcore/xml/xml/resource
